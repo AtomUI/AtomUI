@@ -121,8 +121,9 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
     /// <summary>
     /// Switches the indicator animation on or off; while false, the running animation is stopped and the built-in
-    /// indicator rests on its initial frame. The default is true, and <see cref="AbstractSpin" /> does not forward its
-    /// own motion setting, so following the <c>EnableMotion</c> token needs a theme that binds this property to it.
+    /// indicator rests on its initial frame. The default is true; the SpinIndicator theme binds it to the
+    /// <c>EnableMotion</c> token, and the Spin theme forwards <see cref="AbstractSpin.IsMotionEnabled" /> to its
+    /// inner indicator.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -132,8 +133,8 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
     /// <summary>
     /// Duration of one turn of the built-in indicator and of one fade-in of its dots. The SpinIndicator theme binds it
-    /// to the <c>IndicatorDuration</c> token. Values below 1 ms are treated as 1 ms, and a change restarts the
-    /// animation.
+    /// to the <c>IndicatorDuration</c> token. Non-positive durations stop the built-in indicator animation, and a
+    /// change restarts it.
     /// </summary>
     public TimeSpan MotionDuration
     {
@@ -368,12 +369,13 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
             return;
         }
 
-        if (!_motionGate.ShouldRun || !IsLoaded)
+        var isCustomMode = AnimationMode == IndicatorAnimationMode.Custom;
+        if (!_motionGate.ShouldRun || !IsLoaded || (!isCustomMode && MotionDuration <= TimeSpan.Zero))
         {
+            StopIndicatorAnimation();
             return;
         }
 
-        var isCustomMode = AnimationMode == IndicatorAnimationMode.Custom;
         var target = isCustomMode
             ? _indicatorLayoutPart ?? GetActiveAnimationTarget()
             : GetActiveAnimationTarget();
@@ -511,6 +513,11 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
     private bool StartTargetAnimation(Control target)
     {
+        if (MotionDuration <= TimeSpan.Zero)
+        {
+            return false;
+        }
+
         var visual = ElementComposition.GetElementVisual(target);
         if (visual?.Compositor is null)
         {
@@ -521,7 +528,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         var easing = MotionEasingCurve ?? new LinearEasing();
         var rotationAnimation = visual.Compositor.CreateScalarKeyFrameAnimation();
         rotationAnimation.Target            = ROTATION_PROPERTY;
-        rotationAnimation.Duration          = GetCompositionDuration();
+        rotationAnimation.Duration          = MotionDuration;
         rotationAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
         rotationAnimation.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
         rotationAnimation.InsertKeyFrame(0, 0, easing);
@@ -592,16 +599,9 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         return target.Bounds.Size;
     }
 
-    private TimeSpan GetCompositionDuration()
-    {
-        return MotionDuration < TimeSpan.FromMilliseconds(1)
-            ? TimeSpan.FromMilliseconds(1)
-            : MotionDuration;
-    }
-
     private void StartBuiltInDotOpacityAnimations(Compositor compositor)
     {
-        if (_builtInIndicatorLayout is null)
+        if (_builtInIndicatorLayout is null || MotionDuration <= TimeSpan.Zero)
         {
             return;
         }
@@ -624,7 +624,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
             var opacityAnimation = compositor.CreateScalarKeyFrameAnimation();
             opacityAnimation.Target            = OPACITY_PROPERTY;
-            opacityAnimation.Duration          = GetCompositionDuration();
+            opacityAnimation.Duration          = MotionDuration;
             opacityAnimation.DelayBehavior     = AnimationDelayBehavior.SetInitialValueBeforeDelay;
             opacityAnimation.DelayTime         = GetDotOpacityDelay(index);
             opacityAnimation.Direction         = PlaybackDirection.Alternate;
@@ -673,7 +673,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
     private TimeSpan GetDotOpacityDelay(int index)
     {
-        return TimeSpan.FromTicks(GetCompositionDuration().Ticks * index / 3);
+        return TimeSpan.FromTicks(MotionDuration.Ticks * index / 3);
     }
 
     private void HandleIndicatorPresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

@@ -209,8 +209,8 @@ public abstract class Icon : PathIcon, ICustomHitTest
     }
 
     /// <summary>
-    /// The duration of one cycle of <see cref="LoadingAnimation" />. A value shorter than one millisecond is treated
-    /// as one millisecond. Changing it on a loaded icon restarts the animation when one is configured.
+    /// The duration of one cycle of <see cref="LoadingAnimation" />. Non-positive durations stop the loading
+    /// animation. Changing it on a loaded icon updates or restarts the animation when one is configured.
     /// </summary>
     public TimeSpan LoadingAnimationDuration
     {
@@ -374,7 +374,14 @@ public abstract class Icon : PathIcon, ICustomHitTest
             {
                 if (IsLoadingAnimationConfigured())
                 {
-                    RestartLoadingAnimation();
+                    if (LoadingAnimationDuration <= TimeSpan.Zero || _effectiveVisibilitySubscriptions is null)
+                    {
+                        ConfigureLoadingAnimationVisibilityTracking();
+                    }
+                    else
+                    {
+                        RestartLoadingAnimation();
+                    }
                 }
             }
             else if (change.Property == BoundsProperty)
@@ -461,7 +468,7 @@ public abstract class Icon : PathIcon, ICustomHitTest
             : new LinearEasing();
         var rotationAnimation = visual.Compositor.CreateScalarKeyFrameAnimation();
         rotationAnimation.Target            = ROTATION_PROPERTY;
-        rotationAnimation.Duration          = GetCompositionAnimationDuration();
+        rotationAnimation.Duration          = LoadingAnimationDuration;
         rotationAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
         rotationAnimation.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
         rotationAnimation.InsertKeyFrame(0, 0, easing);
@@ -508,7 +515,8 @@ public abstract class Icon : PathIcon, ICustomHitTest
     {
         return IsEffectivelyVisible &&
                IsLoaded &&
-               IsLoadingAnimationConfigured();
+               IsLoadingAnimationConfigured() &&
+               LoadingAnimationDuration > TimeSpan.Zero;
     }
 
     private void ConfigureLoadingAnimationVisibilityTracking()
@@ -522,6 +530,7 @@ public abstract class Icon : PathIcon, ICustomHitTest
         if (!IsLoaded ||
             !IsVisible ||
             !IsLoadingAnimationConfigured() ||
+            LoadingAnimationDuration <= TimeSpan.Zero ||
             this.GetVisualParent() is not { } visualParent)
         {
             StopLoadingAnimation();
@@ -564,13 +573,6 @@ public abstract class Icon : PathIcon, ICustomHitTest
     {
         var size = Bounds.Size;
         visual.CenterPoint = new Vector3D(size.Width / 2, size.Height / 2, 0);
-    }
-
-    private TimeSpan GetCompositionAnimationDuration()
-    {
-        return LoadingAnimationDuration < TimeSpan.FromMilliseconds(1)
-            ? TimeSpan.FromMilliseconds(1)
-            : LoadingAnimationDuration;
     }
 
     /// <summary>
@@ -619,11 +621,15 @@ public abstract class Icon : PathIcon, ICustomHitTest
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        context.FillRectangle(Background ?? Brushes.Transparent, Bounds);
-        if (DrawingInstructions.Count > 0)
+        var localBounds = new Rect(Bounds.Size);
+        context.FillRectangle(Background ?? Brushes.Transparent, localBounds);
+        if (DrawingInstructions.Count > 0 &&
+            localBounds.Width > 0 &&
+            localBounds.Height > 0 &&
+            ViewBox.Width > 0 &&
+            ViewBox.Height > 0)
         {
-            var       realSize             = DesiredSize.Deflate(Margin);
-            var       scale                = new Vector(realSize.Width / ViewBox.Width, realSize.Height / ViewBox.Height);
+            var       scale                = new Vector(localBounds.Width / ViewBox.Width, localBounds.Height / ViewBox.Height);
             var       globalGeometryMatrix = CalculateGlobalGeometryMatrix();
             using var transformState       = context.PushTransform(Matrix.CreateScale(scale));
             foreach (var instruction in DrawingInstructions)
@@ -636,7 +642,7 @@ public abstract class Icon : PathIcon, ICustomHitTest
         // glyph. Keep that output now that the template is gone; a fully transparent fill paints nothing.
         if (Background is { } background && !IsFullyTransparent(background))
         {
-            context.FillRectangle(background, new Rect(Bounds.Size));
+            context.FillRectangle(background, localBounds);
         }
     }
 

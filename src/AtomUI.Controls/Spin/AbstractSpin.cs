@@ -146,8 +146,8 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
 
     /// <summary>
     /// Duration of one cycle of the loading indicator animation, set on the control and forwarded to the inner
-    /// indicator. The Spin theme binds it to the <c>IndicatorDuration</c> token. Values below 1 ms are treated as
-    /// 1 ms, and a change restarts the animation.
+    /// indicator. The Spin theme binds it to the <c>IndicatorDuration</c> token. Non-positive durations stop the
+    /// built-in indicator animation, and a change restarts it.
     /// </summary>
     public TimeSpan MotionDuration
     {
@@ -201,8 +201,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
     /// <summary>
     /// Allows the Spin theme to animate the loading state: while true, the dimming of the content fades in and out
     /// when spinning starts or ends; while false, it changes at once. The Spin theme binds the property to the
-    /// <c>EnableMotion</c> token. The value is not passed to the inner <see cref="AbstractSpinIndicator" />, whose
-    /// own <see cref="AbstractSpinIndicator.IsMotionEnabled" /> decides whether the dots animate.
+    /// <c>EnableMotion</c> token and forwards it to the inner <see cref="AbstractSpinIndicator" />.
     /// </summary>
     public bool IsMotionEnabled
     {

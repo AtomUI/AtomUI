@@ -765,15 +765,6 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
                 InvalidateVisual();
             }
         }
-        else if (change.Property == IsMotionEnabledProperty && _indeterminateMotionGate is { } gate)
-        {
-            gate.IsMotionEnabled = IsMotionEnabled;
-            if (!IsMotionEnabled)
-            {
-                StopIndeterminateAnimation();
-                SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
-            }
-        }
 
         if ((change.Property == ProgressTextFormatProperty || change.Property == FontSizeProperty) &&
             _progressBody is not null && this.IsAttachedToVisualTree())
@@ -1000,10 +991,6 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (IsIndeterminate && this.IsAttachedToVisualTree())
         {
             AttachIndeterminateGate();
-            if (!IsMotionEnabled)
-            {
-                SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
-            }
         }
         else
         {
@@ -1014,13 +1001,16 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     private void AttachIndeterminateGate()
     {
-        _indeterminateMotionGate ??= new MotionGate(this, HandleIndeterminateGateChanged)
-        {
-            IsMotionEnabled = IsMotionEnabled
-        };
-        if (_indeterminateMotionGate.ShouldRun && IsMotionEnabled)
+        // Indeterminate sweep is a functional progress indicator, so its gate tracks attachment, visibility, and
+        // MotionActivity rather than global EnableMotion (which only governs transitions on Value and brushes).
+        _indeterminateMotionGate ??= new MotionGate(this, HandleIndeterminateGateChanged);
+        if (_indeterminateMotionGate.ShouldRun)
         {
             StartIndeterminateAnimation();
+        }
+        else
+        {
+            SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
         }
     }
 
@@ -1033,13 +1023,14 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     private void HandleIndeterminateGateChanged(bool animate)
     {
-        if (animate && _indeterminateMotionGate is not null && IsIndeterminate && IsMotionEnabled)
+        if (animate && _indeterminateMotionGate is not null && IsIndeterminate)
         {
             StartIndeterminateAnimation();
         }
         else
         {
             StopIndeterminateAnimation();
+            SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
         }
     }
 
@@ -1053,7 +1044,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     private void StartIndeterminateAnimation()
     {
         StopIndeterminateAnimation();
-        if (!IsIndeterminate || !IsMotionEnabled || !this.IsAttachedToVisualTree())
+        if (!IsIndeterminate || _indeterminateMotionGate?.ShouldRun != true || !this.IsAttachedToVisualTree())
         {
             return;
         }

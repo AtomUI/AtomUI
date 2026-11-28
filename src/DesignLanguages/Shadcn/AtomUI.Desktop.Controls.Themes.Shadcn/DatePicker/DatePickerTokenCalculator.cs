@@ -18,8 +18,7 @@ public static class DatePickerTokenCalculator
     public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractDatePickerToken token)
     {
         TimeViewTokenCalculator.Calculate(in context, global, token);
-        // Ant Design formula kept as is: no registry value is merged into these control tokens.
-        token.HeaderMargin = new Thickness(0, 0, 0, 3);
+        token.HeaderMargin = default;
         token.PanelContentPadding = global.PaddingSM;
         token.ButtonsPanelMargin = new Thickness(0, global.UniformlyMarginXS, 0, 0);
     }

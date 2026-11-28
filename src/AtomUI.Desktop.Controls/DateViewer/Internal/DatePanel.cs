@@ -40,6 +40,8 @@ internal sealed class DatePanel : TemplatedControl
         AvaloniaProperty.Register<DatePanel, double>(nameof(WeekHeaderHeight));
     public static readonly StyledProperty<FontWeight> WeekHeaderFontWeightProperty =
         AvaloniaProperty.Register<DatePanel, FontWeight>(nameof(WeekHeaderFontWeight), FontWeight.Normal);
+    internal static readonly StyledProperty<double> StandardRowHeightProperty =
+        AvaloniaProperty.Register<DatePanel, double>(nameof(StandardRowHeight));
 
     // Cell presentation set by the owning viewer's theme from its Token; the pooled cells read them from their panel.
     internal static readonly StyledProperty<CornerRadius> CellCornerRadiusProperty =
@@ -71,11 +73,16 @@ internal sealed class DatePanel : TemplatedControl
     public double WeekHeaderMinHeight { get => GetValue(WeekHeaderMinHeightProperty); set => SetValue(WeekHeaderMinHeightProperty, value); }
     public Thickness WeekHeaderPadding { get => GetValue(WeekHeaderPaddingProperty); set => SetValue(WeekHeaderPaddingProperty, value); }
     /// <summary>
-    /// The week-day row's height with the names centered in it; 0 gives each name <see cref="WeekHeaderMinHeight" />
-    /// (the cell row height) instead.
+    /// The week-day row's minimum height with the names centered in it; 0 falls back to
+    /// <see cref="WeekHeaderMinHeight" />.
     /// </summary>
     public double WeekHeaderHeight { get => GetValue(WeekHeaderHeightProperty); set => SetValue(WeekHeaderHeightProperty, value); }
     public FontWeight WeekHeaderFontWeight { get => GetValue(WeekHeaderFontWeightProperty); set => SetValue(WeekHeaderFontWeightProperty, value); }
+    /// <summary>
+    /// Standard cell row height used in <see cref="DateViewerPresentation.Compact" /> to preserve a six-row body height
+    /// across date, month, year and decade panels; 0 leaves the panel to measure from its active rows only.
+    /// </summary>
+    internal double StandardRowHeight { get => GetValue(StandardRowHeightProperty); set => SetValue(StandardRowHeightProperty, value); }
     internal CornerRadius CellCornerRadius { get => GetValue(CellCornerRadiusProperty); set => SetValue(CellCornerRadiusProperty, value); }
     internal IBrush? CellTodayBg { get => GetValue(CellTodayBgProperty); set => SetValue(CellTodayBgProperty, value); }
     internal IBrush? CellTodayColor { get => GetValue(CellTodayColorProperty); set => SetValue(CellTodayColorProperty, value); }
@@ -87,7 +94,17 @@ internal sealed class DatePanel : TemplatedControl
     private readonly List<DateViewerCell> _pool = new();
     private IReadOnlyList<DateCellLayout> _layouts = Array.Empty<DateCellLayout>();
     private IDisposable? _pointerSubscription;
+    private DateViewerPanelKind? _lastPanelKind;
     internal event EventHandler? GeometryChanged;
+
+    static DatePanel()
+    {
+        AffectsMeasure<DatePanel>(
+            StandardRowHeightProperty,
+            WeekHeaderHeightProperty,
+            WeekHeaderMinHeightProperty,
+            PresentationProperty);
+    }
 
     public DatePanel() => Focusable = true;
 
@@ -189,16 +206,19 @@ internal sealed class DatePanel : TemplatedControl
 
         if (Session is not { } session || PanelIndex < 0 || PanelIndex >= session.Models.Count)
         {
+            _lastPanelKind = null;
             ReleaseCells();
             return;
         }
+        var panelKindChanged = _lastPanelKind != session.Input.PanelKind;
+        _lastPanelKind = session.Input.PanelKind;
         var model = session.Models[PanelIndex];
         ConfigureGrid(_cells, model.Rows, model.Columns);
         if (_headers is not null)
         {
             _headers.IsVisible = model.ColumnHeaders.Count > 0;
             ConfigureGrid(_headers, 1, model.Columns);
-            var rowMinHeight = WeekHeaderHeight > 0 ? WeekHeaderHeight : 0d;
+            var rowMinHeight = WeekHeaderHeight > 0 ? WeekHeaderHeight : WeekHeaderMinHeight;
             if (!MathUtils.AreClose(_headers.MinHeight, rowMinHeight))
             {
                 _headers.SetCurrentValue(MinHeightProperty, rowMinHeight);
@@ -223,12 +243,11 @@ internal sealed class DatePanel : TemplatedControl
                     header.SetCurrentValue(TextBlock.TextAlignmentProperty, WeekHeaderTextAlignment);
                 }
 
-                // A positive WeekHeaderHeight sizes the row and centres the names in it; otherwise each name keeps
-                // the cell row height as its own minimum height.
-                var headerMinHeight = WeekHeaderHeight > 0 ? 0d : WeekHeaderMinHeight;
-                if (!MathUtils.AreClose(header.MinHeight, headerMinHeight))
+                // Keep the row height on _headers so each TextBlock measures to its natural text height and
+                // VerticalAlignment.Center centers the weekday labels symmetrically inside the row.
+                if (!MathUtils.AreClose(header.MinHeight, 0d))
                 {
-                    header.SetCurrentValue(MinHeightProperty, headerMinHeight);
+                    header.SetCurrentValue(MinHeightProperty, 0d);
                 }
 
                 if (header.FontWeight != WeekHeaderFontWeight)
@@ -292,6 +311,11 @@ internal sealed class DatePanel : TemplatedControl
             {
                 _cells.Children.Add(cell);
             }
+        }
+
+        if (panelKindChanged)
+        {
+            InvalidateMeasure();
         }
 
         if (layoutValuesChanged)
@@ -423,6 +447,38 @@ internal sealed class DatePanel : TemplatedControl
         {
             session.Apply(new DatePanelAction.Hover(null));
         }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var desired = base.MeasureOverride(availableSize);
+        var standardBodyHeight = GetCompactStandardBodyHeight();
+        if (standardBodyHeight > desired.Height)
+        {
+            var targetHeight = Math.Min(standardBodyHeight, availableSize.Height);
+            if (targetHeight > desired.Height)
+            {
+                return desired.WithHeight(targetHeight);
+            }
+        }
+
+        return desired;
+    }
+
+    private double GetCompactStandardBodyHeight()
+    {
+        if (Presentation != DateViewerPresentation.Compact || StandardRowHeight <= 0)
+        {
+            return 0d;
+        }
+
+        if (Session is not { } session || session.Input.PanelKind == DateViewerPanelKind.Quarter)
+        {
+            return 0d;
+        }
+
+        var effectiveWeekHeaderHeight = WeekHeaderHeight > 0 ? WeekHeaderHeight : WeekHeaderMinHeight;
+        return Padding.Top + Padding.Bottom + effectiveWeekHeaderHeight + StandardRowHeight * 6;
     }
 
     protected override Size ArrangeOverride(Size finalSize)

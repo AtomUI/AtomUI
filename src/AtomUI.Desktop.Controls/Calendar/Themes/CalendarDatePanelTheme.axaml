@@ -10,6 +10,7 @@
         <ControlTheme.BasedOn><themes:DatePanelTheme TargetType="viewer:DatePanel" /></ControlTheme.BasedOn>
         <Setter Property="Width" Value="NaN" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="StandardRowHeight" Value="0" />
         <Style Selector="^[Presentation=Compact]">
             <Setter Property="WeekHeaderMinHeight" Value="{atom:OwnerTokenResource FontHeightSM}" />
         </Style>

@@ -12,4 +12,12 @@ internal class DatePickerPresenterTheme : ControlTheme
         Left   = false,
         Right  = false,
     };
+
+    public static BorderThicknessFilterConverter TimeViewBorderThicknessFilterConverter = new()
+    {
+        Top    = false,
+        Bottom = false,
+        Left   = true,
+        Right  = false,
+    };
 }

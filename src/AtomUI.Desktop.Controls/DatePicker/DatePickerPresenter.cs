@@ -57,8 +57,6 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsButtonsPanelVisible), o => o.IsButtonsPanelVisible);
     internal static readonly DirectProperty<DatePickerPresenter, bool> IsTimeSelectionVisibleProperty =
         AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsTimeSelectionVisible), o => o.IsTimeSelectionVisible);
-    internal static readonly DirectProperty<DatePickerPresenter, double> PanelHeightProperty =
-        AvaloniaProperty.RegisterDirect<DatePickerPresenter, double>(nameof(PanelHeight), o => o.PanelHeight);
 
     public bool IsNeedConfirm { get => GetValue(IsNeedConfirmProperty); set => SetValue(IsNeedConfirmProperty, value); }
     public bool IsShowNow { get => GetValue(IsShowNowProperty); set => SetValue(IsShowNowProperty, value); }
@@ -84,7 +82,6 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         get => _isTimeSelectionVisible;
         private set => SetAndRaise(IsTimeSelectionVisibleProperty, ref _isTimeSelectionVisible, value);
     }
-    internal double PanelHeight => PickerMode == DatePickerMode.Quarter ? 86 : 301;
 
     public event EventHandler<DateSelectedEventArgs>? HoverDateTimeChanged;
     public event EventHandler<ChoosingStatusEventArgs>? ChoosingStatusChanged;
@@ -186,7 +183,10 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         if (change.Property == IsShowTimeProperty || change.Property == PickerModeProperty)
         {
             UpdateTimeVisibility();
-            RaisePropertyChanged(PanelHeightProperty, default, PanelHeight);
+        }
+        if (change.Property == PickerModeProperty)
+        {
+            _panelKind = DateViewer.TargetPanel(ToSelectionUnit(PickerMode));
         }
         if (change.Property == SelectedDateTimeProperty || change.Property == PickerDisplayDateProperty ||
             change.Property == MinDateProperty || change.Property == MaxDateProperty ||

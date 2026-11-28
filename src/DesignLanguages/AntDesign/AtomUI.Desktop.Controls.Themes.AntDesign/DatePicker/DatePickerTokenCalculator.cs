@@ -18,7 +18,7 @@ public static class DatePickerTokenCalculator
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractDatePickerToken token)
     {
         TimeViewTokenCalculator.Calculate(in context, global, token);
-        token.HeaderMargin = new Thickness(0, 0, 0, 3);
+        token.HeaderMargin = default;
         token.PanelContentPadding = global.PaddingSM;
         token.ButtonsPanelMargin = new Thickness(0, global.UniformlyMarginXS, 0, 0);
     }

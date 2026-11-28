@@ -3,6 +3,7 @@ using AtomUI.Controls;
 using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -163,6 +164,9 @@ internal partial class TimeView : TemplatedControl
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty
         = MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TimeView>();
+
+    internal static readonly StyledProperty<bool> FitToContainerHeightProperty =
+        AvaloniaProperty.Register<TimeView, bool>(nameof(FitToContainerHeight));
     
     internal static readonly DirectProperty<TimeView, string?> AmTextProperty =
         AvaloniaProperty.RegisterDirect<TimeView, string?>(nameof(AmText),
@@ -292,6 +296,12 @@ internal partial class TimeView : TemplatedControl
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
+
+    internal bool FitToContainerHeight
+    {
+        get => GetValue(FitToContainerHeightProperty);
+        set => SetValue(FitToContainerHeightProperty, value);
+    }
     
     private string? _amText;
 
@@ -324,9 +334,11 @@ internal partial class TimeView : TemplatedControl
     private IDisposable? _pointerPositionDisposable;
     private TimeSpan? _pendingDisplayTime;
     private bool _isSyncingPanelValue;
+    private bool _isFittingContainerHeight;
 
     static TimeView()
     {
+        AffectsMeasure<TimeView>(FitToContainerHeightProperty);
         KeyboardNavigation.TabNavigationProperty
                           .OverrideDefaultValue<TimeView>(KeyboardNavigationMode.Cycle);
     }
@@ -608,7 +620,9 @@ internal partial class TimeView : TemplatedControl
         }
 
         if (change.Property == ItemHeightProperty ||
-            change.Property == SelectorRowCountProperty)
+            change.Property == SelectorRowCountProperty ||
+            change.Property == FitToContainerHeightProperty ||
+            change.Property == HeightProperty)
         {
             SetupPickerSelectorContainerHeight();
         }
@@ -797,13 +811,32 @@ internal partial class TimeView : TemplatedControl
         SyncTimeValueToPanel(displayTime);
     }
 
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        UpdatePickerSelectorContainerHeight(availableSize.Height);
+        return base.MeasureOverride(availableSize);
+    }
+
     private void SetupPickerSelectorContainerHeight()
+    {
+        UpdatePickerSelectorContainerHeight(_isFittingContainerHeight ? 0d : double.PositiveInfinity);
+    }
+
+    private void UpdatePickerSelectorContainerHeight(double availableHeight)
     {
         if (_pickerSelectorContainer is null)
         {
             return;
         }
 
-        _pickerSelectorContainer.Height = ItemHeight * SelectorRowCount;
+        var shouldFitContainer = (FitToContainerHeight || !double.IsNaN(Height)) &&
+                                 !double.IsInfinity(availableHeight);
+        _isFittingContainerHeight = shouldFitContainer;
+        var targetHeight = shouldFitContainer ? double.NaN : ItemHeight * SelectorRowCount;
+        if (!(double.IsNaN(_pickerSelectorContainer.Height) && double.IsNaN(targetHeight)) &&
+            !MathUtils.AreClose(_pickerSelectorContainer.Height, targetHeight))
+        {
+            _pickerSelectorContainer.Height = targetHeight;
+        }
     }
 }

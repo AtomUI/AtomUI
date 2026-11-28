@@ -272,4 +272,7 @@
     <Style Selector="^[Presentation=Compact] /template/ Grid#PART_Layout">
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <Style Selector="^[Presentation=Compact] /template/ Border#PART_RangeMiddle, ^[Presentation=Compact] /template/ Border#PART_RangeStart, ^[Presentation=Compact] /template/ Border#PART_RangeEnd, ^[Presentation=Compact] /template/ Border#PART_WeekSelection">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
 </ControlTheme>

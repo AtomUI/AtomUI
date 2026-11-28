@@ -8,6 +8,7 @@
     <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
     <Setter Property="WeekHeaderTextAlignment" Value="Center" />
     <Setter Property="WeekHeaderMinHeight" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.CellRowHeight)}" />
+    <Setter Property="StandardRowHeight" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.CellRowHeight)}" />
     <Setter Property="WeekHeaderPadding" Value="0" />
     <Setter Property="Template">
         <ControlTemplate TargetType="viewer:DatePanel">

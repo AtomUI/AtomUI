@@ -30,6 +30,7 @@
                                     VerticalAlignment="Center">
                             <atom:ColorBlock Name="PART_ColorIndicator"
                                              Classes.semantic-body="True"
+                                             VerticalAlignment="Center"
                                              SizeType="{TemplateBinding SizeType}"
                                              Size="{TemplateBinding ColorBlockSize}"
                                              Background="{TemplateBinding ColorBlockBackground}" />

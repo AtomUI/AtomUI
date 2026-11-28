@@ -212,7 +212,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     /// <summary>
     /// The motion that plays when the popup opens. The value is forwarded to the popup. Without an explicit
-    /// value the theme supplies <c>PopupMotionDefaults.PopoverOpen</c>.
+    /// value the theme resolves the <c>PopoverOpen</c> motion slot from the active design language.
     /// </summary>
     public AbstractMotion? OpenMotion
     {
@@ -222,7 +222,7 @@ public abstract class AbstractColorPicker : AvaloniaButton,
 
     /// <summary>
     /// The motion that plays when the popup closes. The value is forwarded to the popup. Without an explicit
-    /// value the theme supplies <c>PopupMotionDefaults.PopoverClose</c>.
+    /// value the theme resolves the <c>PopoverClose</c> motion slot from the active design language.
     /// </summary>
     public AbstractMotion? CloseMotion
     {

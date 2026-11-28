@@ -49,7 +49,7 @@
             <Setter Property="SuccessStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
         </Style>
 
-        <Style Selector="^[IsCompleted=True], ^[IsIndeterminate=True]">
+        <Style Selector="^[IsCompleted=True], ^[IsIndeterminate=True], ^[Status=Success], ^[Status=Exception]">
             <Style Selector="^ /template/ LayoutTransformControl#PART_LayoutTransformControl">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
@@ -100,13 +100,6 @@
             <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
-
-            <Style Selector="^[IsCompleted=True]">
-                <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-                <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                    <Setter Property="IsVisible" Value="False" />
-                </Style>
-            </Style>
         </Style>
 
         <Style Selector="^[Status=Success]">
@@ -118,13 +111,6 @@
 
             <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                 <Setter Property="IsVisible" Value="True" />
-            </Style>
-
-            <Style Selector="^[IsCompleted=True]">
-                <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-                <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                    <Setter Property="IsVisible" Value="False" />
-                </Style>
             </Style>
         </Style>
 

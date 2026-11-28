@@ -327,7 +327,7 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// <summary>
     /// Calculates the size of the progress info area from the current state: the desired size of the custom info
     /// content presenter when custom content is set and the template provides the presenter, a square of
-    /// <see cref="LineInfoIconSize" /> when the status is exception or the bar has reached 100 percent,
+    /// <see cref="LineInfoIconSize" /> when the status is exception or success or the bar has reached 100 percent,
     /// and otherwise the size of the percentage text. The result is empty when no progress info is presented.
     /// </summary>
     /// <param name="fontSize">
@@ -342,7 +342,9 @@ public abstract class AbstractLineProgress : AbstractProgressBar
                 return contentSize;
             }
 
-            if (Status == ProgressStatus.Exception || MathUtils.AreClose(Percentage, 100))
+            if (Status == ProgressStatus.Exception ||
+                Status == ProgressStatus.Success ||
+                MathUtils.AreClose(Percentage, 100))
             {
                 // Only the status icon is shown in this state, not the percentage text.
                 var iconSize = LineInfoIconSize;
@@ -422,7 +424,8 @@ public abstract class AbstractLineProgress : AbstractProgressBar
                      change.Property == LineExtraInfoMarginProperty ||
                      change.Property == FontSizeProperty ||
                      (change.Property == StatusProperty && IsProgressInfoPresented &&
-                      (Status == ProgressStatus.Exception || change.GetOldValue<ProgressStatus>() == ProgressStatus.Exception)))
+                      (Status is ProgressStatus.Exception or ProgressStatus.Success ||
+                       change.GetOldValue<ProgressStatus>() is ProgressStatus.Exception or ProgressStatus.Success)))
             {
                 NotifyLineMetricsChanged();
             }
@@ -437,9 +440,9 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// <remarks>
     /// The base class calls it only while the control is attached to a visual tree: when the info icon size, the
     /// bar padding, the info margin or the font size changes, when the status switches to or from
-    /// <see cref="ProgressStatus.Exception" /> while progress info is presented, when a change of the line-size
-    /// Token set changed the preset font sizes, and on attachment to a visual tree whose template supplies the
-    /// progress visuals. Derived overrides must call the base member.
+    /// <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" /> while progress info is
+    /// presented, when a change of the line-size Token set changed the preset font sizes, and on attachment to a
+    /// visual tree whose template supplies the progress visuals. Derived overrides must call the base member.
     /// </remarks>
     private protected virtual void NotifyLineMetricsChanged()
     {

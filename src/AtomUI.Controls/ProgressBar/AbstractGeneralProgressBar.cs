@@ -626,9 +626,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     /// </param>
     /// <remarks>
     /// Custom content uses its measured size. Otherwise, info outside the bar needs only the status icon when
-    /// the status is <see cref="ProgressStatus.Exception" /> or the percentage is 100, and takes the icon size
-    /// in both directions; all other info takes the size of the formatted percentage text. For info inside a
-    /// vertical bar the width and the height of the text size are swapped.
+    /// the status is <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" /> or the
+    /// percentage is 100, and takes the icon size in both directions; all other info takes the size of the
+    /// formatted percentage text. For info inside a vertical bar the width and the height of the text size are
+    /// swapped.
     /// </remarks>
     protected override Size CalculateExtraInfoSize(double fontSize)
     {
@@ -639,7 +640,9 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
                 return contentSize;
             }
 
-            if ((Status == ProgressStatus.Exception || MathUtils.AreClose(Percentage, 100)) &&
+            if ((Status == ProgressStatus.Exception ||
+                 Status == ProgressStatus.Success ||
+                 MathUtils.AreClose(Percentage, 100)) &&
                 !PercentPosition.IsInner)
             {
                 // Only the status icon is shown, so the info area is a square of the icon size.

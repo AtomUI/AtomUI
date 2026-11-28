@@ -221,7 +221,7 @@ public abstract class AbstractProgressBar : RangeBase,
     /// Status the progress bar presents, <see cref="ProgressStatus.Normal" /> by default. The theme derives the
     /// indicator color and the status icon from it. <see cref="ProgressStatus.Exception" /> shows the error color
     /// and the exception icon in place of the percentage text, while <see cref="ProgressStatus.Success" /> shows the
-    /// success color. Normal and Active keep the default color.
+    /// success color and the success icon in place of the percentage text. Normal and Active keep the default color.
     /// </summary>
     public ProgressStatus Status
     {
@@ -803,14 +803,14 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <see cref="IsProgressInfoVisible" /> or <see cref="Status" /> changes, when
     /// <see cref="ProgressInfoContent" /> is cleared and after the template has been applied. While the progress
     /// info is visible it writes the formatted percentage into <see cref="PercentageLabel" />, unless
-    /// <see cref="Status" /> is <see cref="ProgressStatus.Exception" />, and then calls
-    /// <see cref="NotifyHandleExtraInfoVisibility" />. Derived overrides must call the base member.
+    /// <see cref="Status" /> is <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" />,
+    /// and then calls <see cref="NotifyHandleExtraInfoVisibility" />. Derived overrides must call the base member.
     /// </summary>
     protected virtual void NotifyUpdateProgress()
     {
         if (IsProgressInfoVisible && PercentageLabel != null)
         {
-            if (Status != ProgressStatus.Exception)
+            if (Status != ProgressStatus.Exception && Status != ProgressStatus.Success)
             {
                 PercentageLabel.Content = string.Format(ProgressTextFormat, _percentage);
             }
@@ -945,7 +945,7 @@ public abstract class AbstractProgressBar : RangeBase,
         {
             EffectiveSizeType = change.GetNewValue<SizeType>();
         }
-        else if (change.Property == ValueProperty)
+        else if (change.Property == ValueProperty || change.Property == MaximumProperty)
         {
             IsCompleted = MathUtils.AreClose(Value, Maximum);
             UpdatePseudoClasses();

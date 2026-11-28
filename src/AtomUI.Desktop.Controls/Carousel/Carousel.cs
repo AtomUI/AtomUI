@@ -119,9 +119,10 @@ public class Carousel : AbstractCarousel
     /// <summary>
     /// Gets or sets whether the carousel advances to the next page by itself. The value is shared with
     /// <see cref="AbstractCarousel.IsAutoPlay" />. The default is <see langword="false" />.
-    /// Autoplay runs only while the control is attached, enabled and visible, <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />, there are at least two pages and nothing pauses it. In this class a tracked swipe
-    /// and a minimized host window keep it from running until the swipe ends or the window is restored.
+    /// Autoplay runs while the control is attached, enabled, visible, and active in the foreground, there are at
+    /// least two pages and nothing pauses it, independently of <see cref="IsMotionEnabled" />.
+    /// In this class a tracked swipe and a minimized host window keep it from running until the swipe ends or the
+    /// window is restored.
     /// </summary>
     public new bool IsAutoPlay
     {
@@ -239,12 +240,12 @@ public class Carousel : AbstractCarousel
     }
     
     /// <summary>
-    /// Gets or sets whether motion runs on the carousel. The value is shared with
+    /// Gets or sets whether transition animations run on the carousel. The value is shared with
     /// <see cref="AbstractCarousel.IsMotionEnabled" />.
     /// The theme sets it from the <c>EnableMotion</c> token of the carousel tokens and forwards it to the pagination
     /// indicator. A value set on the carousel overrides the token; clearing it returns to the token.
-    /// While <see langword="false" />, autoplay does not run even if <see cref="IsAutoPlay" /> is
-    /// <see langword="true" />.
+    /// While <see langword="false" />, page changes switch immediately without slide or fade transitions while
+    /// <see cref="IsAutoPlay" /> continues advancing on schedule.
     /// </summary>
     public new bool IsMotionEnabled
     {
@@ -643,6 +644,12 @@ public class Carousel : AbstractCarousel
         else if (change.Property == TransitionEffectProperty)
         {
             BuildEffectivePageTransition(true);
+        }
+        else if (change.Property == PageTransitionDurationProperty ||
+                 change.Property == PageInEasingProperty ||
+                 change.Property == PageOutEasingProperty)
+        {
+            ConfigureEffectivePageTransition();
         }
 
         if (change.Property == PaginationPositionProperty)

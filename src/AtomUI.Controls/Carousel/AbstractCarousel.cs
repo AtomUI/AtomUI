@@ -72,9 +72,9 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
     /// <summary>
     /// Gets or sets whether the carousel advances to the next page by itself. Each tick shows the next page for
     /// the same interval, wrapping around when <see cref="CanLoop" /> is true.
-    /// Autoplay runs only while the control is attached, enabled and visible, <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />, there are at least two pages and nothing pauses it. It starts and stops by itself
-    /// when any of these conditions changes.
+    /// Autoplay runs while the control is attached, enabled, visible, and active in the foreground, there are at
+    /// least two pages and nothing pauses it. It starts and stops by itself when any of these conditions changes,
+    /// independently of <see cref="IsMotionEnabled" />.
     /// </summary>
     public bool IsAutoPlay
     {
@@ -105,11 +105,11 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
     }
 
     /// <summary>
-    /// Gets or sets whether motion runs on the carousel. The theme sets it from the <c>EnableMotion</c> token of
-    /// the carousel tokens and forwards it to the pagination. A value set on the carousel overrides the token
-    /// value; clearing it returns to the token.
-    /// While <see langword="false" />, autoplay does not run even if <see cref="IsAutoPlay" /> is
-    /// <see langword="true" />.
+    /// Gets or sets whether transition animations run on the carousel. The theme sets it from the
+    /// <c>EnableMotion</c> token of the carousel tokens and forwards it to the pagination. A value set on the
+    /// carousel overrides the token value; clearing it returns to the token.
+    /// While <see langword="false" />, page changes switch immediately without slide or fade transitions while
+    /// <see cref="IsAutoPlay" /> continues advancing on schedule.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -321,8 +321,8 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
     /// <summary>
     /// Calls the base member and then keeps autoplay in step with the change. A change of the selected index
     /// restarts the autoplay timer and calls <see cref="OnPageChanged" />. A change of <see cref="IsAutoPlay" />
-    /// configures autoplay anew. A change of <see cref="AutoPlaySpeed" />, <see cref="IsMotionEnabled" />, the
-    /// item count or the enabled state updates the timer.
+    /// configures autoplay anew. A change of <see cref="AutoPlaySpeed" />, the item count or the enabled state
+    /// updates the timer.
     /// A derived override calls the base member, otherwise autoplay stops following these changes.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -348,11 +348,6 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         {
             ConfigureAutoPlay();
         }
-        else if (change.Property == IsMotionEnabledProperty && _motionGate is { } gate)
-        {
-            gate.IsMotionEnabled = IsMotionEnabled;
-            UpdateAutoPlayTimer();
-        }
         else if (change.Property == AutoPlaySpeedProperty || change.Property == ItemCountProperty ||
                  change.Property == IsEffectivelyEnabledProperty)
         {
@@ -370,7 +365,9 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
 
         if (_motionGate is null)
         {
-            _motionGate = new MotionGate(this, _ => UpdateAutoPlayTimer()) { IsMotionEnabled = IsMotionEnabled };
+            // Autoplay is a functional paging timer; its gate tracks attachment, visibility, and MotionActivity
+            // rather than global EnableMotion (which only suppresses page transitions).
+            _motionGate = new MotionGate(this, _ => UpdateAutoPlayTimer());
         }
         UpdateAutoPlayTimer();
     }
@@ -392,7 +389,7 @@ public abstract class AbstractCarousel : SelectingItemsControl, IMotionAwareCont
         }
     }
 
-    private bool CanAutoPlay => _motionGate?.ShouldRun == true && IsAutoPlay && IsMotionEnabled &&
+    private bool CanAutoPlay => _motionGate?.ShouldRun == true && IsAutoPlay &&
         IsEffectivelyEnabled && IsEffectivelyVisible && _isAutoPlayHostAvailable && !_isInteractionPaused &&
         AutoPlaySpeed > TimeSpan.Zero && ItemCount > 1;
 

@@ -52,12 +52,6 @@ public class SwitchKnob : TemplatedControl
         AvaloniaProperty.Register<SwitchKnob, double>(nameof(KnobWidthExtension));
 
     /// <summary>
-    /// Identifies the <see cref="IsMotionEnabled" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SwitchKnob>();
-
-    /// <summary>
     /// Indicates whether the owning switch is currently checked, controlling loading indicator coloring.
     /// </summary>
     public bool IsCheckedState
@@ -103,16 +97,6 @@ public class SwitchKnob : TemplatedControl
     {
         get => GetValue(KnobWidthExtensionProperty);
         set => SetValue(KnobWidthExtensionProperty, value);
-    }
-
-    /// <summary>
-    /// Whether the knob rotates the loading arc while it is loading; <see langword="true" /> by default. The
-    /// switch template forwards the motion state of the switch to the knob.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
     }
 
     #endregion
@@ -221,7 +205,6 @@ public class SwitchKnob : TemplatedControl
             BackgroundProperty, RotationProperty, KnobSizeProperty, KnobWidthExtensionProperty,
             KnobCornerRadiusProperty, LoadIndicatorBrushProperty, LoadIndicatorThicknessProperty);
         AffectsMeasure<SwitchKnob>(KnobSizeProperty);
-        IsMotionEnabledProperty.OverrideDefaultValue<SwitchKnob>(true);
     }
     
     public SwitchKnob()
@@ -294,14 +277,6 @@ public class SwitchKnob : TemplatedControl
         else if (change.Property == LoadingAnimationDurationProperty && _loadingMotionGate?.ShouldRun == true)
         {
             StartLoadingAnimation();
-        }
-        else if (change.Property == IsMotionEnabledProperty && _loadingMotionGate is { } gate)
-        {
-            gate.IsMotionEnabled = IsMotionEnabled;
-            if (!IsMotionEnabled)
-            {
-                StopLoadingAnimation();
-            }
         }
         else if (change.Property == KnobBoxShadowProperty)
         {
@@ -416,8 +391,8 @@ public class SwitchKnob : TemplatedControl
 
     private void AttachLoadingGate()
     {
-        _loadingMotionGate ??= new MotionGate(this, HandleLoadingGateChanged) { IsMotionEnabled = IsMotionEnabled };
-        if (_loadingMotionGate.ShouldRun && IsMotionEnabled)
+        _loadingMotionGate ??= new MotionGate(this, HandleLoadingGateChanged);
+        if (_loadingMotionGate.ShouldRun)
         {
             StartLoadingAnimation();
         }
@@ -432,7 +407,7 @@ public class SwitchKnob : TemplatedControl
 
     private void HandleLoadingGateChanged(bool animate)
     {
-        if (animate && _loadingMotionGate is not null && _isLoading && IsMotionEnabled)
+        if (animate && _loadingMotionGate is not null && _isLoading)
         {
             StartLoadingAnimation();
         }
@@ -452,7 +427,7 @@ public class SwitchKnob : TemplatedControl
     private void StartLoadingAnimation()
     {
         StopLoadingAnimation();
-        if (!_isLoading || !IsMotionEnabled || !this.IsAttachedToVisualTree() || LoadingAnimationDuration <= TimeSpan.Zero)
+        if (!_isLoading || _loadingMotionGate?.ShouldRun != true || !this.IsAttachedToVisualTree() || LoadingAnimationDuration <= TimeSpan.Zero)
         {
             return;
         }

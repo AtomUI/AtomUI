@@ -299,7 +299,8 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     /// <remarks>
     /// While loading, an arc rotates on the knob, the switch ignores pointer input and the theme dims it.
-    /// The arc rotates only while <see cref="IsMotionEnabled" /> is <see langword="true" />.
+    /// The loading arc stays active even when UI transitions are disabled via <see cref="IsMotionEnabled" />, and
+    /// suspends automatically when hidden or when the application enters the background.
     /// </remarks>
     public bool IsLoading
     {
@@ -312,7 +313,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     /// <remarks>
     /// While <see langword="true" />, the theme animates the knob position, the content slide, the groove
-    /// background and the opacity, and the click wave and the loading arc are allowed to play.
+    /// background and the opacity, and the click wave is allowed to play.
     /// The theme sets the value from the <c>EnableMotion</c> token.
     /// </remarks>
     public bool IsMotionEnabled

@@ -30,7 +30,6 @@
                     <atom:SwitchKnob Name="PART_SwitchKnob"
                                      atom:TransitionInitialization.Mode="Owner"
                                      Classes.semantic-indicator="True"
-                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                      KnobWidthExtension="{TemplateBinding KnobWidthExtension}"
                                      KnobCornerRadius="{TemplateBinding HandleCornerRadius}"
                                      RenderTransform="{TemplateBinding KnobRenderTransform}"

@@ -21,15 +21,39 @@ function Assert-AtomUIPackageBuildContract {
     $project = $definition[0].ProjectPath
     $projectName = [IO.Path]::GetFileNameWithoutExtension($project)
     $expectedPath = Join-Path $repositoryRoot ".artifacts/$projectName/obj/$BuildType/$($Package.PackageId).$Version.nuspec"
+    $explicitContractPath = Join-Path $repositoryRoot ".artifacts/$projectName/obj/$BuildType/$($Package.PackageId).$Version.explicit-nuspec.contract"
     $basePath = [IO.Path]::GetDirectoryName($project)
     if (Test-Path -LiteralPath $expectedPath -PathType Leaf) {
         [xml]$expected = Get-Content -LiteralPath $expectedPath -Raw
     }
+    elseif (Test-Path -LiteralPath $explicitContractPath -PathType Leaf) {
+        $contract = @{}
+        foreach ($line in (Get-Content -LiteralPath $explicitContractPath)) {
+            $separator = $line.IndexOf('=')
+            if ($separator -gt 0) {
+                $contract[$line.Substring(0, $separator)] = $line.Substring($separator + 1)
+            }
+        }
+        if ([string]::IsNullOrWhiteSpace($contract['NuspecFile'])) {
+            throw "Explicit pack contract '$explicitContractPath' is missing NuspecFile."
+        }
+        $expectedPath = [IO.Path]::GetFullPath($contract['NuspecFile'])
+        $basePath = if (-not [string]::IsNullOrWhiteSpace($contract['NuspecBasePath'])) {
+            [IO.Path]::GetFullPath($contract['NuspecBasePath'])
+        }
+        else {
+            [IO.Path]::GetDirectoryName($project)
+        }
+        [xml]$expected = (Get-Content -LiteralPath $expectedPath -Raw).Replace('$version$', $Version)
+    }
     else {
-        # Explicit nuspec projects (the aggregate language package) have no generated nuspec.
-        # Ask MSBuild for its evaluated source/base instead of keeping a second package list here.
-        $evaluation = & dotnet msbuild $project "-p:Configuration=$BuildType" '-getProperty:NuspecFile,NuspecBasePath'
-        if ($LASTEXITCODE -ne 0) { throw "Cannot read evaluated pack contract for $project." }
+        # Fallback for explicit-nuspec projects packed before the sidecar contract existed:
+        # ask MSBuild for its evaluated source/base with deterministic single-node flags.
+        $evaluation = & dotnet msbuild $project "-p:Configuration=$BuildType" "-p:AtomUIVersion=$Version" '-m:1' '/nr:false' '-nologo' '-getProperty:NuspecFile,NuspecBasePath' 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $detail = ($evaluation | Out-String).Trim()
+            throw "Cannot read evaluated pack contract for $project.`n$detail"
+        }
         $properties = ($evaluation -join "`n" | ConvertFrom-Json).Properties
         if ([string]::IsNullOrWhiteSpace($properties.NuspecFile)) {
             throw "Missing generated pack contract '$expectedPath'. Build/pack the project before verification."

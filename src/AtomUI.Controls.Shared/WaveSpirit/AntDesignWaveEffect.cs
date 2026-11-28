@@ -1,4 +1,5 @@
 using AtomUI.Animations;
+using AtomUI.Controls.Utils;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Animation.Easings;
@@ -123,11 +124,11 @@ internal sealed class AntDesignWaveEffect(bool quick) : InteractionEffect
                 return;
             }
             var bounds = new Rect(Bounds.Size);
-            var outer = new CornerRadius(_radius.TopLeft + spread, _radius.TopRight + spread,
-                                         _radius.BottomRight + spread, _radius.BottomLeft + spread);
+            var inner = RoundRectGeometryBuilder.BuildOuterRoundedRect(bounds, _radius, default);
+            var outer = BoxShadowRenderHelper.Inflate(inner, spread);
             context.DrawGeometry(_brush, null, new CombinedGeometry(GeometryCombineMode.Exclude,
-                InteractionEffectAdorner.CreateOutline(bounds.Inflate(spread), outer),
-                InteractionEffectAdorner.CreateOutline(bounds, _radius)));
+                BoxShadowRenderHelper.CreateGeometry(outer),
+                BoxShadowRenderHelper.CreateGeometry(inner)));
         }
     }
 }

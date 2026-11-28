@@ -259,6 +259,9 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
             ? CornerRadiusUtils.ClampToSize(CornerRadius, Bounds.Width, Bounds.Height)
             : new CornerRadius(Math.Min(Bounds.Width, Bounds.Height) / 2);
 
+    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness =>
+        IsSet(CornerRadiusProperty) ? BorderThickness : default;
+
     /// <summary>
     /// Paints the radio ring and, when checked, its inner dot. Explicit <c>CornerRadius</c> values are clamped
     /// to half the rendered bounds so pill-sized radii stay symmetric.

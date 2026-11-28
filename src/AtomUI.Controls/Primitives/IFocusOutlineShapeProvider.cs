@@ -9,4 +9,11 @@ namespace AtomUI.Controls.Primitives;
 internal interface IFocusOutlineShapeProvider
 {
     CornerRadius FocusOutlineCornerRadius { get; }
+
+    /// <summary>
+    /// The border thickness rendered around <see cref="FocusOutlineCornerRadius" /> when that radius follows
+    /// WinUI/Avalonia stroke-center semantics, so the focus outline can derive the true outer corner radius.
+    /// Returns <see langword="default" /> when <see cref="FocusOutlineCornerRadius" /> is already an outer radius.
+    /// </summary>
+    Thickness FocusOutlineBorderThickness => default;
 }

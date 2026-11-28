@@ -1,5 +1,7 @@
+using AtomUI.Media;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace AtomUI.Controls.Utils;
@@ -44,12 +46,15 @@ internal class RoundRectGeometryBuilder
         radiusX = radiusX > 0 ? radiusX : -radiusX;
         radiusY = radiusY > 0 ? radiusY : -radiusY;
 
-        context.ArcTo(
-            keypoints.RightTop,
-            new Size(radiusX, radiusY),
-            0.0,
-            false,
-            SweepDirection.Clockwise);
+        if (radiusX != 0 || radiusY != 0)
+        {
+            context.ArcTo(
+                keypoints.RightTop,
+                new Size(radiusX, radiusY),
+                0.0,
+                false,
+                SweepDirection.Clockwise);
+        }
 
         // Right
         context.LineTo(keypoints.RightBottom);
@@ -442,6 +447,94 @@ internal class RoundRectGeometryBuilder
 
         return keypoints;
     }
+
+    /// <summary>
+    /// Scales <paramref name="cornerRadius" /> with CSS uniform scaling against the stroke-center box of
+    /// <paramref name="outerSize" /> inset by half of <paramref name="borderThickness" />. Scaling on the
+    /// stroke-center box keeps oversized capsule and pill radii circular on outer, center, and inner edges alike.
+    /// </summary>
+    public static CornerRadius ScaleCornerRadiusToStrokeCenter(
+        CornerRadius cornerRadius,
+        Size outerSize,
+        Thickness borderThickness)
+    {
+        if (outerSize.Width <= 0 || outerSize.Height <= 0)
+        {
+            return default;
+        }
+
+        var centerWidth  = outerSize.Width - (borderThickness.Left + borderThickness.Right) * 0.5;
+        var centerHeight = outerSize.Height - (borderThickness.Top + borderThickness.Bottom) * 0.5;
+        if (centerWidth > 0 && centerHeight > 0)
+        {
+            return CornerRadiusUtils.ScaleToSize(cornerRadius, centerWidth, centerHeight);
+        }
+
+        return CornerRadiusUtils.ScaleToSize(cornerRadius, outerSize.Width, outerSize.Height);
+    }
+
+    /// <summary>
+    /// Converts a stroke-center <see cref="CornerRadius" /> and <see cref="Thickness" /> into the outer
+    /// <see cref="RoundedRect" /> rendered along <paramref name="outerBounds" />. Scaling on the stroke-center
+    /// box first preserves true semicircles on bordered capsules and pills while keeping zero-radius corners square.
+    /// </summary>
+    public static RoundedRect BuildOuterRoundedRect(
+        Rect outerBounds,
+        CornerRadius cornerRadius,
+        Thickness borderThickness)
+    {
+        if (outerBounds.Width <= 0 || outerBounds.Height <= 0)
+        {
+            return new RoundedRect(outerBounds);
+        }
+
+        var halfLeft   = borderThickness.Left * 0.5;
+        var halfTop    = borderThickness.Top * 0.5;
+        var halfRight  = borderThickness.Right * 0.5;
+        var halfBottom = borderThickness.Bottom * 0.5;
+
+        var scaled = ScaleCornerRadiusToStrokeCenter(cornerRadius, outerBounds.Size, borderThickness);
+
+        var topLeft     = OuterCorner(scaled.TopLeft, halfLeft, halfTop);
+        var topRight    = OuterCorner(scaled.TopRight, halfRight, halfTop);
+        var bottomRight = OuterCorner(scaled.BottomRight, halfRight, halfBottom);
+        var bottomLeft  = OuterCorner(scaled.BottomLeft, halfLeft, halfBottom);
+
+        var factor = 1.0;
+        var topSum = topLeft.X + topRight.X;
+        if (topSum > outerBounds.Width)
+        {
+            factor = Math.Min(factor, outerBounds.Width / topSum);
+        }
+        var bottomSum = bottomLeft.X + bottomRight.X;
+        if (bottomSum > outerBounds.Width)
+        {
+            factor = Math.Min(factor, outerBounds.Width / bottomSum);
+        }
+        var leftSum = topLeft.Y + bottomLeft.Y;
+        if (leftSum > outerBounds.Height)
+        {
+            factor = Math.Min(factor, outerBounds.Height / leftSum);
+        }
+        var rightSum = topRight.Y + bottomRight.Y;
+        if (rightSum > outerBounds.Height)
+        {
+            factor = Math.Min(factor, outerBounds.Height / rightSum);
+        }
+
+        if (factor < 1.0)
+        {
+            topLeft     *= factor;
+            topRight    *= factor;
+            bottomRight *= factor;
+            bottomLeft  *= factor;
+        }
+
+        return new RoundedRect(outerBounds, topLeft, topRight, bottomRight, bottomLeft);
+    }
+
+    private static Vector OuterCorner(double radius, double halfHorizontal, double halfVertical) =>
+        radius > 0 ? new Vector(radius + halfHorizontal, radius + halfVertical) : default;
 
     /// <summary>
     /// Represents the keypoints of a rounded rectangle.

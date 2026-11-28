@@ -1,5 +1,6 @@
 using System.Globalization;
 using AtomUI.Controls.Primitives;
+using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using AtomUI.Utils;
@@ -7,6 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
@@ -46,8 +48,10 @@ internal sealed class FocusOutlineAdorner : Control
     public static void SetIsInset(Visual element, bool value) => element.SetValue(IsInsetProperty, value);
 
     private Pen? _pen;
+    private Pen? _overlapPen;
     private Pen? _borderPen;
     private CornerRadius _renderedCornerRadius;
+    private Thickness _renderedBorderThickness;
     private OwnerTokenSet? _outlineTokens;
     private OwnerTokenSet? _adornerOverrides;
     private StyledElement? _outlineTokenSource;
@@ -96,6 +100,7 @@ internal sealed class FocusOutlineAdorner : Control
         _outlineTokenSource = null;
         _outline = default;
         _pen = null;
+        _overlapPen = null;
         _borderPen = null;
         base.OnDetachedFromVisualTree(e);
         UnsubscribeShapeSources();
@@ -283,13 +288,16 @@ internal sealed class FocusOutlineAdorner : Control
         }
 
         // The pen is centered on the path, so the path runs half a stroke further out than the offset.
-        var thickness    = pen?.Thickness ?? 0;
-        var offset       = GetIsInset(adorned) ? -thickness : OutlineOffset;
-        var inflate      = offset + thickness / 2;
-        var cornerRadius = ResolveCornerRadius(adorned);
-        var elementRect  = new Rect(Bounds.Size);
-        var rect         = elementRect.Inflate(inflate);
-        _renderedCornerRadius = cornerRadius;
+        var thickness = pen?.Thickness ?? 0;
+        var isInset   = GetIsInset(adorned);
+        var offset    = isInset ? -thickness : OutlineOffset;
+        var inflate   = offset + thickness / 2;
+        var (cornerRadius, borderThickness) = ResolveShapeMetrics(adorned);
+        var elementRect = new Rect(Bounds.Size);
+        var outerShape  = RoundRectGeometryBuilder.BuildOuterRoundedRect(elementRect, cornerRadius, borderThickness);
+        var rect        = elementRect.Inflate(inflate);
+        _renderedCornerRadius    = cornerRadius;
+        _renderedBorderThickness = borderThickness;
         var clip = CalculateAncestorClip(adorned, elementRect, rect.Inflate(thickness / 2));
         if (clip is { Width: <= 0 } or { Height: <= 0 })
         {
@@ -299,13 +307,27 @@ internal sealed class FocusOutlineAdorner : Control
         using var clipState = clip is { } clipRect ? context.PushClip(clipRect) : default(DrawingContext.PushedState?);
         if (pen is not null)
         {
-            DrawStroke(context, pen, rect, cornerRadius, inflate);
+            // When the outer ring sits flush against an opaque border stroke drawn right after it, tuck the ring's
+            // inner edge half a border stroke underneath so Skia does not produce a Porter-Duff AA seam at corners.
+            if (!isInset &&
+                MathUtils.AreClose(offset, 0.0) &&
+                borderPen is not null &&
+                IsOpaqueBrush(borderPen.Brush))
+            {
+                var overlap = Math.Min(0.5, borderPen.Thickness * 0.5);
+                var overlapPen = GetPen(ref _overlapPen, pen.Brush, thickness + overlap)!;
+                DrawStroke(context, overlapPen, outerShape, (thickness - overlap) * 0.5);
+            }
+            else
+            {
+                DrawStroke(context, pen, outerShape, inflate);
+            }
         }
 
         if (borderPen is not null)
         {
             var inset = -borderPen.Thickness / 2;
-            DrawStroke(context, borderPen, elementRect.Inflate(inset), cornerRadius, inset);
+            DrawStroke(context, borderPen, outerShape, inset);
         }
     }
 
@@ -324,19 +346,15 @@ internal sealed class FocusOutlineAdorner : Control
         return cache;
     }
 
-    private static void DrawStroke(DrawingContext context, Pen pen, Rect rect, CornerRadius cornerRadius, double inflate)
+    private static void DrawStroke(DrawingContext context, Pen pen, RoundedRect outerShape, double inflate)
     {
-        if (rect.Width <= 0 || rect.Height <= 0)
+        var strokeShape = BoxShadowRenderHelper.Inflate(outerShape, inflate);
+        if (strokeShape.Rect.Width <= 0 || strokeShape.Rect.Height <= 0)
         {
             return;
         }
 
-        var maxRadius = Math.Min(rect.Width, rect.Height) / 2;
-        context.DrawRectangle(null, pen, new RoundedRect(rect,
-            Grow(cornerRadius.TopLeft, inflate, maxRadius),
-            Grow(cornerRadius.TopRight, inflate, maxRadius),
-            Grow(cornerRadius.BottomRight, inflate, maxRadius),
-            Grow(cornerRadius.BottomLeft, inflate, maxRadius)));
+        context.DrawRectangle(null, pen, strokeShape);
     }
 
     // The clips of the adorned element's ancestors in its own coordinates (what AdornerLayer clipping applies,
@@ -443,10 +461,13 @@ internal sealed class FocusOutlineAdorner : Control
             RefreshOutline();
         }
 
-        if (AdornerLayer.GetAdornedElement(this) is { } adorned &&
-            ResolveCornerRadius(adorned) != _renderedCornerRadius)
+        if (AdornerLayer.GetAdornedElement(this) is { } adorned)
         {
-            InvalidateVisual();
+            var (cornerRadius, borderThickness) = ResolveShapeMetrics(adorned);
+            if (cornerRadius != _renderedCornerRadius || borderThickness != _renderedBorderThickness)
+            {
+                InvalidateVisual();
+            }
         }
     }
 
@@ -458,23 +479,39 @@ internal sealed class FocusOutlineAdorner : Control
         }
     }
 
-    // Shapes such as circle buttons report a radius larger than half their size; clamp so the outline
-    // stays a circle instead of relying on the renderer. An inset outline shrinks the radius, never below 0.
-    private static double Grow(double radius, double inflate, double maxRadius) =>
-        radius > 0 ? Math.Clamp(radius + inflate, 0, maxRadius) : 0;
+    private static bool IsOpaqueBrush(IBrush? brush) =>
+        brush is ISolidColorBrush { Color.A: byte.MaxValue, Opacity: >= 1.0 };
 
-    private static CornerRadius ResolveCornerRadius(Visual? adorned)
+    private static (CornerRadius CornerRadius, Thickness BorderThickness) ResolveShapeMetrics(Visual? adorned)
     {
         return adorned switch
         {
-            IFocusOutlineShapeProvider provider => provider.FocusOutlineCornerRadius,
+            IFocusOutlineShapeProvider provider => (
+                provider.FocusOutlineCornerRadius,
+                ResolveRenderThickness(adorned, provider.FocusOutlineBorderThickness)),
             // A template focus target whose visible shape comes from its owner, such as a header clipped by
             // the owner's rounded frame.
-            Control { TemplatedParent: IFocusOutlineShapeProvider provider } => provider.FocusOutlineCornerRadius,
-            TemplatedControl templatedControl => templatedControl.CornerRadius,
-            Border border => border.CornerRadius,
-            DashedBorder dashedBorder => dashedBorder.CornerRadius,
+            Control { TemplatedParent: IFocusOutlineShapeProvider provider } => (
+                provider.FocusOutlineCornerRadius,
+                ResolveRenderThickness(adorned, provider.FocusOutlineBorderThickness)),
+            TemplatedControl templatedControl => (
+                templatedControl.CornerRadius,
+                ResolveRenderThickness(templatedControl, templatedControl.BorderThickness)),
+            Border border => (border.CornerRadius, border.BorderThickness),
+            DashedBorder dashedBorder => (
+                dashedBorder.CornerRadius,
+                ResolveRenderThickness(dashedBorder, dashedBorder.BorderThickness)),
             _ => default
         };
+    }
+
+    private static Thickness ResolveRenderThickness(Visual adorned, Thickness borderThickness)
+    {
+        if (borderThickness == default || adorned is not Layoutable layoutable)
+        {
+            return borderThickness;
+        }
+
+        return BorderUtils.BuildRenderScaleAwareThickness(layoutable, borderThickness);
     }
 }

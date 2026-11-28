@@ -52,7 +52,6 @@
                                                             BorderThickness="{TemplateBinding InnerBoxBorderThickness}"
                                                             CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                                             Background="{TemplateBinding Background}"
-                                                            BoxShadow="{TemplateBinding BoxShadow}"
                                                             BackgroundSizing="InnerBorderEdge">
                             <atom:ButtonSpinnerContentPanel Name="ContentLayout"
                                                             LastChildFill="True"
@@ -127,6 +126,7 @@
                                                  BorderThickness="{TemplateBinding InnerBoxBorderThickness}"
                                                  CornerRadius="{TemplateBinding InnerBoxCornerRadius}"
                                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                                 BoxShadow="{TemplateBinding BoxShadow}"
                                                  BackgroundSizing="InnerBorderEdge"
                                                  ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}" />
                     </Panel>

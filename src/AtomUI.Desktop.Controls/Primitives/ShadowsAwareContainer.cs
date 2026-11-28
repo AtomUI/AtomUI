@@ -1,5 +1,6 @@
 using System.Reactive.Disposables;
 using AtomUI.Controls;
+using AtomUI.Controls.Utils;
 using AtomUI.Data;
 using AtomUI.Media;
 using AtomUI.Native;
@@ -562,13 +563,8 @@ internal class ShadowsAwareContainer : Decorator
                 return;
             }
 
-            var cornerRadius = CornerRadius;
-            var roundedRect = new RoundedRect(
-                bounds,
-                cornerRadius.TopLeft,
-                cornerRadius.TopRight,
-                cornerRadius.BottomRight,
-                cornerRadius.BottomLeft);
+            var roundedRect = RoundRectGeometryBuilder.BuildOuterRoundedRect(
+                bounds, CornerRadius, SurfaceBorderThickness);
             var fill = SurfaceBackground ?? Brushes.Transparent;
             context.DrawRectangle(fill, null, roundedRect, _paintedShadow);
         }

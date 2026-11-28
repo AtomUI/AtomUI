@@ -408,11 +408,10 @@ public class DashedBorder : Decorator
         // deflates the given bounds by the border thickness again, hence the inflate.
         var innerEdgeBounds = childBounds.Inflate(padding + borderThickness);
 
-        // CSS border-radius semantics, same as in BorderRenderHelper: the WinUI keypoint builder
-        // partitions an oversized radius into elliptical arcs while the rendered border follows
-        // Skia's uniform scaling, so the clip must scale the radii to the clip bounds first.
-        cornerRadius = CornerRadiusUtils.ScaleToSize(
-            cornerRadius, innerEdgeBounds.Width, innerEdgeBounds.Height);
+        // CSS border-radius semantics on the stroke-center box, matching BorderRenderHelper: scaling oversized
+        // radii against the stroke-center dimensions keeps capsule/pill clips true semicircles.
+        cornerRadius = RoundRectGeometryBuilder.ScaleCornerRadiusToStrokeCenter(
+            cornerRadius, innerEdgeBounds.Size, borderThickness);
 
         var keypoints = RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI(
             innerEdgeBounds,

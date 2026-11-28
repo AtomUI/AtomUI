@@ -531,6 +531,8 @@ public partial class Button : AbstractButton,
     // Round and circle shapes are expressed by the effective radius, not by CornerRadius.
     CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius => EffectiveCornerRadius;
 
+    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness => EffectiveBorderThickness;
+
     internal CornerRadius? HostCornerRadius
     {
         get => GetValue(HostCornerRadiusProperty);

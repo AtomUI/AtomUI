@@ -12,7 +12,7 @@
 
 共享层（`src/AtomUI.Controls/Skeleton`，平台中立，Desktop 与 Mobile 共用）：
 
-- `AbstractSkeleton.cs`：命名空间 `AtomUI.Controls`。`IsActive`、`IsMotionEnabled`、`MotionDuration`、`MotionEasingCurve`，以及共享微光：微光宿主判定、块登记、`MotionGate` 门控、合成层视觉的挂载与场景构建。
+- `AbstractSkeleton.cs`：命名空间 `AtomUI.Controls`。`IsActive`、`MotionDuration`、`MotionEasingCurve`，以及共享微光：微光宿主判定、块登记、`MotionGate` 门控、合成层视觉的挂载与场景构建。
 - `AbstractSkeletonLine.cs`、`AbstractSkeletonParagraph.cs`、`AbstractCompositeSkeleton.cs`：命名空间 `AtomUI.Controls.Commons`。行宽与圆角、段落行工厂、组合骨架的属性与按需占位。
 - `SkeletonShimmerVisualHandler.cs`、`SkeletonShimmerMessages.cs`：渲染线程上的微光绘制与 UI 线程发给它的消息。
 - `AbstractSkeletonToken.cs`：命名空间 `AtomUI.Controls.DesignTokens`，渐变色、时长、圆角与行高的共享 Token 抽象。
@@ -152,9 +152,9 @@ Skeleton 的交互事件应从输入源收敛到控件级语义事件：
 - **微光层**：宿主按顺序查找模板部件 `PART_ShimmerLayer`（组合骨架在占位的名称作用域中查找）→ `PART_ContentLayer` → 骨架自身。
   宿主通过 `ElementComposition.SetElementChildVisual` 在微光层上挂一个 `CompositionCustomVisual`。挂在 `PART_ContentLayer` 上时，
   `SkeletonImage` 的图标、`SkeletonNode` 的 `ContentPresenter` 作为后续兄弟元素，仍画在微光之上。
-- **运行条件**：`IsShimmerHost && IsActive && IsMotionEnabled && MotionDuration > 0 && MotionGate.ShouldRun`，组合骨架另需 `IsLoading`。
-  `MotionGate` 只在宿主上创建，它在附着、祖先全部可见、活动来源处于活动状态时放行；`IsMotionEnabled` 写入门控，Desktop 主题把它绑定到
-  `EnableMotion`。应用进入后台（`IActivatableLifetime` 报告 Background 停用）或注入的活动来源变为非活动时，微光停止。
+- **运行条件**：`IsShimmerHost && IsActive && MotionDuration > 0 && MotionGate.ShouldRun`，组合骨架另需 `IsLoading`。
+  `MotionGate` 只在宿主上创建，它在附着、祖先全部可见、应用处于前台活动状态时放行，不跟随全局 `EnableMotion`。
+  应用进入后台（`IActivatableLifetime` 报告 Background 停用）或注入的活动来源变为非活动时，微光停止。
 - **启动**：宿主以 `BindingPriority.Animation` 把每个块的 `Border.Background` 设为 `null` 并保留返回的 `IDisposable`，使底色不在渐变下再画一次；
   收集块在微光层坐标中的圆角矩形，发送 `SkeletonShimmerScene` 后发送 `SkeletonShimmerStart`，并开始订阅宿主的 `LayoutUpdated`。
 - **停止** 发送 `SkeletonShimmerStop`，释放全部背景抑制与配色观察，块回到主题底色。宿主退订 `LayoutUpdated`。运行中新登记的块立即被抑制，

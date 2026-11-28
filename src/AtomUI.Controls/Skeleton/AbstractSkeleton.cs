@@ -19,7 +19,7 @@ namespace AtomUI.Controls;
 /// the <i>shimmer host</i>, runs it. Blocks are <see cref="Border" />s marked with <see cref="IsShimmerBlockProperty" />;
 /// each registers with its host. While the shimmer runs, the host hides the blocks' own backgrounds and a custom
 /// composition visual on the host's shimmer layer paints every block with one band on the render thread. Whether it
-/// runs is decided by <see cref="MotionGate" /> together with <see cref="IsActive" />, <see cref="IsMotionEnabled" /> and
+/// runs is decided by <see cref="MotionGate" /> together with <see cref="IsActive" /> and
 /// <see cref="MotionDuration" />.
 /// </summary>
 public abstract class AbstractSkeleton : TemplatedControl
@@ -44,12 +44,6 @@ public abstract class AbstractSkeleton : TemplatedControl
         AvaloniaProperty.Register<AbstractSkeleton, bool>(nameof(IsActive));
 
     /// <summary>
-    /// Identifies the <see cref="IsMotionEnabled" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractSkeleton>();
-
-    /// <summary>
     /// Identifies the <see cref="MotionDuration" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeSpan> MotionDurationProperty =
@@ -62,26 +56,16 @@ public abstract class AbstractSkeleton : TemplatedControl
         AvaloniaProperty.Register<AbstractSkeleton, Easing?>(nameof(MotionEasingCurve));
 
     /// <summary>
-    /// Switches the shimmer of this skeleton on or off. While true, and motion is allowed, one band sweeps the
-    /// blocks of this skeleton and of the nested skeletons it hosts; while false the blocks keep their base color.
-    /// Only the shimmer host acts on it: a skeleton nested in another skeleton shares that host's shimmer whatever
-    /// its own value. The default is false. A composite skeleton shimmers only while it is loading.
+    /// Switches the shimmer of this skeleton on or off. While true, one band sweeps the blocks of this skeleton and
+    /// of the nested skeletons it hosts whenever the skeleton is visible and active in the foreground; while false
+    /// the blocks keep their base color. Only the shimmer host acts on it: a skeleton nested in another skeleton
+    /// shares that host's shimmer whatever its own value. The default is false. A composite skeleton shimmers only
+    /// while it is loading.
     /// </summary>
     public bool IsActive
     {
         get => GetValue(IsActiveProperty);
         set => SetValue(IsActiveProperty, value);
-    }
-
-    /// <summary>
-    /// Allows the shimmer to run; when false the skeleton rests on its base color. The default is true, so a
-    /// skeleton shimmers unless a theme binds the property, usually to the <c>EnableMotion</c> token. As with
-    /// <see cref="IsActive" />, only the shimmer host acts on it.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
     }
 
     /// <summary>
@@ -260,29 +244,19 @@ public abstract class AbstractSkeleton : TemplatedControl
 
     static AbstractSkeleton()
     {
-        // Desktop skeletons keep animating unless a theme binds this to EnableMotion.
-        IsMotionEnabledProperty.OverrideDefaultValue<AbstractSkeleton>(true);
         IsShimmerBlockProperty.Changed.AddClassHandler<Border>(HandleIsShimmerBlockChanged);
     }
 
     /// <summary>
-    /// Re-evaluates whether the shimmer runs when <see cref="IsActive" /> or <see cref="IsMotionEnabled" /> changes,
-    /// and re-sends the scene while it runs when the duration, the easing, the shimmer colors or the color token
-    /// keys change. Overrides must call the base member.
+    /// Re-evaluates whether the shimmer runs when <see cref="IsActive" /> changes, and re-sends the scene while it
+    /// runs when the duration, the easing, the shimmer colors or the color token keys change. Overrides must call
+    /// the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsActiveProperty)
         {
-            UpdateShimmer();
-        }
-        else if (change.Property == IsMotionEnabledProperty)
-        {
-            if (_motionGate is not null)
-            {
-                _motionGate.IsMotionEnabled = IsMotionEnabled;
-            }
             UpdateShimmer();
         }
         else if (change.Property == MotionDurationProperty)
@@ -313,10 +287,7 @@ public abstract class AbstractSkeleton : TemplatedControl
         _isShimmerHost = FindShimmerHost(this) is null;
         if (_isShimmerHost)
         {
-            _motionGate = new MotionGate(this, HandleShouldRunChanged)
-            {
-                IsMotionEnabled = IsMotionEnabled
-            };
+            _motionGate = new MotionGate(this, HandleShouldRunChanged);
         }
         UpdateShimmer();
     }
@@ -416,7 +387,6 @@ public abstract class AbstractSkeleton : TemplatedControl
     {
         var shouldRun = _isShimmerHost &&
                         IsActive &&
-                        IsMotionEnabled &&
                         MotionDuration > TimeSpan.Zero &&
                         _motionGate is { ShouldRun: true } &&
                         CanRunShimmer &&

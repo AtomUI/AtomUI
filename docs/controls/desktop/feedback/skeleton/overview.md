@@ -44,7 +44,7 @@ Skeleton 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 选择与集合 | `IsActive` | 维护选择、展开、过滤、分页、分组或集合状态。 |
 | 交互与状态 | `IsBlock`、`IsLoading`、`IsRound`、`IsShowParagraph` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
 | 视觉与布局 | `LastLineWidth`、`LineWidth`、`ParagraphLastLineWidth`、`Shape`、`Size`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 动效与异步 | `IsMotionEnabled`、`MotionDuration`、`MotionEasingCurve` | 微光开关（主题绑定 `EnableMotion`）、周期与曲线。 |
+| 动效与异步 | `MotionDuration`、`MotionEasingCurve` | 微光周期与曲线；由 `IsActive` 控制启停，不跟随全局 `EnableMotion`。 |
 
 当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
 
@@ -171,8 +171,8 @@ Skeleton 的当前项状态必须由单一 owner 推导。public 选择属性、
 （W 为微光层宽度），周期取 `MotionDuration`（Token `LoadingMotionDuration`，1.4 s），曲线取 `MotionEasingCurve`，未设置时为
 `SplineEasing(0.25, 0.1, 0.25, 1)`。
 
-亮带只在骨架附着、自身与祖先全部可见、应用处于活动状态、`IsMotionEnabled` 为真（主题绑定 `EnableMotion`）、`IsActive` 为真、
-`MotionDuration` 大于 0 时运行，组合骨架另需 `IsLoading` 为真；条件不满足时块停在主题底色上，与未激活时的静止帧一致。实现见
+亮带只在骨架附着、自身与祖先全部可见、应用处于活动状态、`IsActive` 为真、`MotionDuration` 大于 0 时运行，
+组合骨架另需 `IsLoading` 为真；条件不满足时块停在主题底色上，与未激活时的静止帧一致。实现见
 [Skeleton 桌面版实现原理 · 共享微光](implementation.md#71-共享微光)。
 
 ### 8.3 视觉选项模型

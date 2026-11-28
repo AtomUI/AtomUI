@@ -10,6 +10,7 @@
                 <atom:IconButton
                     Name="PART_OpenIndicatorButton"
                     Classes.semantic-indicator="True"
+                    Focusable="False"
                     IsTabStop="False"
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                     IsEnabled="{TemplateBinding IsEnabled}"

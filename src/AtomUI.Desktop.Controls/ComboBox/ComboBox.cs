@@ -6,6 +6,7 @@ using AtomUI.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives.Themes;
 using AtomUI.Generated.AtomUIDesktopControls;
+using AtomUI.Input;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
@@ -716,6 +717,7 @@ public partial class ComboBox : AvaloniaComboBox,
     // Selection commits include nested display-text updates; their view projection
     // is published after callbacks and the popup's physical closing boundary.
     private int _selectionCommitDepth;
+    private bool _suppressBasePopupClosedFocusSteal;
 
     static ComboBox()
     {
@@ -783,6 +785,22 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        if (_popup != null)
+        {
+            // Restore the previous template popup so Avalonia's base ComboBox detaches its
+            // Opened/Closed subscriptions before replacing the template part.
+            this.SetPopup(_popup);
+            _popup.Closed -= HandlePopupClosedBeforeBase;
+        }
+
+        var nextPopup = e.NameScope.Find<Popup>("PART_Popup");
+        if (nextPopup != null)
+        {
+            // Runs immediately before Avalonia's base ComboBox.PopupClosed so OnGettingFocus
+            // can prevent the base handler from stealing focus back after light-dismiss or Tab.
+            nextPopup.Closed += HandlePopupClosedBeforeBase;
+        }
+
         base.OnApplyTemplate(e);
         this.SetPopup(null); // Clears the base class popup to stop its pointer click handling.
 
@@ -1150,6 +1168,27 @@ public partial class ComboBox : AvaloniaComboBox,
             {
                 _selectionCommitDepth--;
                 RefreshStaleFilteredItemVisibility();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Prevents Avalonia's base <c>ComboBox.PopupClosed</c> handler from reclaiming keyboard focus onto an
+    /// editable <see cref="ComboBox" /> when focus has already moved to another control outside this scope
+    /// (for example after light-dismiss or <c>Tab</c> navigation).
+    /// </summary>
+    protected override void OnGettingFocus(FocusChangingEventArgs e)
+    {
+        base.OnGettingFocus(e);
+        if (_suppressBasePopupClosedFocusSteal)
+        {
+            _suppressBasePopupClosedFocusSteal = false;
+            if (IsEditable &&
+                e.NavigationMethod == NavigationMethod.Unspecified &&
+                e.OldFocusedElement is not null &&
+                !LogicalFocusWithin.IsElementWithinScope(this, e.OldFocusedElement))
+            {
+                e.TryCancel();
             }
         }
     }
@@ -1584,6 +1623,11 @@ public partial class ComboBox : AvaloniaComboBox,
         }
     }
 
+    private void HandlePopupClosedBeforeBase(object? sender, EventArgs e)
+    {
+        _suppressBasePopupClosedFocusSteal = IsEditable;
+    }
+
     /// <summary>
     /// Clears the open state of the control when the popup closed itself (a light-dismiss outside click or
     /// Escape). A TwoWay <c>IsOpen</c> binding in the template used to write this back; now that opening and
@@ -1591,6 +1635,7 @@ public partial class ComboBox : AvaloniaComboBox,
     /// </summary>
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
+        _suppressBasePopupClosedFocusSteal = false;
         // Business open is already false during exit motion. Publish the latest query after the physical
         // host has finished closing, but only when one is pending.
         RefreshStaleFilteredItemVisibility();

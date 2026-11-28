@@ -890,6 +890,7 @@ public partial class Mentions : TemplatedControl,
     static Mentions()
     {
         FocusableProperty.OverrideDefaultValue<Mentions>(true);
+        LogicalFocusWithin.IsScopeHostProperty.OverrideDefaultValue<Mentions>(true);
         // The inner text area is the keyboard stop; the host would only add a stop with no visual.
         IsTabStopProperty.OverrideDefaultValue<Mentions>(false);
         LinesProperty.OverrideDefaultValue<Mentions>(1);

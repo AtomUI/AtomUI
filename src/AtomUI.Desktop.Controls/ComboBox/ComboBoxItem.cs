@@ -54,6 +54,12 @@ public class ComboBoxItem : AvaloniaComboBoxItem, ITransitionInitializationOwner
 
     private readonly TransitionInitializationSession _transitionInitialization;
 
+    static ComboBoxItem()
+    {
+        // Popup candidate list: keyboard focus stays in the host ComboBox, which owns open-dropdown navigation.
+        FocusableProperty.OverrideDefaultValue<ComboBoxItem>(false);
+    }
+
     public ComboBoxItem()
     {
         _transitionInitialization = new TransitionInitializationSession(this);

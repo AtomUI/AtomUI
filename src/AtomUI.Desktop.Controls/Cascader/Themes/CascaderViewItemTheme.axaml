@@ -24,6 +24,7 @@
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center">
                         <atom:CheckBox Name="ToggleCheckbox"
+                                       Focusable="False"
                                        IsChecked="{TemplateBinding IsChecked, Mode=TwoWay}"
                                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                        IsVisible="False">

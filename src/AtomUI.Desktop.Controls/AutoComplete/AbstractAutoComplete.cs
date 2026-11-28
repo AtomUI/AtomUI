@@ -1065,6 +1065,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     {
         IsTabStopProperty.OverrideDefaultValue<AbstractAutoComplete>(false);
         FocusableProperty.OverrideDefaultValue<AbstractAutoComplete>(true);
+        LogicalFocusWithin.IsScopeHostProperty.OverrideDefaultValue<AbstractAutoComplete>(true);
         SelectedOptionProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleSelectedOptionPropertyChanged(e));
         IsDropDownOpenProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleIsDropDownOpenChanged(e));
                 AsyncLoadDebounceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleAsyncLoadDebounceChanged(e));

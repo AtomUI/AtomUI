@@ -24,7 +24,6 @@
                 FormStatus="{TemplateBinding FormStatus}"
                 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                IsInputFocusWithin="{TemplateBinding IsKeyboardFocusWithin}"
                 HostBorderBrush="{TemplateBinding BorderBrush}"
                 HostBackground="{TemplateBinding Background}"
                 DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"

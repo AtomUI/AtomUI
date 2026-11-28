@@ -20,6 +20,8 @@
             </ControlTemplate>
         </Setter>
 
+        <!-- Popup candidate list: keyboard focus stays in the host ComboBox, which owns open-dropdown navigation. -->
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="{atom:ComboBoxTokenResource ItemColor}" />
         <Setter Property="Background" Value="{atom:ComboBoxTokenResource ItemBgColor}" />
         <Setter Property="Padding" Value="{atom:ComboBoxTokenResource ItemPadding}" />

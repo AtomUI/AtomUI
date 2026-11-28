@@ -28,7 +28,6 @@
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"
-                    IsInputFocusWithin="{TemplateBinding IsKeyboardFocusWithin}"
                     DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                     IsEnabled="{TemplateBinding IsEnabled}"
                     LeftAddOn="{TemplateBinding LeftAddOn}"

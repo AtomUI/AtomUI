@@ -36,7 +36,6 @@
                         SizeType="{TemplateBinding SizeType}"
                         Status="{TemplateBinding Status}"
                         FormStatus="{TemplateBinding FormStatus}"
-                        IsInputFocusWithin="{TemplateBinding IsKeyboardFocusWithin}"
                         HostBorderBrush="{TemplateBinding BorderBrush}"
                         HostBackground="{TemplateBinding Background}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"

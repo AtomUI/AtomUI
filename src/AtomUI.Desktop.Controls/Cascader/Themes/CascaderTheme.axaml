@@ -45,7 +45,6 @@
                         SizeType="{TemplateBinding SizeType}"
                         Status="{TemplateBinding Status}"
                         FormStatus="{TemplateBinding FormStatus}"
-                        IsInputFocusWithin="{TemplateBinding IsKeyboardFocusWithin}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                         LeftAddOn="{TemplateBinding LeftAddOn}"
                         LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
@@ -173,6 +172,7 @@
                                 Padding="{TemplateBinding PopupContentPadding}">
                             <atom:CascaderView Name="PART_CascaderView"
                                                Classes.semantic-scope-view="True"
+                                               Focusable="False"
                                                HorizontalAlignment="Stretch"
                                                VerticalAlignment="Stretch"
                                                IsCheckable="{TemplateBinding IsMultiple}"

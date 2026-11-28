@@ -1,4 +1,5 @@
 using AtomUI.Desktop.Controls;
+using AtomUI.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -665,7 +666,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     {
         base.OnLostFocus(e);
         if (OwnerForm is { IsWritingValues: false } && !_guardedWrite &&
-            ValidateTrigger == FormValidateTrigger.OnBlur && !IsKeyboardFocusWithin)
+            ValidateTrigger == FormValidateTrigger.OnBlur &&
+            !IsKeyboardFocusWithin &&
+            !LogicalFocusWithin.IsElementWithinScope(this, e.NewFocusedElement))
         {
             ScheduleValidation(TimeSpan.Zero);
         }

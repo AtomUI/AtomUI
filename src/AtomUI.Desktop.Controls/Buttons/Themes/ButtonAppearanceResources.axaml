@@ -8,8 +8,10 @@
         <Setter Property="LoadingIndicatorTemplate">
             <DataTemplate>
                 <antdicons:LoadingOutlined LoadingAnimation="Spin"
-                                            FillBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
-                                            StrokeBrush="{CompiledBinding $parent[ContentPresenter].Foreground}" />
+                                           Width="{CompiledBinding $parent[ContentPresenter].Width}"
+                                           Height="{CompiledBinding $parent[ContentPresenter].Height}"
+                                           FillBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
+                                           StrokeBrush="{CompiledBinding $parent[ContentPresenter].Foreground}" />
             </DataTemplate>
         </Setter>
         <Setter Property="DisabledBorderBrush" Value="{atom:ButtonTokenResource BorderColorDisabled}" />

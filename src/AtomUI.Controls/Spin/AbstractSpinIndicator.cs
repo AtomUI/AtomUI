@@ -16,7 +16,7 @@ namespace AtomUI.Controls.Commons;
 /// <summary>
 /// Base of the loading indicator that <see cref="AbstractSpin" /> shows over its content. It switches between the
 /// built-in four-dot indicator and the custom indicator, and runs the animation of the shown one while the control
-/// is loaded, visible and <see cref="IsMotionEnabled" /> is true. A derived control supplies the template; in
+/// is loaded, visible, and active in the foreground. A derived control supplies the template; in
 /// <see cref="IndicatorAnimationMode.Custom" /> mode it also supplies the animation.
 /// </summary>
 public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSizeTypeAware
@@ -40,12 +40,6 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> CustomIndicatorTemplateProperty =
         AbstractSpin.CustomIndicatorTemplateProperty.AddOwner<AbstractSpinIndicator>();
-
-    /// <summary>
-    /// Identifies the <see cref="IsMotionEnabled" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractSpinIndicator>();
 
     /// <summary>
     /// Identifies the <see cref="MotionDuration" /> property.
@@ -117,18 +111,6 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     {
         get => GetValue(CustomIndicatorTemplateProperty);
         set => SetValue(CustomIndicatorTemplateProperty, value);
-    }
-
-    /// <summary>
-    /// Switches the indicator animation on or off; while false, the running animation is stopped and the built-in
-    /// indicator rests on its initial frame. The default is true; the SpinIndicator theme binds it to the
-    /// <c>EnableMotion</c> token, and the Spin theme forwards <see cref="AbstractSpin.IsMotionEnabled" /> to its
-    /// inner indicator.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
     }
 
     /// <summary>
@@ -256,8 +238,6 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
             CustomIndicatorTemplateProperty,
             IndicatorSizeProperty,
             DotSizeProperty);
-        // Desktop indicators keep animating unless a theme binds this to EnableMotion.
-        IsMotionEnabledProperty.OverrideDefaultValue<AbstractSpinIndicator>(true);
     }
 
     protected AbstractSpinIndicator()
@@ -321,20 +301,15 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     }
 
     /// <summary>
-    /// Updates the animation after property changes: <see cref="IsMotionEnabled" /> opens or closes the motion gate,
-    /// <see cref="IndicatorSize" /> updates the size of a <see cref="PathIcon" /> indicator and the rotation center,
-    /// and a change of <see cref="CustomIndicator" />, <see cref="CustomIndicatorTemplate" />,
-    /// <see cref="AnimationMode" />, <see cref="MotionDuration" /> or <see cref="MotionEasingCurve" /> restarts the
-    /// animation. Overrides must call the base member.
+    /// Updates the animation after property changes: <see cref="IndicatorSize" /> updates the size of a
+    /// <see cref="PathIcon" /> indicator and the rotation center, and a change of <see cref="CustomIndicator" />,
+    /// <see cref="CustomIndicatorTemplate" />, <see cref="AnimationMode" />, <see cref="MotionDuration" /> or
+    /// <see cref="MotionEasingCurve" /> restarts the animation. Overrides must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsMotionEnabledProperty)
-        {
-            _motionGate.IsMotionEnabled = IsMotionEnabled;
-        }
-        else if (change.Property == IndicatorSizeProperty)
+        if (change.Property == IndicatorSizeProperty)
         {
             UpdateCustomIndicatorSize();
             UpdateAnimatedTargetCenterPoint();

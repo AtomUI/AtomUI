@@ -172,9 +172,12 @@ public partial class DesignToken
     //  ----------   Style   ---------- //
 
     /// <summary>
-    /// Enables motion. When <see langword="false" />, the theme compiler sets <see cref="MotionDurationFast" />,
-    /// <see cref="MotionDurationMid" />, <see cref="MotionDurationSlow" /> and
-    /// <see cref="MotionDurationVerySlow" /> to a zero duration.
+    /// Enables UI transition, choreography, and decorative motion. When <see langword="false" />, the theme compiler
+    /// sets <see cref="MotionDurationFast" />, <see cref="MotionDurationMid" />, <see cref="MotionDurationSlow" />,
+    /// <see cref="MotionDurationVerySlow" />, enter/leave durations, and state transition durations to zero.
+    /// Functional liveness indicators (such as loading spinners, indeterminate progress, active skeleton shimmers,
+    /// and autoplay timers) stay active while visible in the foreground and suspend automatically when hidden or
+    /// backgrounded.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
     public partial bool EnableMotion { get; set; } = true;

@@ -54,7 +54,8 @@ public sealed class MotionGate : IDisposable
 
     /// <summary>
     /// When it is <see langword="false" />, <see cref="ShouldRun" /> is <see langword="false" />. The default is
-    /// <see langword="true" />. Usually bound to the <c>EnableMotion</c> token through the owner's own motion property.
+    /// <see langword="true" />. Owners with an explicit toggle may bind it here, whereas functional liveness animations
+    /// leave it enabled so they run whenever attached, visible, and active in the foreground.
     /// </summary>
     public bool IsMotionEnabled
     {

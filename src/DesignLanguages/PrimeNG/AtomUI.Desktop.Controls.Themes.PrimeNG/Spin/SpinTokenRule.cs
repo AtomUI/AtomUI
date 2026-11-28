@@ -15,14 +15,14 @@ internal sealed class SpinTokenRule : IControlTokenRule<PrimeNGToken, SpinToken>
         var global = target.Global;
         // PrimeNG: no control-global overrides; EvaluateGlobal writes nothing.
         PrimeNGSpinTokens.EvaluateGlobal(in context, global);
-        // Ant Design formula kept as is; the PrimeNG stage replaces only IndicatorDuration, and only under Nora (its
-        // zero durations would stop the spinner). The sizes are the Ant formula over the PrimeNG global tokens.
+        // Keep an independent spinner cycle across all presets and motion settings so neither instant state transitions
+        // (Nora) nor EnableMotion = false freezes the loading indicator.
         var controlHeightLG = global.ControlHeightLG;
         var controlHeight   = global.ControlHeight;
         var indicatorSize     = controlHeightLG / 2;
         var indicatorSizeSM   = controlHeightLG * 0.35;
         var indicatorSizeLG   = controlHeight;
-        token.IndicatorDuration = global.MotionDurationSlow * 4;
+        token.IndicatorDuration = PrimeNGSpinTokens.IndicatorCycle;
         token.DotSize           = ((indicatorSize - global.UniformlyMarginXXS / 2) / 2) * 0.75;
         token.DotSizeLG         = ((indicatorSizeLG - global.UniformlyMarginXXS) / 2) * 0.75;
         token.DotSizeSM         = ((indicatorSizeSM - global.UniformlyMarginXXS / 2) / 2) * 0.75;

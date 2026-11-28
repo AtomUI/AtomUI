@@ -201,7 +201,8 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
     /// <summary>
     /// Allows the Spin theme to animate the loading state: while true, the dimming of the content fades in and out
     /// when spinning starts or ends; while false, it changes at once. The Spin theme binds the property to the
-    /// <c>EnableMotion</c> token and forwards it to the inner <see cref="AbstractSpinIndicator" />.
+    /// <c>EnableMotion</c> token and does not forward it to the inner <see cref="AbstractSpinIndicator" />, so the
+    /// loading spinner remains active when UI transitions are disabled.
     /// </summary>
     public bool IsMotionEnabled
     {

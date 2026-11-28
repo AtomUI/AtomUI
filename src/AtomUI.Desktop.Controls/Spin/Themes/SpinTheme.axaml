@@ -22,7 +22,6 @@
                             <atom:SpinIndicator Name="Indicator"
                                                 Classes.semantic-indicator="True"
                                                 SizeType="{TemplateBinding SizeType}"
-                                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                 MotionDuration="{TemplateBinding MotionDuration}"
                                                 MotionEasingCurve="{TemplateBinding MotionEasingCurve}"
                                                 HorizontalAlignment="Center"

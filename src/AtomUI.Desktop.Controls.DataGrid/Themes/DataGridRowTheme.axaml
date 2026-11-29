@@ -6,74 +6,85 @@
     <ControlTheme x:Key="{x:Type atom:DataGridRow}" TargetType="atom:DataGridRow">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="{x:Static atom:DataGridRowThemeConstants.FramePart}"
-                        Background="{TemplateBinding Background}">
-                    <atom:DataGridFrozenGrid Name="{x:Static atom:DataGridRowThemeConstants.RootLayoutPart}"
-                                             RowDefinitions="*, Auto, Auto"
-                                             ColumnDefinitions="Auto, *">
-                        <Border
-                            Name="RowCellsFrame"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="2"
-                            Grid.ColumnSpan="2" />
-                        <Rectangle
-                            Name="InvalidVisualElement"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.ColumnSpan="2"
-                            Opacity="0" />
-                        <atom:DataGridRowHeader
-                            Name="{x:Static atom:DataGridRowThemeConstants.RowHeaderPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            atom:DataGridFrozenGrid.IsFrozen="True"
-                            Background="{TemplateBinding Background}"
-                            SizeType="{TemplateBinding SizeType}"
-                            />
-                        <atom:DataGridCellsPresenter
-                            Name="{x:Static atom:DataGridRowThemeConstants.CellsPresenterPart}"
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            atom:DataGridFrozenGrid.IsFrozen="True" />
-                        <Border
-                            Name="DetailsPresenterFrame"
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            IsVisible="{TemplateBinding IsDetailsVisible}">
-                            <atom:DataGridDetailsPresenter
-                                Name="{x:Static atom:DataGridRowThemeConstants.DetailsPresenterPart}" />
-                        </Border>
-                        <Rectangle
-                            Name="{x:Static atom:DataGridRowThemeConstants.BottomGridLinePart}"
-                            HorizontalAlignment="Stretch"
-                            Grid.Row="2"
-                            Grid.Column="1" />
-                        <Rectangle
-                            Name="{x:Static atom:DataGridRowThemeConstants.DropBeforeIndicatorPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            Grid.ColumnSpan="2"
-                            VerticalAlignment="Top"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
-                        <Rectangle
-                            Name="{x:Static atom:DataGridRowThemeConstants.DropAfterIndicatorPart}"
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Grid.RowSpan="3"
-                            Grid.ColumnSpan="2"
-                            VerticalAlignment="Bottom"
-                            IsHitTestVisible="False"
-                            IsVisible="False" />
-                    </atom:DataGridFrozenGrid>
-                </Border>
+                <Grid RowDefinitions="Auto, Auto">
+                    <Border Grid.Row="0"
+                            Name="RowSpacingSpacer"
+                            Height="{TemplateBinding RowSpacing}"
+                            IsHitTestVisible="False" />
+                    <Border Grid.Row="1"
+                            Name="{x:Static atom:DataGridRowThemeConstants.FramePart}"
+                            Background="{TemplateBinding Background}">
+                        <atom:DataGridFrozenGrid Name="{x:Static atom:DataGridRowThemeConstants.RootLayoutPart}"
+                                                 RowDefinitions="*, Auto, Auto"
+                                                 ColumnDefinitions="Auto, *">
+                            <Border
+                                Name="RowCellsFrame"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.RowSpan="2"
+                                Grid.ColumnSpan="2" />
+                            <Rectangle
+                                Name="InvalidVisualElement"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Opacity="0" />
+                            <atom:DataGridRowHeader
+                                Name="{x:Static atom:DataGridRowThemeConstants.RowHeaderPart}"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.RowSpan="3"
+                                atom:DataGridFrozenGrid.IsFrozen="True"
+                                Background="{TemplateBinding Background}"
+                                SizeType="{TemplateBinding SizeType}" />
+                            <atom:DataGridCellsPresenter
+                                Name="{x:Static atom:DataGridRowThemeConstants.CellsPresenterPart}"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                atom:DataGridFrozenGrid.IsFrozen="True" />
+                            <Border
+                                Name="DetailsPresenterFrame"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                IsVisible="{TemplateBinding IsDetailsVisible}">
+                                <atom:DataGridDetailsPresenter
+                                    Name="{x:Static atom:DataGridRowThemeConstants.DetailsPresenterPart}" />
+                            </Border>
+                            <Rectangle
+                                Name="{x:Static atom:DataGridRowThemeConstants.BottomGridLinePart}"
+                                HorizontalAlignment="Stretch"
+                                Grid.Row="2"
+                                Grid.Column="1" />
+                            <Rectangle
+                                Name="{x:Static atom:DataGridRowThemeConstants.DropBeforeIndicatorPart}"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.RowSpan="3"
+                                Grid.ColumnSpan="2"
+                                VerticalAlignment="Top"
+                                IsHitTestVisible="False"
+                                IsVisible="False" />
+                            <Rectangle
+                                Name="{x:Static atom:DataGridRowThemeConstants.DropAfterIndicatorPart}"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Grid.RowSpan="3"
+                                Grid.ColumnSpan="2"
+                                VerticalAlignment="Bottom"
+                                IsHitTestVisible="False"
+                                IsVisible="False" />
+                        </atom:DataGridFrozenGrid>
+                    </Border>
+                </Grid>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="Focusable" Value="False" />
+
+        <Style Selector="^:first-row /template/ Border#RowSpacingSpacer">
+            <Setter Property="Height" Value="0" />
+        </Style>
+
         <Style Selector="^ /template/ Rectangle#PART_BottomGridLine">
             <Setter Property="Fill" Value="{atom:DataGridTokenResource TableBorderColor}" />
         </Style>

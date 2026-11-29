@@ -170,6 +170,19 @@ public partial class DataGridRow : TemplatedControl
     
     #endregion
 
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<double> RowSpacingProperty =
+        AvaloniaProperty.Register<DataGridRow, double>(nameof(RowSpacing));
+
+    internal double RowSpacing
+    {
+        get => GetValue(RowSpacingProperty);
+        set => SetValue(RowSpacingProperty, value);
+    }
+
+    #endregion
+
     static DataGridRow()
     {
         HeaderProperty.Changed.AddClassHandler<DataGridRow>((x, e) => x.HandleHeaderChanged(e));

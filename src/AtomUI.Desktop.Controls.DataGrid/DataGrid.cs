@@ -215,6 +215,15 @@ public partial class DataGrid : TemplatedControl,
             validate: IsValidRowHeight);
 
     /// <summary>
+    /// Identifies the <see cref="RowSpacing" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> RowSpacingProperty =
+        AvaloniaProperty.Register<DataGrid, double>(
+            nameof(RowSpacing),
+            defaultValue: 0,
+            validate: IsValidRowSpacing);
+
+    /// <summary>
     /// Identifies the <see cref="RowHeaderWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<double> RowHeaderWidthProperty =
@@ -758,6 +767,15 @@ public partial class DataGrid : TemplatedControl,
     }
 
     /// <summary>
+    /// Gets or sets the space height between rows in the control
+    /// </summary>
+    public double RowSpacing
+    {
+        get => GetValue(RowSpacingProperty);
+        set => SetValue(RowSpacingProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the width of the row header column.
     /// </summary>
     public double RowHeaderWidth
@@ -1266,6 +1284,11 @@ public partial class DataGrid : TemplatedControl,
                 value <= DataGridRow.MaximumHeight);
     }
 
+    private static bool IsValidRowSpacing(double value)
+    {
+        return double.IsFinite(value) && value >= 0;
+    }
+
     private static bool IsValidRowHeaderWidth(double value)
     {
         return double.IsNaN(value) ||
@@ -1493,6 +1516,7 @@ public partial class DataGrid : TemplatedControl,
         IsReadOnlyProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleIsReadOnlyChanged(e));
         MaxColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMaxColumnWidthChanged(e));
         MinColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMinColumnWidthChanged(e));
+        RowSpacingProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowSpacingChanged(e));
         RowHeightProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeightChanged(e));
         RowHeaderWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeaderWidthChanged(e));
         SelectionModeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleSelectionModeChanged(e));

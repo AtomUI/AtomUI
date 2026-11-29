@@ -76,7 +76,20 @@ public partial class DataGridRow
     }
     private bool _isEditingMode = false;
     
-    internal int Slot { get; set; }
+    internal int Slot
+    {
+        get;
+        set
+        {
+            if (Equals(field, value))
+            {
+                return;
+            }
+
+            field = value;
+            PseudoClasses.Set(DataGridPseudoClass.FirstRow, value is 0);
+        }
+    }
 
     internal DataGridRowKey RowKey { get; set; }
 
@@ -646,10 +659,11 @@ public partial class DataGridRow
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBindings?.Dispose();
-        _owningGridBindings = new CompositeDisposable(2)
+        _owningGridBindings = new CompositeDisposable(3)
         {
             Bind(IsMotionEnabledProperty, owningGrid[!DataGrid.IsMotionEnabledProperty]),
-            Bind(SizeTypeProperty, owningGrid[!DataGrid.SizeTypeProperty])
+            Bind(SizeTypeProperty, owningGrid[!DataGrid.SizeTypeProperty]),
+            Bind(RowSpacingProperty, owningGrid[!DataGrid.RowSpacingProperty])
         };
     }
 

@@ -4,6 +4,7 @@
 // All other rights reserved.
 
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Primitives;
@@ -204,6 +205,15 @@ public partial class DataGrid : TemplatedControl,
     /// </summary>
     public static readonly AttachedProperty<bool> IsScrollInertiaEnabledProperty =
         ScrollViewer.IsScrollInertiaEnabledProperty.AddOwner<DataGrid>();
+
+    /// <summary>
+    /// Identifies the <see cref="RowSpacing" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> RowSpacingProperty = 
+        AvaloniaProperty.Register<DataGrid, double>(
+            nameof(RowSpacing),
+            defaultValue: 0,
+            validate: IsValidRowSpacing);
 
     /// <summary>
     /// Identifies the <see cref="RowHeight" /> property.
@@ -747,6 +757,15 @@ public partial class DataGrid : TemplatedControl,
         get => GetValue(MinColumnWidthProperty);
         set => SetValue(MinColumnWidthProperty, value);
     }
+    
+    /// <summary>
+    /// Gets or sets the spacing height between rows in the control.
+    /// </summary>
+    public double RowSpacing
+    {
+        get => GetValue(RowSpacingProperty);
+        set => SetValue(RowSpacingProperty, value);
+    }
 
     /// <summary>
     /// Gets or sets the standard height of rows in the control.
@@ -1259,6 +1278,11 @@ public partial class DataGrid : TemplatedControl,
         return !double.IsNaN(value) && !double.IsPositiveInfinity(value) && value >= 0;
     }
 
+    private static bool IsValidRowSpacing(double value)
+    {
+        return double.IsFinite(value) && value >= 0;
+    }
+
     private static bool IsValidRowHeight(double value)
     {
         return double.IsNaN(value) ||
@@ -1493,6 +1517,7 @@ public partial class DataGrid : TemplatedControl,
         IsReadOnlyProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleIsReadOnlyChanged(e));
         MaxColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMaxColumnWidthChanged(e));
         MinColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMinColumnWidthChanged(e));
+        RowSpacingProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowSpacingChanged(e));
         RowHeightProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeightChanged(e));
         RowHeaderWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeaderWidthChanged(e));
         SelectionModeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleSelectionModeChanged(e));

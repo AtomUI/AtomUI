@@ -102,7 +102,6 @@
                         <DataTemplate x:DataType="vm:DataGridViewModel">
 
         <atom:DataGrid x:Name="BasicCaseGrid"
-                       RowSpacing="10"
                        IsHideOnSinglePage="True"
                        IsFrameBorderVisible="True"
                        x:DataType="vm:DataGridBaseInfo"

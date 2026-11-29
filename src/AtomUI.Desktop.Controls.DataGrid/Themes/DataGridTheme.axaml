@@ -124,22 +124,24 @@
 
                                 Height="{TemplateBinding BorderThickness, Converter={x:Static atom:DataGridTheme.UniformBorderThicknessToScalarConverter}}" />
 
-                            <atom:DataGridRowsPresenter
-                                Name="{x:Static atom:DataGridThemeConstants.RowsPresenterPart}"
-                                Classes.semantic-body-wrapper="True"
-                                Grid.Row="1"
-                                Grid.Column="0"
-                                Grid.RowSpan="1"
-                                Grid.ColumnSpan="3"
-                                ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
-                                IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">
-                                <atom:DataGridRowsPresenter.GestureRecognizers>
-                                    <ScrollGestureRecognizer
-                                        CanHorizontallyScroll="True"
-                                        CanVerticallyScroll="True"
-                                        IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
-                                </atom:DataGridRowsPresenter.GestureRecognizers>
-                            </atom:DataGridRowsPresenter>
+                            <Border Padding="{TemplateBinding Padding}">
+                                <atom:DataGridRowsPresenter
+                                    Name="{x:Static atom:DataGridThemeConstants.RowsPresenterPart}"
+                                    Classes.semantic-body-wrapper="True"
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.RowSpan="1"
+                                    Grid.ColumnSpan="3"
+                                    ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
+                                    IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">
+                                    <atom:DataGridRowsPresenter.GestureRecognizers>
+                                        <ScrollGestureRecognizer
+                                            CanHorizontallyScroll="True"
+                                            CanVerticallyScroll="True"
+                                            IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
+                                    </atom:DataGridRowsPresenter.GestureRecognizers>
+                                </atom:DataGridRowsPresenter>
+                            </Border>
 
                             <ContentPresenter
                                 Name="EmptyIndicator"

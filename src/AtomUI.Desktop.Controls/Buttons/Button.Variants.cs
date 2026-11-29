@@ -21,8 +21,12 @@ namespace AtomUI.Desktop.Controls;
 // not Tokens: they come from the captured snapshot's palettes and are recomputed when the theme publishes.
 public partial class Button
 {
-    private const int VariantSlotCount = 10;
-    private const int VariantShadowSlot = 9;
+    private const int PresetBackgroundIndex = 0;
+    private const int PresetBackgroundHoverIndex = 1;
+    private const int PresetBorderIndex = 2;
+    private const int PresetHoverIndex = 4;
+    private const int PresetPressedIndex = 6;
+    private const double PresetShadowBlurRadius = 3;
     private static readonly IBrush TransparentBrush = new ImmutableSolidColorBrush(Colors.Transparent);
     private static readonly VariantValue TransparentVariant = new(TransparentBrush, false);
     private static readonly VariantValue NoShadowVariant = new(new BoxShadows(), false);
@@ -34,9 +38,9 @@ public partial class Button
     private static readonly Dictionary<(ControlTokenIdentity Identity, SharedTokenKind Kind), object> s_globalVariantKeys = new();
     private static readonly Dictionary<object, object> s_explicitPressedKeys = new();
 
-    private readonly VariantValue?[] _variantSlots = new VariantValue?[VariantSlotCount];
+    private readonly VariantValue?[] _variantSlots = new VariantValue?[(int)VariantSlot.Count];
     private OwnerTokenSet? _variantTokens;
-    private int _configuringVariantSlot = -1;
+    private VariantSlot _configuringVariantSlot = VariantSlot.None;
 
     // The behavior Tokens only change with the theme snapshot, so ConfigureThemeAppearance resolves them and every
     // variant pass reads the cached value.
@@ -93,18 +97,19 @@ public partial class Button
         else if (TryGetPresetPrimaryColor(EffectiveColor, out var presetColor) &&
                  TryCaptureSnapshotTokens(out var snapshotTokens))
         {
-            var colors = snapshotTokens.GetPresetPalette(presetColor).ColorSequence;
+            var palette = snapshotTokens.GetPresetPalette(presetColor);
+            var colors  = palette.ColorSequence;
             ConfigureSemanticVariantThemeVariables(
                 tokens,
-                VariantValue.Of(colors[5]),
-                VariantValue.Of(colors[4]),
-                VariantValue.Of(colors[6]),
-                VariantValue.Of(colors[0]),
-                VariantValue.Of(colors[1]),
-                VariantValue.Of(colors[2]),
+                VariantValue.Of(palette.Primary),
+                VariantValue.Of(colors[PresetHoverIndex]),
+                VariantValue.Of(colors[PresetPressedIndex]),
+                VariantValue.Of(colors[PresetBackgroundIndex]),
+                VariantValue.Of(colors[PresetBackgroundHoverIndex]),
+                VariantValue.Of(colors[PresetBorderIndex]),
                 tokens.Own(ButtonTokenKind.SolidTextColor),
                 !tokens.Behavior.RecipeVariants
-                    ? VariantValue.Of(CreatePresetShadow(snapshotTokens, colors[0]))
+                    ? VariantValue.Of(CreatePresetShadow(snapshotTokens, colors[PresetBackgroundIndex]))
                     : NoShadowVariant);
         }
     }
@@ -444,16 +449,16 @@ public partial class Button
         }
 
         var appearance = VariantAppearance;
-        SetVariantSlot(0, text, ref appearance);
-        SetVariantSlot(1, textHover, ref appearance);
-        SetVariantSlot(2, textPressed, ref appearance);
-        SetVariantSlot(3, background, ref appearance);
-        SetVariantSlot(4, backgroundHover, ref appearance);
-        SetVariantSlot(5, backgroundPressed, ref appearance);
-        SetVariantSlot(6, border, ref appearance);
-        SetVariantSlot(7, borderHover, ref appearance);
-        SetVariantSlot(8, borderPressed, ref appearance);
-        SetVariantSlot(VariantShadowSlot, shadow, ref appearance);
+        SetVariantSlot(VariantSlot.Text, text, ref appearance);
+        SetVariantSlot(VariantSlot.TextHover, textHover, ref appearance);
+        SetVariantSlot(VariantSlot.TextPressed, textPressed, ref appearance);
+        SetVariantSlot(VariantSlot.Background, background, ref appearance);
+        SetVariantSlot(VariantSlot.BackgroundHover, backgroundHover, ref appearance);
+        SetVariantSlot(VariantSlot.BackgroundPressed, backgroundPressed, ref appearance);
+        SetVariantSlot(VariantSlot.Border, border, ref appearance);
+        SetVariantSlot(VariantSlot.BorderHover, borderHover, ref appearance);
+        SetVariantSlot(VariantSlot.BorderPressed, borderPressed, ref appearance);
+        SetVariantSlot(VariantSlot.Shadow, shadow, ref appearance);
         VariantAppearance = appearance;
     }
 
@@ -473,24 +478,25 @@ public partial class Button
         return new VariantValue(key, true);
     }
 
-    private void SetVariantSlot(int index, VariantValue value, ref ButtonVariantAppearance appearance)
+    private void SetVariantSlot(VariantSlot slot, VariantValue value, ref ButtonVariantAppearance appearance)
     {
-        ref var slot = ref _variantSlots[index];
-        if (slot is { } current && current.Equals(value))
+        var index = (int)slot;
+        ref var currentSlot = ref _variantSlots[index];
+        if (currentSlot is { } current && current.Equals(value))
         {
             return;
         }
 
         if (value.IsResource)
         {
-            _variantTokens ??= new OwnerTokenSet(this, VariantSlotCount, VariantResourceChanged);
+            _variantTokens ??= new OwnerTokenSet(this, _variantSlots.Length, VariantResourceChanged);
         }
 
         object? resolved = value.Source;
         if (_variantTokens is { } tokens)
         {
-            var previousIndex = _configuringVariantSlot;
-            _configuringVariantSlot = index;
+            var previousSlot = _configuringVariantSlot;
+            _configuringVariantSlot = slot;
             try
             {
                 tokens.SetResourceKey(index, value.IsResource ? value.Source : null);
@@ -501,34 +507,35 @@ public partial class Button
             }
             finally
             {
-                _configuringVariantSlot = previousIndex;
+                _configuringVariantSlot = previousSlot;
             }
         }
 
-        var replacesResource = slot is { IsResource: true };
-        slot = value;
-        ApplyVariantValue(index, replacesResource && ReferenceEquals(resolved, BindingOperations.DoNothing)
+        var replacesResource = currentSlot is { IsResource: true };
+        currentSlot = value;
+        ApplyVariantValue(slot, replacesResource && ReferenceEquals(resolved, BindingOperations.DoNothing)
             ? AvaloniaProperty.UnsetValue
             : resolved, ref appearance);
     }
 
-    private void VariantResourceChanged(int index, object? previous, object? value)
+    private void VariantResourceChanged(int index, object? _, object? value)
     {
-        if (_configuringVariantSlot != index && _variantSlots[index] is { IsResource: true })
+        var slot = (VariantSlot)index;
+        if (_configuringVariantSlot != slot && _variantSlots[index] is { IsResource: true })
         {
             var appearance = VariantAppearance;
-            ApplyVariantValue(index, value, ref appearance);
+            ApplyVariantValue(slot, value, ref appearance);
             VariantAppearance = appearance;
         }
     }
 
-    private void ApplyVariantValue(int index, object? value, ref ButtonVariantAppearance appearance)
+    private static void ApplyVariantValue(VariantSlot slot, object? value, ref ButtonVariantAppearance appearance)
     {
         if (ReferenceEquals(value, BindingOperations.DoNothing))
         {
             return;
         }
-        if (index == VariantShadowSlot)
+        if (slot == VariantSlot.Shadow)
         {
             appearance = appearance with { Shadow = value is BoxShadows shadows ? shadows : default };
             return;
@@ -540,18 +547,18 @@ public partial class Button
             Color color => ToBrush(color),
             _ => null
         };
-        appearance = index switch
+        appearance = slot switch
         {
-            0 => appearance with { Text = brush },
-            1 => appearance with { TextHover = brush },
-            2 => appearance with { TextPressed = brush },
-            3 => appearance with { Background = brush },
-            4 => appearance with { BackgroundHover = brush },
-            5 => appearance with { BackgroundPressed = brush },
-            6 => appearance with { Border = brush },
-            7 => appearance with { BorderHover = brush },
-            8 => appearance with { BorderPressed = brush },
-            _ => throw new ArgumentOutOfRangeException(nameof(index))
+            VariantSlot.Text => appearance with { Text = brush },
+            VariantSlot.TextHover => appearance with { TextHover = brush },
+            VariantSlot.TextPressed => appearance with { TextPressed = brush },
+            VariantSlot.Background => appearance with { Background = brush },
+            VariantSlot.BackgroundHover => appearance with { BackgroundHover = brush },
+            VariantSlot.BackgroundPressed => appearance with { BackgroundPressed = brush },
+            VariantSlot.Border => appearance with { Border = brush },
+            VariantSlot.BorderHover => appearance with { BorderHover = brush },
+            VariantSlot.BorderPressed => appearance with { BorderPressed = brush },
+            _ => throw new ArgumentOutOfRangeException(nameof(slot))
         };
     }
 
@@ -587,12 +594,29 @@ public partial class Button
         {
             OffsetX = 0,
             OffsetY = tokens.GetEffectiveGlobal<double>(SharedTokenKind.ControlOutlineWidth),
-            Blur    = 3,
+            Blur    = PresetShadowBlurRadius,
             Spread  = 0,
             Color = ColorUtils.CalculateAlphaColor(
                 lightColor,
                 tokens.GetEffectiveGlobal<Color>(SharedTokenKind.ColorBgContainer))
         });
+    }
+
+    // Keep the resource slots contiguous for OwnerTokenSet.
+    private enum VariantSlot
+    {
+        None = -1,
+        Text,
+        TextHover,
+        TextPressed,
+        Background,
+        BackgroundHover,
+        BackgroundPressed,
+        Border,
+        BorderHover,
+        BorderPressed,
+        Shadow,
+        Count
     }
 
     /// <summary>

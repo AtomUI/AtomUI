@@ -168,6 +168,29 @@ public partial class Button : AbstractButton,
         AbstractButton.VariantProperty.AddOwner<Button>();
 
     /// <summary>
+    /// Identifies the <see cref="EffectiveIconVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Button, bool> EffectiveIconVisibleProperty =
+        AvaloniaProperty.RegisterDirect<Button, bool>(
+            nameof(EffectiveIconVisible),
+            o => o.EffectiveIconVisible);
+
+    /// <summary>
+    /// Identifies the <see cref="EffectiveBorderThickness" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Thickness> EffectiveBorderThicknessProperty =
+        AvaloniaProperty.Register<Button, Thickness>(
+            nameof(EffectiveBorderThickness));
+
+    /// <summary>
+    /// Identifies the <see cref="EffectiveCornerRadius" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Button, CornerRadius> EffectiveCornerRadiusProperty =
+        AvaloniaProperty.RegisterDirect<Button, CornerRadius>(nameof(EffectiveCornerRadius),
+            o => o.EffectiveCornerRadius,
+            (o, v) => o.EffectiveCornerRadius = v);
+
+    /// <summary>
     /// Visual kind of the button, one of the <c>ButtonType</c> values. While <see cref="Color" /> or
     /// <see cref="Variant" /> is <see langword="null" />, the value decides both through
     /// <see cref="ResolveFallbackColorAndVariant" />; a button that sets both is painted with those instead.
@@ -222,6 +245,15 @@ public partial class Button : AbstractButton,
     {
         get => GetValue(IsLoadingProperty);
         set => SetValue(IsLoadingProperty, value);
+    }
+
+    /// <summary>
+    /// The template used to create the indicator while the button is loading.
+    /// </summary>
+    public IDataTemplate? LoadingIndicatorTemplate
+    {
+        get => GetValue(LoadingIndicatorTemplateProperty);
+        set => SetValue(LoadingIndicatorTemplateProperty, value);
     }
 
     /// <summary>
@@ -306,15 +338,6 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// The template used to create the indicator while the button is loading.
-    /// </summary>
-    public IDataTemplate? LoadingIndicatorTemplate
-    {
-        get => GetValue(LoadingIndicatorTemplateProperty);
-        set => SetValue(LoadingIndicatorTemplateProperty, value);
-    }
-
-    /// <summary>
     /// Enables interaction feedback while <see langword="true" />. It runs when a pressed button is interacted with,
     /// and only while <see cref="IsMotionEnabled" /> is also <see langword="true" />, the button is not loading
     /// and its effective variant is <see cref="ButtonVariant.Solid" />,
@@ -349,29 +372,6 @@ public partial class Button : AbstractButton,
         get => GetValue(VariantProperty);
         set => SetValue(VariantProperty, value);
     }
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveIconVisible" /> property.
-    /// </summary>
-    public static readonly DirectProperty<Button, bool> EffectiveIconVisibleProperty =
-        AvaloniaProperty.RegisterDirect<Button, bool>(
-            nameof(EffectiveIconVisible),
-            o => o.EffectiveIconVisible);
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveBorderThickness" /> property.
-    /// </summary>
-    public static readonly StyledProperty<Thickness> EffectiveBorderThicknessProperty =
-        AvaloniaProperty.Register<Button, Thickness>(
-            nameof(EffectiveBorderThickness));
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveCornerRadius" /> property.
-    /// </summary>
-    public static readonly DirectProperty<Button, CornerRadius> EffectiveCornerRadiusProperty =
-        AvaloniaProperty.RegisterDirect<Button, CornerRadius>(nameof(EffectiveCornerRadius),
-            o => o.EffectiveCornerRadius,
-            (o, v) => o.EffectiveCornerRadius = v);
 
     private bool _effectiveIconVisible;
 
@@ -528,11 +528,6 @@ public partial class Button : AbstractButton,
         }
     }
 
-    // Round and circle shapes are expressed by the effective radius, not by CornerRadius.
-    CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius => EffectiveCornerRadius;
-
-    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness => EffectiveBorderThickness;
-
     internal CornerRadius? HostCornerRadius
     {
         get => GetValue(HostCornerRadiusProperty);
@@ -621,6 +616,7 @@ public partial class Button : AbstractButton,
     private InteractionEffectInputSource _activationSource = InteractionEffectInputSource.Automation;
     private IDisposable? _themeScopeSubscription;
     private CornerRadius? _shapeCornerRadius;
+    private EventHandler? _formValueChanged;
 
     static Button()
     {
@@ -638,110 +634,6 @@ public partial class Button : AbstractButton,
             ColorProperty,
             VariantProperty);
     }
-
-    #region 实现 CompactSpace 接口
-
-    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
-    {
-        IsUsedInCompactSpace     = position != null;
-        CompactSpaceItemPosition = position;
-    }
-
-    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
-    {
-        CompactSpaceOrientation = orientation;
-    }
-
-    bool ICompactSpaceAware.IsAlwaysActiveZIndex()
-    {
-        return ButtonType == ButtonType.Primary;
-    }
-
-    double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
-
-    /// <summary>
-    /// Border width this button reports to a compact <c>Space</c>, which offsets each item of the group by a
-    /// multiple of it: the left border in a horizontal space, the top border in a vertical one, and 0 while the
-    /// button is not used in compact space. It is called through
-    /// <c>ICompactSpaceAware.GetBorderThickness</c>; override it to report a different width.
-    /// </summary>
-    /// <returns>
-    /// The border width in device-independent pixels.
-    /// </returns>
-    protected virtual double GetBorderThicknessForCompactSpace()
-    {
-        if (!IsUsedInCompactSpace)
-        {
-            return 0.0;
-        }
-
-        return CompactSpaceOrientation == Orientation.Horizontal ? BorderThickness.Left : BorderThickness.Top;
-    }
-
-    #endregion
-
-    #region 实现 FormItem 接口
-
-    private EventHandler? _formValueChanged;
-
-    event EventHandler? IFormItemAware.ValueChanged
-    {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
-    }
-
-    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
-
-    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
-    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
-    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-
-    /// <summary>
-    /// Called when a form writes a value into this control through <c>IFormItemAware.SetFormValue</c>, which
-    /// a form item does for values that do not come from the user. A button keeps no form value, so the
-    /// default does nothing; override it to react to the value.
-    /// </summary>
-    /// <param name="value">
-    /// The value the form writes, of the type that <see cref="NotifyGetFormValue" /> returns.
-    /// </param>
-    protected virtual void NotifySetFormValue(object? value)
-    {
-    }
-
-    /// <summary>
-    /// Returns the value a form reads from this control through <c>IFormItemAware.GetFormValue</c>, which
-    /// becomes the value of the form item and of its field. A button keeps no form value, so the default
-    /// returns <see langword="null" />; override it to report one.
-    /// </summary>
-    /// <returns>
-    /// <see langword="null" /> in the default implementation.
-    /// </returns>
-    protected virtual object? NotifyGetFormValue()
-    {
-        return null;
-    }
-
-    /// <summary>
-    /// Called when the form item that holds this control is reset and has no initial value to restore. A
-    /// button keeps no form value, so the default does nothing; override it to reset state kept for the form.
-    /// </summary>
-    protected virtual void NotifyClearFormValue()
-    {
-    }
-
-    /// <summary>
-    /// Called when the form item that holds this control updates its validation state, also with
-    /// <c>FormValidateStatus.Validating</c> while a validation runs. A button shows no validation feedback, so
-    /// the default does nothing; override it to react to the status.
-    /// </summary>
-    /// <param name="status">
-    /// The new validation status of the form item.
-    /// </param>
-    protected virtual void NotifyValidateStatus(FormValidateStatus status)
-    {
-    }
-
-    #endregion
 
     /// <summary>
     /// Calls the base member, then subscribes to the theme token resolver and applies the theme appearance.
@@ -873,19 +765,6 @@ public partial class Button : AbstractButton,
         }
     }
 
-    private void ConfigureThemeAppearance()
-    {
-        var behavior = ButtonBehavior.Get(this);
-        _behavior             = behavior;
-        UsesThemeRecipe       = behavior.RecipeVariants;
-        DisablesWithOpacity   = behavior.DisabledByOpacity;
-        ThemeDisabledOpacity  = behavior.DisabledByOpacity ? behavior.DisabledOpacity : 1;
-        PressMoves            = behavior.PressMoves;
-        UnderlinesLinkOnHover = behavior.UnderlineLinkOnHover;
-        PseudoClasses.Set(":link-underlined", behavior.UnderlineLinkAtRest);
-        ConfigureVariantThemeVariables();
-    }
-
     /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -971,68 +850,6 @@ public partial class Button : AbstractButton,
         base.OnClick();
     }
 
-    private InteractionEffect DefaultFeedback => EffectiveVariant is ButtonVariant.Solid or ButtonVariant.Outlined or ButtonVariant.Dashed
-        ? AntDesignWaveEffect.Default : InteractionEffect.None;
-
-    private bool CanPlayFeedback() => !IsLoading && InteractionEffectAwareControlProperty.IsEnabled(this);
-
-    private void BeginFeedback(InteractionEffectInputSource source, Point? position)
-    {
-        CancelFeedback();
-        _feedbackGesture = true;
-        if (CanPlayFeedback())
-        {
-            _pressFeedback = InteractionEffectHost.Begin(this, DefaultFeedback, source, position,
-                EffectiveCornerRadius, AntDesignWaveEffect.ResolveBrush(BorderBrush, Background));
-        }
-    }
-
-    private void CompleteFeedback()
-    {
-        var press = _pressFeedback;
-        var activated = _feedbackActivated;
-        _pressFeedback = null;
-        _feedbackGesture = false;
-        _feedbackActivated = false;
-        press?.Complete(activated);
-    }
-
-    private void FinishOrCancelFeedback()
-    {
-        // A Click handler (such as opening a flyout or dialog) can synchronously transfer focus or
-        // capture while OnPointerReleased is still unwinding; once OnClick has accepted the gesture,
-        // complete it so the activation feedback still plays.
-        if (_feedbackActivated)
-        {
-            CompleteFeedback();
-        }
-        else
-        {
-            CancelFeedback();
-        }
-    }
-
-    private void CancelFeedback()
-    {
-        var press = _pressFeedback;
-        _pressFeedback = null;
-        _feedbackGesture = false;
-        _feedbackActivated = false;
-        press?.Cancel();
-    }
-
-    private void ConfigureEffectiveBorderThickness()
-    {
-        if (EffectiveIsBordered)
-        {
-            EffectiveBorderThickness = BorderThickness;
-        }
-        else
-        {
-            EffectiveBorderThickness = new Thickness(0);
-        }
-    }
-
     /// <summary>
     /// Projects a new effective color and variant into the template state: <c>EffectiveIsDanger</c> follows
     /// the effective color, <c>EffectiveIsGhost</c> follows <see cref="IsGhost" />, the frame gets a border for
@@ -1094,6 +911,192 @@ public partial class Button : AbstractButton,
         }
 
         return (ButtonColor.Default, ButtonVariant.Outlined);
+    }
+
+    #region 实现 CompactSpace 接口
+
+    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
+    {
+        IsUsedInCompactSpace     = position != null;
+        CompactSpaceItemPosition = position;
+    }
+
+    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
+    {
+        CompactSpaceOrientation = orientation;
+    }
+
+    bool ICompactSpaceAware.IsAlwaysActiveZIndex()
+    {
+        return ButtonType == ButtonType.Primary;
+    }
+
+    double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
+
+    /// <summary>
+    /// Border width this button reports to a compact <c>Space</c>, which offsets each item of the group by a
+    /// multiple of it: the left border in a horizontal space, the top border in a vertical one, and 0 while the
+    /// button is not used in compact space. It is called through
+    /// <c>ICompactSpaceAware.GetBorderThickness</c>; override it to report a different width.
+    /// </summary>
+    /// <returns>
+    /// The border width in device-independent pixels.
+    /// </returns>
+    protected virtual double GetBorderThicknessForCompactSpace()
+    {
+        if (!IsUsedInCompactSpace)
+        {
+            return 0.0;
+        }
+
+        return CompactSpaceOrientation == Orientation.Horizontal ? BorderThickness.Left : BorderThickness.Top;
+    }
+
+    #endregion
+
+    #region 实现 FormItem 接口
+
+    event EventHandler? IFormItemAware.ValueChanged
+    {
+        add => _formValueChanged += value;
+        remove => _formValueChanged -= value;
+    }
+
+    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
+
+    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
+    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
+    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
+
+    /// <summary>
+    /// Called when a form writes a value into this control through <c>IFormItemAware.SetFormValue</c>, which
+    /// a form item does for values that do not come from the user. A button keeps no form value, so the
+    /// default does nothing; override it to react to the value.
+    /// </summary>
+    /// <param name="value">
+    /// The value the form writes, of the type that <see cref="NotifyGetFormValue" /> returns.
+    /// </param>
+    protected virtual void NotifySetFormValue(object? value)
+    {
+    }
+
+    /// <summary>
+    /// Returns the value a form reads from this control through <c>IFormItemAware.GetFormValue</c>, which
+    /// becomes the value of the form item and of its field. A button keeps no form value, so the default
+    /// returns <see langword="null" />; override it to report one.
+    /// </summary>
+    /// <returns>
+    /// <see langword="null" /> in the default implementation.
+    /// </returns>
+    protected virtual object? NotifyGetFormValue()
+    {
+        return null;
+    }
+
+    /// <summary>
+    /// Called when the form item that holds this control is reset and has no initial value to restore. A
+    /// button keeps no form value, so the default does nothing; override it to reset state kept for the form.
+    /// </summary>
+    protected virtual void NotifyClearFormValue()
+    {
+    }
+
+    /// <summary>
+    /// Called when the form item that holds this control updates its validation state, also with
+    /// <c>FormValidateStatus.Validating</c> while a validation runs. A button shows no validation feedback, so
+    /// the default does nothing; override it to react to the status.
+    /// </summary>
+    /// <param name="status">
+    /// The new validation status of the form item.
+    /// </param>
+    protected virtual void NotifyValidateStatus(FormValidateStatus status)
+    {
+    }
+
+    #endregion
+
+    #region 实现 FocusOutlineShapeProvider 接口
+
+    // Round and circle shapes are expressed by the effective radius, not by CornerRadius.
+    CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius => EffectiveCornerRadius;
+
+    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness => EffectiveBorderThickness;
+
+    #endregion
+
+    private void ConfigureThemeAppearance()
+    {
+        var behavior = ButtonBehavior.Get(this);
+        _behavior             = behavior;
+        UsesThemeRecipe       = behavior.RecipeVariants;
+        DisablesWithOpacity   = behavior.DisabledByOpacity;
+        ThemeDisabledOpacity  = behavior.DisabledByOpacity ? behavior.DisabledOpacity : 1;
+        PressMoves            = behavior.PressMoves;
+        UnderlinesLinkOnHover = behavior.UnderlineLinkOnHover;
+        PseudoClasses.Set(":link-underlined", behavior.UnderlineLinkAtRest);
+        ConfigureVariantThemeVariables();
+    }
+
+    private InteractionEffect DefaultFeedback => EffectiveVariant is ButtonVariant.Solid or ButtonVariant.Outlined or ButtonVariant.Dashed
+        ? AntDesignWaveEffect.Default : InteractionEffect.None;
+
+    private bool CanPlayFeedback() => !IsLoading && InteractionEffectAwareControlProperty.IsEnabled(this);
+
+    private void BeginFeedback(InteractionEffectInputSource source, Point? position)
+    {
+        CancelFeedback();
+        _feedbackGesture = true;
+        if (CanPlayFeedback())
+        {
+            _pressFeedback = InteractionEffectHost.Begin(this, DefaultFeedback, source, position,
+                EffectiveCornerRadius, AntDesignWaveEffect.ResolveBrush(BorderBrush, Background));
+        }
+    }
+
+    private void CompleteFeedback()
+    {
+        var press = _pressFeedback;
+        var activated = _feedbackActivated;
+        _pressFeedback = null;
+        _feedbackGesture = false;
+        _feedbackActivated = false;
+        press?.Complete(activated);
+    }
+
+    private void FinishOrCancelFeedback()
+    {
+        // A Click handler (such as opening a flyout or dialog) can synchronously transfer focus or
+        // capture while OnPointerReleased is still unwinding; once OnClick has accepted the gesture,
+        // complete it so the activation feedback still plays.
+        if (_feedbackActivated)
+        {
+            CompleteFeedback();
+        }
+        else
+        {
+            CancelFeedback();
+        }
+    }
+
+    private void CancelFeedback()
+    {
+        var press = _pressFeedback;
+        _pressFeedback = null;
+        _feedbackGesture = false;
+        _feedbackActivated = false;
+        press?.Cancel();
+    }
+
+    private void ConfigureEffectiveBorderThickness()
+    {
+        if (EffectiveIsBordered)
+        {
+            EffectiveBorderThickness = BorderThickness;
+        }
+        else
+        {
+            EffectiveBorderThickness = new Thickness(0);
+        }
     }
 
     private static ButtonColor ResolveCompatibilityColor(ButtonType buttonType)

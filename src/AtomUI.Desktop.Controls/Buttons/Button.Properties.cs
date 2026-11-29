@@ -10,14 +10,35 @@ public partial class Button
     internal static readonly StyledProperty<IBrush?> DisabledBorderBrushProperty =
         AvaloniaProperty.Register<Button, IBrush?>(nameof(DisabledBorderBrush));
 
+    internal static readonly StyledProperty<Thickness> CirclePaddingProperty =
+        AvaloniaProperty.Register<Button, Thickness>(nameof(CirclePadding));
+
+    internal static readonly StyledProperty<double> ContentFontSizeProperty =
+        AvaloniaProperty.Register<Button, double>(nameof(ContentFontSize));
+
+    internal static readonly StyledProperty<IBrush?> DefaultDisabledBorderBrushProperty =
+        AvaloniaProperty.Register<Button, IBrush?>(nameof(DefaultDisabledBorderBrush));
+
+    internal static readonly StyledProperty<FontWeight> DefaultFontWeightProperty =
+        AvaloniaProperty.Register<Button, FontWeight>(nameof(DefaultFontWeight));
+
+    internal static readonly StyledProperty<Thickness> IconEndMarginProperty =
+        AvaloniaProperty.Register<Button, Thickness>(nameof(IconEndMargin));
+
+    internal static readonly StyledProperty<Thickness> IconMarginProperty =
+        AvaloniaProperty.Register<Button, Thickness>(nameof(IconMargin));
+
+    internal static readonly StyledProperty<Thickness> IconOnlyPaddingProperty =
+        AvaloniaProperty.Register<Button, Thickness>(nameof(IconOnlyPadding));
+
+    internal static readonly StyledProperty<double> IconOnlySizeProperty =
+        AvaloniaProperty.Register<Button, double>(nameof(IconOnlySize));
+
     internal IBrush? DisabledBorderBrush
     {
         get => GetValue(DisabledBorderBrushProperty);
         set => SetValue(DisabledBorderBrushProperty, value);
     }
-
-    internal static readonly StyledProperty<Thickness> CirclePaddingProperty =
-        AvaloniaProperty.Register<Button, Thickness>(nameof(CirclePadding));
 
     internal Thickness CirclePadding
     {
@@ -25,17 +46,11 @@ public partial class Button
         set => SetValue(CirclePaddingProperty, value);
     }
 
-    internal static readonly StyledProperty<double> ContentFontSizeProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(ContentFontSize));
-
     internal double ContentFontSize
     {
         get => GetValue(ContentFontSizeProperty);
         set => SetValue(ContentFontSizeProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> DefaultDisabledBorderBrushProperty =
-        AvaloniaProperty.Register<Button, IBrush?>(nameof(DefaultDisabledBorderBrush));
 
     internal IBrush? DefaultDisabledBorderBrush
     {
@@ -43,17 +58,11 @@ public partial class Button
         set => SetValue(DefaultDisabledBorderBrushProperty, value);
     }
 
-    internal static readonly StyledProperty<FontWeight> DefaultFontWeightProperty =
-        AvaloniaProperty.Register<Button, FontWeight>(nameof(DefaultFontWeight));
-
     internal FontWeight DefaultFontWeight
     {
         get => GetValue(DefaultFontWeightProperty);
         set => SetValue(DefaultFontWeightProperty, value);
     }
-
-    internal static readonly StyledProperty<Thickness> IconEndMarginProperty =
-        AvaloniaProperty.Register<Button, Thickness>(nameof(IconEndMargin));
 
     internal Thickness IconEndMargin
     {
@@ -61,26 +70,17 @@ public partial class Button
         set => SetValue(IconEndMarginProperty, value);
     }
 
-    internal static readonly StyledProperty<Thickness> IconMarginProperty =
-        AvaloniaProperty.Register<Button, Thickness>(nameof(IconMargin));
-
     internal Thickness IconMargin
     {
         get => GetValue(IconMarginProperty);
         set => SetValue(IconMarginProperty, value);
     }
 
-    internal static readonly StyledProperty<Thickness> IconOnlyPaddingProperty =
-        AvaloniaProperty.Register<Button, Thickness>(nameof(IconOnlyPadding));
-
     internal Thickness IconOnlyPadding
     {
         get => GetValue(IconOnlyPaddingProperty);
         set => SetValue(IconOnlyPaddingProperty, value);
     }
-
-    internal static readonly StyledProperty<double> IconOnlySizeProperty =
-        AvaloniaProperty.Register<Button, double>(nameof(IconOnlySize));
 
     internal double IconOnlySize
     {

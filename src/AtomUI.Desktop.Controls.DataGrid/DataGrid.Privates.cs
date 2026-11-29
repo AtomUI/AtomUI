@@ -948,6 +948,13 @@ public partial class DataGrid
             HandleColumnMinWidthChanged(column, Math.Max(column.MinWidth, oldValue));
         }
     }
+    
+    private void HandleRowSpacingChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        InvalidateRowHeightEstimate();
+        RebaseRangeHeightIndex(discardMeasuredDataHeights: true); // old spacing is included in measured height
+        InvalidateMeasure();
+    }
 
     private void HandleRowHeightChanged(AvaloniaPropertyChangedEventArgs change)
     {

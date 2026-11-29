@@ -14,6 +14,10 @@ public static class DataGridPseudoClass
     /// </summary>
     public const string EmptyColumns = ":empty-columns";
     /// <summary>
+    /// Set on the first row of the DataGrid.
+    /// </summary>
+    public const string FirstRow = ":first-row";
+    /// <summary>
     /// Set on the header of the first visible column.
     /// </summary>
     public const string FirstColumnHeader = ":first-column-header";

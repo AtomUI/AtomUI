@@ -977,9 +977,10 @@ public partial class DataGrid
 
     private double GetRangeBaseRowHeight()
     {
-        if (!double.IsNaN(RowHeight) && double.IsFinite(RowHeight) && RowHeight > 0)
+        if (!double.IsNaN(RowHeight) && double.IsFinite(RowHeight) && RowHeight > 0
+            && !double.IsNaN(RowSpacing) && double.IsFinite(RowSpacing) && RowSpacing >= 0)
         {
-            return RowHeight;
+            return RowHeight + RowSpacing;
         }
         return double.IsFinite(RowHeightEstimate) && RowHeightEstimate > 0
             ? RowHeightEstimate
@@ -991,7 +992,7 @@ public partial class DataGrid
         bool useDefaultRowHeightEstimate = false)
     {
         var baseHeight = useDefaultRowHeightEstimate && double.IsNaN(RowHeight)
-            ? DefaultRowHeight
+            ? DefaultRowHeight + RowSpacing
             : GetRangeBaseRowHeight();
         if (RowDetailsVisibilityMode != DataGridRowDetailsVisibilityMode.Visible ||
             !double.IsFinite(RowDetailsHeightEstimate) ||

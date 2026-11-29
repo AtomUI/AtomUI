@@ -20,9 +20,10 @@ public class ThemePublishDeltaTests
     {
         var registry = TypedThemeSnapshotCacheTests.CreateRegistry();
         var compiler = new ThemeCompiler();
-        var previous = compiler.Compile(TypedThemeSnapshotCacheTests.CreateInput(registry)).Snapshot!;
+        var spring = Token(registry, "MotionEasingEnter", "Spring(1,120,8,0)");
+        var previous = compiler.Compile(TypedThemeSnapshotCacheTests.CreateInput(registry, globalTokens: [spring])).Snapshot!;
         var current = compiler.Compile(TypedThemeSnapshotCacheTests.CreateInput(
-            registry, globalTokens: [Token(registry, "ColorPrimary", "#00b96b")])).Snapshot!;
+            registry, globalTokens: [Token(registry, "ColorPrimary", "#00b96b"), spring])).Snapshot!;
 
         var delta = ThemePublishDelta.Between(previous, current);
 
@@ -30,6 +31,8 @@ public class ThemePublishDeltaTests
         delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKind.ColorPrimary)).ShouldBeTrue();
         delta.IsGlobalChanged(registry.GetSharedResourceKey(SharedTokenKind.ColorText)).ShouldBeFalse();
         delta.IsGlobalChanged(SharedTokenKind.ColorText).ShouldBeFalse("a freshly boxed kind is the same key");
+        delta.IsGlobalChanged(SharedTokenKind.MotionEaseOut).ShouldBeFalse();
+        delta.IsGlobalChanged(SharedTokenKind.MotionEasingEnter).ShouldBeFalse();
         delta.IsChanged(SharedTokenKind.ColorPrimary).ShouldBeTrue();
         delta.IsChanged(new object()).ShouldBeTrue("a key the theme does not own is never skipped");
         ThemePublishDelta.Between(null, current).IsEverything.ShouldBeTrue();

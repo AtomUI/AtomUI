@@ -24,8 +24,8 @@ public enum FlyoutTriggerType
     /// </summary>
     Hover,
     /// <summary>
-    /// Toggles the flyout when the anchor is pressed, or when Enter or Space is pressed while the anchor has keyboard
-    /// focus. A click outside the flyout closes it.
+    /// A button toggles the flyout on its Click event. Other anchors toggle it on pointer press or when the
+    /// focused anchor receives Enter or Space. A click outside the flyout closes it.
     /// </summary>
     Click,
     /// <summary>
@@ -379,6 +379,8 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
 
     private Flyout? _registeredFlyout;
 
+    private Button? _trackedButtonAnchor;
+
     #endregion
 
     #region 构造函数
@@ -390,7 +392,14 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
 
     public FlyoutHost()
     {
-        _flyoutStateHelper                                             = new FlyoutStateHelper();
+        _flyoutStateHelper = new FlyoutStateHelper
+        {
+            // LightDismissOverlayLayer.HitTest checks strict visual ancestry; using this host ensures
+            // leaf content anchors (such as a TextBlock or Border) pass through as well as templated controls.
+            OverlayPassThroughTarget = this
+        };
+        _flyoutStateHelper.FlyoutOpened += HandleFlyoutOpened;
+        _flyoutStateHelper.FlyoutClosed += HandleFlyoutClosed;
         _flyoutStateHelper[!FlyoutStateHelper.AnchorTargetProperty]    = this[!ContentProperty];
         _flyoutStateHelper[!FlyoutStateHelper.FlyoutProperty]          = this[!FlyoutProperty];
         _flyoutStateHelper[!FlyoutStateHelper.MouseEnterDelayProperty] = this[!MouseEnterDelayProperty];
@@ -412,6 +421,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         base.OnAttachedToVisualTree(e);
         RegisterFlyoutProperties(Flyout);
         _flyoutStateHelper.NotifyAttachedToVisualTree();
+        SyncButtonAnchorTriggerState();
         if (IsPopupPinnedOpen)
         {
             SubscribeToPinnedOpenHostState();
@@ -428,6 +438,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     {
         ++_pinnedOpenGeneration;
         ReleasePinnedOpenHostSubscriptions();
+        ResetTrackedButtonAnchor();
         base.OnDetachedFromVisualTree(e);
         _flyoutStateHelper.NotifyDetachedFromVisualTree();
         UnregisterFlyoutProperties(_registeredFlyout);
@@ -567,6 +578,11 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
                     QueuePinnedOpen();
                 }
             }
+            SyncButtonAnchorTriggerState();
+        }
+        else if (change.Property == ContentProperty)
+        {
+            SyncButtonAnchorTriggerState();
         }
         else if (change.Property == IsPopupPinnedOpenProperty &&
                  this.IsAttachedToVisualTree())
@@ -613,6 +629,51 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     #endregion
 
     #region 内部实现
+
+    private void SyncButtonAnchorTriggerState()
+    {
+        var nextButton = this.IsAttachedToVisualTree() && Flyout is not null ? Content as Button : null;
+        if (!ReferenceEquals(_trackedButtonAnchor, nextButton))
+        {
+            ResetTrackedButtonAnchor();
+            _trackedButtonAnchor = nextButton;
+        }
+
+        if (_trackedButtonAnchor is not null)
+        {
+            _trackedButtonAnchor.SetCurrentValue(Button.IsExternalPopupTriggerProperty, true);
+            var isOpenForButton = Flyout is { IsOpen: true } flyout &&
+                                  ReferenceEquals(flyout.Target, _trackedButtonAnchor);
+            _trackedButtonAnchor.SetCurrentValue(Button.IsExternalPopupOpenProperty, isOpenForButton);
+        }
+    }
+
+    private void ResetTrackedButtonAnchor()
+    {
+        if (_trackedButtonAnchor is null)
+        {
+            return;
+        }
+
+        _trackedButtonAnchor.SetCurrentValue(Button.IsExternalPopupOpenProperty, false);
+        _trackedButtonAnchor.SetCurrentValue(Button.IsExternalPopupTriggerProperty, false);
+        _trackedButtonAnchor = null;
+    }
+
+    private void HandleFlyoutOpened(object? sender, EventArgs e)
+    {
+        if (_trackedButtonAnchor is not null &&
+            Flyout is { } flyout &&
+            ReferenceEquals(flyout.Target, _trackedButtonAnchor))
+        {
+            _trackedButtonAnchor.SetCurrentValue(Button.IsExternalPopupOpenProperty, true);
+        }
+    }
+
+    private void HandleFlyoutClosed(object? sender, EventArgs e)
+    {
+        _trackedButtonAnchor?.SetCurrentValue(Button.IsExternalPopupOpenProperty, false);
+    }
 
     private void SubscribeToPinnedOpenHostState()
     {

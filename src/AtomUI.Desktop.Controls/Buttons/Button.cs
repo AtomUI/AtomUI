@@ -913,7 +913,7 @@ public partial class Button : AbstractButton,
     /// <inheritdoc />
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        CancelFeedback();
+        FinishOrCancelFeedback();
         base.OnPointerCaptureLost(e);
     }
 
@@ -948,7 +948,7 @@ public partial class Button : AbstractButton,
     /// <inheritdoc />
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
-        CancelFeedback();
+        FinishOrCancelFeedback();
         base.OnLostFocus(e);
     }
 
@@ -995,6 +995,21 @@ public partial class Button : AbstractButton,
         _feedbackGesture = false;
         _feedbackActivated = false;
         press?.Complete(activated);
+    }
+
+    private void FinishOrCancelFeedback()
+    {
+        // A Click handler (such as opening a flyout or dialog) can synchronously transfer focus or
+        // capture while OnPointerReleased is still unwinding; once OnClick has accepted the gesture,
+        // complete it so the activation feedback still plays.
+        if (_feedbackActivated)
+        {
+            CompleteFeedback();
+        }
+        else
+        {
+            CancelFeedback();
+        }
     }
 
     private void CancelFeedback()

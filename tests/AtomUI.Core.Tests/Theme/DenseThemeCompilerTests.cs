@@ -339,13 +339,13 @@ public class DenseThemeCompilerTests
     public void A_Child_Unit_Reuses_The_Controls_Whose_Read_Set_Misses_The_Changed_Alias_Token()
     {
         var heading = ReadControl<ListId>(static global => global.ColorTextHeading.A);
-        var height = ReadControl<TagId>(static global => global.ControlHeight);
-        var registry = CreateRegistry([heading, height]);
+        var curve = ReadControl<TagId>(static global => ((SplineEasing)global.MotionEaseOut).Y1);
+        var registry = CreateRegistry([heading, curve]);
         registry.TryGetControl(heading.Identity, out heading).ShouldBeTrue();
-        registry.TryGetControl(height.Identity, out height).ShouldBeTrue();
+        registry.TryGetControl(curve.Identity, out curve).ShouldBeTrue();
         var parent = new ThemeCompiler().Compile(CreateInput(registry)).Snapshot!;
         var parentHeading = parent.Controls[heading.Slot];
-        var parentHeight = parent.Controls[height.Slot];
+        var parentCurve = parent.Controls[curve.Slot];
 
         // A local scope that overrides one Alias token re-derives only the controls that read it.
         var child = new ThemeCompiler().Compile(CreateInput(
@@ -353,9 +353,18 @@ public class DenseThemeCompilerTests
             globalTokens: [Token(registry, nameof(DesignToken.ColorTextHeading), "#80112233")],
             reusableParent: parent)).Snapshot!;
 
-        child.Controls[height.Slot].ShouldBeSameAs(parentHeight);
+        child.Controls[curve.Slot].ShouldBeSameAs(parentCurve);
         child.Controls[heading.Slot].ShouldNotBeSameAs(parentHeading);
         child.Controls[heading.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0x80);
+
+        var changedCurve = new ThemeCompiler().Compile(CreateInput(
+            registry,
+            globalTokens: [Token(registry, nameof(DesignToken.MotionEaseOut), "Spline(0.215,0.9,0.355,1)")],
+            reusableParent: parent)).Snapshot!;
+
+        changedCurve.Controls[heading.Slot].ShouldBeSameAs(parentHeading);
+        changedCurve.Controls[curve.Slot].ShouldNotBeSameAs(parentCurve);
+        changedCurve.Controls[curve.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0.9);
     }
 
     [Fact]
@@ -464,6 +473,7 @@ public class DenseThemeCompilerTests
         var parent = compiler.Compile(CreateInput(registry, controls: [buttonConfig])).Snapshot!;
         var parentDelta = parent.Controls[control.Slot].EffectiveGlobalResourceDelta;
         parentDelta.ShouldContainKey(borderKey);
+        parentDelta.ContainsKey(registry.GetSharedResourceKey(SharedTokenKind.MotionEaseOut)).ShouldBeFalse();
 
         var changed = compiler.Compile(CreateInput(
             registry,

@@ -55,7 +55,7 @@ internal sealed class TokenValueTable
 
     internal bool ValueEquals(int slot, object? value)
     {
-        return Equals(GetValue(slot), value);
+        return TokenValueOperations.ValueEquals(GetValue(slot), value);
     }
 
     internal static TokenValueTable Freeze(

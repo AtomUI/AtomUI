@@ -68,6 +68,18 @@ internal static class TokenValueOperations
         }
     }
 
+    /// <summary>
+    /// Compares frozen token values across snapshots. Independent copies of a built-in easing have the
+    /// same value when their curve type and parameters match.
+    /// </summary>
+    internal static bool ValueEquals(object? left, object? right)
+    {
+        return Equals(left, right) ||
+               (left is Easing leftEasing && right is Easing rightEasing &&
+                TryGetEasingKey(leftEasing, out var leftKey) && TryGetEasingKey(rightEasing, out var rightKey) &&
+                leftKey == rightKey);
+    }
+
     internal static bool TryGetEasingKey(Easing? easing, out EasingKey key)
     {
         var type = easing?.GetType();

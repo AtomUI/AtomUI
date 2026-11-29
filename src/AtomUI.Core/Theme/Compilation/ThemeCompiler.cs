@@ -941,7 +941,7 @@ internal sealed class ThemeCompiler
         foreach (var resource in effectiveResources)
         {
             if (!globalResources.TryGetValue(resource.Key, out var globalValue) ||
-                !Equals(globalValue, resource.Value))
+                !TokenValueOperations.ValueEquals(globalValue, resource.Value))
             {
                 delta.Add(resource.Key, resource.Value);
             }

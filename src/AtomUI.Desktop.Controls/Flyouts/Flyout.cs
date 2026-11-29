@@ -12,6 +12,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Metadata;
 
@@ -335,6 +336,9 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
     private CompositeDisposable? _defaultMotionValues;
 
+    private (Control Target, IInputElement Element)? _clickOpenRequest;
+    private IInputElement? _sessionOverlayInputPassThroughElement;
+
     #endregion
 
     #region 构造函数
@@ -377,6 +381,11 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         {
             _hasPendingPinnedOpen = true;
             args.Cancel = true;
+        }
+
+        if (!args.Cancel)
+        {
+            ApplyOverlayInputPassThrough(Popup);
         }
     }
 
@@ -442,39 +451,54 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     protected override bool ShowAtCore(Control placementTarget, bool showAtPointer = false)
     {
         ArgumentNullException.ThrowIfNull(placementTarget);
+        IInputElement? clickAnchor = null;
+        if (_clickOpenRequest is { } request && ReferenceEquals(request.Target, placementTarget))
+        {
+            clickAnchor = request.Element;
+            _clickOpenRequest = null;
+        }
+
         if (IsOpen && !ReferenceEquals(Target, placementTarget))
         {
             // Retire the old session before acquiring the new target's bindings; its OnClosed
             // cleanup must not dispose resources belonging to the next positioning session.
             _ = HideCore(canCancel: false);
         }
-        EnsurePlacementTokenBindings(placementTarget);
-        if (Popup is PopupControl popup)
+        try
         {
-            popup.SetCurrentValue(PopupControl.IsPopupPinnedOpenProperty, IsPopupPinnedOpen);
-            ApplyLightDismissConfiguration(popup);
-            if (IsOpen && popup.IsPlayingCloseMotion && ReferenceEquals(popup.PlacementTarget, placementTarget))
+            EnsurePlacementTokenBindings(placementTarget);
+            if (clickAnchor is not null)
             {
-                popup.CancelCloseAnimation();
-                return true;
+                _sessionOverlayInputPassThroughElement = clickAnchor;
+            }
+            if (Popup is PopupControl popup)
+            {
+                popup.SetCurrentValue(PopupControl.IsPopupPinnedOpenProperty, IsPopupPinnedOpen);
+                ApplyLightDismissConfiguration(popup);
+                if (IsOpen && popup.IsPlayingCloseMotion && ReferenceEquals(popup.PlacementTarget, placementTarget))
+                {
+                    popup.CancelCloseAnimation();
+                    return true;
+                }
+            }
+            return base.ShowAtCore(placementTarget, showAtPointer);
+        }
+        finally
+        {
+            if (!IsOpen && !_hasPendingPinnedOpen)
+            {
+                ReleasePlacementSession();
             }
         }
-        var opened = base.ShowAtCore(placementTarget, showAtPointer);
-        if (!opened && !IsOpen && !_hasPendingPinnedOpen)
-        {
-            ReleasePlacementTokenBindings();
-        }
-        return opened;
     }
 
     /// <summary>
-    /// Releases the placement token bindings and the pointer offset bindings of the closed session. Overrides
-    /// call the base method so that these bindings are released.
+    /// Releases the closed session's input anchor and placement bindings before raising the Closed event.
     /// </summary>
     protected override void OnClosed()
     {
+        ReleasePlacementSession();
         base.OnClosed();
-        ReleasePlacementTokenBindings();
     }
 
     /// <summary>
@@ -515,6 +539,12 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             Popup is PopupControl popup)
         {
             ApplyLightDismissConfiguration(popup);
+        }
+
+        if (change.Property == OverlayInputPassThroughElementProperty &&
+            _sessionOverlayInputPassThroughElement is not null && _popupControl is not null)
+        {
+            ApplyOverlayInputPassThrough(_popupControl);
         }
 
         if (change.Property == IsArrowVisibleProperty ||
@@ -621,22 +651,19 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     internal virtual MotionSlot OpenMotionSlot => MotionSlot.PopoverOpen;
     internal virtual MotionSlot CloseMotionSlot => MotionSlot.PopoverClose;
 
-    internal void ReleasePlacementTokenBindings()
+    internal void ShowAt(Control placementTarget, IInputElement overlayInputPassThroughElement)
     {
-        if (_resourcePlacementTarget is { } target)
+        // ShowAt dispatches through the overridable ShowAtCore. Keep the click request scoped to that call.
+        var previous = _clickOpenRequest;
+        _clickOpenRequest = (placementTarget, overlayInputPassThroughElement);
+        try
         {
-            target.ResourcesChanged -= HandlePlacementTargetResourcesChanged;
+            ShowAt(placementTarget);
         }
-        _pointerHorizontalOffsetBinding?.Dispose();
-        _pointerVerticalOffsetBinding?.Dispose();
-        _pointerHorizontalOffsetBinding = null;
-        _pointerVerticalOffsetBinding   = null;
-
-        _globalResourceBindingDisposables?.Dispose();
-        _globalResourceBindingDisposables = null;
-        _resourceTokens?.Dispose();
-        _resourceTokens = null;
-        _resourcePlacementTarget = null;
+        finally
+        {
+            _clickOpenRequest = previous;
+        }
     }
 
     internal void CloseForLifecycle()
@@ -655,7 +682,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             CancelPendingPinnedOpen();
         }
 
-        ReleasePlacementTokenBindings();
+        ReleasePlacementSession();
     }
 
     internal void SetMotionConfigurationOwner(AvaloniaObject? owner)
@@ -692,7 +719,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             return;
         }
 
-        ReleasePlacementTokenBindings();
+        ReleasePlacementSession();
         // The Flyout is non-visual. Its values follow the runtime placement target's theme scope.
         var tokens = new OwnerTokenPropertyBindings(context, 5, BindingPriority.Template);
         var bindings = new CompositeDisposable(3);
@@ -715,9 +742,36 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         }
         catch
         {
-            ReleasePlacementTokenBindings();
+            ReleasePlacementSession();
             throw;
         }
+    }
+
+    private void ReleasePlacementSession()
+    {
+        if (_sessionOverlayInputPassThroughElement is not null)
+        {
+            _sessionOverlayInputPassThroughElement = null;
+            if (_popupControl is { } popup)
+            {
+                ApplyOverlayInputPassThrough(popup);
+            }
+        }
+
+        if (_resourcePlacementTarget is { } target)
+        {
+            target.ResourcesChanged -= HandlePlacementTargetResourcesChanged;
+        }
+        _pointerHorizontalOffsetBinding?.Dispose();
+        _pointerVerticalOffsetBinding?.Dispose();
+        _pointerHorizontalOffsetBinding = null;
+        _pointerVerticalOffsetBinding   = null;
+
+        _globalResourceBindingDisposables?.Dispose();
+        _globalResourceBindingDisposables = null;
+        _resourceTokens?.Dispose();
+        _resourceTokens = null;
+        _resourcePlacementTarget = null;
     }
 
     private void HandlePlacementTargetResourcesChanged(object? sender, ResourcesChangedEventArgs e)
@@ -871,7 +925,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             popup.SetPopupParent(null);
         }
         Target = null;
-        ReleasePlacementTokenBindings();
+        ReleasePlacementSession();
     }
 
     private void ApplyLightDismissConfiguration(PopupControl popup)
@@ -879,6 +933,14 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         popup.SetCurrentValue(
             AvaloniaPopup.IsLightDismissEnabledProperty,
             IsLightDismissEnabled);
+        ApplyOverlayInputPassThrough(popup);
+    }
+
+    private void ApplyOverlayInputPassThrough(AvaloniaPopup popup)
+    {
+        // PopupFlyoutBase copies the public value before Opening; the click anchor supplies the session default.
+        popup.SetCurrentValue(AvaloniaPopup.OverlayInputPassThroughElementProperty,
+            OverlayInputPassThroughElement ?? (IsLightDismissEnabled ? _sessionOverlayInputPassThroughElement : null));
     }
 
     private void UpdatePointerOffsetTokenBindings()

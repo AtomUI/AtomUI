@@ -1,5 +1,6 @@
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Resources;
+using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme;
 
@@ -108,7 +109,7 @@ internal sealed class ThemePublishDelta
         {
             var hadPrevious = previousValue.TryGetSharedResource(globalResourceKey, _previous.GlobalResources, out var previous);
             var hasCurrent  = currentValue.TryGetSharedResource(globalResourceKey, _current.GlobalResources, out var current);
-            return hadPrevious != hasCurrent || !Equals(previous, current);
+            return hadPrevious != hasCurrent || !TokenValueOperations.ValueEquals(previous, current);
         }
         return true;
     }
@@ -138,7 +139,7 @@ internal sealed class ThemePublishDelta
         {
             var hadPrevious = previousValue.ControlResources.TryGetValue(ownResourceKey, out var previous);
             var hasCurrent  = currentValue.ControlResources.TryGetValue(ownResourceKey, out var current);
-            return hadPrevious != hasCurrent || !Equals(previous, current);
+            return hadPrevious != hasCurrent || !TokenValueOperations.ValueEquals(previous, current);
         }
         return true;
     }
@@ -217,7 +218,8 @@ internal sealed class ThemePublishDelta
         }
         foreach (var resource in current)
         {
-            if (!previous.TryGetValue(resource.Key, out var previousValue) || !Equals(previousValue, resource.Value))
+            if (!previous.TryGetValue(resource.Key, out var previousValue) ||
+                !TokenValueOperations.ValueEquals(previousValue, resource.Value))
             {
                 changed.Add(resource.Key);
             }

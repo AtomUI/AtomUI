@@ -76,6 +76,8 @@ internal class FlyoutStateHelper : AvaloniaObject
         set => SetValue(TriggerTypeProperty, value);
     }
 
+    public Control? OverlayPassThroughTarget { get; set; }
+
     public event EventHandler<EventArgs>? FlyoutAboutToClose;
     public event EventHandler<EventArgs>? FlyoutAboutToShow;
     public event EventHandler<EventArgs>? FlyoutOpened;
@@ -223,8 +225,7 @@ internal class FlyoutStateHelper : AvaloniaObject
                 return;
             }
 
-            FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
-            Flyout.ShowAt(AnchorTarget);
+            ShowFlyoutAtAnchor();
         }
     }
 
@@ -441,9 +442,31 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     #region Click trigger
 
+    private bool IsFlyoutOpenForAnchor =>
+        Flyout is { IsOpen: true } flyout &&
+        (flyout.Target is null ||
+         ReferenceEquals(flyout.Target, AnchorTarget) ||
+         (OverlayPassThroughTarget is not null && ReferenceEquals(flyout.Target, OverlayPassThroughTarget))) &&
+        flyout.Popup is not Popup { IsPlayingCloseMotion: true };
+
     private void SetupClickTrigger()
     {
         var anchor = AnchorTarget!;
+        if (anchor is Avalonia.Controls.Button)
+        {
+            // Let the button decide when pointer, keyboard and automation input activates Click.
+            anchor.AddHandler(InputElement.PointerPressedEvent, HandleOpenButtonPointerPressed,
+                RoutingStrategies.Tunnel);
+            anchor.AddHandler(Avalonia.Controls.Button.ClickEvent, HandleClickModeButtonClick,
+                handledEventsToo: true);
+            _subscriptions!.Add(Disposable.Create(() =>
+            {
+                anchor.RemoveHandler(InputElement.PointerPressedEvent, HandleOpenButtonPointerPressed);
+                anchor.RemoveHandler(Avalonia.Controls.Button.ClickEvent, HandleClickModeButtonClick);
+            }));
+            return;
+        }
+
         anchor.AddHandler(InputElement.PointerPressedEvent, HandleClickModePointerPressed,
             handledEventsToo: true);
         anchor.AddHandler(InputElement.KeyDownEvent, HandleClickModeKeyDown,
@@ -455,14 +478,37 @@ internal class FlyoutStateHelper : AvaloniaObject
         }));
     }
 
-    private void HandleClickModePointerPressed(object? sender, PointerPressedEventArgs e)
+    private void HandleOpenButtonPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!IsAnchorReady)
+        if (!IsAnchorReady || !IsFlyoutOpenForAnchor || Flyout is Flyout { IsPopupPinnedOpen: true })
+        {
+            return;
+        }
+
+        // Dismiss before the button arms a release click that would reopen this flyout.
+        HideFlyout(immediately: true);
+        if (e.GetCurrentPoint(AnchorTarget).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void HandleClickModeButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (!IsAnchorReady || !ReferenceEquals(e.Source, AnchorTarget))
         {
             return;
         }
 
         ToggleClickModeFlyout();
+    }
+
+    private void HandleClickModePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (IsAnchorReady)
+        {
+            ToggleClickModeFlyout();
+        }
     }
 
     private void HandleClickModeKeyDown(object? sender, KeyEventArgs e)
@@ -480,7 +526,7 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void ToggleClickModeFlyout()
     {
-        if (Flyout!.IsOpen)
+        if (IsFlyoutOpenForAnchor)
         {
             HideFlyout(immediately: true);
         }
@@ -581,7 +627,9 @@ internal class FlyoutStateHelper : AvaloniaObject
         StopMouseLeaveTimer();
         if (Flyout.IsOpen)
         {
-            if (Flyout.Popup is Popup popup && popup.IsPlayingCloseMotion)
+            if (Flyout.Popup is Popup popup &&
+                popup.IsPlayingCloseMotion &&
+                ReferenceEquals(Flyout.Target, AnchorTarget))
             {
                 popup.CancelCloseAnimation();
                 _isFlyoutShowing = false;
@@ -592,12 +640,29 @@ internal class FlyoutStateHelper : AvaloniaObject
 
         if (immediately || MouseEnterDelay == 0)
         {
-            FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
-            Flyout.ShowAt(AnchorTarget);
+            ShowFlyoutAtAnchor();
         }
         else
         {
             StartMouseEnterTimer();
+        }
+    }
+
+    private void ShowFlyoutAtAnchor()
+    {
+        if (Flyout is null || AnchorTarget is null)
+        {
+            return;
+        }
+
+        FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
+        if (Flyout is Flyout atomFlyout && TriggerType == FlyoutTriggerType.Click)
+        {
+            atomFlyout.ShowAt(AnchorTarget, OverlayPassThroughTarget ?? AnchorTarget);
+        }
+        else
+        {
+            Flyout.ShowAt(AnchorTarget);
         }
     }
 

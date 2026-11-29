@@ -70,7 +70,7 @@ Public API / ItemsSource / Command / Event
 - 内容与数据：`CheckedItems`、`ItemSpacing`、`ItemTemplate`、`ItemsSource`。
 - 选择与集合：`CheckedMarkBrush`、`CheckedMarkRenderTransform`。
 - 交互与状态：`IsMotionEnabled`、`IsInteractionEffectEnabled`、`State`。
-- 视觉与布局：`LineSpacing`、`Orientation`、`TristateMarkBrush`、`TristateMarkSize`。
+- 视觉与布局：`LineSpacing`、`Orientation`、`TristateMarkBrush`、`TristateMarkSize`、`TristateMarkHeight`。
 
 维护要求：
 
@@ -107,6 +107,10 @@ checked、unchecked 与 indeterminate 三态不是三个替代实现节点：`Ch
 （`Checked` / `Unchecked` / `Indeterminate`）和 `:checked` / `:unchecked` / `:indeterminate` 伪类切换视觉，模板中
 始终只有一个指示框节点，因此 `icon` 基数恒为 `Single`。`ContentPresenter` 的 `IsVisible` 绑定到 `Content` 非空，
 `Content` 为空时节点隐藏但仍存在，因此 `label` 基数也恒为 `Single`。
+
+`CheckBoxTheme` 将当前作用域的半选尺寸传给 `CheckBoxIndicator`。`CheckBoxIndicatorTheme` 让
+`Rectangle#TristateMark` 在指示框内水平和垂直居中，并在缺省独立高度时使用标记宽度。尺寸绑定随作用域变化更新，
+半选可见性仍由 `State=Indeterminate` 决定。
 
 `CheckBoxGroup` 与 `CheckBoxItemsControl` 不持有 Semantic descriptor：上游 Ant Design Checkbox.Group 不提供
 Semantic API，`CheckBoxItemsControl` 是 internal 类型，因此集合布局与 items presenter 不属于 CheckBox 的 Semantic

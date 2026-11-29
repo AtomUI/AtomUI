@@ -21,6 +21,7 @@ internal sealed class CheckBoxTokenRule : IControlTokenRule<PrimeNGToken, CheckB
 
         token.CheckedMarkSize           = token.CheckIndicatorSize * 0.6;
         token.IndicatorTristateMarkSize = global.FontSizeLG / 2;
+        token.IndicatorTristateMarkHeight = null;
         token.IndicatorHoverBorderColor = global.ColorPrimaryHover;
         token.TextMargin                = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
         // PrimeNG: the preset's control values, over the formulas.

@@ -18,6 +18,7 @@ internal sealed class CheckBoxTokenRule : IControlTokenRule<AntDesignToken, Chec
 
         token.CheckedMarkSize           = token.CheckIndicatorSize * 0.6;
         token.IndicatorTristateMarkSize = global.FontSizeLG / 2;
+        token.IndicatorTristateMarkHeight = null;
         token.IndicatorHoverBorderColor = global.ColorPrimaryHover;
         token.TextMargin                = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
     }

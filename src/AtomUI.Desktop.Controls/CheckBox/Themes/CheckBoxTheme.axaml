@@ -55,6 +55,8 @@
             <Setter Property="CornerRadius" Value="{atom:CheckBoxTokenResource BorderRadiusSM}" />
             <Setter Property="TristateMarkSize"
                     Value="{atom:CheckBoxTokenResource IndicatorTristateMarkSize}" />
+            <Setter Property="TristateMarkHeight"
+                    Value="{atom:CheckBoxTokenResource IndicatorTristateMarkHeight}" />
             <Setter Property="TristateMarkBrush" Value="{atom:CheckBoxTokenResource ColorPrimary}" />
             <Setter Property="CheckedMarkBrush" Value="{atom:CheckBoxTokenResource ColorWhite}" />
             <Setter Property="Background" Value="{atom:CheckBoxTokenResource ColorBgContainer}" />

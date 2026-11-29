@@ -2,6 +2,10 @@
 
 本文档记录 CheckBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-11-29
+
+- 新增可空的 `CheckBoxToken.IndicatorTristateMarkHeight`，设计语言可通过独立高度绘制居中的横杠或小矩形。默认高度跟随宽度，Ant Design 保留原方块外观。
+
 ## 2026-11-20
 
 - Token

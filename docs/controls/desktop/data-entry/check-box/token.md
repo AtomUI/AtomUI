@@ -16,7 +16,7 @@ Token 按控件语义分类维护：
 
 | 分类 | 语义 | 代表 Token |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `CheckIndicatorSize`、`CheckedMarkSize`、`IndicatorTristateMarkSize` |
+| 尺寸与密度 | 指示框、勾选标记和半选标记的尺寸。 | `CheckIndicatorSize`、`CheckedMarkSize`、`IndicatorTristateMarkSize`、`IndicatorTristateMarkHeight` |
 | 间距与布局 | padding、margin、gap、offset、popup content padding。 | `TextMargin` |
 | 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `CheckIndicatorSize`、`IndicatorTristateMarkSize` |
@@ -38,6 +38,13 @@ CheckBox 的控件专项模型通过 Theme 消费 Token：
 - CheckBoxGroup 以 `CheckBoxGroupTokenResource SpacingXS` 设置选项间距；组内选项是 CheckBox，按 CheckBox 自身 identity 读取，
   `Controls[CheckBoxGroup]` 的颜色覆盖不作用于选项。
 
+### 半选标记尺寸
+
+`IndicatorTristateMarkSize` 定义宽度。`IndicatorTristateMarkHeight` 定义可选的独立高度，取值为 `null` 时高度等于宽度。
+两个尺寸均以 DIP 为单位。Ant Design、Shadcn 和 PrimeNG 将高度设为 `null`，沿用 `FontSizeLG / 2` 的方块。
+设计语言可在 `CheckBoxTokenRule` 中给出较小的高度形成横杠或小矩形，应用也可以用 `Controls[CheckBox]` 为当前主题作用域覆盖尺寸。
+模板把标记居中放在指示框内，启用和禁用状态共用同一套尺寸。
+
 ## 4. 控件家族影响
 
 调整 CheckBox Token 时必须评估以下范围：
@@ -55,6 +62,8 @@ CheckBox 的控件专项模型通过 Theme 消费 Token：
 - 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
 - Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
 - 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+- 升级到包含 `IndicatorTristateMarkHeight` 的控件包时，外部设计语言取值包需要针对新 Token schema 重新构建，
+  并在其 CheckBox 取值规则中为高度赋值。采用 `null` 可以保留按 `IndicatorTristateMarkSize` 绘制方块的行为。
 
 ## 6. 验证策略
 

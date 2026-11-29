@@ -2,8 +2,8 @@ using AtomUI.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Media;
-using Avalonia.Threading;
 
 namespace AtomUI.Controls;
 
@@ -67,11 +67,20 @@ internal class CheckBoxIndicator : TemplatedControl
 
     #region 内部属性定义
 
+    internal static readonly StyledProperty<double?> TristateMarkHeightProperty =
+        AvaloniaProperty.Register<CheckBoxIndicator, double?>(nameof(TristateMarkHeight));
+
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CheckBoxIndicator>();
 
     internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
         InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<CheckBoxIndicator>();
+
+    internal double? TristateMarkHeight
+    {
+        get => GetValue(TristateMarkHeightProperty);
+        set => SetValue(TristateMarkHeightProperty, value);
+    }
 
     /// <summary>
     /// Motion switch of the click wave: the wave is played when <see cref="State" /> changes to checked only while
@@ -96,7 +105,9 @@ internal class CheckBoxIndicator : TemplatedControl
     }
 
     #endregion
-    
+
+    public static readonly IMultiValueConverter TristateMarkHeightConverter =
+        new FuncMultiValueConverter<object?, object?>(values => values[0] is double height ? height : values[1]);
 
     static CheckBoxIndicator()
     {

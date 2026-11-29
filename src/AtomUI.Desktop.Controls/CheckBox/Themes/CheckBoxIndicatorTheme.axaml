@@ -6,7 +6,7 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:CheckBoxIndicator}" TargetType="atom:CheckBoxIndicator">
         <Setter Property="Template">
-            <ControlTemplate>
+            <ControlTemplate TargetType="atom:CheckBoxIndicator">
                 <Panel>
                     <atom:PixelAlignedBorder Name="Frame"
                                              BorderThickness="{TemplateBinding BorderThickness}"
@@ -22,12 +22,19 @@
                                                          RenderTransformOrigin="{x:Static RelativePoint.Center}"
                                                          IsVisible="False"/>
                             <Rectangle Name="TristateMark"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Stretch"
+                                       x:CompileBindings="True"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
                                        Fill="{TemplateBinding TristateMarkBrush}"
                                        Width="{TemplateBinding TristateMarkSize}"
-                                       Height="{TemplateBinding TristateMarkSize}"
-                                       IsVisible="False"/>
+                                       IsVisible="False">
+                                <Rectangle.Height>
+                                    <MultiBinding Converter="{x:Static atom:CheckBoxIndicator.TristateMarkHeightConverter}">
+                                        <Binding Path="TristateMarkHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="TristateMarkSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </Rectangle.Height>
+                            </Rectangle>
                         </Panel>
                     </atom:PixelAlignedBorder>
                 </Panel>

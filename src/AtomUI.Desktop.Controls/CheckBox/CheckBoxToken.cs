@@ -22,9 +22,16 @@ public sealed partial class CheckBoxToken : AbstractControlDesignToken
     public partial double CheckedMarkSize { get; set; }
 
     /// <summary>
-    /// Size of the mark inside an indeterminate checkbox indicator.
+    /// Width of the indeterminate mark in device-independent pixels. Also sets its height when
+    /// <see cref="IndicatorTristateMarkHeight" /> is <see langword="null" />.
     /// </summary>
     public partial double IndicatorTristateMarkSize { get; set; }
+
+    /// <summary>
+    /// Optional height of the indeterminate mark in device-independent pixels. When
+    /// <see langword="null" />, the mark uses <see cref="IndicatorTristateMarkSize" /> for both dimensions.
+    /// </summary>
+    public partial double? IndicatorTristateMarkHeight { get; set; }
     
     /// <summary>
     /// Margin around the content displayed beside the checkbox indicator.

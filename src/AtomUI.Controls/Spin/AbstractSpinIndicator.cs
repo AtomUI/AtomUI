@@ -215,6 +215,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     private ContentPresenter? _customIndicatorPresenter;
     private Control? _indicatorLayoutPart;
     private Control? _animatedIndicatorTarget;
+    private SpinRotation? _builtInRotation;
     private bool _isCustomAnimationRunning;
     // A start runs derived code (StartCustomAnimation) that may change a property and request a restart or stop
     // before the running state is recorded. Such requests are deferred and replayed once the start is recorded, so
@@ -501,6 +502,21 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
         UpdateTargetCenterPoint(target, visual);
         var easing = MotionEasingCurve ?? new LinearEasing();
+        if (ReferenceEquals(target, _builtInIndicatorLayout))
+        {
+            if (TopLevel.GetTopLevel(target) is not { } topLevel)
+            {
+                return false;
+            }
+
+            // Submit the built-in rotation with each root frame. A compositor-only
+            // keyframe loop can leave the displayed dots frozen while the scene advances.
+            _builtInRotation = new SpinRotation(topLevel, target, visual, MotionDuration, easing);
+            _builtInRotation.Start();
+            StartBuiltInDotOpacityAnimations(visual.Compositor);
+            return true;
+        }
+
         var rotationAnimation = visual.Compositor.CreateScalarKeyFrameAnimation();
         rotationAnimation.Target            = ROTATION_PROPERTY;
         rotationAnimation.Duration          = MotionDuration;
@@ -509,11 +525,6 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         rotationAnimation.InsertKeyFrame(0, 0, easing);
         rotationAnimation.InsertKeyFrame(1, FULL_ROTATION_RADIANS, easing);
         visual.StartAnimation(ROTATION_PROPERTY, rotationAnimation);
-
-        if (ReferenceEquals(target, _builtInIndicatorLayout))
-        {
-            StartBuiltInDotOpacityAnimations(visual.Compositor);
-        }
 
         return true;
     }
@@ -534,6 +545,8 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
         if (ReferenceEquals(target, _builtInIndicatorLayout))
         {
+            _builtInRotation?.Stop();
+            _builtInRotation = null;
             StopBuiltInDotOpacityAnimations();
             ResetBuiltInDotOpacities();
         }
@@ -671,6 +684,53 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         {
             child.SetValue(WidthProperty, size);
             child.SetValue(HeightProperty, size);
+        }
+    }
+
+    private sealed class SpinRotation
+    {
+        private readonly TimeSpan _duration;
+        private readonly Easing _easing;
+        private readonly Action<TimeSpan> _frame;
+        private TopLevel? _topLevel;
+        private Control? _target;
+        private CompositionVisual? _visual;
+        private TimeSpan? _started;
+
+        internal SpinRotation(TopLevel topLevel, Control target, CompositionVisual visual, TimeSpan duration, Easing easing)
+        {
+            _topLevel = topLevel;
+            _target = target;
+            _visual = visual;
+            _duration = duration;
+            _easing = easing;
+            _frame = Advance;
+        }
+
+        internal void Start() => _topLevel?.RequestAnimationFrame(_frame);
+
+        internal void Stop()
+        {
+            // A queued callback can run after detach. Releasing these references also
+            // avoids retaining the control through a root that has stopped presenting.
+            _topLevel = null;
+            _target = null;
+            _visual = null;
+        }
+
+        private void Advance(TimeSpan time)
+        {
+            if (_topLevel is not { } topLevel || _target is not { } target || _visual is not { } visual)
+            {
+                return;
+            }
+
+            _started ??= time;
+            var phase = ((time - _started.Value).Ticks % _duration.Ticks) / (double)_duration.Ticks;
+            visual.RotationAngle = (float)(_easing.Ease(phase) * FULL_ROTATION_RADIANS);
+            // The angle advancing alone does not guarantee the dot panel is repainted.
+            target.InvalidateVisual();
+            topLevel.RequestAnimationFrame(_frame);
         }
     }
 }

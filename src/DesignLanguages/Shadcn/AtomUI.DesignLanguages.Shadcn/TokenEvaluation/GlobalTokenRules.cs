@@ -1,3 +1,5 @@
+using AtomUI.Media;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -16,8 +18,55 @@ internal static class GlobalTokenRules
 {
     public static void Apply(in DesignVariant variant, ShadcnToken language, DesignToken token)
     {
+        var primarySeed = token.ColorPrimary;
+        var successSeed = token.ColorSuccess;
+        var warningSeed = token.ColorWarning;
+        var infoSeed = token.ColorInfo;
+        var paletteOption = variant.IsDark ? ShadcnDarkCalculator.DarkPalette : null;
         ApplyMap(in variant, language, token);
+        var background = token.ColorBgContainer;
+        token.ColorPrimaryText       = ColorContrast.FitForeground(token.ColorPrimaryText, background);
+        token.ColorPrimaryTextHover  = ColorContrast.FitForeground(token.ColorPrimaryTextHover, background);
+        token.ColorPrimaryTextActive = ColorContrast.FitForeground(token.ColorPrimaryTextActive, background);
+        if (token.ColorLink is { } link)
+        {
+            token.ColorLink = ColorContrast.FitForeground(link, background);
+        }
+        token.ColorLinkHover  = ColorContrast.FitForeground(token.ColorLinkHover, background);
+        token.ColorLinkActive = ColorContrast.FitForeground(token.ColorLinkActive, background);
         AliasTokenRules.Apply(token, language);
+        if (language.ThemePrimary != language.Primary)
+        {
+            var family = ShadcnTailwindPalette.ThemeFamilies.FirstOrDefault(name =>
+                ShadcnTailwindPalette.Stop(name, name is "lime" or "yellow" ? 400 : 700) == primarySeed);
+            var shades = family is null ? [] : ShadcnTailwindPalette.Families[family];
+            PrimarySurface.Fit(token, token.ColorTextLightSolid, shades);
+            token.ColorBgSolid = token.ColorPrimary;
+            token.ColorBgSolidHover = token.ColorPrimaryHover;
+            token.ColorBgSolidActive = token.ColorPrimaryActive;
+        }
+        else
+        {
+            PrimarySurface.ApplyOverrides(token);
+        }
+        (Color Normal, Color Hover, Color Pressed) Solid(Color rest, Color hover, Color pressed, Color[] shades)
+        {
+            var colors = ColorContrast.FitBrandSurface(token.ColorWhite, token.ColorWhite, token.ColorBlack,
+                rest, hover, pressed, adjacentShades: shades);
+            return (colors.Rest, colors.Hover, colors.Pressed);
+        }
+
+        (token.ColorError, token.ColorErrorHover, token.ColorErrorActive) =
+            Solid(token.ColorError, token.ColorErrorHover, token.ColorErrorActive, ShadcnTailwindPalette.Families["red"]);
+        (token.ColorSuccess, token.ColorSuccessHover, token.ColorSuccessActive) =
+            Solid(token.ColorSuccess, token.ColorSuccessHover, token.ColorSuccessActive,
+                PaletteGenerator.GeneratePalette(successSeed, paletteOption).ToArray());
+        (token.ColorWarning, token.ColorWarningHover, token.ColorWarningActive) =
+            Solid(token.ColorWarning, token.ColorWarningHover, token.ColorWarningActive,
+                PaletteGenerator.GeneratePalette(warningSeed, paletteOption).ToArray());
+        (token.ColorInfo, token.ColorInfoHover, token.ColorInfoActive) =
+            Solid(token.ColorInfo, token.ColorInfoHover, token.ColorInfoActive,
+                PaletteGenerator.GeneratePalette(infoSeed, paletteOption).ToArray());
         // The role tokens controls read instead of the seeds: the medium radius and the focused input border.
         token.BorderRadiusMD         = token.BorderRadius;
         token.InputActiveBorderColor = token.ColorPrimary;

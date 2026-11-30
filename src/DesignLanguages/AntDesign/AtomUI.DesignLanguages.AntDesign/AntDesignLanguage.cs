@@ -1,7 +1,10 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign.TokenEvaluation;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.Schema;
+using Avalonia.Media;
 
 namespace AtomUI.DesignLanguages.AntDesign;
 
@@ -68,8 +71,37 @@ public sealed class AntDesignLanguage : DesignLanguage<AntDesignToken>
     /// </summary>
     public override void DeriveGlobal(in TokenEvaluationContext<AntDesignToken> context, DesignToken token)
     {
+        var primarySeed = token.ColorPrimary;
+        var errorSeed = token.ColorError;
+        var successSeed = token.ColorSuccess;
+        var warningSeed = token.ColorWarning;
+        var infoSeed = token.ColorInfo;
         MapTokenRules.Apply(context.Variant, token);
+        var background = token.ColorBgContainer;
+        token.ColorPrimaryText       = ColorContrast.FitForeground(token.ColorPrimaryText, background);
+        token.ColorPrimaryTextHover  = ColorContrast.FitForeground(token.ColorPrimaryTextHover, background);
+        token.ColorPrimaryTextActive = ColorContrast.FitForeground(token.ColorPrimaryTextActive, background);
+        if (token.ColorLink is { } link)
+        {
+            token.ColorLink = ColorContrast.FitForeground(link, background);
+        }
+        token.ColorLinkHover  = ColorContrast.FitForeground(token.ColorLinkHover, background);
+        token.ColorLinkActive = ColorContrast.FitForeground(token.ColorLinkActive, background);
         AliasTokenRules.Apply(token);
+        var paletteOption = context.Variant.IsDark ? MapTokenRules.DarkPalette : null;
+        BrandSurfaceColors Fit(Color seed, Color rest, Color hover, Color active) =>
+            ColorContrast.FitBrandSurface(token.ColorWhite, token.ColorWhite, token.ColorBlack, rest, hover, active,
+                adjacentShades: PaletteGenerator.GeneratePalette(seed, paletteOption).ToArray());
+
+        PrimarySurface.Fit(token, token.ColorWhite, PaletteGenerator.GeneratePalette(primarySeed, paletteOption).ToArray());
+        var error = Fit(errorSeed, token.ColorError, token.ColorErrorHover, token.ColorErrorActive);
+        (token.ColorError, token.ColorErrorHover, token.ColorErrorActive) = (error.Rest, error.Hover, error.Pressed);
+        var success = Fit(successSeed, token.ColorSuccess, token.ColorSuccessHover, token.ColorSuccessActive);
+        (token.ColorSuccess, token.ColorSuccessHover, token.ColorSuccessActive) = (success.Rest, success.Hover, success.Pressed);
+        var warning = Fit(warningSeed, token.ColorWarning, token.ColorWarningHover, token.ColorWarningActive);
+        (token.ColorWarning, token.ColorWarningHover, token.ColorWarningActive) = (warning.Rest, warning.Hover, warning.Pressed);
+        var info = Fit(infoSeed, token.ColorInfo, token.ColorInfoHover, token.ColorInfoActive);
+        (token.ColorInfo, token.ColorInfoHover, token.ColorInfoActive) = (info.Rest, info.Hover, info.Pressed);
         // The role tokens controls read instead of the seeds: the medium radius and the focused input border.
         token.BorderRadiusMD         = token.BorderRadius;
         token.InputActiveBorderColor = token.ColorPrimary;

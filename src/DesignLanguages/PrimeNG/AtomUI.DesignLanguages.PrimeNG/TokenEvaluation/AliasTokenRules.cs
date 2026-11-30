@@ -307,7 +307,7 @@ internal static class AliasTokenRules
         // apply; one stop further from the text (lighter in light, darker in dark) keeps disabled text distinct
         // from secondary text and readable on the disabled background.
         token.ColorTextDisabled        = rules.Neutral.TextDisabled.Resolve(surface);
-        token.ColorTextLightSolid      = rules.SelectionForeground.Resolve(surface);
+        token.ColorTextLightSolid      = ColorContrast.OnSolid(rules.SelectionForeground.Resolve(surface), token.ColorPrimary);
         // PrimeUIX highlight.background / focusBackground: the selected item's background. Without a row the Ant
         // formula (ColorPrimaryBg / BgHover) stays, the pale highlight of Aura and Lara.
         if (rules.Highlight is { } highlight)

@@ -85,16 +85,62 @@ internal static class ControlTokenRuleAnalysis
         {
             cancellationToken.ThrowIfCancellationRequested();
             var model = compilation.GetSemanticModel(tree);
-            foreach (var assignment in tree.GetRoot(cancellationToken).DescendantNodes().OfType<AssignmentExpressionSyntax>())
+            foreach (var node in tree.GetRoot(cancellationToken).DescendantNodes())
             {
-                if (model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol is IPropertySymbol property)
+                if (node is AssignmentExpressionSyntax assignment &&
+                    model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol is IPropertySymbol property)
                 {
                     AddWithOverridden(result, property);
+                }
+                else if (node is InvocationExpressionSyntax call)
+                {
+                    foreach (var member in SurfaceWrites(compilation, model, call, cancellationToken))
+                    {
+                        AddWithOverridden(result, member);
+                    }
                 }
             }
         }
 
         return result;
+    }
+
+    // Generated surface writers publish their destination names for cross-assembly analysis.
+    private static IEnumerable<IPropertySymbol> SurfaceWrites(Compilation compilation, SemanticModel model,
+        InvocationExpressionSyntax call, CancellationToken cancellationToken)
+    {
+        var name = call.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Name,
+            MemberBindingExpressionSyntax binding => binding.Name,
+            SimpleNameSyntax simple => simple,
+            _ => null
+        };
+        if (name is null || !name.Identifier.ValueText.StartsWith("Set", StringComparison.Ordinal) ||
+            model.GetSymbolInfo(call, cancellationToken).Symbol is not IMethodSymbol method)
+        {
+            yield break;
+        }
+        var definition = method.ReducedFrom ?? method;
+        if (!definition.IsExtensionMethod || definition.Parameters.FirstOrDefault()?.Type is not INamedTypeSymbol target ||
+            target.TypeArguments.FirstOrDefault() is not INamedTypeSymbol token ||
+            !SymbolEqualityComparer.Default.Equals(definition.ContainingAssembly, token.ContainingAssembly))
+        {
+            yield break;
+        }
+        var surface = definition.GetAttributes().FirstOrDefault(a =>
+            a.AttributeClass?.ToDisplayString() == TargetMarkConstants.ControlTokenSurfaceAttribute);
+        if (surface is null)
+        {
+            yield break;
+        }
+        foreach (var property in TokenProperties(compilation, token))
+        {
+            if (surface.ConstructorArguments.Skip(1).Any(arg => Equals(arg.Value, property.Name)))
+            {
+                yield return property;
+            }
+        }
     }
 
     private static void AddWithOverridden(HashSet<IPropertySymbol> result, IPropertySymbol property)
@@ -136,7 +182,21 @@ internal static class ControlTokenRuleAnalysis
             }
             else if (node is InvocationExpressionSyntax invocation && invocation.ArgumentList.Arguments.Count != 0)
             {
-                firstCall = Math.Min(firstCall, invocation.SpanStart);
+                var group = SurfaceWrites(compilation, model, invocation, default).ToArray();
+                if (group.Length == 0)
+                {
+                    firstCall = Math.Min(firstCall, invocation.SpanStart);
+                }
+                else
+                {
+                    foreach (var member in group)
+                    {
+                        if (!writes.ContainsKey(member))
+                        {
+                            writes.Add(member, invocation.Span.End);
+                        }
+                    }
+                }
             }
         }
 

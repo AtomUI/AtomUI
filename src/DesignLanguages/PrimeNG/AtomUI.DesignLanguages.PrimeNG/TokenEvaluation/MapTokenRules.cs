@@ -41,7 +41,7 @@ internal readonly record struct PrimeNGSeeds(
 /// </remarks>
 internal static class MapTokenRules
 {
-    internal static void Apply(in DesignVariant variant, PrimeNGPreset preset, PrimeNGToken language, DesignToken token)
+    internal static Color[]? Apply(in DesignVariant variant, PrimeNGPreset preset, PrimeNGToken language, DesignToken token)
     {
         var seeds    = PrimeNGSeeds.Of(token);
         var antSeeds = new PrimeNGBaseSeeds(token.ColorBgBase, token.ColorTextBase);
@@ -55,7 +55,7 @@ internal static class MapTokenRules
             new PrimeNGBaseDefaultCalculator().Evaluate(in antSeeds, false, token);
         }
 
-        WriteColors(in seeds, token, PrimeNGPresets.For(preset, variant.Appearance, language), PrimeNGNoir.For(dark));
+        var primary = WriteColors(in seeds, token, PrimeNGPresets.For(preset, variant.Appearance, language), PrimeNGNoir.For(dark));
         if (preset.TransitionDuration is { } transition)
         {
             // The state-color transitions; VerySlow drives value animations (progress, count-up), which PrimeNG
@@ -73,9 +73,10 @@ internal static class MapTokenRules
         }
         token.MotionDurationEnter = TimeSpan.FromMilliseconds(300);
         token.MotionDurationLeave = TimeSpan.FromMilliseconds(300);
+        return PrimeNGNoir.IsSeed(seeds.ColorPrimary) ? null : primary;
     }
 
-    private static void WriteColors(in PrimeNGSeeds seed, DesignToken map, PrimeNGAppearanceRules rules, PrimeNGNoirRule noir)
+    private static Color[] WriteColors(in PrimeNGSeeds seed, DesignToken map, PrimeNGAppearanceRules rules, PrimeNGNoirRule noir)
     {
         // A noir seed (primeng.dev's default primary) takes the surface scale and the noir rows; the link follows its
         // own seed, which defaults to the primary one.
@@ -203,6 +204,8 @@ internal static class MapTokenRules
         map.ColorBlack          = Colors.Black;
         map.SelectionBackground = map.ColorPrimary;
         map.SelectionForeground = rules.SelectionForeground.Resolve(surface);
+
+        return primary;
     }
 
     private static void WriteSizes(in PrimeNGSeeds seed, DesignToken map, PrimeNGSizeLadder ladder)

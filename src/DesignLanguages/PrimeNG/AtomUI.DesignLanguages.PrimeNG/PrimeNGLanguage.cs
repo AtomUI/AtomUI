@@ -1,3 +1,5 @@
+using AtomUI.Theme.Derivation;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG.TokenEvaluation;
 using AtomUI.DesignLanguages.PrimeNG.Presets;
 using AtomUI.Theme.DesignTokens;
@@ -140,8 +142,26 @@ public sealed class PrimeNGLanguage : DesignLanguage<PrimeNGToken>
     public override void DeriveGlobal(in TokenEvaluationContext<PrimeNGToken> context, DesignToken token)
     {
         var preset = PrimeNGPresets.Of(context.Variant.Style);
-        MapTokenRules.Apply(context.Variant, preset, context.Language, token);
+        var primary = MapTokenRules.Apply(context.Variant, preset, context.Language, token);
+        var background = token.ColorBgContainer;
+        token.ColorPrimaryText       = ColorContrast.FitForeground(token.ColorPrimaryText, background);
+        token.ColorPrimaryTextHover  = ColorContrast.FitForeground(token.ColorPrimaryTextHover, background);
+        token.ColorPrimaryTextActive = ColorContrast.FitForeground(token.ColorPrimaryTextActive, background);
+        if (token.ColorLink is { } link)
+        {
+            token.ColorLink = ColorContrast.FitForeground(link, background);
+        }
+        token.ColorLinkHover  = ColorContrast.FitForeground(token.ColorLinkHover, background);
+        token.ColorLinkActive = ColorContrast.FitForeground(token.ColorLinkActive, background);
         AliasTokenRules.Apply(context.Variant, preset, context.Language, token);
+        if (primary is not null)
+        {
+            PrimarySurface.Fit(token, token.ColorTextLightSolid, primary);
+        }
+        else
+        {
+            PrimarySurface.ApplyOverrides(token);
+        }
         // The role tokens controls read instead of the seeds: the medium radius and the focused input border.
         token.BorderRadiusMD         = token.BorderRadius;
         token.InputActiveBorderColor = token.ColorPrimary;

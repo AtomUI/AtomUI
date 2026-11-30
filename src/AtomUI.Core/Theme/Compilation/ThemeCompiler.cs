@@ -1,6 +1,8 @@
+using AtomUI.Theme.Resources;
 using System.Collections.Frozen;
 using System.Runtime.CompilerServices;
 using AtomUI.Generated.AtomUICore;
+using AtomUI.Media;
 using Avalonia.Media;
 using AtomUI.Theme.Configuration;
 using AtomUI.Theme.Definitions;
@@ -578,7 +580,11 @@ internal sealed class ThemeCompiler
             return null;
         }
 
-        var changes = GlobalTokenReadSet.Changes(parent.GlobalTokenValues, global.Values);
+        // A control color can depend on whether an input was explicit even when its stored color is identical.
+        var changedOverrideSlots = parent.EffectiveConfig.GlobalTokens.Select(static value => value.Descriptor.Slot).ToHashSet();
+        changedOverrideSlots.SymmetricExceptWith(
+            input.EffectiveConfig.GlobalTokens.Select(static value => value.Descriptor.Slot));
+        var changes = GlobalTokenReadSet.Changes(parent.GlobalTokenValues, global.Values, changedOverrideSlots);
         foreach (var descriptor in input.Registry.GlobalTokens)
         {
             if (descriptor.Stage == TokenStage.Seed && changes.Contains(descriptor.Slot))
@@ -714,12 +720,14 @@ internal sealed class ThemeCompiler
         var globalDescriptors = registry.GlobalTokens;
         var appearance = unit.Variant.Appearance;
         var variant = unit.Variant;
+        var globalOverrides = unit.GlobalTokens;
         DesignToken controlGlobal;
         var effectiveGlobalMatchesRoot = true;
         if (config is { IsOwnEvaluationUnit: true })
         {
             var controlUnit = unit.ForControlUnit(config);
             (controlGlobal, languageToken) = CompileUnitGlobal(controlUnit);
+            globalOverrides = controlUnit.GlobalTokens;
             appearance = controlUnit.Variant.Appearance;
             variant = controlUnit.Variant;
             effectiveGlobalMatchesRoot = false;
@@ -778,6 +786,7 @@ internal sealed class ThemeCompiler
             }
             try
             {
+                controlGlobal.SetInheritedColorOverrides(globalOverrides);
                 rule.Apply(in variant, languageToken, controlBuilder, controlGlobal);
             }
             catch (Exception exception)

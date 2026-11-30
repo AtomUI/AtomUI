@@ -140,6 +140,10 @@ internal static partial class AtomUIDiagnosticDescriptors
         isEnabledByDefault: true,
         customTags: [WellKnownDiagnosticTags.Telemetry]);
 
+    public static readonly DiagnosticDescriptor InvalidControlSurface = new(
+        AtomUIDiagnosticIds.InvalidControlSurface, "Invalid control token surface",
+        "Invalid surface on '{0}': {1}", AtomUIDiagnosticCategories.Token, DiagnosticSeverity.Error, true);
+
     public static readonly DiagnosticDescriptor ControlTokenInvalidProperty = new(
         AtomUIDiagnosticIds.ControlTokenInvalidProperty,
         "Control design token property shape is invalid",

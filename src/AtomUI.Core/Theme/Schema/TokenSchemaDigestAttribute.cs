@@ -5,7 +5,7 @@ namespace AtomUI.Theme.Schema;
 
 /// <summary>
 /// Generated into a control package: the SHA-256 digest of its control token schema (every bound control token class
-/// with its token names and value types). A value package records the digest it was built against.
+/// with its token names, value types, and grouped surface destinations). A value package records the digest it was built against.
 /// </summary>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = false)]
 public sealed class TokenSchemaDigestAttribute(string digest) : Attribute

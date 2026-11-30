@@ -7,8 +7,8 @@ namespace AtomUI.Theme.DesignTokens;
 public partial class DesignToken
 {
     /// <summary>
-    /// The brand primary color. It is the input the primary color palette is generated from, and that palette
-    /// supplies the primary color gradient.
+    /// The brand primary seed during theme evaluation. The language uses it to derive its palette and publishes
+    /// this token as the normal primary fill. The configuration retains the original seed value.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
     public partial Color ColorPrimary { get; set; }

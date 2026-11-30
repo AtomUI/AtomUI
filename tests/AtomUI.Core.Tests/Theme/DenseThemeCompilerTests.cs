@@ -1,4 +1,5 @@
 using AtomUI.Generated.AtomUICore;
+using AtomUI.Media;
 using AtomUI.Theme;
 using AtomUI.Theme.Resources;
 using AtomUI.DesignLanguages.AntDesign;
@@ -6,10 +7,12 @@ using AtomUI.Theme.Languages;
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Configuration;
 using AtomUI.Theme.Definitions;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Schema;
 using AtomUI.Theme.DesignTokens;
 using Avalonia;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Shouldly;
@@ -77,8 +80,12 @@ public class DenseThemeCompilerTests
         var result = new ThemeCompiler().Compile(input);
 
         result.Success.ShouldBeTrue();
-        GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorPrimary))
-            .ShouldBe(Color.Parse("#ff0000"));
+        var snapshot = result.Snapshot!;
+        snapshot.EffectiveConfig.GlobalTokens.Single(value => value.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+            .Value.ShouldBe(Color.Parse("#ff0000"));
+        var primary = GetGlobal<Color>(snapshot, registry, nameof(DesignToken.ColorPrimary));
+        var foreground = GetGlobal<Color>(snapshot, registry, nameof(DesignToken.ColorTextLightSolid));
+        ColorContrast.Readability(foreground, primary).ShouldBeGreaterThanOrEqualTo(ColorContrast.Text);
         GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorPrimaryHover))
             .ShouldBe(Color.Parse("#010203"));
         GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorTextDisabled))
@@ -383,6 +390,35 @@ public class DenseThemeCompilerTests
 
         child.Controls[height.Slot].ShouldNotBeSameAs(parentHeight);
         child.Controls[height.Slot].ControlTokenValues.Get<double>(0).ShouldBe(32);
+    }
+
+    /// <summary>
+    /// Checks that a same-color override invalidates the dependent control and preserves unrelated cached values.
+    /// </summary>
+    [Fact]
+    public void An_Explicit_Color_Override_Invalidates_The_Owner_Even_When_Its_Color_Is_Identical()
+    {
+        var owner = ReadControl<ListId>(static global =>
+            global.ColorSource(nameof(global.ColorTextHeading), global.ColorTextHeading).IsFixed ? 1d : 0d);
+        var unrelated = ReadControl<TagId>(static global => global.ControlHeight);
+        var registry = CreateRegistry([owner, unrelated]);
+        registry.TryGetControl(owner.Identity, out owner).ShouldBeTrue();
+        registry.TryGetControl(unrelated.Identity, out unrelated).ShouldBeTrue();
+        var compiler = new ThemeCompiler();
+        var parent = compiler.Compile(CreateInput(registry)).Snapshot!;
+        var descriptor = registry.GlobalTokens.Single(token => token.Name == nameof(DesignToken.ColorTextHeading));
+        var original = parent.GlobalTokenValues.Get<Color>(descriptor.Slot);
+
+        parent.Controls[owner.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0);
+        var parentUnrelated = parent.Controls[unrelated.Slot];
+
+        var scope = compiler.Compile(CreateInput(registry,
+            globalTokens: [Token(registry, descriptor.Name, original.ToString())],
+            reusableParent: parent)).Snapshot!;
+
+        scope.GlobalTokenValues.Get<Color>(descriptor.Slot).ShouldBe(original);
+        scope.Controls[owner.Slot].ControlTokenValues.Get<double>(0).ShouldBe(1);
+        scope.Controls[unrelated.Slot].ShouldBeSameAs(parentUnrelated);
     }
 
     [Fact]
@@ -766,6 +802,8 @@ public class DenseThemeCompilerTests
         }
 
         internal override void Evaluate(DesignToken global, in DesignVariant variant) => Height = read(global);
+
+
     }
 
     /// <summary>

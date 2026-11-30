@@ -37,6 +37,7 @@ internal sealed class ControlTokenInfo
     public string TokenNamespace { get; set; }
     public string TokenName { get; set; }
     public string? ControlName { get; set; }
+    public List<ControlSurfaceInfo> Surfaces { get; } = new();
     public HashSet<TokenName> Tokens { get; }
     public HashSet<SchemaTokenInfo> SchemaTokens { get; }
     public Dictionary<string, OwnTokenFact> OwnTokenFacts { get; }

@@ -5,7 +5,7 @@ namespace AtomUI.Generator;
 
 /// <summary>
 /// A control package's token schema digest: SHA-256 over every bound control token class, in ordinal order of the
-/// control, with its token names and value types. Emitted as <c>[assembly: TokenSchemaDigest("…")]</c>; a value
+/// control, with its token names, value types, and the ordered destinations of its surface writers. Emitted as <c>[assembly: TokenSchemaDigest("…")]</c>; a value
 /// package records it and the runtime compares the two at startup.
 /// </summary>
 internal static class TokenSchemaDigestWriter
@@ -28,6 +28,16 @@ internal static class TokenSchemaDigestWriter
             {
                 fields.Add(token.Name);
                 fields.Add(token.ValueType);
+            }
+            foreach (var surface in control.OwnToken.Surfaces.OrderBy(static entry => entry.Name, StringComparer.Ordinal))
+            {
+                fields.Add("ControlTokenSurface");
+                fields.Add(surface.Name);
+                for (var i = 0; i < surface.Members.Length; i++)
+                {
+                    fields.Add(surface.Global[i] ? "Global" : "Own");
+                    fields.Add(surface.Members[i]);
+                }
             }
         }
 

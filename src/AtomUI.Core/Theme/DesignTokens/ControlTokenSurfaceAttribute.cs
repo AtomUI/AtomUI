@@ -1,0 +1,45 @@
+namespace AtomUI.Theme.DesignTokens;
+
+/// <summary>
+/// Identifies the color tokens drawn as a shared foreground and its state fills.
+/// </summary>
+/// <param name="name">
+/// Name of the surface in the control's generated token API.
+/// </param>
+/// <param name="foreground">
+/// Foreground token.
+/// </param>
+/// <param name="rest">
+/// Normal fill token.
+/// </param>
+/// <param name="hover">
+/// Optional hover fill, otherwise the normal fill is used.
+/// </param>
+/// <param name="pressed">
+/// Optional pressed fill, otherwise the hover fill is used.
+/// </param>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = false)]
+public sealed class ControlTokenSurfaceAttribute(string name, string foreground, string rest,
+    string? hover = null, string? pressed = null) : Attribute
+{
+    /// <summary>
+    /// The surface's API name.
+    /// </summary>
+    public string Name { get; } = name;
+    /// <summary>
+    /// The shared foreground.
+    /// </summary>
+    public string Foreground { get; } = foreground;
+    /// <summary>
+    /// The normal fill.
+    /// </summary>
+    public string Rest { get; } = rest;
+    /// <summary>
+    /// The independently configurable hover fill, when present.
+    /// </summary>
+    public string? Hover { get; } = hover;
+    /// <summary>
+    /// The independently configurable pressed fill, when present.
+    /// </summary>
+    public string? Pressed { get; } = pressed;
+}

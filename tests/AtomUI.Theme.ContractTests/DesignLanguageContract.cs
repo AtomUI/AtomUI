@@ -320,7 +320,8 @@ public static class DesignLanguageContract
                 Prefill(token, control.OwnTokens, first);
                 var languageCopy = CopyLanguage(language);
                 var before = Capture(languageCopy, _language.LanguageTokens);
-                rule.Apply(variant, languageCopy, token, Copy(global));
+                var controlGlobal = Copy(global);
+                rule.Apply(variant, languageCopy, token, controlGlobal);
                 return (token, before, languageCopy);
             }
 
@@ -331,8 +332,8 @@ public static class DesignLanguageContract
                 if (!SameValue(descriptor, descriptor.GetValue(withA.Token), descriptor.GetValue(withB.Token)))
                 {
                     Report(ControlComplete, variant, $"{control.Identity}.{descriptor.Name}",
-                        $"Control token '{control.Identity}.{descriptor.Name}' follows the value it held before the " +
-                        "rule ran: it was not written.");
+                        $"Control token '{control.Identity}.{descriptor.Name}' follows the value it held before " +
+                        "control evaluation: the control rule did not write it.");
                 }
             }
 

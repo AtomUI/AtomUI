@@ -113,12 +113,6 @@ internal static class PrimeNGPresets
     }
 
     /// <summary>
-    /// Whether the selected background (<c>ControlItemBgActive</c>) is the solid primary color, as in the Nora
-    /// presets (PrimeUIX <c>highlight.background</c>).
-    /// </summary>
-    internal static bool HasSolidHighlight(DesignToken token) => token.ControlItemBgActive == token.ColorPrimary;
-
-    /// <summary>
     /// Whether the control's primary color is noir.
     /// </summary>
     internal static bool IsNoirActive(in TokenEvaluationContext<PrimeNGToken> context, DesignToken token)

@@ -1,4 +1,7 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
+using AtomUI.Media;
+using AtomUI.Theme.Configuration;
+using Avalonia.Media;
 
 namespace AtomUI.Theme.DesignTokens;
 
@@ -66,6 +69,30 @@ public abstract class AbstractDesignToken
     internal bool IsFrozenName(string tokenName) => _freeze?.Contains(tokenName) == true;
 
     /// <summary>
+    /// Returns a color source with this evaluation's explicit configuration preserved.
+    /// </summary>
+    /// <param name="name">
+    /// The token property name.
+    /// </param>
+    /// <param name="value">
+    /// The effective value read from the property.
+    /// </param>
+    internal SurfaceColor ColorSource(string name, Color value)
+    {
+        OnRead(name);
+        return new SurfaceColor(value, _freeze?.IsColorFixed(name) == true);
+    }
+
+    // Control-global views can inherit explicit values even after the scope builder has cleared its freeze set.
+    internal void SetInheritedColorOverrides(IReadOnlyList<NormalizedTokenValue> values)
+    {
+        if (values.Count > 0)
+        {
+            (_freeze ??= new TokenFreezeSet()).InheritedColors = values;
+        }
+    }
+
+    /// <summary>
     /// Starts tracking whether any write through a token property is accepted (not frozen); the compiler uses it to
     /// know whether a control token rule overrode a global token in the control's view.
     /// </summary>
@@ -99,6 +126,27 @@ internal sealed class TokenFreezeSet
     internal bool AcceptedWrite { get; private set; }
 
     internal bool Contains(string tokenName) => _frozen.Contains(tokenName);
+
+    internal IReadOnlyList<NormalizedTokenValue>? InheritedColors { private get; set; }
+
+    internal bool IsColorFixed(string name)
+    {
+        if (_frozen.Contains(name))
+        {
+            return true;
+        }
+        if (InheritedColors is { } inherited)
+        {
+            for (var i = 0; i < inherited.Count; i++)
+            {
+                if (inherited[i].Descriptor.Name == name)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     internal bool IsFrozen(string tokenName)
     {

@@ -35,12 +35,21 @@ internal sealed class GlobalTokenReadSet
     /// <summary>
     /// The slots whose values differ between two global value tables of the same schema.
     /// </summary>
-    internal static GlobalTokenReadSet Changes(TokenValueTable before, TokenValueTable after)
+    internal static GlobalTokenReadSet Changes(TokenValueTable before, TokenValueTable after,
+        IEnumerable<int>? changedOverrideSlots = null)
     {
         var bits = new ulong[(Math.Max(before.Count, after.Count) + 63) >> 6];
         for (var slot = 0; slot < after.Count; slot++)
         {
             if (slot >= before.Count || !before.ValueEquals(slot, after.GetValue(slot)))
+            {
+                bits[slot >> 6] |= 1UL << (slot & 63);
+            }
+        }
+
+        if (changedOverrideSlots is not null)
+        {
+            foreach (var slot in changedOverrideSlots)
             {
                 bits[slot >> 6] |= 1UL << (slot & 63);
             }

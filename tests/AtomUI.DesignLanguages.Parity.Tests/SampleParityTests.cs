@@ -1,5 +1,7 @@
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.ContractTests;
+using AtomUI.Theme.Resources;
+using AtomUI.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -45,7 +47,11 @@ public class SampleParityTests
         {
             var (badge, tag) = Realize();
 
-            Surface(badge).ShouldBe(Color.Parse("#1677FF"));
+            // The sample rule follows the published primary surface, after Ant Design fits its seed for light ink.
+            badge.TryFindResource(SharedTokenKind.ColorPrimary, badge.ActualThemeVariant, out var primary).ShouldBeTrue();
+            var fill = primary.ShouldBeAssignableTo<ISolidColorBrush>()!.Color;
+            Surface(badge).ShouldBe(fill);
+            ColorUtils.Readability(Colors.White, fill).ShouldBeGreaterThanOrEqualTo(ColorContrast.Text);
             badge.GetVisualDescendants().OfType<Border>().Single().Width.ShouldBe(24);
             Surface(tag).ShouldBe(AntDesignFillSecondary());
         });

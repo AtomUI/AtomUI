@@ -97,6 +97,73 @@ public class ControlTokenRuleAnalysisTests
         package.Diagnostics.ShouldBeEmpty();
     }
 
+    /// <summary>
+    /// Checks the diagnostics for repeated destinations and destinations that are not colors.
+    /// </summary>
+    [Theory]
+    [InlineData("Padding", "Padding")]
+    [InlineData("Padding", "Margin")]
+    public void Invalid_Surface_Outputs_Report_The_Control_Contract(string ink, string fill)
+    {
+        var source = TwoControlsSource.Replace("public sealed partial class ToolTipToken",
+            $"[ControlTokenSurface(\"Selected\", \"{ink}\", \"{fill}\")] public sealed partial class ToolTipToken",
+            StringComparison.Ordinal) + """
+            namespace AtomUI.Theme.DesignTokens
+            {
+                public sealed class ControlTokenSurfaceAttribute(string name, string ink, string fill) : System.Attribute { }
+            }
+            """;
+        Run(CreatePackage("Acme.Controls", source, CoreReference()), out var diagnostics);
+        var errors = diagnostics.Where(d => d.Id == "ATOMUIGEN057").ToArray();
+        errors.Length.ShouldBe(ink == fill ? 1 : 2);
+        foreach (var error in errors)
+        {
+            error.GetMessage(null).ShouldContain("ToolTipToken");
+        }
+    }
+
+    /// <summary>
+    /// Checks that a separately compiled surface writer contributes its destinations to rule analysis.
+    /// </summary>
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("_ = target.Own.Ink;", false)]
+    public void A_Grouped_Write_In_Control_Package_Metadata_Accounts_For_Its_Outputs(string before, bool valid)
+    {
+        // Model a separately compiled surface writer. The value analyzer sees its metadata, never its body.
+        var controlsSource = TwoControlsSource
+            .Replace("double Padding", "Avalonia.Media.Color Ink", StringComparison.Ordinal)
+            .Replace("double Margin", "Avalonia.Media.Color Fill", StringComparison.Ordinal) + """
+            namespace AtomUI.Theme.DesignTokens
+            {
+                public sealed class ControlTokenSurfaceAttribute(string name, string ink, string fill) : System.Attribute { }
+            }
+            namespace Acme.Controls
+            {
+                public static class ToolTipTokens
+                {
+                    [AtomUI.Theme.DesignTokens.ControlTokenSurface("Selected", nameof(ToolTipToken.Ink), nameof(ToolTipToken.Fill))]
+                    public static void SetSelected(this AtomUI.Theme.Languages.ControlTokenTarget<ToolTipToken> target, int _)
+                    {
+                        target.Own.Ink = default;
+                        target.Own.Fill = default;
+                    }
+                }
+            }
+            """;
+        var package = RunValuePackage("using Acme.Controls;" + ToolTip(before + "target.SetSelected(0);") +
+                                      Popover("target.Own.ArrowSize = 1;"), controlsSource);
+        Errors(package.Compilation).Where(d => d.Id != "ATOMUIGEN051").ShouldBeEmpty();
+        if (valid)
+        {
+            package.Diagnostics.ShouldBeEmpty();
+        }
+        else
+        {
+            package.Diagnostics.ShouldHaveSingleItem().Id.ShouldBe("ATOMUIGEN051");
+        }
+    }
+
     [Fact]
     public void A_Token_Class_Of_A_Covered_Control_Package_Without_A_Token_Rule_Is_Reported()
     {
@@ -238,11 +305,11 @@ public class ControlTokenRuleAnalysisTests
         diagnostic.GetMessage(null).ShouldContain("Acme.Controls.PopoverToken");
     }
 
-    private static (CSharpCompilation Compilation, Diagnostic[] Diagnostics) RunValuePackage(string rules)
+    private static (CSharpCompilation Compilation, Diagnostic[] Diagnostics) RunValuePackage(string rules, string controlsSource = TwoControlsSource)
     {
         var core = CoreReference();
         var shadcn = Reference(CreatePackage("Acme.Shadcn", LanguageSource, core), "Acme.Shadcn");
-        var controls = Reference(CreatePackage("Acme.Controls", TwoControlsSource, core), "Acme.Controls");
+        var controls = Reference(CreatePackage("Acme.Controls", controlsSource, core), "Acme.Controls");
         var compilation = Run(CreatePackage("Acme.Shadcn.Values", "using AtomUI.Theme.Languages;\n" + rules, core, shadcn, controls),
             out var diagnostics);
         return (compilation, diagnostics.Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToArray());

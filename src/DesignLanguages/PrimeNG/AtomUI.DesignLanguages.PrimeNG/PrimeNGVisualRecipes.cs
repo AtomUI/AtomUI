@@ -37,6 +37,11 @@ public readonly ref struct PrimeNGVisualRecipes
     public bool IsNoirPrimary => PrimeNGNoir.IsNoirPrimary(Rules, _variant.Appearance, _global.ColorPrimary);
 
     /// <summary>
+    /// Whether this preset and primary family author the highlight as a solid primary fill.
+    /// </summary>
+    public bool UsesSolidHighlight => _variant.Style == PrimeNGLanguage.Nora || IsNoirPrimary;
+
+    /// <summary>
     /// The font weight of a standard button's label.
     /// </summary>
     public FontWeight ButtonFontWeight => _preset.Controls.ButtonFontWeight;

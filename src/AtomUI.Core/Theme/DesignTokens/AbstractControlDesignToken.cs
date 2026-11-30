@@ -1,10 +1,7 @@
-﻿namespace AtomUI.Theme.DesignTokens;
+namespace AtomUI.Theme.DesignTokens;
 
 /// <summary>
-/// The base of every control token class: the values and behavior switches specific to one control. The class only
-/// declares the tokens; every design language computes them in a control token rule
-/// (<see cref="AtomUI.Theme.Languages.IControlTokenRule{TLanguageToken,TToken}" />).
+/// Base class for the design values and behavior switches of a control. Design languages supply their values
+/// through <see cref="AtomUI.Theme.Languages.IControlTokenRule{TLanguageToken,TToken}" />.
 /// </summary>
-public abstract class AbstractControlDesignToken : AbstractDesignToken
-{
-}
+public abstract class AbstractControlDesignToken : AbstractDesignToken;

@@ -90,8 +90,7 @@ public partial class DesignToken
     public partial Color ColorTextDescription { get; set; }
 
     /// <summary>
-    /// Fixed light text color for text painted on a coloured background,
-    /// for example the label of a primary button.
+    /// Preferred foreground on the solid primary background, for example the label of a primary button.
     /// </summary>
     [DesignTokenKind(DesignTokenKind.Alias)]
     public partial Color ColorTextLightSolid { get; set; }

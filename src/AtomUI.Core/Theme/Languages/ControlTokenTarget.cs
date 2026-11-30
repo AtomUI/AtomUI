@@ -1,4 +1,6 @@
+using AtomUI.Media;
 using AtomUI.Theme.DesignTokens;
+using Avalonia.Media;
 
 namespace AtomUI.Theme.Languages;
 
@@ -38,4 +40,29 @@ public sealed class ControlTokenTarget<TToken>
     /// Map or Alias token for this control only, and writing a seed throws.
     /// </summary>
     public DesignToken Global { get; }
+
+    /// <summary>
+    /// Uses the effective color of an own token as a source, preserving explicit configuration.
+    /// </summary>
+    public SurfaceColor FromOwn(string name, Color value) => Own.ColorSource(name, value);
+
+    /// <summary>
+    /// Uses a control-global color as a source, including overrides inherited from the scope.
+    /// </summary>
+    public SurfaceColor FromGlobal(string name, Color value) => Global.ColorSource(name, value);
+
+    /// <summary>
+    /// The effective palette of this control, including control-local global overrides.
+    /// </summary>
+    public SurfacePalette SurfacePalette => new(Global.ColorWhite, Global.ColorBlack, Global.ColorBgContainer,
+        Global.ColorPrimary, Global.ColorPrimaryHover, Global.ColorPrimaryActive);
+
+    /// <summary>
+    /// The published primary fills and their shared foreground for this control.
+    /// </summary>
+    public SurfaceStateInputs PrimarySurface => new(
+        Global.ColorSource(nameof(Global.ColorTextLightSolid), Global.ColorTextLightSolid),
+        new SurfaceColor(Global.ColorPrimary, Global.IsFrozenName(nameof(Global.ColorPrimary))),
+        Global.ColorSource(nameof(Global.ColorPrimaryHover), Global.ColorPrimaryHover),
+        Global.ColorSource(nameof(Global.ColorPrimaryActive), Global.ColorPrimaryActive));
 }

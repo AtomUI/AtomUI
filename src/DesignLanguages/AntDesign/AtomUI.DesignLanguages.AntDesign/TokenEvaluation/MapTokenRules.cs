@@ -19,6 +19,8 @@ internal readonly record struct AntDesignSeedBases(Color? ColorBgBase, Color? Co
 /// </summary>
 internal static class MapTokenRules
 {
+    internal static readonly PaletteGenerateOption DarkPalette = new() { ThemeVariant = ThemeVariant.Dark };
+
     internal static void Apply(in DesignVariant variant, DesignToken token)
     {
         var seed = new AntDesignSeedBases(token.ColorBgBase, token.ColorTextBase);
@@ -242,11 +244,6 @@ internal sealed class AntDesignDefaultCalculator : AntDesignVariantCalculator
 
 internal sealed class AntDesignDarkCalculator : AntDesignVariantCalculator
 {
-    private static readonly PaletteGenerateOption s_darkPaletteOption = new()
-    {
-        ThemeVariant = ThemeVariant.Dark
-    };
-
     public AntDesignDarkCalculator()
     {
         _colorBgBase   = Color.FromRgb(0, 0, 0);
@@ -277,7 +274,7 @@ internal sealed class AntDesignDarkCalculator : AntDesignVariantCalculator
 
     protected override ColorMap GenerateColorPalettes(Color baseColor)
     {
-        var colors = PaletteGenerator.GeneratePalette(baseColor, s_darkPaletteOption);
+        var colors = PaletteGenerator.GeneratePalette(baseColor, MapTokenRules.DarkPalette);
         var colorMap = new ColorMap
         {
             Color1  = colors[0],
@@ -343,7 +340,7 @@ internal sealed class AntDesignDarkCalculator : AntDesignVariantCalculator
         foreach (var presetColor in PresetPrimaryColor.AllColorTypes())
         {
             var colors = PaletteGenerator.GeneratePalette(designToken.GetPresetPrimaryColor(presetColor.Type).Color(),
-                s_darkPaletteOption);
+                MapTokenRules.DarkPalette);
             var colorMap = ColorMap.FromColors(colors);
             designToken.SetColorPalette(presetColor, colorMap);
         }

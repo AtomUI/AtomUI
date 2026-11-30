@@ -248,7 +248,7 @@ internal class BorderBeamPresenter : Control
 
         var pathMetrics = _pathMetricsCache;
         var beamBrush   = _beamBrushCache;
-        var beamBounds  = CreateBeamBounds();
+        var beamBounds  = CreateBeamBounds(renderBounds);
 
         using var opacityState = context.PushOpacity(Math.Clamp(Paint.Opacity, 0d, 1d));
         using var clipState    = context.PushGeometryClip(_borderGeometryCache);
@@ -444,9 +444,13 @@ internal class BorderBeamPresenter : Control
         return brush;
     }
 
-    private Rect CreateBeamBounds()
+    private Rect CreateBeamBounds(Rect renderBounds)
     {
-        return new Rect(0d, 0d, BeamSize, BeamSize);
+        // Keep the gradient length on compact hosts. Limit the footprint across the
+        // path so that a beam turning a corner cannot reach across the whole ring.
+        var center = BeamSize / 2d;
+        var halfWidth = Math.Min(center, Math.Min(renderBounds.Width, renderBounds.Height) / Math.Sqrt(2d));
+        return new Rect(0d, center - halfWidth, BeamSize, halfWidth * 2d);
     }
 
     private static bool HasVisibleBorder(Thickness thickness)

@@ -87,7 +87,7 @@ public class HorizontalNavMenuItemHeader : BaseNavMenuItemHeader
     /// <summary>
     /// Gets or sets the brush of the active bar under a top-level entry; <see langword="null" /> paints nothing.
     /// For a top-level entry the theme sets <c>Transparent</c> and, while the entry is hovered, its sub-menu is open,
-    /// it is selected or it is on the selected path, the NavMenu Token <c>HorizontalItemSelectedColor</c>. A local
+    /// it is selected or it is on the selected path, the NavMenu Token <c>HorizontalActiveBarColor</c>. A local
     /// value replaces both until it is cleared.
     /// </summary>
     public IBrush? ActiveBarColor

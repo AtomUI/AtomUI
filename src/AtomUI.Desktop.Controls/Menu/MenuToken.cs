@@ -12,26 +12,6 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 public sealed partial class MenuToken : AbstractMenuPopupToken
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     /// <summary>
     /// Foreground of the label and icon of a menu bar item at rest. Pairs with <see cref="TopLevelItemBg" />.
     /// </summary>
@@ -128,5 +108,4 @@ public sealed partial class MenuToken : AbstractMenuPopupToken
     /// Gap between a menu bar item and its submenu when the submenu opens in the overlay layer.
     /// </summary>
     public partial double TopLevelItemPopupMarginToAnchor { get; set; }
-
 }

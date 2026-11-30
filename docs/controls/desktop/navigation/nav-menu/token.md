@@ -38,22 +38,27 @@ NavMenuToken 当前按 NavMenu 语义分为八类。
 - `ItemColor`
 - `ItemHoverColor`
 - `ItemSelectedColor`
+- `ItemSelectedPathColor`
 - `ItemDisabledColor`
 - `HorizontalItemHoverColor`
 - `HorizontalItemSelectedColor`
+- `HorizontalActiveBarColor`
 - `GroupTitleColor`
 - `GroupTitleLineHeight`
 - `GroupTitleFontSize`
 
-用于菜单项前景、分组标题和 horizontal 顶层文字状态。`HorizontalItemSelectedColor` 是 light horizontal 顶层选中项文字色与
-active bar 颜色（悬浮、展开、选中三态）；`HorizontalItemHoverColor` 是保留 Token（对应 antd `horizontalItemHoverColor`：antd 6.7
-声明但其菜单样式不读取，horizontal 悬浮文字使用 `ItemHoverColor`）。NavMenu 不显示快捷键，`KeyGestureColor` 已删除。`GroupTitleColor`、`GroupTitleLineHeight`、`GroupTitleFontSize` 只服务 `NavMenuGroupItem` 的非交互标题，不应复用菜单项 selected、hover 或 disabled 状态。`ItemSelectedColor` 同时服务 selected leaf 和 selected path ancestor 的前景语义。
+用于菜单项前景、分组标题和横向顶层文字状态。`ItemSelectedColor` 用于有选中底色的条目，
+`ItemSelectedPathColor` 用于无选中底色的父级选中路径。`HorizontalItemSelectedColor` 用于横向顶层选中文字，
+`HorizontalActiveBarColor` 用于悬浮、展开和选中时的活动条。`HorizontalItemHoverColor` 是保留 Token，横向悬浮文字
+使用 `ItemHoverColor`。NavMenu 不显示快捷键。`GroupTitleColor`、`GroupTitleLineHeight`、`GroupTitleFontSize`
+服务 `NavMenuGroupItem` 的非交互标题。
 
 ### 2.3 菜单项背景与动效 Token
 
 - `ItemHoverBg`
 - `ItemActiveBg`
 - `ItemSelectedBg`
+- `ItemPressedBg`
 - `SubMenuItemBg`
 - `HorizontalItemHoverBg`
 - `HorizontalItemSelectedBg`
@@ -146,7 +151,9 @@ header 背景与前景过渡以 `atom:TokenTransitions` 声明 `MotionDurationSl
 - `DarkItemBg`
 - `DarkSubMenuItemBg`
 - `DarkItemSelectedColor`
+- `DarkItemSelectedPathColor`
 - `DarkItemSelectedBg`
+- `DarkItemPressedBg`
 - `DarkItemHoverBg`
 - `DarkGroupTitleColor`
 - `DarkItemHoverColor`
@@ -203,12 +210,18 @@ inline 子菜单第一项与父 header 之间不增加额外顶部 margin。inli
 
 ### 3.3 Selection 与 Horizontal Active Indicator
 
-选中状态使用两组 token：
+有选中实底的状态成对读取前景与背景：
 
 - 文字：`ItemSelectedColor`、`DarkItemSelectedColor`、`HorizontalItemSelectedColor`
-- 背景/指示：`ItemSelectedBg`、`DarkItemSelectedBg`、`HorizontalItemSelectedBg`、`ActiveBarScaleX`、`ActiveBarHeight`
+- 背景：`ItemSelectedBg`、`DarkItemSelectedBg`、`HorizontalItemSelectedBg`
 
-Horizontal light style 的顶层选中主要由 `PART_ActiveIndicator` 表达，背景保持透明。Dark style 顶层选中可以使用 `DarkItemSelectedBg`。
+无选中实底的父级路径读取 `ItemSelectedPathColor` 或 `DarkItemSelectedPathColor`。未选中项按住时读取
+`ItemPressedBg` 或 `DarkItemPressedBg`。横向顶层的 `PART_ActiveIndicator` 使用 `HorizontalActiveBarColor`、
+`ActiveBarScaleX` 和 `ActiveBarHeight`。
+
+取值规则可独立设置上述五个颜色 Token。现有规则从各自的选中态前景和背景取默认值，活动条默认取
+`HorizontalItemSelectedColor`。选中实底的对比度计算只处理选中项的配色，父级路径、按住底色和活动条
+会保留取值规则或主题配置提供的颜色。
 
 item header 的背景状态切换时长使用 NavMenu 有效的 `MotionDurationSlow`，全局或 `Controls[NavMenu]` 关闭 motion 时 duration 归零。
 

@@ -85,16 +85,28 @@ public sealed partial class NavMenuToken : AbstractControlDesignToken
     public partial Color HorizontalItemHoverColor { get; set; }
     
     /// <summary>
-    /// Foreground of a selected item and its ancestors in the light menu style. The selected row pairs with
+    /// Foreground of a selected item in the light menu style. Pairs with
     /// <see cref="ItemSelectedBg" />.
     /// </summary>
     public partial Color ItemSelectedColor { get; set; }
+
+    /// <summary>
+    /// Foreground of an ancestor on the selected path in the light menu style. Defaults to the authored
+    /// <see cref="ItemSelectedColor" /> before it is paired with the selected fill.
+    /// </summary>
+    public partial Color ItemSelectedPathColor { get; set; }
     
     /// <summary>
     /// Foreground of a selected horizontal top-level item or its ancestor in the light menu style. Pairs with
-    /// <see cref="HorizontalItemSelectedBg" /> and also paints the active bar.
+    /// <see cref="HorizontalItemSelectedBg" />.
     /// </summary>
     public partial Color HorizontalItemSelectedColor { get; set; }
+
+    /// <summary>
+    /// Color of the horizontal active bar. Defaults to the authored <see cref="HorizontalItemSelectedColor" />
+    /// before it is paired with the selected fill.
+    /// </summary>
+    public partial Color HorizontalActiveBarColor { get; set; }
     
     /// <summary>
     /// Foreground of a disabled item header in the light menu style.
@@ -149,10 +161,15 @@ public sealed partial class NavMenuToken : AbstractControlDesignToken
     public partial Color ItemActiveBg { get; set; }
     
     /// <summary>
-    /// Fill of a selected item, also used while the pointer is held on an unselected standard item. The selected state
-    /// pairs with <see cref="ItemSelectedColor" />.
+    /// Fill of a selected item in the light menu style. Pairs with <see cref="ItemSelectedColor" />.
     /// </summary>
     public partial Color ItemSelectedBg { get; set; }
+
+    /// <summary>
+    /// Fill of an unselected standard item while the pointer is held in the light menu style.
+    /// Defaults to the authored <see cref="ItemSelectedBg" />.
+    /// </summary>
+    public partial Color ItemPressedBg { get; set; }
 
     /// <summary>
     /// Size of the icon preceding the item label when its header is expanded.
@@ -302,16 +319,27 @@ public sealed partial class NavMenuToken : AbstractControlDesignToken
     public partial Color DarkSubMenuItemBg { get; set; }
     
     /// <summary>
-    /// Foreground of a selected item and its ancestors in the dark menu style. The selected row pairs with
+    /// Foreground of a selected item in the dark menu style. Pairs with
     /// <see cref="DarkItemSelectedBg" />.
     /// </summary>
     public partial Color DarkItemSelectedColor { get; set; }
+
+    /// <summary>
+    /// Foreground of an ancestor on the selected path in the dark menu style. Defaults to the authored
+    /// <see cref="DarkItemSelectedColor" /> before it is paired with the selected fill.
+    /// </summary>
+    public partial Color DarkItemSelectedPathColor { get; set; }
     
     /// <summary>
-    /// Fill of a selected item, also used while the pointer is held on an unselected standard item in the dark menu
-    /// style. The selected state pairs with <see cref="DarkItemSelectedColor" />.
+    /// Fill of a selected item in the dark menu style. Pairs with <see cref="DarkItemSelectedColor" />.
     /// </summary>
     public partial Color DarkItemSelectedBg { get; set; }
+
+    /// <summary>
+    /// Fill of an unselected standard item while the pointer is held in the dark menu style.
+    /// Defaults to the authored <see cref="DarkItemSelectedBg" />.
+    /// </summary>
+    public partial Color DarkItemPressedBg { get; set; }
     
     /// <summary>
     /// Fill of an item under the pointer or active in keyboard navigation in the dark menu style. Hovered unselected

@@ -26,8 +26,8 @@ public static class TabTokenCalculator
         token.TitleFontWeight = FontWeight.Normal;
         token.HorizontalItemMargin = new Thickness();
         token.ItemColor = global.ColorText;
-        token.ItemHoverColor = global.ColorPrimaryHover;
-        token.ItemSelectedColor = global.ColorPrimary;
+        token.ItemHoverColor = ColorContrast.FitForeground(global.ColorPrimaryHover, global.ColorBgContainer);
+        token.ItemSelectedColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.ItemIconMargin = new Thickness(0, 0, global.UniformlyMarginSM, 0);
         token.MenuIndicatorPaddingHorizontal = new Thickness(global.UniformlyPaddingXS, 0, 0, 0);
         token.MenuIndicatorPaddingVertical = new Thickness(0, global.UniformlyPaddingXS, 0, 0);

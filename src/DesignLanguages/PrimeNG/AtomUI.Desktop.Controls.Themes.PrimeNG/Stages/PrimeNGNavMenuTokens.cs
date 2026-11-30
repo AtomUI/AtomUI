@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
@@ -44,13 +45,14 @@ internal static class PrimeNGNavMenuTokens
         // The selected item takes the active pair of navigation.item.active (menus have no persistent selection); the
         // horizontal menu shows it with the content radius and without the indicator bar.
         token.ItemSelectedBg    = background;
-        token.ItemSelectedColor = color;
+        token.ItemSelectedColor = ColorContrast.OnSurface(color, token.ItemSelectedBg, effectiveGlobal.ColorBgContainer);
         token.ItemHoverBg       = background;
         token.ItemHoverColor    = color;
         token.ItemActiveBg      = background;
 
         token.HorizontalItemSelectedBg    = background;
-        token.HorizontalItemSelectedColor = color;
+        token.HorizontalItemSelectedColor = ColorContrast.OnSurface(color,
+            token.HorizontalItemSelectedBg, effectiveGlobal.ColorBgContainer);
         token.HorizontalItemHoverBg       = background;
         token.HorizontalItemBorderRadius  = effectiveGlobal.BorderRadius;
         token.ActiveBarHeight             = 0;

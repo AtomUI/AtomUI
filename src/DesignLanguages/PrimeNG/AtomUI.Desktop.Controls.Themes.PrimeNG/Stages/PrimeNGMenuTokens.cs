@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
@@ -79,7 +80,8 @@ internal static class PrimeNGMenuTokens
         token.TopLevelItemPadding = kind == PrimeNGLanguage.Lara ? new Thickness(14, 10) : new Thickness(10, 4);
         (token.TopLevelItemHoverBg, token.TopLevelItemHoverColor) = PrimeNGMenuFrame.Focus(context, effectiveGlobal);
         token.TopLevelItemSelectedBg    = active.Background;
-        token.TopLevelItemSelectedColor = active.Foreground;
+        token.TopLevelItemSelectedColor = ColorContrast.OnSurface(active.Foreground,
+            token.TopLevelItemSelectedBg, effectiveGlobal.ColorBgContainer);
         token.TopLevelItemBorderRadius   = effectiveGlobal.BorderRadius;
         token.TopLevelItemBorderRadiusSM = effectiveGlobal.BorderRadius;
         token.TopLevelItemBorderRadiusLG = effectiveGlobal.BorderRadius;

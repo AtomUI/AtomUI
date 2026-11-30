@@ -111,6 +111,7 @@
 
                 <Style Selector="^[IsDarkStyle=True]">
                     <Style Selector="^[IsSelected=True], ^[IsInSelectedPath=True]">
+                        <Setter Property="Foreground" Value="{atom:NavMenuTokenResource DarkItemSelectedColor}" />
                         <Setter Property="Background"
                                 Value="{atom:NavMenuTokenResource DarkItemSelectedBg}" />
                     </Style>
@@ -134,7 +135,7 @@
 
                 <Style Selector="^:pointerover, ^[IsSubMenuOpen=True], ^[IsSelected=True], ^[IsInSelectedPath=True]">
                     <Setter Property="ActiveBarColor"
-                            Value="{atom:NavMenuTokenResource HorizontalItemSelectedColor}" />
+                            Value="{atom:NavMenuTokenResource HorizontalActiveBarColor}" />
                 </Style>
 
                 <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">

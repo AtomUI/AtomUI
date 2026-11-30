@@ -17,7 +17,7 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
         var token  = target.Own;
         var global = target.Global;
 
-        var colorTextLightSolid = global.ColorTextLightSolid;
+        var lightText = global.ColorWhite;
         // The item values keep the Ant formula; the registry values are merged at the end of the method: submenu
         // background, selected and hover fills, dark rows and the popup shadow.
         token.ActiveBarScaleX = 1.0d;
@@ -30,24 +30,24 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
 
         var colorTextDark = ColorUtils.FromRgbF(
             0.65d,
-            colorTextLightSolid.GetRedF(),
-            colorTextLightSolid.GetGreenF(),
-            colorTextLightSolid.GetBlueF());
+            lightText.GetRedF(),
+            lightText.GetGreenF(),
+            lightText.GetBlueF());
 
         token.ItemBorderRadius            = global.BorderRadiusLG;
         token.SubMenuItemBorderRadius     = global.BorderRadiusSM;
         token.ItemColor                   = global.ColorText;
         token.ItemHoverColor              = global.ColorText;
-        token.HorizontalItemHoverColor    = global.ColorPrimary;
+        token.HorizontalItemHoverColor    = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.GroupTitleColor             = global.ColorTextDescription;
-        token.ItemSelectedColor           = global.ColorPrimary;
-        token.HorizontalItemSelectedColor = global.ColorPrimary;
         token.ItemBg                      = global.ColorBgContainer;
         token.ItemHoverBg                 = global.ColorBgTextHover;
         token.ItemActiveBg                = global.ColorFillContent;
         token.SubMenuItemBg               = global.ColorFillAlter;
-        token.ItemSelectedBg              = global.ControlItemBgActive;
+        var pathColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.HorizontalItemSelectedBg    = Colors.Transparent;
+        token.HorizontalItemSelectedColor = ColorContrast.OnSurface(pathColor,
+            token.HorizontalItemSelectedBg, global.ColorBgContainer);
 
         // Disabled
         token.ItemDisabledColor = global.ColorTextDisabled;
@@ -72,9 +72,9 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
 
         // Disabled
         token.DarkItemDisabledColor = ColorUtils.FromRgbF(0.25d,
-            colorTextLightSolid.GetRedF(),
-            colorTextLightSolid.GetGreenF(),
-            colorTextLightSolid.GetBlueF());
+            lightText.GetRedF(),
+            lightText.GetGreenF(),
+            lightText.GetBlueF());
 
         // Dark
         token.DarkItemColor       = colorTextDark;
@@ -84,14 +84,15 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
         token.DarkMenuPopupBg     = Color.Parse("#001529");
         token.DarkSubMenuItemBg   = Color.Parse("#000c17");
 
-        token.DarkItemSelectedColor       = colorTextLightSolid;
         token.DarkItemSelectedBg          = global.ColorPrimary;
+        token.DarkItemSelectedColor = ColorContrast.OnSurface(ColorContrast.OnSolid(lightText, token.DarkItemSelectedBg),
+            token.DarkItemSelectedBg, token.DarkMenuBg);
         token.DarkDangerItemSelectedBg    = global.ColorError;
         token.DarkItemHoverBg             = Colors.Transparent;
         token.DarkGroupTitleColor         = colorTextDark;
-        token.DarkItemHoverColor          = colorTextLightSolid;
+        token.DarkItemHoverColor          = lightText;
         token.DarkDangerItemHoverColor    = global.ColorErrorHover;
-        token.DarkDangerItemSelectedColor = colorTextLightSolid;
+        token.DarkDangerItemSelectedColor = ColorContrast.OnSolid(lightText, token.DarkDangerItemSelectedBg);
         token.DarkDangerItemActiveBg      = global.ColorError;
 
         token.MenuHorizontalHeight       = global.ControlHeightLG * 1.15;
@@ -122,7 +123,7 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
         // Expanded inline submenus use the root surface. The accent and hover fills share a neutral stop.
         token.SubMenuItemBg     = Colors.Transparent;
         token.DarkSubMenuItemBg = Colors.Transparent;
-        token.ItemSelectedBg    = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.14, token.ItemSelectedBg);
+        token.ItemSelectedBg    = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.14, global.ControlItemBgActive);
         if (context.Variant.IsDark)
         {
             // IsDarkStyle keeps its own menu surface: the row tints over that surface and the dark foreground for row text,
@@ -131,11 +132,20 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<ShadcnToken, NavMenuT
             token.DarkGroupTitleColor   = navLanguage.MutedForeground;
             token.DarkItemDisabledColor = ShadcnRecipes.CompositeOver(navLanguage.MutedForeground, 0.5, token.DarkMenuBg);
             token.DarkItemHoverColor    = navLanguage.Foreground;
-            token.DarkItemSelectedColor = navLanguage.Foreground;
             token.DarkItemHoverBg       = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.12, token.DarkMenuBg);
             token.DarkItemSelectedBg    = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.25, token.DarkMenuBg);
+            token.DarkItemSelectedColor = ColorContrast.OnSurface(navLanguage.Foreground,
+                token.DarkItemSelectedBg, token.DarkMenuBg);
         }
         // The popup of an inline item: the outline ring ahead of the menu shadow of the style.
         token.MenuPopupShadows = navLanguage.GetMenuOverlayRecipe(global).ShadowsWithOutline;
+
+        token.ItemSelectedColor = ColorContrast.OnSurface(pathColor, token.ItemSelectedBg, global.ColorBgContainer);
+        token.ItemSelectedPathColor = target.FromOwn(nameof(token.ItemSelectedColor), token.ItemSelectedColor)
+            .OrDefault(pathColor).Color;
+        token.ItemPressedBg              = token.ItemSelectedBg;
+        token.DarkItemSelectedPathColor  = token.DarkItemSelectedColor;
+        token.DarkItemPressedBg          = token.DarkItemSelectedBg;
+        token.HorizontalActiveBarColor   = token.HorizontalItemSelectedColor;
     }
 }

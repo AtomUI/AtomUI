@@ -56,7 +56,6 @@ repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
     exit 1
 }
 project="$repo_root/controlgallery/AtomUIGallery.Desktop/AtomUIGallery.Desktop.csproj"
-binary="$repo_root/.artifacts/bin/$configuration/net10.0/AtomUIGallery.Desktop"
 run_directory="$repo_root/.artifacts/run"
 pid_file="$run_directory/AtomUIGallery.Desktop-$configuration.pid"
 log_file="$run_directory/AtomUIGallery.Desktop-$configuration.log"
@@ -66,6 +65,21 @@ then
     printf 'AtomUIGallery.Desktop project was not found under the current checkout: %s\n' "$project" >&2
     exit 1
 fi
+
+target_path="$(dotnet msbuild "$project" -nologo "-p:Configuration=$configuration" \
+    -p:TargetFramework=net10.0 -getProperty:TargetPath)" || {
+    printf 'Could not resolve the current Gallery project output.\n' >&2
+    exit 1
+}
+case "$target_path" in
+    "$repo_root"/.artifacts/bin/*/AtomUIGallery.Desktop.dll)
+        binary="${target_path%.dll}"
+        ;;
+    *)
+        printf 'Unexpected Gallery project output: %s\n' "$target_path" >&2
+        exit 1
+        ;;
+esac
 
 print_identity()
 {

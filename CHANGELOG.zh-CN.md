@@ -21,6 +21,7 @@ AtomUI 的重要变更记录在此文件中。
   - 颜色编辑器需要原始主色时从配置读取种子。有效的 `ColorPrimary` Token 可能经过对比度调整。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#主色种子)
   - 移除 `AbstractSkeleton`、`AbstractSpinIndicator` 和 `SwitchKnob` 上的 `IsMotionEnabled` 绑定，改用所属控件的加载或活动状态控制指示器。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#持续加载指示器)
   - 使用不确定态标记的新 schema 重建自定义 CheckBox 取值包。需要独立高度时设置 `IndicatorTristateMarkHeight`。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#checkbox-不确定态标记)
+  - 将通过 `BoxShadowsSecondary` 配置的窗口阴影迁移至 `WindowFrameShadows` 或 Window 专用的 `FrameShadows`。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#窗口外框阴影)
   - Token 键的数值与生成登记标识已变化。迁移已存储的键，重建依赖包及编译主题，并重新发布裁剪与 NativeAOT 应用。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#生成登记与-token-schema)
 
 - 主题与动效
@@ -37,6 +38,8 @@ AtomUI 的重要变更记录在此文件中。
   - 改善 DatePicker 和 ColorPicker 的紧凑布局、Button 加载图标尺寸，以及紧凑容器里的 BorderBeam 绘制。
 - Gallery
   - 通过 GalleryBase 公开控件 Token 定义，并更新设计语言菜单。
+- 性能工具
+  - 原生动效探针在提交前捕获合成器批次。报告消费方应读取 schema 4。
 
 ## 6.3.0
 

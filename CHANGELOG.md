@@ -19,6 +19,7 @@ All notable changes to AtomUI are documented in this file.
   - Read the authored primary seed from configuration when an editor needs the original color. The effective `ColorPrimary` Token can be contrast-adjusted. [Migration guide](docs/releases/6.3.1-api-changes.md#primary-color-seeds)
   - Remove `IsMotionEnabled` bindings on `AbstractSkeleton`, `AbstractSpinIndicator`, and `SwitchKnob`. Use the owning control's loading or active state to control its indicator. [Migration guide](docs/releases/6.3.1-api-changes.md#continuous-loading-indicators)
   - Rebuild custom CheckBox value packages for the new indeterminate-mark schema. Set `IndicatorTristateMarkHeight` when a mark needs a separate height. [Migration guide](docs/releases/6.3.1-api-changes.md#checkbox-indeterminate-mark)
+  - Move window shadow overrides from `BoxShadowsSecondary` to `WindowFrameShadows` or the Window token `FrameShadows`. [Migration guide](docs/releases/6.3.1-api-changes.md#window-frame-shadows)
   - Numeric Token keys and generated registration identities have changed. Migrate stored keys, rebuild dependent packages and compiled themes, and republish trimmed and NativeAOT applications. [Migration guide](docs/releases/6.3.1-api-changes.md#generated-registration-and-token-schemas)
 
 - Theme and motion
@@ -35,6 +36,8 @@ All notable changes to AtomUI are documented in this file.
   - Improve compact DatePicker and ColorPicker layout, Button loading-icon sizing, and BorderBeam rendering in compact hosts.
 - Gallery
   - Expose control token definitions through GalleryBase and update the design-language menus.
+- Performance tooling
+  - Capture compositor batches before submission in the native motion probe. Report consumers should read schema 4.
 
 ## 6.3.0
 

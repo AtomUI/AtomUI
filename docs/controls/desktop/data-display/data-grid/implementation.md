@@ -480,7 +480,7 @@ offset(slot) = slot * defaultContentHeight
 
 索引保存行内容的实测高度和已知分组边界。布局依据同一槽位几何把行安排在间距之后，使间距处于行视觉与命中区域之外。
 改变 `RowSpacing` 时重算稀疏差值，保留实测内容高度，按可见内容锚点恢复位置。`BodyPadding` 由模板缩小表体视口，
-上下边距参与裁剪，左右边距与表头共享，留白不计入滚动内容高度。
+上下值作用于表体视口并参与裁剪；左右值作用于行 presenter，列头内容通过相同的水平内缩保持列对齐。留白不计入滚动内容高度。
 
 SparseHeightDeltaIndex 只保存 pinned/current-LRU block 的实测差值；passive block eviction 时把样本吸收到常量大小、按 entry
 kind/group level 分类的 estimator 并删除明细。prefix sum 和 offset-to-slot 是 O(log M)，M 受 cache/pin 与用户显式状态上限

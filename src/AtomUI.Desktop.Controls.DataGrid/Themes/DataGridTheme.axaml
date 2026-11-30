@@ -88,7 +88,6 @@
 
                         <Grid
                             Classes.semantic-content="True"
-                            Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
                             RowDefinitions="Auto, *, Auto, Auto"
                             ColumnDefinitions="Auto, *, Auto"
                             ClipToBounds="True">
@@ -100,6 +99,7 @@
 
                             <Border Name="ColumnHeadersPresenterFrame"
                                     Classes.semantic-header-wrapper="True"
+                                    Padding="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
                                     Grid.Row="0"
                                     Grid.Column="1"
                                     Grid.ColumnSpan="2"
@@ -132,6 +132,7 @@
                                    Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.VerticalBodyPaddingConverter}}">
                                 <atom:DataGridRowsPresenter
                                     Name="{x:Static atom:DataGridThemeConstants.RowsPresenterPart}"
+                                    Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
                                     Classes.semantic-body-wrapper="True"
                                     ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
                                     IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">

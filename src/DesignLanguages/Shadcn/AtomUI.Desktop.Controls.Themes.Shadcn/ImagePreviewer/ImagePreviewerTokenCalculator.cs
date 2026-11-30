@@ -19,6 +19,7 @@ public static class ImagePreviewerTokenCalculator
     /// </summary>
     public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractImagePreviewerToken token)
     {
+        global.ColorTextLightSolid = global.ColorWhite;
         // Floating controls can cover light or dark image content. Pair a dark scrim with light icons.
         token.PreviewOperationColor         = global.ColorWhite.SetAlphaF(0.9);
         token.PreviewOperationHoverColor    = global.ColorWhite;

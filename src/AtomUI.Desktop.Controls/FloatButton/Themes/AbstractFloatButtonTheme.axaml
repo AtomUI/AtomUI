@@ -104,14 +104,14 @@
 
         <Style Selector="^[ButtonType=Primary]">
             <Setter Property="Foreground" Value="{atom:FloatButtonTokenResource PrimaryColor}" />
-            <Setter Property="Background" Value="{atom:OwnerTokenResource ColorPrimary}" />
+            <Setter Property="Background" Value="{atom:FloatButtonTokenResource ColorPrimary}" />
             <Style Selector="^:pointerover">
                 <Setter Property="Background"
-                        Value="{atom:OwnerTokenResource ColorPrimaryHover}" />
+                        Value="{atom:FloatButtonTokenResource ColorPrimaryHover}" />
             </Style>
             <Style Selector="^:pressed">
                 <Setter Property="Background"
-                        Value="{atom:OwnerTokenResource ColorPrimaryActive}" />
+                        Value="{atom:FloatButtonTokenResource ColorPrimaryActive}" />
             </Style>
         </Style>
 

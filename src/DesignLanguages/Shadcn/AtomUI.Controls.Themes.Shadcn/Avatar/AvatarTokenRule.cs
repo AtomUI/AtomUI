@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 
@@ -21,6 +22,7 @@ internal sealed class AvatarTokenRule : IControlTokenRule<ShadcnToken, AvatarTok
         token.TextFontSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
-        token.AvatarColor = global.ColorTextLightSolid;
+        token.AvatarColor = ColorContrast.OnSolid(
+            global.ColorWhite, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
     }
 }

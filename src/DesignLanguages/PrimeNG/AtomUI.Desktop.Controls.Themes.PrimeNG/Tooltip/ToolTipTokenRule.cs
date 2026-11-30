@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -34,5 +35,6 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<PrimeNGToken, ToolTip
         token.ArrowStrokeThickness = 1;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGToolTipTokens.EvaluateOwn(in context, global, token);
+        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
     }
 }

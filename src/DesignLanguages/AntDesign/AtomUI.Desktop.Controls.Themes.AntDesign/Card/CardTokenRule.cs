@@ -25,6 +25,7 @@ internal sealed class CardTokenRule : IControlTokenRule<AntDesignToken, CardToke
         token.HeaderHeight     = global.FontHeight + global.UniformlyPaddingXS * 2;
         token.HeaderHeightSM   = global.FontHeightSM;
         token.ActionsBg        = global.ColorBgContainer;
+        global.ColorPrimaryText = ColorContrast.FitForeground(global.ColorPrimary, token.ActionsBg);
         token.ActionsSpacing   = global.SpacingSM;
         token.TabsMarginBottom = new Thickness(0, 0, 0, -global.UniformlyPadding - global.LineWidth);
         token.ExtraColor       = global.ColorText;

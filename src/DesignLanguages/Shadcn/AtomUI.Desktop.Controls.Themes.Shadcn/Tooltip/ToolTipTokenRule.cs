@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -40,5 +41,6 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<ShadcnToken, ToolTipT
         token.ArrowSize           = ShadcnOverlayShapes.ArrowSize;
         token.ArrowTipRadius      = ShadcnOverlayShapes.ArrowTipRadius;
         token.ArrowBaseRadius     = 0;
+        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
     }
 }

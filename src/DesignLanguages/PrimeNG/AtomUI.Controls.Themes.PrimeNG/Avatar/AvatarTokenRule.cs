@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 
@@ -23,8 +24,10 @@ internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarTo
         token.TextFontSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
-        token.AvatarColor = global.ColorTextLightSolid;
+        token.AvatarColor = global.ColorWhite;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGAvatarTokens.EvaluateOwn(in context, global, token);
+        token.AvatarColor = ColorContrast.OnSolid(
+            token.AvatarColor, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
     }
 }

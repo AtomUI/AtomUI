@@ -42,7 +42,7 @@
             <Setter Property="IndicatorColor"
                     Value="{atom:TourTokenResource PrimaryPrevBtnBg}" />
             <Setter Property="IndicatorActiveColor"
-                    Value="{atom:DefaultTourIndicatorTokenResource ColorTextLightSolid}" />
+                    Value="{atom:TourTokenResource ColorTextLightSolid}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

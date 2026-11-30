@@ -16,6 +16,7 @@ internal sealed class TourTokenRule : IControlTokenRule<AntDesignToken, TourToke
         var global = target.Global;
         token.CloseBtnSize          = global.FontSize * global.RelativeLineHeight;
         token.PrimaryPrevBtnBg      = global.ColorTextLightSolid.SetAlphaF(0.15);
+        global.ColorWhite           = ColorContrast.OnSolid(global.ColorWhite, global.ColorPrimary);
         token.PrimaryNextBtnHoverBg = ColorUtils.OnBackground(global.ColorBgTextHover, global.ColorWhite);
         token.IndicatorSize         = 6;
         token.TourBorderRadius      = global.BorderRadiusLG;

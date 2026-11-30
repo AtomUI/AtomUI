@@ -20,6 +20,7 @@ internal sealed class TourTokenRule : IControlTokenRule<PrimeNGToken, TourToken>
         // TourBorderRadius; the sizes and colors are the Ant formula over the PrimeNG global tokens.
         token.CloseBtnSize          = global.FontSize * global.RelativeLineHeight;
         token.PrimaryPrevBtnBg      = global.ColorTextLightSolid.SetAlphaF(0.15);
+        global.ColorWhite           = ColorContrast.OnSolid(global.ColorWhite, global.ColorPrimary);
         token.PrimaryNextBtnHoverBg = ColorUtils.OnBackground(global.ColorBgTextHover, global.ColorWhite);
         token.IndicatorSize         = 6;
         token.TourBorderRadius      = global.BorderRadiusLG;

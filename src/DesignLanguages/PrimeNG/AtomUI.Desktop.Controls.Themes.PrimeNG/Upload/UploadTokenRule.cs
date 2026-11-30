@@ -14,6 +14,7 @@ internal sealed class UploadTokenRule : IControlTokenRule<PrimeNGToken, UploadTo
     {
         var token  = target.Own;
         var global = target.Global;
+        global.ColorTextLightSolid = global.ColorWhite;
         // PrimeNG: the control-global overrides (BorderRadiusLG, ColorFillAlter, ColorBorder), read by the Upload theme
         // (Background, BorderBrush, CornerRadius) and not by the formulas below.
         PrimeNGUploadTokens.EvaluateGlobal(in context, global);

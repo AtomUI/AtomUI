@@ -14,6 +14,7 @@ internal sealed class UploadTokenRule : IControlTokenRule<ShadcnToken, UploadTok
     {
         var token  = target.Own;
         var global = target.Global;
+        global.ColorTextLightSolid = global.ColorWhite;
         token.ActionsColor             = global.ColorIcon;
         token.PictureCardSize          = global.ControlHeightLG * 2.55;
         token.TextListItemMargin       = new Thickness(0, global.UniformlyMarginXS, 0, 0);

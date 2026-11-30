@@ -24,8 +24,8 @@ def summarize(reports):
     for report in reports:
         if report.get("Status") != "Completed":
             raise ValueError(f"Native report is {report.get('Status', 'not completed')}; no samples accepted")
-        if report.get("Schema") != 3:
-            raise ValueError("Native report predates the uninterrupted measurement protocol")
+        if report.get("Schema") != 4:
+            raise ValueError("Native report does not use the current pre-submission batch instrumentation")
         for key in ("Schema", "Scenario", "Warmup", "Iterations", "DeclaredRefreshRateHz",
                     "ControlsAssemblySha256", "CoreAssemblySha256", "SharedControlsAssemblySha256", "ProductDiffSha256", "Configuration", "MeasurementCondition", "AvaloniaVersion",
                     "RenderScaling", "ClientSize", "ThemeVariant", "Platform", "Host", "Architecture"):

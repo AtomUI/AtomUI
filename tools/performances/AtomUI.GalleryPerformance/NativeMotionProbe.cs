@@ -15,6 +15,8 @@ namespace AtomUI.GalleryPerformance;
 
 internal static class NativeMotionProbe
 {
+    private const int ReportSchema = 4;
+
     internal static int Run(string[] args)
     {
         NativeMotionOptions options;
@@ -45,7 +47,8 @@ internal static class NativeMotionProbe
 
     private static async Task RunAsync(NativeMotionOptions options)
     {
-        var lifetime = (IClassicDesktopStyleApplicationLifetime)Application.Current!.ApplicationLifetime!;
+        var lifetime = Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime
+            ?? throw new InvalidOperationException("Native Gallery motion requires a desktop lifetime.");
         try
         {
             await WaitUntilAsync(() => lifetime.MainWindow is WorkspaceWindow { IsLoaded: true, IsVisible: true });
@@ -106,7 +109,7 @@ internal static class NativeMotionProbe
 
             var report = new
             {
-                Schema = 3,
+                Schema = ReportSchema,
                 Status = "Completed",
                 MeasurementCondition = "Active window; no external pointer or keyboard input; interruptions fail with exit 3, no retry",
                 options.Label,
@@ -132,7 +135,7 @@ internal static class NativeMotionProbe
                 ThemeVariant = window.ActualThemeVariant.ToString(),
                 Input = "Public control API; does not measure native pointer latency",
                 Presentation = "Not measured: batch Rendered is not display present; SceneInvalidated is not counted",
-                Instrumentation = "Read-only existing batch/task and layout timing hooks; CPU/allocation include observer overhead. Compare identical instrumentation and A/A noise.",
+                Instrumentation = "Batch tasks observed before submission and existing layout timings; CPU/allocation include observer overhead. Compare identical instrumentation and A/A noise.",
                 Scenes = scenes,
                 Samples = results
             };
@@ -146,7 +149,7 @@ internal static class NativeMotionProbe
             Directory.CreateDirectory(Path.GetDirectoryName(options.Output)!);
             await File.WriteAllTextAsync(options.Output, JsonSerializer.Serialize(new
             {
-                Schema = 3, Status = "Interrupted", Reason = error.Message, AcceptedSamples = 0
+                Schema = ReportSchema, Status = "Interrupted", Reason = error.Message, AcceptedSamples = 0
             }));
             Console.Error.WriteLine($"NATIVE_MOTION_INTERRUPTED: {error.Message} No samples accepted.");
             lifetime.Shutdown(3);

@@ -299,6 +299,12 @@
       "tests": []
     },
     {
+      "id": "performance-tooling",
+      "roots": ["tools/performances"],
+      "depth": 1,
+      "tests": []
+    },
+    {
       "id": "toolchain-project",
       "roots": [
         "src/AtomUI.Toolchain"
@@ -540,13 +546,6 @@
       "tests": [
         "tests/AtomUI.Generator.Tests/Registration/**/*.cs"
       ]
-    },
-    {
-      "id": "performance-tools",
-      "changes": [
-        "tools/performances/**"
-      ],
-      "tests": []
     },
     {
       "id": "typemap-linker-fixtures",

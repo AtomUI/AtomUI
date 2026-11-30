@@ -199,6 +199,9 @@ public sealed class AntDesignLanguage : DesignLanguage<AntDesignToken>
 - 语言在三个方法里都可以按 `variant.Idiom` 给不同的值：同一份种子在两种形态下得到两套语言 Token 与全局 Token。
 - **成对角色**（背景与其上的前景，例如 `ColorPrimary` 与 `ColorTextLightSolid`、`ColorBgContainer` 与 `ColorText`）必须成对给值，并保证
   可读的对比度；契约测试会检查（第 8 节）。
+- 品牌实底由语言的全局算法从配置的 `ColorPrimary` 种子推导。根据本语言的色阶一起发布
+  `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 与三个状态共用的 `ColorTextLightSolid`。
+  文字、边框和浅染背景继续读取语言为各自角色推导的 Token。
 
 ### 3.4 入口与注册
 
@@ -330,6 +333,24 @@ internal sealed class ButtonTokenRule : IControlTokenRule<AntDesignToken, Button
 ```
 
 跨端共用的抽象 Token 层位于 `AtomUI.Controls`。`AtomUI.Controls.Themes.<Lang>` 提供公开的 `TokenCalculator.Calculate` 方法，供各端取值包调用。
+
+#### 自定义控件配色
+
+通过 `AtomUI.Media.ColorContrast` 可复用框架配色算法。`OnSolid` 在固定实底选择前景，`FitForeground` 将现有前景调整为
+适合指定背景的颜色，`FitBrandSurface` 从本语言提供的前景偏好、状态底色和相邻色阶推导一组可读的颜色。
+设计语言继续提供色阶和语义，跟随自己的明暗主题。对带透明度的颜色，先以实际背板合成后再计算对比度。
+
+在取值包的 `Apply` 中为语义部位写入最终值。分页悬停页码按文字检验，列表勾标按图形检验。
+对于一个前景和多个可独立覆盖的状态实底，使用控件契约生成的方法，例如：
+
+```csharp
+target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface);
+```
+
+同一方法也接受本语言的 `SurfaceStateInputs` 和 `SurfaceStateSolver`。固定填充上可选
+`ColorContrast.FitTextOnFixedFills`，允许调整邻近底色时可选 `ColorContrast.FitBrandStates`。
+求值目标在调用算法前合并显式值，按成员保护固定输入，然后通过已有的具名 Token 发布结果。
+取值包以普通强类型赋值或对生成方法的调用满足完整性检查。[控件取值规则](../../architecture/systems/theming/control-token-rules.md)
 
 ### 4.3 查找规则
 

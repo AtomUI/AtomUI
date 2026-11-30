@@ -137,6 +137,7 @@ dotnet_diagnostic.ATOMUIAOT001.severity = error
 | `ATOMUIGEN052` | Generator | Error | 取值包在某种语言下为某个控件包的部分 Token 类写了推导，却漏掉该控件包的其他公开终端 Token 类（无位置） | 为诊断指出的 Token 类补上 `[ControlTokenRule]` 推导 | Derivation |
 | `ATOMUIGEN053` | Generator | Error | 包依赖方向错误：控件包引用了语言包或取值包；语言包引用了控件包；自身不声明控件 Token 的取值包里有派生自 `Control` 的类型 | 去掉错误方向的引用；控件放回控件包，取值包只放推导与共享推导辅助方法 | Derivation |
 | `ATOMUIGEN056` | Generator | Error | `[ControlBehaviorContribution]` 的语言类型、控件策略类、构造入口无效，或重复声明同一语言和控件 | 继承控件公开的策略类型，提供公开无参构造，并为每对语言与控件只声明一份 | Registration |
+| `ATOMUIGEN057` | Generator | Error | `[ControlTokenSurface]` 的名称、成员或可写范围无效 | 为组指定唯一名称，依次指定不同的 Color 前景和底色，Global 输出只能使用可写的 Map/Alias | Token |
 | `ATOMUIGEN101` | Generator | Warning | Gallery source code display generator 发现参与默认源码匹配的 `ShowCasePanel` 缺少 `Name` | 给 `ShowCasePanel` 设置稳定 `Name`，或使用显式源码 key 规则 | GallerySourceCodeDisplay |
 | `ATOMUILOC001` | Localization | Error | AtomUI 固定语言数据记录的 schema、标识符、BCP 47 标签或元数据无效 | 按数据 schema 修正发生错误的具体记录 | LanguageTags |
 | `ATOMUILOC002` | Localization | Error | AtomUI 固定语言数据包含重复的属性标识符或规范 BCP 47 标签 | 删除重复记录并为每个属性和标签保留唯一映射 | LanguageTags |

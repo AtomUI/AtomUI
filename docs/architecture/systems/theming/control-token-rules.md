@@ -41,6 +41,32 @@ internal sealed class AvatarGroupTokenRule
 }
 ```
 
+## 绘制颜色与宿主输入
+
+控件及取值包作者按[多设计语言控件配色与对比度规范](../../../engineering/development/control-color-contrast-guidelines.md)选择取值方式并验证实际画面。
+
+设计语言从配置的 `ColorPrimary` 和状态色种子推导实底。品牌常态、悬停、按下分别发布为
+`ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive`，共用 `ColorTextLightSolid`。
+状态色沿用各语言实际色阶，文字、边框和浅染背景保留各自的 Token。
+
+取值包在 `IControlTokenRule.Apply` 内写入最终绘制值。普通文字和标记在实际底色上按各自的用途求值。
+确实共用一个前景的状态可以在控件 Token 上用 `[ControlTokenSurface]` 声明前景、常态底色及可选的悬停和按下底色。
+生成器据此提供强类型写入方法。取值规则选定来源和算法，例如 OptionButton 规则调用
+`target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface)`。直接复用可读配色，或按本次作用域的有效覆盖调整默认成员。
+独立取值包也可以传入自己的纯函数。显式输出保持原值，编译器在规则返回后直接冻结值表并发布资源。
+
+成组契约的名称、成员顺序及 Own/Global 归属进入现有 Token Schema 摘要。更新提供这些契约的控件包时同步重编其取值包。
+生成器通过 `ATOMUIGEN057` 检查组的声明，`ATOMUIGEN050/051` 将调用生成方法计作一次对目标成员的写入。
+
+日期控件沿用日历单元格已有的可继承样式输入。Calendar 和 LunarCalendar 在现有模板关系中把各自的颜色
+传给内部 DateViewer。普通视图消费各自具名 Token，RangeDatePicker 的弹层沿用 DateViewer 的回退取值。
+树标题直接读取 TreeView、TreeSelect 或 TransferTreeView 转发的选中前景和底色。
+ListBox 和 ListView 允许实例改变选中背景，主题据此适配默认文字或勾色；显式颜色以实际提供画刷的资源作用域为准。
+ListView 向容器传递最终画刷，ListBox 的选中文字保留项内资源的优先级。
+
+模板通过 `{atom:OwnerTokenResource ColorBorder}` 读取当前宿主生效的单个共享 Token。
+已知控件类型的取值使用相应的 `XxxTokenResource`。缺少宿主时，共享 Token 沿用全局回退。
+
 ## 生成注册与查找
 
 1. 源码生成器依据 `[ControlTokenRule]` 与接口绑定生成 `ControlTokenRuleDescriptor`，通过

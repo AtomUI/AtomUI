@@ -90,6 +90,8 @@ flowchart TD
 
 ### 2.3 第三层：控件主题模板与自绘解耦（ControlTheme & Template）
 
+模板按状态消费颜色 Token，取值包决定该语言的配色。部位、状态与实际底面的取值和验收遵循[多设计语言控件配色与对比度规范](control-color-contrast-guidelines.md)。
+
 1. **模板协作部件（`PART_*`）公开类型边界**：控件在 `implementation.md` 中明确列出 **必需部件（Required Parts）** 与 **可选部件（Optional Parts）**。语言模板不享有控件包的 `InternalsVisibleTo`，所有约定 `PART_*` 的目标类型、转换器与附加属性必须为 `public` 类型或 `public` 接口。`OnApplyTemplate` 重套模板时必须对称释放旧订阅、旧中继绑定与旧指针捕获。
 2. **根控件自绘剥离强约束**：严禁在支持换模板的控件根类上通过 `public sealed override void Render` 硬编码特定设计语言的几何外观（如 [AbstractToggleSwitch.cs](../../../src/AtomUI.Controls/Switch/AbstractToggleSwitch.cs) 的胶囊轨道、[SplitButton.cs](../../../src/AtomUI.Desktop.Controls/SplitButton/SplitButton.cs) 的分隔背景、[TreeViewItem.cs](../../../src/AtomUI.Desktop.Controls/TreeView/TreeViewItem.cs) 的连接线）。特定语言几何外观必须下沉至默认模板内的轻量 `public` 呈现器基元，使语言替换 `ControlTheme` 时天然替换或移除原外观，彻底消除双重绘制。
 3. **Semantic Part 跨语言模板同权校验**：正式分发的语言 `ControlTheme` 必须完整履行控件声明的全部公开 `[SemanticPart]`（保留 `.semantic-*` 标记、`ContractType` 兼容性、`Cardinality` 以及 `SelectorRoute` 的 `/template/` 边界跳数与 `.semantic-scope-*` 锚点），允许在锚点间自由重排布局容器。`AtomUI.Generator`（`ATOMUIGEN020-029`、`ATOMUIGEN041`）对语言包中的 `ControlTheme` 执行与主控件包同等的编译期阻断校验。

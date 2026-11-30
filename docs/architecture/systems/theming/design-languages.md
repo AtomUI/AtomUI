@@ -216,7 +216,7 @@ IControlTokenRule<LanguageDesignToken, RatingToken>         language-independent
 5  final normalization    language-independent core rules (EnableMotion=false zeroes the standard durations;
                           EnableWaveSpirit=false zeroes the wave range and start opacity)
 6  control views          per control, lazily on first query: freeze the control's explicit Map/Alias and
-                          control tokens, run its derivation
+                          control tokens, run its selected value package rule
 7  publish                hand the snapshot to the runtime publish layer
 ```
 
@@ -229,6 +229,9 @@ IControlTokenRule<LanguageDesignToken, RatingToken>         language-independent
 
 冻结按 Token **名称**记录（`AbstractDesignToken.Freeze(string)`，内部是一个按序数比较的名称集合），第 5 步之前清空。Token 对象只在
 求值期间存在，渲染与资源查找读冻结后的值表。
+
+控件绘制颜色由第 6 步选中的取值包直接写入具名 Token。设计语言选择配色算法，取值目标合并显式输入并记录实际读取的全局依赖。
+日期、列表和树通过现有宿主的样式输入传递实际颜色。具体取值见[绘制颜色与宿主输入](control-token-rules.md#绘制颜色与宿主输入)。
 
 **错误模型。** 语言的推导抛出时整次编译失败（`Design language '…' failed in its language|global derivation.`）；控件取值规则抛出或缺少
 推导时，在首次查询该控件时抛出 `ThemeDerivationException`（`… failed to apply the token rule for control '…'.`），不使整次应用失败。

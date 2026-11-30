@@ -4,8 +4,11 @@ using Avalonia.Media;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the summary and metadata in the showcase header.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class GalleryShowCaseHeaderToken : AbstractControlDesignToken
+public sealed partial class GalleryShowCaseHeaderToken : AbstractControlDesignToken
 {
 
     /// <summary>

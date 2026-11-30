@@ -3,8 +3,11 @@ using Avalonia;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the responsive layout of showcase cards.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class ShowCasePanelToken : AbstractControlDesignToken
+public sealed partial class ShowCasePanelToken : AbstractControlDesignToken
 {
 
     /// <summary>

@@ -4,8 +4,11 @@ using Avalonia.Media;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the sticky content and its border in the Gallery tabs host.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class GalleryStickyTabsHostToken : AbstractControlDesignToken
+public sealed partial class GalleryStickyTabsHostToken : AbstractControlDesignToken
 {
 
     /// <summary>

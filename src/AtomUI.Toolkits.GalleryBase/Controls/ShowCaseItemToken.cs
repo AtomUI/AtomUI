@@ -4,8 +4,11 @@ using Avalonia.Media;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the preview, title and description of a showcase card.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class ShowCaseItemToken : AbstractControlDesignToken
+public sealed partial class ShowCaseItemToken : AbstractControlDesignToken
 {
 
     /// <summary>

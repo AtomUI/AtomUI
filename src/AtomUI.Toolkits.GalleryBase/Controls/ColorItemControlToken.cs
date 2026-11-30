@@ -2,8 +2,11 @@ using AtomUI.Theme.DesignTokens;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the hexadecimal label on a Gallery color swatch.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class ColorItemControlToken : AbstractControlDesignToken
+public sealed partial class ColorItemControlToken : AbstractControlDesignToken
 {
     /// <summary>
     /// Font size of the hexadecimal value shown on the color swatch.

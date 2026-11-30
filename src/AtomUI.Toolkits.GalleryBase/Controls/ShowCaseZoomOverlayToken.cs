@@ -4,8 +4,11 @@ using Avalonia.Media;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the header and preview stage of the showcase zoom overlay.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class ShowCaseZoomOverlayToken : AbstractControlDesignToken
+public sealed partial class ShowCaseZoomOverlayToken : AbstractControlDesignToken
 {
     /// <summary>
     /// Padding inside the card of the zoom overlay, around its header and the zoom stage.

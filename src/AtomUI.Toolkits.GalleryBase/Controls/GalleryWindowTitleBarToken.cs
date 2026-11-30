@@ -4,8 +4,11 @@ using Avalonia.Media;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
+/// <summary>
+/// Design values for the menu area in a Gallery window title bar.
+/// </summary>
 [ControlDesignToken]
-internal sealed partial class GalleryWindowTitleBarToken : AbstractControlDesignToken
+public sealed partial class GalleryWindowTitleBarToken : AbstractControlDesignToken
 {
 
     /// <summary>

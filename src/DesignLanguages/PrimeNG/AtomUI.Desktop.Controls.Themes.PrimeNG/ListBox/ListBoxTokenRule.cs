@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -25,12 +26,12 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<PrimeNGToken, ListBox
         token.ItemHoverColor    = colorTextSecondary;
         // PrimeUIX list.option: highlight.background / highlight.color for the selected item, focus.background for the
         // hovered one.
-        token.ItemSelectedColor = item.SelectedForeground;
-        token.ItemSelectedIndicatorColor = global.ColorPrimary;
 
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = colorBgTextHover;
         token.ItemSelectedBgColor = item.SelectedBackground;
+        token.ItemSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.ItemSelectedBgColor, global.ColorBgContainer);
 
         token.ItemDisabledColor = colorTextDisabled;
 

@@ -2,7 +2,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:ClassModifier="internal"
-    xmlns:atom="https://atomui.net">
+    xmlns:atom="https://atomui.net"
+    xmlns:converters="clr-namespace:AtomUI.Desktop.Controls.Converters;assembly=AtomUI.Desktop.Controls">
     <ControlTheme x:Key="{x:Type atom:DataGridRow}" TargetType="atom:DataGridRow">
         <Setter Property="Template">
             <ControlTemplate>
@@ -113,7 +114,7 @@
 
             <Style Selector="^[IsSelected=True]">
                 <Setter Property="Background"
-                        Value="{atom:DataGridTokenResource TableSelectedRowBg}" />
+                        Value="{atom:DataGridTokenResource SelectedRowBackground}" />
                 <!-- The selected row's text (RowSelectedColor, ControlItemColorActive by default); cells inherit it. -->
                 <Setter Property="Foreground"
                         Value="{atom:DataGridTokenResource RowSelectedColor}" />

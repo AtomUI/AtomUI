@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -20,7 +21,8 @@ internal sealed class TreeSelectTokenRule : IControlTokenRule<ShadcnToken, TreeS
         token.HeaderHeight = presentation.HeaderHeight;
         token.NodeHoverBg = presentation.NodeHoverBg;
         token.NodeSelectedBg = presentation.NodeSelectedBg;
-        token.NodeSelectedColor = presentation.NodeSelectedColor;
+        token.NodeSelectedColor = ColorContrast.OnSurface(presentation.NodeSelectedColor,
+            token.NodeSelectedBg, global.ColorBgContainer);
         token.TreeItemMargin = presentation.TreeItemMargin;
         token.TreeItemHeaderPadding = presentation.TreeItemHeaderPadding;
         token.TreeItemHeaderMargin = presentation.TreeItemHeaderMargin;

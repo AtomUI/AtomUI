@@ -9,6 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// header, rows, cells, footer, sort and filter indicators, frozen column shadows and pagination.
 /// </summary>
 [ControlDesignToken]
+[ControlTokenSurface("SelectedRow", nameof(RowSelectedColor), nameof(SelectedRowBackground), nameof(TableSelectedRowHoverBg))]
 public sealed partial class DataGridToken : AbstractControlDesignToken
 {
 
@@ -369,7 +370,7 @@ public sealed partial class DataGridToken : AbstractControlDesignToken
     /// </summary>
     public partial Color TableRowHoverBg { get; set; }
     /// <summary>
-    /// Fill of the selected body row at rest, under <see cref="RowSelectedColor" />.
+    /// Fill of a row drop target and the default fill of a selected body row.
     /// </summary>
     public partial Color TableSelectedRowBg { get; set; }
     /// <summary>
@@ -409,4 +410,9 @@ public sealed partial class DataGridToken : AbstractControlDesignToken
     public partial CornerRadius TableTopLeftColumnCornerRadius { get; set; }
 
     #endregion
+
+    /// <summary>
+    /// Fill of the selected row, paired with its foreground independently of the drop target.
+    /// </summary>
+    public partial Color SelectedRowBackground { get; set; }
 }

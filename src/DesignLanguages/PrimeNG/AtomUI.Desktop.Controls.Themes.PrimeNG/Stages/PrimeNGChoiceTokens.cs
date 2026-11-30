@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme;
@@ -29,8 +30,10 @@ internal static class PrimeNGSliderTokens
         token.RailBg       = rail;
         token.RailHoverBg  = rail;
         token.RailSize     = 3;
-        token.TrackBg      = effectiveGlobal.ColorPrimary;
-        token.TrackHoverBg = effectiveGlobal.ColorPrimary;
+        token.TrackBg = ColorContrast.OnSurface(effectiveGlobal.ColorPrimary,
+            token.RailBg, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
+        token.TrackHoverBg = ColorContrast.OnSurface(effectiveGlobal.ColorPrimary,
+            token.RailHoverBg, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
 
         // handle.width 20 (Lara and Nora 16): a 2px ring in handle.background (Aura surface.200 / 700, Lara and Nora
         // the primary color) around a disc 4 smaller.
@@ -131,6 +134,7 @@ internal static class PrimeNGListBoxTokens
         token.ItemHoverBgColor = item.HoverBackground;
         // The check mark of a selected item takes the selected text color (PrimeUIX highlight.color): the primary check
         // vanishes on a solid primary highlight (noir, Nora), and on the pale highlight it is the primary 700 text.
-        token.ItemSelectedIndicatorColor = token.ItemSelectedColor;
+        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(token.ItemSelectedColor,
+            token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
     }
 }

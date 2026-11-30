@@ -1,9 +1,11 @@
+using AtomUI.Media;
 using AtomUI.Controls.Primitives;
 using AtomUI.Data;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Reflection;
 using AtomUI.Theme;
 using AtomUI.Theme.Compilation;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
@@ -504,20 +506,21 @@ public abstract class AbstractTag : TemplatedControl
             ? s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, slot, (int)kind)
             : s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)kind);
 
-        var solidTextColor = Global(SharedTokenKind.ColorTextLightSolid);
+        var inks = new SolidTagInks(Global(SharedTokenKind.ColorTextLightSolid), Global(SharedTokenKind.ColorWhite),
+            Global(SharedTokenKind.ColorBlack), Global(SharedTokenKind.ColorBgContainer));
         if (table.TryGetPreset(colorSpan, out var presetColor))
         {
-            ApplyPresetColor(presetColor, solidTextColor);
+            ApplyPresetColor(presetColor, inks);
             PseudoClasses.Set(TagPseudoClass.PresetColor, true);
             return true;
         }
 
         if (table.TryGetStatus(colorSpan, out var statusColor))
         {
-            ApplyStatusColor(ResolveEffectiveStatusColor(colorSpan, Global, controlSlot is { } own
-                    ? status => s_themeTokenResolver.GetOwn<Color>(snapshot, own, StatusColorTokenKey(status)!)
-                    : null) ?? statusColor,
-                solidTextColor);
+            var actual = ResolveEffectiveStatusColor(colorSpan, Global, controlSlot is { } own
+                ? status => s_themeTokenResolver.GetOwn<Color>(snapshot, own, StatusColorTokenKey(status)!)
+                : null) ?? statusColor;
+            ApplyStatusColor(actual, inks);
             PseudoClasses.Set(TagPseudoClass.StatusColor, true);
             return true;
         }
@@ -526,7 +529,7 @@ public abstract class AbstractTag : TemplatedControl
         {
             // antd lightens a custom color to a fixed HSL lightness, which stays near-white under a dark theme; the
             // palette algorithm of the snapshot's appearance gives the same step 1 color preset tags use.
-            ApplyCustomColor(color, PresetColorPalette.ResolveCustom(snapshot, color).LightColor, solidTextColor);
+            ApplyCustomColor(color, PresetColorPalette.ResolveCustom(snapshot, color), inks);
             PseudoClasses.Set(TagPseudoClass.CustomColor, true);
             return true;
         }
@@ -553,9 +556,12 @@ public abstract class AbstractTag : TemplatedControl
                     ? (SharedTokenKind.ColorInfo, SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder)
                     : name.Equals(nameof(TagStatus.Warning), StringComparison.OrdinalIgnoreCase)
                         ? (SharedTokenKind.ColorWarning, SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder)
-                        : name.Equals(nameof(TagStatus.Error), StringComparison.OrdinalIgnoreCase)
+                        : name.Equals(nameof(TagStatus.Error), StringComparison.OrdinalIgnoreCase) ||
+                          name.Equals("danger", StringComparison.OrdinalIgnoreCase)
                             ? (SharedTokenKind.ColorError, SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder)
-                            : null;
+                            : name.Equals("primary", StringComparison.OrdinalIgnoreCase)
+                                ? (SharedTokenKind.ColorPrimary, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder)
+                                : null;
         if (kinds is not { } k)
         {
             return null;
@@ -570,52 +576,81 @@ public abstract class AbstractTag : TemplatedControl
         };
         return new TagStatusCalcColor
         {
-            Color       = own is not null && StatusColorTokenKey(status) is not null ? own(status) : global(k.Color),
+            Color       = k.Color != SharedTokenKind.ColorPrimary && own is not null && StatusColorTokenKey(status) is not null
+                ? own(status) : global(k.Color),
             Background  = global(k.Background),
             BorderColor = global(k.Border)
         };
     }
 
     // Outline: transparent background, the main color for border and text.
-    private void ApplyPresetColor(TagCalcColor colorInfo, Color solidText)
+    private void ApplyPresetColor(TagCalcColor colorInfo, SolidTagInks inks)
     {
         var (background, foreground, border) = Variant switch
         {
-            TagVariant.Solid    => (colorInfo.DarkColor, solidText, colorInfo.DarkColor),
+            TagVariant.Solid    => (colorInfo.DarkColor, inks.Preferred, colorInfo.DarkColor),
             TagVariant.Outlined => (colorInfo.LightColor, colorInfo.TextColor, colorInfo.LightBorderColor),
             TagVariant.Outline  => (Colors.Transparent, colorInfo.DarkColor, colorInfo.DarkColor),
             _                   => (colorInfo.LightColor, colorInfo.TextColor, Colors.Transparent)
         };
-        ApplyCalculatedColors(background, foreground, border);
+        ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
+            [colorInfo.TextColor, colorInfo.NextShade]);
     }
 
-    private void ApplyStatusColor(TagStatusCalcColor colorInfo, Color solidText)
+    private void ApplyStatusColor(TagStatusCalcColor colorInfo, SolidTagInks inks)
     {
         var (background, foreground, border) = Variant switch
         {
-            TagVariant.Solid    => (colorInfo.Color, solidText, colorInfo.Color),
+            TagVariant.Solid    => (colorInfo.Color, inks.Preferred, colorInfo.Color),
             TagVariant.Outlined => (colorInfo.Background, colorInfo.Color, colorInfo.BorderColor),
             TagVariant.Outline  => (Colors.Transparent, colorInfo.Color, colorInfo.Color),
-            _ when IsFilledStatusSolid => (colorInfo.Color, solidText, Colors.Transparent),
+            _ when IsFilledStatusSolid => (colorInfo.Color, inks.Preferred, Colors.Transparent),
             _                   => (colorInfo.Background, colorInfo.Color, Colors.Transparent)
         };
-        ApplyCalculatedColors(background, foreground, border);
+        ApplyCalculatedColors(background, foreground, border, inks,
+            Variant == TagVariant.Solid || (Variant == TagVariant.Filled && IsFilledStatusSolid), []);
     }
 
-    private void ApplyCustomColor(Color color, Color lightBackground, Color solidText)
+    private void ApplyCustomColor(Color color, PresetColorSet palette, SolidTagInks inks)
     {
         var (background, foreground, border) = Variant switch
         {
-            TagVariant.Solid    => (color, solidText, Colors.Transparent),
-            TagVariant.Outlined => (lightBackground, color, color),
+            TagVariant.Solid    => (color, inks.Preferred, Colors.Transparent),
+            TagVariant.Outlined => (palette.LightColor, color, color),
             TagVariant.Outline  => (Colors.Transparent, color, color),
-            _                   => (lightBackground, color, Colors.Transparent)
+            _                   => (palette.LightColor, color, Colors.Transparent)
         };
-        ApplyCalculatedColors(background, foreground, border);
+        ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
+            [palette.TextColor, palette.NextShade]);
     }
 
-    private void ApplyCalculatedColors(Color background, Color foreground, Color border)
+    private readonly record struct SolidTagInks(Color Preferred, Color Light, Color Dark, Color Surface);
+
+    private void ApplyCalculatedColors(Color background, Color foreground, Color border, SolidTagInks inks, bool solid,
+        ReadOnlySpan<Color> adjacentShades)
     {
+        var fill = background.A == byte.MaxValue || inks.Surface.A != byte.MaxValue
+            ? background
+            : ColorUtils.OnBackground(background, inks.Surface);
+        if (solid && fill.A == byte.MaxValue)
+        {
+            var paint = ColorContrast.FitBrandSurface(foreground, inks.Light, inks.Dark, fill, fill, fill,
+                adjacentShades: adjacentShades);
+            if (paint.Rest != fill)
+            {
+                if (border == background)
+                {
+                    border = paint.Rest;
+                }
+                background = paint.Rest;
+            }
+            foreground = paint.Foreground;
+        }
+        else
+        {
+            foreground = ColorContrast.FitForeground(foreground, fill);
+        }
+
         // Theme publications and variant refreshes re-run this projection; unchanged colors keep their brushes and
         // raise no property change.
         if (_calculatedColors == (background, foreground, border))

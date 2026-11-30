@@ -19,7 +19,6 @@ internal sealed class ListViewTokenRule : IControlTokenRule<PrimeNGToken, ListVi
         ListViewTokenCalculator.Calculate(in context, global, token);
         token.GroupHeaderPadding = new Thickness(global.UniformlyPaddingSM, global.UniformlyPaddingXS);
         token.SelectedIndicatorMargin = new Thickness(global.UniformlyMarginXXS, 0, 0, 0);
-        token.ItemSelectedIndicatorColor = global.ColorPrimary;
         token.PaginationMargin = new Thickness(0, global.UniformlyMarginXS);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGListViewTokens.EvaluateOwn(in context, global, token);

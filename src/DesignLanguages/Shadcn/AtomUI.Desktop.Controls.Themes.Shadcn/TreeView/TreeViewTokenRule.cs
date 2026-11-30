@@ -13,13 +13,13 @@ internal sealed class TreeViewTokenRule : IControlTokenRule<ShadcnToken, TreeVie
     {
         var token  = target.Own;
         var global = target.Global;
-        TreeViewTokenCalculator.Calculate(in context, global, token);
-        token.DirectoryNodeSelectedBg = global.ColorPrimary;
-        token.DirectoryNodeSelectedColor = global.ColorTextLightSolid;
+        var background = global.ControlItemBgActive;
         if (context.Variant.IsDark)
         {
-            // Dark shadcn resolves the two source surfaces to the same shade.
-            token.NodeSelectedBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, token.NodeSelectedBg);
+            background = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, background);
         }
+        TreeViewTokenCalculator.Calculate(global, token, background);
+        token.DirectoryNodeSelectedBg = global.ColorPrimary;
+        token.DirectoryNodeSelectedColor = global.ColorTextLightSolid;
     }
 }

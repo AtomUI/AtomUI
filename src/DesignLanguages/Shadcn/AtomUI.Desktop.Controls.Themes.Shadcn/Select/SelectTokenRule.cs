@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -21,11 +22,13 @@ internal sealed class SelectTokenRule : IControlTokenRule<ShadcnToken, SelectTok
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;
         token.MutedSelectIndicator     = false;
-        token.OptionSelectedColor      = item.SelectedForeground;
         // The indicator follows the focus color of the input family (--ring) rather than the formula's ColorPrimary.
-        token.OptionSelectedIndicatorColor = global.InputActiveBorderColor;
         token.OptionSelectedFontWeight = global.FontWeightStrong;
         token.OptionSelectedBg         = item.SelectedBackground;
+        token.OptionSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.OptionSelectedBg, global.ColorBgContainer);
+        token.OptionSelectedIndicatorColor = ColorContrast.OnSurface(global.InputActiveBorderColor,
+            token.OptionSelectedBg, global.ColorBgContainer, ColorContrast.Indicator);
         token.OptionActiveBg           = item.FocusBackground;
         token.OptionPadding            = new Thickness(global.ControlPaddingHorizontal, (global.ControlHeight - global.FontHeight) / 2);
         token.OptionHeight = global.ControlHeight;

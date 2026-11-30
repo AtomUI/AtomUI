@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme;
@@ -49,6 +51,7 @@ internal static class PrimeNGTagTokens
         // tag.border.radius is the md step of border.radius. The Tag theme reads the corner radius from
         // BorderRadiusSM, so the scope's SM step is moved to the md value.
         controlGlobal.BorderRadiusSM = controlGlobal.BorderRadius;
+        controlGlobal.ColorPrimaryText = ColorContrast.FitForeground(controlGlobal.ColorPrimary, controlGlobal.ColorBgContainer);
         var success = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorSuccess);
         var info    = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorInfo);
         var warning = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorWarning);
@@ -120,13 +123,20 @@ internal static class PrimeNGCountBadgeTokens
     internal static void EvaluateGlobal(in TokenEvaluationContext<PrimeNGToken> context, DesignToken controlGlobal)
     {
     }
-    internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, DesignToken effectiveGlobal, CountBadgeToken token)
+    internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, ControlTokenTarget<CountBadgeToken> target)
     {
+        var token = target.Own;
+        var effectiveGlobal = target.Global;
         var error = PrimeNGSeverity.Error(context, effectiveGlobal);
+        var fill  = PrimeNGSeverity.Solid(context, error);
+        var ink   = PrimeNGSeverity.OnSolid(context, error);
         // badge: the danger fill with its contrast text, border.radius 6 (a rounded rectangle), height 20 (sm 18),
         // font.size 10 (sm 8), padding 0 6px (Lara 0 8px); overlaybadge: a 2px outline in the content background.
-        token.IndicatorColor    = PrimeNGSeverity.Solid(context, error);
-        token.TextColor         = PrimeNGSeverity.OnSolid(context, error);
+        var shade500 = error[500];
+        var shade600 = error[600];
+        var shade700 = error[700];
+        target.SetIndicatorSurface(new SurfaceStateInputs(ink, fill), (palette, colors) =>
+            (palette with { Dark = ink }).FitBrand(colors, ColorContrast.Text, [shade500, shade600, shade700]));
         token.CornerRadius      = new CornerRadius(6);
         token.CornerRadiusSM    = new CornerRadius(6);
         token.IndicatorHeight   = 20;
@@ -275,7 +285,8 @@ internal static class PrimeNGListViewTokens
             : effectiveGlobal.ColorText;
         // The check mark of a selected item takes the selected text color (PrimeUIX highlight.color): the primary check
         // vanishes on a solid primary highlight (noir, Nora), and on the pale highlight it is the primary 700 text.
-        token.ItemSelectedIndicatorColor = token.ItemSelectedColor;
+        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(token.ItemSelectedColor,
+            token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
     }
 }
 
@@ -413,9 +424,11 @@ internal static class PrimeNGPaginationTokens
         // paginator.nav.button.selected.background / selected.color: the solid highlight, without a border, at the
         // normal weight and with the same colors on hover.
         token.ItemActiveBg               = effectiveGlobal.ControlItemBgActive;
-        token.ItemActiveColor            = effectiveGlobal.ControlItemColorActive;
+        token.ItemActiveColor            = ColorContrast.OnSurface(effectiveGlobal.ControlItemColorActive,
+            token.ItemActiveBg, effectiveGlobal.ColorBgContainer);
         token.ItemActiveBorderColor      = Colors.Transparent;
-        token.ItemActiveHoverColor       = effectiveGlobal.ControlItemColorActive;
+        token.ItemActiveHoverColor       = ColorContrast.OnSurface(effectiveGlobal.ControlItemColorActive,
+            token.ItemActiveBg, effectiveGlobal.ColorBgContainer);
         token.ItemActiveHoverBorderColor = Colors.Transparent;
         token.ItemActiveFontWeight       = FontWeight.Normal;
     }

@@ -35,8 +35,10 @@ internal sealed class SliderTokenRule : IControlTokenRule<AntDesignToken, Slider
 
         token.RailBg       = global.ColorFillTertiary;
         token.RailHoverBg  = global.ColorFillSecondary;
-        token.TrackBg      = global.ColorPrimaryBorder;
-        token.TrackHoverBg = global.ColorPrimaryBorderHover;
+        token.TrackBg = ColorContrast.OnSurface(global.ColorPrimaryBorder,
+            token.RailBg, global.ColorBgContainer, ColorContrast.Indicator);
+        token.TrackHoverBg = ColorContrast.OnSurface(global.ColorPrimaryBorderHover,
+            token.RailHoverBg, global.ColorBgContainer, ColorContrast.Indicator);
 
         token.MarkBorderColor       = global.ColorBorderSecondary;
         token.MarkBorderColorHover  = global.ColorFillContentHover;

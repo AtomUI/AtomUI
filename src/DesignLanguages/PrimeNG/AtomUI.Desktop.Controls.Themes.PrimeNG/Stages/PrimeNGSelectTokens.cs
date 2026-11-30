@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
@@ -33,7 +34,8 @@ internal static class PrimeNGSelectTokens
         token.OptionSelectedFontWeight = FontWeight.Normal;
         // The check mark of a selected item takes the selected text color (PrimeUIX highlight.color): the primary check
         // vanishes on a solid primary highlight (noir, Nora), and on the pale highlight it is the primary 700 text.
-        token.OptionSelectedIndicatorColor = token.OptionSelectedColor;
+        token.OptionSelectedIndicatorColor = ColorContrast.OnSurface(token.OptionSelectedColor,
+            token.OptionSelectedBg, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
         // chip.background (Aura and Lara surface.100 / 800, Nora surface.200 / 700) = list.option.focus.background.
         token.OptionActiveBg = item.FocusBackground;
         if (context.Variant.Style == PrimeNGLanguage.Aura)

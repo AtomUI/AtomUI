@@ -30,9 +30,10 @@ internal sealed class TagTokenRule : IControlTokenRule<PrimeNGToken, TagToken>
         token.InfoColor         = statuses.Info;
         token.WarningColor      = statuses.Warning;
         token.ErrorColor        = statuses.Error;
-        token.SolidTextColor   = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
+        var solidText = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
             ? Colors.Black
             : Colors.White;
+        token.SolidTextColor = ColorContrast.OnSolid(solidText, global.ColorBgSolid, global.ColorBgContainer);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGTagTokens.EvaluateOwn(in context, global, token);
     }

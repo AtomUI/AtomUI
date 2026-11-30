@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -20,7 +21,8 @@ public static class TreePresentationLayerTokenCalculator
         token.HeaderHeight = presentation.HeaderHeight;
         token.NodeHoverBg = presentation.NodeHoverBg;
         token.NodeSelectedBg = presentation.NodeSelectedBg;
-        token.NodeSelectedColor = presentation.NodeSelectedColor;
+        token.NodeSelectedColor = ColorContrast.OnSurface(presentation.NodeSelectedColor,
+            token.NodeSelectedBg, global.ColorBgContainer);
         token.TreeItemMargin = presentation.TreeItemMargin;
         token.TreeItemHeaderPadding = presentation.TreeItemHeaderPadding;
         token.TreeItemHeaderMargin = presentation.TreeItemHeaderMargin;

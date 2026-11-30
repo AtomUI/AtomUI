@@ -57,6 +57,8 @@ Count / Status / Text / Color / Offset / Placement / Visibility / Motion
 - Count owner 把 `Count`、`OverflowCount`、`Size`、`Offset`、`IsMotionEnabled` 绑定到 Adorner；`BadgeColor` 解析后写入 Adorner。Adorner 计算 `CountText`。
 - Dot owner 把 `Status`、`Text`、`Offset`、`IsMotionEnabled` 绑定到 Adorner；`DotColor` 解析后写入 Adorner。状态色由 Adorner Theme 映射。
 - Ribbon owner 把 `Text`、`Offset`、`Placement` 绑定到 Adorner；`RibbonColor` 解析后写入 Adorner。
+
+CountBadge 和 RibbonBadge 的标签从 Adorner 的 `Foreground` 直接绘制。各取值包提供默认前景和底色。实例指定新底色时，统一画刷绑定基于 Adorner 的有效底色选取默认文字，显式文字则按当前资源作用域原样保留。禁用状态保留主题前景。
 - `BadgeIsVisible`、Count 零值规则和 `DecoratedTarget` nullability 决定运行时宿主是否存在以及采用 standalone 还是 target mode。
 - Semantic descriptor 不参与状态计算；marker 不随状态反复增删。
 - Count owner 另把 `Content`、`IsBordered` 绑定到 Adorner；Adorner 的 `PresentedContent`（`Content ?? CountText`）是模板文本入口。非空 `Content` 使徽标始终显示，空字符串隐藏，`null` 沿用 Count 零值规则。Dot owner 把 `IsBordered` 转发给 Adorner。

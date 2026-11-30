@@ -16,6 +16,13 @@ internal sealed class RibbonBadgeTokenRule : IControlTokenRule<AntDesignToken, R
         var token  = target.Own;
         var global = target.Global;
 
+        var foreground = target.PrimarySurface.Foreground;
+        var text = target.SurfacePalette.OnFill(foreground, global.ColorPrimary);
+        if (text != foreground.Color)
+        {
+            global.ColorTextLightSolid = text;
+        }
+
         token.Offset             = new Point(global.UniformlyMarginXS, global.UniformlyMarginXS);
         token.CornerTransform    = new ScaleTransform(1, 0.75).ToImmutable();
         token.CornerDarkenAmount = 15;

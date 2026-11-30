@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -19,10 +20,12 @@ internal sealed class SelectTokenRule : IControlTokenRule<AntDesignToken, Select
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;
         token.MutedSelectIndicator     = false;
-        token.OptionSelectedColor      = global.ControlItemColorActive;
-        token.OptionSelectedIndicatorColor = global.ColorPrimary;
         token.OptionSelectedFontWeight = global.FontWeightStrong;
         token.OptionSelectedBg         = global.ControlItemBgActive;
+        token.OptionSelectedColor = ColorContrast.OnSurface(global.ControlItemColorActive,
+            token.OptionSelectedBg, global.ColorBgContainer);
+        token.OptionSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
+            token.OptionSelectedBg, global.ColorBgContainer, ColorContrast.Indicator);
         token.OptionActiveBg           = global.ControlItemBgHover;
         token.OptionPadding            = new Thickness(global.ControlPaddingHorizontal, (global.ControlHeight - global.FontHeight) / 2);
         token.OptionHeight = global.ControlHeight;

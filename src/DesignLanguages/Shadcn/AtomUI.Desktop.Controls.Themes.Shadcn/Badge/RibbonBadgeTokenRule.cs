@@ -16,6 +16,13 @@ internal sealed class RibbonBadgeTokenRule : IControlTokenRule<ShadcnToken, Ribb
         var token  = target.Own;
         var global = target.Global;
 
+        var foreground = target.PrimarySurface.Foreground;
+        var text = target.SurfacePalette.OnFill(foreground, global.ColorPrimary);
+        if (text != foreground.Color)
+        {
+            global.ColorTextLightSolid = text;
+        }
+
         // Ant Design formula kept as is: shadcn has no ribbon badge, so the language has no values of its own.
         token.Offset             = new Point(global.UniformlyMarginXS, global.UniformlyMarginXS);
         token.CornerTransform    = new ScaleTransform(1, 0.75).ToImmutable();

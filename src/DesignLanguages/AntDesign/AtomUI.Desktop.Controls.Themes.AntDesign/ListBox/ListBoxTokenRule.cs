@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -20,12 +21,14 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<AntDesignToken, ListB
 
         token.ItemColor         = colorTextSecondary;
         token.ItemHoverColor    = colorTextSecondary;
-        token.ItemSelectedColor = global.ControlItemColorActive;
-        token.ItemSelectedIndicatorColor = global.ColorPrimary;
 
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = colorBgTextHover;
         token.ItemSelectedBgColor = global.ControlItemBgActive;
+        token.ItemSelectedColor = ColorContrast.OnSurface(global.ControlItemColorActive,
+            token.ItemSelectedBgColor, global.ColorBgContainer);
+        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
+            token.ItemSelectedBgColor, global.ColorBgContainer, ColorContrast.Indicator);
 
         token.ItemDisabledColor = colorTextDisabled;
 

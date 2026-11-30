@@ -81,5 +81,4 @@ public sealed partial class PaginationToken : AbstractPaginationToken
     /// Inline padding between the page number and the edges of its pagination item.
     /// </summary>
     public partial Thickness PaginationItemPaddingInline { get; set; }
-    
 }

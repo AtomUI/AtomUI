@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -26,10 +27,10 @@ internal sealed class SelectTokenRule : IControlTokenRule<PrimeNGToken, SelectTo
         token.MutedSelectIndicator     = false;
         // PrimeUIX list.option: highlight.background / highlight.color for the selected option, focus.background for
         // the hovered one.
-        token.OptionSelectedColor      = item.SelectedForeground;
-        token.OptionSelectedIndicatorColor = global.ColorPrimary;
         token.OptionSelectedFontWeight = global.FontWeightStrong;
         token.OptionSelectedBg         = item.SelectedBackground;
+        token.OptionSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.OptionSelectedBg, global.ColorBgContainer);
         token.OptionActiveBg           = item.FocusBackground;
         token.OptionPadding            = new Thickness(global.ControlPaddingHorizontal, (global.ControlHeight - global.FontHeight) / 2);
         token.OptionHeight = global.ControlHeight;

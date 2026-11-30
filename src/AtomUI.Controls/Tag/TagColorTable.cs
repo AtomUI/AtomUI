@@ -12,6 +12,7 @@ internal struct TagCalcColor
     public Color LightBorderColor { get; set; } // Palette color 3
     public Color DarkColor { get; set; } // Palette color 6
     public Color TextColor { get; set; } // Palette color 7
+    public Color NextShade { get; set; } // Palette color 8
 }
 
 internal struct TagStatusCalcColor
@@ -89,7 +90,8 @@ internal sealed class TagColorTable
                 LightColor       = palette.ColorSequence[0],
                 LightBorderColor = palette.ColorSequence[2],
                 DarkColor        = palette.ColorSequence[5],
-                TextColor        = palette.ColorSequence[6]
+                TextColor        = palette.ColorSequence[6],
+                NextShade        = palette.ColorSequence[7]
             };
         }
 

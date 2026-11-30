@@ -66,5 +66,4 @@ public sealed partial class TreeSelectToken : AbstractSelectInputToken
     /// Minimum width of the drop-down.
     /// </summary>
     public partial double MinPopupWidth { get; set; }
-    
 }

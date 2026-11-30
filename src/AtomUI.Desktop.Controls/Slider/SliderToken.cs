@@ -160,5 +160,4 @@ public sealed partial class SliderToken : AbstractControlDesignToken
     [ReservedToken("antd Slider marginPartWithMark (controlHeightLG - controlSize). SliderTrack measures the mark labels " +
                    "and adds their size to the track height, so no fixed mark margin is applied yet.")]
     public partial Thickness MarginPartWithMark { get; set; }
-    
 }

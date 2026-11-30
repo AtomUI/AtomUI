@@ -39,8 +39,6 @@ internal sealed class SliderTokenRule : IControlTokenRule<PrimeNGToken, SliderTo
 
         token.RailBg       = global.ColorFillTertiary;
         token.RailHoverBg  = global.ColorFillSecondary;
-        token.TrackBg      = global.ColorPrimaryBorder;
-        token.TrackHoverBg = global.ColorPrimaryBorderHover;
 
         token.MarkBorderColor       = global.ColorBorderSecondary;
         token.MarkBorderColorHover  = global.ColorFillContentHover;

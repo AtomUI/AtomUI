@@ -1,3 +1,4 @@
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Media;
 using AtomUI.Theme.Languages;
@@ -33,7 +34,6 @@ internal sealed class DataGridTokenRule : IControlTokenRule<PrimeNGToken, DataGr
         token.RowHoverBg                  = colorFillAlterSolid;
         token.RowSelectedBg               = table.RowSelectedBackground;
         token.RowSelectedHoverBg          = table.RowSelectedHoverBackground;
-        token.RowSelectedColor            = table.RowSelectedForeground;
         token.RowExpandedBg               = global.ColorFillAlter;
         token.CellPadding                 = table.CellPadding;
         token.CellPaddingMD               = table.CellPaddingMedium;
@@ -107,7 +107,6 @@ internal sealed class DataGridTokenRule : IControlTokenRule<PrimeNGToken, DataGr
         token.TableFilterDropdownBg          = token.FilterDropdownBg;
         token.TableRowHoverBg                = token.RowHoverBg;
         token.TableSelectedRowBg             = token.RowSelectedBg;
-        token.TableSelectedRowHoverBg        = token.RowSelectedHoverBg;
         token.TableTopLeftColumnCornerRadius = new CornerRadius(global.BorderRadiusLG.TopLeft, 0, 0, 0);
 
         token.TableFontSizeMiddle       = token.CellFontSizeMD;
@@ -153,5 +152,10 @@ internal sealed class DataGridTokenRule : IControlTokenRule<PrimeNGToken, DataGr
         token.PaginationMarginSM = new Thickness(0, global.UniformlyMarginXS);
         token.PaginationPanelMargin   = new Thickness(global.UniformlyMargin, 0);
         token.PaginationPanelMarginSM = new Thickness(global.UniformlyMarginXS, 0);
+
+        var selection = new SurfaceStateInputs(table.RowSelectedForeground,
+            target.FromOwn(nameof(token.TableSelectedRowBg), token.TableSelectedRowBg),
+            target.FromOwn(nameof(token.RowSelectedHoverBg), token.RowSelectedHoverBg));
+        target.SetSelectedRow(selection, ColorContrast.FitTextOnFixedFills);
     }
 }

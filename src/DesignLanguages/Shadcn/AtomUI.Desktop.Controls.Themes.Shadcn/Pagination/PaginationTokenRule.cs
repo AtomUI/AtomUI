@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -21,9 +22,9 @@ internal sealed class PaginationTokenRule : IControlTokenRule<ShadcnToken, Pagin
         token.ItemActiveBg              = global.ColorBgContainer;
         token.ItemLinkBg                = global.ColorBgContainer;
         token.ItemActiveBgDisabled      = global.ControlItemBgActiveDisabled;
-        token.ItemActiveColor            = global.ColorPrimary;
+        token.ItemActiveColor            = ColorContrast.FitForeground(global.ColorPrimary, token.ItemActiveBg);
         token.ItemActiveBorderColor      = global.ColorPrimary;
-        token.ItemActiveHoverColor       = global.ColorPrimaryHover;
+        token.ItemActiveHoverColor       = ColorContrast.FitForeground(global.ColorPrimaryHover, token.ItemActiveBg);
         token.ItemActiveHoverBorderColor = global.ColorPrimaryHover;
         token.ItemActiveFontWeight       = global.FontWeightStrong;
 

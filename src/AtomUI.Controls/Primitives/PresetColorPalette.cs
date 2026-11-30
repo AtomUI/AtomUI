@@ -10,10 +10,10 @@ namespace AtomUI.Controls.Primitives;
 /// The colors antd's <c>genPresetColor</c> takes from one palette: steps 1 (<c>lightColor</c>), 3
 /// (<c>lightBorderColor</c>), 6 (<c>darkColor</c>) and 7 (<c>textColor</c>).
 /// </summary>
-internal readonly record struct PresetColorSet(Color LightColor, Color LightBorderColor, Color DarkColor, Color TextColor)
+internal readonly record struct PresetColorSet(Color LightColor, Color LightBorderColor, Color DarkColor, Color TextColor, Color NextShade)
 {
     internal static PresetColorSet From(IReadOnlyList<Color> palette) =>
-        new(palette[0], palette[2], palette[5], palette[6]);
+        new(palette[0], palette[2], palette[5], palette[6], palette[7]);
 }
 
 /// <summary>

@@ -25,8 +25,10 @@ internal sealed class TagTokenRule : IControlTokenRule<ShadcnToken, TagToken>
         token.InfoColor         = global.ColorInfo;
         token.WarningColor      = global.ColorWarning;
         token.ErrorColor        = global.ColorError;
-        token.SolidTextColor   = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
+        var solidText = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
             ? Colors.Black
             : Colors.White;
+        token.SolidTextColor = ColorContrast.OnSolid(solidText, global.ColorBgSolid, global.ColorBgContainer);
+        global.ColorPrimaryText = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
     }
 }

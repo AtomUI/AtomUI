@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -23,11 +24,12 @@ public static class ListViewTokenCalculator
 
         token.ItemColor         = colorTextSecondary;
         token.ItemHoverColor    = item.HoverForeground;
-        token.ItemSelectedColor = item.SelectedForeground;
 
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = item.HoverBackground;
         token.ItemSelectedBgColor = item.SelectedBackground;
+        token.ItemSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.ItemSelectedBgColor, global.ColorBgContainer);
 
         token.ItemDisabledColor = colorTextDisabled;
 

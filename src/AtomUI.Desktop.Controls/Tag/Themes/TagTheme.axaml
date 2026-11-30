@@ -70,7 +70,7 @@
         <Style Selector="^[Variant=Outline]:not(:preset-color):not(:status-color):not(:custom-color)">
             <Setter Property="CalculatedBackground" Value="Transparent" />
             <Setter Property="CalculatedBorderBrush" Value="{atom:TagTokenResource ColorPrimary}" />
-            <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource ColorPrimary}" />
+            <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource ColorPrimaryText}" />
         </Style>
 
         <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">

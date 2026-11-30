@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -16,9 +17,12 @@ public static class TreeViewTokenCalculator
     /// </summary>
     public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractTreeViewToken token)
     {
-        TreePresentationLayerTokenCalculator.Calculate(in context, global, token);
+        Calculate(global, token, global.ControlItemBgActive);
+    }
 
-
+    internal static void Calculate(DesignToken global, AbstractTreeViewToken token, Color selectedBackground)
+    {
+        TreePresentationLayerTokenCalculator.Calculate(global, token, selectedBackground);
         token.DragIndicatorLineWidth = global.LineWidthBold;
     }
 }

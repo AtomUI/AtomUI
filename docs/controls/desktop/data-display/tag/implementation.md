@@ -185,6 +185,9 @@ Error 语义 Token，实心文字读取有效 `ColorTextLightSolid`，因此 `Co
 Outlined 使用色板第 1 号色背景、原色边框和原色文字。antd 固定把 HSL 亮度设为 0.95，暗色主题下仍接近白色；AtomUI 改用
 与预设色相同的色板算法，暗色主题下得到暗色色板的第 1 号色。
 
+有色实底状态使用框架共用的白色系优先规则。该规则读取预设、状态或自定义色阶的相邻色，并协调文字、图标与对应底色。
+浅染和描边状态继续按所画的底色与前景处理。控件显式指定的画刷沿用 Avalonia 属性优先级。
+
 Default 颜色由 `TagTheme.axaml` 的 Variant selector 写入 `Calculated*` 输入的主题值；Preset、Status 和 Custom 颜色由控件根据
 当前主题计算并写入 `Calculated*` 的本地值，主题经非触发 Setter 投射到公开画刷；颜色类别回到 Default 时清除本地值。
 控件订阅主题快照，主题发布时重算。应用样式与用户本地 Brush 值优先于计算值。

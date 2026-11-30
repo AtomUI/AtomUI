@@ -87,5 +87,4 @@ public sealed partial class ListBoxToken : AbstractControlDesignToken
     /// Margin around a list item.
     /// </summary>
     public partial Thickness ItemMargin { get; set; }
-    
 }

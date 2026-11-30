@@ -26,14 +26,12 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<PrimeNGToken, Coun
         token.TextFontSize       = global.FontSizeSM;
         token.TextFontSizeSM     = global.FontSizeSM - 2;
         token.TextFontWeight     = FontWeight.Normal;
-        token.TextColor          = global.ColorTextLightSolid;
-        token.IndicatorColor     = global.ColorError;
         token.ShadowSize         = lineWidth;
         token.ShadowColor        = global.ColorBorderBg;
         token.TextPadding        = new Thickness(global.UniformlyPaddingXXS, 0);
         token.CornerRadius       = new CornerRadius(token.IndicatorHeight);
         token.CornerRadiusSM     = new CornerRadius(token.IndicatorHeightSM);
         // PrimeNG: the preset's control values, over the formulas.
-        PrimeNGCountBadgeTokens.EvaluateOwn(in context, global, token);
+        PrimeNGCountBadgeTokens.EvaluateOwn(in context, target);
     }
 }

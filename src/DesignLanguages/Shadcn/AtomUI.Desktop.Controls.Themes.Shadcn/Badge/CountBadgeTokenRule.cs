@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -15,6 +17,7 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<ShadcnToken, Count
     {
         var token  = target.Own;
         var global = target.Global;
+        var error  = global.ColorError;
 
         var lineWidth = global.LineWidth;
         token.IndicatorHeight = Math.Round(global.FontSize * global.RelativeLineHeight) -
@@ -25,8 +28,9 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<ShadcnToken, Count
         token.TextFontSize       = global.FontSizeSM;
         token.TextFontSizeSM     = global.FontSizeSM - 2;
         token.TextFontWeight     = FontWeight.Normal;
-        token.TextColor          = global.ColorTextLightSolid;
-        token.IndicatorColor     = global.ColorError;
+        var input = new SurfaceStateInputs(target.FromGlobal(nameof(global.ColorWhite), global.ColorWhite), error);
+        target.SetIndicatorSurface(input, (palette, colors) =>
+            palette.FitBrand(colors, ColorContrast.Text, [ShadcnRecipes.TailwindStop("red", 500), ShadcnRecipes.TailwindStop("red", 600)]));
         token.ShadowSize         = lineWidth;
         token.ShadowColor        = global.ColorBorderBg;
         token.TextPadding        = new Thickness(global.UniformlyPaddingXXS, 0);

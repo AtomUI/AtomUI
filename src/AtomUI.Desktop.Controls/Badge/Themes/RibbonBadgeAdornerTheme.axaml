@@ -2,7 +2,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    x:ClassModifier="internal">
+    x:ClassModifier="internal"
+    x:CompileBindings="True">
     <ControlTheme x:Key="{x:Type atom:RibbonBadgeAdorner}" TargetType="atom:RibbonBadgeAdorner">
         <Setter Property="Template">
             <ControlTemplate>
@@ -11,18 +12,19 @@
                                     Classes.semantic-content="True"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
+                                    Foreground="{TemplateBinding Foreground}"
                                     Text="{TemplateBinding Text}" />
                 </Panel>
             </ControlTemplate>
         </Setter>
 
+        <Setter Property="Foreground" Value="{x:Static atom:RibbonBadgeAdorner.LabelForeground}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="RibbonColor" Value="{atom:RibbonBadgeTokenResource ColorPrimary}" />
         <Setter Property="CornerRadius" Value="{atom:RibbonBadgeTokenResource BorderRadiusSM}" />
         <Setter Property="UseRibbonGeometryTokenResources" Value="True" />
 
         <Style Selector="^ /template/ atom|TextBlock#PART_LabelPart">
-            <Setter Property="Foreground" Value="{atom:RibbonBadgeTokenResource ColorTextLightSolid}" />
             <Setter Property="LineHeight"
                     Value="{atom:RibbonBadgeTokenResource FontHeight}" />
             <Setter Property="Padding"

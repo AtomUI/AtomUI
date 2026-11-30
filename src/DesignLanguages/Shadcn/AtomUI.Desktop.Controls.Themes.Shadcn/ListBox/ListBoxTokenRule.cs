@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -20,12 +21,14 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<ShadcnToken, ListBoxT
 
         token.ItemColor         = colorTextSecondary;
         token.ItemHoverColor    = item.HoverForeground;
-        token.ItemSelectedColor = item.SelectedForeground;
-        token.ItemSelectedIndicatorColor = global.ColorPrimary;
 
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = item.HoverBackground;
         token.ItemSelectedBgColor = item.SelectedBackground;
+        token.ItemSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.ItemSelectedBgColor, global.ColorBgContainer);
+        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
+            token.ItemSelectedBgColor, global.ColorBgContainer, ColorContrast.Indicator);
 
         token.ItemDisabledColor = colorTextDisabled;
 

@@ -470,11 +470,17 @@ extent/offset/scrollbar 并进入 Ready。旧容器 detach 后才解除旧 block
 
 ### 8.4 Height、extent 与 anchor
 
-固定行高使用 O(1) offset/slot 公式。自动行高、GroupHeader 和 RowDetails 使用：
+均匀行高与间距使用 O(1) 估算，首个槽位之前的间距为零。自动行高、分组头和行详情产生稀疏高度差值。
 
 ```text
-estimatedOffset(slot) = slot * defaultEstimate + sparsePrefixDelta(slot)
+offset(slot) = slot * defaultContentHeight
+             + max(0, slot - 1) * rowSpacing
+             + sparsePrefixDelta(slot)
 ```
+
+索引保存行内容的实测高度和已知分组边界。布局依据同一槽位几何把行安排在间距之后，使间距处于行视觉与命中区域之外。
+改变 `RowSpacing` 时重算稀疏差值，保留实测内容高度，按可见内容锚点恢复位置。`BodyPadding` 由模板缩小表体视口，
+上下边距参与裁剪，左右边距与表头共享，留白不计入滚动内容高度。
 
 SparseHeightDeltaIndex 只保存 pinned/current-LRU block 的实测差值；passive block eviction 时把样本吸收到常量大小、按 entry
 kind/group level 分类的 estimator 并删除明细。prefix sum 和 offset-to-slot 是 O(log M)，M 受 cache/pin 与用户显式状态上限

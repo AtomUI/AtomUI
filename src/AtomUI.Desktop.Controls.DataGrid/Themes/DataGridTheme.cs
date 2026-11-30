@@ -39,6 +39,24 @@ public class DataGridTheme : ControlTheme
     };
 
     /// <summary>
+    /// Keeps the horizontal body insets shared by the column headers and rows.
+    /// </summary>
+    public static readonly BorderThicknessFilterConverter HorizontalBodyPaddingConverter = new()
+    {
+        Top = false,
+        Bottom = false,
+    };
+
+    /// <summary>
+    /// Keeps the vertical body insets below the column headers.
+    /// </summary>
+    public static readonly BorderThicknessFilterConverter VerticalBodyPaddingConverter = new()
+    {
+        Left = false,
+        Right = false,
+    };
+
+    /// <summary>
     /// Converter for the <c>IsVisible</c> of the pagination panel above the grid: the panel is visible when the
     /// effective pagination visibility includes <c>Top</c>.
     /// </summary>

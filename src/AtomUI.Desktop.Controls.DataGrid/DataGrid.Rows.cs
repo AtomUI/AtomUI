@@ -456,8 +456,9 @@ public partial class DataGrid
     // load when the target row is outside the committed window.
     private bool ScrollRangeSlotIntoView(int slot)
     {
-        var rowTop = GetRangeOffset(slot);
-        var rowBottom = rowTop + GetRangeHeight(slot);
+        var slotTop = GetRangeOffset(slot);
+        var rowTop = SparseHeightDeltaIndex.SafeAdd(slotTop, GetSlotLeadingSpacing(slot));
+        var rowBottom = SparseHeightDeltaIndex.SafeAdd(slotTop, GetRangeHeight(slot));
         var viewportHeight = CellsEstimatedHeight;
         double targetOffset;
         if (MathUtils.LessThan(rowTop, _rangeDesiredOffset) ||
@@ -761,13 +762,13 @@ public partial class DataGrid
 
     private double GetMeasuredSlotElementHeight(int slot, Control slotElement)
     {
-        double estimatedHeight = GetEstimatedSlotElementHeight(slot);
+        double estimatedHeight = _rangeHeightIndex?.GetContentHeight(slot) ?? GetRangeDefaultHeight();
         double desiredHeight = slotElement is DataGridRow row
             ? row.GetVirtualizedDisplayHeight(estimatedHeight, RowDetailsHeightEstimate)
             : slotElement.DesiredSize.Height;
         if (IsInvalidSlotElementHeight(desiredHeight))
         {
-            return estimatedHeight;
+            return GetEstimatedSlotElementHeight(slot);
         }
 
         var measuredHeight = desiredHeight;
@@ -794,7 +795,11 @@ public partial class DataGrid
                 : DataGridHeightClass.Data;
             RecordRangeMeasuredHeight(slot, measuredHeight, heightClass);
         }
-        return measuredHeight;
+        if (RowSpacing == 0 || slotElement is not DataGridRow)
+        {
+            return measuredHeight;
+        }
+        return SparseHeightDeltaIndex.SafeAdd(measuredHeight, GetSlotLeadingSpacing(slot));
     }
 
     internal double GetDisplayedElementHeight(Control element)
@@ -972,7 +977,9 @@ public partial class DataGrid
             {
                 // Rows with visible details take part in the regular row height estimate as well, using only the
                 // height without the details section.
-                var rowOwnHeight = GetRowDetailsVisibility(row.Index) ? row.HeightWithoutDetails : measuredHeight;
+                var rowOwnHeight = GetRowDetailsVisibility(row.Index)
+                    ? row.HeightWithoutDetails
+                    : measuredHeight - GetSlotLeadingSpacing(slot);
                 if (!IsInvalidSlotElementHeight(rowOwnHeight))
                 {
                     RowHeightEstimate = rowOwnHeight;
@@ -1853,7 +1860,7 @@ public partial class DataGrid
             }
 
             double rowHeight = IsInvalidSlotElementHeight(row.TargetHeight)
-                ? GetDisplayedElementHeight(row)
+                ? GetDisplayedElementHeight(row) - GetSlotLeadingSpacing(row.Slot)
                 : row.TargetHeight;
             if (IsInvalidSlotElementHeight(rowHeight))
             {
@@ -1985,7 +1992,7 @@ public partial class DataGrid
                 _rangeHeightIndex is { } heightIndex)
             {
                 SeedRangeDetailsHeights(
-                    presentation.Snapshot,
+                    presentation,
                     heightIndex,
                     preserveViewportAnchor: true);
             }

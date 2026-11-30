@@ -44,7 +44,7 @@ DataGrid 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 | 内容与数据 | `ItemsSource`、`Query`、`AppliedQuery`、`GroupExpansion`、`TotalItemCount`、`TotalEntryCount`、`AutoGenerateColumns`、`CellTemplate`、`CellEditingTemplate` | 定义数据输入、查询、范围 presentation、模板和业务对象入口；`ItemsSource` 的类型是 `IDataGridSource?`。 |
 | 选择与当前项 | `SelectionMode`、`SelectTriggerType`、`Selection`、`CurrentRowKey`、`SelectionChanged`、`ClipboardCopyMode` | 以稳定 row key、query scope 和 index interval 维护可跨 range/page 的声明式状态。 |
 | 交互与加载 | `CanUserFilterColumns`、`CanUserReorderRows`、`CanUserResizeColumns`、`CanUserSortColumns`、`QueryChanged`、`LoadState`、`LoadError`、`IsDataStale`、`Reload()` | 表达用户查询意图、异步生命周期、错误与可提交能力。 |
-| 视觉与布局 | `BottomPaginationAlign`、`ColumnWidth`、`HorizontalAlignment`、`HorizontalScrollBarVisibility`、`IsShowPageSizeSelector`、`MaxColumnWidth`、`MinColumnWidth`、`RowHeight`、`SeparatorBrush`、`SizeType`、`SublevelIndent` 等 15 项 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
+| 视觉与布局 | `BottomPaginationAlign`、`ColumnWidth`、`HorizontalAlignment`、`HorizontalScrollBarVisibility`、`IsShowPageSizeSelector`、`MaxColumnWidth`、`MinColumnWidth`、`RowHeight`、`RowSpacing`、`BodyPadding`、`SeparatorBrush`、`SizeType`、`SublevelIndent` 等 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 分页面板扩展 | `TopPaginationExtraContent`、`TopPaginationExtraContentTemplate`、`BottomPaginationExtraContent`、`BottomPaginationExtraContentTemplate` | 在顶部/底部分页区域提供与 Pagination 相反一侧的独立 Extra Content；默认均为 `null`，不拥有分页状态。 |
 | 列查询契约 | `FieldId`、`CanUserSort`、`SupportedSortDirections`、只读 `SortState`、过滤候选展示属性 | 让列声明协议字段与能力覆盖，显示 Binding 不参与查询 identity。 |
 | 其他稳定入口 | `CellTheme`、`CustomOperatingIndicator`、`EmptyIndicator`、`Footer`、`FormatString`、`GridLinesVisibility`、`Level`、`Maximum`、`Minimum` 等 | 保留非数据架构 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
@@ -80,6 +80,10 @@ totals、scrollbar 和 Query 共同回退到最后成功 presentation。
 分页面板可以在 Pagination 对侧提供 Extra Content。`Start` 对齐时 Pagination 左置、Extra Content 右置；`End` 对齐时
 Extra Content 左置、Pagination 右置；`Center` 对齐时 Extra Content 右置，Pagination 在剩余区域内居中。顶部和底部
 Extra Content 使用独立 Content/Template 属性，完整契约见 [DataGrid 分页面板 Extra Content 设计](pagination-extra-content-design.md)。
+
+`RowSpacing` 以 DIP 指定相邻数据行之间的留白，默认 `0`。表体首尾和分组头两侧沿用原有布局。留白区域保留滚动响应，
+行背景、悬停和选择使用行本身的区域。`BodyPadding` 默认四边为 `0`。上下值是固定在表体视口边缘的留白，左右值同步作用于
+列标题和表体以保持列对齐。两项均接受有限的非负值。
 
 列宽公共契约由 `DataGrid.ColumnWidth`、`DataGridColumn.Width`、控件级与列级最小/最大宽度，以及
 `DataGridLengthUnitType` 共同表达。`ColumnWidth` 默认为 `Auto`；单列可以使用 `Pixel`、`Auto`、

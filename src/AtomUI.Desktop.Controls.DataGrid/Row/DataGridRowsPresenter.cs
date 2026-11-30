@@ -140,7 +140,8 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
             }
             else
             {
-                row.Arrange(new Rect(0, topEdge, rowDesiredWidth, elementHeight));
+                var spacing = OwningGrid.GetSlotLeadingSpacing(row.Slot);
+                row.Arrange(new Rect(0, topEdge + spacing, rowDesiredWidth, Math.Max(0, elementHeight - spacing)));
             }
         }
         else if (element is DataGridRowGroupHeader groupHeader)

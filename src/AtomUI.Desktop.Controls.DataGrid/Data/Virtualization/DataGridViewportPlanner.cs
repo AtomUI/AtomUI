@@ -92,7 +92,7 @@ internal sealed class DataGridViewportPlanner
 
         int firstSlot;
         int lastSlot;
-        if (_heightIndex is null || _heightIndex.MeasuredCount == 0)
+        if (_heightIndex is null || (_heightIndex.MeasuredCount == 0 && _heightIndex.RowSpacing == 0))
         {
             firstSlot = ToSlot(Math.Floor(offset / _rowHeight), totalEntryCount);
             var endOffset = Math.BitDecrement(SparseHeightDeltaIndex.SafeAdd(offset, viewportHeight));

@@ -206,6 +206,22 @@ public partial class DataGrid : TemplatedControl,
         ScrollViewer.IsScrollInertiaEnabledProperty.AddOwner<DataGrid>();
 
     /// <summary>
+    /// Identifies the <see cref="BodyPadding" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Thickness> BodyPaddingProperty =
+        AvaloniaProperty.Register<DataGrid, Thickness>(
+            nameof(BodyPadding),
+            validate: IsValidBodyPadding);
+
+    /// <summary>
+    /// Identifies the <see cref="RowSpacing" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> RowSpacingProperty =
+        AvaloniaProperty.Register<DataGrid, double>(
+            nameof(RowSpacing),
+            validate: IsFiniteNonNegative);
+
+    /// <summary>
     /// Identifies the <see cref="RowHeight" /> property.
     /// </summary>
     public static readonly StyledProperty<double> RowHeightProperty =
@@ -749,6 +765,28 @@ public partial class DataGrid : TemplatedControl,
     }
 
     /// <summary>
+    /// Gets or sets the fixed insets around the body viewport in device-independent pixels.
+    /// The column headers share the horizontal insets to keep the columns aligned.
+    /// Each side must be finite and nonnegative. The default is zero on all sides.
+    /// </summary>
+    public Thickness BodyPadding
+    {
+        get => GetValue(BodyPaddingProperty);
+        set => SetValue(BodyPaddingProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the gap between adjacent data rows in device-independent pixels.
+    /// Group headers interrupt the sequence of data rows. The value must be finite and nonnegative.
+    /// The default is zero.
+    /// </summary>
+    public double RowSpacing
+    {
+        get => GetValue(RowSpacingProperty);
+        set => SetValue(RowSpacingProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the standard height of rows in the control.
     /// </summary>
     public double RowHeight
@@ -1259,6 +1297,17 @@ public partial class DataGrid : TemplatedControl,
         return !double.IsNaN(value) && !double.IsPositiveInfinity(value) && value >= 0;
     }
 
+    private static bool IsValidBodyPadding(Thickness value)
+    {
+        return IsFiniteNonNegative(value.Left) && IsFiniteNonNegative(value.Top) &&
+               IsFiniteNonNegative(value.Right) && IsFiniteNonNegative(value.Bottom);
+    }
+
+    private static bool IsFiniteNonNegative(double value)
+    {
+        return double.IsFinite(value) && value >= 0;
+    }
+
     private static bool IsValidRowHeight(double value)
     {
         return double.IsNaN(value) ||
@@ -1493,6 +1542,7 @@ public partial class DataGrid : TemplatedControl,
         IsReadOnlyProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleIsReadOnlyChanged(e));
         MaxColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMaxColumnWidthChanged(e));
         MinColumnWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleMinColumnWidthChanged(e));
+        RowSpacingProperty.Changed.AddClassHandler<DataGrid>((x, _) => x.HandleRowSpacingChanged());
         RowHeightProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeightChanged(e));
         RowHeaderWidthProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeaderWidthChanged(e));
         SelectionModeProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleSelectionModeChanged(e));

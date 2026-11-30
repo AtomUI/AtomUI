@@ -275,7 +275,7 @@ public partial class DataGrid
         {
             return 1;
         }
-        var estimate = GetRangeDefaultHeight();
+        var estimate = SparseHeightDeltaIndex.SafeAdd(GetRangeDefaultHeight(), RowSpacing);
         var visible = Math.Ceiling(viewportHeight.Value / estimate) + 1;
         return Math.Clamp((int)Math.Min(visible, int.MaxValue), 1, ItemsSource!.Schema.MaximumRangeSize);
     }
@@ -321,25 +321,55 @@ public partial class DataGrid
     internal int FindCommittedRangeSlot(object item) =>
         _rangePresentationIndex?.FindSlot(item) ?? -1;
 
-    internal double GetRangeOffset(int slot) =>
-        _rangeHeightIndex?.GetOffset(slot) ??
-        SparseHeightDeltaIndex.SafeMultiply(slot, GetRangeDefaultHeight());
+    internal double GetRangeOffset(int slot)
+    {
+        if (_rangeHeightIndex is { } index)
+        {
+            return index.GetOffset(slot);
+        }
+        var height = GetRangeDefaultHeight();
+        return RowSpacing == 0
+            ? SparseHeightDeltaIndex.SafeMultiply(slot, height)
+            : SparseHeightDeltaIndex.GetEstimatedOffset(slot, height, SparseHeightDeltaIndex.SafeAdd(height, RowSpacing));
+    }
 
-    internal double GetRangeExtent() =>
-        _rangeHeightIndex?.GetExtent(SlotCount) ??
-        SparseHeightDeltaIndex.SafeMultiply(SlotCount, GetRangeDefaultHeight());
+    internal double GetRangeExtent() => GetRangeOffset(SlotCount);
 
     internal double GetRangeHeight(int slot) =>
-        _rangeHeightIndex?.GetHeight(slot) ?? GetRangeDefaultHeight();
+        _rangeHeightIndex?.GetHeight(slot) ??
+        SparseHeightDeltaIndex.SafeAdd(GetRangeDefaultHeight(), GetSlotLeadingSpacing(slot));
+
+    internal double GetSlotLeadingSpacing(int slot) =>
+        RowSpacing == 0 || slot <= 0 ? 0 : _rangeHeightIndex?.GetLeadingSpacing(slot) ?? RowSpacing;
+
+    private static bool StartsRangeGroup(
+        DataGridPresentationIndex? presentation,
+        SparseHeightDeltaIndex heightIndex,
+        int slot)
+    {
+        if (slot <= 0 || presentation is null || presentation.Snapshot.Query.Groups.IsEmpty)
+        {
+            return false;
+        }
+        // A block boundary may hide the predecessor. Keep the last known boundary until it is loaded again.
+        return presentation.TryGetEntry(slot - 1, out var predecessor)
+            ? predecessor.Kind == DataGridSourceEntryKind.GroupHeader
+            : heightIndex.StartsGroup(slot);
+    }
 
     internal void RecordRangeMeasuredHeight(int slot, double height, DataGridHeightClass heightClass)
     {
         // A zero height can be reported transiently while a recycled element is
         // detached or before its first completed arrange. It is not a meaningful
         // row-height sample and SparseHeightDeltaIndex deliberately rejects it.
-        if (_rangeHeightIndex is not null && double.IsFinite(height) && height > 0)
+        if (_rangeHeightIndex is { } heightIndex && double.IsFinite(height) && height > 0)
         {
-            if (MathUtils.AreClose(_rangeHeightIndex.GetHeight(slot), height))
+            var isData = heightClass.Kind == DataGridSourceEntryKind.Data;
+            var startsGroup = RowSpacing > 0 && isData &&
+                              StartsRangeGroup(_rangePresentationIndex, heightIndex, slot);
+            var leadingSpacing = slot > 0 && isData && !startsGroup ? RowSpacing : 0;
+            var spacingChanged = RowSpacing > 0 && heightIndex.GetLeadingSpacing(slot) != leadingSpacing;
+            if (MathUtils.AreClose(heightIndex.GetContentHeight(slot), height) && !spacingChanged)
             {
                 return;
             }
@@ -351,16 +381,14 @@ public partial class DataGrid
             {
                 var candidate =
                     _rangePresentationIndex.CaptureFirstCompleteAnchor(_verticalOffset);
-                // Only height changes above the first complete element can move its
-                // screen position. Re-anchoring while measuring that element (or an
-                // element below it) can promote the next row because of sub-pixel
-                // rounding, producing cumulative downward drift across one layout pass.
-                if (slot < candidate.FallbackSlot)
+                // Measurements above the anchor and a gap directly before it can move its content.
+                // Re-anchoring on any other measurement can promote the next row due to rounding.
+                if (slot < candidate.FallbackSlot || (slot == candidate.FallbackSlot && spacingChanged))
                 {
                     anchor = candidate;
                 }
             }
-            _rangeHeightIndex.SetMeasuredHeight(slot, height, heightClass);
+            heightIndex.SetMeasuredHeight(slot, height, heightClass, startsGroup);
             if (anchor.HasValue && _rangePresentationIndex is not null)
             {
                 var maximumOffset = RangeMaximumOffset;
@@ -421,7 +449,7 @@ public partial class DataGrid
         var heightIndex = _rangeHeightIndex;
         if (heightIndex is null || isNewDataGeneration)
         {
-            heightIndex = new SparseHeightDeltaIndex(defaultHeight);
+            heightIndex = new SparseHeightDeltaIndex(defaultHeight, RowSpacing);
             if (isNewDataGeneration)
             {
                 // The scroll intent and the desired offset belong to the height space of the replaced generation.
@@ -448,7 +476,7 @@ public partial class DataGrid
                 if (!snapshot.Blocks.Any(nextBlock =>
                         nextBlock.Range.StartIndex == previousBlock.Range.StartIndex))
                 {
-                    var preservedDetailsHeights = new List<(int Slot, double Height)>();
+                    var preservedDetailsHeights = new List<(int Slot, double Height, bool StartsGroup)>();
                     for (var offset = 0; offset < previousBlock.Entries.Length; offset++)
                     {
                         var entry = previousBlock.Entries[offset];
@@ -457,7 +485,8 @@ public partial class DataGrid
                             isVisible)
                         {
                             var slot = checked(previousBlock.Range.StartIndex + offset);
-                            preservedDetailsHeights.Add((slot, heightIndex.GetHeight(slot)));
+                            preservedDetailsHeights.Add((
+                                slot, heightIndex.GetContentHeight(slot), heightIndex.StartsGroup(slot)));
                         }
                     }
                     heightIndex.RemoveRange(
@@ -469,15 +498,15 @@ public partial class DataGrid
                         heightIndex.SetMeasuredHeight(
                             preserved.Slot,
                             preserved.Height,
-                            DataGridHeightClass.Data);
+                            DataGridHeightClass.Data,
+                            preserved.StartsGroup);
                     }
                 }
             }
         }
 
-        SeedRangeDetailsHeights(snapshot, heightIndex, preserveViewportAnchor: false);
-
         var nextIndex = new DataGridPresentationIndex(snapshot, heightIndex);
+        SeedRangeDetailsHeights(nextIndex, heightIndex, preserveViewportAnchor: false);
         if (viewportAnchor.HasValue)
         {
             _rangeDesiredOffset = nextIndex.RestoreAnchor(viewportAnchor.Value);
@@ -876,8 +905,8 @@ public partial class DataGrid
         {
             _rangeHeightIndex.RemoveHeightClass(DataGridHeightClass.Data);
         }
-        _rangeHeightIndex.RebaseDefaultHeight(
-            GetRangeDefaultHeight(_rangePresentationIndex.Snapshot));
+        _rangeHeightIndex.RebaseGeometry(
+            GetRangeDefaultHeight(_rangePresentationIndex.Snapshot), RowSpacing);
         // After a full rebuild the height space has changed, so an old scroll target can no longer take part
         // in the anchor restoration.
         ClearRangeScrollIntent();
@@ -895,7 +924,7 @@ public partial class DataGrid
     }
 
     private void SeedRangeDetailsHeights(
-        DataGridPresentationSnapshot snapshot,
+        DataGridPresentationIndex presentation,
         SparseHeightDeltaIndex heightIndex,
         bool preserveViewportAnchor)
     {
@@ -906,6 +935,7 @@ public partial class DataGrid
             return;
         }
 
+        var snapshot = presentation.Snapshot;
         var anchor = preserveViewportAnchor ? CaptureFirstCompleteRangeAnchor() : null;
         var baseHeight = GetRangeBaseRowHeight();
         var changed = false;
@@ -955,7 +985,8 @@ public partial class DataGrid
             heightIndex.SetMeasuredHeight(
                 hint.Slot,
                 targetHeight,
-                DataGridHeightClass.Data);
+                DataGridHeightClass.Data,
+                StartsRangeGroup(presentation, heightIndex, hint.Slot));
             changed = true;
         }
 

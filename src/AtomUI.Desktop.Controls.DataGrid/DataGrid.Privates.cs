@@ -949,6 +949,14 @@ public partial class DataGrid
         }
     }
 
+    private void HandleRowSpacingChanged()
+    {
+        RebaseRangeHeightIndex(discardMeasuredDataHeights: false);
+        InvalidateRowsMeasure(invalidateIndividualElements: false);
+        InvalidateRowsArrange();
+        InvalidateMeasure();
+    }
+
     private void HandleRowHeightChanged(AvaloniaPropertyChangedEventArgs change)
     {
         InvalidateRowHeightEstimate();

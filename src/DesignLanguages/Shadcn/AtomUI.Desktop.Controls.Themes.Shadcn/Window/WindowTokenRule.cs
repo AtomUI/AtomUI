@@ -29,7 +29,7 @@ internal sealed class WindowTokenRule : IControlTokenRule<ShadcnToken, WindowTok
         // background. The border is therefore a dark gray with alpha, not a fixed solid color.
         token.FrameBorderActive        = Color.FromArgb(0xA8, 0x26, 0x26, 0x26);
         token.FrameBorderInactive      = Color.FromArgb(0x64, 0x26, 0x26, 0x26);
-        token.FrameShadows             = global.BoxShadowsSecondary;
+        token.FrameShadows             = global.WindowFrameShadows;
         token.FullscreenPopoverShadows = new BoxShadows(
             new BoxShadow
             {

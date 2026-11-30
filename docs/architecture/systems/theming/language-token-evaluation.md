@@ -11,10 +11,10 @@
 | --- | --- |
 | `DefineSeeds` | 全局种子与语言种子的默认值 |
 | `DeriveLanguage` | 语言的非种子 Token |
-| `DeriveGlobal` | 全局 Map 与 Alias Token |
+| `DeriveGlobal` | 语言负责的全局 Map 与 Alias Token |
 
 `DeriveGlobal` 是一次运行时求值阶段。语言包在该入口内依次应用 Map 和 Alias 规则，Alias 读取已生效的 Map 值。
-主题编译器在调用前写入并冻结显式 Map / Alias 值。种子与显式值的优先级见[单遍管线与冻结语义](design-languages.md#9-单遍管线与冻结语义)。
+主题编译器先写入并冻结显式 Map / Alias 值。框架的全局求值入口随后为 `WindowFrameShadows` 应用共享默认值，再执行语言规则。种子与显式值的优先级见[单遍管线与冻结语义](design-languages.md#9-单遍管线与冻结语义)。
 
 ## 包内结构与命名
 

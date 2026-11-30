@@ -284,6 +284,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         HexFontSize = -1,
@@ -311,7 +312,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -600,6 +601,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
     }
@@ -625,7 +627,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -910,6 +912,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
     }
@@ -935,7 +938,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -1243,6 +1246,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         HeaderMargin = -1,
@@ -1287,7 +1291,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -1576,6 +1580,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
     }
@@ -1601,7 +1606,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -1893,6 +1898,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         StickyBackground = -1,
@@ -1921,7 +1927,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -2216,6 +2222,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         MenuFontWeight = -1,
@@ -2243,7 +2250,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -2532,6 +2539,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
     }
@@ -2557,7 +2565,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -2847,6 +2855,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         IconNameFontSize = -1,
@@ -2873,7 +2882,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -3162,6 +3171,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
     }
@@ -3187,7 +3197,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -3485,6 +3495,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         BadgePreviewMargin = -1,
@@ -3519,7 +3530,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -3817,6 +3828,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         ColumnGap = -1,
@@ -3847,7 +3859,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }
@@ -4144,6 +4156,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
         WaveEasing = (int)SharedTokenKind.WaveEasing,
         WaveFadeDuration = (int)SharedTokenKind.WaveFadeDuration,
         WaveStartOpacity = (int)SharedTokenKind.WaveStartOpacity,
+        WindowFrameShadows = (int)SharedTokenKind.WindowFrameShadows,
         ZIndexBase = (int)SharedTokenKind.ZIndexBase,
         ZIndexPopupBase = (int)SharedTokenKind.ZIndexPopupBase,
         CardPadding = -1,
@@ -4173,7 +4186,7 @@ namespace AtomUI.Toolkits.GalleryBase.Controls.DesignTokens
             var slot = (int)kind;
             if (slot >= 0)
             {
-                if ((uint)slot >= 274u)
+                if ((uint)slot >= 275u)
                 {
                     throw new global::System.ArgumentOutOfRangeException(nameof(kind));
                 }

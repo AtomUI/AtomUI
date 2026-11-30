@@ -38,7 +38,7 @@ public sealed partial class WindowToken : AbstractControlDesignToken
     public partial SolidColorBrush? SystemBarColor { get; set; }
     
     /// <summary>
-    /// Elevation shadow of the window frame.
+    /// Elevation shadow of the window frame. Defaults to the global <c>WindowFrameShadows</c> token.
     /// </summary>
     public partial BoxShadows FrameShadows { get; set; }
     

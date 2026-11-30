@@ -1,5 +1,10 @@
 # Window Changelog
 
+## 2026-11-30
+
+- 全局 `WindowFrameShadows` 为各设计语言提供 Ant Design 的三层窗口外框阴影。Window 的显式 `FrameShadows` 覆盖继续生效，包括 `none`。
+- 通过 `BoxShadowsSecondary` 调整窗口阴影的主题可改用 `WindowFrameShadows` 或 Window 专用的 `FrameShadows`。
+
 ## 2026-11-22
 
 - Fix

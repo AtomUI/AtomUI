@@ -519,7 +519,7 @@ public sealed class BrandLanguage : DesignLanguage<BrandToken>
 | --- | --- |
 | `Identity` | 语言恰好注册一次，`Id` 合法，每个轴至少声明一个取值，默认风格在声明的风格里 |
 | `LanguageComplete` | `DeriveLanguage` 写了每一个非种子的语言 Token |
-| `GlobalComplete` | `DeriveGlobal` 写了每一个 Map 与 Alias Token |
+| `GlobalComplete` | 框架的共享默认值和 `DeriveGlobal` 一起写全 Map 与 Alias Token |
 | `ControlComplete` | 每个控件取值规则写了其控件的每一个控件 Token |
 | `Pure` | `DeriveGlobal` 与控件取值规则不修改语言 Token；在中间编译其他变体不改变某个变体的结果 |
 | `Deterministic` | 同一变体编译两次，全局、语言、控件 Token 的值相同 |

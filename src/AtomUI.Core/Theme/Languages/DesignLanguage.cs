@@ -2,17 +2,25 @@ using System.Collections.Frozen;
 using AtomUI.Animations;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Schema;
+using Avalonia.Media;
 
 namespace AtomUI.Theme.Languages;
 
 /// <summary>
-/// A design language: the one place that decides every value. It gives the seed defaults for a variant, derives its
-/// own vocabulary (language tokens) and every Map and Alias token; per-control values come from its
+/// A design language gives the seed defaults for a variant and derives its own vocabulary (language tokens) and
+/// global Map and Alias values. Per-control values come from its
 /// control token rules (<see cref="IControlTokenRule{TLanguageToken,TToken}" />) in the value packages. Implement
 /// <see cref="DesignLanguage{TLanguageToken}" />.
 /// </summary>
 public abstract class DesignLanguage
 {
+    private protected static readonly BoxShadows DefaultWindowFrameShadows = new(
+        new BoxShadow { OffsetY = 6, Blur = 16, Color = Color.FromArgb(0x1A, 0, 0, 0) },
+        [
+            new BoxShadow { OffsetY = 3, Blur = 6, Spread = -4, Color = Color.FromArgb(0x1F, 0, 0, 0) },
+            new BoxShadow { OffsetY = 9, Blur = 28, Spread = 8, Color = Color.FromArgb(0x12, 0, 0, 0) }
+        ]);
+
     private protected DesignLanguage()
     {
     }
@@ -108,7 +116,8 @@ public abstract class DesignLanguage<TLanguageToken> : DesignLanguage
     public abstract void DeriveLanguage(in DesignVariant variant, DesignToken seed, TLanguageToken language);
 
     /// <summary>
-    /// Writes every Map and Alias token. Explicit values are frozen before it runs.
+    /// Writes the Map and Alias values for this language. The core supplies the default window frame shadow before
+    /// this method runs, and explicit configuration values are already frozen.
     /// </summary>
     public abstract void DeriveGlobal(in TokenEvaluationContext<TLanguageToken> context, DesignToken token);
 
@@ -120,6 +129,9 @@ public abstract class DesignLanguage<TLanguageToken> : DesignLanguage
     internal sealed override void DeriveLanguageCore(in DesignVariant variant, DesignToken seed, LanguageDesignToken language) =>
         DeriveLanguage(in variant, seed, (TLanguageToken)language);
 
-    internal sealed override void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token) =>
+    internal sealed override void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token)
+    {
+        token.WindowFrameShadows = DefaultWindowFrameShadows;
         DeriveGlobal(new TokenEvaluationContext<TLanguageToken>(variant, (TLanguageToken)language), token);
+    }
 }

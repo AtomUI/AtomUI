@@ -590,6 +590,12 @@ public partial class DesignToken
     [DesignTokenKind(DesignTokenKind.Alias)]
     public partial double SpacingXXL { get; set; }
 
+    /// <summary>
+    /// Default outer shadow drawn by a desktop window, using the three-layer Ant Design window shadow.
+    /// </summary>
+    [DesignTokenKind(DesignTokenKind.Alias)]
+    public partial BoxShadows WindowFrameShadows { get; set; }
+
     // =============== Legacy: should be remove ===============
     /// <summary>
     /// Opacity applied in the loading state.

@@ -5,7 +5,7 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:ToggleSwitch}" TargetType="atom:ToggleSwitch">
         <Setter Property="Template">
-            <ControlTemplate>
+            <ControlTemplate TargetType="atom:ToggleSwitch" x:CompileBindings="True">
                 <Panel>
                     <atom:SwitchTrack Name="PART_Track" IsHitTestVisible="False"
                                       Background="{TemplateBinding GrooveBackground}"
@@ -79,7 +79,7 @@
 
         <Style Selector="^[IsChecked=True]">
             <Setter Property="GrooveBackground"
-                    Value="{atom:ToggleSwitchTokenResource SwitchColor}" />
+                    Value="{atom:ToggleSwitchTokenResource TrackCheckedBg}" />
         </Style>
 
         <Style Selector="^[IsChecked=True]:pointerover">

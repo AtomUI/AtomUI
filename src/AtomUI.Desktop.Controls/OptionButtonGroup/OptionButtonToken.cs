@@ -9,6 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// and line heights per size level, and the paddings.
 /// </summary>
 [ControlDesignToken]
+[ControlTokenSurface("SolidChecked", nameof(ButtonSolidCheckedColor), nameof(ButtonSolidCheckedBackground), nameof(ButtonSolidCheckedHoverBackground), nameof(ButtonSolidCheckedActiveBackground))]
 public sealed partial class OptionButtonToken : AbstractControlDesignToken
 {
     private const string GroupDrawnFrame =
@@ -146,5 +147,4 @@ public sealed partial class OptionButtonToken : AbstractControlDesignToken
     /// Padding around the label in a small option button.
     /// </summary>
     public partial Thickness ContentPaddingSM { get; set; }
-    
 }

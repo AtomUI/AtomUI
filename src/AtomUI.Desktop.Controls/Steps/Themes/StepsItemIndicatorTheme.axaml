@@ -95,7 +95,7 @@
         <Style Selector="^[Status=Process]">
             <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ProcessIconBorderColor}" />
             <Setter Property="Background" Value="{atom:StepsTokenResource ProcessIconBgColor}" />
-            <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconColor}" />
+            <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconSolidColor}" />
             <Style Selector="^ /template/ atom|IconPresenter#CustomIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:StepsTokenResource ProcessIconBorderColor}" />
             </Style>
@@ -274,9 +274,9 @@
             </Style>
         </Style>
         <Style Selector="^[Status=Process][IsClickable=True][IsItemHover=True]">
-            <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ColorPrimaryHover}" />
-            <Setter Property="Background" Value="{atom:StepsTokenResource ColorPrimaryHover}" />
-            <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconColor}" />
+            <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ProcessIconHoverBg}" />
+            <Setter Property="Background" Value="{atom:StepsTokenResource ProcessIconHoverBg}" />
+            <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconSolidColor}" />
         </Style>
         <Style Selector="^[Type=Dot][IsClickable=True][IsItemHover=True]">
             <Setter Property="Background" Value="{atom:StepsTokenResource ProcessDotColor}" />

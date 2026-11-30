@@ -57,11 +57,6 @@ internal static class PrimeNGToggleSwitchTokens
         token.HandleHoverBg        = rule.HandleHover;
         token.HandleCheckedBg      = checkedHandle;
         token.HandleCheckedHoverBg = checkedHandle;
-        // Nora: the checked track stays the primary under the pointer.
-        if (rule.CheckedHoverKeepsPrimary)
-        {
-            token.TrackCheckedHoverBg = effectiveGlobal.ColorPrimary;
-        }
 
         // Nora: a field-like track with a one-line field border, which takes the primary when checked.
         if (rule.TrackBorder is { } border)

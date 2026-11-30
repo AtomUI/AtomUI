@@ -1,3 +1,5 @@
+using AtomUI.Media;
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -21,5 +23,8 @@ internal sealed class CheckBoxTokenRule : IControlTokenRule<AntDesignToken, Chec
         token.IndicatorTristateMarkHeight = null;
         token.IndicatorHoverBorderColor = global.ColorPrimaryHover;
         token.TextMargin                = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
+        token.IndicatorTristateMarkColor = ColorContrast.OnSurface(global.ColorPrimary, global.ColorBgContainer,
+            global.ColorBgContainer, ColorContrast.Indicator);
+        PrimarySurface.FitIndicatorForeground(global);
     }
 }

@@ -4,9 +4,10 @@
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
+
     <ControlTheme x:Key="{x:Type atom:CheckBoxIndicator}" TargetType="atom:CheckBoxIndicator">
         <Setter Property="Template">
-            <ControlTemplate TargetType="atom:CheckBoxIndicator">
+            <ControlTemplate TargetType="atom:CheckBoxIndicator" x:CompileBindings="True">
                 <Panel>
                     <atom:PixelAlignedBorder Name="Frame"
                                              BorderThickness="{TemplateBinding BorderThickness}"
@@ -17,10 +18,10 @@
                             <antdicons:CheckBoldOutlined Name="CheckedMark"
                                                          HorizontalAlignment="Center"
                                                          VerticalAlignment="Center" 
-                                                         StrokeBrush="{TemplateBinding CheckedMarkBrush}"
                                                          RenderTransform="{TemplateBinding CheckedMarkRenderTransform}"
                                                          RenderTransformOrigin="{x:Static RelativePoint.Center}"
-                                                         IsVisible="False"/>
+                                                         StrokeBrush="{TemplateBinding CheckedMarkBrush}"
+                                                         IsVisible="False" />
                             <Rectangle Name="TristateMark"
                                        x:CompileBindings="True"
                                        HorizontalAlignment="Center"

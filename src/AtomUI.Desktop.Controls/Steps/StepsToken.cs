@@ -9,6 +9,10 @@ namespace AtomUI.Desktop.Controls;
 /// and the connector of a step, per step status, size and step form.
 /// </summary>
 [ControlDesignToken]
+[ControlTokenSurface("ProcessIndicator", nameof(ProcessIconSolidColor), nameof(ProcessIconBgColor), nameof(ProcessIconHoverBg))]
+[ControlTokenSurface("WaitPanel", nameof(PanelWaitActiveTextColor), nameof(PanelWaitActiveBackground))]
+[ControlTokenSurface("ProcessPanel", nameof(PanelProcessActiveTextColor), nameof(PanelProcessActiveBackground))]
+[ControlTokenSurface("FinishPanel", nameof(PanelFinishActiveTextColor), nameof(PanelFinishActiveBackground))]
 public sealed partial class StepsToken : AbstractControlDesignToken
 {
 
@@ -107,7 +111,7 @@ public sealed partial class StepsToken : AbstractControlDesignToken
     /// </summary>
     public partial double NavItemGutter { get; set; }
 
-    #region 内部 Token
+    #region 指示器与面板 Token
 
     /// <summary>
     /// Foreground of the number or custom icon on a waiting step. Pairs with <see cref="WaitIconBgColor" />.
@@ -135,10 +139,14 @@ public sealed partial class StepsToken : AbstractControlDesignToken
     /// </summary>
     public partial Color ProcessTailColor { get; set; }
     /// <summary>
-    /// Foreground of the number in the standard indicator of a step in progress. Pairs with
-    /// <see cref="ProcessIconBgColor" />.
+    /// Base foreground of a step in progress. The filled number indicator defaults to this color through
+    /// <see cref="ProcessIconSolidColor" />.
     /// </summary>
     public partial Color ProcessIconColor { get; set; }
+    /// <summary>
+    /// Number foreground of the filled in-progress indicator in both the resting and hovered states.
+    /// </summary>
+    public partial Color ProcessIconSolidColor { get; set; }
     /// <summary>
     /// Foreground of the title of a step in progress.
     /// </summary>
@@ -153,9 +161,13 @@ public sealed partial class StepsToken : AbstractControlDesignToken
     /// </summary>
     public partial Color ProcessDescriptionColor { get; set; }
     /// <summary>
-    /// Fill inside the standard indicator of a step in progress. Pairs with <see cref="ProcessIconColor" />.
+    /// Fill inside the standard indicator of a step in progress. Pairs with <see cref="ProcessIconSolidColor" />.
     /// </summary>
     public partial Color ProcessIconBgColor { get; set; }
+    /// <summary>
+    /// Fill and outline of the clickable in-progress indicator under the pointer.
+    /// </summary>
+    public partial Color ProcessIconHoverBg { get; set; }
     /// <summary>
     /// Outline of the standard indicator and foreground of a custom icon on a step in progress. Also accentuates an
     /// invocable step on hover.
@@ -314,15 +326,15 @@ public sealed partial class StepsToken : AbstractControlDesignToken
     /// </summary>
     public partial Color PanelErrorBackground { get; set; }
     /// <summary>
-    /// Fill of the current waiting panel in the filled variant. Pairs with <see cref="PanelActiveTextColor" />.
+    /// Fill of the current waiting panel in the filled variant. Pairs with <see cref="PanelWaitActiveTextColor" />.
     /// </summary>
     public partial Color PanelWaitActiveBackground { get; set; }
     /// <summary>
-    /// Fill of the current panel in progress in the filled variant. Pairs with <see cref="PanelActiveTextColor" />.
+    /// Fill of the current panel in progress in the filled variant. Pairs with <see cref="PanelProcessActiveTextColor" />.
     /// </summary>
     public partial Color PanelProcessActiveBackground { get; set; }
     /// <summary>
-    /// Fill of the current completed panel in the filled variant. Pairs with <see cref="PanelActiveTextColor" />.
+    /// Fill of the current completed panel in the filled variant. Pairs with <see cref="PanelFinishActiveTextColor" />.
     /// </summary>
     public partial Color PanelFinishActiveBackground { get; set; }
     /// <summary>
@@ -350,11 +362,22 @@ public sealed partial class StepsToken : AbstractControlDesignToken
     /// </summary>
     public partial Color PanelErrorTextColor { get; set; }
     /// <summary>
-    /// Foreground of the title, subtitle and description in the current filled panel when it is waiting, in progress or
-    /// completed. Pairs with <see cref="PanelWaitActiveBackground" />, <see cref="PanelProcessActiveBackground" /> and
-    /// <see cref="PanelFinishActiveBackground" />.
+    /// Default foreground for the current filled panel in the waiting, in-progress and completed states.
     /// </summary>
+    [ReservedToken("Shared foreground input for the three current filled panel states.")]
     public partial Color PanelActiveTextColor { get; set; }
+    /// <summary>
+    /// Foreground of the title, subtitle and description in the current filled panel while waiting.
+    /// </summary>
+    public partial Color PanelWaitActiveTextColor { get; set; }
+    /// <summary>
+    /// Foreground of the title, subtitle and description in the current filled panel while in progress.
+    /// </summary>
+    public partial Color PanelProcessActiveTextColor { get; set; }
+    /// <summary>
+    /// Foreground of the title, subtitle and description in the current completed filled panel.
+    /// </summary>
+    public partial Color PanelFinishActiveTextColor { get; set; }
     /// <summary>
     /// Foreground of the title, subtitle and description in the current filled panel in error. Pairs with
     /// <see cref="PanelErrorActiveBackground" />.

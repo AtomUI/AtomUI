@@ -1,3 +1,5 @@
+using AtomUI.Media;
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -26,5 +28,8 @@ internal sealed class CheckBoxTokenRule : IControlTokenRule<PrimeNGToken, CheckB
         token.TextMargin                = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGCheckBoxTokens.EvaluateOwn(in context, global, token);
+        token.IndicatorTristateMarkColor = ColorContrast.OnSurface(global.ColorPrimary, global.ColorBgContainer,
+            global.ColorBgContainer, ColorContrast.Indicator);
+        PrimarySurface.FitIndicatorForeground(global);
     }
 }

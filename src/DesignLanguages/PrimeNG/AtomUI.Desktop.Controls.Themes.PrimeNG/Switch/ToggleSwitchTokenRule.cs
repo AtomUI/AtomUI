@@ -1,3 +1,4 @@
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Media;
 using AtomUI.Theme.Languages;
@@ -44,7 +45,6 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<PrimeNGToken, To
 
         token.TrackBg                 = global.ColorTextQuaternary;
         token.TrackHoverBg            = global.ColorTextTertiary;
-        token.TrackCheckedHoverBg     = global.ColorPrimaryHover;
         token.TrackBorderColor        = Colors.Transparent;
         token.TrackCheckedBorderColor = Colors.Transparent;
         token.TrackBorderThickness    = 0;
@@ -60,7 +60,7 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<PrimeNGToken, To
         token.InnerMaxMarginSM = handleSizeSM + padding * 3;
 
         token.SwitchColor            = global.ColorPrimary;
-        token.UncheckedContentColor  = global.ColorTextLightSolid;
+        token.UncheckedContentColor  = global.ColorWhite;
         token.SwitchDisabledOpacity  = global.OpacityLoading;
         token.ExtraInfoFontSize   = global.FontSizeSM;
 
@@ -80,5 +80,12 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<PrimeNGToken, To
         token.OffStateLoadIndicatorColor = ColorUtils.FromRgbF(0.4,0.0, 0.0, 0.0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGToggleSwitchTokens.EvaluateOwn(in context, global, token);
+        var checkedHover = context.Language.GetVisualRecipes(global, context.Variant).ToggleSwitch.CheckedHoverKeepsPrimary
+            ? global.ColorPrimary : global.ColorPrimaryHover;
+        target.SetCheckedTrack(new SurfaceStateInputs(global.ColorTextLightSolid,
+            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover), ColorContrast.FitBrandStates);
+        token.HandleCheckedBg      = ColorContrast.OnSolid(token.HandleCheckedBg, token.TrackCheckedBg, ColorContrast.Indicator);
+        token.HandleCheckedHoverBg = ColorContrast.OnSolid(token.HandleCheckedHoverBg, token.TrackCheckedHoverBg, ColorContrast.Indicator);
+
     }
 }

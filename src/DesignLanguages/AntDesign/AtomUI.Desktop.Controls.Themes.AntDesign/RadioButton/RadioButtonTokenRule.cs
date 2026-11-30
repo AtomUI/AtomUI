@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -31,8 +33,13 @@ internal sealed class RadioButtonTokenRule : IControlTokenRule<AntDesignToken, R
 
         // internal
         token.RadioColor   = colorWhite;
-        token.RadioBgColor = colorPrimary;
         token.IndicatorHoverBorderColor = colorPrimary;
         token.TextMargin   = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
+
+        var fill = colorPrimary;
+        var checkedFill = target.FromOwn(nameof(token.RadioBgColor), token.RadioBgColor).OrDefault(fill);
+        token.RadioColor = ColorContrast.OnSolid(token.RadioColor, checkedFill.Color, ColorContrast.Indicator);
+        var indicator = new SurfaceStateInputs(target.FromOwn(nameof(token.RadioColor), token.RadioColor), checkedFill);
+        target.SetCheckedIndicator(indicator, ColorContrast.FitIndicatorSurface);
     }
 }

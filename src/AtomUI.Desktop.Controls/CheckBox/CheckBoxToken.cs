@@ -32,6 +32,11 @@ public sealed partial class CheckBoxToken : AbstractControlDesignToken
     /// <see langword="null" />, the mark uses <see cref="IndicatorTristateMarkSize" /> for both dimensions.
     /// </summary>
     public partial double? IndicatorTristateMarkHeight { get; set; }
+
+    /// <summary>
+    /// Foreground of the enabled indeterminate mark on the indicator's container fill.
+    /// </summary>
+    public partial Color IndicatorTristateMarkColor { get; set; }
     
     /// <summary>
     /// Margin around the content displayed beside the checkbox indicator.

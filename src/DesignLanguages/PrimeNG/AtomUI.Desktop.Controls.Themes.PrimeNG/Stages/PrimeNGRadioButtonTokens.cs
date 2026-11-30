@@ -28,7 +28,6 @@ internal static class PrimeNGRadioButtonTokens
         token.IndicatorHoverBorderColor = PrimeNGInputStage.HoverBorder(context, effectiveGlobal);
         if (kind == PrimeNGLanguage.Nora)
         {
-            token.RadioBgColor = effectiveGlobal.ColorBgContainer;
             token.RadioColor   = effectiveGlobal.ColorPrimary;
             return;
         }

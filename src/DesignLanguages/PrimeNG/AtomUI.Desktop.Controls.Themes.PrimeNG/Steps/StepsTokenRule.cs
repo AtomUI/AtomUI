@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -46,7 +48,6 @@ internal sealed class StepsTokenRule : IControlTokenRule<PrimeNGToken, StepsToke
         token.ProcessTitleColor       = global.ColorText;
         token.TitleFontWeight         = FontWeight.Normal;
         token.ProcessDescriptionColor = global.ColorText;
-        token.ProcessIconBgColor      = global.ColorPrimary;
         token.ProcessIconBorderColor  = global.ColorPrimary;
         token.ProcessDotColor         = global.ColorPrimary;
         token.ProcessTailColor        = global.ColorPrimary;
@@ -56,13 +57,13 @@ internal sealed class StepsTokenRule : IControlTokenRule<PrimeNGToken, StepsToke
 
         token.FinishIconBgColor       = global.ControlItemBgActive;
         token.FinishIconBorderColor   = global.ControlItemBgActive;
-        token.FinishIconColor         = global.ColorPrimary;
+        token.FinishIconColor         = ColorContrast.FitForeground(global.ColorPrimary, global.ColorPrimaryBg);
         token.FinishTitleColor        = global.ColorText;
         token.FinishDescriptionColor  = global.ColorTextDescription;
         token.FinishTailColor         = global.ColorPrimary;
         token.FinishDotColor          = global.ColorPrimary;
 
-        token.ErrorIconColor          = global.ColorTextLightSolid;
+        token.ErrorIconColor          = ColorContrast.OnSolid(global.ColorWhite, global.ColorError);
         token.ErrorTitleColor         = global.ColorError;
         token.ErrorDescriptionColor   = global.ColorError;
         token.ErrorTailColor          = global.ColorError;
@@ -111,16 +112,13 @@ internal sealed class StepsTokenRule : IControlTokenRule<PrimeNGToken, StepsToke
         token.PanelProcessBackground       = global.ColorPrimaryBg;
         token.PanelFinishBackground        = global.ColorPrimaryBg;
         token.PanelErrorBackground         = global.ColorErrorBg;
-        token.PanelWaitActiveBackground    = global.ColorPrimary;
-        token.PanelProcessActiveBackground = global.ColorPrimary;
-        token.PanelFinishActiveBackground  = global.ColorPrimary;
         token.PanelErrorActiveBackground   = global.ColorError;
         token.PanelWaitTextColor            = global.ColorTextLabel;
-        token.PanelProcessTextColor         = global.ColorPrimary;
-        token.PanelFinishTextColor          = global.ColorPrimary;
+        token.PanelProcessTextColor         = ColorContrast.FitForeground(global.ColorPrimary, global.ColorPrimaryBg);
+        token.PanelFinishTextColor          = ColorContrast.FitForeground(global.ColorPrimary, global.ColorPrimaryBg);
         token.PanelErrorTextColor           = global.ColorError;
         token.PanelActiveTextColor          = global.ColorTextLightSolid;
-        token.PanelErrorActiveTextColor     = global.ColorTextLightSolid;
+        token.PanelErrorActiveTextColor     = ColorContrast.OnSolid(global.ColorWhite, global.ColorError);
         token.PanelFirstBorderThickness  = new Thickness(global.LineWidthBold, global.LineWidthBold, 0, global.LineWidthBold);
         token.PanelMiddleBorderThickness = new Thickness(0, global.LineWidthBold, 0, global.LineWidthBold);
         token.PanelLastBorderThickness   = new Thickness(0, global.LineWidthBold, global.LineWidthBold, global.LineWidthBold);
@@ -132,5 +130,16 @@ internal sealed class StepsTokenRule : IControlTokenRule<PrimeNGToken, StepsToke
         token.PanelLastCornerRadiusSM  = new CornerRadius(0, panelRadiusSM, panelRadiusSM, 0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGStepsTokens.EvaluateOwn(in context, global, token);
+
+        var primary = target.PrimarySurface;
+        var indicatorText = target.FromOwn(nameof(token.ProcessIconColor), token.ProcessIconColor);
+        var indicatorFill = context.Variant.Style == PrimeNGLanguage.Aura ? global.ColorBgElevated : global.ColorPrimary;
+        target.SetProcessIndicator(new SurfaceStateInputs(indicatorText, indicatorFill, primary.Hover),
+            ColorContrast.FitBrandStates);
+        var panel = new SurfaceStateInputs(target.FromOwn(nameof(token.PanelActiveTextColor), token.PanelActiveTextColor),
+            global.ColorPrimary);
+        target.SetWaitPanel(panel, ColorContrast.FitBrandStates);
+        target.SetProcessPanel(panel, ColorContrast.FitBrandStates);
+        target.SetFinishPanel(panel, ColorContrast.FitBrandStates);
     }
 }

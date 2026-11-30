@@ -1,3 +1,4 @@
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Media;
 using AtomUI.Theme.Languages;
@@ -50,7 +51,6 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
         // the registry `switch` values are in the commented groups.
         token.TrackBg                 = global.ColorTextQuaternary;
         token.TrackHoverBg            = global.ColorTextTertiary;
-        token.TrackCheckedHoverBg     = global.ColorPrimaryHover;
         token.TrackBorderColor        = Colors.Transparent;
         token.TrackCheckedBorderColor = Colors.Transparent;
         token.TrackBorderThickness    = 0;
@@ -98,5 +98,11 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
             token.TrackBg      = mutedText;
             token.TrackHoverBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.08, mutedText);
         }
+        var checkedHover = global.ColorPrimaryHover;
+        target.SetCheckedTrack(new SurfaceStateInputs(global.ColorTextLightSolid,
+            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover), ColorContrast.FitBrandStates);
+        token.HandleCheckedBg      = ColorContrast.OnSolid(token.HandleCheckedBg, token.TrackCheckedBg, ColorContrast.Indicator);
+        token.HandleCheckedHoverBg = ColorContrast.OnSolid(token.HandleCheckedHoverBg, token.TrackCheckedHoverBg, ColorContrast.Indicator);
+
     }
 }

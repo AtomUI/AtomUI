@@ -1,3 +1,4 @@
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Media;
 using AtomUI.Theme.Languages;
@@ -39,7 +40,6 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<AntDesignToken, 
 
         token.TrackBg                 = global.ColorTextQuaternary;
         token.TrackHoverBg            = global.ColorTextTertiary;
-        token.TrackCheckedHoverBg     = global.ColorPrimaryHover;
         token.TrackBorderColor        = Colors.Transparent;
         token.TrackCheckedBorderColor = Colors.Transparent;
         token.TrackBorderThickness    = 0;
@@ -55,7 +55,7 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<AntDesignToken, 
         token.InnerMaxMarginSM = handleSizeSM + padding * 3;
 
         token.SwitchColor            = global.ColorPrimary;
-        token.UncheckedContentColor  = global.ColorTextLightSolid;
+        token.UncheckedContentColor  = global.ColorWhite;
         token.SwitchDisabledOpacity  = global.OpacityLoading;
         token.ExtraInfoFontSize   = global.FontSizeSM;
 
@@ -73,5 +73,11 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<AntDesignToken, 
         token.ContentIconSizeSM          = token.TrackHeightSM - global.UniformlyPaddingXXS;
         token.LoadingAnimationDuration   = TimeSpan.FromMilliseconds(1200);
         token.OffStateLoadIndicatorColor = ColorUtils.FromRgbF(0.4,0.0, 0.0, 0.0);
+        var checkedHover = global.ColorPrimaryHover;
+        target.SetCheckedTrack(new SurfaceStateInputs(global.ColorTextLightSolid,
+            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover), ColorContrast.FitBrandStates);
+        token.HandleCheckedBg      = ColorContrast.OnSolid(token.HandleCheckedBg, token.TrackCheckedBg, ColorContrast.Indicator);
+        token.HandleCheckedHoverBg = ColorContrast.OnSolid(token.HandleCheckedHoverBg, token.TrackCheckedHoverBg, ColorContrast.Indicator);
+
     }
 }

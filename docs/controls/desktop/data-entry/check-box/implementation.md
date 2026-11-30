@@ -112,6 +112,9 @@ checked、unchecked 与 indeterminate 三态不是三个替代实现节点：`Ch
 `Rectangle#TristateMark` 在指示框内水平和垂直居中，并在缺省独立高度时使用标记宽度。尺寸绑定随作用域变化更新，
 半选可见性仍由 `State=Indeterminate` 决定。
 
+选中勾标与常态、悬停的实底由框架共用的配色规则一起计算。主题提供的白色系标记优先，较亮的品牌色可使用
+深色标记。选中勾标在常态和悬停之间保留同一颜色，状态由底色表达。半选标记由当前语言的取值规则根据指示框底色确定，启用态模板直接绘制 `IndicatorTristateMarkColor`。禁用状态继续使用主题的禁用标记。
+
 `CheckBoxGroup` 与 `CheckBoxItemsControl` 不持有 Semantic descriptor：上游 Ant Design Checkbox.Group 不提供
 Semantic API，`CheckBoxItemsControl` 是 internal 类型，因此集合布局与 items presenter 不属于 CheckBox 的 Semantic
 Part 契约。模板重套用后由新模板重新提供同一 `icon` / `label` marker 契约；勾选状态或 `Content` 变化不增删 marker。

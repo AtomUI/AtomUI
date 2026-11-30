@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Languages;
@@ -23,15 +25,12 @@ internal sealed class OptionButtonTokenRule : IControlTokenRule<PrimeNGToken, Op
         PrimeNGOptionButtonTokens.EvaluateGlobal(in context, global);
         // Ant Design formula kept as is; the PrimeNG stage, at the end of the method, replaces the outline checked
         // values (ButtonOutlineChecked*) under Nora only.
-        token.ButtonSolidCheckedColor            = global.ColorTextLightSolid;
-        token.ButtonSolidCheckedBackground       = global.ColorPrimary;
-        token.ButtonSolidCheckedHoverBackground  = global.ColorPrimaryHover;
-        token.ButtonSolidCheckedActiveBackground = global.ColorPrimaryActive;
+        target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface);
         token.ButtonBackground                   = global.ColorBgContainer;
         token.ButtonOutlineCheckedBackground     = Colors.Transparent;
-        token.ButtonOutlineCheckedColor          = global.ColorPrimary;
-        token.ButtonOutlineCheckedHoverColor     = global.ColorPrimaryHover;
-        token.ButtonOutlineCheckedActiveColor    = global.ColorPrimaryActive;
+        token.ButtonOutlineCheckedColor          = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
+        token.ButtonOutlineCheckedHoverColor     = ColorContrast.FitForeground(global.ColorPrimaryHover, global.ColorBgContainer);
+        token.ButtonOutlineCheckedActiveColor    = ColorContrast.FitForeground(global.ColorPrimaryActive, global.ColorBgContainer);
         token.ButtonCheckedBackground            = global.ColorBgContainer;
         token.ButtonColor                        = global.ColorText;
         token.ButtonCheckedBgDisabled            = global.ControlItemBgActiveDisabled;

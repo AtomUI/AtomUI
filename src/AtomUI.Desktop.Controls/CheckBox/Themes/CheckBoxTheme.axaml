@@ -57,7 +57,7 @@
                     Value="{atom:CheckBoxTokenResource IndicatorTristateMarkSize}" />
             <Setter Property="TristateMarkHeight"
                     Value="{atom:CheckBoxTokenResource IndicatorTristateMarkHeight}" />
-            <Setter Property="TristateMarkBrush" Value="{atom:CheckBoxTokenResource ColorPrimary}" />
+            <Setter Property="TristateMarkBrush" Value="{atom:CheckBoxTokenResource IndicatorTristateMarkColor}" />
             <Setter Property="CheckedMarkBrush" Value="{atom:CheckBoxTokenResource ColorWhite}" />
             <Setter Property="Background" Value="{atom:CheckBoxTokenResource ColorBgContainer}" />
             <Setter Property="BorderBrush" Value="{atom:CheckBoxTokenResource ColorBorder}" />
@@ -65,6 +65,7 @@
 
         <Style Selector="^:checked">
             <Style Selector="^ /template/ atom|CheckBoxIndicator#Indicator">
+                <Setter Property="CheckedMarkBrush" Value="{atom:CheckBoxTokenResource ColorTextLightSolid}" />
                 <Setter Property="Background" Value="{atom:CheckBoxTokenResource ColorPrimary}" />
                 <Setter Property="BorderBrush" Value="{atom:CheckBoxTokenResource ColorPrimary}" />
             </Style>

@@ -18,7 +18,7 @@ Token 按控件语义分类维护：
 | --- | --- | --- |
 | 尺寸与密度 | 指示框、勾选标记和半选标记的尺寸。 | `CheckIndicatorSize`、`CheckedMarkSize`、`IndicatorTristateMarkSize`、`IndicatorTristateMarkHeight` |
 | 间距与布局 | padding、margin、gap、offset、popup content padding。 | `TextMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
+| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `IndicatorTristateMarkColor`、`IndicatorHoverBorderColor` |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `CheckIndicatorSize`、`IndicatorTristateMarkSize` |
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
@@ -38,12 +38,14 @@ CheckBox 的控件专项模型通过 Theme 消费 Token：
 - CheckBoxGroup 以 `CheckBoxGroupTokenResource SpacingXS` 设置选项间距；组内选项是 CheckBox，按 CheckBox 自身 identity 读取，
   `Controls[CheckBoxGroup]` 的颜色覆盖不作用于选项。
 
-### 半选标记尺寸
+### 半选标记
 
 `IndicatorTristateMarkSize` 定义宽度。`IndicatorTristateMarkHeight` 定义可选的独立高度，取值为 `null` 时高度等于宽度。
 两个尺寸均以 DIP 为单位。Ant Design、Shadcn 和 PrimeNG 将高度设为 `null`，沿用 `FontSizeLG / 2` 的方块。
 设计语言可在 `CheckBoxTokenRule` 中给出较小的高度形成横杠或小矩形，应用也可以用 `Controls[CheckBox]` 为当前主题作用域覆盖尺寸。
 模板把标记居中放在指示框内，启用和禁用状态共用同一套尺寸。
+
+`IndicatorTristateMarkColor` 是启用态半选标记的前景。各取值包基于当前控件视图的容器底色给默认值，`Controls[CheckBox]` 可独立覆盖标记色。禁用半选继续使用 `ColorTextDisabled`。外部取值包需为新颜色字段赋值并针对相同 Token Schema 重编。
 
 ## 4. 控件家族影响
 

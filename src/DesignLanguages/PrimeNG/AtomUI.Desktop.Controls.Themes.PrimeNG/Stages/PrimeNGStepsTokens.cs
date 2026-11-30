@@ -9,7 +9,7 @@ namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 /// background (<c>FinishIconBgColor</c> is <c>ControlItemBgActive</c>, the primary color there), so it takes the
 /// contrast color <c>ColorTextLightSolid</c> (PrimeUIX <c>steps.item.number.active.color</c>,
 /// <c>primary.contrast.color</c>: white / <c>surface.950</c>) instead of the primary color, which it would not be visible on. It writes only while the
-/// selected background really is the solid primary (<see cref="PrimeNGListItemRecipe.UsesSolidHighlight" />: Nora, and every
+/// selected background really is the solid primary (<see cref="PrimeNGVisualRecipes.UsesSolidHighlight" />: Nora, and every
 /// preset under a noir primary); under Aura / Lara's pale highlight or a mixed chain whose Map colors come from Ant
 /// Design the Ant Design value stays.
 /// </summary>
@@ -40,13 +40,12 @@ internal static class PrimeNGStepsTokens
             : Avalonia.Media.FontWeight.Medium;
         if (context.Variant.Style == PrimeNGLanguage.Aura)
         {
-            token.ProcessIconBgColor     = effectiveGlobal.ColorBgElevated;
             token.ProcessIconBorderColor = border;
             token.ProcessIconColor       = effectiveGlobal.ColorPrimary;
         }
         // Under the pale highlight of Aura / Lara the Ant Design value stays; only the solid primary needs the contrast
         // color.
-        if (!context.Language.GetListItemRecipe(effectiveGlobal).UsesSolidHighlight)
+        if (!context.Language.GetVisualRecipes(effectiveGlobal, context.Variant).UsesSolidHighlight)
         {
             return;
         }

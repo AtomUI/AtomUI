@@ -10,6 +10,7 @@ namespace AtomUI.Desktop.Controls;
 /// standard and the small size.
 /// </summary>
 [ControlDesignToken]
+[ControlTokenSurface("CheckedTrack", nameof(DesignToken.ColorTextLightSolid), nameof(TrackCheckedBg), nameof(TrackCheckedHoverBg))]
 public sealed partial class ToggleSwitchToken : AbstractControlDesignToken
 {
 
@@ -189,5 +190,9 @@ public sealed partial class ToggleSwitchToken : AbstractControlDesignToken
     /// Foreground of the loading indicator inside the unchecked handle. Pairs with <see cref="HandleBg" />.
     /// </summary>
     public partial Color OffStateLoadIndicatorColor { get; set; }
-    
+
+    /// <summary>
+    /// Fill of the checked switch track, paired with its content foreground.
+    /// </summary>
+    public partial Color TrackCheckedBg { get; set; }
 }

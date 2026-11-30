@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -33,10 +35,16 @@ internal sealed class RadioButtonTokenRule : IControlTokenRule<PrimeNGToken, Rad
 
         // internal
         token.RadioColor   = colorWhite;
-        token.RadioBgColor = colorPrimary;
         token.IndicatorHoverBorderColor = colorPrimary;
         token.TextMargin   = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGRadioButtonTokens.EvaluateOwn(in context, global, token);
+
+        var fill = context.Variant.Style == PrimeNGLanguage.Nora ? global.ColorBgContainer : colorPrimary;
+        var checkedFill = target.FromOwn(nameof(token.RadioBgColor), token.RadioBgColor).OrDefault(fill);
+        token.RadioColor = ColorContrast.OnSolid(token.RadioColor, checkedFill.Color, ColorContrast.Indicator);
+        var indicator = new SurfaceStateInputs(target.FromOwn(nameof(token.RadioColor), token.RadioColor), checkedFill);
+        target.SetCheckedIndicator(indicator, context.Variant.Style == PrimeNGLanguage.Nora
+            ? ColorContrast.FitIndicatorOnFixedFill : ColorContrast.FitIndicatorSurface);
     }
 }

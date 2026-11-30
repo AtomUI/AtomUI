@@ -64,6 +64,7 @@
         </Style>
         <Style Selector="^:checked">
             <Style Selector="^ /template/ atomc|RadioIndicator#Indicator">
+                <Setter Property="RadioInnerBackground" Value="{atom:RadioButtonTokenResource RadioCheckedColor}" />
                 <Setter Property="BorderBrush"
                         Value="{atom:RadioButtonTokenResource ColorPrimary}" />
                 <Setter Property="Background"

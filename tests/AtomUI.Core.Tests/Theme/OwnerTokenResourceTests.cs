@@ -585,9 +585,14 @@ public class OwnerTokenResourceTests
         private ThemeSchemaRegistry _registry;
 
         internal Fixture(ThemeConfig config, ControlTokenDescriptor? lineEdit = null)
+            : this(config, CreateRegistry(
+                lineEdit ?? new ControlTokenDescriptor(typeof(LineEditThemeTestControl), s_lineEditIdentity)))
         {
-            _registry = CreateRegistry(
-                lineEdit ?? new ControlTokenDescriptor(typeof(LineEditThemeTestControl), s_lineEditIdentity));
+        }
+
+        internal Fixture(ThemeConfig config, ThemeSchemaRegistry registry)
+        {
+            _registry = registry;
             Manager = new ThemeManager(
                 static () => true,
                 (request, _, _) => ValueTask.FromResult(Prepare(_registry, request.Config)));
@@ -628,7 +633,7 @@ public class OwnerTokenResourceTests
             Dispatcher.UIThread.RunJobs();
         }
 
-        internal FrameTestPrimitive CreatePrimitive() => new()
+        internal FrameTestPrimitive CreatePrimitive(object? resource = null) => new()
         {
             // AXAML equivalent: <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorBorder}" />
             Theme = new ControlTheme(typeof(FrameTestPrimitive))
@@ -637,7 +642,7 @@ public class OwnerTokenResourceTests
                 {
                     new Setter(
                         TemplatedControl.BorderBrushProperty,
-                        new OwnerTokenResourceExtension(SharedTokenKind.ColorBorder)
+                        resource ?? new OwnerTokenResourceExtension(SharedTokenKind.ColorBorder)
                             .ProvideValue(new ThrowingServiceProvider()))
                 }
             }

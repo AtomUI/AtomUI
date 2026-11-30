@@ -32,6 +32,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     private readonly StyledElement _target;
     private readonly Action<int, object?, object?>? _changed;
     private readonly Action? _groupChanged;
+    private readonly Func<int, object, object?>? _readSource;
     private readonly SharedTokenKind?[] _kinds;
     private readonly object?[] _keys;
     private readonly object?[] _values;
@@ -59,8 +60,17 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     /// Reports one change after all changed values of a refresh are available to the consumer.
     /// </summary>
     internal OwnerTokenSet(StyledElement target, int count, Action changed)
-        : this(target, count, null, changed ?? throw new ArgumentNullException(nameof(changed)))
+        : this(target, count, changed: null, groupChanged: changed ?? throw new ArgumentNullException(nameof(changed)))
     {
+    }
+
+    /// <summary>
+    /// Observes a group whose inputs include resource provenance as well as the stored values.
+    /// </summary>
+    internal OwnerTokenSet(StyledElement target, int count, Func<int, object, object?> readSource, Action changed)
+        : this(target, count, changed)
+    {
+        _readSource = readSource;
     }
 
     private OwnerTokenSet(StyledElement target, int count, Action<int, object?, object?>? changed, Action? groupChanged)
@@ -135,6 +145,30 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         }
 
         SetEntry(index, null, key);
+    }
+
+    /// <summary>
+    /// Selects the keys for a complete group before the caller reads its next state. New keys are
+    /// resolved lazily, and unchanged entries keep their values. No intermediate group is published.
+    /// </summary>
+    internal void SelectResourceKeys<T>(T[] sources, Func<T, object?> keyOf)
+    {
+        if (sources.Length != _keys.Length)
+        {
+            throw new ArgumentException("The source count must match the token set.", nameof(sources));
+        }
+        for (var i = 0; i < sources.Length; i++)
+        {
+            var key = keyOf(sources[i]);
+            if (_kinds[i] is null && Equals(_keys[i], key))
+            {
+                continue;
+            }
+            _kinds[i] = null;
+            _keys[i] = key;
+            _values[i] = null;
+            _resolved[i] = false;
+        }
     }
 
     private void SetEntry(int index, SharedTokenKind? kind, object? key)
@@ -255,7 +289,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         for (var i = 0; i < _kinds.Length; i++)
         {
             if (_resolved[i] && (_kinds[i].HasValue || _keys[i] is not null) &&
-                (delta is null || IsKeyChanged(i, delta, context!)))
+                (_readSource is not null || delta is null || IsKeyChanged(i, delta, context!)))
             {
                 changed |= UpdateValue(i, Resolve(i, context), values);
             }
@@ -289,6 +323,11 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         }
 
         ResolveCount++;
+        if (_readSource is not null)
+        {
+            return _readSource(index, key);
+        }
+
         if (key is ThemeTokenResourceProvider.ExplicitTokenLookup lookup)
         {
             if (ThemeTokenResourceProvider.TryFindExplicitTokenResource(_target, lookup.Key, out var explicitValue))

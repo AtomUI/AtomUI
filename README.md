@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.0-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.1-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-contributors-shield]][github-contributors-link]
 [![][github-stars-shield]][github-stars-link]
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
@@ -85,10 +85,9 @@ and consumed outputs.
 
 #### Latest Release Notes
 
-AtomUI 6.3.0 ships Ant Design, Shadcn and PrimeNG as independent design languages. The release also improves
-scoped token updates, generated startup data and desktop control behavior. Upgrading from 6.3.0 requires
-explicit language registration and migration of custom theme definitions and rules. See the
-[migration guide](docs/releases/6.3.0-api-changes.md) and [Changelog](./CHANGELOG.md#630).
+AtomUI 6.3.1 adds scoped control themes, design-language interaction effects, and DataGrid row spacing and body
+padding. It also improves theme contrast and updates to Avalonia 12.2.0. Applications upgrading from 6.3.0 should
+review the FlexPanel, TabStrip, theme, and motion changes before rebuilding. [Migration guide](docs/releases/6.3.1-api-changes.md) · [Changelog](./CHANGELOG.md#631)
 
 #### Incubator
 
@@ -144,7 +143,7 @@ The following packages are available on NuGet.
 | AtomUI.Generator                    | Source generators for custom controls, tokens and localization             |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.0
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.1
 ```
 
 You can also install the packages from your IDE's NuGet package manager. In Rider, open:
@@ -172,7 +171,7 @@ Search for "AtomUI" and install the packages your project needs.
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.0"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
     </ItemGroup>
 </Project>

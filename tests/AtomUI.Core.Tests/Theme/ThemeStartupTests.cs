@@ -213,8 +213,9 @@ public class ThemeStartupTests
             var snapshot = manager.CurrentSnapshot.ShouldNotBeNull();
             snapshot.Global<CornerRadius>(nameof(DesignToken.BorderRadius))
                     .ShouldBe(new CornerRadius(12));
-            snapshot.Global<Color>(nameof(DesignToken.ColorPrimary))
-                    .ShouldBe(Color.Parse("#00b96b"));
+            snapshot.EffectiveConfig.GlobalTokens
+                    .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+                    .Value.ShouldBe(Color.Parse("#00b96b"));
         });
     }
 

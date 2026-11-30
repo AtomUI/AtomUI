@@ -33,7 +33,9 @@ public class ThemeConfigProviderTests
         using var root = Attach(manager, provider);
 
         var context = provider.GetValue(ThemeScope.ContextProperty).ShouldNotBeNull();
-        context.Snapshot.Global<Color>(nameof(DesignToken.ColorPrimary)).ShouldBe(Color.Parse("#ff0000"));
+        context.Snapshot.EffectiveConfig.GlobalTokens
+               .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+               .Value.ShouldBe(Color.Parse("#ff0000"));
         context.ResourceProvider.ShouldBeSameAs(GetTokenResourceProvider(provider));
         provider.RequestedThemeVariant.ShouldBe(ThemeVariant.Light);
     }
@@ -71,12 +73,16 @@ public class ThemeConfigProviderTests
         using var root = Attach(manager, provider);
         var context = provider.GetValue(ThemeScope.ContextProperty).ShouldNotBeNull();
         var resourceProvider = GetTokenResourceProvider(provider);
+        var initialColor = context.Snapshot.Global<Color>(nameof(DesignToken.ColorPrimary));
 
         provider.Config = ConfigWithToken(nameof(DesignToken.ColorPrimary), "#00b96b");
 
         provider.GetValue(ThemeScope.ContextProperty).ShouldBeSameAs(context);
         GetTokenResourceProvider(provider).ShouldBeSameAs(resourceProvider);
-        context.Snapshot.Global<Color>(nameof(DesignToken.ColorPrimary)).ShouldBe(Color.Parse("#00b96b"));
+        context.Snapshot.EffectiveConfig.GlobalTokens
+               .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+               .Value.ShouldBe(Color.Parse("#00b96b"));
+        context.Snapshot.Global<Color>(nameof(DesignToken.ColorPrimary)).ShouldNotBe(initialColor);
     }
 
     [Fact]
@@ -118,7 +124,9 @@ public class ThemeConfigProviderTests
         using var root = Attach(manager, parent);
 
         var snapshot = child.GetValue(ThemeScope.ContextProperty).ShouldNotBeNull().Snapshot;
-        snapshot.Global<Color>(nameof(DesignToken.ColorPrimary)).ShouldBe(Color.Parse("#00b96b"));
+        snapshot.EffectiveConfig.GlobalTokens
+                .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+                .Value.ShouldBe(Color.Parse("#00b96b"));
         snapshot.Global<CornerRadius>(nameof(DesignToken.BorderRadius)).ShouldBe(new CornerRadius(12));
     }
 

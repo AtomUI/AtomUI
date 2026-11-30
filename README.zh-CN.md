@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview-cn)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.0-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.1-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
@@ -76,9 +76,8 @@ net8-only 包兼容桥接面向 .NET 10 及以后，net8 裁剪与 NativeAOT 后
 
 #### 最新版本说明
 
-AtomUI 6.3.0 将 Ant Design、Shadcn 和 PrimeNG 作为独立设计语言发布，并改进作用域 Token 更新、启动数据和
-桌面控件行为。从 6.2.15 升级时，需要显式注册设计语言，并迁移自定义主题定义和取值规则。详见
-[迁移指南](docs/releases/6.3.0-api-changes.zh-CN.md)和[更新日志](./CHANGELOG.zh-CN.md#630)。
+AtomUI 6.3.1 新增局部控件主题、按设计语言选择的交互效果，以及 DataGrid 的行间距和表体内边距，并改善主题对比度，
+将 Avalonia 升级至 12.2.0。从 6.3.0 升级的应用请先核对 FlexPanel、TabStrip、主题和动效的迁移项，再重新编译。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#631)
 
 #### 感谢通明湖中心孵化 AtomUI OSS
 
@@ -136,7 +135,7 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 | AtomUI.Generator                    | 面向自定义控件、Token 与本地化开发的源代码生成器   |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.0
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.1
 ```
 
 您也可以在 IDE 的 NuGet 包管理器中安装。以 Rider 为例，可以依次点击：
@@ -163,7 +162,7 @@ NuGet -> 软件包
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.0"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
     </ItemGroup>
 </Project>

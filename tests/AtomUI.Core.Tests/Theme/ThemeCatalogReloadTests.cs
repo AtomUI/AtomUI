@@ -120,14 +120,20 @@ public class ThemeCatalogReloadTests
                 "Custom",
                 null,
                 ThemeTransitionReason.UserRequest));
+            var previous = manager.CurrentSnapshot.ShouldNotBeNull();
             WriteTheme(directory.Path, "custom.theme.xml", "Custom", "#FA8C16");
 
             var result = await manager.ReloadThemesAsync();
 
             result.Status.ShouldBe(ThemeCatalogReloadStatus.Committed);
             manager.CurrentTheme!.ThemeId.ShouldBe("Custom");
-            manager.CurrentSnapshot!.Global<Color>(nameof(DesignToken.ColorPrimary))
-                   .ShouldBe(Color.Parse("#FA8C16"));
+            var snapshot = manager.CurrentSnapshot.ShouldNotBeNull();
+            snapshot.DefinitionRevision.ShouldNotBe(previous.DefinitionRevision);
+            snapshot.Definition.Base.Tokens
+                    .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+                    .Value.ShouldBe(Color.Parse("#FA8C16"));
+            snapshot.Global<Color>(nameof(DesignToken.ColorPrimary))
+                    .ShouldNotBe(previous.Global<Color>(nameof(DesignToken.ColorPrimary)));
         });
     }
 

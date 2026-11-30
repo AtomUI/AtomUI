@@ -52,8 +52,9 @@ public class CompiledThemeCatalogResolverTests
 
             result.Status.ShouldBe(ThemeTransitionStatus.Committed);
             manager.CurrentTheme!.ThemeId.ShouldBe("PolarGreen");
-            manager.CurrentSnapshot!.Global<Color>(nameof(DesignToken.ColorPrimary))
-                   .ShouldBe(Color.Parse("#52C41A"));
+            manager.CurrentSnapshot!.Definition.Base.Tokens
+                   .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+                   .Value.ShouldBe(Color.Parse("#52C41A"));
         });
     }
 

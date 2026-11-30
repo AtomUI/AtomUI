@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Shouldly;
 using Xunit;
@@ -441,8 +442,9 @@ public class ThemeManagerTransactionTests
 
         (await nextTask).Status.ShouldBe(ThemeTransitionStatus.Superseded);
         await localCommitted.Task;
-        context.Snapshot.Global<Avalonia.Media.Color>(nameof(DesignToken.ColorPrimary))
-               .ShouldBe(Avalonia.Media.Color.Parse("#00b96b"));
+        context.Snapshot.EffectiveConfig.GlobalTokens
+               .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+               .Value.ShouldBe(Color.Parse("#00b96b"));
     }
 
     [Fact]
@@ -495,8 +497,9 @@ public class ThemeManagerTransactionTests
         transactionUsersDuringLocalPublish.ShouldBeGreaterThan(0);
         (await rootTransition!).Status.ShouldBe(ThemeTransitionStatus.Committed);
         await finalLocalCommit.Task.WaitAsync(TestContext.Current.CancellationToken);
-        context.Snapshot.Global<Avalonia.Media.Color>(nameof(DesignToken.ColorPrimary))
-               .ShouldBe(Avalonia.Media.Color.Parse("#00b96b"));
+        context.Snapshot.EffectiveConfig.GlobalTokens
+               .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+               .Value.ShouldBe(Color.Parse("#00b96b"));
         manager.ScopeGraph.TryGetNode(provider, out var node).ShouldBeTrue();
         node!.LastValidConfig.ShouldBeSameAs(finalConfig);
 

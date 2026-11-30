@@ -14,7 +14,7 @@ internal sealed class DateViewerTokenRule : IControlTokenRule<AntDesignToken, Da
     {
         var token  = target.Own;
         var global = target.Global;
-        DateViewerTokenCalculator.Calculate(in context, global, token);
+        DateViewerTokenCalculator.Calculate(in context, target);
         token.CellHeight = global.ControlHeightSM;
         token.CellRowHeight = DateViewerTokenCalculator.CalculateCellRowHeight(token, global, token.CellHeight);
         token.FooterBorderThickness = new Thickness(0, global.LineWidth, 0, 0);

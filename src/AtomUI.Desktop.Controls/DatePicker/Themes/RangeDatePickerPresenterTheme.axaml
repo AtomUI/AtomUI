@@ -1,4 +1,5 @@
 <ControlTheme xmlns="https://github.com/avaloniaui"
+              xmlns:viewer="using:AtomUI.Desktop.Controls.Internal.DateViewer"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
               x:Class="AtomUI.Desktop.Controls.Themes.RangeDatePickerPresenterTheme"
@@ -32,6 +33,10 @@
                 </atom:PixelAlignedBorder>
                 <atom:DateTimePairPanel>
                     <atom:RangeDateViewer Name="PART_RangeDateViewer" Padding="0" Presentation="Compact"
+                                         viewer:DateViewerCell.SelectedBackground="{atom:DateViewerTokenResource ColorPrimary}"
+                                         viewer:DateViewerCell.SelectedForeground="{atom:DateViewerTokenResource ColorTextLightSolid}"
+                                         viewer:DateViewerCell.RangeBackground="{atom:DateViewerTokenResource CellRangeBg}"
+                                         viewer:DateViewerCell.RangeForeground="{atom:DateViewerTokenResource CellRangeColor}"
                                           PanelSpacing="{atom:RangeDatePickerTokenResource RangePanelSpacing}"
                                           HeaderTemplate="{StaticResource RangeDatePickerViewerHeader}" />
                     <atom:TimeView Name="PART_TimeView"

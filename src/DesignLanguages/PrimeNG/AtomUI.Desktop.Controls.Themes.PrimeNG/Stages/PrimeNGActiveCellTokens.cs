@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
@@ -26,9 +27,10 @@ internal static class PrimeNGCalendarTokens
     {
         // Under a solid highlight (Nora, or noir in any preset) the primary-coloured cell text would vanish on the
         // primary, so it takes highlight.color.
-        if (context.Language.GetListItemRecipe(effectiveGlobal).UsesSolidHighlight)
+        if (context.Language.GetVisualRecipes(effectiveGlobal, context.Variant).UsesSolidHighlight)
         {
-            token.ItemActiveColor = effectiveGlobal.ControlItemColorActive;
+            token.ItemActiveColor = ColorContrast.OnSurface(effectiveGlobal.ControlItemColorActive,
+                token.ItemActiveBg, effectiveGlobal.ColorBgContainer);
         }
     }
 }
@@ -51,7 +53,8 @@ internal static class PrimeNGLunarCalendarTokens
     internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, DesignToken effectiveGlobal, LunarCalendarToken token)
     {
         token.ItemActiveBg    = effectiveGlobal.ColorPrimary;
-        token.ItemActiveColor = effectiveGlobal.ColorTextLightSolid;
+        token.ItemActiveColor = ColorContrast.OnSurface(effectiveGlobal.ColorTextLightSolid,
+            token.ItemActiveBg, effectiveGlobal.ColorBgContainer);
     }
 }
 
@@ -68,7 +71,7 @@ internal static class PrimeNGDateViewerTokens
         PrimeNGDatePanel.Apply(context, effectiveGlobal, token);
         // Under a solid highlight (Nora, or noir in any preset) the primary-coloured cell text would vanish on the
         // primary, so it takes highlight.color.
-        if (context.Language.GetListItemRecipe(effectiveGlobal).UsesSolidHighlight)
+        if (context.Language.GetVisualRecipes(effectiveGlobal, context.Variant).UsesSolidHighlight)
         {
             token.CellActiveColor = effectiveGlobal.ControlItemColorActive;
         }
@@ -88,7 +91,7 @@ internal static class PrimeNGRangeDateViewerTokens
         PrimeNGDatePanel.Apply(context, effectiveGlobal, token);
         // Under a solid highlight (Nora, or noir in any preset) the primary-coloured cell text would vanish on the
         // primary, so it takes highlight.color.
-        if (context.Language.GetListItemRecipe(effectiveGlobal).UsesSolidHighlight)
+        if (context.Language.GetVisualRecipes(effectiveGlobal, context.Variant).UsesSolidHighlight)
         {
             token.CellActiveColor = effectiveGlobal.ControlItemColorActive;
         }

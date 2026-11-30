@@ -18,11 +18,11 @@
                     <Border Name="PART_CellSurface" Grid.RowSpan="2" />
                     <Grid Grid.Row="0" ColumnDefinitions="*,*">
                         <Border Name="PART_RangeMiddle" Grid.ColumnSpan="2" IsVisible="False"
-                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeCellBackground)}" />
+                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeBackground)}" />
                         <Border Name="PART_RangeStart" Grid.Column="1" IsVisible="False"
-                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeCellBackground)}" />
+                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeBackground)}" />
                         <Border Name="PART_RangeEnd" Grid.Column="0" IsVisible="False"
-                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeCellBackground)}" />
+                                Background="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeBackground)}" />
                         <Border Name="PART_WeekSelection" Grid.ColumnSpan="2" />
                     </Grid>
                     <!-- The cell has no focus visual of its own, so the shared outline wraps the rounded value
@@ -108,11 +108,11 @@
          CellRangeBg (ControlItemBgActive) background is shown; keyboard-current, week-selection, outside and disabled
          cells set their own colours after this style. -->
     <Style Selector="^:range-middle:not(:week-mode):not(:has-preview):not(:outside), ^:range-preview-middle:not(:week-mode):not(:outside), ^:week-mode:range-middle, ^:week-mode:range-preview-middle">
-        <Setter Property="Foreground" Value="{atom:OwnerTokenResource ControlItemColorActive}" />
+        <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeForeground)}" />
     </Style>
     <Style Selector="^:visual-endpoint:not(:disabled), ^:navigation-current:not(:disabled)">
-        <Setter Property="Background" Value="{atom:OwnerTokenResource ColorPrimary}" />
-        <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextLightSolid}" />
+        <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedBackground)}" />
+        <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedForeground)}" />
     </Style>
     <Style Selector="^:range-middle:not(:week-mode):not(:has-preview):not(:outside) /template/ Border#PART_RangeMiddle, ^:range-preview-middle:not(:week-mode):not(:outside) /template/ Border#PART_RangeMiddle">
         <Setter Property="IsVisible" Value="True" />
@@ -135,14 +135,14 @@
     <Style Selector="^:week-selection-start, ^:week-selection-middle, ^:week-selection-end, ^:week-mode:hovered">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextLightSolid}" />
+        <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedForeground)}" />
     </Style>
     <Style Selector="^:week-selection-start /template/ Border#PART_WeekSelection, ^:week-selection-middle /template/ Border#PART_WeekSelection, ^:week-selection-end /template/ Border#PART_WeekSelection, ^:week-mode:hovered /template/ Border#PART_WeekSelection">
         <Setter Property="IsVisible" Value="True" />
-        <Setter Property="Background" Value="{atom:OwnerTokenResource ColorPrimary}" />
+        <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedBackground)}" />
     </Style>
     <Style Selector="^:week-mode:range-middle /template/ Border#PART_WeekSelection, ^:week-mode:range-preview-middle /template/ Border#PART_WeekSelection">
-        <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeCellBackground)}" />
+        <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeBackground)}" />
     </Style>
     <Style Selector="^:week-selection-start /template/ Border#PART_WeekSelection">
         <Setter Property="CornerRadius" Value="{TemplateBinding CornerRadius, Converter={StaticResource StartCorners}}" />
@@ -171,7 +171,10 @@
         <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
     </Style>
     <Style Selector="^:week-selection-start, ^:week-selection-middle, ^:week-selection-end, ^:week-mode:hovered">
-        <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextLightSolid}" />
+        <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedForeground)}" />
+    </Style>
+    <Style Selector="^:week-mode:range-middle, ^:week-mode:range-preview-middle">
+        <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeForeground)}" />
     </Style>
     <Style Selector="^:week-mode:week /template/ atom|TextBlock#PART_Value">
         <Setter Property="Opacity" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.WeekNumberOpacity)}" />

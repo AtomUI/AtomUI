@@ -27,6 +27,11 @@ public abstract partial class AbstractDateViewerToken : AbstractControlDesignTok
     public partial Color CellRangeBg { get; set; }
 
     /// <summary>
+    /// The cell value color on the selected range fill.
+    /// </summary>
+    public partial Color CellRangeColor { get; set; }
+
+    /// <summary>
     /// The corner radius of a date cell's value frame.
     /// </summary>
     public partial CornerRadius CellCornerRadius { get; set; }

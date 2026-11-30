@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -21,7 +22,6 @@ public static class CalendarTokenCalculator
         token.FullBg = global.ColorBgContainer;
         token.FullPanelBg = global.ColorBgContainer;
         token.ItemActiveBg = global.ControlItemBgActive;
-        token.ItemActiveColor = global.ColorPrimary;
         // Ant Design formula kept as is: no registry value is merged into these sizes.
         token.YearControlWidth = 80;
         token.MonthControlWidth = 70;

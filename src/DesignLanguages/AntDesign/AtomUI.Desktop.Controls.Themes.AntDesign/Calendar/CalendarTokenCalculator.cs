@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -21,7 +22,7 @@ public static class CalendarTokenCalculator
         token.FullBg = global.ColorBgContainer;
         token.FullPanelBg = global.ColorBgContainer;
         token.ItemActiveBg = global.ControlItemBgActive;
-        token.ItemActiveColor = global.ColorPrimary;
+        token.ItemActiveColor = ColorContrast.FitForeground(global.ColorPrimary, token.ItemActiveBg);
         token.YearControlWidth = 80;
         token.MonthControlWidth = 70;
         token.WeekHeaderHeight = global.ControlHeightSM * 0.75 +

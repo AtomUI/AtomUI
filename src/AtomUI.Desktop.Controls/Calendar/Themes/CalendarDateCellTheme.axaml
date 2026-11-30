@@ -140,12 +140,13 @@
                 <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorPrimary}" />
             </Style>
 
+
             <!-- Selected -->
             <Style Selector="^[Presentation=Compact]:selected:not(:disabled) /template/ Border#PART_CellInner">
-                <Setter Property="Background" Value="{atom:OwnerTokenResource ColorPrimary}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.(viewer:DateViewerCell.SelectedBackground)}" />
             </Style>
             <Style Selector="^[Presentation=Content]:selected /template/ Border#PART_CellInner">
-                <Setter Property="Background" Value="{atom:CalendarTokenResource ItemActiveBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeBackground)}" />
             </Style>
 
             <!-- Keyboard focus: Compact wraps the date block in the shared focus stroke (as in the date picker panel,
@@ -194,10 +195,10 @@
                 <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="^[Presentation=Compact]:selected:not(:disabled)">
-                <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextLightSolid}" />
+                <Setter Property="Foreground" Value="{CompiledBinding $self.(viewer:DateViewerCell.SelectedForeground)}" />
             </Style>
             <Style Selector="^[Presentation=Content]:selected:not(:disabled)">
-                <Setter Property="Foreground" Value="{atom:CalendarTokenResource ItemActiveColor}" />
+                <Setter Property="Foreground" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeForeground)}" />
             </Style>
             <Style Selector="^:week">
                 <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />

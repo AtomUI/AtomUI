@@ -16,7 +16,7 @@ DateViewerToken 为独立单值与范围面板提供默认资源。关联 [架�
 | --- | --- | --- |
 | 表面 | PanelBg | 面板背景。Ant Design 与 PrimeNG 使用 `ColorBgContainer`。Shadcn 使用透明底，透出所在容器的背景。DatePicker 和 RangeDatePicker 弹层由外框绘制 `--popover` 表面。 |
 | 交互 | CellHoverBg | ControlItemBgHover，Hover 背景。 |
-| 连续范围 | CellRangeBg | ControlItemBgActive，范围/预览中段；中段文字读全局 `ControlItemColorActive`（默认 `ColorText`）。 |
+| 连续范围 | `CellRangeBg`、`CellRangeColor` | 范围和预览中段的底色与文字色。前景默认读取当前宿主的 `ControlItemColorActive`，设计语言可独立取值。 |
 | Content 选中 | CellActiveColor | ColorPrimary，Content 呈现中今天与选中日期的文字（画在 ControlItemBgActive 上）；选中底色为实色的主题设为对比色。 |
 | Compact 尺寸 | PanelWidth | 7 × (ControlHeightSM × 1.5) + 2 × (UniformlyPadding + UniformlyPaddingXXS / 2)，默认 288。 |
 | 值框尺寸 | CellHeight / CellWidth | ControlHeightSM，日期值框最小高度与宽度。 |

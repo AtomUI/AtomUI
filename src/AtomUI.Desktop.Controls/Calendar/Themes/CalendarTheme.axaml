@@ -20,6 +20,10 @@
         </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </ControlTheme.Resources>
+    <Setter Property="viewer:DateViewerCell.SelectedBackground" Value="{atom:CalendarTokenResource ColorPrimary}" />
+    <Setter Property="viewer:DateViewerCell.SelectedForeground" Value="{atom:CalendarTokenResource ColorTextLightSolid}" />
+    <Setter Property="viewer:DateViewerCell.RangeBackground" Value="{atom:CalendarTokenResource ItemActiveBg}" />
+    <Setter Property="viewer:DateViewerCell.RangeForeground" Value="{atom:CalendarTokenResource ItemActiveColor}" />
     <Setter Property="DateCellTheme" Value="{StaticResource CalendarDateCellTheme}" />
     <Setter Property="DatePanelTheme" Value="{StaticResource CalendarDatePanelTheme}" />
     <!-- Terminal Own Tokens for the template parts; LunarCalendarTheme replaces these root setters with its own. -->
@@ -69,6 +73,10 @@
                         <Grid>
                             <controls:DateViewer Name="PART_DateViewer"
                                                    Classes.semantic-content="True"
+                                                   viewer:DateViewerCell.SelectedBackground="{TemplateBinding (viewer:DateViewerCell.SelectedBackground)}"
+                                                   viewer:DateViewerCell.SelectedForeground="{TemplateBinding (viewer:DateViewerCell.SelectedForeground)}"
+                                                   viewer:DateViewerCell.RangeBackground="{TemplateBinding (viewer:DateViewerCell.RangeBackground)}"
+                                                   viewer:DateViewerCell.RangeForeground="{TemplateBinding (viewer:DateViewerCell.RangeForeground)}"
                                                    ShowHeader="False" Padding="0"
                                                    CellTheme="{TemplateBinding DateCellTheme}"
                                                    PanelTheme="{TemplateBinding DatePanelTheme}"

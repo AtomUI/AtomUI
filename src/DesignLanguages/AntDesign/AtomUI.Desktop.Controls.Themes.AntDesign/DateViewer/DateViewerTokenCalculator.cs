@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -15,11 +16,19 @@ public static class DateViewerTokenCalculator
     /// Assigns the Ant Design values of the shared <see cref="AbstractDateViewerToken" /> layer to
     /// <paramref name="token" />. The Token rules of DateViewer and RangeDateViewer call it.
     /// </summary>
-    public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractDateViewerToken token)
+    public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractDateViewerToken token) =>
+        Calculate(in context, new ControlTokenTarget<AbstractDateViewerToken>(token, global));
+
+    internal static void Calculate<TToken>(in TokenEvaluationContext<AntDesignToken> context, ControlTokenTarget<TToken> target)
+        where TToken : AbstractDateViewerToken
     {
+        var global = target.Global;
+        var token = target.Own;
         token.PanelBg = global.ColorBgContainer;
         token.CellHoverBg = global.ControlItemBgHover;
         token.CellRangeBg = global.ControlItemBgActive;
+        var rangeText = target.FromGlobal(nameof(global.ControlItemColorActive), global.ControlItemColorActive);
+        token.CellRangeColor = ColorContrast.OnSurface(rangeText, token.CellRangeBg, global.ColorBgContainer);
         token.CellCornerRadius     = global.BorderRadiusSM;
         token.CellTodayBg          = Colors.Transparent;
         token.CellTodayColor       = global.ColorText;

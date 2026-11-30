@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme;
 using AtomUI.Theme.Languages;
@@ -25,7 +26,7 @@ internal sealed class LunarCalendarTokenRule : IControlTokenRule<PrimeNGToken, L
         // in every preset.
         if ((context.Variant.Appearance == ThemeAppearance.Dark))
         {
-            token.ItemActiveColor = global.ColorText;
+            token.ItemActiveColor = ColorContrast.OnSurface(global.ColorText, token.ItemActiveBg, global.ColorBgContainer);
         }
         token.MiniDateCellSize = global.ControlHeightLG;
 

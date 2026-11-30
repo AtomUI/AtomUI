@@ -5,9 +5,12 @@
               xmlns:viewer="clr-namespace:AtomUI.Desktop.Controls.Internal.DateViewer"
               x:Class="AtomUI.Desktop.Controls.Themes.DateViewerTheme"
               x:ClassModifier="internal" TargetType="atom:DateViewer">
+    <Setter Property="tokeninputs:DateViewerCell.SelectedBackground" Value="{atom:DateViewerTokenResource ColorPrimary}" />
+    <Setter Property="tokeninputs:DateViewerCell.SelectedForeground" Value="{atom:DateViewerTokenResource ColorTextLightSolid}" />
+    <Setter Property="tokeninputs:DateViewerCell.RangeBackground" Value="{atom:DateViewerTokenResource CellRangeBg}" />
+    <Setter Property="tokeninputs:DateViewerCell.RangeForeground" Value="{atom:DateViewerTokenResource CellRangeColor}" />
     <Setter Property="tokeninputs:DateViewerCell.PanelBackground" Value="{atom:DateViewerTokenResource PanelBg}" />
     <Setter Property="tokeninputs:DateViewerCell.CellHoverBackground" Value="{atom:DateViewerTokenResource CellHoverBg}" />
-    <Setter Property="tokeninputs:DateViewerCell.RangeCellBackground" Value="{atom:DateViewerTokenResource CellRangeBg}" />
     <Setter Property="tokeninputs:DateViewerCell.ActiveCellForeground"
             Value="{atom:DateViewerTokenResource CellActiveColor}" />
     <Setter Property="tokeninputs:DateViewerCell.PanelWidth" Value="{atom:DateViewerTokenResource PanelWidth}" />

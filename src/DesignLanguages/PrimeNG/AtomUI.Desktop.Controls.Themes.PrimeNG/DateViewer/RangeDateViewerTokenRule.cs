@@ -15,7 +15,7 @@ internal sealed class RangeDateViewerTokenRule : IControlTokenRule<PrimeNGToken,
         var global = target.Global;
         // PrimeNG: no control-global overrides; EvaluateGlobal writes nothing.
         PrimeNGRangeDateViewerTokens.EvaluateGlobal(in context, global);
-        DateViewerTokenCalculator.Calculate(in context, global, token);
+        DateViewerTokenCalculator.Calculate(in context, target);
         token.CellHeight = global.ControlHeightSM;
         token.CellRowHeight = DateViewerTokenCalculator.CalculateCellRowHeight(token, global, token.CellHeight);
         token.PanelSpacing = global.UniformlyMargin;

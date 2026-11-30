@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme;
 using AtomUI.Theme.Languages;
@@ -21,7 +22,7 @@ internal sealed class LunarCalendarTokenRule : IControlTokenRule<AntDesignToken,
         {
             // In dark appearance the fullscreen month view fills a selected date with ItemActiveBg, so the two
             // text lines take the body text color instead of the primary color.
-            token.ItemActiveColor = global.ColorText;
+            token.ItemActiveColor = ColorContrast.OnSurface(global.ColorText, token.ItemActiveBg, global.ColorBgContainer);
         }
         token.MiniDateCellSize = global.ControlHeightLG;
 

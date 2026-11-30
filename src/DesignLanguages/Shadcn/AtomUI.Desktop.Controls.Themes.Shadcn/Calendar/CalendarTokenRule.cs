@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 
@@ -25,5 +26,7 @@ internal sealed class CalendarTokenRule : IControlTokenRule<ShadcnToken, Calenda
             // Dark shadcn resolves the two source surfaces to the same shade.
             token.ItemActiveBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, token.ItemActiveBg);
         }
+        var label = ColorContrast.FitForeground(global.ColorPrimary, global.ControlItemBgActive);
+        token.ItemActiveColor = ColorContrast.OnSurface(label, token.ItemActiveBg, global.ColorBgContainer);
     }
 }

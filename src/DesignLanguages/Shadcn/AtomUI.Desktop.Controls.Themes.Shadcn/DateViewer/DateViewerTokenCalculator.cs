@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -14,12 +15,20 @@ public static class DateViewerTokenCalculator
     /// <summary>
     /// Writes the shared panel background, date cell styling, and layout defaults to <paramref name="token" />.
     /// </summary>
-    public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractDateViewerToken token)
+    public static void Calculate(in TokenEvaluationContext<ShadcnToken> context, DesignToken global, AbstractDateViewerToken token) =>
+        Calculate(in context, new ControlTokenTarget<AbstractDateViewerToken>(token, global));
+
+    internal static void Calculate<TToken>(in TokenEvaluationContext<ShadcnToken> context, ControlTokenTarget<TToken> target)
+        where TToken : AbstractDateViewerToken
     {
+        var global = target.Global;
+        var token = target.Own;
         // Let the popover or card paint the surface behind the calendar.
         token.PanelBg = Colors.Transparent;
         token.CellHoverBg = global.ControlItemBgHover;
         token.CellRangeBg = global.ControlItemBgActive;
+        var rangeText = target.FromGlobal(nameof(global.ControlItemColorActive), global.ControlItemColorActive);
+        token.CellRangeColor = ColorContrast.OnSurface(rangeText, token.CellRangeBg, global.ColorBgContainer);
         token.CellCornerRadius     = global.BorderRadiusSM;
         token.CellTodayBg          = Colors.Transparent;
         token.CellTodayColor       = global.ColorText;

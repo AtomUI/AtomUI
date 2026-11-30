@@ -1,3 +1,4 @@
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Media;
 using AtomUI.Theme.DesignTokens;
@@ -50,8 +51,14 @@ public static class ButtonVariantTokenCalculator
         });
 
 
-        token.PrimaryColor            = global.ColorTextLightSolid;
-        token.DangerColor             = global.ColorTextLightSolid;
+        var target = new ControlTokenTarget<AbstractButtonVariantToken>(token, global);
+        var primary = target.PrimarySurface;
+        var palette = target.SurfacePalette;
+        token.PrimaryColor = palette.OnFill(primary.Foreground, primary.Rest.Color);
+        var label = target.FromOwn(nameof(token.PrimaryColor), token.PrimaryColor).OrDefault(primary.Foreground);
+        token.PrimaryHoverColor = palette.OnFill(label, global.ColorPrimaryHover);
+        token.PrimaryActiveColor = palette.OnFill(label, global.ColorPrimaryActive);
+        token.DangerColor             = ColorContrast.OnSolid(global.ColorWhite, global.ColorError);
         token.DefaultGhostColor       = global.ColorBgContainer;
         token.GhostBg                 = Colors.Transparent;
         token.DefaultGhostBorderColor = global.ColorBgContainer;

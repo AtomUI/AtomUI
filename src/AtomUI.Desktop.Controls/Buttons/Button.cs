@@ -4,6 +4,7 @@ using AtomUI.Controls.Primitives;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Resources;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
@@ -620,6 +621,8 @@ public partial class Button : AbstractButton,
 
     static Button()
     {
+        TransitionsProperty.OverrideMetadata<Button>(new StyledPropertyMetadata<Transitions?>(
+            coerce: static (owner, transitions) => ((Button)owner).CoercePaintTransitions(transitions)));
         AffectsMeasure<Button>(SizeTypeProperty,
             ShapeProperty,
             IconProperty,

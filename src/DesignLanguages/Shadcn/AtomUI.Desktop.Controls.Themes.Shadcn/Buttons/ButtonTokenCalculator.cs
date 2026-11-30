@@ -1,4 +1,6 @@
 using AtomUI.DesignLanguages.Shadcn;
+using AtomUI.Media;
+
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -13,7 +15,8 @@ namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 /// </summary>
 internal static class ButtonTokenCalculator
 {
-    private static bool UsesThemeLinkColour(DesignToken global) => global.ColorLink == global.ColorInfo;
+    private static bool UsesThemeLinkColour(DesignToken global) =>
+        global.ColorLink == ColorContrast.FitForeground(global.ColorInfo, global.ColorBgContainer);
 
     /// <summary>
     /// The global tokens the button family sees.
@@ -43,13 +46,13 @@ internal static class ButtonTokenCalculator
         global.ColorErrorBgHover = ShadcnRecipes.MultiplyAlpha(global.ColorError, dark ? 0.3 : 0.2);
 
         // Links take the theme primary in every state unless the application chose a link color. Without a ColorLink
-        // seed the copied antd map derives the link family from ColorInfo, so the two computed tokens are equal; an
-        // explicit ColorLink makes them differ and keeps its own link family. The resting color is the button's
-        // LinkColor (CalculateOwn).
+        // seed the map derives the link family from ColorInfo. Compare against the same fitted foreground so the
+        // map's contrast correction does not detach the default link from the brand.
         if (UsesThemeLinkColour(global))
         {
-            global.ColorLinkHover  = global.ColorPrimary;
-            global.ColorLinkActive = global.ColorPrimary;
+            var brandLink = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
+            global.ColorLinkHover  = brandLink;
+            global.ColorLinkActive = brandLink;
         }
     }
 
@@ -74,7 +77,7 @@ internal static class ButtonTokenCalculator
         token.DangerShadow  = default;
         if (UsesThemeLinkColour(global))
         {
-            token.LinkColor = global.ColorPrimary;
+            token.LinkColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         }
 
         var outline = ResolveOutline(in context, global);

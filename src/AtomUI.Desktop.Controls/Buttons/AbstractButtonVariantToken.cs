@@ -108,6 +108,16 @@ public abstract partial class AbstractButtonVariantToken : AbstractControlDesign
     public partial Color PrimaryColor { get; set; }
 
     /// <summary>
+    /// Label and icon foreground on the hovered primary solid fill.
+    /// </summary>
+    public partial Color PrimaryHoverColor { get; set; }
+
+    /// <summary>
+    /// Label and icon foreground on the pressed primary solid fill.
+    /// </summary>
+    public partial Color PrimaryActiveColor { get; set; }
+
+    /// <summary>
     /// Elevation shadow of the primary button.
     /// </summary>
     public partial BoxShadows PrimaryShadow { get; set; }

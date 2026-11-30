@@ -1,9 +1,11 @@
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Media;
 using AtomUI.Theme;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Resources;
 using AtomUI.Theme.Schema;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -27,6 +29,7 @@ public partial class Button
     private const int PresetHoverIndex = 4;
     private const int PresetPressedIndex = 6;
     private const double PresetShadowBlurRadius = 3;
+    private const double TranslucentFillContrastMargin = 0.06;
     private static readonly IBrush TransparentBrush = new ImmutableSolidColorBrush(Colors.Transparent);
     private static readonly VariantValue TransparentVariant = new(TransparentBrush, false);
     private static readonly VariantValue NoShadowVariant = new(new BoxShadows(), false);
@@ -40,7 +43,8 @@ public partial class Button
 
     private readonly VariantValue?[] _variantSlots = new VariantValue?[(int)VariantSlot.Count];
     private OwnerTokenSet? _variantTokens;
-    private VariantSlot _configuringVariantSlot = VariantSlot.None;
+    private PaletteInfo? _presetPalette;
+    private bool _switchPaintTogether;
 
     // The behavior Tokens only change with the theme snapshot, so ConfigureThemeAppearance resolves them and every
     // variant pass reads the cached value.
@@ -48,12 +52,24 @@ public partial class Button
 
     private void ConfigureVariantThemeVariables()
     {
+        _presetPalette = null;
         var tokens = new VariantTokens(this, _behavior);
         if (EffectiveColor == ButtonColor.Default ||
             (EffectiveColor == ButtonColor.Primary && EffectiveVariant == ButtonVariant.Link &&
              tokens.Behavior.RecipeVariants))
         {
             ConfigureDefaultVariantThemeVariables(tokens);
+        }
+        else if (EffectiveColor == ButtonColor.Primary && EffectiveVariant == ButtonVariant.Solid)
+        {
+            var ink = tokens.Own(ButtonTokenKind.PrimaryColor);
+            var hoverInk = tokens.StateForeground(ButtonTokenKind.PrimaryHoverColor);
+            var activeInk = tokens.StateForeground(ButtonTokenKind.PrimaryActiveColor);
+            var rest = tokens.Global(SharedTokenKind.ColorPrimary);
+            var hover = tokens.Global(SharedTokenKind.ColorPrimaryHover);
+            var pressed = tokens.Global(SharedTokenKind.ColorPrimaryActive);
+            SetVariantThemeVariables(ink, hoverInk, activeInk, rest, hover, pressed, rest, hover, pressed,
+                EffectiveIsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.PrimaryShadow));
         }
         else if (EffectiveColor == ButtonColor.Primary)
         {
@@ -98,7 +114,8 @@ public partial class Button
                  TryCaptureSnapshotTokens(out var snapshotTokens))
         {
             var palette = snapshotTokens.GetPresetPalette(presetColor);
-            var colors  = palette.ColorSequence;
+            _presetPalette = palette;
+            var colors = palette.ColorSequence;
             ConfigureSemanticVariantThemeVariables(
                 tokens,
                 VariantValue.Of(palette.Primary),
@@ -448,18 +465,23 @@ public partial class Button
             borderPressed = ExplicitPressedPaint(borderPressed, border, borderHover);
         }
 
-        var appearance = VariantAppearance;
-        SetVariantSlot(VariantSlot.Text, text, ref appearance);
-        SetVariantSlot(VariantSlot.TextHover, textHover, ref appearance);
-        SetVariantSlot(VariantSlot.TextPressed, textPressed, ref appearance);
-        SetVariantSlot(VariantSlot.Background, background, ref appearance);
-        SetVariantSlot(VariantSlot.BackgroundHover, backgroundHover, ref appearance);
-        SetVariantSlot(VariantSlot.BackgroundPressed, backgroundPressed, ref appearance);
-        SetVariantSlot(VariantSlot.Border, border, ref appearance);
-        SetVariantSlot(VariantSlot.BorderHover, borderHover, ref appearance);
-        SetVariantSlot(VariantSlot.BorderPressed, borderPressed, ref appearance);
-        SetVariantSlot(VariantSlot.Shadow, shadow, ref appearance);
-        VariantAppearance = appearance;
+        var tokens = new VariantTokens(this, _behavior);
+        _variantSlots[(int)VariantSlot.Text] = text;
+        _variantSlots[(int)VariantSlot.TextHover] = textHover;
+        _variantSlots[(int)VariantSlot.TextPressed] = textPressed;
+        _variantSlots[(int)VariantSlot.Background] = background;
+        _variantSlots[(int)VariantSlot.BackgroundHover] = backgroundHover;
+        _variantSlots[(int)VariantSlot.BackgroundPressed] = backgroundPressed;
+        _variantSlots[(int)VariantSlot.Border] = border;
+        _variantSlots[(int)VariantSlot.BorderHover] = borderHover;
+        _variantSlots[(int)VariantSlot.BorderPressed] = borderPressed;
+        _variantSlots[(int)VariantSlot.Shadow] = shadow;
+        _variantSlots[(int)VariantSlot.Surface] = tokens.Global(SharedTokenKind.ColorBgContainer);
+        _variantSlots[(int)VariantSlot.LightInk] = tokens.Global(SharedTokenKind.ColorWhite);
+        _variantSlots[(int)VariantSlot.DarkInk] = tokens.Global(SharedTokenKind.ColorBlack);
+        _variantTokens ??= new OwnerTokenSet(this, _variantSlots.Length, ReadVariantResource, PublishVariantAppearance);
+        _variantTokens.SelectResourceKeys(_variantSlots, static value => value is { IsResource: true } resource ? resource.Source : null);
+        PublishVariantAppearance();
     }
 
     private static VariantValue ExplicitPressedPaint(VariantValue pressed, VariantValue normal, VariantValue hover)
@@ -475,92 +497,270 @@ public partial class Button
             s_explicitPressedKeys.Add(pressed.Source, key);
         }
 
-        return new VariantValue(key, true);
+        return new VariantValue(key, true, pressed.UpstreamKey);
     }
 
-    private void SetVariantSlot(VariantSlot slot, VariantValue value, ref ButtonVariantAppearance appearance)
+    // A single publication starts from the selected recipe's current sources. A palette belongs to
+    // the instance's named preset; token-backed fills already have their final language values.
+    private void PublishVariantAppearance()
+    {
+        var appearance = new ButtonVariantAppearance(
+            BrushFor(VariantSlot.Text), BrushFor(VariantSlot.TextHover), BrushFor(VariantSlot.TextPressed),
+            BrushFor(VariantSlot.Background), BrushFor(VariantSlot.BackgroundHover), BrushFor(VariantSlot.BackgroundPressed),
+            BrushFor(VariantSlot.Border), BrushFor(VariantSlot.BorderHover), BrushFor(VariantSlot.BorderPressed),
+            ValueFor(VariantSlot.Shadow) is BoxShadows shadow ? shadow : default);
+        var surface = BrushFor(VariantSlot.Surface) as ISolidColorBrush;
+        var paint = EffectiveVariant == ButtonVariant.Solid
+            ? ResolveSolid(appearance, surface)
+            : ResolveStateText(appearance, surface);
+        var switchPaintTogether = ChangesContrastPolarity(paint, surface);
+        if (switchPaintTogether && !_switchPaintTogether)
+        {
+            _switchPaintTogether = true;
+            CoerceValue(TransitionsProperty);
+        }
+        VariantAppearance = paint;
+        if (!switchPaintTogether && _switchPaintTogether)
+        {
+            _switchPaintTogether = false;
+            CoerceValue(TransitionsProperty);
+        }
+    }
+
+    // A continuous blend between opposite contrast polarities must pass through equal luminance.
+    // Apply the state brushes together in that case. Transforms and other motion still use the theme's transitions.
+    private static bool ChangesContrastPolarity(ButtonVariantAppearance paint, ISolidColorBrush? surface)
+    {
+        var rest = TextPolarity(paint.Text, paint.Background);
+        var hover = TextPolarity(paint.TextHover ?? paint.Text, paint.BackgroundHover ?? paint.Background);
+        var active = TextPolarity(paint.TextPressed ?? paint.TextHover ?? paint.Text,
+            paint.BackgroundPressed ?? paint.BackgroundHover ?? paint.Background);
+        return rest * hover < 0 || rest * active < 0 || hover * active < 0;
+
+        int TextPolarity(IBrush? foreground, IBrush? background)
+        {
+            if (foreground is not ISolidColorBrush ink || GetOpaqueFill(background, surface) is not { } fill)
+            {
+                return 0;
+            }
+            var color = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+            return Math.Sign(ColorUtils.OnBackground(color, fill).GetLuminance() - fill.GetLuminance());
+        }
+    }
+
+    private Transitions? CoercePaintTransitions(Transitions? transitions)
+    {
+        if (!_switchPaintTogether || transitions is null || !transitions.Any(IsPaintTransition))
+        {
+            return transitions;
+        }
+
+        var otherTransitions = new Transitions();
+        foreach (var transition in transitions)
+        {
+            if (!IsPaintTransition(transition))
+            {
+                otherTransitions.Add(transition);
+            }
+        }
+        return otherTransitions;
+    }
+
+    private static bool IsPaintTransition(ITransition transition) =>
+        transition.Property == ForegroundProperty || transition.Property == BackgroundProperty ||
+        transition.Property == BorderBrushProperty;
+
+    private ButtonVariantAppearance ResolveSolid(ButtonVariantAppearance source, ISolidColorBrush? surface)
+    {
+        if (EffectiveColor == ButtonColor.Primary)
+        {
+            // Each primary state is complete in the current language. Only a brush supplied by the
+            // application after compilation creates a new pair to resolve for that particular state.
+            return source with
+            {
+                Text = PrimaryLabel(VariantSlot.Text, VariantSlot.Background, source.Text, source.Background, surface),
+                TextHover = PrimaryLabel(VariantSlot.TextHover, VariantSlot.BackgroundHover,
+                    source.TextHover, source.BackgroundHover, surface),
+                TextPressed = PrimaryLabel(VariantSlot.TextPressed, VariantSlot.BackgroundPressed,
+                    source.TextPressed, source.BackgroundPressed, surface)
+            };
+        }
+        if (source.Text is not ISolidColorBrush ink || ink.Color.A == 0 ||
+            GetOpaqueFill(source.Background, surface) is not { } rest ||
+            GetOpaqueFill(source.BackgroundHover ?? source.Background, surface) is not { } hover ||
+            GetOpaqueFill(source.BackgroundPressed ?? source.BackgroundHover ?? source.Background, surface) is not { } pressed)
+        {
+            return ResolveStateText(source, surface);
+        }
+
+        var color = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        // Standard primary states come from the language's published surface and its primary-label rule.
+        // Application brush resources can still replace individual members after theme compilation.
+        var light = (BrushFor(VariantSlot.LightInk) as ISolidColorBrush)?.Color ?? ink.Color;
+        var dark = (BrushFor(VariantSlot.DarkInk) as ISolidColorBrush)?.Color ?? ink.Color;
+        var palette = new SurfacePalette(light, dark, surface?.Color ?? Colors.Transparent, rest, hover, pressed);
+        var inputs = new SurfaceStateInputs(new SurfaceColor(color, IsFixedPaint(VariantSlot.Text)),
+            new SurfaceColor(rest, IsFixedPaint(VariantSlot.Background)),
+            new SurfaceColor(hover, IsFixedPaint(VariantSlot.BackgroundHover)),
+            new SurfaceColor(pressed, IsFixedPaint(VariantSlot.BackgroundPressed)));
+        var colors = _presetPalette is { } preset
+            ? palette.FitBrand(inputs, ColorContrast.Text, preset.Shades)
+            : EffectiveColor == ButtonColor.Default
+                ? ColorContrast.FitTextOnFixedFills(palette, inputs)
+                : ColorContrast.UseBrandSurface(palette, inputs);
+        var label = colors.Foreground == color ? source.Text : ToBrush(colors.Foreground);
+        var result = source with
+        {
+            Text = label,
+            TextHover = StateLabel(VariantSlot.TextHover, source.TextHover, label, source.BackgroundHover, surface),
+            TextPressed = StateLabel(VariantSlot.TextPressed, source.TextPressed, label, source.BackgroundPressed, surface)
+        };
+        // A border follows a fitted background only when the recipe used the same source for both.
+        var bg = PreserveFill(source.Background, rest, colors.Rest);
+        var over = PreserveFill(source.BackgroundHover, hover, colors.Hover);
+        var down = PreserveFill(source.BackgroundPressed, pressed, colors.Pressed);
+        return result with
+        {
+            Background = bg, BackgroundHover = over, BackgroundPressed = down,
+            Border = SameSource(VariantSlot.Border, VariantSlot.Background) ? bg : source.Border,
+            BorderHover = SameSource(VariantSlot.BorderHover, VariantSlot.BackgroundHover) ? over : source.BorderHover,
+            BorderPressed = SameSource(VariantSlot.BorderPressed, VariantSlot.BackgroundPressed) ? down : source.BorderPressed
+        };
+    }
+
+    private IBrush? PrimaryLabel(VariantSlot textSlot, VariantSlot fillSlot, IBrush? text, IBrush? fill, ISolidColorBrush? surface)
+    {
+        if ((!FromApplication(textSlot) && !FromApplication(fillSlot)) || IsFixedPaint(textSlot) ||
+            text is not ISolidColorBrush ink || GetOpaqueFill(fill, surface) is not { } background)
+        {
+            return text;
+        }
+        var preferred = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        var readable = ColorContrast.OnSolid(preferred, background);
+        return readable == preferred ? text : ToBrush(readable);
+    }
+
+    private IBrush? StateLabel(VariantSlot slot, IBrush? original, IBrush? shared, IBrush? fill, ISolidColorBrush? surface) =>
+        SameSource(slot, VariantSlot.Text) ? shared : ReadableText(slot, original, fill, surface);
+
+    private bool SameSource(VariantSlot left, VariantSlot right) =>
+        ReferenceEquals(_variantSlots[(int)left]?.Source, _variantSlots[(int)right]?.Source);
+
+    private ButtonVariantAppearance ResolveStateText(ButtonVariantAppearance source, ISolidColorBrush? surface) =>
+        source with
+        {
+            Text = ReadableText(VariantSlot.Text, source.Text, source.Background, surface),
+            TextHover = ReadableText(VariantSlot.TextHover, source.TextHover, source.BackgroundHover, surface),
+            TextPressed = ReadableText(VariantSlot.TextPressed, source.TextPressed, source.BackgroundPressed, surface)
+        };
+
+    private static IBrush? PreserveFill(IBrush? original, Color originalFill, Color fitted) =>
+        original is null || originalFill == fitted ? original : ToBrush(fitted);
+
+    private static Color? GetOpaqueFill(IBrush? background, ISolidColorBrush? surface)
+    {
+        if (background is not (null or ISolidColorBrush))
+        {
+            return null;
+        }
+
+        var fill = background is ISolidColorBrush solid
+            ? solid.Color.SetAlphaF(solid.Color.GetAlphaF() * solid.Opacity)
+            : Colors.Transparent;
+        if (fill.A == byte.MaxValue)
+        {
+            return fill;
+        }
+
+        return surface is { Color.A: byte.MaxValue, Opacity: 1 } ? ColorUtils.OnBackground(fill, surface.Color) : null;
+    }
+
+    private IBrush? ReadableText(VariantSlot slot, IBrush? original, IBrush? background, ISolidColorBrush? surface)
+    {
+        if (original is not ISolidColorBrush ink || ink.Color.A == 0 ||
+            GetOpaqueFill(background, surface) is not { } fill)
+        {
+            return original;
+        }
+
+        var color = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        // A tint is composited and rounded when the renderer paints it. Leave
+        // a small contrast margin for that rounding at the text threshold.
+        var minimum = background is ISolidColorBrush tint &&
+                      tint.Color.GetAlphaF() * tint.Opacity is > 0 and < 1
+            ? ColorContrast.Text + TranslucentFillContrastMargin
+            : ColorContrast.Text;
+        var readable = ColorContrast.FitForeground(color, fill, minimum);
+        if (readable == color || IsFixedPaint(slot))
+        {
+            return original;
+        }
+
+        return ToBrush(readable);
+    }
+
+    private object? ValueFor(VariantSlot slot)
     {
         var index = (int)slot;
-        ref var currentSlot = ref _variantSlots[index];
-        if (currentSlot is { } current && current.Equals(value))
+        if (_variantSlots[index] is not { } value)
         {
-            return;
+            return null;
         }
+        return value.IsResource ? ResourceFor(slot).Value : value.Source;
+    }
 
-        if (value.IsResource)
-        {
-            _variantTokens ??= new OwnerTokenSet(this, _variantSlots.Length, VariantResourceChanged);
-        }
+    private IBrush? BrushFor(VariantSlot slot) => ToVariantBrush(ValueFor(slot));
 
-        object? resolved = value.Source;
-        if (_variantTokens is { } tokens)
+    private ThemeTokenResourceProvider.SourcedResource ResourceFor(VariantSlot slot) =>
+        _variantSlots[(int)slot] is { IsResource: true } &&
+        _variantTokens?.GetValue((int)slot) is ThemeTokenResourceProvider.SourcedResource resource ? resource : default;
+
+    private bool IsFixedPaint(VariantSlot slot) => ResourceFor(slot).IsFixed;
+
+    private bool FromApplication(VariantSlot slot) =>
+        ResourceFor(slot).Origin == ThemeTokenResourceProvider.ResourceOrigin.Application;
+
+    private object ReadVariantResource(int index, object key)
+    {
+        if (key is ThemeTokenResourceProvider.ExplicitTokenLookup lookup)
         {
-            var previousSlot = _configuringVariantSlot;
-            _configuringVariantSlot = slot;
-            try
+            var own = ThemeTokenResourceProvider.FindSource(this, lookup.Key, explicitOnly: true);
+            if (own.IsFixed)
             {
-                tokens.SetResourceKey(index, value.IsResource ? value.Source : null);
-                if (value.IsResource)
+                return own;
+            }
+            if (_variantSlots[index]?.UpstreamKey is { } pressedSource)
+            {
+                var upstreamState = ThemeTokenResourceProvider.FindSource(this, pressedSource, explicitOnly: true);
+                if (upstreamState.IsFixed)
                 {
-                    resolved = tokens.GetValue(index);
+                    return upstreamState.Origin == ThemeTokenResourceProvider.ResourceOrigin.Application
+                        ? upstreamState
+                        : ThemeTokenResourceProvider.FindSource(this, lookup.Key) with { Origin = upstreamState.Origin };
                 }
             }
-            finally
-            {
-                _configuringVariantSlot = previousSlot;
-            }
+            return lookup.FallbackResourceKey is { } fallback
+                ? ThemeTokenResourceProvider.FindSource(this, fallback)
+                : new ThemeTokenResourceProvider.SourcedResource(lookup.DefaultValue, ThemeTokenResourceProvider.ResourceOrigin.Missing);
         }
-
-        var replacesResource = currentSlot is { IsResource: true };
-        currentSlot = value;
-        ApplyVariantValue(slot, replacesResource && ReferenceEquals(resolved, BindingOperations.DoNothing)
-            ? AvaloniaProperty.UnsetValue
-            : resolved, ref appearance);
+        var source = ThemeTokenResourceProvider.FindSource(this, key);
+        if (source.IsFixed || _variantSlots[index]?.UpstreamKey is not { } upstream)
+        {
+            return source;
+        }
+        var shared = ThemeTokenResourceProvider.FindSource(this, upstream, explicitOnly: true);
+        // An application dictionary can replace a shared brush after compilation. A configured shared
+        // input already participated in the compiled group; only its constraint follows the output.
+        return shared.Origin == ThemeTokenResourceProvider.ResourceOrigin.Application
+            ? shared : shared.IsFixed ? source with { Origin = shared.Origin } : source;
     }
 
-    private void VariantResourceChanged(int index, object? _, object? value)
+    private static IBrush? ToVariantBrush(object? value) => value switch
     {
-        var slot = (VariantSlot)index;
-        if (_configuringVariantSlot != slot && _variantSlots[index] is { IsResource: true })
-        {
-            var appearance = VariantAppearance;
-            ApplyVariantValue(slot, value, ref appearance);
-            VariantAppearance = appearance;
-        }
-    }
-
-    private static void ApplyVariantValue(VariantSlot slot, object? value, ref ButtonVariantAppearance appearance)
-    {
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return;
-        }
-        if (slot == VariantSlot.Shadow)
-        {
-            appearance = appearance with { Shadow = value is BoxShadows shadows ? shadows : default };
-            return;
-        }
-
-        var brush = value switch
-        {
-            IBrush resolved => resolved,
-            Color color => ToBrush(color),
-            _ => null
-        };
-        appearance = slot switch
-        {
-            VariantSlot.Text => appearance with { Text = brush },
-            VariantSlot.TextHover => appearance with { TextHover = brush },
-            VariantSlot.TextPressed => appearance with { TextPressed = brush },
-            VariantSlot.Background => appearance with { Background = brush },
-            VariantSlot.BackgroundHover => appearance with { BackgroundHover = brush },
-            VariantSlot.BackgroundPressed => appearance with { BackgroundPressed = brush },
-            VariantSlot.Border => appearance with { Border = brush },
-            VariantSlot.BorderHover => appearance with { BorderHover = brush },
-            VariantSlot.BorderPressed => appearance with { BorderPressed = brush },
-            _ => throw new ArgumentOutOfRangeException(nameof(slot))
-        };
-    }
+        IBrush brush => brush,
+        Color color => ToBrush(color),
+        _ => null
+    };
 
     private static IBrush ToBrush(Color color)
     {
@@ -605,7 +805,6 @@ public partial class Button
     // Keep the resource slots contiguous for OwnerTokenSet.
     private enum VariantSlot
     {
-        None = -1,
         Text,
         TextHover,
         TextPressed,
@@ -616,13 +815,16 @@ public partial class Button
         BorderHover,
         BorderPressed,
         Shadow,
+        Surface,
+        LightInk,
+        DarkInk,
         Count
     }
 
     /// <summary>
     /// A variant value: a Token resource key to bind, or a fixed value.
     /// </summary>
-    private readonly record struct VariantValue(object Source, bool IsResource)
+    private readonly record struct VariantValue(object Source, bool IsResource, object? UpstreamKey = null)
     {
         internal static VariantValue Of(Color color) => new(ToBrush(color), false);
 
@@ -655,6 +857,10 @@ public partial class Button
 
             return new VariantValue(key, true);
         }
+
+        // Existing applications may supply the shared label through Resources after language compilation.
+        internal VariantValue StateForeground(ButtonTokenKind state) =>
+            Own(state) with { UpstreamKey = Own(ButtonTokenKind.PrimaryColor).Source };
 
         internal VariantValue OwnOverride(ButtonTokenKind kind, SharedTokenKind? fallback = null)
         {
@@ -695,6 +901,8 @@ public partial class Button
                     ButtonTokenKind.LinkColor => DropdownButtonTokenKind.LinkColor,
                     ButtonTokenKind.DangerAccentColor => DropdownButtonTokenKind.DangerAccentColor,
                     ButtonTokenKind.PrimaryColor => DropdownButtonTokenKind.PrimaryColor,
+                    ButtonTokenKind.PrimaryHoverColor => DropdownButtonTokenKind.PrimaryHoverColor,
+                    ButtonTokenKind.PrimaryActiveColor => DropdownButtonTokenKind.PrimaryActiveColor,
                     ButtonTokenKind.PrimaryShadow => DropdownButtonTokenKind.PrimaryShadow,
                     ButtonTokenKind.SolidTextColor => DropdownButtonTokenKind.SolidTextColor,
                     ButtonTokenKind.TextHoverBg => DropdownButtonTokenKind.TextHoverBg,
@@ -723,6 +931,8 @@ public partial class Button
                     ButtonTokenKind.LinkColor => SubmitButtonTokenKind.LinkColor,
                     ButtonTokenKind.DangerAccentColor => SubmitButtonTokenKind.DangerAccentColor,
                     ButtonTokenKind.PrimaryColor => SubmitButtonTokenKind.PrimaryColor,
+                    ButtonTokenKind.PrimaryHoverColor => SubmitButtonTokenKind.PrimaryHoverColor,
+                    ButtonTokenKind.PrimaryActiveColor => SubmitButtonTokenKind.PrimaryActiveColor,
                     ButtonTokenKind.PrimaryShadow => SubmitButtonTokenKind.PrimaryShadow,
                     ButtonTokenKind.SolidTextColor => SubmitButtonTokenKind.SolidTextColor,
                     ButtonTokenKind.TextHoverBg => SubmitButtonTokenKind.TextHoverBg,
@@ -751,6 +961,8 @@ public partial class Button
                     ButtonTokenKind.LinkColor => ResetButtonTokenKind.LinkColor,
                     ButtonTokenKind.DangerAccentColor => ResetButtonTokenKind.DangerAccentColor,
                     ButtonTokenKind.PrimaryColor => ResetButtonTokenKind.PrimaryColor,
+                    ButtonTokenKind.PrimaryHoverColor => ResetButtonTokenKind.PrimaryHoverColor,
+                    ButtonTokenKind.PrimaryActiveColor => ResetButtonTokenKind.PrimaryActiveColor,
                     ButtonTokenKind.PrimaryShadow => ResetButtonTokenKind.PrimaryShadow,
                     ButtonTokenKind.SolidTextColor => ResetButtonTokenKind.SolidTextColor,
                     ButtonTokenKind.TextHoverBg => ResetButtonTokenKind.TextHoverBg,

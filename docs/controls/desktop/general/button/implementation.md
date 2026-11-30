@@ -82,6 +82,10 @@ Root 表面定制不进入归一流程：`Background` / `BorderBrush` 是 `Templ
 Text 时使用 `Primary + Text`。两者都由 `ConfigureVariantThemeVariables()` 生成最终 normal、hover、pressed 主题变量，
 ControlTheme 只绑定这些变量。
 
+主色实底分别消费 `PrimaryColor`、`PrimaryHoverColor`、`PrimaryActiveColor`。语言取值规则先读取当前控件视图的对应底色，再确定前景。单独覆盖悬停底色只改变悬停配色。应用资源在运行时替换某个画刷时，Button 从该状态实际命中的资源一次生成外观，并保留显式成员。实例选择预设色时，候选色阶来自主题发布的完整预设色板。
+
+当前景必须从亮于底色变为暗于底色，或反向变化时，Button 在同一帧切换前景、底色与边框，避免独立插值经过低对比度。取色和过渡策略都在状态外观的发布入口确定，ControlTheme 直接消费各状态画刷。
+
 尺寸状态由 `SizeType` 与 Button 现有布局属性共同决定。`Large`、`Middle`、`Small` 使用预设 ControlHeight Token 设置
 `MinHeight`，同时设置对应字体、Padding、圆角和 icon 默认值；内容和合法的 Semantic Part 布局 Setter 可以使最终
 高度超过该基线。`Custom` 复用 `Middle` 的字体、Padding、圆角和 icon 默认值，但不设置预设 `MinHeight`，并允许用户

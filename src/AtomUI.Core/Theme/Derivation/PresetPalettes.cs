@@ -9,6 +9,8 @@ namespace AtomUI.Theme.Derivation;
 /// </summary>
 public sealed class PaletteInfo
 {
+    private readonly Color[] _colors;
+
     /// <summary>
     /// Creates the palette of a preset color.
     /// </summary>
@@ -25,7 +27,8 @@ public sealed class PaletteInfo
     {
         ArgumentNullException.ThrowIfNull(colorSequence);
         Primary       = primary;
-        ColorSequence = Array.AsReadOnly(colorSequence.ToArray());
+        _colors        = colorSequence.ToArray();
+        ColorSequence = Array.AsReadOnly(_colors);
     }
 
     /// <summary>
@@ -37,6 +40,8 @@ public sealed class PaletteInfo
     /// darkest color.
     /// </summary>
     public IReadOnlyList<Color> ColorSequence { get; }
+
+    internal ReadOnlySpan<Color> Shades => _colors;
 }
 
 /// <summary>

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   verify:
     name: Selected tests and impact report
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       PYTHONDONTWRITEBYTECODE: '1'

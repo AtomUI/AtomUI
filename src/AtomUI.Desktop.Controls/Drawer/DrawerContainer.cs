@@ -14,7 +14,7 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class DrawerContainer : ContentControl
+internal partial class DrawerContainer : ContentControl
 {
     #region 内部属性定义
 
@@ -22,6 +22,15 @@ internal class DrawerContainer : ContentControl
         AvaloniaProperty.RegisterDirect<DrawerContainer, DrawerPlacement>(nameof(Placement),
             o => o.Placement,
             (o, v) => o.Placement = v);
+
+    internal static readonly StyledProperty<bool> IsDragToCloseEnabledProperty =
+        global::AtomUI.Desktop.Controls.Drawer.IsDragToCloseEnabledProperty.AddOwner<DrawerContainer>();
+
+    internal static readonly StyledProperty<double> DragOffsetProperty =
+        AvaloniaProperty.Register<DrawerContainer, double>(nameof(DragOffset));
+
+    internal static readonly DirectProperty<DrawerContainer, TranslateTransform?> DragTransformProperty =
+        AvaloniaProperty.RegisterDirect<DrawerContainer, TranslateTransform?>(nameof(DragTransform), o => o.DragTransform);
 
     internal static readonly DirectProperty<DrawerContainer, bool> IsShowCloseButtonProperty =
         AvaloniaProperty.RegisterDirect<DrawerContainer, bool>(nameof(IsShowCloseButton),
@@ -106,6 +115,21 @@ internal class DrawerContainer : ContentControl
                 ApplyEdgeBorder();
             }
         }
+    }
+
+    internal bool IsDragToCloseEnabled => GetValue(IsDragToCloseEnabledProperty);
+
+    internal double DragOffset
+    {
+        get => GetValue(DragOffsetProperty);
+        private set => SetCurrentValue(DragOffsetProperty, value);
+    }
+
+    private TranslateTransform? _dragTransform;
+    internal TranslateTransform? DragTransform
+    {
+        get => _dragTransform;
+        private set => SetAndRaise(DragTransformProperty, ref _dragTransform, value);
     }
 
     internal IBrush? EdgeBorderColor
@@ -249,6 +273,8 @@ internal class DrawerContainer : ContentControl
 
     internal void BindToDrawer(Drawer drawer)
     {
+        // The runtime overlay binds its Drawer before attachment, independently of the layer and template.
+        // A template binding cannot reach the Drawer owner at this point.
         _drawerBindingDisposables?.Dispose();
         _drawerBindingDisposables = new CompositeDisposable
         {
@@ -267,6 +293,7 @@ internal class DrawerContainer : ContentControl
             Bind(IsShowCloseButtonProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsShowCloseButtonProperty]),
             Bind(IsMotionEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsMotionEnabledProperty]),
             Bind(IsCloseOnMaskClickProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsCloseOnMaskClickProperty]),
+            Bind(IsDragToCloseEnabledProperty, drawer[!AtomUI.Desktop.Controls.Drawer.IsDragToCloseEnabledProperty]),
             Bind(PushOffsetPercentProperty, drawer[!AtomUI.Desktop.Controls.Drawer.PushOffsetPercentProperty]),
             Bind(EdgeBorderColorProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EdgeBorderColorProperty]),
             Bind(EdgeBorderThicknessProperty, drawer[!AtomUI.Desktop.Controls.Drawer.EdgeBorderThicknessProperty]),
@@ -282,6 +309,10 @@ internal class DrawerContainer : ContentControl
             return;
         }
         var initialize = !this.IsAttachedToVisualTree();
+        if (initialize)
+        {
+            RememberFocusBeforeOpen(drawer);
+        }
         var version = ++_lifecycleVersion;
         _closeAnimating = false;
         if (initialize)
@@ -295,6 +326,7 @@ internal class DrawerContainer : ContentControl
         ConfigureHostMargin(drawer.OpenOn);
         AttachToLayer(layer);
         ApplyTemplate();
+        ObserveDragHandle(_infoContainer?.DragHandle);
         if (initialize)
         {
             PrepareOpenVisualState(drawer.IsMotionEnabled);
@@ -304,6 +336,8 @@ internal class DrawerContainer : ContentControl
 
     internal void UpdateOpenOn(Control? openOn, ScopeAwareAdornerLayer? layer)
     {
+        ResetDrag();
+        _focusBeforeOpen = null;
         ScopeAwareAdornerLayer.SetAdornedElement(this, openOn);
         ConfigureHostMargin(openOn);
         if (layer is not null)
@@ -343,6 +377,7 @@ internal class DrawerContainer : ContentControl
         }
         var version = ++_lifecycleVersion;
         _closeAnimating = true;
+        ResetDrag(keepOffset: true);
         ClearEntryPreparation();
         SchedulePresentation(version, drawer, layer, false);
     }
@@ -393,8 +428,8 @@ internal class DrawerContainer : ContentControl
                     };
                     var geometry = new PlacementMotionContext(direction, false, false, surface.FlowDirection,
                         new Rect(surface.Bounds.Size), default, false, surface.CornerRadius.TopLeft);
-                    surfacePlayback = ComponentMotionSelection.Play(ComponentMotionSelection.Resolve(drawer, property, slot),
-                        surface, geometry, MotionDuration);
+                    var definition = ComponentMotionSelection.Resolve(drawer, property, slot);
+                    surfacePlayback = PlaySurfaceMotion(definition, surface, geometry, opening);
                     if (mask is not null && IsShowMask && IsCurrentPresentation(version, surface, drawer, opening))
                     {
                         var maskSlot = opening ? MotionSlot.OverlayMaskOpen : MotionSlot.OverlayMaskClose;
@@ -461,7 +496,9 @@ internal class DrawerContainer : ContentControl
         else
         {
             _closeAnimating = false;
+            var focus = GetFocusToRestore();
             DetachFromLayer(layer);
+            RestoreOpenFocus(focus);
             drawer.NotifyClosed();
         }
     }
@@ -529,6 +566,7 @@ internal class DrawerContainer : ContentControl
         Drawer                        = null;
 
         List<Exception>? failures = null;
+        TryCleanup(() => ObserveDragHandle(null), ref failures);
         DisposeOwned(preparation, ref failures);
         if (surface is not null)
         {
@@ -546,6 +584,7 @@ internal class DrawerContainer : ContentControl
         if (infoContainer is not null)
         {
             TryCleanup(() => infoContainer.CloseRequested -= HandleCloseRequested, ref failures);
+            TryCleanup(() => infoContainer.TemplateApplied -= HandleInfoTemplateApplied, ref failures);
         }
         ReleaseTemplateContent(infoContainer, ref failures);
         if (failures is not null)
@@ -571,6 +610,7 @@ internal class DrawerContainer : ContentControl
         TryCleanup(() => ClearValue(IsShowCloseButtonProperty), ref failures);
         TryCleanup(() => ClearValue(IsMotionEnabledProperty), ref failures);
         TryCleanup(() => ClearValue(IsCloseOnMaskClickProperty), ref failures);
+        TryCleanup(() => ClearValue(IsDragToCloseEnabledProperty), ref failures);
         TryCleanup(() => ClearValue(PushOffsetPercentProperty), ref failures);
 
         if (infoContainer == null)
@@ -668,6 +708,7 @@ internal class DrawerContainer : ContentControl
         TryCleanup(() => ((ISetLogicalParent)this).SetParent(null), ref failures);
         TryCleanup(() => ScopeAwareAdornerLayer.SetAdornedElement(this, null), ref failures);
         TryCleanup(ClearHostMargin, ref failures);
+        TryCleanup(() => ResetDrag(), ref failures);
         if (failures is not null)
         {
             throw new AggregateException("Drawer host detachment failed.", failures);
@@ -752,12 +793,7 @@ internal class DrawerContainer : ContentControl
         {
             if (Drawer != null && Drawer.TryGetTarget(out var drawer))
             {
-                if (drawer.IsPinnedOpen)
-                {
-                    return;
-                }
-
-                drawer.IsOpen = false;
+                drawer.RequestUserClose();
             }
         }
     }
@@ -766,6 +802,7 @@ internal class DrawerContainer : ContentControl
     {
         var previousSurface = _surface;
         var previousMask = _mask;
+        ObserveDragHandle(null);
         base.OnApplyTemplate(e);
         _surface = e.NameScope.Find<Border>("PART_Surface");
         _mask = e.NameScope.Find<Border>("PART_Mask");
@@ -773,12 +810,15 @@ internal class DrawerContainer : ContentControl
         if (_infoContainer != null)
         {
             _infoContainer.CloseRequested -= HandleCloseRequested;
+            _infoContainer.TemplateApplied -= HandleInfoTemplateApplied;
         }
 
         _infoContainer = e.NameScope.Find<DrawerInfoContainer>("PART_InfoContainer");
         if (_infoContainer != null)
         {
             _infoContainer.CloseRequested += HandleCloseRequested;
+            _infoContainer.TemplateApplied += HandleInfoTemplateApplied;
+            ObserveDragHandle(_infoContainer.DragHandle);
         }
         RefreshActiveChildDrawerPushTransform();
         SetupEdgeBorder();
@@ -809,6 +849,19 @@ internal class DrawerContainer : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == DragOffsetProperty)
+        {
+            ApplyDragOffset();
+        }
+        else if (change.Property == PlacementProperty || change.Property == DialogSizeProperty ||
+                 change.Property == IsDragToCloseEnabledProperty || change.Property == IsEffectivelyEnabledProperty)
+        {
+            ResetDrag();
+        }
+        else if (change.Property == IsMotionEnabledProperty && !IsMotionEnabled && _dragGesture is null && !_closeAnimating)
+        {
+            ResetDrag();
+        }
         if (change.Property == FlowDirectionProperty)
         {
             ApplyEdgeBorder();
@@ -834,17 +887,13 @@ internal class DrawerContainer : ContentControl
     {
         if (Drawer != null && Drawer.TryGetTarget(out var drawer))
         {
-            if (drawer.IsPinnedOpen)
-            {
-                return;
-            }
-
-            drawer.IsOpen = false;
+            drawer.RequestUserClose();
         }
     }
 
     internal void NotifyChildDrawerAboutToOpen(Drawer childDrawer)
     {
+        ResetDrag();
         _activeChildDrawer = new WeakReference<Drawer>(childDrawer);
         RefreshActiveChildDrawerPushTransform();
     }

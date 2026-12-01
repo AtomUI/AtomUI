@@ -151,7 +151,19 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 | 相关 API | `IsShowCloseButton`、`IsPinnedOpen` |
 | 相关 Token | `CloseIconPadding`、`CloseIconMargin` |
 
-隐式 `root`：由生成器无条件加入，`StyleType=null`，定制走 owner 级普通 Style（见系统文档）。
+#### `dragHandle`
+
+| 字段 | 值 |
+| --- | --- |
+| Owner / Part | `Drawer` / `dragHandle` |
+| Selector / SelectorRoute | `.semantic-drag-handle` / `>> .semantic-drag-handle` |
+| Style Type | `AtomUI.Theme.Styling.DrawerDragHandleStyle` |
+| ContractType | `Avalonia.Controls.Border` |
+| Cardinality | Optional，仅启用拖动关闭的底部 Drawer 呈现 |
+| CrossVisualRoot / RuntimeCreated | true / true |
+| 职责 | 手柄提示条视觉。命中带由模板持有。 |
+
+隐式 `root` 由生成器无条件加入，`StyleType=null`，定制走 owner 级普通 Style（见系统文档）。
 
 ## 2. 职责与存在条件
 
@@ -162,7 +174,7 @@ Drawer 的语义 owner 是 `AtomUI.Desktop.Controls.Drawer` 本身（无模板�
 
 ## 3. 数量语义
 
-全部部件为 Single（每个 Drawer 至多一个实例），仅 `mask` 为 Optional（`IsShowMask=false` 时不呈现）。多抽屉场景中各 Drawer 的部件由各自的 `GetCrossRoots()` 容器承载，互不串扰；嵌套子 Drawer 复用父级同一 scope layer，但部件解析以各自容器为根。
+每个 Drawer 的部件至多一个实例。`mask` 和 `dragHandle` 根据实例配置呈现。多抽屉场景中各 Drawer 的部件由各自的 `GetCrossRoots()` 容器承载，嵌套子 Drawer 复用父级 scope layer，部件解析以各自容器为根。
 
 ## 4. Selector 用法
 

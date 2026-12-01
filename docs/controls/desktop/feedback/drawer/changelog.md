@@ -4,6 +4,7 @@
 
 ## 2026-12-01
 
+- 底部 Drawer 可设置 `IsDragToCloseEnabled`，从独立手柄拖动、回弹或关闭。手柄提示条支持 `DrawerDragHandleStyle`。
 - Drawer 的 Left 和 Right 继续表示物理边。RTL 局部遮罩覆盖实际锚点，面板内容继承阅读方向，嵌套推移按物理轴执行。
 
 ## 2026-11-22

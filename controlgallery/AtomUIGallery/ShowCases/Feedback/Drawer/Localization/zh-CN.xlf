@@ -27,8 +27,8 @@
     </unit>
     <unit id="CustomPlacementDescription">
       <segment>
-        <source>The Drawer can appear from any edge of the screen.</source>
-        <target state="translated">抽屉可以从屏幕任意边缘弹出。</target>
+        <source>Choose any edge. On the bottom drawer, drag the handle down a short distance to return or farther to close.</source>
+        <target state="translated">选择任意边缘。底部抽屉的手柄向下短拖会回弹，拖得更远会关闭。</target>
       </segment>
     </unit>
     <unit id="CustomPlacementTitle">

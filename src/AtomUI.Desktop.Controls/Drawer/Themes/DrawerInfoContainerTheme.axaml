@@ -14,10 +14,25 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             BorderBrush="{TemplateBinding BorderBrush}" />
                     <Grid Name="InfoLayout"
-                          RowDefinitions="Auto, Auto, *, Auto, Auto">
+                          RowDefinitions="Auto, Auto, Auto, *, Auto, Auto">
+                        <!-- layout -->
+                        <Border Name="PART_DragHandle"
+                                Height="28"
+                                Background="Transparent"
+                                IsVisible="{TemplateBinding IsDragHandleVisible}">
+                            <!-- layout -->
+                            <Border Classes.semantic-drag-handle="True"
+                                    Width="34"
+                                    Height="4"
+                                    CornerRadius="2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False"
+                                    Background="{atom:DrawerTokenResource ColorTextTertiary}" />
+                        </Border>
                         <Grid Name="InfoHeader"
                               Classes.semantic-header="True"
-                              Grid.Row="0"
+                              Grid.Row="1"
                               ColumnDefinitions="Auto, *, Auto">
                             <atom:IconButton Name="PART_CloseButton"
                                              Classes.semantic-close="True"
@@ -42,20 +57,20 @@
                                 Content="{TemplateBinding Extra}"
                                 ContentTemplate="{TemplateBinding ExtraTemplate}" />
                         </Grid>
-                        <atom:Separator Grid.Row="1" SizeType="Custom" />
+                        <atom:Separator Grid.Row="2" SizeType="Custom" />
                         <ContentPresenter
                             Name="InfoContainer"
                             Classes.semantic-body="True"
-                            Grid.Row="2"
+                            Grid.Row="3"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}" />
-                        <atom:Separator Grid.Row="3"
+                        <atom:Separator Grid.Row="4"
                                         SizeType="Custom"
                                         IsVisible="{TemplateBinding HasFooter}" />
                         <ContentPresenter
                             Name="InfoFooter"
                             Classes.semantic-footer="True"
-                            Grid.Row="4"
+                            Grid.Row="5"
                             IsVisible="{TemplateBinding HasFooter}"
                             Content="{TemplateBinding Footer}"
                             ContentTemplate="{TemplateBinding FooterTemplate}" />

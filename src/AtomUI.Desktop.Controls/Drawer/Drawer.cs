@@ -87,6 +87,12 @@ public partial class Drawer : Control,
         AvaloniaProperty.Register<Drawer, bool>(nameof(IsCloseOnMaskClick), true);
 
     /// <summary>
+    /// Identifies the <see cref="IsDragToCloseEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsDragToCloseEnabledProperty =
+        AvaloniaProperty.Register<Drawer, bool>(nameof(IsDragToCloseEnabled));
+
+    /// <summary>
     /// Identifies the <see cref="IsPinnedOpen" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsPinnedOpenProperty =
@@ -269,8 +275,18 @@ public partial class Drawer : Control,
     }
 
     /// <summary>
-    /// Keeps the drawer open for as long as it is <see langword="true" />: a mask click or the close button then no
-    /// longer sets <see cref="IsOpen" /> to <see langword="false" />. Setting <see cref="IsOpen" /> to
+    /// Adds a handle that closes a bottom drawer when the user releases it at or beyond the drag threshold.
+    /// Defaults to <see langword="false" />. Pinned drawers return to their open position.
+    /// </summary>
+    public bool IsDragToCloseEnabled
+    {
+        get => GetValue(IsDragToCloseEnabledProperty);
+        set => SetValue(IsDragToCloseEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Keeps the drawer open for as long as it is <see langword="true" />: the mask, close button and drag handle
+    /// cannot change <see cref="IsOpen" /> to <see langword="false" />. Setting <see cref="IsOpen" /> to
     /// <see langword="false" /> from code still closes the drawer.
     /// It is meant for semantic previews, which need the drawer to stay open. This matches the always-open state of
     /// the drawers in the semantic demos of upstream Ant Design.
@@ -694,6 +710,21 @@ public partial class Drawer : Control,
     {
         ConfigureEffectiveDialogSize();
     }
+
+    #region 内部协作 API
+
+    /// <summary>
+    /// Requests a user close while preserving the binding on <see cref="IsOpen" />.
+    /// </summary>
+    internal void RequestUserClose()
+    {
+        if (IsOpen && !IsPinnedOpen)
+        {
+            SetCurrentValue(IsOpenProperty, false);
+        }
+    }
+
+    #endregion
 
     private void HandleIsOpenChanged()
     {

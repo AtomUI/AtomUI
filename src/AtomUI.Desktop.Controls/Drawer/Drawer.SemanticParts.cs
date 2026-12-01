@@ -4,8 +4,8 @@ using Avalonia.Controls.Presenters;
 
 namespace AtomUI.Desktop.Controls;
 
-// The parts use flat names that follow the semantic DOM of Ant Design's Drawer (v6). Its wrapper (the motion
-// container) and its dragger have no part here: AtomUI has no resizable drawer yet. Every part lives in the
+// The parts use flat names that follow the semantic DOM of Ant Design's Drawer (v6). Its motion wrapper and
+// resize handle have no part here. Every part lives in the
 // DrawerContainer that is created at run time in the adorner layer (ScopeAwareAdornerLayer), outside the
 // owner's subtree, so each part declares CrossVisualRoot and RuntimeCreated. The marker classes are declared
 // statically in the two internal container themes.
@@ -88,6 +88,16 @@ namespace AtomUI.Desktop.Controls;
     RuntimeCreated = true,
     ContractType = typeof(IconButton),
     Since = "6.2.0")]
+// The visible grip on an enabled bottom drawer. DrawerDragHandleStyle applies to its appearance.
+[SemanticPart("dragHandle",
+    SelectorClass = "semantic-drag-handle",
+    SelectorRoute = ">> .semantic-drag-handle",
+    CrossVisualRoot = true,
+    CrossNestedOwners = true,
+    RuntimeCreated = true,
+    Cardinality = SemanticPartCardinality.Optional,
+    ContractType = typeof(Border),
+    Since = "6.3.2")]
 public partial class Drawer
 {
 }

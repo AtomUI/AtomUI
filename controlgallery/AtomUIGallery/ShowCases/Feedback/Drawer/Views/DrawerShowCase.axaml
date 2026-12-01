@@ -362,7 +362,16 @@
 
                                 <atom:Drawer IsOpen="{Binding $parent[Panel].((Panel)Children[0]).((atom:ToggleSwitch)Children[1]).IsChecked}"
                                              Title="{gallery:DrawerShowCaseLangResource P2TitleBasicDrawer}"
-                                             Placement="{Binding CustomPlacement}">
+                                             Placement="{Binding CustomPlacement}"
+                                             Classes="drag-close-example"
+                                             IsDragToCloseEnabled="True">
+                                    <atom:Drawer.Styles>
+                                        <Style Selector="atom|Drawer.drag-close-example">
+                                            <atom:DrawerDragHandleStyle x:SetterTargetType="Border">
+                                                <Setter Property="Background" Value="#1677FF" />
+                                            </atom:DrawerDragHandleStyle>
+                                        </Style>
+                                    </atom:Drawer.Styles>
                                     <StackPanel Orientation="Vertical" Spacing="5">
                                         <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />
                                         <atom:TextBlock Text="{gallery:DrawerShowCaseLangResource P2TextSomeContents}" />

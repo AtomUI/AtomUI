@@ -50,6 +50,13 @@
         <Setter Property="Background"
                 Value="{atom:DrawerTokenResource ColorBgMask}" />
 
+        <Style Selector="^ /template/ Border#PART_Surface">
+            <Setter Property="RenderTransform" Value="{TemplateBinding DragTransform}" />
+        </Style>
+        <Style Selector="^[IsDragToCloseEnabled=True][Placement=Bottom] /template/ atom|DrawerInfoContainer#PART_InfoContainer">
+            <Setter Property="IsDragHandleVisible" Value="True" />
+        </Style>
+
         <Style Selector="^[Placement=Left] /template/ Border#PART_Surface">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Width" Value="{TemplateBinding DialogSize}" />

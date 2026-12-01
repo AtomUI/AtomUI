@@ -94,6 +94,8 @@ Gallery 的 `ClipboardOtpLineEdit` 已通过受保护的 `InsertText` 接通此�
 
 暂缓普通 Drawer 拖动开发与验收。后续恢复时先确定显式启用方式、拖动区域、关闭与回弹条件以及指针捕获丢失处理。100 DIP 用于重放历史轨迹。届时验证面板跟手、回弹与关闭两条分支、指针捕获释放，同时保留滚轮到第 18 项、关闭后焦点归还和底层首击生效。
 
+已整理 [底部 Drawer 拖动关闭需求说明与 HTML 原型](../specs/2026-12-01-bottom-drawer-drag-requirements.md)，供启用方式、手势边界和验收评审。
+
 历史 `modal-stable.trx` 中的基线检查通过表示观察到了无位移。多停靠点 Sheet 串联由 Hero X03 跟踪。证据见 `.artifacts/evidence/p09/inspection.txt` 和 `modal-stable.trx`。源码入口见 [Drawer](../../../src/AtomUI.Desktop.Controls/Drawer/Drawer.cs)。
 
 ### 危险确认的 Tab 焦点
@@ -149,3 +151,27 @@ python3 scripts/verification/test.py run --scope iterate \
 ```
 
 清理后的定向验证结果为 `iteration-passed`，总耗时 161.739 秒。Shadcn 85 项、生成器 473 项、Gallery 2 项，共 560 项通过。`git diff --check` 通过。
+
+## 底部 Drawer 拖动关闭
+
+当前控件契约及动效交接见 [Drawer 设计](../../controls/desktop/feedback/drawer/overview.md#底部手柄关闭) 与 [实现原理](../../controls/desktop/feedback/drawer/implementation.md#底部拖动关闭)。
+
+原 Hero 对话框与抽屉场景在 macOS 原生 AtomUI `NSWindow` 上重放，客户区为 780 × 600 DIP，缩放 2×。输入进入真实窗口的 Avalonia 路由。发布版 6.3.1 和当前源码默认实例均以实际命中的标题文字重放 100 DIP，面板仍在 Y=280 DIP，且保持开启。同一实例先从右侧验证滚轮到达第 18 项并应用，再从底部复用已应用选项。候选宿主使用原 Hero 页面与 Hero 主题、英文资源及运行时注册，候选桌面控件程序集来自当前源码 Debug/net10.0 构建。
+
+| 验收 | 原生观测 |
+| --- | --- |
+| 采样有效性 | `screencapture` 按 NSWindow 编号取得 1560 × 1200 PNG。同一状态 A/A 像素差异为零，1 DIP 扰动可检出，恢复后像素差异回到零。人工核看浅色打开、跟手、回弹及深色跟手帧。 |
+| 跟手、回弹 | 打开高度 320 DIP，阈值 96 DIP。42 DIP 短拖使浅色面板上缘从像素行 562 到 646，回弹后回到 562。手柄命中、遮罩命中、滚动偏移 372 DIP、草稿、已开启状态和页脚焦点均满足断言。 |
+| 阈值、关闭 | 越阈后松手回到阈值以下会回弹。96 DIP 松手时首个退场位置为 96 DIP，面板当时仍挂层。完成后一次 `Closed`，捕获已释放，移除 Hero 的焦点回调后框架仍归还触发按钮焦点，底层首击生效。重开显示已应用的第 18 项。 |
+| 中断及减少动效 | 钉住、捕获丢失、注入的触控取消均回弹。验证减少动效即时回弹及关闭。深色场景下程序关闭接管 100 DIP 位移，迟到的指针释放不重复关闭。触控证据来自框架输入路由，实体触屏待实机确认。 |
+| Gallery | 自定义位置示例的底部实例启用拖动。页面检查核对生成的 `DrawerDragHandleStyle`、`Background=#1677FF` 和无事件回退。 |
+
+候选原生驱动通过 80 条断言，拍摄 11 帧。成员布局检查与基线均为 15 项存量诊断。临时驱动、截图及专用输出已清理。
+
+清理后对 Drawer 和 Drawer Gallery 示例执行定向验证，构建通过，Shadcn 38 项、生成器 393 项、Gallery 42 项通过。模块选择器同时选入标记为 `Explicit=true` 的 `Measure_Design_Language_Scenarios`，因该专项测量未运行而返回证据不完整。对同一 Gallery 选择做 `--no-build --no-restore` 复核，正常测试 42/42 通过，明确识别出跳过的是该专项测量。变更范围的 `git diff --check` 通过。
+
+### 2026-12-02 独立 Demo 脚本复验
+
+在仓库外构建独立 Demo，以 `ProjectReference` 引用当前工作区桌面控件源码。临时用同一套 Core 和生成器重建 Hero 主题包，解决旧包的启动清单格式不匹配。Demo 复用原 Hero 筛选页面，在 macOS `NSWindow` 的 780 × 600 DIP、2× 缩放下运行。运行程序集与源码构建输出 SHA-256 一致，值为 `287FC66AEACA49C3E86D7D123B2729E1DCE123868F5E3C8C2047FF8FC4514735`。
+
+脚本退出码 0，84 条断言通过，按窗口编号取得 13 帧原生截图。同状态 A/A 像素差为零，1 DIP 扰动可检出，恢复后差异为零。默认关闭功能时下拖标题 100 DIP，面板位移为零。开启后浅色 42 DIP 短拖使握把平移 84 像素，回弹回到第 584 行，滚动、焦点与草稿保留。松手阈值与首个退场呈现位置均为 96 DIP，关闭一次后归还触发焦点并验证底层首击。深色下拖 100 DIP，握把平移 200 像素，重开保留已应用选项。钉住和注入触控取消均回弹。已核看浅色跟手、回弹和深色跟手帧，临时 Demo、重建产物和截图已清理。

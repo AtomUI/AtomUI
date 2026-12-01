@@ -158,7 +158,8 @@ public partial class SearchableTabOverflowPopup : UserControl
         {
             foreach (var item in context.Items)
             {
-                var header = Convert.ToString(item.Header, CultureInfo.CurrentCulture) ?? string.Empty;
+                var label = item.Header is ITabItemData tab ? tab.Header : item.Header;
+                var header = Convert.ToString(label, CultureInfo.CurrentCulture) ?? string.Empty;
                 if (string.IsNullOrEmpty(query) ||
                     header.Contains(query, StringComparison.OrdinalIgnoreCase))
                 {

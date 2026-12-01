@@ -43,7 +43,7 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>You can group the data based on conditions.</source>
+        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
       </segment>
     </unit>
     <unit id="GroupTitle">

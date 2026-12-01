@@ -1,6 +1,6 @@
+using Avalonia;
 using Avalonia.Data;
 using Avalonia.VisualTree;
-using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -49,10 +49,10 @@ public partial class Statistic : AbstractStatistic
             o => o.EffectiveValue,
             (o, v) => o.EffectiveValue = v);
     
+    internal static readonly DirectProperty<Statistic, bool> IsGeneratedNumericValueProperty =
+        AvaloniaProperty.RegisterDirect<Statistic, bool>(nameof(IsGeneratedNumericValue), o => o.IsGeneratedNumericValue);
+
     private string? _effectiveValue;
-    private object? _generatedContent;
-    private bool _isUsingGeneratedContent;
-    private bool _isInitialized;
 
     internal string? EffectiveValue
     {
@@ -60,8 +60,16 @@ public partial class Statistic : AbstractStatistic
         set => SetAndRaise(EffectiveValueProperty, ref _effectiveValue, value);
     }
 
+    private bool _isGeneratedNumericValue;
+
+    internal bool IsGeneratedNumericValue => _isGeneratedNumericValue;
+
     #endregion
 
+    private object? _generatedContent;
+    private bool _isUsingGeneratedContent;
+    private bool _effectiveValueIsNumber;
+    private bool _isInitialized;
     private IDisposable? _countUpTypographyBinding;
 
     static Statistic()
@@ -103,13 +111,14 @@ public partial class Statistic : AbstractStatistic
     private void GenerateEffectiveValue()
     {
         string? effectiveValue = null;
+        _effectiveValueIsNumber = false;
         if (Formatter != null)
         {
             effectiveValue = Formatter(this, Value);
         }
         else if (Value != null)
         {
-            effectiveValue = StatisticUtils.FormatNumber(Value, GroupSeparator, DecimalSeparator, Precision);
+            effectiveValue = StatisticUtils.FormatNumber(Value, GroupSeparator, DecimalSeparator, Precision, out _effectiveValueIsNumber);
         }
 
         SetCurrentValue(EffectiveValueProperty, effectiveValue);
@@ -123,6 +132,7 @@ public partial class Statistic : AbstractStatistic
     {
         _generatedContent         = content;
         _isUsingGeneratedContent = true;
+        SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, _effectiveValueIsNumber);
         SetCurrentValue(ContentProperty, content);
     }
     
@@ -178,6 +188,7 @@ public partial class Statistic : AbstractStatistic
         if (!ReferenceEquals(e.NewValue, _generatedContent))
         {
             _isUsingGeneratedContent = false;
+            SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, false);
         }
     }
 }

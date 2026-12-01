@@ -51,8 +51,8 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>You can group the data based on conditions.</source>
-        <target state="translated">可以根据条件对数据分组。</target>
+        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
+        <target state="translated">按键值对数据分组。操作组标题即可展开或收起该组。</target>
       </segment>
     </unit>
     <unit id="GroupTitle">

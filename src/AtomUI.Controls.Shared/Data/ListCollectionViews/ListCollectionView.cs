@@ -316,6 +316,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                 }
 
                 // send a notification that our collection has been updated
+                RebuildEntryProjection();
                 HandleCollectionChanged(
                     new NotifyCollectionChangedEventArgs(
                         NotifyCollectionChangedAction.Reset));
@@ -372,7 +373,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     /// <summary>
     /// Gets the total number of items in the view before paging is applied.
     /// </summary>
-    public int TotalItemCount => IsGrouping ? Count : InternalList.Count;
+    public int TotalItemCount => ItemCount;
     
     #endregion
 
@@ -732,7 +733,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         SetFlag(CollectionViewFlags.IsDataSorted, isDataSorted);
         SetFlag(CollectionViewFlags.IsDataInGroupOrder, isDataInGroupOrder);
 
-        _temporaryGroup                            =  new ListCollectionViewGroupRoot(this, isDataInGroupOrder);
+        _temporaryGroup                            =  new ListCollectionViewGroupRoot(this, isDataInGroupOrder, includeHeaders: false);
         _group                                     =  new ListCollectionViewGroupRoot(this, false);
         _group.GroupDescriptionChanged             += HandleGroupDescriptionChanged;
         _group.GroupDescriptions.CollectionChanged += HandleGroupByChanged;
@@ -1791,6 +1792,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             PrepareGroupsForCurrentPage();
         }
 
+        RebuildEntryProjection();
         IsPageChanging = false;
         NotifyPropertyChanged(nameof(PageIndex));
         RaisePageChanged();
@@ -2276,7 +2278,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     private void PrepareTemporaryGroups()
     {
         Debug.Assert(_group != null);
-        _temporaryGroup = new ListCollectionViewGroupRoot(this, CheckFlag(CollectionViewFlags.IsDataInGroupOrder));
+        _temporaryGroup = new ListCollectionViewGroupRoot(this, CheckFlag(CollectionViewFlags.IsDataInGroupOrder), includeHeaders: false);
 
         foreach (var gd in _group.GroupDescriptions)
         {

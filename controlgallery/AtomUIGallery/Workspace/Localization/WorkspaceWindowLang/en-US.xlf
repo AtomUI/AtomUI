@@ -219,5 +219,25 @@
         <target state="translated">Rhea</target>
       </segment>
     </unit>
+    <unit id="MenuItemLayoutDirection">
+      <segment>
+        <source>Layout direction</source>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionFollowLanguage">
+      <segment>
+        <source>Follow language</source>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionLeftToRight">
+      <segment>
+        <source>Left to right (LTR)</source>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionRightToLeft">
+      <segment>
+        <source>Right to left (RTL)</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

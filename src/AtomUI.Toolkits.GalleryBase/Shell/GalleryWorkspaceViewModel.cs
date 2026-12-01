@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Reactive;
 using AtomUI.Localization;
@@ -30,6 +31,7 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
 {
     private readonly IThemeManager? _themeManager;
     private readonly ILanguageManager? _languageManager;
+    private readonly FlowDirectionSettings? _flowDirectionSettings;
     private readonly IGallerySystemAppearanceSource _systemAppearanceSource;
     private readonly EventHandler<ThemeChangedEventArgs>? _themeChangedHandler;
     private readonly EventHandler<ThemeCatalogChangedEventArgs>? _themeCatalogChangedHandler;
@@ -269,6 +271,36 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
     public bool IsSystemAppearanceMode => AppearanceMode == ThemePreference.System;
 
     /// <summary>
+    /// Gets or sets the application's layout direction preference for the workspace and its windows.
+    /// </summary>
+    public FlowDirectionMode LayoutDirectionMode
+    {
+        get => _flowDirectionSettings?.Mode ?? FlowDirectionMode.FollowLanguage;
+        set
+        {
+            if (_flowDirectionSettings is not null)
+            {
+                _flowDirectionSettings.Mode = value;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets whether layout direction follows the current application language.
+    /// </summary>
+    public bool IsLayoutDirectionFollowingLanguage => LayoutDirectionMode == FlowDirectionMode.FollowLanguage;
+
+    /// <summary>
+    /// Gets whether the layout direction is fixed left-to-right.
+    /// </summary>
+    public bool IsLayoutDirectionLeftToRight => LayoutDirectionMode == FlowDirectionMode.LeftToRight;
+
+    /// <summary>
+    /// Gets whether the layout direction is fixed right-to-left.
+    /// </summary>
+    public bool IsLayoutDirectionRightToLeft => LayoutDirectionMode == FlowDirectionMode.RightToLeft;
+
+    /// <summary>
     /// Gets whether the current language is Simplified Chinese (<c>LanguageTags.ZhCN</c>).
     /// The value is updated when the language manager reports a language change.
     /// </summary>
@@ -340,6 +372,12 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
         _languageManager = languageManager ?? (Application.Current is { } application
             ? global::AtomUI.ApplicationExtensions.GetLanguageManager(application)
             : null);
+        if (_themeManager is not null && Application.Current is { } currentApplication)
+        {
+            _flowDirectionSettings = currentApplication.GetFlowDirectionSettings();
+            _flowDirectionSettings.PropertyChanged += HandleFlowDirectionSettingsChanged;
+        }
+
         AvailableThemes = CaptureThemes(_themeManager?.Themes);
         SyncThemeState(_themeManager?.CurrentTheme, null);
         SyncLanguageState(_languageManager?.Current);
@@ -403,7 +441,23 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
             _themeManager.ThemeCatalogChanged -= _themeCatalogChangedHandler;
         }
 
+        if (_flowDirectionSettings is not null)
+        {
+            _flowDirectionSettings.PropertyChanged -= HandleFlowDirectionSettingsChanged;
+        }
+
         Navigation.Dispose();
+    }
+
+    private void HandleFlowDirectionSettingsChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(FlowDirectionSettings.Mode))
+        {
+            this.RaisePropertyChanged(nameof(LayoutDirectionMode));
+            this.RaisePropertyChanged(nameof(IsLayoutDirectionFollowingLanguage));
+            this.RaisePropertyChanged(nameof(IsLayoutDirectionLeftToRight));
+            this.RaisePropertyChanged(nameof(IsLayoutDirectionRightToLeft));
+        }
     }
 
     private async Task SetDarkModeAsync(bool isDark)

@@ -18,9 +18,24 @@ public static class ApplicationExtensions
     /// </exception>
     public static IAtomUI GetAtomUI(this Application application)
     {
-        ArgumentNullException.ThrowIfNull(application);
-        return ApplicationScopeRegistry.Get(application) ??
-            throw new InvalidOperationException("AtomUI is not initialized for this application.");
+        return GetRequiredScope(application);
+    }
+
+    /// <summary>
+    /// Gets the window flow direction settings owned by this application.
+    /// </summary>
+    /// <param name="application">
+    /// The initialized AtomUI application.
+    /// </param>
+    /// <returns>
+    /// The same settings instance for this application's lifetime.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">
+    /// AtomUI has not been initialized for this application.
+    /// </exception>
+    public static FlowDirectionSettings GetFlowDirectionSettings(this Application application)
+    {
+        return GetRequiredScope(application).FlowDirectionSettings;
     }
 
     /// <summary>
@@ -68,5 +83,12 @@ public static class ApplicationExtensions
         ArgumentNullException.ThrowIfNull(application);
         return ApplicationScopeRegistry.Get(application)?.Startup ??
             throw new InvalidOperationException("AtomUI startup is unavailable. Call UseAtomUI before GetStartup.");
+    }
+
+    private static ApplicationScope GetRequiredScope(Application application)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+        return ApplicationScopeRegistry.Get(application) ??
+            throw new InvalidOperationException("AtomUI is not initialized for this application.");
     }
 }

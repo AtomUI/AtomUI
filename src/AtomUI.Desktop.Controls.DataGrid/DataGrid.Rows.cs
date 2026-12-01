@@ -7,6 +7,7 @@ using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Controls;
 using Avalonia.Data;
 
@@ -130,11 +131,20 @@ public partial class DataGrid
 
     internal int FirstVisibleSlot => (SlotCount > 0) ? GetNextVisibleSlot(-1) : -1;
 
+    // The layout runs in item order and the resulting visuals are mirrored by RTL.
+    internal int LeftFrozenColumnCountInLayout => FlowDirection == FlowDirection.RightToLeft
+        ? RightFrozenColumnCount
+        : LeftFrozenColumnCount;
+
+    internal int RightFrozenColumnCountInLayout => FlowDirection == FlowDirection.RightToLeft
+        ? LeftFrozenColumnCount
+        : RightFrozenColumnCount;
+
     internal int LeftFrozenColumnCountWithFiller
     {
         get
         {
-            int count = LeftFrozenColumnCount;
+            int count = LeftFrozenColumnCountInLayout;
             if (ColumnsInternal.RowGroupSpacerColumn != null && 
                 ColumnsInternal.RowGroupSpacerColumn.IsRepresented && 
                 (IsRowGroupHeadersFrozen || count > 0))
@@ -148,7 +158,7 @@ public partial class DataGrid
         }
     }
 
-    internal int FrozenColumnCountWithFiller => LeftFrozenColumnCountWithFiller + RightFrozenColumnCount;
+    internal int FrozenColumnCountWithFiller => LeftFrozenColumnCountWithFiller + RightFrozenColumnCountInLayout;
 
     internal int LastVisibleSlot => SlotCount > 0 ? GetPreviousVisibleSlot(SlotCount) : -1;
 

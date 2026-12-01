@@ -4,6 +4,8 @@ using AtomUI.Toolkits.GalleryBase.SourceCode;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
 
@@ -25,6 +27,7 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     private readonly ContentPresenter _contentPresenter;
     private readonly Drawer _drawer;
     private GalleryShowCaseCodeDrawerContent? _drawerContent;
+    private InputElement? _previousFocus;
 
     /// <summary>
     /// Creates the host. The drawer it owns opens on the right side of the page content.
@@ -87,6 +90,7 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _previousFocus = null;
         _drawer.IsOpen = false;
         ClearDrawerContent();
         _drawer.OpenOn = null;
@@ -114,6 +118,11 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
             return;
         }
 
+        if (!_drawer.IsOpen)
+        {
+            _previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
+        }
+
         var title = e.Title;
         if (_configuration.SourceCodeDisplay.SnippetProvider.TryGetSnippetGroup(e.Key, out var group))
         {
@@ -133,6 +142,13 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     private void HandleDrawerClosed(object? sender, EventArgs e)
     {
         ClearDrawerContent();
+
+        var previousFocus = _previousFocus;
+        _previousFocus = null;
+        if (previousFocus?.IsAttachedToVisualTree() == true)
+        {
+            previousFocus.Focus();
+        }
     }
 
     private void SetDrawerContent(GalleryShowCaseCodeDrawerContent content)

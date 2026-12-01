@@ -17,6 +17,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -680,6 +681,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     private IDisposable? _modalSubscription;
 
+    private InputElement? _previousFocus;
     private bool _dialogOpening;
 
     private bool _dialogClosing;
@@ -969,6 +971,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         var placementTarget = this;
         Debug.Assert(placementTarget != null);
         var topLevel = TopLevel.GetTopLevel(placementTarget);
+        _previousFocus = topLevel?.FocusManager?.GetFocusedElement() as InputElement ?? this;
         if (!RuntimePlatform.Features.SupportsNativeWindow)
         {
             OpenOverlayDialog(placementTarget, topLevel);
@@ -984,6 +987,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         CompositeDisposable relayBindingDisposables = new CompositeDisposable();
 
         var previewDialog = new ImagePreviewerDialog(topLevel, this);
+        relayBindingDisposables.Add(previewDialog.Bind(FlowDirectionProperty, this.GetObservable(FlowDirectionProperty)));
         RelayDialogHostBindings(relayBindingDisposables, previewDialog);
 
         Debug.Assert(previewDialog != null);
@@ -1023,6 +1027,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
                 {
                     dialogAwareDataContext.NotifyClosed();
                 }
+                RestoreOwnerFocus();
                 DialogClosed?.Invoke(this, EventArgs.Empty);
                 RaiseCrossRootsChanged();
             });
@@ -1569,6 +1574,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
                     {
                         dialogAwareDataContext.NotifyClosed();
                     }
+                    RestoreOwnerFocus();
                     DialogClosed?.Invoke(this, EventArgs.Empty);
                     RaiseCrossRootsChanged();
                 });
@@ -1666,8 +1672,19 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
         }
     }
 
+    private void RestoreOwnerFocus()
+    {
+        var previousFocus = _previousFocus;
+        _previousFocus = null;
+        if (this.IsAttachedToVisualTree() && previousFocus?.IsAttachedToVisualTree() == true)
+        {
+            previousFocus.Focus();
+        }
+    }
+
     private void TargetDetached(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        _previousFocus = null;
         CloseDialog();
     }
 
@@ -1680,6 +1697,7 @@ public abstract class AbstractImagePreviewer : TemplatedControl,
 
     private void ParentClosed(object? sender, EventArgs e)
     {
+        _previousFocus = null;
         CloseDialog();
     }
 

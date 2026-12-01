@@ -10,7 +10,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -110,6 +109,12 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     /// </summary>
     public static readonly StyledProperty<bool> IsGroupEnabledProperty =
         AvaloniaProperty.Register<ListView, bool>(nameof(IsGroupEnabled), false);
+
+    /// <summary>
+    /// Identifies the <see cref="IsGroupExpansionEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsGroupExpansionEnabledProperty =
+        AvaloniaProperty.Register<ListView, bool>(nameof(IsGroupExpansionEnabled));
     
     /// <summary>
     /// Identifies the <see cref="GroupPropertySelector" /> property.
@@ -363,6 +368,16 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         get => GetValue(IsGroupEnabledProperty);
         set => SetValue(IsGroupEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Allows users to expand and collapse generated group headers when grouping is enabled. Groups start expanded.
+    /// The default is <see langword="false" />.
+    /// </summary>
+    public bool IsGroupExpansionEnabled
+    {
+        get => GetValue(IsGroupExpansionEnabledProperty);
+        set => SetValue(IsGroupExpansionEnabledProperty, value);
     }
     
     /// <summary>
@@ -699,7 +714,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         if (!_areHandlersSuspended)
         {
-            var                  oldCollectionView = change.OldValue as ListCollectionView;
+            var                  oldCollectionView = _collectionView;
             var                  newItemsSource    = (IEnumerable?)change.NewValue;
             IListCollectionView? newCollectionView = null;
             bool                 ownsNew           = false;
@@ -717,15 +732,20 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
             }
             if (oldCollectionView != null)
             {
+                if (ReferenceEquals(oldCollectionView, newCollectionView))
+                {
+                    ConfigureGroupPresentation();
+                    return;
+                }
                 oldCollectionView.PropertyChanged   -= HandleCollectionPropertyChanged;
                 oldCollectionView.CollectionChanged -= HandleCollectionViewChanged;
                 oldCollectionView.PageChanging      -= HandlePageChanging;
                 oldCollectionView.PageChanged       -= HandlePageChanged;
                 ClearDefaultFilterCallback(oldCollectionView);
                 // Dispose only if we created this view (not user-provided)
-                if (_ownsCollectionView)
+                if (_ownsCollectionView && oldCollectionView is ListCollectionView ownedView)
                 {
-                    oldCollectionView.Dispose();
+                    ownedView.Dispose();
                 }
             }
             if (newCollectionView != null)
@@ -744,24 +764,25 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
 
             _collectionView     = newCollectionView;
             _ownsCollectionView = ownsNew;
-            SetValueNoCallback(ItemsSourceProperty, newCollectionView);
+            ClearGroupPresentation();
+            SetPresentationItemsSource(newCollectionView);
             ConfigureFilterDescription();
             ConfigureSortDescriptions();
             ConfigureGroupInfo();
             ReConfigurePagination();
+            ConfigureGroupPresentation();
             AttachSelectionView();
             InvalidateMeasure();
             UpdatePseudoClasses();
         }
     }
     
-    private void SetValueNoCallback<T>(AvaloniaProperty<T> property, T value,
-                                       BindingPriority priority = BindingPriority.LocalValue)
+    private void SetPresentationItemsSource(IEnumerable? source)
     {
         _areHandlersSuspended = true;
         try
         {
-            SetValue(property, value, priority);
+            SetCurrentValue(ItemsSourceProperty, source);
         }
         finally
         {
@@ -773,6 +794,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         if (sender is IListCollectionView view)
         {
+            RefreshGroupPresentation();
             IsEmptyDataSource = view.IsEmpty;
             TotalItemCount    = view.TotalItemCount;
             SyncPaginationState();
@@ -781,7 +803,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     private void ConfigureGroupInfo()
     {
-        if (ItemsSource is IListCollectionView collectionView)
+        if (_collectionView is { } collectionView)
         {
             if (IsGroupEnabled)
             {
@@ -892,11 +914,17 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
                 {
                     ConfigureGroupInfo();
                 }
+                ConfigureGroupPresentation();
                 AttachSelectionView();
             }
         }
+        else if (change.Property == IsGroupExpansionEnabledProperty)
+        {
+            ConfigureGroupPresentation();
+        }
         else if (change.Property == GroupPropertySelectorProperty)
         {
+            _collapsedGroupKeys?.Clear();
             ReConfigureGroupInfo();
         }
 
@@ -1036,6 +1064,10 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         if (container is ListViewItem listItem)
         {
             listItem.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
+            if (listItem is GroupHeaderItem header)
+            {
+                PrepareGroupHeader(header, item as GroupListItemData);
+            }
             if (item is IGroupListItemData groupListItemData)
             {
                 listItem.IsGroupItem = groupListItemData.IsGroupItem;
@@ -1246,9 +1278,8 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     }
     
     // Keyboard model: the item containers are the focus targets and the list is one Tab stop, the same model as
-    // ListBox. Directional keys move focus to the next navigable item (enabled, visible, focusable; group headers
-    // are not focusable); the selection follows only in single selection mode. Select's popup candidate list keeps
-    // focus in the Select and uses its own forwarded keys.
+    // ListBox. Directional keys focus eligible rows, including expandable group headers. Selection follows only
+    // data rows in single selection mode. Select's popup candidate list keeps focus in the Select and uses its own keys.
     /// <summary>
     /// Handles the directional, select-all and commit keys of the keyboard model. A directional key, a
     /// matched select-all hotkey and a handled commit key do not reach the base member; every other key does.
@@ -1383,13 +1414,10 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         if (_collectionView != null)
         {
-            _collectionView.GroupDescriptions.Clear();
-            if (IsGroupEnabled)
+            using (_collectionView.DeferRefresh())
             {
-                if (GroupPropertySelector != null)
-                {
-                    _collectionView.GroupDescriptions.Add(new ListGroupDescription(GroupPropertySelector));
-                }
+                _collectionView.GroupDescriptions.Clear();
+                ConfigureGroupInfo();
             }
         }
     }

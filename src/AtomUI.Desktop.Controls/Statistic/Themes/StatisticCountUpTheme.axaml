@@ -6,7 +6,7 @@
     <ControlTheme x:Key="{x:Type atom:StatisticCountUp}" TargetType="atom:StatisticCountUp">
         <Setter Property="Template">
             <ControlTemplate>
-                <TextBlock Text="{TemplateBinding FormattedValue}"/>
+                <TextBlock Text="{TemplateBinding FormattedValue}" FlowDirection="LeftToRight" />
             </ControlTemplate>
         </Setter>
         

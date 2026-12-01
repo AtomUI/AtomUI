@@ -139,7 +139,7 @@ internal class MasonryPanel : Panel
     // same easing as the default motion of DrawerContainer. Used for the appear fade of new items.
     private static readonly CubicEaseOut MotionEasing = new();
 
-    private readonly Dictionary<Control, Rect> _lastVisualRects = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Control, Rect> _lastArrangedRects = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Control, ItemMotionState> _itemMotions = new(ReferenceEqualityComparer.Instance);
     private Masonry? _motionOwner;
     // The viewport reported by the last EffectiveViewportChanged, in panel coordinates.
@@ -212,10 +212,10 @@ internal class MasonryPanel : Panel
 
     private void CollectRemovedChild(Control child, ref List<MasonryRemovedItem>? removed)
     {
-        if (_lastVisualRects.TryGetValue(child, out var rect))
+        if (_lastArrangedRects.TryGetValue(child, out var rect))
         {
             (removed ??= new List<MasonryRemovedItem>()).Add(new MasonryRemovedItem(child, rect));
-            _lastVisualRects.Remove(child);
+            _lastArrangedRects.Remove(child);
         }
     }
 
@@ -265,11 +265,6 @@ internal class MasonryPanel : Panel
         {
             ClearStableAssignments();
         }
-        if (change.Property == FlowDirectionProperty)
-        {
-            // Mirror direction changed: re-arrange existing children at their mirrored rects.
-            InvalidateArrange();
-        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -280,7 +275,7 @@ internal class MasonryPanel : Panel
             state.Cancellation.Cancel();
         }
         _itemMotions.Clear();
-        _lastVisualRects.Clear();
+        _lastArrangedRects.Clear();
         EffectiveViewportChanged -= HandleEffectiveViewportChanged;
         _motionViewport = null;
         _motionOwner = null;
@@ -351,24 +346,17 @@ internal class MasonryPanel : Panel
         _measuredLayout = null;
         PublishLayout(layout);
 
-        // RTL mirrors the column order (antd `-rtl` + `insetInlineStart` equivalent). The
-        // published rects stay in logical (LTR) space; only the arranged visual rect is mirrored.
-        var isRtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
+        // Arrangement and the effective viewport use panel coordinates. Avalonia mirrors the resulting visuals.
         for (var i = 0; i < Children.Count; i++)
         {
-            var visualRect = MirrorForRtl(_arrangeRects[i], finalSize.Width, isRtl);
-            ApplyItemMotion(Children[i], visualRect);
-            Children[i].Arrange(visualRect);
+            var rect = _arrangeRects[i];
+            ApplyItemMotion(Children[i], rect);
+            Children[i].Arrange(rect);
         }
 
         CommitStableAssignments(layout);
         MaybeNotifyLayoutChanged();
         return finalSize;
-    }
-
-    private static Rect MirrorForRtl(Rect rect, double width, bool isRtl)
-    {
-        return isRtl ? rect.WithX(width - rect.Right) : rect;
     }
 
     // When an item animates depends on Arrange-time state (whether this is its first arrange and whether it is
@@ -378,16 +366,16 @@ internal class MasonryPanel : Panel
     // item animation: existing items go straight to their new positions. Drag-resizing and images that load one
     // after another re-layout continuously, and a per-item position animation would keep every item behind its
     // layout position and occupy the UI thread.
-    private void ApplyItemMotion(Control child, Rect visualRect)
+    private void ApplyItemMotion(Control child, Rect arrangedRect)
     {
         if (_motionOwner is null)
         {
             return;
         }
 
-        var isFirstArrange = !_lastVisualRects.ContainsKey(child);
-        _lastVisualRects[child] = visualRect;
-        if (isFirstArrange && IsInMotionRange(visualRect))
+        var isFirstArrange = !_lastArrangedRects.ContainsKey(child);
+        _lastArrangedRects[child] = arrangedRect;
+        if (isFirstArrange && IsInMotionRange(arrangedRect))
         {
             // First arrange: appear fade-in only (antd motionAppear).
             StartAppearMotion(child);
@@ -406,7 +394,7 @@ internal class MasonryPanel : Panel
         // far from it ends at once and the item is shown.
         foreach (var (child, state) in _itemMotions.ToArray())
         {
-            if (_lastVisualRects.TryGetValue(child, out var rect) && !IsInMotionRange(rect))
+            if (_lastArrangedRects.TryGetValue(child, out var rect) && !IsInMotionRange(rect))
             {
                 state.Cancellation.Cancel();
             }
@@ -418,7 +406,7 @@ internal class MasonryPanel : Panel
     /// one viewport width on each side and one viewport height above and below. An unknown or non-finite viewport
     /// counts as visible; an empty viewport means the panel is not visible, so nothing is in range.
     /// </summary>
-    private bool IsInMotionRange(Rect visualRect)
+    private bool IsInMotionRange(Rect arrangedRect)
     {
         if (_motionViewport is not { } viewport ||
             !double.IsFinite(viewport.X) || !double.IsFinite(viewport.Y) ||
@@ -430,7 +418,7 @@ internal class MasonryPanel : Panel
         {
             return false;
         }
-        return viewport.Inflate(new Thickness(viewport.Width, viewport.Height)).Intersects(visualRect);
+        return viewport.Inflate(new Thickness(viewport.Width, viewport.Height)).Intersects(arrangedRect);
     }
 
     private void StartAppearMotion(Control child)

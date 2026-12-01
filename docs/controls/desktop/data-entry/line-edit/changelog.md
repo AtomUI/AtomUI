@@ -1,5 +1,9 @@
 # LineEdit Changelog
 
+## 2026-11-30
+
+- 显式 LeftAddOn 和 RightAddOn 分别保持在物理左边和右边。输入内的前后缀继续随阅读方向排列。
+
 ## 2026-11-22
 
 - Token：输入框外框形态不再经 `AppearanceSettings` 传入，改为公开 Own Token `LineEditToken.TransparentOutlineBorder` / `BottomOutlineBorder`、`TextAreaToken.TransparentOutlineBorder` / `BottomOutlineBorder`（默认 `false`，见

@@ -3,16 +3,19 @@ using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using System.Text.RegularExpressions;
+using System.Windows.Input;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -500,6 +503,8 @@ public partial class Upload : ContentControl,
 
     #endregion
 
+    internal ICommand RetryCommand => _retryCommand;
+
     private static readonly Regex ImageExtensionRegex =
         new(@"\.(webp|svg|png|gif|jpg|jpeg|jfif|bmp|dpg|ico|heic|heif)$",
             RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -512,9 +517,12 @@ public partial class Upload : ContentControl,
     private readonly Dictionary<Guid, UploadFileInfo> _acceptedFileInfos = new();
     private readonly UploadQueue _uploadQueue;
     private readonly UploadInputPipeline _inputPipeline;
+    private readonly UploadRetryCommand _retryCommand;
     private IList<UploadFileItem> _effectiveFiles = null!;
     private INotifyCollectionChanged? _attachedFileCollection;
     private EventHandler? _formValueChanged;
+    private ContentPresenter? _triggerPresenter;
+    private int _fileCleanupCount;
 
     internal static void RegisterTaskRemoveRequestEvent(RoutedEvent<TaskRemoveRequestEventArgs> requestEvent)
     {
@@ -527,6 +535,7 @@ public partial class Upload : ContentControl,
         _effectiveFiles = _ownedFiles;
         _uploadQueue = new UploadQueue(this, UploadTransport, MaxConcurrentTasks);
         _inputPipeline = new UploadInputPipeline(this);
+        _retryCommand = new UploadRetryCommand(this);
         SyncAppendContentItem();
         AttachFileCollection(EffectiveFiles);
         SyncEffectivePictureItems();
@@ -598,43 +607,7 @@ public partial class Upload : ContentControl,
     public async Task ResetAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var cleanupExceptions = new List<Exception>();
-        try
-        {
-            await _inputPipeline.CancelAllAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
-
-        try
-        {
-            await _uploadQueue.CancelAllAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
-
-        try
-        {
-            await InvokeOnUiThreadAsync(ClearEffectiveFilesAfterQueueCancellation).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
-
-        ThrowCleanupExceptions(cleanupExceptions);
+        await RunFileCleanupAsync(() => ResetFilesAsync(cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -657,6 +630,23 @@ public partial class Upload : ContentControl,
         StartObservedLifecycleOperation(RemoveFileAsync(args.TaskId));
     }
 
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        var presenter = e.NameScope.Find<ContentPresenter>("PART_TriggerContent");
+        if (_triggerPresenter is { Child: { } child } previous &&
+            !ReferenceEquals(previous, presenter) && ReferenceEquals(child, TriggerContent))
+        {
+            // A presenter keeps its visual child after detaching, until it updates its content.
+            previous.SetCurrentValue(ContentPresenter.ContentProperty, null);
+            previous.UpdateChild();
+        }
+
+        _triggerPresenter = presenter;
+        SyncAppendContentItem();
+    }
+
     /// <summary>
     /// Stops the work of the control when it is detached from the visual tree. After the base member ran, the
     /// pending auto-removals are canceled, and every input batch and upload is canceled and every accepted
@@ -667,7 +657,7 @@ public partial class Upload : ContentControl,
     {
         base.OnDetachedFromVisualTree(e);
         CancelAllSuccessAutoRemove();
-        var task = HandleDetachedAsync();
+        var task = RunFileCleanupAsync(HandleDetachedAsync);
         if (!task.IsCompletedSuccessfully)
         {
             _ = ObserveUploadLifecycleTaskAsync(task);
@@ -697,7 +687,7 @@ public partial class Upload : ContentControl,
         }
         else if (change.Property == UploadTransportProperty)
         {
-            StartObservedLifecycleOperation(_uploadQueue.SetTransportAsync(UploadTransport));
+            StartObservedLifecycleOperation(ApplyUploadTransportAsync());
         }
         else if (change.Property == MaxConcurrentTasksProperty)
         {
@@ -805,11 +795,11 @@ public partial class Upload : ContentControl,
 
     #endregion
 
-    internal void NotifyUploadProgress(UploadFileItem item, UploadFileInfo fileInfo, double progress)
+    internal void NotifyUploadProgress(FileUploadTask task, UploadFileItem item, UploadFileInfo fileInfo, double progress)
     {
         RunOnUiThread(() =>
         {
-            if (IsTerminalUploadStatus(item.Status))
+            if (IsTerminalUploadStatus(item.Status) || !_uploadQueue.IsCurrent(item.Id, task))
             {
                 return;
             }
@@ -837,9 +827,9 @@ public partial class Upload : ContentControl,
     {
         RunOnUiThread(() =>
         {
-            item.Status       = FileUploadStatus.Failed;
             item.ErrorMessage = result.UserFriendlyMessage;
             item.Result       = result;
+            item.Status       = FileUploadStatus.Failed;
             UploadTaskFailed?.Invoke(this, new UploadTaskFailedEventArgs(item.Id, fileInfo, result));
             UpdateTaskRunning();
         });
@@ -1009,7 +999,7 @@ public partial class Upload : ContentControl,
 
         if (AutoUpload && aboutToSchedulingEvent.Result == UploadPredicateResult.Schedule)
         {
-            _uploadQueue.Enqueue(item, file);
+            _uploadQueue.TryEnqueue(item, file);
         }
         else if (aboutToSchedulingEvent.Result == UploadPredicateResult.CancelWithInTaskList)
         {
@@ -1192,11 +1182,98 @@ public partial class Upload : ContentControl,
         }
 
         UpdateTaskRunning();
+        if (item.Status == FileUploadStatus.Failed || e.GetOldValue<FileUploadStatus>() == FileUploadStatus.Failed)
+        {
+            _retryCommand.NotifyCanExecuteChanged();
+        }
     }
 
     private UploadFileItem? FindFile(Guid id)
     {
         return EffectiveFiles.FirstOrDefault(file => file.Id == id);
+    }
+
+    private bool CanRetry(UploadFileItem item)
+    {
+        return Volatile.Read(ref _fileCleanupCount) == 0 &&
+               this.IsAttachedToVisualTree() && UploadTransport is not null && _uploadQueue.HasTransport &&
+               item.Status == FileUploadStatus.Failed && item.Result is not null &&
+               ReferenceEquals(FindFile(item.Id), item) && _acceptedFileInfos.ContainsKey(item.Id);
+    }
+
+    private void Retry(UploadFileItem item)
+    {
+        if (!CanRetry(item) || !_uploadQueue.TryEnqueue(item, _acceptedFileInfos[item.Id]))
+        {
+            return;
+        }
+
+        item.Progress     = 0;
+        item.ErrorMessage = null;
+        item.Result       = null;
+        item.Status       = FileUploadStatus.Pending;
+    }
+
+    private async Task ApplyUploadTransportAsync()
+    {
+        await _uploadQueue.SetTransportAsync(UploadTransport).ConfigureAwait(false);
+        await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
+    }
+
+    private async Task ResetFilesAsync(CancellationToken cancellationToken)
+    {
+        var cleanupExceptions = new List<Exception>();
+        try
+        {
+            await _inputPipeline.CancelAllAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            cleanupExceptions.Add(ex);
+        }
+
+        try
+        {
+            await _uploadQueue.CancelAllAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            cleanupExceptions.Add(ex);
+        }
+
+        try
+        {
+            await InvokeOnUiThreadAsync(ClearEffectiveFilesAfterQueueCancellation).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            cleanupExceptions.Add(ex);
+        }
+
+        ThrowCleanupExceptions(cleanupExceptions);
+    }
+
+    private async Task RunFileCleanupAsync(Func<Task> cleanup)
+    {
+        Interlocked.Increment(ref _fileCleanupCount);
+        try
+        {
+            await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
+            await cleanup().ConfigureAwait(false);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _fileCleanupCount);
+            await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
+        }
     }
 
     private void ClearEffectiveFilesAfterQueueCancellation()
@@ -1217,11 +1294,16 @@ public partial class Upload : ContentControl,
 
     private void SyncAppendContentItem()
     {
-        _appendContentItem.Content                    = TriggerContent;
+        var appendContent = ListType is UploadListType.PictureCard or UploadListType.PictureCircle ? TriggerContent : null;
+        _appendContentItem.Content                    = appendContent;
         _appendContentItem.ContentTemplate            = TriggerContentTemplate;
         _appendContentItem.HorizontalContentAlignment = HorizontalContentAlignment;
         _appendContentItem.VerticalContentAlignment   = VerticalContentAlignment;
-        _appendContentItem.IsVisible                  = TriggerContent is not null;
+        _appendContentItem.IsVisible                  = appendContent is not null;
+        if (appendContent is null && _appendContentItem.Child is not null)
+        {
+            _appendContentItem.UpdateChild();
+        }
     }
 
     private void SyncEffectivePictureItems()
@@ -1602,6 +1684,23 @@ public partial class Upload : ContentControl,
         {
             Dispatcher.InvokeAsync(action).GetTask().GetAwaiter().GetResult();
         }
+    }
+
+    private sealed class UploadRetryCommand(Upload owner) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged;
+
+        public bool CanExecute(object? parameter) => parameter is UploadFileItem item && owner.CanRetry(item);
+
+        public void Execute(object? parameter)
+        {
+            if (parameter is UploadFileItem item)
+            {
+                owner.Retry(item);
+            }
+        }
+
+        internal void NotifyCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private sealed class DisplayOnlyUploadFileSource : IUploadFileSource

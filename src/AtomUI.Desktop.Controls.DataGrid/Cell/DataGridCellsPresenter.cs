@@ -110,7 +110,7 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
                 continue;
             }
 
-            if (column.IsRightFrozen)
+            if (column.IsRightFrozenInLayout)
             {
                 realFrozenRightEdge -= column.ActualWidth;
                 hasRightFrozen      =  true;
@@ -123,7 +123,7 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
         {
             DataGridColumn column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!column.IsVisible || column.IsRightFrozen)
+            if (!column.IsVisible || column.IsRightFrozenInLayout)
             {
                 continue;
             }
@@ -131,7 +131,7 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
             double       cellLeftEdge;
             DataGridCell cell = OwningRow.Cells[column.Index];
             Debug.Assert(cell.OwningColumn == column);
-            if (column.IsLeftFrozen)
+            if (column.IsLeftFrozenInLayout)
             {
                 cellLeftEdge = frozenLeftEdge;
                 // This can happen before or after clipping because frozen cells aren't clipped
@@ -170,7 +170,7 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
                 double         cellLeftEdge = 0.0;
                 DataGridCell   cell         = OwningRow.Cells[column.Index];
                 Debug.Assert(cell.OwningColumn == column);
-                if (column.IsRightFrozen)
+                if (column.IsRightFrozenInLayout)
                 {
                     frozenRightEdge           -= column.ActualWidth;
                     // This can happen before or after clipping because frozen cells aren't clipped

@@ -146,7 +146,7 @@ IsRangeMode=true
 
 键盘行为：
 
-- `Left`、`Right`、`Up`、`Down` 使用 `SmallChange`。
+- `Left`、`Right`、`Up`、`Down` 使用 `SmallChange`。横向 Slider 的左右键沿屏幕方向移动手柄，RTL 和 `IsDirectionReversed` 共同决定数值增减。纵向 Slider 的上下键沿竖轴移动手柄。
 - `PageUp`、`PageDown` 使用 `LargeChange`。
 - `Home`、`End` 移动当前焦点 handle 到有效边界。
 - `IsDirectionReversed` 影响 pointer 和 keyboard 的数值方向。

@@ -119,7 +119,7 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     static AbstractRibbonBadgeAdorner()
     {
         AffectsMeasure<AbstractRibbonBadgeAdorner>(TextProperty, IsAdornerModeProperty, PlacementProperty);
-        AffectsArrange<AbstractRibbonBadgeAdorner>(OffsetProperty, PlacementProperty);
+        AffectsArrange<AbstractRibbonBadgeAdorner>(FlowDirectionProperty, OffsetProperty, PlacementProperty);
         AffectsRender<AbstractRibbonBadgeAdorner>(RibbonColorProperty, OffsetProperty, PlacementProperty, CornerRadiusProperty);
     }
 
@@ -324,13 +324,15 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
         {
             offsetY += _ribbonOffset.Y + Offset.Y;
             var targetWidth = finalSize.Width > 0 ? finalSize.Width : DesiredSize.Width;
+            // Offset.X names a physical shift, while the corner is placed in local reading coordinates.
+            var horizontalOffset = FlowDirection == FlowDirection.RightToLeft ? -Offset.X : Offset.X;
             if (Placement == RibbonBadgePlacement.End)
             {
-                offsetX = targetWidth - bodySize.Width + _ribbonOffset.X + Offset.X;
+                offsetX = targetWidth - bodySize.Width + _ribbonOffset.X + horizontalOffset;
             }
             else
             {
-                offsetX = -_ribbonOffset.X + Offset.X;
+                offsetX = -_ribbonOffset.X + horizontalOffset;
             }
         }
 

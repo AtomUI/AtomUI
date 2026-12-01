@@ -1,4 +1,5 @@
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 
 namespace AtomUI.Controls;
@@ -21,11 +22,17 @@ internal sealed class SplashPresenter : ISplashPresenter
 
     public event EventHandler? ClosedByUser;
 
-    public bool Show(IReadOnlyDictionary<object, object?> globalResources, SplashContent content)
+    public bool Show(IReadOnlyDictionary<object, object?> globalResources, SplashContent content, FlowDirectionMode directionMode)
     {
         try
         {
             var window = new SplashWindow();
+            if (directionMode != FlowDirectionMode.FollowLanguage)
+            {
+                window.FlowDirection = directionMode == FlowDirectionMode.RightToLeft
+                    ? FlowDirection.RightToLeft
+                    : FlowDirection.LeftToRight;
+            }
             _window = window;
             window.Initialize(globalResources, content);
             window.Opened += HandleOpened;

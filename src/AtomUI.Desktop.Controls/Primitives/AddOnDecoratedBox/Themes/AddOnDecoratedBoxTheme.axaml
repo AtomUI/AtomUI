@@ -102,6 +102,12 @@
             <Setter Property="KeyboardNavigation.TabIndex" Value="2147483647" />
         </Style>
     </Style>
+    <Style Selector="^[FlowDirection=RightToLeft] /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
+        <Setter Property="DockPanel.Dock" Value="Right" />
+    </Style>
+    <Style Selector="^[FlowDirection=RightToLeft] /template/ atom|PixelAlignedBorder#PART_RightAddOn">
+        <Setter Property="DockPanel.Dock" Value="Left" />
+    </Style>
     <Style Selector="^:is(atom|AddOnDecoratedBox)">
         <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

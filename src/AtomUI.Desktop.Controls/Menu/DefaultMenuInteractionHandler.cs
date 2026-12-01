@@ -5,6 +5,7 @@ using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -67,13 +68,32 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
     private long _closeIntentGeneration;
 
     /// <summary>
-    /// Lets the base handler process the key first. When the base handler marks a key that was unhandled before as
-    /// handled, the pending hover open and close are canceled, so that an earlier hover is not applied afterwards.
+    /// Maps horizontal keys to the current item's reading direction before delegating to the menu handler.
+    /// A handled key cancels pending hover operations.
     /// </summary>
     protected override void KeyDown(object? sender, KeyEventArgs e)
     {
         var wasHandled = e.Handled;
-        base.KeyDown(sender, e);
+        var origin = e.Source as Visual ?? sender as Visual;
+        if (!wasHandled && origin?.FlowDirection == FlowDirection.RightToLeft && e.Key is Key.Left or Key.Right)
+        {
+            var logicalEvent = new KeyEventArgs
+            {
+                Key = e.Key == Key.Left ? Key.Right : Key.Left,
+                KeyModifiers = e.KeyModifiers,
+                PhysicalKey = e.PhysicalKey,
+                KeySymbol = e.KeySymbol,
+                KeyDeviceType = e.KeyDeviceType,
+                RoutedEvent = e.RoutedEvent,
+                Source = e.Source
+            };
+            base.KeyDown(sender, logicalEvent);
+            e.Handled = logicalEvent.Handled;
+        }
+        else
+        {
+            base.KeyDown(sender, e);
+        }
 
         if (!wasHandled && e.Handled)
         {

@@ -304,6 +304,7 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
             TitleProperty,
             VerticalMarginInlineProperty);
         AffectsArrange<AbstractSeparator>(TitlePositionProperty,
+            FlowDirectionProperty,
             OrientationMarginProperty,
             TextPaddingInlineProperty,
             OrientationMarginPercentProperty,
@@ -508,6 +509,16 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
         return size;
     }
 
+    private SeparatorTitlePosition GetLocalTitlePosition() =>
+        FlowDirection == FlowDirection.RightToLeft
+            ? TitlePosition switch
+            {
+                SeparatorTitlePosition.Left => SeparatorTitlePosition.Right,
+                SeparatorTitlePosition.Right => SeparatorTitlePosition.Left,
+                _ => TitlePosition
+            }
+            : TitlePosition;
+
     private void ArrangeRails(Size finalSize)
     {
         if (_railStart is null || _railEnd is null)
@@ -521,9 +532,10 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
             {
                 var titleRect  = GetTitleRect(finalSize);
                 var textPadding = GetTextPaddingInline();
-                var drawStart  = TitlePosition != SeparatorTitlePosition.Left ||
+                var titlePosition = GetLocalTitlePosition();
+                var drawStart  = titlePosition != SeparatorTitlePosition.Left ||
                                  double.IsNaN(OrientationMargin);
-                var drawEnd    = TitlePosition != SeparatorTitlePosition.Right ||
+                var drawEnd    = titlePosition != SeparatorTitlePosition.Right ||
                                  double.IsNaN(OrientationMargin);
 
                 var startWidth = drawStart
@@ -588,7 +600,8 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
             }
 
             // The cap above keeps the title within three quarters of the width.
-            if (TitlePosition == SeparatorTitlePosition.Left)
+            var titlePosition = GetLocalTitlePosition();
+            if (titlePosition == SeparatorTitlePosition.Left)
             {
                 if (!double.IsNaN(OrientationMargin))
                 {
@@ -607,7 +620,7 @@ public abstract class AbstractSeparator : AvaloniaSeparator, ICustomizableSizeTy
                     titleRect = titleRect.WithWidth(Math.Max(finalSize.Width - titleRect.Left, lineMinWidth));
                 }
             }
-            else if (TitlePosition == SeparatorTitlePosition.Right)
+            else if (titlePosition == SeparatorTitlePosition.Right)
             {
                 if (!double.IsNaN(OrientationMargin))
                 {

@@ -352,9 +352,6 @@ public partial class Slider : AbstractSlider,
         }
     }
 
-    /// <inheritdoc />
-    protected override void OnKeyDown(KeyEventArgs e) => base.OnKeyDown(e);
-
     /// <summary>
     /// Applies a keyboard step with <c>SetCurrentValue</c>, so a binding stays in place. Outside range mode it adds
     /// the step to <see cref="RangeBase.Value" />. In range mode it adds the step to the handle of the thumb that
@@ -683,6 +680,24 @@ public partial class Slider : AbstractSlider,
             value);
         return index >= 0 && index < SliderTrack.Thumbs.Count ? SliderTrack.Thumbs[index] : null;
     }
+
+    #region 内部协作 API
+
+    internal override double GetArrowKeyStep(Key key)
+    {
+        var step = base.GetArrowKeyStep(key);
+        if (Orientation == Orientation.Horizontal && key is Key.Left or Key.Right)
+        {
+            return (FlowDirection == FlowDirection.RightToLeft) ^ IsDirectionReversed ? -step : step;
+        }
+        if (Orientation == Orientation.Vertical && IsDirectionReversed && key is Key.Up or Key.Down)
+        {
+            return -step;
+        }
+        return step;
+    }
+
+    #endregion
 
     private void SetupSliderThumbPlacement()
     {

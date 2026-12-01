@@ -27,4 +27,6 @@ public class GroupListItemData : ListItemData, IGroupListItemData
     /// it as a group header, which the user cannot select.
     /// </summary>
     public bool IsGroupItem { get; set; }
+
+    internal object? GroupKey { get; init; }
 }

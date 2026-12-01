@@ -367,6 +367,10 @@ public class ScopeAwareAdornerLayer : Canvas
         InvalidateArrange();
     }
 
+    // The mirrored element's local x=0 is at its far edge in the layer.
+    private static Point GetAdornedOrigin(Matrix transform, double width) =>
+        new(transform.M31 + Math.Min(0, transform.M11 * width), transform.M32);
+
     private void UpdateAdornedElement(Visual adorner, Control? adorned)
     {
         var info = adorner.GetValue(AdornedElementInfoProperty);
@@ -393,17 +397,34 @@ public class ScopeAwareAdornerLayer : Canvas
             {
                 Debug.Assert(LayerHost != null);
 
+                // The size must be the arranged box of the adorned element (Bounds, without Margin). DesiredSize
+                // includes Margin: using it would enlarge the container to the margin box, and the mask and the panel
+                // would extend beyond the visible bounds of the host (most visibly for a host element with a margin).
+                // Only an element that is not arranged yet (Bounds is empty) falls back to the measured value
+                // DesiredSize minus Margin.
+                var adornedWidth  = adorned.Bounds.Width > 0
+                    ? adorned.Bounds.Width
+                    : Math.Max(0, adorned.DesiredSize.Width - adorned.Margin.Left - adorned.Margin.Right);
+                var adornedHeight = adorned.Bounds.Height > 0
+                    ? adorned.Bounds.Height
+                    : Math.Max(0, adorned.DesiredSize.Height - adorned.Margin.Top - adorned.Margin.Bottom);
                 // When the layer and the adorned element are in the same content subtree (the injection path: the
                 // layer is a sibling of the content root that holds the adorned element), translate directly into
                 // the layer coordinates. The scroll translation cancels out along the chain, so the result does not
                 // change with scrolling. The fallback translates relative to LayerHost and compensates the scroll
                 // offset of a host ScrollContentPresenter.
-                var translation = adorned.TranslatePoint(new Point(0, 0), this);
+                var transform = adorned.TransformToVisual(this);
+                Point? translation = transform.HasValue
+                    ? GetAdornedOrigin(transform.Value, adornedWidth)
+                    : null;
                 if (translation is null)
                 {
                     double offsetX = 0d;
                     double offsetY = 0d;
-                    var relateToHostPoint = adorned.TranslatePoint(new Point(0, 0), LayerHost) ?? new Point(0, 0);
+                    var hostTransform = adorned.TransformToVisual(LayerHost);
+                    var relateToHostPoint = hostTransform.HasValue
+                        ? GetAdornedOrigin(hostTransform.Value, adornedWidth)
+                        : default;
                     if (LayerHost is ScrollContentPresenter scrollContentPresenter)
                     {
                         offsetX = scrollContentPresenter.Offset.X;
@@ -416,17 +437,6 @@ public class ScopeAwareAdornerLayer : Canvas
                 }
 
                 var translationMatrix = Matrix.CreateTranslation(translation.Value.X, translation.Value.Y);
-                // The size must be the arranged box of the adorned element (Bounds, without Margin). DesiredSize
-                // includes Margin: using it would enlarge the container to the margin box, and the mask and the panel
-                // would extend beyond the visible bounds of the host (most visibly for a host element with a margin).
-                // Only an element that is not arranged yet (Bounds is empty) falls back to the measured value
-                // DesiredSize minus Margin.
-                var adornedWidth  = adorned.Bounds.Width > 0
-                    ? adorned.Bounds.Width
-                    : Math.Max(0, adorned.DesiredSize.Width - adorned.Margin.Left - adorned.Margin.Right);
-                var adornedHeight = adorned.Bounds.Height > 0
-                    ? adorned.Bounds.Height
-                    : Math.Max(0, adorned.DesiredSize.Height - adorned.Margin.Top - adorned.Margin.Bottom);
                 info.Bounds = new TransformedBounds(new Rect(new Size(adornedWidth, adornedHeight)),
                     new Rect(new Size(adornedWidth, adornedHeight)),
                     translationMatrix);

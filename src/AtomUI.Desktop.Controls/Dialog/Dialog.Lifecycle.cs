@@ -259,7 +259,7 @@ public partial class Dialog
 
         var hostType = ResolveDialogHostType(DialogHostType);
         IDialogPresenter presenter = hostType == DialogHostType.Window
-            ? new WindowDialogPresenter(this, topLevel)
+            ? new WindowDialogPresenter(this, topLevel, placementTarget)
             : new OverlayDialogPresenter(this, placementTarget);
         var session = new DialogSession(
             this,

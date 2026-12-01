@@ -385,9 +385,8 @@ public partial class Pagination : AbstractPagination
             {
                 navItem.PaginationItemType = PaginationItemType.Previous;
                 _previousPageItem          = navItem;
-                _previousPageItem.Icon = FlowDirection == FlowDirection.RightToLeft
-                    ? new RightOutlined()
-                    : new LeftOutlined();
+                // Each generated item owns its icon. Avalonia mirrors it with the item in RTL.
+                _previousPageItem.Icon = new LeftOutlined();
                 AutomationProperties.SetName(_previousPageItem,
                     GetLocalizedText(PaginationLangResourceKind.PreviousPageText, "Previous Page"));
             }
@@ -395,9 +394,7 @@ public partial class Pagination : AbstractPagination
             {
                 navItem.PaginationItemType = PaginationItemType.Next;
                 _nextPageItem              = navItem;
-                _nextPageItem.Icon = FlowDirection == FlowDirection.RightToLeft
-                    ? new LeftOutlined()
-                    : new RightOutlined();
+                _nextPageItem.Icon = new RightOutlined();
                 AutomationProperties.SetName(_nextPageItem,
                     GetLocalizedText(PaginationLangResourceKind.NextPageText, "Next Page"));
             }
@@ -542,21 +539,12 @@ public partial class Pagination : AbstractPagination
         navItem.IsVisible = true;
     }
 
-    private PathIcon GetOrCreateJumpIcon(PathIcon? currentIcon, PaginationItemType itemType)
+    private static PathIcon GetOrCreateJumpIcon(PathIcon? currentIcon, PaginationItemType itemType) => itemType switch
     {
-        var useDoubleLeft = (itemType, FlowDirection) switch
-        {
-            (PaginationItemType.JumpPrevious, FlowDirection.LeftToRight) => true,
-            (PaginationItemType.JumpPrevious, FlowDirection.RightToLeft) => false,
-            (PaginationItemType.JumpNext, FlowDirection.LeftToRight) => false,
-            (PaginationItemType.JumpNext, FlowDirection.RightToLeft) => true,
-            _ => throw new ArgumentOutOfRangeException(nameof(itemType), itemType, null)
-        };
-
-        return useDoubleLeft
-            ? currentIcon as DoubleLeftOutlined ?? new DoubleLeftOutlined()
-            : currentIcon as DoubleRightOutlined ?? new DoubleRightOutlined();
-    }
+        PaginationItemType.JumpPrevious => currentIcon as DoubleLeftOutlined ?? new DoubleLeftOutlined(),
+        PaginationItemType.JumpNext => currentIcon as DoubleRightOutlined ?? new DoubleRightOutlined(),
+        _ => throw new ArgumentOutOfRangeException(nameof(itemType), itemType, null)
+    };
 
     private static void ClearNavigationItem(PaginationNavItem navItem)
     {
@@ -606,11 +594,6 @@ public partial class Pagination : AbstractPagination
         {
             RefreshNavigationItems();
         }
-        else if (change.Property == FlowDirectionProperty)
-        {
-            UpdatePreviousAndNextIcons();
-            RefreshNavigationItems();
-        }
 
         if (change.Property == PageTextProperty ||
             change.Property == PageSizeOptionsProperty)
@@ -625,23 +608,6 @@ public partial class Pagination : AbstractPagination
         else if (change.Property == SizeTypeProperty)
         {
             SynchronizeSizeChangerContext();
-        }
-    }
-
-    private void UpdatePreviousAndNextIcons()
-    {
-        if (_previousPageItem != null)
-        {
-            _previousPageItem.Icon = FlowDirection == FlowDirection.RightToLeft
-                ? new RightOutlined()
-                : new LeftOutlined();
-        }
-
-        if (_nextPageItem != null)
-        {
-            _nextPageItem.Icon = FlowDirection == FlowDirection.RightToLeft
-                ? new LeftOutlined()
-                : new RightOutlined();
         }
     }
 

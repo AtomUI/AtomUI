@@ -307,7 +307,8 @@ internal class AddOnDecoratedBox : InputControlFrame
             ConfigureEffectiveContentFramePadding();
         }
 
-        if (change.Property == LeftAddOnProperty ||
+        if (change.Property == FlowDirectionProperty ||
+            change.Property == LeftAddOnProperty ||
             change.Property == RightAddOnProperty ||
             change.Property == CornerRadiusProperty ||
             change.Property == StyleVariantProperty ||
@@ -317,7 +318,8 @@ internal class AddOnDecoratedBox : InputControlFrame
             _cornerRadiusDirty = true;
         }
 
-        if (change.Property == CornerRadiusProperty ||
+        if (change.Property == FlowDirectionProperty ||
+            change.Property == CornerRadiusProperty ||
             change.Property == BorderThicknessProperty ||
             change.Property == StyleVariantProperty ||
             change.Property == CompactSpaceItemPositionProperty ||
@@ -541,6 +543,13 @@ internal class AddOnDecoratedBox : InputControlFrame
                 bottomRight: bottomRightRadius);
         }
 
+        // The external slots name physical edges. Their borders are computed in the frame's local coordinates.
+        var isRtl = FlowDirection == FlowDirection.RightToLeft;
+        if (isRtl)
+        {
+            (newLeftRadius, newRightRadius) = (newRightRadius, newLeftRadius);
+        }
+
         if (LeftAddOnCornerRadius != newLeftRadius)
         {
             LeftAddOnCornerRadius = newLeftRadius;
@@ -565,6 +574,10 @@ internal class AddOnDecoratedBox : InputControlFrame
                 new Thickness(top: topThickness, right: 0, bottom: bottomThickness, left: leftThickness);
             newRightThickness =
                 new Thickness(top: topThickness, right: rightThickness, bottom: bottomThickness, left: 0);
+            if (isRtl)
+            {
+                (newLeftThickness, newRightThickness) = (newRightThickness, newLeftThickness);
+            }
         }
         else if (StyleVariant == InputControlStyleVariant.Underlined)
         {
@@ -775,13 +788,16 @@ internal class AddOnDecoratedBox : InputControlFrame
             var bottomLeftRadius  = CornerRadius.BottomLeft;
             var bottomRightRadius = CornerRadius.BottomRight;
 
-            if (_leftAddOn is not null && _leftAddOn.IsVisible)
+            var isRtl = FlowDirection == FlowDirection.RightToLeft;
+            var localLeft = isRtl ? _rightAddOn : _leftAddOn;
+            var localRight = isRtl ? _leftAddOn : _rightAddOn;
+            if (localLeft?.IsVisible == true)
             {
                 topLeftRadius    = 0;
                 bottomLeftRadius = 0;
             }
 
-            if (_rightAddOn is not null && _rightAddOn.IsVisible)
+            if (localRight?.IsVisible == true)
             {
                 topRightRadius    = 0;
                 bottomRightRadius = 0;

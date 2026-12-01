@@ -106,70 +106,14 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvide
     }
     
     /// <summary>
-    /// Called once a container has been prepared for its item. Calls the base member first, then, when the
-    /// container is a <see cref="MenuItem" />, attaches the <see cref="TreeViewItemClicked" /> handler to that item
-    /// and to its nested <see cref="MenuItem" /> items. Overrides must call the base member to keep both.
+    /// Raises <see cref="TreeViewItemClicked" /> for the node that the tree reports as clicked.
     /// </summary>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    protected override void NotifyTreeItemClicked(TreeViewItem viewItem)
     {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        if (container is MenuItem menuItem)
-        {
-            BindTreeViewItemClickedRecursive(menuItem);
-        }
-    }
-    
-    /// <summary>
-    /// Called when the container of an item is cleared. Calls the base member first, then, when the container is a
-    /// <see cref="MenuItem" />, detaches the <see cref="TreeViewItemClicked" /> handler from that item and from its
-    /// nested <see cref="MenuItem" /> items. Overrides must call the base member to keep both.
-    /// </summary>
-    protected override void ClearContainerForItemOverride(Control container)
-    {
-        base.ClearContainerForItemOverride(container);
-        if (container is MenuItem menuItem)
-        {
-            ClearMenuItemClickedRecursive(menuItem);
-        }
-    }
-    
-    private void BindTreeViewItemClickedRecursive(MenuItem menuItem)
-    {
-        foreach (var childItem in menuItem.Items)
-        {
-            if (childItem is MenuItem childMenuItem)
-            {
-                BindTreeViewItemClickedRecursive(childMenuItem);
-            }
-        }
-
-        // The item itself comes last, after its nested items.
-        menuItem.Click += HandleTreeViewItemClicked;
+        base.NotifyTreeItemClicked(viewItem);
+        RaiseEvent(new FlyoutTreeViewItemClickedEventArgs(TreeViewItemClickedEvent, viewItem));
     }
 
-    private void ClearMenuItemClickedRecursive(MenuItem menuItem)
-    {
-        foreach (var childItem in menuItem.Items)
-        {
-            if (childItem is MenuItem childMenuItem)
-            {
-                ClearMenuItemClickedRecursive(childMenuItem);
-            }
-        }
-
-        // The item itself comes last, after its nested items.
-        menuItem.Click -= HandleTreeViewItemClicked;
-    }
-
-    private void HandleTreeViewItemClicked(object? sender, RoutedEventArgs args)
-    {
-        if (sender is TreeViewItem treeViewItem)
-        {
-            var ev = new FlyoutTreeViewItemClickedEventArgs(TreeViewItemClickedEvent, treeViewItem);
-            RaiseEvent(ev);
-        }
-    }
-    
     /// <summary>
     /// Returns the corner radius the shadow mask follows: the <c>CornerRadius</c> of the box of the template, or a
     /// radius of <c>0</c> while the template is not applied or has no <c>ArrowDecoratorPart</c>.

@@ -206,13 +206,12 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
 
         var direction = e.Key switch
         {
-            Key.Left or Key.Down => -SmallChange,
-            Key.Right or Key.Up  => SmallChange,
-            Key.PageDown         => -LargeChange,
-            Key.PageUp           => LargeChange,
-            Key.Home             => double.NegativeInfinity,
-            Key.End              => double.PositiveInfinity,
-            _                    => 0
+            Key.Left or Key.Right or Key.Up or Key.Down => GetArrowKeyStep(e.Key),
+            Key.PageDown                                => -LargeChange,
+            Key.PageUp                                  => LargeChange,
+            Key.Home                                    => double.NegativeInfinity,
+            Key.End                                     => double.PositiveInfinity,
+            _                                           => 0
         };
 
         if (direction == 0)
@@ -384,6 +383,13 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
             DataValidationErrors.SetError(this, error);
         }
     }
+
+    #region 内部协作 API
+
+    // The presenter can map the physical arrow key to its value axis.
+    internal virtual double GetArrowKeyStep(Key key) => key is Key.Left or Key.Down ? -SmallChange : SmallChange;
+
+    #endregion
 
     #region 实现 FormItem 接口
 

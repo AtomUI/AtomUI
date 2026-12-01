@@ -20,6 +20,7 @@
                                        Text="{TemplateBinding ColorName}" />
                         <atom:TextBlock Name="PART_HexTextBlock"
                                        Padding="{gallery:ColorItemControlTokenResource PaddingXS}"
+                                       FlowDirection="LeftToRight"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Center"
                                        FontSize="{gallery:ColorItemControlTokenResource HexFontSize}"
@@ -32,7 +33,9 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:pointerover /template/ atom|TextBlock#PART_HexTextBlock">
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover /template/ atom|TextBlock#PART_HexTextBlock,
+                         ^:focus-visible /template/ atom|TextBlock#PART_HexTextBlock">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>

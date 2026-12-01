@@ -705,43 +705,19 @@ public abstract class AbstractRate : TemplatedControl,
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (!IsReadOnly && IsKeyboardEnabled && (!_isPointerInRate || !IsHoverPreviewEnabled))
+        if (e.Key is not (Key.Left or Key.Right) || IsReadOnly || !IsKeyboardEnabled ||
+            (_isPointerInRate && IsHoverPreviewEnabled))
         {
-            var currentValue = Value;
-            if (e.Key == Key.Left)
-            {
-                if (IsAllowHalf)
-                {
-                    currentValue -= 0.5;
-                }
-                else
-                {
-                    currentValue -= 1.0;
-                }
-
-                if (_focusStartItem != null)
-                {
-                    _focusStartItem.IsFocusStartItem = true;
-                }
-            }
-            else if (e.Key == Key.Right)
-            {
-                if (IsAllowHalf)
-                {
-                    currentValue += 0.5;
-                }
-                else
-                {
-                    currentValue += 1.0;
-                }
-                if (_focusStartItem != null)
-                {
-                    _focusStartItem.IsFocusStartItem = true;
-                }
-            }
-            currentValue = Math.Max(0, Math.Min(currentValue, Count));
-            SetCurrentValue(ValueProperty, currentValue);
+            return;
         }
+
+        var increase = (e.Key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
+        var step = IsAllowHalf ? .5 : 1;
+        if (_focusStartItem != null)
+        {
+            _focusStartItem.IsFocusStartItem = true;
+        }
+        SetCurrentValue(ValueProperty, Math.Max(0, Math.Min(Value + (increase ? step : -step), Count)));
     }
     
     #region 实现 FormItem 接口

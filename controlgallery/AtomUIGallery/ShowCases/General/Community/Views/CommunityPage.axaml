@@ -39,6 +39,7 @@
                     <StackPanel Width="230"
                                 VerticalAlignment="Center">
                         <Svg Name="AtomInnovationLogo"
+                             FlowDirection="LeftToRight"
                              Width="220"
                              HorizontalAlignment="Left" />
                     </StackPanel>
@@ -112,6 +113,7 @@
                       ColumnDefinitions="220,*"
                       ColumnSpacing="32">
                     <Svg Name="TLAICIncubationLogo"
+                         FlowDirection="LeftToRight"
                          Width="210"
                          VerticalAlignment="Center"
                          HorizontalAlignment="Left" />

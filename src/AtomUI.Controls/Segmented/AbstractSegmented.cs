@@ -594,16 +594,18 @@ public abstract class AbstractSegmented : SelectingItemsControl,
     }
 
     /// <summary>
-    /// Moves the selection to the previous item for Left and Up and to the next item for Right and Down,
-    /// wrapping around at both ends, whatever the <see cref="AbstractSegmented.Orientation" /> is. The key is
-    /// marked as handled when the selection moved; handled keys and all other keys are left to the base member.
+    /// Moves to the adjacent item and wraps at the ends. The Left and Right keys follow the physical order of
+    /// a horizontal row. Up and Down follow item order. The key is marked as handled when the selection moves.
     /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        var isMirroredRow = Orientation == Orientation.Horizontal && FlowDirection == FlowDirection.RightToLeft;
         var direction = e.Key switch
         {
-            Key.Left or Key.Up    => NavigationDirection.Previous,
-            Key.Right or Key.Down => NavigationDirection.Next,
+            Key.Left  => isMirroredRow ? NavigationDirection.Next : NavigationDirection.Previous,
+            Key.Right => isMirroredRow ? NavigationDirection.Previous : NavigationDirection.Next,
+            Key.Up    => NavigationDirection.Previous,
+            Key.Down  => NavigationDirection.Next,
             _                     => (NavigationDirection?)null
         };
 

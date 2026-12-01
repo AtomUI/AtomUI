@@ -152,6 +152,7 @@
                         <DataTemplate x:DataType="vm:ListViewModel">
                     <atom:ListView ItemsSource="{Binding GroupListItems}"
                                    IsGroupEnabled="True"
+                                   IsGroupExpansionEnabled="True"
                                    Height="300" />
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>

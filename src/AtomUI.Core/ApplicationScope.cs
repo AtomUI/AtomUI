@@ -5,6 +5,7 @@ using AtomUI.Theme;
 using AtomUI.Theme.Compilation;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -13,6 +14,8 @@ namespace AtomUI;
 
 internal sealed class ApplicationScope : IAtomUI, IDisposable
 {
+    private readonly FlowDirectionMode _initialFlowDirection;
+    private FlowDirectionSettings? _flowDirectionSettings;
     private Application? _application;
     private IResourceDictionary? _applicationResources;
     private readonly List<IAtomUIOwnedService> _ownedServices;
@@ -30,7 +33,8 @@ internal sealed class ApplicationScope : IAtomUI, IDisposable
         LocalizationHost localizationHost,
         IReadOnlyList<IAtomUIOwnedService> ownedServices,
         StartupProcess startup,
-        IEnumerable<string>? ownedServiceIds = null)
+        IEnumerable<string>? ownedServiceIds = null,
+        FlowDirectionMode initialFlowDirection = FlowDirectionMode.FollowLanguage)
     {
         _application = application ?? throw new ArgumentNullException(nameof(application));
         ThemeManager = themeManager ?? throw new ArgumentNullException(nameof(themeManager));
@@ -39,7 +43,9 @@ internal sealed class ApplicationScope : IAtomUI, IDisposable
         _ownedServices = ownedServices.ToList();
         _ownedServiceIds = (ownedServiceIds ?? []).ToHashSet(StringComparer.Ordinal);
         Startup = startup ?? throw new ArgumentNullException(nameof(startup));
-        FlowDirectionStyle = new Style(selector => selector.Is<TopLevel>());
+        _initialFlowDirection = initialFlowDirection;
+        // The popup host inherits the opener's local direction through its logical parent.
+        FlowDirectionStyle = new Style(selector => selector.Is<TopLevel>().Not(x => x.Is<PopupRoot>()));
         FlowDirectionStyle.Setters.Add(new Setter(
             Visual.FlowDirectionProperty,
             new DynamicResourceExtension(LanguageResourceKeys.FlowDirection)));
@@ -56,6 +62,9 @@ internal sealed class ApplicationScope : IAtomUI, IDisposable
     internal LanguageResourceProvider ResourceProvider => LocalizationHost.ResourceProvider;
 
     internal Style FlowDirectionStyle { get; }
+
+    internal FlowDirectionSettings FlowDirectionSettings => _flowDirectionSettings ??
+        throw new InvalidOperationException("Application flow direction settings are unavailable.");
 
     // The startup state and the awaitable result are owned by the same object; the state is advanced by the
     // startup orchestration.
@@ -89,6 +98,8 @@ internal sealed class ApplicationScope : IAtomUI, IDisposable
             // Application AXAML may replace Resources. The root Styles resource dictionary
             // survives that assignment; its existing application dictionaries retain priority.
             _applicationResources = application.Styles.Resources;
+            _flowDirectionSettings = new FlowDirectionSettings(LanguageManager, _initialFlowDirection);
+            _applicationResources.MergedDictionaries.Insert(0, _flowDirectionSettings.ResourceProvider);
             _applicationResources.MergedDictionaries.Insert(0, ResourceProvider);
             application.Styles.Add(FlowDirectionStyle);
             ThemeManager.InitializeApplication(application, initialSystemAppearance, startupGlobalParent);
@@ -294,8 +305,17 @@ internal sealed class ApplicationScope : IAtomUI, IDisposable
     {
         var resources = _applicationResources;
         _applicationResources = null;
+        var settings = _flowDirectionSettings;
+        _flowDirectionSettings = null;
+        settings?.Detach();
         if (resources is not null)
         {
+            if (settings is not null)
+            {
+                var overrides = settings.ResourceProvider;
+                TryCleanup(() => resources.MergedDictionaries.Remove(overrides), failures);
+                TryCleanup(() => overrides.RemoveOwner(application), failures);
+            }
             TryCleanup(() => resources.MergedDictionaries.Remove(ResourceProvider), failures);
             // Collection/owner notifications can throw after insertion or removal. Release
             // our provider independently even if the collection callback did not finish.

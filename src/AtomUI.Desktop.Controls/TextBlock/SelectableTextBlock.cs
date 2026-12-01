@@ -488,10 +488,7 @@ public class SelectableTextBlock : TextBlock
 
             var point = e.GetPosition(this) - new Point(padding.Left, padding.Top);
 
-            point = new Point(
-                Math.Clamp(point.X, 0, Math.Max(TextLayout.WidthIncludingTrailingWhitespace, 0)),
-                Math.Clamp(point.Y, 0, Math.Max(TextLayout.Height, 0)));
-
+            // HitTestPoint accounts for each line's alignment and allows positions outside its text.
             var hit          = TextLayout.HitTestPoint(point);
             var textPosition = hit.TextPosition;
 

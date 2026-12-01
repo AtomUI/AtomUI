@@ -11,6 +11,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -384,7 +385,8 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         if (change.Property == BorderThicknessProperty ||
             change.Property == IsGhostStyleProperty ||
             change.Property == IsBorderlessProperty ||
-            change.Property == ExpandDirectionProperty)
+            change.Property == ExpandDirectionProperty ||
+            change.Property == FlowDirectionProperty)
         {
             SetupEffectiveBorderThickness();
             ConfigureContentBorderThickness();
@@ -465,7 +467,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         get
         {
             var frame = _frame?.CornerRadius ?? default;
-            return (ExpandDirection, IsExpanded) switch
+            return (GetLocalExpandDirection(), IsExpanded) switch
             {
                 (ExpandDirection.Down, true) => new CornerRadius(frame.TopLeft, frame.TopRight, 0, 0),
                 (ExpandDirection.Up, true) => new CornerRadius(0, 0, frame.BottomRight, frame.BottomLeft),
@@ -523,6 +525,16 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         Debug.Assert(ExpandIcon is not null);
     }
 
+    private ExpandDirection GetLocalExpandDirection() =>
+        FlowDirection == FlowDirection.RightToLeft
+            ? ExpandDirection switch
+            {
+                ExpandDirection.Left => ExpandDirection.Right,
+                ExpandDirection.Right => ExpandDirection.Left,
+                _ => ExpandDirection
+            }
+            : ExpandDirection;
+
     private void ConfigureContentBorderThickness()
     {
         if (IsBorderless || IsGhostStyle)
@@ -532,7 +544,7 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         }
 
         var line = BorderThickness.Bottom;
-        ContentBorderThickness = ExpandDirection switch
+        ContentBorderThickness = GetLocalExpandDirection() switch
         {
             ExpandDirection.Down => new Thickness(0, line, 0, 0),
             ExpandDirection.Up => new Thickness(0, 0, 0, line),

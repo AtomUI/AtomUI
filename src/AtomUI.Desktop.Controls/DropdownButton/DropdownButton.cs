@@ -1,4 +1,5 @@
 ﻿using AtomUI.Animations;
+using AtomUI.Controls;
 using System.Reactive.Disposables;
 using AtomUI.Data;
 using AtomUI.Icons.AntDesign;
@@ -7,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -190,13 +192,17 @@ public partial class DropdownButton : Button
     }
 
     /// <summary>
-    /// The position of the flyout relative to the button. The value is forwarded to the flyout as its requested
-    /// placement. The default is <see cref="PlacementMode.BottomEdgeAlignedLeft" />.
+    /// The position of the flyout relative to the button. An explicit left or right placement names a physical
+    /// edge. The default value is <see cref="PlacementMode.BottomEdgeAlignedLeft" /> and aligns to reading start.
     /// </summary>
     public PlacementMode Placement
     {
         get => GetValue(PlacementProperty);
-        set => SetValue(PlacementProperty, value);
+        set
+        {
+            SetValue(PlacementProperty, value);
+            UpdatePopupPlacement();
+        }
     }
 
     /// <summary>
@@ -326,6 +332,13 @@ public partial class DropdownButton : Button
 
     #region 内部属性定义
 
+    private static readonly DirectProperty<DropdownButton, PlacementMode?> PopupPlacementProperty =
+        AvaloniaProperty.RegisterDirect<DropdownButton, PlacementMode?>(nameof(PopupPlacement), button => button.PopupPlacement);
+
+    private PlacementMode? _popupPlacement;
+
+    private PlacementMode? PopupPlacement => _popupPlacement;
+
 
     internal static readonly DirectProperty<DropdownButton, bool> IsContentVisibleProperty =
         AvaloniaProperty.RegisterDirect<DropdownButton, bool>(nameof(IsContentVisible),
@@ -442,7 +455,8 @@ public partial class DropdownButton : Button
             menuFlyout.Closed += HandleMenuFlyoutClosed;
             Bind(() => BindUtils.RelayBind(this, OpenMotionProperty, menuFlyout, AtomUI.Desktop.Controls.Flyout.OpenMotionProperty));
             Bind(() => BindUtils.RelayBind(this, CloseMotionProperty, menuFlyout, AtomUI.Desktop.Controls.Flyout.CloseMotionProperty));
-            Bind(() => BindUtils.RelayBind(this, PlacementProperty, menuFlyout, FlyoutControl.RequestedPlacementProperty));
+            UpdatePopupPlacement();
+            Bind(() => BindUtils.RelayBind(this, PopupPlacementProperty, menuFlyout, FlyoutControl.RequestedPlacementProperty));
             Bind(() => BindUtils.RelayBind(this, PlacementAnchorProperty, menuFlyout));
             Bind(() => BindUtils.RelayBind(this, PlacementGravityProperty, menuFlyout));
             Bind(() => BindUtils.RelayBind(this, IsArrowVisibleProperty, menuFlyout));
@@ -509,6 +523,7 @@ public partial class DropdownButton : Button
 
     private void HandleMenuFlyoutOpening(object? sender, EventArgs e)
     {
+        UpdatePopupPlacement();
         if (!IsPopupMatchSelectWidth ||
             sender is not MenuFlyout menuFlyout ||
             menuFlyout.Popup?.Child is not Control popupChild ||
@@ -542,6 +557,11 @@ public partial class DropdownButton : Button
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == PlacementProperty || change.Property == FlowDirectionProperty)
+        {
+            UpdatePopupPlacement();
+        }
+
         if (change.Property == DropdownFlyoutProperty)
         {
             if (change.OldValue is MenuFlyout oldMenuFlyout)
@@ -588,6 +608,15 @@ public partial class DropdownButton : Button
         }
 
         ConfigureContentVisible();
+    }
+
+    private void UpdatePopupPlacement()
+    {
+        // The popup mirrors requested alignment in RTL. Encode an explicit physical edge in its anchor coordinates.
+        var placement = FlowDirection == FlowDirection.RightToLeft && IsSet(PlacementProperty)
+            ? PlacementGeometry.MirrorPlacement(Placement)
+            : Placement;
+        SetAndRaise(PopupPlacementProperty, ref _popupPlacement, placement);
     }
 
     private void ConfigureContentVisible()

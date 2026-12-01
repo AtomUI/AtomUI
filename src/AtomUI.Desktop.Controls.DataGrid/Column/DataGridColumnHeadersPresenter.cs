@@ -132,7 +132,7 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
                 continue;
             }
 
-            if (column.IsRightFrozen)
+            if (column.IsRightFrozenInLayout)
             {
                 realFrozenRightEdge -= column.ActualWidth;
                 hasRightFrozen      =  true;
@@ -143,14 +143,14 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
         {
             DataGridColumn dataGridColumn = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-            if (!dataGridColumn.IsVisible || dataGridColumn.IsRightFrozen)
+            if (!dataGridColumn.IsVisible || dataGridColumn.IsRightFrozenInLayout)
             {
                 continue;
             }
 
             DataGridColumnHeader columnHeader = dataGridColumn.HeaderCell;
             Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
-            if (dataGridColumn.IsLeftFrozen)
+            if (dataGridColumn.IsLeftFrozenInLayout)
             {
                 columnHeader.Arrange(new Rect(frozenLeftEdge, 0, dataGridColumn.LayoutRoundedWidth, finalSize.Height));
                 columnHeader.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
@@ -191,7 +191,7 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
 
                 DataGridColumnHeader columnHeader   = dataGridColumn.HeaderCell;
                 Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
-                if (dataGridColumn.IsRightFrozen)
+                if (dataGridColumn.IsRightFrozenInLayout)
                 {
                     frozenRightEdge -= dataGridColumn.ActualWidth;
                     columnHeader.Arrange(new Rect(frozenRightEdge, 0, dataGridColumn.LayoutRoundedWidth, finalSize.Height));

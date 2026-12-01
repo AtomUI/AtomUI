@@ -1133,7 +1133,7 @@ public abstract class AbstractSelect : TemplatedControl,
         {
             UpdatePseudoClasses();
         }
-        else if (change.Property == PlacementProperty)
+        else if (change.Property == PlacementProperty || change.Property == FlowDirectionProperty)
         {
             ConfigurePopupPlacement();
         }
@@ -1311,6 +1311,7 @@ public abstract class AbstractSelect : TemplatedControl,
     /// </summary>
     protected void OpenDropDown()
     {
+        ConfigurePopupPlacement();
         EnsurePopupContent();
         if (Popup != null)
         {
@@ -1626,21 +1627,22 @@ public abstract class AbstractSelect : TemplatedControl,
 
     private void ConfigurePopupPlacement()
     {
-        if (Placement == SelectPopupPlacement.BottomEdgeAlignedLeft)
+        PlacementMode? placement = Placement switch
         {
-            PopupPlacement = PlacementMode.BottomEdgeAlignedLeft;
-        }
-        else if (Placement == SelectPopupPlacement.BottomEdgeAlignedRight)
+            SelectPopupPlacement.BottomEdgeAlignedLeft => PlacementMode.BottomEdgeAlignedLeft,
+            SelectPopupPlacement.BottomEdgeAlignedRight => PlacementMode.BottomEdgeAlignedRight,
+            SelectPopupPlacement.TopEdgeAlignedLeft => PlacementMode.TopEdgeAlignedLeft,
+            SelectPopupPlacement.TopEdgeAlignedRight => PlacementMode.TopEdgeAlignedRight,
+            _ => null
+        };
+
+        if (placement is { } side)
         {
-            PopupPlacement = PlacementMode.BottomEdgeAlignedRight;
-        }
-        else if (Placement == SelectPopupPlacement.TopEdgeAlignedLeft)
-        {
-            PopupPlacement = PlacementMode.TopEdgeAlignedLeft;
-        }
-        else if (Placement == SelectPopupPlacement.TopEdgeAlignedRight)
-        {
-            PopupPlacement = PlacementMode.TopEdgeAlignedRight;
+            // The default uses the reading start. An explicit selection names a physical edge.
+            // Encode that edge for the popup host, which mirrors its requested anchors in RTL.
+            PopupPlacement = FlowDirection == FlowDirection.RightToLeft && IsSet(PlacementProperty)
+                ? PlacementGeometry.MirrorPlacement(side)
+                : side;
         }
     }
 

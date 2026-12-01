@@ -809,6 +809,11 @@ internal class DrawerContainer : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == FlowDirectionProperty)
+        {
+            ApplyEdgeBorder();
+        }
+
         if (change.Property == IsMotionEnabledProperty && !IsMotionEnabled && _presentationPending &&
             this.IsAttachedToVisualTree() && Drawer is not null && Drawer.TryGetTarget(out var drawer) &&
             this.GetVisualParent() is ScopeAwareAdornerLayer layer)
@@ -912,10 +917,11 @@ internal class DrawerContainer : ContentControl
 
         // Template parts keep their LocalValue free for users and themes; the composed border is a current value.
         _infoContainer.SetCurrentValue(BorderBrushProperty, EdgeBorderColor);
+        var isRtl = FlowDirection == FlowDirection.RightToLeft;
         _infoContainer.SetCurrentValue(BorderThicknessProperty, Placement switch
         {
-            DrawerPlacement.Left   => new Thickness(0, 0, EdgeBorderThickness, 0),
-            DrawerPlacement.Right  => new Thickness(EdgeBorderThickness, 0, 0, 0),
+            DrawerPlacement.Left   => isRtl ? new Thickness(EdgeBorderThickness, 0, 0, 0) : new Thickness(0, 0, EdgeBorderThickness, 0),
+            DrawerPlacement.Right  => isRtl ? new Thickness(0, 0, EdgeBorderThickness, 0) : new Thickness(EdgeBorderThickness, 0, 0, 0),
             DrawerPlacement.Top    => new Thickness(0, 0, 0, EdgeBorderThickness),
             _                      => new Thickness(0, EdgeBorderThickness, 0, 0)
         });

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 
 namespace AtomUI.Desktop.Controls;
@@ -36,7 +37,7 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
 
     public IInputElement FocusScope => _surface;
 
-    internal WindowDialogPresenter(Dialog dialog, TopLevel owner)
+    internal WindowDialogPresenter(Dialog dialog, TopLevel owner, Control placementTarget)
     {
         _dialog = dialog;
         _owner = owner;
@@ -56,6 +57,9 @@ internal sealed class WindowDialogPresenter : IDialogPresenter
         HostWindow.Resources.MergedDictionaries.Add(_resourceBridge);
 
         ((ISetLogicalParent)HostWindow).SetParent(_dialog);
+        // A separate root has an application-wide direction style. Bridge the same local scope used by the overlay host.
+        var directionOwner = ((ILogical)dialog).IsAttachedToLogicalTree ? dialog : placementTarget;
+        _bindings.Add(HostWindow.Bind(Visual.FlowDirectionProperty, directionOwner.GetObservable(Visual.FlowDirectionProperty)));
         BindDialogProperties();
         HostWindow.CloseRequested += HandleWindowCloseRequested;
         HostWindow.Opened += HandleWindowOpened;

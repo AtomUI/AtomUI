@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using AvaloniaFlowDirection = Avalonia.Media.FlowDirection;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -54,8 +53,7 @@ internal sealed class StepsPanelItemFrame : Border
             PanelVariantProperty,
             IsFirstProperty,
             ArrowWidthProperty,
-            BorderThicknessProperty,
-            FlowDirectionProperty);
+            BorderThicknessProperty);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -72,8 +70,7 @@ internal sealed class StepsPanelItemFrame : Border
             change.Property == PanelVariantProperty ||
             change.Property == IsFirstProperty ||
             change.Property == ArrowWidthProperty ||
-            change.Property == BorderThicknessProperty ||
-            change.Property == FlowDirectionProperty)
+            change.Property == BorderThicknessProperty)
         {
             UpdateFilledClip(Bounds.Size);
         }
@@ -81,10 +78,7 @@ internal sealed class StepsPanelItemFrame : Border
 
     private void UpdateFilledClip(Size size)
     {
-        // The Filled leading notch mirrors antd's `.ant-steps-panel-filled
-        // .ant-steps-item:not(:first-child)` clip-path and must stay exclusive to
-        // the Panel type: every other type only paints this frame as a hover or
-        // focus background, where an arrow-shaped clip would corrupt it.
+        // Filled panels share a wedge joint. The frame remains rectangular for other Steps types.
         Clip = Type == StepsType.Panel &&
                PanelVariant == StepsPanelVariant.Filled &&
                !IsFirst
@@ -105,22 +99,11 @@ internal sealed class StepsPanelItemFrame : Border
         var geometry = new StreamGeometry();
         using (var context = geometry.Open())
         {
-            if (FlowDirection == AvaloniaFlowDirection.RightToLeft)
-            {
-                context.BeginFigure(new Point(size.Width - edgeInset, 0), true);
-                context.LineTo(new Point(0, 0));
-                context.LineTo(new Point(0, size.Height));
-                context.LineTo(new Point(size.Width - edgeInset, size.Height));
-                context.LineTo(new Point(size.Width - notchX, centerY));
-            }
-            else
-            {
-                context.BeginFigure(new Point(edgeInset, 0), true);
-                context.LineTo(new Point(size.Width, 0));
-                context.LineTo(new Point(size.Width, size.Height));
-                context.LineTo(new Point(edgeInset, size.Height));
-                context.LineTo(new Point(notchX, centerY));
-            }
+            context.BeginFigure(new Point(edgeInset, 0), true);
+            context.LineTo(new Point(size.Width, 0));
+            context.LineTo(new Point(size.Width, size.Height));
+            context.LineTo(new Point(edgeInset, size.Height));
+            context.LineTo(new Point(notchX, centerY));
 
             context.EndFigure(true);
         }

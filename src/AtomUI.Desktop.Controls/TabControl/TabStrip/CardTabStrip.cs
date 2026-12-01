@@ -176,6 +176,7 @@ public partial class CardTabStrip : BaseTabStrip
         base.OnApplyTemplate(e);
         _addTabButton   = e.NameScope.Find<IconButton>("PART_AddTabButton");
         _itemsPresenter = e.NameScope.Find<ItemsPresenter>("PART_ItemsPresenter");
+        ConfigureSelectedTabCentering();
         if (_addTabButton is not null)
         {
             _addTabButton.Click += HandleAddButtonClicked;
@@ -192,7 +193,11 @@ public partial class CardTabStrip : BaseTabStrip
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == UseCardRadiusTokenResourcesProperty && this.IsAttachedToVisualTree())
+        if (change.Property == IsSelectedItemCenteredProperty)
+        {
+            ConfigureSelectedTabCentering();
+        }
+        else if (change.Property == UseCardRadiusTokenResourcesProperty && this.IsAttachedToVisualTree())
         {
             UpdateCardRadiusTokenSubscription();
         }
@@ -203,6 +208,18 @@ public partial class CardTabStrip : BaseTabStrip
         else if (change.Property == TabStripPlacementProperty || change.Property == CardSizeProperty)
         {
             HandleTabStripPlacementChanged();
+        }
+    }
+
+    private void ConfigureSelectedTabCentering()
+    {
+        if (IsSelectedItemCentered && HeaderScrollViewer is { } scroll)
+        {
+            SetCustomIndicatorParts(null, scroll, _itemsPresenter);
+        }
+        else
+        {
+            ResetCustomIndicatorParts();
         }
     }
 

@@ -3,6 +3,11 @@
 本文档记录 ListView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## Unreleased
+
+- 新增 `IsGroupExpansionEnabled`。启用后可用鼠标或键盘展开和收起组标题，组状态随原组键保留。
+- 分组分页按数据行计数。换页同步源条目映射，收起组后页码和业务选中保持一致。
+
 ## 2026-11-21
 
 - Token：`ListViewToken` 新增 `ItemSelectedIndicatorColor`（选中项勾选图标颜色，默认 `ColorPrimary`），经 `ListView` 传给条目，

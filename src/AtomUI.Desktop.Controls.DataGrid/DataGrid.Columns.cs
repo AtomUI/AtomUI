@@ -33,6 +33,8 @@ public partial class DataGrid
     #region 内部属性定义
 
     internal DataGridColumnHeadersPresenter? ColumnHeaders => _columnHeadersPresenter;
+
+    internal Panel? ActiveColumnHeaders => IsGroupHeaderMode ? _groupColumnHeadersPresenter : _columnHeadersPresenter;
     internal DataGridColumnCollection ColumnsInternal { get; }
     internal ObservableCollection<IDataGridColumnGroupItem> ColumnGroupsInternal { get; }
 
@@ -1143,7 +1145,7 @@ public partial class DataGrid
         }
 
         var displayColumnCount = ColumnsInternal.GetDisplayedColumnCount();
-        if (index >= displayColumnCount - RightFrozenColumnCount && index < displayColumnCount)
+        if (index >= displayColumnCount - RightFrozenColumnCountInLayout && index < displayColumnCount)
         {
             return true;
         }
@@ -1933,32 +1935,21 @@ public partial class DataGrid
         }
     }
 
-    private void CorrectColumnFrozenStates()
+    private void CorrectColumnFrozenStates(bool resetHorizontalOffset = true)
     {
         int    displayedColumnCount = ColumnsInternal.GetDisplayedColumnCount();
         for (int index = 0; index < displayedColumnCount; index++)
         {
             DataGridColumn column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(index);
             bool isLeftFrozen  = index < LeftFrozenColumnCountWithFiller;
-            bool isRightFrozen = index >= (displayedColumnCount - RightFrozenColumnCount);
+            bool isRightFrozen = index >= (displayedColumnCount - RightFrozenColumnCountInLayout);
             
-            if (isLeftFrozen)
-            {
-                column.IsLeftFrozen = true;
-                column.IsRightFrozen = false;
-            }
-            else if (isRightFrozen)
-            {
-                column.IsRightFrozen = true;
-                column.IsLeftFrozen = false;
-            }
-            else
-            {
-                column.IsFrozen = false;
-            }
+            var isRtl = FlowDirection == Avalonia.Media.FlowDirection.RightToLeft;
+            column.IsLeftFrozen = isRtl ? !isLeftFrozen && isRightFrozen : isLeftFrozen;
+            column.IsRightFrozen = isRtl ? isLeftFrozen : !isLeftFrozen && isRightFrozen;
         }
 
-        UpdateHorizontalOffset(0);
+        UpdateHorizontalOffset(resetHorizontalOffset ? 0 : HorizontalOffset);
     }
 
     private void CorrectColumnIndexesAfterDeletion(DataGridColumn deletedColumn)

@@ -44,7 +44,7 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
             for (var displayIndex = 0; displayIndex < GetDisplayedColumnCount(); displayIndex++)
             {
                 var column = GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (column.IsVisible && column.IsLeftFrozen)
+                if (column.IsVisible && column.IsLeftFrozenInLayout)
                 {
                     result = column;
                 }
@@ -63,7 +63,7 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
             for (var displayIndex = 0; displayIndex < GetDisplayedColumnCount(); displayIndex++)
             {
                 var column = GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (column.IsVisible && column.IsRightFrozen)
+                if (column.IsVisible && column.IsRightFrozenInLayout)
                 {
                     return column;
                 }
@@ -455,7 +455,7 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
         double visibleFrozenColumnsWidth = 0;
         for (int columnIndex = 0; columnIndex < ItemsInternal.Count; columnIndex++)
         {
-            if (ItemsInternal[columnIndex].IsVisible && ItemsInternal[columnIndex].IsLeftFrozen)
+            if (ItemsInternal[columnIndex].IsVisible && ItemsInternal[columnIndex].IsLeftFrozenInLayout)
             {
                 visibleFrozenColumnsWidth += ItemsInternal[columnIndex].ActualWidth;
             }
@@ -469,7 +469,7 @@ internal class DataGridColumnCollection : ObservableCollection<DataGridColumn>
         double visibleFrozenColumnsWidth = 0;
         for (int columnIndex = 0; columnIndex < ItemsInternal.Count; columnIndex++)
         {
-            if (ItemsInternal[columnIndex].IsVisible && ItemsInternal[columnIndex].IsRightFrozen)
+            if (ItemsInternal[columnIndex].IsVisible && ItemsInternal[columnIndex].IsRightFrozenInLayout)
             {
                 visibleFrozenColumnsWidth += ItemsInternal[columnIndex].ActualWidth;
             }

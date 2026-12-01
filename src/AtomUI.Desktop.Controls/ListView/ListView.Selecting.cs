@@ -436,7 +436,7 @@ public partial class ListView
 
     private void SetContainerEntry(Control container, int viewIndex)
     {
-        if (container is not ListViewItem listItem || _entryView?.TryGetViewNode(viewIndex, out var node) != true)
+        if (container is not ListViewItem listItem || !TryGetPresentationNode(viewIndex, out var node))
         {
             return;
         }
@@ -497,9 +497,9 @@ public partial class ListView
     /// </returns>
     protected bool TryGetSourceIndexFromViewIndex(int viewIndex, out int sourceIndex)
     {
-        if (_entryView?.TryGetViewNode(viewIndex, out var node) == true && node!.Entry is not null)
+        if (TryGetPresentationNode(viewIndex, out var node) && node!.Entry is not null)
         {
-            sourceIndex = _entryView.TryGetSourceIndex(node.Entry.Id, out var result) ? result : -1;
+            sourceIndex = _entryView!.TryGetSourceIndex(node.Entry.Id, out var result) ? result : -1;
             return sourceIndex >= 0;
         }
 
@@ -518,10 +518,15 @@ public partial class ListView
     /// </returns>
     protected bool TryGetViewIndexFromSourceIndex(int sourceIndex, out int viewIndex)
     {
-        if (_entryView?.TryGetSourceEntry(sourceIndex, out var entry) == true &&
-            _entryView.TryGetViewIndex(entry!.Id, out viewIndex))
+        if (_entryView?.TryGetSourceEntry(sourceIndex, out var entry) == true)
         {
-            return true;
+            var found = _groupPresentation is { } presentation
+                ? presentation.IndexByEntryId.TryGetValue(entry!.Id, out viewIndex)
+                : _entryView.TryGetViewIndex(entry!.Id, out viewIndex);
+            if (found)
+            {
+                return true;
+            }
         }
 
         viewIndex = -1;
@@ -539,7 +544,7 @@ public partial class ListView
             yield break;
         }
 
-        for (var index = 0; _entryView.TryGetViewNode(index, out var node); index++)
+        for (var index = 0; TryGetPresentationNode(index, out var node); index++)
         {
             if (node!.Entry is not null && _entryView.TryGetSourceIndex(node.Entry.Id, out var sourceIndex))
             {

@@ -165,7 +165,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^:left">
+        <Style Selector="^:left[FlowDirection=LeftToRight], ^:right[FlowDirection=RightToLeft]">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Style Selector="^ /template/ atom|ContentViewport#PART_ContentViewport">
@@ -177,7 +177,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^:right">
+        <Style Selector="^:right[FlowDirection=LeftToRight], ^:left[FlowDirection=RightToLeft]">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Style Selector="^ /template/ atom|ContentViewport#PART_ContentViewport">
@@ -202,13 +202,13 @@
                 </Style>
             </Style>
 
-            <Style Selector="^:left">
+            <Style Selector="^:left[FlowDirection=LeftToRight], ^:right[FlowDirection=RightToLeft]">
                 <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
                     <Setter Property="RenderTransform" Value="rotate(90deg)" />
                 </Style>
             </Style>
 
-            <Style Selector="^:right">
+            <Style Selector="^:right[FlowDirection=LeftToRight], ^:left[FlowDirection=RightToLeft]">
                 <Style Selector="^ /template/ atom|IconButton#PART_ExpandButton">
                     <Setter Property="RenderTransform" Value="rotate(-90deg)" />
                 </Style>

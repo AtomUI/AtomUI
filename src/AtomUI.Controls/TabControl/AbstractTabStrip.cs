@@ -4,6 +4,9 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Metadata;
 
 namespace AtomUI.Controls;
@@ -242,6 +245,12 @@ public abstract class AbstractTabStrip : Avalonia.Controls.Primitives.TabStrip, 
     /// </remarks>
     private protected virtual bool UsesCustomIndicatorTransition => false;
 
+    static AbstractTabStrip()
+    {
+        KeyDownEvent.AddClassHandler<AbstractTabStrip>(
+            static (strip, e) => strip.HandleHorizontalNavigation(e), RoutingStrategies.Tunnel);
+    }
+
     /// <summary>
     /// The base member is called first. Unless <c>UsesCustomIndicatorTransition</c> is <see langword="true" />,
     /// binds the selection indicator to the parts of the applied template; otherwise the derived class binds
@@ -255,6 +264,20 @@ public abstract class AbstractTabStrip : Avalonia.Controls.Primitives.TabStrip, 
             _tabIndicator ??= new TabSelectionIndicator(this);
             _tabIndicator.Apply(e.NameScope, IsMotionEnabled);
         }
+    }
+
+    private void HandleHorizontalNavigation(KeyEventArgs e)
+    {
+        if (FlowDirection != FlowDirection.RightToLeft ||
+            TabStripPlacement is not (Dock.Top or Dock.Bottom) ||
+            e.KeyModifiers != KeyModifiers.None || e.Key is not (Key.Left or Key.Right) ||
+            e.Source is not Control tab || IndexFromContainer(tab) < 0)
+        {
+            return;
+        }
+
+        MoveSelection(tab, e.Key == Key.Right ? NavigationDirection.Left : NavigationDirection.Right);
+        e.Handled = true;
     }
 
     private protected void SetCustomIndicatorParts(Border? indicator, ScrollViewer? scroll, ItemsPresenter? itemsPresenter)

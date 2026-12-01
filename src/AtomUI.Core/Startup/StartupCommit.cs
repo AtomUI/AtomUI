@@ -60,7 +60,7 @@ internal static class StartupCommit
                 package.PrepareContext(application, themeManager);
             }
             applicationScope = new ApplicationScope(application, themeManager, localizationHost, ownedServices, process,
-                builder.OwnedServiceRegistrations.Select(registration => registration.Id));
+                builder.OwnedServiceRegistrations.Select(registration => registration.Id), builder.InitialFlowDirection);
             ownedServices = null;
             applicationScope.InitializeApplication(initialSystemAppearance, resolveStartupGlobalParent?.Invoke());
             StartupEventSource.Log.PhaseStop(StartupPhase.CommitTheme);

@@ -437,23 +437,47 @@ public partial class DataGrid
 
     private void SetupColumnGroupFrozenState()
     {
-        if (LeftFrozenColumnCount > 0)
+        foreach (var root in ColumnGroups)
         {
-            var stop = Math.Min(LeftFrozenColumnCount, Columns.Count);
+            ClearGroupHeaderFrozenState(root);
+        }
+
+        if (LeftFrozenColumnCountInLayout > 0)
+        {
+            var stop = Math.Min(LeftFrozenColumnCountInLayout, Columns.Count);
             for (var i = 0; i < stop; ++i)
             {
                 RecursiveSetupGroupHeaderItemFrozenState(Columns[i]);
             }
         }
 
-        if (RightFrozenColumnCount > 0)
+        if (RightFrozenColumnCountInLayout > 0)
         {
-            var stop  = Math.Min(RightFrozenColumnCount, Columns.Count);
+            var stop  = Math.Min(RightFrozenColumnCountInLayout, Columns.Count);
             var count = Columns.Count;
             for (var i = 0; i < stop; ++i)
             {
                 RecursiveSetupGroupHeaderItemFrozenState(Columns[count - i - 1]);
             }
+        }
+    }
+
+    private static void ClearGroupHeaderFrozenState(IDataGridColumnGroupItem item)
+    {
+        if (item is DataGridColumnGroupItem group)
+        {
+            group.IsFrozen = false;
+            group.HeaderCell.IsFrozen = false;
+        }
+
+        if (item is IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header })
+        {
+            header.IsFrozen = false;
+        }
+
+        foreach (var child in item.GroupChildren)
+        {
+            ClearGroupHeaderFrozenState(child);
         }
     }
 

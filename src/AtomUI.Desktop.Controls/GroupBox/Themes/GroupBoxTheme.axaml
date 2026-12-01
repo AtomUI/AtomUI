@@ -75,7 +75,7 @@
 
         <Setter Property="Padding" Value="{atom:GroupBoxTokenResource ContentPadding}" />
 
-        <Style Selector="^[HeaderTitlePosition=Left]">
+        <Style Selector="^[HeaderTitlePosition=Left][FlowDirection=LeftToRight], ^[HeaderTitlePosition=Right][FlowDirection=RightToLeft]">
             <Style Selector="^ /template/ Border#PART_HeaderContent">
                 <Setter Property="HorizontalAlignment" Value="Left" />
             </Style>
@@ -87,7 +87,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[HeaderTitlePosition=Right]">
+        <Style Selector="^[HeaderTitlePosition=Right][FlowDirection=LeftToRight], ^[HeaderTitlePosition=Left][FlowDirection=RightToLeft]">
             <Style Selector="^ /template/ Border#PART_HeaderContent">
                 <Setter Property="HorizontalAlignment" Value="Right" />
             </Style>

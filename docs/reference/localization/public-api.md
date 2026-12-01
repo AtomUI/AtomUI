@@ -146,6 +146,29 @@ public interface ILanguageManager
 `ILanguageManager` 和 `ILocalizer` 保持 DI 中立。AtomUI 将实例注册到自身运行时服务位置供控件使用，应用可以把
 同一实例注册进 Microsoft.Extensions.DependencyInjection、Splat 或自己的容器，不创建第二个 Manager。
 
+## 应用布局方向
+
+`AtomUI.Core` 为每个已初始化的 `Application` 提供一份 `FlowDirectionSettings`。默认模式 `FlowDirectionMode.FollowLanguage` 从当前已提交的 `LanguageState.TextDirection` 取得窗口方向。应用可在 `UseAtomUI` 的配置回调中指定启动偏好。
+
+```csharp
+builder.WithInitialFlowDirection(FlowDirectionMode.RightToLeft);
+```
+
+设置页在 UI 线程读取或修改应用设置。将 `Mode` 绑定到选项或保存到用户配置即可还原其偏好。
+
+```csharp
+var direction = Application.Current!.GetFlowDirectionSettings();
+direction.Mode = FlowDirectionMode.LeftToRight;
+```
+
+| 模式 | 根窗口的默认行为 |
+| --- | --- |
+| `FollowLanguage` | 跟随当前语言。由固定模式切回时立即采用当下的语言方向。 |
+| `LeftToRight` | 固定为从左到右。语言切换时继续使用这一布局。 |
+| `RightToLeft` | 固定为从右到左。语言切换时继续使用这一布局。 |
+
+`EffectiveDirection` 返回应用默认值。窗口及子树通过自身的 `FlowDirection` 获取实际值，显式局部值按 Avalonia 的属性优先级生效。仅更改布局时，语言、格式化文化和语言 revision 均沿用当前值。`PropertyChanged` 在 UI 线程通知实际改变的设置。应用作用域释放后，访问旧设置句柄会抛出 `ObjectDisposedException`。
+
 ## ILocalizer
 
 ViewModel、服务和普通 C# 代码通过 `ILocalizer` 读取当前 Snapshot：

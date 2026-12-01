@@ -27,7 +27,7 @@ internal interface ISplashPresenter
     /// Creates and shows the splash. Returns <see langword="false" /> when no splash is shown for this startup;
     /// the reason has been written to the log.
     /// </summary>
-    bool Show(IReadOnlyDictionary<object, object?> globalResources, SplashContent content);
+    bool Show(IReadOnlyDictionary<object, object?> globalResources, SplashContent content, FlowDirectionMode directionMode);
 
     /// <summary>
     /// Completes once the first composition batch of the splash has been rendered.

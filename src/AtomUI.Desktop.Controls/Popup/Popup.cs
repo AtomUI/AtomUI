@@ -413,6 +413,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private IDisposable? _placementTransformTracker;
 
+    private Visual? _placementDirectionHost;
+
+    private DispatcherOperation? _pendingDirectionPlacement;
+
     #endregion
 
     #region 构造函数
@@ -467,6 +471,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             if (change.NewValue is Control newChild)
             {
                 newChild.AttachedToVisualTree += HandleChildAttachedToVisualTree;
+            }
+            if (_hasRaisedOpened)
+            {
+                TrackPlacementDirectionHost();
             }
         }
 
@@ -568,6 +576,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             change.Property == RequestedPlacementProperty)
         {
             UpdatePlacementTransformTracker();
+            if (change.Property == PlacementTargetProperty)
+            {
+                CancelPendingDirectionPlacement();
+            }
             if (change.Property == PlacementTargetProperty && IsPopupPinnedOpen)
             {
                 _isPinnedOpenSuspended = false;
@@ -608,6 +620,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     {
         ++_pinnedOpenGeneration;
         ClearPinnedOpenTargetSubscription();
+        StopTrackingPlacementDirectionHost();
         base.OnDetachedFromLogicalTree(e);
     }
 
@@ -735,6 +748,14 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         var          requestedPlacement = RequestedPlacement!.Value;
         var          isUseOverlayHost   = ShouldUseOverlayLayer || !RuntimePlatform.Features.SupportsNativeWindow;
         var          shadowThickness    = GetPositioningShadowThickness(isUseOverlayHost);
+        var          hostDirection      = _placementDirectionHost?.FlowDirection ?? FlowDirection;
+        var          mirrorHorizontally = hostDirection == FlowDirection.RightToLeft;
+        var          physicalPlacement  = mirrorHorizontally
+            ? PlacementGeometry.MirrorPlacement(requestedPlacement)
+            : requestedPlacement;
+        var          physicalShadow     = mirrorHorizontally
+            ? new Thickness(shadowThickness.Right, shadowThickness.Top, shadowThickness.Left, shadowThickness.Bottom)
+            : shadowThickness;
         var          hOffset            = HorizontalOffset;
         var          vOffset            = VerticalOffset;
         var          marginToAnchor     = MarginToAnchor;
@@ -788,10 +809,15 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                 placement.AnchorRectangle = new Rect(position, new Size(1, 1));
                 anchor                    = PopupAnchor.TopLeft;
                 gravity                   = PopupGravity.BottomRight;
+                if (mirrorHorizontally)
+                {
+                    anchor = PlacementGeometry.FlipX(anchor);
+                    gravity = PlacementGeometry.FlipX(gravity);
+                }
             }
             else
             {
-                (anchor, gravity) = PopupUtils.GetAnchorAndGravity(requestedPlacement);
+                (anchor, gravity) = PopupUtils.GetAnchorAndGravity(physicalPlacement);
                 if (VerticalPlacementFrame is { } frame &&
                     target.GetPresentationSource()?.RootVisual is { } root &&
                     frame.TransformToVisual(root) is { } transform)
@@ -823,7 +849,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                         {
                             var delta = PopupUtils.CalculatePointAtCenterDelta(
                                 target, arrowDecoratedBox, requestedPlacement, anchor, gravity);
-                            hOffset += delta.X;
+                            hOffset += mirrorHorizontally ? -delta.X : delta.X;
                             vOffset += delta.Y;
                         }
                     }
@@ -831,16 +857,22 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             }
             var (flipX, flipY) = PopupUtils.ApplyCustomPlacement(
                 placement,
-                requestedPlacement,
+                physicalPlacement,
                 isUseOverlayHost,
                 hOffset,
                 vOffset,
                 marginToAnchor,
-                shadowThickness,
+                physicalShadow,
                 anchor,
                 gravity,
                 arrowIndicatorLayoutBounds);
 
+            // Avalonia mirrors anchor and gravity after this callback. Offsets and rectangles are already physical.
+            if (mirrorHorizontally)
+            {
+                placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
+                placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
+            }
             NotifyFlipped(flipX, flipY);
             CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, flipX, flipY);
             return;
@@ -991,6 +1023,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         CloseMotionState = PopupCloseState.Idle;
         AttachWheelGuard();
         UpdatePlacementTransformTracker();
+        TrackPlacementDirectionHost();
         StartOpenMotion();
         AttachShadowHitTest();
     }
@@ -1133,6 +1166,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
         DetachShadowHitTest();
+        StopTrackingPlacementDirectionHost();
         _hasRaisedOpened = false;
         _isOpenMotionActive = false;
         _activeDefaultOrigin = null;
@@ -1757,6 +1791,57 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         // Reaching this point means nothing inside the popup consumed the event: swallow it at the popup boundary
         // so that it does not leak to an outer ScrollViewer and cause unintended scrolling.
         e.Handled = true;
+    }
+
+    private void TrackPlacementDirectionHost()
+    {
+        Visual? host = Child?.FindAncestorOfType<OverlayPopupHost>();
+        host ??= Child?.FindAncestorOfType<PopupRoot>();
+        if (ReferenceEquals(_placementDirectionHost, host))
+        {
+            return;
+        }
+
+        StopTrackingPlacementDirectionHost();
+        if (host is not null)
+        {
+            _placementDirectionHost = host;
+            host.PropertyChanged += HandlePlacementHostDirectionChanged;
+        }
+    }
+
+    private void StopTrackingPlacementDirectionHost()
+    {
+        if (_placementDirectionHost is { } host)
+        {
+            host.PropertyChanged -= HandlePlacementHostDirectionChanged;
+            _placementDirectionHost = null;
+        }
+        CancelPendingDirectionPlacement();
+    }
+
+    private void CancelPendingDirectionPlacement()
+    {
+        _pendingDirectionPlacement?.Abort();
+        _pendingDirectionPlacement = null;
+    }
+
+    private void HandlePlacementHostDirectionChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != FlowDirectionProperty || _pendingDirectionPlacement is not null)
+        {
+            return;
+        }
+
+        // Wait for inherited direction changes and the anchor's mirrored layout to settle.
+        _pendingDirectionPlacement = Dispatcher.InvokeAsync(() =>
+        {
+            _pendingDirectionPlacement = null;
+            if (IsOpen && _hasRaisedOpened)
+            {
+                this.HandlePositionChange();
+            }
+        }, DispatcherPriority.Loaded);
     }
 
     private void UpdatePlacementTransformTracker()

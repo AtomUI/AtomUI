@@ -376,10 +376,11 @@ internal sealed class DatePanel : TemplatedControl
             return;
         }
 
+        var isRtl = FlowDirection == FlowDirection.RightToLeft;
         var direction = e.Key switch
         {
-            Key.Left => DateFocusDirection.Left,
-            Key.Right => DateFocusDirection.Right,
+            Key.Left => isRtl ? DateFocusDirection.Right : DateFocusDirection.Left,
+            Key.Right => isRtl ? DateFocusDirection.Left : DateFocusDirection.Right,
             Key.Up => DateFocusDirection.Up,
             Key.Down => DateFocusDirection.Down,
             _ => (DateFocusDirection?)null

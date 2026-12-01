@@ -2,6 +2,7 @@ using AtomUI.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -261,7 +262,16 @@ internal abstract class NavMenuInteractionHandlerBase : INavMenuInteractionHandl
             return;
         }
 
-        switch (e.Key)
+        var direction = GetValidKeyboardActiveItem()?.FlowDirection ?? navMenu.FlowDirection;
+        var key = direction == FlowDirection.RightToLeft
+            ? e.Key switch
+            {
+                Key.Left => Key.Right,
+                Key.Right => Key.Left,
+                _ => e.Key
+            }
+            : e.Key;
+        switch (key)
         {
             case Key.Down:
                 HandleDownKey(navMenu);

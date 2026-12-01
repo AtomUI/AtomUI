@@ -50,7 +50,7 @@ ListView 的公共契约由数据视图 API、选择 API、分页 API、视觉 A
 
 | API | 语义 |
 | --- | --- |
-| `ItemsSource` / `Items` | 数据入口。`ItemsSource` 会归一为 `IListCollectionView`。 |
+| `ItemsSource` / `Items` | 数据入口。ListView 以 `IListCollectionView` 处理输入数据，开启分组展开时用只读的可见条目集合呈现当前页。 |
 | `SortDescriptions` | 排序描述集合，交给 `IListCollectionView.SortDescriptions` 执行。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` | 过滤谓词、过滤条件和值选择器。 |
 | `IsFiltering` | 当前是否存在有效过滤描述。 |
@@ -61,10 +61,13 @@ ListView 的公共契约由数据视图 API、选择 API、分页 API、视觉 A
 | API | 语义 |
 | --- | --- |
 | `IsGroupEnabled` | 是否把当前视图按 group key 分组。 |
+| `IsGroupExpansionEnabled` | 是否允许操作内置集合视图生成的组标题。默认 `false`。启用后每组起始为展开。 |
 | `GroupPropertySelector` | 从数据项提取 group key；默认读取 `IGroupHeader.Group`。 |
 | `GroupItemTemplate` | 组标题项模板，数据上下文为 collection view 插入的组标题数据项。 |
 
 ListView public 分组模型是单层分组模型。`IsGroupEnabled=true` 时，ListView 会向 collection view 写入一个 `ListGroupDescription`，该描述由 `GroupPropertySelector` 提供 group key。`IListCollectionView.GroupDescriptions` 支持列表形式，但 ListView 当前 public API 不暴露多层分组配置；维护者不应把多层分组行为误写成 ListView public 契约。
+
+启用分组展开后，组标题的按钮支持指针和键盘操作。收起只隐藏当前页该组的数据行，保留原有选择、数据总量和当前页。状态随原始组键跨筛选、排序、分页和布局方向切换保留。替换数据源或分组选择器、关闭分组或关闭分组展开时，恢复各组的初始展开状态。
 
 选择 API：
 
@@ -86,7 +89,7 @@ ListView public 分组模型是单层分组模型。`IsGroupEnabled=true` 时，
 | API | 语义 |
 | --- | --- |
 | `PageIndex` | 当前页索引，内部与 `IListCollectionView.PageIndex` 同步。 |
-| `PageSize` | 页大小，`0` 表示不分页。 |
+| `PageSize` | 每页的数据行数量，`0` 表示不分页。分组标题另行呈现。 |
 | `TopPagination` / `BottomPagination` | 可注入的顶部和底部分页器。 |
 | `PaginationVisibility` | 分页器显示位置：`None`、`Top`、`Bottom`、`Both`。 |
 | `TopPaginationAlign` / `BottomPaginationAlign` | 对应分页器对齐方式。 |
@@ -322,7 +325,7 @@ ListView 为原始数据源中的每一次出现建立独立 source entry，并�
 ListView 的差异：
 
 - ListView 不可聚焦，`KeyboardNavigation.TabNavigation=Once`；Tab 进入时落在最近一次聚焦的条目，没有时取选择锚点条目，再没有时取第一个可导航条目。
-- 组标题（`GroupHeaderItem`）固定 `Focusable=False`：Tab、方向键和 `Home` / `End` 都跳过组标题；`Shift` 范围选择按 source entry 计算，组标题不进入结果。
+- 普通组标题会被导航键跳过。启用分组展开后，方向键可以移到组标题的切换按钮；Space 展开或收起，组标题本身始终没有选择索引。`Shift` 范围选择按 source entry 计算。
 - 分页开启时，方向键只在当前页的条目之间移动。
 - Select 下拉的 `SelectCandidateList` 继承 ListView，但条目主题固定 `Focusable=False`，焦点留在 Select，按键由 Select 转发。
 - `PageUp` / `PageDown` 与 ListBox 相同，由 ScrollViewer 滚动视口，焦点与选择不变。

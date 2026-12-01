@@ -1318,6 +1318,17 @@ internal class SplitterPanel : Panel
         return null;
     }
 
+    private double GetLocalDragDelta(Vector pointerDelta)
+    {
+        if (Orientation == Orientation.Horizontal)
+        {
+            return pointerDelta.Y;
+        }
+
+        // The thumb reports displacement in window axes. Sizes and preview transforms use this panel's axes.
+        return FlowDirection == FlowDirection.RightToLeft ? -pointerDelta.X : pointerDelta.X;
+    }
+
     private void HandleDragDelta(object? sender, VectorEventArgs e)
     {
         if (_dragContext == null)
@@ -1331,7 +1342,7 @@ internal class SplitterPanel : Panel
             return;
         }
 
-        var rawDelta = Orientation == Orientation.Vertical ? e.Vector.X : e.Vector.Y;
+        var rawDelta = GetLocalDragDelta(e.Vector);
         if (_dragContext.IsFrozen)
         {
             var inRange = rawDelta >= _dragContext.MinDelta - DragEpsilon &&
@@ -1419,7 +1430,7 @@ internal class SplitterPanel : Panel
         }
 
         var delta = IsLazy ? _dragContext.CurrentDelta :
-            Math.Clamp(Orientation == Orientation.Vertical ? e.Vector.X : e.Vector.Y,
+            Math.Clamp(GetLocalDragDelta(e.Vector),
                 _dragContext.MinDelta, _dragContext.MaxDelta);
 
         if (IsLazy)

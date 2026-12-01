@@ -157,20 +157,12 @@ internal partial class DataGridColumnHeader
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        if (CanUserSort)
-        {
-            ToolTip.SetIsOpen(this, true);
-        }
         HandlePointerEntered(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (CanUserSort)
-        {
-            ToolTip.SetIsOpen(this, false);
-        }
         HandlePointerExited(e);
     }
 

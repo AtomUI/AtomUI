@@ -33,6 +33,7 @@ Application
     │   └── MergedDictionaries
     │       ├── ThemeManager.Resources
     │       ├── LanguageResourceProvider
+    │       ├── 应用布局方向覆盖 Provider
     │       └── 已有应用合并字典
     └── Style 子项                    保留正常注册/声明顺序
         ├── 根 ThemeContext Style
@@ -60,7 +61,7 @@ ThemeManager 挂载自己的 Resources 字典，不同时把自身作为全局 S
 1. Application.Resources 的正常资源解析。
 2. Application.Styles.Resources 的直接条目和主题分支。
 3. 共同宿主中优先级高于框架前缀的应用合并字典。
-4. LanguageResourceProvider 与 ThemeManager.Resources；主题字典内部顺序由现有主题契约定义。
+4. 布局方向覆盖 Provider、LanguageResourceProvider 和 ThemeManager.Resources。主题字典内部顺序由现有主题契约定义。
 5. Application.Styles 的子 Style 资源，继续按 Avalonia 的正常集合规则解析。
 
 Provider 对不属于自己的键保持正常 miss 或开放回退。资源层较高不代表拥有整个字符串或类型命名空间。
@@ -70,10 +71,10 @@ Provider 对不属于自己的键保持正常 miss 或开放回退。资源层�
 
 框架资源插入合并集合的起始段，不追加到已有应用合并字典之后：
 
-1. ApplicationScope 在起始位置挂入语言 Provider。
+1. ApplicationScope 先在起始位置挂入布局方向覆盖 Provider，再在起始位置挂入语言 Provider。
 2. ThemeManager 随后在起始位置挂入主题 Resources。
 
-最终框架前缀为 `[主题资源, 语言 Provider]`。合并字典倒序查询时，已有应用字典先于框架默认资源，原有应用字典之间
+最终框架前缀为 `[主题资源, 语言 Provider, 布局方向覆盖 Provider]`。固定布局时，覆盖 Provider 为根 Style 提供方向值。跟随语言时，同一键由语言 Provider 解析。根 Style 作用于独立 TopLevel，PopupRoot 通过逻辑父级继承方向。合并字典倒序查询时，已有应用字典先于框架默认资源，原有应用字典之间
 的相对顺序不变。用户后续显式调整合并集合时仍遵循正常次序语义。
 
 ### 3.3 覆盖兼容性
@@ -95,7 +96,7 @@ Provider 对不属于自己的键保持正常 miss 或开放回退。资源层�
 
 | 所有者 | 持有对象与挂载记录 | 对称释放 |
 | --- | --- | --- |
-| ApplicationScope（Core） | 同一个语言 Provider 的实际目标字典、FlowDirection Style | 初始化回滚/应用 Dispose 时移除自己的对象，再释放本地化服务 |
+| ApplicationScope（Core） | 语言与布局方向 Provider 的实际目标字典、FlowDirection Style、语言方向通知订阅 | 初始化回滚/应用 Dispose 时移除自己的对象，再释放本地化服务 |
 | ThemeManager（Core） | 同一个主题 Resources 的实际目标字典、根 ThemeContext Style | 主题初始化回滚/Dispose 时卸载自己的对象，保留原主题事务和系统外观释放流程 |
 | LocalizationHost（Localization） | LanguageManager、Localizer 与 Provider 的服务关系 | 释放本地化服务，不管理全局主题资源集合 |
 

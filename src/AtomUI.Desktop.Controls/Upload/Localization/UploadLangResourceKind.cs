@@ -3,8 +3,7 @@ using AtomUI.Localization;
 namespace AtomUI.Desktop.Controls.Localization;
 
 /// <summary>
-/// The localizable texts of the upload control: the prompt of the default drop area and the status texts of
-/// picture list items.
+/// Localizable text for the drop area, file status and retry action.
 /// </summary>
 [LanguageCatalog]
 public enum UploadLangResourceKind
@@ -21,5 +20,9 @@ public enum UploadLangResourceKind
     /// <summary>
     /// Heading of the default drop area, which tells the user to click or drag files into the area.
     /// </summary>
-    DragUploadHead
+    DragUploadHead,
+    /// <summary>
+    /// Accessible name and tooltip text of the action that retries a failed upload.
+    /// </summary>
+    Retry
 }

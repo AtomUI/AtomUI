@@ -1,11 +1,15 @@
+using System.Runtime.InteropServices;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Logging;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -409,7 +413,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     }
 
     /// <summary>
-    /// Handles Backspace, Delete, Left, Right, Home and End for the active cell and marks the event handled. Left
+    /// Handles paste and the Backspace, Delete, Left, Right, Home and End keys for the active cell. Left
     /// and Right follow the flow direction: with right-to-left flow they move to the next and the previous cell.
     /// </summary>
     /// <param name="e">
@@ -424,6 +428,11 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         if (!CanEdit())
         {
             return false;
+        }
+
+        if (TryHandlePasteKeyDown(e))
+        {
+            return true;
         }
 
         switch (e.Key)
@@ -647,5 +656,44 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status)
     {
         SetCurrentValue(FormStatusProperty, status);
+    }
+
+    internal bool TryHandlePasteKeyDown(KeyEventArgs e)
+    {
+        if (e.Handled || !CanEdit() || TopLevel.GetTopLevel(this) is not { Clipboard: { } clipboard } root ||
+            this.GetPlatformSettings()?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) != true)
+        {
+            return false;
+        }
+
+        e.Handled = true;
+        _ = PasteAsync(root, clipboard);
+        return true;
+    }
+
+    private async Task PasteAsync(TopLevel root, IClipboard clipboard)
+    {
+        var activeIndex = ActiveIndex;
+        var previousText = Text;
+        var focusedElement = root.FocusManager?.GetFocusedElement();
+        string? pastedText;
+        try
+        {
+            pastedText = await clipboard.TryGetTextAsync();
+        }
+        catch (Exception error) when (error is TimeoutException or OperationCanceledException or UnauthorizedAccessException or COMException)
+        {
+            Logger.TryGet(LogEventLevel.Warning, AtomUILogArea.Control)?.Log(this,
+                "Could not read text from the clipboard: {Error}", error);
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(pastedText) && IsKeyboardFocusWithin &&
+            ReferenceEquals(TopLevel.GetTopLevel(this), root) &&
+            ReferenceEquals(root.FocusManager?.GetFocusedElement(), focusedElement) &&
+            ActiveIndex == activeIndex && Text == previousText)
+        {
+            InsertText(pastedText);
+        }
     }
 }

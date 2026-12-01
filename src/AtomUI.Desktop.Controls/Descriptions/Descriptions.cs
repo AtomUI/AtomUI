@@ -4,6 +4,7 @@ using System.Diagnostics;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
@@ -251,7 +252,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
 
             if (_gridLayout != null && this.IsAttachedToVisualTree())
             {
-                _gridLayout.Children.Clear();
+                ClearDescriptionViews();
                 AddDescriptionItems((IEnumerable<DescriptionItem>)_items);
                 DoLayoutChildren();
                 InvalidateMeasure();
@@ -304,6 +305,10 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
         base.OnAttachedToVisualTree(e);
         AttachMediaOwner(MediaQueryHost.FindOwner(this));
         AttachDescriptionItems(Items);
+        if (_gridLayout is { Children.Count: 0 })
+        {
+            AddDescriptionItems(Items);
+        }
         UpdateGridColumnsForCurrentBreakPoint(true);
     }
 
@@ -313,6 +318,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ClearDescriptionViews();
         base.OnDetachedFromVisualTree(e);
         DetachAllDescriptionItems();
         DetachMediaOwner();
@@ -325,6 +331,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        ClearDescriptionViews();
         base.OnApplyTemplate(e);
         _gridLayout = e.NameScope.Find<Grid>("PART_GridLayout");
         RebuildDescriptionItems();
@@ -421,7 +428,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
 
                 break;
             case NotifyCollectionChangedAction.Reset:
-                _gridLayout!.Children.Clear();
+                ClearDescriptionViews();
                 AddDescriptionItems(Items);
                 break;
         }
@@ -738,8 +745,40 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             return;
         }
 
-        _gridLayout.Children.Clear();
+        ClearDescriptionViews();
         AddDescriptionItems(Items);
+    }
+
+    private void ClearDescriptionViews()
+    {
+        if (_gridLayout is not { } grid)
+        {
+            return;
+        }
+
+        foreach (var child in grid.Children)
+        {
+            ReleaseViewContent(child);
+        }
+        grid.Children.Clear();
+    }
+
+    private static void ReleaseViewContent(Control child)
+    {
+        if (child is not ContentControl { Content: Control content } cell)
+        {
+            return;
+        }
+
+        var presenter = content.GetVisualParent() as ContentPresenter;
+        cell.Content = null;
+
+        // A detached presenter leaves its previous child parented until the next template pass.
+        if (presenter is not null && ReferenceEquals(presenter.Child, content) && cell.IsVisualAncestorOf(presenter))
+        {
+            presenter.SetCurrentValue(ContentPresenter.ContentProperty, null);
+            presenter.UpdateChild();
+        }
     }
 
     private void AddDescriptionItems(IEnumerable<DescriptionItem> items)
@@ -776,6 +815,7 @@ public partial class Descriptions : TemplatedControl, ISizeTypeAware
             var removeCount = GetGridChildCount(items.Count);
             for (var i = 0; i < removeCount && removeIndex < _gridLayout.Children.Count; i++)
             {
+                ReleaseViewContent(_gridLayout.Children[removeIndex]);
                 _gridLayout.Children.RemoveAt(removeIndex);
             }
         }

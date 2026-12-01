@@ -35,7 +35,8 @@
             <Setter Property="ThemePadding" Value="{atom:NotificationCardTokenResource NotificationBottomMargin}" />
         </Style>
 
-        <Style Selector="^[Position=TopLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
+        <Style Selector="^[Position=TopLeft][FlowDirection=LeftToRight] /template/ atom|FeedbackStackPresenter#PART_Items,
+                         ^[Position=TopRight][FlowDirection=RightToLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
@@ -43,11 +44,13 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=TopRight] /template/ atom|FeedbackStackPresenter#PART_Items">
+        <Style Selector="^[Position=TopRight][FlowDirection=LeftToRight] /template/ atom|FeedbackStackPresenter#PART_Items,
+                         ^[Position=TopLeft][FlowDirection=RightToLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=BottomLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
+        <Style Selector="^[Position=BottomLeft][FlowDirection=LeftToRight] /template/ atom|FeedbackStackPresenter#PART_Items,
+                         ^[Position=BottomRight][FlowDirection=RightToLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
@@ -55,7 +58,8 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
-        <Style Selector="^[Position=BottomRight] /template/ atom|FeedbackStackPresenter#PART_Items">
+        <Style Selector="^[Position=BottomRight][FlowDirection=LeftToRight] /template/ atom|FeedbackStackPresenter#PART_Items,
+                         ^[Position=BottomLeft][FlowDirection=RightToLeft] /template/ atom|FeedbackStackPresenter#PART_Items">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>

@@ -15,7 +15,7 @@
                     <Border Name="PART_RootClip"
                             ClipToBounds="True"
                             CornerRadius="{TemplateBinding CornerRadius}">
-                        <Panel Name="RootLayout">
+                        <Panel Name="RootLayout" FlowDirection="LeftToRight">
                             <Border Name="PART_Mask"
                                     Classes.semantic-mask="True"
                                     IsVisible="{TemplateBinding IsShowMask}"
@@ -26,6 +26,7 @@
                                 <atom:DrawerInfoContainer
                                     Name="PART_InfoContainer"
                                     Placement="{TemplateBinding Placement}"
+                                    FlowDirection="{TemplateBinding FlowDirection}"
                                     Title="{TemplateBinding Title}"
                                     Footer="{TemplateBinding Footer}"
                                     FooterTemplate="{TemplateBinding FooterTemplate}"

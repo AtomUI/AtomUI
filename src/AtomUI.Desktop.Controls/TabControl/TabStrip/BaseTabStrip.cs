@@ -378,6 +378,9 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     #endregion
     
     #region 内部属性定义
+
+    private protected TabScrollViewer? HeaderScrollViewer => _tabReorderScrollViewer;
+
     internal static readonly DirectProperty<BaseTabStrip, Thickness> EffectiveHeaderPaddingProperty =
         AvaloniaProperty.RegisterDirect<BaseTabStrip, Thickness>(nameof(EffectiveHeaderPadding),
             o => o.EffectiveHeaderPadding,

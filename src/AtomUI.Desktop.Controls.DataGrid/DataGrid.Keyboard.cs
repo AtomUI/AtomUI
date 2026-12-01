@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -267,7 +268,6 @@ public partial class DataGrid
     }
 
     // TODO TabStop: verify this member handles it and complete it where missing. Remove this TODO when that is done.
-    // TODO FlowDirection: verify it is handled and complete it where missing. Remove this TODO when that is done.
     private bool ProcessDataGridKey(KeyEventArgs e)
     {
         bool focusDataGrid = false;
@@ -293,11 +293,9 @@ public partial class DataGrid
                 break;
 
             case Key.Left:
-                focusDataGrid = ProcessLeftKey(e);
-                break;
-
             case Key.Right:
-                focusDataGrid = ProcessRightKey(e);
+                var movesTowardsNextColumn = (e.Key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
+                focusDataGrid = movesTowardsNextColumn ? ProcessRightKey(e) : ProcessLeftKey(e);
                 break;
 
             case Key.F2:

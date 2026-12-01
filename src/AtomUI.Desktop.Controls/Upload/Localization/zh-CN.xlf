@@ -13,6 +13,12 @@
         <target state="translated">等待调度...</target>
       </segment>
     </unit>
+    <unit id="Retry">
+      <segment>
+        <source>Retry upload</source>
+        <target state="translated">重试上传</target>
+      </segment>
+    </unit>
     <unit id="Uploading">
       <segment>
         <source>Uploading...</source>

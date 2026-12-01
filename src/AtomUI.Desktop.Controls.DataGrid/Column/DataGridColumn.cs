@@ -8,6 +8,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -669,6 +670,14 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// </summary>
     public bool IsRightFrozen { get; internal set; }
     
+    internal bool IsLeftFrozenInLayout => OwningGrid?.FlowDirection == FlowDirection.RightToLeft
+        ? IsRightFrozen
+        : IsLeftFrozen;
+
+    internal bool IsRightFrozenInLayout => OwningGrid?.FlowDirection == FlowDirection.RightToLeft
+        ? IsLeftFrozen
+        : IsRightFrozen;
+
     #endregion
 
     #region 公共事件定义

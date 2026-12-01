@@ -51,8 +51,8 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>You can group the data based on conditions.</source>
-        <target state="translated">Você pode grupo o dados based em conditions.</target>
+        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
+        <target state="translated">Agrupe os dados por uma chave. Selecione o cabeçalho para expandir ou recolher o grupo.</target>
       </segment>
     </unit>
     <unit id="GroupTitle">

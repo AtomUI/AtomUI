@@ -13,7 +13,7 @@ using Avalonia.Styling;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A flyout that shows a tree of <c>MenuItem</c> nodes, built from <see cref="Items" /> or
+/// A flyout that shows a tree of <see cref="TreeViewItem" /> nodes, built from <see cref="Items" /> or
 /// <see cref="ItemsSource" />, in a <see cref="TreeViewFlyoutPresenter" />.
 /// </summary>
 public class TreeViewFlyout : Flyout
@@ -34,7 +34,7 @@ public class TreeViewFlyout : Flyout
         AvaloniaProperty.Register<TreeViewFlyout, IDataTemplate?>(nameof(ItemTemplate));
 
     /// <summary>
-    /// The theme of the <c>MenuItem</c> containers that the presenter generates for the items. Set it on the flyout;
+    /// The theme of the <see cref="TreeViewItem" /> containers that the presenter generates for the items. Set it on the flyout;
     /// the value is relayed one-way to the item container theme of the presenter.
     /// </summary>
     public static readonly StyledProperty<ControlTheme?> ItemContainerThemeProperty =
@@ -60,7 +60,7 @@ public class TreeViewFlyout : Flyout
 
     /// <summary>
     /// The template that displays one item of the tree. It is relayed one-way to the presenter and used for the
-    /// <c>MenuItem</c> the presenter generates for that item; <see langword="null" /> applies no template.
+    /// <see cref="TreeViewItem" /> the presenter generates for that item; <see langword="null" /> applies no template.
     /// </summary>
     [InheritDataTypeFromItems(nameof(ItemsSource))]
     public IDataTemplate? ItemTemplate

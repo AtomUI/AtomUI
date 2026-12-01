@@ -65,6 +65,29 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
     protected GalleryBrowserShellView(GalleryBaseConfiguration configuration,
                                       Func<GalleryBaseConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
                                       Func<GalleryWorkspaceViewModel, Control> navigationViewFactory)
+        : this(configuration, workspaceFactory, navigationViewFactory, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates the browser shell with a product toolbar above the navigation and page content.
+    /// </summary>
+    /// <param name="configuration">
+    /// The Gallery configuration.
+    /// </param>
+    /// <param name="workspaceFactory">
+    /// Creates the workspace that this shell owns.
+    /// </param>
+    /// <param name="navigationViewFactory">
+    /// Creates the sidebar navigation for the workspace.
+    /// </param>
+    /// <param name="toolbarFactory">
+    /// Creates an optional toolbar that uses the same workspace.
+    /// </param>
+    protected GalleryBrowserShellView(GalleryBaseConfiguration configuration,
+                                      Func<GalleryBaseConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
+                                      Func<GalleryWorkspaceViewModel, Control> navigationViewFactory,
+                                      Func<GalleryWorkspaceViewModel, Control>? toolbarFactory)
     {
         _workspaceViewModel = workspaceFactory(configuration);
         var navigationView = navigationViewFactory(_workspaceViewModel);
@@ -82,9 +105,20 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
             SizeChanged += HandleShellSizeChanged;
         }
 
+        Control shellContent = _shellView;
+        if (toolbarFactory is not null)
+        {
+            var toolbar = toolbarFactory(_workspaceViewModel);
+            var panel = new DockPanel();
+            DockPanel.SetDock(toolbar, Dock.Top);
+            panel.Children.Add(toolbar);
+            panel.Children.Add(_shellView);
+            shellContent = panel;
+        }
+
         var visualLayerManager = new VisualLayerManager
         {
-            Child = _shellView
+            Child = shellContent
         };
         if (configuration.Platform.ConfigureBrowserOverlayLayers)
         {

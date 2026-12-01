@@ -121,6 +121,16 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
 
 宿主 View/Window 关闭或 Browser 根视图卸载时，如果其生命周期不是进程级单例，应调用 `Dispose()`。当前 AtomUI Gallery 的 `WorkspaceWindowViewModel` 继承该基类，因此同样获得导航诊断 timer 和语言事件的释放边界。
 
+### 布局方向
+
+`GalleryWorkspaceViewModel.LayoutDirectionMode` 读写当前应用的 `FlowDirectionSettings.Mode`。设置菜单提供跟随语言、固定 LTR 和固定 RTL，打开菜单时根据设置对象的当前值显示选中项。桌面入口位于标题栏的「设置」菜单，浏览器入口位于共享内容上方的工具栏，两者都由当前应用的设置对象驱动。
+
+切换方向时，同一应用的已打开窗口、后创建窗口和浏览器内容根读取当前默认值。工作区保留当前语言、导航路由及选择，页面仍可通过自己的 `FlowDirection` 覆盖局部方向。工作区销毁时释放设置变更订阅。
+
+局部指定方向的示例进入放大舞台时保留原逻辑所属。用户关闭舞台后恢复原示例和放大前的焦点。页面卸载会清理放大状态。
+
+源码抽屉保持界面的布局方向。代码正文以 LTR 读取，查找表面随当前界面换向。关闭抽屉时释放编辑器内容并恢复发起焦点。
+
 ## Desktop 宿主适配
 
 ```csharp

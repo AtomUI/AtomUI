@@ -432,13 +432,13 @@ internal partial class DataGridColumnHeader : ContentControl
     {
         IsPressed = true;
 
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        if (OwningGrid is { ActiveColumnHeaders: { } headers })
         {
             HeaderDragMode            = DragMode.MouseDown;
             s_dragOwner                = this;
             s_leftFrozenColumnsWidth   = OwningGrid.ColumnsInternal.GetVisibleLeftFrozenEdgedColumnsWidth();
             s_rightFrozenColumnsWidth   = OwningGrid.ColumnsInternal.GetVisibleRightFrozenEdgedColumnsWidth();
-            s_lastMousePositionHeaders = this.Translate(OwningGrid.ColumnHeaders, mousePosition);
+            s_lastMousePositionHeaders = this.Translate(headers, mousePosition);
 
             double distanceFromLeft  = mousePosition.X;
             double distanceFromRight = Bounds.Width - distanceFromLeft;
@@ -456,6 +456,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
                 handled = true;
             }
+            args.Pointer.Capture(this);
         }
     }
 
@@ -467,10 +468,10 @@ internal partial class DataGridColumnHeader : ContentControl
     {
         IsPressed = false;
         
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        if (OwningGrid?.ActiveColumnHeaders is not null)
         {
             var horizontalOffset = OwningGrid.HorizontalScrollBar?.Value ?? mousePosition.X;
-            if (HeaderDragMode == DragMode.MouseDown)
+            if (HeaderDragMode == DragMode.MouseDown && new Rect(Bounds.Size).Contains(mousePosition))
             {
                 HandleMouseLeftButtonUpClick(args.KeyModifiers, ref handled);
             }
@@ -481,7 +482,7 @@ internal partial class DataGridColumnHeader : ContentControl
                 int targetIndex = GetReorderingTargetDisplayIndex(mousePositionHeaders);
                 
                 Debug.Assert(OwningColumn != null);
-                if (!OwningColumn.IsFrozen && targetIndex >= OwningGrid.LeftFrozenColumnCount && (targetIndex < displayedColumnCount - OwningGrid.RightFrozenColumnCount))
+                if (!OwningColumn.IsFrozen && targetIndex >= OwningGrid.LeftFrozenColumnCountInLayout && (targetIndex < displayedColumnCount - OwningGrid.RightFrozenColumnCountInLayout))
                 {
                     OwningColumn.DisplayIndex = targetIndex;
                     DataGridColumnEventArgs ea = new DataGridColumnEventArgs(OwningColumn);
@@ -493,8 +494,8 @@ internal partial class DataGridColumnHeader : ContentControl
             SetDragCursor(mousePosition);
 
             // Variables that track drag mode states get reset in DataGridColumnHeader_LostMouseCapture
-            args.Pointer.Capture(null);
             HandleLostMouseCapture();
+            args.Pointer.Capture(null);
             HeaderDragMode = DragMode.None;
             handled        = true;
         }
@@ -505,7 +506,7 @@ internal partial class DataGridColumnHeader : ContentControl
     internal void HandleMouseMove(PointerEventArgs args, Point mousePosition, Point mousePositionHeaders)
     {
         var handled = args.Handled;
-        if (handled || OwningGrid == null || OwningGrid.ColumnHeaders == null)
+        if (handled || OwningGrid == null || OwningGrid.ActiveColumnHeaders == null)
         {
             return;
         }
@@ -592,8 +593,8 @@ internal partial class DataGridColumnHeader : ContentControl
 
         if (distanceFromRight <= ResizeRegionWidth)
         {
-            if (currentColumn.IsRightFrozen &&
-                OwningGrid.ColumnsInternal.GetNextVisibleColumn(currentColumn) is { IsRightFrozen: true } nextColumn)
+            if (currentColumn.IsRightFrozenInLayout &&
+                OwningGrid.ColumnsInternal.GetNextVisibleColumn(currentColumn) is { IsRightFrozenInLayout: true } nextColumn)
             {
                 growsLeftward = true;
                 return nextColumn;
@@ -603,7 +604,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
         if (distanceFromLeft <= ResizeRegionWidth)
         {
-            if (currentColumn.IsRightFrozen)
+            if (currentColumn.IsRightFrozenInLayout)
             {
                 growsLeftward = true;
                 return currentColumn;
@@ -682,7 +683,7 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         Debug.Assert(OwningGrid != null);
         Point mousePosition        = e.GetPosition(this);
-        Point mousePositionHeaders = e.GetPosition(OwningGrid.ColumnHeaders);
+        Point mousePositionHeaders = e.GetPosition(OwningGrid.ActiveColumnHeaders);
         bool  handled              = e.Handled;
         HandleMouseLeftButtonUp(ref handled, e, mousePosition, mousePositionHeaders);
         e.Handled = handled;
@@ -703,7 +704,7 @@ internal partial class DataGridColumnHeader : ContentControl
         }
 
         Point mousePosition        = e.GetPosition(this);
-        Point mousePositionHeaders = e.GetPosition(OwningGrid.ColumnHeaders);
+        Point mousePositionHeaders = e.GetPosition(OwningGrid.ActiveColumnHeaders);
 
         HandleMouseMove(e, mousePosition, mousePositionHeaders);
     }
@@ -729,12 +730,12 @@ internal partial class DataGridColumnHeader : ContentControl
         double leftEdge = OwningGrid.ColumnsInternal.RowGroupSpacerColumn.IsRepresented ? OwningGrid.ColumnsInternal.RowGroupSpacerColumn.ActualWidth : 0;
         double rightEdge = OwningGrid.CellsWidth;
 
-        if (OwningGrid.LeftFrozenColumnCount > 0)
+        if (OwningGrid.LeftFrozenColumnCountInLayout > 0)
         {
             leftEdge = s_leftFrozenColumnsWidth;
         }
 
-        if (OwningGrid.RightFrozenColumnCount > 0)
+        if (OwningGrid.RightFrozenColumnCountInLayout > 0)
         {
             rightEdge -=  s_rightFrozenColumnsWidth;
         }
@@ -766,7 +767,8 @@ internal partial class DataGridColumnHeader : ContentControl
             mousePositionHeaders = mousePositionHeaders.WithX(rightEdge - 1);
         }
 
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
+        var headers = OwningGrid.ActiveColumnHeaders;
+        Debug.Assert(headers != null);
         var columns = OwningGrid.ColumnsInternal;
         int displayedColumnCount = columns.GetDisplayedColumnCount();
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
@@ -777,7 +779,7 @@ internal partial class DataGridColumnHeader : ContentControl
                 continue;
             }
 
-            Point  mousePosition = OwningGrid.ColumnHeaders.Translate(column.HeaderCell, mousePositionHeaders);
+            Point  mousePosition = headers.Translate(column.HeaderCell, mousePositionHeaders);
             if (mousePosition.X >= 0 && mousePosition.X <= column.HeaderCell.Bounds.Width)
             {
                 return column;
@@ -850,13 +852,36 @@ internal partial class DataGridColumnHeader : ContentControl
             OwningGrid?.NotifyColumnDraggingOver(draggingOverEventArgs);
         }
 
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        SetDragIndicator(null, null, removeDragIndicator);
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (ReferenceEquals(s_dragOwner, this))
         {
-            OwningGrid.ColumnHeaders.DragColumn = null;
-            if (removeDragIndicator)
-            {
-                OwningGrid.ColumnHeaders.DragIndicator = null;
-            }
+            HandleLostMouseCapture();
+        }
+    }
+
+    private void SetDragIndicator(DataGridColumn? column, Control? indicator, bool updateIndicator)
+    {
+        switch (OwningGrid?.ActiveColumnHeaders)
+        {
+            case DataGridColumnHeadersPresenter headers:
+                headers.DragColumn = column;
+                if (updateIndicator)
+                {
+                    headers.DragIndicator = indicator;
+                }
+                break;
+            case DataGridGroupColumnHeadersPresenter groupedHeaders:
+                groupedHeaders.DragColumn = column;
+                if (updateIndicator)
+                {
+                    groupedHeaders.DragIndicator = indicator;
+                }
+                break;
         }
     }
 
@@ -914,10 +939,7 @@ internal partial class DataGridColumnHeader : ContentControl
         s_dragStart     = mousePosition;
         s_dragOwner     = this;
 
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
-        // Display the reordering thumb
-        OwningGrid.ColumnHeaders.DragColumn            = OwningColumn;
-        OwningGrid.ColumnHeaders.DragIndicator         = columnReorderingEventArgs.DragIndicator;
+        SetDragIndicator(OwningColumn, columnReorderingEventArgs.DragIndicator, updateIndicator: true);
 
         // If the user didn't style the dragIndicator's Width, default it to the column header's width
         if (double.IsNaN(dragIndicator.Width))
@@ -975,7 +997,8 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         Debug.Assert(OwningGrid != null);
         Debug.Assert(OwningColumn != null);
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
+        var headers = OwningGrid.ActiveColumnHeaders;
+        Debug.Assert(headers != null);
         //handle entry into reorder mode
         if (HeaderDragMode == DragMode.MouseDown && s_dragColumn == null && s_lastMousePositionHeaders != null)
         {
@@ -992,7 +1015,9 @@ internal partial class DataGridColumnHeader : ContentControl
         }
 
         //handle reorder mode (eg, positioning of the popup)
-        if (HeaderDragMode == DragMode.Reorder && OwningGrid.ColumnHeaders.DragIndicator != null)
+        if (HeaderDragMode == DragMode.Reorder &&
+            headers is DataGridColumnHeadersPresenter { DragIndicator: not null } or
+                       DataGridGroupColumnHeadersPresenter { DragIndicator: not null })
         {
             Debug.Assert(s_dragStart != null);
             // Find header we're hovering over
@@ -1008,8 +1033,16 @@ internal partial class DataGridColumnHeader : ContentControl
                 s_currentDraggingOverColumn =  targetColumn;
             }
             
-            OwningGrid.ColumnHeaders.DragIndicatorOffset = mousePosition.X - s_dragStart.Value.X + scrollAmount;
-            OwningGrid.ColumnHeaders.InvalidateArrange();
+            var offset = mousePosition.X - s_dragStart.Value.X + scrollAmount;
+            if (headers is DataGridColumnHeadersPresenter columnHeaders)
+            {
+                columnHeaders.DragIndicatorOffset = offset;
+            }
+            else if (headers is DataGridGroupColumnHeadersPresenter groupedHeaders)
+            {
+                groupedHeaders.DragIndicatorOffset = offset;
+            }
+            headers.InvalidateArrange();
             
             handled = true;
         }

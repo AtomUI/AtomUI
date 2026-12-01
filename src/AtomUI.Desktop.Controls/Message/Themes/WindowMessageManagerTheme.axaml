@@ -96,7 +96,8 @@
             </Style>
         </Style>
 
-        <Style Selector="^[Position=TopLeft] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=TopLeft][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=TopRight][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
@@ -104,11 +105,13 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=TopRight] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=TopRight][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=TopLeft][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=BottomLeft] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=BottomLeft][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=BottomRight][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
@@ -116,7 +119,8 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
-        <Style Selector="^[Position=BottomRight] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=BottomRight][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=BottomLeft][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>

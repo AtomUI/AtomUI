@@ -1,6 +1,7 @@
 using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -38,6 +39,18 @@ internal sealed class FeedbackCardMotion : AbstractMotion, IPlacementAwareMotion
             PlacementMode.BottomEdgeAlignedRight => NotificationPosition.BottomRight,
             _ => NotificationPosition.TopRight
         };
+        // The card's visual tree mirrors the local animation. Keep its trajectory on the chosen screen edge.
+        if (geometry.FlowDirection == FlowDirection.RightToLeft)
+        {
+            position = position switch
+            {
+                NotificationPosition.TopLeft => NotificationPosition.TopRight,
+                NotificationPosition.TopRight => NotificationPosition.TopLeft,
+                NotificationPosition.BottomLeft => NotificationPosition.BottomRight,
+                NotificationPosition.BottomRight => NotificationPosition.BottomLeft,
+                _ => position
+            };
+        }
         return ComponentMotionSelection.CopyOptions(this, new FeedbackCardMotion(_entering, position));
     }
 

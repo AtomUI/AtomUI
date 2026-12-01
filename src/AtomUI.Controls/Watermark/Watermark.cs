@@ -56,6 +56,11 @@ public sealed class Watermark : Control
     /// </summary>
     public Layoutable Target { get; }
 
+    /// <summary>
+    /// Keeps tiled text and images in physical drawing coordinates.
+    /// </summary>
+    protected override bool BypassFlowDirectionPolicies => true;
+
     private WatermarkGlyph? Glyph { get; }
 
     static Watermark()

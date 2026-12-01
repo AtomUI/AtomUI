@@ -142,7 +142,7 @@ public class StatisticCountUp : TemplatedControl
             change.Property == PrecisionProperty ||
             change.Property == DecimalSeparatorProperty)
         {
-            var effectiveValue = StatisticUtils.FormatNumber(AnimatingValue, GroupSeparator, DecimalSeparator, Precision);
+            var effectiveValue = StatisticUtils.FormatNumber(AnimatingValue, GroupSeparator, DecimalSeparator, Precision, out _);
             SetCurrentValue(FormattedValueProperty, effectiveValue);
         }
     }

@@ -93,8 +93,9 @@ Public API / Trigger / DropZone
 
 队列状态只在 `UploadQueue` 和 `FileUploadScheduler` 内部存在：
 
-- `UploadQueue` 通过 `UploadFileItem.Id` 查找对应 `FileUploadTask`。
+- `UploadQueue` 用 `UploadFileItem.Id` 查找当前 `FileUploadTask`。每次传输有独立的调度 ID，旧尝试的进度和队列清理按尝试身份校验。
 - scheduler 回调只更新对应 `UploadFileItem.Status`、`Progress`、`ErrorMessage` 和 `Result`。
+- 失败重试通过模板按钮将原文件项交给 Upload 的内部命令。控件检查文件仍在列表、传输可用、原内容源仍归当前 Upload 持有，以及未在重置或脱离清理中。新尝试使用已有队列和并发限制，并保留原文件项和内容源租约。
 - `RemoveFileAsync`、`ResetAsync` 和 detach 在 AtomUI 可控制的路径中等待相关队列工作退出，再释放 source lease；`ReplaceExisting` 先在 UI commit 中替换集合，再让被观察的清理任务取消实际移除项，旧 source 在执行退出前保持有效。
 - 外部集合 remove/reset、`Files` 属性替换和同步 Form Set/Clear 已经先改变了集合；`Upload` 必须立即从 accepted-source map 取走被移除项，再由被观察的清理任务等待对应 queue cancellation，最后释放 lease。
 - `MaxConcurrentTasks`、`UploadTransport` 和 cancel-all 维护操作必须经由同一个 scheduler maintenance gate 串行执行；取消令牌不得让已出队的 Pending task 留在无 owner 状态。

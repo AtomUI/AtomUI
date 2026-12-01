@@ -2393,7 +2393,17 @@ public partial class DataGrid : TemplatedControl,
 
         if (_templatedApplied)
         {
-            if (change.Property == IsGroupHeaderModeProperty)
+            if (change.Property == FlowDirectionProperty &&
+                (LeftFrozenColumnCount > 0 || RightFrozenColumnCount > 0))
+            {
+                CorrectColumnFrozenStates(resetHorizontalOffset: false);
+                if (IsGroupHeaderMode)
+                {
+                    SetupColumnGroupFrozenState();
+                }
+                EnsureHorizontalLayout();
+            }
+            else if (change.Property == IsGroupHeaderModeProperty)
             {
            
                 if (IsGroupHeaderMode)

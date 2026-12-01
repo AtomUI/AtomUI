@@ -168,7 +168,7 @@ internal sealed class StartupRun
         {
             var content = builder.Splash?.Content ?? new SplashContent(null, null, null, null, null);
             var resources = prepared?.GlobalResources(appearance) ?? new Dictionary<object, object?>();
-            if (!presenter.Show(resources, content))
+            if (!presenter.Show(resources, content, builder.InitialFlowDirection))
             {
                 return null;
             }

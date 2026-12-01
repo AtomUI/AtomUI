@@ -13,6 +13,12 @@
         <target state="final">Pendente...</target>
       </segment>
     </unit>
+    <unit id="Retry">
+      <segment>
+        <source>Retry upload</source>
+        <target state="final">Tentar enviar novamente</target>
+      </segment>
+    </unit>
     <unit id="Uploading">
       <segment>
         <source>Uploading...</source>

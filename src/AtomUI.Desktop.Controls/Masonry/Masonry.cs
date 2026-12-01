@@ -319,18 +319,20 @@ public partial class Masonry : ItemsControl
             return; // Motion is disabled: the item disappears at once, as in antd
         }
         var layer = _motionGhostLayer!;
-        var origin = source.TranslatePoint(default, layer).GetValueOrDefault();
-        var isRtl  = FlowDirection == FlowDirection.RightToLeft;
-        var x      = isRtl ? layer.Bounds.Width - removed.Rect.Right : removed.Rect.X;
+        if (source.TransformToVisual(layer) is not { } transform)
+        {
+            return;
+        }
+        var rect = removed.Rect.TransformToAABB(transform);
         var host   = new Border
         {
-            Width  = removed.Rect.Width,
-            Height = removed.Rect.Height,
+            Width  = rect.Width,
+            Height = rect.Height,
             IsHitTestVisible = false,
             Child  = removed.Container
         };
-        Canvas.SetLeft(host, origin.X + x);
-        Canvas.SetTop(host, origin.Y + removed.Rect.Y);
+        Canvas.SetLeft(host, rect.X);
+        Canvas.SetTop(host, rect.Y);
         layer.Children.Add(host);
         _motionGhostHosts.Add(host);
         _ = FadeOutGhostAsync(host, duration);

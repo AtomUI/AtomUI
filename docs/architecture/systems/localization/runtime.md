@@ -91,7 +91,7 @@ public sealed record LanguageState(
 
 - `CurrentLanguage` 是当前请求并已提交的文本语言。
 - `FormattingCulture` 用于 `ILocalizer.Format()` 以及 AtomUI 控件的数字、日期和时间显示。
-- `TextDirection` 是 LTR 或 RTL，供根视觉宿主投影 `FlowDirection`。
+- `TextDirection` 是 LTR 或 RTL，供跟随语言的根视觉宿主投影 `FlowDirection`。应用也可[独立设置窗口布局方向](../../../reference/localization/public-api.md#应用布局方向)。
 - `Revision` 每次成功切换递增，`NoOp` 不递增。
 
 语言、格式化 Culture 和文字方向相关但不等价。应用可以为私有语言标签提供自定义 Culture 和方向。
@@ -175,5 +175,4 @@ AtomUI 控件必须读取 `LanguageState.FormattingCulture`，不能依赖调用
 ## 生命周期
 
 `LanguageManager` 与 Application 生命周期一致，由 LocalizationHost 释放其内部状态和公开事件。Core 的
-ApplicationScope 负责从实际挂载目标移除语言 Provider 和根 FlowDirection Style，再释放本地化服务；不能要求
-LanguageManager 自行管理应用主题资源集合。Snapshot 和生成表不持有 Visual、ViewModel、DI Scope 或翻译包文件句柄。
+ApplicationScope 负责解除方向设置的语言订阅，从实际挂载目标移除语言与方向覆盖 Provider 及根 FlowDirection Style，再释放本地化服务。Snapshot 和生成表不持有 Visual、ViewModel、DI Scope 或翻译包文件句柄。

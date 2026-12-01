@@ -176,6 +176,7 @@ public partial class CardTabControl : BaseTabControl
         base.OnApplyTemplate(e);
         _addTabButton   = e.NameScope.Find<IconButton>("PART_AddTabButton");
         _itemsPresenter = e.NameScope.Find<ItemsPresenter>("PART_ItemsPresenter");
+        ConfigureSelectedTabCentering();
         if (_addTabButton is not null)
         {
             _addTabButton.Click += HandleAddButtonClicked;
@@ -184,16 +185,33 @@ public partial class CardTabControl : BaseTabControl
 
     /// <summary>
     /// Calls the base member and then recalculates the card corner radius and the add-tab button size when
-    /// <c>TabStripPlacement</c> or <see cref="CardSize" /> changes.
+    /// <c>TabStripPlacement</c> or <see cref="CardSize" /> changes. Changes to <see cref="IsSelectedItemCentered" />
+    /// update the scroll viewer used to center the selection.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == TabStripPlacementProperty ||
+        if (change.Property == IsSelectedItemCenteredProperty)
+        {
+            ConfigureSelectedTabCentering();
+        }
+        else if (change.Property == TabStripPlacementProperty ||
             change.Property == CardSizeProperty)
         {
             HandleTabStripPlacementChanged();
+        }
+    }
+
+    private void ConfigureSelectedTabCentering()
+    {
+        if (IsSelectedItemCentered && HeaderScrollViewer is { } scroll)
+        {
+            SetCustomIndicatorParts(null, scroll, _itemsPresenter);
+        }
+        else
+        {
+            ResetCustomIndicatorParts();
         }
     }
 

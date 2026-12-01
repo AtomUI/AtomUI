@@ -9,11 +9,13 @@
             <ControlTemplate>
                 <Panel Background="{TemplateBinding Background}">
                     <Canvas Name="PART_ImageViewerScene"
+                            FlowDirection="LeftToRight"
                             ClipToBounds="True"
                             Classes.semantic-popup-body="True"
                             IsVisible="{TemplateBinding CurrentImage, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <atom:ImagePreviewRenderer
                             Name="PART_ImageRenderer"
+                            FlowDirection="LeftToRight"
                             Source="{TemplateBinding CurrentImage}" Stretch="Uniform"
                             RenderTransform="{TemplateBinding ImageRenderTransform}"
                             RenderTransformOrigin="{x:Static RelativePoint.Center}" />

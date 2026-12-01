@@ -532,6 +532,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     private bool _isReallyOpened;
     private Popup? _popup;
     private TourLayer? _layer;
+    private Control? _observedTarget;
     private TourStepsView? _stepsView;
     private CompositeDisposable? _indicatorDisposables;
     private Control? _scrollBlockedTarget;
@@ -900,6 +901,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         {
             return;
         }
+        ObserveTargetLayout(null);
         BlockTargetScroll(null);
         if (_layer != null)
         {
@@ -942,6 +944,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
 
     private void CloseTourForLifecycle()
     {
+        ObserveTargetLayout(null);
         BlockTargetScroll(null);
         if (_layer != null)
         {
@@ -1000,6 +1003,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         }
 
         _popup.PlacementTarget = target;
+        ObserveTargetLayout(target);
         BlockTargetScroll(target);
         CalculateTargetClipBounds();
     }
@@ -1027,40 +1031,46 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         return Placement;
     }
 
+    private void ObserveTargetLayout(Control? target)
+    {
+        if (ReferenceEquals(_observedTarget, target))
+        {
+            return;
+        }
+
+        if (_observedTarget is not null)
+        {
+            _observedTarget.LayoutUpdated -= HandleTargetLayoutUpdated;
+        }
+
+        _observedTarget = target;
+        if (_observedTarget is not null)
+        {
+            _observedTarget.LayoutUpdated += HandleTargetLayoutUpdated;
+        }
+    }
+
+    private void HandleTargetLayoutUpdated(object? sender, EventArgs e)
+    {
+        CalculateTargetClipBounds();
+    }
+
     private void CalculateTargetClipBounds()
     {
-        var      step   = Steps[CurrentIndex];
-        Control? target = null;
-        if (step is ITourStepOption stepOption)
-        {
-            target = stepOption.Target;
-        }
-        if (target == null)
+        var target = CurrentIndex >= 0 && CurrentIndex < Steps.Count ? GetCurrentTarget() : null;
+        if (target is null)
         {
             TargetClipBounds = default;
             return;
         }
-        // TourLayer draws in its own coordinate system, so the mask cutout (TargetRegion) and the mask geometry
-        // must be in the same coordinate space. The layer may be hosted in the shared VisualLayerManager of the
-        // TopLevel template (a mask over the whole window) or in a VisualLayerManager embedded in a stage (an
-        // in-place mask that matches the upstream behavior with getPopupContainer set to false and covers only the
-        // stage area). The cutout is therefore converted relative to the layer itself first. While the layer is not
-        // attached to the visual tree, TopLevel coordinates are used instead; the cutout is recalculated with the
-        // TargetRegion binding once the layer is attached.
-        if (_layer is { } layer &&
-            target.TranslatePoint(new Point(0, 0), layer) is { } layerOffset)
-        {
-            TargetClipBounds = new Rect(layerOffset, target.Bounds.Size)
-                .Inflate(new Thickness(GapOffsetX, GapOffsetY));
-            return;
-        }
+        // Translate the whole target rectangle, since a mirrored target's local origin is at its far edge.
+        // Before the layer attaches, use the top-level frame and recalculate when the layer becomes available.
         var topLevel = TopLevel.GetTopLevel(target);
-        if (topLevel != null)
-        {
-            var offset       = target.TranslatePoint(new Point(0, 0), topLevel) ?? default;
-            var targetBounds = new Rect(offset, target.Bounds.Size);
-            TargetClipBounds = targetBounds.Inflate(new Thickness(GapOffsetX, GapOffsetY));
-        }
+        var transform = (_layer is { } layer ? target.TransformToVisual(layer) : null)
+                        ?? (topLevel is not null ? target.TransformToVisual(topLevel) : null);
+        TargetClipBounds = transform is { } matrix
+            ? new Rect(target.Bounds.Size).TransformToAABB(matrix).Inflate(new Thickness(GapOffsetX, GapOffsetY))
+            : default;
     }
 
     private PlacementMode GetPopupPlacement(TourPlacementMode placement)

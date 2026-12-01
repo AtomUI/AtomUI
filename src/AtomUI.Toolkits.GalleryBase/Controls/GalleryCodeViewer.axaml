@@ -2,6 +2,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:avaloniaEdit="using:AvaloniaEdit"
+    xmlns:gallery="using:AtomUI.Toolkits.GalleryBase.Controls"
+    xmlns:search="using:AvaloniaEdit.Search"
     x:Class="AtomUI.Toolkits.GalleryBase.Controls.GalleryCodeViewer"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
@@ -19,12 +21,16 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Simple/AvaloniaEdit.xaml" />
         <StyleInclude Source="avares://AtomUI.Toolkits.GalleryBase/Controls/GalleryCodeViewerSearchPanelTheme.axaml" />
+        <Style Selector="search|SearchPanel">
+            <Setter Property="FlowDirection" Value="{CompiledBinding $parent[gallery:GalleryCodeViewer].FlowDirection}" />
+        </Style>
         <Style Selector="avaloniaEdit|TextEditor /template/ ScrollViewer#PART_ScrollViewer">
             <Setter Property="IsScrollChainingEnabled" Value="False" />
         </Style>
     </UserControl.Styles>
     <avaloniaEdit:TextEditor
         Name="PART_Editor"
+        FlowDirection="LeftToRight"
         IsReadOnly="True"
         ShowLineNumbers="True"
         LineNumbersMargin="8,0,4,0"

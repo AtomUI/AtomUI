@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
-using AvaloniaFlowDirection = Avalonia.Media.FlowDirection;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -480,9 +479,7 @@ internal class StepsItemLayoutPanel : Panel
         var bodyWidth = Math.Min(
             sectionBodyWidth,
             Math.Max(0, layoutWidth - bodyStart - panelLeadingInset));
-        var bodyX = Type == StepsType.Panel && FlowDirection == AvaloniaFlowDirection.RightToLeft
-            ? Math.Max(0, layoutWidth - bodyWidth - panelLeadingInset)
-            : bodyStart + panelLeadingInset;
+        var bodyX = bodyStart + panelLeadingInset;
         var bodyHeight = Math.Min(
             sectionBodyHeight + Math.Max(0, indicatorSize.Height - sectionHeadingHeight),
             Math.Max(0, layoutHeight));
@@ -731,22 +728,12 @@ internal class StepsItemLayoutPanel : Panel
         var outlined = PanelVariant == StepsPanelVariant.Outlined;
         var verticalInset = outlined ? stroke / 2 : 0;
         var height = Math.Max(0, itemRect.Height - verticalInset * 2);
-        if (FlowDirection == AvaloniaFlowDirection.RightToLeft)
-        {
-            arrow.Arrange(new Rect(
-                itemRect.Left - width,
-                itemRect.Top + verticalInset,
-                width,
-                height));
-        }
-        else
-        {
-            arrow.Arrange(new Rect(
-                itemRect.Right,
-                itemRect.Top + verticalInset,
-                width,
-                height));
-        }
+        // The wedge is placed at the reading end in local coordinates. The visual tree mirrors it.
+        arrow.Arrange(new Rect(
+            itemRect.Right,
+            itemRect.Top + verticalInset,
+            width,
+            height));
     }
 
     private Size GetNavigationArrowSize(Control arrow)

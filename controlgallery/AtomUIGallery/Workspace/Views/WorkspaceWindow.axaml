@@ -83,6 +83,23 @@
                                ToggleType="CheckBox"
                                IsChecked="True"
                                Tag="{x:Static workspaceviews:WindowMenuItemKind.WaveSpirit}" />
+                <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirection}">
+                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionFollowLanguage}"
+                                   ToggleType="Radio"
+                                   GroupName="LayoutDirection"
+                                   IsChecked="{Binding IsLayoutDirectionFollowingLanguage}"
+                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionFollowLanguage}" />
+                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionLeftToRight}"
+                                   ToggleType="Radio"
+                                   GroupName="LayoutDirection"
+                                   IsChecked="{Binding IsLayoutDirectionLeftToRight}"
+                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionLeftToRight}" />
+                    <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLayoutDirectionRightToLeft}"
+                                   ToggleType="Radio"
+                                   GroupName="LayoutDirection"
+                                   IsChecked="{Binding IsLayoutDirectionRightToLeft}"
+                                   Tag="{x:Static workspaceviews:WindowMenuItemKind.LayoutDirectionRightToLeft}" />
+                </atom:MenuItem>
             </atom:MenuItem>
             <atom:MenuItem Header="{gallery:WorkspaceWindowLangResource MenuItemLanguage}">
                 <atom:MenuItem Header="简体中文"

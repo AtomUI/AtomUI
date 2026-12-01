@@ -47,6 +47,15 @@ internal sealed class AtomUIBuilder : IAtomUIBuilder
 
     internal SplashRegistration? Splash { get; private set; }
 
+    internal FlowDirectionMode InitialFlowDirection { get; private set; }
+
+    internal void SetInitialFlowDirection(FlowDirectionMode mode)
+    {
+        ControlRegistrationState.ThrowIfInitialConfigurationUnavailable();
+        FlowDirectionSettings.ValidateMode(mode);
+        InitialFlowDirection = mode;
+    }
+
     internal void SetMainWindowFactory(Func<MainWindowContext, Task<Avalonia.Controls.Window>> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);

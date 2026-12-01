@@ -39,6 +39,7 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// The view that owns this root group. <see cref="Culture" /> returns its culture.
     /// </summary>
     private readonly IListCollectionView _view;
+    private readonly bool _includeHeaders;
 
     /// <summary>
     /// Raised by <see cref="HandleCollectionChanged" /> after an item has been added to or removed from the group
@@ -62,11 +63,15 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// <param name="isDataInGroupOrder">
     /// True if items are already in correct order for grouping
     /// </param>
-    internal ListCollectionViewGroupRoot(IListCollectionView view, bool isDataInGroupOrder)
+    /// <param name="includeHeaders">
+    /// Whether the groups produce heading items. The full tree used to pick a page contains only data rows.
+    /// </param>
+    internal ListCollectionViewGroupRoot(IListCollectionView view, bool isDataInGroupOrder, bool includeHeaders = true)
         : base(RootName, null)
     {
         _view               = view;
         _isDataInGroupOrder = isDataInGroupOrder;
+        _includeHeaders    = includeHeaders;
     }
 
     /// <summary>
@@ -302,12 +307,16 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
             }
         }
 
-        var groupItemData = new GroupListItemData()
+        if (_includeHeaders)
         {
-            Content     = key.ToString()!,
-            IsGroupItem = true
-        };
-        AddToSubgroups(groupItemData, subGroup, level + 1, loading);
+            var groupItemData = new GroupListItemData
+            {
+                Content     = key.ToString(),
+                GroupKey    = key,
+                IsGroupItem = true
+            };
+            AddToSubgroups(groupItemData, subGroup, level + 1, loading);
+        }
         AddToSubgroups(item, subGroup, level + 1, loading);
     }
 

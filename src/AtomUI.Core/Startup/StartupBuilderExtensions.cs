@@ -3,10 +3,36 @@ using Avalonia.Controls;
 namespace AtomUI;
 
 /// <summary>
-/// Provides <see cref="UseMainWindow" />, which lets the application create its main window during the startup.
+/// Configures the application window factory and the initial window flow direction.
 /// </summary>
 public static class StartupBuilderExtensions
 {
+    /// <summary>
+    /// Sets the initial window flow direction policy. The last startup setting wins. The default follows
+    /// the application language.
+    /// </summary>
+    /// <param name="builder">
+    /// The AtomUI startup builder.
+    /// </param>
+    /// <param name="mode">
+    /// The policy to apply before the main window opens.
+    /// </param>
+    /// <returns>
+    /// The same builder for further configuration.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">
+    /// Startup configuration is frozen or packages are being appended.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The mode is undefined.
+    /// </exception>
+    public static IAtomUIBuilder WithInitialFlowDirection(this IAtomUIBuilder builder, FlowDirectionMode mode)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ((AtomUIBuilder)builder).SetInitialFlowDirection(mode);
+        return builder;
+    }
+
     /// <summary>
     /// Calls <paramref name="factory" /> on the UI thread once the main loop has started. The factory may await
     /// its data loading and report progress meanwhile. The returned window is assigned to

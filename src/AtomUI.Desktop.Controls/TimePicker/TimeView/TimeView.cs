@@ -11,6 +11,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -650,7 +651,7 @@ internal partial class TimeView : TemplatedControl
 
     /// <summary>
     /// Handles a navigation key forwarded from a picker input: Up, Down, PageUp, PageDown, Home and End step the
-    /// active column, Left and Right switch it. The first key activates the hour column.
+    /// active column. Left and Right switch to the adjacent column in screen order. The first key activates the hour column.
     /// </summary>
     internal bool HandleForwardedKey(Key key)
     {
@@ -666,7 +667,8 @@ internal partial class TimeView : TemplatedControl
         var column = Math.Clamp(_keyboardColumn, 0, columns.Length - 1);
         if (key is Key.Left or Key.Right)
         {
-            column = _keyboardColumn < 0 ? 0 : Math.Clamp(column + (key == Key.Left ? -1 : 1), 0, columns.Length - 1);
+            var towardsNextColumn = (key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
+            column = _keyboardColumn < 0 ? 0 : Math.Clamp(column + (towardsNextColumn ? 1 : -1), 0, columns.Length - 1);
             SetKeyboardColumn(columns, column);
             return true;
         }

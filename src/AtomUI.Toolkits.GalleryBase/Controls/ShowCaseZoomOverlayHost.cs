@@ -2,6 +2,7 @@ using AtomUI.Toolkits.GalleryBase.Configuration;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Toolkits.GalleryBase.Controls;
@@ -24,6 +25,7 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
     private readonly ShowCaseZoomOverlay _overlay;
     private ShowCaseItem? _zoomedItem;
     private object? _zoomedContent;
+    private InputElement? _previousFocus;
     private GalleryStickyTabsHost? _suppressedStickyHost;
 
     public ShowCaseZoomOverlayHost()
@@ -88,6 +90,7 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
         var item = e.Item;
         item.MaterializeDeferredContent();
 
+        _previousFocus = TopLevel.GetTopLevel(item)?.FocusManager?.GetFocusedElement() as InputElement;
         _zoomedItem    = item;
         _zoomedContent = item.Content;
         item.SetCurrentValue(ContentControl.ContentProperty, null);
@@ -126,7 +129,7 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
 
     private void HandleOverlayCloseRequested(object? sender, EventArgs e)
     {
-        RestoreZoomedItem();
+        RestoreZoomedItem(restoreFocus: true);
     }
 
     private void HandleZoomedItemDetached(object? sender, VisualTreeAttachmentEventArgs e)
@@ -134,7 +137,7 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
         RestoreZoomedItem();
     }
 
-    private void RestoreZoomedItem()
+    private void RestoreZoomedItem(bool restoreFocus = false)
     {
         if (_zoomedItem is null)
         {
@@ -167,5 +170,12 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
 
         item.SetCurrentValue(ContentControl.ContentProperty, _zoomedContent);
         _zoomedContent = null;
+
+        var previousFocus = _previousFocus;
+        _previousFocus = null;
+        if (restoreFocus && previousFocus?.IsAttachedToVisualTree() == true)
+        {
+            previousFocus.Focus();
+        }
     }
 }

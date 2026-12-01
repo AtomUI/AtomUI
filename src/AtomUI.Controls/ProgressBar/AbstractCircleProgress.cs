@@ -201,6 +201,11 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         set => SetValue(ExtraInfoIconSizeProperty, value);
     }
 
+    /// <summary>
+    /// Keeps explicit arc angles and the clockwise sweep in physical coordinates.
+    /// </summary>
+    protected override bool BypassFlowDirectionPolicies => true;
+
     #endregion
 
     private OwnerTokenSet? _circleMinimumTokens;

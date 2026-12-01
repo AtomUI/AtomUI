@@ -23,6 +23,17 @@
                                          IsVisible="False"
                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}" 
                                          Tag="{x:Static atom:UploadListActions.Remove}"/>
+                        <atom:IconButton Name="RetryAction"
+                                         Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
+                                         DockPanel.Dock="Right"
+                                         VerticalAlignment="Stretch"
+                                         Width="{TemplateBinding EffectiveLineHeight}"
+                                         IsVisible="False"
+                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                         Command="{CompiledBinding $parent[atom:Upload].RetryCommand}"
+                                         CommandParameter="{CompiledBinding $self.DataContext}"
+                                         AutomationProperties.Name="{atom:UploadLangResource Retry}"
+                                         atom:ToolTip.Tip="{atom:UploadLangResource Retry}" />
                         <TextBlock Name="FileName" Text="{TemplateBinding FileName}" />
                     </DockPanel>
                 </Border>

@@ -131,6 +131,7 @@ internal sealed class FeedbackStackPanel : Panel
             ExpandedGapProperty,
             CollapsedOffsetProperty);
         AffectsArrange<FeedbackStackPanel>(
+            FlowDirectionProperty,
             StackModeProperty,
             PositionProperty,
             IsStackEnabledProperty,
@@ -689,11 +690,13 @@ internal sealed class FeedbackStackPanel : Panel
 
     private double ResolveX(double finalWidth, double childWidth)
     {
+        var isRtl = FlowDirection == FlowDirection.RightToLeft;
+        var remainingWidth = finalWidth - childWidth;
         return Position switch
         {
-            NotificationPosition.TopRight or NotificationPosition.BottomRight => finalWidth - childWidth,
-            NotificationPosition.TopCenter or NotificationPosition.BottomCenter => (finalWidth - childWidth) / 2,
-            _ => 0
+            NotificationPosition.TopRight or NotificationPosition.BottomRight => isRtl ? 0 : remainingWidth,
+            NotificationPosition.TopCenter or NotificationPosition.BottomCenter => remainingWidth / 2,
+            _ => isRtl ? remainingWidth : 0
         };
     }
 

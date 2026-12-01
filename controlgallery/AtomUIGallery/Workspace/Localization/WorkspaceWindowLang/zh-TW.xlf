@@ -248,5 +248,29 @@
         <target state="translated">Rhea</target>
       </segment>
     </unit>
+    <unit id="MenuItemLayoutDirection">
+      <segment>
+        <source>Layout direction</source>
+        <target state="translated">版面方向</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionFollowLanguage">
+      <segment>
+        <source>Follow language</source>
+        <target state="translated">跟隨語言</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionLeftToRight">
+      <segment>
+        <source>Left to right (LTR)</source>
+        <target state="translated">由左至右（LTR）</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionRightToLeft">
+      <segment>
+        <source>Right to left (RTL)</source>
+        <target state="translated">由右至左（RTL）</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

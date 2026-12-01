@@ -624,6 +624,8 @@ public class BaseTabControl : AbstractTabControl, IMotionAwareControl, ITabOverf
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
 
+    private protected TabScrollViewer? HeaderScrollViewer => _tabReorderScrollViewer;
+
     internal ItemsPresenter? ItemsPresenterPart { get; private set; }
 
     internal new ContentPresenter? ContentPart => base.ContentPart;

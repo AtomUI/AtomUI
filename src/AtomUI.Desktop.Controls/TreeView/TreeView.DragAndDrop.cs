@@ -389,10 +389,14 @@ public partial class TreeView
     {
         if (_dragPreview is not null && _beingDraggedTreeItem is { } draggedItem)
         {
-            var basePosition = _beingDraggedTreeItem.TranslatePoint(new Point(0, 0), TopLevel.GetTopLevel(this)!) ??
-                               default;
-            _dragPreview.OffsetX = basePosition.X + delta.X;
-            _dragPreview.OffsetY = basePosition.Y + delta.Y;
+            if (this.TransformToVisual(_dragPreview) is { } treeTransform &&
+                draggedItem.TransformToVisual(_dragPreview) is { } itemTransform)
+            {
+                var sourceBounds = new Rect(draggedItem.Bounds.Size).TransformToAABB(itemTransform);
+                var movement = position.Transform(treeTransform) - (position - delta).Transform(treeTransform);
+                _dragPreview.OffsetX = sourceBounds.Left + movement.X;
+                _dragPreview.OffsetY = sourceBounds.Top + movement.Y;
+            }
             SetupDragOver(position);
             if (!IsActiveDrag(draggedItem))
             {

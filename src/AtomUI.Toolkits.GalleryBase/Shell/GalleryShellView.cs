@@ -458,6 +458,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
             string resourcePath => new SvgControl(new Uri("https://atomui.net"))
             {
                 Path                = resourcePath,
+                FlowDirection       = FlowDirection.LeftToRight,
                 Width               = 190,
                 Height              = 45,
                 HorizontalAlignment = HorizontalAlignment.Left,

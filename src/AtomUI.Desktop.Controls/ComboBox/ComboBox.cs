@@ -723,9 +723,11 @@ public partial class ComboBox : AvaloniaComboBox,
     {
         ItemsPanelProperty.OverrideDefaultValue<ComboBox>(
             new FuncTemplate<Panel?>(() => new ComboBoxVirtualizingStackPanel()));
+        // Let the editor replace its selection before popup focus handling can change it.
         TextInputEvent.AddClassHandler<ComboBox>(
             (box, args) => box.HandleEditableTextBoxTextInput(args),
-            RoutingStrategies.Tunnel);
+            RoutingStrategies.Bubble,
+            handledEventsToo: true);
         KeyDownEvent.AddClassHandler<ComboBox>(
             (box, args) => box.CaptureEditableTextBoxUserEditKeyDown(args),
             RoutingStrategies.Tunnel);
@@ -1173,9 +1175,8 @@ public partial class ComboBox : AvaloniaComboBox,
     }
 
     /// <summary>
-    /// Prevents Avalonia's base <c>ComboBox.PopupClosed</c> handler from reclaiming keyboard focus onto an
-    /// editable <see cref="ComboBox" /> when focus has already moved to another control outside this scope
-    /// (for example after light-dismiss or <c>Tab</c> navigation).
+    /// Keeps the base popup close handler from reclaiming focus already settled outside the control or
+    /// interrupting editing in the filter text box when the closing animation completes.
     /// </summary>
     protected override void OnGettingFocus(FocusChangingEventArgs e)
     {
@@ -1185,8 +1186,9 @@ public partial class ComboBox : AvaloniaComboBox,
             _suppressBasePopupClosedFocusSteal = false;
             if (IsEditable &&
                 e.NavigationMethod == NavigationMethod.Unspecified &&
-                e.OldFocusedElement is not null &&
-                !LogicalFocusWithin.IsElementWithinScope(this, e.OldFocusedElement))
+                e.OldFocusedElement is { } focusedElement &&
+                ((IsEffectiveFilterEnabled && ReferenceEquals(focusedElement, _editableTextBox)) ||
+                 !LogicalFocusWithin.IsElementWithinScope(this, focusedElement)))
             {
                 e.TryCancel();
             }

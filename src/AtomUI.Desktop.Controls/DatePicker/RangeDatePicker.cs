@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
@@ -353,6 +354,7 @@ public partial class RangeDatePicker : RangeInfoPickerInput
 
     public RangeDatePicker()
     {
+        AddHandler(KeyDownEvent, HandlePopupEscape, RoutingStrategies.Bubble);
     }
 
     static RangeDatePicker()
@@ -721,6 +723,23 @@ public partial class RangeDatePicker : RangeInfoPickerInput
         // A pinned popup stays open, so the inputs return to the draft here rather than on close.
         ResetTypedText();
         ClearHoverSelectedInfo();
+    }
+
+    private void HandlePopupEscape(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !IsPickerOpen || IsReadOnly ||
+            e.Source is not Visual source || PickerPopup?.IsInsidePopup(source) != true)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var input = ActivatedInputBox ?? InfoInputBox;
+        CancelPickerEdit();
+        if (!IsPickerOpen)
+        {
+            input?.Focus(NavigationMethod.Tab);
+        }
     }
 
     private void HandleChoosingStatusChanged(object? sender, ChoosingStatusEventArgs args)

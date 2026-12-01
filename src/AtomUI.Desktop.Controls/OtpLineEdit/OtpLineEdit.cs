@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using AtomUI.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia;
@@ -6,9 +7,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Logging;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -435,6 +438,7 @@ public partial class OtpLineEdit : AbstractOtpInput,
 
     public OtpLineEdit()
     {
+        AddHandler(KeyDownEvent, HandlePasteKeyDown, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, HandleDescendantTextInput, RoutingStrategies.Bubble, true);
         AddHandler(KeyDownEvent, HandleDescendantKeyDown, RoutingStrategies.Bubble, true);
         AddHandler(RequestBringIntoViewEvent, HandleDescendantRequestBringIntoView, RoutingStrategies.Bubble, true);
@@ -740,4 +744,41 @@ public partial class OtpLineEdit : AbstractOtpInput,
     }
 
     #endregion
+
+    private async void HandlePasteKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled ||
+            (!ReferenceEquals(e.Source, this) && !IsCellInputSource(e.Source)) ||
+            !CanEdit() ||
+            TopLevel.GetTopLevel(this) is not { Clipboard: { } clipboard } topLevel ||
+            this.GetPlatformSettings()?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) != true)
+        {
+            return;
+        }
+
+        // The read-only cell TextBox consumes its own paste gesture, so the OTP owner handles it on the tunnel.
+        e.Handled = true;
+        var index = ActiveIndex;
+        var originalText = Text;
+        var focusedElement = topLevel.FocusManager?.GetFocusedElement();
+        string? text;
+        try
+        {
+            text = await clipboard.TryGetTextAsync();
+        }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException or UnauthorizedAccessException or COMException)
+        {
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(this, "Failed to read OTP clipboard text: {Error}", ex);
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(text) &&
+            IsKeyboardFocusWithin &&
+            ReferenceEquals(TopLevel.GetTopLevel(this), topLevel) &&
+            ReferenceEquals(topLevel.FocusManager?.GetFocusedElement(), focusedElement) &&
+            ActiveIndex == index && Text == originalText)
+        {
+            InsertText(text);
+        }
+    }
 }

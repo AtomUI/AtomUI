@@ -205,13 +205,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ReleaseDialogMask();
         _surfaceMotionRoot = e.NameScope.Find<Border>("PART_SurfaceMotionRoot");
         _dialogMask = e.NameScope.Find<OverlayDialogMask>("PART_DialogMask");
-        if (_dialogMask is not null)
-        {
-            _dialogMask.PointerPressed += HandleMaskPointerPressed;
-        }
     }
 
     public ValueTask ShowAsync(CancellationToken cancellationToken)
@@ -601,7 +596,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             firstException ??= ex;
         }
 
-        ReleaseDialogMask();
+        _dialogMask = null;
         ReleaseDrawnChromeOverlaySuppression();
         Content = null;
         _ownerWindow = null;
@@ -1045,8 +1040,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandleHostCloseRequested(object? sender, EventArgs e)
     {
-        // Pinning the dialog open covers both an outside click on the mask (HandleMaskPointerPressed reuses this
-        // handler) and the close request from the host.
+        // Both mask presses and host close requests honor the same pinned-open policy.
         if (_dialog.IsPinnedOpen)
         {
             return;
@@ -1222,40 +1216,23 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         e.Handled = true;
     }
 
-    private void HandleMaskPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.Properties.IsLeftButtonPressed ||
-            e.Source is not Visual source ||
-            _dialogMask is not { } dialogMask ||
-            (!ReferenceEquals(source, dialogMask) &&
-             !dialogMask.IsVisualAncestorOf(source)) ||
-            _dialogLayer?.IsTopmost(this) != true)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        if (!IsMaskClosable)
-        {
-            return;
-        }
-
-        HandleHostCloseRequested(this, EventArgs.Empty);
-    }
-
-    private void ReleaseDialogMask()
-    {
-        if (_dialogMask is not null)
-        {
-            _dialogMask.PointerPressed -= HandleMaskPointerPressed;
-            _dialogMask = null;
-        }
-    }
+    private bool IsDialogMaskSource(object? source) =>
+        _dialogMask is { } mask && source is Visual visual &&
+        (ReferenceEquals(visual, mask) || mask.IsVisualAncestorOf(visual));
 
     private void HandlePresenterPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (ReferenceEquals(e.Source, _dialogMask))
+        if (IsDialogMaskSource(e.Source))
         {
+            if (!e.Handled && e.Properties.IsLeftButtonPressed && _dialogLayer?.IsTopmost(this) == true)
+            {
+                // Consume the mask input before pointer focus walks up to this presenter.
+                e.Handled = true;
+                if (IsMaskClosable)
+                {
+                    HandleHostCloseRequested(this, EventArgs.Empty);
+                }
+            }
             return;
         }
 
@@ -1280,6 +1257,13 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandlePresenterPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (e.InitialPressMouseButton == MouseButton.Left && IsDialogMaskSource(e.Source) &&
+            _dialogLayer?.IsTopmost(this) == true)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (_activationPointer is null || !ReferenceEquals(e.Pointer, _activationPointer))
         {
             return;

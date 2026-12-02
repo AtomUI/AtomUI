@@ -123,7 +123,7 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
 
 ### 布局方向
 
-`GalleryWorkspaceViewModel.LayoutDirectionMode` 读写当前应用的 `FlowDirectionSettings.Mode`。设置菜单提供跟随语言、固定 LTR 和固定 RTL，打开菜单时根据设置对象的当前值显示选中项。桌面入口位于标题栏的「设置」菜单，浏览器入口位于共享内容上方的工具栏，两者都由当前应用的设置对象驱动。
+`GalleryWorkspaceViewModel.LayoutDirectionMode` 读写当前应用的 `FlowDirectionSettings.Mode`。「布局方向」菜单提供跟随语言、固定 LTR 和固定 RTL，选中项随当前模式更新。桌面主窗口把它作为标题栏的一级菜单，与「主题」和「语言」并列。浏览器入口位于共享内容上方的工具栏。两处入口共用当前应用的方向设置。
 
 切换方向时，同一应用的已打开窗口、后创建窗口和浏览器内容根读取当前默认值。工作区保留当前语言、导航路由及选择，页面仍可通过自己的 `FlowDirection` 覆盖局部方向。工作区销毁时释放设置变更订阅。
 

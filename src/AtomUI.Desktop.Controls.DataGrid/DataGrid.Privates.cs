@@ -12,6 +12,8 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -163,16 +165,6 @@ public partial class DataGrid
 
     internal double HorizontalMaximizeOffset => _hScrollBar?.Maximum ?? 0.0d;
 
-    // The single decision for the frozen column shadow, shared by the header, the group headers and the cells.
-    // It compares at 3 decimal places to ignore floating point residue, so that the header and the cells never
-    // disagree at the scroll edge because each one judges with a different data source or precision.
-    internal bool IsLeftFrozenShadowVisible =>
-        DataGridHelper.AreLessAt3Decimals(0, HorizontalOffset);
-
-    internal bool IsRightFrozenShadowVisible =>
-        _hScrollBar is { IsVisible: true } &&
-        DataGridHelper.AreLessAt3Decimals(HorizontalOffset, HorizontalMaximizeOffset);
-
     /// <summary>
     /// Indicates whether or not to use star-sizing logic.  If the DataGrid has infinite available space,
     /// then star sizing doesn't make sense.  In this case, all star columns grow to a predefined size of
@@ -251,6 +243,9 @@ public partial class DataGrid
 
     private Visual? _bottomRightCorner;
     private DataGridRowsPresenter? _rowsPresenter;
+    private Control? _bodyViewport;
+    private DataGridRowSeparators? _rowSeparators;
+    private DataGridFrozenColumnShadow? _frozenColumnShadow;
     private ScrollBar? _vScrollBar;
     private ScrollBar? _hScrollBar;
 
@@ -752,6 +747,96 @@ public partial class DataGrid
                 _columnHeadersPresenter.InvalidateArrange();
             }
         }
+    }
+
+    #region 内部协作 API
+
+    internal bool HasViewportRowSeparators => _rowSeparators is not null;
+
+    internal void InvalidateRowSeparators() => _rowSeparators?.InvalidateVisual();
+
+    internal void InvalidateFrozenColumnShadow() => _frozenColumnShadow?.InvalidateVisual();
+
+    internal void RenderViewportRowSeparators(DrawingContext context, Visual layer)
+    {
+        if (_rowsPresenter is { IsEffectivelyVisible: true } rows)
+        {
+            rows.RenderRowSeparators(context, layer);
+        }
+    }
+
+    internal (Rect Clip, double? LeftEdge, double? RightEdge) GetFrozenColumnShadowGeometry(Visual layer)
+    {
+        // Ignore floating point residue at the horizontal scroll endpoints.
+        var showLeft = DataGridHelper.AreLessAt3Decimals(0, HorizontalOffset);
+        var showRight = _hScrollBar is { IsVisible: true } &&
+                        DataGridHelper.AreLessAt3Decimals(HorizontalOffset, HorizontalMaximizeOffset);
+        if (!showLeft && !showRight)
+        {
+            return default;
+        }
+
+        var leftColumn = ColumnsInternal.LastVisibleLeftFrozenColumn;
+        var rightColumn = ColumnsInternal.FirstVisibleRightFrozenColumn;
+        if ((!showLeft || leftColumn is null) && (!showRight || rightColumn is null))
+        {
+            return default;
+        }
+
+        Control? headers = IsGroupHeaderMode ? _groupColumnHeadersPresenter : _columnHeadersPresenter;
+        var headerOrigin = IsColumnHeadersVisible && headers is { IsEffectivelyVisible: true, Bounds.Height: > 0 }
+            ? headers.TranslatePoint(default, layer)
+            : null;
+        var bodyOrigin = !IsEmptyDataSource && _rowsPresenter is { IsEffectivelyVisible: true, ArrangedContentBottom: > 0 }
+            ? _rowsPresenter.TranslatePoint(default, layer)
+            : null;
+        double? bodyBottom = null;
+        DataGridRow? row = null;
+        if (bodyOrigin is { } body && _bodyViewport?.TranslatePoint(default, layer) is { } viewport)
+        {
+            bodyBottom = Math.Min(body.Y + _rowsPresenter!.ArrangedContentBottom, viewport.Y + _bodyViewport.Bounds.Height);
+            row = DisplayData.GetScrollingRows().FirstOrDefault() as DataGridRow;
+        }
+
+        var top = headerOrigin?.Y ?? bodyOrigin?.Y;
+        var bottom = bodyBottom ?? headerOrigin?.Y + headers?.Bounds.Height;
+        if (top is null || bottom is null || bottom <= top)
+        {
+            return default;
+        }
+
+        // Use the arranged edge so layout rounding and row header widths match the cells.
+        double? left = GetFrozenColumnEdge(leftColumn, row, layer, rightEdge: true);
+        double? right = GetFrozenColumnEdge(rightColumn, row, layer, rightEdge: false);
+        var clipLeft = Math.Max(0, left ?? 0);
+        var clipRight = Math.Min(layer.Bounds.Width, right ?? layer.Bounds.Width);
+        if (clipRight <= clipLeft)
+        {
+            return default;
+        }
+
+        return (new Rect(clipLeft, top.Value, clipRight - clipLeft, bottom.Value - top.Value),
+                showLeft ? left : null, showRight ? right : null);
+    }
+
+    #endregion
+
+    private static double? GetFrozenColumnEdge(DataGridColumn? column, DataGridRow? row, Visual layer, bool rightEdge)
+    {
+        if (column is null)
+        {
+            return null;
+        }
+
+        var cells = row?.Cells;
+        Control? visual = cells is not null && (uint)column.Index < (uint)cells.Count ? cells[column.Index] : null;
+        if (visual is not { IsEffectivelyVisible: true, Bounds.Width: > 0 } && column.HasHeaderCell)
+        {
+            visual = column.HeaderCell;
+        }
+        return visual is { IsEffectivelyVisible: true, Bounds.Width: > 0 }
+            ? visual.TranslatePoint(new Point(rightEdge ? visual.Bounds.Width : 0, 0), layer)?.X
+            : null;
     }
 
     private void InvalidateColumnHeadersMeasure()

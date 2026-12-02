@@ -407,8 +407,6 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             }
             _frozenLeftEdge += dataGridColumn.ActualWidth;
             headerViewItem.IsFrozen             =  true;
-            headerViewItem.IsShowRightFrozenShadow   =  dataGridColumn == OwningGrid.ColumnsInternal.LastVisibleLeftFrozenColumn && OwningGrid.IsLeftFrozenShadowVisible;
-            SetupParentShadowInfo(dataGridColumn, headerViewItem.IsShowRightFrozenShadow, true);
         }
         else if (dataGridColumn.IsRightFrozenInLayout)
         {
@@ -416,8 +414,6 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             headerViewItem.Arrange(new Rect(columnFrozenRightEdge,  rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
             headerViewItem.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
             headerViewItem.IsFrozen             =  true;
-            headerViewItem.IsShowLeftFrozenShadow   =  dataGridColumn == OwningGrid.ColumnsInternal.FirstVisibleRightFrozenColumn && OwningGrid.IsRightFrozenShadowVisible;
-            SetupParentShadowInfo(dataGridColumn, headerViewItem.IsShowLeftFrozenShadow, false);
         }
         else
         {
@@ -456,37 +452,12 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         return width;
     }
 
-    private void SetupParentShadowInfo(IDataGridColumnGroupItemInternal groupItem, bool isShowShadowInfo, bool isLeftFrozen)
-    {
-        var current = groupItem.GroupParent;
-        while (current != null)
-        {
-            if (current is IDataGridColumnGroupItemInternal groupItemInternal)
-            {
-                var headerViewItem = groupItemInternal.GroupHeaderViewItem;
-                if (headerViewItem != null)
-                {
-                    if (isLeftFrozen)
-                    {
-                        headerViewItem.IsShowRightFrozenShadow = isShowShadowInfo;
-                    }
-                    else
-                    {
-                        headerViewItem.IsShowLeftFrozenShadow = isShowShadowInfo;
-                    }
-                }
-            }
-          
-            current        = current.GroupParent;
-        }
-    }
-    
     private double _leafHeight = 0.0;
     private double _dragIndicatorLeftEdge;
     private double _frozenLeftEdge;
     private double _frozenRightEdge;
     private double _scrollingLeftEdge;
-    
+
     /// <summary>
     /// Arranges the group headers and the header cells of the displayed columns in the header row. While
     /// columns are still being auto-sized, it only completes the auto-sizing and skips the arrangement.
@@ -652,6 +623,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             lastVisibleColumn.HeaderCell.UpdateSeparatorVisibility(lastVisibleColumn);
         }
     
+        OwningGrid.InvalidateFrozenColumnShadow();
         return finalSize;
     }
 

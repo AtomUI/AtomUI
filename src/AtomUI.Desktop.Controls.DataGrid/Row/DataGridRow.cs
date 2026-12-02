@@ -256,7 +256,7 @@ public partial class DataGridRow : TemplatedControl
             UpdateBottomGridLineClip(new Rect(
                 0,
                 0,
-                Math.Max(0, DesiredSize.Width - OwningGrid.HorizontalOffset),
+                BottomGridLineClipWidth,
                 _bottomGridLine.DesiredSize.Height));
         }
 

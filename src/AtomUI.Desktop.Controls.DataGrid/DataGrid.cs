@@ -766,7 +766,7 @@ public partial class DataGrid : TemplatedControl,
 
     /// <summary>
     /// Gets or sets the fixed insets around the body viewport in device-independent pixels.
-    /// The column headers share the horizontal insets to keep the columns aligned.
+    /// The header background spans the grid width. Header cells use the horizontal insets to align with body cells.
     /// Each side must be finite and nonnegative. The default is zero on all sides.
     /// </summary>
     public Thickness BodyPadding
@@ -2074,6 +2074,9 @@ public partial class DataGrid : TemplatedControl,
 
         _contentTokenOwnerHost = e.NameScope.Find<Control>("GridContent");
         ConfigureContentTokenOwner();
+        _rowSeparators = e.NameScope.Find<DataGridRowSeparators>("RowSeparators");
+        _frozenColumnShadow = e.NameScope.Find<DataGridFrozenColumnShadow>("FrozenColumnShadow");
+        _bodyViewport = e.NameScope.Find<Control>("BodyViewport");
 
         // The template has changed, so we need to refresh the visuals
         _measured = false;

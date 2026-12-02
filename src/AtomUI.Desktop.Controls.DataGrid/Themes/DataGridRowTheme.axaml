@@ -46,7 +46,7 @@
                             <atom:DataGridDetailsPresenter
                                 Name="{x:Static atom:DataGridRowThemeConstants.DetailsPresenterPart}" />
                         </Border>
-                        <Rectangle
+                        <atom:DataGridRowSeparator
                             Name="{x:Static atom:DataGridRowThemeConstants.BottomGridLinePart}"
                             HorizontalAlignment="Stretch"
                             Grid.Row="2"

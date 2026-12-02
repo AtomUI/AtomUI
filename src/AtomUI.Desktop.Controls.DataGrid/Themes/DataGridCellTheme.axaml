@@ -34,11 +34,6 @@
                                        VerticalAlignment="Stretch" />
                         </Grid>
                     </Border>
-                    <!-- layout: 对齐 AntD fixed.ts 的 ::after：冻结列阴影绘制在单元格外侧 30px 的条带上，覆盖滚动到分界线下的内容 -->
-                    <atom:DataGridFrozenColumnShadow Name="FrozenShadow"
-                                                     Width="30"
-                                                     IsVisible="False"
-                                                     IsHitTestVisible="False" />
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -79,26 +74,6 @@
 
         <Style Selector="^[OwningColumnDragging=True]">
             <Setter Property="Background" Value="{atom:DataGridTokenResource ColumnReorderActiveBg}"/>
-        </Style>
-
-        <Style Selector="^[IsShowFrozenShadow=True]">
-            <!-- layout: 阴影条带伸出单元格，需绘制在相邻滚动列单元格之上 -->
-            <Setter Property="ZIndex" Value="1"/>
-            <Style Selector="^ /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="IsVisible" Value="True"/>
-            </Style>
-            <!-- First column of the right frozen columns: the shadow strip sits outside the left edge of the cell -->
-            <Style Selector="^[FrozenShadowPosition=Left] /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="HorizontalAlignment" Value="Left"/>
-                <Setter Property="RenderTransform" Value="translateX(-30px)"/>
-                <Setter Property="BoxShadow" Value="{atom:DataGridTokenResource RightFrozenShadows}"/>
-            </Style>
-            <!-- Last column of the left frozen columns: the shadow strip sits outside the right edge of the cell -->
-            <Style Selector="^[FrozenShadowPosition=Right] /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="HorizontalAlignment" Value="Right"/>
-                <Setter Property="RenderTransform" Value="translateX(30px)"/>
-                <Setter Property="BoxShadow" Value="{atom:DataGridTokenResource LeftFrozenShadows}"/>
-            </Style>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

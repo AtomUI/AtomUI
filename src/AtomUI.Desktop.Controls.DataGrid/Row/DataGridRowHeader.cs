@@ -97,6 +97,7 @@ public class DataGridRowHeader : ContentControl
     private DataGridRow? OwningRow => Owner as DataGridRow;
     private DataGridRowGroupHeader? OwningRowGroupHeader => Owner as DataGridRowGroupHeader;
     private Rectangle? _horizontalSeparator;
+    internal Rectangle? HorizontalSeparator => _horizontalSeparator;
     
     private DataGrid? OwningGrid
     {

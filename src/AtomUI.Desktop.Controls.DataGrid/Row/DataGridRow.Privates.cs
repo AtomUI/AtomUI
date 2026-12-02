@@ -135,6 +135,11 @@ public partial class DataGridRow
     internal bool HasHeaderCell => _headerElement != null;
 
     internal DataGridRowHeader? HeaderCell => _headerElement;
+    internal DataGridRowSeparator? ViewportSeparator => _bottomGridLine as DataGridRowSeparator;
+    internal double BottomGridLineClipWidth => Math.Max(0, DesiredSize.Width - (OwningGrid?.HorizontalOffset ?? 0));
+    internal DataGrid? SeparatorProjectionGrid =>
+        Slot >= 0 && ViewportSeparator is not null && _headerElement?.HorizontalSeparator is null or DataGridRowSeparator &&
+        OwningGrid is { HasViewportRowSeparators: true } grid ? grid : null;
     
     internal bool IsEditing => OwningGrid != null && OwningGrid.EditingRow == this;
     

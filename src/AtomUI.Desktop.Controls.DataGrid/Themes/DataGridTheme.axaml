@@ -88,106 +88,114 @@
 
                         <Grid
                             Classes.semantic-content="True"
-                            Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
-                            RowDefinitions="Auto, *, Auto, Auto"
-                            ColumnDefinitions="Auto, *, Auto"
+                            Grid.IsSharedSizeScope="True"
+                            RowDefinitions="Auto, *"
                             ClipToBounds="True">
-
-                            <atom:DataGridTopLeftColumnHeader
-                                Name="{x:Static atom:DataGridThemeConstants.TopLeftCornerPart}"
-                                Grid.Row="0"
-                                Grid.Column="0" />
 
                             <Border Name="ColumnHeadersPresenterFrame"
                                     Classes.semantic-header-wrapper="True"
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    Grid.ColumnSpan="2"
                                     ClipToBounds="True"
                                     CornerRadius="{TemplateBinding HeaderCornerRadius}">
-                                <Panel>
-                                    <atom:DataGridColumnHeadersPresenter
-                                        Name="{x:Static atom:DataGridThemeConstants.ColumnHeadersPresenterPart}"
-                                        IsVisible="{TemplateBinding IsGroupHeaderMode, Converter={x:Static BoolConverters.Not}}" />
-                                    <atom:DataGridGroupColumnHeadersPresenter
-                                        Name="{x:Static atom:DataGridThemeConstants.GroupColumnHeadersPresenterPart}"
-                                        IsVisible="{TemplateBinding IsGroupHeaderMode}" />
-                                </Panel>
+                                <Grid Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="DataGridRowHeader" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <atom:DataGridTopLeftColumnHeader
+                                        Name="{x:Static atom:DataGridThemeConstants.TopLeftCornerPart}" />
+                                    <Panel Grid.Column="1" ClipToBounds="True">
+                                        <atom:DataGridColumnHeadersPresenter
+                                            Name="{x:Static atom:DataGridThemeConstants.ColumnHeadersPresenterPart}"
+                                            IsVisible="{TemplateBinding IsGroupHeaderMode, Converter={x:Static BoolConverters.Not}}" />
+                                        <atom:DataGridGroupColumnHeadersPresenter
+                                            Name="{x:Static atom:DataGridThemeConstants.GroupColumnHeadersPresenterPart}"
+                                            IsVisible="{TemplateBinding IsGroupHeaderMode}" />
+                                    </Panel>
+                                </Grid>
 
                             </Border>
                             <atom:PixelAlignedBorder
                                 Name="ColumnHeadersAndRowsSeparator"
                                 BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static atom:DataGridTheme.TitleSeparatorThicknessConverter}}"
                                 VerticalAlignment="Bottom"
-                                Grid.Row="0"
-                                Grid.Column="0"
-                                Grid.ColumnSpan="3"
-
                                 Height="{TemplateBinding BorderThickness, Converter={x:Static atom:DataGridTheme.UniformBorderThicknessToScalarConverter}}" />
 
-                            <Panel Name="BodyViewport"
-                                   Grid.Row="1"
-                                   Grid.Column="0"
-                                   Grid.ColumnSpan="3"
-                                   Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.VerticalBodyPaddingConverter}}">
-                                <atom:DataGridRowsPresenter
-                                    Name="{x:Static atom:DataGridThemeConstants.RowsPresenterPart}"
-                                    Classes.semantic-body-wrapper="True"
-                                    ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
-                                    IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">
-                                    <atom:DataGridRowsPresenter.GestureRecognizers>
-                                        <ScrollGestureRecognizer
-                                            CanHorizontallyScroll="True"
-                                            CanVerticallyScroll="True"
-                                            IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
-                                    </atom:DataGridRowsPresenter.GestureRecognizers>
-                                </atom:DataGridRowsPresenter>
+                            <Grid Grid.Row="1"
+                                  Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
+                                  RowDefinitions="*, Auto">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="DataGridRowHeader" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Panel Name="BodyViewport"
+                                       Grid.ColumnSpan="3"
+                                       Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.VerticalBodyPaddingConverter}}">
+                                    <atom:DataGridRowsPresenter
+                                        Name="{x:Static atom:DataGridThemeConstants.RowsPresenterPart}"
+                                        Classes.semantic-body-wrapper="True"
+                                        ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}"
+                                        IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}">
+                                        <atom:DataGridRowsPresenter.GestureRecognizers>
+                                            <ScrollGestureRecognizer
+                                                CanHorizontallyScroll="True"
+                                                CanVerticallyScroll="True"
+                                                IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}" />
+                                        </atom:DataGridRowsPresenter.GestureRecognizers>
+                                    </atom:DataGridRowsPresenter>
 
-                                <ContentPresenter
-                                    Name="EmptyIndicator"
-                                    HorizontalContentAlignment="Center"
-                                    VerticalContentAlignment="Center"
-                                    IsVisible="{TemplateBinding IsEmptyDataSource}"
-                                    Content="{TemplateBinding EmptyIndicator}"
-                                    ContentTemplate="{TemplateBinding EmptyIndicatorTemplate}" />
-                            </Panel>
+                                    <atom:DataGridRowSeparators
+                                        Name="RowSeparators"
+                                        IsHitTestVisible="False"
+                                        IsVisible="{TemplateBinding IsEmptyDataSource, Converter={x:Static BoolConverters.Not}}" />
 
-                            <Rectangle
-                                Name="{x:Static atom:DataGridThemeConstants.BottomRightCornerPart}"
-                                Grid.Row="2"
-                                Grid.Column="2" />
+                                    <ContentPresenter
+                                        Name="EmptyIndicator"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        IsVisible="{TemplateBinding IsEmptyDataSource}"
+                                        Content="{TemplateBinding EmptyIndicator}"
+                                        ContentTemplate="{TemplateBinding EmptyIndicatorTemplate}" />
+                                </Panel>
 
-                            <atom:ScrollBar
-                                Name="{x:Static atom:DataGridThemeConstants.VerticalScrollbarPart}"
-                                Grid.Row="1"
-                                Grid.Column="2"
-                                Orientation="Vertical" />
+                                <Rectangle
+                                    Name="{x:Static atom:DataGridThemeConstants.BottomRightCornerPart}"
+                                    Grid.Row="1"
+                                    Grid.Column="2" />
 
-                            <atom:ScrollBar
-                                Grid.Row="2"
-                                Grid.Column="1"
-                                Name="{x:Static atom:DataGridThemeConstants.HorizontalScrollbarPart}"
-                                Orientation="Horizontal" />
+                                <atom:ScrollBar
+                                    Name="{x:Static atom:DataGridThemeConstants.VerticalScrollbarPart}"
+                                    Grid.Column="2"
+                                    Orientation="Vertical" />
+
+                                <atom:ScrollBar
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Name="{x:Static atom:DataGridThemeConstants.HorizontalScrollbarPart}"
+                                    Orientation="Horizontal" />
+
+                                <atom:DataGridColumnDraggingOverIndicator
+                                    Name="{x:Static atom:DataGridThemeConstants.DraggingOverIndicatorPart}"
+                                    Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.VerticalBodyPaddingConverter}}"
+                                    Grid.ColumnSpan="3"
+                                    IsVisible="False" />
+                            </Grid>
+
+                            <atom:DataGridFrozenColumnShadow
+                                Name="FrozenColumnShadow"
+                                Grid.RowSpan="2"
+                                Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.HorizontalBodyPaddingConverter}}"
+                                LeftShadow="{atom:DataGridTokenResource LeftFrozenShadows}"
+                                RightShadow="{atom:DataGridTokenResource RightFrozenShadows}"
+                                IsHitTestVisible="False" />
 
                             <Border Name="DisabledVisualElement"
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    Grid.RowSpan="4"
-                                    Grid.ColumnSpan="3"
+                                    Grid.RowSpan="2"
                                     IsHitTestVisible="False"
                                     HorizontalAlignment="Stretch"
                                     VerticalAlignment="Stretch"
                                     CornerRadius="{TemplateBinding HeaderCornerRadius}"
                                     IsEnabled="{TemplateBinding IsEnabled}" />
-
-                            <atom:DataGridColumnDraggingOverIndicator
-                                Name="{x:Static atom:DataGridThemeConstants.DraggingOverIndicatorPart}"
-                                Margin="{TemplateBinding BodyPadding, Converter={x:Static atom:DataGridTheme.VerticalBodyPaddingConverter}}"
-                                Grid.Row="1"
-                                Grid.Column="0"
-                                Grid.RowSpan="1"
-                                Grid.ColumnSpan="3"
-                                IsVisible="False" />
                         </Grid>
 
                         </DockPanel>

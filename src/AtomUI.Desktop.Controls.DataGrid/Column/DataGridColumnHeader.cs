@@ -114,24 +114,12 @@ internal partial class DataGridColumnHeader : ContentControl
             o => o.IsFrozen, 
             (o, v) => o.IsFrozen = v);
     
-    internal static readonly DirectProperty<DataGridColumnHeader, bool> IsShowFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
-            nameof(IsShowFrozenShadow),
-            o => o.IsShowFrozenShadow, 
-            (o, v) => o.IsShowFrozenShadow = v);
-
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsSeparatorFullHeightProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsSeparatorFullHeight),
             o => o.IsSeparatorFullHeight,
             (o, v) => o.IsSeparatorFullHeight = v);
 
-    internal static readonly DirectProperty<DataGridColumnHeader, FrozenColumnShadowPosition> FrozenShadowPositionProperty =
-        AvaloniaProperty.RegisterDirect<DataGridColumnHeader, FrozenColumnShadowPosition>(
-            nameof(FrozenShadowPosition),
-            o => o.FrozenShadowPosition, 
-            (o, v) => o.FrozenShadowPosition = v);
-    
     internal static readonly DirectProperty<DataGridColumnHeader, DragMode> HeaderDragModeProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, DragMode>(
             nameof(HeaderDragMode),
@@ -247,22 +235,6 @@ internal partial class DataGridColumnHeader : ContentControl
         set => SetAndRaise(IsFrozenProperty, ref _isFrozen, value);
     }
     
-    bool _isShowFrozenShadow = false;
-
-    internal bool IsShowFrozenShadow
-    {
-        get => _isShowFrozenShadow;
-        set => SetAndRaise(IsShowFrozenShadowProperty, ref _isShowFrozenShadow, value);
-    }
-    
-    FrozenColumnShadowPosition _frozenShadowPosition = FrozenColumnShadowPosition.Right;
-
-    internal FrozenColumnShadowPosition FrozenShadowPosition
-    {
-        get => _frozenShadowPosition;
-        set => SetAndRaise(FrozenShadowPositionProperty, ref _frozenShadowPosition, value);
-    }
-
     internal DataGrid? OwningGrid => OwningColumn?.OwningGrid;
 
     internal int ColumnIndex

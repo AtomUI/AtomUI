@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -27,6 +28,7 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
     internal Double DragRowOffset { get; set; }
     
     internal DataGrid? OwningGrid { get; set; }
+    internal double ArrangedContentBottom { get; private set; }
     private EventHandler<ChildIndexChangedEventArgs>? _childIndexChanged;
 
     #endregion
@@ -76,6 +78,75 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         _childIndexChanged?.Invoke(this, new ChildIndexChangedEventArgs(row, row.Index));
     }
 
+    #region 内部协作 API
+
+    internal void RenderRowSeparators(DrawingContext context, Visual layer)
+    {
+        if (OwningGrid is not { } grid || TopLevel.GetTopLevel(this) is not { } topLevel)
+        {
+            return;
+        }
+
+        var scale = topLevel.RenderScaling;
+        var thickness = BorderUtils.BuildRenderScaleAwareThickness(grid.BorderThickness.Left, scale);
+        if (thickness <= 0)
+        {
+            return;
+        }
+
+        var display = grid.DisplayData;
+        for (var index = 0; index < display.NumDisplayedScrollingElements; index++)
+        {
+            if (display.GetScrollingElementAtDisplayIndex(index) is not DataGridRow { IsEffectivelyVisible: true } row ||
+                row.SeparatorProjectionGrid is null || row.TranslatePoint(default, layer) is not { } origin)
+            {
+                continue;
+            }
+
+            if (index == 0 && grid.GetSlotLeadingSpacing(row.Slot) is > 0 and var leading &&
+                grid.ShouldDisplayRowBottomGridLine(row.Slot - 1))
+            {
+                // The first slot can be clipped in its leading gap. Its preceding row then has no container.
+                DrawRowSeparator(context, row, origin, origin.Y - (leading + thickness) / 2, thickness,
+                    scale, leadingBoundary: true);
+            }
+
+            var nextSlot = grid.GetNextVisibleSlot(row.Slot);
+            var gap = nextSlot < grid.SlotCount ? grid.GetSlotLeadingSpacing(nextSlot) : 0;
+            var y = origin.Y + row.Bounds.Height + (gap > 0 ? (gap - thickness) / 2 : -thickness);
+            DrawRowSeparator(context, row, origin, y, thickness, scale, leadingBoundary: false);
+        }
+    }
+
+    #endregion
+
+    private static void DrawRowSeparator(DrawingContext context, DataGridRow row, Point origin, double y,
+        double thickness, double scale, bool leadingBoundary)
+    {
+        var header = row.HeaderCell;
+        var headerWidth = header is { IsEffectivelyVisible: true } ? header.Bounds.Width : 0;
+        var bodyWidth = Math.Min(row.Bounds.Width - headerWidth, row.BottomGridLineClipWidth);
+        y = Math.Round(y * scale) / scale;
+
+        DrawSeparatorSegment(context, header?.HorizontalSeparator as DataGridRowSeparator,
+            new Rect(origin.X, y, headerWidth, thickness), leadingBoundary);
+        DrawSeparatorSegment(context, row.ViewportSeparator,
+            new Rect(origin.X + headerWidth, y, Math.Max(0, bodyWidth), thickness), leadingBoundary);
+    }
+
+    private static void DrawSeparatorSegment(DrawingContext context, DataGridRowSeparator? separator,
+        Rect bounds, bool leadingBoundary)
+    {
+        if (separator is not { Fill: { } fill, Opacity: > 0 } || bounds.Width <= 0 ||
+            (!leadingBoundary && !separator.IsEffectivelyVisible))
+        {
+            return;
+        }
+
+        using var opacity = context.PushOpacity(separator.Opacity);
+        context.FillRectangle(fill, bounds);
+    }
+
     /// <summary>
     /// Arranges the content of the <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" />.
     /// </summary>
@@ -107,6 +178,7 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
                 rowDesiredWidth,
                 topEdge);
         }
+        ArrangedContentBottom = topEdge;
 
         if (_dragIndicator != null)
         {
@@ -118,6 +190,8 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         // Clip the RowsPresenter so rows cannot overlap other elements in certain styling scenarios
         UpdateClipGeometry(new Rect(0, 0, finalSize.Width, finalHeight));
         OwningGrid.NotifyRowsArrangedForRowReorder();
+        OwningGrid.InvalidateRowSeparators();
+        OwningGrid.InvalidateFrozenColumnShadow();
 
         return new Size(finalSize.Width, finalHeight);
     }

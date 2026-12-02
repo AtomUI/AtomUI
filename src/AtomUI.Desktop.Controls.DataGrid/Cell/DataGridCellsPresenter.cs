@@ -98,8 +98,6 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
         double scrollingLeftEdge  = -OwningGrid.HorizontalOffset;
         var    hasRightFrozen     = false;
         var columns              = OwningGrid.ColumnsInternal;
-        var lastLeftFrozenColumn  = columns.LastVisibleLeftFrozenColumn;
-        var firstRightFrozenColumn = columns.FirstVisibleRightFrozenColumn;
         int displayedColumnCount = columns.GetDisplayedColumnCount();
         // Compute the right edge of the frozen area first; clipping the scrolling cells below depends on it.
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
@@ -137,8 +135,6 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
                 // This can happen before or after clipping because frozen cells aren't clipped
                 frozenLeftEdge            += column.ActualWidth;
                 cell.IsFrozen             =  true;
-                cell.FrozenShadowPosition =  FrozenColumnShadowPosition.Right;
-                cell.IsShowFrozenShadow   =  column == lastLeftFrozenColumn && OwningGrid.IsLeftFrozenShadowVisible;
             }
  
             else
@@ -176,8 +172,6 @@ public sealed class DataGridCellsPresenter : Panel, IChildIndexProvider
                     // This can happen before or after clipping because frozen cells aren't clipped
                     cellLeftEdge              = frozenRightEdge;
                     cell.IsFrozen             = true;
-                    cell.FrozenShadowPosition = FrozenColumnShadowPosition.Left;
-                    cell.IsShowFrozenShadow = column == firstRightFrozenColumn && OwningGrid.IsRightFrozenShadowVisible;
                     if (cell.IsVisible)
                     {
                         cell.Arrange(new Rect(cellLeftEdge, 0, column.LayoutRoundedWidth, finalSize.Height));

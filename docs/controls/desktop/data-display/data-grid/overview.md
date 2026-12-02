@@ -82,8 +82,8 @@ Extra Content 左置、Pagination 右置；`Center` 对齐时 Extra Content 右�
 Extra Content 使用独立 Content/Template 属性，完整契约见 [DataGrid 分页面板 Extra Content 设计](pagination-extra-content-design.md)。
 
 `RowSpacing` 以 DIP 指定相邻数据行之间的留白，默认 `0`。表体首尾和分组头两侧沿用原有布局。留白区域保留滚动响应，
-行背景、悬停和选择使用行本身的区域。`BodyPadding` 默认四边为 `0`。上下值是固定在表体视口边缘的留白，左右值同步作用于
-列标题和表体以保持列对齐。两项均接受有限的非负值。
+行背景、悬停和选择使用行本身的区域。`BodyPadding` 在表体视口的四边留出固定空白，默认四边为 `0`。
+表头背景贯穿表格宽度，列标题按相同的水平内缩与数据单元格对齐。两项均接受有限的非负值。
 
 列宽公共契约由 `DataGrid.ColumnWidth`、`DataGridColumn.Width`、控件级与列级最小/最大宽度，以及
 `DataGridLengthUnitType` 共同表达。`ColumnWidth` 默认为 `Auto`；单列可以使用 `Pixel`、`Auto`、

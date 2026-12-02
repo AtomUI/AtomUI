@@ -85,18 +85,6 @@ public class DataGridCell : ContentControl
             o => o.IsFrozen, 
             (o, v) => o.IsFrozen = v);
     
-    internal static readonly DirectProperty<DataGridCell, bool> IsShowFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(IsShowFrozenShadow),
-            o => o.IsShowFrozenShadow, 
-            (o, v) => o.IsShowFrozenShadow = v);
-    
-    internal static readonly DirectProperty<DataGridCell, FrozenColumnShadowPosition> FrozenShadowPositionProperty =
-        AvaloniaProperty.RegisterDirect<DataGridCell, FrozenColumnShadowPosition>(
-            nameof(FrozenShadowPosition),
-            o => o.FrozenShadowPosition, 
-            (o, v) => o.FrozenShadowPosition = v);
-    
     internal static readonly DirectProperty<DataGridCell, bool> IsClipContentProperty =
         AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
             nameof(IsClipContent),
@@ -143,28 +131,12 @@ public class DataGridCell : ContentControl
         set => SetAndRaise(IsFrozenProperty, ref _isFrozen, value);
     }
     
-    bool _isShowFrozenShadow = false;
-
-    internal bool IsShowFrozenShadow
-    {
-        get => _isShowFrozenShadow;
-        set => SetAndRaise(IsShowFrozenShadowProperty, ref _isShowFrozenShadow, value);
-    }
-    
     bool _isClipContent = true;
 
     internal bool IsClipContent
     {
         get => _isClipContent;
         set => SetAndRaise(IsClipContentProperty, ref _isClipContent, value);
-    }
-    
-    FrozenColumnShadowPosition _frozenShadowPosition = FrozenColumnShadowPosition.Right;
-
-    internal FrozenColumnShadowPosition FrozenShadowPosition
-    {
-        get => _frozenShadowPosition;
-        set => SetAndRaise(FrozenShadowPositionProperty, ref _frozenShadowPosition, value);
     }
     
     internal DataGridRow? OwningRow { get; set; }
@@ -238,7 +210,6 @@ public class DataGridCell : ContentControl
         IsTabStopProperty.OverrideDefaultValue<DataGridCell>(false);
         AutomationProperties.IsOffscreenBehaviorProperty.OverrideDefaultValue<DataGridCell>(
             IsOffscreenBehavior.FromClip);
-        AffectsRender<DataGridCell>(IsShowFrozenShadowProperty);
     }
 
     public DataGridCell()

@@ -20,7 +20,7 @@
                         </Panel>
                     </Border>
 
-                    <Rectangle Name="{x:Static atom:DataGridRowHeaderThemeConstants.HorizontalSeparatorPart}"
+                    <atom:DataGridRowSeparator Name="{x:Static atom:DataGridRowHeaderThemeConstants.HorizontalSeparatorPart}"
                                Grid.Row="2"
                                Grid.Column="0"
                                Grid.ColumnSpan="2"

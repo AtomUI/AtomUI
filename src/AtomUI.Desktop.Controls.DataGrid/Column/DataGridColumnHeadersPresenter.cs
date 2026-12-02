@@ -120,8 +120,6 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
         var columns                  = OwningGrid.ColumnsInternal;
         int displayedColumnCount     = columns.GetDisplayedColumnCount();
         var hasRightFrozen           = false;
-        var lastLeftFrozenColumn     = columns.LastVisibleLeftFrozenColumn;
-        var firstRightFrozenColumn   = columns.FirstVisibleRightFrozenColumn;
         
         // frozenRightEdge has to be computed before any header is arranged.
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
@@ -160,8 +158,6 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
                 }
                 frozenLeftEdge += dataGridColumn.ActualWidth;
                 columnHeader.IsFrozen             =  true;
-                columnHeader.FrozenShadowPosition =  FrozenColumnShadowPosition.Right;
-                columnHeader.IsShowFrozenShadow   =  dataGridColumn == lastLeftFrozenColumn && OwningGrid.IsLeftFrozenShadowVisible;
             }
             else
             {
@@ -197,12 +193,9 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
                     columnHeader.Arrange(new Rect(frozenRightEdge, 0, dataGridColumn.LayoutRoundedWidth, finalSize.Height));
                     columnHeader.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
                     columnHeader.IsFrozen             =  true;
-                    columnHeader.FrozenShadowPosition =  FrozenColumnShadowPosition.Left;
                     // The filler column follows all columns, so the scrolling edge also passes the right-frozen headers
                     // (they sit at their natural position while the grid is not scrolled).
                     scrollingLeftEdge += dataGridColumn.ActualWidth;
-                    columnHeader.IsShowFrozenShadow   =  dataGridColumn == firstRightFrozenColumn &&
-                                                         OwningGrid.IsRightFrozenShadowVisible;
                 }
             }
         }
@@ -246,6 +239,7 @@ public sealed class DataGridColumnHeadersPresenter : Panel, IChildIndexProvider
         {
             lastVisibleColumn.HeaderCell.UpdateSeparatorVisibility(lastVisibleColumn);
         }
+        OwningGrid.InvalidateFrozenColumnShadow();
         return finalSize;
     }
 

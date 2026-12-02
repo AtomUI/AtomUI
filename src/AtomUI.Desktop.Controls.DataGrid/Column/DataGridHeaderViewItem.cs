@@ -21,18 +21,6 @@ internal class DataGridHeaderViewItem : ContentControl
             o => o.IsFrozen,
             (o, v) => o.IsFrozen = v);
     
-    public static readonly DirectProperty<DataGridHeaderViewItem, bool> IsShowLeftFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, bool>(
-            nameof(IsShowLeftFrozenShadow),
-            o => o.IsShowLeftFrozenShadow, 
-            (o, v) => o.IsShowLeftFrozenShadow = v);
-    
-    public static readonly DirectProperty<DataGridHeaderViewItem, bool> IsShowRightFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, bool>(
-            nameof(IsShowRightFrozenShadow),
-            o => o.IsShowRightFrozenShadow, 
-            (o, v) => o.IsShowRightFrozenShadow = v);
-    
     public int Level
     {
         get => _level;
@@ -62,22 +50,6 @@ internal class DataGridHeaderViewItem : ContentControl
         AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, Thickness>(
             nameof(EffectiveBorderThickness), o => o.EffectiveBorderThickness);
 
-    bool _isShowLeftFrozenShadow = false;
-
-    internal bool IsShowLeftFrozenShadow
-    {
-        get => _isShowLeftFrozenShadow;
-        set => SetAndRaise(IsShowLeftFrozenShadowProperty, ref _isShowLeftFrozenShadow, value);
-    }
-
-    bool _isShowRightFrozenShadow = false;
-
-    internal bool IsShowRightFrozenShadow
-    {
-        get => _isShowRightFrozenShadow;
-        set => SetAndRaise(IsShowRightFrozenShadowProperty, ref _isShowRightFrozenShadow, value);
-    }
-    
     internal Thickness EffectiveBorderThickness
     {
         get => _effectiveBorderThickness;

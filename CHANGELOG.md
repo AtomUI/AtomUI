@@ -6,6 +6,12 @@ All notable changes to AtomUI are documented in this file.
 
 ## Unreleased
 
+- Desktop controls
+  - Preserve the text selection in an editable ComboBox when filtering opens the popup or an earlier popup finishes closing.
+  - Accept platform clipboard paste shortcuts in `OtpLineEdit` and apply its usual filtering and length limit.
+  - Cancel unconfirmed `RangeDatePicker` edits with Escape from a calendar cell and return focus when the popup closes.
+  - Keep keyboard focus on dialog actions when clicking a modal mask that is configured to stay open.
+
 ## 6.3.1
 
 `2026-11-30`

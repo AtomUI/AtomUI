@@ -1,6 +1,6 @@
 # Hero Gallery 对接发现的 AtomUI 桌面交互问题研发日志
 
-**2026-12-01 · 四项修复本地验收通过，待审查**
+**2026-12-01 · 四项修复已提交，本地预览已发布**
 
 问题来自 `AtomUI.DesignLanguages.Hero` 的 P03、P05、P06、P09 和 X00。历史复现使用 NuGet 发布版 AtomUI 6.3.1（对应源码标签 `v6.3.1`）、Avalonia 12.2.0 和 `net10.0`，在 macOS 上以 Headless/Skia 运行实际 AtomUI `Window` 和控件树。各条目保留消费端历史证据，本轮结果统一记录在文末。
 
@@ -151,6 +151,15 @@ python3 scripts/verification/test.py run --scope iterate \
 ```
 
 清理后的定向验证结果为 `iteration-passed`，总耗时 161.739 秒。Shadcn 85 项、生成器 473 项、Gallery 2 项，共 560 项通过。`git diff --check` 通过。
+
+## 6.3.2 本地预览
+
+仓库版本源升至 `6.3.2`。以 `3f793df99` 为源码基线，使用版本覆盖 `6.3.2-local.1` 生成 36 个 Release 包。DataGrid 使用基线中的编译输入，本轮打包时已核对 22 个工作区差异输入。主线合并布局方向提交 `e8971b8ba` 发生在打包完成后，包内资源按锁定基线重新核对。
+
+- **包验证** Release 构建通过。36 个包的声明、资产内容及适用目标框架契约通过，与 6.3.1 的包布局一致。ApiCompat 报告 6 个包共 18 项 `CP0001`，均为随程序集版本变化的生成类型 `ControlPackageGroup_*`。消费方需同步升级相关 AtomUI 包并重新编译生成注册数据。
+- **本地投递** 36 个包均已投递到 `AtomUILocal`（`/Users/chinboy/Data/nuget-atomui-local`），逐包 SHA-256 与构建产物一致。桌面控件包的 SHA-256 为 `79b879f215c5fb1d1d6cb7e9d8ae3a57efc81a9061dffa66b9ae7d566e8fd811`。
+- **普通消费** 使用干净缓存从本地源还原，.NET 10 独立桌面宿主启动并加载 `AtomUI.Desktop.Controls` 6.3.2.0，显示六个 OTP 格。仓库的 `NamedResources` 夹具在 6.3.1 与此预览上均因应用类型缺少 `partial` 报 `ATOMUILOC008`。
+- **Hero 复验** 已发布的独立字体包 `AtomUI.Fonts.Inter 6.3.1` 精确依赖 `AtomUI.Core 6.3.1`，直接还原报 `NU1107`。按本地预览重新构建配套字体包并放入临时验证源后，Hero 从实际本地源消费框架包，现有表单、搜索、日期和模态定向测试 5/5 通过。字体包的正式配套发行仍单独跟踪。
 
 ## 底部 Drawer 拖动关闭
 

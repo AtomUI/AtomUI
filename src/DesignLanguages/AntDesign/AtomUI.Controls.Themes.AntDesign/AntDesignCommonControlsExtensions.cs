@@ -2,6 +2,8 @@ using AtomUI.Generated.AtomUIControlsThemesAntDesign;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(AntDesignLanguage))]
+
 namespace AtomUI.Controls.Themes.AntDesign;
 
 /// <summary>

@@ -74,7 +74,7 @@ internal static class StartupImageWriter
                 packages.Add(data);
             }
             StartupManifestLinker.Validate(packages, contracts?.Tokens.Values.Where(token => token.Catalog.Length == 0)
-                .Select(token => token.Name));
+                .Select(token => token.Name), validateCrossPackageLanguageThemes: false);
             diagnostic = AtomUIDiagnosticDescriptors.StartupThemeContractMismatch;
             var themes = StartupThemeLinker.Validate(references, ownPackage?.Id ?? compilation.AssemblyName ?? "Application", ownTheme, contracts, packages, compilation.AssemblyName);
             diagnostic = AtomUIDiagnosticDescriptors.StartupLanguageContractMismatch;

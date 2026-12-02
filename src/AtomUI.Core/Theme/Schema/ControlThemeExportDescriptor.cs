@@ -1,4 +1,5 @@
 using Avalonia;
+using AtomUI.Theme.Languages;
 
 namespace AtomUI.Theme.Schema;
 
@@ -25,6 +26,23 @@ public sealed record ControlThemeExportDescriptor
     /// <see cref="Type" /> nor a <see cref="string" />.
     /// </exception>
     public ControlThemeExportDescriptor(Type targetType, object resourceKey)
+        : this(targetType, resourceKey, null)
+    {
+    }
+
+    /// <summary>
+    /// Describes a theme export and its optional design language. A language override uses its target type as its key.
+    /// </summary>
+    /// <param name="targetType">
+    /// The styled element targeted by the theme.
+    /// </param>
+    /// <param name="resourceKey">
+    /// The key in the asset dictionary.
+    /// </param>
+    /// <param name="languageType">
+    /// The design language implementation that owns an implicit override.
+    /// </param>
+    public ControlThemeExportDescriptor(Type targetType, object resourceKey, Type? languageType)
     {
         ArgumentNullException.ThrowIfNull(targetType);
         ArgumentNullException.ThrowIfNull(resourceKey);
@@ -36,8 +54,14 @@ public sealed record ControlThemeExportDescriptor
         {
             throw new ArgumentException("Theme export keys must be Types or strings.", nameof(resourceKey));
         }
+        if (languageType is not null &&
+            (!typeof(DesignLanguage).IsAssignableFrom(languageType) || languageType.IsAbstract || !Equals(resourceKey, targetType)))
+        {
+            throw new ArgumentException("A language theme requires a concrete design language and an exact target type key.");
+        }
         TargetType = targetType;
         ResourceKey = resourceKey;
+        LanguageType = languageType;
     }
 
     /// <summary>
@@ -48,4 +72,9 @@ public sealed record ControlThemeExportDescriptor
     /// The key the ControlTheme is stored under in the asset: a <see cref="Type" /> or a <see cref="string" />.
     /// </summary>
     public object ResourceKey { get; }
+
+    /// <summary>
+    /// Gets the design language of an implicit override, or null for an ordinary export.
+    /// </summary>
+    public Type? LanguageType { get; }
 }

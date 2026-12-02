@@ -9,7 +9,7 @@ internal static class StartupImageFormat
 
 internal static class StartupManifestCodec
 {
-    internal const int Version = 3;
+    internal const int Version = 4;
     private const int Magic = 0x41554953;
     private const int MaximumExpandedBytes = 4 * 1024 * 1024;
     private const int MaximumWireBytes = MaximumExpandedBytes + 4 + 5 * (MaximumExpandedBytes / 2);
@@ -152,6 +152,13 @@ internal static class StartupManifestCodec
             writer.WriteTexts(asset.Owners);
             writer.WriteTexts(asset.SemanticOwners);
             writer.WriteTexts(asset.Exports);
+            writer.WriteCount(asset.LanguageThemes.Count);
+            foreach (var theme in asset.LanguageThemes)
+            {
+                writer.Write(theme.LanguageType);
+                writer.Write(theme.ResourceKey);
+            }
+            writer.WriteTexts(asset.AmbientDefaultThemes);
             writer.WriteCount(asset.RequiredOwners.Count);
             foreach (var owner in asset.RequiredOwners)
             {
@@ -229,12 +236,18 @@ internal static class StartupManifestCodec
         var owners = reader.ReadTexts();
         var semanticOwners = reader.ReadTexts();
         var exports = reader.ReadTexts();
+        var languageThemes = reader.ReadList(ReadLanguageTheme);
+        var ambientDefaultThemes = reader.ReadTexts();
         var required = reader.ReadList(ReadOwner);
         var bindings = reader.ReadList(ReadBinding);
         return reader.Materialize
-            ? new StartupAssetData(id, uri, phase, order, resourceKeys, owners, semanticOwners, exports, required, bindings)
+            ? new StartupAssetData(id, uri, phase, order, resourceKeys, owners, semanticOwners, exports, required, bindings,
+                languageThemes, ambientDefaultThemes)
             : null!;
     }
+
+    private static StartupLanguageThemeData ReadLanguageTheme(ManifestReader reader) =>
+        new(reader.ReadText(), reader.ReadText());
 
     private static StartupOwnerData ReadOwner(ManifestReader reader)
     {

@@ -2,6 +2,8 @@ using AtomUI.Generated.AtomUIDesktopControlsDataGridThemesShadcn;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(ShadcnLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
 /// <summary>

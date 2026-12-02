@@ -2,6 +2,8 @@ using AtomUI.Generated.AtomUIControlsThemesPrimeNG;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(PrimeNGLanguage))]
+
 namespace AtomUI.Controls.Themes.PrimeNG;
 
 /// <summary>

@@ -109,11 +109,14 @@ internal sealed class StartupSemanticBindingData
     internal StartupSemanticThemeData Theme { get; }
 }
 
+internal readonly record struct StartupLanguageThemeData(string LanguageType, string ResourceKey);
+
 internal sealed class StartupAssetData
 {
     internal StartupAssetData(string id, string uri, int phase, int order, IEnumerable<string>? resourceKeys,
         IEnumerable<string> owners, IEnumerable<string> semanticOwners, IEnumerable<string>? exports = null,
-        IEnumerable<StartupOwnerData>? requiredOwners = null, IEnumerable<StartupSemanticBindingData>? semanticBindings = null)
+        IEnumerable<StartupOwnerData>? requiredOwners = null, IEnumerable<StartupSemanticBindingData>? semanticBindings = null,
+        IEnumerable<StartupLanguageThemeData>? languageThemes = null, IEnumerable<string>? ambientDefaultThemes = null)
     {
         Id = id;
         Uri = uri;
@@ -125,6 +128,8 @@ internal sealed class StartupAssetData
         Exports = Array.AsReadOnly((exports ?? Array.Empty<string>()).ToArray());
         RequiredOwners = Array.AsReadOnly((requiredOwners ?? Array.Empty<StartupOwnerData>()).ToArray());
         SemanticBindings = Array.AsReadOnly((semanticBindings ?? Array.Empty<StartupSemanticBindingData>()).ToArray());
+        LanguageThemes = Array.AsReadOnly((languageThemes ?? Array.Empty<StartupLanguageThemeData>()).ToArray());
+        AmbientDefaultThemes = Array.AsReadOnly((ambientDefaultThemes ?? Array.Empty<string>()).ToArray());
     }
 
     internal string Id { get; }
@@ -137,11 +142,26 @@ internal sealed class StartupAssetData
     internal IReadOnlyList<string> Exports { get; }
     internal IReadOnlyList<StartupOwnerData> RequiredOwners { get; }
     internal IReadOnlyList<StartupSemanticBindingData> SemanticBindings { get; }
+    internal IReadOnlyList<StartupLanguageThemeData> LanguageThemes { get; }
+    internal IReadOnlyList<string> AmbientDefaultThemes { get; }
+
+    internal bool IsLanguageThemeKey(string key)
+    {
+        for (var index = 0; index < LanguageThemes.Count; index++)
+        {
+            if (LanguageThemes[index].ResourceKey == key)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 internal static class StartupManifestLinker
 {
-    internal static void Validate(IEnumerable<StartupPackageData> packages, IEnumerable<string>? globalResourceTokens = null)
+    internal static void Validate(IEnumerable<StartupPackageData> packages, IEnumerable<string>? globalResourceTokens = null,
+        bool validateCrossPackageLanguageThemes = true)
     {
         var inputs = packages.ToArray();
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -152,6 +172,7 @@ internal static class StartupManifestLinker
         var assets = new HashSet<string>(StringComparer.Ordinal);
         var uris = new HashSet<string>(StringComparer.Ordinal);
         var exports = new HashSet<string>(StringComparer.Ordinal);
+        var languageThemes = new Dictionary<StartupLanguageThemeData, string>();
         foreach (var package in inputs)
         {
             if (!ids.Add(package.Id))
@@ -183,6 +204,10 @@ internal static class StartupManifestLinker
         }
         foreach (var package in inputs)
         {
+            if (!validateCrossPackageLanguageThemes)
+            {
+                languageThemes.Clear();
+            }
             if (package.GlobalResourceTokens is { } names && package.Assets.Count != 0)
             {
                 var ordered = names.OrderBy(name => name, StringComparer.Ordinal).ToArray();
@@ -231,6 +256,24 @@ internal static class StartupManifestLinker
                     {
                         throw new InvalidDataException("Conflicting startup theme export '" + key + "'.");
                     }
+                }
+                if (asset.AmbientDefaultThemes.Any(key => !key.StartsWith("t:", StringComparison.Ordinal) || !asset.Exports.Contains(key)))
+                {
+                    throw new InvalidDataException($"Invalid ambient default theme evidence in '{asset.Id}'.");
+                }
+                foreach (var export in asset.LanguageThemes)
+                {
+                    if (string.IsNullOrWhiteSpace(export.LanguageType) || !export.ResourceKey.StartsWith("t:", StringComparison.Ordinal) ||
+                        asset.Exports.Contains(export.ResourceKey) ||
+                        asset.ResourceKeys is { } resourceKeys && !resourceKeys.Contains(export.ResourceKey))
+                    {
+                        throw new InvalidDataException($"Invalid language theme export '{export}' in '{asset.Id}'.");
+                    }
+                    if (languageThemes.TryGetValue(export, out var previous))
+                    {
+                        throw new InvalidDataException($"Conflicting language theme '{export.LanguageType}' / '{export.ResourceKey}' in '{previous}' and '{asset.Id}'.");
+                    }
+                    languageThemes.Add(export, asset.Id);
                 }
             }
         }

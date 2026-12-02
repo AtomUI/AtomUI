@@ -5,7 +5,7 @@
 资源查询）见[主题系统架构](runtime.md)，作者视角的写法见[编写设计语言](../../../guides/theming/writing-design-languages.md)，
 应用视角见[设计语言包指南](../../../guides/theming/design-language-packages.md)。
 
-本文记录已实现的取值包与共享模板架构。控件属性、两级行为、多设计语言动效体系与可替换模板的目标架构见[多设计语言控件设计与实现规范](../../../engineering/development/multi-language-control-contracts.md)。
+本文记录取值包与默认模板架构。语言级模板的声明、类型键和 `BasedOn` 解析见[Control 注册契约](../../foundations/control-registration-contracts.md#34-设计语言主题覆盖)。控件属性、两级行为、多设计语言动效与模板覆盖的协同规则见[多设计语言控件设计与实现规范](../../../engineering/development/multi-language-control-contracts.md)。
 
 ## 1. 核心思想
 
@@ -21,8 +21,7 @@
 
 - Ant Design、Shadcn、PrimeNG 以及任何第三方语言是**平级**的，谁也不叠在谁上面；Ant Design 自己也只用公开 API 写成。
 - 控件不认识语言，语言不认识控件，两者只在**取值包**里相遇。OSS 控件、商业产品、第三方控件走同一条路径。
-- 差异只通过 Token 表达，包括行为差异：它们是 Token 上有类型的开关（例如 `AbstractButtonGeometryToken.DisabledByOpacity`），
-  没有无类型的旁路通道。
+- 取值差异由 Token 表达。需要改动控件结构时，对应语言主题包可提供语言级 `ControlTheme`，由有效主题作用域选择。
 - 求值是单遍的；显式值是输入，不是事后补丁。
 - 每个取值都有负责人：缺少推导在启动时报错，不留到运行时，也没有跨语言的隐式回退。
 
@@ -394,8 +393,8 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 | 新增主题来源 | 自定义 `IThemeDefinitionResolver` | 不需要 |
 | 运行时加载带控件的插件 | 插件带控件包与取值包，经 `LoadPackages` 追加 | 不需要 |
 
-有意保留的边界：模板只有一套，语言不能自带模板（结构差异由控件增加能力并以行为开关控制）；全局词汇是 Ant Design 形状的，其他语言的概念
-靠语言 Token 承载；取值代码随语言数增长，不提供跨语言的隐式回退。
+控件包提供默认模板，语言主题包可覆盖有结构差异的控件。Shadcn 提供 `Button`、`SubmitButton` 和 `ResetButton` 的语言模板。
+全局词汇保持 Ant Design 形状，其他语言的概念由语言 Token 承载。独立设计语言仍各自提供控件取值规则。
 
 ## 14. 与方案的差异
 

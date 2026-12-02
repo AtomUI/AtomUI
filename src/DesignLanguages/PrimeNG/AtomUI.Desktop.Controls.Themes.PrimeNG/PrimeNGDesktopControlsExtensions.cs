@@ -3,6 +3,8 @@ using AtomUI.Controls.Themes.PrimeNG;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(PrimeNGLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
 /// <summary>

@@ -122,8 +122,7 @@ internal partial class ThemeManager
                     throw new ThemeResourceRegisterException($"Theme resource '{resource.AssetId}' is already registered.");
                 }
                 resources.Add(new DeferredControlThemeResourceProvider(resource.AssetId, resource.Factory, resource.ResourceKeys, package.Id,
-                    package.ThemeAssets.FirstOrDefault(asset => asset.AssetId == resource.AssetId)?.ExportedThemes
-                        .Select(export => export.ResourceKey).ToArray()));
+                    package.ThemeAssets.FirstOrDefault(asset => asset.AssetId == resource.AssetId)?.ExportedThemes));
             }
         }
         var table = new StaticThemeResourceProvider.ResourceTable(resources.ToArray());

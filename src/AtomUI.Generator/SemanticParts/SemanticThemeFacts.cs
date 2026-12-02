@@ -53,6 +53,7 @@ internal static class SemanticThemeFacts
 
     private static XElement WriteTheme(ThemeAssetSemanticThemeInfo theme) => new("theme",
         theme.ExportKey is { } key ? new XAttribute("key", key) : null,
+        theme.Language is { } language ? new XAttribute("language", language) : null,
         theme.XmlClass is { } type ? new XAttribute("class", type) : null,
         new XAttribute("replacement", theme.OverridesBaseTemplate),
         WriteReference("target", theme.TargetType),
@@ -73,7 +74,8 @@ internal static class SemanticThemeFacts
             template.Elements("marker").Select(marker => new ThemeAssetSemanticMarkerInfo(
                 (string)marker.Attribute("class")!, (string)marker.Attribute("namespace")!,
                 (string)marker.Attribute("type")!, (int)marker.Attribute("node")!, (bool)marker.Attribute("enabled")!)).ToArray())).ToArray(),
-        (bool)theme.Attribute("replacement")!, (string?)theme.Attribute("class"), (string?)theme.Attribute("key"));
+        (bool)theme.Attribute("replacement")!, (string?)theme.Attribute("class"), (string?)theme.Attribute("key"),
+        (string?)theme.Attribute("language"));
 
     private static ThemeAssetTargetTypeReference ReadReference(XElement value) => new(
         (string)value.Attribute("value")!, value.Elements("xmlns").ToDictionary(

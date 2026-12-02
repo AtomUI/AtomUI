@@ -15,7 +15,16 @@ internal static class RegistrationFingerprint
         foreach (var export in asset.Exports.OrderBy(value => value.Target.MetadataName, StringComparer.Ordinal)
                      .ThenBy(value => value.KeyType is null ? 1 : 0)
                      .ThenBy(value => value.KeyType?.MetadataName ?? value.Key, StringComparer.Ordinal))
-        { hash.Text(export.Target.MetadataName); hash.Number(export.KeyType is null ? 0UL : 1UL); hash.Text(export.KeyType?.MetadataName ?? export.Key!); }
+        {
+            hash.Text(export.Target.MetadataName);
+            hash.Number(export.Language is not null ? 2UL : export.KeyType is null ? 0UL : 1UL);
+            hash.Text(export.KeyType?.MetadataName ?? export.Key!);
+            if (export.Language is { } language)
+            {
+                hash.Text(StartupManifestWriter.SimpleAssembly(language.AssemblyIdentity));
+                hash.Text(language.MetadataName);
+            }
+        }
         hash.Number((ulong)asset.Owners.Count); foreach (var owner in asset.Owners.OrderBy(value => value.Catalog, StringComparer.Ordinal).ThenBy(value => value.Id, StringComparer.Ordinal))
         {
             WriteOwner(ref hash, owner);

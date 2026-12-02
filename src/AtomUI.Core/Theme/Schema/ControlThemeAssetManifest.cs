@@ -33,7 +33,7 @@ internal sealed class ControlThemeAssetManifest
         ArgumentNullException.ThrowIfNull(registry);
         var uris = new HashSet<string>(StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var exports = new Dictionary<object, string>();
+        var exports = new Dictionary<(Type? Language, object ResourceKey), string>();
         foreach (var descriptor in ordered)
         {
             ArgumentNullException.ThrowIfNull(descriptor);
@@ -67,9 +67,10 @@ internal sealed class ControlThemeAssetManifest
             }
             foreach (var export in descriptor.ExportedThemes)
             {
-                if (!exports.TryAdd(export.ResourceKey, descriptor.AssetId))
+                var key = (export.LanguageType, export.ResourceKey);
+                if (!exports.TryAdd(key, descriptor.AssetId))
                 {
-                    throw new ThemeSchemaException($"Theme export '{export.ResourceKey}' conflicts between '{exports[export.ResourceKey]}' and '{descriptor.AssetId}'.");
+                    throw new ThemeSchemaException($"Theme export '{key}' conflicts between '{exports[key]}' and '{descriptor.AssetId}'.");
                 }
             }
             // The startup path shares the registry's frozen descriptors and prior owner validation.

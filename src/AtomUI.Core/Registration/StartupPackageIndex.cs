@@ -47,11 +47,13 @@ internal sealed class StartupPackageIndex
             _manualAssets.Select(asset => new StartupAssetData(asset.AssetId, asset.AssetUri.ToString(), 1, 0, null,
                 asset.RequiredTokenOwners.Select(owner => owner.ToString()),
                 asset.SemanticThemeBindings.Select(binding => binding.OwnerIdentity.ToString()),
-                asset.ExportedThemes.Select(export => ResourceKey(export.ResourceKey)!),
+                asset.ExportedThemes.Where(export => export.LanguageType is null).Select(export => ResourceKey(export.ResourceKey)!),
                 asset.RequiredTokenOwners.Select(owner => OwnerData(owner, owner.OwnerType!)),
                 asset.SemanticThemeBindings.Select(binding => new StartupSemanticBindingData(
                     OwnerData(binding.OwnerIdentity, binding.OwnerIdentity.OwnerType!),
-                    new StartupSemanticThemeData(binding.PropertyName, binding.TargetType.Assembly.GetName().Name!, binding.TargetType.FullName!))))),
+                    new StartupSemanticThemeData(binding.PropertyName, binding.TargetType.Assembly.GetName().Name!, binding.TargetType.FullName!))),
+                asset.ExportedThemes.Where(export => export.LanguageType is not null).Select(export =>
+                    new StartupLanguageThemeData(TypeKey(export.LanguageType!), ResourceKey(export.ResourceKey)!)))),
             manualRegistry?.Revision.Value ?? 0);
         var hasManual = manual.Length != 0 || _manualAssets.Length != 0;
         if (image is null || hasManual || previous is not null)
@@ -566,13 +568,16 @@ internal sealed class StartupAssetEntry(StartupAssetData data, StartupControlEnt
     internal EnabledControlPackage Package { get; } = package;
 
     internal IEnumerable<object> GetExportKeys()
+        => GetExports().Select(export => export.ResourceKey);
+
+    internal IEnumerable<ControlThemeExportDescriptor> GetExports()
     {
         foreach (var candidate in candidates)
         {
             var descriptor = candidate.Materialize().Assets.FirstOrDefault(asset => asset.AssetId == Data.Id);
             if (descriptor is not null)
             {
-                return descriptor.ExportedThemes.Select(export => export.ResourceKey);
+                return descriptor.ExportedThemes;
             }
         }
         return [];

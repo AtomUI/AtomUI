@@ -6,14 +6,15 @@ using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml.XamlIl.Runtime;
 using Avalonia.Styling;
+using AtomUI.Registration;
 using AtomUI.Theme.Compilation;
+using AtomUI.Theme.DesignTokens;
+using AtomUI.Theme.Resources;
 
 namespace AtomUI.Theme;
 
 internal partial class ThemeManager
 {
-    private const string LanguageThemeKeyPrefix = "AtomUI.Theme.";
-
     private static readonly ClrPropertyInfo s_managedScopedThemeProperty =
         new("ManagedScopedControlTheme", null, null, typeof(ControlTheme));
 
@@ -54,50 +55,9 @@ internal partial class ThemeManager
             return;
         }
 
-        var exportedTargetNames = new HashSet<string>(StringComparer.Ordinal);
-        if (_startupResourceProvider is { } startup)
-        {
-            CollectExportedLanguageTargetNames(startup.KnownNames, exportedTargetNames);
-        }
-        if (_staticResourceProvider is { } staticResources)
-        {
-            CollectExportedLanguageTargetNames(staticResources.KnownNames, exportedTargetNames);
-        }
-        if (exportedTargetNames.Count == 0)
-        {
-            return;
-        }
-
-        var candidateTypes = new HashSet<Type>();
-        var registry = CurrentSnapshot?.Registry ?? _startupRegistry;
-        if (registry is not null)
-        {
-            foreach (var control in registry.Controls)
-            {
-                if (control.ControlType.FullName is { } fullName && exportedTargetNames.Contains(fullName))
-                {
-                    candidateTypes.Add(control.ControlType);
-                }
-            }
-        }
-        foreach (var semantic in SemanticParts.Controls)
-        {
-            if (semantic.ControlType.FullName is { } fullName && exportedTargetNames.Contains(fullName))
-            {
-                candidateTypes.Add(semantic.ControlType);
-            }
-        }
-        if (_staticResourceProvider is { } manualProvider)
-        {
-            foreach (var knownType in manualProvider.KnownTypes)
-            {
-                if (knownType.FullName is { } fullName && exportedTargetNames.Contains(fullName))
-                {
-                    candidateTypes.Add(knownType);
-                }
-            }
-        }
-
+        var startupTypes = _startupResourceProvider?.GetLanguageThemeTypes() ?? [];
+        var staticTypes = _staticResourceProvider?.LanguageThemeTypes ?? [];
+        var candidateTypes = startupTypes.Concat(staticTypes).Distinct();
         foreach (var targetType in candidateTypes.OrderBy(static type => type.FullName, StringComparer.Ordinal))
         {
             if (!registeredTypes.Add(targetType))
@@ -115,7 +75,8 @@ internal partial class ThemeManager
 
     internal bool HasScopedControlTheme(Type styleKey) =>
         _startupResourceProvider?.HasTypedThemeExport(styleKey) == true ||
-        _staticResourceProvider?.HasKnownKey(styleKey) == true;
+        _staticResourceProvider?.HasKnownKey(styleKey) == true ||
+        _staticResourceProvider?.HasLanguageThemeKey(styleKey) == true;
 
     internal bool UsesScopedControlTheme(StyledElement element)
     {
@@ -135,67 +96,60 @@ internal partial class ThemeManager
         }
 
         return ThemeScope.ResolveContext(element) is { } context &&
-               TryGetLanguageTheme(GetLanguageThemeKey(context.Snapshot.Language.Id, element.StyleKey), out var activeTheme) &&
+               TryGetLanguageTheme(context.Snapshot, element.StyleKey, out var activeTheme) &&
                ReferenceEquals(element.Theme, activeTheme);
     }
 
-    internal bool ChangesScopedControlTheme(Type styleKey, ThemeSnapshot previous, ThemeSnapshot next)
+    internal bool ChangesScopedControlTheme(Type styleKey, ThemeSnapshot previous, ThemeSnapshot next) =>
+        !ReferenceEquals(FindLanguageTheme(previous, styleKey), FindLanguageTheme(next, styleKey));
+
+    private object? FindLanguageTheme(ThemeSnapshot snapshot, Type styleKey)
     {
-        if (previous.Language.Id == next.Language.Id)
+        if (_startupResourceProvider?.HasLanguageThemeKey(styleKey) != true &&
+            _staticResourceProvider?.HasLanguageThemeKey(styleKey) != true)
         {
-            return false;
+            return null;
         }
-
-        return HasLanguageThemeExport(GetLanguageThemeKey(previous.Language.Id, styleKey)) ||
-               HasLanguageThemeExport(GetLanguageThemeKey(next.Language.Id, styleKey));
-    }
-
-    private bool HasLanguageThemeExport(string languageKey) =>
-        _startupResourceProvider?.HasNamedExport(languageKey) == true ||
-        _staticResourceProvider?.HasKnownKey(languageKey) == true;
-
-    private bool TryGetLanguageTheme(string languageKey, [NotNullWhen(true)] out ControlTheme? theme)
-    {
-        if (_startupResourceProvider is { } startup &&
-            startup.HasNamedExport(languageKey) &&
-            startup.TryGetResource(languageKey, null, out var startupExported) &&
-            startupExported is ControlTheme startupTheme)
+        var language = snapshot.Language;
+        for (var token = language.LanguageTokenType; token is not null && token != typeof(LanguageDesignToken); token = token.BaseType)
         {
-            theme = startupTheme;
-            return true;
-        }
-
-        if (_staticResourceProvider is { } staticResources &&
-            staticResources.HasKnownKey(languageKey) &&
-            staticResources.TryGetResource(languageKey, null, out var staticExported) &&
-            staticExported is ControlTheme staticTheme)
-        {
-            theme = staticTheme;
-            return true;
-        }
-
-        theme = null;
-        return false;
-    }
-
-    private static string GetLanguageThemeKey(string language, Type type) =>
-        $"{LanguageThemeKeyPrefix}{language}.{type.FullName}";
-
-    private static void CollectExportedLanguageTargetNames(IEnumerable<string> keys, HashSet<string> targetNames)
-    {
-        foreach (var key in keys)
-        {
-            if (!key.StartsWith(LanguageThemeKeyPrefix, StringComparison.Ordinal))
+            if (token != language.LanguageTokenType)
             {
-                continue;
+                foreach (var candidate in snapshot.Registry.Languages)
+                {
+                    if (candidate.LanguageTokenType == token)
+                    {
+                        language = candidate;
+                        break;
+                    }
+                }
+                if (token != language.LanguageTokenType)
+                {
+                    continue;
+                }
             }
-
-            var languageSeparator = key.IndexOf('.', LanguageThemeKeyPrefix.Length);
-            if (languageSeparator > LanguageThemeKeyPrefix.Length && languageSeparator + 1 < key.Length)
+            var languageType = language.Language.GetType();
+            if (_startupResourceProvider?.FindLanguageTheme(languageType, styleKey) is { } startup)
             {
-                targetNames.Add(key[(languageSeparator + 1)..]);
+                return startup;
+            }
+            if (_staticResourceProvider?.FindLanguageTheme(languageType, styleKey) is { } manual)
+            {
+                return manual;
             }
         }
+        return null;
+    }
+
+    private bool TryGetLanguageTheme(ThemeSnapshot snapshot, Type styleKey, [NotNullWhen(true)] out ControlTheme? theme)
+    {
+        theme = FindLanguageTheme(snapshot, styleKey) switch
+        {
+            StartupAssetEntry asset => _startupResourceProvider!.GetLanguageTheme(asset, styleKey),
+            DeferredControlThemeResourceProvider manual => _staticResourceProvider!.GetLanguageTheme(manual, styleKey),
+            _ => null
+        };
+        return theme is not null;
     }
 
     internal object? ResolveScopedControlTheme(StyledElement element, object key, Application application)
@@ -236,7 +190,7 @@ internal partial class ThemeManager
             var provider = merged[index];
             if (ReferenceEquals(provider, Resources) && key is Type target &&
                 ThemeScope.ResolveContext(element) is { } context &&
-                TryGetLanguageTheme(GetLanguageThemeKey(context.Snapshot.Language.Id, target), out var theme))
+                TryGetLanguageTheme(context.Snapshot, target, out var theme))
             {
                 NotifyControlThemeResolved(key, theme);
                 return theme;
@@ -300,7 +254,7 @@ internal partial class ThemeManager
             if (ReferenceEquals(provider, Resources))
             {
                 if (ThemeScope.ResolveContext(element) is { } context &&
-                    TryGetLanguageTheme(GetLanguageThemeKey(context.Snapshot.Language.Id, targetType), out var theme))
+                    TryGetLanguageTheme(context.Snapshot, targetType, out var theme))
                 {
                     NotifyControlThemeResolved(targetType, theme);
                     return theme;

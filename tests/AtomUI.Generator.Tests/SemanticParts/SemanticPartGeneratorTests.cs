@@ -26,7 +26,7 @@ public class SemanticPartGeneratorTests
         var theme = new InMemoryAdditionalText("Button/Themes/LanguageButton.axaml", $$"""
             <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
                                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                <ControlTheme x:Key="AtomUI.Theme.External.Demo.Button" TargetType="atom:Button">
+                <ControlTheme x:Key="{x:Type atom:Button}" TargetType="atom:Button">
                     <Setter Property="Template">
                         <ControlTemplate>
                             <StackPanel>
@@ -96,10 +96,22 @@ public class SemanticPartGeneratorTests
 
         static AdditionalText Theme(string type, string node, bool external = false)
         {
-            var key = external ? $" x:Key=\"AtomUI.Theme.External.Demo.{type}\"" : string.Empty;
+            if (external)
+            {
+                return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
+                    <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                        <ControlTheme TargetType="atom:{{type}}" x:Key="{x:Type atom:{{type}}}">
+                            <Setter Property="Template">
+                                <ControlTemplate>{{node}}</ControlTemplate>
+                            </Setter>
+                        </ControlTheme>
+                    </ResourceDictionary>
+                    """);
+            }
             return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
                 <ControlTheme xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
-                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="atom:{{type}}"{{key}}>
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="atom:{{type}}">
                     <Setter Property="Template">
                         <ControlTemplate>{{node}}</ControlTemplate>
                     </Setter>
@@ -110,7 +122,25 @@ public class SemanticPartGeneratorTests
 
     private static ImmutableArray<Diagnostic> RunReferencedThemeGenerator(CSharpCompilation producer, AdditionalText theme)
     {
-        var syntax = CSharpSyntaxTree.ParseText(string.Empty);
+        var syntax = CSharpSyntaxTree.ParseText("""
+            using AtomUI.Theme.Languages;
+            [assembly: DesignLanguageThemePackage(typeof(ExternalLanguage))]
+            public sealed class ExternalToken { }
+            [DesignLanguage] public sealed class ExternalLanguage : DesignLanguage<ExternalToken> { }
+
+            namespace AtomUI.Theme.Languages
+            {
+                [System.AttributeUsage(System.AttributeTargets.Assembly)]
+                public sealed class DesignLanguageThemePackageAttribute : System.Attribute
+                {
+                    public DesignLanguageThemePackageAttribute(System.Type languageType) { }
+                }
+
+                [System.AttributeUsage(System.AttributeTargets.Class)]
+                public sealed class DesignLanguageAttribute : System.Attribute { }
+                public abstract class DesignLanguage<T> { }
+            }
+            """);
         var consumer = CSharpCompilation.Create("SemanticThemeConsumer", [syntax],
             GetPlatformReferences().Add(producer.ToMetadataReference()),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

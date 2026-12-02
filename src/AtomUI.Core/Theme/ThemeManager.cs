@@ -2170,8 +2170,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
                             registration.AssetId,
                             registration.Factory,
                             registration.ResourceKeys, provider.Id,
-                            _controlThemeAssetDescriptors.FirstOrDefault(asset => asset.AssetId == registration.AssetId)?.ExportedThemes
-                                .Select(export => export.ResourceKey).ToArray()));
+                            _controlThemeAssetDescriptors.FirstOrDefault(asset => asset.AssetId == registration.AssetId)?.ExportedThemes));
                 }
             }
             foreach (var resource in provider.ControlThemes)

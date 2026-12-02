@@ -2,7 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net">
-    <ControlTheme x:Key="AtomUI.Theme.Shadcn.AtomUI.Desktop.Controls.SubmitButton"
+    <ControlTheme x:Key="{x:Type atom:SubmitButton}"
                   TargetType="atom:SubmitButton">
         <ControlTheme.Resources>
             <ResourceDictionary>

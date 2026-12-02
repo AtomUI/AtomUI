@@ -7,13 +7,11 @@ namespace AtomUI.Generator;
 /// </summary>
 internal static class ExternalThemeSemanticValidator
 {
-    private const string LanguageKeyPrefix = "AtomUI.Theme.";
-
     internal static void Validate(Compilation compilation, IReadOnlyList<ThemeAssetInfo> localAssets,
                                   Action<Diagnostic> report, CancellationToken cancellationToken)
     {
         var contributions = localAssets.SelectMany(asset => asset.SemanticThemes
-            .Where(static theme => theme.ExportKey?.StartsWith(LanguageKeyPrefix, StringComparison.Ordinal) == true)
+            .Where(static theme => theme.Language is not null)
             .Select(theme => (Asset: asset, Theme: theme))).ToArray();
         if (contributions.Length == 0)
         {
@@ -22,7 +20,7 @@ internal static class ExternalThemeSemanticValidator
 
         var resolver = new SemanticPartTypeResolver(compilation, Array.Empty<INamedTypeSymbol>());
         var baseline = SemanticThemeFacts.Read(compilation).ToArray();
-        foreach (var language in contributions.GroupBy(static entry => GetLanguage(entry.Theme.ExportKey!)))
+        foreach (var language in contributions.GroupBy(static entry => entry.Theme.Language))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var replacements = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
@@ -45,11 +43,9 @@ internal static class ExternalThemeSemanticValidator
                 continue;
             }
 
-            var allLocalOverrides = new HashSet<ThemeAssetSemanticThemeInfo>(language.Select(static entry => entry.Theme));
-            var local = localAssets.Select(asset => Filter(asset, theme =>
-                theme.ExportKey?.StartsWith(LanguageKeyPrefix, StringComparison.Ordinal) != true ||
-                allLocalOverrides.Contains(theme)));
-            var inherited = baseline.Select(asset => Filter(asset, theme =>
+            var local = localAssets.Select(asset => Filter(asset, theme => theme.Language is null || theme.Language == language.Key));
+            var relevantBaseline = baseline.Select(asset => Filter(asset, theme => theme.Language is null || theme.Language == language.Key)).ToArray();
+            var inherited = relevantBaseline.Select(asset => Filter(asset, theme =>
                 resolver.ResolveTargetType(theme.TargetType) is not { } type || !replacements.Contains(type)));
             var effective = local.Concat(inherited).ToArray();
             var validator = new SemanticPartTemplateValidator(effective, resolver, report);
@@ -61,7 +57,7 @@ internal static class ExternalThemeSemanticValidator
             }
 
             // Revalidate an inherited outer contract when its anchor resolves to an overridden inner owner.
-            foreach (var group in baseline.SelectMany(static asset => asset.SemanticThemes)
+            foreach (var group in relevantBaseline.SelectMany(static asset => asset.SemanticThemes)
                          .Select(theme => (Theme: theme, Target: resolver.ResolveTargetType(theme.TargetType)))
                          .Where(static entry => entry.Target is not null)
                          .GroupBy(static entry => entry.Target!, SymbolEqualityComparer.Default))
@@ -82,13 +78,6 @@ internal static class ExternalThemeSemanticValidator
                 }
             }
         }
-    }
-
-    private static string GetLanguage(string key)
-    {
-        var separator = key.IndexOf('.', LanguageKeyPrefix.Length);
-        return separator > LanguageKeyPrefix.Length ? key.Substring(LanguageKeyPrefix.Length,
-            separator - LanguageKeyPrefix.Length) : string.Empty;
     }
 
     private static ThemeAssetInfo Filter(ThemeAssetInfo asset, Func<ThemeAssetSemanticThemeInfo, bool> predicate)

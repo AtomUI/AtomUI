@@ -441,8 +441,13 @@ internal sealed class ThemeSchemaRegistry
                      .ThenBy(static value => value.ResourceKey is Type type ? type.FullName : (string)value.ResourceKey, StringComparer.Ordinal))
         {
             fingerprint.Add(export.TargetType.FullName!);
-            fingerprint.Add(export.ResourceKey is Type ? (byte)1 : (byte)0);
+            fingerprint.Add(export.LanguageType is not null ? (byte)2 : export.ResourceKey is Type ? (byte)1 : (byte)0);
             fingerprint.Add(export.ResourceKey is Type type ? type.FullName! : (string)export.ResourceKey);
+            if (export.LanguageType is { } language)
+            {
+                fingerprint.Add(language.Assembly.GetName().Name!);
+                fingerprint.Add(language.FullName!);
+            }
         }
         fingerprint.Add(descriptor.RequiredTokenOwners.Count);
         foreach (var owner in descriptor.RequiredTokenOwners.OrderBy(static value => value.Catalog, StringComparer.Ordinal).ThenBy(static value => value.Id, StringComparer.Ordinal))
@@ -1024,8 +1029,12 @@ internal sealed class ThemeSchemaRegistry
         foreach (var export in asset.ExportedThemes)
         {
             fingerprint.Add(export.TargetType.AssemblyQualifiedName!);
-            fingerprint.Add(export.ResourceKey is Type ? (byte)1 : (byte)0);
+            fingerprint.Add(export.LanguageType is not null ? (byte)2 : export.ResourceKey is Type ? (byte)1 : (byte)0);
             fingerprint.Add(export.ResourceKey is Type type ? type.AssemblyQualifiedName! : (string)export.ResourceKey);
+            if (export.LanguageType is { } language)
+            {
+                fingerprint.Add(language.AssemblyQualifiedName!);
+            }
         }
         fingerprint.Add(asset.RequiredTokenOwners.Count);
         foreach (var identity in asset.RequiredTokenOwners)

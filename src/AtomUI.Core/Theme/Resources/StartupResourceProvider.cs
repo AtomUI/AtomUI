@@ -1,4 +1,6 @@
 using AtomUI.Registration;
+using AtomUI.Startup.Data;
+using AtomUI.Theme.Schema;
 using Avalonia.Controls;
 using Avalonia.Styling;
 
@@ -54,12 +56,14 @@ internal sealed class StartupResourceProvider : IResourceProvider
     {
         var resources = ActiveIndex;
         List<int>? known = null;
+        string? typeIdentity = null;
         if (key is string name)
         {
             resources.KnownNames.TryGetValue(name, out known);
         }
         else if (StartupPackageIndex.ResourceKey(key) is { } identity)
         {
+            typeIdentity = identity;
             resources.Known.TryGetValue(identity, out known);
         }
         var knownIndex = 0;
@@ -70,6 +74,10 @@ internal sealed class StartupResourceProvider : IResourceProvider
             var unknownOrdinal = unknownIndex < resources.Unknown.Count ? resources.Unknown[unknownIndex] : -1;
             var ordinal = knownOrdinal > unknownOrdinal ? known![knownIndex++] : resources.Unknown[unknownIndex++];
             var asset = resources.Index.Assets[ordinal];
+            if (typeIdentity is not null && asset.Data.IsLanguageThemeKey(typeIdentity))
+            {
+                continue;
+            }
             if (TryGetAssetResource(asset, key, theme, out value))
             {
                 if (value is ControlTheme controlTheme && _themeManager?.TryGetTarget(out var manager) == true)
@@ -84,12 +92,30 @@ internal sealed class StartupResourceProvider : IResourceProvider
         return false;
     }
 
-    internal bool HasNamedExport(string key) => ActiveIndex.KnownNames.ContainsKey(key);
+    internal bool HasTypedThemeExport(Type type)
+    {
+        var resources = ActiveIndex;
+        var key = StartupPackageIndex.ResourceKey(type)!;
+        return resources.TypedThemeExports.Contains(key) || resources.LanguageThemeKeys.Contains(key);
+    }
 
-    internal IEnumerable<string> KnownNames => ActiveIndex.KnownNames.Keys;
+    internal StartupAssetEntry? FindLanguageTheme(Type language, Type styleKey) => ActiveIndex.LanguageThemes.GetValueOrDefault(
+        new StartupLanguageThemeData(StartupPackageIndex.TypeKey(language), StartupPackageIndex.ResourceKey(styleKey)!));
 
-    internal bool HasTypedThemeExport(Type type) => ActiveIndex.TypedThemeExports.Contains(
-        StartupPackageIndex.ResourceKey(type)!);
+    internal bool HasLanguageThemeKey(Type styleKey) => ActiveIndex.LanguageThemeKeys.Contains(StartupPackageIndex.ResourceKey(styleKey)!);
+
+    internal ControlTheme GetLanguageTheme(StartupAssetEntry asset, Type styleKey)
+    {
+        if (TryGetAssetResource(asset, styleKey, null, out var resource) &&
+            resource is ControlTheme theme && theme.TargetType == styleKey)
+        {
+            return theme;
+        }
+        throw new ThemeSchemaException($"Language theme asset '{asset.Data.Id}' has no ControlTheme for '{styleKey}'.");
+    }
+
+    internal IEnumerable<Type> GetLanguageThemeTypes() => ActiveIndex.Index.Assets.Where(asset => asset.Data.LanguageThemes.Count != 0)
+        .SelectMany(asset => asset.GetExports()).Where(export => export.LanguageType is not null).Select(export => export.TargetType);
 
     internal int MaterializeAssets()
     {
@@ -216,6 +242,15 @@ internal sealed class StartupResourceProvider : IResourceProvider
             for (var ordinal = index.Assets.Count - 1; ordinal >= 0; ordinal--)
             {
                 var asset = index.Assets[ordinal].Data;
+                foreach (var theme in asset.LanguageThemes)
+                {
+                    if (!LanguageThemes.TryAdd(theme, index.Assets[ordinal]))
+                    {
+                        throw new ThemeSchemaException($"Conflicting language theme '{theme.LanguageType}' / '{theme.ResourceKey}' " +
+                            $"in '{LanguageThemes[theme].Data.Id}' and '{asset.Id}'.");
+                    }
+                    LanguageThemeKeys.Add(theme.ResourceKey);
+                }
                 foreach (var export in asset.Exports)
                 {
                     if (export.StartsWith("t:", StringComparison.Ordinal))
@@ -230,6 +265,10 @@ internal sealed class StartupResourceProvider : IResourceProvider
                 }
                 foreach (var key in keys)
                 {
+                    if (asset.IsLanguageThemeKey(key))
+                    {
+                        continue;
+                    }
                     // String resource keys ("s:" + name) are indexed by name so lookups never concatenate.
                     if (key.StartsWith("s:", StringComparison.Ordinal))
                     {
@@ -254,6 +293,8 @@ internal sealed class StartupResourceProvider : IResourceProvider
         }
         internal StartupPackageIndex Index { get; }
         internal HashSet<string> TypedThemeExports { get; }
+        internal Dictionary<StartupLanguageThemeData, StartupAssetEntry> LanguageThemes { get; } = new();
+        internal HashSet<string> LanguageThemeKeys { get; } = new(StringComparer.Ordinal);
         internal Dictionary<string, List<int>> Known { get; } = new(StringComparer.Ordinal);
         internal Dictionary<string, List<int>> KnownNames { get; } = new(StringComparer.Ordinal);
         internal List<int> Unknown { get; } = [];

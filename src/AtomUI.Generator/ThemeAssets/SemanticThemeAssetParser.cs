@@ -6,7 +6,8 @@ internal static class SemanticThemeAssetParser
 {
     private static readonly XNamespace XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    internal static IReadOnlyList<ThemeAssetSemanticThemeInfo> Parse(XElement root, Func<XElement, XElement?> resolveTemplate)
+    internal static IReadOnlyList<ThemeAssetSemanticThemeInfo> Parse(XElement root, Func<XElement, XElement?> resolveTemplate,
+        Func<XElement, string?>? resolveLanguage = null)
     {
         var themes = new List<ThemeAssetSemanticThemeInfo>();
         var nextTemplateIndex = 0;
@@ -62,7 +63,8 @@ internal static class SemanticThemeAssetParser
                 templates,
                 overridesBaseTemplate,
                 controlTheme.Attribute(XamlNamespace + "Class")?.Value,
-                controlTheme.Attribute(XamlNamespace + "Key")?.Value));
+                controlTheme.Attribute(XamlNamespace + "Key")?.Value,
+                resolveLanguage?.Invoke(controlTheme)));
         }
         return themes;
     }

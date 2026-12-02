@@ -26,7 +26,7 @@ ThemeAsset
   AssetId / URI / factory symbol
   Optional ResourceClassIdentity  // 编译期资源 CLR 身份
   ResourceAvailability / EffectiveAvailability
-  ExportedThemes[]                 // 导出 key 与 TargetType
+  ExportedThemes[]                 // 导出 key、TargetType、可选设计语言身份
   RequiredTokenOwners[]            // identity 与实际 owner Type
   Optional SemanticThemeBindings[]
   LexicalResourceScopes / ExplicitIncludes
@@ -71,10 +71,10 @@ internal presenter 可以只拥有主题资源，不要求 ControlTokenDescripto
 主题资产的 `Themes/` 路径判断使用 MSBuild `Link` 给出的逻辑资源路径；没有 `Link` 时才使用源文件路径。
 物理上位于 `Themes/`、但在包提交前由控件直接实例化的启动资源字典可保留原逻辑路径，避免被自动登记为包主题资产。
 
-默认主题关系来自资产实际导出的 Control；Semantic Theme 属性关系另由已解析的普通 AXAML 赋值证明：
+主题与 Control 的关联来自资产的实际导出。Semantic Theme 属性关系另由已解析的普通 AXAML 赋值证明。
 
 - ResourceDictionary 顶层 ControlTheme，或语义上继承 ControlTheme 的具体实例，读取其 key 与 TargetType。
-- 顶层命名主题与 `{x:Type ...}` 主题均有效，不能只保留默认 type key。
+- 顶层命名主题与 `{x:Type ...}` 主题均有效。语言覆盖的类型键按 §3.4 登记。
 - standalone 默认 typed theme 按默认主题契约保留 deferred 字典；可静态构造时由生成工厂通过 `AddDeferred` 注册，其他情况使用编译型 deferred wrapper。
 - 嵌套 ControlTemplate.TargetType、局部定制主题不建立全局反向关联。
 - standalone 非默认 theme class 通过实际构造引用保留；需要独立 metadata 时使用 theme-class 对应的 asset-only fragment，
@@ -115,13 +115,13 @@ TargetType 随片段保留，不需要分析 C# 字符串查找。
 ControlThemeAssetManifest 与 ThemeSchemaRegistry 的校验、schema fingerprint、revision 必须反映新模型。
 资源键 schema fingerprint 继续承担主题与 schema 一致性检查；它不等于已退役的消费 Sidecar contract hash。
 
-启动清单版本 2 另行导出纯字符串契约：Control 定义程序集/类型、Own Token 键定义程序集、资产所需 Token owner 的
+启动清单另行导出纯数据契约，包括 Control 定义程序集/类型、Own Token 键定义程序集、资产所需 Token owner 的
 精确类型、语义声明与绑定的属性/目标类型，以及编译时全局资源键名称。应用链接与运行时追加复用同一校验器；
 语义 owner 可以不提供 Token，但资产显式要求的 Token owner 必须有 descriptor。运行时资产 guard 先于动态链接和索引
-执行，不适用资产不会进入资源候选或触发 factory。旧版清单必须重建，不能依赖首次物化补做缺失契约检查。
+执行，不适用资产不会进入资源候选或触发 factory。清单必须具有可独立验证的契约。清单版本按 §3.5 校验。缺失契约在链接或登记时诊断。
 
 普通生成资产通过隐藏的 `ControlThemeAssetDescriptor.CreateGenerated(...)` 分两层验证。编译期 contract fingerprint
-使用独立 domain `AtomUI.GeneratedControlThemeAssetContract` / format `1`，记录资产标识、规范化 URI、导出、owner、
+使用独立 domain `AtomUI.GeneratedControlThemeAssetContract`。既有 format `1` 记录资产标识、规范化 URI、导出、owner、
 语义绑定、稳定 CLR metadata full name（namespace 与 nested `+`）以及按 slot 排列的编译期 global Token 名称快照。
 该层按 metadata name 独立排序，不能预测引用程序集对应的运行时实现程序集。
 
@@ -131,6 +131,40 @@ ThemeSchemaRegistry/ControlThemeAssetManifest 使用实际已注册的 global sc
 Core globals 替代生成代码携带的快照，以免旧 schema 自认证通过。两个层次复用同一 Core 数值/字符串 FNV 编码。
 显式 fingerprint 构造函数及陈旧指纹拒绝契约保持不变。
 资产 owner 不再充当实际 Token 查找作用域，ThemeCompiler 与 ThemeScope 继续使用 Token 契约。
+
+### 3.4 设计语言主题覆盖
+
+本节定义通过 `StyleKey` 选取的隐式主题覆盖。
+语言主题包使用程序集级 `[DesignLanguageThemePackage(typeof(TLanguage))]` 声明设计语言归属。生成器验证语言类型是可访问、以 `[DesignLanguage]`
+声明的具体 `DesignLanguage<TLanguageToken>` 实现，并校验包内 `[ControlTokenRule]` 使用该语言的 Token 类型。
+包名、目录和 AXAML 资源键不参与推断语言归属。构建期使用定义程序集与类型 metadata name 标识语言，运行时由启用的语言
+描述符绑定到其 `Id`。读取语言归属元数据和比较候选均无需为此构造语言实例。
+
+已声明语言归属的包，其顶层类型键 `ControlTheme` 导出按该语言登记。`x:Key` 必须为 `{x:Type T}`，解析后的键类型与
+`TargetType` 必须是同一 CLR 类型。顶层命名主题及局部资源继续遵循原有资源作用域。例如语言包可以这样导出 `SplitButton`。
+
+```xml
+<ControlTheme x:Key="{x:Type atom:SplitButton}" TargetType="atom:SplitButton" />
+```
+
+每个覆盖导出分别记录语言归属、类型键、目标类型与资产身份。默认主题导出没有语言归属。构建模型、启动清单和 Semantic Part
+校验复用同一导出事实。清单以独立字段保存语言和目标类型的稳定身份，已选片段的生成描述符使用真实 `typeof(T)`。
+清单、导出契约指纹、资源键 schema fingerprint 与 registry revision 必须区分不同语言归属。已选资产的类型键校验继续使用实际 CLR 类型。
+Semantic Part 按当前语言的有效模板组合执行，包含 `BasedOn` 及跨控件的内外层部件依赖。
+
+语言覆盖按 `(LanguageId, StyleKey)` 单独索引，与默认主题的类型键隔离。普通资源查询沿原有优先级处理，语言候选只在带作用域
+的隐式主题查找命中框架资产入口时参与选择。同一候选索引服务存在性检查、首次选择和切换判断。语言继承、缺省回退、
+应用覆盖优先级和切换遵循[多设计语言登记与回退规则](../../engineering/development/multi-language-control-contracts.md#42-各类登记的查找单位与缺省结果)
+及[首次消费契约](../../engineering/development/multi-language-control-contracts.md#51-在第一次消费时选定实现)。
+发现候选只读已启用、通过平台筛选的登记数据。TypeMap 继续按真实依赖保留片段，只有实际消费的资产及其依赖才物化。
+
+生成器在包内报告非法语言声明、键与目标类型不一致、同一语言同一类型键的重复导出。跨包由应用链接阶段检查能确定的启用组合，
+运行时冻结或追加预检校验实际启用组合。冲突诊断包含语言、控件类型和双方来源，结果与注册顺序无关。
+
+### 3.5 清单版本与主题包迁移
+
+启动清单 v4 记录结构化的语言主题导出，以及具有精确类型键和平台覆盖证明的默认主题。应用生成器、启动映像和运行时登记使用同版
+清单格式。旧版清单或生成 ABI 不匹配时诊断并要求重建。主题包重新构建前须声明语言归属，并将旧的复合字符串覆盖键改为类型键。
 
 ## 4. Token 身份与去重前规范化
 
@@ -203,6 +237,12 @@ Semantic Part 的业务模型继续由 [Semantic Part 系统设计](../systems/t
 只有已注册顶层默认导出的 key Type、TargetType、引用 Type 的完整身份完全相同，且提供者平台域覆盖消费域时，
 才能用该 Type 对应的条件片段证明提供者会保留。此验证不插入局部字典，因此 Application 对默认 type-key 主题的
 普通替换仍生效。任意 Type key/不同 TargetType 配对、字符串 key、缺失映射或不覆盖的平台域都不满足此例外。
+
+语言覆盖用 `BasedOn="{StaticResource {x:Type T}}"` 继承同键主题时，基础主题仍按 AXAML 的词法作用域和显式 `ResourceInclude`
+解析。覆盖自身和隐式语言候选排除在基础主题来源之外。走环境默认类型键时，使用上面的严格默认导出规则，并保留应用对该键的正常
+资源优先级。显式 include 则按声明位置取得其导出的基础主题。该 `BasedOn` 只为实际引用的基础资产建立保留和物化依赖。
+生成器须能证明可用的基础来源。缺失、歧义、自引用或循环须报告来源与资源键，不能借延迟构造重入时的 miss 取得另一候选。
+
 局部同名资源可以合法存在且保持自身作用域，不能全局合并。Expander 的 converter 必须按预期在正常资源作用域提供，
 不能任选其他主题中的 StringToTextBlockConverter 作为隐式依赖。
 
@@ -229,6 +269,7 @@ full/trimmed 等价性以相同宿主输入契约得到满足为前提；未使�
 
 Order 来自正常包资源契约和显式包含次序，不能来自 TypeMap 查询次序、candidate key 字母序、程序集扫描次序或所选控件数量。
 嵌套 MergedDictionaries 的声明次序保存在 factory 内。默认主题 export key 冲突必须有明确覆盖契约，否则构建诊断。
+语言覆盖按 §3.4 的登记身份检查冲突，并随包事务一起提交。
 
 同 AssetId 只挂一次；同 AssetId 对应不同 metadata/factory 必须失败。片段收集阶段不调用资源工厂，默认 typed theme
 仍延迟到首次资源查找才构造，并按字典缓存。可静态调用的作者资源字典直接构造；精确默认 typed theme 的静态回调只
@@ -263,3 +304,10 @@ Order 来自正常包资源契约和显式包含次序，不能来自 TypeMap �
 - 缺失包内 StaticResource 来源和 include 构造循环均有构建失败对照。
 - Browser 不可用片段在工厂引用前进行平台判断，未用桌面 factory 不留在产物中。
 - 跨包 RequiredTokenOwners 允许依赖稍后提交的包，但缺失或错误依赖必须在统一冻结前失败。
+- `Button` 在同窗并列及嵌套的默认、Shadcn 和第三方语言作用域中分别命中有效主题。切换语言、移除显式 `Theme` 或应用类型键资源后，
+  按当前作用域重新解析。
+- 迁移含同键 `BasedOn` 的 `Segmented` 和 `SegmentedItem` 时，断言基础主题对象、继承的 Setter 和有效模板。构造同键自引用与
+  跨资源循环的失败对照。
+- 包构建时验证错误语言归属、类型键不匹配和包内重复。应用链接及运行时追加时验证不同包的同槽位冲突，以及不匹配清单的重建诊断。
+- 按[多设计语言 NativeAOT 发布验收](../../engineering/development/multi-language-control-contracts.md#62-必败红灯red-green验收门禁)
+  验证已选覆盖可用、未启用语言的专属片段可裁除，并核对无基础依赖的覆盖不会构造默认主题。

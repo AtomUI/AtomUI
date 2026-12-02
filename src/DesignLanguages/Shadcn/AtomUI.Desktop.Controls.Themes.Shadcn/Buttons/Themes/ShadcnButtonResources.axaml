@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:atom="https://atomui.net">
-    <ControlTheme x:Key="AtomUI.Theme.Shadcn.AtomUI.Desktop.Controls.Button"
+    <ControlTheme x:Key="{x:Type atom:Button}"
                   TargetType="atom:Button">
         <ControlTheme.Resources>
             <ResourceDictionary>

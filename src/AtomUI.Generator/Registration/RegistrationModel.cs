@@ -28,7 +28,8 @@ internal sealed record RegistrationType(string Name, string MetadataName, string
 }
 
 internal sealed record RegistrationOwner(RegistrationType Type, string Catalog, string Id);
-internal sealed record RegistrationExport(RegistrationType Target, RegistrationType? KeyType, string? Key);
+internal sealed record RegistrationExport(RegistrationType Target, RegistrationType? KeyType, string? Key,
+    RegistrationType? Language = null);
 internal sealed record RegistrationResourceKey(RegistrationType? Type, string? Key);
 internal sealed record RegistrationBinding(RegistrationOwner Owner, string Property, RegistrationType Target);
 internal sealed record RegistrationAsset(string Id, string Uri, string Wrapper, int Order,
@@ -37,6 +38,7 @@ internal sealed record RegistrationAsset(string Id, string Uri, string Wrapper, 
 {
     internal RegistrationType? DeferredThemeTarget { get; init; }
     internal ValueArray<RegistrationResourceKey>? ResourceKeys { get; init; }
+    internal ValueArray<RegistrationType> AmbientDefaultThemes { get; init; }
 }
 internal sealed record RegistrationControl(RegistrationType Type, string? TokenFactory, string? SemanticFactory,
     ValueArray<string> Triggers, ValueArray<string> Guards, ValueArray<string> Assets,

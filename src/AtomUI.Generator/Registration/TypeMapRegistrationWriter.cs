@@ -188,7 +188,13 @@ internal static class TypeMapRegistrationWriter
             source.AppendLine("        new global::AtomUI.Theme.Schema.ControlThemeExportDescriptor[]\n        {");
             foreach (var export in asset.Exports)
             {
-                source.Append("            new(typeof(").Append(export.Target.Name).Append("), ").Append(export.KeyType is null ? L(export.Key!) : "typeof(" + export.KeyType.Name + ")").AppendLine("),");
+                source.Append("            new(typeof(").Append(export.Target.Name).Append("), ")
+                      .Append(export.KeyType is null ? L(export.Key!) : "typeof(" + export.KeyType.Name + ")");
+                if (export.Language is { } language)
+                {
+                    source.Append(", typeof(").Append(language.Name).Append(')');
+                }
+                source.AppendLine("),");
             }
 
             source.AppendLine("        },\n        new global::AtomUI.Theme.Schema.ControlTokenIdentity[]\n        {");

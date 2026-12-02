@@ -3,6 +3,8 @@ using AtomUI.Controls.Themes.AntDesign;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(AntDesignLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
 /// <summary>

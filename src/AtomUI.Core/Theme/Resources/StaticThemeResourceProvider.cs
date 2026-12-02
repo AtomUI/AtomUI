@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Styling;
+using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme.Resources;
 
@@ -45,9 +46,22 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
 
     internal bool HasKnownKey(object key) => ActiveTable.HasKnownKey(key);
 
-    internal IEnumerable<string> KnownNames => ActiveTable.KnownNames;
+    internal bool HasLanguageThemeKey(Type key) => ActiveTable.LanguageThemeKeys.Contains(key);
 
-    internal IEnumerable<Type> KnownTypes => ActiveTable.KnownTypes;
+    internal IEnumerable<Type> LanguageThemeTypes => ActiveTable.LanguageThemeKeys;
+
+    internal DeferredControlThemeResourceProvider? FindLanguageTheme(Type language, Type key) =>
+        ActiveTable.LanguageThemes.GetValueOrDefault((language, key));
+
+    internal ControlTheme GetLanguageTheme(DeferredControlThemeResourceProvider provider, Type key)
+    {
+        if (ActiveTable.TryGetResource(provider, key, null, out var resource, ReadUpdate) &&
+            resource is ControlTheme theme && theme.TargetType == key)
+        {
+            return theme;
+        }
+        throw new ThemeSchemaException($"Language theme asset '{provider.AssetId}' has no ControlTheme for '{key}'.");
+    }
 
     public bool TryGetResource(object key, ThemeVariant? theme, out object? value)
     {
@@ -192,9 +206,17 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             {
                 if (resources[index] is DeferredControlThemeResourceProvider deferred)
                 {
+                    foreach (var export in deferred.Exports)
+                    {
+                        if (export.LanguageType is { } language && export.ResourceKey is Type key)
+                        {
+                            LanguageThemes.Add((language, key), deferred);
+                            LanguageThemeKeys.Add(key);
+                        }
+                    }
                     if (deferred.ResourceKeys is { } keys)
                     {
-                        IndexKeys(index, keys);
+                        IndexKeys(index, keys.Where(key => !deferred.IsLanguageThemeKey(key)));
                     }
                     else
                     {
@@ -232,9 +254,8 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
 
         internal bool HasKnownKey(object key) => _candidates.ContainsKey(key);
 
-        internal IEnumerable<string> KnownNames => _candidates.Keys.OfType<string>();
-
-        internal IEnumerable<Type> KnownTypes => _candidates.Keys.OfType<Type>();
+        internal Dictionary<(Type Language, Type Key), DeferredControlThemeResourceProvider> LanguageThemes { get; } = new();
+        internal HashSet<Type> LanguageThemeKeys { get; } = new();
 
         internal bool TryGetResource(object key, ThemeVariant? theme, out object? value, ThemeManager.PackageUpdate? update = null)
         {
@@ -249,16 +270,11 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
                 // order, so the lookup does not skip a higher-priority resource that may override the key.
                 var index = known > unknown ? candidates![knownIndex++] : _unknown[unknownIndex++];
                 var resource = Resources[index];
-                bool found;
-                if (update is { IsCandidateRead: true } && update.OwnsExistingResource(resource))
+                if (key is Type && resource is DeferredControlThemeResourceProvider deferred && deferred.IsLanguageThemeKey(key))
                 {
-                    found = TryGetCommittedResource(update, resource, key, theme, out value);
+                    continue;
                 }
-                else
-                {
-                    found = resource.TryGetResource(key, theme, out value);
-                }
-                if (found)
+                if (TryGetResource(resource, key, theme, out value, update))
                 {
                     return true;
                 }
@@ -266,6 +282,12 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             value = null;
             return false;
         }
+
+        internal bool TryGetResource(IResourceProvider resource, object key, ThemeVariant? theme, out object? value,
+            ThemeManager.PackageUpdate? update) =>
+            update is { IsCandidateRead: true } && update.OwnsExistingResource(resource)
+                ? TryGetCommittedResource(update, resource, key, theme, out value)
+                : resource.TryGetResource(key, theme, out value);
 
         private static bool TryGetCommittedResource(ThemeManager.PackageUpdate update, IResourceProvider resource,
             object key, ThemeVariant? theme, out object? value)

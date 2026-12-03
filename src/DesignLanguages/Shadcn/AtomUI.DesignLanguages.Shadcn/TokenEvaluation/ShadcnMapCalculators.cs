@@ -210,7 +210,7 @@ internal sealed class ShadcnDefaultCalculator : ShadcnVariantCalculator
 
     private void SetupColorPalettes(DesignToken designToken)
     {
-        // 生成所有预置颜色的色系
+        // Generate the palette of every preset color.
         foreach (var presetColor in PresetPrimaryColor.AllColorTypes())
         {
             var colors   = PaletteGenerator.GeneratePalette(designToken.GetPresetPrimaryColor(presetColor.Type).Color());
@@ -222,7 +222,7 @@ internal sealed class ShadcnDefaultCalculator : ShadcnVariantCalculator
 
 internal sealed class ShadcnDarkCalculator : ShadcnVariantCalculator
 {
-    private static readonly PaletteGenerateOption s_darkPaletteOption = new()
+    internal static readonly PaletteGenerateOption DarkPalette = new()
     {
         ThemeVariant = ThemeVariant.Dark
     };
@@ -257,7 +257,7 @@ internal sealed class ShadcnDarkCalculator : ShadcnVariantCalculator
 
     protected override ColorMap GenerateColorPalettes(Color baseColor)
     {
-        var colors = PaletteGenerator.GeneratePalette(baseColor, s_darkPaletteOption);
+        var colors = PaletteGenerator.GeneratePalette(baseColor, DarkPalette);
         var colorMap = new ColorMap
         {
             Color1  = colors[0],
@@ -319,11 +319,11 @@ internal sealed class ShadcnDarkCalculator : ShadcnVariantCalculator
 
     private void SetupColorPalettes(DesignToken designToken)
     {
-        // 生成所有预置颜色的色系
+        // Generate the palette of every preset color.
         foreach (var presetColor in PresetPrimaryColor.AllColorTypes())
         {
             var colors = PaletteGenerator.GeneratePalette(designToken.GetPresetPrimaryColor(presetColor.Type).Color(),
-                s_darkPaletteOption);
+                DarkPalette);
             var colorMap = ColorMap.FromColors(colors);
             designToken.SetColorPalette(presetColor, colorMap);
         }

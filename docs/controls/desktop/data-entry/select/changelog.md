@@ -3,6 +3,10 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-11-30
+
+- 默认模板使用 `Placement` 计算的下拉位置，上方展开及对齐设置会传到实际弹层。
+
 ## 2026-11-22
 
 - Token：输入框外框形态不再经 `AppearanceSettings` 传入，改为公开 Own Token `SelectToken.TransparentOutlineBorder`、`BottomOutlineBorder`、`MutedSelectIndicator`（默认 `false`，见

@@ -46,6 +46,7 @@ internal class ControlTokenPropertyWalker : CSharpSyntaxWalker
             if (inheritance.IsValid)
             {
                 AddTokenProperties(classDeclaredSymbol, inheritance.Layers);
+                ControlSurfaceInfo.Collect(classDeclaredSymbol, _semanticModel.Compilation, ControlTokenInfo);
             }
         }
     }

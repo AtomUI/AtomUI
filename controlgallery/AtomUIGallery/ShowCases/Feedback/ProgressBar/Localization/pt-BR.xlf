@@ -85,6 +85,18 @@
         <target state="translated">Dinâmico</target>
       </segment>
     </unit>
+    <unit id="IndeterminateDescription">
+      <segment>
+        <source>Show a looping indicator when completion is unknown. Turn it off to see determinate progress.</source>
+        <target state="translated">Mostra um indicador contínuo quando o avanço é desconhecido. Desative para ver o progresso determinado.</target>
+      </segment>
+    </unit>
+    <unit id="IndeterminateTitle">
+      <segment>
+        <source>Indeterminate progress</source>
+        <target state="translated">Progresso indeterminado</target>
+      </segment>
+    </unit>
     <unit id="MiniSizeDescription">
       <segment>
         <source>Appropriate for a narrow area.</source>

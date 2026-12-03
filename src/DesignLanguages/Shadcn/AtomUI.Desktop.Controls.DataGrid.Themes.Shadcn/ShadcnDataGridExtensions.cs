@@ -2,8 +2,14 @@ using AtomUI.Generated.AtomUIDesktopControlsDataGridThemesShadcn;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(ShadcnLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
+/// <summary>
+/// Provides <see cref="AddDesktopDataGrid" />, the entry point that adds the shadcn values of the desktop
+/// data grid.
+/// </summary>
 public static class ShadcnDataGridExtensions
 {
     /// <summary>

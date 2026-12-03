@@ -25,31 +25,47 @@ internal sealed class UploadQueue
         return _scheduler.SetMaxConcurrentTasksAsync(maxConcurrentTasks, cancellationToken);
     }
 
-    internal void Enqueue(UploadFileItem item, UploadFileInfo fileInfo)
+    internal bool HasTransport => _scheduler.Transport is not null;
+
+    internal bool TryEnqueue(UploadFileItem item, UploadFileInfo fileInfo)
     {
-        if (_scheduler.Transport is null)
+        if (!HasTransport)
         {
-            return;
+            return false;
         }
 
+        var fileId = item.Id;
         var task = new FileUploadTask
         {
-            Id             = item.Id,
+            // The scheduler can still be releasing the failed attempt when the UI retries this file.
+            Id             = Guid.NewGuid(),
             UploadFileInfo = fileInfo,
             Context        = item.UserData
         };
 
-        task.UploadProgressHandler  = (_, info, progress) => _owner.NotifyUploadProgress(item, info, progress);
-        task.UploadCompletedHandler = (_, info, result) => HandleCompleted(item, info, result);
-        task.UploadFailedHandler    = (_, info, result) => HandleFailed(item, info, result);
-        task.UploadCancelledHandler = (_, info, result) => HandleCancelled(item, info, result);
+        task.UploadProgressHandler  = (_, info, progress) => _owner.NotifyUploadProgress(task, item, info, progress);
+        task.UploadCompletedHandler = (_, info, result) => HandleCompleted(fileId, task, item, info, result);
+        task.UploadFailedHandler    = (_, info, result) => HandleFailed(fileId, task, item, info, result);
+        task.UploadCancelledHandler = (_, info, result) => HandleCancelled(fileId, task, item, info, result);
 
         lock (_syncRoot)
         {
-            _tasks[item.Id] = task;
+            if (!_tasks.TryAdd(fileId, task))
+            {
+                return false;
+            }
         }
 
         _scheduler.EnqueueTask(task);
+        return true;
+    }
+
+    internal bool IsCurrent(Guid id, FileUploadTask task)
+    {
+        lock (_syncRoot)
+        {
+            return _tasks.TryGetValue(id, out var current) && ReferenceEquals(current, task);
+        }
     }
 
     internal async Task CancelAsync(Guid id, CancellationToken cancellationToken = default)
@@ -67,7 +83,7 @@ internal sealed class UploadQueue
 
         cancellationToken.ThrowIfCancellationRequested();
         await _scheduler.CancelUploadAsync(task);
-        RemoveTask(id);
+        RemoveTask(id, task);
     }
 
     internal async Task CancelAllAsync(CancellationToken cancellationToken = default)
@@ -79,29 +95,35 @@ internal sealed class UploadQueue
         }
     }
 
-    private void HandleCompleted(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
+    private void HandleCompleted(Guid id, FileUploadTask task, UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
     {
-        RemoveTask(item.Id);
-        _owner.NotifyUploadCompleted(item, fileInfo, result);
+        if (RemoveTask(id, task))
+        {
+            _owner.NotifyUploadCompleted(item, fileInfo, result);
+        }
     }
 
-    private void HandleFailed(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
+    private void HandleFailed(Guid id, FileUploadTask task, UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
     {
-        RemoveTask(item.Id);
-        _owner.NotifyUploadFailed(item, fileInfo, result);
+        if (RemoveTask(id, task))
+        {
+            _owner.NotifyUploadFailed(item, fileInfo, result);
+        }
     }
 
-    private void HandleCancelled(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
+    private void HandleCancelled(Guid id, FileUploadTask task, UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
     {
-        RemoveTask(item.Id);
-        _owner.NotifyUploadCancelled(item, fileInfo, result);
+        if (RemoveTask(id, task))
+        {
+            _owner.NotifyUploadCancelled(item, fileInfo, result);
+        }
     }
 
-    private void RemoveTask(Guid id)
+    private bool RemoveTask(Guid id, FileUploadTask task)
     {
         lock (_syncRoot)
         {
-            _tasks.Remove(id);
+            return _tasks.TryGetValue(id, out var current) && ReferenceEquals(current, task) && _tasks.Remove(id);
         }
     }
 }

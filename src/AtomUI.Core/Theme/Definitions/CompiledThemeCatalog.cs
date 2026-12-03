@@ -30,10 +30,14 @@ internal sealed class CompiledThemeCatalog
 
     internal IReadOnlyList<CompiledThemeDefinition> OrderedDefinitions { get; }
 
-    /// <summary>The implicit entry of every enabled language, then the named themes in resolver order.</summary>
+    /// <summary>
+    /// The implicit entry of every enabled language, then the named themes in resolver order.
+    /// </summary>
     internal IReadOnlyList<ThemeInfo> Themes { get; }
 
-    /// <summary>The enabled design languages.</summary>
+    /// <summary>
+    /// The enabled design languages.
+    /// </summary>
     internal IReadOnlyList<DesignLanguageInfo> Languages { get; }
     internal IReadOnlyList<ThemeResolverCatalogSlice> ResolverSlices => _resolverSlices;
 
@@ -77,6 +81,23 @@ internal sealed class CompiledThemeCatalog
             }
             entries.Add(entry.Info.Id, entry with { Definition = rebound });
         }
+        var ordered = OrderedDefinitions.Select(entry => entries[entry.Info.Id]).ToList();
+        if (registry.Languages.Count != previous.Languages.Count)
+        {
+            var appendedDefaults = new List<CompiledThemeDefinition>();
+            var allDefaults = new Dictionary<string, CompiledThemeDefinition>(StringComparer.Ordinal);
+            AddLanguageDefaults(registry, allDefaults, appendedDefaults);
+            foreach (var entry in appendedDefaults)
+            {
+                if (entries.TryAdd(entry.Info.Id, entry))
+                {
+                    ordered.Add(entry);
+                }
+            }
+        }
+        var languages = registry.Languages.Count == previous.Languages.Count
+            ? Languages
+            : DescribeLanguages(registry);
         var slices = _resolverSlices.Select(slice => slice with
         {
             // Slices must keep each definition's original Info: entries carry the demoted (published) Info, and
@@ -84,8 +105,7 @@ internal sealed class CompiledThemeCatalog
             Definitions = slice.Definitions
                 .Select(entry => entry with { Definition = entries[entry.Info.Id].Definition }).ToArray()
         }).ToArray();
-        return new CompiledThemeCatalog(entries, OrderedDefinitions.Select(entry => entries[entry.Info.Id]).ToArray(),
-            Languages, slices, _defaultThemes);
+        return new CompiledThemeCatalog(entries, ordered, languages, slices, _defaultThemes);
     }
 
     internal CompiledThemeDefinition Get(string id)
@@ -227,7 +247,9 @@ internal sealed class CompiledThemeCatalog
             diagnostics);
     }
 
-    /// <summary>The implicit entry of every enabled language: its default appearance, without a theme file.</summary>
+    /// <summary>
+    /// The implicit entry of every enabled language: its default appearance, without a theme file.
+    /// </summary>
     private static void AddLanguageDefaults(ThemeSchemaRegistry registry,
         Dictionary<string, CompiledThemeDefinition> definitions, List<CompiledThemeDefinition> orderedDefinitions)
     {
@@ -551,7 +573,9 @@ internal sealed class CompiledThemeCatalog
             diagnostics);
     }
 
-    /// <summary>The catalog entry of a bound definition: its language, fixed axes, locked seeds and declared primary colour.</summary>
+    /// <summary>
+    /// The catalog entry of a bound definition: its language, fixed axes, locked seeds and declared primary color.
+    /// </summary>
     internal static ThemeInfo Describe(PreparedThemeDefinition definition) =>
         new(definition.Id, definition.Name, definition.Language.Id)
         {

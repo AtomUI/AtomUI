@@ -5,7 +5,9 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="SliderToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="SliderToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class SliderTokenRule : IControlTokenRule<AntDesignToken, SliderToken>
 {
@@ -13,7 +15,7 @@ internal sealed class SliderTokenRule : IControlTokenRule<AntDesignToken, Slider
     {
         var token  = target.Own;
         var global = target.Global;
-        // Thumb line width is always width-er 1px
+        // The thumb line width is always wider than the global line width: by 1, and by 1.5 on hover.
         var increaseThumbWidth   = 1d;
         var controlSize          = global.ControlHeightLG / 4;
         var controlSizeHover     = global.ControlHeightSM / 2;
@@ -29,11 +31,14 @@ internal sealed class SliderTokenRule : IControlTokenRule<AntDesignToken, Slider
 
         token.ThumbCircleBorderThickness      = new Thickness(handleLineWidth);
         token.ThumbCircleBorderThicknessHover = new Thickness(handleLineWidthHover);
+        token.ThumbCornerRadius               = null;
 
         token.RailBg       = global.ColorFillTertiary;
         token.RailHoverBg  = global.ColorFillSecondary;
-        token.TrackBg      = global.ColorPrimaryBorder;
-        token.TrackHoverBg = global.ColorPrimaryBorderHover;
+        token.TrackBg = ColorContrast.OnSurface(global.ColorPrimaryBorder,
+            token.RailBg, global.ColorBgContainer, ColorContrast.Indicator);
+        token.TrackHoverBg = ColorContrast.OnSurface(global.ColorPrimaryBorderHover,
+            token.RailHoverBg, global.ColorBgContainer, ColorContrast.Indicator);
 
         token.MarkBorderColor       = global.ColorBorderSecondary;
         token.MarkBorderColorHover  = global.ColorFillContentHover;

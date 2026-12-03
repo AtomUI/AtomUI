@@ -1,5 +1,7 @@
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.ContractTests;
+using AtomUI.Theme.Resources;
+using AtomUI.Media;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -15,8 +17,8 @@ using Xunit;
 namespace AtomUI.DesignLanguages.Parity.Tests;
 
 /// <summary>
-/// Spec 15 (parity): a design language, a control package and value packages written against the public API only. The
-/// sample language derives from Ant Design (spec 5.6); the sample controls carry no values of their own.
+/// A design language, a control package and value packages written against the public API only. The sample language
+/// derives from Ant Design; the sample controls carry no values of their own.
 /// </summary>
 public class SampleParityTests
 {
@@ -45,7 +47,11 @@ public class SampleParityTests
         {
             var (badge, tag) = Realize();
 
-            Surface(badge).ShouldBe(Color.Parse("#1677FF"));
+            // The sample rule follows the published primary surface, after Ant Design fits its seed for light ink.
+            badge.TryFindResource(SharedTokenKind.ColorPrimary, badge.ActualThemeVariant, out var primary).ShouldBeTrue();
+            var fill = primary.ShouldBeAssignableTo<ISolidColorBrush>()!.Color;
+            Surface(badge).ShouldBe(fill);
+            ColorUtils.Readability(Colors.White, fill).ShouldBeGreaterThanOrEqualTo(ColorContrast.Text);
             badge.GetVisualDescendants().OfType<Border>().Single().Width.ShouldBe(24);
             Surface(tag).ShouldBe(AntDesignFillSecondary());
         });
@@ -83,7 +89,9 @@ public class SampleParityTests
     }
 }
 
-/// <summary>An application that enables the sample controls under the sample language.</summary>
+/// <summary>
+/// An application that enables the sample controls under the sample language.
+/// </summary>
 public static class SampleAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>
@@ -92,7 +100,9 @@ public static class SampleAppBuilder
                   .UseAtomUI(static builder => builder.UseSampleControls().UseSample(static sample => sample.AddSampleControls()));
 }
 
-/// <summary>An application that enables the sample controls under Ant Design only.</summary>
+/// <summary>
+/// An application that enables the sample controls under Ant Design only.
+/// </summary>
 public static class AntDesignAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>

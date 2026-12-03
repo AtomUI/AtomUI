@@ -9,19 +9,20 @@ namespace AtomUI.Theme.Resources;
 /// </summary>
 /// <remarks>
 /// <para>
-/// An inherited entry resolves like an <see cref="OwnerTokenBinding"/> on the same target: the owner's unbound Effective
-/// Global key, or the plain <see cref="SharedTokenKind"/> without an owner or with an owner the target's registry does not
-/// register. The set re-resolves on <see cref="StyledElement.ResourcesChanged"/> (checking a theme publish's
-/// <see cref="ThemePublishDelta"/> per entry first), on <see cref="StyledElement.ActualThemeVariantChanged"/> and when
-/// the inherited <see cref="ThemeScope.TokenOwnerProperty"/> changes. Fixed entries use the original resource key.
+/// An inherited entry resolves like an <see cref="OwnerTokenBinding" /> on the same target: the owner's unbound
+/// Effective Global key, or the plain <see cref="SharedTokenKind" /> without an owner or with an owner the target's
+/// registry does not register. The set re-resolves on <see cref="StyledElement.ResourcesChanged" /> (checking a theme
+/// publish's <see cref="ThemePublishDelta" /> per entry first), on <see cref="StyledElement.ActualThemeVariantChanged"
+/// /> and when the inherited <see cref="ThemeScope.TokenOwnerProperty" /> changes. Fixed entries use the original
+/// resource key.
 /// </para>
 /// <para>
 /// Controls use it for theme variables they compute from several Tokens: one subscription per element instead of one
 /// binding per Token keeps attach cost and handler chains flat. The set only listens to its target, so it lives and dies
-/// with it; <see cref="Dispose"/> exists for owners that replace it.
+/// with it; <see cref="Dispose" /> exists for owners that replace it.
 /// </para>
 /// <para>
-/// An entry resolves on its first <see cref="GetValue"/>, like a style setter binding that only starts when its style
+/// An entry resolves on its first <see cref="GetValue" />, like a style setter binding that only starts when its style
 /// activates: variables read only in an interaction state cost nothing until that state occurs. Only entries that have
 /// been read follow later changes and report them; an unread entry has nothing to report.
 /// </para>
@@ -31,6 +32,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     private readonly StyledElement _target;
     private readonly Action<int, object?, object?>? _changed;
     private readonly Action? _groupChanged;
+    private readonly Func<int, object, object?>? _readSource;
     private readonly SharedTokenKind?[] _kinds;
     private readonly object?[] _keys;
     private readonly object?[] _values;
@@ -40,18 +42,35 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
     private ThemePublishTracker _publishes;
     private bool _subscribed;
 
-    /// <param name="target">The element whose owner, resources and theme variant the entries follow.</param>
-    /// <param name="count">The number of entries.</param>
-    /// <param name="changed">Called with the entry index, the old and the new value whenever an entry's value changes.</param>
+    /// <param name="target">
+    /// The element whose owner, resources and theme variant the entries follow.
+    /// </param>
+    /// <param name="count">
+    /// The number of entries.
+    /// </param>
+    /// <param name="changed">
+    /// Called with the entry index, the old and the new value whenever an entry's value changes.
+    /// </param>
     internal OwnerTokenSet(StyledElement target, int count, Action<int, object?, object?> changed)
         : this(target, count, changed ?? throw new ArgumentNullException(nameof(changed)), null)
     {
     }
 
-    /// <summary>Reports one change after all changed values of a refresh are available to the consumer.</summary>
+    /// <summary>
+    /// Reports one change after all changed values of a refresh are available to the consumer.
+    /// </summary>
     internal OwnerTokenSet(StyledElement target, int count, Action changed)
-        : this(target, count, null, changed ?? throw new ArgumentNullException(nameof(changed)))
+        : this(target, count, changed: null, groupChanged: changed ?? throw new ArgumentNullException(nameof(changed)))
     {
+    }
+
+    /// <summary>
+    /// Observes a group whose inputs include resource provenance as well as the stored values.
+    /// </summary>
+    internal OwnerTokenSet(StyledElement target, int count, Func<int, object, object?> readSource, Action changed)
+        : this(target, count, changed)
+    {
+        _readSource = readSource;
     }
 
     private OwnerTokenSet(StyledElement target, int count, Action<int, object?, object?>? changed, Action? groupChanged)
@@ -95,11 +114,13 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         return _values[index];
     }
 
-    /// <summary>How often the set resolved an entry; contract tests pin the publish early-exit with it.</summary>
+    /// <summary>
+    /// How often the set resolved an entry; contract tests pin the publish early-exit with it.
+    /// </summary>
     internal int ResolveCount { get; private set; }
 
     /// <summary>
-    /// Points an entry at <paramref name="kind"/> (null clears it). An entry that has been read resolves again now and
+    /// Points an entry at <paramref name="kind" /> (null clears it). An entry that has been read resolves again now and
     /// reports a change; an unread one resolves on its first read.
     /// </summary>
     internal void SetKind(int index, SharedTokenKind? kind)
@@ -113,7 +134,9 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         SetEntry(index, kind, key);
     }
 
-    /// <summary>Points an entry at the exact resource key used by the original consumer.</summary>
+    /// <summary>
+    /// Points an entry at the exact resource key used by the original consumer.
+    /// </summary>
     internal void SetResourceKey(int index, object? key)
     {
         if (_kinds[index] is null && Equals(_keys[index], key))
@@ -122,6 +145,30 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         }
 
         SetEntry(index, null, key);
+    }
+
+    /// <summary>
+    /// Selects the keys for a complete group before the caller reads its next state. New keys are
+    /// resolved lazily, and unchanged entries keep their values. No intermediate group is published.
+    /// </summary>
+    internal void SelectResourceKeys<T>(T[] sources, Func<T, object?> keyOf)
+    {
+        if (sources.Length != _keys.Length)
+        {
+            throw new ArgumentException("The source count must match the token set.", nameof(sources));
+        }
+        for (var i = 0; i < sources.Length; i++)
+        {
+            var key = keyOf(sources[i]);
+            if (_kinds[i] is null && Equals(_keys[i], key))
+            {
+                continue;
+            }
+            _kinds[i] = null;
+            _keys[i] = key;
+            _values[i] = null;
+            _resolved[i] = false;
+        }
     }
 
     private void SetEntry(int index, SharedTokenKind? kind, object? key)
@@ -242,7 +289,7 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         for (var i = 0; i < _kinds.Length; i++)
         {
             if (_resolved[i] && (_kinds[i].HasValue || _keys[i] is not null) &&
-                (delta is null || IsKeyChanged(i, delta, context!)))
+                (_readSource is not null || delta is null || IsKeyChanged(i, delta, context!)))
             {
                 changed |= UpdateValue(i, Resolve(i, context), values);
             }
@@ -276,6 +323,11 @@ internal sealed class OwnerTokenSet : ITokenOwnerListener, IDisposable
         }
 
         ResolveCount++;
+        if (_readSource is not null)
+        {
+            return _readSource(index, key);
+        }
+
         if (key is ThemeTokenResourceProvider.ExplicitTokenLookup lookup)
         {
             if (ThemeTokenResourceProvider.TryFindExplicitTokenResource(_target, lookup.Key, out var explicitValue))

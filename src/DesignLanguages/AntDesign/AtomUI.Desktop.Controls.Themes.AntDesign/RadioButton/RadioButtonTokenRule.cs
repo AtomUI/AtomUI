@@ -1,10 +1,14 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="RadioButtonToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="RadioButtonToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class RadioButtonTokenRule : IControlTokenRule<AntDesignToken, RadioButtonToken>
 {
@@ -17,7 +21,7 @@ internal sealed class RadioButtonTokenRule : IControlTokenRule<AntDesignToken, R
         var colorPrimary     = global.ColorPrimary;
         var colorWhite       = global.ColorWhite;
 
-        var dotPadding = 4; // 魔术值，需要看有没有好办法消除
+        var dotPadding = 4; // Magic value; see whether there is a good way to remove it.
         var radioSize  = fontSizeLG;
 
         var radioDotSize = radioSize - (dotPadding + lineWidth) * 2;
@@ -29,8 +33,13 @@ internal sealed class RadioButtonTokenRule : IControlTokenRule<AntDesignToken, R
 
         // internal
         token.RadioColor   = colorWhite;
-        token.RadioBgColor = colorPrimary;
         token.IndicatorHoverBorderColor = colorPrimary;
         token.TextMargin   = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
+
+        var fill = colorPrimary;
+        var checkedFill = target.FromOwn(nameof(token.RadioBgColor), token.RadioBgColor).OrDefault(fill);
+        token.RadioColor = ColorContrast.OnSolid(token.RadioColor, checkedFill.Color, ColorContrast.Indicator);
+        var indicator = new SurfaceStateInputs(target.FromOwn(nameof(token.RadioColor), token.RadioColor), checkedFill);
+        target.SetCheckedIndicator(indicator, ColorContrast.FitIndicatorSurface);
     }
 }

@@ -1,9 +1,12 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 
 namespace AtomUI.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="AvatarToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="AvatarToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class AvatarTokenRule : IControlTokenRule<AntDesignToken, AvatarToken>
 {
@@ -19,6 +22,7 @@ internal sealed class AvatarTokenRule : IControlTokenRule<AntDesignToken, Avatar
         token.TextFontSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
-        token.AvatarColor = global.ColorTextLightSolid;
+        token.AvatarColor = ColorContrast.OnSolid(
+            global.ColorWhite, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
     }
 }

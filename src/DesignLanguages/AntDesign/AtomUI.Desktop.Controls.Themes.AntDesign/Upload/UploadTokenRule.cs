@@ -4,7 +4,9 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="UploadToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="UploadToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class UploadTokenRule : IControlTokenRule<AntDesignToken, UploadToken>
 {
@@ -12,6 +14,7 @@ internal sealed class UploadTokenRule : IControlTokenRule<AntDesignToken, Upload
     {
         var token  = target.Own;
         var global = target.Global;
+        global.ColorTextLightSolid = global.ColorWhite;
         token.ActionsColor             = global.ColorIcon;
         token.PictureCardSize          = global.ControlHeightLG * 2.55;
         token.TextListItemMargin       = new Thickness(0, global.UniformlyMarginXS, 0, 0);

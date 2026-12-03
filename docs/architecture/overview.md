@@ -25,7 +25,7 @@ flowchart TD
     Localization["AtomUI.Localization\nCatalog、语言状态、Snapshot、Localizer"]
     Core["AtomUI.Core\n主题、Token、动画、Motion"]
     Shared["AtomUI.Controls.Shared\n控件共享契约与数据协调器"]
-    Fonts["AtomUI.Fonts.*\n字体包"]
+    Fonts["AtomUI.Fonts.*\n独立 NuGet 字体包"]
     Icons["AtomUI.Icons.*\n图标基础设施与图标资源"]
     Controls["AtomUI.Controls\n公共控件、Primitives、通用主题"]
     Desktop["AtomUI.Desktop.Controls\n桌面主控件包"]
@@ -48,9 +48,8 @@ flowchart TD
     Core --> Localization
     Core --> Shared
     Core --> Icons
-    Core --> Fonts
     Shared --> Controls
-    Fonts --> Controls
+    Fonts --> Gallery
     Icons --> Controls
     Controls --> Desktop
     Desktop --> GalleryBase

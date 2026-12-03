@@ -5,6 +5,7 @@ using System.Globalization;
 using AtomUI;
 using AtomUI.Desktop.Controls;
 using AtomUI.Fonts.AlibabaPuHuiTi;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 using AtomUI.Toolkits.GalleryBase;
 using AtomUIGallery.Localization;
@@ -16,17 +17,17 @@ namespace AtomUIGallery.Browser;
 
 public partial class BrowserGalleryApplication : Application
 {
-    /// <summary>宿主在 AppBuilder 链上登记 Browser Gallery 的 AtomUI 配置。</summary>
+    /// <summary>
+    /// The host registers the Browser Gallery AtomUI configuration on the AppBuilder chain.
+    /// </summary>
     public static void Configure(IAtomUIBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseLanguages(
             GalleryLanguageDefaults.Resolve(CultureInfo.CurrentUICulture),
             [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW, LanguageTags.PtBR]);
-        builder.UseAlibabaSansFont();
-        builder.UseAlibabaPuHuiTiFont();
         builder.WithDefaultFontFamily(FontFamily.Parse(
-            $"fonts:AlibabaSans#Alibaba Sans, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
+            $"{AlibabaSansFontConstants.FontFamily}, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
         builder.UseDesktopControls();
         builder.UseDesktopExtras();
         builder.UseDesktopColorPicker();

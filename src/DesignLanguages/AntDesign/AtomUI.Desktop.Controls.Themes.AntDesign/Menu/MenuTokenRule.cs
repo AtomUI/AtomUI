@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Languages;
@@ -6,7 +7,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="MenuToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="MenuToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class MenuTokenRule : IControlTokenRule<AntDesignToken, MenuToken>
 {
@@ -34,13 +37,14 @@ internal sealed class MenuTokenRule : IControlTokenRule<AntDesignToken, MenuToke
 
 
         token.TopLevelItemColor         = global.ColorText;
-        token.TopLevelItemSelectedColor = global.ColorTextSecondary;
         token.TopLevelItemHoverColor    = global.ColorTextSecondary;
 
         // The menu bar paints its own background; its items stay transparent until hovered or opened.
         token.TopLevelItemBg         = Colors.Transparent;
         token.TopLevelItemHoverBg    = colorBgTextHover;
         token.TopLevelItemSelectedBg = colorBgTextHover;
+        token.TopLevelItemSelectedColor = ColorContrast.OnSurface(global.ColorTextSecondary,
+            token.TopLevelItemSelectedBg, global.ColorBgContainer);
 
         token.TopLevelItemBorderRadiusSM = global.BorderRadiusSM;
         token.TopLevelItemBorderRadius   = global.BorderRadius;

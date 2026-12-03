@@ -15,6 +15,7 @@ ListView 的实现目标是在 Avalonia `ItemsControl` 基础上增加 AtomUI �
 - `src/AtomUI.Desktop.Controls/ListView/ListView.cs`：public API、事件、ItemsSource 归一、collection view 订阅、分组、过滤、排序、容器生成、分割线同步、空状态、操作态和点击派发。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Selecting.cs`：选择模型接入、source entry / view node 映射、SelectedIndex / SelectedIndexes / SelectedItem / SelectedItems / SelectedValue、键盘导航、文本搜索和容器 selected 状态同步。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Pagination.cs`：PageIndex / PageSize、分页器接入、分页器属性同步和 page change 请求。
+- `src/AtomUI.Desktop.Controls/ListView/ListView.Grouping.cs`：组键对应的收起状态、当前页可见行投影及条目索引映射。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Virtualizing.cs`：容器回收时的上下文保存、恢复和本地值清理。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewItem.cs`：条目容器、selected attached property、点击 routed event、pointer selection、组标题状态、selected indicator、分割线状态和 motion 生命周期。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewSelectionModel.cs`：ListView canonical selection model，持有 selected EntryIds、anchor 和 active entry，并发布 source-index 与 item 投影。
@@ -375,6 +376,10 @@ ListView public API 当前只创建一个 `ListGroupDescription`，因此 ListVi
 
 `RootGroup.GetLeafEnumerator` 会把组标题项和真实数据项一起展平成当前 view 枚举结果。ListView 因此不需要单独维护组标题集合；组标题与普通项走同一容器生成路径。
 
+分页先从完整分组树的数据叶节点截取当前页，再为本页出现的组生成标题。标题不占用 `PageSize`，分页总量取过滤后的数据量。换页时同步重建条目映射，包括同一对象引用在源集合中出现多次的情况。
+
+展开功能启用时，ListView 使用原组键记住用户收起的组。只读呈现集合从当前页的集合视图投影可见项，并保留视图索引和 entry ID 映射。单次展开或收起发送一个区间更新，组标题按钮保留焦点。组标题沿用 `groupHeader` Semantic Part，并由默认模板显示可随方向切换的箭头。排序、筛选、分页和选择继续由原数据视图与选择模型处理。
+
 容器准备时，如果 item 实现 `IGroupListItemData` 且 `IsGroupItem=true`，ListView 使用 `GroupItemTemplate`；否则使用 `ItemTemplate`。组标题通过 `ListViewItem.IsGroupItem` 进入主题 selector，并在 pointer selection 入口被排除。
 
 分组与分页组合时，collection view 使用两段式准备：
@@ -522,7 +527,7 @@ ListView 相关验证入口：
 - `tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs`
 - `controlgallery/AtomUIGallery/ShowCases/DataDisplay/List/`
 - `tests/AtomUI.Controls.Shared.Tests/` 中与 collection view、排序、过滤或数据成员访问器相关的测试。
-- `tests/AtomUI.Desktop.Controls.Tests/` 中与 ListView、Selection 或 Pagination 相关的测试。
+- ListView 选择和分页按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)验收。
 
 建议验证命令：
 
@@ -530,7 +535,7 @@ ListView 相关验证入口：
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug --framework net10.0 --no-restore -- --verify-listview-states
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj -c Debug --framework net10.0 --no-build -- --suite listview --count 60
 dotnet test tests/AtomUI.Controls.Shared.Tests/AtomUI.Controls.Shared.Tests.csproj --framework net10.0 --no-restore
-dotnet test tests/AtomUI.Desktop.Controls.Tests/AtomUI.Desktop.Controls.Tests.csproj --framework net10.0 --no-restore
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Desktop.Controls/ListView
 git diff --check
 ```
 

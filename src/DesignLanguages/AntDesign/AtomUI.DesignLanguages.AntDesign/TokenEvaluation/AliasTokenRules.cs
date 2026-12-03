@@ -38,7 +38,7 @@ internal static class AliasTokenRules
         token.ColorTextHeading     = token.ColorText;
         token.ColorTextLabel       = token.ColorTextSecondary;
         token.ColorTextDescription = token.ColorTextTertiary;
-        token.ColorTextLightSolid  = token.ColorWhite;
+        token.ColorTextLightSolid  = ColorContrast.OnSolid(token.ColorWhite, token.ColorPrimary);
         token.ColorHighlight       = token.ColorError;
         token.ColorBgTextHover     = token.ColorFillSecondary;
         token.ColorBgTextActive    = token.ColorFill;
@@ -63,7 +63,9 @@ internal static class AliasTokenRules
         token.FocusVisualBorderThickness = new Thickness(token.LineWidthFocus);
         token.ColorFocusBorder           = token.ColorPrimaryBorder;
         token.WaveAnimationRange         = token.LineWidth * 6;
-        token.WaveStartOpacity           = 0.4;
+        token.WaveStartOpacity           = 0.2;
+        token.WaveFadeDuration           = TimeSpan.FromSeconds(2);
+        token.WaveEasing                 = null;
 
         // Control
         token.ControlOutlineWidth = token.LineWidth * 2;

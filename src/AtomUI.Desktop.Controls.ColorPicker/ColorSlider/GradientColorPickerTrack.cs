@@ -57,6 +57,8 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
         else if (change.Property == ValueProperty)
         {
+            // The gradient preview is published before the next arrange pass.
+            UpdateActivatedThumbOffset();
             SyncGradientValueFromThumbs();
         }
         else if (change.Property == ActivatedThumbProperty)
@@ -75,6 +77,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
             Thumbs.Clear();
             LogicalChildren.Clear();
             VisualChildren.Clear();
+            SetCurrentValue(ActivatedThumbProperty, null);
         }
         else
         {
@@ -84,7 +87,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
                 if (stops.Count > Thumbs.Count)
                 {
                     var delta = stops.Count - Thumbs.Count;
-                    // 新增
+                    // Add the missing thumbs.
                     for (var i = 0; i < delta; i++)
                     {
                         var thumb = new GradientColorSliderThumb();
@@ -95,7 +98,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
                 }
                 else if (stops.Count < Thumbs.Count)
                 {
-                    // 减少
+                    // Remove the surplus thumbs.
                     var delta = Thumbs.Count - stops.Count;
                     var tobeRemoved = new List<GradientColorSliderThumb>(delta);
                     for (var i = 0; i < delta; i++)
@@ -111,11 +114,6 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
                         VisualChildren.Remove(thumb);
                     }
 
-                    if (ActivatedThumb != null && !Thumbs.Contains(ActivatedThumb))
-                    {
-                        Debug.Assert(Thumbs.Count > 0);
-                        SetCurrentValue(ActivatedThumbProperty, Thumbs[0]);
-                    }
                 }
             }
             else
@@ -131,6 +129,17 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         }
 
         ConfigureThumbsColor();
+        if (ActivatedThumb is { } active && Thumbs.Count > 0)
+        {
+            // Replacing the gradient sets the offsets of the entire thumbs collection. Keep the track value
+            // aligned with the active stop so a later arrange cannot put its old offset back into the brush.
+            var nextActive = Thumbs.Contains(active) ? active : Thumbs[0];
+            using (BeginIgnoringPropertyChanged())
+            {
+                SetCurrentValue(ValueProperty, nextActive.Value + Minimum);
+            }
+            SetCurrentValue(ActivatedThumbProperty, nextActive);
+        }
 
         InvalidateArrange();
     }
@@ -233,14 +242,8 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
 
     protected override Size ArrangeOverride(Size arrangeSize)
     {
-        double min = Minimum;
-        double range = Math.Max(0.0, Maximum - min);
-        double offset = Math.Min(range, ThumbValue - min);
-        Density = range / arrangeSize.Width;
-        if (ActivatedThumb != null)
-        {
-            ActivatedThumb.Value = offset;
-        }
+        Density = Math.Max(0, Maximum - Minimum) / arrangeSize.Width;
+        UpdateActivatedThumbOffset();
 
         foreach (var thumb in Thumbs)
         {
@@ -256,7 +259,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         position = Math.Max(0.0, Math.Min(1.0, position));
         if (GradientValue == null || GradientValue.GradientStops.Count == 0)
         {
-#pragma warning disable ATOMUIGEN044 // Colour-model data endpoints/default values, independent of theme chrome.
+#pragma warning disable ATOMUIGEN044 // Color-model data endpoints/default values, independent of theme chrome.
             return Colors.Black;
 #pragma warning restore ATOMUIGEN044
         }
@@ -295,7 +298,7 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         double upperPos = colorStops[upperIndex].Offset;
         double relativePosition = (position - lowerPos) / (upperPos - lowerPos);
 
-        // 在两个颜色之间进行插值
+        // Interpolates between the two colors.
         return InterpolateColor(
             colorStops[lowerIndex].Color,
             colorStops[upperIndex].Color,
@@ -312,6 +315,14 @@ internal class GradientColorPickerTrack : AbstractColorPickerSliderTrack
         byte b = (byte)(startColor.B + (endColor.B - startColor.B) * ratio);
 
         return Color.FromArgb(a, r, g, b);
+    }
+
+    private void UpdateActivatedThumbOffset()
+    {
+        if (ActivatedThumb is { } thumb)
+        {
+            thumb.Value = Math.Clamp(ThumbValue - Minimum, 0, Math.Max(0, Maximum - Minimum));
+        }
     }
 
     internal void NotifyActivateStopColorChanged(HsvColor color)

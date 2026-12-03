@@ -15,6 +15,37 @@ namespace AtomUI.Core.Tests.Theme;
 [Collection(ThemeConfigProviderTestCollection.Name)]
 public class ThemeTokenResourceProviderTests
 {
+    /// <summary>
+    /// Checks that the winning scope determines both the token value and its explicit origin.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_Implicit_Own_Token_Shadows_Outer_Explicit_Resources_For_The_Same_Key(bool qualified)
+    {
+        var identity = ControlTokenIdentity.ForControl(typeof(ButtonThemeTestControl), "AtomUI", CompilerButtonToken.ID);
+        object key = qualified
+            ? ControlTokenResourceKey.Own(identity, CompilerButtonTokenKind.Height)
+            : CompilerButtonTokenKind.Height;
+        var child = new Border();
+        child.Resources.MergedDictionaries.Add(new ThemeTokenResourceProvider(Compile()));
+        var parent = new Border { Child = child };
+        parent.Resources[key] = 99d;
+
+        child.TryFindResource(key, out var effective).ShouldBeTrue();
+        effective.ShouldBe(32d);
+        var derived = ThemeTokenResourceProvider.FindSource(child, key);
+        derived.Origin.ShouldBe(ThemeTokenResourceProvider.ResourceOrigin.Derived);
+        derived.Value.ShouldBe(32d);
+        ThemeTokenResourceProvider.TryFindExplicitTokenResource(child, key, out _).ShouldBeFalse();
+        child.Resources[key] = 32d;
+        ThemeTokenResourceProvider.TryFindExplicitTokenResource(child, key, out var configured).ShouldBeTrue();
+        configured.ShouldBe(32d);
+        var application = ThemeTokenResourceProvider.FindSource(child, key);
+        application.Origin.ShouldBe(ThemeTokenResourceProvider.ResourceOrigin.Application);
+        application.Value.ShouldBe(derived.Value);
+    }
+
     [Fact]
     public void Typed_Own_Keys_Validate_Owner_Without_Removing_Boxed_Enum_Support()
     {
@@ -419,7 +450,9 @@ internal sealed class BrushControlToken : AbstractControlDesignToken, IControlTo
     public SolidColorBrush? Brush { get; set; }
 }
 
-/// <summary>The test brush control gets a mutable brush, which the compiler must copy into the snapshot.</summary>
+/// <summary>
+/// The test brush control gets a mutable brush, which the compiler must copy into the snapshot.
+/// </summary>
 internal sealed class BrushControlTokenRule : IControlTokenRule<AntDesignToken, BrushControlToken>
 {
     public void Apply(in TokenEvaluationContext<AntDesignToken> context, ControlTokenTarget<BrushControlToken> target) =>

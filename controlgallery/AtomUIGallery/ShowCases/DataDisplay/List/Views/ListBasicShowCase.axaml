@@ -35,6 +35,7 @@
             Description="{gallery:ListShowCaseLangResource GroupDescription}">
             <atom:ListView ItemsSource="{Binding GroupListItems}"
                            IsGroupEnabled="True"
+                           IsGroupExpansionEnabled="True"
                            Height="300" />
         </gallery:ShowCaseItem>
 

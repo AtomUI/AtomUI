@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -5,9 +6,16 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign values of the shared <see cref="AbstractListViewToken"/> layer.</summary>
+/// <summary>
+/// The AntDesign values of the shared <see cref="AbstractListViewToken" /> layer.
+/// </summary>
 public static class ListViewTokenCalculator
 {
+    /// <summary>
+    /// Assigns the Ant Design values of the shared <see cref="AbstractListViewToken" /> layer to
+    /// <paramref name="token" />: the item colors for every state, the item paddings by size, and the content
+    /// padding, item margin and group header color.
+    /// </summary>
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractListViewToken token)
     {
         var colorTextDisabled  = global.ColorTextDisabled;
@@ -16,11 +24,12 @@ public static class ListViewTokenCalculator
 
         token.ItemColor         = colorTextSecondary;
         token.ItemHoverColor    = colorTextSecondary;
-        token.ItemSelectedColor = global.ControlItemColorActive;
 
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = colorBgTextHover;
         token.ItemSelectedBgColor = global.ControlItemBgActive;
+        token.ItemSelectedColor = ColorContrast.OnSurface(global.ControlItemColorActive,
+            token.ItemSelectedBgColor, global.ColorBgContainer);
 
         token.ItemDisabledColor = colorTextDisabled;
 

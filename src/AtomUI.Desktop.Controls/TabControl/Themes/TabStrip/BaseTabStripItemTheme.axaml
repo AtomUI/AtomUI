@@ -6,19 +6,25 @@
               x:ClassModifier="internal">
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:TabStripItem">
-            <!-- item 的 Margin 交由布局系统应用一次即可；模板内再 TemplateBinding 会双重应用，
-                 使背景框缩进 item Bounds 内，而墨条按 Bounds 绘制，导致背景右侧窄 Margin 宽度。 -->
+            <!-- The Margin of the item is applied once by the layout system; a TemplateBinding inside the template
+            applies it a second time, which insets the background frame into the item Bounds while the ink bar is
+            painted on the Bounds, leaving the background short by the width of the Margin on the right.
+            -->
             <Border Name="Frame"
                     Background="{TemplateBinding Background}"
                     Padding="{TemplateBinding Padding}">
                 <!-- Ant Design line tabs outline the tab button (icon and label), not the padded tab. -->
                 <StackPanel Name="ContentLayout" Orientation="Horizontal"
                             TemplatedControl.IsTemplateFocusTarget="True">
-                    <atom:IconPresenter Name="ItemIconPresenter"
-                                        Classes.semantic-icon="True"
-                                        Icon="{TemplateBinding Icon}" />
+                    <ContentPresenter Name="ItemIconPresenter"
+                                      Classes.semantic-icon="True"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Icon}"
+                                      ContentTemplate="{TemplateBinding IconTemplate}" />
                     <ContentPresenter Name="ContentPresenter"
                                       Classes.semantic-label="True"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
                                       Content="{TemplateBinding Content}"
                                       ContentTemplate="{TemplateBinding ContentTemplate, Converter={x:Static atom:BaseTabStripItemTheme.StringToTextBlockConverter}}" />
                     <atom:IconButton Name="PART_ItemCloseButton"
@@ -43,20 +49,22 @@
             <Setter Property="IconHeight" Value="{atom:TabStripItemTokenResource IconSizeSM}" />
         </Style>
 
-        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+        <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
             <Setter Property="IsVisible" Value="False" />
             <Setter Property="Margin" Value="{atom:TabTokenResourceBinding ItemIconMargin}" />
-            <Setter Property="IconBrush" Value="{TemplateBinding Foreground}" />
+            <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
         <Style Selector="^[HasIcon=True]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[IsIconSlotReserved=True]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
@@ -79,7 +87,7 @@
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabStripItemTokenResource IconSize}" />
                 <Setter Property="Height"
@@ -89,7 +97,7 @@
 
         <Style Selector="^[SizeType=Middle]">
             <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabStripItemTokenResource IconSize}" />
                 <Setter Property="Height"
@@ -99,7 +107,7 @@
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="FontSize" Value="{atom:TabTokenResourceBinding TitleFontSize}" />
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="Width"
                         Value="{atom:TabStripItemTokenResource IconSizeSM}" />
                 <Setter Property="Height"
@@ -107,28 +115,28 @@
             </Style>
         </Style>
 
-        <!-- 分为上、右、下、左 -->
+        <!-- Top, right, bottom, left -->
         <Style Selector="^[TabStripPlacement=Top]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
         </Style>
 
         <Style Selector="^[TabStripPlacement=Right]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
         </Style>
 
         <Style Selector="^[TabStripPlacement=Bottom]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
         </Style>
 
         <Style Selector="^[TabStripPlacement=Left]">
-            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Style Selector="^ /template/ ContentPresenter#ItemIconPresenter">
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
@@ -161,9 +169,9 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <DoubleTransition Property="CloseButtonOpacity" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <DoubleTransition Property="CloseButtonOpacity" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

@@ -3,7 +3,9 @@ using AtomUI.Theme.Languages;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="TreeViewToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="TreeViewToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class TreeViewTokenRule : IControlTokenRule<ShadcnToken, TreeViewToken>
 {
@@ -11,12 +13,13 @@ internal sealed class TreeViewTokenRule : IControlTokenRule<ShadcnToken, TreeVie
     {
         var token  = target.Own;
         var global = target.Global;
-        TreeViewTokenCalculator.Calculate(in context, global, token);
-        token.DirectoryNodeSelectedBg = global.ColorPrimary;
-        token.DirectoryNodeSelectedColor = global.ColorTextLightSolid;
+        var background = global.ControlItemBgActive;
         if (context.Variant.IsDark)
         {
-            token.NodeSelectedBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, token.NodeSelectedBg);
+            background = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, background);
         }
+        TreeViewTokenCalculator.Calculate(global, token, background);
+        token.DirectoryNodeSelectedBg = global.ColorPrimary;
+        token.DirectoryNodeSelectedColor = global.ColorTextLightSolid;
     }
 }

@@ -26,6 +26,15 @@
                                          DockPanel.Dock="Right"
                                          VerticalAlignment="Center"
                                          Tag="{x:Static atom:UploadListActions.Remove}" />
+                        <atom:IconButton Name="RetryAction"
+                                         Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
+                                         DockPanel.Dock="Right"
+                                         VerticalAlignment="Center"
+                                         IsVisible="False"
+                                         Command="{CompiledBinding $parent[atom:Upload].RetryCommand}"
+                                         CommandParameter="{CompiledBinding $self.DataContext}"
+                                         AutomationProperties.Name="{atom:UploadLangResource Retry}"
+                                         atom:ToolTip.Tip="{atom:UploadLangResource Retry}" />
                         <TextBlock Text="{TemplateBinding FileName}"
                                    VerticalAlignment="Center"
                                    TextTrimming="{x:Static TextTrimming.CharacterEllipsis}" />
@@ -55,6 +64,9 @@
         </Style>
 
         <Style Selector="^[Status=Failed]">
+            <Style Selector="^ /template/ atom|IconButton#RetryAction">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
             <Style Selector="^ /template/ atom|Icon">
                 <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorError}" />
             </Style>

@@ -85,6 +85,18 @@
         <target state="translated">动态进度</target>
       </segment>
     </unit>
+    <unit id="IndeterminateDescription">
+      <segment>
+        <source>Show a looping indicator when completion is unknown. Turn it off to see determinate progress.</source>
+        <target state="translated">当完成比例未知时显示循环指示。关闭开关可查看确定进度。</target>
+      </segment>
+    </unit>
+    <unit id="IndeterminateTitle">
+      <segment>
+        <source>Indeterminate progress</source>
+        <target state="translated">不确定进度</target>
+      </segment>
+    </unit>
     <unit id="MiniSizeDescription">
       <segment>
         <source>Appropriate for a narrow area.</source>

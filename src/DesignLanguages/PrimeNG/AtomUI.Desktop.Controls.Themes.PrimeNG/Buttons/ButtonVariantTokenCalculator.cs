@@ -1,3 +1,4 @@
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Media;
 using AtomUI.Theme.DesignTokens;
@@ -6,12 +7,22 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
-/// <summary>The PrimeNG values of the shared <see cref="AbstractButtonVariantToken"/> layer.</summary>
+/// <summary>
+/// The PrimeNG values of the shared <see cref="AbstractButtonVariantToken" /> layer.
+/// </summary>
 public static class ButtonVariantTokenCalculator
 {
+    /// <summary>
+    /// Writes the PrimeNG values into the shared button variant layer: the normal, hover and active colors of the
+    /// outlined and text variants, the link, ghost, solid, primary and danger colors, the link and danger accent
+    /// colors, and the shadows of the default, primary and danger buttons.
+    /// </summary>
     public static void Calculate(in TokenEvaluationContext<PrimeNGToken> context, DesignToken global, AbstractButtonVariantToken token)
     {
         var controlOutlineWidth = global.ControlOutlineWidth;
+        // Ant Design formula kept as is; the PrimeNG button stage (PrimeNGButtonFamilyTokens.EvaluateOwn)
+        // clears the three shadows and replaces the Default and Text variant colors and the link and danger
+        // accents; in dark also DangerColor and SolidTextColor.
         token.DefaultShadow = new BoxShadows(new BoxShadow
         {
             OffsetX = 0,
@@ -40,8 +51,14 @@ public static class ButtonVariantTokenCalculator
         });
 
 
-        token.PrimaryColor            = global.ColorTextLightSolid;
-        token.DangerColor             = global.ColorTextLightSolid;
+        var target = new ControlTokenTarget<AbstractButtonVariantToken>(token, global);
+        var primary = target.PrimarySurface;
+        var palette = target.SurfacePalette;
+        token.PrimaryColor = palette.OnFill(primary.Foreground, primary.Rest.Color);
+        var label = target.FromOwn(nameof(token.PrimaryColor), token.PrimaryColor).OrDefault(primary.Foreground);
+        token.PrimaryHoverColor = palette.OnFill(label, global.ColorPrimaryHover);
+        token.PrimaryActiveColor = palette.OnFill(label, global.ColorPrimaryActive);
+        token.DangerColor             = ColorContrast.OnSolid(global.ColorWhite, global.ColorError);
         token.DefaultGhostColor       = global.ColorBgContainer;
         token.GhostBg                 = Colors.Transparent;
         token.DefaultGhostBorderColor = global.ColorBgContainer;

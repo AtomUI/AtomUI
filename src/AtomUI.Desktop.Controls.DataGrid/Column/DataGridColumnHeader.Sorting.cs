@@ -157,20 +157,12 @@ internal partial class DataGridColumnHeader
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        if (CanUserSort)
-        {
-            ToolTip.SetIsOpen(this, true);
-        }
         HandlePointerEntered(e);
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (CanUserSort)
-        {
-            ToolTip.SetIsOpen(this, false);
-        }
         HandlePointerExited(e);
     }
 
@@ -188,7 +180,8 @@ internal partial class DataGridColumnHeader
         }
     }
 
-    //TODO GroupSorting
+    // TODO GroupSorting: verify that this member handles sorting for column groups and complete it where it is
+    // missing. Remove this TODO when that is done.
     internal void ProcessSort(KeyModifiers keyModifiers, ListSortDirection? forcedDirection = null)
     {
         ProcessRangeSort(keyModifiers, forcedDirection);

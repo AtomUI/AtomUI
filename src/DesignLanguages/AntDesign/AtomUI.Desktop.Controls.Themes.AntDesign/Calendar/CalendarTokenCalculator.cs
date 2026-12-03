@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Languages;
@@ -5,9 +6,15 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign values of the shared <see cref="AbstractCalendarToken"/> layer.</summary>
+/// <summary>
+/// The AntDesign values of the shared <see cref="AbstractCalendarToken" /> layer.
+/// </summary>
 public static class CalendarTokenCalculator
 {
+    /// <summary>
+    /// Assigns the Ant Design values of the shared <see cref="AbstractCalendarToken" /> layer to
+    /// <paramref name="token" />. The Token rules of Calendar and LunarCalendar call it.
+    /// </summary>
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractCalendarToken token)
     {
 
@@ -15,7 +22,7 @@ public static class CalendarTokenCalculator
         token.FullBg = global.ColorBgContainer;
         token.FullPanelBg = global.ColorBgContainer;
         token.ItemActiveBg = global.ControlItemBgActive;
-        token.ItemActiveColor = global.ColorPrimary;
+        token.ItemActiveColor = ColorContrast.FitForeground(global.ColorPrimary, token.ItemActiveBg);
         token.YearControlWidth = 80;
         token.MonthControlWidth = 70;
         token.WeekHeaderHeight = global.ControlHeightSM * 0.75 +

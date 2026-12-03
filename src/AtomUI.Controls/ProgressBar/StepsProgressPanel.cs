@@ -11,6 +11,25 @@ internal sealed class ProgressStepRectangle : Rectangle
     internal static readonly StyledProperty<IBrush?> StepBrushProperty =
         AvaloniaProperty.Register<ProgressStepRectangle, IBrush?>(nameof(StepBrush));
 
+    /// <summary>
+    /// Identifies the <see cref="StepOpacity" /> property used by the step theme.
+    /// </summary>
+    internal static readonly StyledProperty<double> StepOpacityProperty =
+        AvaloniaProperty.Register<ProgressStepRectangle, double>(nameof(StepOpacity), 1d);
+
+    /// <summary>
+    /// Gets or sets the pulse opacity for the single-step indeterminate indicator.
+    /// </summary>
+    internal double StepOpacity
+    {
+        get => GetValue(StepOpacityProperty);
+        set => SetValue(StepOpacityProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the brush for the current step. The panel supplies the step brush within the displayed range
+    /// and the groove brush elsewhere. The theme binds the rectangle's <c>Fill</c> to this property.
+    /// </summary>
     internal IBrush? StepBrush
     {
         get => GetValue(StepBrushProperty);
@@ -23,6 +42,7 @@ internal sealed class StepsProgressPanel : Panel
     private readonly List<ProgressStepRectangle> _tracks = [];
     private AbstractGeneralStepsProgressBar? _owner;
     private string? _trackSemanticClass;
+    private (int Start, int Count)? _indeterminateRange;
 
     internal void SetTrackSemanticClass(string semanticClass)
     {
@@ -162,7 +182,8 @@ internal sealed class StepsProgressPanel : Panel
         }
 
         if (e.Property == AbstractGeneralStepsProgressBar.StepsProperty ||
-            e.Property == AbstractProgressBar.PercentageProperty ||
+            e.Property == AbstractProgressBar.IsDrawingIndeterminateProperty ||
+            (e.Property == AbstractProgressBar.PercentageProperty && !_owner.IsDrawingIndeterminate) ||
             e.Property == AbstractProgressBar.StrokeBrushProperty ||
             e.Property == AbstractProgressBar.GrooveBrushProperty ||
             e.Property == AbstractGeneralStepsProgressBar.StepsStrokeBrushProperty)
@@ -176,6 +197,7 @@ internal sealed class StepsProgressPanel : Panel
             e.Property == AbstractProgressBar.EffectiveSizeTypeProperty ||
             e.Property == AbstractLineProgress.OrientationProperty ||
             e.Property == AbstractGeneralStepsProgressBar.PercentPositionProperty ||
+            e.Property == AbstractProgressBar.IsProgressInfoPresentedProperty ||
             e.Property == AbstractProgressBar.IsProgressInfoVisibleProperty ||
             e.Property == AbstractProgressBar.ProgressInfoContentProperty)
         {
@@ -219,13 +241,58 @@ internal sealed class StepsProgressPanel : Panel
             return;
         }
 
-        var filledSteps = (int)Math.Round(_owner.Steps * _owner.Percentage / 100);
+        var (start, count) = _owner.GetDisplayedStepRange();
+        var end = start + count;
+        _indeterminateRange = _owner.IsDrawingIndeterminate ? (start, count) : null;
+        var pulse = _owner.IsDrawingIndeterminate && _tracks.Count == 1;
         for (var index = 0; index < _tracks.Count; index++)
         {
-            _tracks[index].StepBrush = index < filledSteps
-                ? _owner.GetStepBrush(index)
-                : _owner.GrooveBrush;
+            var track = _tracks[index];
+            track.StepBrush = index >= start && index < end ? _owner.GetStepBrush(index) : _owner.GrooveBrush;
+            track.Classes.Set("indeterminate-pulse", pulse);
         }
+        if (pulse)
+        {
+            _tracks[0].StepOpacity = _owner.GetIndeterminatePulseOpacity();
+        }
+    }
+
+    internal void RefreshIndeterminateTracks()
+    {
+        if (_owner is not { IsDrawingIndeterminate: true } owner || _tracks.Count == 0)
+        {
+            return;
+        }
+        if (_tracks.Count == 1)
+        {
+            _tracks[0].StepOpacity = owner.GetIndeterminatePulseOpacity();
+            return;
+        }
+
+        var next = owner.GetDisplayedStepRange();
+        if (_indeterminateRange is not { } previous || previous == next)
+        {
+            return;
+        }
+
+        var previousEnd = previous.Start + previous.Count;
+        var nextEnd = next.Start + next.Count;
+        for (var index = previous.Start; index < previousEnd; index++)
+        {
+            if (index < next.Start || index >= nextEnd)
+            {
+                _tracks[index].StepBrush = owner.GrooveBrush;
+            }
+        }
+        for (var index = next.Start; index < nextEnd; index++)
+        {
+            if (index < previous.Start || index >= previousEnd)
+            {
+                _tracks[index].StepBrush = owner.GetStepBrush(index);
+            }
+        }
+
+        _indeterminateRange = next;
     }
 
     private void ClearTracks()
@@ -236,5 +303,6 @@ internal sealed class StepsProgressPanel : Panel
         }
 
         _tracks.Clear();
+        _indeterminateRange = null;
     }
 }

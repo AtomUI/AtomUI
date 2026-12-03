@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -5,7 +7,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="CountBadgeToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="CountBadgeToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class CountBadgeTokenRule : IControlTokenRule<AntDesignToken, CountBadgeToken>
 {
@@ -13,6 +17,7 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<AntDesignToken, Co
     {
         var token  = target.Own;
         var global = target.Global;
+        var error  = global.ColorError;
 
         var lineWidth = global.LineWidth;
         token.IndicatorHeight = Math.Round(global.FontSize * global.RelativeLineHeight) -
@@ -22,8 +27,11 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<AntDesignToken, Co
         token.TextFontSize       = global.FontSizeSM;
         token.TextFontSizeSM     = global.FontSizeSM - 2;
         token.TextFontWeight     = FontWeight.Normal;
-        token.TextColor          = global.ColorTextLightSolid;
-        token.IndicatorColor     = global.ColorError;
+        var input = new SurfaceStateInputs(target.FromGlobal(nameof(global.ColorWhite), global.ColorWhite), error);
+        var hover = global.ColorErrorHover;
+        var active = global.ColorErrorActive;
+        target.SetIndicatorSurface(input, (palette, colors) =>
+            palette.FitBrand(colors, ColorContrast.Text, [hover, active]));
         token.ShadowSize         = lineWidth;
         token.ShadowColor        = global.ColorBorderBg;
         token.TextPadding        = new Thickness(global.UniformlyPaddingXXS, 0);

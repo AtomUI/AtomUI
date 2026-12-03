@@ -226,7 +226,7 @@ public partial class DataGrid
         }
 
         var resolvedViewport = GetRowReorderViewport();
-        var targetIndex = GetRowReorderTarget(pointerPosition);
+        var targetIndex = GetRowReorderTarget(pointerPosition, session.SourceIndex);
         if (!ReferenceEquals(_rowReorderSession, session))
         {
             return;
@@ -590,7 +590,7 @@ public partial class DataGrid
         }
     }
 
-    private int? GetRowReorderTarget(Point pointerPosition)
+    private int? GetRowReorderTarget(Point pointerPosition, int sourceIndex)
     {
         if (RowsPresenter is not { } rowsPresenter)
         {
@@ -618,6 +618,11 @@ public partial class DataGrid
                 if (rowPosition.Y >= 0 && rowPosition.Y <= row.Bounds.Height)
                 {
                     return row.Index;
+                }
+                if (rowPosition.Y < 0 && rowPosition.Y >= -GetSlotLeadingSpacing(row.Slot))
+                {
+                    // Both directions must insert between the same pair of rows.
+                    return row.Index > sourceIndex ? row.Index - 1 : row.Index;
                 }
             }
         }

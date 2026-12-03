@@ -69,10 +69,14 @@ public sealed class Rating : TemplatedControl
 [ControlDesignToken]
 public sealed partial class RatingToken : AbstractControlDesignToken
 {
-    /// <summary>Edge length of one star.</summary>
+    /// <summary>
+    /// Edge length of one star.
+    /// </summary>
     public partial double StarSize { get; set; }
 
-    /// <summary>Horizontal gap between two adjacent stars.</summary>
+    /// <summary>
+    /// Horizontal gap between two adjacent stars.
+    /// </summary>
     public partial double StarGap { get; set; }
 }
 ```
@@ -102,12 +106,12 @@ internal sealed class RatingTokenRule : IControlTokenRule<AntDesignToken, Rating
 - 推导必须写全终端的全部属性，包括从抽象层继承的属性与行为开关；`target.Own.X` 只能读本方法已经写过的属性。生成器以
   `ATOMUIGEN050`（漏写）与 `ATOMUIGEN051`（先读后写）在构建期报告，其余由设计语言契约测试的 `ControlComplete` 检查。
 - `target.Global` 是该控件看到的全局 Token：读时得到该控件的值，写时只对这个控件生效，并且只能写 Map 与 Alias。
-- 内部派生字段（例如 DataGrid 由公开 `BorderColor` 派生的 `TableBorderColor`）在推导里从公开字段派生，主题消费派生字段
-  时用户覆盖公开字段仍然生效。
+- 有独立视觉语义的字段可以从已有 Token 取默认值。取值规则按依赖顺序赋值，显式设置的输入仍然参与派生。
 
 推导的完整契约（查找规则、共享逻辑、通用取值规则、`Add<控件包>()` 入口）见
 [编写设计语言](../../guides/theming/writing-design-languages.md#4-取值包)。
 规则与计算器的类型、文件命名及迁移要求见[设计语言取值包命名实施标准](value-package-naming.md)。
+颜色角色的取值位置、状态成组写入及对比度验收见[多设计语言控件配色与对比度规范](control-color-contrast-guidelines.md)。
 
 Token 类与 Token 属性的写法：
 
@@ -115,9 +119,10 @@ Token 类与 Token 属性的写法：
   实现部分由 `TokenPropertyImplementationGenerator` 生成：getter 是 `get => field`，setter 为
   `if (IsFrozen(nameof(StarSize))) return; field = value;`：显式值在推导之前冻结，推导对它的写入被忽略（没有冻结项时只是一次
   空判断）。Token 类只有声明，不写初始化器或计算方法，取值属于设计语言的取值包。类或属性不是 partial 时报 `ATOMUIGEN049`，该属性不产出实现。不要手写实现部分。
-- AtomUI 四个控件包（`AtomUI.Controls`、`AtomUI.Desktop.Controls`、ColorPicker、DataGrid）的控件 Token 类都是
-  `public`，各语言取值包里的控件取值规则可以直接写它们的属性（见[编写设计语言](../../guides/theming/writing-design-languages.md#4-取值包)）。
-  GalleryBase 的 Token 类保持 `internal`。第三方 Token 类可以是 `internal`，但那样只有本程序集能为它写控件取值规则。
+- Global、Language 和 Own Token 的类型、可复用的抽象基类和属性统一声明为 `public`。GalleryBase 和第三方控件包采用同一规则。
+  各设计语言共用同一份控件 Token 定义，通过公开属性直接取值（见[编写设计语言](../../guides/theming/writing-design-languages.md#4-取值包)）。
+- 一个属性表达一个可独立取值的设计语义。即使各语言目前给出相同的默认值，按下底色、选中路径前景等独立角色仍各有具名 Token。
+  已有 Token 表达同一语义时直接复用。状态位、缓存和计算中间量留在实现代码中。
 
 约束：
 

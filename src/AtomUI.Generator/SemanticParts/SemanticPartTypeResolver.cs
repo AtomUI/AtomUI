@@ -52,6 +52,18 @@ internal sealed class SemanticPartTypeResolver
         return fullName is null ? null : _compilation.GetTypeByMetadataName(fullName);
     }
 
+    internal INamedTypeSymbol? ResolveTypeIdentity(string identity)
+    {
+        var separator = identity.IndexOf('|');
+        if (separator < 1)
+        {
+            return null;
+        }
+        var assemblyName = identity.Substring(0, separator);
+        return _assemblies.FirstOrDefault(assembly => assembly.Name == assemblyName)?
+            .GetTypeByMetadataName(identity.Substring(separator + 1));
+    }
+
     internal static bool IsAssignableTo(ITypeSymbol type, ITypeSymbol contractType)
     {
         for (var current = type as INamedTypeSymbol; current is not null; current = current.BaseType)

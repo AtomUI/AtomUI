@@ -49,15 +49,17 @@ Windows 选项通过公开 `Win32PlatformOptions` 强类型配置，不使用运
 （见[挂接生成器与守卫](../systems/startup/lifecycle.md#8-挂接生成器与守卫)）：
 
 ```csharp
+using AtomUI.Fonts.AlibabaSans;
+
 AppBuilder.Configure<App>()
           .UseAtomUIPlatformDetect()
           .WithAtomUIDefaultOptions()
+          .WithFontAlibabaSans()
           .UseAtomUI(builder =>
           {
               builder.UseLanguages(
                   LanguageTags.EnUS,
                   [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);
-              builder.UseAlibabaSansFont();
               builder.UseDesktopControls();
               builder.UseDesktopColorPicker();
               builder.UseDesktopDataGrid();
@@ -66,6 +68,8 @@ AppBuilder.Configure<App>()
           })
           .StartWithClassicDesktopLifetime(args);
 ```
+
+示例使用 Alibaba Sans。应用通过 NuGet 显式引用相应字族包。
 
 `UseAtomUI()` 为每个应用实例创建根 `IAtomUIBuilder` 及相互独立的 `LocalizationBuilder`、`ThemeManagerBuilder`，执行配置
 回调收集声明。提交时，应用生成的本地化 bootstrap 先注册应用 Catalog 和外部语言包 Bundle；随后分别构建全部支持语言

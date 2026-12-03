@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview-cn)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.0-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.1-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
@@ -51,7 +51,7 @@ AtomUI 是面向 Avalonia/.NET 桌面应用的 Ant Design 6 组件体系，目�
 项目提供面向生产场景的桌面控件、图标包、字体包、原生窗口集成、DataGrid、ColorPicker，以及用于自定义控件、
 Token 和本地化开发的源代码生成器。欢迎提交 Issue、PR 和改进建议。
 
-<img src="./resources/images/readme/Gallery.png"/>
+<img src="./resources/images/readme/Gallery.zh-CN.svg" width="1200" alt="AtomUI 桌面端和移动端控件演示"/>
 
 #### 特性
 
@@ -64,7 +64,7 @@ Token 和本地化开发的源代码生成器。欢迎提交 Issue、PR 和改�
 #### 运行环境
 
 .NET 8、.NET 10、.NET 11（NuGet 包提供 net8.0 / net10.0 / net11.0）<br>
-Avalonia 12.1.6<br>
+Avalonia 12.2.0<br>
 支持 Windows、macOS 12 及以上、Linux 跨平台<br>
 
 源码构建需要 .NET SDK 10.0.300 或更高版本（含 SDK 11）；Release 三框架打包需要 SDK 11。浏览器版 Gallery 需要原生链接
@@ -76,9 +76,8 @@ net8-only 包兼容桥接面向 .NET 10 及以后，net8 裁剪与 NativeAOT 后
 
 #### 最新版本说明
 
-AtomUI 6.3.0 将 Ant Design、Shadcn 和 PrimeNG 作为独立设计语言发布，并改进作用域 Token 更新、启动数据和
-桌面控件行为。从 6.2.15 升级时，需要显式注册设计语言，并迁移自定义主题定义和取值规则。详见
-[迁移指南](docs/releases/6.3.0-api-changes.zh-CN.md)和[更新日志](./CHANGELOG.zh-CN.md#630)。
+AtomUI 6.3.1 新增局部控件主题、按设计语言选择的交互效果，以及 DataGrid 的行间距和表体内边距，并改善主题对比度，
+将 Avalonia 升级至 12.2.0。从 6.3.0 升级的应用请先核对 FlexPanel、TabStrip、主题和动效的迁移项，再重新编译。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#631)
 
 #### 感谢通明湖中心孵化 AtomUI OSS
 
@@ -122,8 +121,6 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 |-------------------------------------|---------------------------------|
 | AtomUI.Native                       | 原生平台适配基础设施                      |
 | AtomUI.Core                         | 核心基础设施 — 主题系统、Token 系统、动画     |
-| AtomUI.Fonts.AlibabaSans            | Alibaba Sans 字体包                  |
-| AtomUI.Fonts.AlibabaPuHuiTi         | 阿里巴巴普惠体字体包                      |
 | AtomUI.Icons.Shared                 | 图标基础设施                          |
 | AtomUI.Icons.AntDesign              | Ant Design 图标包                  |
 | AtomUI.Controls.Shared              | 面向控件开发的共享接口与枚举                 |
@@ -136,7 +133,7 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 | AtomUI.Generator                    | 面向自定义控件、Token 与本地化开发的源代码生成器   |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.0
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.1
 ```
 
 您也可以在 IDE 的 NuGet 包管理器中安装。以 Rider 为例，可以依次点击：
@@ -163,11 +160,14 @@ NuGet -> 软件包
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.0"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>
 </Project>
 ```
+
+下方示例显式引用独立发布的 Alibaba Sans。[AtomUI.Fonts 仓库](https://github.com/AtomUI/AtomUI.Fonts)
 
 ###### 配置程序入口文件
 
@@ -179,6 +179,7 @@ using System;
 using AtomUI;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Desktop.Controls;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 
 namespace MyApp;
@@ -194,12 +195,12 @@ internal class Program
         return AppBuilder.Configure<App>()
                          .UseAtomUIPlatformDetect()
                          .WithAtomUIDefaultOptions()
+                         .WithFontAlibabaSans()
                          .UseAtomUI(builder =>
                          {
                              builder.UseLanguages(
                                  LanguageTags.ZhCN,
                                  [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);
-                             builder.UseAlibabaSansFont();
                              builder.UseDesktopControls();
                              builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
                          })

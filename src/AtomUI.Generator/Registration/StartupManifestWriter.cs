@@ -42,10 +42,13 @@ internal static class StartupManifestWriter
             asset.ResourceKeys?.Select(key => key.Type is { } type ? TypeKey(type) : "s:" + key.Key),
             asset.Owners.Select(owner => owner.Catalog + ":" + owner.Id),
             asset.Bindings.Select(binding => binding.Owner.Catalog + ":" + binding.Owner.Id).Distinct(StringComparer.Ordinal),
-            asset.Exports.Select(export => export.KeyType is { } type ? TypeKey(type) :
+            asset.Exports.Where(export => export.Language is null).Select(export => export.KeyType is { } type ? TypeKey(type) :
                 export.Key is { } name ? "s:" + name : TypeKey(export.Target)),
             asset.Owners.Select(Owner), asset.Bindings.Select(binding => new StartupSemanticBindingData(Owner(binding.Owner),
-                new StartupSemanticThemeData(binding.Property, SimpleAssembly(binding.Target.AssemblyIdentity), binding.Target.MetadataName)))));
+                new StartupSemanticThemeData(binding.Property, SimpleAssembly(binding.Target.AssemblyIdentity), binding.Target.MetadataName))),
+            asset.Exports.Where(export => export.Language is not null).Select(export =>
+                new StartupLanguageThemeData(TypeIdentity(export.Language!.Value.Type), TypeIdentity(export.Language.Value.Token), TypeKey(export.Target))),
+            asset.AmbientDefaultThemes.Select(TypeKey)));
         return new StartupPackageData(package.Id, assembly, controls, assets, package.PackageSchemaFingerprint, package.CompiledGlobalTokenNames);
     }
 
@@ -184,7 +187,7 @@ internal static class StartupManifestWriter
     private static StartupOwnerData Owner(RegistrationOwner owner) =>
         new(owner.Catalog + ":" + owner.Id, SimpleAssembly(owner.Type.AssemblyIdentity), owner.Type.MetadataName);
 
-    private static string SimpleAssembly(string identity) => identity.Split(',')[0];
+    internal static string SimpleAssembly(string identity) => identity.Split(',')[0];
 
     internal static void AppendManifestLiteral(StringBuilder source, string value) =>
         AppendManifestLiteral(source, value, 0, value.Length);
@@ -206,6 +209,7 @@ internal static class StartupManifestWriter
         source.Append(')');
     }
 
-    private static string TypeKey(RegistrationType type) => "t:" + SimpleAssembly(type.AssemblyIdentity) + "|" + type.MetadataName;
+    internal static string TypeIdentity(RegistrationType type) => SimpleAssembly(type.AssemblyIdentity) + "|" + type.MetadataName;
+    internal static string TypeKey(RegistrationType type) => "t:" + TypeIdentity(type);
     private static string L(string value) => RegistrationNames.Literal(value);
 }

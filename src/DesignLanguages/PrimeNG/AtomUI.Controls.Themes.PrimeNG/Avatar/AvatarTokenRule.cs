@@ -1,9 +1,12 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 
 namespace AtomUI.Controls.Themes.PrimeNG;
 
-/// <summary>The PrimeNG view of <see cref="AvatarToken"/>.</summary>
+/// <summary>
+/// The PrimeNG view of <see cref="AvatarToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarToken>
 {
@@ -11,7 +14,7 @@ internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarTo
     {
         var token  = target.Own;
         var global = target.Global;
-        // PrimeNG: the control-global overrides, read by the formulas below.
+        // PrimeNG: the control-global overrides, read by the Avatar theme (CornerRadius) and not by the formulas below.
         PrimeNGAvatarTokens.EvaluateGlobal(in context, global);
         token.ContainerSize = global.ControlHeight;
         token.ContainerSizeLG = global.ControlHeightLG;
@@ -21,8 +24,10 @@ internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarTo
         token.TextFontSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
-        token.AvatarColor = global.ColorTextLightSolid;
+        token.AvatarColor = global.ColorWhite;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGAvatarTokens.EvaluateOwn(in context, global, token);
+        token.AvatarColor = ColorContrast.OnSolid(
+            token.AvatarColor, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
     }
 }

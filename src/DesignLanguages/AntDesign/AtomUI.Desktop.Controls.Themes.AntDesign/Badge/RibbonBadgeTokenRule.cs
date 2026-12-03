@@ -5,7 +5,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="RibbonBadgeToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="RibbonBadgeToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class RibbonBadgeTokenRule : IControlTokenRule<AntDesignToken, RibbonBadgeToken>
 {
@@ -13,6 +15,13 @@ internal sealed class RibbonBadgeTokenRule : IControlTokenRule<AntDesignToken, R
     {
         var token  = target.Own;
         var global = target.Global;
+
+        var foreground = target.PrimarySurface.Foreground;
+        var text = target.SurfacePalette.OnFill(foreground, global.ColorPrimary);
+        if (text != foreground.Color)
+        {
+            global.ColorTextLightSolid = text;
+        }
 
         token.Offset             = new Point(global.UniformlyMarginXS, global.UniformlyMarginXS);
         token.CornerTransform    = new ScaleTransform(1, 0.75).ToImmutable();

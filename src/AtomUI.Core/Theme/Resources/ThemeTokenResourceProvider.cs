@@ -11,9 +11,22 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
 {
     // Scope this probe to one key in a synchronous resource walk.
     [ThreadStatic]
-    private static object? s_explicitTokenKey;
+    private static SourceProbe t_sourceProbe;
 
-    private static readonly object s_implicitGlobalToken = new();
+    internal enum ResourceOrigin { Missing, Derived, Configured, Application }
+
+    internal readonly record struct SourcedResource(object? Value, ResourceOrigin Origin)
+    {
+        internal bool IsFixed => Origin is ResourceOrigin.Configured or ResourceOrigin.Application;
+    }
+
+    private record struct SourceProbe(object Key, bool ExplicitOnly, ResourceOrigin Origin);
+
+    private static readonly object s_implicitToken = new();
+
+    [ThreadStatic]
+    private static object? t_frameworkTokenProbe;
+    private static readonly object s_frameworkToken = new();
 
     private ThemeSnapshot? _snapshot;
     private readonly ThemeContext? _context;
@@ -37,31 +50,65 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
 
     internal static bool TryFindExplicitTokenResource(StyledElement target, object key, out object? value)
     {
-        var previousKey = s_explicitTokenKey;
-        s_explicitTokenKey = key;
+        var source = FindSource(target, key, explicitOnly: true);
+        value = source.Value;
+        return source.IsFixed;
+    }
+
+    // Value and origin come from the same winning resource lookup. The ordinary explicit-only probe
+    // can still stop at an implicit own token without materializing its control.
+    internal static SourcedResource FindSource(StyledElement target, object key, bool explicitOnly = false)
+    {
+        var previous = t_sourceProbe;
+        t_sourceProbe = new SourceProbe(key, explicitOnly, ResourceOrigin.Application);
         try
         {
-            if (target.TryFindResource(key, target.ActualThemeVariant, out value) &&
-                !ReferenceEquals(value, s_implicitGlobalToken))
+            if (target.TryFindResource(key, target.ActualThemeVariant, out var value) && !ReferenceEquals(value, s_implicitToken))
             {
-                return true;
+                return new SourcedResource(value, t_sourceProbe.Origin);
             }
-
-            value = null;
-            return false;
+            return default;
         }
         finally
         {
-            s_explicitTokenKey = previousKey;
+            t_sourceProbe = previous;
         }
     }
+
+    private static bool ProbeImplicit(bool configured)
+    {
+        t_sourceProbe.Origin = configured ? ResourceOrigin.Configured : ResourceOrigin.Derived;
+        return !configured && t_sourceProbe.ExplicitOnly;
+    }
+
+    internal static bool TryFindApplicationResource(StyledElement target, object key, ThemeVariant variant, out object? value)
+    {
+        var previous = t_frameworkTokenProbe;
+        t_frameworkTokenProbe = key;
+        try
+        {
+            return target.TryFindResource(key, variant, out value) && !ReferenceEquals(value, s_frameworkToken);
+        }
+        finally
+        {
+            t_frameworkTokenProbe = previous;
+        }
+    }
+
+    internal bool ContainsToken(object key) => key is ControlTokenResourceKey or ControlOwnTokenResourceKey ||
+        Snapshot.GlobalResources.ContainsKey(key) || Snapshot.Registry.TryGetControlResourceSlot(key, out _);
 
 
     public override bool TryGetResource(object key, ThemeVariant? theme, out object? value)
     {
+        if (t_frameworkTokenProbe is { } probe && Equals(key, probe) && ContainsToken(key))
+        {
+            value = s_frameworkToken;
+            return true;
+        }
         var snapshot = Snapshot;
         // Every resource lookup passes here; read the thread-static probe once and compare only while one is active.
-        var explicitTokenKey = s_explicitTokenKey;
+        var explicitTokenKey = t_sourceProbe.Key;
         var isExplicitProbe = explicitTokenKey is not null && Equals(key, explicitTokenKey);
         if (key is ControlTokenResourceKey controlKey)
         {
@@ -98,10 +145,10 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
                 ? snapshot.GlobalResources.TryGetValue(resourceKey, out value)
                 : cell.GetValue().TryGetSharedResource(resourceKey, snapshot.GlobalResources, out value);
             if (found && isExplicitProbe &&
-                !IsExplicitControlGlobalToken(snapshot, controlSlot, resourceKey))
+                ProbeImplicit(IsExplicitControlGlobalToken(snapshot, controlSlot, resourceKey)))
             {
                 // Stop at the winning resource provider even when its value is implicit.
-                value = s_implicitGlobalToken;
+                value = s_implicitToken;
                 return true;
             }
             value = ThemeResourceValue.CloneForConsumer(value);
@@ -127,45 +174,39 @@ internal sealed class ThemeTokenResourceProvider : ResourceProvider
                     $"'{descriptor.ControlType.FullName}'.");
             }
 
-            if (isExplicitProbe &&
-                !IsExplicitOwnToken(snapshot, descriptor.Slot, ownKey.ResourceKey))
-            {
-                value = null;
-                return false;
-            }
-
-            snapshot.Registry.NotifyControlFirstUse(descriptor.Slot);
-            var found = snapshot.Controls[descriptor.Slot]
-                                   .ControlResources
-                                   .TryGetValue(ownKey.ResourceKey, out value);
-            value = ThemeResourceValue.CloneForConsumer(value);
-            return found;
+            return TryGetOwnResource(snapshot, descriptor.Slot, ownKey.ResourceKey, isExplicitProbe, out value);
         }
 
         if (snapshot.GlobalResources.TryGetValue(key, out value))
         {
-            value = isExplicitProbe && !ContainsToken(snapshot.EffectiveConfig.GlobalTokens, key)
-                ? s_implicitGlobalToken
+            value = isExplicitProbe && ProbeImplicit(ContainsToken(snapshot.EffectiveConfig.GlobalTokens, key))
+                ? s_implicitToken
                 : ThemeResourceValue.CloneForConsumer(value);
             return true;
         }
         if (snapshot.Registry.TryGetControlResourceSlot(key, out var resourceControlSlot) &&
             (uint)resourceControlSlot < (uint)snapshot.Controls.Count)
         {
-            if (isExplicitProbe && !IsExplicitOwnToken(snapshot, resourceControlSlot, key))
-            {
-                value = null;
-                return false;
-            }
-
-            snapshot.Registry.NotifyControlFirstUse(resourceControlSlot);
-            var found = snapshot.Controls[resourceControlSlot].ControlResources.TryGetValue(key, out value);
-            value = ThemeResourceValue.CloneForConsumer(value);
-            return found;
+            return TryGetOwnResource(snapshot, resourceControlSlot, key, isExplicitProbe, out value);
         }
 
         value = null;
         return false;
+    }
+
+    private static bool TryGetOwnResource(ThemeSnapshot snapshot, int slot, object key, bool explicitProbe, out object? value)
+    {
+        // A registered own token belongs to this provider even when implicit. An explicit-only
+        // lookup must stop here just as a normal lookup does, without materializing the cold control.
+        if (explicitProbe && ProbeImplicit(IsExplicitOwnToken(snapshot, slot, key)))
+        {
+            value = s_implicitToken;
+            return true;
+        }
+        snapshot.Registry.NotifyControlFirstUse(slot);
+        var found = snapshot.Controls[slot].ControlResources.TryGetValue(key, out value);
+        value = ThemeResourceValue.CloneForConsumer(value);
+        return found;
     }
 
     private static bool IsExplicitControlGlobalToken(ThemeSnapshot snapshot, int controlSlot, object key)

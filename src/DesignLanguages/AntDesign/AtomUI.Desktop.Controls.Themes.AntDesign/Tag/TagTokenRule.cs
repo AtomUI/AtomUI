@@ -5,7 +5,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="TagToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="TagToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class TagTokenRule : IControlTokenRule<AntDesignToken, TagToken>
 {
@@ -22,8 +24,10 @@ internal sealed class TagTokenRule : IControlTokenRule<AntDesignToken, TagToken>
         token.InfoColor         = global.ColorInfo;
         token.WarningColor      = global.ColorWarning;
         token.ErrorColor        = global.ColorError;
-        token.SolidTextColor   = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
+        var solidText = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
             ? Colors.Black
             : Colors.White;
+        token.SolidTextColor = ColorContrast.OnSolid(solidText, global.ColorBgSolid, global.ColorBgContainer);
+        global.ColorPrimaryText = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
     }
 }

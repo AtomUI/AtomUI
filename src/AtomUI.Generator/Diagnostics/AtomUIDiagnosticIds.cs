@@ -19,6 +19,7 @@ internal static class AtomUIDiagnosticIds
     public const string StartupThemeContractMismatch = "ATOMUIREG013";
     public const string StartupLanguageContractMismatch = "ATOMUIREG014";
     public const string StartupImageManualHost = "ATOMUIREG015";
+    public const string RegistrationLegacyLanguageThemeKey = "ATOMUIREG016";
     public const string AotMissingGeneratedAccessor = "ATOMUIAOT001";
     public const string AotMissingGeneratedPath = "ATOMUIAOT002";
     public const string AotUnverifiableDataMemberPath = "ATOMUIAOT003";
@@ -65,6 +66,8 @@ internal static class AtomUIDiagnosticIds
     public const string TokenRuleReadsUnwrittenToken = "ATOMUIGEN051";
     public const string ValuePackageMissesTokenRule = "ATOMUIGEN052";
     public const string PackageDependencyDirection = "ATOMUIGEN053";
+    public const string InvalidControlSurface = "ATOMUIGEN057";
+    public const string InvalidControlBehaviorContribution = "ATOMUIGEN056";
     public const string LocalizationInvalidLanguageData = "ATOMUILOC001";
     public const string LocalizationDuplicateLanguageData = "ATOMUILOC002";
     public const string LocalizationInvalidCatalog = "ATOMUILOC003";

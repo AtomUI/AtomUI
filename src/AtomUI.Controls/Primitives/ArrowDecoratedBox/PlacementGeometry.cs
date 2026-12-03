@@ -5,7 +5,9 @@ using Avalonia.Controls.Primitives.PopupPositioning;
 
 namespace AtomUI.Controls;
 
-/// <summary>Pure anchor, gravity, and placement conversions for anchored overlays.</summary>
+/// <summary>
+/// Pure anchor, gravity, and placement conversions for anchored overlays.
+/// </summary>
 internal static class PlacementGeometry
 {
     internal static ArrowPosition? CalculateArrowPosition(
@@ -165,6 +167,21 @@ internal static class PlacementGeometry
         ArrowPosition.BottomEdgeAlignedLeft => ArrowPosition.BottomEdgeAlignedRight,
         ArrowPosition.BottomEdgeAlignedRight => ArrowPosition.BottomEdgeAlignedLeft,
         _ => ArrowPositionUtils.FlipArrowPosition(placement, true, false)
+    };
+
+    internal static PlacementMode MirrorPlacement(PlacementMode placement) => placement switch
+    {
+        PlacementMode.Left => PlacementMode.Right,
+        PlacementMode.Right => PlacementMode.Left,
+        PlacementMode.TopEdgeAlignedLeft => PlacementMode.TopEdgeAlignedRight,
+        PlacementMode.TopEdgeAlignedRight => PlacementMode.TopEdgeAlignedLeft,
+        PlacementMode.BottomEdgeAlignedLeft => PlacementMode.BottomEdgeAlignedRight,
+        PlacementMode.BottomEdgeAlignedRight => PlacementMode.BottomEdgeAlignedLeft,
+        PlacementMode.LeftEdgeAlignedTop => PlacementMode.RightEdgeAlignedTop,
+        PlacementMode.RightEdgeAlignedTop => PlacementMode.LeftEdgeAlignedTop,
+        PlacementMode.LeftEdgeAlignedBottom => PlacementMode.RightEdgeAlignedBottom,
+        PlacementMode.RightEdgeAlignedBottom => PlacementMode.LeftEdgeAlignedBottom,
+        _ => placement
     };
 
     internal static PopupAnchor FlipX(PopupAnchor edge)

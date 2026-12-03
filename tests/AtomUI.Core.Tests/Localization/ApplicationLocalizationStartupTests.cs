@@ -26,7 +26,10 @@ public class ApplicationLocalizationStartupTests
 
             application.GetLanguageManager().ShouldBeNull();
             application.GetLocalizer().ShouldBeNull();
-            TestDesignLanguages.AttachWithAntDesign(application, static _ => { });
+            Should.Throw<InvalidOperationException>(() => application.GetFlowDirectionSettings());
+            TestDesignLanguages.AttachWithAntDesign(application, builder =>
+                builder.WithInitialFlowDirection(FlowDirectionMode.LeftToRight)
+                       .WithInitialFlowDirection(FlowDirectionMode.RightToLeft));
 
             var scope = ApplicationScopeRegistry.Get(application).ShouldNotBeNull();
             application.GetLanguageManager().ShouldBeSameAs(scope.LanguageManager);
@@ -34,6 +37,21 @@ public class ApplicationLocalizationStartupTests
             application.GetThemeManager().ShouldBeSameAs(scope.ThemeManager);
             scope.LanguageManager.Current.CurrentLanguage.ShouldBe(LanguageTags.EnUS);
             scope.LanguageManager.Current.Revision.ShouldBe(0);
+            var settings = application.GetFlowDirectionSettings();
+            settings.Mode.ShouldBe(FlowDirectionMode.RightToLeft);
+            var window = new Window();
+            window.Show();
+            try
+            {
+                window.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+                Should.Throw<InvalidOperationException>(() => application.GetAtomUI().LoadPackages(
+                    builder => builder.WithInitialFlowDirection(FlowDirectionMode.FollowLanguage)));
+                application.GetFlowDirectionSettings().ShouldBeSameAs(settings);
+            }
+            finally
+            {
+                window.Close();
+            }
         });
     }
 

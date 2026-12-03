@@ -63,7 +63,8 @@ public class MotionSettleTests
                 // Before any frame: the resource-driven transition (style priority), the local-value transition
                 // and the keyframe animation are already on their final values.
                 var tint = target.Tint.ShouldBeAssignableTo<ISolidColorBrush>()!.Color;
-                tint.ShouldBe(Color.Parse("#00b96b"));
+                var snapshot = manager.CurrentSnapshot.ShouldNotBeNull();
+                tint.ShouldBe(snapshot.Global<Color>(nameof(DesignToken.ColorPrimary)));
                 tint.ShouldNotBe(initialTint);
                 target.Opacity.ShouldBe(0.5);
                 target.Width.ShouldBe(200);

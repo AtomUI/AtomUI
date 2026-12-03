@@ -1,6 +1,7 @@
 <!-- The lunar cell content sits in a cell of the LunarCalendar's date grid, which takes the LunarCalendar's Token owner
      (forwarded by the Calendar); it belongs to LunarCalendar only and reads the LunarCalendar's Tokens explicitly. -->
 <ControlTheme xmlns="https://github.com/avaloniaui"
+              xmlns:viewer="using:AtomUI.Desktop.Controls.Internal.DateViewer"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
               xmlns:calendar="clr-namespace:AtomUI.Desktop.Controls.Internal.Calendar"
@@ -51,10 +52,10 @@
     </Style>
     <Style Selector="^:selected:not(:disabled)">
         <Style Selector="^[Presentation=Compact] /template/ atom|TextBlock#PART_SecondaryText, ^[Presentation=Compact] /template/ atom|TextBlock#PART_Value, ^[Presentation=Content]:not(:dark-variant) /template/ atom|TextBlock#PART_SecondaryText, ^[Presentation=Content]:not(:dark-variant) /template/ atom|TextBlock#PART_Value">
-            <Setter Property="Foreground" Value="{atom:LunarCalendarTokenResource ColorTextLightSolid}" />
+            <Setter Property="Foreground" Value="{CompiledBinding $self.(viewer:DateViewerCell.SelectedForeground)}" />
         </Style>
         <Style Selector="^[Presentation=Content]:dark-variant /template/ atom|TextBlock#PART_SecondaryText, ^[Presentation=Content]:dark-variant /template/ atom|TextBlock#PART_Value">
-            <Setter Property="Foreground" Value="{atom:LunarCalendarTokenResource ItemActiveColor}" />
+            <Setter Property="Foreground" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeForeground)}" />
         </Style>
     </Style>
     <Style Selector="^:outside /template/ atom|TextBlock#PART_SecondaryText, ^:disabled /template/ atom|TextBlock#PART_SecondaryText, ^:outside /template/ atom|TextBlock#PART_Value, ^:disabled /template/ atom|TextBlock#PART_Value">

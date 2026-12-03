@@ -71,6 +71,16 @@
         <source>Dynamic</source>
       </segment>
     </unit>
+    <unit id="IndeterminateDescription">
+      <segment>
+        <source>Show a looping indicator when completion is unknown. Turn it off to see determinate progress.</source>
+      </segment>
+    </unit>
+    <unit id="IndeterminateTitle">
+      <segment>
+        <source>Indeterminate progress</source>
+      </segment>
+    </unit>
     <unit id="MiniSizeDescription">
       <segment>
         <source>Appropriate for a narrow area.</source>

@@ -17,6 +17,7 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Desktop"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans"/>
     </ItemGroup>
 
     <Import Project="../../../build/MacOSHomebrewNativeAot.targets"
@@ -28,7 +29,6 @@
         <ProjectReference Include="../../../src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign.csproj" />
         <ProjectReference Include="../../../src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn.csproj" />
         <ProjectReference Include="../../../src/DesignLanguages/PrimeNG/AtomUI.Desktop.Controls.Themes.PrimeNG/AtomUI.Desktop.Controls.Themes.PrimeNG.csproj" />
-        <ProjectReference Include="../../../src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj"/>
     </ItemGroup>
 
 </Project>

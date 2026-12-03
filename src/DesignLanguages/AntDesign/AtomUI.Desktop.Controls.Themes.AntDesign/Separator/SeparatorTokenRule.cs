@@ -5,7 +5,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="SeparatorToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="SeparatorToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class SeparatorTokenRule : IControlTokenRule<AntDesignToken, SeparatorToken>
 {
@@ -16,6 +18,7 @@ internal sealed class SeparatorTokenRule : IControlTokenRule<AntDesignToken, Sep
         token.TextPaddingInline              = 1.0;
         token.OrientationMarginPercent       = 0.05;
         token.VerticalMarginInline           = global.UniformlyMarginXS;
+        token.VerticalMarginBlock            = new Thickness(0);
         token.HorizontalMarginBlockSM        = new Thickness(0, global.UniformlyMarginXS);
         token.HorizontalMarginBlock          = new Thickness(0, global.UniformlyMargin);
         token.HorizontalMarginBlockLG        = new Thickness(0, global.UniformlyMarginLG);

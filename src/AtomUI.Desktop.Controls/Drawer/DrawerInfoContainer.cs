@@ -11,7 +11,10 @@ namespace AtomUI.Desktop.Controls;
 internal class DrawerInfoContainer : HeaderedContentControl
 {
     #region 内部属性定义
-    
+
+    internal static readonly StyledProperty<bool> IsDragHandleVisibleProperty =
+        AvaloniaProperty.Register<DrawerInfoContainer, bool>(nameof(IsDragHandleVisible));
+
     internal static readonly DirectProperty<DrawerInfoContainer, DrawerPlacement> PlacementProperty =
         AvaloniaProperty.RegisterDirect<DrawerInfoContainer, DrawerPlacement>(nameof(Placement),
             o => o.Placement,
@@ -69,6 +72,12 @@ internal class DrawerInfoContainer : HeaderedContentControl
     
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DrawerInfoContainer>();
+
+    internal bool IsDragHandleVisible
+    {
+        get => GetValue(IsDragHandleVisibleProperty);
+        set => SetValue(IsDragHandleVisibleProperty, value);
+    }
 
     private DrawerPlacement _placement = DrawerPlacement.Right;
 
@@ -167,6 +176,7 @@ internal class DrawerInfoContainer : HeaderedContentControl
     #endregion
 
     internal event EventHandler? CloseRequested;
+    internal Control? DragHandle { get; private set; }
     private IconButton? _closeButton;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -212,6 +222,7 @@ internal class DrawerInfoContainer : HeaderedContentControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        DragHandle = e.NameScope.Find<Control>("PART_DragHandle");
         if (_closeButton != null)
         {
             _closeButton.Click -= HandleCloseButtonClick;

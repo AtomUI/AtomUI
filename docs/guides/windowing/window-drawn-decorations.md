@@ -465,7 +465,7 @@ _resizeGrips.GripThickness = new Thickness(
 - `ShadowThickness` 越大 → 阴影越好看 → resize 抓手区越大 → "幽灵区"越违和
 - 不加任何处理时建议 `ShadowThickness ≤ 16`
 
-AtomUI 保留共享 `BoxShadowsSecondary` 的完整 offset、blur、spread 和 surface shadow extents，
+AtomUI 保留 Window `FrameShadows` 的完整 offset、blur、spread 和 surface shadow extents，
 不通过缩小或裁剪阴影来改变命中范围。当前 Wayland 适配通过反射把 Avalonia 内部
 `ResizeGripLayer` 的命中厚度归零，再由 AtomUI `WindowResizer` 使用
 `(FrameThickness + ShadowThickness) / 3` 的逐边命中带。反射成员使用 `DynamicDependency`

@@ -1,7 +1,9 @@
+using AtomUI.Startup.Data;
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using AtomUI.Controls;
 using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Resources;
 using AtomUI.Registration;
@@ -19,6 +21,7 @@ internal sealed class ThemeSchemaRegistry
         _tokenRulesByKey;
     // One table per language, indexed by control slot, built on the language's first use.
     private readonly ConditionalWeakTable<DesignLanguageDescriptor, ControlTokenRuleDescriptor?[]> _tokenRuleTables = new();
+    private Dictionary<(Type Control, Type Language), ControlBehaviorDescriptor>? _controlBehaviors;
     // Constructor-only: written by the constructors.
     private ThemeSchemaRevision _revision;
     private readonly FrozenDictionary<object, int> _controlResourceSlotsByKey;
@@ -107,8 +110,9 @@ internal sealed class ThemeSchemaRegistry
     }
 
     /// <summary>
-    /// 全部输入均携带编译期包指纹的启动路径：Revision 由常量组合而来，不再逐字段遍历。
-    /// 内容构建与公共入口完全一致，仅 Revision 计算走组合域。
+    /// Startup path for inputs that all carry compile-time package fingerprints: the revision is composed from the
+    /// supplied fingerprints instead of being computed by walking every descriptor field. The registry content is
+    /// built exactly as it is without fingerprints; only the <see cref="Revision" /> is calculated differently.
     /// </summary>
     internal ThemeSchemaRegistry(
         IEnumerable<TokenDescriptor> globalTokens,
@@ -172,7 +176,7 @@ internal sealed class ThemeSchemaRegistry
         // fingerprints continue from it instead of re-hashing the global names per asset.
         {
             var prefix = new SchemaFingerprintBuilder();
-            prefix.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+            prefix.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
             prefix.Add(globalArray.Length);
             foreach (var descriptor in globalArray)
             {
@@ -257,7 +261,9 @@ internal sealed class ThemeSchemaRegistry
 
     public IReadOnlyList<TokenDescriptor> GlobalTokens { get; }
     public IReadOnlyList<ControlTokenDescriptor> Controls { get; }
-    /// <summary>The enabled design languages, ordered by identity.</summary>
+    /// <summary>
+    /// The enabled design languages, ordered by identity.
+    /// </summary>
     public IReadOnlyList<DesignLanguageDescriptor> Languages { get; }
 
     /// <summary>
@@ -272,8 +278,10 @@ internal sealed class ThemeSchemaRegistry
     internal IReadOnlyList<ControlThemeAssetDescriptor> ThemeAssets { get; }
 
     /// <summary>
-    /// 启动 Prepare 专用：只含全局 Token 与语言，不含控件描述。主题定义绑定在此模式下跳过控件段，
-    /// 因为控件段只影响控件层 Token，全局层结果与完整 registry 相同。
+    /// <see langword="true" /> only on the registry that the startup prepare step creates with
+    /// <see cref="CreateGlobalOnly" />. It holds the global Tokens and the languages but no controls, so theme
+    /// definition binding skips the control section, which only affects control-layer Tokens; the global layer is
+    /// bound as with a full registry.
     /// </summary>
     internal bool IsGlobalOnly { get; private init; }
 
@@ -285,9 +293,11 @@ internal sealed class ThemeSchemaRegistry
             IsGlobalOnly = true
         };
 
-    // 全局编译只依赖这些不可变描述符，不依赖控件/资产的 registry Revision。
-    // 使用精确对象身份也覆盖自定义 setter/factory 的行为，不能仅比较名字或版本号。
-    // 新增的语言不影响已编译的全局结果（语言由配置按身份携带），因此只要求 previous 的每个语言描述符在这里按引用存在。
+    // Global compilation depends only on the immutable global Token and language descriptors compared here, not on the
+    // registry revision of controls/assets. Comparing exact object identity also covers the behavior of custom setters
+    // and factories; names or version numbers do not. A language added to this registry does not change an already
+    // compiled global result, because a configuration carries its languages by identity. Only each language
+    // descriptor of `previous` must therefore be present here by reference.
     internal bool ExtendsGlobalSchemaOf(ThemeSchemaRegistry previous)
     {
         ArgumentNullException.ThrowIfNull(previous);
@@ -345,29 +355,13 @@ internal sealed class ThemeSchemaRegistry
         // Field order must stay byte-identical to the generated variant below and to the
         // prefix produced by HashGlobalTokenNames: [version head] → [global names] → [asset schema].
         var fingerprint = new SchemaFingerprintBuilder();
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        fingerprint.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         fingerprint.Add(globalTokenCount);
         foreach (var token in orderedGlobalTokens)
         {
             fingerprint.Add(token.Name);
         }
         AddAssetSchemaCore(ref fingerprint, descriptor);
-        return fingerprint.Value;
-    }
-
-    // Generated factories supply their compiled snapshot, never the current registry's globals.
-    internal static ulong ComputeGeneratedResourceKeySchemaFingerprint(
-        ControlThemeAssetDescriptor descriptor, IReadOnlyList<string> compiledGlobalTokenNames)
-    {
-        var fingerprint = new SchemaFingerprintBuilder();
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
-        fingerprint.Add(compiledGlobalTokenNames.Count);
-        foreach (var name in compiledGlobalTokenNames)
-        {
-            fingerprint.Add(name);
-        }
-        AddAssetSchemaCore(ref fingerprint, descriptor);
-
         return fingerprint.Value;
     }
 
@@ -378,7 +372,7 @@ internal sealed class ThemeSchemaRegistry
     {
         var fingerprint = new SchemaFingerprintBuilder();
         fingerprint.Add("AtomUI.GeneratedControlThemeAssetContract");
-        fingerprint.Add(1);
+        fingerprint.Add(ControlThemeFingerprintFormat.GeneratedContract);
         fingerprint.Add(compiledGlobalTokenNames.Count);
         foreach (var name in compiledGlobalTokenNames)
         {
@@ -390,8 +384,9 @@ internal sealed class ThemeSchemaRegistry
     }
 
     /// <summary>
-    /// 对编译期全局 Token 名列表计算两个生成指纹（契约 / 资源键）的公共前缀中间状态，
-    /// 供差分测试核对与生成代码的前缀续算使用。
+    /// Hashes the compile-time list of global Token names into the saved prefix state of the two generated
+    /// fingerprints, contract and resource key. Differential tests check generated code against it, and generated
+    /// code resumes hashing from it.
     /// </summary>
     internal static (SchemaPrefixState ContractPrefix, SchemaPrefixState ResourceKeyPrefix) HashGlobalTokenNames(
         IReadOnlyList<string> globalTokenNames)
@@ -400,7 +395,7 @@ internal sealed class ThemeSchemaRegistry
 
         var contract = new SchemaFingerprintBuilder();
         contract.Add("AtomUI.GeneratedControlThemeAssetContract");
-        contract.Add(1);
+        contract.Add(ControlThemeFingerprintFormat.GeneratedContract);
         contract.Add(globalTokenNames.Count);
         foreach (var name in globalTokenNames)
         {
@@ -408,7 +403,7 @@ internal sealed class ThemeSchemaRegistry
         }
 
         var resourceKey = new SchemaFingerprintBuilder();
-        resourceKey.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        resourceKey.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         resourceKey.Add(globalTokenNames.Count);
         foreach (var name in globalTokenNames)
         {
@@ -431,8 +426,16 @@ internal sealed class ThemeSchemaRegistry
                      .ThenBy(static value => value.ResourceKey is Type type ? type.FullName : (string)value.ResourceKey, StringComparer.Ordinal))
         {
             fingerprint.Add(export.TargetType.FullName!);
-            fingerprint.Add(export.ResourceKey is Type ? (byte)1 : (byte)0);
+            fingerprint.Add(export.LanguageType is not null ? (byte)2 : export.ResourceKey is Type ? (byte)1 : (byte)0);
             fingerprint.Add(export.ResourceKey is Type type ? type.FullName! : (string)export.ResourceKey);
+            if (export.LanguageType is { } language)
+            {
+                fingerprint.Add(language.Assembly.GetName().Name!);
+                fingerprint.Add(language.FullName!);
+                var languageToken = export.LanguageTokenType!;
+                fingerprint.Add(languageToken.Assembly.GetName().Name!);
+                fingerprint.Add(languageToken.FullName!);
+            }
         }
         fingerprint.Add(descriptor.RequiredTokenOwners.Count);
         foreach (var owner in descriptor.RequiredTokenOwners.OrderBy(static value => value.Catalog, StringComparer.Ordinal).ThenBy(static value => value.Id, StringComparer.Ordinal))
@@ -498,10 +501,63 @@ internal sealed class ThemeSchemaRegistry
         return _languagesById.TryGetValue(id, out descriptor);
     }
 
+    internal void SetControlBehaviors(IReadOnlyList<ControlBehaviorDescriptor>? registrations,
+                                      ThemeSchemaRegistry? parent = null)
+    {
+        if (registrations is not { Count: > 0 } && parent?._controlBehaviors is null)
+        {
+            return;
+        }
+        var behaviors = parent?._controlBehaviors is { } previous
+            ? new Dictionary<(Type, Type), ControlBehaviorDescriptor>(previous)
+            : new Dictionary<(Type, Type), ControlBehaviorDescriptor>();
+        if (registrations is not null)
+        {
+            foreach (var registration in registrations)
+            {
+                var key = (registration.ControlType, registration.LanguageTokenType);
+                if (!behaviors.TryAdd(key, registration) && !ReferenceEquals(behaviors[key], registration))
+                {
+                    throw new ThemeSchemaException($"Multiple behaviors were registered for '{key.ControlType}' under '{key.LanguageTokenType}'.");
+                }
+            }
+        }
+        _controlBehaviors = behaviors;
+        var fingerprint = new SchemaFingerprintBuilder();
+        fingerprint.Add(_revision.Value);
+        fingerprint.Add(behaviors.Count);
+        foreach (var behavior in behaviors.Values.OrderBy(static item => item.ControlType.AssemblyQualifiedName, StringComparer.Ordinal)
+                     .ThenBy(static item => item.LanguageTokenType.AssemblyQualifiedName, StringComparer.Ordinal))
+        {
+            fingerprint.Add(behavior.ControlType.AssemblyQualifiedName!);
+            fingerprint.Add(behavior.LanguageTokenType.AssemblyQualifiedName!);
+            fingerprint.Add(behavior.BehaviorType.AssemblyQualifiedName!);
+            fingerprint.Add(behavior.BehaviorType.Module.ModuleVersionId.ToString("N"));
+        }
+        _revision = new ThemeSchemaRevision(fingerprint.Value);
+    }
+
+    internal ControlBehaviorDescriptor? FindControlBehavior(Type control, Type languageTokenType)
+    {
+        if (_controlBehaviors is not { } behaviors)
+        {
+            return null;
+        }
+        for (var type = languageTokenType; type is not null && typeof(LanguageDesignToken).IsAssignableFrom(type);
+             type = type.BaseType)
+        {
+            if (behaviors.TryGetValue((control, type), out var behavior))
+            {
+                return behavior;
+            }
+        }
+        return null;
+    }
+
     /// <summary>
-    /// The rule of the control in <paramref name="controlSlot"/> under <paramref name="language"/>: the first one
-    /// registered along the language token type's base types, from the most specific to <see cref="LanguageDesignToken"/>
-    /// (spec 6.1). <see langword="null"/> for a control without control tokens.
+    /// The rule of the control in <paramref name="controlSlot" /> under <paramref name="language" />: the first one
+    /// registered along the language token type's base types, from the most specific to
+    /// <see cref="LanguageDesignToken" />. <see langword="null" /> for a control without control tokens.
     /// </summary>
     internal ControlTokenRuleDescriptor? FindControlTokenRule(DesignLanguageDescriptor language, int controlSlot)
     {
@@ -510,7 +566,11 @@ internal sealed class ThemeSchemaRegistry
         return table[controlSlot];
     }
 
-    /// <summary>Finds the rule registered for (<paramref name="languageTokenType"/>, <paramref name="control"/>) along the type chain.</summary>
+    /// <summary>
+    /// The first rule registered for <paramref name="control" /> along <paramref name="languageTokenType" /> and
+    /// its base types, from the most specific to <see cref="LanguageDesignToken" />.
+    /// <see langword="null" /> when none is registered.
+    /// </summary>
     internal ControlTokenRuleDescriptor? FindControlTokenRule(Type languageTokenType, ControlTokenIdentity control)
     {
         for (var type = languageTokenType;
@@ -541,8 +601,10 @@ internal sealed class ThemeSchemaRegistry
     }
 
     /// <summary>
-    /// Spec 8, check 1: every enabled language finds a rule for every control token class of every enabled
-    /// control package. The message names the value package that is missing.
+    /// Requires every enabled language to find a rule for every control token class of every enabled control
+    /// package, and checks that each found rule's value package was built against the loaded control package's
+    /// token schema. A missing rule throws a <see cref="ThemeSchemaException" /> whose message names the control,
+    /// the language and the value package to install and enable. Nothing is checked when no language is enabled.
     /// </summary>
     private void ValidateTokenRuleCoverage()
     {
@@ -564,8 +626,8 @@ internal sealed class ThemeSchemaRegistry
                 var identity = GetControlIdentity(slot);
                 if (FindControlTokenRule(language.LanguageTokenType, identity) is { } found)
                 {
-                    // Spec 8, check 4: the value package was built against the loaded control package's token schema.
-                    TokenSchemaDigests.Validate(found.ValuePackage, found.TokenType.Assembly);
+                    // The value package must have been built against the loaded control package's token schema.
+                    found.ValidateTokenSchema();
                 }
                 else
                 {
@@ -585,8 +647,9 @@ internal sealed class ThemeSchemaRegistry
 
     /// <summary>
     /// Validates the rules a package append brings, where this registry is the appended one and
-    /// <paramref name="previous"/> the committed one. A new rule is rejected when a committed language would
-    /// find it for a committed control: it would change committed values.
+    /// <paramref name="previous" /> the committed one. A new rule is rejected when its control is committed and
+    /// a committed language has a token type equal to the rule's token type or derived from it, because the rule
+    /// could then replace values that are already committed.
     /// </summary>
     internal void ValidateAppendedTokenRules(ThemeSchemaRegistry previous)
     {
@@ -851,20 +914,12 @@ internal sealed class ThemeSchemaRegistry
         {
             return Array.Empty<ControlTokenRuleDescriptor>();
         }
-        var array = rules.ToArray();
-        foreach (var descriptor in array)
-        {
-            if (descriptor is null)
-            {
-                throw new ArgumentException("Control rule descriptors cannot contain null.", nameof(rules));
-            }
-        }
-        Array.Sort(array, static (left, right) =>
-        {
-            var result = string.CompareOrdinal(left.LanguageTokenType.FullName, right.LanguageTokenType.FullName);
-            return result != 0 ? result : ControlIdentityKeyComparer.Instance.Compare(left.Control, right.Control);
-        });
-        return array;
+        // Project the type names once before sorting. NativeAOT can rebuild a name each time FullName is read.
+        return rules.Select(static descriptor => descriptor ??
+                throw new ArgumentException("Control rule descriptors cannot contain null.", nameof(rules)))
+            .OrderBy(static descriptor => descriptor.LanguageTokenType.FullName, StringComparer.Ordinal)
+            .ThenBy(static descriptor => descriptor.Control, ControlIdentityKeyComparer.Instance)
+            .ToArray();
     }
 
     private static FrozenDictionary<(Type LanguageTokenType, ControlTokenIdentity Control), ControlTokenRuleDescriptor>
@@ -950,7 +1005,7 @@ internal sealed class ThemeSchemaRegistry
 
     private static void AddAssetSchema(ref SchemaFingerprintBuilder fingerprint, ControlThemeAssetDescriptor asset)
     {
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        fingerprint.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         AddAssetSchemaCore(ref fingerprint, asset);
     }
 
@@ -962,8 +1017,13 @@ internal sealed class ThemeSchemaRegistry
         foreach (var export in asset.ExportedThemes)
         {
             fingerprint.Add(export.TargetType.AssemblyQualifiedName!);
-            fingerprint.Add(export.ResourceKey is Type ? (byte)1 : (byte)0);
+            fingerprint.Add(export.LanguageType is not null ? (byte)2 : export.ResourceKey is Type ? (byte)1 : (byte)0);
             fingerprint.Add(export.ResourceKey is Type type ? type.AssemblyQualifiedName! : (string)export.ResourceKey);
+            if (export.LanguageType is { } language)
+            {
+                fingerprint.Add(language.AssemblyQualifiedName!);
+                fingerprint.Add(export.LanguageTokenType!.AssemblyQualifiedName!);
+            }
         }
         fingerprint.Add(asset.RequiredTokenOwners.Count);
         foreach (var identity in asset.RequiredTokenOwners)

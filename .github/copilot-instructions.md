@@ -26,7 +26,7 @@
 - **Language**: C# (latest version, nullable enabled, implicit usings)
 - **Reactive**: ReactiveUI.Avalonia + System.Reactive
 - **Icons**: Ant Design icon set (auto-generated via `AtomUI.Icons.AntDesign.Generator`)
-- **Fonts**: Alibaba Sans (bundled via `AtomUI.Fonts.AlibabaSans`)
+- **Fonts**: Gallery explicitly references the independent `AtomUI.Fonts.AlibabaSans` NuGet package
 - **Code Generation**: Custom Roslyn Source Generators (`AtomUI.Generator`)
 - **Package Management**: Central Package Management (`Directory.Packages.props`)
 - **Build**: MSBuild with shared props (`build/` directory)
@@ -85,7 +85,6 @@ This layering ensures maximum code reuse: shared behavior lives in `AtomUI.Contr
 ├─────────────────────────────────────────────────────────────────────┤
 │  Shared Resources                                                   │
 │  AtomUI.Icons.Shared → AtomUI.Icons.AntDesign                      │
-│  AtomUI.Fonts.AlibabaSans                                           │
 │  AtomUI.Generator (Roslyn Source Generators, netstandard2.0)        │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -103,7 +102,6 @@ This layering ensures maximum code reuse: shared behavior lives in `AtomUI.Contr
 | `AtomUI.Desktop.Controls.DataGrid` | Desktop DataGrid extension |
 | `AtomUI.Icons.Shared` | Icon infrastructure interfaces |
 | `AtomUI.Icons.AntDesign` | Auto-generated Ant Design icon set |
-| `AtomUI.Fonts.AlibabaSans` | Bundled font resources |
 | `AtomUI.Generator` | Roslyn Source Generators (TokenResourceKey, etc.) — targets `netstandard2.0`, consumed as Analyzer only |
 
 ### Dependency Direction
@@ -114,7 +112,6 @@ AtomUI.Desktop.Controls.* → AtomUI.Desktop.Controls ─┐
                                                       ├→ AtomUI.Controls → AtomUI.Core → AtomUI.Native
                                                       │  AtomUI.Controls → AtomUI.Controls.Shared → AtomUI.Core
                                                       │  AtomUI.Controls → AtomUI.Icons.AntDesign → AtomUI.Icons.Shared
-                                                      │  AtomUI.Controls → AtomUI.Fonts.AlibabaSans
 ```
 
 ### Dependency Rules (STRICT)
@@ -270,17 +267,19 @@ Each Seed color (e.g., `ColorPrimary = #1677ff`) is expanded into a 10-color gra
 
 ### Component Token Conventions
 
+Comment wording and layout follow the [AtomUI source comment standard](../docs/engineering/development/code-comment-guidelines.md): English, one sentence per summary, block tags on separate lines.
+
 ```csharp
 [ControlDesignToken]
 public sealed partial class ToolTipToken : AbstractControlDesignToken
 {
     /// <summary>
-    /// ToolTip 默认的背景色
+    /// Background of the default ToolTip.
     /// </summary>
     public partial Color ToolTipBackground { get; set; }
 
     /// <summary>
-    /// ToolTip 默认的内间距
+    /// Padding between the ToolTip border and its content.
     /// </summary>
     public partial Thickness ContentPadding { get; set; }
 

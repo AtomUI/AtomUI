@@ -49,19 +49,20 @@
                             Content="{atom:CommonLangResource Ok}" />
                     </Panel>
                 </atom:PixelAlignedBorder>
-                <StackPanel Orientation="Horizontal">
+                <atom:DateTimePairPanel>
                     <atom:DateViewer Name="PART_DateViewer"
                                      Padding="0"
-                                     Height="{TemplateBinding PanelHeight}"
                                      PanelTheme="{StaticResource DatePickerDatePanelTheme}"
                                      HeaderTemplate="{StaticResource DatePickerViewerHeader}"
                                      Presentation="Compact" />
                     <atom:TimeView Name="PART_TimeView"
-                                   VerticalAlignment="Top"
+                                   VerticalAlignment="Stretch"
+                                   FitToContainerHeight="True"
+                                   BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static atom:DatePickerPresenterTheme.TimeViewBorderThicknessFilterConverter}}"
                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                    ClockIdentifier="{TemplateBinding ClockIdentifier}"
                                    IsVisible="{TemplateBinding IsTimeSelectionVisible}" />
-                </StackPanel>
+                </atom:DateTimePairPanel>
             </DockPanel>
         </ControlTemplate>
     </Setter>
@@ -78,6 +79,7 @@
 
         <Style Selector="^ /template/ atom|TimeView#PART_TimeView">
             <Setter Property="Padding" Value="{CompiledBinding $self.(atom:DatePickerPresenter.PanelContentPadding)}" />
+            <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorBorderSecondary}" />
         </Style>
     </Style>
 

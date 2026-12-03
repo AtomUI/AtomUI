@@ -40,15 +40,15 @@ Drawer 的公共契约由 public/protected 类型成员、Avalonia 属性、事�
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
 | 内容与数据 | `Content`、`ContentTemplate`、`ExtraTemplate`、`FooterTemplate`、`Title` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsCloseOnMaskClick`、`IsMotionEnabled`、`IsOpen`、`IsPinnedOpen`、`IsShowCloseButton`、`IsShowMask` | 表达用户可观察状态、可用性、清除、加载或反馈语义；`IsPinnedOpen` 钉住常开（语义预览用），拦截遮罩点击与关闭按钮，不拦截外部 `IsOpen` 赋值。 |
+| 交互与状态 | `IsCloseOnMaskClick`、`IsDragToCloseEnabled`、`IsMotionEnabled`、`IsOpen`、`IsPinnedOpen`、`IsShowCloseButton`、`IsShowMask` | `IsDragToCloseEnabled` 默认关闭，仅底部 Drawer 生效。`IsPinnedOpen` 拦截用户关闭，外部 `IsOpen` 赋值仍可关闭。 |
 | 视觉与布局 | `DialogSize`、`Placement`、`PushOffsetPercent`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 其他稳定入口 | `Extra`、`Footer`、`OpenOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
+`Opened` 在入场完成时发出。`Closed` 在退场结束且面板离开呈现层时发出，其后发出 `CrossRootsChanged`。
 
 主要公开类型与枚举：
 
-- 类型：`Drawer`、`DrawerContainer`、`DrawerInfoContainer`。
+- 类型：`Drawer`。
 - 枚举：`DrawerPlacement`。
 
 稳定 template part：
@@ -82,6 +82,12 @@ Public API / inherited command / item source / user input
 - 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
 - TopLevel Drawer 使用 Window visible frame：包含 managed/drawn 标题栏，排除透明 frame shadow；该规则不按 OS 或 CSD 模式分叉。
 - `OpenOn is TopLevel` 的 Drawer container 保留在 owning `TopLevel` 宿主的 `TopLevelPresentationLayer`（T7）；`OpenOn` 为 null 或局部元素的 Drawer 位于所在作用域宿主的 `ContentPresentationLayer`（T5）。Window drawn decorations 只绘制 chrome，不作为 Drawer host。
+
+### 底部手柄关闭
+
+`IsDragToCloseEnabled` 是可绑定、可由 Style 设置的布尔属性。启用的底部 Drawer 在固定打开高度内提供一条独立手柄区域。向下拖动手柄时面板平移，内容和原有滚动位置保持。轻点、向上或横向手势不提交关闭。短拖、拖回阈值内、指针取消和钉住状态均回到开放位置。
+
+松手时位移达到距离阈值，Drawer 通过现有 TwoWay `IsOpen` 关闭路径处理请求。外部关闭、关闭按钮和遮罩策略各自保持适用条件。成功关闭后，符合焦点恢复条件的触发控件重新取得焦点。保存与取消草稿由应用处理。关闭按钮仍可直接点击或按键激活，手柄不参与 Tab 停靠。多停靠点和滚动接管由 Sheet 承担。 [实现原理](implementation.md#底部拖动关闭) · [手柄样式](semantic-part.md#draghandle)
 
 ## 5. 视觉与主题模型
 

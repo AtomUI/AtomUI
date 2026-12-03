@@ -1,3 +1,4 @@
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Media;
 using AtomUI.Theme.DesignTokens;
@@ -6,9 +7,16 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign values of the shared <see cref="AbstractButtonVariantToken"/> layer.</summary>
+/// <summary>
+/// The AntDesign values of the shared <see cref="AbstractButtonVariantToken" /> layer.
+/// </summary>
 public static class ButtonVariantTokenCalculator
 {
+    /// <summary>
+    /// Assigns the Ant Design values of the shared <see cref="AbstractButtonVariantToken" /> layer to
+    /// <paramref name="token" />, which holds the variant-specific colors and shadows of the Button.
+    /// <c>ButtonGeometryTokenCalculator</c> calls it.
+    /// </summary>
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractButtonVariantToken token)
     {
         var controlOutlineWidth = global.ControlOutlineWidth;
@@ -40,8 +48,14 @@ public static class ButtonVariantTokenCalculator
         });
 
 
-        token.PrimaryColor            = global.ColorTextLightSolid;
-        token.DangerColor             = global.ColorTextLightSolid;
+        var target = new ControlTokenTarget<AbstractButtonVariantToken>(token, global);
+        var primary = target.PrimarySurface;
+        var palette = target.SurfacePalette;
+        token.PrimaryColor = palette.OnFill(primary.Foreground, primary.Rest.Color);
+        var label = target.FromOwn(nameof(token.PrimaryColor), token.PrimaryColor).OrDefault(primary.Foreground);
+        token.PrimaryHoverColor = palette.OnFill(label, global.ColorPrimaryHover);
+        token.PrimaryActiveColor = palette.OnFill(label, global.ColorPrimaryActive);
+        token.DangerColor             = ColorContrast.OnSolid(global.ColorWhite, global.ColorError);
         token.DefaultGhostColor       = global.ColorBgContainer;
         token.GhostBg                 = Colors.Transparent;
         token.DefaultGhostBorderColor = global.ColorBgContainer;

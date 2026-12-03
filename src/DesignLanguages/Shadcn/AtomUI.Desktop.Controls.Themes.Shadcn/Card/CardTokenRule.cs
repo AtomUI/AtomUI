@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -5,7 +6,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="CardToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="CardToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class CardTokenRule : IControlTokenRule<ShadcnToken, CardToken>
 {
@@ -15,6 +18,8 @@ internal sealed class CardTokenRule : IControlTokenRule<ShadcnToken, CardToken>
         var global = target.Global;
         // The --card surface: in dark it is a step lighter than the page.
         global.ColorBgContainer = context.Language.Card;
+        // Ant Design formula kept as is: the registry `card` values are the `--card` surface above and the ring,
+        // shadows and body padding below.
         token.HeaderBg        = Colors.Transparent;
         token.HeaderFontSizeLG = global.FontSizeLG;
         token.HeaderFontSize   = global.FontSize;
@@ -24,6 +29,7 @@ internal sealed class CardTokenRule : IControlTokenRule<ShadcnToken, CardToken>
         token.HeaderHeight     = global.FontHeight + global.UniformlyPaddingXS * 2;
         token.HeaderHeightSM   = global.FontHeightSM;
         token.ActionsBg        = global.ColorBgContainer;
+        global.ColorPrimaryText = ColorContrast.FitForeground(global.ColorPrimary, token.ActionsBg);
         token.ActionsSpacing   = global.SpacingSM;
         token.TabsMarginBottom = new Thickness(0, 0, 0, -global.UniformlyPadding - global.LineWidth);
         token.ExtraColor       = global.ColorText;
@@ -51,7 +57,9 @@ internal sealed class CardTokenRule : IControlTokenRule<ShadcnToken, CardToken>
     }
 
 
-    /// <summary>The same shadow layers with a transparent colour: the resting start shape of the hover transition.</summary>
+    /// <summary>
+    /// The same shadow layers with a transparent color: the resting start shape of the hover transition.
+    /// </summary>
     private static BoxShadows Transparent(BoxShadows shadows)
     {
         if (shadows.Count == 0)

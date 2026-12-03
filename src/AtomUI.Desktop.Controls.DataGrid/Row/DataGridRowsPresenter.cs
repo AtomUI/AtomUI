@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -27,6 +28,7 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
     internal Double DragRowOffset { get; set; }
     
     internal DataGrid? OwningGrid { get; set; }
+    internal double ArrangedContentBottom { get; private set; }
     private EventHandler<ChildIndexChangedEventArgs>? _childIndexChanged;
 
     #endregion
@@ -76,15 +78,84 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         _childIndexChanged?.Invoke(this, new ChildIndexChangedEventArgs(row, row.Index));
     }
 
+    #region 内部协作 API
+
+    internal void RenderRowSeparators(DrawingContext context, Visual layer)
+    {
+        if (OwningGrid is not { } grid || TopLevel.GetTopLevel(this) is not { } topLevel)
+        {
+            return;
+        }
+
+        var scale = topLevel.RenderScaling;
+        var thickness = BorderUtils.BuildRenderScaleAwareThickness(grid.BorderThickness.Left, scale);
+        if (thickness <= 0)
+        {
+            return;
+        }
+
+        var display = grid.DisplayData;
+        for (var index = 0; index < display.NumDisplayedScrollingElements; index++)
+        {
+            if (display.GetScrollingElementAtDisplayIndex(index) is not DataGridRow { IsEffectivelyVisible: true } row ||
+                row.SeparatorProjectionGrid is null || row.TranslatePoint(default, layer) is not { } origin)
+            {
+                continue;
+            }
+
+            if (index == 0 && grid.GetSlotLeadingSpacing(row.Slot) is > 0 and var leading &&
+                grid.ShouldDisplayRowBottomGridLine(row.Slot - 1))
+            {
+                // The first slot can be clipped in its leading gap. Its preceding row then has no container.
+                DrawRowSeparator(context, row, origin, origin.Y - (leading + thickness) / 2, thickness,
+                    scale, leadingBoundary: true);
+            }
+
+            var nextSlot = grid.GetNextVisibleSlot(row.Slot);
+            var gap = nextSlot < grid.SlotCount ? grid.GetSlotLeadingSpacing(nextSlot) : 0;
+            var y = origin.Y + row.Bounds.Height + (gap > 0 ? (gap - thickness) / 2 : -thickness);
+            DrawRowSeparator(context, row, origin, y, thickness, scale, leadingBoundary: false);
+        }
+    }
+
+    #endregion
+
+    private static void DrawRowSeparator(DrawingContext context, DataGridRow row, Point origin, double y,
+        double thickness, double scale, bool leadingBoundary)
+    {
+        var header = row.HeaderCell;
+        var headerWidth = header is { IsEffectivelyVisible: true } ? header.Bounds.Width : 0;
+        var bodyWidth = Math.Min(row.Bounds.Width - headerWidth, row.BottomGridLineClipWidth);
+        y = Math.Round(y * scale) / scale;
+
+        DrawSeparatorSegment(context, header?.HorizontalSeparator as DataGridRowSeparator,
+            new Rect(origin.X, y, headerWidth, thickness), leadingBoundary);
+        DrawSeparatorSegment(context, row.ViewportSeparator,
+            new Rect(origin.X + headerWidth, y, Math.Max(0, bodyWidth), thickness), leadingBoundary);
+    }
+
+    private static void DrawSeparatorSegment(DrawingContext context, DataGridRowSeparator? separator,
+        Rect bounds, bool leadingBoundary)
+    {
+        if (separator is not { Fill: { } fill, Opacity: > 0 } || bounds.Width <= 0 ||
+            (!leadingBoundary && !separator.IsEffectivelyVisible))
+        {
+            return;
+        }
+
+        using var opacity = context.PushOpacity(separator.Opacity);
+        context.FillRectangle(fill, bounds);
+    }
+
     /// <summary>
     /// Arranges the content of the <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" />.
     /// </summary>
-    /// <returns>
-    /// The actual size used by the <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" />.
-    /// </returns>
     /// <param name="finalSize">
     /// The final area within the parent that this element should use to arrange itself and its children.
     /// </param>
+    /// <returns>
+    /// The actual size used by the <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" />.
+    /// </returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (finalSize.Height == 0 || OwningGrid == null)
@@ -107,6 +178,7 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
                 rowDesiredWidth,
                 topEdge);
         }
+        ArrangedContentBottom = topEdge;
 
         if (_dragIndicator != null)
         {
@@ -118,6 +190,8 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         // Clip the RowsPresenter so rows cannot overlap other elements in certain styling scenarios
         UpdateClipGeometry(new Rect(0, 0, finalSize.Width, finalHeight));
         OwningGrid.NotifyRowsArrangedForRowReorder();
+        OwningGrid.InvalidateRowSeparators();
+        OwningGrid.InvalidateFrozenColumnShadow();
 
         return new Size(finalSize.Width, finalHeight);
     }
@@ -140,7 +214,8 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
             }
             else
             {
-                row.Arrange(new Rect(0, topEdge, rowDesiredWidth, elementHeight));
+                var spacing = OwningGrid.GetSlotLeadingSpacing(row.Slot);
+                row.Arrange(new Rect(0, topEdge + spacing, rowDesiredWidth, Math.Max(0, elementHeight - spacing)));
             }
         }
         else if (element is DataGridRowGroupHeader groupHeader)
@@ -174,8 +249,8 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
     }
 
     /// <summary>
-    /// Measures the children of a <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" /> to 
-    /// prepare for arranging them during the <see cref="M:System.Windows.FrameworkElement.ArrangeOverride(System.Windows.Size)" /> pass.
+    /// Measures the children of a <see cref="T:AtomUI.Desktop.Controls.DataGridRowsPresenter" /> to
+    /// prepare for arranging them during the <see cref="ArrangeOverride" /> pass.
     /// </summary>
     /// <param name="availableSize">
     /// The available size that this element can give to child elements. Indicates an upper limit that child elements should not exceed.
@@ -273,8 +348,12 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         e.Handled = e.Handled || (OwningGrid?.UpdateScroll(-e.Delta) ?? false);
     }
 
-    // A row drag captures the pointer on this presenter rather than on the row's handle, so the drag survives
-    // the source row being scrolled out of the viewport and recycled.
+    /// <summary>
+    /// Forwards the move to the owning grid's row reorder handling when this presenter holds the capture of a
+    /// row drag, and ignores any other move. A row drag captures this presenter rather than the row's handle,
+    /// so the drag survives the source row being scrolled out of the viewport and recycled.
+    /// The base implementation is called first.
+    /// </summary>
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
@@ -289,6 +368,10 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
             e.GetCurrentPoint(this).Properties.IsLeftButtonPressed);
     }
 
+    /// <summary>
+    /// Forwards a release of the left button to the owning grid's row reorder handling when this presenter holds
+    /// the pointer capture. The base implementation is called first; other releases go no further.
+    /// </summary>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
@@ -299,6 +382,10 @@ public sealed class DataGridRowsPresenter : Panel, IChildIndexProvider
         }
     }
 
+    /// <summary>
+    /// Forwards the lost pointer capture to the owning grid's row reorder handling, then calls the base
+    /// implementation.
+    /// </summary>
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         OwningGrid?.HandleRowReorderPointerCaptureLost(e.Pointer);

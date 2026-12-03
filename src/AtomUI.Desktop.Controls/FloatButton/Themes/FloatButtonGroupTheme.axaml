@@ -20,13 +20,15 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}">
-                        <Canvas>
+                        <Canvas FlowDirection="LeftToRight">
                             <atom:FloatButton Name="Trigger"
+                                              FlowDirection="{TemplateBinding FlowDirection}"
                                               Classes.semantic-trigger="True"
                                               Icon="{TemplateBinding Icon}"
                                               Shape="{TemplateBinding Shape}"
                                               ButtonType="{TemplateBinding ButtonType}" />
                             <Border Name="PART_MenuSurface" ClipToBounds="False"
+                                    FlowDirection="{TemplateBinding FlowDirection}"
                                     atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
                                     atom:Motion.DurationOverride="{TemplateBinding MenuMotionDuration}">
                                 <atom:FloatButtonItemsControl Name="ItemsControl"

@@ -10,15 +10,19 @@
                                          BorderThickness="{TemplateBinding EffectiveBorderThickness}"
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          CornerRadius="{TemplateBinding CornerRadius}">
-                    <ItemsPresenter Name="PART_ItemsPresenter"
-                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    <Panel>
+                        <atom:OptionButtonGroupChrome Name="PART_GroupChrome"
+                                                      IsHitTestVisible="False" />
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Panel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
         
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="IsMotionEnabled" Value="{atom:OptionButtonGroupTokenResource EnableMotion}" />
-        <Setter Property="IsWaveSpiritEnabled" Value="{atom:OptionButtonGroupTokenResource EnableWaveSpirit}" />
+        <Setter Property="IsInteractionEffectEnabled" Value="{atom:OptionButtonGroupTokenResource EnableInteractionEffect}" />
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <StackPanel Orientation="{CompiledBinding $parent[atom:OptionButtonGroup].Orientation}" />

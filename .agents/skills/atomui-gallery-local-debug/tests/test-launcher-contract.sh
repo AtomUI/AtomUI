@@ -14,7 +14,7 @@ fi
 
 bash -n "$launcher"
 dry_run_output="$($launcher --dry-run --no-build)"
-expected_binary="$repo_root/.artifacts/bin/Debug/net10.0/AtomUIGallery.Desktop"
+expected_binary="$repo_root/.artifacts/bin/Debug/AtomUIGallery.Desktop/net10.0/AtomUIGallery.Desktop"
 
 if [[ "$dry_run_output" != *"REPO_ROOT=$repo_root"* ||
       "$dry_run_output" != *"BINARY=$expected_binary"* ]]
@@ -29,6 +29,13 @@ if [[ "$dry_run_output" == *"/Applications/AtomUIGallery.app"* ||
 then
     printf 'FAIL: dry run resolved an installed or mounted application\n%s\n' \
         "$dry_run_output" >&2
+    exit 1
+fi
+
+release_output="$($launcher --dry-run --no-build --configuration Release)"
+if [[ "$release_output" != *"BINARY=$repo_root/.artifacts/bin/Release/AtomUIGallery.Desktop/net10.0/AtomUIGallery.Desktop"* ]]
+then
+    printf 'FAIL: release dry run did not resolve the scoped output\n%s\n' "$release_output" >&2
     exit 1
 fi
 

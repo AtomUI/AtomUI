@@ -21,6 +21,7 @@
                     <DockPanel LastChildFill="True">
                         <atom:IconTemplatePresenter
                             Name="SelectedIndicator"
+                            VerticalAlignment="Center"
                             IconTemplate="{TemplateBinding SelectedIndicator}"
                             IsVisible="{TemplateBinding IsSelectedIndicatorVisible}"
                             DockPanel.Dock="Right" />
@@ -114,8 +115,8 @@
         <Setter Property="Transitions">
             <atom:TokenTransitions>
                 <Transitions>
-                    <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
-                    <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
+                    <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
                 </Transitions>
             </atom:TokenTransitions>
         </Setter>

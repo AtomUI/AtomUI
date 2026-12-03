@@ -10,6 +10,10 @@ using Avalonia.Controls;
 
 namespace AtomUI.Theme;
 
+// Part of ThemeManager: the loading of control packages. It brackets the loading with BeginPackageLoading, which
+// requires an initialized, idle manager, and EndPackageLoading, and it builds the PackageUpdate for the packages of
+// a ThemeManagerBuilder. While such an update is being read, the current snapshot, theme, catalog and semantic
+// parts are taken from it instead of the committed state. The type summary is on the main declaration.
 internal partial class ThemeManager
 {
     private bool _loadingPackages;
@@ -50,14 +54,13 @@ internal partial class ThemeManager
             GeneratedThemeSchema.GetGlobalTokens(), manualControls, Array.Empty<DesignLanguageDescriptor>());
         var newSemantics = manual.SelectMany(package => package.SemanticControls).ToArray();
         var newAssets = manual.SelectMany(package => package.ThemeAssets).ToArray();
-        var oldIndex = _startupPackageIndex ?? StartupPackageIndex.Create([], null, _startupRegistry,
-            SemanticParts.Controls, _controlThemeAssetDescriptors);
-        var index = oldIndex.Append(builder.PackageDeclarations, manualRegistry, newSemantics, newAssets);
+        var index = _startupPackageIndex!.Append(builder.PackageDeclarations, manualRegistry, newSemantics, newAssets);
         // Committed rules stay; the appended ones are accepted only where they cannot change committed values.
         var rules = builder.TokenRules.Count == 0
             ? _startupRegistry.ControlTokenRules
             : _startupRegistry.ControlTokenRules.Concat(builder.TokenRules.Where(rule => !_startupRegistry.ControlTokenRules.Contains(rule))).ToArray();
         var registry = new ThemeSchemaRegistry(GeneratedThemeSchema.GetGlobalTokens(), index, languages, rules);
+        registry.SetControlBehaviors(builder.ControlBehaviors, _startupRegistry);
         if (builder.TokenRules.Count != 0)
         {
             registry.ValidateAppendedTokenRules(_startupRegistry);
@@ -76,6 +79,24 @@ internal partial class ThemeManager
                 }
             }
         }
+        var resources = _staticResourceProvider!.CurrentTable.Resources.ToList();
+        var resourceIds = resources.OfType<DeferredControlThemeResourceProvider>().Select(resource => resource.AssetId)
+            .Concat(index.Assets.Select(asset => asset.Data.Id)).ToHashSet(StringComparer.Ordinal);
+        foreach (var package in manual)
+        {
+            resources.AddRange(package.ControlThemesProvider.ControlThemes);
+            foreach (var resource in package.Resources)
+            {
+                if (!resourceIds.Add(resource.AssetId))
+                {
+                    throw new ThemeResourceRegisterException($"Theme resource '{resource.AssetId}' is already registered.");
+                }
+                resources.Add(new DeferredControlThemeResourceProvider(resource.AssetId, resource.Factory, resource.ResourceKeys, package.Id,
+                    package.ThemeAssets.FirstOrDefault(asset => asset.AssetId == resource.AssetId)?.ExportedThemes));
+            }
+        }
+        var table = new StaticThemeResourceProvider.ResourceTable(resources.ToArray());
+        var resourceIndex = StartupResourceProvider.PrepareIndex(index, table, registry.Languages);
         var catalog = CompiledThemeCatalog.AppendRegistry(_startupRegistry!, registry, _themeDefinitionResolvers);
         var definition = catalog.Get(_lastCommittedRequest!.ThemeId);
         var defaults = ThemeCompiler.CreateDefinitionDefaults(definition.Definition, registry);
@@ -104,27 +125,9 @@ internal partial class ThemeManager
             parents.Add(node.Stamp.RegistrationId, child);
             scopes.Add((node.Context, child));
         }
-        var resources = _staticResourceProvider!.CurrentTable.Resources.ToList();
-        var resourceIds = resources.OfType<DeferredControlThemeResourceProvider>().Select(resource => resource.AssetId)
-            .Concat(index.Assets.Select(asset => asset.Data.Id)).ToHashSet(StringComparer.Ordinal);
-        foreach (var package in manual)
-        {
-            resources.AddRange(package.ControlThemesProvider.ControlThemes);
-            foreach (var resource in package.Resources)
-            {
-                if (!resourceIds.Add(resource.AssetId))
-                {
-                    throw new ThemeResourceRegisterException($"Theme resource '{resource.AssetId}' is already registered.");
-                }
-                resources.Add(new DeferredControlThemeResourceProvider(resource.AssetId, resource.Factory, resource.ResourceKeys, package.Id,
-                    package.ThemeAssets.FirstOrDefault(asset => asset.AssetId == resource.AssetId)?.ExportedThemes
-                        .Select(export => export.ResourceKey).ToArray()));
-            }
-        }
-        var table = new StaticThemeResourceProvider.ResourceTable(resources.ToArray());
         var ids = _enabledPackageIds.Concat(builder.PackageDeclarations.Select(package => package.Definition.Id))
             .Concat(manual.Select(package => package.Id)).ToHashSet(StringComparer.Ordinal);
-        return new PackageUpdate(this, index, registry, semantics, catalog, snapshot, capture, scopes, table, ids);
+        return new PackageUpdate(this, resourceIndex, registry, semantics, catalog, snapshot, capture, scopes, table, ids);
     }
 
     private ThemeSnapshot CompilePackageSnapshot(CompiledThemeDefinition definition, ThemeSchemaRegistry registry,
@@ -179,7 +182,7 @@ internal partial class ThemeManager
             }
         }
 
-        internal PackageUpdate(ThemeManager manager, StartupPackageIndex index, ThemeSchemaRegistry registry,
+        internal PackageUpdate(ThemeManager manager, StartupResourceProvider.ResourceIndex resourceIndex, ThemeSchemaRegistry registry,
             SemanticPartRegistry semantics, CompiledThemeCatalog catalog, ThemeSnapshot snapshot,
             ThemeScopeCapture capture, IReadOnlyList<(ThemeContext Context, ThemeSnapshot Snapshot)> scopes,
             StaticThemeResourceProvider.ResourceTable table, HashSet<string> ids)
@@ -191,7 +194,7 @@ internal partial class ThemeManager
                 scopes.Select(scope => (scope.Context, scope.Context.Snapshot)).ToArray(),
                 manager._staticResourceProvider!.CurrentTable, manager._enabledPackageIds);
             var input = new ThemeCompileInput(snapshot.Definition, snapshot.DefinitionRevision, snapshot.EffectiveConfig, registry);
-            _candidate = new PackageState(index, registry, semantics, catalog, snapshot, ThemeSnapshotCacheKey.Create(input),
+            _candidate = new PackageState(resourceIndex.Index, registry, semantics, catalog, snapshot, ThemeSnapshotCacheKey.Create(input),
                 CreateScopeState(snapshot, manager.CurrentTheme!.TransitionId), scopes, table, ids);
             _previousContexts = _previous.Scopes.ToDictionary(scope => scope.Context, scope => scope.Snapshot);
             _candidateContexts = scopes.ToDictionary(scope => scope.Context, scope => scope.Snapshot);
@@ -199,7 +202,7 @@ internal partial class ThemeManager
             _candidateContexts.Add(manager.RootContext, snapshot);
             _existingResources = new HashSet<IResourceProvider>(_previous.Table.Resources, ReferenceEqualityComparer.Instance);
             _previousResources = manager._startupResourceProvider!.CurrentIndex;
-            _candidateResources = StartupResourceProvider.PrepareIndex(index);
+            _candidateResources = resourceIndex;
             _existingAssets = _previousResources.Index.Assets.ToHashSet();
         }
 
@@ -213,7 +216,7 @@ internal partial class ThemeManager
             Volatile.Write(ref _manager._packageReadUpdate, this);
             _manager._startupResourceProvider!.StageIndex(_candidateResources);
             _manager._staticResourceProvider!.StageTable(_candidate.Table);
-            _manager._staticResourceProvider.PrepareTable(_candidate.Table.Resources);
+            _manager._staticResourceProvider.AttachResources(_candidate.Table);
         }
 
         internal void Commit() => Apply(_candidate);
@@ -265,6 +268,7 @@ internal partial class ThemeManager
 
         internal void Publish()
         {
+            _manager.SyncManagedScopedThemeStyles();
             // Root token provider publishes exactly one resources event. Observer failures are
             // diagnostics after commit and cannot turn a successful append into a failed operation.
             _manager.RootContext.Publish();

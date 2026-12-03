@@ -68,11 +68,12 @@ Switch `ComponentToken` 的 `trackHeight` / `trackMinWidth` / `trackPadding` / `
 - `SwitchColor`
 - `TrackBg`
 - `TrackHoverBg`
+- `TrackCheckedBg`
 - `TrackCheckedHoverBg`
 - `SwitchDisabledOpacity`
 - `OffStateLoadIndicatorColor`
 
-`SwitchColor` 用于 checked 轨道和 checked 状态 loading 指示。`TrackBg` 与 `TrackHoverBg` 分别用于关闭及关闭时悬停的轨道，`TrackCheckedHoverBg` 用于开启时悬停的轨道。`SwitchDisabledOpacity` 用于 disabled 和 loading 状态整体透明度。`OffStateLoadIndicatorColor` 用于 unchecked loading 指示。
+`SwitchColor` 用于开启时的加载指示，也是 `TrackCheckedBg` 的默认来源。`TrackCheckedBg` 和 `TrackCheckedHoverBg` 分别用于开启和开启时悬停的轨道。`TrackBg` 与 `TrackHoverBg` 分别用于关闭和关闭时悬停的轨道。`SwitchDisabledOpacity` 用于禁用和加载状态的整体透明度。`OffStateLoadIndicatorColor` 用于关闭时的加载指示。
 
 Shadcn 的关闭轨道从次级文字色派生。浅色使用较深的关闭轨道衬托白色把手，悬停时再加深。深色将次级文字色与容器底色混合，悬停时略提亮。中性深色的开启轨道使用较柔和的亮度，轨道内容使用亮色前景。
 

@@ -54,10 +54,6 @@
     <Project Path="tests/fixtures/DesignLanguageParity/Sample.Controls.Themes.AntDesign/Sample.Controls.Themes.AntDesign.csproj" />
     <Project Path="tests/fixtures/DesignLanguageParity/Sample.Controls.Themes.Sample/Sample.Controls.Themes.Sample.csproj" />
   </Folder>
-  <Folder Name="/Fonts/">
-    <Project Path="src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj" />
-    <Project Path="src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj" />
-  </Folder>
   <Folder Name="/Icons/">
     <Project Path="src/AtomUI.Icons.AntDesign/AtomUI.Icons.AntDesign.csproj" />
     <Project Path="src/AtomUI.Icons.AntDesign.Generator/AtomUI.Icons.AntDesign.Generator.csproj" />

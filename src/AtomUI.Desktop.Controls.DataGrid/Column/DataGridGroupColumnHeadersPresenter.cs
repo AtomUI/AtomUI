@@ -8,6 +8,10 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
+/// <summary>
+/// The panel that lays out the header row of a <see cref="DataGrid" /> with grouped columns: the header of
+/// each group above the header cells of the columns and groups it contains.
+/// </summary>
 public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
 {
     private EventHandler<ChildIndexChangedEventArgs>? _childIndexChanged;
@@ -134,6 +138,10 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         return -1;
     }
 
+    /// <summary>
+    /// Calls the base implementation, then invalidates the cached child indexes so that the headers are
+    /// reported again through <see cref="IChildIndexProvider" />.
+    /// </summary>
     protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         base.ChildrenChanged(sender, e);
@@ -148,6 +156,17 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
 
     private double _columnHeight;
 
+    /// <summary>
+    /// Measures the group headers and the header cells of the displayed columns. When the data source is
+    /// empty, the star columns are resolved against the available width first.
+    /// </summary>
+    /// <param name="availableSize">
+    /// The size that the parent can give to this panel.
+    /// </param>
+    /// <returns>
+    /// The width of the visible columns and the total height of the headers, or <see langword="default" />
+    /// when the column headers are hidden.
+    /// </returns>
     protected override Size MeasureOverride(Size availableSize)
     {
         if (OwningGrid == null)
@@ -295,7 +314,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         columns.EnsureVisibleEdgedColumnsWidth();
         
         double totalHeight = 0.0;
-        // 递归求高度
+        // Compute the height recursively for the column groups.
         var columnGroups = OwningGrid.ColumnGroups;
         for (var i = 0; i < columnGroups.Count; i++)
         {
@@ -310,6 +329,15 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
     private Size MeasureGroupRecursive(IDataGridColumnGroupItem item, out double totalHeight)
     {
         totalHeight = 0.0;
+        if (item is DataGridColumn leaf && item is IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header })
+        {
+            header.SetCurrentValue(IsVisibleProperty, leaf.IsVisible);
+            if (!leaf.IsVisible)
+            {
+                return default;
+            }
+        }
+
         var height = 0.0;
         var width = double.NaN;
         if (item is IDataGridColumnGroupItemInternal groupItem)
@@ -369,7 +397,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         DataGridColumnHeader columnHeader = dataGridColumn.HeaderCell;
         Debug.Assert(columnHeader.OwningColumn == dataGridColumn);
             
-        if (dataGridColumn.IsLeftFrozen)
+        if (dataGridColumn.IsLeftFrozenInLayout)
         {
             headerViewItem.Arrange(new Rect(_frozenLeftEdge, rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
             headerViewItem.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
@@ -379,17 +407,13 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             }
             _frozenLeftEdge += dataGridColumn.ActualWidth;
             headerViewItem.IsFrozen             =  true;
-            headerViewItem.IsShowRightFrozenShadow   =  dataGridColumn == OwningGrid.ColumnsInternal.LastVisibleLeftFrozenColumn && OwningGrid.IsLeftFrozenShadowVisible;
-            SetupParentShadowInfo(dataGridColumn, headerViewItem.IsShowRightFrozenShadow, true);
         }
-        else if (dataGridColumn.IsRightFrozen)
+        else if (dataGridColumn.IsRightFrozenInLayout)
         {
             var columnFrozenRightEdge = _frozenRightEdge - RightFrozenWidth(dataGridColumn);
             headerViewItem.Arrange(new Rect(columnFrozenRightEdge,  rect.Y, dataGridColumn.LayoutRoundedWidth, rect.Height));
             headerViewItem.ClearClipGeometry(); // The layout system could have clipped this because it's not aware of our render transform
             headerViewItem.IsFrozen             =  true;
-            headerViewItem.IsShowLeftFrozenShadow   =  dataGridColumn == OwningGrid.ColumnsInternal.FirstVisibleRightFrozenColumn && OwningGrid.IsRightFrozenShadowVisible;
-            SetupParentShadowInfo(dataGridColumn, headerViewItem.IsShowLeftFrozenShadow, false);
         }
         else
         {
@@ -406,7 +430,8 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         return headerViewItem.Bounds.Size;
     }
 
-    // 该右冻结列左边缘到右边界的距离：按显示顺序累加它及其后所有可见右冻结列的宽度
+    // The distance from the left edge of this right-frozen column to the right boundary: the width of this
+    // column plus the widths of every visible right-frozen column that follows it in display order.
     private double RightFrozenWidth(DataGridColumn dataGridColumn)
     {
         var width = 0.0;
@@ -418,7 +443,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
                  displayIndex++)
             {
                 var column = columns.GetDisplayedColumnAtDisplayIndex(displayIndex);
-                if (column.IsVisible && column.IsRightFrozen)
+                if (column.IsVisible && column.IsRightFrozenInLayout)
                 {
                     width += column.ActualWidth;
                 }
@@ -427,37 +452,22 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         return width;
     }
 
-    private void SetupParentShadowInfo(IDataGridColumnGroupItemInternal groupItem, bool isShowShadowInfo, bool isLeftFrozen)
-    {
-        var current = groupItem.GroupParent;
-        while (current != null)
-        {
-            if (current is IDataGridColumnGroupItemInternal groupItemInternal)
-            {
-                var headerViewItem = groupItemInternal.GroupHeaderViewItem;
-                if (headerViewItem != null)
-                {
-                    if (isLeftFrozen)
-                    {
-                        headerViewItem.IsShowRightFrozenShadow = isShowShadowInfo;
-                    }
-                    else
-                    {
-                        headerViewItem.IsShowLeftFrozenShadow = isShowShadowInfo;
-                    }
-                }
-            }
-          
-            current        = current.GroupParent;
-        }
-    }
-    
     private double _leafHeight = 0.0;
     private double _dragIndicatorLeftEdge;
     private double _frozenLeftEdge;
     private double _frozenRightEdge;
     private double _scrollingLeftEdge;
-    
+
+    /// <summary>
+    /// Arranges the group headers and the header cells of the displayed columns in the header row. While
+    /// columns are still being auto-sized, it only completes the auto-sizing and skips the arrangement.
+    /// </summary>
+    /// <param name="finalSize">
+    /// The size that the parent gives to this panel.
+    /// </param>
+    /// <returns>
+    /// The <paramref name="finalSize" /> that was given to this panel.
+    /// </returns>
     protected override Size ArrangeOverride(Size finalSize)
     {
         if (OwningGrid == null)
@@ -543,10 +553,12 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
     
         var offsetX     = 0.0d;
         var remainWidth = finalSize.Width;
-        var columnGroups = OwningGrid.ColumnGroups;
-        for (var i = 0; i < columnGroups.Count; i++)
+        foreach (var item in OwningGrid.ColumnGroups.OrderBy(GetFirstDisplayedColumnIndex))
         {
-            IDataGridColumnGroupItem item = columnGroups[i];
+            if (item is DataGridColumn { IsVisible: false })
+            {
+                continue;
+            }
             if (item is IDataGridColumnGroupItemInternal groupItem)
             {
                 if (groupItem.GroupHeaderViewItem != null)
@@ -611,6 +623,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             lastVisibleColumn.HeaderCell.UpdateSeparatorVisibility(lastVisibleColumn);
         }
     
+        OwningGrid.InvalidateFrozenColumnShadow();
         return finalSize;
     }
 
@@ -624,7 +637,8 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
             {
                 if (hasChildren)
                 {
-                    // 分组表头的位置由子项实际占据的范围决定（子项在下方先行排列）
+                    // A group header is positioned over the range that its children actually occupy; the children are
+                    // arranged first, further down.
                     selfHeight = groupItem.GroupHeaderViewItem.DesiredSize.Height;
                 }
                 else
@@ -641,10 +655,12 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
                 var offsetX     = rect.X;
                 var offsetY     = rect.Y + selfHeight;
                 var remainWidth = rect.Width;
-                var groupChildren = groupItem.GroupChildren;
-                for (var i = 0; i < groupChildren.Count; i++)
+                foreach (var child in groupItem.GroupChildren.OrderBy(GetFirstDisplayedColumnIndex))
                 {
-                    var child = groupChildren[i];
+                    if (child is DataGridColumn { IsVisible: false })
+                    {
+                        continue;
+                    }
                     if (child is IDataGridColumnGroupItemInternal childGroupItem)
                     {
                         if (childGroupItem.GroupHeaderViewItem != null)
@@ -673,8 +689,26 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         }
     }
 
-    // 冻结列的子项会被钉在左/右边缘，分组表头按自身自然位置排列会与子项错位；
-    // 改为横跨子项实际排列后的范围，滚动分组时与原先“自然位置减去横向偏移”的结果一致。
+    // Group membership stays fixed while siblings follow the same display index as the body.
+    private static int GetFirstDisplayedColumnIndex(IDataGridColumnGroupItem item)
+    {
+        if (item is DataGridColumn column)
+        {
+            return column.IsVisible ? column.DisplayIndexWithFiller : int.MaxValue;
+        }
+
+        var first = int.MaxValue;
+        foreach (var child in item.GroupChildren)
+        {
+            first = Math.Min(first, GetFirstDisplayedColumnIndex(child));
+        }
+        return first;
+    }
+
+    // The children of frozen columns are pinned to the left or right edge, so a group header arranged at its
+    // own natural position would be misaligned with them. It spans the range that the children occupy after
+    // they are arranged instead, which gives the same result as the former natural position minus the
+    // horizontal offset while a group is scrolled.
     private void ArrangeGroupHeaderOverChildren(IDataGridColumnGroupItemInternal groupItem,
                                                 DataGridHeaderViewItem groupHeaderViewItem,
                                                 double y,
@@ -708,7 +742,8 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         }
     }
 
-    // 右冻结区的起点：滚动内容在其右侧的部分被右冻结列遮挡
+    // The start of the right-frozen area. The part of the scrolling content to the right of it is covered by
+    // the right-frozen columns.
     private double RightFrozenStart =>
         _frozenRightEdge - (OwningGrid?.ColumnsInternal.GetVisibleRightFrozenEdgedColumnsWidth() ?? 0);
 
@@ -733,10 +768,18 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
     /// <summary>
     /// Clips the DragIndicator and DropLocationIndicator controls according to current ColumnHeaderPresenter constraints.
     /// </summary>
-    /// <param name="control">The DragIndicator or DropLocationIndicator</param>
-    /// <param name="height">The available height</param>
-    /// <param name="frozenColumnsWidth">The width of the frozen column region</param>
-    /// <param name="controlLeftEdge">The left edge of the control to clip</param>
+    /// <param name="control">
+    /// The DragIndicator or DropLocationIndicator
+    /// </param>
+    /// <param name="height">
+    /// The available height
+    /// </param>
+    /// <param name="frozenColumnsWidth">
+    /// The width of the frozen column region
+    /// </param>
+    /// <param name="controlLeftEdge">
+    /// The left edge of the control to clip
+    /// </param>
     private void EnsureColumnReorderingClip(Control control, double height, double frozenColumnsWidth,
                                             double controlLeftEdge)
     {
@@ -758,7 +801,7 @@ public class DataGridGroupColumnHeadersPresenter : Panel, IChildIndexProvider
         {
             // If we're dragging a scrolling column, we want to clip both the DragIndicator and the DropLocationIndicator
             // controls when they go into the left or right frozen column range.
-            if (OwningGrid.LeftFrozenColumnCount > 0)
+            if (OwningGrid.LeftFrozenColumnCountInLayout > 0)
             {
                 leftEdge = frozenColumnsWidth;
             }

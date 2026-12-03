@@ -120,14 +120,20 @@ public class ThemeCatalogReloadTests
                 "Custom",
                 null,
                 ThemeTransitionReason.UserRequest));
+            var previous = manager.CurrentSnapshot.ShouldNotBeNull();
             WriteTheme(directory.Path, "custom.theme.xml", "Custom", "#FA8C16");
 
             var result = await manager.ReloadThemesAsync();
 
             result.Status.ShouldBe(ThemeCatalogReloadStatus.Committed);
             manager.CurrentTheme!.ThemeId.ShouldBe("Custom");
-            manager.CurrentSnapshot!.Global<Color>(nameof(DesignToken.ColorPrimary))
-                   .ShouldBe(Color.Parse("#FA8C16"));
+            var snapshot = manager.CurrentSnapshot.ShouldNotBeNull();
+            snapshot.DefinitionRevision.ShouldNotBe(previous.DefinitionRevision);
+            snapshot.Definition.Base.Tokens
+                    .Single(static token => token.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+                    .Value.ShouldBe(Color.Parse("#FA8C16"));
+            snapshot.Global<Color>(nameof(DesignToken.ColorPrimary))
+                    .ShouldNotBe(previous.Global<Color>(nameof(DesignToken.ColorPrimary)));
         });
     }
 
@@ -146,7 +152,7 @@ public class ThemeCatalogReloadTests
                          .WithAppearance(ThemeAppearance.Dark)
                          .WithDensity(DesignDensity.Compact)
                          .WithToken(nameof(DesignToken.EnableMotion), "false")
-                         .WithToken(nameof(DesignToken.EnableWaveSpirit), "false")
+                         .WithToken(nameof(DesignToken.EnableInteractionEffect), "false")
                          .Build();
             await manager.ApplyThemeAsync(new ThemeRequest(
                 "Custom",
@@ -157,12 +163,12 @@ public class ThemeCatalogReloadTests
             var result = await manager.ReloadThemesAsync();
 
             result.Status.ShouldBe(ThemeCatalogReloadStatus.Committed);
-            // A selected theme that disappeared falls back to its language's default with the same variant (spec 7.9).
+            // A selected theme that disappeared falls back to its language's default with the same variant.
             manager.CurrentTheme!.ThemeId.ShouldBe(ThemeInfo.LanguageDefaultId("AntDesign"));
             manager.CurrentTheme.Variant.Density.ShouldBe(DesignDensity.Compact);
             var snapshot = manager.CurrentSnapshot.ShouldNotBeNull();
             snapshot.Global<bool>(nameof(DesignToken.EnableMotion)).ShouldBeFalse();
-            snapshot.Global<bool>(nameof(DesignToken.EnableWaveSpirit)).ShouldBeFalse();
+            snapshot.Global<bool>(nameof(DesignToken.EnableInteractionEffect)).ShouldBeFalse();
             manager.CurrentTheme.Appearance.ShouldBe(ThemeAppearance.Dark);
         });
     }

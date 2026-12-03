@@ -11,6 +11,11 @@
         <source>Pending...</source>
       </segment>
     </unit>
+    <unit id="Retry">
+      <segment>
+        <source>Retry upload</source>
+      </segment>
+    </unit>
     <unit id="Uploading">
       <segment>
         <source>Uploading...</source>

@@ -1,9 +1,11 @@
 # 设计语言架构
 
 本文描述当前设计语言架构，第 12 节记录[应用注册与启动 API](#应用注册与启动-api)。
-原始方案见[设计语言架构方案](../../../superpowers/specs/2026-11-22-design-language-architecture-design.md)，当前实现与原方案的差异见第 14 节。运行时的发布层（快照、作用域、事务、
+原始方案见[设计语言架构方案](../../../developments/specs/2026-11-22-design-language-architecture-design.md)，当前实现与原方案的差异见第 14 节。运行时的发布层（快照、作用域、事务、
 资源查询）见[主题系统架构](runtime.md)，作者视角的写法见[编写设计语言](../../../guides/theming/writing-design-languages.md)，
 应用视角见[设计语言包指南](../../../guides/theming/design-language-packages.md)。
+
+本文记录取值包与默认模板架构。语言级模板的声明、类型键和 `BasedOn` 解析见[Control 注册契约](../../foundations/control-registration-contracts.md#34-设计语言主题覆盖)。控件属性、两级行为、多设计语言动效与模板覆盖的协同规则见[多设计语言控件设计与实现规范](../../../engineering/development/multi-language-control-contracts.md)。
 
 ## 1. 核心思想
 
@@ -19,8 +21,7 @@
 
 - Ant Design、Shadcn、PrimeNG 以及任何第三方语言是**平级**的，谁也不叠在谁上面；Ant Design 自己也只用公开 API 写成。
 - 控件不认识语言，语言不认识控件，两者只在**取值包**里相遇。OSS 控件、商业产品、第三方控件走同一条路径。
-- 差异只通过 Token 表达，包括行为差异：它们是 Token 上有类型的开关（例如 `AbstractButtonGeometryToken.DisabledByOpacity`），
-  没有无类型的旁路通道。
+- 取值差异由 Token 表达。需要改动控件结构时，对应语言主题包可提供语言级 `ControlTheme`，由有效主题作用域选择。
 - 求值是单遍的；显式值是输入，不是事后补丁。
 - 每个取值都有负责人：缺少推导在启动时报错，不留到运行时，也没有跨语言的隐式回退。
 
@@ -149,9 +150,10 @@ public abstract class DesignLanguage<TLanguageToken> : DesignLanguage
 2. 派生语言类本身是 `DesignLanguage<SampleToken>`，三个方法委托给基语言的一个实例再改写差异；`TokenEvaluationContext` 的构造函数是公开的，
    把同一个语言 Token 对象当作基语言的 Token 传入。
 
-控件取值规则的查找沿语言 Token 类型的继承链进行（第 8 节），所以派生语言只为改动的控件写推导，其余落到基语言的推导上。基语言的取值包
-仍要登记，但不必启用基语言本身：派生语言的入口用 `new DesignLanguageBuilder<AntDesignLanguage>(language.Root)` 调用基语言取值包的
-`Add…()`。派生语言有自己的 `Id`，在目录里有自己的隐式条目。三种第一方语言之间不建立派生关系。
+控件取值规则沿语言 Token 类型的继承链查找（第 8 节），隐式控件主题也沿这条链查找已登记的模板。
+派生语言通过 `new DesignLanguageBuilder<AntDesignLanguage>(language.Root)` 调用基语言主题包的 `Add…()`。
+登记基语言主题包即可获得其取值与可继承模板，基语言自身是否启用由应用决定。派生语言保有独立的语言 ID 与隐式主题目录条目。
+三种第一方语言之间无派生关系。[主题归属与冲突规则](../../foundations/control-registration-contracts.md#34-设计语言主题覆盖)
 
 完整可运行的样例是 `tests/fixtures/DesignLanguageParity/`：`Sample.DesignLanguage`（派生自 Ant Design 的品牌语言）、`Sample.Controls`
 （只有声明的样例控件包）、`Sample.Controls.Themes.AntDesign` 与 `Sample.Controls.Themes.Sample`（两个取值包，后者只覆盖 Badge，Tag 沿
@@ -214,7 +216,7 @@ IControlTokenRule<LanguageDesignToken, RatingToken>         language-independent
 5  final normalization    language-independent core rules (EnableMotion=false zeroes the standard durations;
                           EnableWaveSpirit=false zeroes the wave range and start opacity)
 6  control views          per control, lazily on first query: freeze the control's explicit Map/Alias and
-                          control tokens, run its derivation
+                          control tokens, run its selected value package rule
 7  publish                hand the snapshot to the runtime publish layer
 ```
 
@@ -227,6 +229,9 @@ IControlTokenRule<LanguageDesignToken, RatingToken>         language-independent
 
 冻结按 Token **名称**记录（`AbstractDesignToken.Freeze(string)`，内部是一个按序数比较的名称集合），第 5 步之前清空。Token 对象只在
 求值期间存在，渲染与资源查找读冻结后的值表。
+
+控件绘制颜色由第 6 步选中的取值包直接写入具名 Token。设计语言选择配色算法，取值目标合并显式输入并记录实际读取的全局依赖。
+日期、列表和树通过现有宿主的样式输入传递实际颜色。具体取值见[绘制颜色与宿主输入](control-token-rules.md#绘制颜色与宿主输入)。
 
 **错误模型。** 语言的推导抛出时整次编译失败（`Design language '…' failed in its language|global derivation.`）；控件取值规则抛出或缺少
 推导时，在首次查询该控件时抛出 `ThemeDerivationException`（`… failed to apply the token rule for control '…'.`），不使整次应用失败。
@@ -321,6 +326,8 @@ await themeManager.ApplyAsync(ThemeSelection
    `Controls without a token rule in an enabled design language: '<control>' under '<language>' (install and enable '<assembly>.Themes.<language>')`。
 2. **Token Schema 摘要**：控件包生成 `[assembly: TokenSchemaDigest]`，取值包为它覆盖的每个控件包生成
    `[assembly: CoversTokenSchema(assemblyName, digest)]`；两者不一致（应用升级了控件包而取值包是旧的）即失败，消息写出两个包名与两个摘要。
+   生成的取值登记携带构建时读到的摘要，提交时通过实际加载的 Token 类型读取控件包的摘要。缺少其中任一生成入口时，
+   仍从程序集声明读取两侧摘要，以支持既有包和手写登记。
 3. **初始选择**：语言已启用，风格、明暗、密度在语言声明的范围内（选择解析的规则 1）。
 4. **描述符自洽**：语言 Token 只用 `Seed` / `Language` 阶段且不与全局 Token 同名、可调种子是种子、推导不重复；默认风格不在
    声明的风格里时，`DesignLanguageDescriptor` 构造即失败。
@@ -387,8 +394,8 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 | 新增主题来源 | 自定义 `IThemeDefinitionResolver` | 不需要 |
 | 运行时加载带控件的插件 | 插件带控件包与取值包，经 `LoadPackages` 追加 | 不需要 |
 
-有意保留的边界：模板只有一套，语言不能自带模板（结构差异由控件增加能力并以行为开关控制）；全局词汇是 Ant Design 形状的，其他语言的概念
-靠语言 Token 承载；取值代码随语言数增长，不提供跨语言的隐式回退。
+控件包提供默认模板，语言主题包可覆盖有结构差异的控件。Shadcn 提供 `Button`、`SubmitButton` 和 `ResetButton` 的语言模板。
+全局词汇保持 Ant Design 形状，其他语言的概念由语言 Token 承载。独立设计语言仍各自提供控件取值规则。
 
 ## 14. 与方案的差异
 
@@ -407,7 +414,7 @@ Token 与全局 Token。Ant Design 语言声明 `Desktop` 与 `Mobile`；主仓�
 
 ## 相关文档
 
-- [设计语言架构方案](../../../superpowers/specs/2026-11-22-design-language-architecture-design.md)：完整设计依据与待定点。
+- [设计语言架构方案](../../../developments/specs/2026-11-22-design-language-architecture-design.md)：完整设计依据与待定点。
 - [主题系统架构](runtime.md)：配置合并、编译器、快照、缓存、作用域、事务与资源发布。
 - [编写设计语言](../../../guides/theming/writing-design-languages.md)：语言包与取值包的写法、构建期诊断与契约测试。
 - [设计语言包指南](../../../guides/theming/design-language-packages.md)：应用引用哪些包、如何选择语言与具名主题。

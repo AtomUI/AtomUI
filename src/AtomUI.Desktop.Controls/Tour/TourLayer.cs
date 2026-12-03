@@ -55,6 +55,8 @@ internal class TourLayer : Control, IMotionAwareControl
     }
     #endregion
 
+    protected override bool BypassFlowDirectionPolicies => true;
+
     static TourLayer()
     {
         AffectsRender<TourLayer>(BackgroundProperty, TargetRegionProperty, TargetRegionCornerRadiusProperty);

@@ -21,13 +21,17 @@ internal sealed class ThemeAssetSemanticThemeInfo
         ThemeAssetTargetTypeReference? basedOn,
         IReadOnlyList<ThemeAssetSemanticTemplateInfo> templates,
         bool overridesBaseTemplate,
-        string? xmlClass)
+        string? xmlClass,
+        string? exportKey = null,
+        string? language = null)
     {
         TargetType = targetType;
         BasedOn = basedOn;
         Templates = templates;
         OverridesBaseTemplate = overridesBaseTemplate;
         XmlClass = xmlClass;
+        ExportKey = exportKey;
+        Language = language;
     }
 
     internal ThemeAssetTargetTypeReference TargetType { get; }
@@ -35,6 +39,8 @@ internal sealed class ThemeAssetSemanticThemeInfo
     internal IReadOnlyList<ThemeAssetSemanticTemplateInfo> Templates { get; }
     internal bool OverridesBaseTemplate { get; }
     internal string? XmlClass { get; }
+    internal string? ExportKey { get; }
+    internal string? Language { get; }
 }
 
 internal sealed class ThemeAssetSemanticMarkerInfo

@@ -1,5 +1,7 @@
+using System.Runtime.CompilerServices;
 using AtomUI.Theme.Schema;
 using Avalonia;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Data.Core;
@@ -8,30 +10,36 @@ using Avalonia.Data.Core.Plugins;
 namespace AtomUI.Theme.Resources;
 
 /// <summary>
-/// Per-target binding source behind <see cref="TokenTransitions"/>.
+/// Per-target binding source behind <see cref="TokenTransitions" />.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Like <see cref="OwnerTokenBinding"/>, the markup returns a public <see cref="CompiledBinding"/> rooted at the target
-/// (<c>$self</c>) whose single path element is this accessor, so Avalonia creates one accessor per target. A Setter
-/// instances the binding per styled control, which is what makes per-control durations possible although the
+/// Like <see cref="OwnerTokenBinding" />, the markup returns a public <see cref="CompiledBinding" /> rooted at the
+/// target (<c>$self</c>) whose single path element is this accessor, so Avalonia creates one accessor per target. A
+/// Setter instances the binding per styled control, which is what makes per-control durations possible although the
 /// transitions themselves are not in the visual tree and have no resource host.
 /// </para>
 /// <para>
 /// The accessor resolves every declared duration Token on the target: the owner's unbound Effective Global key when the
-/// inherited <see cref="ThemeScope.TokenOwnerProperty"/> names a registered control, the plain
-/// <see cref="SharedTokenKind"/> otherwise. It refreshes on <see cref="StyledElement.ResourcesChanged"/> (theme publish,
-/// local scope changes, attach), <see cref="StyledElement.ActualThemeVariantChanged"/> and owner changes (observed
-/// through <see cref="TokenOwnerListeners"/>), and publishes the factory's <see cref="Avalonia.Animation.Transitions"/>
-/// for the resolved durations. A <c>ResourcesChanged</c> raised by a theme publish whose
-/// <see cref="ThemePublishDelta"/> shows none of the declared durations changed for this owner resolves nothing. When a
+/// inherited <see cref="ThemeScope.TokenOwnerProperty" /> names a registered control, the plain <see
+/// cref="SharedTokenKind" /> otherwise. It refreshes on <see cref="StyledElement.ResourcesChanged" /> (theme publish,
+/// local scope changes, attach), <see cref="StyledElement.ActualThemeVariantChanged" /> and owner changes (observed
+/// through <see cref="TokenOwnerListeners" />), and publishes the factory's <see cref="Avalonia.Animation.Transitions"
+/// /> for the resolved durations. A <c>ResourcesChanged</c> raised by a theme publish whose <see
+/// cref="ThemePublishDelta" /> shows none of the declared durations changed for this owner resolves nothing. When a
 /// declared Token does not resolve (the target is not attached yet) no transitions are published. A refresh that
 /// resolves the published durations again does not allocate and does not republish.
 /// </para>
 /// </remarks>
 internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwnerListener
 {
-    private const int StackDurationCapacity = 8;
+    private const int InlineCapacity = 8;
+
+    [InlineArray(InlineCapacity)]
+    private struct ResolvedValues
+    {
+        private TokenTransitionsFactory.TokenValue _first;
+    }
 
     private static readonly ClrPropertyInfo s_tokenTransitionsProperty = new(
         "TokenTransitions",
@@ -58,7 +66,9 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
 
     public object? Value => _value;
 
-    /// <summary>How often the accessor resolved its durations; contract tests pin the publish early-exit with it.</summary>
+    /// <summary>
+    /// How often the accessor resolved its durations; contract tests pin the publish early-exit with it.
+    /// </summary>
     internal int ResolveCount { get; private set; }
 
     internal static BindingBase Create(TokenTransitionsFactory factory, BindingPriority priority)
@@ -128,7 +138,9 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
         }
     }
 
-    /// <summary>Re-resolves the durations and publishes the transitions if they changed.</summary>
+    /// <summary>
+    /// Re-resolves the durations and publishes the transitions if they changed.
+    /// </summary>
     internal void Refresh()
     {
         if (_target is { } target)
@@ -207,31 +219,40 @@ internal sealed class TransitionDurationBinding : IPropertyAccessor, ITokenOwner
     private object Resolve(StyledElement target, ThemeContext? context)
     {
         ResolveCount++;
-        var kinds = _factory.Kinds;
+        var inputs = _factory.Inputs;
         var keys = _ownerKeys is { } ownerKeys && !OwnerTokenBinding.IsKnownUnregistered(context, _owner!.Value)
             ? ownerKeys
             : _factory.GlobalKeys;
-        Span<TimeSpan> durations = kinds.Length <= StackDurationCapacity
-            ? stackalloc TimeSpan[StackDurationCapacity]
-            : new TimeSpan[kinds.Length];
-        durations = durations[..kinds.Length];
+        ResolvedValues storage = default;
+        Span<TokenTransitionsFactory.TokenValue> values = inputs.Length <= InlineCapacity
+            ? storage[..inputs.Length]
+            : new TokenTransitionsFactory.TokenValue[inputs.Length];
 
         var themeVariant = target.ActualThemeVariant;
-        for (var index = 0; index < kinds.Length; index++)
+        for (var index = 0; index < inputs.Length; index++)
         {
             if (!target.TryFindResource(keys[index], themeVariant, out var value))
             {
                 return AvaloniaProperty.UnsetValue;
             }
-            if (value is not TimeSpan duration)
+            var input = inputs[index];
+            if (input.IsEasing && value is Easing or null)
             {
-                throw new InvalidOperationException(
-                    $"Token '{kinds[index]}' declared by TokenTransitions.Duration is not a duration " +
-                    $"(resolved '{value?.GetType().Name ?? "null"}').");
+                values[index] = new(default, (Easing?)value);
             }
-            durations[index] = duration;
+            else if (!input.IsEasing && value is TimeSpan duration)
+            {
+                values[index] = new(duration, null);
+            }
+            else
+            {
+                var channel = input.IsEasing ? "Easing" : "Duration";
+                throw new InvalidOperationException(
+                    $"Token '{input.Kind}' declared by TokenTransitions.{channel} has an incompatible value " +
+                    $"of type '{value?.GetType().Name ?? "null"}'.");
+            }
         }
 
-        return _factory.GetTransitions(durations);
+        return _factory.GetTransitions(values);
     }
 }

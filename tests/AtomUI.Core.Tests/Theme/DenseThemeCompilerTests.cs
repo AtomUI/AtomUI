@@ -1,4 +1,5 @@
 using AtomUI.Generated.AtomUICore;
+using AtomUI.Media;
 using AtomUI.Theme;
 using AtomUI.Theme.Resources;
 using AtomUI.DesignLanguages.AntDesign;
@@ -6,10 +7,12 @@ using AtomUI.Theme.Languages;
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Configuration;
 using AtomUI.Theme.Definitions;
+using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Schema;
 using AtomUI.Theme.DesignTokens;
 using Avalonia;
 using Avalonia.Animation.Easings;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Shouldly;
@@ -77,8 +80,12 @@ public class DenseThemeCompilerTests
         var result = new ThemeCompiler().Compile(input);
 
         result.Success.ShouldBeTrue();
-        GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorPrimary))
-            .ShouldBe(Color.Parse("#ff0000"));
+        var snapshot = result.Snapshot!;
+        snapshot.EffectiveConfig.GlobalTokens.Single(value => value.Descriptor.Name == nameof(DesignToken.ColorPrimary))
+            .Value.ShouldBe(Color.Parse("#ff0000"));
+        var primary = GetGlobal<Color>(snapshot, registry, nameof(DesignToken.ColorPrimary));
+        var foreground = GetGlobal<Color>(snapshot, registry, nameof(DesignToken.ColorTextLightSolid));
+        ColorContrast.Readability(foreground, primary).ShouldBeGreaterThanOrEqualTo(ColorContrast.Text);
         GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorPrimaryHover))
             .ShouldBe(Color.Parse("#010203"));
         GetGlobal<Color>(result.Snapshot!, registry, nameof(DesignToken.ColorTextDisabled))
@@ -98,7 +105,7 @@ public class DenseThemeCompilerTests
                 Token(registry, nameof(DesignToken.MotionDurationMid), "00:00:02"),
                 Token(registry, nameof(DesignToken.MotionDurationSlow), "00:00:03"),
                 Token(registry, nameof(DesignToken.MotionDurationVerySlow), "00:00:04"),
-                Token(registry, nameof(DesignToken.EnableWaveSpirit), "False"),
+                Token(registry, nameof(DesignToken.EnableInteractionEffect), "False"),
                 Token(registry, nameof(DesignToken.WaveAnimationRange), "24"),
                 Token(registry, nameof(DesignToken.WaveStartOpacity), "0.8")
             ]);
@@ -112,7 +119,7 @@ public class DenseThemeCompilerTests
         GetGlobal<TimeSpan>(snapshot, registry, nameof(DesignToken.MotionDurationMid)).ShouldBe(TimeSpan.Zero);
         GetGlobal<TimeSpan>(snapshot, registry, nameof(DesignToken.MotionDurationSlow)).ShouldBe(TimeSpan.Zero);
         GetGlobal<TimeSpan>(snapshot, registry, nameof(DesignToken.MotionDurationVerySlow)).ShouldBe(TimeSpan.Zero);
-        GetGlobal<bool>(snapshot, registry, nameof(DesignToken.EnableWaveSpirit)).ShouldBeFalse();
+        GetGlobal<bool>(snapshot, registry, nameof(DesignToken.EnableInteractionEffect)).ShouldBeFalse();
         GetGlobal<double>(snapshot, registry, nameof(DesignToken.WaveAnimationRange)).ShouldBe(0);
         GetGlobal<double>(snapshot, registry, nameof(DesignToken.WaveStartOpacity)).ShouldBe(0);
     }
@@ -183,7 +190,8 @@ public class DenseThemeCompilerTests
 
         result.Success.ShouldBeTrue();
         resourceProjections.ShouldBe(1);
-        // Controls 为按槽位惰性容器（不实现枚举），单槽位语义用 Count + 索引表达。
+        // Controls is a lazy per-slot container that is not enumerable, so single-slot semantics are expressed
+        // with Count and the indexer.
         var controls = result.Snapshot!.Controls;
         controls.Count.ShouldBe(1);
         var controlSnapshot = controls[0];
@@ -293,9 +301,9 @@ public class DenseThemeCompilerTests
         child.Controls[button.Slot].ShouldNotBeSameAs(parent.Controls[button.Slot]);
         child.Controls[input.Slot].ShouldBeSameAs(parent.Controls[input.Slot]);
 
-        // 惰性契约（runtime.md §7 控件槽位编译契约）：评估发生在首访而非编译期。
-        // 首访后 button 被父子两次独立求值（2），input 复用父对象只求值一次（1）——
-        // "changeSet 只重算变更控件"的不变量保持不变。
+        // Lazy contract: evaluation happens on first access, not at compile time. After that first access button
+        // is evaluated twice, once by the parent and once by the child (2), while input reuses the parent's object
+        // and is evaluated once (1). The invariant that a change set only re-evaluates changed controls holds.
         buttonEvaluations.ShouldBe(2);
         inputEvaluations.ShouldBe(1);
     }
@@ -338,23 +346,32 @@ public class DenseThemeCompilerTests
     public void A_Child_Unit_Reuses_The_Controls_Whose_Read_Set_Misses_The_Changed_Alias_Token()
     {
         var heading = ReadControl<ListId>(static global => global.ColorTextHeading.A);
-        var height = ReadControl<TagId>(static global => global.ControlHeight);
-        var registry = CreateRegistry([heading, height]);
+        var curve = ReadControl<TagId>(static global => ((SplineEasing)global.MotionEaseOut).Y1);
+        var registry = CreateRegistry([heading, curve]);
         registry.TryGetControl(heading.Identity, out heading).ShouldBeTrue();
-        registry.TryGetControl(height.Identity, out height).ShouldBeTrue();
+        registry.TryGetControl(curve.Identity, out curve).ShouldBeTrue();
         var parent = new ThemeCompiler().Compile(CreateInput(registry)).Snapshot!;
         var parentHeading = parent.Controls[heading.Slot];
-        var parentHeight = parent.Controls[height.Slot];
+        var parentCurve = parent.Controls[curve.Slot];
 
-        // Spec 12.5: a local scope that overrides one Alias token re-derives only the controls that read it.
+        // A local scope that overrides one Alias token re-derives only the controls that read it.
         var child = new ThemeCompiler().Compile(CreateInput(
             registry,
             globalTokens: [Token(registry, nameof(DesignToken.ColorTextHeading), "#80112233")],
             reusableParent: parent)).Snapshot!;
 
-        child.Controls[height.Slot].ShouldBeSameAs(parentHeight);
+        child.Controls[curve.Slot].ShouldBeSameAs(parentCurve);
         child.Controls[heading.Slot].ShouldNotBeSameAs(parentHeading);
         child.Controls[heading.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0x80);
+
+        var changedCurve = new ThemeCompiler().Compile(CreateInput(
+            registry,
+            globalTokens: [Token(registry, nameof(DesignToken.MotionEaseOut), "Spline(0.215,0.9,0.355,1)")],
+            reusableParent: parent)).Snapshot!;
+
+        changedCurve.Controls[heading.Slot].ShouldBeSameAs(parentHeading);
+        changedCurve.Controls[curve.Slot].ShouldNotBeSameAs(parentCurve);
+        changedCurve.Controls[curve.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0.9);
     }
 
     [Fact]
@@ -373,6 +390,35 @@ public class DenseThemeCompilerTests
 
         child.Controls[height.Slot].ShouldNotBeSameAs(parentHeight);
         child.Controls[height.Slot].ControlTokenValues.Get<double>(0).ShouldBe(32);
+    }
+
+    /// <summary>
+    /// Checks that a same-color override invalidates the dependent control and preserves unrelated cached values.
+    /// </summary>
+    [Fact]
+    public void An_Explicit_Color_Override_Invalidates_The_Owner_Even_When_Its_Color_Is_Identical()
+    {
+        var owner = ReadControl<ListId>(static global =>
+            global.ColorSource(nameof(global.ColorTextHeading), global.ColorTextHeading).IsFixed ? 1d : 0d);
+        var unrelated = ReadControl<TagId>(static global => global.ControlHeight);
+        var registry = CreateRegistry([owner, unrelated]);
+        registry.TryGetControl(owner.Identity, out owner).ShouldBeTrue();
+        registry.TryGetControl(unrelated.Identity, out unrelated).ShouldBeTrue();
+        var compiler = new ThemeCompiler();
+        var parent = compiler.Compile(CreateInput(registry)).Snapshot!;
+        var descriptor = registry.GlobalTokens.Single(token => token.Name == nameof(DesignToken.ColorTextHeading));
+        var original = parent.GlobalTokenValues.Get<Color>(descriptor.Slot);
+
+        parent.Controls[owner.Slot].ControlTokenValues.Get<double>(0).ShouldBe(0);
+        var parentUnrelated = parent.Controls[unrelated.Slot];
+
+        var scope = compiler.Compile(CreateInput(registry,
+            globalTokens: [Token(registry, descriptor.Name, original.ToString())],
+            reusableParent: parent)).Snapshot!;
+
+        scope.GlobalTokenValues.Get<Color>(descriptor.Slot).ShouldBe(original);
+        scope.Controls[owner.Slot].ControlTokenValues.Get<double>(0).ShouldBe(1);
+        scope.Controls[unrelated.Slot].ShouldBeSameAs(parentUnrelated);
     }
 
     [Fact]
@@ -463,6 +509,7 @@ public class DenseThemeCompilerTests
         var parent = compiler.Compile(CreateInput(registry, controls: [buttonConfig])).Snapshot!;
         var parentDelta = parent.Controls[control.Slot].EffectiveGlobalResourceDelta;
         parentDelta.ShouldContainKey(borderKey);
+        parentDelta.ContainsKey(registry.GetSharedResourceKey(SharedTokenKind.MotionEaseOut)).ShouldBeFalse();
 
         var changed = compiler.Compile(CreateInput(
             registry,
@@ -735,7 +782,9 @@ public class DenseThemeCompilerTests
     public sealed class ListId : IDenseId { public static string Id => "Select"; }
     public sealed class TagId : IDenseId { public static string Id => "Dialog"; }
 
-    /// <summary>A test control token whose single value is read from the global view by a test-supplied function.</summary>
+    /// <summary>
+    /// A test control token whose single value is read from the global view by a test-supplied function.
+    /// </summary>
     public sealed class DenseReadToken<TId>(Func<DesignToken, double> read) : DenseToken, IControlToken where TId : IDenseId
     {
         public static ControlTokenIdentity ControlIdentity { get; } = new("AtomUI", TId.Id);
@@ -753,9 +802,13 @@ public class DenseThemeCompilerTests
         }
 
         internal override void Evaluate(DesignToken global, in DesignVariant variant) => Height = read(global);
+
+
     }
 
-    /// <summary>A test control token whose view is computed by the token itself (it carries the injected test inputs).</summary>
+    /// <summary>
+    /// A test control token whose view is computed by the token itself (it carries the injected test inputs).
+    /// </summary>
     public abstract class DenseToken : AbstractControlDesignToken
     {
         internal abstract void Evaluate(DesignToken global, in DesignVariant variant);

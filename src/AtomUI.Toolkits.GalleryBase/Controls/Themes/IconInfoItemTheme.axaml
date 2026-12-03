@@ -16,6 +16,7 @@
                             Padding="{TemplateBinding Padding}">
                         <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                             <atom:IconPresenter
+                                FlowDirection="LeftToRight"
                                 HorizontalAlignment="Center"
                                 Icon="{TemplateBinding Icon}"/>
                             <!-- layout: Keep the icon preview and its name separated by the reference tile gutter. -->
@@ -84,7 +85,7 @@
                 <atom:TokenTransitions>
                     <Transitions>
                         <atom:SolidColorBrushTransition Property="Background"
-                                                        atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

@@ -1,11 +1,13 @@
+using AtomUI.Media;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace AtomUI.Controls.Utils;
 
 /// <summary>
-/// Contains internal helpers used to build and draw various geometries.
+/// Contains internal helpers used to build and draw rounded rectangle geometries.
 /// </summary>
 internal class RoundRectGeometryBuilder
 {
@@ -16,12 +18,16 @@ internal class RoundRectGeometryBuilder
     /// Draws a new rounded rectangle within the given geometry context.
     /// Warning: The caller must manage and dispose the <see cref="StreamGeometryContext" /> externally.
     /// </summary>
+    /// <param name="context">
+    /// The geometry context to draw into.
+    /// </param>
+    /// <param name="keypoints">
+    /// The rounded rectangle keypoints defining the rectangle to draw.
+    /// </param>
     /// <remarks>
-    /// WinUI:
+    /// Mirrors the WinUI implementation:
     /// https://github.com/microsoft/microsoft-ui-xaml/blob/93742a178db8f625ba9299f62c21f656e0b195ad/dxaml/xcp/core/core/elements/geometry.cpp#L1072-L1079
     /// </remarks>
-    /// <param name="context">The geometry context to draw into.</param>
-    /// <param name="keypoints">The rounded rectangle keypoints defining the rectangle to draw.</param>
     public static void DrawRoundedCornersRectangle(
         StreamGeometryContext context,
         ref RoundedRectKeypoints keypoints)
@@ -40,12 +46,15 @@ internal class RoundRectGeometryBuilder
         radiusX = radiusX > 0 ? radiusX : -radiusX;
         radiusY = radiusY > 0 ? radiusY : -radiusY;
 
-        context.ArcTo(
-            keypoints.RightTop,
-            new Size(radiusX, radiusY),
-            0.0,
-            false,
-            SweepDirection.Clockwise);
+        if (radiusX != 0 || radiusY != 0)
+        {
+            context.ArcTo(
+                keypoints.RightTop,
+                new Size(radiusX, radiusY),
+                0.0,
+                false,
+                SweepDirection.Clockwise);
+        }
 
         // Right
         context.LineTo(keypoints.RightBottom);
@@ -111,10 +120,18 @@ internal class RoundRectGeometryBuilder
     /// Draws a new rounded rectangle within the given geometry context.
     /// Warning: The caller must manage and dispose the <see cref="StreamGeometryContext" /> externally.
     /// </summary>
-    /// <param name="context">The geometry context to draw into.</param>
-    /// <param name="rect">The existing rectangle dimensions without corner radii.</param>
-    /// <param name="radiusX">The radius on the X-axis used to round the corners of the rectangle.</param>
-    /// <param name="radiusY">The radius on the Y-axis used to round the corners of the rectangle.</param>
+    /// <param name="context">
+    /// The geometry context to draw into.
+    /// </param>
+    /// <param name="rect">
+    /// The existing rectangle dimensions without corner radii.
+    /// </param>
+    /// <param name="radiusX">
+    /// The radius on the X-axis used to round the corners of the rectangle.
+    /// </param>
+    /// <param name="radiusY">
+    /// The radius on the Y-axis used to round the corners of the rectangle.
+    /// </param>
     public static void DrawRoundedCornersRectangle(
         StreamGeometryContext context,
         Rect rect,
@@ -190,13 +207,19 @@ internal class RoundRectGeometryBuilder
     /// This should be the overall bounds and size of the shape/control without any
     /// corner radii or border thickness adjustments.
     /// </param>
-    /// <param name="borderThickness">The unadjusted border thickness of the rounded rectangle.</param>
+    /// <param name="borderThickness">
+    /// The unadjusted border thickness of the rounded rectangle.
+    /// </param>
     /// <param name="cornerRadius">
     /// The unadjusted corner radii of the rounded rectangle.
     /// The corner radius is defined to be the middle of the border stroke (center of the border).
     /// </param>
-    /// <param name="sizing">The sizing mode used to calculate the final rounded rectangle size.</param>
-    /// <returns>New rounded rectangle keypoints.</returns>
+    /// <param name="sizing">
+    /// The sizing mode used to calculate the final rounded rectangle size.
+    /// </param>
+    /// <returns>
+    /// New rounded rectangle keypoints.
+    /// </returns>
     public static RoundedRectKeypoints CalculateRoundedCornersRectangleWinUI(
         Rect outerBounds,
         Thickness borderThickness,
@@ -426,6 +449,94 @@ internal class RoundRectGeometryBuilder
     }
 
     /// <summary>
+    /// Scales <paramref name="cornerRadius" /> with CSS uniform scaling against the stroke-center box of
+    /// <paramref name="outerSize" /> inset by half of <paramref name="borderThickness" />. Scaling on the
+    /// stroke-center box keeps oversized capsule and pill radii circular on outer, center, and inner edges alike.
+    /// </summary>
+    public static CornerRadius ScaleCornerRadiusToStrokeCenter(
+        CornerRadius cornerRadius,
+        Size outerSize,
+        Thickness borderThickness)
+    {
+        if (outerSize.Width <= 0 || outerSize.Height <= 0)
+        {
+            return default;
+        }
+
+        var centerWidth  = outerSize.Width - (borderThickness.Left + borderThickness.Right) * 0.5;
+        var centerHeight = outerSize.Height - (borderThickness.Top + borderThickness.Bottom) * 0.5;
+        if (centerWidth > 0 && centerHeight > 0)
+        {
+            return CornerRadiusUtils.ScaleToSize(cornerRadius, centerWidth, centerHeight);
+        }
+
+        return CornerRadiusUtils.ScaleToSize(cornerRadius, outerSize.Width, outerSize.Height);
+    }
+
+    /// <summary>
+    /// Converts a stroke-center <see cref="CornerRadius" /> and <see cref="Thickness" /> into the outer
+    /// <see cref="RoundedRect" /> rendered along <paramref name="outerBounds" />. Scaling on the stroke-center
+    /// box first preserves true semicircles on bordered capsules and pills while keeping zero-radius corners square.
+    /// </summary>
+    public static RoundedRect BuildOuterRoundedRect(
+        Rect outerBounds,
+        CornerRadius cornerRadius,
+        Thickness borderThickness)
+    {
+        if (outerBounds.Width <= 0 || outerBounds.Height <= 0)
+        {
+            return new RoundedRect(outerBounds);
+        }
+
+        var halfLeft   = borderThickness.Left * 0.5;
+        var halfTop    = borderThickness.Top * 0.5;
+        var halfRight  = borderThickness.Right * 0.5;
+        var halfBottom = borderThickness.Bottom * 0.5;
+
+        var scaled = ScaleCornerRadiusToStrokeCenter(cornerRadius, outerBounds.Size, borderThickness);
+
+        var topLeft     = OuterCorner(scaled.TopLeft, halfLeft, halfTop);
+        var topRight    = OuterCorner(scaled.TopRight, halfRight, halfTop);
+        var bottomRight = OuterCorner(scaled.BottomRight, halfRight, halfBottom);
+        var bottomLeft  = OuterCorner(scaled.BottomLeft, halfLeft, halfBottom);
+
+        var factor = 1.0;
+        var topSum = topLeft.X + topRight.X;
+        if (topSum > outerBounds.Width)
+        {
+            factor = Math.Min(factor, outerBounds.Width / topSum);
+        }
+        var bottomSum = bottomLeft.X + bottomRight.X;
+        if (bottomSum > outerBounds.Width)
+        {
+            factor = Math.Min(factor, outerBounds.Width / bottomSum);
+        }
+        var leftSum = topLeft.Y + bottomLeft.Y;
+        if (leftSum > outerBounds.Height)
+        {
+            factor = Math.Min(factor, outerBounds.Height / leftSum);
+        }
+        var rightSum = topRight.Y + bottomRight.Y;
+        if (rightSum > outerBounds.Height)
+        {
+            factor = Math.Min(factor, outerBounds.Height / rightSum);
+        }
+
+        if (factor < 1.0)
+        {
+            topLeft     *= factor;
+            topRight    *= factor;
+            bottomRight *= factor;
+            bottomLeft  *= factor;
+        }
+
+        return new RoundedRect(outerBounds, topLeft, topRight, bottomRight, bottomLeft);
+    }
+
+    private static Vector OuterCorner(double radius, double halfHorizontal, double halfVertical) =>
+        radius > 0 ? new Vector(radius + halfHorizontal, radius + halfVertical) : default;
+
+    /// <summary>
     /// Represents the keypoints of a rounded rectangle.
     /// These keypoints can be shared between methods and turned into geometry.
     /// </summary>
@@ -460,7 +571,7 @@ internal class RoundRectGeometryBuilder
         // BottomLeft = LeftBottom             BottomRight = RightBottom
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="RoundedRectKeypoints" /> struct.
+        /// Initializes a new instance with all keypoints at the origin (0, 0).
         /// </summary>
         public RoundedRectKeypoints()
         {
@@ -469,7 +580,9 @@ internal class RoundRectGeometryBuilder
         /// <summary>
         /// Initializes a new instance of the <see cref="RoundedRectKeypoints" /> struct.
         /// </summary>
-        /// <param name="roundedRect">An existing <see cref="RoundedRect" /> to initialize keypoints with.</param>
+        /// <param name="roundedRect">
+        /// An existing <see cref="RoundedRect" /> to initialize keypoints with.
+        /// </param>
         public RoundedRectKeypoints(RoundedRect roundedRect)
         {
             LeftTop = new Point(
@@ -552,12 +665,14 @@ internal class RoundRectGeometryBuilder
         /// Converts the keypoints into a simple rectangle (with no corners).
         /// This is equivalent to the outer rectangle with zero corner radii.
         /// </summary>
+        /// <returns>
+        /// A new rectangle representing the keypoints.
+        /// </returns>
         /// <remarks>
         /// Warning: This will force the keypoints into a simple rectangle without
         /// any rounded corners. Use <see cref="IsRounded" /> to determine if corner
         /// information is otherwise available.
         /// </remarks>
-        /// <returns>A new rectangle representing the keypoints.</returns>
         public Rect ToRect()
         {
             return new Rect(
@@ -572,12 +687,14 @@ internal class RoundRectGeometryBuilder
         /// <summary>
         /// Converts the keypoints into a rounded rectangle with elliptical corner radii.
         /// </summary>
+        /// <returns>
+        /// A new rounded rectangle representing the keypoints.
+        /// </returns>
         /// <remarks>
         /// Elliptical corner radius (represented by <see cref="Vector" />) is more powerful
         /// than circular corner radius (represented by a <see cref="CornerRadius" />).
         /// Elliptical is a superset of circular.
         /// </remarks>
-        /// <returns>A new rounded rectangle representing the keypoints.</returns>
         public RoundedRect ToRoundedRect()
         {
             return new RoundedRect(

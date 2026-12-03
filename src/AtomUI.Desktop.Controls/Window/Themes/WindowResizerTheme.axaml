@@ -4,6 +4,8 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:WindowResizer}" TargetType="atom:WindowResizer">
+        <!-- Resize tags are passed to the platform as physical window edges. -->
+        <Setter Property="FlowDirection" Value="LeftToRight" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel Name="PART_RootLayout">

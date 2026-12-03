@@ -7,21 +7,28 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="PART_MainFrame"
-                        Padding="{TemplateBinding Padding}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
                         Background="{TemplateBinding Background}">
                     <Grid Name="PART_RootLayout"
                           RowDefinitions="Auto, Auto, *">
-                        <atom:TextBlock Name="PART_HeaderText"
-                                   Grid.Row="0"
-                                   IsVisible="{TemplateBinding IsShowHeader}" />
-                        <Rectangle Grid.Row="1"
+                        <Grid Name="PART_HeaderLayout"
+                              Grid.Row="0"
+                              MinHeight="{atom:OwnerTokenResource ControlHeight}"
+                              IsVisible="{TemplateBinding IsShowHeader}">
+                            <atom:TextBlock Name="PART_HeaderText" />
+                        </Grid>
+                        <Rectangle Name="PART_HeaderSpacer"
+                                   Grid.Row="1"
                                    HorizontalAlignment="Stretch"
                                    Height="{TemplateBinding SpacerWidth}"
                                    IsVisible="{TemplateBinding IsShowHeader}" />
-                        <Grid Name="PART_PickerContainer"
-                              Classes.semantic-time-content="True"
-                              Grid.Row="2"
-                              ColumnDefinitions="*, Auto, *, Auto, *, Auto, *">
+                        <Border Name="PART_PickerContainerFrame"
+                                Grid.Row="2"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid Name="PART_PickerContainer"
+                                  Classes.semantic-time-content="True"
+                                  ColumnDefinitions="*, Auto, *, Auto, *, Auto, *">
                             <Panel Name="PART_HourHost"
                                    Classes.semantic-time-column="True"
                                    Grid.Column="0">
@@ -89,7 +96,8 @@
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
-                        </Grid>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
             </ControlTemplate>
@@ -102,7 +110,6 @@
         <Setter Property="PmText" Value="{atom:TimePickerLangResource PMText}" />
         
         <Style Selector="^ /template/ atom|TextBlock#PART_HeaderText">
-            <Setter Property="Height" Value="{TemplateBinding ItemHeight}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="FontWeight" Value="SemiBold" />

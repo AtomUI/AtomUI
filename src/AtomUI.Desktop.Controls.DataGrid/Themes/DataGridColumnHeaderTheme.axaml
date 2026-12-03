@@ -64,11 +64,6 @@
                         </Panel>
                     </Panel>
                 </Border>
-                <!-- layout: 对齐 AntD fixed.ts 的 ::after：冻结列阴影绘制在表头外侧 30px 的条带上，覆盖滚动到分界线下的表头 -->
-                <atom:DataGridFrozenColumnShadow Name="FrozenShadow"
-                                                 Width="30"
-                                                 IsVisible="False"
-                                                 IsHitTestVisible="False" />
             </Panel>
         </ControlTemplate>
     </Setter>
@@ -79,7 +74,6 @@
         <Setter Property="atom:ToolTip.Placement" Value="Top" />
         <Setter Property="atom:ToolTip.ShowDelay" Value="1000" />
         <Setter Property="atom:ToolTip.ServiceEnabled" Value="False" />
-        <Setter Property="atom:ToolTip.IsCustomShowAndHide" Value="True" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="ClipToBounds" Value="False" />
@@ -89,7 +83,7 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -176,31 +170,6 @@
         <Style Selector="^[HeaderDragMode=Reorder]">
             <Setter Property="Background"
                     Value="{atom:DataGridTokenResource ColumnReorderActiveBg}" />
-        </Style>
-
-        <Style Selector="^[IsShowFrozenShadow=True]">
-
-            <Setter Property="Background" Value="{atom:DataGridTokenResource TableHeaderBg}" />
-
-            <!-- layout: 阴影条带伸出表头，需绘制在相邻滚动列表头之上 -->
-            <Setter Property="ZIndex" Value="1" />
-            <Style Selector="^ /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-            <!-- 右冻结列首列：阴影条带位于表头左外侧 -->
-            <Style Selector="^[FrozenShadowPosition=Left] /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="HorizontalAlignment" Value="Left" />
-                <Setter Property="RenderTransform" Value="translateX(-30px)" />
-                <Setter Property="BoxShadow"
-                        Value="{atom:DataGridTokenResource RightFrozenShadows}" />
-            </Style>
-            <!-- 左冻结列末列：阴影条带位于表头右外侧 -->
-            <Style Selector="^[FrozenShadowPosition=Right] /template/ atom|DataGridFrozenColumnShadow#FrozenShadow">
-                <Setter Property="HorizontalAlignment" Value="Right" />
-                <Setter Property="RenderTransform" Value="translateX(30px)" />
-                <Setter Property="BoxShadow"
-                        Value="{atom:DataGridTokenResource LeftFrozenShadows}" />
-            </Style>
         </Style>
 
         <Style Selector="^[SortTooltipType=Cancel]">

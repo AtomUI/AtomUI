@@ -8,6 +8,30 @@ internal partial class DateViewerCell
 {
     #region 公共属性定义
 
+    public static readonly AttachedProperty<IBrush?> SelectedBackgroundProperty =
+        AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("SelectedBackground", inherits: true);
+
+    public static IBrush? GetSelectedBackground(StyledElement element) => element.GetValue(SelectedBackgroundProperty);
+    public static void SetSelectedBackground(StyledElement element, IBrush? value) => element.SetValue(SelectedBackgroundProperty, value);
+
+    public static readonly AttachedProperty<IBrush?> SelectedForegroundProperty =
+        AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("SelectedForeground", inherits: true);
+
+    public static IBrush? GetSelectedForeground(StyledElement element) => element.GetValue(SelectedForegroundProperty);
+    public static void SetSelectedForeground(StyledElement element, IBrush? value) => element.SetValue(SelectedForegroundProperty, value);
+
+    public static readonly AttachedProperty<IBrush?> RangeBackgroundProperty =
+        AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("RangeBackground", inherits: true);
+
+    public static IBrush? GetRangeBackground(StyledElement element) => element.GetValue(RangeBackgroundProperty);
+    public static void SetRangeBackground(StyledElement element, IBrush? value) => element.SetValue(RangeBackgroundProperty, value);
+
+    public static readonly AttachedProperty<IBrush?> RangeForegroundProperty =
+        AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("RangeForeground", inherits: true);
+
+    public static IBrush? GetRangeForeground(StyledElement element) => element.GetValue(RangeForegroundProperty);
+    public static void SetRangeForeground(StyledElement element, IBrush? value) => element.SetValue(RangeForegroundProperty, value);
+
     public static readonly AttachedProperty<IBrush?> PanelBackgroundProperty =
         AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("PanelBackground", inherits: true);
 
@@ -25,12 +49,6 @@ internal partial class DateViewerCell
 
     public static IBrush? GetActiveCellForeground(StyledElement element) => element.GetValue(ActiveCellForegroundProperty);
     public static void SetActiveCellForeground(StyledElement element, IBrush? value) => element.SetValue(ActiveCellForegroundProperty, value);
-
-    public static readonly AttachedProperty<IBrush?> RangeCellBackgroundProperty =
-        AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, IBrush?>("RangeCellBackground", inherits: true);
-
-    public static IBrush? GetRangeCellBackground(StyledElement element) => element.GetValue(RangeCellBackgroundProperty);
-    public static void SetRangeCellBackground(StyledElement element, IBrush? value) => element.SetValue(RangeCellBackgroundProperty, value);
 
     public static readonly AttachedProperty<double> PanelWidthProperty =
         AvaloniaProperty.RegisterAttached<DateViewerCell, StyledElement, double>("PanelWidth", inherits: true);

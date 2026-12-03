@@ -1,10 +1,14 @@
+using AtomUI.Theme.DesignTokens;
+using AtomUI.Theme.Languages;
 using AtomUI.Theme.Schema;
 using Shouldly;
 using Xunit;
 
 namespace AtomUI.Core.Tests.Theme;
 
-/// <summary>Spec 8, check 4 (Review Focus 4): a value package built against another token schema fails at startup.</summary>
+/// <summary>
+/// A value package built against another token schema fails at startup.
+/// </summary>
 public class TokenSchemaDigestTests
 {
     [Fact]
@@ -33,5 +37,32 @@ public class TokenSchemaDigestTests
     {
         Should.NotThrow(() => TokenSchemaDigests.Validate(typeof(TokenSchemaDigestTests).Assembly,
             typeof(TokenSchemaDigestTests).Assembly));
+    }
+
+    /// <summary>
+    /// Verifies generated control token rules validate their build-time schema digest against the loaded control assembly.
+    /// </summary>
+    [Fact]
+    public void Generated_Rules_Compare_The_Build_Digest_With_The_Loaded_Token_Digest()
+    {
+        var matching = ControlTokenRuleDescriptor.Create<ProbeLanguageToken, DigestToken, DigestRule>("loaded");
+        var stale = ControlTokenRuleDescriptor.Create<ProbeLanguageToken, DigestToken, DigestRule>("recorded");
+
+        Should.NotThrow(matching.ValidateTokenSchema);
+        var failure = Should.Throw<ThemeSchemaException>(stale.ValidateTokenSchema);
+        failure.Message.ShouldContain("'recorded'");
+        failure.Message.ShouldContain("'loaded'");
+    }
+
+    private sealed class DigestToken : AbstractControlDesignToken, IControlToken
+    {
+        public static ControlTokenIdentity ControlIdentity { get; } = new("Test", "Digest");
+        static string IControlToken.TokenSchemaDigest => "loaded";
+    }
+
+    private sealed class DigestRule : IControlTokenRule<ProbeLanguageToken, DigestToken>
+    {
+        public void Apply(in TokenEvaluationContext<ProbeLanguageToken> context, ControlTokenTarget<DigestToken> target) =>
+            throw new InvalidOperationException("Schema validation must not run the rule.");
     }
 }

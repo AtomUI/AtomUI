@@ -1,17 +1,21 @@
 using AtomUI.Animations;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
-/// <summary>Finite card entry/exit; queue positioning and stack scale stay on the outer card.</summary>
-internal sealed class FeedbackCardMotion : AbstractMotion
+/// <summary>
+/// Finite card entry/exit; queue positioning and stack scale stay on the outer card.
+/// </summary>
+internal sealed class FeedbackCardMotion : AbstractMotion, IPlacementAwareMotion
 {
     internal const double Offset = 64d;
 
     private readonly bool _entering;
     private readonly Vector _offset;
 
-    internal FeedbackCardMotion(bool isEntering, NotificationPosition position, TimeSpan duration)
+    internal FeedbackCardMotion(bool isEntering, NotificationPosition position, TimeSpan? duration = null)
         : base(duration, MotionCurves.InOut)
     {
         _entering = isEntering;
@@ -22,6 +26,32 @@ internal sealed class FeedbackCardMotion : AbstractMotion
             NotificationPosition.TopLeft or NotificationPosition.BottomLeft => new Vector(-Offset, 0),
             _ => new Vector(Offset, 0)
         };
+    }
+
+    public AbstractMotion Resolve(PlacementMotionContext geometry, RelativePoint? retainedOrigin)
+    {
+        var position = geometry.Placement switch
+        {
+            PlacementMode.Top => NotificationPosition.TopCenter,
+            PlacementMode.Bottom => NotificationPosition.BottomCenter,
+            PlacementMode.TopEdgeAlignedLeft => NotificationPosition.TopLeft,
+            PlacementMode.BottomEdgeAlignedLeft => NotificationPosition.BottomLeft,
+            PlacementMode.BottomEdgeAlignedRight => NotificationPosition.BottomRight,
+            _ => NotificationPosition.TopRight
+        };
+        // The card's visual tree mirrors the local animation. Keep its trajectory on the chosen screen edge.
+        if (geometry.FlowDirection == FlowDirection.RightToLeft)
+        {
+            position = position switch
+            {
+                NotificationPosition.TopLeft => NotificationPosition.TopRight,
+                NotificationPosition.TopRight => NotificationPosition.TopLeft,
+                NotificationPosition.BottomLeft => NotificationPosition.BottomRight,
+                NotificationPosition.BottomRight => NotificationPosition.BottomLeft,
+                _ => position
+            };
+        }
+        return ComponentMotionSelection.CopyOptions(this, new FeedbackCardMotion(_entering, position));
     }
 
     protected override void Build(MotionBuilder builder, in MotionContext context)

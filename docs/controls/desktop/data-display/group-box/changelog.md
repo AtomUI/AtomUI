@@ -3,6 +3,10 @@
 本文档记录 GroupBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-11-30
+
+- `HeaderTitlePosition.Left` 和 `Right` 在两个布局方向都指窗口中的物理边。边框开口随标题位置更新。
+
 ## 2026-11-20
 
 - Token

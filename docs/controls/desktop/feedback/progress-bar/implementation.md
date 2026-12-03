@@ -145,7 +145,7 @@ ProgressBar 是展示型控件，没有 pointer、keyboard、focus 编辑、选�
 
 - `Value`、`Minimum`、`Maximum`、`ProgressTextFormat` 改变时刷新 `Percentage` 和文本。
 - `Value` 改变时同步 completed 伪类和 internal completed 状态。
-- `IsIndeterminate` 改变时同步 `:indeterminate`。
+- `IsIndeterminate` 改变时同步 `:indeterminate`，并结合 `Status` 更新实际绘制模式。
 - `Width` / `Height` 改变时触发额外信息可见性和圆形尺寸刷新。
 - `PercentPosition` 改变时同步内嵌文本伪类。
 - `Orientation` 改变时同步方向伪类并重新计算最小厚度。
@@ -154,7 +154,7 @@ ProgressBar 是展示型控件，没有 pointer、keyboard、focus 编辑、选�
 
 ### 7.1 进度归一化
 
-所有进度几何都从同一公式出发：
+确定进度几何使用同一个归一化公式：
 
 ```text
 ratio = (value - Minimum) / (Maximum - Minimum)
@@ -227,6 +227,18 @@ suppression flag 打断该状态流。
 
 `GapDegree` 改变和 `DashboardGapPosition` 改变时重新计算角度 pair。`Value` 改变时只更新 `IndicatorAngle`。
 
+### 7.7 不确定进度
+
+`AbstractProgressBar` 以一个内部线性相位驱动四种形态。实际绘制时先通过 `IndeterminateEasing` 映射相位，再按
+`IndeterminateSegmentRatio` 计算轨道窗口。线形和仪表盘将窗口裁到开口轨道内，环形将窗口沿整周推进。
+步骤进度和圆弧分段把比例量化为整格，单格用明暗脉动表示。
+
+线形面板只重新排列填充部件。步骤面板复用原有矩形，只更新高亮变化的格。圆弧模板沿用原有 `Path` 部件，
+连续模式复用中心线并移动描边窗口，分段模式按亮格范围复用 Geometry。主题负责把描边参数绑定到部件。
+
+`MotionGate` 按挂树状态、有效可见性和宿主活动源控制 `PlayLoop`。暂停时显示静态未知指示，退出模式和脱离树时释放
+播放。常规 `Value` 和画刷过渡仍使用 `IsMotionEnabled`。
+
 ## 8. 资源、性能与 AOT 边界
 
 ProgressBar 不依赖运行时反射、字符串 binding、动态类型扫描或 C# relay binding。模板状态主要通过 template part、
@@ -260,10 +272,10 @@ AOT 边界：
 - `AbstractProgressBar` 是进度比例、状态伪类、completed 状态和共享 template part 的 owner。
 - 所有 value-to-geometry 算法必须使用 `CalculateProgressRatio` 或 `Percentage`。
 - 线形和圆形成功阈值必须与普通进度使用同一个 `Minimum` / `Maximum` 坐标系。
-- `IsIndeterminate` 只更新伪类，不改变真实进度值。
+- 不确定进度循环只更新内部相位。业务 `Value`、`Percentage` 和 `:completed` 继续由实际进度决定。
 - `IsProgressInfoVisible=false` 不影响进度绘制。
 - `Status=Exception` 非内嵌线形场景显示异常图标，不格式化百分比文本。
-- completed 状态的文本隐藏、图标显示和成功色 selector 不擅自改动。
+- 确定进度使用 completed 状态的文本、图标和成功色样式。不确定模式继续采用进度色。
 - 线形方向伪类和内嵌 label 伪类必须跟随属性变化同步。
 - 圆形控件显式 `Width` / `Height` 和 stretch alignment 仍参与最终圆形尺寸计算。
 - `StepCount=0` 的圆形和仪表盘必须保持连续圆弧模式。
@@ -294,9 +306,7 @@ body 是 owner 模板 target；已声明的 rail、track 和 indicator 是 body 
 
 现有验证入口：
 
-- `tests/AtomUI.Desktop.Controls.Tests/ProgressBar/ProgressBarBehaviorTests.cs`
-- `tests/AtomUIGallery.Tests/ShowCases/ProgressBarShowCasePageTests.cs`
-- `tests/AtomUIGallery.Tests/ShowCases/ProgressBarShowCaseExamples.snapshot`
+- 具体控件按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)临时验收。
 
 重点验证场景：
 

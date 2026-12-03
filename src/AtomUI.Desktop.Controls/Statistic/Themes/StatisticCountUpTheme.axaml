@@ -6,7 +6,7 @@
     <ControlTheme x:Key="{x:Type atom:StatisticCountUp}" TargetType="atom:StatisticCountUp">
         <Setter Property="Template">
             <ControlTemplate>
-                <TextBlock Text="{TemplateBinding FormattedValue}"/>
+                <TextBlock Text="{TemplateBinding FormattedValue}" FlowDirection="LeftToRight" />
             </ControlTemplate>
         </Setter>
         
@@ -17,7 +17,7 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <DoubleTransition Property="AnimatingValue" atom:TokenTransitions.Duration="MotionDurationVerySlow" Easing="ExponentialEaseOut" />
+                        <DoubleTransition Property="AnimatingValue" atom:TokenTransitions.Duration="MotionDurationVerySlow" Easing="ExponentialEaseOut" atom:TokenTransitions.Easing="StateTransitionEasingOverride" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

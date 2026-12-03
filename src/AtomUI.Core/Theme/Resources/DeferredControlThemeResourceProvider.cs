@@ -1,17 +1,19 @@
 using Avalonia.Controls;
 using Avalonia.Styling;
+using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme.Resources;
 
 /// <summary>
-/// 静态主题资源惰性代理；局部 owner 桥保证字典绑定可用，首次装配不广播整棵资源树。
-/// 与 Avalonia 资源体系一致，本类型只在 UI 线程访问。
+/// A lazy proxy for a static theme resource. Its local owner bridge keeps the bindings of the inner
+/// dictionaries working, and the first load does not broadcast the whole resource tree to the host.
+/// As in the rest of the Avalonia resource system, this type is accessed on the UI thread only.
 /// </summary>
 internal sealed class DeferredControlThemeResourceProvider : IResourceProvider
 {
     private readonly string _assetId;
     private readonly string _packageId;
-    private readonly IReadOnlyList<object>? _exportedKeys;
+    private readonly IReadOnlyList<ControlThemeExportDescriptor>? _exports;
     private readonly Func<IResourceProvider> _factory;
     private readonly ThemeResourceOwnerBridge _ownerBridge;
     private IResourceProvider? _inner;
@@ -19,11 +21,11 @@ internal sealed class DeferredControlThemeResourceProvider : IResourceProvider
     private bool _isLoading;
 
     internal DeferredControlThemeResourceProvider(string assetId, Func<IResourceProvider> factory,
-        IReadOnlySet<object>? resourceKeys = null, string? packageId = null, IReadOnlyList<object>? exportedKeys = null)
+        IReadOnlySet<object>? resourceKeys = null, string? packageId = null, IReadOnlyList<ControlThemeExportDescriptor>? exports = null)
     {
         _assetId = assetId;
         _packageId = packageId ?? string.Empty;
-        _exportedKeys = exportedKeys;
+        _exports = exports;
         _factory = factory;
         ResourceKeys = resourceKeys;
         _ownerBridge = new ThemeResourceOwnerBridge();
@@ -34,7 +36,7 @@ internal sealed class DeferredControlThemeResourceProvider : IResourceProvider
     internal void EnsureLoaded(IEnumerable<object>? exportedKeys = null)
     {
         var resources = Load();
-        foreach (var key in (ResourceKeys ?? Enumerable.Empty<object>()).Concat(_exportedKeys ?? [])
+        foreach (var key in (ResourceKeys ?? Enumerable.Empty<object>()).Concat(Exports.Select(export => export.ResourceKey))
             .Concat(exportedKeys ?? []).Distinct())
         {
             resources.TryGetResource(key, ThemeVariant.Default, out _);
@@ -46,13 +48,28 @@ internal sealed class DeferredControlThemeResourceProvider : IResourceProvider
     internal bool IsLoaded => _inner is not null;
     internal string AssetId => _assetId;
     internal IReadOnlySet<object>? ResourceKeys { get; }
+    internal IReadOnlyList<ControlThemeExportDescriptor> Exports => _exports ?? [];
+
+    internal bool IsLanguageThemeKey(object key)
+    {
+        for (var index = 0; index < Exports.Count; index++)
+        {
+            var export = Exports[index];
+            if (export.LanguageType is not null && Equals(export.ResourceKey, key))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     public IResourceHost? Owner => _owner;
     public bool HasResources => _inner?.HasResources ?? true;
     public event EventHandler? OwnerChanged;
 
     public bool TryGetResource(object key, ThemeVariant? theme, out object? value)
     {
-        // 对齐 ResourceInclude：构造期沿全局资源表重入自身按 miss 处理。
+        // Same as ResourceInclude: a lookup that re-enters this provider through the global resource table while the
+        // inner provider is being created is treated as a miss.
         if (_isLoading)
         {
             value = null;
@@ -79,7 +96,8 @@ internal sealed class DeferredControlThemeResourceProvider : IResourceProvider
         }
         catch (Exception exception)
         {
-            // 原始挂载异常与回滚异常都保留，内部宿主状态必须先退出本次挂载。
+            // Keep the original attach exception and the exceptions thrown by the rollback. The stored owner is cleared
+            // first, so the provider has left this attach before the inner provider is detached.
             var failures = new List<Exception> { exception };
             _owner = null;
             ThemeResourceOwnerBridge.TryCleanup(() => DetachInnerOwner(_inner), failures);

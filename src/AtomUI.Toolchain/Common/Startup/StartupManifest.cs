@@ -109,11 +109,21 @@ internal sealed class StartupSemanticBindingData
     internal StartupSemanticThemeData Theme { get; }
 }
 
+// These fingerprint domains evolve independently of the startup manifest wire format.
+internal static class ControlThemeFingerprintFormat
+{
+    internal const int GeneratedContract = 2;
+    internal const int ResourceKeySchema = 2;
+}
+
+internal readonly record struct StartupLanguageThemeData(string LanguageType, string LanguageTokenType, string ResourceKey);
+
 internal sealed class StartupAssetData
 {
     internal StartupAssetData(string id, string uri, int phase, int order, IEnumerable<string>? resourceKeys,
         IEnumerable<string> owners, IEnumerable<string> semanticOwners, IEnumerable<string>? exports = null,
-        IEnumerable<StartupOwnerData>? requiredOwners = null, IEnumerable<StartupSemanticBindingData>? semanticBindings = null)
+        IEnumerable<StartupOwnerData>? requiredOwners = null, IEnumerable<StartupSemanticBindingData>? semanticBindings = null,
+        IEnumerable<StartupLanguageThemeData>? languageThemes = null, IEnumerable<string>? ambientDefaultThemes = null)
     {
         Id = id;
         Uri = uri;
@@ -125,6 +135,8 @@ internal sealed class StartupAssetData
         Exports = Array.AsReadOnly((exports ?? Array.Empty<string>()).ToArray());
         RequiredOwners = Array.AsReadOnly((requiredOwners ?? Array.Empty<StartupOwnerData>()).ToArray());
         SemanticBindings = Array.AsReadOnly((semanticBindings ?? Array.Empty<StartupSemanticBindingData>()).ToArray());
+        LanguageThemes = Array.AsReadOnly((languageThemes ?? Array.Empty<StartupLanguageThemeData>()).ToArray());
+        AmbientDefaultThemes = Array.AsReadOnly((ambientDefaultThemes ?? Array.Empty<string>()).ToArray());
     }
 
     internal string Id { get; }
@@ -137,6 +149,20 @@ internal sealed class StartupAssetData
     internal IReadOnlyList<string> Exports { get; }
     internal IReadOnlyList<StartupOwnerData> RequiredOwners { get; }
     internal IReadOnlyList<StartupSemanticBindingData> SemanticBindings { get; }
+    internal IReadOnlyList<StartupLanguageThemeData> LanguageThemes { get; }
+    internal IReadOnlyList<string> AmbientDefaultThemes { get; }
+
+    internal bool IsLanguageThemeKey(string key)
+    {
+        for (var index = 0; index < LanguageThemes.Count; index++)
+        {
+            if (LanguageThemes[index].ResourceKey == key)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 internal static class StartupManifestLinker
@@ -232,9 +258,42 @@ internal static class StartupManifestLinker
                         throw new InvalidDataException("Conflicting startup theme export '" + key + "'.");
                     }
                 }
+                if (asset.AmbientDefaultThemes.Any(key => !key.StartsWith("t:", StringComparison.Ordinal) || !asset.Exports.Contains(key)))
+                {
+                    throw new InvalidDataException($"Invalid ambient default theme evidence in '{asset.Id}'.");
+                }
+                foreach (var export in asset.LanguageThemes)
+                {
+                    if (string.IsNullOrWhiteSpace(export.LanguageType) || string.IsNullOrWhiteSpace(export.LanguageTokenType) ||
+                        !export.ResourceKey.StartsWith("t:", StringComparison.Ordinal) ||
+                        asset.Exports.Contains(export.ResourceKey) ||
+                        asset.ResourceKeys is { } resourceKeys && !resourceKeys.Contains(export.ResourceKey))
+                    {
+                        throw new InvalidDataException($"Invalid language theme export '{export}' in '{asset.Id}'.");
+                    }
+                }
             }
         }
     }
+
+    internal static void ValidatePackageLanguageThemeSlots(StartupPackageData package)
+    {
+        var slots = new Dictionary<(string LanguageType, string ResourceKey), string>();
+        foreach (var asset in package.Assets)
+        {
+            foreach (var export in asset.LanguageThemes)
+            {
+                var slot = (export.LanguageType, export.ResourceKey);
+                if (slots.TryGetValue(slot, out var previous))
+                {
+                    throw new InvalidDataException($"Conflicting language theme '{export.LanguageType}' / '{export.ResourceKey}' " +
+                        $"in '{previous}' and '{asset.Id}'.");
+                }
+                slots.Add(slot, asset.Id);
+            }
+        }
+    }
+
     private static StartupControlData ValidateOwner(StartupAssetData asset, StartupOwnerData owner,
         IReadOnlyDictionary<string, StartupControlData> controls, IReadOnlyDictionary<string, string> assemblies)
     {

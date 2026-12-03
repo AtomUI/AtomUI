@@ -462,9 +462,10 @@ and spinner), and its control token rules restore the duration each animation re
 (`PrimeNGMotion`): Popup, FlyoutHost, PopupConfirm, ContextMenu `MotionDurationMid` 300ms; Dialog and MessageBox Mid /
 Slow 300ms; Drawer Slow 500ms; Collapse, Expander, TreeView Slow 200ms and NavMenu Mid 200ms; TabControl / TabStrip
 Slow 250ms; Carousel Slow 500ms; NotificationCard and MessageCard Mid 300ms; ToggleSwitch Mid 100ms; ToolTip
-`MotionDuration` 250ms; Spin `IndicatorDuration` 1.2s (the Ant cycle). Each owner restores only the token its
-animation reads, so its own hover colours stay instant (Collapse: Slow restored, Mid stays 0). An explicit
-`EnableMotion false` still turns every animation off. Aura and Lara keep the Ant Design durations.
+`MotionDuration` 250ms. Spin `IndicatorDuration` is a fixed 1.2s cycle across all presets and motion settings. Each
+owner restores only the token its animation reads, so its own hover colours stay instant (Collapse: Slow restored, Mid
+stays 0). An explicit `EnableMotion false` turns UI transitions and enter/leave choreography off while functional
+liveness indicators stay active in the foreground. Aura and Lara keep the Ant Design durations.
 
 ### 2026-11-21 live checks on primeng.dev
 

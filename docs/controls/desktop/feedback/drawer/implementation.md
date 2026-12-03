@@ -142,6 +142,16 @@ Drawer 的交互事件应从输入源收敛到控件级语义事件：
 首次显示的透明度准备使用作用域覆盖，反向时保留实际矩阵和透明度，由 Core 连续替代。
 物理移除和 Opened/Closed 通知前核对本次版本、实际表面、业务 owner、挂载状态及最新 IsOpen。
 
+### 底部拖动关闭
+
+`DrawerContainer` 持有手势和当前平移，`DrawerInfoContainer` 在模板中提供独立手柄行。手柄事件在同一已打开的底部 Drawer 实例内处理。`Drawer` 接受用户关闭请求，并保留 `IsOpen` 的绑定。
+
+- 在所属 `TopLevel` 的 DIP 坐标中测量。鼠标移动 4 DIP、触控移动 8 DIP 后判定方向，只有向下位移大于横向位移才显式捕获。首个有效指针独占本手势。
+- 把面板的实际安排高度记为 `H`，向下平移为 `d = clamp(当前 Y − 起点 Y, 0, H)`。松手重新读取坐标。使用 `T = min(H, clamp(0.30 × H, 48, 112))` 判定，`d >= T` 且允许用户关闭时提交。
+- 手指跟随直接更新平移，回弹用同一平移值驱动至 0。退场把最后位移交给面板 Motion 的显式起点，在同一 UI 回合撤销跟手变换并播放至原底部退场终点。该路径读取现有关闭时长和缓动，`CloseMotion=null` 时直接到面板退场终点。静止位置的关闭播放常规 `CloseMotion`。遮罩保持原命中和退场路径。
+- 结束会话先清除活动指针状态再释放自身捕获。捕获丢失和窗口失活时回弹。宿主、有效方向、尺寸或模板变化时使旧会话失效，卸载时释放手柄和窗口订阅并复位。程序关闭接管当时的位移。
+- 关闭前确定焦点恢复资格，容器移出图层后恢复仍在同一窗口且可聚焦的原目标，再发出 `Closed`。应用已经移走的焦点继续归应用。减少动效只影响松手后的退场或复位。
+
 ## 8. 资源、性能与 AOT 边界
 
 资源和 AOT 约束：
@@ -175,12 +185,12 @@ Drawer 的交互事件应从输入源收敛到控件级语义事件：
 推荐验证：
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更运行对应 `tests/AtomUI.Desktop.Controls.Tests` 或专用包测试。
+- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
 - Popup-bearing 内容集成变更复用 [Modal 内容弹层叠放设计](../modal/popup-layering-design.md) 的入口库存、原语和控件家族矩阵；Drawer 只额外验证自身呈现层与 chrome lease 生命周期。
 - Drawer lifecycle 回归必须覆盖：Window target 到局部 target、Window 到另一 Window，以及父子 Drawer 同时打开时的 `OpenOn` 动态迁移；每条路径都断言旧 layer/lease 已释放且新 layer/lease 已建立。
 - 共享 owning TopLevel popup 路径由 Modal Popup 原语、控件家族、DataGrid 与入口库存测试覆盖；Drawer 的容器生命周期由自动化回归直接覆盖，真实窗口证据按平台独立记录。
-- DataGrid 相关变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。
-- Gallery 示例或源码片段变更运行 `tests/AtomUIGallery.Tests`。
+- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
+- Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
 
 本专项当前实机证据为 Windows 已测试、macOS 已测试；Linux X11/Wayland 未测试。未执行平台不得根据共享代码路径

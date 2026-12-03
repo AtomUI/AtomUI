@@ -6,7 +6,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="NavMenuToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="NavMenuToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMenuToken>
 {
@@ -15,7 +17,7 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMe
         var token  = target.Own;
         var global = target.Global;
 
-        var colorTextLightSolid = global.ColorTextLightSolid;
+        var lightText = global.ColorWhite;
         token.ActiveBarScaleX = 1.0d;
         token.ActiveBarHeight = global.LineWidthBold;
         token.ItemContentMargin = new Thickness(
@@ -26,24 +28,25 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMe
 
         var colorTextDark = ColorUtils.FromRgbF(
             0.65d,
-            colorTextLightSolid.GetRedF(),
-            colorTextLightSolid.GetGreenF(),
-            colorTextLightSolid.GetBlueF());
+            lightText.GetRedF(),
+            lightText.GetGreenF(),
+            lightText.GetBlueF());
 
         token.ItemBorderRadius            = global.BorderRadiusLG;
         token.SubMenuItemBorderRadius     = global.BorderRadiusSM;
         token.ItemColor                   = global.ColorText;
         token.ItemHoverColor              = global.ColorText;
-        token.HorizontalItemHoverColor    = global.ColorPrimary;
+        token.HorizontalItemHoverColor    = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.GroupTitleColor             = global.ColorTextDescription;
-        token.ItemSelectedColor           = global.ColorPrimary;
-        token.HorizontalItemSelectedColor = global.ColorPrimary;
         token.ItemBg                      = global.ColorBgContainer;
         token.ItemHoverBg                 = global.ColorBgTextHover;
         token.ItemActiveBg                = global.ColorFillContent;
         token.SubMenuItemBg               = global.ColorFillAlter;
         token.ItemSelectedBg              = global.ControlItemBgActive;
+        var pathColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.HorizontalItemSelectedBg    = Colors.Transparent;
+        token.HorizontalItemSelectedColor = ColorContrast.OnSurface(pathColor,
+            token.HorizontalItemSelectedBg, global.ColorBgContainer);
 
         // Disabled
         token.ItemDisabledColor = global.ColorTextDisabled;
@@ -68,9 +71,9 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMe
 
         // Disabled
         token.DarkItemDisabledColor = ColorUtils.FromRgbF(0.25d,
-            colorTextLightSolid.GetRedF(),
-            colorTextLightSolid.GetGreenF(),
-            colorTextLightSolid.GetBlueF());
+            lightText.GetRedF(),
+            lightText.GetGreenF(),
+            lightText.GetBlueF());
 
         // Dark
         token.DarkItemColor       = colorTextDark;
@@ -80,14 +83,15 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMe
         token.DarkMenuPopupBg     = Color.Parse("#001529");
         token.DarkSubMenuItemBg   = Color.Parse("#000c17");
 
-        token.DarkItemSelectedColor       = colorTextLightSolid;
         token.DarkItemSelectedBg          = global.ColorPrimary;
+        token.DarkItemSelectedColor = ColorContrast.OnSurface(ColorContrast.OnSolid(lightText, token.DarkItemSelectedBg),
+            token.DarkItemSelectedBg, token.DarkMenuBg);
         token.DarkDangerItemSelectedBg    = global.ColorError;
         token.DarkItemHoverBg             = Colors.Transparent;
         token.DarkGroupTitleColor         = colorTextDark;
-        token.DarkItemHoverColor          = colorTextLightSolid;
+        token.DarkItemHoverColor          = lightText;
         token.DarkDangerItemHoverColor    = global.ColorErrorHover;
-        token.DarkDangerItemSelectedColor = colorTextLightSolid;
+        token.DarkDangerItemSelectedColor = ColorContrast.OnSolid(lightText, token.DarkDangerItemSelectedBg);
         token.DarkDangerItemActiveBg      = global.ColorError;
 
         token.MenuHorizontalHeight       = global.ControlHeightLG * 1.15;
@@ -114,5 +118,13 @@ internal sealed class NavMenuTokenRule : IControlTokenRule<AntDesignToken, NavMe
 
         token.InlineItemIndentUnit       = token.ItemHeight / 2;
         token.VerticalMenuContentPadding = new Thickness(0, global.UniformlyMarginXXS, 0, 0);
+
+        token.ItemSelectedColor = ColorContrast.OnSurface(pathColor, token.ItemSelectedBg, global.ColorBgContainer);
+        token.ItemSelectedPathColor = target.FromOwn(nameof(token.ItemSelectedColor), token.ItemSelectedColor)
+            .OrDefault(pathColor).Color;
+        token.ItemPressedBg              = token.ItemSelectedBg;
+        token.DarkItemSelectedPathColor  = token.DarkItemSelectedColor;
+        token.DarkItemPressedBg          = token.DarkItemSelectedBg;
+        token.HorizontalActiveBarColor   = token.HorizontalItemSelectedColor;
     }
 }

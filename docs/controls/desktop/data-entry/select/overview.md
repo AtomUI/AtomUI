@@ -82,7 +82,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | --- | --- | --- |
 | `IsDefaultOpen` | `bool` | 当前 public surface 的一部分；默认打开行为需与 `IsDropDownOpen` 状态保持兼容。 |
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
-| `Placement` | `SelectPopupPlacement` | 候选弹层展开位置，默认 `BottomEdgeAlignedLeft`。 |
+| `Placement` | `SelectPopupPlacement` | 候选弹层展开位置。省略此属性时沿阅读起始边向下展开，属性默认值为 `BottomEdgeAlignedLeft`。显式位置的 Left 和 Right 指物理边。 |
 | `IsPopupMatchSelectWidth` | `bool` | 弹层最小宽度是否匹配 Select 宽度，默认 `true`。 |
 | `ShouldUseOverlayPopup` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
 | `OptionsLoader` | `ISelectOptionsAsyncLoader?` | 异步候选加载器。 |

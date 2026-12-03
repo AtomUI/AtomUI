@@ -5,18 +5,13 @@
               xmlns:documents="using:Avalonia.Controls.Documents"
               x:Class="AtomUI.Desktop.Controls.Themes.DropdownButtonBaseTheme"
               TargetType="atom:DropdownButton">
-    <Setter Property="OpenMotion" Value="{x:Static atom:PopupMotionDefaults.DropdownOpen}" />
-    <Setter Property="CloseMotion" Value="{x:Static atom:PopupMotionDefaults.DropdownClose}" />
+    <Setter Property="OpenMotion" Value="{atom:MotionResource DropdownOpen}" />
+    <Setter Property="CloseMotion" Value="{atom:MotionResource DropdownClose}" />
     <Style Selector="^:is(atom|Button)">
         <Style Selector="^[ButtonType=Default], ^[ButtonType=Link], ^[ButtonType=Primary], ^[ButtonType=Text]">
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <atom:WaveSpiritDecorator Name="PART_WaveSpirit"
-                                                  CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                  IsWaveSpiritEnabled="{TemplateBinding IsWaveSpiritEnabled}"
-                                                  WaveType="{TemplateBinding WaveSpiritType}" />
                         <Border Name="ShadowsFrame"
                                 CornerRadius="{TemplateBinding EffectiveCornerRadius}" />
                         <atom:DashedBorder Name="Frame"
@@ -36,6 +31,7 @@
                                     Name="PART_LoadingIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     LoadingAnimation="Spin"
                                     FillBrush="{TemplateBinding Foreground}"
                                     StrokeBrush="{TemplateBinding Foreground}"
@@ -45,11 +41,14 @@
                                     Name="PART_ButtonIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
                                     IsVisible="{TemplateBinding EffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                     IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -64,11 +63,6 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <atom:WaveSpiritDecorator Name="PART_WaveSpirit"
-                                                  CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                  IsWaveSpiritEnabled="{TemplateBinding IsWaveSpiritEnabled}"
-                                                  WaveType="{TemplateBinding WaveSpiritType}" />
                         <Border Name="ShadowsFrame"
                                 CornerRadius="{TemplateBinding EffectiveCornerRadius}"
                                 Background="{TemplateBinding Background}" />
@@ -89,6 +83,7 @@
                                     Name="PART_LoadingIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     LoadingAnimation="Spin"
                                     FillBrush="{TemplateBinding Foreground}"
                                     StrokeBrush="{TemplateBinding Foreground}"
@@ -98,11 +93,14 @@
                                     Name="PART_ButtonIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
                                     IsVisible="{TemplateBinding EffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </DockPanel>
@@ -116,11 +114,6 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <atom:WaveSpiritDecorator Name="PART_WaveSpirit"
-                                                  CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                  IsWaveSpiritEnabled="{TemplateBinding IsWaveSpiritEnabled}"
-                                                  WaveType="{TemplateBinding WaveSpiritType}" />
                         <Border Name="ShadowsFrame"
                                 CornerRadius="{TemplateBinding EffectiveCornerRadius}"
                                 Background="{TemplateBinding Background}" />
@@ -141,6 +134,7 @@
                                     Name="PART_LoadingIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     LoadingAnimation="Spin"
                                     FillBrush="{TemplateBinding Foreground}"
                                     StrokeBrush="{TemplateBinding Foreground}"
@@ -150,11 +144,14 @@
                                     Name="PART_ButtonIcon"
                                     Width="{TemplateBinding IconWidth}"
                                     Height="{TemplateBinding IconHeight}"
+                                    VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
                                     IsVisible="{TemplateBinding EffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </DockPanel>
@@ -164,18 +161,18 @@
             </Setter>
         </Style>
 
-        <!-- 公用样式开始 -->
+        <!-- Shared styles start -->
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
                         <atom:SolidColorBrushTransition Property="Background"
-                                                        atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
                         <atom:SolidColorBrushTransition Property="Foreground"
-                                                        atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
                         <atom:SolidColorBrushTransition Property="BorderBrush"
-                                                        atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -187,8 +184,8 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="BorderThickness" Value="{atom:DropdownButtonTokenResource BorderThickness}" />
         <Setter Property="IsMotionEnabled" Value="{atom:DropdownButtonTokenResource EnableMotion}" />
-        <Setter Property="IsWaveSpiritEnabled"
-                Value="{atom:DropdownButtonTokenResource EnableWaveSpirit}" />
+        <Setter Property="IsInteractionEffectEnabled"
+                Value="{atom:DropdownButtonTokenResource EnableInteractionEffect}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ClipToBounds" Value="False" />
 
@@ -326,9 +323,9 @@
         <Style Selector="^:disabled[DisablesWithOpacity=True]">
             <Setter Property="Opacity" Value="{CompiledBinding $self.ThemeDisabledOpacity}" />
         </Style>
-        <!-- 公用样式结束 -->
+        <!-- Shared styles end -->
 
-        <!-- Color / Variant 视觉变量开始 -->
+        <!-- Color / Variant visual variables start -->
         <Style Selector="^:not(:disabled), ^[DisablesWithOpacity=True]">
             <Setter Property="Foreground"
                     Value="{Binding VariantAppearance.Text, RelativeSource={RelativeSource Self}}" />
@@ -400,6 +397,6 @@
             <Setter Property="BoxShadow"
                     Value="{Binding VariantAppearance.Shadow, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
-        <!-- Color / Variant 视觉变量结束 -->
+        <!-- Color / Variant visual variables end -->
     </Style>
 </ControlTheme>

@@ -21,6 +21,7 @@
                     <DockPanel LastChildFill="True">
                         <atom:IconTemplatePresenter
                             Name="SelectedIndicator"
+                            VerticalAlignment="Center"
                             IconTemplate="{TemplateBinding SelectedIndicator}"
                             IsVisible="{TemplateBinding IsSelectedIndicatorVisible}"
                             DockPanel.Dock="Right"/>
@@ -65,15 +66,18 @@
         </Style>
 
         <Style Selector="^:selected:not(:disabled)">
-            <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemSelectedColor}" />
-            <Setter Property="Background" Value="{Binding ItemSelectedBg, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Foreground" Value="{x:Static atom:ListBoxItemTheme.SelectedForeground}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ItemSelectedBg}" />
         </Style>
 
         <Style Selector="^ /template/ atom|IconTemplatePresenter#SelectedIndicator">
-            <Setter Property="IconBrush" Value="{Binding ItemSelectedIndicatorColor, RelativeSource={RelativeSource TemplatedParent}}" />
             <Setter Property="Width" Value="{atom:OwnerTokenResource IconSize}" />
             <Setter Property="Height" Value="{atom:OwnerTokenResource IconSize}" />
             <Setter Property="Margin" Value="{atom:ListBoxTokenResource SelectedIndicatorMargin}" />
+        </Style>
+
+        <Style Selector="^[IsSelectedIndicatorVisible=True] /template/ atom|IconTemplatePresenter#SelectedIndicator">
+            <Setter Property="IconBrush" Value="{CompiledBinding $self.((atom:ListBoxItem)TemplatedParent).ItemSelectedIndicatorColor}" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">
@@ -102,8 +106,8 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

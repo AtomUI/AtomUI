@@ -114,24 +114,12 @@ internal partial class DataGridColumnHeader : ContentControl
             o => o.IsFrozen, 
             (o, v) => o.IsFrozen = v);
     
-    internal static readonly DirectProperty<DataGridColumnHeader, bool> IsShowFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
-            nameof(IsShowFrozenShadow),
-            o => o.IsShowFrozenShadow, 
-            (o, v) => o.IsShowFrozenShadow = v);
-
     internal static readonly DirectProperty<DataGridColumnHeader, bool> IsSeparatorFullHeightProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, bool>(
             nameof(IsSeparatorFullHeight),
             o => o.IsSeparatorFullHeight,
             (o, v) => o.IsSeparatorFullHeight = v);
 
-    internal static readonly DirectProperty<DataGridColumnHeader, FrozenColumnShadowPosition> FrozenShadowPositionProperty =
-        AvaloniaProperty.RegisterDirect<DataGridColumnHeader, FrozenColumnShadowPosition>(
-            nameof(FrozenShadowPosition),
-            o => o.FrozenShadowPosition, 
-            (o, v) => o.FrozenShadowPosition = v);
-    
     internal static readonly DirectProperty<DataGridColumnHeader, DragMode> HeaderDragModeProperty =
         AvaloniaProperty.RegisterDirect<DataGridColumnHeader, DragMode>(
             nameof(HeaderDragMode),
@@ -247,22 +235,6 @@ internal partial class DataGridColumnHeader : ContentControl
         set => SetAndRaise(IsFrozenProperty, ref _isFrozen, value);
     }
     
-    bool _isShowFrozenShadow = false;
-
-    internal bool IsShowFrozenShadow
-    {
-        get => _isShowFrozenShadow;
-        set => SetAndRaise(IsShowFrozenShadowProperty, ref _isShowFrozenShadow, value);
-    }
-    
-    FrozenColumnShadowPosition _frozenShadowPosition = FrozenColumnShadowPosition.Right;
-
-    internal FrozenColumnShadowPosition FrozenShadowPosition
-    {
-        get => _frozenShadowPosition;
-        set => SetAndRaise(FrozenShadowPositionProperty, ref _frozenShadowPosition, value);
-    }
-
     internal DataGrid? OwningGrid => OwningColumn?.OwningGrid;
 
     internal int ColumnIndex
@@ -291,7 +263,7 @@ internal partial class DataGridColumnHeader : ContentControl
     private static double s_originalWidth;
     private static Point? s_dragStart;
     private static DataGridColumn? s_dragColumn;
-    // 右冻结列的宽度向左扩展：拖拽向左移动时列变宽
+    // A right-frozen column grows to the left: the column becomes wider when the drag moves leftward.
     private static bool s_dragColumnGrowsLeftward;
     private static DataGridColumn? s_currentDraggingOverColumn;
     private static DataGridColumnHeader? s_dragOwner;
@@ -406,10 +378,12 @@ internal partial class DataGridColumnHeader : ContentControl
         }
     }
     
-    //TODO DragDrop
+    // TODO DragDrop: verify that the column header handles drag and drop of its column and complete it where
+    // it is missing. Remove this TODO when that is done.
 
-    // 表头对表格属性的绑定会订阅表格的属性变更；列离开表格时必须释放，否则表格会一直持有已移除的列。
-    // 由列在 OwningGrid 变化时成对调用。
+    // The bindings to the grid's properties subscribe to the grid's property changes. They must be released when
+    // the column leaves the grid, because otherwise the grid keeps the removed column alive. The column calls
+    // this in pairs when its OwningGrid changes.
     internal void BindOwningGridProperties(DataGrid owningGrid)
     {
         _owningGridBindings?.Dispose();
@@ -430,13 +404,13 @@ internal partial class DataGridColumnHeader : ContentControl
     {
         IsPressed = true;
 
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        if (OwningGrid is { ActiveColumnHeaders: { } headers })
         {
             HeaderDragMode            = DragMode.MouseDown;
             s_dragOwner                = this;
             s_leftFrozenColumnsWidth   = OwningGrid.ColumnsInternal.GetVisibleLeftFrozenEdgedColumnsWidth();
             s_rightFrozenColumnsWidth   = OwningGrid.ColumnsInternal.GetVisibleRightFrozenEdgedColumnsWidth();
-            s_lastMousePositionHeaders = this.Translate(OwningGrid.ColumnHeaders, mousePosition);
+            s_lastMousePositionHeaders = this.Translate(headers, mousePosition);
 
             double distanceFromLeft  = mousePosition.X;
             double distanceFromRight = Bounds.Width - distanceFromLeft;
@@ -454,19 +428,22 @@ internal partial class DataGridColumnHeader : ContentControl
 
                 handled = true;
             }
+            args.Pointer.Capture(this);
         }
     }
 
-    //TODO DragEvents
-    //TODO MouseCapture
+    // TODO DragEvents: verify that this member handles the drag events and complete it where it is missing.
+    // Remove this TODO when that is done.
+    // TODO MouseCapture: verify that this member handles the pointer capture taken for dragging and complete it
+    // where it is missing. Remove this TODO when that is done.
     internal void HandleMouseLeftButtonUp(ref bool handled, PointerEventArgs args, Point mousePosition, Point mousePositionHeaders)
     {
         IsPressed = false;
         
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        if (OwningGrid?.ActiveColumnHeaders is not null)
         {
             var horizontalOffset = OwningGrid.HorizontalScrollBar?.Value ?? mousePosition.X;
-            if (HeaderDragMode == DragMode.MouseDown)
+            if (HeaderDragMode == DragMode.MouseDown && new Rect(Bounds.Size).Contains(mousePosition))
             {
                 HandleMouseLeftButtonUpClick(args.KeyModifiers, ref handled);
             }
@@ -477,7 +454,7 @@ internal partial class DataGridColumnHeader : ContentControl
                 int targetIndex = GetReorderingTargetDisplayIndex(mousePositionHeaders);
                 
                 Debug.Assert(OwningColumn != null);
-                if (!OwningColumn.IsFrozen && targetIndex >= OwningGrid.LeftFrozenColumnCount && (targetIndex < displayedColumnCount - OwningGrid.RightFrozenColumnCount))
+                if (!OwningColumn.IsFrozen && targetIndex >= OwningGrid.LeftFrozenColumnCountInLayout && (targetIndex < displayedColumnCount - OwningGrid.RightFrozenColumnCountInLayout))
                 {
                     OwningColumn.DisplayIndex = targetIndex;
                     DataGridColumnEventArgs ea = new DataGridColumnEventArgs(OwningColumn);
@@ -489,18 +466,19 @@ internal partial class DataGridColumnHeader : ContentControl
             SetDragCursor(mousePosition);
 
             // Variables that track drag mode states get reset in DataGridColumnHeader_LostMouseCapture
-            args.Pointer.Capture(null);
             HandleLostMouseCapture();
+            args.Pointer.Capture(null);
             HeaderDragMode = DragMode.None;
             handled        = true;
         }
     }
 
-    //TODO DragEvents
+    // TODO DragEvents: verify that this member handles the drag events and complete it where it is missing.
+    // Remove this TODO when that is done.
     internal void HandleMouseMove(PointerEventArgs args, Point mousePosition, Point mousePositionHeaders)
     {
         var handled = args.Handled;
-        if (handled || OwningGrid == null || OwningGrid.ColumnHeaders == null)
+        if (handled || OwningGrid == null || OwningGrid.ActiveColumnHeaders == null)
         {
             return;
         }
@@ -556,8 +534,12 @@ internal partial class DataGridColumnHeader : ContentControl
     /// 1. The column is the last visible column.
     /// 2. All columns are constrained by either their maximum or minimum values.
     /// </summary>
-    /// <param name="column">Column to check.</param>
-    /// <returns>Whether or not the column can be resized by dragging its header.</returns>
+    /// <param name="column">
+    /// Column to check.
+    /// </param>
+    /// <returns>
+    /// Whether or not the column can be resized by dragging its header.
+    /// </returns>
     private static bool CanResizeColumn(DataGridColumn column)
     {
         if (column.OwningGrid != null && column.OwningGrid.UsesStarSizing &&
@@ -583,8 +565,8 @@ internal partial class DataGridColumnHeader : ContentControl
 
         if (distanceFromRight <= ResizeRegionWidth)
         {
-            if (currentColumn.IsRightFrozen &&
-                OwningGrid.ColumnsInternal.GetNextVisibleColumn(currentColumn) is { IsRightFrozen: true } nextColumn)
+            if (currentColumn.IsRightFrozenInLayout &&
+                OwningGrid.ColumnsInternal.GetNextVisibleColumn(currentColumn) is { IsRightFrozenInLayout: true } nextColumn)
             {
                 growsLeftward = true;
                 return nextColumn;
@@ -594,7 +576,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
         if (distanceFromLeft <= ResizeRegionWidth)
         {
-            if (currentColumn.IsRightFrozen)
+            if (currentColumn.IsRightFrozenInLayout)
             {
                 growsLeftward = true;
                 return currentColumn;
@@ -673,7 +655,7 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         Debug.Assert(OwningGrid != null);
         Point mousePosition        = e.GetPosition(this);
-        Point mousePositionHeaders = e.GetPosition(OwningGrid.ColumnHeaders);
+        Point mousePositionHeaders = e.GetPosition(OwningGrid.ActiveColumnHeaders);
         bool  handled              = e.Handled;
         HandleMouseLeftButtonUp(ref handled, e, mousePosition, mousePositionHeaders);
         e.Handled = handled;
@@ -694,7 +676,7 @@ internal partial class DataGridColumnHeader : ContentControl
         }
 
         Point mousePosition        = e.GetPosition(this);
-        Point mousePositionHeaders = e.GetPosition(OwningGrid.ColumnHeaders);
+        Point mousePositionHeaders = e.GetPosition(OwningGrid.ActiveColumnHeaders);
 
         HandleMouseMove(e, mousePosition, mousePositionHeaders);
     }
@@ -702,10 +684,15 @@ internal partial class DataGridColumnHeader : ContentControl
     /// <summary>
     /// Returns the column against whose top-left the reordering caret should be positioned
     /// </summary>
-    /// <param name="mousePositionHeaders">Mouse position within the ColumnHeadersPresenter</param>
-    /// <param name="scroll">Whether or not to scroll horizontally when a column is dragged out of bounds</param>
-    /// <param name="scrollAmount">If scroll is true, returns the horizontal amount that was scrolled</param>
-    /// <returns></returns>
+    /// <param name="mousePositionHeaders">
+    /// Mouse position within the ColumnHeadersPresenter
+    /// </param>
+    /// <param name="scroll">
+    /// Whether or not to scroll horizontally when a column is dragged out of bounds
+    /// </param>
+    /// <param name="scrollAmount">
+    /// If scroll is true, returns the horizontal amount that was scrolled
+    /// </param>
     private DataGridColumn? GetReorderingTargetColumn(Point mousePositionHeaders, bool scroll, out double scrollAmount)
     {
         scrollAmount = 0;
@@ -715,12 +702,12 @@ internal partial class DataGridColumnHeader : ContentControl
         double leftEdge = OwningGrid.ColumnsInternal.RowGroupSpacerColumn.IsRepresented ? OwningGrid.ColumnsInternal.RowGroupSpacerColumn.ActualWidth : 0;
         double rightEdge = OwningGrid.CellsWidth;
 
-        if (OwningGrid.LeftFrozenColumnCount > 0)
+        if (OwningGrid.LeftFrozenColumnCountInLayout > 0)
         {
             leftEdge = s_leftFrozenColumnsWidth;
         }
 
-        if (OwningGrid.RightFrozenColumnCount > 0)
+        if (OwningGrid.RightFrozenColumnCountInLayout > 0)
         {
             rightEdge -=  s_rightFrozenColumnsWidth;
         }
@@ -752,7 +739,8 @@ internal partial class DataGridColumnHeader : ContentControl
             mousePositionHeaders = mousePositionHeaders.WithX(rightEdge - 1);
         }
 
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
+        var headers = OwningGrid.ActiveColumnHeaders;
+        Debug.Assert(headers != null);
         var columns = OwningGrid.ColumnsInternal;
         int displayedColumnCount = columns.GetDisplayedColumnCount();
         for (int displayIndex = 0; displayIndex < displayedColumnCount; displayIndex++)
@@ -763,7 +751,7 @@ internal partial class DataGridColumnHeader : ContentControl
                 continue;
             }
 
-            Point  mousePosition = OwningGrid.ColumnHeaders.Translate(column.HeaderCell, mousePositionHeaders);
+            Point  mousePosition = headers.Translate(column.HeaderCell, mousePositionHeaders);
             if (mousePosition.X >= 0 && mousePosition.X <= column.HeaderCell.Bounds.Width)
             {
                 return column;
@@ -776,8 +764,9 @@ internal partial class DataGridColumnHeader : ContentControl
     /// <summary>
     /// Returns the display index to set the column to
     /// </summary>
-    /// <param name="mousePositionHeaders">Mouse position relative to the column headers presenter</param>
-    /// <returns></returns>
+    /// <param name="mousePositionHeaders">
+    /// Mouse position relative to the column headers presenter
+    /// </param>
     private int GetReorderingTargetDisplayIndex(Point mousePositionHeaders)
     {
         Debug.Assert(OwningGrid != null);
@@ -835,20 +824,45 @@ internal partial class DataGridColumnHeader : ContentControl
             OwningGrid?.NotifyColumnDraggingOver(draggingOverEventArgs);
         }
 
-        if (OwningGrid != null && OwningGrid.ColumnHeaders != null)
+        SetDragIndicator(null, null, removeDragIndicator);
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (ReferenceEquals(s_dragOwner, this))
         {
-            OwningGrid.ColumnHeaders.DragColumn = null;
-            if (removeDragIndicator)
-            {
-                OwningGrid.ColumnHeaders.DragIndicator = null;
-            }
+            HandleLostMouseCapture();
+        }
+    }
+
+    private void SetDragIndicator(DataGridColumn? column, Control? indicator, bool updateIndicator)
+    {
+        switch (OwningGrid?.ActiveColumnHeaders)
+        {
+            case DataGridColumnHeadersPresenter headers:
+                headers.DragColumn = column;
+                if (updateIndicator)
+                {
+                    headers.DragIndicator = indicator;
+                }
+                break;
+            case DataGridGroupColumnHeadersPresenter groupedHeaders:
+                groupedHeaders.DragColumn = column;
+                if (updateIndicator)
+                {
+                    groupedHeaders.DragIndicator = indicator;
+                }
+                break;
         }
     }
 
     /// <summary>
     /// Sets up the DataGridColumnHeader for the MouseEnter event
     /// </summary>
-    /// <param name="mousePosition">mouse position relative to the DataGridColumnHeader</param>
+    /// <param name="mousePosition">
+    /// mouse position relative to the DataGridColumnHeader
+    /// </param>
     private void HandleMouseEnter(Point mousePosition)
     {
         IsMouseOver = true;
@@ -876,7 +890,7 @@ internal partial class DataGridColumnHeader : ContentControl
             IsVisible = false
         };
         dragIndicator.PseudoClasses.Add(StdPseudoClass.DragIndicator);
-        // 拖拽 ghost 只是列头预览，不属于表头单元格语义部件。
+        // The drag ghost is only a preview of the column header. It is not a header cell semantic part.
         dragIndicator.Classes.Remove(DataGridSemanticParts.HeaderCellClass);
         
         // pass the caret's data template to the user for modification
@@ -897,10 +911,7 @@ internal partial class DataGridColumnHeader : ContentControl
         s_dragStart     = mousePosition;
         s_dragOwner     = this;
 
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
-        // Display the reordering thumb
-        OwningGrid.ColumnHeaders.DragColumn            = OwningColumn;
-        OwningGrid.ColumnHeaders.DragIndicator         = columnReorderingEventArgs.DragIndicator;
+        SetDragIndicator(OwningColumn, columnReorderingEventArgs.DragIndicator, updateIndicator: true);
 
         // If the user didn't style the dragIndicator's Width, default it to the column header's width
         if (double.IsNaN(dragIndicator.Width))
@@ -948,7 +959,8 @@ internal partial class DataGridColumnHeader : ContentControl
         return content;
     }
     
-    //TODO DragEvents
+    // TODO DragEvents: verify that this member handles the drag events and complete it where it is missing.
+    // Remove this TODO when that is done.
     private void HandleMouseMoveReorder(ref bool handled, Point mousePosition, Point mousePositionHeaders)
     {
         if (handled)
@@ -957,7 +969,8 @@ internal partial class DataGridColumnHeader : ContentControl
         }
         Debug.Assert(OwningGrid != null);
         Debug.Assert(OwningColumn != null);
-        Debug.Assert(OwningGrid.ColumnHeaders != null);
+        var headers = OwningGrid.ActiveColumnHeaders;
+        Debug.Assert(headers != null);
         //handle entry into reorder mode
         if (HeaderDragMode == DragMode.MouseDown && s_dragColumn == null && s_lastMousePositionHeaders != null)
         {
@@ -974,7 +987,9 @@ internal partial class DataGridColumnHeader : ContentControl
         }
 
         //handle reorder mode (eg, positioning of the popup)
-        if (HeaderDragMode == DragMode.Reorder && OwningGrid.ColumnHeaders.DragIndicator != null)
+        if (HeaderDragMode == DragMode.Reorder &&
+            headers is DataGridColumnHeadersPresenter { DragIndicator: not null } or
+                       DataGridGroupColumnHeadersPresenter { DragIndicator: not null })
         {
             Debug.Assert(s_dragStart != null);
             // Find header we're hovering over
@@ -990,8 +1005,16 @@ internal partial class DataGridColumnHeader : ContentControl
                 s_currentDraggingOverColumn =  targetColumn;
             }
             
-            OwningGrid.ColumnHeaders.DragIndicatorOffset = mousePosition.X - s_dragStart.Value.X + scrollAmount;
-            OwningGrid.ColumnHeaders.InvalidateArrange();
+            var offset = mousePosition.X - s_dragStart.Value.X + scrollAmount;
+            if (headers is DataGridColumnHeadersPresenter columnHeaders)
+            {
+                columnHeaders.DragIndicatorOffset = offset;
+            }
+            else if (headers is DataGridGroupColumnHeadersPresenter groupedHeaders)
+            {
+                groupedHeaders.DragIndicatorOffset = offset;
+            }
+            headers.InvalidateArrange();
             
             handled = true;
         }

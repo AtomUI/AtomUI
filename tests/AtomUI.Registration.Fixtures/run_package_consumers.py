@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 REPOSITORY = Path(__file__).resolve().parents[2]
 FIXTURES = Path("tests/AtomUI.Registration.Fixtures")
 PRODUCTS = ["AtomUI.Generator", "AtomUI.Localization", "AtomUI.Native", "AtomUI.Core", "AtomUI.Controls.Shared",
-            "AtomUI.Fonts.AlibabaSans", "AtomUI.Icons.AntDesign", "AtomUI.Controls", "AtomUI.Desktop.Controls",
+            "AtomUI.Icons.AntDesign", "AtomUI.Controls", "AtomUI.Desktop.Controls",
             # Every consumer enables Ant Design: the language package and the value packages of the control packages.
             "DesignLanguages/AntDesign/AtomUI.DesignLanguages.AntDesign",
             "DesignLanguages/AntDesign/AtomUI.Controls.Themes.AntDesign",

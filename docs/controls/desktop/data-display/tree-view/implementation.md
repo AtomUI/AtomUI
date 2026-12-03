@@ -33,7 +33,9 @@ TreeView 内部实现较多，按功能拆分 partial 文件。拆分边界服�
 - `src/AtomUI.Desktop.Controls/TreeView/TreeViewItemHeader.cs`：header 视觉状态、pointer 状态、switcher mode、filter highlight runs 和 template part 订阅。
 - `src/AtomUI.Desktop.Controls/TreeView/NodeSwitcherButton.cs`：switcher 当前图标选择、默认图标和 rotation 动效；点击时调用 `TreeViewItem` 的展开请求入口。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeItemNode.cs`、`ITreeItemNode.cs`：轻量数据节点模型、节点契约和父子关系维护。绑定型节点模型属于同一节点数据职责边界，必须保持独立类型，不改造 `TreeItemNode`。
-- `src/AtomUI.Desktop.Controls/TreeView/DefaultTreeViewInteractionHandler.cs`：pointer、context menu、radio group、checked changed 和 floating tree light dismiss。
+- `src/AtomUI.Desktop.Controls/TreeView/TreeView.Interaction.cs`：树节点的激活、上下文菜单、单选分组和勾选提交，浮层树在实际需要时接入外部关闭事件。
+- `src/AtomUI.Desktop.Controls/TreeView/TreeViewBehavior.cs`：供应用与设计语言贡献的节点标题激活策略。
+- `src/AtomUI.Desktop.Controls/TreeView/TreeViewItemDecoration.cs`：由默认主题模板提供的整行背景和节点连线。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeViewToken.cs`：TreeView Token 定义。
 - `src/AtomUI.Desktop.Controls/TreeView/Themes/`：TreeView、TreeViewItem、TreeViewItemHeader、NodeSwitcherButton 主题和模板常量。
 
@@ -519,13 +521,13 @@ Filter highlight runs 是 header 状态，不应写入 Token 或节点数据模�
 
 验证范围：
 
-- `TreeViewStateReplayTests`：默认 selected / checked / expanded 回放顺序、`IsDefaultExpandAll` 优先级、ItemsSource 变化状态恢复、多选恢复优先级、strict / cascading checked。
-- `TreeViewItemHeaderLifecycleTests`：template 替换时旧 `PART_HeaderContentFrame` pointer 事件释放。
+- 临时验收覆盖 默认 selected / checked / expanded 回放顺序、`IsDefaultExpandAll` 优先级、ItemsSource 变化状态恢复、多选恢复优先级、strict / cascading checked。
+- 临时验收覆盖 template 替换时旧 `PART_HeaderContentFrame` pointer 事件释放。
 - 选择：单选、多选、`IsSelectable=false`、右键选择开关和 Form value 读写。
 - 勾选：checkbox 级联、strict、半选父级、radio group、`CheckedItemsChanged` added / removed。
 - 过滤：匹配、高亮、加粗、隐藏未命中、展开路径、清除过滤和空状态。
 - 异步加载：加载成功、超时、取消、重复请求合并、detach 取消。
-- `TreeViewKeyboardNavigationTests`：键盘导航的遍历与跳过规则、按键语义与 RTL、提交策略矩阵、异步加载、活动项生命周期、Tab 单停靠点、来源过滤和宿主转发；TreeSelect 侧见 `TreeSelectKeyboardNavigationTests`。要求见 [keyboard-navigation-design.md §10](keyboard-navigation-design.md#10-验证要求)。
+- 临时验收覆盖键盘导航的遍历与跳过规则、按键语义与 RTL、提交策略矩阵、异步加载、活动项生命周期、Tab 单停靠点、来源过滤和宿主转发，并覆盖 TreeSelect 的消费路径。要求见 [keyboard-navigation-design.md §10](keyboard-navigation-design.md#10-验证要求)。
 - 拖拽：drag preview、drop indicator、数据源 root 插入、子节点插入、同集合索引修正、跨父级 parent node 同步、不可变集合取消、自身后代保护、状态保留和事件顺序。
 - Theme：template part、hover mode、selected / disabled、line rendering、switcher icons、drag indicator 和 filter highlighter。
 - 绑定型节点：节点属性变化同步当前容器、容器交互回写节点、DynamicResource 不 root 已移除节点、owner resource 优先于 Application resource。

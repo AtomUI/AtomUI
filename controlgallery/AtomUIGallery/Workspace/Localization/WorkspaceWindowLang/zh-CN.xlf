@@ -139,10 +139,10 @@
         <target state="translated">开启窗口设置大小</target>
       </segment>
     </unit>
-    <unit id="MenuItemEnableWaveSpirit">
+    <unit id="MenuItemEnableInteractionEffect">
       <segment>
-        <source>Enable WaveSpirit</source>
-        <target state="translated">开启波浪动画</target>
+        <source>Enable interaction feedback</source>
+        <target state="translated">开启交互反馈</target>
       </segment>
     </unit>
     <unit id="MenuItemFollowSystem">
@@ -246,6 +246,30 @@
       <segment>
         <source>Rhea</source>
         <target state="translated">Rhea</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirection">
+      <segment>
+        <source>Layout direction</source>
+        <target state="translated">布局方向</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionFollowLanguage">
+      <segment>
+        <source>Follow language</source>
+        <target state="translated">跟随语言</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionLeftToRight">
+      <segment>
+        <source>Left to right (LTR)</source>
+        <target state="translated">从左到右（LTR）</target>
+      </segment>
+    </unit>
+    <unit id="MenuItemLayoutDirectionRightToLeft">
+      <segment>
+        <source>Right to left (RTL)</source>
+        <target state="translated">从右到左（RTL）</target>
       </segment>
     </unit>
   </file>

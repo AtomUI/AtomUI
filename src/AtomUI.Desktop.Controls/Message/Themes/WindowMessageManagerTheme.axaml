@@ -7,11 +7,13 @@
         <Setter Property="Padding" Value="{atom:MessageCardTokenResource MessageTopMargin}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- release/6.0 堆叠结构：StackHost 按方位锚定并紧贴可见队列（hover 命中区与队列范围一致），
-                     presenter 拉满 StackHost，卡片间距由 FeedbackStackPanel 的 ExpandedGap 管理；
-                     semantic-list-content 标记 listContent 部件。
-                     layer: 外层是表面宿主（规则 3），卡片内控件的焦点描边、Badge 落在它的装饰层，紧贴本 manager 的卡片；
-                     它没有背景，不参与命中，StackHost 的命中区不变。 -->
+                <!-- Stacking structure: StackHost is anchored by placement and hugs the visible queue (the hover hit
+                area equals the queue extent), the presenter fills StackHost, and the gap between cards is managed
+                by FeedbackStackPanel through ExpandedGap; semantic-list-content marks the listContent part. layer:
+                the outer element is the surface host; the focus strokes and badges of controls inside the cards
+                land in its adorner layer, right next to this manager's cards. It has no background and takes no
+                part in hit testing, so the hit area of StackHost is unchanged.
+                -->
                 <VisualLayerManager Name="PART_SurfaceHost"
                                     atom:LayerLadder.IsSurfaceHost="True">
                     <Grid Name="PART_StackHost"
@@ -64,14 +66,14 @@
                 <atom:TokenTransitions>
                     <Transitions>
                         <DoubleTransition Property="Width"
-                                          atom:TokenTransitions.Duration="MotionDurationSlow"
-                                          Easing="0.645,0.045,0.355,1" />
+                                          atom:TokenTransitions.Duration="StateTransitionDurationSlow"
+                                          atom:TokenTransitions.Easing="MotionEaseInOut" />
                         <DoubleTransition Property="Opacity"
-                                          atom:TokenTransitions.Duration="MotionDurationFast"
-                                          Easing="0.645,0.045,0.355,1" />
+                                          atom:TokenTransitions.Duration="StateTransitionDurationFast"
+                                          atom:TokenTransitions.Easing="MotionEaseInOut" />
                         <TransformOperationsTransition Property="RenderTransform"
-                                                       atom:TokenTransitions.Duration="MotionDurationFast"
-                                                       Easing="0.645,0.045,0.355,1" />
+                                                       atom:TokenTransitions.Duration="StateTransitionDurationFast"
+                                                       atom:TokenTransitions.Easing="MotionEaseInOut" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -94,7 +96,8 @@
             </Style>
         </Style>
 
-        <Style Selector="^[Position=TopLeft] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=TopLeft][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=TopRight][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
@@ -102,11 +105,13 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=TopRight] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=TopRight][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=TopLeft][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
-        <Style Selector="^[Position=BottomLeft] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=BottomLeft][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=BottomRight][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
@@ -114,7 +119,8 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
-        <Style Selector="^[Position=BottomRight] /template/ Grid#PART_StackHost">
+        <Style Selector="^[Position=BottomRight][FlowDirection=LeftToRight] /template/ Grid#PART_StackHost,
+                         ^[Position=BottomLeft][FlowDirection=RightToLeft] /template/ Grid#PART_StackHost">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>

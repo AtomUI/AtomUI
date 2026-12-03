@@ -23,7 +23,7 @@
     </unit>
     <unit id="CustomPlacementDescription">
       <segment>
-        <source>The Drawer can appear from any edge of the screen.</source>
+        <source>Choose any edge. On the bottom drawer, drag the handle down a short distance to return or farther to close.</source>
       </segment>
     </unit>
     <unit id="CustomPlacementTitle">

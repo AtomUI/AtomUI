@@ -31,7 +31,6 @@
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
                     FormStatus="{TemplateBinding FormStatus}"
-                    IsInputFocusWithin="{TemplateBinding IsKeyboardFocusWithin}"
                     DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                     LeftAddOn="{TemplateBinding LeftAddOn}"
                     LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
@@ -195,9 +194,9 @@
                 <atom:TokenTransitions>
                     <Transitions>
                         <DoubleTransition Property="PickerIndicatorOffsetX"
-                                          atom:TokenTransitions.Duration="MotionDurationMid" />
+                                          atom:TokenTransitions.Duration="StateTransitionDuration" />
                         <DoubleTransition Property="RangePickerIndicatorOpacity"
-                                          atom:TokenTransitions.Duration="MotionDurationMid" />
+                                          atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

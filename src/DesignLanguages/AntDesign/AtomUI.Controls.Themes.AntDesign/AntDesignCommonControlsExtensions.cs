@@ -2,8 +2,14 @@ using AtomUI.Generated.AtomUIControlsThemesAntDesign;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(AntDesignLanguage))]
+
 namespace AtomUI.Controls.Themes.AntDesign;
 
+/// <summary>
+/// Provides the entry point that adds the Ant Design values of the shared controls (<c>AtomUI.Controls</c>) to
+/// an Ant Design language builder.
+/// </summary>
 public static class AntDesignCommonControlsExtensions
 {
     /// <summary>

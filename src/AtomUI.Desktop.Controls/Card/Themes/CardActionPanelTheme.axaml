@@ -20,14 +20,14 @@
         <Setter Property="BorderBrush" Value="{atom:CardTokenResource ColorBorderSecondary}"/>
         <Setter Property="BorderThickness" Value="{atom:CardTokenResource BorderThickness}"/>
         <Style Selector="^:pointerover">
-            <Setter Property="Foreground" Value="{atom:CardTokenResource ColorPrimary}"/>
+            <Setter Property="Foreground" Value="{atom:CardTokenResource ColorPrimaryText}"/>
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

@@ -11,6 +11,7 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Headless" />
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" />
         <ProjectReference Include="../../../controlgallery/AtomUIGallery/AtomUIGallery.csproj" />
         <ProjectReference Include="../../../src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj" />
     </ItemGroup>

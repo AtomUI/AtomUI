@@ -1,11 +1,12 @@
 <ControlTheme xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
+
               x:ClassModifier="internal"
               x:Class="AtomUI.Desktop.Controls.Themes.CheckableTagTheme"
               TargetType="atom:CheckableTag">
     <Setter Property="Template">
-        <ControlTemplate TargetType="atom:CheckableTag">
+        <ControlTemplate TargetType="atom:CheckableTag" x:CompileBindings="True">
             <Panel>
                 <atom:PixelAlignedBorder Name="Frame"
                                          Background="{TemplateBinding Background}"
@@ -37,6 +38,7 @@
         </ControlTemplate>
     </Setter>
 
+
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Top" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -59,9 +61,9 @@
             <atom:TokenTransitions>
                 <Transitions>
                     <atom:SolidColorBrushTransition Property="Background"
-                                                    atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                    atom:TokenTransitions.Duration="StateTransitionDuration" />
                     <atom:SolidColorBrushTransition Property="Foreground"
-                                                    atom:TokenTransitions.Duration="MotionDurationMid" />
+                                                    atom:TokenTransitions.Duration="StateTransitionDuration" />
                 </Transitions>
             </atom:TokenTransitions>
         </Setter>
@@ -76,7 +78,7 @@
 
     <Style Selector="^:not(:checked):pointerover:not(:disabled)">
         <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorFillSecondary}" />
-        <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorPrimary}" />
+        <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorPrimaryText}" />
     </Style>
 
     <Style Selector="^:checked:not(:disabled)">

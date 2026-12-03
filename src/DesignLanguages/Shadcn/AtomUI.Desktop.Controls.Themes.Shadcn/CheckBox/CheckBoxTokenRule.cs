@@ -1,10 +1,14 @@
+using AtomUI.Media;
+using AtomUI.Theme.Derivation;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="CheckBoxToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="CheckBoxToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class CheckBoxTokenRule : IControlTokenRule<ShadcnToken, CheckBoxToken>
 {
@@ -23,9 +27,14 @@ internal sealed class CheckBoxTokenRule : IControlTokenRule<ShadcnToken, CheckBo
         }
         token.CheckIndicatorSize        = global.ControlInteractiveSize;
 
+        // Ant Design formula kept as is: the registry `checkbox` values are merged into the control's globals only.
         token.CheckedMarkSize           = token.CheckIndicatorSize * 0.6;
         token.IndicatorTristateMarkSize = global.FontSizeLG / 2;
+        token.IndicatorTristateMarkHeight = null;
         token.IndicatorHoverBorderColor = global.ColorPrimaryHover;
         token.TextMargin                = new Thickness(global.UniformlyMarginXS, 0, global.UniformlyMarginXS, 0);
+        token.IndicatorTristateMarkColor = ColorContrast.OnSurface(global.ColorPrimary, global.ColorBgContainer,
+            global.ColorBgContainer, ColorContrast.Indicator);
+        PrimarySurface.FitIndicatorForeground(global);
     }
 }

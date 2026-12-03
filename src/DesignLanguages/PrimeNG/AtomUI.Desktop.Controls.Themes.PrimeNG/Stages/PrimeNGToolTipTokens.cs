@@ -15,7 +15,9 @@ namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 /// </summary>
 internal static class PrimeNGToolTipTokens
 {
-    /// <summary>PrimeUIX <c>tooltip.gutter</c> 0.25rem.</summary>
+    /// <summary>
+    /// PrimeUIX <c>tooltip.gutter</c> 0.25rem.
+    /// </summary>
     private const double PrimeNGTooltipGutter = 4;
     internal static void EvaluateGlobal(in TokenEvaluationContext<PrimeNGToken> context, DesignToken controlGlobal)
     {
@@ -30,11 +32,7 @@ internal static class PrimeNGToolTipTokens
         token.ToolTipMinHeight = fontSize * 1.5 + padding.Top + padding.Bottom;
         // The map derivation already wrote the neutral 700 to ColorBgSpotlight; reading it lets a theme's explicit value win.
         token.ToolTipBackground   = effectiveGlobal.ColorBgSpotlight;
-        if (effectiveGlobal.EnableMotion && PrimeNGMotion.HasInstantTransitions(context))
-        {
-            // PrimeNG fades the tooltip in over 250ms in every preset (the token default reads MotionDurationFast).
-            token.MotionDuration = PrimeNGMotion.ToolTipFade;
-        }
+        token.MotionDuration = effectiveGlobal.EnableMotion ? PrimeNGMotion.ToolTipFade : TimeSpan.Zero;
         token.ToolTipColor        = recipes.TooltipForeground;
         token.ToolTipCornerRadius = effectiveGlobal.BorderRadius;
         token.ContentPadding      = padding;

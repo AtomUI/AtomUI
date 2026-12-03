@@ -43,7 +43,7 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>You can group the data based on conditions.</source>
+        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
       </segment>
     </unit>
     <unit id="GroupTitle">
@@ -353,12 +353,12 @@
     </unit>
     <unit id="SelectedItemsBindingDescription">
       <segment>
-        <source>SelectedItems can be bound without an explicit Mode=TwoWay; both user selection and collection mutations stay synchronized.</source>
+        <source>Use Selection to select or clear items programmatically. SelectedItems reports the current selection.</source>
       </segment>
     </unit>
     <unit id="SelectedItemsBindingTitle">
       <segment>
-        <source>SelectedItems binding</source>
+        <source>Programmatic selection</source>
       </segment>
     </unit>
     <unit id="SelectionDescription">

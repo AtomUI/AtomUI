@@ -18,7 +18,9 @@ internal sealed class NativeMotionObservation : IDisposable
     private readonly string _propertyName;
     private readonly Compositor _compositor;
     private readonly EventInfo _afterCommit;
-    private readonly FieldInfo _pendingBatch;
+    private readonly FieldInfo _beforeCommitQueue;
+    private readonly FieldInfo _nextCommit;
+    private readonly Action _captureBatch;
     private readonly Action _committed;
     private readonly object _layoutManager;
     private readonly PropertyInfo _layoutTimed;
@@ -26,6 +28,8 @@ internal sealed class NativeMotionObservation : IDisposable
     private readonly Delegate _layoutCallback;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Process _process = Process.GetCurrentProcess();
+    private Queue<Action>? _armedQueue;
+    private bool _observedCommit;
     private NativeMotionSample? _current;
     private readonly IDisposable? _inputSubscription;
     private string? _interruption;
@@ -38,11 +42,13 @@ internal sealed class NativeMotionObservation : IDisposable
         _propertyName = propertyName;
         _compositor = ElementComposition.GetElementVisual(target)?.Compositor
             ?? throw new InvalidOperationException("Scenario has no real composition visual.");
-        // These are read-only diagnostics for the currently resolved Avalonia, never product runtime APIs.
+        // These hooks are private to Avalonia and must be verified when the diagnostic tool changes versions.
         _afterCommit = typeof(Compositor).GetEvent("AfterCommit", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new NotSupportedException("Avalonia compositor diagnostic hook changed.");
-        _pendingBatch = typeof(Compositor).GetField("_pendingBatch", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new NotSupportedException("Avalonia pending batch diagnostic hook changed.");
+        _beforeCommitQueue = typeof(Compositor).GetField("_invokeBeforeCommitWrite", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new NotSupportedException("Avalonia pre-commit callback queue changed.");
+        _nextCommit = typeof(Compositor).GetField("_nextCommit", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new NotSupportedException("Avalonia next batch diagnostic hook changed.");
         _layoutManager = typeof(TopLevel).GetProperty("LayoutManager", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(root)
             ?? throw new NotSupportedException("Avalonia layout manager diagnostic hook changed.");
         _layoutTimed = _layoutManager.GetType().GetProperty("LayoutPassTimed", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -52,6 +58,7 @@ internal sealed class NativeMotionObservation : IDisposable
         var originalLayoutTimed = (Delegate?)_layoutTimed.GetValue(_layoutManager);
         var callback = GetType().GetMethod(nameof(LayoutTimed), BindingFlags.Instance | BindingFlags.NonPublic)!.MakeGenericMethod(timingType);
         _layoutCallback = callback.CreateDelegate(_layoutTimed.PropertyType, this);
+        _captureBatch = CaptureBatch;
         _committed = Committed;
         _layoutTimed.SetValue(_layoutManager, Delegate.Combine(originalLayoutTimed, _layoutCallback));
         try
@@ -91,6 +98,7 @@ internal sealed class NativeMotionObservation : IDisposable
             CpuMilliseconds = _process.TotalProcessorTime.TotalMilliseconds,
             Collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)]
         };
+        ArmBatchCapture();
         _current = sample;
         return sample;
     }
@@ -136,6 +144,7 @@ internal sealed class NativeMotionObservation : IDisposable
     internal async Task EndAsync(NativeMotionSample sample)
     {
         _current = null;
+        DisarmBatchCapture();
         EnsureUninterrupted();
         try
         {
@@ -185,6 +194,45 @@ internal sealed class NativeMotionObservation : IDisposable
         }
     }
 
+    private void ArmBatchCapture()
+    {
+        // A queued callback joins the next real commit. RequestCompositionUpdate would schedule its own commit.
+        _armedQueue = _beforeCommitQueue.GetValue(_compositor) as Queue<Action>
+            ?? throw new NotSupportedException("Avalonia pre-commit callback queue changed type.");
+        _armedQueue.Enqueue(_captureBatch);
+    }
+
+    private void DisarmBatchCapture()
+    {
+        if (_armedQueue is { } queue)
+        {
+            // Remove our callback and preserve the order of every existing framework callback.
+            var count = queue.Count;
+            for (var index = 0; index < count; index++)
+            {
+                var callback = queue.Dequeue();
+                if (callback != _captureBatch)
+                {
+                    queue.Enqueue(callback);
+                }
+            }
+            _armedQueue = null;
+        }
+        _observedCommit = false;
+    }
+
+    private void CaptureBatch()
+    {
+        _armedQueue = null;
+        // CommitCore has chosen this batch and has not submitted it to the render thread yet.
+        if (_current is { } sample && _nextCommit.GetValue(_compositor) is CompositionBatch batch)
+        {
+            sample.PendingBatches.Add(Observe(batch.Processed, sample.Processed));
+            sample.PendingBatches.Add(Observe(batch.Rendered, sample.Rendered));
+            _observedCommit = true;
+        }
+    }
+
     private void Committed()
     {
         if (_current is not { } sample)
@@ -192,13 +240,14 @@ internal sealed class NativeMotionObservation : IDisposable
             return;
         }
         sample.Commits.Add(_clock.Elapsed.TotalMilliseconds);
-        if (_pendingBatch.GetValue(_compositor) is not CompositionBatch batch)
+        if (!_observedCommit)
         {
             sample.MissedBatches++;
-            return;
+            DisarmBatchCapture();
         }
-        sample.PendingBatches.Add(Observe(batch.Processed, sample.Processed));
-        sample.PendingBatches.Add(Observe(batch.Rendered, sample.Rendered));
+        _observedCommit = false;
+        // AfterCommit runs after Avalonia checks whether its own callbacks need another commit.
+        ArmBatchCapture();
     }
 
     private Task Observe(Task task, List<double> values) => task.ContinueWith(completed =>
@@ -214,6 +263,7 @@ internal sealed class NativeMotionObservation : IDisposable
     public void Dispose()
     {
         _current = null;
+        DisarmBatchCapture();
         _inputSubscription?.Dispose();
         if (_root is WindowBase window)
         {

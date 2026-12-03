@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 
 namespace AtomUI.Controls.Data;
 
@@ -75,36 +76,57 @@ internal partial class ListCollectionView : IListCollectionEntryView
             return;
         }
 
-        var outputItems = new List<object?>(Count);
-        for (var index = 0; index < Count; index++)
-        {
-            outputItems.Add(GetItemAt(index));
-        }
-
         _logicalEntries.Clear();
         _viewNodes.Clear();
         _viewIndexByEntryId.Clear();
 
-        var remainingEntries = visibleEntries.ToList();
-        foreach (var item in outputItems)
+        var occurrences = new Dictionary<object, Queue<ListCollectionEntry>>(OccurrenceComparer.Instance);
+        foreach (var entry in visibleEntries)
         {
+            if (entry.Item is null)
+            {
+                continue;
+            }
+            if (!occurrences.TryGetValue(entry.Item, out var queue))
+            {
+                queue = new Queue<ListCollectionEntry>();
+                occurrences.Add(entry.Item, queue);
+            }
+            queue.Enqueue(entry);
+        }
+
+        if (PageSize > 0)
+        {
+            // Consume preceding leaves in grouped order so repeated references keep the correct source occurrence.
+            var beforePage = Math.Min(Math.Max(0, PageIndex) * PageSize, _temporaryGroup.ItemCount);
+            var leaves = _temporaryGroup.GetLeafEnumerator();
+            for (var index = 0; index < beforePage && leaves.MoveNext(); index++)
+            {
+                TakeOccurrence(leaves.Current, occurrences);
+            }
+        }
+
+        var count = Count;
+        for (var index = 0; index < count; index++)
+        {
+            var item = GetItemAt(index);
             if (item is GroupListItemData groupHeader && groupHeader.IsGroupItem)
             {
                 _viewNodes.Add(ListCollectionViewNode.ForGroupHeader(groupHeader));
                 continue;
             }
 
-            var entryIndex = FindEntryIndex(remainingEntries, item);
-            if (entryIndex < 0)
+            var entry = TakeOccurrence(item, occurrences);
+            if (entry is null)
             {
                 continue;
             }
 
-            var entry = remainingEntries[entryIndex];
-            remainingEntries.RemoveAt(entryIndex);
-            _logicalEntries.Add(entry);
+            if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count))
+            {
+                _logicalEntries.Add(entry);
+            }
             _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
-            _viewIndexByEntryId[entry.Id] = _viewNodes.Count - 1;
         }
     }
 
@@ -134,7 +156,7 @@ internal partial class ListCollectionView : IListCollectionEntryView
             }
         }
 
-        if (PageSize > 0)
+        if (PageSize > 0 && !IsGrouping)
         {
             entries = entries
                 .Skip(Math.Max(0, PageIndex) * PageSize)
@@ -145,21 +167,29 @@ internal partial class ListCollectionView : IListCollectionEntryView
         return entries;
     }
 
-    private static int FindEntryIndex(IReadOnlyList<ListCollectionEntry> entries, object? item)
+    private static ListCollectionEntry? TakeOccurrence(
+        object? item, Dictionary<object, Queue<ListCollectionEntry>> occurrences)
     {
-        for (var index = 0; index < entries.Count; index++)
+        if (item is null || !occurrences.TryGetValue(item, out var queue))
         {
-            var candidate = entries[index].Item;
-            if (ReferenceEquals(candidate, item) ||
-                (candidate is null && item is null) ||
-                (candidate is not null && item is not null &&
-                 candidate.GetType().IsValueType && item.GetType().IsValueType && candidate.Equals(item)))
-            {
-                return index;
-            }
+            return null;
         }
 
-        return -1;
+        var entry = queue.Dequeue();
+        // A record may appear again in a different group. Each group sees its source occurrences in order.
+        queue.Enqueue(entry);
+        return entry;
+    }
+
+    private sealed class OccurrenceComparer : IEqualityComparer<object>
+    {
+        internal static OccurrenceComparer Instance { get; } = new();
+
+        bool IEqualityComparer<object>.Equals(object? left, object? right)
+            => ReferenceEquals(left, right) || (left is ValueType && left.Equals(right));
+
+        public int GetHashCode(object value)
+            => value is ValueType ? value.GetHashCode() : RuntimeHelpers.GetHashCode(value);
     }
 
     internal bool TryGetSourceEntry(int sourceIndex, out ListCollectionEntry? entry)

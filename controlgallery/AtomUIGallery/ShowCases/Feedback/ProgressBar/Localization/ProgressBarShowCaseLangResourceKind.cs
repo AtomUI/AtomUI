@@ -16,6 +16,14 @@ public enum ProgressBarShowCaseLangResourceKind
     SmallerCircularProgressBarDescription,
     DynamicTitle,
     DynamicDescription,
+    /// <summary>
+    /// Title of the example that switches between unknown and measured progress.
+    /// </summary>
+    IndeterminateTitle,
+    /// <summary>
+    /// Describes how to compare the looping indicator with a fixed progress value.
+    /// </summary>
+    IndeterminateDescription,
     CustomTextFormatTitle,
     CustomTextFormatDescription,
     DashboardTitle,

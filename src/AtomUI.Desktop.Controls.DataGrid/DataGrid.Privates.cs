@@ -12,6 +12,8 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -163,15 +165,6 @@ public partial class DataGrid
 
     internal double HorizontalMaximizeOffset => _hScrollBar?.Maximum ?? 0.0d;
 
-    // 冻结列阴影的唯一判定：表头、分组表头与单元格共用，按 3 位小数比较以忽略浮点残差，
-    // 避免各自用不同数据源与精度判断而在滚动边缘出现表头与单元格不一致。
-    internal bool IsLeftFrozenShadowVisible =>
-        DataGridHelper.AreLessAt3Decimals(0, HorizontalOffset);
-
-    internal bool IsRightFrozenShadowVisible =>
-        _hScrollBar is { IsVisible: true } &&
-        DataGridHelper.AreLessAt3Decimals(HorizontalOffset, HorizontalMaximizeOffset);
-
     /// <summary>
     /// Indicates whether or not to use star-sizing logic.  If the DataGrid has infinite available space,
     /// then star sizing doesn't make sense.  In this case, all star columns grow to a predefined size of
@@ -250,6 +243,9 @@ public partial class DataGrid
 
     private Visual? _bottomRightCorner;
     private DataGridRowsPresenter? _rowsPresenter;
+    private Control? _bodyViewport;
+    private DataGridRowSeparators? _rowSeparators;
+    private DataGridFrozenColumnShadow? _frozenColumnShadow;
     private ScrollBar? _vScrollBar;
     private ScrollBar? _hScrollBar;
 
@@ -291,7 +287,8 @@ public partial class DataGrid
     private int _desiredCurrentColumnIndex;
     private int _editingColumnIndex;
 
-    // 整行编辑（操作列“编辑”）：EditingRow 的全部可编辑单元格同时持有编辑器，_editingColumnIndex 保持 -1
+    // Whole row editing (the Edit action of an action column): every editable cell of EditingRow holds an
+    // editor at the same time, and _editingColumnIndex stays -1.
     private bool _isEditingWholeRow;
 
     // this is a workaround only for the scenarios where we need it, it is not all encompassing nor always updated
@@ -435,23 +432,47 @@ public partial class DataGrid
 
     private void SetupColumnGroupFrozenState()
     {
-        if (LeftFrozenColumnCount > 0)
+        foreach (var root in ColumnGroups)
         {
-            var stop = Math.Min(LeftFrozenColumnCount, Columns.Count);
+            ClearGroupHeaderFrozenState(root);
+        }
+
+        if (LeftFrozenColumnCountInLayout > 0)
+        {
+            var stop = Math.Min(LeftFrozenColumnCountInLayout, Columns.Count);
             for (var i = 0; i < stop; ++i)
             {
                 RecursiveSetupGroupHeaderItemFrozenState(Columns[i]);
             }
         }
 
-        if (RightFrozenColumnCount > 0)
+        if (RightFrozenColumnCountInLayout > 0)
         {
-            var stop  = Math.Min(RightFrozenColumnCount, Columns.Count);
+            var stop  = Math.Min(RightFrozenColumnCountInLayout, Columns.Count);
             var count = Columns.Count;
             for (var i = 0; i < stop; ++i)
             {
                 RecursiveSetupGroupHeaderItemFrozenState(Columns[count - i - 1]);
             }
+        }
+    }
+
+    private static void ClearGroupHeaderFrozenState(IDataGridColumnGroupItem item)
+    {
+        if (item is DataGridColumnGroupItem group)
+        {
+            group.IsFrozen = false;
+            group.HeaderCell.IsFrozen = false;
+        }
+
+        if (item is IDataGridColumnGroupItemInternal { GroupHeaderViewItem: { } header })
+        {
+            header.IsFrozen = false;
+        }
+
+        foreach (var child in item.GroupChildren)
+        {
+            ClearGroupHeaderFrozenState(child);
         }
     }
 
@@ -564,7 +585,7 @@ public partial class DataGrid
             {
                 if (cell.Content is StyledElement cellContent)
                 {
-                    // TODO need review 需要审查是否正常
+                    // TODO review: verify this notification works correctly. Remove this TODO when that is done.
                     DataContextProperty.InvokeNotifying(cellContent, arg2);
                 }
             }
@@ -586,8 +607,9 @@ public partial class DataGrid
         }
 
         row.Cells.Insert(column.Index, newCell);
-        // 新建单元格在选中行等场景下没有机会经过回收/当前格刷新路径，
-        // 创建时按行与网格的当前状态初始化伪类，保证 :selected 等状态不缺失
+        // A newly created cell, for example in a selected row, does not pass through the recycling or the current
+        // cell refresh paths, so its pseudo classes are initialized from the current state of the row and the grid
+        // to keep states such as :selected from being lost.
         newCell.UpdatePseudoClasses();
     }
 
@@ -727,6 +749,96 @@ public partial class DataGrid
         }
     }
 
+    #region 内部协作 API
+
+    internal bool HasViewportRowSeparators => _rowSeparators is not null;
+
+    internal void InvalidateRowSeparators() => _rowSeparators?.InvalidateVisual();
+
+    internal void InvalidateFrozenColumnShadow() => _frozenColumnShadow?.InvalidateVisual();
+
+    internal void RenderViewportRowSeparators(DrawingContext context, Visual layer)
+    {
+        if (_rowsPresenter is { IsEffectivelyVisible: true } rows)
+        {
+            rows.RenderRowSeparators(context, layer);
+        }
+    }
+
+    internal (Rect Clip, double? LeftEdge, double? RightEdge) GetFrozenColumnShadowGeometry(Visual layer)
+    {
+        // Ignore floating point residue at the horizontal scroll endpoints.
+        var showLeft = DataGridHelper.AreLessAt3Decimals(0, HorizontalOffset);
+        var showRight = _hScrollBar is { IsVisible: true } &&
+                        DataGridHelper.AreLessAt3Decimals(HorizontalOffset, HorizontalMaximizeOffset);
+        if (!showLeft && !showRight)
+        {
+            return default;
+        }
+
+        var leftColumn = ColumnsInternal.LastVisibleLeftFrozenColumn;
+        var rightColumn = ColumnsInternal.FirstVisibleRightFrozenColumn;
+        if ((!showLeft || leftColumn is null) && (!showRight || rightColumn is null))
+        {
+            return default;
+        }
+
+        Control? headers = IsGroupHeaderMode ? _groupColumnHeadersPresenter : _columnHeadersPresenter;
+        var headerOrigin = IsColumnHeadersVisible && headers is { IsEffectivelyVisible: true, Bounds.Height: > 0 }
+            ? headers.TranslatePoint(default, layer)
+            : null;
+        var bodyOrigin = !IsEmptyDataSource && _rowsPresenter is { IsEffectivelyVisible: true, ArrangedContentBottom: > 0 }
+            ? _rowsPresenter.TranslatePoint(default, layer)
+            : null;
+        double? bodyBottom = null;
+        DataGridRow? row = null;
+        if (bodyOrigin is { } body && _bodyViewport?.TranslatePoint(default, layer) is { } viewport)
+        {
+            bodyBottom = Math.Min(body.Y + _rowsPresenter!.ArrangedContentBottom, viewport.Y + _bodyViewport.Bounds.Height);
+            row = DisplayData.GetScrollingRows().FirstOrDefault() as DataGridRow;
+        }
+
+        var top = headerOrigin?.Y ?? bodyOrigin?.Y;
+        var bottom = bodyBottom ?? headerOrigin?.Y + headers?.Bounds.Height;
+        if (top is null || bottom is null || bottom <= top)
+        {
+            return default;
+        }
+
+        // Use the arranged edge so layout rounding and row header widths match the cells.
+        double? left = GetFrozenColumnEdge(leftColumn, row, layer, rightEdge: true);
+        double? right = GetFrozenColumnEdge(rightColumn, row, layer, rightEdge: false);
+        var clipLeft = Math.Max(0, left ?? 0);
+        var clipRight = Math.Min(layer.Bounds.Width, right ?? layer.Bounds.Width);
+        if (clipRight <= clipLeft)
+        {
+            return default;
+        }
+
+        return (new Rect(clipLeft, top.Value, clipRight - clipLeft, bottom.Value - top.Value),
+                showLeft ? left : null, showRight ? right : null);
+    }
+
+    #endregion
+
+    private static double? GetFrozenColumnEdge(DataGridColumn? column, DataGridRow? row, Visual layer, bool rightEdge)
+    {
+        if (column is null)
+        {
+            return null;
+        }
+
+        var cells = row?.Cells;
+        Control? visual = cells is not null && (uint)column.Index < (uint)cells.Count ? cells[column.Index] : null;
+        if (visual is not { IsEffectivelyVisible: true, Bounds.Width: > 0 } && column.HasHeaderCell)
+        {
+            visual = column.HeaderCell;
+        }
+        return visual is { IsEffectivelyVisible: true, Bounds.Width: > 0 }
+            ? visual.TranslatePoint(new Point(rightEdge ? visual.Bounds.Width : 0, 0), layer)?.X
+            : null;
+    }
+
     private void InvalidateColumnHeadersMeasure()
     {
         if (IsGroupHeaderMode)
@@ -771,7 +883,7 @@ public partial class DataGrid
         }
     }
 
-    //TODO: Check
+    // TODO IsEnabled: verify this handler handles the IsEnabled change completely. Remove this TODO when that is done.
     private void HandleIsEnabledChanged(AvaloniaPropertyChangedEventArgs change)
     {
         if (!IsEnabled)
@@ -826,7 +938,7 @@ public partial class DataGrid
 
     private void HandleHeadersVisibilityChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        // TODO 需要审查
+        // TODO HeadersVisibility: review this handler and fix any defect found. Remove this TODO when that is done.
         var oldValue = (DataGridHeadersVisibility)(change.OldValue ?? DataGridHeadersVisibility.All);
         var newValue = (DataGridHeadersVisibility)(change.NewValue ?? DataGridHeadersVisibility.All);
         bool HasFlags(DataGridHeadersVisibility value, DataGridHeadersVisibility flags) => ((value & flags) == flags);
@@ -944,6 +1056,14 @@ public partial class DataGrid
             DataGridColumn column = ColumnsInternal.GetDisplayedColumnAtDisplayIndex(displayIndex);
             HandleColumnMinWidthChanged(column, Math.Max(column.MinWidth, oldValue));
         }
+    }
+
+    private void HandleRowSpacingChanged()
+    {
+        RebaseRangeHeightIndex(discardMeasuredDataHeights: false);
+        InvalidateRowsMeasure(invalidateIndividualElements: false);
+        InvalidateRowsArrange();
+        InvalidateMeasure();
     }
 
     private void HandleRowHeightChanged(AvaloniaPropertyChangedEventArgs change)

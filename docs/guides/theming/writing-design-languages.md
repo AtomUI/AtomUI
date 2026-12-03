@@ -15,7 +15,7 @@ AtomUI 里每一个取值——种子的默认值、全局 Token、每个控件�
 `src/DesignLanguages/AntDesign/AtomUI.DesignLanguages.AntDesign`，取值包 `AtomUI.Controls.Themes.AntDesign`、
 `AtomUI.Desktop.Controls.Themes.AntDesign`、`AtomUI.Desktop.Controls.ColorPicker.Themes.AntDesign`、
 `AtomUI.Desktop.Controls.DataGrid.Themes.AntDesign`。设计依据见
-[设计语言架构方案](../../superpowers/specs/2026-11-22-design-language-architecture-design.md)第 5、6、8、13、14 章；运行时细节以
+[设计语言架构方案](../../developments/specs/2026-11-22-design-language-architecture-design.md)第 5、6、8、13、14 章；运行时细节以
 [主题系统架构](../../architecture/systems/theming/runtime.md)为准，主题文件格式以
 [主题定义 XML v2 规范](../../reference/theming/theme-definition-xml-v2.md)为准。
 
@@ -87,14 +87,20 @@ public interface IControlTokenRule<TLanguageToken, TToken>
 [LanguageDesignToken]
 public partial class AcmeToken : LanguageDesignToken
 {
-    /// <summary>Base colour family the neutral roles are taken from.</summary>
+    /// <summary>
+    /// Base colour family the neutral roles are taken from.
+    /// </summary>
     [DesignTokenKind(DesignTokenKind.Seed)]
     public partial Color BaseColor { get; set; }
 
-    /// <summary>Border of form fields.</summary>
+    /// <summary>
+    /// Border of form fields.
+    /// </summary>
     public partial Color Input { get; set; }
 
-    /// <summary>Focus ring colour; pairs with the field background.</summary>
+    /// <summary>
+    /// Focus ring colour; pairs with the field background.
+    /// </summary>
     public partial Color Ring { get; set; }
 }
 ```
@@ -193,6 +199,9 @@ public sealed class AntDesignLanguage : DesignLanguage<AntDesignToken>
 - 语言在三个方法里都可以按 `variant.Idiom` 给不同的值：同一份种子在两种形态下得到两套语言 Token 与全局 Token。
 - **成对角色**（背景与其上的前景，例如 `ColorPrimary` 与 `ColorTextLightSolid`、`ColorBgContainer` 与 `ColorText`）必须成对给值，并保证
   可读的对比度；契约测试会检查（第 8 节）。
+- 品牌实底由语言的全局算法从配置的 `ColorPrimary` 种子推导。根据本语言的色阶一起发布
+  `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 与三个状态共用的 `ColorTextLightSolid`。
+  文字、边框和浅染背景继续读取语言为各自角色推导的 Token。
 
 ### 3.4 入口与注册
 
@@ -325,6 +334,24 @@ internal sealed class ButtonTokenRule : IControlTokenRule<AntDesignToken, Button
 
 跨端共用的抽象 Token 层位于 `AtomUI.Controls`。`AtomUI.Controls.Themes.<Lang>` 提供公开的 `TokenCalculator.Calculate` 方法，供各端取值包调用。
 
+#### 自定义控件配色
+
+通过 `AtomUI.Media.ColorContrast` 可复用框架配色算法。`OnSolid` 在固定实底选择前景，`FitForeground` 将现有前景调整为
+适合指定背景的颜色，`FitBrandSurface` 从本语言提供的前景偏好、状态底色和相邻色阶推导一组可读的颜色。
+设计语言继续提供色阶和语义，跟随自己的明暗主题。对带透明度的颜色，先以实际背板合成后再计算对比度。
+
+在取值包的 `Apply` 中为语义部位写入最终值。分页悬停页码按文字检验，列表勾标按图形检验。
+对于一个前景和多个可独立覆盖的状态实底，使用控件契约生成的方法，例如：
+
+```csharp
+target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface);
+```
+
+同一方法也接受本语言的 `SurfaceStateInputs` 和 `SurfaceStateSolver`。固定填充上可选
+`ColorContrast.FitTextOnFixedFills`，允许调整邻近底色时可选 `ColorContrast.FitBrandStates`。
+求值目标在调用算法前合并显式值，按成员保护固定输入，然后通过已有的具名 Token 发布结果。
+取值包以普通强类型赋值或对生成方法的调用满足完整性检查。[控件取值规则](../../architecture/systems/theming/control-token-rules.md)
+
 ### 4.3 查找规则
 
 查找只有一条规则：沿当前语言的语言 Token 类型的继承链，由最具体到最一般，取第一个为该控件 Token 登记的推导。
@@ -431,7 +458,9 @@ public static class AntDesignDesktopControlsExtensions
 [LanguageDesignToken]
 public partial class BrandToken : AntDesignToken
 {
-    /// <summary>Brand accent used for highlighted surfaces.</summary>
+    /// <summary>
+    /// Brand accent used for highlighted surfaces.
+    /// </summary>
     public partial Color Accent { get; set; }
 }
 ```
@@ -490,7 +519,7 @@ public sealed class BrandLanguage : DesignLanguage<BrandToken>
 | --- | --- |
 | `Identity` | 语言恰好注册一次，`Id` 合法，每个轴至少声明一个取值，默认风格在声明的风格里 |
 | `LanguageComplete` | `DeriveLanguage` 写了每一个非种子的语言 Token |
-| `GlobalComplete` | `DeriveGlobal` 写了每一个 Map 与 Alias Token |
+| `GlobalComplete` | 框架的共享默认值和 `DeriveGlobal` 一起写全 Map 与 Alias Token |
 | `ControlComplete` | 每个控件取值规则写了其控件的每一个控件 Token |
 | `Pure` | `DeriveGlobal` 与控件取值规则不修改语言 Token；在中间编译其他变体不改变某个变体的结果 |
 | `Deterministic` | 同一变体编译两次，全局、语言、控件 Token 的值相同 |

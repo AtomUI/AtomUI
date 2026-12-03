@@ -67,9 +67,14 @@ internal sealed class ControlThemeAssetManifest
             }
             foreach (var export in descriptor.ExportedThemes)
             {
-                if (!exports.TryAdd(export.ResourceKey, descriptor.AssetId))
+                if (export.LanguageType is not null)
                 {
-                    throw new ThemeSchemaException($"Theme export '{export.ResourceKey}' conflicts between '{exports[export.ResourceKey]}' and '{descriptor.AssetId}'.");
+                    continue;
+                }
+                var key = export.ResourceKey;
+                if (!exports.TryAdd(key, descriptor.AssetId))
+                {
+                    throw new ThemeSchemaException($"Theme export '{key}' conflicts between '{exports[key]}' and '{descriptor.AssetId}'.");
                 }
             }
             // The startup path shares the registry's frozen descriptors and prior owner validation.

@@ -253,25 +253,28 @@
         <Style Selector="^[Type=Panel][PanelVariant=Filled][IsCurrent=True][EffectiveStatus=Wait]">
             <Setter Property="Background" Value="{atom:StepsTokenResource PanelWaitActiveBackground}" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelWaitActiveTextColor}" />
             <Style Selector="^ /template/ ContentPresenter#SubHeaderPresenter, ^ /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+                <Setter Property="Foreground"
+                        Value="{atom:StepsTokenResource PanelWaitActiveTextColor}" />
             </Style>
         </Style>
         <Style Selector="^[Type=Panel][PanelVariant=Filled][IsCurrent=True][EffectiveStatus=Process]">
             <Setter Property="Background" Value="{atom:StepsTokenResource PanelProcessActiveBackground}" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelProcessActiveTextColor}" />
             <Style Selector="^ /template/ ContentPresenter#SubHeaderPresenter, ^ /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+                <Setter Property="Foreground"
+                        Value="{atom:StepsTokenResource PanelProcessActiveTextColor}" />
             </Style>
         </Style>
         <Style Selector="^[Type=Panel][PanelVariant=Filled][IsCurrent=True][EffectiveStatus=Finish]">
             <Setter Property="Background" Value="{atom:StepsTokenResource PanelFinishActiveBackground}" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+            <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelFinishActiveTextColor}" />
             <Style Selector="^ /template/ ContentPresenter#SubHeaderPresenter, ^ /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="Foreground" Value="{atom:StepsTokenResource PanelActiveTextColor}" />
+                <Setter Property="Foreground"
+                        Value="{atom:StepsTokenResource PanelFinishActiveTextColor}" />
             </Style>
         </Style>
         <Style Selector="^[Type=Panel][PanelVariant=Filled][IsCurrent=True][EffectiveStatus=Error]">
@@ -449,7 +452,7 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <TransformOperationsTransition Property="RenderTransform" atom:TokenTransitions.Duration="MotionDurationMid" Easing="CubicEaseOut" />
+                        <TransformOperationsTransition Property="RenderTransform" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="CubicEaseOut" atom:TokenTransitions.Easing="StateTransitionEasingOverride" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -478,7 +481,7 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

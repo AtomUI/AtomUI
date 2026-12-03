@@ -26,7 +26,11 @@
                     <atomc:StepsProgressPanel.Styles>
                         <Style Selector="atomc|ProgressStepRectangle">
                             <Setter Property="Fill"
-                                    Value="{Binding StepBrush, RelativeSource={RelativeSource Self}}" />
+                                    Value="{CompiledBinding StepBrush, RelativeSource={RelativeSource Self}}" />
+                            <Style Selector="^.indeterminate-pulse">
+                                <Setter Property="Opacity"
+                                        Value="{CompiledBinding StepOpacity, RelativeSource={RelativeSource Self}}" />
+                            </Style>
                         </Style>
                     </atomc:StepsProgressPanel.Styles>
 

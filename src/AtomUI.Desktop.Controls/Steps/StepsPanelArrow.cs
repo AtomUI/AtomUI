@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using AvaloniaFlowDirection = Avalonia.Media.FlowDirection;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -42,8 +41,7 @@ internal sealed class StepsPanelArrow : Control
         AffectsRender<StepsPanelArrow>(
             FillBrushProperty,
             StrokeBrushProperty,
-            StrokeThicknessProperty,
-            FlowDirectionProperty);
+            StrokeThicknessProperty);
         IsHitTestVisibleProperty.OverrideDefaultValue<StepsPanelArrow>(false);
     }
 
@@ -60,20 +58,11 @@ internal sealed class StepsPanelArrow : Control
         var geometry = new StreamGeometry();
         using (var geometryContext = geometry.Open())
         {
-            if (FlowDirection == AvaloniaFlowDirection.RightToLeft)
-            {
-                geometryContext.BeginFigure(new Point(width, 0), true);
-                geometryContext.LineTo(new Point(0, height / 2));
-                geometryContext.LineTo(new Point(width, height));
-            }
-            else
-            {
-                geometryContext.BeginFigure(new Point(0, 0), true);
-                geometryContext.LineTo(new Point(width, height / 2));
-                geometryContext.LineTo(new Point(0, height));
-            }
+            geometryContext.BeginFigure(new Point(0, 0), true);
+            geometryContext.LineTo(new Point(width, height / 2));
+            geometryContext.LineTo(new Point(0, height));
 
-            // Match the SVG path: fill closes the wedge, while stroke only draws its two sloped edges.
+            // Fill closes the wedge. Stroke draws only the two sloped edges.
             geometryContext.EndFigure(false);
         }
 

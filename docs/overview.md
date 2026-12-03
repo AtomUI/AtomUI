@@ -16,7 +16,7 @@ AtomUI 文档按知识责任组织。跨模块系统设计、单个源码模块�
 - [Gallery 文档](gallery/overview.md)：Gallery 组织、ShowCase 和平台维护说明。
 - [Releases](releases/overview.md)：按版本查看 API 变化与迁移示例。
 - [Strategy](strategy/overview.md)：产品与产业战略分析。
-- [Superpowers](superpowers/)：设计过程、实施计划和阶段进度，不作为正式架构的事实来源。
+- [Developments](developments/)：设计过程、实施计划和阶段进度，不作为正式架构的事实来源。
 
 ## 文档职责
 
@@ -33,7 +33,7 @@ docs/
 |-- releases/       # 版本 API 变化
 |-- strategy/       # 产品与产业战略分析
 |-- AI/             # AI 工具消费层和配置驱动的生成文档
-`-- superpowers/    # 设计与实施过程记录
+`-- developments/    # 设计与实施过程记录
 ```
 
 `modules/` 与 `controls/` 的边界必须保持清楚：模块文档解释包如何组织、注册和加载；Control 文档解释具体控件的
@@ -45,6 +45,7 @@ docs/
 - [统一图片加载架构](architecture/systems/image-loading/overview.md)
 - [Control 基础设施使用指南](guides/control-infrastructure/overview.md)
 - [字体子系统架构](architecture/systems/typography/overview.md)
+- [字体扩展规范](reference/typography/font-extension-specification.md)
 - [渲染架构](architecture/systems/rendering/overview.md)
 - [Popup Anchor 作用域检查](engineering/development/popup-anchor-scope.md)
 - [Native 模块](modules/native/overview.md)

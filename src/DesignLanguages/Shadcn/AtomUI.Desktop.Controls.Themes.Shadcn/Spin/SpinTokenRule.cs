@@ -3,7 +3,9 @@ using AtomUI.Theme.Languages;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="SpinToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="SpinToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class SpinTokenRule : IControlTokenRule<ShadcnToken, SpinToken>
 {
@@ -16,7 +18,8 @@ internal sealed class SpinTokenRule : IControlTokenRule<ShadcnToken, SpinToken>
         var indicatorSize     = controlHeightLG / 2;
         var indicatorSizeSM   = controlHeightLG * 0.35;
         var indicatorSizeLG   = controlHeight;
-        token.IndicatorDuration = global.MotionDurationSlow * 4;
+        // Keep an independent spinner cycle so turning off UI transitions (EnableMotion = false) does not zero it out.
+        token.IndicatorDuration = TimeSpan.FromMilliseconds(1200);
         token.DotSize           = ((indicatorSize - global.UniformlyMarginXXS / 2) / 2) * 0.75;
         token.DotSizeLG         = ((indicatorSizeLG - global.UniformlyMarginXXS) / 2) * 0.75;
         token.DotSizeSM         = ((indicatorSizeSM - global.UniformlyMarginXXS / 2) / 2) * 0.75;

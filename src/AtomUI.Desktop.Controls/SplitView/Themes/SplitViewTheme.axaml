@@ -20,7 +20,8 @@
         <Style Selector="^:left">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Grid Name="Container" Background="{TemplateBinding Background}">
+                    <!-- PanePlacement addresses physical edges. The content presenters inherit the control direction. -->
+                    <Grid Name="Container" FlowDirection="LeftToRight" Background="{TemplateBinding Background}">
                         <Grid.ColumnDefinitions>
                             <!-- why is this throwing a binding error? -->
                             <ColumnDefinition
@@ -36,6 +37,7 @@
                                HorizontalAlignment="Left"
                                ZIndex="100">
                             <ContentPresenter Name="PART_PanePresenter"
+                                              FlowDirection="{TemplateBinding FlowDirection}"
                                               Content="{TemplateBinding Pane}"
                                               ContentTemplate="{TemplateBinding PaneTemplate}" />
                             <atom:PixelAlignedBorder Name="HCPaneBorder"
@@ -46,6 +48,7 @@
 
                         <Panel Name="ContentRoot" Grid.Column="1">
                             <ContentPresenter Name="PART_ContentPresenter"
+                                              FlowDirection="{TemplateBinding FlowDirection}"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}" />
                             <Rectangle Name="LightDismissLayer"
@@ -113,7 +116,8 @@
         <Style Selector="^:right">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Grid Name="Container" Background="{TemplateBinding Background}">
+                    <!-- PanePlacement addresses physical edges. The content presenters inherit the control direction. -->
+                    <Grid Name="Container" FlowDirection="LeftToRight" Background="{TemplateBinding Background}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition
@@ -127,6 +131,7 @@
                                HorizontalAlignment="Right"
                                ZIndex="100">
                             <ContentPresenter Name="PART_PanePresenter"
+                                              FlowDirection="{TemplateBinding FlowDirection}"
                                               Content="{TemplateBinding Pane}"
                                               ContentTemplate="{TemplateBinding PaneTemplate}" />
                             <atom:PixelAlignedBorder Name="HCPaneBorder"
@@ -137,6 +142,7 @@
 
                         <Panel Name="ContentRoot" Grid.Column="0">
                             <ContentPresenter Name="PART_ContentPresenter"
+                                              FlowDirection="{TemplateBinding FlowDirection}"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}" />
                             <Rectangle Name="LightDismissLayer" Fill="Transparent" IsVisible="False" />

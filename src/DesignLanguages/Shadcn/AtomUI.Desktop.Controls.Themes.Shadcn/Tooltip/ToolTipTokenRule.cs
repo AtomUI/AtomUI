@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="ToolTipToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="ToolTipToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class ToolTipTokenRule : IControlTokenRule<ShadcnToken, ToolTipToken>
 {
@@ -13,6 +16,8 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<ShadcnToken, ToolTipT
         var token  = target.Own;
         var global = target.Global;
 
+        // Ant Design formula kept as is: registry `tooltip` is merged only as the surface, radius, padding, shadow
+        // and arrow, at the end of this method.
         token.ToolTipMaxWidth   = 250;
         token.ToolTipFontSize   = global.FontSize;
         token.ToolTipMinHeight  = global.ControlHeight;
@@ -36,5 +41,6 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<ShadcnToken, ToolTipT
         token.ArrowSize           = ShadcnOverlayShapes.ArrowSize;
         token.ArrowTipRadius      = ShadcnOverlayShapes.ArrowTipRadius;
         token.ArrowBaseRadius     = 0;
+        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
     }
 }

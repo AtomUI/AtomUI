@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
-/// <summary>The PrimeNG view of <see cref="SelectToken"/>.</summary>
+/// <summary>
+/// The PrimeNG view of <see cref="SelectToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class SelectTokenRule : IControlTokenRule<PrimeNGToken, SelectToken>
 {
@@ -13,16 +16,21 @@ internal sealed class SelectTokenRule : IControlTokenRule<PrimeNGToken, SelectTo
         var token  = target.Own;
         var global = target.Global;
         var item   = context.Language.GetListItemRecipe(global);
-        // PrimeNG: the control-global overrides, read by the formulas below.
+        // PrimeNG: the control-global overrides of PrimeNGInputStage.Apply; the formulas below and the Select theme
+        // read ColorTextDisabled; none of the others is read by the formulas below.
         PrimeNGSelectTokens.EvaluateGlobal(in context, global);
         SelectInputTokenCalculator.Calculate(in context, global, token);
+        // PrimeUIX form.field has a full border and a regular icon color (form.field.icon.color), so the three frame
+        // switches stay off.
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;
         token.MutedSelectIndicator     = false;
-        token.OptionSelectedColor      = item.SelectedForeground;
-        token.OptionSelectedIndicatorColor = global.ColorPrimary;
+        // PrimeUIX list.option: highlight.background / highlight.color for the selected option, focus.background for
+        // the hovered one.
         token.OptionSelectedFontWeight = global.FontWeightStrong;
         token.OptionSelectedBg         = item.SelectedBackground;
+        token.OptionSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
+            token.OptionSelectedBg, global.ColorBgContainer);
         token.OptionActiveBg           = item.FocusBackground;
         token.OptionPadding            = new Thickness(global.ControlPaddingHorizontal, (global.ControlHeight - global.FontHeight) / 2);
         token.OptionHeight = global.ControlHeight;

@@ -27,8 +27,8 @@
     </unit>
     <unit id="CustomPlacementDescription">
       <segment>
-        <source>The Drawer can appear from any edge of the screen.</source>
-        <target state="translated">O Gaveta pode appear de any edge de o tela.</target>
+        <source>Choose any edge. On the bottom drawer, drag the handle down a short distance to return or farther to close.</source>
+        <target state="translated">Escolha uma borda. Na gaveta inferior, arraste a alça para baixo: um arraste curto faz a gaveta voltar, e um mais longo a fecha.</target>
       </segment>
     </unit>
     <unit id="CustomPlacementTitle">

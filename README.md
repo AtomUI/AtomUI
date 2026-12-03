@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.0-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.1-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-contributors-shield]][github-contributors-link]
 [![][github-stars-shield]][github-stars-link]
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
@@ -55,7 +55,7 @@ The project includes production-oriented desktop controls, icon packages, font p
 DataGrid, ColorPicker and source generators for custom controls, tokens and localization. Feedback, issues and pull
 requests are welcome.
 
-<img src="./resources/images/readme/Gallery.png"/>
+<img src="./resources/images/readme/Gallery.en-US.svg" width="1200" alt="AtomUI Gallery on desktop and mobile"/>
 
 #### Features
 
@@ -70,7 +70,7 @@ requests are welcome.
 #### Requirements
 
 .NET 8, .NET 10 and .NET 11 (NuGet packages ship net8.0 / net10.0 / net11.0)<br>
-Avalonia 12.1.6<br>
+Avalonia 12.2.0<br>
 Windows, macOS 12 or later, and Linux<br>
 
 Building from source requires .NET SDK 10.0.300 or later (SDK 11 included); packing the three Release target
@@ -85,10 +85,9 @@ and consumed outputs.
 
 #### Latest Release Notes
 
-AtomUI 6.3.0 ships Ant Design, Shadcn and PrimeNG as independent design languages. The release also improves
-scoped token updates, generated startup data and desktop control behavior. Upgrading from 6.3.0 requires
-explicit language registration and migration of custom theme definitions and rules. See the
-[migration guide](docs/releases/6.3.0-api-changes.md) and [Changelog](./CHANGELOG.md#630).
+AtomUI 6.3.1 adds scoped control themes, design-language interaction effects, and DataGrid row spacing and body
+padding. It also improves theme contrast and updates to Avalonia 12.2.0. Applications upgrading from 6.3.0 should
+review the FlexPanel, TabStrip, theme, and motion changes before rebuilding. [Migration guide](docs/releases/6.3.1-api-changes.md) · [Changelog](./CHANGELOG.md#631)
 
 #### Incubator
 
@@ -130,8 +129,6 @@ The following packages are available on NuGet.
 |-------------------------------------|----------------------------------------------------------------------------|
 | AtomUI.Native                       | Native platform infrastructure                                             |
 | AtomUI.Core                         | Core infrastructure — theme system, token system and animations             |
-| AtomUI.Fonts.AlibabaSans            | Alibaba Sans font package                                                  |
-| AtomUI.Fonts.AlibabaPuHuiTi         | Alibaba PuHuiTi font package                                               |
 | AtomUI.Icons.Shared                 | Icon infrastructure                                                        |
 | AtomUI.Icons.AntDesign              | Ant Design icon package                                                    |
 | AtomUI.Controls.Shared              | Shared interfaces and enums for control development                        |
@@ -144,7 +141,7 @@ The following packages are available on NuGet.
 | AtomUI.Generator                    | Source generators for custom controls, tokens and localization             |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.0
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.1
 ```
 
 You can also install the packages from your IDE's NuGet package manager. In Rider, open:
@@ -172,11 +169,14 @@ Search for "AtomUI" and install the packages your project needs.
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.0"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>
 </Project>
 ```
+
+The setup below explicitly references Alibaba Sans from the independent [AtomUI.Fonts repository](https://github.com/AtomUI/AtomUI.Fonts).
 
 ###### Program.cs Configure
 
@@ -188,6 +188,7 @@ using System;
 using AtomUI;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Desktop.Controls;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 using AtomUI.Theme;
 
@@ -204,12 +205,12 @@ internal class Program
         return AppBuilder.Configure<App>()
                          .UseAtomUIPlatformDetect()
                          .WithAtomUIDefaultOptions()
+                         .WithFontAlibabaSans()
                          .UseAtomUI(builder =>
                          {
                              builder.UseLanguages(
                                  LanguageTags.EnUS,
                                  [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);
-                             builder.UseAlibabaSansFont();
                              builder.UseDesktopControls();
                              builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
                          })

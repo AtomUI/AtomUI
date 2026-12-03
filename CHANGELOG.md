@@ -6,6 +6,45 @@ All notable changes to AtomUI are documented in this file.
 
 ## Unreleased
 
+- Desktop controls
+  - Preserve the text selection in an editable ComboBox when filtering opens the popup or an earlier popup finishes closing.
+  - Accept platform clipboard paste shortcuts in `OtpLineEdit` and apply its usual filtering and length limit.
+  - Cancel unconfirmed `RangeDatePicker` edits with Escape from a calendar cell and return focus when the popup closes.
+  - Keep keyboard focus on dialog actions when clicking a modal mask that is configured to stay open.
+
+## 6.3.1
+
+`2026-11-30`
+
+- Breaking Changes
+  - Upgrade Avalonia references to 12.2.0. Review package filters for the registration assets now shipped by the Shadcn desktop theme package. [Migration guide](docs/releases/6.3.1-api-changes.md#avalonia-and-package-assets)
+  - Update FlexPanel configuration to use Avalonia's flex types and attached properties, and rebuild affected assemblies. AXAML literals such as `Direction="Row"` remain valid. [Migration guide](docs/releases/6.3.1-api-changes.md#flexpanel)
+  - TabStripItem inherits Avalonia's `object?`-typed `Icon` and supports `IconTemplate`. Update typed reads and custom themes, and rebuild consumers. [Migration guide](docs/releases/6.3.1-api-changes.md#tabstrip-item-icons)
+  - Migrate WaveSpirit APIs, AXAML, and theme seeds to `InteractionEffect`, `IsInteractionEffectEnabled`, and `EnableInteractionEffect`. [Migration guide](docs/releases/6.3.1-api-changes.md#interaction-feedback)
+  - Move hover and checked-state timing overrides to the new state-transition tokens and rebuild compiled themes. [Migration guide](docs/releases/6.3.1-api-changes.md#motion-durations)
+  - Read the authored primary seed from configuration when an editor needs the original color. The effective `ColorPrimary` Token can be contrast-adjusted. [Migration guide](docs/releases/6.3.1-api-changes.md#primary-color-seeds)
+  - Remove `IsMotionEnabled` bindings on `AbstractSkeleton`, `AbstractSpinIndicator`, and `SwitchKnob`. Use the owning control's loading or active state to control its indicator. [Migration guide](docs/releases/6.3.1-api-changes.md#continuous-loading-indicators)
+  - Rebuild custom CheckBox value packages for the new indeterminate-mark schema. Set `IndicatorTristateMarkHeight` when a mark needs a separate height. [Migration guide](docs/releases/6.3.1-api-changes.md#checkbox-indeterminate-mark)
+  - Move window shadow overrides from `BoxShadowsSecondary` to `WindowFrameShadows` or the Window token `FrameShadows`. [Migration guide](docs/releases/6.3.1-api-changes.md#window-frame-shadows)
+  - Numeric Token keys and generated registration identities have changed. Migrate stored keys, rebuild dependent packages and compiled themes, and republish trimmed and NativeAOT applications. [Migration guide](docs/releases/6.3.1-api-changes.md#generated-registration-and-token-schemas)
+
+- Theme and motion
+  - Apply design languages, control themes, and motion schemes to nested scopes. Preserve application overrides and defer ancestor theme changes while a text composition is active.
+  - Derive readable foreground and background pairs for control states across Ant Design, Shadcn, and PrimeNG while preserving explicit overrides.
+  - Give design languages their own interaction effects, including wave, ripple, and press scale. Improve focus preservation across owned popups and align focus rings with control borders.
+  - Improve animation pacing on macOS Metal, Windows, and Linux Wayland. Cache Wayland window shadows independently of live window content.
+- DataGrid
+  - Add `RowSpacing` and `BodyPadding`. Keep row gaps outside hit targets and match column headers to the padded body. [#551](https://github.com/AtomUI/AtomUI/pull/551)
+- Control behavior and styling
+  - Keep Carousel autoplay independent of transition motion and snap to the target page when transitions are disabled.
+  - Add line ProgressBar indeterminate animation in both orientations and expose the properties external templates need. Correct success and exception icon layout.
+  - Add Slider thumb and ToggleSwitch track and knob corner-radius options, Separator insets, and template customization for Segmented and OptionButtonGroup.
+  - Improve compact DatePicker and ColorPicker layout, Button loading-icon sizing, and BorderBeam rendering in compact hosts.
+- Gallery
+  - Expose control token definitions through GalleryBase and update the design-language menus.
+- Performance tooling
+  - Capture compositor batches before submission in the native motion probe. Report consumers should read schema 4.
+
 ## 6.3.0
 
 `2026-11-24`

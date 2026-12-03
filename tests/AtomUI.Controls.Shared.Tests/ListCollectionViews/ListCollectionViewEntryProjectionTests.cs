@@ -137,6 +137,22 @@ public class ListCollectionViewEntryProjectionTests
         bridge.TryGetViewNode(3, out var secondLeaf).ShouldBeTrue();
         secondLeaf!.Entry!.Item.ShouldBeSameAs(second);
         bridge.LogicalEntries.ShouldBe([firstLeaf.Entry, secondLeaf.Entry]);
+
+        source.Add(first);
+        view.PageSize = 1;
+        view.TotalItemCount.ShouldBe(3);
+        view.MoveToPage(1).ShouldBeTrue();
+        view.Count.ShouldBe(2);
+        bridge.TryGetViewNode(0, out var secondPageHeader).ShouldBeTrue();
+        secondPageHeader!.IsGroupHeader.ShouldBeTrue();
+        bridge.TryGetViewNode(1, out var secondPageLeaf).ShouldBeTrue();
+        secondPageLeaf!.Entry!.Item.ShouldBeSameAs(first);
+        bridge.TryGetSourceIndex(secondPageLeaf.Entry.Id, out var repeatedSourceIndex).ShouldBeTrue();
+        repeatedSourceIndex.ShouldBe(2);
+
+        view.MoveToPage(2).ShouldBeTrue();
+        bridge.TryGetViewNode(1, out var lastPageLeaf).ShouldBeTrue();
+        lastPageLeaf!.Entry!.Item.ShouldBeSameAs(second);
     }
 
     private sealed class ThrowingEqualityRow

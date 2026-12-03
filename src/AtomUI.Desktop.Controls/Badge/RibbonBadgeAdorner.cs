@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.Primitives;
+using Avalonia.Data;
 using AtomUI.Controls.Commons;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
@@ -6,6 +8,12 @@ namespace AtomUI.Desktop.Controls;
 
 internal class RibbonBadgeAdorner : AbstractRibbonBadgeAdorner
 {
+    /// <summary>
+    /// The label's effective foreground when this adorner draws its instance fill.
+    /// </summary>
+    public static BindingBase LabelForeground { get; } =
+        SurfaceForegroundBinding.ForSolidLabel(ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKind.ColorTextLightSolid), RibbonColorProperty);
+
     private static readonly object[] s_geometryKeys =
     [
         RibbonBadgeTokenKind.Offset,

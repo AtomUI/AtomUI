@@ -2,6 +2,10 @@
 
 本文档记录 SearchEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它用于维护控件设计历史，不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-11-30
+
+- 搜索按钮和外部附加项保持各自的物理边。窄宽度下，长文本的绘制和命中限制在输入区，搜索与清除按钮继续独立响应。
+
 ## 2026-11-21
 
 - 新增 Own Token 类 `SearchEditToken`，含 `InputFontSizeSM`（小号字体，默认 `FontSize`，与 antd 一致），Small 字号改读它。Ant Design / Shadcn 渲染不变。

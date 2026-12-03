@@ -4,13 +4,14 @@ namespace AtomUI.Desktop.Controls;
 
 internal static class StatisticUtils
 {
-    public static string? FormatNumber(object value,  string groupSeparator, string decimalSeparator, int precision)
+    public static string? FormatNumber(object value, string groupSeparator, string decimalSeparator, int precision, out bool isNumber)
     {
         var strValue     = value.ToString();
         var customFormat = new CultureInfo("en-US");
         customFormat.NumberFormat.NumberGroupSeparator   = groupSeparator;
         customFormat.NumberFormat.NumberDecimalSeparator = decimalSeparator;
         customFormat.NumberFormat.NumberDecimalDigits    = precision;
+        isNumber = true;
         string? effectiveValue = null;
         if (int.TryParse(strValue,  out var intValue))
         {
@@ -42,6 +43,7 @@ internal static class StatisticUtils
         }
         else
         {
+            isNumber = false;
             effectiveValue = strValue;
         }
 

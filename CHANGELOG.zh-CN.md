@@ -8,6 +8,45 @@ AtomUI 的重要变更记录在此文件中。
 
 ## Unreleased
 
+- 桌面控件
+  - 可编辑 ComboBox 在筛选展开和上一次弹层结束关闭时保留文本选区。
+  - `OtpLineEdit` 支持平台剪贴板粘贴快捷键，并沿用字符过滤和长度约束。
+  - 在 `RangeDatePicker` 日历格按 Escape 可取消未确认编辑，弹层关闭后恢复输入框焦点。
+  - 单击设置为禁止遮罩关闭的模态弹窗遮罩时，保留动作按钮的键盘焦点。
+
+## 6.3.1
+
+`2026-11-30`
+
+- Breaking Changes
+  - 将 Avalonia 引用升级到 12.2.0。检查包资产筛选规则，Shadcn 桌面主题包现已交付登记资产。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#avalonia-依赖与包资产)
+  - FlexPanel 改用 Avalonia 的 Flex 类型和附加属性。更新配置并重新编译受影响的程序集。`Direction="Row"` 等 AXAML 字面量仍然有效。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#flexpanel)
+  - TabStripItem 继承 Avalonia 的 `object?` 类型 `Icon` 并支持 `IconTemplate`。更新强类型读取和自定义主题后，重新编译消费方。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#tabstrip-项图标)
+  - 将 WaveSpirit API、AXAML 和主题种子迁移到 `InteractionEffect`、`IsInteractionEffectEnabled` 和 `EnableInteractionEffect`。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#交互反馈)
+  - 将悬停、勾选等状态时长覆盖迁移到新的状态过渡 Token，并重建编译主题。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#动效时长)
+  - 颜色编辑器需要原始主色时从配置读取种子。有效的 `ColorPrimary` Token 可能经过对比度调整。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#主色种子)
+  - 移除 `AbstractSkeleton`、`AbstractSpinIndicator` 和 `SwitchKnob` 上的 `IsMotionEnabled` 绑定，改用所属控件的加载或活动状态控制指示器。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#持续加载指示器)
+  - 使用不确定态标记的新 schema 重建自定义 CheckBox 取值包。需要独立高度时设置 `IndicatorTristateMarkHeight`。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#checkbox-不确定态标记)
+  - 将通过 `BoxShadowsSecondary` 配置的窗口阴影迁移至 `WindowFrameShadows` 或 Window 专用的 `FrameShadows`。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#窗口外框阴影)
+  - Token 键的数值与生成登记标识已变化。迁移已存储的键，重建依赖包及编译主题，并重新发布裁剪与 NativeAOT 应用。[迁移指南](docs/releases/6.3.1-api-changes.zh-CN.md#生成登记与-token-schema)
+
+- 主题与动效
+  - 支持在嵌套作用域中使用设计语言、控件主题和动效方案。保留应用覆盖，并在输入法组字期间延迟应用祖先主题更新。
+  - 为 Ant Design、Shadcn 和 PrimeNG 推导控件各状态下可读的前景与背景配色，同时保留显式覆盖。
+  - 支持按设计语言选择波浪、涟漪和按压缩放等交互效果。改善所属弹层间的焦点保留，并使焦点环贴合控件外边缘。
+  - 改善 macOS Metal、Windows 和 Linux Wayland 上的动画帧节奏。Wayland 窗口阴影可独立于窗口内容缓存。
+- DataGrid
+  - 新增 `RowSpacing` 和 `BodyPadding`。行间距不参与行命中，列头与应用内边距后的表体保持对齐。[#551](https://github.com/AtomUI/AtomUI/pull/551)
+- 控件行为与样式
+  - Carousel 自动轮播独立于过渡动效，关闭过渡时直接切到目标页。
+  - 横向和纵向线形 ProgressBar 支持不确定态动画，并公开外部模板所需的属性。修复成功与异常图标的布局。
+  - 新增 Slider 滑块和 ToggleSwitch 轨道、滑块的圆角选项，以及 Separator 缩进和 Segmented、OptionButtonGroup 模板定制。
+  - 改善 DatePicker 和 ColorPicker 的紧凑布局、Button 加载图标尺寸，以及紧凑容器里的 BorderBeam 绘制。
+- Gallery
+  - 通过 GalleryBase 公开控件 Token 定义，并更新设计语言菜单。
+- 性能工具
+  - 原生动效探针在提交前捕获合成器批次。报告消费方应读取 schema 4。
+
 ## 6.3.0
 
 `2026-11-24`

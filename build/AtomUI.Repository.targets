@@ -119,6 +119,14 @@
         <Error Condition="!Exists('%(AtomUIGeneratorToolAsset.Identity)')"
                Text="Prepared AtomUI.Toolchain asset is missing at '%(AtomUIGeneratorToolAsset.Identity)'. Prepare the toolchain with BuildToolchain before packing with --no-build." />
     </Target>
+    <Target Name="AtomUIPrepareRepositoryScopedThemeTools"
+            BeforeTargets="AtomUIPrepareScopedThemeRuntime"
+            Condition="'$(NoBuild)' != 'true' and '$(MSBuildProjectName)' != 'AtomUI.Toolchain' and '$(AtomUIEnableScopedControlThemes)' == 'true' and '$(DesignTimeBuild)' != 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(_AtomUIRegistrationFrameworkFamily)' == 'OfficialTypeMap'">
+        <MSBuild Projects="$(AtomUIToolchainProject)" Targets="BuildManagedToolchain"
+                 RemoveProperties="NoBuild;NoRestore;$(AtomUIToolchainGlobalPropertiesToRemove)"
+                 Properties="Configuration=$(Configuration);AtomUIToolchainProfile=Tasks;AtomUIToolchainBackendProfiles=ILLink10" />
+    </Target>
+
     <!-- Source checkout publishing prepares the same toolchain that packages ship. This hook
          is absent from NuGet consumers and is never reached by an ordinary product Build. -->
     <Target Name="AtomUIPrepareRepositoryPublishTools"
@@ -137,5 +145,32 @@
                  Projects="$(AtomUIToolchainProject)" Targets="PrepareNativeCompiler"
                  RemoveProperties="NoBuild;NoRestore;$(AtomUIToolchainGlobalPropertiesToRemove)"
                  Properties="Configuration=$(Configuration);AtomUIToolchainProfile=Tasks" />
+    </Target>
+
+    <!-- Explicit-nuspec projects (such as aggregate language packs) bypass SDK nuspec generation,
+         so packing records the evaluated NuspecFile and NuspecBasePath alongside the build outputs
+         for package contract verification without launching a second MSBuild evaluation afterward. -->
+    <Target Name="AtomUIWriteExplicitNuspecPackContract"
+            AfterTargets="GenerateNuspec"
+            Condition="'$(IsPackable)' == 'true' and '$(NuspecFile)' != ''">
+        <PropertyGroup>
+            <_AtomUIExplicitNuspecContractDir>$([System.IO.Path]::GetFullPath('$(BaseIntermediateOutputPath)/$(Configuration)'))</_AtomUIExplicitNuspecContractDir>
+            <_AtomUIExplicitNuspecContractPath>$(_AtomUIExplicitNuspecContractDir)/$(PackageId).$(PackageVersion).explicit-nuspec.contract</_AtomUIExplicitNuspecContractPath>
+            <_AtomUIResolvedNuspecFile Condition="$([System.IO.Path]::IsPathRooted('$(NuspecFile)'))">$([System.IO.Path]::GetFullPath('$(NuspecFile)'))</_AtomUIResolvedNuspecFile>
+            <_AtomUIResolvedNuspecFile Condition="!$([System.IO.Path]::IsPathRooted('$(NuspecFile)'))">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(NuspecFile)'))))</_AtomUIResolvedNuspecFile>
+            <_AtomUIResolvedNuspecBasePath Condition="'$(NuspecBasePath)' != '' and $([System.IO.Path]::IsPathRooted('$(NuspecBasePath)'))">$([System.IO.Path]::GetFullPath('$(NuspecBasePath)'))</_AtomUIResolvedNuspecBasePath>
+            <_AtomUIResolvedNuspecBasePath Condition="'$(NuspecBasePath)' != '' and !$([System.IO.Path]::IsPathRooted('$(NuspecBasePath)'))">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(NuspecBasePath)'))))</_AtomUIResolvedNuspecBasePath>
+            <_AtomUIResolvedNuspecBasePath Condition="'$(NuspecBasePath)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)'))</_AtomUIResolvedNuspecBasePath>
+        </PropertyGroup>
+        <MakeDir Directories="$(_AtomUIExplicitNuspecContractDir)" />
+        <ItemGroup>
+            <_AtomUIExplicitNuspecContractLines Remove="@(_AtomUIExplicitNuspecContractLines)" />
+            <_AtomUIExplicitNuspecContractLines Include="NuspecFile=$(_AtomUIResolvedNuspecFile)" />
+            <_AtomUIExplicitNuspecContractLines Include="NuspecBasePath=$(_AtomUIResolvedNuspecBasePath)" />
+        </ItemGroup>
+        <WriteLinesToFile File="$(_AtomUIExplicitNuspecContractPath)"
+                          Lines="@(_AtomUIExplicitNuspecContractLines)"
+                          Overwrite="true"
+                          WriteOnlyWhenDifferent="true" />
     </Target>
 </Project>

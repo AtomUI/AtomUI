@@ -78,19 +78,17 @@ AtomUI 的文本外观由两件互不相干的事情决定：字体文件有没�
 | 项目或包 | 职责 | 运行时依赖 |
 |---|---|---|
 | `src/AtomUI.Core` | `FontFamily` / `FontSize` Seed Token、字号派生算法、字体 Token schema、`ThemeManager` 默认字体注入、`TextUtils`、`FontUtils` | 是 |
-| `src/AtomUI.Fonts.AlibabaSans` | Alibaba Sans 拉丁字族资源与 `FontCollection`，6 个字重 | 是，按需引用 |
-| `src/AtomUI.Fonts.AlibabaPuHuiTi` | Alibaba 普惠体 3.0 中文字族资源与 `FontCollection`，1 个字重 | 是，按需引用 |
-| `src/AtomUI.Controls` | 引用 `AtomUI.Fonts.AlibabaSans`，使默认字体资源随控件包进入产物 | 是 |
+| `AtomUI.Fonts.AlibabaSans` | 独立 NuGet 包，Alibaba Sans 拉丁字族，6 个字重 | 应用按需引用 |
+| `AtomUI.Fonts.AlibabaPuHuiTi` | 独立 NuGet 包，阿里巴巴普惠体 3.0 中文字族，1 个字重 | 应用按需引用 |
 | `src/AtomUI.Generator` | 从 Token 定义生成资源键、`TokenDescriptor` 和 schema 注册 | 否，Analyzer |
 
-依赖方向是 `AtomUI.Fonts.* → AtomUI.Core`，反过来不成立：Core 不引用任何字体包。但 Core 里的默认字体族 Token
+字体包与 Core 各自独立，由应用选择字体包。Core 里的默认字体族 Token
 第一项恰好写着 `fonts:AlibabaSans#Alibaba Sans`。这是一个字符串形态的前向引用，能不能解析取决于应用运行时注册了
 什么，编译期给不出任何保证。这条边界的完整后果见 [font-family-resolution.md](font-family-resolution.md)。
 
 ## 本目录文档
 
-[font-packages.md](font-packages.md) 讲轴 A：`FontCollection` 怎么构成，两个包各自提供什么，注册入口有哪几个，
-以及两个包之间那些不对称的地方。
+[font-packages.md](font-packages.md) 讲轴 A：`FontCollection` 怎么构成，两个包各自提供什么，以及应用怎样登记字体集合。
 
 [font-family-resolution.md](font-family-resolution.md) 讲字体族怎么被解析：默认回退链的构成与意图、前向引用
 造成的静默回退、`FontManagerOptions` 那层平台兜底、三条覆盖路径的优先级，以及字体族注入在启动链路里的确切时序。
@@ -106,6 +104,9 @@ AtomUI 的文本外观由两件互不相干的事情决定：字体文件有没�
 
 字体包的源码组织与发布边界见 [Fonts 模块](../../../modules/fonts/overview.md)；Token 定义与派生算法的源码
 所有权见 [AtomUI.Core 模块](../../../modules/core/overview.md)。
+
+字体扩展包的正式契约由 [字体扩展规范](../../../reference/typography/font-extension-specification.md) 拥有，本目录
+只解释机制，不复述规则。该规范当前为待批准状态，以独立字体仓库为参考实现；旧主仓项目的交接见[发行记录](../../../reference/typography/font-package-transition.md)。
 
 应用侧的操作路径见 [主题定制指南](../../../guides/theming/customization.md)，主题文件里字体 Token 的书写格式见
 [主题定义 XML v2](../../../reference/theming/theme-definition-xml-v2.md)。要新做一个字体包，操作步骤见

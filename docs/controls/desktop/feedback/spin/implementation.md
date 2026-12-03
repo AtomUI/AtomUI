@@ -119,10 +119,11 @@ Spin 的交互事件应从输入源收敛到控件级语义事件：
 恢复最新 Transitions 来源。指示器的持续反馈独立于该初始化作用域，不通过私有开关或 Dispatcher 猜测就绪。
 - Semantic Part marker 不参与状态切换；`IsSpinning`、`IsTipVisible` 和 `IsCustomIndicator` 只改变目标节点的
   `IsVisible`，marker 身份和数量保持不变。
-- 指示器旋转与圆点透明度动画由 `AbstractSpinIndicator` 通过 Composition 动画直接拥有；动画目标从
-  `IsCustomIndicator` 推导，状态切换只重启动画，不增删 marker 节点。
+- 指示器旋转与圆点透明度动画由 `AbstractSpinIndicator` 管理。动画目标从 `IsCustomIndicator` 推导，
+  状态切换重启动画并保留 marker 节点。
 
-`AbstractSpinIndicator` 的旋转和内置 dot opacity 由 Compositor 无限动画驱动。Compositor 不提供控件级有效可见性暂停语义，因此 indicator 在 attach 后跟踪自身及 Visual 祖先链；有效不可见时停止所有目标动画并复位视觉状态，恢复可见时重新解析当前 built-in/custom target 并启动动画。detach 时必须释放可见性订阅和所有 Compositor target。
+内置四点旋转使用当前顶层窗口的帧回调更新合成变换，按时间计算相位。圆点透明度继续使用合成动画。
+有效不可见或脱离视觉树时停止动画、释放窗口与合成节点引用，并复位视觉。恢复可见时重新解析目标并启动。
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
 
@@ -141,7 +142,7 @@ Spin 的交互事件应从输入源收敛到控件级语义事件：
 
 - 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
 - 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 隐藏祖先下的 Spin 不得保留旋转或 dot opacity 的 Compositor 无限动画。
+- 隐藏祖先下的 Spin 必须停止窗口帧回调和圆点的合成动画。
 - 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
 
 ## 9. 维护不变量
@@ -159,7 +160,7 @@ Spin 的交互事件应从输入源收敛到控件级语义事件：
 推荐验证：
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更运行对应 `tests/AtomUI.Desktop.Controls.Tests` 或专用包测试。
-- DataGrid 相关变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。
-- Gallery 示例或源码片段变更运行 `tests/AtomUIGallery.Tests`。
+- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
+- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
+- Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。

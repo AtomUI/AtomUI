@@ -51,6 +51,7 @@
                                                      Margin="0,10,0,0">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <atom:TextBlock FontFamily="Consolas"
+                                                    FlowDirection="LeftToRight"
                                                     FontSize="14"
                                                     VerticalAlignment="Center">
                                         <Run Text="dotnet add package AtomUI.Desktop.Controls --version " />
@@ -74,6 +75,7 @@
                                                      Margin="0,10,0,0">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <atom:TextBlock Text="{Binding PackageReferenceInstallCommand}"
+                                                    FlowDirection="LeftToRight"
                                                     FontFamily="Consolas"
                                                     FontSize="14"
                                                     VerticalAlignment="Center" />
@@ -95,6 +97,7 @@
                                                      Margin="0,10,0,0">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <atom:TextBlock Text="{Binding PackageManagerInstallCommand}"
+                                                    FlowDirection="LeftToRight"
                                                     FontFamily="Consolas"
                                                     FontSize="14"
                                                     VerticalAlignment="Center" />

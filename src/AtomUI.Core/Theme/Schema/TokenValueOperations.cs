@@ -12,10 +12,7 @@ internal static class TokenValueOperations
 {
     internal static bool IsCompiledType(Type type)
     {
-        if (Nullable.GetUnderlyingType(type) is { } underlying)
-        {
-            return underlying == typeof(Color) || underlying == typeof(TextDecorationInfo);
-        }
+        type = Nullable.GetUnderlyingType(type) ?? type;
         return type == typeof(string) || type == typeof(int) || type == typeof(double) || type == typeof(float) ||
                type == typeof(bool) || type == typeof(Color) || type == typeof(TimeSpan) || type == typeof(FontFamily) ||
                type == typeof(Avalonia.Thickness) || type == typeof(Avalonia.CornerRadius) || type == typeof(Avalonia.Point) ||
@@ -70,6 +67,42 @@ internal static class TokenValueOperations
                 return false;
         }
     }
+
+    /// <summary>
+    /// Compares frozen token values across snapshots. Independent copies of a built-in easing have the
+    /// same value when their curve type and parameters match.
+    /// </summary>
+    internal static bool ValueEquals(object? left, object? right)
+    {
+        return Equals(left, right) ||
+               (left is Easing leftEasing && right is Easing rightEasing &&
+                TryGetEasingKey(leftEasing, out var leftKey) && TryGetEasingKey(rightEasing, out var rightKey) &&
+                leftKey == rightKey);
+    }
+
+    internal static bool TryGetEasingKey(Easing? easing, out EasingKey key)
+    {
+        var type = easing?.GetType();
+        key = new EasingKey(type);
+        if (easing is null || IsStatelessEasing(type!))
+        {
+            return true;
+        }
+        if (type == typeof(SplineEasing) && easing is SplineEasing spline)
+        {
+            key = new(type, spline.X1, spline.Y1, spline.X2, spline.Y2);
+            return true;
+        }
+        if (type == typeof(SpringEasing) && easing is SpringEasing spring)
+        {
+            key = new(type, spring.Mass, spring.Stiffness, spring.Damping, spring.InitialVelocity);
+            return true;
+        }
+        return false;
+    }
+
+    internal readonly record struct EasingKey(Type? Type, double First = 0, double Second = 0,
+                                             double Third = 0, double Fourth = 0);
 
     private static bool IsStatelessEasing(Type type) =>
         type == typeof(LinearEasing) ||

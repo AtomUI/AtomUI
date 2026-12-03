@@ -32,6 +32,7 @@
 
     <ItemGroup>
         <InternalsVisibleTo Include="AtomUI.Controls"/>
+        <!-- The 6.3.1 font packages still access the Core registration helper. -->
         <InternalsVisibleTo Include="AtomUI.Fonts.AlibabaSans"/>
         <InternalsVisibleTo Include="AtomUI.Fonts.AlibabaPuHuiTi"/>
         <InternalsVisibleTo Include="AtomUI.Controls.Shared"/>
@@ -41,8 +42,6 @@
         <InternalsVisibleTo Include="AtomUI.Desktop.Controls.ColorPicker"/>
         <InternalsVisibleTo Include="AtomUI.Desktop.Controls.Extras"/>
         <InternalsVisibleTo Include="AtomUI.Mobile.Controls"/>
-        <InternalsVisibleTo Include="AtomUI.Desktop.Controls.Tests"/>
-        <InternalsVisibleTo Include="AtomUI.Desktop.Controls.Rendering.Tests"/>
         <InternalsVisibleTo Include="AtomUI.Desktop.Controls.DataGrid.Tests"/>
         <InternalsVisibleTo Include="AtomUI.Core.Tests"/>
         <InternalsVisibleTo Include="AtomUI.DesignLanguages.Shadcn.Tests"/>

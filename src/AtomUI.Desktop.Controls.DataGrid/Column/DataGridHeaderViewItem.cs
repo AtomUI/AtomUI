@@ -21,18 +21,6 @@ internal class DataGridHeaderViewItem : ContentControl
             o => o.IsFrozen,
             (o, v) => o.IsFrozen = v);
     
-    public static readonly DirectProperty<DataGridHeaderViewItem, bool> IsShowLeftFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, bool>(
-            nameof(IsShowLeftFrozenShadow),
-            o => o.IsShowLeftFrozenShadow, 
-            (o, v) => o.IsShowLeftFrozenShadow = v);
-    
-    public static readonly DirectProperty<DataGridHeaderViewItem, bool> IsShowRightFrozenShadowProperty =
-        AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, bool>(
-            nameof(IsShowRightFrozenShadow),
-            o => o.IsShowRightFrozenShadow, 
-            (o, v) => o.IsShowRightFrozenShadow = v);
-    
     public int Level
     {
         get => _level;
@@ -62,22 +50,6 @@ internal class DataGridHeaderViewItem : ContentControl
         AvaloniaProperty.RegisterDirect<DataGridHeaderViewItem, Thickness>(
             nameof(EffectiveBorderThickness), o => o.EffectiveBorderThickness);
 
-    bool _isShowLeftFrozenShadow = false;
-
-    internal bool IsShowLeftFrozenShadow
-    {
-        get => _isShowLeftFrozenShadow;
-        set => SetAndRaise(IsShowLeftFrozenShadowProperty, ref _isShowLeftFrozenShadow, value);
-    }
-
-    bool _isShowRightFrozenShadow = false;
-
-    internal bool IsShowRightFrozenShadow
-    {
-        get => _isShowRightFrozenShadow;
-        set => SetAndRaise(IsShowRightFrozenShadowProperty, ref _isShowRightFrozenShadow, value);
-    }
-    
     internal Thickness EffectiveBorderThickness
     {
         get => _effectiveBorderThickness;
@@ -98,8 +70,9 @@ internal class DataGridHeaderViewItem : ContentControl
         _owningGridBinding = Bind(BorderThicknessProperty, OwningGrid[!BorderThicknessProperty]);
     }
 
-    // 视图项在分组表头重建时被丢弃：释放对表格的绑定并交还承载的列头，
-    // 否则表格会经由绑定持有旧视图项及其中已移除的列。
+    // The view item is discarded when the group headers are rebuilt: release its binding to the grid and hand
+    // the column headers it hosts back, because otherwise the grid keeps the old view item, and the columns
+    // already removed from it, alive through the binding.
     internal void Release()
     {
         _owningGridBinding?.Dispose();

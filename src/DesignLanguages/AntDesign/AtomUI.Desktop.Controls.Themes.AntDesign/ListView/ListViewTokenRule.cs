@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="ListViewToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="ListViewToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class ListViewTokenRule : IControlTokenRule<AntDesignToken, ListViewToken>
 {
@@ -15,7 +18,8 @@ internal sealed class ListViewTokenRule : IControlTokenRule<AntDesignToken, List
         ListViewTokenCalculator.Calculate(in context, global, token);
         token.GroupHeaderPadding = new Thickness(global.UniformlyPaddingSM, global.UniformlyPaddingXS);
         token.SelectedIndicatorMargin = new Thickness(global.UniformlyMarginXXS, 0, 0, 0);
-        token.ItemSelectedIndicatorColor = global.ColorPrimary;
+        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
+            token.ItemSelectedBgColor, global.ColorBgContainer, ColorContrast.Indicator);
         token.PaginationMargin = new Thickness(0, global.UniformlyMarginXS);
     }
 }

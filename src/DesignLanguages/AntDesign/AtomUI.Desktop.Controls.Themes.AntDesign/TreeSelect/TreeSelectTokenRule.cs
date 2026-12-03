@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="TreeSelectToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="TreeSelectToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class TreeSelectTokenRule : IControlTokenRule<AntDesignToken, TreeSelectToken>
 {
@@ -17,7 +20,8 @@ internal sealed class TreeSelectTokenRule : IControlTokenRule<AntDesignToken, Tr
         token.HeaderHeight = presentation.HeaderHeight;
         token.NodeHoverBg = presentation.NodeHoverBg;
         token.NodeSelectedBg = presentation.NodeSelectedBg;
-        token.NodeSelectedColor = presentation.NodeSelectedColor;
+        token.NodeSelectedColor = ColorContrast.OnSurface(presentation.NodeSelectedColor,
+            token.NodeSelectedBg, global.ColorBgContainer);
         token.TreeItemMargin = presentation.TreeItemMargin;
         token.TreeItemHeaderPadding = presentation.TreeItemHeaderPadding;
         token.TreeItemHeaderMargin = presentation.TreeItemHeaderMargin;

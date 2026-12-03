@@ -1,4 +1,5 @@
 using AtomUI.Theme.Schema;
+using AtomUI.Theme.Definitions.Compiled;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
@@ -18,7 +19,9 @@ public class ThemeTokenValueParserTests
         ThemeTokenValueParser.Parse<TextDecorationInfo?>("underline solid #1677FF 1").ShouldNotBeNull();
         ThemeTokenValueParser.Parse<Easing>("0.1,0.9,0.2,1.0").ShouldNotBeNull();
         ThemeTokenValueParser.Parse<CornerRadius>("6").ShouldBe(new CornerRadius(6));
+        ThemeTokenValueParser.Parse<CornerRadius?>("6").ShouldBe(new CornerRadius(6));
         ThemeTokenValueParser.Parse<BoxShadow>("0 1 2 0 #66000000").Blur.ShouldBe(2);
+        ThemeTokenValueParser.Parse<BoxShadow?>("0 1 2 0 #66000000").ShouldNotBeNull().Blur.ShouldBe(2);
         ThemeTokenValueParser.Parse<BoxShadows>("0 1 2 0 #66000000").Count.ShouldBe(1);
         ThemeTokenValueParser.Parse<Color>("#1677FF").ShouldBe(Color.Parse("#1677FF"));
         ThemeTokenValueParser.Parse<Color?>("#1677FF").ShouldBe(Color.Parse("#1677FF"));
@@ -32,11 +35,53 @@ public class ThemeTokenValueParserTests
         ThemeTokenValueParser.Parse<SolidColorBrush>("#1677FF").Color.ShouldBe(Color.Parse("#1677FF"));
         ThemeTokenValueParser.Parse<Point>("12,8").ShouldBe(new Point(12, 8));
         ThemeTokenValueParser.Parse<Size>("12,8").ShouldBe(new Size(12, 8));
+        ThemeTokenValueParser.Parse<Size?>("12,8").ShouldBe(new Size(12, 8));
         ThemeTokenValueParser.Parse<Thickness>("8,4,8,4").ShouldBe(new Thickness(8, 4, 8, 4));
+        ThemeTokenValueParser.Parse<Thickness?>("8,4,8,4").ShouldBe(new Thickness(8, 4, 8, 4));
         ThemeTokenValueParser.Parse<bool>("true").ShouldBeTrue();
+        ThemeTokenValueParser.Parse<bool?>("true").ShouldBe(true);
         ThemeTokenValueParser.Parse<double>("1.5").ShouldBe(1.5);
+        ThemeTokenValueParser.Parse<double?>("1.5").ShouldBe(1.5);
         ThemeTokenValueParser.Parse<int>("14").ShouldBe(14);
+        ThemeTokenValueParser.Parse<int?>("14").ShouldBe(14);
         ThemeTokenValueParser.Parse<TimeSpan>("00:00:00.1000000").ShouldBe(TimeSpan.FromMilliseconds(100));
+        ThemeTokenValueParser.Parse<TimeSpan?>("00:00:00.1000000").ShouldBe(TimeSpan.FromMilliseconds(100));
+    }
+
+    /// <summary>
+    /// Verifies spring easing parsing produces identical parameters in both runtime and compiled theme paths.
+    /// </summary>
+    [Fact]
+    public void Spring_Easing_Uses_The_Same_Parameters_In_The_Runtime_And_Compiler()
+    {
+        const string text = "Spring(1,120,12,0.5)";
+        var curve = ThemeTokenValueParser.Parse<Easing>(text).ShouldBeOfType<SpringEasing>();
+        var literal = BuiltInThemeLiteralCodec.Compile(text).Single(value => value.Kind == "spring");
+        literal.Canonical.ShouldBe(text);
+        literal.Numbers.ShouldBe(new[] { 1d, 120d, 12d, 0.5d });
+        ThemeTokenValueFormatter.Format(curve).ShouldBe(text);
+
+        var reference = new SpringEasing(1, 120, 12, 0.5);
+        foreach (var time in new[] { 0d, 0.25d, 0.5d, 0.75d, 1d })
+        {
+            double.IsFinite(curve.Ease(time)).ShouldBeTrue();
+            curve.Ease(time).ShouldBe(reference.Ease(time), 1e-12);
+        }
+    }
+
+    /// <summary>
+    /// Verifies malformed spring easing expressions are rejected.
+    /// </summary>
+    [Theory]
+    [InlineData("Spring(0,120,12,0.5)")]
+    [InlineData("Spring(1,-1,12,0.5)")]
+    [InlineData("Spring(1,120,-1,0.5)")]
+    [InlineData("Spring(1,120,12,Infinity)")]
+    [InlineData("Spring(1,120,12,0,0)")]
+    public void Spring_Easing_Does_Not_Accept_Invalid_Parameters(string text)
+    {
+        Should.Throw<InvalidOperationException>(() => ThemeTokenValueParser.Parse<Easing>(text));
+        BuiltInThemeLiteralCodec.Compile(text).ShouldNotContain(value => value.Type == typeof(Easing).FullName);
     }
 
     [Fact]

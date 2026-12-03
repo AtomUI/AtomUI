@@ -108,6 +108,13 @@ internal sealed class ResourceKeyClassWriter
         source.Append("        public static readonly ControlTokenIdentity Identity = ControlTokenIdentity.ForControl(typeof(").Append(control.ControlTypeName).Append("), ")
               .Append(SymbolDisplay.FormatLiteral(_controlCatalog, quote: true)).Append(", ")
               .Append(SymbolDisplay.FormatLiteral(control.ControlName, quote: true)).AppendLine(");");
+        if (control.OwnToken is { } own)
+        {
+            foreach (var surface in own.Surfaces)
+            {
+                surface.Write(source, own.GetFullyQualifiedTokenTypeName());
+            }
+        }
         source.AppendLine("    }");
         source.AppendLine();
 

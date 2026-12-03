@@ -33,7 +33,7 @@
         
         <Style Selector="^[IsInSelectedPath=True]">
             <Setter Property="Foreground"
-                    Value="{atom:NavMenuTokenResource ItemSelectedColor}" />
+                    Value="{atom:NavMenuTokenResource ItemSelectedPathColor}" />
         </Style>
         
         <Style Selector="^[HasSubMenu=True]:not(^[IsSelected=True]):not(^[IsInSelectedPath=True])">
@@ -67,7 +67,7 @@
 
         <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
             <Setter Property="Background"
-                    Value="{atom:NavMenuTokenResource ItemSelectedBg}" />
+                    Value="{atom:NavMenuTokenResource ItemPressedBg}" />
         </Style>
 
         <!-- Danger items (antd menu item-danger): text, hover text, pressed and selected backgrounds. -->
@@ -113,7 +113,7 @@
             
             <Style Selector="^[IsInSelectedPath=True]">
                 <Setter Property="Foreground"
-                        Value="{atom:NavMenuTokenResource DarkItemSelectedColor}" />
+                        Value="{atom:NavMenuTokenResource DarkItemSelectedPathColor}" />
             </Style>
 
             <Setter Property="Background" Value="{atom:NavMenuTokenResource DarkItemBg}" />
@@ -142,7 +142,7 @@
 
             <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
                 <Setter Property="Background"
-                        Value="{atom:NavMenuTokenResource DarkItemSelectedBg}" />
+                        Value="{atom:NavMenuTokenResource DarkItemPressedBg}" />
             </Style>
 
             <Style Selector="^[IsDanger=True]">
@@ -213,8 +213,8 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationSlow" />
-                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>

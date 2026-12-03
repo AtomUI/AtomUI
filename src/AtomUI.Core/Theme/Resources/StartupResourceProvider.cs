@@ -1,34 +1,39 @@
 using AtomUI.Registration;
+using AtomUI.Theme.Schema;
 using Avalonia.Controls;
 using Avalonia.Styling;
 
 namespace AtomUI.Theme.Resources;
 
-/// <summary>Application-owned resource layer. Manifest lookup does not create package providers.</summary>
+/// <summary>
+/// Application-owned resource layer. The manifest lookup only narrows the candidate assets; a package
+/// provider is materialized when a lookup first probes that asset.
+/// </summary>
 internal sealed class StartupResourceProvider : IResourceProvider
 {
     private ResourceIndex _resources;
     private ResourceIndex? _stagedIndex;
-    private readonly WeakReference<ThemeManager>? _themeManager;
+    private readonly WeakReference<ThemeManager> _themeManager;
     private readonly Dictionary<StartupAssetEntry, DeferredControlThemeResourceProvider> _materialized = [];
     private readonly ThemeResourceOwnerBridge _bridge = new();
     private IResourceHost? _owner;
 
-    internal StartupResourceProvider(StartupPackageIndex index, ThemeManager? themeManager = null)
+    internal StartupResourceProvider(ResourceIndex index, ThemeManager themeManager)
     {
-        _resources = new ResourceIndex(index);
-        _themeManager = themeManager is null ? null : new WeakReference<ThemeManager>(themeManager);
+        _resources = index;
+        _themeManager = new WeakReference<ThemeManager>(themeManager);
     }
 
     internal void RunUpdate(Action update) => _bridge.RunUpdate(update);
 
     internal ResourceIndex CurrentIndex => _resources;
-    internal static ResourceIndex PrepareIndex(StartupPackageIndex index) => new(index);
+    internal static ResourceIndex PrepareIndex(StartupPackageIndex index, StaticThemeResourceProvider.ResourceTable table,
+        IReadOnlyList<DesignLanguageDescriptor> languages) => new(index, table.Resources, languages);
     internal void CommitIndex(ResourceIndex index) => _resources = index;
     internal void StageIndex(ResourceIndex? index) => _stagedIndex = index;
 
     private ResourceIndex ActiveIndex => _stagedIndex is { } staged &&
-        _themeManager?.TryGetTarget(out var manager) == true && manager.PackageReadUpdate?.IsCandidateRead == true
+        _themeManager.TryGetTarget(out var manager) == true && manager.PackageReadUpdate?.IsCandidateRead == true
             ? staged : _resources;
 
     internal void ReleaseUnusedResources()
@@ -51,12 +56,14 @@ internal sealed class StartupResourceProvider : IResourceProvider
     {
         var resources = ActiveIndex;
         List<int>? known = null;
+        string? typeIdentity = null;
         if (key is string name)
         {
             resources.KnownNames.TryGetValue(name, out known);
         }
         else if (StartupPackageIndex.ResourceKey(key) is { } identity)
         {
+            typeIdentity = identity;
             resources.Known.TryGetValue(identity, out known);
         }
         var knownIndex = 0;
@@ -67,9 +74,13 @@ internal sealed class StartupResourceProvider : IResourceProvider
             var unknownOrdinal = unknownIndex < resources.Unknown.Count ? resources.Unknown[unknownIndex] : -1;
             var ordinal = knownOrdinal > unknownOrdinal ? known![knownIndex++] : resources.Unknown[unknownIndex++];
             var asset = resources.Index.Assets[ordinal];
+            if (typeIdentity is not null && asset.Data.IsLanguageThemeKey(typeIdentity))
+            {
+                continue;
+            }
             if (TryGetAssetResource(asset, key, theme, out value))
             {
-                if (value is ControlTheme controlTheme && _themeManager?.TryGetTarget(out var manager) == true)
+                if (value is ControlTheme controlTheme && _themeManager.TryGetTarget(out var manager) == true)
                 {
                     manager.NotifyControlThemeResolved(key, controlTheme);
                 }
@@ -80,6 +91,28 @@ internal sealed class StartupResourceProvider : IResourceProvider
         value = null;
         return false;
     }
+
+    internal bool HasTypedThemeExport(Type type)
+    {
+        var resources = ActiveIndex;
+        var key = StartupPackageIndex.ResourceKey(type)!;
+        return resources.TypedThemeExports.Contains(key) || resources.LanguageThemes.Contains(key);
+    }
+
+    internal object? FindLanguageTheme(DesignLanguageDescriptor language, Type styleKey) =>
+        ActiveIndex.LanguageThemes.Find(language, StartupPackageIndex.ResourceKey(styleKey)!);
+
+    internal ControlTheme GetLanguageTheme(StartupAssetEntry asset, Type styleKey)
+    {
+        if (TryGetAssetResource(asset, styleKey, null, out var resource) &&
+            resource is ControlTheme theme && theme.TargetType == styleKey)
+        {
+            return theme;
+        }
+        throw new ThemeSchemaException($"Language theme asset '{asset.Data.Id}' has no ControlTheme for '{styleKey}'.");
+    }
+
+    internal IEnumerable<Type> GetLanguageThemeTypes() => ActiveIndex.LanguageThemes.GetStyleTypes();
 
     internal int MaterializeAssets()
     {
@@ -92,7 +125,7 @@ internal sealed class StartupResourceProvider : IResourceProvider
 
     private bool TryGetAssetResource(StartupAssetEntry asset, object key, ThemeVariant? theme, out object? value)
     {
-        if (_stagedIndex is not null && _themeManager?.TryGetTarget(out var manager) == true &&
+        if (_stagedIndex is not null && _themeManager.TryGetTarget(out var manager) == true &&
             manager.PackageReadUpdate is { IsCandidateRead: true } update && update.OwnsExistingAsset(asset))
         {
             return TryGetCommittedAssetResource(update, asset, key, theme, out value);
@@ -199,18 +232,33 @@ internal sealed class StartupResourceProvider : IResourceProvider
     }
     internal sealed class ResourceIndex
     {
-        internal ResourceIndex(StartupPackageIndex index)
+        internal ResourceIndex(StartupPackageIndex index, IReadOnlyList<IResourceProvider> manualResources,
+            IReadOnlyList<DesignLanguageDescriptor> languages)
         {
             Index = index;
+            LanguageThemes = new LanguageThemeIndex(index, manualResources, languages);
+            TypedThemeExports = new HashSet<string>(StringComparer.Ordinal);
             for (var ordinal = index.Assets.Count - 1; ordinal >= 0; ordinal--)
             {
-                if (index.Assets[ordinal].Data.ResourceKeys is not { } keys)
+                var asset = index.Assets[ordinal].Data;
+                foreach (var export in asset.Exports)
+                {
+                    if (export.StartsWith("t:", StringComparison.Ordinal))
+                    {
+                        TypedThemeExports.Add(export);
+                    }
+                }
+                if (asset.ResourceKeys is not { } keys)
                 {
                     Unknown.Add(ordinal);
                     continue;
                 }
                 foreach (var key in keys)
                 {
+                    if (asset.IsLanguageThemeKey(key))
+                    {
+                        continue;
+                    }
                     // String resource keys ("s:" + name) are indexed by name so lookups never concatenate.
                     if (key.StartsWith("s:", StringComparison.Ordinal))
                     {
@@ -234,6 +282,8 @@ internal sealed class StartupResourceProvider : IResourceProvider
             matches.Add(ordinal);
         }
         internal StartupPackageIndex Index { get; }
+        internal HashSet<string> TypedThemeExports { get; }
+        internal LanguageThemeIndex LanguageThemes { get; }
         internal Dictionary<string, List<int>> Known { get; } = new(StringComparer.Ordinal);
         internal Dictionary<string, List<int>> KnownNames { get; } = new(StringComparer.Ordinal);
         internal List<int> Unknown { get; } = [];

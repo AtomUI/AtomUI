@@ -121,13 +121,10 @@ application.GetAtomUI().LoadPackages(builder => builder.UseAcmeCharts());
 
 ## 启动清单版本
 
-Control package 清单与 `StartupImage` 当前使用版本 **2**。这与条件注册、编译主题和语言数据各自的 ABI 版本无关。
-清单保留 Control 的定义程序集/类型、Own Token 键自身的程序集、Token owner 的精确类型，以及语义主题属性和目标类型。
-资产编译时的全局资源键 schema 也参与校验；平台适用性由生成的资产谓词按原有 OS 与最低版本 guard 执行。
-运行时会在动态链接和资源索引之前排除不适用资产，控件自身的可用性保持独立。
-
-版本 1 的启动清单或镜像不能静默升级；必须用匹配的 Generator/Core 重建包与应用。镜像仍只有纯数据，不创建额外
-控件 CLR 类型保留根。
+Control package 清单当前使用版本 **5**。启动映像记录每个包的清单版本。清单保留 Control 的定义程序集与类型、
+Own Token 键、Token owner、语义主题契约，以及语言覆盖的语言、语言 Token 和 StyleKey 身份。
+资产平台域由生成谓词判断，运行时只索引实际登记且适用的资产。手工包声明语言主题覆盖时，须以相同资产 ID 登记资源工厂。旧清单要求用同版 Generator 和 Core 重建包与应用。
+[语言主题导出及继承](../../architecture/foundations/control-registration-contracts.md#34-设计语言主题覆盖)
 
 ## 包作者验收
 

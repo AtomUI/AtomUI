@@ -1,4 +1,5 @@
 <ControlTheme xmlns="https://github.com/avaloniaui"
+              xmlns:viewer="using:AtomUI.Desktop.Controls.Internal.DateViewer"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
               x:Class="AtomUI.Desktop.Controls.Themes.RangeDatePickerPresenterTheme"
@@ -30,16 +31,22 @@
                                      Content="{atom:CommonLangResource Ok}" />
                     </Panel>
                 </atom:PixelAlignedBorder>
-                <StackPanel Orientation="Horizontal">
+                <atom:DateTimePairPanel>
                     <atom:RangeDateViewer Name="PART_RangeDateViewer" Padding="0" Presentation="Compact"
-                                          Height="{TemplateBinding PanelHeight}"
+                                         viewer:DateViewerCell.SelectedBackground="{atom:DateViewerTokenResource ColorPrimary}"
+                                         viewer:DateViewerCell.SelectedForeground="{atom:DateViewerTokenResource ColorTextLightSolid}"
+                                         viewer:DateViewerCell.RangeBackground="{atom:DateViewerTokenResource CellRangeBg}"
+                                         viewer:DateViewerCell.RangeForeground="{atom:DateViewerTokenResource CellRangeColor}"
                                           PanelSpacing="{atom:RangeDatePickerTokenResource RangePanelSpacing}"
                                           HeaderTemplate="{StaticResource RangeDatePickerViewerHeader}" />
-                    <atom:TimeView Name="PART_TimeView" VerticalAlignment="Top"
+                    <atom:TimeView Name="PART_TimeView"
+                                   VerticalAlignment="Stretch"
+                                   FitToContainerHeight="True"
+                                   BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static atom:DatePickerPresenterTheme.TimeViewBorderThicknessFilterConverter}}"
                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                    ClockIdentifier="{TemplateBinding ClockIdentifier}"
                                    IsVisible="{TemplateBinding IsTimeSelectionVisible}" />
-                </StackPanel>
+                </atom:DateTimePairPanel>
             </DockPanel>
         </ControlTemplate>
     </Setter>
@@ -48,5 +55,6 @@
     </Style>
     <Style Selector="^ /template/ atom|TimeView#PART_TimeView">
         <Setter Property="Padding" Value="{CompiledBinding $self.(atom:DatePickerPresenter.PanelContentPadding)}" />
+        <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorBorderSecondary}" />
     </Style>
 </ControlTheme>

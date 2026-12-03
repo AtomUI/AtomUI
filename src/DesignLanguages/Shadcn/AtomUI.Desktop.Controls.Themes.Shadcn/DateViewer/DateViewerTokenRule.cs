@@ -4,7 +4,9 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="DateViewerToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="DateViewerToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class DateViewerTokenRule : IControlTokenRule<ShadcnToken, DateViewerToken>
 {
@@ -12,7 +14,7 @@ internal sealed class DateViewerTokenRule : IControlTokenRule<ShadcnToken, DateV
     {
         var token  = target.Own;
         var global = target.Global;
-        DateViewerTokenCalculator.Calculate(in context, global, token);
+        DateViewerTokenCalculator.Calculate(in context, target);
         token.CellHeight = global.ControlHeightSM;
         token.CellRowHeight = DateViewerTokenCalculator.CalculateCellRowHeight(token, global, token.CellHeight);
         token.FooterBorderThickness = new Thickness(0, global.LineWidth, 0, 0);

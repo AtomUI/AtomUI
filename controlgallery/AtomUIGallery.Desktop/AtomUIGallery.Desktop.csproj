@@ -7,6 +7,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <ApplicationIcon>../AtomUIGallery/Assets/AtomUIGallery.ico</ApplicationIcon>
+        <!-- Enable scoped control themes by default for Desktop Gallery while isolating its adapted Avalonia.Base.dll from sibling hosts. -->
+        <AtomUIEnableScopedControlThemes Condition="'$(AtomUIEnableScopedControlThemes)' == ''">true</AtomUIEnableScopedControlThemes>
+        <OutputPath Condition="'$(AtomUIEnableScopedControlThemes)' == 'true'">$(OutputPathWithoutFramework)/$(MSBuildProjectName)</OutputPath>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -41,6 +44,7 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Desktop"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport"
                           GeneratePathProperty="true"
                           ExcludeAssets="all"/>
@@ -102,7 +106,8 @@
 
     <ItemGroup>
         <AvaloniaResource Remove="Assets/Images/AtomUIGallery.ico" />
-        <!-- 启动 Splash 的 Logo：UseSplash 只保存 avares:// 地址，显示 Splash 时才加载。 -->
+        <!-- Logo of the startup splash. UseSplash only stores the avares:// address; the image is loaded when the
+             splash is shown. -->
         <AvaloniaResource Include="Assets/Images/AppLogo.iconset/icon_128x128@2x.png" />
     </ItemGroup>
     

@@ -15,10 +15,8 @@ public static void Configure(IAtomUIBuilder builder)
         GalleryLanguageDefaults.Resolve(CultureInfo.CurrentUICulture),
         [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW, LanguageTags.PtBR]);
     builder.WithInitialTheme(AntDesignThemes.DaybreakBlue);
-    builder.UseAlibabaSansFont();
-    builder.UseAlibabaPuHuiTiFont();
     builder.WithDefaultFontFamily(FontFamily.Parse(
-        $"fonts:AlibabaSans#Alibaba Sans, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
+        $"{AlibabaSansFontConstants.FontFamily}, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
     builder.UseDesktopControls();
     builder.UseDesktopExtras();
     builder.UseDesktopColorPicker();
@@ -27,6 +25,9 @@ public static void Configure(IAtomUIBuilder builder)
     builder.UseGalleryControls();
 }
 ```
+
+Browser Gallery 在 `AppBuilder` 链上通过 `WithFontAlibabaSans()` 和 `WithFontAlibabaPuHuiTi()` 注册已显式引用的
+NuGet 字族包。上面的默认字体链引用已注册的字族。
 
 浏览器是单线程运行时，配置回调不提前执行，内核在 `Attach` 中同步提交（见
 [宿主差异](../../architecture/systems/startup/lifecycle.md#9-宿主差异)）。
@@ -173,7 +174,7 @@ Window、WindowTitleBar 和其他 native host 能力由 exact identity 筛选与
 
 ```bash
 dotnet build controlgallery/AtomUIGallery.Browser/AtomUIGallery.Browser.csproj -c Debug
-dotnet test tests/AtomUI.Desktop.Controls.Tests/AtomUI.Desktop.Controls.Tests.csproj --framework net10.0 --no-restore
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Desktop.Controls
 dotnet test tests/AtomUIGallery.Tests/AtomUIGallery.Tests.csproj --framework net10.0 --no-restore
 git diff --check
 ```

@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme;
 using AtomUI.Theme.Languages;
@@ -5,7 +6,9 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="LunarCalendarToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="LunarCalendarToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class LunarCalendarTokenRule : IControlTokenRule<AntDesignToken, LunarCalendarToken>
 {
@@ -17,7 +20,9 @@ internal sealed class LunarCalendarTokenRule : IControlTokenRule<AntDesignToken,
 
         if ((context.Variant.Appearance == ThemeAppearance.Dark))
         {
-            token.ItemActiveColor = global.ColorText;
+            // In dark appearance the fullscreen month view fills a selected date with ItemActiveBg, so the two
+            // text lines take the body text color instead of the primary color.
+            token.ItemActiveColor = ColorContrast.OnSurface(global.ColorText, token.ItemActiveBg, global.ColorBgContainer);
         }
         token.MiniDateCellSize = global.ControlHeightLG;
 

@@ -1,4 +1,5 @@
 using System.Reactive;
+using AtomUI;
 using AtomUI.Desktop.Controls;
 using AtomUI.Theme;
 using AtomUI.Toolkits.GalleryBase.Shell;
@@ -33,6 +34,9 @@ internal enum WindowMenuItemKind
     LanguageZhTW,
     LanguageEnUS,
     LanguagePtBR,
+    LayoutDirectionFollowLanguage,
+    LayoutDirectionLeftToRight,
+    LayoutDirectionRightToLeft,
 }
 
 public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
@@ -45,7 +49,8 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
 
     public WorkspaceWindow()
     {
-        // Splash 在提交前显示，主窗体出现时内核已就绪：窗口直接构建完整 shell，不再有加载占位。
+        // The splash is shown before the kernel is committed; when the main window appears the kernel is ready,
+        // so the window builds the full shell directly and has no loading placeholder.
         ViewModel = new WorkspaceWindowViewModel();
         InitializeComponent();
         BuildContent();
@@ -216,6 +221,15 @@ public partial class WorkspaceWindow : ReactiveWindow<WorkspaceWindowViewModel>
                     }
                     ViewModel.ToggleWaveSpiritCommand.Execute(menuItem.IsChecked)
                              .Subscribe();
+                    break;
+                case WindowMenuItemKind.LayoutDirectionFollowLanguage:
+                    ViewModel.LayoutDirectionMode = FlowDirectionMode.FollowLanguage;
+                    break;
+                case WindowMenuItemKind.LayoutDirectionLeftToRight:
+                    ViewModel.LayoutDirectionMode = FlowDirectionMode.LeftToRight;
+                    break;
+                case WindowMenuItemKind.LayoutDirectionRightToLeft:
+                    ViewModel.LayoutDirectionMode = FlowDirectionMode.RightToLeft;
                     break;
                 case WindowMenuItemKind.LanguageZhCN:
                     ViewModel.SwitchToZhCNCommand.Execute(Unit.Default)

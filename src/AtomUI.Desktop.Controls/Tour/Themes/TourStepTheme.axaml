@@ -57,14 +57,14 @@
         </Style>
            
         <Style Selector="^[StyleType=Primary]">
-            <Setter Property="Foreground" Value="{atom:TourStepTokenResource ColorTextLightSolid}" />
+            <Setter Property="Foreground" Value="{atom:TourTokenResource ColorTextLightSolid}" />
             
             <Style Selector="^ /template/ ContentPresenter#Title">
-                <Setter Property="Foreground" Value="{atom:TourStepTokenResource ColorTextLightSolid}" />
+                <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
             </Style>
             
             <Style Selector="^ /template/ atom|DialogCaptionButton#CloseButton">
-                <Setter Property="IconBrush" Value="{atom:TourStepTokenResource ColorTextLightSolid}" />
+                <Setter Property="IconBrush" Value="{TemplateBinding Foreground}" />
             </Style>
             
             <Style Selector="^ /template/ atom|DialogCaptionButton#CloseButton:pointerover, ^ /template/ atom|DialogCaptionButton#CloseButton:pressed">

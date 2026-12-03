@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="PaginationToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="PaginationToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class PaginationTokenRule : IControlTokenRule<AntDesignToken, PaginationToken>
 {
@@ -18,9 +21,9 @@ internal sealed class PaginationTokenRule : IControlTokenRule<AntDesignToken, Pa
         token.ItemActiveBg              = global.ColorBgContainer;
         token.ItemLinkBg                = global.ColorBgContainer;
         token.ItemActiveBgDisabled      = global.ControlItemBgActiveDisabled;
-        token.ItemActiveColor            = global.ColorPrimary;
+        token.ItemActiveColor            = ColorContrast.FitForeground(global.ColorPrimary, token.ItemActiveBg);
         token.ItemActiveBorderColor      = global.ColorPrimary;
-        token.ItemActiveHoverColor       = global.ColorPrimaryHover;
+        token.ItemActiveHoverColor       = ColorContrast.FitForeground(global.ColorPrimaryHover, token.ItemActiveBg);
         token.ItemActiveHoverBorderColor = global.ColorPrimaryHover;
         token.ItemActiveFontWeight       = global.FontWeightStrong;
 

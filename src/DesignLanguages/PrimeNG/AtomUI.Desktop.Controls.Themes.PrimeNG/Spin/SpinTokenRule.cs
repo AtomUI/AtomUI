@@ -3,7 +3,9 @@ using AtomUI.Theme.Languages;
 
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
-/// <summary>The PrimeNG view of <see cref="SpinToken"/>.</summary>
+/// <summary>
+/// The PrimeNG view of <see cref="SpinToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class SpinTokenRule : IControlTokenRule<PrimeNGToken, SpinToken>
 {
@@ -11,14 +13,16 @@ internal sealed class SpinTokenRule : IControlTokenRule<PrimeNGToken, SpinToken>
     {
         var token  = target.Own;
         var global = target.Global;
-        // PrimeNG: the control-global overrides, read by the formulas below.
+        // PrimeNG: no control-global overrides; EvaluateGlobal writes nothing.
         PrimeNGSpinTokens.EvaluateGlobal(in context, global);
+        // Keep an independent spinner cycle across all presets and motion settings so neither instant state transitions
+        // (Nora) nor EnableMotion = false freezes the loading indicator.
         var controlHeightLG = global.ControlHeightLG;
         var controlHeight   = global.ControlHeight;
         var indicatorSize     = controlHeightLG / 2;
         var indicatorSizeSM   = controlHeightLG * 0.35;
         var indicatorSizeLG   = controlHeight;
-        token.IndicatorDuration = global.MotionDurationSlow * 4;
+        token.IndicatorDuration = PrimeNGSpinTokens.IndicatorCycle;
         token.DotSize           = ((indicatorSize - global.UniformlyMarginXXS / 2) / 2) * 0.75;
         token.DotSizeLG         = ((indicatorSizeLG - global.UniformlyMarginXXS) / 2) * 0.75;
         token.DotSizeSM         = ((indicatorSizeSM - global.UniformlyMarginXXS / 2) / 2) * 0.75;

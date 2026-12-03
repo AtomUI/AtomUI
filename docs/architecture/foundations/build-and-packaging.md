@@ -213,8 +213,6 @@ dotnet test tests/AtomUI.Generator.Tests/AtomUI.Generator.Tests.csproj --framewo
 
 - `AtomUI.Native`
 - `AtomUI.Core`
-- `AtomUI.Fonts.AlibabaSans`
-- `AtomUI.Fonts.AlibabaPuHuiTi`
 - `AtomUI.Icons.Shared`
 - `AtomUI.Icons.AntDesign`
 - `AtomUI.Controls.Shared`

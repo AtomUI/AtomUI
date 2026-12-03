@@ -96,11 +96,13 @@ Theme 把上述 ButtonToken 或 SharedToken 资源设置到 Button 自身的 `Ic
 ### 2.5 主色与危险 Token
 
 - `PrimaryColor`
+- `PrimaryHoverColor`
+- `PrimaryActiveColor`
 - `DangerColor`
 - `PrimaryShadow`
 - `DangerShadow`
 
-用于主动作和危险动作的前景与阴影。危险语义优先级高，不应通过普通样式覆盖隐式消失。
+主色实底的三个前景分别与当前控件视图的 `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 配对。应用显式给出的 `PrimaryColor` 是共享前景，显式状态前景可以单独覆盖。升级控件包时相应取值包须针对新 Token Schema 重编。危险语义优先级高，不应通过普通样式覆盖隐式消失。
 
 ### 2.6 Ghost、Text、Link Token
 
@@ -121,8 +123,8 @@ Text Token 必须保持以下语义：
 - `ButtonType=Text` 等价于 `Color=Default + Variant=Text`，文字使用 `TextTextColor`、
   `TextTextHoverColor` 和 `TextTextActiveColor`，默认都来自 `ColorText`，不隐式跟随品牌主色。
 - `TextHoverBg` 默认来自 `ColorFillTertiary`；pressed 背景使用 `ColorFill`。
-- `Color=Primary + Variant=Text` 的 normal、hover、pressed 文字分别来自 `ColorPrimary`、
-  `ColorPrimaryHover`、`ColorPrimaryActive`，背景分别为透明、`ColorPrimaryBg`、`ColorPrimaryBorder`。
+- `Color=Primary + Variant=Text` 的文字从主色及其状态色起算。透明、`ColorPrimaryBg` 和
+  `ColorPrimaryBorder` 分别作为常态、悬停和按下背景。视觉变量按对应底色修正低对比文字。
 - Danger Text 的 hover 背景使用 `ColorErrorBg`，pressed 背景使用 `ColorErrorBgActive`。
 
 ### 2.7 结构协同 Token
@@ -182,6 +184,9 @@ ControlTheme
 
 ButtonToken 不定义 `BlueSolidHoverBg`、`PurpleFilledActiveBg` 这类组合 Token。
 
+品牌实底按钮以颜色变体的文字 Token 和同一作用域的浅色、深色 Token 为输入。框架优先使用白色系前景，并为常态、
+悬停与按下保留同一个选择。必要时微调低对比状态底色的明度。显式状态前景继续使用应用指定的值。
+
 Shadcn 暗色的 Button 在控件级分别派生链接的普通、悬停与按下文字色。危险描边和虚线变体的文字与边框共用可读的悬停色，按下色与对应的实底文字保持对比。显式设置的状态 Token 继续按现有优先级覆盖。
 
 ## 4. Button 家族影响
@@ -228,8 +233,8 @@ ButtonToken 变更要求：
 | `GutterToFlyout` | 删除：Button 不拥有弹层，DropdownButton / SplitButton 各有自己的间距 Token |
 | `HyperLinkButtonToken.BorderColorDisabled` | 删除：HyperLinkButton 模板不绘制边框 |
 
-删除项记录在仓库 `CHANGELOG.md` 的 Breaking Changes 中。全部 Active Own Token 与消费的 Global Token 由
-`tests/AtomUI.Desktop.Controls.Rendering.Tests/Effect/Families/ButtonFamilyEffectTests` 逐项验证生效。
+删除项记录在仓库 `CHANGELOG.md` 的 Breaking Changes 中。受影响的 Active Own Token 与消费的 Global Token
+按[主题生效测试规范](../../../../engineering/development/theme-effect-tests.md)验收。
 
 ## 7. 验证策略
 

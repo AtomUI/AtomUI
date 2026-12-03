@@ -34,6 +34,7 @@
   - Move list scrolling into `UploadList`.
   - Replace picture trigger fake task with append trigger content.
 - Behavior
+  - 四种列表支持在原文件项上重试传输失败。重试保留任务 ID、列表位置和原内容源。
   - Require explicit Copy/None negotiation, Drop-only data materialization and one shared picker/drop/programmatic input pipeline.
   - Run enumeration, metadata and admission inside one non-UI worker boundary per batch, then evaluate count capacity at the UI commit boundary.
   - Replace generic disposable ownership, boolean lifecycle switches and transfer callbacks with typed batch operations and named replacement paths.
@@ -49,6 +50,7 @@
   - Unify file picker, directory picker and Drop top-level item counts under `Upload.IsMultipleEnabled`; keep directory expansion and explicit programmatic batches independent.
 - Fix
   - 共享 `UploadFileItem`，Desktop 与 Mobile 使用同一任务状态模型和文件上传调度器。
+  - 在普通列表与卡片列表间切换时释放旧触发器容器，同一个 `TriggerContent` 实例可以继续选择或接收拖入文件。
 - Desktop 影响
   - Desktop 继续使用既有上传模板、调度和输入批次流程。
 - Tests

@@ -6,14 +6,16 @@
     <ControlTheme x:Key="{x:Type atom:DrawerContainer}" TargetType="atom:DrawerContainer">
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- layer: 表面宿主（规则 3）。Drawer 内控件的焦点描边、Badge 落在这里的装饰层，紧贴 Drawer 表面；
-                     Drawer 内的 Watermark / FloatButton / 作用域 Dialog 也就近落入它（规则 2）。 -->
+                <!-- layer: surface host. The focus strokes and badges of controls inside the Drawer land in this
+                adorner layer, right next to the Drawer surface; the Watermark, FloatButton and scoped Dialog
+                inside the Drawer fall into it as well, close to where they live.
+                -->
                 <VisualLayerManager Name="PART_SurfaceHost"
                                     atom:LayerLadder.IsSurfaceHost="True">
                     <Border Name="PART_RootClip"
                             ClipToBounds="True"
                             CornerRadius="{TemplateBinding CornerRadius}">
-                        <Panel Name="RootLayout">
+                        <Panel Name="RootLayout" FlowDirection="LeftToRight">
                             <Border Name="PART_Mask"
                                     Classes.semantic-mask="True"
                                     IsVisible="{TemplateBinding IsShowMask}"
@@ -24,6 +26,7 @@
                                 <atom:DrawerInfoContainer
                                     Name="PART_InfoContainer"
                                     Placement="{TemplateBinding Placement}"
+                                    FlowDirection="{TemplateBinding FlowDirection}"
                                     Title="{TemplateBinding Title}"
                                     Footer="{TemplateBinding Footer}"
                                     FooterTemplate="{TemplateBinding FooterTemplate}"
@@ -46,6 +49,13 @@
                 Value="{atom:DrawerTokenResource MotionDurationSlow}" />
         <Setter Property="Background"
                 Value="{atom:DrawerTokenResource ColorBgMask}" />
+
+        <Style Selector="^ /template/ Border#PART_Surface">
+            <Setter Property="RenderTransform" Value="{TemplateBinding DragTransform}" />
+        </Style>
+        <Style Selector="^[IsDragToCloseEnabled=True][Placement=Bottom] /template/ atom|DrawerInfoContainer#PART_InfoContainer">
+            <Setter Property="IsDragHandleVisible" Value="True" />
+        </Style>
 
         <Style Selector="^[Placement=Left] /template/ Border#PART_Surface">
             <Setter Property="HorizontalAlignment" Value="Left" />

@@ -12,6 +12,10 @@
             <Setter Property="FontSize" Value="{atom:StatisticTokenResource TitleFontSize}" />
         </Style>
 
+        <Style Selector="^[IsGeneratedNumericValue=True] /template/ ContentPresenter#ContentPresenter">
+            <Setter Property="FlowDirection" Value="LeftToRight" />
+        </Style>
+
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:Statistic">
                 <atom:DashedBorder Name="Frame"

@@ -51,8 +51,8 @@
     </unit>
     <unit id="GroupDescription">
       <segment>
-        <source>You can group the data based on conditions.</source>
-        <target state="translated">可以根据条件对数据分组。</target>
+        <source>Group data by a key. Select a group header to expand or collapse its rows.</source>
+        <target state="translated">按键值对数据分组。操作组标题即可展开或收起该组。</target>
       </segment>
     </unit>
     <unit id="GroupTitle">
@@ -423,14 +423,14 @@
     </unit>
     <unit id="SelectedItemsBindingDescription">
       <segment>
-        <source>SelectedItems can be bound without an explicit Mode=TwoWay; both user selection and collection mutations stay synchronized.</source>
-        <target state="translated">SelectedItems 不需要显式设置 Mode=TwoWay；用户选择和集合变更都会保持同步。</target>
+        <source>Use Selection to select or clear items programmatically. SelectedItems reports the current selection.</source>
+        <target state="translated">使用 Selection 在代码中选择或清空选项，SelectedItems 提供当前选中的项目。</target>
       </segment>
     </unit>
     <unit id="SelectedItemsBindingTitle">
       <segment>
-        <source>SelectedItems binding</source>
-        <target state="translated">SelectedItems 绑定</target>
+        <source>Programmatic selection</source>
+        <target state="translated">通过代码选择</target>
       </segment>
     </unit>
     <unit id="SelectionDescription">

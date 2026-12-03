@@ -2,6 +2,11 @@
 
 本文档记录 RadioButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-11-29
+
+- Token
+  - 公开 `RadioCheckedColor`，各设计语言可独立设置已选中指示器的圆点色。
+
 ## 2026-11-21
 
 - Token

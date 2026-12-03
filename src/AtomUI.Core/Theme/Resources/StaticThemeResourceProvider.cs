@@ -1,24 +1,25 @@
 using Avalonia.Controls;
 using Avalonia.Styling;
+using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme.Resources;
 
 /// <summary>
-/// 静态资源固定层：Prepare 处理新资源的 owner，Commit 只交换查询表，通知由主题 Publish 统一发出。
+/// Fixed layer that holds the static theme resources. Prepare attaches the owner to every new resource,
+/// Commit only swaps the lookup table, and the change notifications are issued once by the theme Publish step.
 /// </summary>
 internal sealed class StaticThemeResourceProvider : IResourceProvider
 {
-    private readonly ThemeResourceOwnerBridge _ownerBridge;
+    private readonly ThemeResourceOwnerBridge _ownerBridge = new();
     private readonly HashSet<IResourceProvider> _attached = new(ReferenceEqualityComparer.Instance);
     private IResourceHost? _owner;
     private ResourceTable _table = new([]);
     private ResourceTable? _stagedTable;
-    private readonly WeakReference<ThemeManager>? _themeManager;
+    private readonly WeakReference<ThemeManager> _themeManager;
 
-    internal StaticThemeResourceProvider(ThemeManager? themeManager = null)
+    internal StaticThemeResourceProvider(ThemeManager themeManager)
     {
-        _ownerBridge = new ThemeResourceOwnerBridge();
-        _themeManager = themeManager is null ? null : new WeakReference<ThemeManager>(themeManager);
+        _themeManager = new WeakReference<ThemeManager>(themeManager);
     }
 
     internal int MaterializeAssets()
@@ -38,30 +39,42 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
     public event EventHandler? OwnerChanged;
     internal void StageTable(ResourceTable? table) => _stagedTable = table;
     private ThemeManager.PackageUpdate? ReadUpdate => _stagedTable is not null &&
-        _themeManager?.TryGetTarget(out var manager) == true ? manager.PackageReadUpdate : null;
+        _themeManager.TryGetTarget(out var manager) ? manager.PackageReadUpdate : null;
     private ResourceTable ActiveTable => ReadUpdate?.IsCandidateRead == true ? _stagedTable! : _table;
     public bool HasResources => ActiveTable.Resources.Length != 0;
+
+    internal bool HasKnownKey(object key) => ActiveTable.HasKnownKey(key);
+
+    internal ControlTheme GetLanguageTheme(DeferredControlThemeResourceProvider provider, Type key)
+    {
+        if (ActiveTable.TryGetResource(provider, key, null, out var resource, ReadUpdate) &&
+            resource is ControlTheme theme && theme.TargetType == key)
+        {
+            return theme;
+        }
+        throw new ThemeSchemaException($"Language theme asset '{provider.AssetId}' has no ControlTheme for '{key}'.");
+    }
 
     public bool TryGetResource(object key, ThemeVariant? theme, out object? value)
     {
         var found = ActiveTable.TryGetResource(key, theme, out value, ReadUpdate);
-        if (found && value is ControlTheme controlTheme && _themeManager?.TryGetTarget(out var manager) == true)
+        if (found && value is ControlTheme controlTheme && _themeManager.TryGetTarget(out var manager))
         {
             manager.NotifyControlThemeResolved(key, controlTheme);
         }
         return found;
     }
 
-    internal ResourceTable PrepareTable(IEnumerable<IResourceProvider> resources)
+    internal void AttachResources(ResourceTable table)
     {
-        var table = new ResourceTable(resources.ToArray());
         try
         {
             _ownerBridge.RunUpdate(() =>
             {
                 foreach (var resource in table.Resources)
                 {
-                    // AddOwner 可以先赋 Owner 再在回调中抛错；尝试挂载者也必须参加回滚。
+                    // Add the resource to _attached before AddOwner runs: AddOwner may assign its Owner and then throw
+                    // from a callback, so a resource whose attachment failed halfway must be rolled back too.
                     if (_attached.Add(resource))
                     {
                         resource.AddOwner(_ownerBridge);
@@ -75,7 +88,6 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             ThemeResourceOwnerBridge.TryCleanup(ReleaseUnusedResources, failures);
             ThemeResourceOwnerBridge.ThrowFailures(failures);
         }
-        return table;
     }
 
     internal void CommitTable(ResourceTable table) => _table = table;
@@ -120,7 +132,7 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             _ownerBridge.RunUpdate(() =>
             {
                 _ownerBridge.SetOwner(owner);
-                PrepareTable(_table.Resources);
+                AttachResources(_table);
             });
             if (HasResources)
             {
@@ -182,24 +194,47 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             Resources = resources;
             for (var index = resources.Length - 1; index >= 0; index--)
             {
-                if (resources[index] is not DeferredControlThemeResourceProvider { ResourceKeys: { } keys })
+                if (resources[index] is DeferredControlThemeResourceProvider deferred)
                 {
-                    _unknown.Add(index);
+                    if (deferred.ResourceKeys is { } keys)
+                    {
+                        IndexKeys(index, keys.Where(key => !deferred.IsLanguageThemeKey(key)));
+                    }
+                    else
+                    {
+                        _unknown.Add(index);
+                    }
                     continue;
                 }
-                foreach (var key in keys)
+
+                if (resources[index] is IResourceDictionary dictionary &&
+                    dictionary.MergedDictionaries.Count == 0 &&
+                    dictionary.ThemeDictionaries.Count == 0)
                 {
-                    if (!_candidates.TryGetValue(key, out var matches))
-                    {
-                        matches = [];
-                        _candidates.Add(key, matches);
-                    }
-                    matches.Add(index);
+                    IndexKeys(index, dictionary.Keys);
+                    continue;
                 }
+
+                _unknown.Add(index);
+            }
+        }
+
+        private void IndexKeys(int index, IEnumerable<object> keys)
+        {
+            foreach (var key in keys)
+            {
+                if (!_candidates.TryGetValue(key, out var matches))
+                {
+                    matches = [];
+                    _candidates.Add(key, matches);
+                }
+                matches.Add(index);
             }
         }
 
         internal IResourceProvider[] Resources { get; }
+
+        internal bool HasKnownKey(object key) => _candidates.ContainsKey(key);
 
         internal bool TryGetResource(object key, ThemeVariant? theme, out object? value, ThemeManager.PackageUpdate? update = null)
         {
@@ -210,19 +245,15 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             {
                 var known = candidates is not null && knownIndex < candidates.Count ? candidates[knownIndex] : -1;
                 var unknown = unknownIndex < _unknown.Count ? _unknown[unknownIndex] : -1;
-                // 已知候选和开放资产按同一个全局倒序归并，不能越过未知高优先级覆盖。
+                // Known candidates and resources with unknown keys are merged in one descending index
+                // order, so the lookup does not skip a higher-priority resource that may override the key.
                 var index = known > unknown ? candidates![knownIndex++] : _unknown[unknownIndex++];
                 var resource = Resources[index];
-                bool found;
-                if (update is { IsCandidateRead: true } && update.OwnsExistingResource(resource))
+                if (key is Type && resource is DeferredControlThemeResourceProvider deferred && deferred.IsLanguageThemeKey(key))
                 {
-                    found = TryGetCommittedResource(update, resource, key, theme, out value);
+                    continue;
                 }
-                else
-                {
-                    found = resource.TryGetResource(key, theme, out value);
-                }
-                if (found)
+                if (TryGetResource(resource, key, theme, out value, update))
                 {
                     return true;
                 }
@@ -230,6 +261,12 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             value = null;
             return false;
         }
+
+        internal bool TryGetResource(IResourceProvider resource, object key, ThemeVariant? theme, out object? value,
+            ThemeManager.PackageUpdate? update) =>
+            update is { IsCandidateRead: true } && update.OwnsExistingResource(resource)
+                ? TryGetCommittedResource(update, resource, key, theme, out value)
+                : resource.TryGetResource(key, theme, out value);
 
         private static bool TryGetCommittedResource(ThemeManager.PackageUpdate update, IResourceProvider resource,
             object key, ThemeVariant? theme, out object? value)

@@ -1,3 +1,5 @@
+using AtomUI.Startup.Data;
+
 namespace AtomUI.Generator;
 
 // Compiled-contract domain only; final exact-AQN fingerprints are materialized in Core.
@@ -15,7 +17,18 @@ internal static class RegistrationFingerprint
         foreach (var export in asset.Exports.OrderBy(value => value.Target.MetadataName, StringComparer.Ordinal)
                      .ThenBy(value => value.KeyType is null ? 1 : 0)
                      .ThenBy(value => value.KeyType?.MetadataName ?? value.Key, StringComparer.Ordinal))
-        { hash.Text(export.Target.MetadataName); hash.Number(export.KeyType is null ? 0UL : 1UL); hash.Text(export.KeyType?.MetadataName ?? export.Key!); }
+        {
+            hash.Text(export.Target.MetadataName);
+            hash.Number(export.Language is not null ? 2UL : export.KeyType is null ? 0UL : 1UL);
+            hash.Text(export.KeyType?.MetadataName ?? export.Key!);
+            if (export.Language is { } language)
+            {
+                hash.Text(StartupManifestWriter.SimpleAssembly(language.Type.AssemblyIdentity));
+                hash.Text(language.Type.MetadataName);
+                hash.Text(StartupManifestWriter.SimpleAssembly(language.Token.AssemblyIdentity));
+                hash.Text(language.Token.MetadataName);
+            }
+        }
         hash.Number((ulong)asset.Owners.Count); foreach (var owner in asset.Owners.OrderBy(value => value.Catalog, StringComparer.Ordinal).ThenBy(value => value.Id, StringComparer.Ordinal))
         {
             WriteOwner(ref hash, owner);
@@ -28,7 +41,8 @@ internal static class RegistrationFingerprint
         return hash.Value;
     }
 
-    // [contract version head] → [global names]；与 Core 侧 HashGlobalTokenNames 的契约前缀逐位一致。
+    // [contract version head] -> [global names]. Matches, bit for bit, the contract prefix that the Core side
+    // computes in HashGlobalTokenNames.
     internal static ulong ComputeContractPrefix(IReadOnlyList<string> globalNames)
     {
         var hash = new Fnv1a();
@@ -36,7 +50,8 @@ internal static class RegistrationFingerprint
         return hash.Value;
     }
 
-    // [resource-key version head] → [global names]；与 Core 侧 HashGlobalTokenNames 的资源键前缀逐位一致。
+    // [resource-key version head] -> [global names]. Matches, bit for bit, the resource-key prefix that the Core
+    // side computes in HashGlobalTokenNames.
     internal static ulong ComputeResourceKeyPrefix(IReadOnlyList<string> globalNames)
     {
         var hash = new Fnv1a();
@@ -121,13 +136,13 @@ internal static class RegistrationFingerprint
     private static void WriteContractPrefix(ref Fnv1a hash, IReadOnlyList<string> globalNames)
     {
         hash.Text("AtomUI.GeneratedControlThemeAssetContract");
-        hash.Number(1);
+        hash.Number(ControlThemeFingerprintFormat.GeneratedContract);
         WriteGlobalNames(ref hash, globalNames);
     }
 
     private static void WriteResourceKeyPrefix(ref Fnv1a hash, IReadOnlyList<string> globalNames)
     {
-        hash.Number(1); // Typed asset schema format, independent of the generated registration ABI.
+        hash.Number(ControlThemeFingerprintFormat.ResourceKeySchema);
         WriteGlobalNames(ref hash, globalNames);
     }
 

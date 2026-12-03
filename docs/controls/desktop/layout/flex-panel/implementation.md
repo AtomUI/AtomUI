@@ -11,11 +11,6 @@
 主要源码文件：
 
 - `src/AtomUI.Controls/FlexPanel/AlignContent.cs`
-- `src/AtomUI.Controls/FlexPanel/AlignItems.cs`
-- `src/AtomUI.Controls/FlexPanel/Flex.cs`
-- `src/AtomUI.Controls/FlexPanel/FlexBasis.cs`
-- `src/AtomUI.Controls/FlexPanel/FlexBasisKind.cs`
-- `src/AtomUI.Controls/FlexPanel/FlexDirection.cs`
 - `src/AtomUI.Controls/FlexPanel/FlexPanel.cs`
 - `src/AtomUI.Controls/FlexPanel/FlexWrap.cs`
 - `src/AtomUI.Controls/FlexPanel/JustifyContent.cs`
@@ -91,6 +86,8 @@ FlexPanel 的交互事件应从输入源收敛到控件级语义事件：
 
 ## 7. 内部算法与关键流程
 
+面板直接读取 Avalonia `Flex` 的子项配置。`Order`、`Basis`、`Grow` 和 `Shrink` 变化会使父面板重新测量，`AlignSelf` 变化会使父面板重新排列。每个子项的基础长度、最小长度和最终长度通过面板私有的附加属性在测量与排列之间传递。
+
 维护者需要重点关注以下流程：
 
 - API 默认值到 effective state 的归一。
@@ -132,7 +129,7 @@ FlexPanel 的交互事件应从输入源收敛到控件级语义事件：
 推荐验证：
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更运行对应 `tests/AtomUI.Desktop.Controls.Tests` 或专用包测试。
-- DataGrid 相关变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。
-- Gallery 示例或源码片段变更运行 `tests/AtomUIGallery.Tests`。
+- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
+- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
+- Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。

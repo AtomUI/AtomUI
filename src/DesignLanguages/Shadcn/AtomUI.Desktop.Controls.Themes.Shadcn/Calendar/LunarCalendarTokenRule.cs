@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme;
 using AtomUI.Theme.Languages;
@@ -5,7 +6,9 @@ using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="LunarCalendarToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="LunarCalendarToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class LunarCalendarTokenRule : IControlTokenRule<ShadcnToken, LunarCalendarToken>
 {
@@ -15,10 +18,6 @@ internal sealed class LunarCalendarTokenRule : IControlTokenRule<ShadcnToken, Lu
         var global = target.Global;
         CalendarTokenCalculator.Calculate(in context, global, token);
 
-        if ((context.Variant.Appearance == ThemeAppearance.Dark))
-        {
-            token.ItemActiveColor = global.ColorText;
-        }
         token.MiniDateCellSize = global.ControlHeightLG;
 
         token.MiniMonthCellWidth = global.ControlHeightLG * 2;
@@ -56,7 +55,10 @@ internal sealed class LunarCalendarTokenRule : IControlTokenRule<ShadcnToken, Lu
                             global.UniformlyMarginXXS;
         if (context.Variant.IsDark)
         {
+            // Dark shadcn resolves the two source surfaces to the same shade.
             token.ItemActiveBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.14, token.ItemActiveBg);
         }
+        var label = context.Variant.IsDark ? global.ColorText : ColorContrast.FitForeground(global.ColorPrimary, global.ControlItemBgActive);
+        token.ItemActiveColor = ColorContrast.OnSurface(label, token.ItemActiveBg, global.ColorBgContainer);
     }
 }

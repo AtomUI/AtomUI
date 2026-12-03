@@ -25,7 +25,7 @@ GroupBox 的纳入与既有三个追认项（`Expander`、`TabStrip`、`Menu`）
 
 - 上游设计体系当前稳定发布源码中**不存在**与 GroupBox 职责对应的公开 Semantic DOM owner：其组件目录下没有 fieldset、
   group 或 group-box 类组件，`GroupBox` 标识在组件源码中零命中。因此本次纳入不存在可映射的上游 owner。
-- 原排除判定见[全量改造设计 §2.4](../../../../superpowers/specs/2026-08-12-semantic-part-control-rollout-design.md)，其正向
+- 原排除判定见[全量改造设计 §2.4](../../../../developments/specs/2026-08-12-semantic-part-control-rollout-design.md)，其正向
   触发条件是“新稳定版出现职责直接对应的公开 owner”。该条件**并未发生**；纳入由用户直接指令撤销，判据是 AtomUI 需要
   让 GroupBox 支持 Semantic Part，而不是上游新增 owner。因此沿用 §2.4 的三次撤销记录方式（日期化范围变更），而不是
   声明一次新的上游 Gate 通过。
@@ -451,7 +451,7 @@ Part Setter 命中只证明目标属性已生效；如果最终布局仍被 owne
 - 生成的 `GroupBoxHeaderStyle` / `GroupBoxIconStyle` / `GroupBoxTitleStyle` / `GroupBoxContentStyle` 各自精确命中一个节点
   （不是 0 个、也不是多个）。
 - 缺口与背景互不干扰：在不透明 `header` 背景、半透明背景与 `Background="Transparent"` 三种情况下，标题下方都不出现被
-  还原的边框短线；该断言与既有 `GroupBoxRenderTests` 的几何排除断言一致，并在新增背景下保持成立。
+  还原的边框短线；新增背景下同样验收该几何排除条件。
 - 优先级关系成立：`GroupBoxHeaderStyle` 的 `Padding` 覆盖 `HeaderContentPadding` 基线，`GroupBoxTitleStyle` 的
   `Foreground` 覆盖 `HeaderTitleColor` / `FontSize` 投影，且不改变缺口宽度之外的行为。
 - `HeaderIcon=null` 时图标节点仍携带 marker 但 `IsVisible=false`，且不保留占位宽度。

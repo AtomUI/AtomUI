@@ -70,6 +70,7 @@ Navigation Token 控制导航间距、active 表达和可选箭头视觉，不�
 - `WaitIconColor`、`WaitIconBgColor`、`WaitIconBorderColor`
 - `WaitTitleColor`、`WaitDescriptionColor`、`WaitTailColor`、`WaitDotColor`
 - `ProcessIconColor`、`ProcessIconBgColor`、`ProcessIconBorderColor`
+- `ProcessIconSolidColor`、`ProcessIconHoverBg`
 - `ProcessTitleColor`、`ProcessDescriptionColor`、`ProcessTailColor`、`ProcessDotColor`
 - `FinishIconColor`、`FinishIconBgColor`、`FinishIconBorderColor`
 - `FinishTitleColor`、`FinishDescriptionColor`、`FinishTailColor`、`FinishDotColor`
@@ -78,6 +79,9 @@ Navigation Token 控制导航间距、active 表达和可选箭头视觉，不�
 
 名称中的 `DescriptionColor` 作用于 Content 详情区域。状态选择只读取 EffectiveStatus；Token 不参与状态推导。
 TailColor 遵循步骤条 rail 的语义：Wait 使用 disabled 色，Process 和 Finish 使用 primary 色，Error 使用 error 色。
+
+进行中指示器在静止和悬停时都用 `ProcessIconSolidColor` 作为数字前景。可点击时，悬停底色和边框取
+`ProcessIconHoverBg`。取值规则默认从 `ProcessIconColor` 和 `ColorPrimaryHover` 分别取值，也可以为这两个状态角色指定颜色。
 
 ### 2.6 Progress ring
 
@@ -110,10 +114,13 @@ Inline Token 只服务 `Type=Inline` 的紧凑视觉。
 - `PanelWaitActiveBackground`、`PanelProcessActiveBackground`、`PanelFinishActiveBackground`、`PanelErrorActiveBackground`
 - `PanelWaitTextColor`、`PanelProcessTextColor`、`PanelFinishTextColor`、`PanelErrorTextColor`
 - `PanelActiveTextColor`、`PanelErrorActiveTextColor`
+- `PanelWaitActiveTextColor`、`PanelProcessActiveTextColor`、`PanelFinishActiveTextColor`
 
 Panel 箭头宽度按 Ant Design 的几何关系由 item 基础高度乘以 `0.7071` 推导；Small 使用较小的 padding、字体和圆角。Filled 使用状态色面板背景；Outlined 的非当前项使用 `ColorBgContainer`，以状态色表达文字和边框，只有当前项使用对应的浅色 active 背景。 Shadcn 风格将 Panel 首尾外角限制在 8 DIP 以内，保留主题原有的更小圆角。
 
 Shadcn 暗色的 Filled Panel 将当前项状态色混入面板底色，当前普通项和错误项各使用可读的前景 Token。可分别覆盖 `PanelWaitActiveBackground`、`PanelProcessActiveBackground`、`PanelFinishActiveBackground`、`PanelErrorActiveBackground` 和对应的前景 Token。
+
+等待、进行中、已完成的当前项分别读取各自的前景 Token，默认取 `PanelActiveTextColor`。主题配置中的具体状态颜色优先于共享默认值。
 
 ## 3. 控件专项模型中的 Token 使用
 

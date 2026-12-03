@@ -205,13 +205,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        ReleaseDialogMask();
         _surfaceMotionRoot = e.NameScope.Find<Border>("PART_SurfaceMotionRoot");
         _dialogMask = e.NameScope.Find<OverlayDialogMask>("PART_DialogMask");
-        if (_dialogMask is not null)
-        {
-            _dialogMask.PointerPressed += HandleMaskPointerPressed;
-        }
     }
 
     public ValueTask ShowAsync(CancellationToken cancellationToken)
@@ -236,9 +231,10 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         ((ISetInheritanceParent)this).SetParent(
             ((ILogical)_dialog).IsAttachedToLogicalTree ? _dialog : _placementTarget);
         _dialogLayer = DialogOverlayLayer.GetOrCreate(_placementTarget, _dialog.OverlayScope);
-        // 显式 OverlayScope 时宿主没有 Window frame 契约：不解析 owning Window，因此不参与 frame 内缩、
-        // 也不申请 drawn chrome 抑制。未显式指定时保持既有行为（owner window 仍按 placement target 的 TopLevel 解析，
-        // 与宿主 layer 的解析结果无关）。
+        // With an explicit OverlayScope the host has no window frame contract: the owning Window is not resolved,
+        // so the presenter takes no part in the inset within the window frame and does not request drawn chrome
+        // suppression. Without an explicit scope the previous behavior is kept: the owner window is still resolved
+        // from the TopLevel of the placement target, independently of how the host layer is resolved.
         _ownerWindow = _dialog.OverlayScope is null
             ? TopLevel.GetTopLevel(_placementTarget) as Window
             : null;
@@ -246,10 +242,13 @@ internal sealed class OverlayDialogPresenter : ContentControl,
                           _ownerWindow is { } ownerWindow &&
                           AbstractLinuxWindowChromeManager.IsWayland(ownerWindow);
         UpdateDrawnChromeOverlaySuppression();
-        // 语义部件契约：owner 已附加到逻辑树时，把 presenter 逻辑挂到 Dialog 下，owner 作用域生成的 Semantic
-        // Style 才能沿逻辑祖先链命中 presenter 子树；必须在 layer.Children.Add 之前设置（Panel 不会覆盖已显式
-        // 设置的逻辑父，先例：DrawerContainer.AttachToLayer）。owner 未附加时保持 layer 所有权：此时 owner
-        // 作用域样式本就无法激活，也避免改变 presenter 的 Parent 语义。该条件与上面的 inheritance parent 一致。
+        // Semantic part contract: when the owner is attached to the logical tree, the presenter is parented
+        // logically to the Dialog. Only then can the Semantic Styles generated for the owner scope reach the
+        // presenter subtree along the chain of logical ancestors. This must happen before layer.Children.Add,
+        // because Panel does not overwrite a logical parent that was set explicitly; DrawerContainer.AttachToLayer
+        // proceeds the same way. When the owner is not attached, the layer keeps ownership: the owner scoped styles
+        // cannot be active then anyway, and this also leaves the Parent semantics of the presenter unchanged.
+        // The condition is the same as for the inheritance parent set above.
         if (((ILogical)_dialog).IsAttachedToLogicalTree)
         {
             ((ISetLogicalParent)this).SetParent(_dialog);
@@ -285,16 +284,16 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             _entryPreparation = null;
             try
             {
-                Task<MotionResult> surfacePlayback;
+                Task<MotionResult>? surfacePlayback;
                 Task<MotionResult>? maskPlayback = null;
                 using var contentCache = !_closeRequested && IsModal && _dialogMask is not null
                     ? _ownerWindow?.AcquireContentCache(this) : null;
                 try
                 {
-                    surfacePlayback = CreateSurfaceMotion(true).PlayAsync(target, cancellation.Token);
+                    surfacePlayback = PlaySurfaceMotion(true, target, cancellation.Token);
                     if (!_closeRequested && IsModal && _dialogMask is { } mask)
                     {
-                        maskPlayback = new FadeInMotion(OpeningMotionDuration).PlayAsync(mask, cancellation.Token);
+                        maskPlayback = PlayMaskMotion(true, mask, cancellation.Token);
                     }
                 }
                 finally
@@ -311,10 +310,9 @@ internal sealed class OverlayDialogPresenter : ContentControl,
                 }
                 if (maskPlayback is not null)
                 {
-                    await Task.WhenAll(surfacePlayback, maskPlayback);
+                    await (surfacePlayback is null ? (Task)maskPlayback : Task.WhenAll(surfacePlayback, maskPlayback));
                 }
-                var result = await surfacePlayback;
-                if (!_closeRequested && result.Outcome == MotionOutcome.NotReady)
+                if (surfacePlayback is not null && (await surfacePlayback).Outcome == MotionOutcome.NotReady && !_closeRequested)
                 {
                     ResetMotionTargets();
                 }
@@ -395,15 +393,21 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         {
             return;
         }
-        var surface = CreateSurfaceMotion(false).PlayAsync(target);
+        var surface = PlaySurfaceMotion(false, target);
         if (IsModal && _dialogMask is { } mask)
         {
             // While the full-window mask fades, composite the cached window content instead of re-rendering it.
             using var contentCache = _ownerWindow?.AcquireContentCache(this);
-            var masking = new FadeOutMotion(MotionDuration).PlayAsync(mask);
-            await Task.WhenAll(surface, masking);
+            if (PlayMaskMotion(false, mask) is { } masking)
+            {
+                await (surface is null ? (Task)masking : Task.WhenAll(surface, masking));
+            }
+            else if (surface is not null)
+            {
+                await surface;
+            }
         }
-        else
+        else if (surface is not null)
         {
             await surface;
         }
@@ -592,7 +596,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
             firstException ??= ex;
         }
 
-        ReleaseDialogMask();
+        _dialogMask = null;
         ReleaseDrawnChromeOverlaySuppression();
         Content = null;
         _ownerWindow = null;
@@ -623,7 +627,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
         dialogLayer.Remove(this);
         _dialogLayer = null;
-        // 只清除本 presenter 自己建立的 owner 逻辑父，避免误清 layer 建立的所有权。
+        // Clear only the owner logical parent that this presenter set up itself, so that the ownership established
+        // by the layer is not cleared by mistake.
         if (ReferenceEquals(((ILogical)this).LogicalParent, _dialog))
         {
             ((ISetLogicalParent)this).SetParent(null);
@@ -974,12 +979,24 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         return double.IsFinite(value) ? Math.Clamp(value, min, max) : double.NaN;
     }
 
-    private AbstractMotion CreateSurfaceMotion(bool isOpening)
+    private Task<MotionResult>? PlaySurfaceMotion(bool isOpening, Control target, CancellationToken cancellationToken = default)
     {
         var origin = _motionOrigin ?? ResolveMotionOrigin();
-        return isOpening
-            ? new DialogZoomInMotion(origin, OpeningMotionDuration)
-            : new DialogZoomOutMotion(origin, MotionDuration);
+        var property = isOpening ? Dialog.OpenMotionProperty : Dialog.CloseMotionProperty;
+        var slot = isOpening ? MotionSlot.DialogOpen : MotionSlot.DialogClose;
+        var geometry = new PlacementMotionContext(default, false, false, target.FlowDirection,
+            new Rect(target.Bounds.Size), default, false, _surface.CornerRadius.TopLeft,
+            TriggerOrigin: origin.ToPixels(target.Bounds.Size));
+        return ComponentMotionSelection.Play(ComponentMotionSelection.Resolve(_dialog, property, slot, _placementTarget), target, geometry,
+            isOpening ? OpeningMotionDuration : MotionDuration, cancellationToken, _motionOrigin);
+    }
+
+    private Task<MotionResult>? PlayMaskMotion(bool opening, Control target, CancellationToken cancellationToken = default)
+    {
+        var slot = opening ? MotionSlot.OverlayMaskOpen : MotionSlot.OverlayMaskClose;
+        var motion = ComponentMotionSelection.ResolveScoped(_dialog, slot, _placementTarget);
+        return ComponentMotionSelection.Play(motion, target, default, opening ? OpeningMotionDuration : MotionDuration,
+            cancellationToken);
     }
 
     private RelativePoint ResolveMotionOrigin()
@@ -1004,7 +1021,8 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandleSurfaceCloseRequested(object? sender, DialogSurfaceCloseRequestedEventArgs e)
     {
-        // 钉住常开只拦截用户发起的关闭入口；外部 IsOpen 关闭走 presenter.CloseAsync，不经过这里。
+        // Pinning the dialog open intercepts only the user initiated close entries. A close from outside through
+        // IsOpen goes through presenter.CloseAsync and does not pass here.
         if (_dialog.IsPinnedOpen)
         {
             return;
@@ -1022,7 +1040,7 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandleHostCloseRequested(object? sender, EventArgs e)
     {
-        // 钉住常开同时覆盖遮罩外点（HandleMaskPointerPressed 复用本处理器）与宿主关闭请求。
+        // Both mask presses and host close requests honor the same pinned-open policy.
         if (_dialog.IsPinnedOpen)
         {
             return;
@@ -1198,40 +1216,23 @@ internal sealed class OverlayDialogPresenter : ContentControl,
         e.Handled = true;
     }
 
-    private void HandleMaskPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.Properties.IsLeftButtonPressed ||
-            e.Source is not Visual source ||
-            _dialogMask is not { } dialogMask ||
-            (!ReferenceEquals(source, dialogMask) &&
-             !dialogMask.IsVisualAncestorOf(source)) ||
-            _dialogLayer?.IsTopmost(this) != true)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        if (!IsMaskClosable)
-        {
-            return;
-        }
-
-        HandleHostCloseRequested(this, EventArgs.Empty);
-    }
-
-    private void ReleaseDialogMask()
-    {
-        if (_dialogMask is not null)
-        {
-            _dialogMask.PointerPressed -= HandleMaskPointerPressed;
-            _dialogMask = null;
-        }
-    }
+    private bool IsDialogMaskSource(object? source) =>
+        _dialogMask is { } mask && source is Visual visual &&
+        (ReferenceEquals(visual, mask) || mask.IsVisualAncestorOf(visual));
 
     private void HandlePresenterPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (ReferenceEquals(e.Source, _dialogMask))
+        if (IsDialogMaskSource(e.Source))
         {
+            if (!e.Handled && e.Properties.IsLeftButtonPressed && _dialogLayer?.IsTopmost(this) == true)
+            {
+                // Consume the mask input before pointer focus walks up to this presenter.
+                e.Handled = true;
+                if (IsMaskClosable)
+                {
+                    HandleHostCloseRequested(this, EventArgs.Empty);
+                }
+            }
             return;
         }
 
@@ -1256,6 +1257,13 @@ internal sealed class OverlayDialogPresenter : ContentControl,
 
     private void HandlePresenterPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (e.InitialPressMouseButton == MouseButton.Left && IsDialogMaskSource(e.Source) &&
+            _dialogLayer?.IsTopmost(this) == true)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (_activationPointer is null || !ReferenceEquals(e.Pointer, _activationPointer))
         {
             return;

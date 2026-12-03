@@ -34,6 +34,7 @@
         <!-- The cells take the LunarCalendar's Token owner (the Calendar forwards it to its DateViewer); this lunar-only cell
              theme reads LunarCalendar's Tokens explicitly and replaces the Calendar Own reads of its base. -->
         <ControlTheme x:Key="LunarDateCellTheme" TargetType="viewer:DateViewerCell" BasedOn="{StaticResource CalendarDateCellTheme}">
+
             <!-- Lunar cells add separate selection and hover fills beneath the cell frame; the plain
                  Calendar cell template does not carry them. -->
             <Setter Property="Template">
@@ -101,13 +102,13 @@
                 <Setter Property="Padding" Value="{atom:LunarCalendarTokenResource FullCellPadding}" />
             </Style>
             <Style Selector="^[Presentation=Content]:selected /template/ Border#PART_CellInner">
-                <Setter Property="Background" Value="{atom:LunarCalendarTokenResource ItemActiveBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeBackground)}" />
             </Style>
             <Style Selector="^[Presentation=Content]:focus-visible /template/ Border#PART_CellInner">
                 <Setter Property="BorderThickness" Value="{atom:LunarCalendarTokenResource FullCellBorderThickness}" />
             </Style>
             <Style Selector="^[Presentation=Content]:selected:not(:disabled):not(:week):not(:outside)">
-                <Setter Property="Foreground" Value="{atom:LunarCalendarTokenResource ItemActiveColor}" />
+                <Setter Property="Foreground" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeForeground)}" />
             </Style>
             <!-- The two fills sit inside the straight cell rules. Selection and text switch together, while
                  the hover fill continues to transition on its own. -->
@@ -119,10 +120,10 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^[Presentation=Compact]:date:selected:not(:disabled) /template/ Border#PART_CellSelection, ^[Presentation=Content]:not(:dark-variant):date:selected:not(:disabled) /template/ Border#PART_CellSelection">
-                <Setter Property="Background" Value="{atom:LunarCalendarTokenResource ColorPrimary}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.(viewer:DateViewerCell.SelectedBackground)}" />
             </Style>
             <Style Selector="^[Presentation=Content]:dark-variant:date:selected:not(:disabled) /template/ Border#PART_CellSelection">
-                <Setter Property="Background" Value="{atom:LunarCalendarTokenResource ItemActiveBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.(viewer:DateViewerCell.RangeBackground)}" />
             </Style>
             <Style Selector="^:date:selected:not(:disabled) /template/ Border#PART_CellInner, ^:date:pointerover:not(:disabled):not(:selected) /template/ Border#PART_CellInner">
                 <Setter Property="Background" Value="Transparent" />
@@ -132,7 +133,7 @@
                 <Setter Property="Transitions">
                     <atom:TokenTransitions>
                         <Transitions>
-                            <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationSlow" />
+                            <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
                         </Transitions>
                     </atom:TokenTransitions>
                 </Setter>
@@ -176,6 +177,10 @@
     <ControlTheme.BasedOn>
         <themes:CalendarControlTheme TargetType="controls:LunarCalendar" />
     </ControlTheme.BasedOn>
+    <Setter Property="viewer:DateViewerCell.SelectedBackground" Value="{atom:LunarCalendarTokenResource ColorPrimary}" />
+    <Setter Property="viewer:DateViewerCell.SelectedForeground" Value="{atom:LunarCalendarTokenResource ColorTextLightSolid}" />
+    <Setter Property="viewer:DateViewerCell.RangeBackground" Value="{atom:LunarCalendarTokenResource ItemActiveBg}" />
+    <Setter Property="viewer:DateViewerCell.RangeForeground" Value="{atom:LunarCalendarTokenResource ItemActiveColor}" />
     <Setter Property="DefaultDateCellTemplate" Value="{StaticResource LunarDefaultCellContent}" />
     <Setter Property="DateCellTheme" Value="{StaticResource LunarDateCellTheme}" />
     <Setter Property="DatePanelTheme" Value="{StaticResource LunarDatePanelTheme}" />

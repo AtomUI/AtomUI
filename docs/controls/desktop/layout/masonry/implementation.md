@@ -197,10 +197,8 @@ Measure 与 Arrange 的布局结果必须对同一输入保持一致。缓存不
 
 ## 8. Item 动效
 
-Masonry 为 item 提供两类动效：入场淡入（appear fade-in）与离场淡出（leave fade-out），对应 antd 6.6.3 Masonry 的
-motionAppear / leave。**重新布局不做任何 item 动画**：内容高度变化（例如图片加载完成）、宽度变化（拖拽缩放）、列数或断点
-变化、增删 item 引起的位置变化，既有 item 都直接就位，不做位置滑动，也不淡入。RTL 场景下排列矩形按
-`x' = width - rect.Right` 镜像，ghost 托管位置同样镜像。
+Masonry 的 item 支持入场淡入与离场淡出。**重新布局不做任何 item 动画**：内容高度变化（例如图片加载完成）、宽度变化（拖拽缩放）、列数或断点
+变化、增删 item 引起的位置变化，既有 item 都直接就位，不做位置滑动，也不淡入。排列矩形使用面板局部坐标。RTL 由视觉树统一镜像，离场占位将原矩形变换到托管层坐标。
 
 不做重新布局动画的原因：拖拽缩放每帧都会重新布局，图片陆续加载也会连续移动同列后续 item。逐项位置动画（每项一个
 `Animation`）会让 item 持续落后于布局位置（视觉滞后、缩放时列间距错乱），并随移动 item 数量线性占用 UI 线程。
@@ -287,7 +285,7 @@ Masonry 不使用反射读取 item template 内部元素，不创建不可见测
 - 入场淡入只在动效范围（有效视口四周各扩展一个视口尺寸）内创建；动效数量不得随 item 总数线性增长。面板只持有一个 `EffectiveViewportChanged` 订阅。
 - Measure 输入宽度不变时必须按上次 Arrange 有效宽度测量子项，避免 Measure/Arrange 宽度来回翻转形成布局循环；DesiredSize 宽度仍按 Measure 约束解析。
 - ghost host 由控件创建，不参与命中测试；容器重加入必须在 `base.ChildrenChanged` 之前释放 ghost；`Masonry` detached 时清空全部 ghost。
-- RTL 镜像只作用于排列的视觉矩形与 ghost 托管位置，不改变逻辑顺序与布局算法。
+- RTL 通过继承的视觉变换作用于排列及托管层。逻辑顺序、列索引与布局算法维持同一模型。
 
 ## 11. 测试与验证
 

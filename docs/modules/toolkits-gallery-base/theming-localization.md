@@ -180,17 +180,19 @@ Own Token 类只在 Control 存在独有设计值时创建，并由 AtomUI gener
 
 ```csharp
 [ControlDesignToken]
-internal sealed partial class ShowCaseItemToken : AbstractControlDesignToken
+public sealed partial class ShowCaseItemToken : AbstractControlDesignToken
 {
-    /// <summary>Padding inside a showcase card.</summary>
+    /// <summary>
+    /// Padding inside a showcase card.
+    /// </summary>
     public partial Thickness CardPadding { get; set; }
 }
 ```
 
-GalleryBase 的 Token 类保持 `internal`，但与 AtomUI 控件包一样必须是 `partial` 类、Token 属性必须是 partial 属性
-（实现部分由生成器产出，否则报 `ATOMUIGEN049`），只有声明，不含计算方法。因为是 `internal`，其他程序集的取值包不能为
-GalleryBase 控件写推导；GalleryBase 在自己的 `TokenRules/Controls/` 里为每个 Token 类提供一个绑定根类型 `LanguageDesignToken`
-的**通用取值规则**，只读全局 Token，在任何已启用语言下都给出取值，由 `UseGalleryBase()` 登记：
+GalleryBase 与 AtomUI 控件包共用 Token 定义规则。Token 类型使用 `public partial`，Token 属性使用 `public partial`
+（实现部分由生成器产出，否则报 `ATOMUIGEN049`）。外部取值包可以直接为它们定义语言专属规则。GalleryBase 在
+`TokenRules/Controls/` 里为每个 Token 类提供一个绑定根类型 `LanguageDesignToken` 的**通用取值规则**，
+只读全局 Token，在任何已启用语言下都给出默认值，由 `UseGalleryBase()` 登记：
 
 ```csharp
 [ControlTokenRule]

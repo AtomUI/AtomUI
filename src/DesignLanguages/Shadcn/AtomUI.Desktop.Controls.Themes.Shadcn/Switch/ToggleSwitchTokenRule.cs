@@ -1,3 +1,4 @@
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Media;
 using AtomUI.Theme.Languages;
@@ -6,7 +7,9 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
-/// <summary>The shadcn view of <see cref="ToggleSwitchToken"/>.</summary>
+/// <summary>
+/// The shadcn view of <see cref="ToggleSwitchToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, ToggleSwitchToken>
 {
@@ -44,12 +47,15 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
         token.HandleHoverBg = token.HandleBg;
         token.HandleCheckedHoverBg = token.HandleCheckedBg;
 
+        // Ant Design formula kept as is: no registry value is merged into the track border or the handle sizes;
+        // the registry `switch` values are in the commented groups.
         token.TrackBg                 = global.ColorTextQuaternary;
         token.TrackHoverBg            = global.ColorTextTertiary;
-        token.TrackCheckedHoverBg     = global.ColorPrimaryHover;
         token.TrackBorderColor        = Colors.Transparent;
         token.TrackCheckedBorderColor = Colors.Transparent;
         token.TrackBorderThickness    = 0;
+        token.TrackCornerRadius       = null;
+        token.HandleCornerRadius      = null;
         token.HandleSize      = new Size(handleSize, handleSize);
         token.HandleSizeSM    = new Size(handleSizeSM, handleSizeSM);
         token.EnableHandlePressStretch = true;
@@ -76,8 +82,9 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
 
         token.ContentIconSize            = token.TrackHeightSM;
         token.ContentIconSizeSM          = token.TrackHeightSM - global.UniformlyPaddingXXS;
-        token.LoadingAnimationDuration   = TimeSpan.FromMilliseconds(1200); // 毫秒
+        token.LoadingAnimationDuration   = TimeSpan.FromMilliseconds(1200);
         token.OffStateLoadIndicatorColor = ColorUtils.FromRgbF(0.4,0.0, 0.0, 0.0);
+        // registry switch: the thumb does not stretch while the unchecked track is pressed.
         token.EnableHandlePressStretch = false;
         var mutedText = global.ColorTextSecondary;
         if (context.Variant.IsDark)
@@ -91,5 +98,11 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
             token.TrackBg      = mutedText;
             token.TrackHoverBg = ShadcnRecipes.CompositeOver(global.ColorText, 0.08, mutedText);
         }
+        var checkedHover = global.ColorPrimaryHover;
+        target.SetCheckedTrack(new SurfaceStateInputs(global.ColorTextLightSolid,
+            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover), ColorContrast.FitBrandStates);
+        token.HandleCheckedBg      = ColorContrast.OnSolid(token.HandleCheckedBg, token.TrackCheckedBg, ColorContrast.Indicator);
+        token.HandleCheckedHoverBg = ColorContrast.OnSolid(token.HandleCheckedHoverBg, token.TrackCheckedHoverBg, ColorContrast.Indicator);
+
     }
 }

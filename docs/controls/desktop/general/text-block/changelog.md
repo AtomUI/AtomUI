@@ -1,5 +1,9 @@
 # TextBlock Changelog
 
+## 2026-12-01
+
+- 修复 SelectableTextBlock 在 RTL 段落中拖动选区时的命中位置，保持混排文本复制后的原始字符顺序。
+
 ## 2026-11-10
 
 - Theme

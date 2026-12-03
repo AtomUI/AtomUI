@@ -28,12 +28,12 @@ Ant Design, install `AtomUI.Desktop.Controls.Themes.AntDesign` and configure
 ColorPicker and DataGrid each have an additional Ant Design value package.
 Shadcn and PrimeNG follow the same package structure.
 
-[Migration guide for 6.2.15 users](https://github.com/AtomUI/AtomUI/blob/v6.3.0/docs/releases/6.3.0-api-changes.md)
+[Migration guide for 6.3.0 users](https://github.com/AtomUI/AtomUI/blob/v6.3.1/docs/releases/6.3.1-api-changes.md)
 
 ### Requirements
 
-- .NET 10.
-- Avalonia 12.1.x runtime.
+- .NET 8, .NET 10, or .NET 11.
+- Avalonia 12.2.0.
 - Windows, macOS or Linux desktop applications.
 
 ### Links

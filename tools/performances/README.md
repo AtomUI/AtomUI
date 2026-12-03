@@ -46,31 +46,25 @@
 
 ### 设计语言编译与切换
 
-先分别在 M0 基线与候选工作目录构建 `tests/AtomUI.Desktop.Controls.Tests` 的 Release `net10.0`，
-再对候选构建 `tests/AtomUIGallery.Tests`。复用已有且与源码匹配的产物。采样期间暂停并行构建和测试。
-从两个工作目录的 Release 产物交错运行显式测量。`baseline` 和 `candidate` 为两个工作目录的绝对路径。
+在支持该场景的基线和候选构建中使用 `tests/AtomUIGallery.Tests` 的 Release `net10.0` 产物。
+采样期间暂停并行构建和测试。`baseline` 和 `candidate` 为对应构建工作目录的绝对路径。
 
 ```bash
 out=$(mktemp -d)
-sample_ant() {
+sample_language() {
   ATOMUI_MEASURE_OUTPUT="$out/$2-$3.txt" ATOMUI_MEASURE_LABEL="$2" \
-    dotnet "$1/.artifacts/bin/Release/net10.0/AtomUI.Desktop.Controls.Tests.dll" \
-    -explicit only -method '*.ThemeCompileMeasurement.Measure_Default_Theme_Compile_And_Switch'
+    dotnet "$1/.artifacts/bin/Release/net10.0/AtomUIGallery.Tests.dll" \
+    -explicit only -method '*.DesignLanguageScenarioMeasurement.Measure_Design_Language_Scenarios'
 }
-sample_ant "$baseline" baseline 1 && sample_ant "$candidate" candidate 1 &&
-  sample_ant "$candidate" candidate 2 && sample_ant "$baseline" baseline 2
-
-ATOMUI_MEASURE_OUTPUT="$out/design-language-scenarios.txt" \
-  dotnet "$candidate/.artifacts/bin/Release/net10.0/AtomUIGallery.Tests.dll" \
-  -explicit only -method '*.DesignLanguageScenarioMeasurement.Measure_Design_Language_Scenarios'
+sample_language "$baseline" baseline 1 && sample_language "$candidate" candidate 1 &&
+  sample_language "$candidate" candidate 2 && sample_language "$baseline" baseline 2
 ```
 
-用 Ant Design 的 `compile.{default,dark,compact}` 冷编译中位数、分配和取值哈希，以及同名 `switch.*`
-的缓存与未缓存往返中位数做 M0 对照。默认每项 15 个样本、3 次预热。新场景报告 Ant Design → Shadcn →
+默认每项 15 个样本、3 次预热。场景报告 Ant Design → Shadcn →
 PrimeNG → Ant Design 的冷切换和缓存命中、Ant Design 两种 idiom 冷编译、Button 固定外观与覆盖种子的独立求值，
 以及局部作用域单 Alias 变更的读集命中和重算。切换由公开主题 API 触发，窗口在 Headless 宿主内显示，不采样鼠标输入
 和 GPU 上屏。局部场景在每次计时前清快照缓存，计时包含 scope 挂载和惰性控件求值。
-单 Alias 输出将有读集的重算、缺读集时的保守重算与替换的空控件结果分开。M0 的显式测量只提供 Ant Design 三条链的对照。
+单 Alias 输出将有读集的重算、缺读集时的保守重算与替换的空控件结果分开。
 启动另见 [启动采样](AtomUI.StartupPerformance/README.md#设计语言启动对比)。
 
 ### 原生 Gallery 动效采样
@@ -94,8 +88,10 @@ python3 tools/performances/run_native_motion.py \
 原生公开API采样期间，窗口必须保持激活且不能收到未编排的输入。窗口失活后菜单正常关闭属于交互合同；
 探针将整批测量标记为 `Interrupted`、`AcceptedSamples=0`，以 exit 3 结束，runner 不重试、不生成聚合 summary。
 这不关闭产品的hover/失焦策略。开始前让布局稳定，采样期间保持测试窗口前台，避免鼠标、键盘和滚轮操作。
-Schema 3 记录这一测量条件，旧版/中断报告不能混入。前后实际动画回调间隔中位数相差超过10%时拒绝成本比较；
-声明相同屏幕刷新率并不能覆盖自适应刷新差异。自然原生CPU数据还会受每动作实际tick数影响，精确帧成本应结合固定tick实验。
+Schema 4 在合成批次提交前订阅其 `Processed` 和 `Rendered`，避免提交完成后读取已被渲染线程清空的字段。
+采样器的回调随真实提交运行，每个样本结束时移除尚未运行的回调。聚合使用 Schema 4 的完整报告。
+声明相同屏幕刷新率时仍要检查自适应刷新差异。两组实际动画回调间隔中位数相差超过 10% 时拒绝成本比较。
+原生 CPU 数据还会受每个动作的 tick 数影响，精确帧成本应结合固定 tick 实验。
 
 `--refresh-rate` 是调用方核实后的屏幕频率声明，不是工具自动检测值；不传时不计算刷新预算。
 每个进程保留身份、程序集SHA、产品差异摘要、窗口/DPI/主题、场景树形态及原始时间序列，聚合输出中位/P95/P99、
@@ -387,7 +383,7 @@ tools/performances/run_design_language_guards.sh <基线构建的 Release 输出
 - 自动带上 `--freeze-loading-icons` 与 `--ignore-near-animation`；状态截图的稳定轮数默认 40（`ATOMUI_STATE_SETTLE_PASSES`
   可覆盖），机器繁忙时 6 轮可能截到禁用按钮颜色过渡的中途。每次截图约多 11 秒。
 - 取值比对：两边各运行一次 `AtomUI.GalleryPerformance --dump-tokens <dir>`（48 个变体 × 种子组合，共 484 个文件，格式同
-  `tests/AtomUI.Themes.Tests/ThemeSnapshotDump.cs`），再由 `compare_token_dumps.py` 按键比对。同目录下存在
+  `tests/Shared/ThemeSnapshotDump.cs`），再由 `compare_token_dumps.py` 按键比对。同目录下存在
   `design_language_token_renames.txt`（每行 `旧键 -> 新键`）或 `design_language_token_exceptions.txt`（每行一个键）时自动带上；
   环境变量 `ALLOW_ADDED_TOKENS=1` 时，只有候选有的新键只列出、不计失败。
 - 结果在输出目录的 `summary.txt`：每个变体一行 PASS/FAIL 与耗时，最后是取值比对与总结果。

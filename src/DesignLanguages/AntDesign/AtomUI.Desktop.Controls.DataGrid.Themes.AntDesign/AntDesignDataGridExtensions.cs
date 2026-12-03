@@ -2,8 +2,14 @@ using AtomUI.Generated.AtomUIDesktopControlsDataGridThemesAntDesign;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 
+[assembly: DesignLanguageThemePackage(typeof(AntDesignLanguage))]
+
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
+/// <summary>
+/// Provides the entry point that adds the Ant Design values of the desktop data grid to an Ant Design
+/// language builder.
+/// </summary>
 public static class AntDesignDataGridExtensions
 {
     /// <summary>

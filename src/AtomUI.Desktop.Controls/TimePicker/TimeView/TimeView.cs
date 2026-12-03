@@ -3,6 +3,7 @@ using AtomUI.Controls;
 using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -10,6 +11,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -54,7 +56,8 @@ internal partial class TimeView : TemplatedControl
         AvaloniaProperty.Register<TimeView, int>(nameof(SelectorRowCount), 7);
 
     /// <summary>
-    /// Gets or sets the minute increment in the selector
+    /// Step, in minutes, between the options of the minute column. The valid values and the default are those of
+    /// <see cref="TimePicker.MinuteIncrement" />.
     /// </summary>
     public int MinuteIncrement
     {
@@ -69,7 +72,9 @@ internal partial class TimeView : TemplatedControl
     }
 
     /// <summary>
-    /// Gets or sets the current clock identifier, either 12HourClock or 24HourClock
+    /// Hour notation of the time columns: <see cref="ClockIdentifierType.HourClock12" /> lists the hours from 1 to 12
+    /// with the AM or PM column, <see cref="ClockIdentifierType.HourClock24" /> the hours from 0 to 23 without that
+    /// column. The default is <see cref="ClockIdentifierType.HourClock24" />.
     /// </summary>
     public ClockIdentifierType ClockIdentifier
     {
@@ -113,8 +118,9 @@ internal partial class TimeView : TemplatedControl
             (o, v) => o.SpacerWidth = v);
 
     /// <summary>
-    /// Line width of the column separators, read from the owner by the theme; <see cref="SpacerWidth"/> is this width
-    /// in device pixels.
+    /// Line width of the column separators in device pixels, read from the owner by the theme.
+    /// <see cref="SpacerWidth" /> is the same width in device-independent units, so the separators keep this width at
+    /// any render scaling.
     /// </summary>
     internal static readonly StyledProperty<double> SpacerLineWidthProperty =
         AvaloniaProperty.Register<TimeView, double>(nameof(SpacerLineWidth));
@@ -159,6 +165,9 @@ internal partial class TimeView : TemplatedControl
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty
         = MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TimeView>();
+
+    internal static readonly StyledProperty<bool> FitToContainerHeightProperty =
+        AvaloniaProperty.Register<TimeView, bool>(nameof(FitToContainerHeight));
     
     internal static readonly DirectProperty<TimeView, string?> AmTextProperty =
         AvaloniaProperty.RegisterDirect<TimeView, string?>(nameof(AmText),
@@ -228,7 +237,7 @@ internal partial class TimeView : TemplatedControl
     }
 
     // The picker terminals' Own Tokens, keyed by their generated TokenKind values so the reads stay visible to the
-    // Token consumption analysis. Date pickers have no background inset or centred content; time pickers no header.
+    // Token consumption analysis. Date pickers have no background inset or centered content; time pickers no header.
     private static readonly IReadOnlyList<(Type OwnerType, IReadOnlyList<(AvaloniaProperty Property, object Key)> Inputs)>
         s_ownerInputs =
         [
@@ -288,6 +297,12 @@ internal partial class TimeView : TemplatedControl
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
+
+    internal bool FitToContainerHeight
+    {
+        get => GetValue(FitToContainerHeightProperty);
+        set => SetValue(FitToContainerHeightProperty, value);
+    }
     
     private string? _amText;
 
@@ -320,9 +335,11 @@ internal partial class TimeView : TemplatedControl
     private IDisposable? _pointerPositionDisposable;
     private TimeSpan? _pendingDisplayTime;
     private bool _isSyncingPanelValue;
+    private bool _isFittingContainerHeight;
 
     static TimeView()
     {
+        AffectsMeasure<TimeView>(FitToContainerHeightProperty);
         KeyboardNavigation.TabNavigationProperty
                           .OverrideDefaultValue<TimeView>(KeyboardNavigationMode.Cycle);
     }
@@ -604,7 +621,9 @@ internal partial class TimeView : TemplatedControl
         }
 
         if (change.Property == ItemHeightProperty ||
-            change.Property == SelectorRowCountProperty)
+            change.Property == SelectorRowCountProperty ||
+            change.Property == FitToContainerHeightProperty ||
+            change.Property == HeightProperty)
         {
             SetupPickerSelectorContainerHeight();
         }
@@ -632,7 +651,7 @@ internal partial class TimeView : TemplatedControl
 
     /// <summary>
     /// Handles a navigation key forwarded from a picker input: Up, Down, PageUp, PageDown, Home and End step the
-    /// active column, Left and Right switch it. The first key activates the hour column.
+    /// active column. Left and Right switch to the adjacent column in screen order. The first key activates the hour column.
     /// </summary>
     internal bool HandleForwardedKey(Key key)
     {
@@ -648,7 +667,8 @@ internal partial class TimeView : TemplatedControl
         var column = Math.Clamp(_keyboardColumn, 0, columns.Length - 1);
         if (key is Key.Left or Key.Right)
         {
-            column = _keyboardColumn < 0 ? 0 : Math.Clamp(column + (key == Key.Left ? -1 : 1), 0, columns.Length - 1);
+            var towardsNextColumn = (key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
+            column = _keyboardColumn < 0 ? 0 : Math.Clamp(column + (towardsNextColumn ? 1 : -1), 0, columns.Length - 1);
             SetKeyboardColumn(columns, column);
             return true;
         }
@@ -662,7 +682,9 @@ internal partial class TimeView : TemplatedControl
         return columns[column].StepByKey(key);
     }
 
-    /// <summary>Clears the keyboard-active column, so the next forwarded key starts from the hour column.</summary>
+    /// <summary>
+    /// Clears the keyboard-active column, so the next forwarded key starts from the hour column.
+    /// </summary>
     internal void ResetKeyboardNavigation()
     {
         _keyboardColumn = -1;
@@ -791,13 +813,32 @@ internal partial class TimeView : TemplatedControl
         SyncTimeValueToPanel(displayTime);
     }
 
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        UpdatePickerSelectorContainerHeight(availableSize.Height);
+        return base.MeasureOverride(availableSize);
+    }
+
     private void SetupPickerSelectorContainerHeight()
+    {
+        UpdatePickerSelectorContainerHeight(_isFittingContainerHeight ? 0d : double.PositiveInfinity);
+    }
+
+    private void UpdatePickerSelectorContainerHeight(double availableHeight)
     {
         if (_pickerSelectorContainer is null)
         {
             return;
         }
 
-        _pickerSelectorContainer.Height = ItemHeight * SelectorRowCount;
+        var shouldFitContainer = (FitToContainerHeight || !double.IsNaN(Height)) &&
+                                 !double.IsInfinity(availableHeight);
+        _isFittingContainerHeight = shouldFitContainer;
+        var targetHeight = shouldFitContainer ? double.NaN : ItemHeight * SelectorRowCount;
+        if (!(double.IsNaN(_pickerSelectorContainer.Height) && double.IsNaN(targetHeight)) &&
+            !MathUtils.AreClose(_pickerSelectorContainer.Height, targetHeight))
+        {
+            _pickerSelectorContainer.Height = targetHeight;
+        }
     }
 }

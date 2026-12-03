@@ -411,7 +411,21 @@ internal class VirtualizingCarouselPanel: VirtualizingPanel, ILogicalScrollable
         }
     }
 
-    private IPageTransition? GetTransition() => (ItemsControl as Carousel)?.PageTransition;
+    private IPageTransition? GetTransition()
+    {
+        if (ItemsControl is not Carousel { IsMotionEnabled: true } carousel)
+        {
+            return null;
+        }
+
+        var transition = carousel.PageTransition;
+        if (transition is CrossFade { Duration.Ticks: <= 0 } or PageSlide { Duration.Ticks: <= 0 })
+        {
+            return null;
+        }
+
+        return transition;
+    }
 
     private void TransitionFinished(Task task)
     {

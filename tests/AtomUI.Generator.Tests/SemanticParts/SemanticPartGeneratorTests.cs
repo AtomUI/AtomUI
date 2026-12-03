@@ -10,6 +10,246 @@ namespace AtomUI.Generator.Tests.SemanticParts;
 
 public class SemanticPartGeneratorTests
 {
+    /// <summary>
+    /// Verifies external language template replacements are validated against referenced control semantic contracts.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Validates_An_External_Language_Replacement_Against_The_Referenced_Contract(bool hasContentMarker)
+    {
+        var producer = RunGenerator(ButtonSource, out var producerDiagnostics, ButtonTheme)
+            .WithAssemblyName("SemanticThemeProducer");
+        producerDiagnostics.ShouldBeEmpty();
+
+        var marker = hasContentMarker ? " Classes=\"semantic-content\"" : string.Empty;
+        var theme = new InMemoryAdditionalText("Button/Themes/LanguageButton.axaml", $$"""
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <ControlTheme x:Key="{x:Type atom:Button}" TargetType="atom:Button">
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <StackPanel>
+                                <Control Classes="semantic-icon" />
+                                <ContentPresenter{{marker}} />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </Setter>
+                </ControlTheme>
+            </ResourceDictionary>
+            """);
+        var diagnostics = RunReferencedThemeGenerator(producer, theme);
+        if (hasContentMarker)
+        {
+            diagnostics.ShouldBeEmpty();
+        }
+        else
+        {
+            diagnostics.ShouldContain(diagnostic => diagnostic.Id == "ATOMUIGEN032" &&
+                diagnostic.GetMessage().Contains("content", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>
+    /// Verifies semantic part validation checks both sides of a cross-template route in external language packages.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Validates_Both_Sides_Of_An_External_Template_Route(bool replacesOuter, bool valid)
+    {
+        const string anchor = "<atom:Editor Classes=\"semantic-scope-editor\" />";
+        const string marker = "<ContentPresenter Classes=\"semantic-input\" />";
+        var producer = RunGenerator(NestedEditorSource, out var producerDiagnostics,
+            Theme("Shell", anchor), Theme("Editor", marker)).WithAssemblyName("SemanticRouteProducer");
+        producerDiagnostics.ShouldBeEmpty();
+
+        var replacement = replacesOuter ? Theme("Shell", valid ? anchor : "<atom:Editor />", external: true)
+            : Theme("Editor", valid ? marker : "<ContentPresenter />", external: true);
+        var diagnostics = RunReferencedThemeGenerator(producer, replacement);
+
+        if (valid)
+        {
+            diagnostics.ShouldBeEmpty();
+        }
+        else
+        {
+            diagnostics.ShouldContain(diagnostic => diagnostic.Id == "ATOMUIGEN032" &&
+                diagnostic.GetMessage().Contains("semantic-input", StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>
+    /// A same-key BasedOn inherits one default template for an embedded editor.
+    /// </summary>
+    [Fact]
+    public void Same_Key_BasedOn_Preserves_One_Nested_Marker()
+    {
+        var controls = RunGenerator(NestedEditorSource, out var diagnostics,
+            Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />"""),
+            Theme("Editor", """<ContentPresenter Classes="semantic-input" />""")).WithAssemblyName("Controls");
+        diagnostics.ShouldBeEmpty();
+        var theme = new InMemoryAdditionalText("Editor/Themes/Override.axaml", """
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <ControlTheme TargetType="atom:Editor" x:Key="{x:Type atom:Editor}"
+                              BasedOn="{StaticResource {x:Type atom:Editor}}" />
+            </ResourceDictionary>
+            """);
+        RunReferencedThemeGenerator(controls, theme).ShouldBeEmpty();
+    }
+
+    private static AdditionalText Theme(string type, string node, bool external = false)
+    {
+        if (external)
+        {
+            return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
+                <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    <ControlTheme TargetType="atom:{{type}}" x:Key="{x:Type atom:{{type}}}">
+                        <Setter Property="Template">
+                            <ControlTemplate>{{node}}</ControlTemplate>
+                        </Setter>
+                    </ControlTheme>
+                </ResourceDictionary>
+                """);
+        }
+        return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
+            <ControlTheme xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="atom:{{type}}">
+                <Setter Property="Template">
+                    <ControlTemplate>{{node}}</ControlTemplate>
+                </Setter>
+            </ControlTheme>
+            """);
+    }
+
+    /// <summary>
+    /// A derived language inherits the outer template. A sibling sharing the same Token type uses its own defaults.
+    /// </summary>
+    [Theory]
+    [InlineData("DerivedLanguage", "Editor", false, false)]
+    [InlineData("DerivedLanguage", "AlternateEditor", false, true)]
+    [InlineData("SiblingLanguage", "Editor", false, true)]
+    [InlineData("SiblingLanguage", "AlternateEditor", false, false)]
+    [InlineData("DerivedLanguage", "Editor", true, true)]
+    [InlineData("DerivedLanguage", "AlternateEditor", true, true)]
+    public void Language_Validates_The_Effective_Outer_Template(string language, string overriddenEditor,
+        bool referenceSiblingPackage, bool missingMarker)
+    {
+        const string marker = """<ContentPresenter Classes="semantic-input" />""";
+        var controls = RunGenerator(NestedEditorSource, out var diagnostics,
+            Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />"""),
+            Theme("Editor", marker), Theme("AlternateEditor", marker)).WithAssemblyName("Controls");
+        diagnostics.ShouldBeEmpty();
+        var basePackage = GenerateLanguageTheme([controls], "ExternalLanguage",
+            Theme("Shell", """<atom:AlternateEditor Classes="semantic-scope-editor" />""", external: true), out diagnostics);
+        diagnostics.ShouldBeEmpty();
+        var dependencies = new List<CSharpCompilation> { controls, basePackage };
+        if (referenceSiblingPackage)
+        {
+            dependencies.Add(GenerateLanguageTheme([controls], "SiblingLanguage",
+                Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />""", external: true), out diagnostics));
+            diagnostics.ShouldBeEmpty();
+        }
+        GenerateLanguageTheme(dependencies, language,
+            Theme(overriddenEditor, "<ContentPresenter />", external: true), out diagnostics);
+        if (missingMarker)
+        {
+            diagnostics.ShouldHaveSingleItem().Id.ShouldBe("ATOMUIGEN032");
+        }
+        else
+        {
+            diagnostics.ShouldBeEmpty();
+        }
+    }
+
+    private static ImmutableArray<Diagnostic> RunReferencedThemeGenerator(CSharpCompilation producer, AdditionalText theme)
+    {
+        GenerateLanguageTheme([producer], "ExternalLanguage", theme, out var diagnostics);
+        return diagnostics;
+    }
+
+    private static CSharpCompilation GenerateLanguageTheme(IEnumerable<CSharpCompilation> dependencies, string language,
+        AdditionalText theme, out ImmutableArray<Diagnostic> diagnostics)
+    {
+        var languageTypes = CSharpCompilation.Create("DesignLanguages", [CSharpSyntaxTree.ParseText("""
+            using AtomUI.Theme.Languages;
+            public class ExternalToken { }
+            public sealed class DerivedToken : ExternalToken { }
+            [DesignLanguage] public sealed class ExternalLanguage : DesignLanguage<ExternalToken> { }
+            [DesignLanguage] public sealed class DerivedLanguage : DesignLanguage<DerivedToken> { }
+            [DesignLanguage] public sealed class SiblingLanguage : DesignLanguage<ExternalToken> { }
+
+            namespace AtomUI.Theme.Languages
+            {
+                [System.AttributeUsage(System.AttributeTargets.Assembly)]
+                public sealed class DesignLanguageThemePackageAttribute : System.Attribute
+                {
+                    public DesignLanguageThemePackageAttribute(System.Type languageType) { }
+                }
+                public sealed class DesignLanguageAttribute : System.Attribute { }
+                public abstract class DesignLanguage<T> { }
+            }
+            """)], GetPlatformReferences(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var syntax = CSharpSyntaxTree.ParseText($"using AtomUI.Theme.Languages; [assembly: DesignLanguageThemePackage(typeof({language}))]");
+        var references = GetPlatformReferences().Add(languageTypes.ToMetadataReference())
+            .AddRange(dependencies.Select(static dependency => dependency.ToMetadataReference()));
+        var consumer = CSharpCompilation.Create(language + "Themes", [syntax], references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var driver = CSharpGeneratorDriver.Create([new TokenResourceKeyGenerator().AsSourceGenerator()], [theme],
+            (CSharpParseOptions)syntax.Options, new BuiltinCatalogOptionsProvider(null));
+        driver.RunGeneratorsAndUpdateCompilation(consumer, out var output, out diagnostics, TestContext.Current.CancellationToken);
+        return (CSharpCompilation)output;
+    }
+
+    /// <summary>
+    /// Verifies semantic markers declared inside merged template resource dictionaries are validated.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Validates_Semantic_Markers_In_An_Included_Template_Resource(bool hasContentMarker)
+    {
+        var theme = new InMemoryAdditionalText("Button/Themes/ButtonTheme.axaml", """
+            <ControlTheme xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo" TargetType="atom:Button">
+                <ControlTheme.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.MergedDictionaries>
+                            <ResourceInclude Source="ButtonTemplateResources.axaml" />
+                        </ResourceDictionary.MergedDictionaries>
+                    </ResourceDictionary>
+                </ControlTheme.Resources>
+                <Setter Property="Template" Value="{StaticResource Visual}" />
+            </ControlTheme>
+            """);
+        var marker = hasContentMarker ? " Classes=\"semantic-content\"" : string.Empty;
+        var resources = new InMemoryAdditionalText("Button/Themes/ButtonTemplateResources.axaml", $$"""
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <ControlTemplate x:Key="Visual">
+                    <StackPanel>
+                        <Control Classes="semantic-icon" />
+                        <ContentPresenter{{marker}} />
+                    </StackPanel>
+                </ControlTemplate>
+            </ResourceDictionary>
+            """);
+
+        RunGenerator(ButtonSource, out var diagnostics, theme, resources);
+
+        if (hasContentMarker)
+        {
+            diagnostics.ShouldBeEmpty();
+        }
+        else
+        {
+            diagnostics.ShouldContain(diagnostic => diagnostic.Id == "ATOMUIGEN032" &&
+                diagnostic.GetMessage().Contains("content", StringComparison.Ordinal));
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -116,11 +356,13 @@ public class SemanticPartGeneratorTests
     }
 
     /// <summary>
-    /// 原先本用例用带控制字符的 <c>Since</c> 证明 manifest writer 会转义控制字符。引入
-    /// <c>ATOMUIGEN038</c> 后该输入按契约非法（<c>Since</c> 必须是三段式发布版本），因此
-    /// "合法声明携带控制字符" 这一前提不再成立：<c>Name</c> / <c>Path</c> / <c>SelectorClass</c>
-    /// 只允许字母数字与连字符，<c>ThemePropertyName</c> 需解析到真实成员，都不接受控制字符。
-    /// 该用例改为锁定新的拒绝契约；writer 的转义逻辑保留为纵深防御，但经声明字段已不可达。
+    /// This case used to prove that the manifest writer escapes control characters, with a <c>Since</c> value
+    /// that carried one. Since <c>ATOMUIGEN038</c> that input is invalid by contract (<c>Since</c> must be a
+    /// three-part release version), so the premise of a valid declaration that carries a control character no
+    /// longer holds: <c>Name</c>, <c>Path</c> and <c>SelectorClass</c> allow only letters, digits and hyphens,
+    /// and <c>ThemePropertyName</c> must resolve to a real member. None of them accepts a control character.
+    /// The case now pins the new rejection contract. The writer's escaping stays as defense in depth, but it
+    /// is no longer reachable through the declaration fields.
     /// </summary>
     [Fact]
     public void Rejects_Control_Characters_In_Since_Metadata()
@@ -150,7 +392,8 @@ public class SemanticPartGeneratorTests
     }
 
     [Theory]
-    // 隐式 root 的 Since 取该 Control 已声明 Part 中最早的发布版本：root 随 Control 的第一个 Part 一起引入。
+    // The Since of the implicit root is the earliest release version among the parts declared on the control:
+    // the root arrives together with the control's first part.
     [InlineData("6.2.0", "6.2.0", "6.2.0")]
     [InlineData("6.2.0", "6.4.1", "6.2.0")]
     [InlineData("7.0.0", "6.10.3", "6.10.3")]
@@ -190,13 +433,15 @@ public class SemanticPartGeneratorTests
         diagnostics.ShouldBeEmpty();
         var manifest = GetGeneratedSource(outputCompilation, "GeneratedSemanticPartManifest.g.cs");
 
-        // root 描述块形如 root/root/null/typeof(...)/Single/Root/null/false/<since>/false)
+        // The root descriptor block looks like root/root/null/typeof(...)/Single/Root/null/false/<since>/false).
         manifest.ShouldContain($"                        \"{expectedRootSince}\",");
     }
 
     /// <summary>
-    /// root 是生成器隐式加入的描述块，control 上没有声明可以承载它的版本，因此必须从声明的 Part 推导。
-    /// 这里钉住它不能退化为硬编码版本线，否则会与 Part 的版本声明不一致，而 root 自身没有声明可承载该值。
+    /// The root is a descriptor block the generator adds implicitly; no declaration on the control can carry
+    /// its version, so it has to be derived from the declared parts. This pins that it must not degrade into a
+    /// hard-coded version line, which would disagree with the version declarations of the parts, while the root
+    /// itself has no declaration to carry the value.
     /// </summary>
     [Fact]
     public void Implicit_Root_Since_Is_A_Three_Part_Release_Version()
@@ -1008,9 +1253,10 @@ public class SemanticPartGeneratorTests
     }
 
     /// <summary>
-    /// <c>Since</c> 必须是 <c>major.minor.patch</c> 三段式具体发布版本，例如 <c>6.2.0</c>。
-    /// 只写版本线（<c>6.0</c>、<c>6.2</c>）或段数不符的值都不是可引用的发布版本，
-    /// 会让 descriptor 与文档声称一个不存在的引入版本，因此按声明契约错误阻断构建。
+    /// <c>Since</c> must be a concrete three-part release version <c>major.minor.patch</c>, for example
+    /// <c>6.2.0</c>. A version line alone (<c>6.0</c>, <c>6.2</c>) or a value with another number of parts is
+    /// not a releasable version and would make the descriptor and the documentation claim an introduction
+    /// version that never existed, so it breaks the build as a declaration contract error.
     /// </summary>
     [Theory]
     [InlineData("6.0")]
@@ -2134,6 +2380,19 @@ public class SemanticPartGeneratorTests
                           .GetText(TestContext.Current.CancellationToken)
                           .ToString();
     }
+
+    private const string NestedEditorSource = """
+        using AtomUI.Theme;
+        using Avalonia.Controls;
+        using Avalonia.Controls.Presenters;
+        namespace Demo;
+        public class Editor : Control { }
+        public class AlternateEditor : Control { }
+        [SemanticPart("input", SelectorClass = "semantic-input", CrossNestedOwners = true,
+            SelectorRoute = "/template/ .semantic-scope-editor /template/ .semantic-input",
+            ContractType = typeof(ContentPresenter), Since = "6.2.0")]
+        public partial class Shell : Control { }
+        """;
 
     private const string ButtonSource = """
         using AtomUI.Theme;

@@ -1,10 +1,13 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
-/// <summary>The AntDesign view of <see cref="ToolTipToken"/>.</summary>
+/// <summary>
+/// The AntDesign view of <see cref="ToolTipToken" />.
+/// </summary>
 [ControlTokenRule]
 internal sealed class ToolTipTokenRule : IControlTokenRule<AntDesignToken, ToolTipToken>
 {
@@ -27,5 +30,6 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<AntDesignToken, ToolT
         token.ArrowTipRadius       = global.BorderRadiusXS.TopLeft;
         token.ArrowBaseRadius      = global.BorderRadiusOuter.TopLeft;
         token.ArrowStrokeThickness = 1;
+        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
     }
 }

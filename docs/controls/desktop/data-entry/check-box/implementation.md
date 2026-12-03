@@ -69,8 +69,8 @@ Public API / ItemsSource / Command / Event
 
 - 内容与数据：`CheckedItems`、`ItemSpacing`、`ItemTemplate`、`ItemsSource`。
 - 选择与集合：`CheckedMarkBrush`、`CheckedMarkRenderTransform`。
-- 交互与状态：`IsMotionEnabled`、`IsWaveSpiritEnabled`、`State`。
-- 视觉与布局：`LineSpacing`、`Orientation`、`TristateMarkBrush`、`TristateMarkSize`。
+- 交互与状态：`IsMotionEnabled`、`IsInteractionEffectEnabled`、`State`。
+- 视觉与布局：`LineSpacing`、`Orientation`、`TristateMarkBrush`、`TristateMarkSize`、`TristateMarkHeight`。
 
 维护要求：
 
@@ -107,6 +107,13 @@ checked、unchecked 与 indeterminate 三态不是三个替代实现节点：`Ch
 （`Checked` / `Unchecked` / `Indeterminate`）和 `:checked` / `:unchecked` / `:indeterminate` 伪类切换视觉，模板中
 始终只有一个指示框节点，因此 `icon` 基数恒为 `Single`。`ContentPresenter` 的 `IsVisible` 绑定到 `Content` 非空，
 `Content` 为空时节点隐藏但仍存在，因此 `label` 基数也恒为 `Single`。
+
+`CheckBoxTheme` 将当前作用域的半选尺寸传给 `CheckBoxIndicator`。`CheckBoxIndicatorTheme` 让
+`Rectangle#TristateMark` 在指示框内水平和垂直居中，并在缺省独立高度时使用标记宽度。尺寸绑定随作用域变化更新，
+半选可见性仍由 `State=Indeterminate` 决定。
+
+选中勾标与常态、悬停的实底由框架共用的配色规则一起计算。主题提供的白色系标记优先，较亮的品牌色可使用
+深色标记。选中勾标在常态和悬停之间保留同一颜色，状态由底色表达。半选标记由当前语言的取值规则根据指示框底色确定，启用态模板直接绘制 `IndicatorTristateMarkColor`。禁用状态继续使用主题的禁用标记。
 
 `CheckBoxGroup` 与 `CheckBoxItemsControl` 不持有 Semantic descriptor：上游 Ant Design Checkbox.Group 不提供
 Semantic API，`CheckBoxItemsControl` 是 internal 类型，因此集合布局与 items presenter 不属于 CheckBox 的 Semantic
@@ -168,7 +175,7 @@ CheckBox 的交互事件应从输入源收敛到控件级语义事件：
 推荐验证：
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更运行对应 `tests/AtomUI.Desktop.Controls.Tests` 或专用包测试。
-- DataGrid 相关变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。
-- Gallery 示例或源码片段变更运行 `tests/AtomUIGallery.Tests`。
+- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
+- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
+- Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。

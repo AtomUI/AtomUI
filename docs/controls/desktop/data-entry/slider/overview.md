@@ -63,7 +63,7 @@ Slider 通过 `AtomUI.Controls.AbstractSlider` 继承 Avalonia `RangeBase` 的�
 | `ValueFormatTemplate` | `string` | Tooltip 文本格式，默认 `{0:0}`。 |
 | `IsIncluded` | `bool` | 是否绘制活动轨道和 mark 激活态。 |
 | `IsMotionEnabled` | `bool` | 是否启用轨道、thumb 和 mark 动效。 |
-| `IsWaveSpiritEnabled` | `bool` | 是否启用 wave spirit 能力。 |
+| `IsInteractionEffectEnabled` | `bool` | 是否启用 wave spirit 能力。 |
 
 Range 模式使用示例：
 
@@ -146,7 +146,7 @@ IsRangeMode=true
 
 键盘行为：
 
-- `Left`、`Right`、`Up`、`Down` 使用 `SmallChange`。
+- `Left`、`Right`、`Up`、`Down` 使用 `SmallChange`。横向 Slider 的左右键沿屏幕方向移动手柄，RTL 和 `IsDirectionReversed` 共同决定数值增减。纵向 Slider 的上下键沿竖轴移动手柄。
 - `PageUp`、`PageDown` 使用 `LargeChange`。
 - `Home`、`End` 移动当前焦点 handle 到有效边界。
 - `IsDirectionReversed` 影响 pointer 和 keyboard 的数值方向。

@@ -85,6 +85,17 @@ public class ProgressBarViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _outerEndPercentPosition, value);
     }
 
+    private bool _isIndeterminate = true;
+
+    /// <summary>
+    /// Gets or sets whether all four controls in the example show unknown progress.
+    /// </summary>
+    public bool IsIndeterminate
+    {
+        get => _isIndeterminate;
+        set => this.RaiseAndSetIfChanged(ref _isIndeterminate, value);
+    }
+
     private double _progressValue = 30;
 
     public double ProgressValue

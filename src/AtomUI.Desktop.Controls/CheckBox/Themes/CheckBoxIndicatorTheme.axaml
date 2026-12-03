@@ -4,14 +4,11 @@
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
+
     <ControlTheme x:Key="{x:Type atom:CheckBoxIndicator}" TargetType="atom:CheckBoxIndicator">
         <Setter Property="Template">
-            <ControlTemplate>
+            <ControlTemplate TargetType="atom:CheckBoxIndicator" x:CompileBindings="True">
                 <Panel>
-                    <atom:WaveSpiritDecorator Name="{x:Static atom:WaveSpiritDecorator.WaveSpiritPart}"
-                                              CornerRadius="{TemplateBinding CornerRadius}"
-                                              IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                              IsWaveSpiritEnabled="{TemplateBinding IsWaveSpiritEnabled}"/>
                     <atom:PixelAlignedBorder Name="Frame"
                                              BorderThickness="{TemplateBinding BorderThickness}"
                                              BorderBrush="{TemplateBinding BorderBrush}"
@@ -21,17 +18,24 @@
                             <antdicons:CheckBoldOutlined Name="CheckedMark"
                                                          HorizontalAlignment="Center"
                                                          VerticalAlignment="Center" 
-                                                         StrokeBrush="{TemplateBinding CheckedMarkBrush}"
                                                          RenderTransform="{TemplateBinding CheckedMarkRenderTransform}"
                                                          RenderTransformOrigin="{x:Static RelativePoint.Center}"
-                                                         IsVisible="False"/>
+                                                         StrokeBrush="{TemplateBinding CheckedMarkBrush}"
+                                                         IsVisible="False" />
                             <Rectangle Name="TristateMark"
-                                       HorizontalAlignment="Stretch"
-                                       VerticalAlignment="Stretch"
+                                       x:CompileBindings="True"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
                                        Fill="{TemplateBinding TristateMarkBrush}"
                                        Width="{TemplateBinding TristateMarkSize}"
-                                       Height="{TemplateBinding TristateMarkSize}"
-                                       IsVisible="False"/>
+                                       IsVisible="False">
+                                <Rectangle.Height>
+                                    <MultiBinding Converter="{x:Static atom:CheckBoxIndicator.TristateMarkHeightConverter}">
+                                        <Binding Path="TristateMarkHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="TristateMarkSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </Rectangle.Height>
+                            </Rectangle>
                         </Panel>
                     </atom:PixelAlignedBorder>
                 </Panel>
@@ -45,16 +49,13 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <atom:SolidColorBrushTransition Property="TristateMarkBrush" atom:TokenTransitions.Duration="MotionDurationMid" />
-                        <TransformOperationsTransition Property="CheckedMarkRenderTransform" atom:TokenTransitions.Duration="MotionDurationMid" Easing="BackEaseOut" />
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="TristateMarkBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <TransformOperationsTransition Property="CheckedMarkRenderTransform" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="BackEaseOut" atom:TokenTransitions.Easing="StateTransitionEasingOverride" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
-        </Style>
-        <Style Selector="^ /template/ atom|WaveSpiritDecorator#PART_WaveSpirit">
-            <Setter Property="WaveType" Value="RoundRectWave"/>
         </Style>
         
         <Setter Property="CheckedMarkRenderTransform" Value="scale(0.1)"/>

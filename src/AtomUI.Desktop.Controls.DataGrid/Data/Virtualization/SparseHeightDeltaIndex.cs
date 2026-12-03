@@ -44,14 +44,19 @@ internal sealed class SparseHeightDeltaIndex
     private readonly Dictionary<DataGridHeightClass, HeightEstimator> _estimators = [];
     private Node? _root;
     private int _lastProbeCount;
+    private double _estimatedStride;
 
-    public SparseHeightDeltaIndex(double defaultHeight)
+    public SparseHeightDeltaIndex(double defaultHeight, double rowSpacing = 0)
     {
         ValidateHeight(defaultHeight, nameof(defaultHeight));
         DefaultHeight = defaultHeight;
+        RowSpacing = rowSpacing;
+        _estimatedStride = SafeAdd(defaultHeight, rowSpacing);
     }
 
     public double DefaultHeight { get; private set; }
+
+    public double RowSpacing { get; private set; }
 
     public int MeasuredCount => Node.CountOf(_root);
 
@@ -61,28 +66,33 @@ internal sealed class SparseHeightDeltaIndex
 
     public int EstimatorBucketCount => _estimators.Count;
 
-    public void RebaseDefaultHeight(double defaultHeight)
+    public void RebaseDefaultHeight(double defaultHeight) => RebaseGeometry(defaultHeight, RowSpacing);
+
+    public void RebaseGeometry(double defaultHeight, double rowSpacing)
     {
         ValidateHeight(defaultHeight, nameof(defaultHeight));
-        if (defaultHeight == DefaultHeight)
+        if (defaultHeight == DefaultHeight && rowSpacing == RowSpacing)
         {
             return;
         }
         DefaultHeight = defaultHeight;
-        Rebase(_root, defaultHeight);
+        RowSpacing = rowSpacing;
+        _estimatedStride = SafeAdd(defaultHeight, rowSpacing);
+        Rebase(_root);
     }
 
     public void SetMeasuredHeight(
         int slot,
         double actualHeight,
-        DataGridHeightClass heightClass)
+        DataGridHeightClass heightClass,
+        bool startsGroup = false)
     {
         if (slot < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(slot));
         }
         ValidateHeight(actualHeight, nameof(actualHeight));
-        _root = InsertOrUpdate(_root, slot, actualHeight, heightClass);
+        _root = InsertOrUpdate(_root, slot, actualHeight, heightClass, startsGroup);
     }
 
     public void SetMeasuredHeight(
@@ -107,8 +117,24 @@ internal sealed class SparseHeightDeltaIndex
             throw new ArgumentOutOfRangeException(nameof(slot));
         }
         var node = Find(slot);
-        return node?.ActualHeight ?? DefaultHeight;
+        var content = node?.ActualHeight ?? DefaultHeight;
+        return RowSpacing == 0 ? content : SafeAdd(content, GetLeadingSpacing(slot, node));
     }
+
+    public double GetContentHeight(int slot) => Find(slot)?.ActualHeight ?? DefaultHeight;
+
+    public double GetLeadingSpacing(int slot) =>
+        RowSpacing == 0 || slot == 0 ? 0 : GetLeadingSpacing(slot, Find(slot));
+
+    public bool StartsGroup(int slot) => Find(slot)?.StartsGroup == true;
+
+    private double GetLeadingSpacing(int slot, Node? node) =>
+        slot > 0 && (node is null || HasLeadingSpacing(node.HeightClass, node.StartsGroup))
+            ? RowSpacing
+            : 0;
+
+    private static bool HasLeadingSpacing(DataGridHeightClass heightClass, bool startsGroup) =>
+        heightClass.Kind == DataGridSourceEntryKind.Data && !startsGroup;
 
     public bool TryGetMeasuredHeight(int slot, out double height)
     {
@@ -179,10 +205,13 @@ internal sealed class SparseHeightDeltaIndex
                 continue;
             }
 
-            // 槽位区间必须首尾相接：一行的结束边界就是下一槽位的起点，只能按下一槽位的起点算式求值。
-            // 用“本行起点 + 实测高度”求值会与该起点相差若干 ULP（行高不能被二进制精确表示时，
-            // 例如 125%、150% 缩放下的布局取整结果），偏移落进这条缝时两行都判定它不属于自己，上下界随之交叉。
-            // 到达上界槽位时无需再比较：偏移小于其后一个槽位的起点（或总高度）已由之前的比较确定。
+            // Slot intervals must join end to end: the end of a row is the start of the next slot, so it can
+            // only be evaluated with the next slot's start formula. Evaluating it as "start of this row +
+            // measured height" differs from that start by a few ULPs when the row height is not exactly
+            // representable in binary (for example the layout rounding results at 125% and 150% scaling).
+            // An offset that falls into this gap is claimed by neither row, and the lower and upper bounds
+            // cross. Once the upper slot is reached no further comparison is needed: an earlier comparison
+            // already established that the offset is before the following slot's start (or the total height).
             var nextPrefixDelta = SafeAdd(prefixDelta, SafeAdd(leftDelta, node.Delta));
             if (node.Slot >= upperSlot ||
                 offset < StartOf(node.Slot + 1, nextPrefixDelta))
@@ -196,11 +225,28 @@ internal sealed class SparseHeightDeltaIndex
             node = node.Right;
         }
 
-        var estimated = Math.Floor(
-            Math.Max(0, SafeAdd(offset, -prefixDelta)) / DefaultHeight);
+        var withinEstimate = Math.Max(0, SafeAdd(offset, -prefixDelta));
+        var estimated = RowSpacing == 0
+            ? Math.Floor(withinEstimate / DefaultHeight)
+            : withinEstimate < DefaultHeight
+                ? 0
+                : 1 + Math.Floor((withinEstimate - DefaultHeight) / _estimatedStride);
         var slot = estimated >= int.MaxValue ? int.MaxValue : (int)estimated;
         _lastProbeCount = probes + 1;
-        return Math.Clamp(slot, lowerSlot, upperSlot);
+        slot = Math.Clamp(slot, lowerSlot, upperSlot);
+        if (RowSpacing > 0)
+        {
+            // Use the same boundary formula as the measured intervals when division rounds near an exact edge.
+            if (slot > lowerSlot && offset < StartOf(slot, prefixDelta))
+            {
+                return slot - 1;
+            }
+            if (slot < upperSlot && offset >= StartOf(slot + 1, prefixDelta))
+            {
+                return slot + 1;
+            }
+        }
+        return slot;
     }
 
     public int RemoveRange(int startSlot, int count, bool absorbIntoEstimator)
@@ -272,10 +318,30 @@ internal sealed class SparseHeightDeltaIndex
         return null;
     }
 
-    // 槽位起点的唯一算式：槽位边界（含总高度，即末槽位之后的起点）都必须经由这里求值，
-    // 同一边界才不会因运算结合顺序不同而得到两个相差若干 ULP 的值。
+    // The only formula for a slot start: every slot boundary (including the total height, which is the
+    // start after the last slot) must be evaluated through here, so that one boundary never yields two
+    // values a few ULPs apart because of a different grouping of the operations.
     private double StartOf(int slot, double prefixDelta) =>
-        Math.Max(0, SafeAdd(SafeMultiply(slot, DefaultHeight), prefixDelta));
+        Math.Max(0, SafeAdd(
+            RowSpacing == 0
+                ? SafeMultiply(slot, DefaultHeight)
+                : GetEstimatedOffset(slot, DefaultHeight, _estimatedStride),
+            prefixDelta));
+
+    internal static double GetEstimatedOffset(int slot, double defaultHeight, double stride) =>
+        slot == 0 ? 0 : SafeAdd(defaultHeight, SafeMultiply(slot - 1, stride));
+
+    private double GetDelta(int slot, double contentHeight, DataGridHeightClass heightClass, bool startsGroup)
+    {
+        if (RowSpacing == 0 || slot == 0)
+        {
+            return contentHeight - DefaultHeight;
+        }
+        var slotHeight = HasLeadingSpacing(heightClass, startsGroup)
+            ? SafeAdd(contentHeight, RowSpacing)
+            : contentHeight;
+        return slotHeight - _estimatedStride;
+    }
 
     private double PrefixDelta(int slot)
     {
@@ -300,25 +366,28 @@ internal sealed class SparseHeightDeltaIndex
         Node? node,
         int slot,
         double actualHeight,
-        DataGridHeightClass heightClass)
+        DataGridHeightClass heightClass,
+        bool startsGroup)
     {
         if (node is null)
         {
-            return new Node(slot, actualHeight, actualHeight - DefaultHeight, heightClass);
+            return new Node(slot, actualHeight, GetDelta(slot, actualHeight, heightClass, startsGroup),
+                heightClass, startsGroup);
         }
         if (slot < node.Slot)
         {
-            node.Left = InsertOrUpdate(node.Left, slot, actualHeight, heightClass);
+            node.Left = InsertOrUpdate(node.Left, slot, actualHeight, heightClass, startsGroup);
         }
         else if (slot > node.Slot)
         {
-            node.Right = InsertOrUpdate(node.Right, slot, actualHeight, heightClass);
+            node.Right = InsertOrUpdate(node.Right, slot, actualHeight, heightClass, startsGroup);
         }
         else
         {
             node.ActualHeight = actualHeight;
-            node.Delta = actualHeight - DefaultHeight;
+            node.Delta = GetDelta(slot, actualHeight, heightClass, startsGroup);
             node.HeightClass = heightClass;
+            node.StartsGroup = startsGroup;
             node.Update();
             return node;
         }
@@ -354,6 +423,7 @@ internal sealed class SparseHeightDeltaIndex
             node.ActualHeight = successor.ActualHeight;
             node.Delta = successor.Delta;
             node.HeightClass = successor.HeightClass;
+            node.StartsGroup = successor.StartsGroup;
             node.Right = Remove(node.Right, successor.Slot);
         }
         return Balance(node);
@@ -404,15 +474,15 @@ internal sealed class SparseHeightDeltaIndex
         CollectSlots(node.Right, heightClass, slots);
     }
 
-    private static void Rebase(Node? node, double defaultHeight)
+    private void Rebase(Node? node)
     {
         if (node is null)
         {
             return;
         }
-        Rebase(node.Left, defaultHeight);
-        Rebase(node.Right, defaultHeight);
-        node.Delta = node.ActualHeight - defaultHeight;
+        Rebase(node.Left);
+        Rebase(node.Right);
+        node.Delta = GetDelta(node.Slot, node.ActualHeight, node.HeightClass, node.StartsGroup);
         node.Update();
     }
 
@@ -496,12 +566,14 @@ internal sealed class SparseHeightDeltaIndex
             int slot,
             double actualHeight,
             double delta,
-            DataGridHeightClass heightClass)
+            DataGridHeightClass heightClass,
+            bool startsGroup)
         {
             Slot = slot;
             ActualHeight = actualHeight;
             Delta = delta;
             HeightClass = heightClass;
+            StartsGroup = startsGroup;
             Update();
         }
 
@@ -512,6 +584,8 @@ internal sealed class SparseHeightDeltaIndex
         public double Delta { get; set; }
 
         public DataGridHeightClass HeightClass { get; set; }
+
+        public bool StartsGroup { get; set; }
 
         public Node? Left { get; set; }
 

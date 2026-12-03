@@ -2,6 +2,15 @@
 
 本文档记录 CheckBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-11-30
+
+- 新增 `IndicatorTristateMarkColor`。取值包确定启用态半选标记的前景，模板直接消费画刷。
+
+## 2026-11-29
+
+- 勾选及半选标记依据指示框当前底色配对，覆盖品牌色切换和选中悬停。
+- 新增可空的 `CheckBoxToken.IndicatorTristateMarkHeight`，设计语言可通过独立高度绘制居中的横杠或小矩形。默认高度跟随宽度，Ant Design 保留原方块外观。
+
 ## 2026-11-20
 
 - Token

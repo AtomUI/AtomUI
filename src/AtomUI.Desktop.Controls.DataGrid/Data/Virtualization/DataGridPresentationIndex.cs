@@ -182,7 +182,7 @@ internal sealed class DataGridPresentationIndex
             throw new InvalidOperationException("An empty presentation has no scroll anchor.");
         }
         var slot = _heights.FindSlotAtOffset(viewportOffset, SlotCount);
-        var slotTop = _heights.GetOffset(slot);
+        var slotTop = GetContentTop(slot);
         if (viewportOffset > slotTop && slot + 1 < SlotCount)
         {
             slot++;
@@ -212,7 +212,7 @@ internal sealed class DataGridPresentationIndex
             throw new ArgumentOutOfRangeException(nameof(viewportOffset));
         }
         var entry = GetEntry(slot);
-        var screenOffset = _heights.GetOffset(slot) - viewportOffset;
+        var screenOffset = GetContentTop(slot) - viewportOffset;
         return entry.Kind == DataGridSourceEntryKind.Data
             ? new DataGridViewportAnchor(entry.RowKey, default, slot, screenOffset)
             : new DataGridViewportAnchor(default, entry.Group!.Key, slot, screenOffset);
@@ -238,11 +238,10 @@ internal sealed class DataGridPresentationIndex
         {
             slot = Math.Clamp(anchor.FallbackSlot, 0, SlotCount - 1);
         }
-        var slotTop = _heights.GetOffset(slot);
+        var hasIdentity = anchor.RowKey.IsValid || anchor.GroupKey.IsValid;
+        var slotTop = hasIdentity ? GetContentTop(slot) : _heights.GetOffset(slot);
         var offset = slotTop - anchor.ScreenOffset;
-        if (!anchor.RowKey.IsValid &&
-            !anchor.GroupKey.IsValid &&
-            offset >= _heights.GetOffset(slot + 1))
+        if (!hasIdentity && offset >= _heights.GetOffset(slot + 1))
         {
             // A shorter replacement row cannot retain the old intra-row offset. Keep this
             // slot fully visible instead of restoring past it or leaving only a subpixel sliver.
@@ -252,6 +251,14 @@ internal sealed class DataGridPresentationIndex
             offset,
             0,
             _heights.GetExtent(SlotCount));
+    }
+
+    private double GetContentTop(int slot)
+    {
+        var offset = _heights.GetOffset(slot);
+        return _heights.RowSpacing == 0
+            ? offset
+            : SparseHeightDeltaIndex.SafeAdd(offset, _heights.GetLeadingSpacing(slot));
     }
 
     private static DataGridPresentationInvariantException Invariant(string message) =>

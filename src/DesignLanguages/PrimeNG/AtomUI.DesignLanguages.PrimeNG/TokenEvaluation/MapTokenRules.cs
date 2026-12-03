@@ -7,7 +7,9 @@ using Avalonia.Media;
 
 namespace AtomUI.DesignLanguages.PrimeNG.TokenEvaluation;
 
-/// <summary>The seeds the preset rules read from the original seed rather than from the token in progress.</summary>
+/// <summary>
+/// The seeds the preset rules read from the original seed rather than from the token in progress.
+/// </summary>
 internal readonly record struct PrimeNGSeeds(
     Color ColorPrimary,
     Color? ColorLink,
@@ -28,18 +30,18 @@ internal readonly record struct PrimeNGSeeds(
 /// <summary>
 /// The PrimeNG map tokens. The Ant Design base (the default calculator, or the dark one for the dark appearance) gives
 /// every Map token a value (the preset palettes, the font, size, motion and line ladders); then the preset writes its
-/// colours, its state transition duration and its size ladder; the compact density then applies the compact size and
+/// colors, its state transition duration and its size ladder; the compact density then applies the compact size and
 /// height ladders on top, as the <c>[PrimeNG preset, Compact]</c> chain did.
 /// </summary>
 /// <remarks>
 /// The <c>ColorPrimary</c>, <c>ColorSuccess</c>, <c>ColorWarning</c>, <c>ColorError</c> and <c>ColorInfo</c> seeds are
 /// the 500 stops of their families; <c>ColorLink</c> defaults to the primary seed. The neutral scale is the language's
 /// surface scale. A primary or link seed that is the 950 stop of a neutral family is the primeng.dev "noir" primary
-/// (<see cref="PrimeNGNoir"/>).
+/// (<see cref="PrimeNGNoir" />).
 /// </remarks>
 internal static class MapTokenRules
 {
-    internal static void Apply(in DesignVariant variant, PrimeNGPreset preset, PrimeNGToken language, DesignToken token)
+    internal static Color[]? Apply(in DesignVariant variant, PrimeNGPreset preset, PrimeNGToken language, DesignToken token)
     {
         var seeds    = PrimeNGSeeds.Of(token);
         var antSeeds = new PrimeNGBaseSeeds(token.ColorBgBase, token.ColorTextBase);
@@ -53,14 +55,15 @@ internal static class MapTokenRules
             new PrimeNGBaseDefaultCalculator().Evaluate(in antSeeds, false, token);
         }
 
-        WriteColors(in seeds, token, PrimeNGPresets.For(preset, variant.Appearance, language), PrimeNGNoir.For(dark));
+        var primary = WriteColors(in seeds, token, PrimeNGPresets.For(preset, variant.Appearance, language), PrimeNGNoir.For(dark));
         if (preset.TransitionDuration is { } transition)
         {
-            // The state-colour transitions; VerySlow drives value animations (progress, count-up), which PrimeNG
+            // The state-color transitions; VerySlow drives value animations (progress, count-up), which PrimeNG
             // keeps in every preset (progressbar: width 1s).
-            token.MotionDurationFast = transition;
-            token.MotionDurationMid  = transition;
-            token.MotionDurationSlow = transition;
+            token.StateTransitionDurationFast  = transition;
+            token.StateTransitionDuration      = transition;
+            token.StateTransitionDurationSlow  = transition;
+            token.StateTransitionDurationPress = transition;
         }
         WriteSizes(in seeds, token, preset.Sizes);
 
@@ -68,9 +71,12 @@ internal static class MapTokenRules
         {
             new PrimeNGBaseCompactCalculator().Evaluate(in antSeeds, true, token);
         }
+        token.MotionDurationEnter = TimeSpan.FromMilliseconds(300);
+        token.MotionDurationLeave = TimeSpan.FromMilliseconds(300);
+        return PrimeNGNoir.IsSeed(seeds.ColorPrimary) ? null : primary;
     }
 
-    private static void WriteColors(in PrimeNGSeeds seed, DesignToken map, PrimeNGAppearanceRules rules, PrimeNGNoirRule noir)
+    private static Color[] WriteColors(in PrimeNGSeeds seed, DesignToken map, PrimeNGAppearanceRules rules, PrimeNGNoirRule noir)
     {
         // A noir seed (primeng.dev's default primary) takes the surface scale and the noir rows; the link follows its
         // own seed, which defaults to the primary one.
@@ -198,6 +204,8 @@ internal static class MapTokenRules
         map.ColorBlack          = Colors.Black;
         map.SelectionBackground = map.ColorPrimary;
         map.SelectionForeground = rules.SelectionForeground.Resolve(surface);
+
+        return primary;
     }
 
     private static void WriteSizes(in PrimeNGSeeds seed, DesignToken map, PrimeNGSizeLadder ladder)

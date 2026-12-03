@@ -5,8 +5,8 @@
     x:Class="AtomUI.Desktop.Controls.Themes.AbstractColorPickerTheme"
     TargetType="atom:AbstractColorPicker"
     x:ClassModifier="internal">
-    <Setter Property="OpenMotion" Value="{x:Static atom:PopupMotionDefaults.PopoverOpen}" />
-    <Setter Property="CloseMotion" Value="{x:Static atom:PopupMotionDefaults.PopoverClose}" />
+    <Setter Property="OpenMotion" Value="{atom:MotionResource PopoverOpen}" />
+    <Setter Property="CloseMotion" Value="{atom:MotionResource PopoverClose}" />
 
     <Style Selector="^:is(atom|AbstractColorPicker)">
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -36,7 +36,7 @@
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="MotionDurationMid" />
+                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
@@ -65,9 +65,6 @@
         <Style Selector="^[SizeType=Small]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
-            <Style Selector="^ /template/ TextBlock#PART_ColorText">
-                <Setter Property="Height" Value="{atom:OwnerTokenResource ControlHeightXS}" />
-            </Style>
         </Style>
 
         <Style Selector="^ /template/ TextBlock#PART_ColorText">

@@ -37,6 +37,22 @@ public class ApplicationScopeTests
             application.Resources = new ResourceDictionary { ["ApplicationOverride"] = "preserved" };
             application.TryGetResource(LanguageResourceKeys.FlowDirection, null, out var direction).ShouldBeTrue();
             direction.ShouldBe(FlowDirection.LeftToRight);
+
+            var originalDictionaries = application.Styles.Resources.MergedDictionaries.ToArray();
+            var settings = application.GetFlowDirectionSettings();
+            settings.Mode = FlowDirectionMode.RightToLeft;
+            application.TryGetResource(LanguageResourceKeys.FlowDirection, null, out direction).ShouldBeTrue();
+            direction.ShouldBe(FlowDirection.RightToLeft);
+            scope.ResourceProvider.TryGetResource(LanguageResourceKeys.FlowDirection, null, out direction).ShouldBeTrue();
+            direction.ShouldBe(FlowDirection.LeftToRight);
+
+            application.Resources[LanguageResourceKeys.FlowDirection] = FlowDirection.LeftToRight;
+            application.TryGetResource(LanguageResourceKeys.FlowDirection, null, out direction).ShouldBeTrue();
+            direction.ShouldBe(FlowDirection.LeftToRight);
+            application.Resources.Remove(LanguageResourceKeys.FlowDirection);
+            application.TryGetResource(LanguageResourceKeys.FlowDirection, null, out direction).ShouldBeTrue();
+            direction.ShouldBe(FlowDirection.RightToLeft);
+            application.Styles.Resources.MergedDictionaries.ToArray().ShouldBe(originalDictionaries);
         });
     }
 
@@ -53,18 +69,67 @@ public class ApplicationScopeTests
                     [LanguageTags.ArSA, LanguageTags.EnUS]));
             scope.InitializeApplication();
             var provider = scope.ResourceProvider;
-            var window = new Window
+            var settings = application.GetFlowDirectionSettings();
+            var changes = new List<string?>();
+            settings.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+            var child = new Border { FlowDirection = FlowDirection.LeftToRight };
+            var first = new Window { Content = child };
+            var second = new Window();
+            var late = new Window();
+            try
             {
-                Content = new Border()
-            };
-            window.Show();
+                first.Show();
+                second.Show();
+                settings.Mode.ShouldBe(FlowDirectionMode.FollowLanguage);
+                first.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+                second.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+                child.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                var revision = scope.LanguageManager.Current.Revision;
 
-            window.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
-            scope.LanguageManager.ChangeLanguage(LanguageTags.EnUS);
+                settings.Mode = FlowDirectionMode.LeftToRight;
+                settings.Mode = FlowDirectionMode.LeftToRight;
+                late.Show();
+                first.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                second.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                late.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                scope.LanguageManager.Current.Revision.ShouldBe(revision);
+                changes.ShouldBe([nameof(settings.Mode), nameof(settings.EffectiveDirection)]);
 
-            scope.ResourceProvider.ShouldBeSameAs(provider);
-            window.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
-            window.Close();
+                changes.Clear();
+                scope.LanguageManager.ChangeLanguage(LanguageTags.EnUS);
+                scope.LanguageManager.ChangeLanguage(LanguageTags.ArSA);
+                first.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                changes.ShouldBeEmpty();
+
+                second.FlowDirection = FlowDirection.LeftToRight;
+                settings.Mode = FlowDirectionMode.FollowLanguage;
+                first.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+                late.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+                second.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                child.FlowDirection.ShouldBe(FlowDirection.LeftToRight);
+                second.ClearValue(Visual.FlowDirectionProperty);
+                second.FlowDirection.ShouldBe(FlowDirection.RightToLeft);
+
+                changes.Clear();
+                settings.Mode = FlowDirectionMode.RightToLeft;
+                settings.Mode = FlowDirectionMode.FollowLanguage;
+                scope.LanguageManager.ChangeLanguage(LanguageTags.EnUS);
+                changes.ShouldBe([nameof(settings.Mode), nameof(settings.Mode), nameof(settings.EffectiveDirection)]);
+                settings.EffectiveDirection.ShouldBe(FlowDirection.LeftToRight);
+                scope.ResourceProvider.ShouldBeSameAs(provider);
+                Should.Throw<ArgumentOutOfRangeException>(() => settings.Mode = (FlowDirectionMode)99);
+                var backgroundWrite = Task.Factory.StartNew(
+                    () => Record.Exception(() => settings.Mode = FlowDirectionMode.RightToLeft),
+                    CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                backgroundWrite.GetAwaiter().GetResult().ShouldBeOfType<InvalidOperationException>();
+                settings.Mode.ShouldBe(FlowDirectionMode.FollowLanguage);
+            }
+            finally
+            {
+                late.Close();
+                second.Close();
+                first.Close();
+            }
         });
     }
 
@@ -97,9 +162,16 @@ public class ApplicationScopeTests
             scope.InitializeApplication();
             var provider = scope.ResourceProvider;
             var flowDirectionStyle = scope.FlowDirectionStyle;
+            var settings = application.GetFlowDirectionSettings();
+            var overrides = settings.ResourceProvider;
+            overrides.Owner.ShouldBeSameAs(application);
 
             scope.Dispose();
 
+            application.Styles.Resources.MergedDictionaries.Contains(overrides).ShouldBeFalse();
+            overrides.Owner.ShouldBeNull();
+            Should.Throw<ObjectDisposedException>(() => settings.Mode = FlowDirectionMode.RightToLeft);
+            Should.Throw<InvalidOperationException>(() => application.GetFlowDirectionSettings());
             application.Styles.Resources.MergedDictionaries.Contains(provider).ShouldBeFalse();
             application.Styles.Contains(flowDirectionStyle).ShouldBeFalse();
             ApplicationScopeRegistry.Get(application).ShouldBeNull();
@@ -141,7 +213,11 @@ public class ApplicationScopeTests
         {
             var application = Application.Current!;
             var log = new List<string>();
-            var first = new TrackingOwnedService("first", log);
+            FlowDirectionSettings? captured = null;
+            var first = new TrackingOwnedService("first", log)
+            {
+                OnAttach = app => captured = app.GetFlowDirectionSettings()
+            };
             var second = new TrackingOwnedService("second", log) { ThrowOnAttach = true };
             var third = new TrackingOwnedService("third", log);
             var scope = CreateScope(application, ownedServices: [first, second, third]);
@@ -149,6 +225,10 @@ public class ApplicationScopeTests
             Should.Throw<InvalidOperationException>(() => scope.InitializeApplication())
                   .Message.ShouldContain("attach:second");
 
+            var released = captured.ShouldNotBeNull();
+            released.ResourceProvider.Owner.ShouldBeNull();
+            application.Styles.Resources.MergedDictionaries.Contains(released.ResourceProvider).ShouldBeFalse();
+            Should.Throw<ObjectDisposedException>(() => released.Mode = FlowDirectionMode.LeftToRight);
             log.ShouldBe([
                 "attach:first",
                 "attach:second",
@@ -329,6 +409,8 @@ public class ApplicationScopeTests
             _log = log;
         }
 
+        internal Action<Application>? OnAttach { get; init; }
+
         internal bool ThrowOnAttach { get; init; }
 
         internal bool ThrowOnDetach { get; init; }
@@ -338,6 +420,7 @@ public class ApplicationScopeTests
         public void Attach(Application application)
         {
             _log.Add($"attach:{_name}");
+            OnAttach?.Invoke(application);
             if (ThrowOnAttach)
             {
                 throw new InvalidOperationException($"attach:{_name}");

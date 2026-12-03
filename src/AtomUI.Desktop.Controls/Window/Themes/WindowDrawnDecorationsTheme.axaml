@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:atom="https://atomui.net"
+                    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
                                         xmlns:converters="using:Avalonia.Controls.Converters"
                     x:Class="AtomUI.Desktop.Controls.Themes.WindowDrawnDecorationsTheme"
                     x:ClassModifier="internal">
@@ -12,6 +13,8 @@
                 <WindowDrawnDecorationsContent>
                     <WindowDrawnDecorationsContent.Underlay>
                         <Panel Name="PART_UnderlayWrapper">
+                            <Border Name="WindowFrameShadow" IsHitTestVisible="False"
+                                    CornerRadius="{Binding $parent[atom:Window].CornerRadius}" />
                             <Border x:Name="PART_WindowFrame" IsHitTestVisible="False"
                                     CornerRadius="{Binding $parent[atom:Window].CornerRadius}">
                                 <ContentPresenter Name="WindowFrameLayer"
@@ -73,8 +76,10 @@
                                     </ContentPresenter>
                                 </Border>
                             </Panel>
-                            <!-- Win10 扩展客户区下 DWM 顶边边框被客户区覆盖，这里补画同色 1px 顶边；
-                                 Win11 与其他平台由 DWM/窗口管理器绘制，不启用该层。 -->
+                            <!-- With the extended client area on Windows 10 the DWM top border is covered by the client
+                            area, so a 1px top border in the same color is drawn here; Windows 11 and the other
+                            platforms draw it through DWM or the window manager and do not enable this layer.
+                            -->
                             <Border Name="PART_LegacyFrameTopBorderActive"
                                     Height="{Binding $parent[atom:Window].LegacyWindowsFrameBorderThickness}"
                                     VerticalAlignment="Top"
@@ -116,7 +121,21 @@
         </Style>
 
         <Style Selector="^:has-shadow /template/ Border#PART_WindowFrame">
-            <Setter Property="BoxShadow" Value="{atom:WindowTokenResource FrameShadows}" />
+            <Setter Property="BoxShadow"
+                    Value="{CompiledBinding $parent[atom:Window].FrameShadow, Converter={x:Static themes:WindowDrawnDecorationsTheme.UncachedFrameShadow}}" />
+        </Style>
+
+        <Style Selector="^:not(:has-shadow) /template/ Border#WindowFrameShadow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="^:has-shadow /template/ Border#WindowFrameShadow">
+            <!-- Cache the outer blur as a decoration independent of the frame fill and its live content. -->
+            <Setter Property="BoxShadow"
+                    Value="{CompiledBinding $parent[atom:Window].FrameShadow, Converter={x:Static themes:WindowDrawnDecorationsTheme.CachedFrameShadow}}" />
+            <Setter Property="CacheMode">
+                <BitmapCache />
+            </Setter>
         </Style>
 
         <Style Selector="^:has-shadow /template/ Panel#PART_UnderlayWrapper">

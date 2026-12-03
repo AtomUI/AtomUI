@@ -85,6 +85,8 @@ Public API / ItemsSource / Command / Event
 - 动效与异步：`CloseMotion`、`MotionDuration`、`MouseEnterDelay`、`MouseLeaveDelay`、`OpenMotion`。
 - 其他稳定入口：`AnchorTarget`、`Trigger`、`TriggerType`。
 
+`FlyoutStateHelper` 在打开前按发起宿主的触发方式设置轻量关闭策略。Click 启用遮罩，Hover 和 Focus 由各自的输入处理器协调关闭。打开期间，当前锚点的宿主切换触发方式时同步更新策略。其他宿主可以挂载或引用同一实例，当前会话继续沿用打开宿主的设置。
+
 维护要求：
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。

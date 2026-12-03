@@ -9,6 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaPopup = Avalonia.Controls.Primitives.Popup;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -31,6 +32,8 @@ namespace AtomUI.Desktop.Controls;
 /// </remarks>
 internal class FlyoutStateHelper : AvaloniaObject
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<Control?> AnchorTargetProperty =
         AvaloniaProperty.Register<FlyoutStateHelper, Control?>(nameof(AnchorTarget));
 
@@ -78,10 +81,16 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     public Control? OverlayPassThroughTarget { get; set; }
 
+    #endregion
+
+    #region 公共事件定义
+
     public event EventHandler<EventArgs>? FlyoutAboutToClose;
     public event EventHandler<EventArgs>? FlyoutAboutToShow;
     public event EventHandler<EventArgs>? FlyoutOpened;
     public event EventHandler<EventArgs>? FlyoutClosed;
+
+    #endregion
 
     private DispatcherTimer? _mouseEnterDelayTimer;
     private DispatcherTimer? _mouseLeaveDelayTimer;
@@ -90,7 +99,7 @@ internal class FlyoutStateHelper : AvaloniaObject
     private TopLevel? _registeredTopLevel;
     private bool _isFlyoutShowing;
     private bool _isAttachedToVisualTree;
-    private Flyout? _registeredFlyout;
+    private PopupFlyoutBase? _registeredFlyout;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -108,6 +117,9 @@ internal class FlyoutStateHelper : AvaloniaObject
         }
     }
 
+    private bool IsCurrentFlyoutTarget => Flyout is { IsOpen: true, Target: { } target } &&
+        (ReferenceEquals(target, AnchorTarget) || ReferenceEquals(target, OverlayPassThroughTarget));
+
     // A Flyout can be shared or outlive its owner (e.g. an x:Key resource), so its events must only
     // reference this helper while the owner is attached; otherwise the Flyout roots the owner's page.
     private void RegisterFlyoutEvents(PopupFlyoutBase? flyout)
@@ -118,11 +130,11 @@ internal class FlyoutStateHelper : AvaloniaObject
         }
 
         UnregisterFlyoutEvents();
-        if (flyout is Flyout newFlyout)
+        if (flyout is not null)
         {
-            newFlyout.Opened  += HandleFlyoutOpened;
-            newFlyout.Closed  += HandleFlyoutClosed;
-            _registeredFlyout =  newFlyout;
+            flyout.Opened += HandleFlyoutOpened;
+            flyout.Closed += HandleFlyoutClosed;
+            _registeredFlyout = flyout;
         }
     }
 
@@ -133,6 +145,7 @@ internal class FlyoutStateHelper : AvaloniaObject
             return;
         }
 
+        ReleaseOpenTriggerHandlers();
         _registeredFlyout.Opened -= HandleFlyoutOpened;
         _registeredFlyout.Closed -= HandleFlyoutClosed;
         _registeredFlyout        =  null;
@@ -140,36 +153,47 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void HandleFlyoutOpened(object? sender, EventArgs e)
     {
+        if (IsCurrentFlyoutTarget)
+        {
+            UpdateOpenTriggerHandlers();
+        }
+        FlyoutOpened?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdateOpenTriggerHandlers()
+    {
         if (TriggerType == FlyoutTriggerType.Focus)
         {
             RegisterRootPointerHandler();
             Dispatcher.Post(() => _isFlyoutShowing = false);
         }
-        else if (TriggerType == FlyoutTriggerType.Hover)
-        {
-            _isFlyoutShowing = false;
-            SubscribeToPopupPointer();
-        }
         else
         {
             _isFlyoutShowing = false;
+            if (TriggerType == FlyoutTriggerType.Hover)
+            {
+                SubscribeToPopupPointer();
+            }
         }
-        FlyoutOpened?.Invoke(this, EventArgs.Empty);
     }
 
     private void HandleFlyoutClosed(object? sender, EventArgs e)
     {
+        ReleaseOpenTriggerHandlers();
+        FlyoutClosed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ReleaseOpenTriggerHandlers()
+    {
         UnregisterRootPointerHandler();
         _popupPointerSubscription?.Dispose();
         _popupPointerSubscription = null;
-        FlyoutClosed?.Invoke(this, EventArgs.Empty);
     }
 
     #region Root pointer handler for Focus mode
 
     private void RegisterRootPointerHandler()
     {
-        UnregisterRootPointerHandler();
         if (AnchorTarget is null)
         {
             return;
@@ -263,13 +287,13 @@ internal class FlyoutStateHelper : AvaloniaObject
         if (_mouseLeaveDelayTimer != null)
         {
             StopMouseLeaveTimer();
-            if (Flyout is null)
+            if (!IsCurrentFlyoutTarget)
             {
                 return;
             }
-    
+
             FlyoutAboutToClose?.Invoke(this, EventArgs.Empty);
-            Flyout.Hide();
+            Flyout?.Hide();
         }
     }
 
@@ -324,9 +348,6 @@ internal class FlyoutStateHelper : AvaloniaObject
         UnregisterFlyoutEvents();
         StopMouseLeaveTimer();
         StopMouseEnterTimer();
-        UnregisterRootPointerHandler();
-        _popupPointerSubscription?.Dispose();
-        _popupPointerSubscription = null;
         _subscriptions?.Dispose();
         _subscriptions = null;
     }
@@ -334,21 +355,15 @@ internal class FlyoutStateHelper : AvaloniaObject
     private void SetupTriggerHandler()
     {
         _subscriptions?.Dispose();
+        ReleaseOpenTriggerHandlers();
+        StopMouseEnterTimer();
+        StopMouseLeaveTimer();
 
-        if (AnchorTarget is null)
+        if (!_isAttachedToVisualTree || AnchorTarget is null)
         {
             return;
         }
         _subscriptions = new CompositeDisposable();
-
-        if (Flyout is Flyout atomFlyout)
-        {
-            atomFlyout.IsLightDismissEnabled = TriggerType == FlyoutTriggerType.Click;
-        }
-        else if (Flyout != null)
-        {
-            Flyout.Popup.IsLightDismissEnabled = TriggerType == FlyoutTriggerType.Click;
-        }
 
         switch (TriggerType)
         {
@@ -361,6 +376,25 @@ internal class FlyoutStateHelper : AvaloniaObject
             case FlyoutTriggerType.Focus:
                 SetupFocusTrigger();
                 break;
+        }
+
+        if (IsCurrentFlyoutTarget)
+        {
+            ConfigureFlyoutLightDismiss(Flyout!);
+            UpdateOpenTriggerHandlers();
+        }
+    }
+
+    private void ConfigureFlyoutLightDismiss(PopupFlyoutBase flyout)
+    {
+        var isClick = TriggerType == FlyoutTriggerType.Click;
+        if (flyout is Flyout atomFlyout)
+        {
+            atomFlyout.SetCurrentValue(Desktop.Controls.Flyout.IsLightDismissEnabledProperty, isClick);
+        }
+        else
+        {
+            flyout.Popup.SetCurrentValue(AvaloniaPopup.IsLightDismissEnabledProperty, isClick);
         }
     }
 
@@ -380,9 +414,6 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void SubscribeToPopupPointer()
     {
-        _popupPointerSubscription?.Dispose();
-        _popupPointerSubscription = null;
-
         if (AnchorTarget != null)
         {
             var inputManager = AvaloniaLocator.Current.GetService<IInputManager>();
@@ -428,6 +459,10 @@ internal class FlyoutStateHelper : AvaloniaObject
             else
             {
                 StopMouseEnterTimer();
+                if (!IsCurrentFlyoutTarget)
+                {
+                    return;
+                }
                 if (Flyout is PopupFlyoutBase { IsOpen: true, Popup.Child: InputElement popupChild }
                     && popupChild.IsPointerOver)
                 {
@@ -444,9 +479,7 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private bool IsFlyoutOpenForAnchor =>
         Flyout is { IsOpen: true } flyout &&
-        (flyout.Target is null ||
-         ReferenceEquals(flyout.Target, AnchorTarget) ||
-         (OverlayPassThroughTarget is not null && ReferenceEquals(flyout.Target, OverlayPassThroughTarget))) &&
+        (flyout.Target is null || IsCurrentFlyoutTarget) &&
         flyout.Popup is not Popup { IsPlayingCloseMotion: true };
 
     private void SetupClickTrigger()
@@ -563,7 +596,6 @@ internal class FlyoutStateHelper : AvaloniaObject
             anchor.GotFocus  -= HandleFocusModeGotFocus;
             anchor.LostFocus -= HandleFocusModeLostFocus;
             anchor.RemoveHandler(InputElement.PointerPressedEvent, HandleFocusModeAnchorPointerPressed);
-            UnregisterRootPointerHandler();
         }));
     }
 
@@ -587,14 +619,14 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void HandleFocusModeLostFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (Flyout is not { IsOpen: true } || _isFlyoutShowing)
+        if (!IsCurrentFlyoutTarget || _isFlyoutShowing)
         {
             return;
         }
 
         Dispatcher.Post(() =>
         {
-            if (Flyout is { IsOpen: true } && !_isFlyoutShowing && !IsFocusWithinFlyoutScope())
+            if (IsCurrentFlyoutTarget && !_isFlyoutShowing && !IsFocusWithinFlyoutScope())
             {
                 var topLevel = AnchorTarget != null ? TopLevel.GetTopLevel(AnchorTarget) : null;
                 var currentFocused = topLevel?.FocusManager.GetFocusedElement();
@@ -656,13 +688,20 @@ internal class FlyoutStateHelper : AvaloniaObject
         }
 
         FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
-        if (Flyout is Flyout atomFlyout && TriggerType == FlyoutTriggerType.Click)
+        if (Flyout is not { } flyout || AnchorTarget is not { } anchor)
         {
-            atomFlyout.ShowAt(AnchorTarget, OverlayPassThroughTarget ?? AnchorTarget);
+            return;
+        }
+
+        // The opening anchor supplies the policy when a flyout is shared between triggers.
+        ConfigureFlyoutLightDismiss(flyout);
+        if (flyout is Flyout atomFlyout && TriggerType == FlyoutTriggerType.Click)
+        {
+            atomFlyout.ShowAt(anchor, OverlayPassThroughTarget ?? anchor);
         }
         else
         {
-            Flyout.ShowAt(AnchorTarget);
+            flyout.ShowAt(anchor);
         }
     }
 

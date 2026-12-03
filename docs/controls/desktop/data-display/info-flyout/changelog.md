@@ -1,5 +1,9 @@
 # InfoFlyout Changelog
 
+## 2026-12-02
+
+- 修复已挂载宿主替换 Flyout 后的轻量关闭策略同步。Hover 静止悬停时保持打开，Focus 不挂载轻量关闭遮罩，Click 保留外部点击关闭。#554
+
 ## 2026-12-01
 
 - TreeViewFlyoutPresenter 的节点点击通知使用树视图的实际节点事件，回调保留原节点对象。

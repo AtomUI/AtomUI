@@ -294,11 +294,7 @@ internal sealed class SemanticPartTemplateValidator
         var targetThemeSet = DedupeMostDerivedThemes(candidateThemes, resolvedTargets);
 
         var selectorClass = part.SelectorClass!;
-        var targetMarkers = targetThemeSet
-                            .SelectMany(EffectiveTemplates)
-                            .SelectMany(static template => template.Markers)
-                            .Where(marker => string.Equals(marker.SelectorClass, selectorClass, StringComparison.Ordinal))
-                            .ToList();
+        var targetMarkers = Markers(targetThemeSet, selectorClass).ToList();
         if (targetMarkers.Count > 0)
         {
             return targetMarkers;
@@ -313,16 +309,10 @@ internal sealed class SemanticPartTemplateValidator
                                  .Select(static token => token.Substring(1))
                                  .ToArray();
         var hopCount = routeClasses.Length - 2;
-        for (var hopIndex = 1; hopIndex <= hopCount && targetMarkers.Count == 0; hopIndex++)
+        for (var hopIndex = 1; hopIndex <= hopCount; hopIndex++)
         {
             var hopClass = routeClasses[hopIndex];
-            var hopMarkerTypes = targetThemeSet
-                                 .SelectMany(EffectiveTemplates)
-                                 .SelectMany(static template => template.Markers)
-                                 .Where(marker => string.Equals(
-                                     marker.SelectorClass,
-                                     hopClass,
-                                     StringComparison.Ordinal))
+            var hopMarkerTypes = Markers(targetThemeSet, hopClass)
                                  .Select(marker => _typeResolver.ResolveMarkerType(marker))
                                  .Where(static markerType => markerType is not null)
                                  .Cast<INamedTypeSymbol>()
@@ -359,16 +349,13 @@ internal sealed class SemanticPartTemplateValidator
                 resolvedTargets);
         }
 
-        if (targetMarkers.Count == 0)
-        {
-            targetMarkers = targetThemeSet
-                            .SelectMany(EffectiveTemplates)
-                            .SelectMany(static template => template.Markers)
-                            .Where(marker => string.Equals(marker.SelectorClass, selectorClass, StringComparison.Ordinal))
-                            .ToList();
-        }
+        return Markers(targetThemeSet, selectorClass).ToList();
 
-        return targetMarkers;
+        // A same-key BasedOn and its default export can both reach the same compiled template.
+        // Count distinct templates before counting their marker nodes.
+        IEnumerable<ThemeAssetSemanticMarkerInfo> Markers(IEnumerable<ThemeAssetSemanticThemeInfo> themes, string markerClass) =>
+            themes.SelectMany(EffectiveTemplates).Distinct().SelectMany(static template => template.Markers)
+                .Where(marker => marker.SelectorClass == markerClass);
 
         IEnumerable<ThemeAssetSemanticTemplateInfo> EffectiveTemplates(ThemeAssetSemanticThemeInfo theme)
         {

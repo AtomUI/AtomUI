@@ -27,7 +27,7 @@ internal static class SemanticThemeFacts
         output.AddSource("SemanticThemeFacts.g.cs", GeneratedSourceText.From(source));
     }
 
-    internal static IEnumerable<ThemeAssetInfo> Read(Compilation compilation)
+    internal static IEnumerable<(string Package, ThemeAssetInfo Asset)> Read(Compilation compilation)
     {
         foreach (var reference in compilation.SourceModule.ReferencedAssemblySymbols)
         {
@@ -43,9 +43,9 @@ internal static class SemanticThemeFacts
                 var root = XElement.Parse(text);
                 foreach (var asset in root.Elements("asset"))
                 {
-                    yield return ThemeAssetInfo.FromSemanticFacts(
+                    yield return (reference.Name, ThemeAssetInfo.FromSemanticFacts(
                         $"{reference.Name}/{(string)asset.Attribute("path")!}",
-                        asset.Elements("theme").Select(ReadTheme).ToArray());
+                        asset.Elements("theme").Select(ReadTheme).ToArray()));
                 }
             }
         }

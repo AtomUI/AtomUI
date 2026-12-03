@@ -60,23 +60,9 @@ public class SemanticPartGeneratorTests
     [InlineData(false, false)]
     public void Validates_Both_Sides_Of_An_External_Template_Route(bool replacesOuter, bool valid)
     {
-        const string source = """
-            using AtomUI.Theme;
-            using Avalonia.Controls;
-            using Avalonia.Controls.Presenters;
-            namespace Demo;
-
-            public class Editor : Control { }
-
-            [SemanticPart("input", SelectorClass = "semantic-input", CrossNestedOwners = true,
-                SelectorRoute = "/template/ .semantic-scope-editor /template/ .semantic-input",
-                ContractType = typeof(ContentPresenter), Since = "6.2.0")]
-            public partial class Shell : Control { }
-            """;
-
         const string anchor = "<atom:Editor Classes=\"semantic-scope-editor\" />";
         const string marker = "<ContentPresenter Classes=\"semantic-input\" />";
-        var producer = RunGenerator(source, out var producerDiagnostics,
+        var producer = RunGenerator(NestedEditorSource, out var producerDiagnostics,
             Theme("Shell", anchor), Theme("Editor", marker)).WithAssemblyName("SemanticRouteProducer");
         producerDiagnostics.ShouldBeEmpty();
 
@@ -93,40 +79,109 @@ public class SemanticPartGeneratorTests
             diagnostics.ShouldContain(diagnostic => diagnostic.Id == "ATOMUIGEN032" &&
                 diagnostic.GetMessage().Contains("semantic-input", StringComparison.Ordinal));
         }
+    }
 
-        static AdditionalText Theme(string type, string node, bool external = false)
+    /// <summary>
+    /// A same-key BasedOn inherits one default template for an embedded editor.
+    /// </summary>
+    [Fact]
+    public void Same_Key_BasedOn_Preserves_One_Nested_Marker()
+    {
+        var controls = RunGenerator(NestedEditorSource, out var diagnostics,
+            Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />"""),
+            Theme("Editor", """<ContentPresenter Classes="semantic-input" />""")).WithAssemblyName("Controls");
+        diagnostics.ShouldBeEmpty();
+        var theme = new InMemoryAdditionalText("Editor/Themes/Override.axaml", """
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                <ControlTheme TargetType="atom:Editor" x:Key="{x:Type atom:Editor}"
+                              BasedOn="{StaticResource {x:Type atom:Editor}}" />
+            </ResourceDictionary>
+            """);
+        RunReferencedThemeGenerator(controls, theme).ShouldBeEmpty();
+    }
+
+    private static AdditionalText Theme(string type, string node, bool external = false)
+    {
+        if (external)
         {
-            if (external)
-            {
-                return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
-                    <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
-                                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-                        <ControlTheme TargetType="atom:{{type}}" x:Key="{x:Type atom:{{type}}}">
-                            <Setter Property="Template">
-                                <ControlTemplate>{{node}}</ControlTemplate>
-                            </Setter>
-                        </ControlTheme>
-                    </ResourceDictionary>
-                    """);
-            }
             return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
-                <ControlTheme xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
-                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="atom:{{type}}">
-                    <Setter Property="Template">
-                        <ControlTemplate>{{node}}</ControlTemplate>
-                    </Setter>
-                </ControlTheme>
+                <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    <ControlTheme TargetType="atom:{{type}}" x:Key="{x:Type atom:{{type}}}">
+                        <Setter Property="Template">
+                            <ControlTemplate>{{node}}</ControlTemplate>
+                        </Setter>
+                    </ControlTheme>
+                </ResourceDictionary>
                 """);
+        }
+        return new InMemoryAdditionalText($"{type}/Themes/{type}Theme.axaml", $$"""
+            <ControlTheme xmlns="https://github.com/avaloniaui" xmlns:atom="using:Demo"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="atom:{{type}}">
+                <Setter Property="Template">
+                    <ControlTemplate>{{node}}</ControlTemplate>
+                </Setter>
+            </ControlTheme>
+            """);
+    }
+
+    /// <summary>
+    /// A derived language inherits the outer template. A sibling sharing the same Token type uses its own defaults.
+    /// </summary>
+    [Theory]
+    [InlineData("DerivedLanguage", "Editor", false, false)]
+    [InlineData("DerivedLanguage", "AlternateEditor", false, true)]
+    [InlineData("SiblingLanguage", "Editor", false, true)]
+    [InlineData("SiblingLanguage", "AlternateEditor", false, false)]
+    [InlineData("DerivedLanguage", "Editor", true, true)]
+    [InlineData("DerivedLanguage", "AlternateEditor", true, true)]
+    public void Language_Validates_The_Effective_Outer_Template(string language, string overriddenEditor,
+        bool referenceSiblingPackage, bool missingMarker)
+    {
+        const string marker = """<ContentPresenter Classes="semantic-input" />""";
+        var controls = RunGenerator(NestedEditorSource, out var diagnostics,
+            Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />"""),
+            Theme("Editor", marker), Theme("AlternateEditor", marker)).WithAssemblyName("Controls");
+        diagnostics.ShouldBeEmpty();
+        var basePackage = GenerateLanguageTheme([controls], "ExternalLanguage",
+            Theme("Shell", """<atom:AlternateEditor Classes="semantic-scope-editor" />""", external: true), out diagnostics);
+        diagnostics.ShouldBeEmpty();
+        var dependencies = new List<CSharpCompilation> { controls, basePackage };
+        if (referenceSiblingPackage)
+        {
+            dependencies.Add(GenerateLanguageTheme([controls], "SiblingLanguage",
+                Theme("Shell", """<atom:Editor Classes="semantic-scope-editor" />""", external: true), out diagnostics));
+            diagnostics.ShouldBeEmpty();
+        }
+        GenerateLanguageTheme(dependencies, language,
+            Theme(overriddenEditor, "<ContentPresenter />", external: true), out diagnostics);
+        if (missingMarker)
+        {
+            diagnostics.ShouldHaveSingleItem().Id.ShouldBe("ATOMUIGEN032");
+        }
+        else
+        {
+            diagnostics.ShouldBeEmpty();
         }
     }
 
     private static ImmutableArray<Diagnostic> RunReferencedThemeGenerator(CSharpCompilation producer, AdditionalText theme)
     {
-        var syntax = CSharpSyntaxTree.ParseText("""
+        GenerateLanguageTheme([producer], "ExternalLanguage", theme, out var diagnostics);
+        return diagnostics;
+    }
+
+    private static CSharpCompilation GenerateLanguageTheme(IEnumerable<CSharpCompilation> dependencies, string language,
+        AdditionalText theme, out ImmutableArray<Diagnostic> diagnostics)
+    {
+        var languageTypes = CSharpCompilation.Create("DesignLanguages", [CSharpSyntaxTree.ParseText("""
             using AtomUI.Theme.Languages;
-            [assembly: DesignLanguageThemePackage(typeof(ExternalLanguage))]
-            public sealed class ExternalToken { }
+            public class ExternalToken { }
+            public sealed class DerivedToken : ExternalToken { }
             [DesignLanguage] public sealed class ExternalLanguage : DesignLanguage<ExternalToken> { }
+            [DesignLanguage] public sealed class DerivedLanguage : DesignLanguage<DerivedToken> { }
+            [DesignLanguage] public sealed class SiblingLanguage : DesignLanguage<ExternalToken> { }
 
             namespace AtomUI.Theme.Languages
             {
@@ -135,19 +190,19 @@ public class SemanticPartGeneratorTests
                 {
                     public DesignLanguageThemePackageAttribute(System.Type languageType) { }
                 }
-
-                [System.AttributeUsage(System.AttributeTargets.Class)]
                 public sealed class DesignLanguageAttribute : System.Attribute { }
                 public abstract class DesignLanguage<T> { }
             }
-            """);
-        var consumer = CSharpCompilation.Create("SemanticThemeConsumer", [syntax],
-            GetPlatformReferences().Add(producer.ToMetadataReference()),
+            """)], GetPlatformReferences(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var syntax = CSharpSyntaxTree.ParseText($"using AtomUI.Theme.Languages; [assembly: DesignLanguageThemePackage(typeof({language}))]");
+        var references = GetPlatformReferences().Add(languageTypes.ToMetadataReference())
+            .AddRange(dependencies.Select(static dependency => dependency.ToMetadataReference()));
+        var consumer = CSharpCompilation.Create(language + "Themes", [syntax], references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var driver = CSharpGeneratorDriver.Create([new TokenResourceKeyGenerator().AsSourceGenerator()], [theme],
             (CSharpParseOptions)syntax.Options, new BuiltinCatalogOptionsProvider(null));
-        driver.RunGeneratorsAndUpdateCompilation(consumer, out _, out var diagnostics, TestContext.Current.CancellationToken);
-        return diagnostics;
+        driver.RunGeneratorsAndUpdateCompilation(consumer, out var output, out diagnostics, TestContext.Current.CancellationToken);
+        return (CSharpCompilation)output;
     }
 
     /// <summary>
@@ -2325,6 +2380,19 @@ public class SemanticPartGeneratorTests
                           .GetText(TestContext.Current.CancellationToken)
                           .ToString();
     }
+
+    private const string NestedEditorSource = """
+        using AtomUI.Theme;
+        using Avalonia.Controls;
+        using Avalonia.Controls.Presenters;
+        namespace Demo;
+        public class Editor : Control { }
+        public class AlternateEditor : Control { }
+        [SemanticPart("input", SelectorClass = "semantic-input", CrossNestedOwners = true,
+            SelectorRoute = "/template/ .semantic-scope-editor /template/ .semantic-input",
+            ContractType = typeof(ContentPresenter), Since = "6.2.0")]
+        public partial class Shell : Control { }
+        """;
 
     private const string ButtonSource = """
         using AtomUI.Theme;

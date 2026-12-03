@@ -206,8 +206,8 @@ focus 与 host teardown 继续使用 Avalonia Popup 协议。产品 owner 只提
 Avalonia 12 把绘制的窗口装饰放在呈现根 `TopLevelHost` 中，与 Window 并列。标题栏及其中的内容向上找不到 `TopLevel`，
 Avalonia Popup 打开时按 `TopLevel.GetTopLevel(PlacementTarget)` 解析宿主，因此只记下打开请求，不创建 host。
 Popup 在 `IsOpen` 变为 true 时检查定位锚点：锚点找不到 `TopLevel`、但其呈现根直接承载一个 TopLevel 时，
-`DetachedTitleBarPopupSupport.AnchorRedirect` 在本次会话内把 `PlacementTarget` 指向该 TopLevel，并把锚点在其中的
-边界写入 `PlacementRect`。Avalonia 的 `IsOpen` 类处理器在 Popup 的 `OnPropertyChanged` 之后运行，所以改向在解析宿主前生效。
+`DetachedTitleBarPopupSupport.AnchorRedirect` 在本次会话内把 `PlacementTarget` 指向该 TopLevel，并把锚点经变换后
+在其中的外接矩形写入 `PlacementRect`。RTL 锚点带镜像变换，局部原点是可视右上角，所以必须映射整个边界，不能只取原点。Avalonia 的 `IsOpen` 类处理器在 Popup 的 `OnPropertyChanged` 之后运行，所以改向在解析宿主前生效。
 会话关闭或打开失败时恢复两个属性的原值。改向期间，定位变换跟踪、箭头居中、动效锚点和常驻打开校验仍使用真实锚点，
 宿主归属统一由 `GetOwningTopLevel` 解析。锚点移动时更新 `PlacementRect`，锚点离开可视树时关闭弹层。
 这条规则覆盖从标题栏打开的 Flyout、菜单与其他 Popup。菜单项不再单独改写 `PlacementTarget`。

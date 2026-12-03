@@ -65,4 +65,41 @@
 
 `desktop-control` 区域没有常驻测试，Popup 定位与轻量关闭属于控件验收，本次不新增常驻测试。临时程序、导出的基线源码和构建产物已删除。截图与结果表只留在会话临时目录。`AtomUI.Desktop.Controls`、`AtomUI.Desktop.Controls.Themes.AntDesign` 与 `AtomUIGallery.Desktop` 的 Debug 构建无警告，`git diff --check` 通过。Core 的改动按模块运行 `AtomUI.Core.Tests`：605 项通过，3 项失败。失败的 3 项属于 `UserDirectoryThemeDefinitionResolverTests`，都在创建符号链接时报 Windows 权限不足，与本次改动无关。`scripts/verification/test.py audit --staged` 使用临时解压的官方 Python 3.15.2 嵌入包运行，结果通过。
 
-未验证的范围：标题栏中的 ToolTip、RTL 布局、Linux 客户端绘制标题栏与 macOS。
+## 标题栏 ToolTip 与 RTL 补充验证
+
+临时程序增加标题栏 ToolTip、RTL 窗口和屏幕角落翻转场景，修改前程序仍由 `6ee56d9dd` 导出的源码构建。每个版本在 LTR、RTL 与覆盖层、原生弹窗的四种组合下各运行一次。修改前，标题栏 ToolTip、标题栏 Flyout、标题栏轻量关闭和翻转间距在所有组合下失败。原生弹窗的开点偏移、RTL 未翻转时覆盖指针的问题，也只在修改前出现。
+
+RTL 首轮发现标题栏 ToolTip 与 Flyout 水平偏出 146 px，恰为一个按钮宽度。原因是 `AnchorRedirect` 以锚点局部原点为左上角，而 RTL 锚点的局部原点是可视右上角。`MenuItem` 原先的同类补偿存在同一问题。改为按锚点到宿主的变换映射整个边界、取外接矩形后，修改后的四种组合全部通过：
+
+| 场景 | LTR（覆盖层 / 原生） | RTL（覆盖层 / 原生） |
+| --- | --- | --- |
+| 内容区按钮 ToolTip | 水平居中 | 水平居中 |
+| 标题栏按钮 ToolTip | 水平居中，0 px | 水平居中，0 px |
+| 右键菜单开点 | 菜单在指针右下 6 / 6、6 / 5 px | 菜单在指针左下 4 / 6、5 / 5 px |
+| 屏幕角落翻转 | 菜单在指针左上 4 / 5、5 / 5 px | 菜单在指针右上 6 / 5、6 / 5 px |
+| 标题栏 Flyout | 在按钮正下方，中心差 1 / 0 px | 在按钮正下方，中心差 1 / 0 px |
+| ComboBox 下拉时按标题栏空白处 | 关闭 | 关闭 |
+
+本机没有 WSL 和 macOS 环境，Linux 客户端绘制标题栏与 macOS 未验证，待换机按下一节清单验证。
+
+## 换机验证清单（Linux / macOS，待执行）
+
+以 `6ee56d9dd` 为修改前基线，以包含本记录全部改动的提交为修改后版本，在两个版本上执行相同场景。宿主必须是 `atom:Window`，窗口标题栏的 `RightAddOn` 中放一个带 ToolTip 的按钮和一个点击型 `FlyoutHost`，`LeftAddOn` 中放一个 Menu。内容区放置挂 ContextMenu 的区域、ComboBox 和对照按钮。弹层分别以覆盖层和原生弹窗（`ShouldUseOverlayPopup=false`）各跑一遍，并分别在 LTR 与 RTL 下运行。先记录窗口实际采用的标题栏形态（`IsCsdEnabled`），因为补偿只在绘制装饰时生效。
+
+| 编号 | 操作 | 期望 |
+| --- | --- | --- |
+| L1 | 内容区右键 | 菜单本体在指针右下（RTL 为左下）一个 `ContextMenuOffset` 处打开，原生弹窗不额外偏出阴影厚度 |
+| L2 | 窗口贴屏幕右下角（RTL 为左下角）后在角落右键 | 菜单翻转，本体角点在指针外一个偏移处，不覆盖指针 |
+| L3 | ContextMenu、ComboBox 下拉、点击型 Flyout 打开时按标题栏空白处 | 弹层立即关闭 |
+| L4 | 悬停标题栏按钮 | ToolTip 显示并与按钮水平居中 |
+| L5 | 点击标题栏 `FlyoutHost` 按钮，再点一次，重开后按标题栏空白处 | 在按钮正下方显示；再点关闭；按空白处关闭 |
+| L6 | 打开标题栏 Menu 顶级项 | 子菜单在顶级项下方，点击菜单项正常执行并关闭 |
+| L7 | 右键菜单打开后拖动标题栏移动窗口、拖边缩放 | 菜单关闭，不留在标题栏上；结束后第一次右键即可打开 |
+
+平台重点：
+
+- **Linux Wayland**：Gallery 在有 `WAYLAND_DISPLAY` 时默认使用 Wayland。原生弹窗由合成器按 xdg_positioner 约束翻转，AtomUI 的翻转预测可能与合成器结果不一致，L2 需重点核对。Wayland 下 `Position` 没有全局语义，L7 主要依靠装饰层按下关闭；拖动结束后的首次右键由 `WaylandPointerFocus` 负责。
+- **Linux X11**：用 `--windowing-platform x11` 启动 Gallery。是否启用 CSD 取决于 `NeedsManagedDecorations`。非 CSD 时标题栏位于 Window 模板内，补偿不应触发，L3–L6 走内容区路径。缩放手柄位于 `WindowResizer` 中，L3 中按缩放边同样应关闭弹层。
+- **macOS**：`IsCsdEnabled=false`，标题栏位于 Window 模板内，宿主补偿不应触发，L4–L6 用于确认没有回归。按系统标题栏和交通灯按钮走 `NonClientLeftButtonDown`，L3 用它核对。翻转预测在 macOS 上使用逻辑点（`DesktopScaling=1`），L1、L2 需核对间距。
+
+结果按本记录的表格格式补入本节，截图和临时程序不入库。

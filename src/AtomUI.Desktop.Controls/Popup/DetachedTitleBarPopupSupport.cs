@@ -73,24 +73,29 @@ internal static class DetachedTitleBarPopupSupport
         return true;
     }
 
+    // Bounds of the anchor in host coordinates, as Avalonia derives them for an ordinary target. A right-to-left
+    // anchor is mirrored, so its local origin is its visual top-right corner and both corners are mapped.
     private static bool TryCreatePlacementRect(Control anchor, TopLevel host, out Rect placementRect)
     {
-        var position = anchor.TranslatePoint(default, host);
-        if (position is null)
+        var bounds = new Rect(anchor.Bounds.Size);
+        if (anchor.TransformToVisual(host) is { } transform)
         {
-            try
-            {
-                position = host.PointToClient(anchor.PointToScreen(default));
-            }
-            catch (ArgumentException)
-            {
-                placementRect = default;
-                return false;
-            }
+            placementRect = bounds.TransformToAABB(transform);
+            return true;
         }
 
-        placementRect = new Rect(position.Value, anchor.Bounds.Size);
-        return true;
+        try
+        {
+            var first  = host.PointToClient(anchor.PointToScreen(bounds.TopLeft));
+            var second = host.PointToClient(anchor.PointToScreen(bounds.BottomRight));
+            placementRect = new Rect(first, second).Normalize();
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            placementRect = default;
+            return false;
+        }
     }
 
     /// <summary>

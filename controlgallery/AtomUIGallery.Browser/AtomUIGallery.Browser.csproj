@@ -30,6 +30,8 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Browser" />
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" />
+        <PackageReference Include="AtomUI.Fonts.AlibabaPuHuiTi" />
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport"
                           GeneratePathProperty="true"
                           ExcludeAssets="all"/>
@@ -74,7 +76,6 @@
     <ItemGroup>
         <ProjectReference Include="../AtomUIGallery/AtomUIGallery.csproj"/>
         <ProjectReference Include="../../src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj"/>
-        <ProjectReference Include="../../src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj"/>
         <ProjectReference Include="../../src/AtomUI.Generator/AtomUI.Generator.csproj"
                           OutputItemType="Analyzer"
                           ReferenceOutputAssembly="false"

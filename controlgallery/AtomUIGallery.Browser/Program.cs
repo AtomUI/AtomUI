@@ -1,5 +1,7 @@
 using System.Runtime.Versioning;
 using AtomUI;
+using AtomUI.Fonts.AlibabaPuHuiTi;
+using AtomUI.Fonts.AlibabaSans;
 using Avalonia;
 using Avalonia.Browser;
 using ReactiveUI.Avalonia;
@@ -22,6 +24,8 @@ internal static class Program
         var builder = AppBuilder.Configure<BrowserGalleryApplication>()
                                 .UseReactiveUI(build =>
                                     build.ConfigureViewLocator(locator => AtomUIGalleryModule.RegisterViews(locator)))
+                                .WithFontAlibabaSans()
+                                .WithFontAlibabaPuHuiTi()
                                 .UseAtomUI(BrowserGalleryApplication.Configure);
 #if DEBUG
         builder = builder.WithDeveloperTools();

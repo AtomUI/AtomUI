@@ -22,7 +22,6 @@
 
     <ItemGroup>
         <ProjectReference Include="../AtomUI.Core/AtomUI.Core.csproj" />
-        <ProjectReference Include="../AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj" />
         <ProjectReference Include="../AtomUI.Icons.AntDesign/AtomUI.Icons.AntDesign.csproj" />
         <ProjectReference Include="../AtomUI.Generator/AtomUI.Generator.csproj"
                           OutputItemType="Analyzer"

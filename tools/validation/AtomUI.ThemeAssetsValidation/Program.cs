@@ -1,6 +1,7 @@
 using System.Diagnostics.Tracing;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.DesignLanguages.Shadcn;
@@ -23,10 +24,10 @@ internal static class Program
             AppBuilder.Configure<ValidationApplication>()
                 .UseHeadless(new AvaloniaHeadlessPlatformOptions())
                 .UseReactiveUI(build => build.ConfigureViewLocator(AtomUIGalleryModule.RegisterViews))
+                .WithFontAlibabaSans()
                 .UseAtomUI(static builder =>
                 {
                     builder.UseLanguages(LanguageTags.EnUS, [LanguageTags.EnUS]);
-                    builder.UseAlibabaSansFont();
                     builder.UseDesktopControls();
                     builder.UseDesktopDataGrid();
                     builder.UseDesktopColorPicker();

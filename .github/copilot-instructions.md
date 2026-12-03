@@ -26,7 +26,7 @@
 - **Language**: C# (latest version, nullable enabled, implicit usings)
 - **Reactive**: ReactiveUI.Avalonia + System.Reactive
 - **Icons**: Ant Design icon set (auto-generated via `AtomUI.Icons.AntDesign.Generator`)
-- **Fonts**: Alibaba Sans (bundled via `AtomUI.Fonts.AlibabaSans`)
+- **Fonts**: Gallery explicitly references the independent `AtomUI.Fonts.AlibabaSans` NuGet package
 - **Code Generation**: Custom Roslyn Source Generators (`AtomUI.Generator`)
 - **Package Management**: Central Package Management (`Directory.Packages.props`)
 - **Build**: MSBuild with shared props (`build/` directory)
@@ -85,7 +85,6 @@ This layering ensures maximum code reuse: shared behavior lives in `AtomUI.Contr
 ├─────────────────────────────────────────────────────────────────────┤
 │  Shared Resources                                                   │
 │  AtomUI.Icons.Shared → AtomUI.Icons.AntDesign                      │
-│  AtomUI.Fonts.AlibabaSans                                           │
 │  AtomUI.Generator (Roslyn Source Generators, netstandard2.0)        │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -103,7 +102,6 @@ This layering ensures maximum code reuse: shared behavior lives in `AtomUI.Contr
 | `AtomUI.Desktop.Controls.DataGrid` | Desktop DataGrid extension |
 | `AtomUI.Icons.Shared` | Icon infrastructure interfaces |
 | `AtomUI.Icons.AntDesign` | Auto-generated Ant Design icon set |
-| `AtomUI.Fonts.AlibabaSans` | Bundled font resources |
 | `AtomUI.Generator` | Roslyn Source Generators (TokenResourceKey, etc.) — targets `netstandard2.0`, consumed as Analyzer only |
 
 ### Dependency Direction
@@ -114,7 +112,6 @@ AtomUI.Desktop.Controls.* → AtomUI.Desktop.Controls ─┐
                                                       ├→ AtomUI.Controls → AtomUI.Core → AtomUI.Native
                                                       │  AtomUI.Controls → AtomUI.Controls.Shared → AtomUI.Core
                                                       │  AtomUI.Controls → AtomUI.Icons.AntDesign → AtomUI.Icons.Shared
-                                                      │  AtomUI.Controls → AtomUI.Fonts.AlibabaSans
 ```
 
 ### Dependency Rules (STRICT)

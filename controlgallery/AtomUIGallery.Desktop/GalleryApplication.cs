@@ -30,7 +30,6 @@ public partial class GalleryApplication : BaseGalleryApplication
         builder.UseLanguages(
             GalleryLanguageDefaults.Resolve(CultureInfo.CurrentUICulture),
             [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW, LanguageTags.PtBR]);
-        builder.UseAlibabaSansFont();
         builder.UseDesktopControls();
         builder.UseDesktopExtras();
         builder.UseDesktopColorPicker();

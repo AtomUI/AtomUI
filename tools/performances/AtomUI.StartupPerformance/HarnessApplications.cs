@@ -117,7 +117,6 @@ internal sealed partial class AtomUIHarnessApplication : Application
         builder.WithApplicationId("AtomUI.StartupPerformance");
         builder.WithInitialTheme(AntDesignThemes.DaybreakBlue);
         builder.UseLanguages(LanguageTags.EnUS, [LanguageTags.EnUS]);
-        builder.UseAlibabaSansFont();
         builder.UseDesktopControls();
         builder.UseAntDesign(static language => language.AddDesktopControls());
         if (HarnessOptions.Current.AllLanguages)

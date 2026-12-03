@@ -40,7 +40,6 @@ AtomUI/
 │   ├── AtomUI.Desktop.Controls.Extras # Stable supplemental controls beyond Ant Design
 │   ├── AtomUI.Toolkits.GalleryBase # Product-neutral Gallery base controls and themes
 │   ├── AtomUI.Icons.*            # Icon infrastructure and Ant Design icon package
-│   ├── AtomUI.Fonts.*            # Font packages
 │   ├── AtomUI.Toolchain          # Build tasks, shared build models, ILLink/ILC registration backends
 │   └── AtomUI.Generator          # Roslyn source generators
 ├── controlgallery/              # AtomUIGallery and desktop host
@@ -91,6 +90,7 @@ Read the relevant document before touching the corresponding area:
 - AOT and trimming architecture: [docs/architecture/foundations/aot-and-trimming.md](docs/architecture/foundations/aot-and-trimming.md)
 - TypeMap registration pipeline: [docs/architecture/foundations/aot-typemap-registration.md](docs/architecture/foundations/aot-typemap-registration.md)
 - Control, Token and resource registration contracts: [docs/architecture/foundations/control-registration-contracts.md](docs/architecture/foundations/control-registration-contracts.md)
+- Font extension packages (`AtomUI.Fonts.*`) contract: [docs/reference/typography/font-extension-specification.md](docs/reference/typography/font-extension-specification.md)
 - Browser fine trimming backend: [docs/architecture/foundations/aot-browser-linking.md](docs/architecture/foundations/aot-browser-linking.md)
 - Control registration generator: [docs/modules/generator/control-registration.md](docs/modules/generator/control-registration.md)
 - AOT programming, dynamic data, source generators: [docs/engineering/development/aot-programming-guidelines.md](docs/engineering/development/aot-programming-guidelines.md)

@@ -214,17 +214,6 @@
       ]
     },
     {
-      "id": "fonts",
-      "roots": [
-        "src/AtomUI.Fonts.AlibabaSans",
-        "src/AtomUI.Fonts.AlibabaPuHuiTi"
-      ],
-      "depth": 0,
-      "tests": [
-        "tests/AtomUI.Core.Tests/Theme/**/*.cs"
-      ]
-    },
-    {
       "id": "language-template",
       "roots": [
         "src/AtomUI.LanguagePack.Template"

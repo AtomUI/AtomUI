@@ -121,8 +121,6 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 |-------------------------------------|---------------------------------|
 | AtomUI.Native                       | 原生平台适配基础设施                      |
 | AtomUI.Core                         | 核心基础设施 — 主题系统、Token 系统、动画     |
-| AtomUI.Fonts.AlibabaSans            | Alibaba Sans 字体包                  |
-| AtomUI.Fonts.AlibabaPuHuiTi         | 阿里巴巴普惠体字体包                      |
 | AtomUI.Icons.Shared                 | 图标基础设施                          |
 | AtomUI.Icons.AntDesign              | Ant Design 图标包                  |
 | AtomUI.Controls.Shared              | 面向控件开发的共享接口与枚举                 |
@@ -164,9 +162,12 @@ NuGet -> 软件包
     <ItemGroup>
         <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>
 </Project>
 ```
+
+下方示例显式引用独立发布的 Alibaba Sans。[AtomUI.Fonts 仓库](https://github.com/AtomUI/AtomUI.Fonts)
 
 ###### 配置程序入口文件
 
@@ -178,6 +179,7 @@ using System;
 using AtomUI;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Desktop.Controls;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 
 namespace MyApp;
@@ -193,12 +195,12 @@ internal class Program
         return AppBuilder.Configure<App>()
                          .UseAtomUIPlatformDetect()
                          .WithAtomUIDefaultOptions()
+                         .WithFontAlibabaSans()
                          .UseAtomUI(builder =>
                          {
                              builder.UseLanguages(
                                  LanguageTags.ZhCN,
                                  [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);
-                             builder.UseAlibabaSansFont();
                              builder.UseDesktopControls();
                              builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
                          })

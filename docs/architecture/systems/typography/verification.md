@@ -11,7 +11,7 @@ Token 属性；字号派生是纯数值运算，只在主题编译期跑一次�
 字符串解析。
 
 字体资源本身不受裁剪影响——`AvaloniaResource` 不参与 IL 裁剪，所以字体文件不会因为"没有静态引用"被剪掉。
-Gallery Desktop 以 `PublishAot=true` 和 `IsTrimmable=true` 发布，字体包随控件包进入产物。
+Gallery Desktop 以 `PublishAot=true` 和 `IsTrimmable=true` 发布，由桌面宿主显式引用 Alibaba Sans 字体包。
 
 完整规则见 [AOT 编程规范](../../../engineering/development/aot-programming-guidelines.md)。
 
@@ -85,7 +85,5 @@ Gallery Desktop 以 `PublishAot=true` 和 `IsTrimmable=true` 发布，字体包�
 | Compact 字体基数 | 用 `FontSize` 而非 `FontSizeSM`，Compact 不压缩字号 | 与 Ant Design 输出不一致 | [tokens-and-derivation.md](tokens-and-derivation.md) |
 | 共享函数里的上游注释 | `// Smaller size font-size as base` 留在共享派生函数内 | 注释与实际基数不符，会误导后续修改 | [tokens-and-derivation.md](tokens-and-derivation.md) |
 | 自然常数 | 硬编码 `2.71828` 而非 `Math.E` | 当前基数下无数值差异，属潜在精度隐患 | [tokens-and-derivation.md](tokens-and-derivation.md) |
-| 字族常量类 | 只有 `AlibabaPuHuiTi` 提供，`AlibabaSans` 缺失 | 调用方得硬写 `fonts:AlibabaSans#Alibaba Sans` | [font-packages.md](font-packages.md) |
-| 扩展类命名空间 | `AlibabaSansThemeManagerBuilderExtensions` 在全局命名空间，`AlibabaPuHuiTi` 版在包命名空间 | 两个包的接入体验不对称 | [font-packages.md](font-packages.md) |
 | 默认字体族前向引用 | Core 的默认链引用 Core 不依赖的包 | 未注册时静默回退，没有任何诊断信号 | [font-family-resolution.md](font-family-resolution.md) |
 | 相对行高换算重复 | 五个控件各自实现同一换算与失效逻辑 | 无共享 helper，新控件需照抄且容易漏触发条件 | [consumption.md](consumption.md) |

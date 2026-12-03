@@ -16,6 +16,8 @@
         <!-- Official-template size baseline only (tests/AtomUI.Registration.Fixtures/FluentBaseline). -->
         <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)"/>
         <PackageVersion Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)"/>
+        <PackageVersion Include="AtomUI.Fonts.AlibabaSans" Version="$(AtomUIFontsVersion)"/>
+        <PackageVersion Include="AtomUI.Fonts.AlibabaPuHuiTi" Version="$(AtomUIFontsVersion)"/>
         <PackageVersion Include="NWayland" Version="0.11.0"/>
         <PackageVersion Include="Avalonia.AvaloniaEdit" Version="12.0.0"/>
         <PackageVersion Include="AvaloniaEdit.TextMate" Version="12.0.0"/>

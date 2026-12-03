@@ -19,7 +19,7 @@ public static AppBuilder UseAtomUI(this AppBuilder appBuilder, Action<IAtomUIBui
   捕获符合后台资格的 Prepare 不可变输入并启动后台任务，与后续 Application 创建并行。Dispatcher 的线程身份与计时
   基准由平台初始化建立；配置间接创建 `AvaloniaObject` 属于受支持行为，不要求应用先把对象拆成纯静态元数据。
 - **回调仍以配置为职责**：普通宿主此时平台服务已就绪，但 Application 尚未构造、AtomUI 内核尚未提交，不能依赖
-  `Application.Current`、应用资源或已打开的 `TopLevel`。字体注册与应用级语言注册仍在提交时执行；主题和主窗体创建
+  `Application.Current`、应用资源或已打开的 `TopLevel`。应用级语言注册仍在提交时执行；主题和主窗体创建
   使用各自生命周期入口。回调异常在平台初始化路径原样同步抛出，不再从 `UseAtomUI` 登记调用中抛出。
 - **不在平台回调中执行的情况**：设计模式（`Design.IsDesignMode`，预览器在调用 `BuildAvaloniaApp` 之前设置）与单线程运行时
   （`OperatingSystem.IsBrowser()` / `OperatingSystem.IsWasi()`），全部改在 `Attach` 中同步完成。
@@ -92,7 +92,7 @@ public static void ApplicationStartup.Attach(Application application);
 5. `ApplicationScope.InitializeApplication`：挂载资源与样式、初始化主题（复用全局层）、注册作用域、挂接自有服务。
    §3 未等待的后台 Prepare 在进入本步前才等待（`PrepareWait` 分段，上限与失败退化同 §7）：步骤 1–4 不读取全局层，
    也不调用主题来源，因此与后台 Prepare 并行，只共享不可变的生成数据与线程安全的惰性缓存。
-6. 执行 initializer（`UseAlibabaSansFont` 等字体注册在此执行：字体在文字排版时才解析，提交期间不排版主窗体内容）。
+6. 执行 initializer。独立字体包在 Avalonia 的 `ConfigureFonts` 回调中登记，详见[字体扩展规范](../../../reference/typography/font-extension-specification.md#73-启动时序)。
 
 步骤 5 的主题/语言资源宿主、全局 Style 分离和失败卸载责任由
 [应用资源宿主设计](../theming/application-resource-host.md)定义；

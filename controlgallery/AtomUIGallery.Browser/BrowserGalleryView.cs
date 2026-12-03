@@ -1,6 +1,7 @@
 using System.Reactive.Linq;
 using AtomUI;
 using AtomUI.Fonts.AlibabaPuHuiTi;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Toolkits.GalleryBase.Shell;
 using AtomUIGallery.Localization;
 using AtomUIGallery.Workspace.ViewModels;
@@ -17,7 +18,7 @@ namespace AtomUIGallery.Browser;
 internal sealed class BrowserGalleryView : GalleryBrowserShellView
 {
     private static readonly FontFamily s_appFontFamily =
-        FontFamily.Parse($"fonts:AlibabaSans#Alibaba Sans, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default");
+        FontFamily.Parse($"{AlibabaSansFontConstants.FontFamily}, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default");
 
     public BrowserGalleryView()
         : base(AtomUIGalleryModule.GetConfiguration(),

@@ -118,10 +118,9 @@ public BrowserGalleryView()
 ```text
 1. AppBuilder
      WithAtomUIDefaultOptions()          -> FontManagerOptions.FontFallbacks
-     With<Package>Font()                 -> FontManager 集合（可选）
+     WithFont<Family>()                  -> 登记 ConfigureFonts 回调（可选）
 
-2. Application.Initialize -> UseAtomUI(builder => ...)
-     builder.Use<Package>Font()          -> FontManager 集合（可选）
+2. UseAtomUI(builder => ...) 的配置回调
      builder.WithDefaultFontFamily(...)  -> ThemeManagerBuilder.FontFamily
 
 3. ThemeManagerBuilder.Build()
@@ -133,15 +132,15 @@ public BrowserGalleryView()
      CompiledThemeCatalog.LoadInitial()
      首个 ThemeSnapshot 编译与发布
 
-5. 运行时 ApplyThemeAsync(request)
+5. Application.Initialize() 返回后
+     Avalonia AfterSetup                 -> 已配置的 ConfigureFonts 回调登记字体集合
+
+6. 运行时 ApplyThemeAsync(request)
      AddDefaultFont(request.Config)      -> 归一化后进入主题事务
 ```
 
-第 4 步的顺序是关键：注入发生在首个 Snapshot 编译之前，不是编译完再回头改已发布的状态，所以不存在第一帧用错
-字体再闪一下的情况。第 5 步说明注入在每次主题请求时都会重跑，因此运行时切换主题不会把 Builder 提供的默认字体族
-丢掉。
-
-字体集合注册（第 1、2 步里的 `Use*Font`）与主题事务无关，主题切换过程中不能增删集合。
+第 4 步将默认字体族写入首个 Snapshot 的输入。字体集合在第 5 步才登记，早于常规主窗体创建。
+启动 Splash 可能先行排版。主题切换重新归一化请求的 Token 配置，字体集合继续由 Avalonia 的 `FontManager` 管理。
 
 ## Token 值形态
 

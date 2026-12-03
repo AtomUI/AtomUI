@@ -1,34 +1,12 @@
 # Fonts 模块概览
 
-字体相关项目当前包括：
+字体资源由独立的 AtomUI.Fonts 仓库维护和发布。应用按需引用字族 NuGet 包，通过 `AppBuilder` 注册字体集合。
+AtomUI 控件包提供主题默认字体链，应用可以在回退链中使用已经注册的字族。[AtomUI.Fonts 仓库](https://github.com/AtomUI/AtomUI.Fonts)
 
-- `AtomUI.Fonts.AlibabaSans`
-- `AtomUI.Fonts.AlibabaPuHuiTi`
+| 宿主 | 引用的字族包 | 注册方法 |
+|---|---|---|
+| Desktop Gallery | `AtomUI.Fonts.AlibabaSans` | `WithFontAlibabaSans()` |
+| Browser Gallery | `AtomUI.Fonts.AlibabaSans`、`AtomUI.Fonts.AlibabaPuHuiTi` | `WithFontAlibabaSans()`、`WithFontAlibabaPuHuiTi()` |
 
-## 职责
-
-- 封装字体资源文件。
-- 提供 Avalonia `FontCollection`。
-- 提供 `IThemeManagerBuilder` 扩展方法，把字体集合加入 `FontManager.Current`。
-
-## 注册入口
-
-```csharp
-builder.UseAlibabaSansFont();
-builder.UseAlibabaPuHuiTiFont();
-```
-
-字体注册只把字体集合加入 Avalonia FontManager。默认字体族由 Builder 转换为初始 `ThemeConfig.Tokens`
-覆盖，在首个 ThemeSnapshot 编译前写入配置；不得通过 ThemeLoaded 回调修改已发布主题。
-
-## 使用关系
-
-`AtomUI.Controls` 直接依赖 `AtomUI.Fonts.AlibabaSans`。Browser Gallery 额外引用 `AtomUI.Fonts.AlibabaPuHuiTi`，用于展示环境的中文字体覆盖。
-
-项目引用只保证字体资源随产物分发，不隐含注册；字体集合必须由应用显式调用上述入口加入 `FontManager`。
-
-项目引用只保证字体资源随产物分发，不隐含注册；字体集合必须由应用显式调用上述入口加入 `FontManager`。
-
-## 相关文档
-
-- [字体子系统架构](../../architecture/systems/typography/overview.md)：字体族回退契约、字体 Token 分级、字号阶梯派生算法、消费契约和验证要求。
+[字体子系统架构](../../architecture/systems/typography/overview.md)说明字体集合与 Token 的关系。
+[字体扩展规范](../../reference/typography/font-extension-specification.md)定义字族包的公开契约。

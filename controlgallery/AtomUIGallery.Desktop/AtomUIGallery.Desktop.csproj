@@ -44,6 +44,7 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Desktop"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport"
                           GeneratePathProperty="true"
                           ExcludeAssets="all"/>

@@ -129,8 +129,6 @@ The following packages are available on NuGet.
 |-------------------------------------|----------------------------------------------------------------------------|
 | AtomUI.Native                       | Native platform infrastructure                                             |
 | AtomUI.Core                         | Core infrastructure — theme system, token system and animations             |
-| AtomUI.Fonts.AlibabaSans            | Alibaba Sans font package                                                  |
-| AtomUI.Fonts.AlibabaPuHuiTi         | Alibaba PuHuiTi font package                                               |
 | AtomUI.Icons.Shared                 | Icon infrastructure                                                        |
 | AtomUI.Icons.AntDesign              | Ant Design icon package                                                    |
 | AtomUI.Controls.Shared              | Shared interfaces and enums for control development                        |
@@ -173,9 +171,12 @@ Search for "AtomUI" and install the packages your project needs.
     <ItemGroup>
         <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.1"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
+        <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>
 </Project>
 ```
+
+The setup below explicitly references Alibaba Sans from the independent [AtomUI.Fonts repository](https://github.com/AtomUI/AtomUI.Fonts).
 
 ###### Program.cs Configure
 
@@ -187,6 +188,7 @@ using System;
 using AtomUI;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Desktop.Controls;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 using AtomUI.Theme;
 
@@ -203,12 +205,12 @@ internal class Program
         return AppBuilder.Configure<App>()
                          .UseAtomUIPlatformDetect()
                          .WithAtomUIDefaultOptions()
+                         .WithFontAlibabaSans()
                          .UseAtomUI(builder =>
                          {
                              builder.UseLanguages(
                                  LanguageTags.EnUS,
                                  [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);
-                             builder.UseAlibabaSansFont();
                              builder.UseDesktopControls();
                              builder.UseAntDesign(static ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
                          })

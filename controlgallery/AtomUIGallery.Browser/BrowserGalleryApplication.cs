@@ -5,6 +5,7 @@ using System.Globalization;
 using AtomUI;
 using AtomUI.Desktop.Controls;
 using AtomUI.Fonts.AlibabaPuHuiTi;
+using AtomUI.Fonts.AlibabaSans;
 using AtomUI.Localization;
 using AtomUI.Toolkits.GalleryBase;
 using AtomUIGallery.Localization;
@@ -25,10 +26,8 @@ public partial class BrowserGalleryApplication : Application
         builder.UseLanguages(
             GalleryLanguageDefaults.Resolve(CultureInfo.CurrentUICulture),
             [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW, LanguageTags.PtBR]);
-        builder.UseAlibabaSansFont();
-        builder.UseAlibabaPuHuiTiFont();
         builder.WithDefaultFontFamily(FontFamily.Parse(
-            $"fonts:AlibabaSans#Alibaba Sans, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
+            $"{AlibabaSansFontConstants.FontFamily}, {AlibabaPuHuiTiFontConstants.FontFamily}, $Default"));
         builder.UseDesktopControls();
         builder.UseDesktopExtras();
         builder.UseDesktopColorPicker();

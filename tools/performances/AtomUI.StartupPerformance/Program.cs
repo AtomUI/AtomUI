@@ -1,4 +1,5 @@
 using System.Runtime;
+using AtomUI.Fonts.AlibabaSans;
 using Avalonia;
 
 namespace AtomUI.StartupPerformance;
@@ -43,7 +44,7 @@ internal static class Program
         }
         if (options.Scenario != HarnessScenario.Plain)
         {
-            builder = builder.UseAtomUI(AtomUIHarnessApplication.Configure);
+            builder = builder.WithFontAlibabaSans().UseAtomUI(AtomUIHarnessApplication.Configure);
         }
         // Capturing the dispatcher before platform setup gives its timers a different
         // clock origin from the native dispatcher and changes the behavior being measured.

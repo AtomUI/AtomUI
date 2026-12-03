@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+using AtomUI.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -82,7 +82,7 @@ internal class TransformTrackingHelper : IDisposable
     {
         _queuedForUpdate = false;
         Matrix? matrix = null;
-        var root = _visual?.FindAncestorOfType<TopLevel>();
+        var root = _visual.GetOwningTopLevel();
         if (_visual != null && root != null)
         {
             matrix = _visual.TransformToVisual(root);

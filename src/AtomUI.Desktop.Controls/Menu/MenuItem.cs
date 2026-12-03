@@ -283,10 +283,6 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
 
     private bool _isSyncingSubMenuPopupState;
 
-    private bool _isUsingDetachedTitleBarPopupPlacement;
-
-    private IDisposable? _detachedTitleBarPopupPlacementTracker;
-
     #endregion
 
     #region 构造函数
@@ -323,15 +319,6 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         if (change.Property == IsSubMenuOpenProperty)
         {
             SyncSubMenuPopupOpenState();
-            if (change.GetNewValue<bool>())
-            {
-                ConfigureDetachedTitleBarPopupPlacement();
-            }
-            else
-            {
-                DetachedTitleBarPopupSupport.ClearPopupPlacementTracker(
-                    ref _detachedTitleBarPopupPlacementTracker);
-            }
         }
 
         base.OnPropertyChanged(change);
@@ -572,12 +559,11 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     /// Connects the entry to the popup of its template. The popup named <c>PART_Popup</c> replaces the
     /// previous one, which loses the handlers of its <c>Opened</c> and <c>Closed</c> events. The new popup
     /// gets these handlers and the pinned-open state, and is opened from a posted dispatcher callback while
-    /// <c>IsSubMenuOpen</c> is <see langword="true" />. The placement tracking for a detached title bar, the
-    /// pseudo-classes and the maximum height of the popup are updated as well.
+    /// <c>IsSubMenuOpen</c> is <see langword="true" />. The pseudo-classes and the maximum height of the popup are
+    /// updated as well.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ClearDetachedTitleBarPopupPlacement();
         if (_popup is not null)
         {
             _popup.Opened -= HandleSubMenuPopupOpened;
@@ -598,7 +584,6 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
                 DeferSubMenuPopupOpen(_popup);
             }
         }
-        ConfigureDetachedTitleBarPopupPlacement();
         UpdatePseudoClasses();
         ConfigureMaxPopupHeight();
     }
@@ -623,26 +608,6 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         {
             DeferSubMenuPopupOpen(_popup);
         }
-    }
-
-    /// <summary>
-    /// Updates the placement tracking for a detached title bar after the base member has attached the entry
-    /// to the logical tree.
-    /// </summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        ConfigureDetachedTitleBarPopupPlacement();
-    }
-
-    /// <summary>
-    /// Stops the placement tracking for a detached title bar before the base member detaches the entry from
-    /// the logical tree.
-    /// </summary>
-    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        ClearDetachedTitleBarPopupPlacement();
-        base.OnDetachedFromLogicalTree(e);
     }
 
     /// <summary>
@@ -899,31 +864,6 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
             ? ItemHeight * DisplayPageSize + PopupPadding.Top + PopupPadding.Bottom
             : double.PositiveInfinity;
         SetCurrentValue(MaxPopupHeightProperty, maxPopupHeight);
-    }
-
-    private void ConfigureDetachedTitleBarPopupPlacement()
-    {
-        DetachedTitleBarPopupSupport.ConfigurePopupPlacement(
-            this,
-            _popup,
-            ref _isUsingDetachedTitleBarPopupPlacement,
-            IsTopLevel);
-        _detachedTitleBarPopupPlacementTracker =
-            DetachedTitleBarPopupSupport.UpdatePopupPlacementTracker(
-                this,
-                _popup,
-                _detachedTitleBarPopupPlacementTracker,
-                () => IsSubMenuOpen,
-                IsTopLevel && IsSubMenuOpen);
-    }
-
-    private void ClearDetachedTitleBarPopupPlacement()
-    {
-        DetachedTitleBarPopupSupport.ClearPopupPlacementTracker(
-            ref _detachedTitleBarPopupPlacementTracker);
-        DetachedTitleBarPopupSupport.ClearPopupPlacement(
-            _popup,
-            ref _isUsingDetachedTitleBarPopupPlacement);
     }
 
     #endregion

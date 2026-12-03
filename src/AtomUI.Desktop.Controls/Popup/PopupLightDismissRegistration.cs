@@ -1,9 +1,11 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using AtomUI.Controls.Primitives;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvaloniaPopup = Avalonia.Controls.Primitives.Popup;
 
@@ -35,13 +37,15 @@ internal sealed class PopupLightDismissRegistration : IDisposable
 
     private readonly Control _layer;
     private readonly EventHandler<PointerPressedEventArgs> _pointerPressed;
+    private readonly IDisposable? _decorationPress;
     private IDisposable? _registration;
     private IInputElement? _passThrough;
 
-    private PopupLightDismissRegistration(AvaloniaPopup popup, Control nativeLayer, Control layer,
-                                          IDisposable? nativeRegistration)
+    private PopupLightDismissRegistration(AvaloniaPopup popup, Control target, Control nativeLayer, Control layer,
+                                          IDisposable? nativeRegistration, Action dismissFromDecorations)
     {
         _layer = layer;
+        _decorationPress = SubscribeDecorationPress(popup, target, dismissFromDecorations);
         _passThrough = popup.OverlayInputPassThroughElement;
         _pointerPressed = PointerPressedMethod.CreateDelegate<EventHandler<PointerPressedEventArgs>>(popup);
         if (ReferenceEquals(nativeLayer, layer))
@@ -62,7 +66,7 @@ internal sealed class PopupLightDismissRegistration : IDisposable
         layer.PointerPressed += _pointerPressed;
     }
 
-    public static PopupLightDismissRegistration? Acquire(AvaloniaPopup popup, Control target)
+    public static PopupLightDismissRegistration? Acquire(AvaloniaPopup popup, Control target, Action dismissFromDecorations)
     {
         if (GetLayerMethod.Invoke(null, [target]) is not Control nativeLayer)
         {
@@ -80,8 +84,36 @@ internal sealed class PopupLightDismissRegistration : IDisposable
         var subscriptions = (IEnumerable<IDisposable>)state[1]!;
         var nativeRegistration = subscriptions.SingleOrDefault(RegistrationType.IsInstanceOfType);
         var layer = ResolveTopLevelRoleLayer(nativeLayer, target);
-        return new PopupLightDismissRegistration(popup, nativeLayer, layer, nativeRegistration);
+        return new PopupLightDismissRegistration(popup, target, nativeLayer, layer, nativeRegistration, dismissFromDecorations);
     }
+
+    // Drawn window decorations (title bar, caption buttons, resize grips) sit outside the TopLevel-role layer
+    // manager, so the dismiss layer never sees their presses, and Avalonia only dismisses on the
+    // NonClientLeftButtonDown of native decorations. Treat such a press as a press outside the popup and keep the
+    // dismiss layer's pass-through rule. The handler belongs to this lease and is removed when the popup closes.
+    private static IDisposable? SubscribeDecorationPress(AvaloniaPopup popup, Control target, Action dismiss)
+    {
+        if (TopLevel.GetTopLevel(target) is not Avalonia.Controls.Window window ||
+            window.GetPresentationSource()?.RootVisual is not InputElement root ||
+            LayerLadder.FindTopLevelLayerManager(window) is not { } clientLayers)
+        {
+            return null;
+        }
+
+        return root.AddDisposableHandler(InputElement.PointerPressedEvent, (_, e) =>
+        {
+            if (popup.IsLightDismissEnabled &&
+                e.Source is Visual source &&
+                !IsSelfOrDescendant(clientLayers, source) &&
+                !(popup.OverlayInputPassThroughElement is Visual passThrough && IsSelfOrDescendant(passThrough, source)))
+            {
+                dismiss();
+            }
+        }, RoutingStrategies.Tunnel);
+    }
+
+    private static bool IsSelfOrDescendant(Visual ancestor, Visual visual) =>
+        ReferenceEquals(ancestor, visual) || ancestor.IsVisualAncestorOf(visual);
 
     // Light-dismiss is a TopLevel role in the layer ladder. Avalonia resolves the dismiss layer from the
     // nearest VisualLayerManager, which for a target inside a surface host (Drawer / Dialog / feedback /
@@ -125,6 +157,7 @@ internal sealed class PopupLightDismissRegistration : IDisposable
 
     public void Dispose()
     {
+        _decorationPress?.Dispose();
         _registration?.Dispose();
         _registration = null;
         _layer.PointerPressed -= _pointerPressed;

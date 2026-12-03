@@ -1,14 +1,12 @@
 using System.ComponentModel;
 using System.Reactive.Disposables;
 using AtomUI.Controls;
-using AtomUI.Controls.Primitives;
 using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -548,24 +546,12 @@ public class ContextMenu : AvaloniaContextMenu,
             return deactivation;
         }
 
+        // Presses on drawn window decorations are dismissed by the popup's light-dismiss lease. A pointer menu
+        // additionally closes when its owner moves or resizes, since its anchor is a point in the old geometry.
         window.PositionChanged += HandleOwnerGeometryChanged;
         window.Resized += HandleOwnerGeometryChanged;
-        IDisposable? chromePress = null;
-        if (window.GetPresentationSource()?.RootVisual is InputElement root &&
-            LayerLadder.FindTopLevelLayerManager(window) is { } clientLayers)
-        {
-            // Drawn decorations and resize grips can sit outside the client's light-dismiss layer.
-            chromePress = root.AddDisposableHandler(PointerPressedEvent, (_, e) =>
-            {
-                if (e.Source is Visual source && source != clientLayers && !clientLayers.IsVisualAncestorOf(source))
-                {
-                    DismissPointerMenu();
-                }
-            }, RoutingStrategies.Tunnel);
-        }
         return Disposable.Create(() =>
         {
-            chromePress?.Dispose();
             window.PositionChanged -= HandleOwnerGeometryChanged;
             window.Resized -= HandleOwnerGeometryChanged;
             deactivation?.Dispose();

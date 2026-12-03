@@ -109,6 +109,10 @@ center 修正和 flip。native 路径的主轴偏移为 `MarginToAnchor - 残余
 对齐）继续由 `CalculateShadowOffset` 按完整阴影厚度对齐内容边缘。由此内容相对 anchor 的位置与阴影厚度无关，与 overlay 路径一致。center 使用 owning `TopLevel.ClientSize`；pointer 使用 owning TopLevel 的 client 坐标。surface 不进入
 任何 placement 输入，因此不能改变位置或尺寸。
 
+pointer 的 `HorizontalOffset`、`VerticalOffset` 与 `MarginToAnchor` 表示内容与指针之间的间距。Avalonia 翻转时不改 offset，
+所以间距方向和阴影补偿都按翻转后内容的生长方向确定：向右、向下生长时间距为正，native 路径减去左侧、上侧阴影；
+向左、向上生长时间距取反，native 路径加上右侧、下侧阴影。内容角点因此停在指针外一个间距处，不覆盖指针，也与阴影厚度无关。
+
 翻转预测使用定位请求中的有效尺寸：从 host 的 `PopupSize` 扣除 `Deflate` 后计算边界约束，
 native 路径再按 desktop scaling 转换到屏幕坐标。CSD overlay 的可见区域约束和最终 anchor 回写使用同一有效矩形，
 host 定位完成后再恢复 margin 占用，避免非对称 Margin 导致预测翻转与实际内容位置不一致。
@@ -192,6 +196,22 @@ focus 与 host teardown 继续使用 Avalonia Popup 协议。产品 owner 只提
 它不改写共享遮罩的 `IsVisible`、不关闭并重开 host、不按穿透目标猜测其他 Popup 的 registration。
 框架私有会话与 registration 布局由固定类型/成员引用描述；依赖升级后须重新执行多 Popup、实际命中、关闭事件、
 宿主复用与 NativeAOT 验证。普通 Debug 测试不能代替 trimming 和 NativeAOT 发布证据。
+
+绘制的窗口装饰（标题栏、标题栏按钮、缩放边）位于 TopLevel 角色层管理器之外，遮罩收不到这些按下。Avalonia 只在
+原生装饰的 `NonClientLeftButtonDown` 上轻量关闭。同一 lease 因此在所属 `Window` 的呈现根上以 Tunnel 订阅
+`PointerPressed`：Popup 启用轻量关闭、按下源不在 TopLevel 角色层管理器内、也不在 `OverlayInputPassThroughElement`
+自身或其后代上时，按点到弹层之外处理。这条规则覆盖所有启用轻量关闭的 Popup。装饰上的按下通常随即进入系统移动或缩放，
+所以这条路径不播放退出动效，立即释放遮罩。订阅随 lease 释放。
+
+Avalonia 12 把绘制的窗口装饰放在呈现根 `TopLevelHost` 中，与 Window 并列。标题栏及其中的内容向上找不到 `TopLevel`，
+Avalonia Popup 打开时按 `TopLevel.GetTopLevel(PlacementTarget)` 解析宿主，因此只记下打开请求，不创建 host。
+Popup 在 `IsOpen` 变为 true 时检查定位锚点：锚点找不到 `TopLevel`、但其呈现根直接承载一个 TopLevel 时，
+`DetachedTitleBarPopupSupport.AnchorRedirect` 在本次会话内把 `PlacementTarget` 指向该 TopLevel，并把锚点在其中的
+边界写入 `PlacementRect`。Avalonia 的 `IsOpen` 类处理器在 Popup 的 `OnPropertyChanged` 之后运行，所以改向在解析宿主前生效。
+会话关闭或打开失败时恢复两个属性的原值。改向期间，定位变换跟踪、箭头居中、动效锚点和常驻打开校验仍使用真实锚点，
+宿主归属统一由 `GetOwningTopLevel` 解析。锚点移动时更新 `PlacementRect`，锚点离开可视树时关闭弹层。
+这条规则覆盖从标题栏打开的 Flyout、菜单与其他 Popup。菜单项不再单独改写 `PlacementTarget`。
+菜单的点击转发、单选分组和外点关闭仍由 Menu 处理。
 
 `Pointer` 定位在首次计算时记录所属 `TopLevel` 的客户区逻辑坐标，后续布局沿用该锚点。
 定位模式改变或 Popup 关闭时清除锚点，下一次打开重新取点。
@@ -323,6 +343,9 @@ StyledProperty 和 ControlTheme 均为静态/AOT 可发现契约。源码库存�
 - 内容形状判定必须与实际绘制一致：不得给 `PopupRoot`、`PopupSurface` 或 `ShadowsAwareContainer` 设置非空背景，
   否则阴影区域会重新拦截输入。
 - native placement 的主轴偏移必须扣除朝向 anchor 一侧的残余阴影；改变阴影 Token 不得改变内容相对 anchor 的位置。
+- pointer placement 的间距与阴影补偿必须跟随翻转后的生长方向；翻转后内容不得覆盖指针。
+- 绘制窗口装饰上的按下必须与遮罩外的按下同样轻量关闭，并遵守 `OverlayInputPassThroughElement` 的穿透规则。
+- 锚点位于绘制窗口装饰中时，Popup 必须能打开并定位在锚点上；宿主改向只在打开会话内有效，关闭后恢复 `PlacementTarget` 与 `PlacementRect`。
 
 ### 弹层动效接入约束
 

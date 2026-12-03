@@ -537,8 +537,10 @@ Avalonia 自带的 `UsePlatformDetect()` 在 Linux 仍只选择 X11，不能代�
    `NeedsManagedDecorations` 更新 `IsCsdEnabled`，不能继续用 X11 options 推断。
 4. `BeginMoveDrag` / `BeginResizeDrag` 保留。输入事件 platform cookie 会把正确 serial 传给
    Wayland 后端，调用方无需自行处理协议 serial。
-5. 标题栏中的 Popup 补偿仍保留。绘制装饰内容位于 `TopLevelHost` 的独立视觉根，普通
-   `TopLevel.GetTopLevel()` 和 light-dismiss root 仍不能覆盖所有标题栏 Popup 场景。
+5. 标题栏中的 Popup 补偿仍保留。绘制装饰内容位于 `TopLevelHost` 中，与 Window 并列，普通
+   `TopLevel.GetTopLevel()` 找不到所属窗口。共享 Popup 在打开会话内把宿主改向所属 TopLevel，并按锚点定位，
+   见 [Popup 实现原理](../../controls/desktop/other/popup/implementation.md#8-输入与宿主边界)。宿主归属统一用
+   `GetOwningTopLevel` 解析。菜单的点击转发、单选分组与外点关闭仍由 Menu 处理。
 6. Avalonia 的 `OverlayPopupHost.Screens` 使用 `PopupOverlayLayer.AvailableSize` 作为定位边界；AtomUI 的
    `VisualLayerManager` 覆盖整个 CSD surface，所以该尺寸包含透明阴影缓冲区。不能给 overlay layer 设置全局
    Margin 或修改 popup offset，否则 Drawer、Adorner 和已有的 CSD frame 补偿会被重复 inset；应保留完整

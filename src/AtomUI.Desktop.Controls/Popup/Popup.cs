@@ -382,6 +382,9 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private Point? _pointerPlacementAnchor;
 
+    // Active while an open session is placed against an anchor inside drawn window decorations.
+    private DetachedTitleBarPopupSupport.AnchorRedirect? _decorationAnchor;
+
     private PopupLightDismissRegistration? _lightDismissRegistration;
 
     private ShadowsAwareContainer? _motionFrame;
@@ -480,6 +483,19 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             }
         }
 
+        if (change.Property == IsOpenProperty)
+        {
+            // Avalonia opens from its IsOpen class handler, which runs after this override, so the redirect is
+            // in place before the host is resolved.
+            if (change.GetNewValue<bool>())
+            {
+                RedirectDecorationAnchor();
+            }
+            else if (!_hasRaisedOpened)
+            {
+                ReleaseDecorationAnchor();
+            }
+        }
         if (change.Property == IsOpenProperty && change.GetNewValue<bool>() && _closeRequested)
         {
             CancelCloseAnimation();
@@ -863,7 +879,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                         if (IsPointAtCenter)
                         {
                             var delta = PopupUtils.CalculatePointAtCenterDelta(
-                                target, arrowDecoratedBox, requestedPlacement, anchor, gravity);
+                                _decorationAnchor?.Anchor ?? target, arrowDecoratedBox, requestedPlacement, anchor, gravity);
                             hOffset += mirrorHorizontally ? -delta.X : delta.X;
                             vOffset += delta.Y;
                         }
@@ -920,7 +936,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             // BorderRadius Tokens.
             radius = (shape?.CornerRadius ?? _motionFrame?.CornerRadius ?? default).TopLeft;
             if (PopupUtils.IsCanonicalAnchorPlacementMode(placement) &&
-                ResolvePlacementTarget() is { } anchor && anchor.IsAttachedToVisualTree() && surface.IsAttachedToVisualTree())
+                ResolvePlacementAnchor() is { } anchor && anchor.IsAttachedToVisualTree() && surface.IsAttachedToVisualTree())
             {
                 // Cross-root geometry is a value snapshot, never a retained anchor.
                 var topLeft = surface.PointToClient(anchor.PointToScreen(default));
@@ -1026,12 +1042,12 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         _hasRaisedOpened = true;
         _isPinnedOpenSuspended = false;
         _isLogicallyAttachedAtOpen = ((ILogical)this).IsAttachedToLogicalTree;
-        _openTopLevel = ResolvePlacementTarget() is { } target
-            ? TopLevel.GetTopLevel(target)
-            : null;
+        _openTopLevel = ResolvePlacementAnchor().GetOwningTopLevel();
         _lightDismissRegistration?.Dispose();
+        // A press on window decorations usually starts a system move or resize. Close without the exit motion so
+        // the dismiss layer is released before that loop takes the pointer.
         _lightDismissRegistration = ResolvePlacementTarget() is { } placementTarget
-            ? PopupLightDismissRegistration.Acquire(this, placementTarget)
+            ? PopupLightDismissRegistration.Acquire(this, placementTarget, CloseWithoutMotion)
             : null;
         _lightDismissRegistration?.Update(this);
         _closeRequested = false;
@@ -1181,6 +1197,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
         _pointerPlacementAnchor = null;
+        ReleaseDecorationAnchor();
         DetachShadowHitTest();
         StopTrackingPlacementDirectionHost();
         _hasRaisedOpened = false;
@@ -1517,16 +1534,44 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             return false;
         }
 
-        var target = ResolvePlacementTarget();
+        var target = ResolvePlacementAnchor();
         return target is not null &&
                target.IsAttachedToVisualTree() &&
-               ReferenceEquals(TopLevel.GetTopLevel(target), _openTopLevel) &&
+               ReferenceEquals(target.GetOwningTopLevel(), _openTopLevel) &&
                target.TransformToVisual(_openTopLevel) is not null;
     }
 
+    // The target Avalonia resolves the host from. During a decoration redirect this is the owning TopLevel.
     private Control? ResolvePlacementTarget()
     {
         return PlacementTarget ?? this.FindLogicalAncestorOfType<Control>();
+    }
+
+    // The control the popup is actually placed against, also while a decoration redirect is active.
+    private Control? ResolvePlacementAnchor()
+    {
+        return _decorationAnchor?.Anchor ?? ResolvePlacementTarget();
+    }
+
+    private void RedirectDecorationAnchor()
+    {
+        if (_decorationAnchor is not null ||
+            DetachedTitleBarPopupSupport.AnchorRedirect.TryCreate(this, ResolvePlacementTarget()) is not { } redirect)
+        {
+            return;
+        }
+
+        // Publish the anchor before PlacementTarget changes, so the placement and pinned-open trackers keep
+        // following the anchor instead of switching to the TopLevel.
+        _decorationAnchor = redirect;
+        redirect.Apply();
+    }
+
+    private void ReleaseDecorationAnchor()
+    {
+        var redirect = _decorationAnchor;
+        _decorationAnchor = null;
+        redirect?.Dispose();
     }
 
     private void AttachShadowHitTest()
@@ -1621,7 +1666,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private void UpdatePinnedOpenTargetSubscription()
     {
-        var target = IsPopupPinnedOpen ? ResolvePlacementTarget() : null;
+        var target = IsPopupPinnedOpen ? ResolvePlacementAnchor() : null;
         if (ReferenceEquals(_pinnedOpenTrackingTarget, target))
         {
             return;
@@ -1744,10 +1789,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private bool HasValidPinnedOpenTarget()
     {
-        var target = ResolvePlacementTarget();
+        var target = ResolvePlacementAnchor();
         if (target is not { IsEffectivelyVisible: true, IsEffectivelyEnabled: true } ||
             !target.IsAttachedToVisualTree() ||
-            TopLevel.GetTopLevel(target) is not { } topLevel)
+            target.GetOwningTopLevel() is not { } topLevel)
         {
             return false;
         }
@@ -1863,7 +1908,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     private void UpdatePlacementTransformTracker()
     {
         var target = ShouldTrackPlacementTransform()
-            ? PlacementTarget ?? this.FindLogicalAncestorOfType<Control>()
+            ? ResolvePlacementAnchor()
             : null;
         if (ReferenceEquals(_placementTransformTrackingTarget, target))
         {
@@ -1918,6 +1963,8 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                 return;
             }
 
+            // A redirected session is placed by PlacementRect; moving it repositions the open popup.
+            _decorationAnchor?.Update();
             this.HandlePositionChange();
         }
     }
@@ -1925,7 +1972,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     private static bool IsPlacementTargetVisibleInTopLevel(Visual target, Matrix? matrix)
     {
         if (matrix is null ||
-            TopLevel.GetTopLevel(target) is not { } topLevel)
+            target.GetOwningTopLevel() is not { } topLevel)
         {
             return false;
         }

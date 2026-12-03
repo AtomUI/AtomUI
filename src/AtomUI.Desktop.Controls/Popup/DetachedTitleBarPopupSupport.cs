@@ -1,3 +1,4 @@
+using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -9,61 +10,6 @@ namespace AtomUI.Desktop.Controls;
 
 internal static class DetachedTitleBarPopupSupport
 {
-    internal static void ConfigurePopupPlacement(Control anchor, Popup? popup, ref bool isConfigured, bool isEnabled = true)
-    {
-        if (!isEnabled || !TryConfigurePopupPlacement(anchor, popup))
-        {
-            ClearPopupPlacement(popup, ref isConfigured);
-            return;
-        }
-
-        isConfigured = true;
-    }
-
-    internal static void ClearPopupPlacement(Popup? popup, ref bool isConfigured)
-    {
-        if (popup is null || !isConfigured)
-        {
-            return;
-        }
-
-        popup.PlacementTarget = null;
-        popup.PlacementRect   = null;
-        isConfigured          = false;
-    }
-
-    internal static IDisposable? UpdatePopupPlacementTracker(
-        Control anchor,
-        Popup? popup,
-        IDisposable? current,
-        Func<bool> isOpen,
-        bool isEnabled = true)
-    {
-        if (!isEnabled ||
-            popup is null ||
-            !TryResolveHostWindow(anchor, out _))
-        {
-            current?.Dispose();
-            return null;
-        }
-
-        if (current is PopupPlacementRegistration registration &&
-            registration.Matches(anchor, popup))
-        {
-            registration.Update();
-            return current;
-        }
-
-        current?.Dispose();
-        return new PopupPlacementRegistration(anchor, popup, isOpen);
-    }
-
-    internal static void ClearPopupPlacementTracker(ref IDisposable? current)
-    {
-        current?.Dispose();
-        current = null;
-    }
-
     internal static IDisposable? UpdateDismissRoot(
         Control owner,
         IDisposable? current,
@@ -107,36 +53,6 @@ internal static class DetachedTitleBarPopupSupport
         current = null;
     }
 
-    private static bool TryConfigurePopupPlacement(Control anchor, Popup? popup)
-    {
-        if (popup is null)
-        {
-            return false;
-        }
-
-        if (!TryResolveHostWindow(anchor, out var hostWindow))
-        {
-            return false;
-        }
-
-        if (!TryCreatePlacementRect(anchor, hostWindow, out var placementRect))
-        {
-            return false;
-        }
-
-        if (!ReferenceEquals(popup.PlacementTarget, hostWindow))
-        {
-            popup.PlacementTarget = hostWindow;
-        }
-
-        if (popup.PlacementRect != placementRect)
-        {
-            popup.PlacementRect = placementRect;
-        }
-
-        return true;
-    }
-
     internal static bool TryResolveHostWindow(Control control, out Window hostWindow)
     {
         hostWindow = null!;
@@ -157,14 +73,14 @@ internal static class DetachedTitleBarPopupSupport
         return true;
     }
 
-    private static bool TryCreatePlacementRect(Control anchor, Window hostWindow, out Rect placementRect)
+    private static bool TryCreatePlacementRect(Control anchor, TopLevel host, out Rect placementRect)
     {
-        var position = anchor.TranslatePoint(default, hostWindow);
+        var position = anchor.TranslatePoint(default, host);
         if (position is null)
         {
             try
             {
-                position = hostWindow.PointToClient(anchor.PointToScreen(default));
+                position = host.PointToClient(anchor.PointToScreen(default));
             }
             catch (ArgumentException)
             {
@@ -177,36 +93,78 @@ internal static class DetachedTitleBarPopupSupport
         return true;
     }
 
-    private sealed class PopupPlacementRegistration : IDisposable
+    /// <summary>
+    /// Stands the owning TopLevel in for a placement anchor inside drawn window decorations for one open session.
+    /// Avalonia resolves the popup host from <c>PlacementTarget</c> with <c>TopLevel.GetTopLevel</c>, which
+    /// finds nothing for the title bar, so the popup would stay requested and never show. The redirect sets
+    /// <c>PlacementTarget</c> to the TopLevel and carries the anchor bounds in <c>PlacementRect</c>; disposing it
+    /// restores both values.
+    /// </summary>
+    internal sealed class AnchorRedirect : IDisposable
     {
-        private readonly Control _anchor;
         private readonly Popup _popup;
-        private readonly Func<bool> _isOpen;
-        private readonly IDisposable _boundsSubscription;
+        private readonly bool _hadTarget;
+        private readonly Control? _target;
+        private readonly bool _hadRect;
+        private readonly Rect? _rect;
         private bool _isDisposed;
 
-        public PopupPlacementRegistration(Control anchor, Popup popup, Func<bool> isOpen)
+        private AnchorRedirect(Popup popup, Control anchor, TopLevel host)
         {
-            _anchor             = anchor;
-            _popup              = popup;
-            _isOpen             = isOpen;
-            _boundsSubscription = _anchor.GetObservable(Visual.BoundsProperty)
-                                         .Subscribe(_ => Update());
-            _anchor.LayoutUpdated += HandleAnchorLayoutUpdated;
+            _popup     = popup;
+            Anchor     = anchor;
+            Host       = host;
+            _hadTarget = popup.IsSet(Popup.PlacementTargetProperty);
+            _target    = popup.PlacementTarget;
+            _hadRect   = popup.IsSet(Popup.PlacementRectProperty);
+            _rect      = popup.PlacementRect;
+        }
+
+        /// <summary>
+        /// The control the popup is placed against.
+        /// </summary>
+        public Control Anchor { get; }
+
+        /// <summary>
+        /// The TopLevel that hosts the decorations around the anchor.
+        /// </summary>
+        public TopLevel Host { get; }
+
+        /// <summary>
+        /// Returns a redirect for an anchor that sits in drawn window decorations, or <see langword="null" /> when
+        /// the anchor resolves its TopLevel itself or belongs to none.
+        /// </summary>
+        public static AnchorRedirect? TryCreate(Popup popup, Control? anchor)
+        {
+            if (anchor is null ||
+                TopLevel.GetTopLevel(anchor) is not null ||
+                anchor.GetOwningTopLevel() is not { } host)
+            {
+                return null;
+            }
+
+            return new AnchorRedirect(popup, anchor, host);
+        }
+
+        /// <summary>
+        /// Points the popup at the TopLevel and the anchor bounds within it.
+        /// </summary>
+        public void Apply()
+        {
+            _popup.SetCurrentValue(Popup.PlacementTargetProperty, Host);
             Update();
         }
 
-        public bool Matches(Control anchor, Popup popup)
-        {
-            return ReferenceEquals(_anchor, anchor) &&
-                   ReferenceEquals(_popup, popup);
-        }
-
+        /// <summary>
+        /// Moves the placement rectangle to the current anchor bounds, which repositions an open popup.
+        /// </summary>
         public void Update()
         {
-            if (!_isDisposed && _isOpen())
+            if (!_isDisposed &&
+                TryCreatePlacementRect(Anchor, Host, out var rect) &&
+                _popup.PlacementRect != rect)
             {
-                TryConfigurePopupPlacement(_anchor, _popup);
+                _popup.SetCurrentValue(Popup.PlacementRectProperty, rect);
             }
         }
 
@@ -217,14 +175,21 @@ internal static class DetachedTitleBarPopupSupport
                 return;
             }
 
-            _anchor.LayoutUpdated -= HandleAnchorLayoutUpdated;
-            _boundsSubscription.Dispose();
             _isDisposed = true;
+            Restore(Popup.PlacementTargetProperty, _hadTarget, _target);
+            Restore(Popup.PlacementRectProperty, _hadRect, _rect);
         }
 
-        private void HandleAnchorLayoutUpdated(object? sender, EventArgs e)
+        private void Restore<T>(StyledProperty<T> property, bool hadValue, T value)
         {
-            Update();
+            if (hadValue)
+            {
+                _popup.SetCurrentValue(property, value);
+            }
+            else
+            {
+                _popup.ClearValue(property);
+            }
         }
     }
 

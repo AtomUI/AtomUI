@@ -563,12 +563,19 @@ internal static class PopupUtils
             : CalculatePopupRootFlipInfo(placement);
         if (requestedPlacement == PlacementMode.Pointer)
         {
-            hOffset += marginToAnchor;
-            vOffset += marginToAnchor;
+            // The offsets and the margin are a gap away from the pointer. The positioner keeps the offset when it
+            // flips, so the side the content grows to after flipping decides the gap direction and which shadow
+            // edge faces the pointer.
+            var growsLeft = gravity.HasAllFlags(PopupGravity.Left) != flipX;
+            var growsUp   = gravity.HasAllFlags(PopupGravity.Top) != flipY;
+            hOffset = (hOffset + marginToAnchor) * (growsLeft ? -1 : 1);
+            vOffset = (vOffset + marginToAnchor) * (growsUp ? -1 : 1);
             if (!isUseOverlayHost)
             {
-                hOffset += shadowThickness.Left;
-                vOffset += shadowThickness.Top;
+                // A popup window carries its shadow inside its bounds: pull the window back by the shadow edge
+                // that faces the pointer so the content, not the shadow, starts at the pointer.
+                hOffset += growsLeft ? shadowThickness.Right : -shadowThickness.Left;
+                vOffset += growsUp ? shadowThickness.Bottom : -shadowThickness.Top;
             }
         }
         else if (requestedPlacement != PlacementMode.Center)

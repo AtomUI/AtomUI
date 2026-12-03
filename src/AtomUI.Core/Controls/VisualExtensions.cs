@@ -176,6 +176,21 @@ public static class VisualExtensions
         return visual.GetPresentationSource()?.RootVisual;
     }
 
+    // Avalonia 12 hosts drawn window decorations in the presentation root next to the TopLevel, not inside it, so
+    // TopLevel.GetTopLevel() finds no TopLevel for a title bar and its content. Such a visual belongs to the
+    // TopLevel that the root hosts as its direct child.
+    internal static TopLevel? GetOwningTopLevel(this Visual? visual)
+    {
+        if (TopLevel.GetTopLevel(visual) is { } topLevel)
+        {
+            return topLevel;
+        }
+
+        return visual?.GetPresentationSource()?.RootVisual is { } root
+            ? root.FindChildOfType<TopLevel>()
+            : null;
+    }
+
     internal static bool TryGetInputPosition(this Visual visual, RawPointerEventArgs args, out Point position)
     {
         // Process observers run after routed input, which may have detached the target or closed its source.

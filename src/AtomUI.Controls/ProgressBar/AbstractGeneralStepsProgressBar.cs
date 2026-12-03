@@ -18,6 +18,11 @@ namespace AtomUI.Controls.Commons;
 /// </remarks>
 public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
 {
+    private const double DefaultIndeterminateSegmentRatio = 0.20d;
+
+    /// <inheritdoc />
+    private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1800);
+
     /// <summary>
     /// Length of one step, in DIPs, when <see cref="ChunkWidth" /> is <see cref="double.NaN" /> and the effective
     /// size type is <see cref="SizeType.Large" />.
@@ -297,7 +302,7 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     }
 
     /// <summary>
-    /// Paints the steps that the value fills, counted from the start, on the row stored by
+    /// Paints the steps selected by the current progress value or indeterminate phase on the row stored by
     /// <see cref="RenderGroove" />. Each step takes its brush from <see cref="StepsStrokeBrush" /> or falls back to
     /// <see cref="AbstractProgressBar.StrokeBrush" />.
     /// </summary>
@@ -306,34 +311,49 @@ public abstract class AbstractGeneralStepsProgressBar : AbstractLineProgress
     /// </remarks>
     protected override void RenderIndicatorBar(DrawingContext context)
     {
-        var filledSteps = (int)Math.Round(Steps * Percentage / 100);
-
-        if (Orientation == Orientation.Horizontal)
+        var (start, count) = GetDisplayedStepRange();
+        if (IsDrawingIndeterminate && Steps == 1)
         {
-            var chunkWidth  = GetChunkWidth();
-            var chunkHeight = GetChunkHeight();
-            var offsetX     = _grooveRect.X;
-            var offsetY     = _grooveRect.Y;
-            for (var i = 0; i < filledSteps; ++i)
+            using (context.PushOpacity(GetIndeterminatePulseOpacity()))
             {
-                var chunkRect = new Rect(offsetX, offsetY, chunkWidth, chunkHeight);
-                context.FillRectangle(GetChunkBrush(i), chunkRect);
-                offsetX += chunkWidth + ChunkSpace;
+                RenderStepRange(context, start, count);
             }
         }
         else
         {
-            var chunkWidth  = GetChunkHeight();
-            var chunkHeight = GetChunkWidth();
-            var offsetX     = _grooveRect.X;
-            var offsetY     = _grooveRect.Y;
-            for (var i = 0; i < filledSteps; ++i)
-            {
-                var chunkRect = new Rect(offsetX, offsetY, chunkWidth, chunkHeight);
-                context.FillRectangle(GetChunkBrush(i), chunkRect);
-                offsetY += chunkHeight + ChunkSpace;
-            }
+            RenderStepRange(context, start, count);
         }
+    }
+
+    private void RenderStepRange(DrawingContext context, int start, int count)
+    {
+        var horizontal = Orientation == Orientation.Horizontal;
+        var chunkWidth = GetChunkWidth();
+        var chunkHeight = GetChunkHeight();
+        var stride = chunkWidth + ChunkSpace;
+        var end = start + count;
+        for (var index = start; index < end; index++)
+        {
+            var offset = index * stride;
+            var rect = horizontal
+                ? new Rect(_grooveRect.X + offset, _grooveRect.Y, chunkWidth, chunkHeight)
+                : new Rect(_grooveRect.X, _grooveRect.Y + offset, chunkHeight, chunkWidth);
+            context.FillRectangle(GetChunkBrush(index), rect);
+        }
+    }
+
+    internal (int Start, int Count) GetDisplayedStepRange()
+    {
+        return IsDrawingIndeterminate
+            ? GetIndeterminateStepRange(Steps, DefaultIndeterminateSegmentRatio)
+            : (0, (int)Math.Round(Steps * Percentage / 100));
+    }
+
+    /// <inheritdoc />
+    private protected override void RefreshIndeterminateVisual()
+    {
+        base.RefreshIndeterminateVisual();
+        _progressBody?.RefreshIndeterminateTracks();
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using AtomUI.Media;
 using AtomUI.Theme.Resources;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -221,6 +222,75 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// </remarks>
     private protected virtual (object Text, object Icon)? ExtraInfoSizeTokenResourceKeys => null;
 
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateDashArray" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, AvaloniaList<double>?> IndeterminateDashArrayProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, AvaloniaList<double>?>(nameof(IndeterminateDashArray),
+            owner => owner.IndeterminateDashArray);
+
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateDashOffset" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateDashOffsetProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateDashOffset),
+            owner => owner.IndeterminateDashOffset);
+
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateArcOpacity" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateArcOpacityProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateArcOpacity),
+            owner => owner.IndeterminateArcOpacity);
+
+    private AvaloniaList<double>? _indeterminateDashArray;
+    private double _indeterminateDashOffset;
+    private double _indeterminateArcOpacity = 1d;
+
+    /// <summary>
+    /// Gets the segment and gap lengths in stroke-width units for the continuous indicator, or
+    /// <see langword="null" /> when the track draws discrete steps.
+    /// </summary>
+    internal AvaloniaList<double>? IndeterminateDashArray => _indeterminateDashArray;
+
+    /// <summary>
+    /// Gets the position of the continuous indicator along the centerline in stroke-width units.
+    /// </summary>
+    internal double IndeterminateDashOffset => _indeterminateDashOffset;
+
+    /// <summary>
+    /// Gets the pulse opacity for a single-step indeterminate arc.
+    /// </summary>
+    internal double IndeterminateArcOpacity => _indeterminateArcOpacity;
+
+    /// <inheritdoc />
+    private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1600);
+
+    /// <summary>
+    /// Gets the start angle of the indeterminate track, in degrees.
+    /// </summary>
+    private protected virtual double IndeterminateArcStart => -90d;
+
+    /// <summary>
+    /// Gets the sweep angle of the available indeterminate track, in degrees.
+    /// </summary>
+    private protected virtual double IndeterminateArcSpan => 360d;
+
+    /// <summary>
+    /// Gets whether the indeterminate indicator travels across the track's join.
+    /// </summary>
+    private protected virtual bool WrapsIndeterminateTrack => true;
+
+    /// <summary>
+    /// Gets the default fraction of the available arc occupied by a moving indicator.
+    /// </summary>
+    private protected virtual double DefaultIndeterminateArcRatio => 0.28d;
+
+    private (Rect Rect, double Start, double Span)? _indeterminateCenterlineKey;
+    private Geometry? _indeterminateCenterline;
+    private (RailGeometryKey Rail, int Start, int Count)? _indeterminateStepsKey;
+    private Geometry? _indeterminateSteps;
+
     private ProgressPath? _progressRail;
     private ProgressPath? _progressTrack;
     private ProgressPath? _progressSuccess;
@@ -280,6 +350,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     {
         AffectsMeasure<AbstractCircleProgress>(StepCountProperty,
             StepGapProperty);
+        // Switching the info layer leaves the circle size unchanged, so its centered placement needs its own arrange invalidation.
+        AffectsArrange<AbstractCircleProgress>(IsProgressInfoPresentedProperty);
         AffectsRender<AbstractCircleProgress>(IndicatorAngleProperty);
     }
 
@@ -484,7 +556,11 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             }
         }
 
-        if (change.Property == IndicatorAngleProperty)
+        if (change.Property == IsDrawingIndeterminateProperty)
+        {
+            RefreshTemplateProgressVisuals();
+        }
+        else if (change.Property == IndicatorAngleProperty && !IsDrawingIndeterminate)
         {
             // An angle change alone, for example during a theme transition, rebuilds only the filled arc
             RefreshTemplateTrackVisual();
@@ -883,6 +959,10 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         _successGeometry      = null;
         _stepTrackGeometryKey = null;
         _stepTrackGeometry    = null;
+        _indeterminateCenterlineKey = null;
+        _indeterminateCenterline = null;
+        _indeterminateStepsKey = null;
+        _indeterminateSteps = null;
     }
 
     private protected bool IsStepMode => StepCount > 0 && StepGap > 0;
@@ -954,6 +1034,175 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         return _stepTrackGeometry;
     }
 
+    /// <inheritdoc />
+    private protected override void RefreshIndeterminateVisual()
+    {
+        base.RefreshIndeterminateVisual();
+        if (IsDrawingIndeterminate)
+        {
+            RefreshTemplateTrackVisual();
+        }
+    }
+
+    /// <summary>
+    /// Draws the active indeterminate arc when the template does not supply its drawing parts.
+    /// </summary>
+    /// <param name="context">
+    /// The drawing context receiving the arc.
+    /// </param>
+    /// <param name="pen">
+    /// The stroke used for the indicator.
+    /// </param>
+    /// <param name="grooveRect">
+    /// The bounds of the arc's centerline.
+    /// </param>
+    private protected void DrawIndeterminateArc(DrawingContext context, IPen? pen, Rect grooveRect)
+    {
+        if (IsStepMode)
+        {
+            var geometry = GetIndeterminateStepGeometry(grooveRect);
+            if (StepCount == 1)
+            {
+                using (context.PushOpacity(GetIndeterminatePulseOpacity()))
+                {
+                    context.DrawGeometry(null, pen, geometry);
+                }
+            }
+            else
+            {
+                context.DrawGeometry(null, pen, geometry);
+            }
+            return;
+        }
+
+        if (GetIndeterminateArcGeometry(grooveRect) is { } arc)
+        {
+            context.DrawGeometry(null, pen, arc);
+        }
+    }
+
+    private Geometry? GetIndeterminateArcGeometry(Rect grooveRect)
+    {
+        var ratio = ResolveIndeterminateSegmentRatio(DefaultIndeterminateArcRatio);
+        var position = GetIndeterminatePosition(WrapsIndeterminateTrack);
+        var start = WrapsIndeterminateTrack ? position : (1d + ratio) * position - ratio;
+        var end = start + ratio;
+        if (!WrapsIndeterminateTrack)
+        {
+            start = Math.Clamp(start, 0d, 1d);
+            end = Math.Clamp(end, 0d, 1d);
+        }
+        return end > start && grooveRect.Width > 0d
+            ? CommonShapeBuilder.BuildArc(grooveRect, IndeterminateArcStart + IndeterminateArcSpan * start,
+                IndeterminateArcSpan * (end - start))
+            : null;
+    }
+
+    private Geometry GetIndeterminateStepGeometry(Rect grooveRect)
+    {
+        var (start, count) = GetIndeterminateStepRange(StepCount, DefaultIndeterminateArcRatio, WrapsIndeterminateTrack);
+        var key = (CreateRailGeometryKey(grooveRect), start, count);
+        if (_indeterminateSteps is not null && _indeterminateStepsKey == key)
+        {
+            return _indeterminateSteps;
+        }
+
+        var geometry = new GeometryGroup();
+        var stride = IndeterminateArcSpan / StepCount;
+        var sweep = stride - StepGap;
+        if (sweep > 0d)
+        {
+            for (var offset = 0; offset < count; offset++)
+            {
+                var index = ((long)start + offset) % StepCount;
+                geometry.Children.Add(CommonShapeBuilder.BuildArc(grooveRect, IndeterminateArcStart + index * stride, sweep));
+            }
+        }
+        _indeterminateStepsKey = key;
+        _indeterminateSteps = geometry;
+        return geometry;
+    }
+
+    private void UpdateIndeterminateTemplateTrack(ProgressPath track, Rect grooveRect)
+    {
+        if (IsStepMode)
+        {
+            SetAndRaise(IndeterminateDashArrayProperty, ref _indeterminateDashArray, null);
+            SetAndRaise(IndeterminateDashOffsetProperty, ref _indeterminateDashOffset, 0d);
+            SetAndRaise(IndeterminateArcOpacityProperty, ref _indeterminateArcOpacity,
+                StepCount == 1 ? GetIndeterminatePulseOpacity() : 1d);
+            var stepGeometry = GetIndeterminateStepGeometry(grooveRect);
+            if (!ReferenceEquals(track.Data, stepGeometry))
+            {
+                track.Data = stepGeometry;
+            }
+            return;
+        }
+
+        SetAndRaise(IndeterminateArcOpacityProperty, ref _indeterminateArcOpacity, 1d);
+        var strokeThickness = track.StrokeThickness;
+        if (!(strokeThickness > 0d) || !(grooveRect.Width > 0d))
+        {
+            track.Data = null;
+            return;
+        }
+
+        // A stable path with a moving dash window lets Shape invalidate rendering without measuring the arc on every tick.
+        var ratio = ResolveIndeterminateSegmentRatio(DefaultIndeterminateArcRatio);
+        var length = Math.PI * grooveRect.Width * IndeterminateArcSpan / 360d / strokeThickness;
+        var segment = ratio * length;
+        var gap = WrapsIndeterminateTrack ? length - segment : length;
+        if (_indeterminateDashArray is not { } current || current[0] != segment || current[1] != gap)
+        {
+            SetAndRaise(IndeterminateDashArrayProperty, ref _indeterminateDashArray, new AvaloniaList<double> { segment, gap });
+        }
+        var position = GetIndeterminatePosition(WrapsIndeterminateTrack);
+        SetAndRaise(IndeterminateDashOffsetProperty, ref _indeterminateDashOffset,
+            WrapsIndeterminateTrack ? -length * position : segment - (segment + gap) * position);
+        // Templates that do not use the default dash bindings still get a moving arc through Path.Data.
+        var geometry = ReferenceEquals(track.StrokeDashArray, _indeterminateDashArray) &&
+                       track.StrokeDashOffset == _indeterminateDashOffset
+            ? GetIndeterminateCenterline(grooveRect)
+            : GetIndeterminateArcGeometry(grooveRect);
+        if (!ReferenceEquals(track.Data, geometry))
+        {
+            track.Data = geometry;
+        }
+    }
+
+    private Geometry GetIndeterminateCenterline(Rect grooveRect)
+    {
+        var key = (grooveRect, IndeterminateArcStart, IndeterminateArcSpan);
+        if (_indeterminateCenterline is not null && _indeterminateCenterlineKey == key)
+        {
+            return _indeterminateCenterline;
+        }
+
+        var arc = new StreamGeometry();
+        var radius = grooveRect.Width / 2d;
+        var radiusSize = new Size(radius, radius);
+        var center = grooveRect.Center;
+        var start = IndeterminateArcStart;
+        var half = IndeterminateArcSpan / 2d;
+        // Two arcs also give a full circle an explicit start at the top.
+        using (var path = arc.Open())
+        {
+            path.BeginFigure(GetArcPoint(center, radius, start), false);
+            path.ArcTo(GetArcPoint(center, radius, start + half), radiusSize, 0d, false, SweepDirection.Clockwise);
+            path.ArcTo(GetArcPoint(center, radius, start + 2d * half), radiusSize, 0d, false, SweepDirection.Clockwise);
+            path.EndFigure(WrapsIndeterminateTrack);
+        }
+        _indeterminateCenterlineKey = key;
+        _indeterminateCenterline = arc;
+        return arc;
+    }
+
+    private static Point GetArcPoint(Point center, double radius, double degrees)
+    {
+        var radians = degrees * Math.PI / 180d;
+        return new Point(center.X + radius * Math.Cos(radians), center.Y + radius * Math.Sin(radians));
+    }
+
     private void RefreshTemplateTrackVisual()
     {
         var size = Bounds.Size;
@@ -962,7 +1211,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             return;
         }
 
-        _progressTrack!.Data = GetTrackGeometry(new Rect(default, GetCircleProgressPathRect(size).Size));
+        UpdateTemplateTrack(new Rect(default, GetCircleProgressPathRect(size).Size));
     }
 
     internal Rect GetCircleProgressPathRect(Size size)
@@ -984,11 +1233,23 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
         var grooveRect = new Rect(default, GetCircleProgressPathRect(size).Size);
         _progressRail!.Data = GetRailGeometry(grooveRect);
-        _progressTrack!.Data = GetTrackGeometry(grooveRect);
+        UpdateTemplateTrack(grooveRect);
         _progressSuccess!.IsVisible = !double.IsNaN(SuccessThreshold);
-        _progressSuccess.Data = _progressSuccess.IsVisible
+        _progressSuccess.Data = !IsDrawingIndeterminate && _progressSuccess.IsVisible
             ? GetSuccessGeometry(grooveRect)
             : null;
+    }
+
+    private void UpdateTemplateTrack(Rect grooveRect)
+    {
+        if (IsDrawingIndeterminate)
+        {
+            UpdateIndeterminateTemplateTrack(_progressTrack!, grooveRect);
+        }
+        else
+        {
+            _progressTrack!.Data = GetTrackGeometry(grooveRect);
+        }
     }
 
 }

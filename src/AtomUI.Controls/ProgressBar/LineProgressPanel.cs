@@ -96,7 +96,7 @@ internal sealed class LineProgressPanel : Panel
         Control track,
         Rect grooveRect)
     {
-        if (owner.IsIndeterminate || double.IsNaN(owner.SuccessThreshold))
+        if (owner.IsDrawingIndeterminate || double.IsNaN(owner.SuccessThreshold))
         {
             track.IsVisible = false;
             track.Arrange(default);

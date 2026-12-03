@@ -57,7 +57,9 @@ ProgressBar 家族由一个共享基类模型和四个具体控件组成。
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `IsIndeterminate` | `bool` | 是否处于不确定进度状态，并同步 `:indeterminate` 伪类。 |
+| `IsIndeterminate` | `bool` | 请求不确定进度模式，默认 `false`，并同步 `:indeterminate` 伪类。 |
+| `IndeterminateSegmentRatio` | `double` | 移动段占可用轨道的比例，显式设置时必须大于 0、小于 1。默认 `NaN` 使用形态默认值，分段换算为整格。 |
+| `IndeterminateEasing` | `Easing?` | 一轮内的移动节奏，默认 `null` 使用线性。可通过实例、绑定或样式设置。 |
 | `IsProgressInfoVisible` | `bool` | 是否显示百分比文本或状态图标区域。 |
 | `ProgressTextFormat` | `string` | 百分比文本格式，默认 `{0:0}%`。 |
 | `StrokeBrush` | `IBrush?` | 已完成段画刷。 |
@@ -136,10 +138,26 @@ render groove / progress / success segment + extra info
 - `Percentage` 始终以 `Minimum` 为基准，不直接使用 `Value / Maximum`。
 - `Value == Maximum` 时进入 completed 状态，设置 `IsCompleted` 和 `:completed`。
 - `Status=Success` 使用成功色和成功图标；`Status=Exception` 使用错误色和异常图标。
-- `Status=Normal` 和 `Status=Active` 在完成前使用默认进度色，完成后使用成功色。
-- `IsIndeterminate` 只表达不确定进度伪类，不改变 `Value`、`Percentage` 或 RangeBase 值。
+- 确定进度的 `Status=Normal/Active` 在完成前使用默认进度色，完成后使用成功色。
+- `Status=Normal/Active` 的不确定模式显示循环指示，隐藏默认百分比、由数值推导的完成图标和成功分段。自定义 `ProgressInfoContent` 仍可显示。
+- 显式 `Status=Success/Exception` 优先显示结果。结束不确定模式时按当前 `Value` 显示确定进度。
 - `IsProgressInfoVisible=false` 隐藏文本和状态图标区域，但不影响轨道和进度绘制。
 - disabled 状态使用禁用轨道、禁用进度色和禁用文本色。
+
+四种形态的默认不确定动效如下。
+
+| 控件 | 段长与周期 | 表现 |
+| --- | --- | --- |
+| `ProgressBar` | 可用长度 35%，1.6 秒 | 短条沿当前方向扫动。 |
+| `StepsProgressBar` | 步骤数 20%，1.8 秒 | 相邻亮格沿步骤移动。单格通过明暗脉动表示。 |
+| `CircleProgress` | 整周 28%，1.6 秒 | 短弧连续绕行。使用分段时按格绕行。 |
+| `DashboardProgress` | 扣除缺口后圆弧的 35%，1.6 秒 | 指示从轨道的起点进入，到终点退出。分段同样在缺口处结束这一轮。 |
+
+```xml
+<atom:ProgressBar IsIndeterminate="True"
+                  IndeterminateSegmentRatio="0.30"
+                  IndeterminateEasing="SineEaseInOut" />
+```
 
 尺寸状态：
 

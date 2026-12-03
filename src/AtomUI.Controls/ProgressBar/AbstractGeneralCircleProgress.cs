@@ -37,10 +37,9 @@ public abstract class AbstractGeneralCircleProgress : AbstractCircleProgress
     }
 
     /// <summary>
-    /// Draws the filled arc with <see cref="AbstractProgressBar.StrokeBrush" /> and, when <see
-    /// cref="AbstractProgressBar.SuccessThreshold" /> is not <see langword="NaN" />, the success arc with <see
-    /// cref="AbstractProgressBar.SuccessStrokeBrush" />. Both use the effective stroke thickness, with flat line ends
-    /// in step mode and <see cref="AbstractProgressBar.StrokeLineCap" /> otherwise.
+    /// Draws the active progress arc with <see cref="AbstractProgressBar.StrokeBrush" />. In determinate mode, also
+    /// draws the success arc when <see cref="AbstractProgressBar.SuccessThreshold" /> is set.
+    /// Arcs use flat line ends in step mode and <see cref="AbstractProgressBar.StrokeLineCap" /> otherwise.
     /// </summary>
     protected override void RenderIndicatorBar(DrawingContext context)
     {
@@ -49,6 +48,11 @@ public abstract class AbstractGeneralCircleProgress : AbstractCircleProgress
             StrokeBrush,
             EffectiveStrokeThickness,
             lineCap: lineCap);
+        if (IsDrawingIndeterminate)
+        {
+            DrawIndeterminateArc(context, _indicatorPen, _currentGrooveRect);
+            return;
+        }
         context.DrawGeometry(null, _indicatorPen, GetTrackGeometry(_currentGrooveRect));
 
         if (!double.IsNaN(SuccessThreshold))

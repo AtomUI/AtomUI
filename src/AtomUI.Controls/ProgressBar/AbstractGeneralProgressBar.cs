@@ -1,14 +1,11 @@
-using AtomUI.Animations;
 using AtomUI.Media;
 using AtomUI.Utils;
 using Avalonia;
-using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
@@ -52,25 +49,13 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     #endregion
 
-    private const double IndeterminateSegmentFraction = 0.35d;
-    private const double StaticIndeterminateProgress = 0.5d;
-    private static readonly TimeSpan IndeterminateCycleDuration = TimeSpan.FromMilliseconds(1600);
+    private const double DefaultIndeterminateSegmentRatio = 0.35d;
 
-    internal static readonly StyledProperty<double> IndeterminateProgressProperty =
-        AvaloniaProperty.Register<AbstractGeneralProgressBar, double>(
-            nameof(IndeterminateProgress),
-            StaticIndeterminateProgress);
-
-    internal double IndeterminateProgress
-    {
-        get => GetValue(IndeterminateProgressProperty);
-        set => SetValue(IndeterminateProgressProperty, value);
-    }
+    /// <inheritdoc />
+    private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1600);
 
     private LineProgressPanel? _progressBody;
     private (Color? Label, Color? Solid) _innerLabelColors;
-    private MotionGate? _indeterminateMotionGate;
-    private IDisposable? _indeterminateAnimation;
 
     /// <summary>
     /// Whether the applied template supplied the <c>PART_ProgressBody</c> panel, which then draws the groove
@@ -169,7 +154,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     /// </remarks>
     protected override void RenderIndicatorBar(DrawingContext context)
     {
-        if (IsIndeterminate)
+        if (IsDrawingIndeterminate)
         {
             var indeterminateRect = GetIndeterminateTrackRect(_grooveRect);
             if (IsLineTrackVisible(indeterminateRect))
@@ -745,7 +730,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (change.Property == ValueProperty ||
             change.Property == MinimumProperty ||
             change.Property == MaximumProperty ||
-            change.Property == IsIndeterminateProperty ||
+            change.Property == IsDrawingIndeterminateProperty ||
             change.Property == SuccessThresholdProperty ||
             change.Property == OrientationProperty ||
             change.Property == EffectiveStrokeThicknessProperty ||
@@ -757,32 +742,23 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
             _progressBody?.InvalidateArrange();
         }
 
-        if (change.Property == IsIndeterminateProperty)
-        {
-            UpdateIndeterminateAnimationState();
-            if (!HasTemplateProgressVisuals)
-            {
-                InvalidateVisual();
-            }
-        }
-
         if ((change.Property == ProgressTextFormatProperty || change.Property == FontSizeProperty) &&
             _progressBody is not null && this.IsAttachedToVisualTree())
         {
             InvalidateExtraInfoSize();
         }
 
-        if (change.Property == IndicatorRatioProperty ||
-            change.Property == IndeterminateProgressProperty)
+        if (change.Property == IndicatorRatioProperty && !IsDrawingIndeterminate)
         {
-            // When only the ratio or indeterminate sweep changes, just the fill part is arranged again; the
-            // measurement and the arrangement of the panel and of its host stay valid.
             _progressBody?.SyncTrackToIndicatorRatio();
-            if (!HasTemplateProgressVisuals && change.Property == IndeterminateProgressProperty)
-            {
-                InvalidateVisual();
-            }
         }
+    }
+
+    /// <inheritdoc />
+    private protected override void RefreshIndeterminateVisual()
+    {
+        base.RefreshIndeterminateVisual();
+        _progressBody?.SyncTrackToIndicatorRatio();
     }
 
     /// <summary>
@@ -918,24 +894,12 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     }
 
     /// <summary>
-    /// Refreshes the pseudo-classes that reflect <see cref="PercentPosition" /> and activates the indeterminate
-    /// motion gate when <see cref="AbstractProgressBar.IsIndeterminate" /> is enabled once the control is attached.
+    /// Refreshes the pseudo-classes that reflect <see cref="PercentPosition" /> after attaching.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         UpdatePseudoClasses();
-        UpdateIndeterminateAnimationState();
-    }
-
-    /// <summary>
-    /// Stops any active indeterminate sweep animation and disposes its motion gate before detaching from the visual
-    /// tree. Derived overrides must call the base member.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        RemoveIndeterminateGate();
-        base.OnDetachedFromVisualTree(e);
     }
 
     internal Rect GetLineProgressBarRect(Size size)
@@ -951,7 +915,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     internal Rect GetLineTrackRectForRender(Rect grooveRect)
     {
-        return IsIndeterminate
+        return IsDrawingIndeterminate
             ? GetIndeterminateTrackRect(grooveRect)
             : GetLineTrackRectByRatio(grooveRect, IndicatorRatio);
     }
@@ -967,11 +931,19 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     internal Rect GetIndeterminateTrackRect(Rect grooveRect)
     {
-        var progress = Math.Clamp(IndeterminateProgress, 0d, 1d);
-        var rawStart = -IndeterminateSegmentFraction + (1d + IndeterminateSegmentFraction) * progress;
-        var start    = Math.Clamp(rawStart, 0d, 1d);
-        var end      = Math.Clamp(rawStart + IndeterminateSegmentFraction, 0d, 1d);
-        var length   = Math.Max(0d, end - start);
+        var extent = Orientation == Orientation.Horizontal ? grooveRect.Width : grooveRect.Height;
+        var thickness = Orientation == Orientation.Horizontal ? grooveRect.Height : grooveRect.Width;
+        var minimum = StrokeLineCap == PenLineCap.Round ? thickness / 2d : 1d;
+        if (extent <= 0d)
+        {
+            return new Rect(grooveRect.Position, default(Size));
+        }
+
+        var ratio = Math.Min(1d, Math.Max(ResolveIndeterminateSegmentRatio(DefaultIndeterminateSegmentRatio), minimum / extent));
+        var rawStart = (1d + ratio) * GetIndeterminatePosition() - ratio;
+        var start = Math.Clamp(rawStart, 0d, 1d);
+        var end = Math.Clamp(rawStart + ratio, 0d, 1d);
+        var length = end - start;
 
         return Orientation == Orientation.Horizontal
             ? new Rect(
@@ -984,110 +956,6 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
                 grooveRect.Y + grooveRect.Height * start,
                 grooveRect.Width,
                 grooveRect.Height * length);
-    }
-
-    private void UpdateIndeterminateAnimationState()
-    {
-        if (IsIndeterminate && this.IsAttachedToVisualTree())
-        {
-            AttachIndeterminateGate();
-        }
-        else
-        {
-            RemoveIndeterminateGate();
-            SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
-        }
-    }
-
-    private void AttachIndeterminateGate()
-    {
-        // Indeterminate sweep is a functional progress indicator, so its gate tracks attachment, visibility, and
-        // MotionActivity rather than global EnableMotion (which only governs transitions on Value and brushes).
-        _indeterminateMotionGate ??= new MotionGate(this, HandleIndeterminateGateChanged);
-        if (_indeterminateMotionGate.ShouldRun)
-        {
-            StartIndeterminateAnimation();
-        }
-        else
-        {
-            SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
-        }
-    }
-
-    private void RemoveIndeterminateGate()
-    {
-        _indeterminateMotionGate?.Dispose();
-        _indeterminateMotionGate = null;
-        StopIndeterminateAnimation();
-    }
-
-    private void HandleIndeterminateGateChanged(bool animate)
-    {
-        if (animate && _indeterminateMotionGate is not null && IsIndeterminate)
-        {
-            StartIndeterminateAnimation();
-        }
-        else
-        {
-            StopIndeterminateAnimation();
-            SetCurrentValue(IndeterminateProgressProperty, StaticIndeterminateProgress);
-        }
-    }
-
-    private void StopIndeterminateAnimation()
-    {
-        var animation = _indeterminateAnimation;
-        _indeterminateAnimation = null;
-        animation?.Dispose();
-    }
-
-    private void StartIndeterminateAnimation()
-    {
-        StopIndeterminateAnimation();
-        if (!IsIndeterminate || _indeterminateMotionGate?.ShouldRun != true || !this.IsAttachedToVisualTree())
-        {
-            return;
-        }
-
-        // Indeterminate playback is gated by MotionGate (visibility, tree attachment and motion activity) and
-        // drives LineProgressPanel directly without invalidating measure, which a ControlTheme animation cannot gate.
-        var animation = new Animation
-        {
-            Duration = IndeterminateCycleDuration
-        };
-        animation.Children.Add(new KeyFrame
-        {
-            KeyTime = TimeSpan.Zero,
-            Setters =
-            {
-                new Setter
-                {
-                    Property = IndeterminateProgressProperty,
-                    Value    = 0d
-                }
-            }
-        });
-        animation.Children.Add(new KeyFrame
-        {
-            KeyTime = IndeterminateCycleDuration,
-            Setters =
-            {
-                new Setter
-                {
-                    Property = IndeterminateProgressProperty,
-                    Value    = 1d
-                }
-            }
-        });
-        var subscription = animation.PlayLoop(this, IndeterminateProgressProperty);
-        if (IsIndeterminate && this.IsAttachedToVisualTree() && _indeterminateAnimation is null)
-        {
-            _indeterminateAnimation = subscription;
-        }
-        else
-        {
-            subscription.Dispose();
-        }
     }
 
     internal Rect GetLineProgressIndicatorRect(Size size)

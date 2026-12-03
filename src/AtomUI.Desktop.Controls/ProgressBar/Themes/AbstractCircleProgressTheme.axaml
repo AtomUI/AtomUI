@@ -40,6 +40,17 @@
                     Value="{TemplateBinding ShapeStrokeLineCap}" />
         </Style>
 
+        <Style Selector="^[IsDrawingIndeterminate=True] /template/ Path#PART_ProgressTrack">
+            <Setter Property="StrokeDashArray"
+                    Value="{TemplateBinding IndeterminateDashArray}" />
+            <Setter Property="StrokeDashOffset"
+                    Value="{TemplateBinding IndeterminateDashOffset}" />
+        </Style>
+
+        <Style Selector="^[IsDrawingIndeterminate=True][StepCount=1] /template/ Path#PART_ProgressTrack">
+            <Setter Property="Opacity" Value="{TemplateBinding IndeterminateArcOpacity}" />
+        </Style>
+
         <Style Selector="^ /template/ Path#PART_ProgressSuccess">
             <Setter Property="Stroke"
                     Value="{TemplateBinding SuccessStrokeBrush}" />

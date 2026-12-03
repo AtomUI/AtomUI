@@ -2,6 +2,8 @@ using AtomUI.Animations;
 using AtomUI.Data;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
@@ -10,6 +12,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
@@ -48,6 +51,19 @@ public abstract class AbstractProgressBar : RangeBase,
     public static readonly StyledProperty<bool> IsIndeterminateProperty =
         AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsIndeterminate));
     
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateSegmentRatio" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> IndeterminateSegmentRatioProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndeterminateSegmentRatio),
+            double.NaN, validate: ratio => double.IsNaN(ratio) || ratio is > 0 and < 1);
+
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateEasing" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Easing?> IndeterminateEasingProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, Easing?>(nameof(IndeterminateEasing));
+
     /// <summary>
     /// Identifies the <see cref="IsProgressInfoVisible" /> property.
     /// </summary>
@@ -149,12 +165,39 @@ public abstract class AbstractProgressBar : RangeBase,
 
     /// <summary>
     /// Gets or sets a value indicating whether the progress bar shows the actual value or a generic, continuous
-    /// progress indicator (indeterminate state).
+    /// progress indicator (indeterminate state). An explicit success or exception takes precedence over the
+    /// indeterminate indicator.
     /// </summary>
     public bool IsIndeterminate
     {
         get => GetValue(IsIndeterminateProperty);
         set => SetValue(IsIndeterminateProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the length of the moving indicator as a fraction of the available track.
+    /// </summary>
+    /// <value>
+    /// A fraction strictly between zero and one, or <see cref="double.NaN" /> for the shape's default.
+    /// Segmented indicators round the fraction to whole steps.
+    /// </value>
+    public double IndeterminateSegmentRatio
+    {
+        get => GetValue(IndeterminateSegmentRatioProperty);
+        set => SetValue(IndeterminateSegmentRatioProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the easing used within each cycle of the indeterminate indicator.
+    /// </summary>
+    /// <value>
+    /// The easing curve, or <see langword="null" /> for linear motion. The curve does not change the segment length
+    /// or the length of a cycle.
+    /// </value>
+    public Easing? IndeterminateEasing
+    {
+        get => GetValue(IndeterminateEasingProperty);
+        set => SetValue(IndeterminateEasingProperty, value);
     }
 
     /// <summary>
@@ -362,11 +405,35 @@ public abstract class AbstractProgressBar : RangeBase,
     public static readonly StyledProperty<bool> IsStatusIconVisibleProperty =
         AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsStatusIconVisible), true);
 
+    /// <summary>
+    /// Identifies the <see cref="IsDrawingIndeterminate" /> property used by progress themes.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractProgressBar, bool> IsDrawingIndeterminateProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, bool>(nameof(IsDrawingIndeterminate),
+            owner => owner.IsDrawingIndeterminate);
+
+    internal static readonly StyledProperty<double> IndeterminatePhaseProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndeterminatePhase), 0.5d);
+
+    private bool _isDrawingIndeterminate;
+
+    /// <summary>
+    /// Gets whether the control currently draws an indeterminate indicator after explicit result states take precedence.
+    /// </summary>
+    internal bool IsDrawingIndeterminate => _isDrawingIndeterminate;
+
+    private double IndeterminatePhase => GetValue(IndeterminatePhaseProperty);
+
+    /// <summary>
+    /// Gets the duration of the indeterminate cycle. A zero duration leaves the shared playback disabled.
+    /// </summary>
+    private protected virtual TimeSpan IndeterminateCycleDuration => TimeSpan.Zero;
+
     private bool _isProgressInfoPresented;
 
     /// <summary>
     /// Whether the progress info area is presented: <see cref="IsProgressInfoVisible" /> is
-    /// <see langword="true" /> or <see cref="ProgressInfoContent" /> is set.
+    /// <see langword="true" /> and determinate information can be shown, or <see cref="ProgressInfoContent" /> is set.
     /// </summary>
     public bool IsProgressInfoPresented
     {
@@ -545,6 +612,8 @@ public abstract class AbstractProgressBar : RangeBase,
     private IDisposable?[]? _infoContentVisibilityOverrides;
     private IDisposable? _defaultExceptionCompletedIconValue;
     private IDisposable? _defaultSuccessCompletedIconValue;
+    private MotionGate? _indeterminateMotionGate;
+    private IDisposable? _indeterminateAnimation;
 
     static AbstractProgressBar()
     {
@@ -584,6 +653,32 @@ public abstract class AbstractProgressBar : RangeBase,
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == IsIndeterminateProperty || change.Property == StatusProperty)
+        {
+            var isDrawing = IndeterminateCycleDuration > TimeSpan.Zero && IsIndeterminate &&
+                            Status is ProgressStatus.Normal or ProgressStatus.Active;
+            if (SetAndRaise(IsDrawingIndeterminateProperty, ref _isDrawingIndeterminate, isDrawing))
+            {
+                UpdateIndeterminatePlayback();
+                RefreshIndeterminateVisual();
+            }
+        }
+
+        if (change.Property == IndeterminatePhaseProperty)
+        {
+            if (IsDrawingIndeterminate)
+            {
+                RefreshIndeterminateVisual();
+            }
+            return;
+        }
+
+        if (IsDrawingIndeterminate &&
+            (change.Property == IndeterminateSegmentRatioProperty || change.Property == IndeterminateEasingProperty))
+        {
+            RefreshIndeterminateVisual();
+        }
+
         if (change.Property == ValueProperty ||
             change.Property == MinimumProperty ||
             change.Property == MaximumProperty ||
@@ -609,7 +704,8 @@ public abstract class AbstractProgressBar : RangeBase,
 
         if (change.Property == IsProgressInfoVisibleProperty ||
             change.Property == ProgressInfoContentProperty ||
-            change.Property == IsIndeterminateProperty)
+            change.Property == IsIndeterminateProperty ||
+            change.Property == StatusProperty)
         {
             IsProgressInfoPresented = ComputeIsProgressInfoPresented();
         }
@@ -669,13 +765,14 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Calls the base member and then refreshes the indeterminate, completed and value-zero pseudo classes from the
-    /// current property values.
+    /// Calls the base member, refreshes the state pseudo classes, and starts indeterminate playback if the
+    /// visual tree and its activity source allow it.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         UpdatePseudoClasses();
+        UpdateIndeterminatePlayback();
     }
     
     /// <summary>
@@ -788,7 +885,8 @@ public abstract class AbstractProgressBar : RangeBase,
 
     private bool ComputeIsProgressInfoPresented()
     {
-        return ProgressInfoContent is not null || (IsProgressInfoVisible && !IsIndeterminate);
+        var hideInfo = IndeterminateCycleDuration > TimeSpan.Zero ? IsDrawingIndeterminate : IsIndeterminate;
+        return ProgressInfoContent is not null || (IsProgressInfoVisible && !hideInfo);
     }
 
     private void UpdateProgress()
@@ -976,6 +1074,136 @@ public abstract class AbstractProgressBar : RangeBase,
         PseudoClasses.Set(ProgressBarPseudoClass.ValueZero, MathUtils.AreClose(Value, 0d));
     }
 
+    internal double ResolveIndeterminateSegmentRatio(double defaultRatio)
+    {
+        var ratio = IndeterminateSegmentRatio;
+        return double.IsNaN(ratio) ? defaultRatio : ratio;
+    }
+
+    internal double GetIndeterminatePosition(bool wraps = false)
+    {
+        if (_indeterminateMotionGate?.ShouldRun != true)
+        {
+            return wraps ? 0d : 0.5d;
+        }
+
+        var phase = IndeterminatePhase;
+        var eased = IndeterminateEasing?.Ease(phase) ?? phase;
+        return double.IsFinite(eased) ? Math.Clamp(eased, 0d, 1d) : phase;
+    }
+
+    internal (int Start, int Count) GetIndeterminateStepRange(int stepCount, double defaultRatio, bool wraps = false)
+    {
+        if (stepCount == 1)
+        {
+            return (0, 1);
+        }
+
+        var count = Math.Clamp((int)Math.Round(stepCount * ResolveIndeterminateSegmentRatio(defaultRatio),
+            MidpointRounding.AwayFromZero), 1, stepCount - 1);
+        var position = GetIndeterminatePosition(wraps);
+        if (wraps)
+        {
+            return ((int)Math.Floor(stepCount * position) % stepCount, count);
+        }
+
+        var first = (int)Math.Floor((stepCount + (double)count) * position - count);
+        var start = Math.Max(0, first);
+        var end = (int)Math.Min(stepCount, (long)first + count);
+        return (start, Math.Max(0, end - start));
+    }
+
+    internal double GetIndeterminatePulseOpacity()
+    {
+        if (_indeterminateMotionGate?.ShouldRun != true)
+        {
+            return 1d;
+        }
+
+        return 0.45d + 0.55d * (1d - Math.Abs(2d * GetIndeterminatePosition() - 1d));
+    }
+
+    /// <summary>
+    /// Refreshes only the visuals driven by the indeterminate indicator.
+    /// </summary>
+    private protected virtual void RefreshIndeterminateVisual()
+    {
+        if (!HasTemplateProgressVisuals)
+        {
+            InvalidateVisual();
+        }
+    }
+
+    private void UpdateIndeterminatePlayback()
+    {
+        if (!IsDrawingIndeterminate || !this.IsAttachedToVisualTree())
+        {
+            ReleaseIndeterminatePlayback();
+            return;
+        }
+
+        // The indicator reports liveness independently of theme transitions on Value and brushes.
+        _indeterminateMotionGate ??= new MotionGate(this, HandleIndeterminatePlaybackChanged);
+        HandleIndeterminatePlaybackChanged(_indeterminateMotionGate.ShouldRun);
+    }
+
+    private void HandleIndeterminatePlaybackChanged(bool shouldRun)
+    {
+        if (shouldRun && IsDrawingIndeterminate && _indeterminateMotionGate is not null)
+        {
+            if (_indeterminateAnimation is null)
+            {
+                var duration = IndeterminateCycleDuration;
+                var animation = new Animation
+                {
+                    Duration = duration,
+                    Children =
+                    {
+                        new KeyFrame
+                        {
+                            KeyTime = TimeSpan.Zero,
+                            Setters = { new Setter(IndeterminatePhaseProperty, 0d) }
+                        },
+                        new KeyFrame
+                        {
+                            KeyTime = duration,
+                            Setters = { new Setter(IndeterminatePhaseProperty, 1d) }
+                        }
+                    }
+                };
+                var subscription = animation.PlayLoop(this, IndeterminatePhaseProperty);
+                if (IsDrawingIndeterminate && _indeterminateMotionGate?.ShouldRun == true && _indeterminateAnimation is null)
+                {
+                    _indeterminateAnimation = subscription;
+                }
+                else
+                {
+                    subscription.Dispose();
+                }
+            }
+        }
+        else
+        {
+            StopIndeterminatePlayback();
+        }
+
+        RefreshIndeterminateVisual();
+    }
+
+    private void ReleaseIndeterminatePlayback()
+    {
+        _indeterminateMotionGate?.Dispose();
+        _indeterminateMotionGate = null;
+        StopIndeterminatePlayback();
+    }
+
+    private void StopIndeterminatePlayback()
+    {
+        var animation = _indeterminateAnimation;
+        _indeterminateAnimation = null;
+        animation?.Dispose();
+    }
+
     /// <summary>
     /// Called at the end of <see cref="OnPropertyChanged" /> for every property change. The base member applies
     /// <see cref="TrailColor" /> to <see cref="GrooveBrush" />. Derived overrides must call the base member.
@@ -1024,11 +1252,12 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Resets the transition initialization session and then calls the base member. Derived overrides must call the
-    /// base member.
+    /// Releases indeterminate playback and resets the transition initialization session before calling the base member.
+    /// Derived overrides must call the base member.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ReleaseIndeterminatePlayback();
         _transitionInitialization.Reset();
         base.OnDetachedFromVisualTree(e);
     }

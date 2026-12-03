@@ -65,7 +65,7 @@
                 <Setter Property="IsVisible" Value="False" />
             </Style>
 
-            <Style Selector="^[IsCompleted=True]">
+            <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
                 <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
                 <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                     <Setter Property="IsVisible" Value="True" />
@@ -82,7 +82,7 @@
                 <Setter Property="IsVisible" Value="False" />
             </Style>
 
-            <Style Selector="^[IsCompleted=True]">
+            <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
                 <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
                 <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                     <Setter Property="IsVisible" Value="True" />

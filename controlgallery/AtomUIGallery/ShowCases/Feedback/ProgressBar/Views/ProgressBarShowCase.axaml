@@ -220,6 +220,33 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
+        Title="{gallery:ProgressBarShowCaseLangResource IndeterminateTitle}"
+        Description="{gallery:ProgressBarShowCaseLangResource IndeterminateDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="vm:ProgressBarViewModel">
+                <StackPanel Spacing="12">
+                    <atom:ToggleSwitch IsChecked="{Binding IsIndeterminate, Mode=TwoWay}"
+                                       AutomationProperties.Name="IsIndeterminate"
+                                       OnContent="IsIndeterminate"
+                                       OffContent="IsIndeterminate" />
+                    <atom:ProgressBar Value="60" IsIndeterminate="{Binding IsIndeterminate}" />
+                    <atom:StepsProgressBar Steps="10" Value="60"
+                                           IsIndeterminate="{Binding IsIndeterminate}" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="24" LineSpacing="12">
+                        <atom:CircleProgress SizeType="Middle" Value="60"
+                                             IsIndeterminate="{Binding IsIndeterminate}" />
+                        <atom:DashboardProgress SizeType="Middle" Value="60"
+                                                IsIndeterminate="{Binding IsIndeterminate}"
+                                                IndeterminateSegmentRatio="0.30"
+                                                IndeterminateEasing="SineEaseInOut" />
+                    </WrapPanel>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
         Title="{gallery:ProgressBarShowCaseLangResource CircularProgressBarTitle}"
         Description="{gallery:ProgressBarShowCaseLangResource CircularProgressBarDescription}"
         IsDeferredContentEnabled="True">

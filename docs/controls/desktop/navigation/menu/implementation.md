@@ -189,6 +189,10 @@ MenuFlyoutPresenter
 
 ## 6. 交互与事件处理
 
+指针打开的 `ContextMenu` 在宿主窗口移动、缩放或用户按下客户区弹层之外的窗口装饰时请求关闭。
+关闭沿用菜单的可取消流程，获准后立即结束退出动效并释放输入遮罩。窗口事件只在菜单打开期间订阅。
+原生 Wayland 的按键失焦处理由 AtomUI.Native 负责，见 [Wayland 指针焦点](../../../../modules/native/linux.md#wayland-指针焦点)。
+
 Menu 的交互事件应从输入源收敛到控件级语义事件：
 
 - Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。

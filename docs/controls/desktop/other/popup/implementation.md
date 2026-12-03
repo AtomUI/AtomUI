@@ -193,6 +193,9 @@ focus 与 host teardown 继续使用 Avalonia Popup 协议。产品 owner 只提
 框架私有会话与 registration 布局由固定类型/成员引用描述；依赖升级后须重新执行多 Popup、实际命中、关闭事件、
 宿主复用与 NativeAOT 验证。普通 Debug 测试不能代替 trimming 和 NativeAOT 发布证据。
 
+`Pointer` 定位在首次计算时记录所属 `TopLevel` 的客户区逻辑坐标，后续布局沿用该锚点。
+定位模式改变或 Popup 关闭时清除锚点，下一次打开重新取点。
+
 ### 8.1 窗口型 Popup 阴影输入穿透（Windows / X11 / Wayland / macOS）
 
 native popup 的阴影画在窗口自身 surface 中，窗口矩形 = 内容 + 阴影 buffer。阴影与内容保持同一 surface（动效严格同帧），

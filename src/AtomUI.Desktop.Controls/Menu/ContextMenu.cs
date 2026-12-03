@@ -1,11 +1,14 @@
 using System.ComponentModel;
+using System.Reactive.Disposables;
 using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
 using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -235,7 +238,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private Popup? _popup;
 
-    private IDisposable? _deactivationSubscription;
+    private IDisposable? _ownerWindowSubscription;
 
     private bool _ignorePlacementChanged;
 
@@ -511,8 +514,8 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
-        _deactivationSubscription?.Dispose();
-        _deactivationSubscription = null;
+        _ownerWindowSubscription?.Dispose();
+        _ownerWindowSubscription = null;
         this.OnPopupClosed(sender, e);
     }
 
@@ -532,8 +535,50 @@ public class ContextMenu : AvaloniaContextMenu,
         if (_popup?.PlacementTarget is { } target)
         {
             var topLevel = TopLevel.GetTopLevel(target);
-            _deactivationSubscription?.Dispose();
-            _deactivationSubscription = TopLevelDeactivation.Subscribe(topLevel, HandleWindowDeactivated);
+            _ownerWindowSubscription?.Dispose();
+            _ownerWindowSubscription = SubscribeToOwnerWindow(topLevel);
+        }
+    }
+
+    private IDisposable? SubscribeToOwnerWindow(TopLevel? topLevel)
+    {
+        var deactivation = TopLevelDeactivation.Subscribe(topLevel, HandleWindowDeactivated);
+        if (topLevel is not Avalonia.Controls.Window window)
+        {
+            return deactivation;
+        }
+
+        window.PositionChanged += HandleOwnerGeometryChanged;
+        window.Resized += HandleOwnerGeometryChanged;
+        IDisposable? chromePress = null;
+        if (window.GetPresentationSource()?.RootVisual is InputElement root &&
+            LayerLadder.FindTopLevelLayerManager(window) is { } clientLayers)
+        {
+            // Drawn decorations and resize grips can sit outside the client's light-dismiss layer.
+            chromePress = root.AddDisposableHandler(PointerPressedEvent, (_, e) =>
+            {
+                if (e.Source is Visual source && source != clientLayers && !clientLayers.IsVisualAncestorOf(source))
+                {
+                    DismissPointerMenu();
+                }
+            }, RoutingStrategies.Tunnel);
+        }
+        return Disposable.Create(() =>
+        {
+            chromePress?.Dispose();
+            window.PositionChanged -= HandleOwnerGeometryChanged;
+            window.Resized -= HandleOwnerGeometryChanged;
+            deactivation?.Dispose();
+        });
+    }
+
+    private void HandleOwnerGeometryChanged(object? sender, EventArgs e) => DismissPointerMenu();
+
+    private void DismissPointerMenu()
+    {
+        if (_popup is { RequestedPlacement: PlacementMode.Pointer, IsLightDismissEnabled: true } popup)
+        {
+            popup.CloseWithoutMotion();
         }
     }
 
@@ -613,8 +658,8 @@ public class ContextMenu : AvaloniaContextMenu,
         }
 
         _popup?.CloseForLifecycle();
-        _deactivationSubscription?.Dispose();
-        _deactivationSubscription = null;
+        _ownerWindowSubscription?.Dispose();
+        _ownerWindowSubscription = null;
     }
 
     private void ConfigureMaxPopupHeight()

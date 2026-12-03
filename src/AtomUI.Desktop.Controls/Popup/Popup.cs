@@ -244,8 +244,8 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     /// Placement of the popup relative to its placement target, resolved by this class through Avalonia's custom
     /// placement callback. Setting <c>Placement</c> to a value other than <c>Custom</c> is redirected here and
     /// leaves <c>Placement</c> at <c>Custom</c>. <c>Center</c> centers the popup in the window and <c>Pointer</c>
-    /// anchors it at the last pointer position. <see langword="null" />, the default, clears the custom placement
-    /// callback and leaves <c>Placement</c> untouched.
+    /// anchors it at the pointer position when first placed. <see langword="null" />, the default, clears the
+    /// custom placement callback and leaves <c>Placement</c> untouched.
     /// </summary>
     public PlacementMode? RequestedPlacement
     {
@@ -380,6 +380,8 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private TopLevel? _openTopLevel;
 
+    private Point? _pointerPlacementAnchor;
+
     private PopupLightDismissRegistration? _lightDismissRegistration;
 
     private ShadowsAwareContainer? _motionFrame;
@@ -459,7 +461,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
         if (change.Property == IsMotionEnabledProperty && !CanPlayMotion)
         {
-            SettleDisabledMotion();
+            FinishMotion();
         }
 
         if (change.Property == ChildProperty)
@@ -484,6 +486,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         }
         if (change.Property == RequestedPlacementProperty)
         {
+            _pointerPlacementAnchor = null;
             var requestedPlacement = change.GetNewValue<PlacementMode?>();
             if (requestedPlacement is not null)
             {
@@ -658,6 +661,18 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         _shadowHitTest?.Invalidate();
     }
 
+    internal void CloseWithoutMotion()
+    {
+        if (!IsPlayingCloseMotion)
+        {
+            Close();
+        }
+        if (IsPlayingCloseMotion && _closeRequested)
+        {
+            FinishMotion();
+        }
+    }
+
     internal void CloseForLifecycle()
     {
         ++_pinnedOpenGeneration;
@@ -805,7 +820,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                     return;
                 }
 
-                var position = topLevel.PointToClient(topLevel.GetLastPointerPosition() ?? default);
+                var position = _pointerPlacementAnchor ??= topLevel.PointToClient(topLevel.GetLastPointerPosition() ?? default);
                 placement.AnchorRectangle = new Rect(position, new Size(1, 1));
                 anchor                    = PopupAnchor.TopLeft;
                 gravity                   = PopupGravity.BottomRight;
@@ -1165,6 +1180,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private void HandlePopupClosed(object? sender, EventArgs e)
     {
+        _pointerPlacementAnchor = null;
         DetachShadowHitTest();
         StopTrackingPlacementDirectionHost();
         _hasRaisedOpened = false;
@@ -1470,7 +1486,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         root.SetCurrentValue(MaxHeightProperty, MaxHeight * scaleY + vertical);
     }
 
-    private void SettleDisabledMotion()
+    private void FinishMotion()
     {
         if (_motionTarget is not { } target)
         {
@@ -1482,7 +1498,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             return;
         }
-        // Disabling retires playback but keeps this still-mounted surface as
+        // Retire playback but keep this still-mounted surface as
         // the target of a later close/re-enable. Cleanup may have replaced it.
         _motionTarget = target;
         if (closing && _closeRequested)

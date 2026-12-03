@@ -105,6 +105,18 @@ surface 已映射（`CanCommitOutOfBand`）时额外 commit。它仍依赖 Avalo
 Avalonia 自身 `SetHitTestVisible` 一致。动效期间使用 1×1 占位区域而非空区域：GNOME Mutter 上以空输入区域映射的
 xdg_popup 之后不再接收任何输入区域更新。详见 [Popup 实现原理](../../controls/desktop/other/popup/implementation.md)“8.1”。
 
+## Wayland 指针焦点
+
+Avalonia.Wayland 12.2.0 和 12.2.1 的 `PointerHandler` 在收到 `wl_pointer.button` 时记录按钮状态。
+合成器接管窗口移动或缩放时可以发送 `wl_pointer.leave` 并消费随后的左键释放。后端保留的左键状态会让
+Avalonia 将下一次右键按下识别为多键移动。
+
+`WaylandPointerFocus` 由 Desktop 包在原生 Wayland 后端启用。每个 seat 第一次按下鼠标键时，
+通过该事件 cookie 的 `PostOob` 在 Wayland worker 上包裹对应 `wl_pointer` 的 listener。
+收到 `leave` 时清除当前指针的按钮位，再将事件转给原 listener。键盘修饰键由 seat 单独维护。
+指针热插拔后在新指针首次按下时重新挂接。包释放时在同一 worker 上恢复原 listener。
+后端升级需要核对指针状态字段、事件 cookie 和 NWayland listener 契约，并验证合成器接管和拒绝拖动两种情况。
+
 ## 实验性 Wayland EGL 帧调度
 
 `Linux/Rendering` 提供 internal 的单帧准备与延迟提交适配器，成员契约校验（`WaylandFramePacingCompatibility`）、

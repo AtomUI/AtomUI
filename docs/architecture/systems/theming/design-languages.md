@@ -150,9 +150,10 @@ public abstract class DesignLanguage<TLanguageToken> : DesignLanguage
 2. 派生语言类本身是 `DesignLanguage<SampleToken>`，三个方法委托给基语言的一个实例再改写差异；`TokenEvaluationContext` 的构造函数是公开的，
    把同一个语言 Token 对象当作基语言的 Token 传入。
 
-控件取值规则的查找沿语言 Token 类型的继承链进行（第 8 节），所以派生语言只为改动的控件写推导，其余落到基语言的推导上。基语言的取值包
-仍要登记，但不必启用基语言本身：派生语言的入口用 `new DesignLanguageBuilder<AntDesignLanguage>(language.Root)` 调用基语言取值包的
-`Add…()`。派生语言有自己的 `Id`，在目录里有自己的隐式条目。三种第一方语言之间不建立派生关系。
+控件取值规则沿语言 Token 类型的继承链查找（第 8 节），隐式控件主题也沿这条链查找已登记的模板。
+派生语言通过 `new DesignLanguageBuilder<AntDesignLanguage>(language.Root)` 调用基语言主题包的 `Add…()`。
+登记基语言主题包即可获得其取值与可继承模板，基语言自身是否启用由应用决定。派生语言保有独立的语言 ID 与隐式主题目录条目。
+三种第一方语言之间无派生关系。[主题归属与冲突规则](../../foundations/control-registration-contracts.md#34-设计语言主题覆盖)
 
 完整可运行的样例是 `tests/fixtures/DesignLanguageParity/`：`Sample.DesignLanguage`（派生自 Ant Design 的品牌语言）、`Sample.Controls`
 （只有声明的样例控件包）、`Sample.Controls.Themes.AntDesign` 与 `Sample.Controls.Themes.Sample`（两个取值包，后者只覆盖 Badge，Tag 沿

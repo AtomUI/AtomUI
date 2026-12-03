@@ -109,7 +109,14 @@ internal sealed class StartupSemanticBindingData
     internal StartupSemanticThemeData Theme { get; }
 }
 
-internal readonly record struct StartupLanguageThemeData(string LanguageType, string ResourceKey);
+// These fingerprint domains evolve independently of the startup manifest wire format.
+internal static class ControlThemeFingerprintFormat
+{
+    internal const int GeneratedContract = 2;
+    internal const int ResourceKeySchema = 2;
+}
+
+internal readonly record struct StartupLanguageThemeData(string LanguageType, string LanguageTokenType, string ResourceKey);
 
 internal sealed class StartupAssetData
 {
@@ -160,8 +167,7 @@ internal sealed class StartupAssetData
 
 internal static class StartupManifestLinker
 {
-    internal static void Validate(IEnumerable<StartupPackageData> packages, IEnumerable<string>? globalResourceTokens = null,
-        bool validateCrossPackageLanguageThemes = true)
+    internal static void Validate(IEnumerable<StartupPackageData> packages, IEnumerable<string>? globalResourceTokens = null)
     {
         var inputs = packages.ToArray();
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -172,7 +178,6 @@ internal static class StartupManifestLinker
         var assets = new HashSet<string>(StringComparer.Ordinal);
         var uris = new HashSet<string>(StringComparer.Ordinal);
         var exports = new HashSet<string>(StringComparer.Ordinal);
-        var languageThemes = new Dictionary<StartupLanguageThemeData, string>();
         foreach (var package in inputs)
         {
             if (!ids.Add(package.Id))
@@ -204,10 +209,6 @@ internal static class StartupManifestLinker
         }
         foreach (var package in inputs)
         {
-            if (!validateCrossPackageLanguageThemes)
-            {
-                languageThemes.Clear();
-            }
             if (package.GlobalResourceTokens is { } names && package.Assets.Count != 0)
             {
                 var ordered = names.OrderBy(name => name, StringComparer.Ordinal).ToArray();
@@ -263,21 +264,36 @@ internal static class StartupManifestLinker
                 }
                 foreach (var export in asset.LanguageThemes)
                 {
-                    if (string.IsNullOrWhiteSpace(export.LanguageType) || !export.ResourceKey.StartsWith("t:", StringComparison.Ordinal) ||
+                    if (string.IsNullOrWhiteSpace(export.LanguageType) || string.IsNullOrWhiteSpace(export.LanguageTokenType) ||
+                        !export.ResourceKey.StartsWith("t:", StringComparison.Ordinal) ||
                         asset.Exports.Contains(export.ResourceKey) ||
                         asset.ResourceKeys is { } resourceKeys && !resourceKeys.Contains(export.ResourceKey))
                     {
                         throw new InvalidDataException($"Invalid language theme export '{export}' in '{asset.Id}'.");
                     }
-                    if (languageThemes.TryGetValue(export, out var previous))
-                    {
-                        throw new InvalidDataException($"Conflicting language theme '{export.LanguageType}' / '{export.ResourceKey}' in '{previous}' and '{asset.Id}'.");
-                    }
-                    languageThemes.Add(export, asset.Id);
                 }
             }
         }
     }
+
+    internal static void ValidatePackageLanguageThemeSlots(StartupPackageData package)
+    {
+        var slots = new Dictionary<(string LanguageType, string ResourceKey), string>();
+        foreach (var asset in package.Assets)
+        {
+            foreach (var export in asset.LanguageThemes)
+            {
+                var slot = (export.LanguageType, export.ResourceKey);
+                if (slots.TryGetValue(slot, out var previous))
+                {
+                    throw new InvalidDataException($"Conflicting language theme '{export.LanguageType}' / '{export.ResourceKey}' " +
+                        $"in '{previous}' and '{asset.Id}'.");
+                }
+                slots.Add(slot, asset.Id);
+            }
+        }
+    }
+
     private static StartupControlData ValidateOwner(StartupAssetData asset, StartupOwnerData owner,
         IReadOnlyDictionary<string, StartupControlData> controls, IReadOnlyDictionary<string, string> assemblies)
     {

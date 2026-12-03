@@ -29,7 +29,7 @@ internal sealed record RegistrationType(string Name, string MetadataName, string
 
 internal sealed record RegistrationOwner(RegistrationType Type, string Catalog, string Id);
 internal sealed record RegistrationExport(RegistrationType Target, RegistrationType? KeyType, string? Key,
-    RegistrationType? Language = null);
+    (RegistrationType Type, RegistrationType Token)? Language = null);
 internal sealed record RegistrationResourceKey(RegistrationType? Type, string? Key);
 internal sealed record RegistrationBinding(RegistrationOwner Owner, string Property, RegistrationType Target);
 internal sealed record RegistrationAsset(string Id, string Uri, string Wrapper, int Order,

@@ -1,3 +1,5 @@
+using AtomUI.Startup.Data;
+
 namespace AtomUI.Generator;
 
 // Compiled-contract domain only; final exact-AQN fingerprints are materialized in Core.
@@ -21,8 +23,10 @@ internal static class RegistrationFingerprint
             hash.Text(export.KeyType?.MetadataName ?? export.Key!);
             if (export.Language is { } language)
             {
-                hash.Text(StartupManifestWriter.SimpleAssembly(language.AssemblyIdentity));
-                hash.Text(language.MetadataName);
+                hash.Text(StartupManifestWriter.SimpleAssembly(language.Type.AssemblyIdentity));
+                hash.Text(language.Type.MetadataName);
+                hash.Text(StartupManifestWriter.SimpleAssembly(language.Token.AssemblyIdentity));
+                hash.Text(language.Token.MetadataName);
             }
         }
         hash.Number((ulong)asset.Owners.Count); foreach (var owner in asset.Owners.OrderBy(value => value.Catalog, StringComparer.Ordinal).ThenBy(value => value.Id, StringComparer.Ordinal))
@@ -132,13 +136,13 @@ internal static class RegistrationFingerprint
     private static void WriteContractPrefix(ref Fnv1a hash, IReadOnlyList<string> globalNames)
     {
         hash.Text("AtomUI.GeneratedControlThemeAssetContract");
-        hash.Number(1);
+        hash.Number(ControlThemeFingerprintFormat.GeneratedContract);
         WriteGlobalNames(ref hash, globalNames);
     }
 
     private static void WriteResourceKeyPrefix(ref Fnv1a hash, IReadOnlyList<string> globalNames)
     {
-        hash.Number(1); // Typed asset schema format, independent of the generated registration ABI.
+        hash.Number(ControlThemeFingerprintFormat.ResourceKeySchema);
         WriteGlobalNames(ref hash, globalNames);
     }
 

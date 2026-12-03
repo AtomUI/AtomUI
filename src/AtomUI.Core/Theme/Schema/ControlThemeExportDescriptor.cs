@@ -54,10 +54,17 @@ public sealed record ControlThemeExportDescriptor
         {
             throw new ArgumentException("Theme export keys must be Types or strings.", nameof(resourceKey));
         }
-        if (languageType is not null &&
-            (!typeof(DesignLanguage).IsAssignableFrom(languageType) || languageType.IsAbstract || !Equals(resourceKey, targetType)))
+        if (languageType is not null)
         {
-            throw new ArgumentException("A language theme requires a concrete design language and an exact target type key.");
+            LanguageTokenType = FindLanguageTokenType(languageType);
+            if (LanguageTokenType is null)
+            {
+                throw new ArgumentException("A language theme requires a concrete design language.", nameof(languageType));
+            }
+            if (!Equals(resourceKey, targetType))
+            {
+                throw new ArgumentException("A language theme key must match its target type.", nameof(resourceKey));
+            }
         }
         TargetType = targetType;
         ResourceKey = resourceKey;
@@ -77,4 +84,23 @@ public sealed record ControlThemeExportDescriptor
     /// Gets the design language of an implicit override, or null for an ordinary export.
     /// </summary>
     public Type? LanguageType { get; }
+
+    internal Type? LanguageTokenType { get; }
+
+    private static Type? FindLanguageTokenType(Type language)
+    {
+        if (language.IsAbstract || language.ContainsGenericParameters || !typeof(DesignLanguage).IsAssignableFrom(language))
+        {
+            return null;
+        }
+
+        for (var type = language.BaseType; type is not null; type = type.BaseType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(DesignLanguage<>))
+            {
+                return type.GetGenericArguments()[0];
+            }
+        }
+        return null;
+    }
 }

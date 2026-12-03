@@ -33,7 +33,7 @@ internal sealed class ControlThemeAssetManifest
         ArgumentNullException.ThrowIfNull(registry);
         var uris = new HashSet<string>(StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var exports = new Dictionary<(Type? Language, object ResourceKey), string>();
+        var exports = new Dictionary<object, string>();
         foreach (var descriptor in ordered)
         {
             ArgumentNullException.ThrowIfNull(descriptor);
@@ -67,7 +67,11 @@ internal sealed class ControlThemeAssetManifest
             }
             foreach (var export in descriptor.ExportedThemes)
             {
-                var key = (export.LanguageType, export.ResourceKey);
+                if (export.LanguageType is not null)
+                {
+                    continue;
+                }
+                var key = export.ResourceKey;
                 if (!exports.TryAdd(key, descriptor.AssetId))
                 {
                     throw new ThemeSchemaException($"Theme export '{key}' conflicts between '{exports[key]}' and '{descriptor.AssetId}'.");

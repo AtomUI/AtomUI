@@ -16,7 +16,8 @@ internal sealed class RegistrationModelBuilder
     private readonly string _catalog;
     private readonly Action<Diagnostic> _report;
     private readonly INamedTypeSymbol[] _types;
-    private readonly RegistrationType? _language;
+    private readonly (RegistrationType Type, RegistrationType Token)? _language;
+    private readonly Dictionary<XElement, (RegistrationExport Export, INamedTypeSymbol Target, string AssetPath)> _exports = new();
     private readonly Dictionary<string, PlatformAvailability> _availability = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PlatformAvailability> _resourceAvailability = new(StringComparer.Ordinal);
     private PlatformAvailability? _assemblyAvailability;
@@ -53,7 +54,7 @@ internal sealed class RegistrationModelBuilder
         }
     }
 
-    private RegistrationType? BindDesignLanguage()
+    private (RegistrationType Type, RegistrationType Token)? BindDesignLanguage()
     {
         var declaration = _compilation.Assembly.GetAttributes().FirstOrDefault(attribute =>
             attribute.AttributeClass?.ToDisplayString() == "AtomUI.Theme.Languages.DesignLanguageThemePackageAttribute");
@@ -63,9 +64,10 @@ internal sealed class RegistrationModelBuilder
         }
 
         var language = declaration.ConstructorArguments.FirstOrDefault().Value as INamedTypeSymbol;
-        var token = language is null ? null : LanguageToken(language);
+        var token = language is null ? null : DesignLanguages.DesignLanguageRegistrationGenerator.FindLanguageTokenType(
+            language, _compilation.GetTypeByMetadataName(TargetMarkConstants.DesignLanguageBase));
         var location = declaration.ApplicationSyntaxReference?.GetSyntax().GetLocation() ?? Location.None;
-        if (language is null || token is null || language.IsAbstract || !IsAccessible(language) ||
+        if (language is null || token is null || language.IsAbstract || !IsAccessible(language) || !IsAccessible(token) ||
             !language.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() == TargetMarkConstants.DesignLanguageAttribute))
         {
             _report(Diagnostic.Create(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, location,
@@ -84,25 +86,8 @@ internal sealed class RegistrationModelBuilder
                     rule.Locations.FirstOrDefault(), $"'{rule.Name}' must use the language Token '{token}' of '{language}'"));
             }
         }
-        return RegistrationType.From(language);
+        return (RegistrationType.From(language), RegistrationType.From(token));
     }
-
-    private ITypeSymbol? LanguageToken(INamedTypeSymbol language)
-    {
-        var languageBase = _compilation.GetTypeByMetadataName(TargetMarkConstants.DesignLanguageBase);
-        for (var candidate = language.BaseType; candidate is not null; candidate = candidate.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, languageBase))
-            {
-                return candidate.TypeArguments[0];
-            }
-        }
-        return null;
-    }
-
-    private RegistrationType? ExportLanguage(XElement element, XElement root) =>
-        _language is not null && (ReferenceEquals(element, root) || ReferenceEquals(element.Parent, root)) &&
-        element.Attribute(Xaml + "Key")?.Value.StartsWith("{x:Type", StringComparison.Ordinal) == true ? _language : null;
 
     // All symbol/XML work is local to this generation transform. Both semantic validation and
     // registration consume these facts; no document is reparsed for an individual semantic owner.
@@ -133,13 +118,115 @@ internal sealed class RegistrationModelBuilder
 
             ResourceAvailability(input, root);
         }
+        if (_language is not null || _compilation.GetTypeByMetadataName("AtomUI.Registration.ControlPackageMarkerAttribute") is not null)
+        {
+            ReadExports();
+        }
         foreach (var (input, root) in _parsed.Values)
         {
             input.SemanticThemes = SemanticThemeAssetParser.Parse(root, ResolveTemplateResource,
-                theme => ExportLanguage(theme, root) is { } language ? StartupManifestWriter.TypeIdentity(language) : null);
+                theme => _exports.TryGetValue(theme, out var entry) && entry.Export.Language is { } language
+                    ? StartupManifestWriter.TypeIdentity(language.Type) : null);
         }
         ReadSemanticAssignments(new HashSet<string>(semantics.SelectMany(s => s.Parts)
             .Where(p => p.ThemePropertyName is not null).Select(p => p.ThemePropertyName!), StringComparer.Ordinal));
+    }
+
+    private static IEnumerable<XElement> ExportElements(ThemeAssetInfo input, XElement root) =>
+        input.IsResourceDictionary ? root.Elements() : input.IsDefaultTypedControlTheme ? [root] : [];
+
+    private void ReadExports()
+    {
+        var languageExports = new Dictionary<RegistrationType, string>();
+        foreach (var (input, root) in _parsed.Values)
+        {
+            foreach (var element in ExportElements(input, root))
+            {
+                if (!IsThemeElement(element) || element.Attribute("TargetType") is not { } targetAttribute)
+                {
+                    continue;
+                }
+                var target = Resolve(element, targetAttribute.Value);
+                if (target is null)
+                {
+                    Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, targetAttribute.Value);
+                    continue;
+                }
+                if (!IsStyledElement(target) || !IsAccessible(target))
+                {
+                    Error(AtomUIDiagnosticDescriptors.RegistrationInaccessibleType, input, element, target.ToDisplayString());
+                    continue;
+                }
+
+                var targetType = RegistrationType.From(target);
+                var key = element.Attribute(Xaml + "Key")?.Value;
+                RegistrationType? keyType = null;
+                if (key is null)
+                {
+                    if (!ReferenceEquals(element, root))
+                    {
+                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, "missing x:Key");
+                        continue;
+                    }
+                    keyType = targetType;
+                }
+                else if (key.StartsWith("{x:Type", StringComparison.Ordinal))
+                {
+                    var keySymbol = Resolve(element, key);
+                    if (keySymbol is null || !IsAccessible(keySymbol))
+                    {
+                        Error(AtomUIDiagnosticDescriptors.RegistrationInaccessibleType, input, element, key);
+                        continue;
+                    }
+                    keyType = RegistrationType.From(keySymbol);
+                    key = null;
+                }
+                else if (key.StartsWith("{", StringComparison.Ordinal))
+                {
+                    Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, "nonconstant key " + key);
+                    continue;
+                }
+                else if (IsLegacyLanguageThemeKey(key, targetType.MetadataName))
+                {
+                    Error(AtomUIDiagnosticDescriptors.RegistrationLegacyLanguageThemeKey, input, element, key);
+                    continue;
+                }
+
+                var language = keyType is null ? null : _language;
+                if (language is { } owner)
+                {
+                    if (ReferenceEquals(element, root))
+                    {
+                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element,
+                            "a design language override must be in a ResourceDictionary with an explicit x:Type key");
+                        continue;
+                    }
+                    if (keyType != targetType)
+                    {
+                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element,
+                            $"the type key of the {owner.Type.Name} override must match TargetType '{targetType.Name}'");
+                        continue;
+                    }
+                    if (languageExports.TryGetValue(targetType, out var previous))
+                    {
+                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element,
+                            $"duplicate {owner.Type.Name} override for '{targetType.Name}' in '{previous}' and '{input.AssetPath}'");
+                        continue;
+                    }
+                    languageExports.Add(targetType, input.AssetPath);
+                }
+                _exports.Add(element, (new RegistrationExport(targetType, keyType, key, language), target, input.AssetPath));
+            }
+        }
+    }
+
+    private static bool IsLegacyLanguageThemeKey(string key, string targetMetadataName)
+    {
+        const string prefix = "AtomUI.Theme.";
+        var languageLength = key.Length - prefix.Length - targetMetadataName.Length - 1;
+        return languageLength > 0 && key.StartsWith(prefix, StringComparison.Ordinal) &&
+               key.EndsWith("." + targetMetadataName, StringComparison.Ordinal) &&
+               AtomUI.Theme.Build.ThemeBuildIdentifier.IsValid(key.Substring(prefix.Length, languageLength));
     }
 
     private XElement? ResolveTemplateResource(XElement setter)
@@ -165,81 +252,22 @@ internal sealed class RegistrationModelBuilder
         ValidateIncludes(parsed);
         var exports = new Dictionary<string, List<RegistrationExport>>(StringComparer.Ordinal);
         var symbols = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
-        var languageExports = new Dictionary<RegistrationType, string>();
-        foreach (var pair in parsed)
+        foreach (var (export, target, path) in _exports.Values)
         {
-            var input = pair.Value.Input;
-            var root = pair.Value.Root;
-            var elements = input.IsResourceDictionary ? root.Elements() : input.IsDefaultTypedControlTheme ? new[] { root } : Enumerable.Empty<XElement>();
-            var assetExports = new List<RegistrationExport>();
-            foreach (var element in elements)
+            if (!exports.TryGetValue(path, out var assetExports))
             {
-                if (!IsThemeElement(element))
-                {
-                    continue;
-                }
-
-                var targetText = element.Attribute("TargetType")?.Value;
-                if (targetText is null)
-                {
-                    continue;
-                }
-
-                var target = Resolve(element, targetText);
-                if (target is null)
-                {
-                    Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, targetText); continue;
-                }
-                if (!IsStyledElement(target) || !IsAccessible(target))
-                {
-                    Error(AtomUIDiagnosticDescriptors.RegistrationInaccessibleType, input, element, target.ToDisplayString()); continue;
-                }
-                var key = element.Attribute(Xaml + "Key")?.Value;
-                RegistrationType? keyType = null;
-                if (key is null && ReferenceEquals(element, root))
-                {
-                    keyType = RegistrationType.From(target);
-                }
-                else if (key is null) { Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, "missing x:Key"); continue; }
-                else if (key.StartsWith("{x:Type", StringComparison.Ordinal))
-                {
-                    var keySymbol = Resolve(element, key);
-                    if (keySymbol is null || !IsAccessible(keySymbol)) { Error(AtomUIDiagnosticDescriptors.RegistrationInaccessibleType, input, element, key); continue; }
-                    keyType = RegistrationType.From(keySymbol); key = null;
-                }
-                else if (key.StartsWith("{", StringComparison.Ordinal))
-                {
-                    Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element, "nonconstant key " + key); continue;
-                }
-                var fact = RegistrationType.From(target);
-                var language = ExportLanguage(element, root);
-                if (language is not null)
-                {
-                    if (keyType != fact)
-                    {
-                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element,
-                            $"the type key of the {language.Name} override must match TargetType '{fact.Name}'");
-                        continue;
-                    }
-                    if (languageExports.TryGetValue(fact, out var previous))
-                    {
-                        Error(AtomUIDiagnosticDescriptors.RegistrationAmbiguousThemeExport, input, element,
-                            $"duplicate {language.Name} override for '{fact.Name}' in '{previous}' and '{input.AssetPath}'");
-                        continue;
-                    }
-                    languageExports.Add(fact, input.AssetPath);
-                }
-                symbols[fact.AssemblyQualifiedName] = target;
-                assetExports.Add(new(fact, keyType, key, language));
-                if (IsControl(target) && target.DeclaredAccessibility == Accessibility.Public && SymbolEqualityComparer.Default.Equals(target.ContainingAssembly, _compilation.Assembly) && !tokens.Any(t => t.ControlTypeName == fact.Name))
-                {
-                    tokens.Add(new ControlThemeInfo(target.ContainingNamespace.ToDisplayString(), target.Name,
-                        fact.MetadataName, fact.Name, true, null));
-                }
+                assetExports = [];
+                exports.Add(path, assetExports);
             }
-            if (assetExports.Count > 0)
+            assetExports.Add(export);
+            var fact = export.Target;
+            symbols[fact.AssemblyQualifiedName] = target;
+            if (IsControl(target) && target.DeclaredAccessibility == Accessibility.Public &&
+                SymbolEqualityComparer.Default.Equals(target.ContainingAssembly, _compilation.Assembly) &&
+                !tokens.Any(t => t.ControlTypeName == fact.Name))
             {
-                exports.Add(pair.Key, assetExports);
+                tokens.Add(new ControlThemeInfo(target.ContainingNamespace.ToDisplayString(), target.Name,
+                    fact.MetadataName, fact.Name, true, null));
             }
         }
         ValidateStaticResources(parsed, exports, symbols);
@@ -248,16 +276,6 @@ internal sealed class RegistrationModelBuilder
         {
             var input = pair.Value.Input;
             if (!exports.TryGetValue(pair.Key, out var assetExports))
-            {
-                assetExports = new();
-            }
-
-            if (assetExports.Count == 0)
-            {
-                continue;
-            }
-
-            if (!input.HasGeneratedResourceWrapper)
             {
                 continue;
             }
@@ -915,8 +933,8 @@ internal sealed class RegistrationModelBuilder
                 foreach (var (key, theme) in ReadStaticResources(element))
                 {
                     var normalizedKey = NormalizeResourceKey(element, key);
-                    var sameKey = theme is not null && ExportLanguage(theme, pair.Value.Root) is not null &&
-                        theme.Attribute(Xaml + "Key") is { } exportKey && NormalizeResourceKey(theme, exportKey.Value) == normalizedKey;
+                    var sameKey = theme is not null && _exports.TryGetValue(theme, out var export) && export.Export.Language is not null &&
+                        normalizedKey == "T\0" + export.Export.KeyType!.AssemblyQualifiedName;
                     var source = FindResource(element, normalizedKey, sameKey ? theme : null);
                     if (source.Element is { } resolved)
                     {

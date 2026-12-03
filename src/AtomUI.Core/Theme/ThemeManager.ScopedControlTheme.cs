@@ -8,7 +8,6 @@ using Avalonia.Markup.Xaml.XamlIl.Runtime;
 using Avalonia.Styling;
 using AtomUI.Registration;
 using AtomUI.Theme.Compilation;
-using AtomUI.Theme.DesignTokens;
 using AtomUI.Theme.Resources;
 
 namespace AtomUI.Theme;
@@ -55,9 +54,7 @@ internal partial class ThemeManager
             return;
         }
 
-        var startupTypes = _startupResourceProvider?.GetLanguageThemeTypes() ?? [];
-        var staticTypes = _staticResourceProvider?.LanguageThemeTypes ?? [];
-        var candidateTypes = startupTypes.Concat(staticTypes).Distinct();
+        var candidateTypes = _startupResourceProvider?.GetLanguageThemeTypes().Distinct() ?? [];
         foreach (var targetType in candidateTypes.OrderBy(static type => type.FullName, StringComparer.Ordinal))
         {
             if (!registeredTypes.Add(targetType))
@@ -75,8 +72,7 @@ internal partial class ThemeManager
 
     internal bool HasScopedControlTheme(Type styleKey) =>
         _startupResourceProvider?.HasTypedThemeExport(styleKey) == true ||
-        _staticResourceProvider?.HasKnownKey(styleKey) == true ||
-        _staticResourceProvider?.HasLanguageThemeKey(styleKey) == true;
+        _staticResourceProvider?.HasKnownKey(styleKey) == true;
 
     internal bool UsesScopedControlTheme(StyledElement element)
     {
@@ -103,43 +99,8 @@ internal partial class ThemeManager
     internal bool ChangesScopedControlTheme(Type styleKey, ThemeSnapshot previous, ThemeSnapshot next) =>
         !ReferenceEquals(FindLanguageTheme(previous, styleKey), FindLanguageTheme(next, styleKey));
 
-    private object? FindLanguageTheme(ThemeSnapshot snapshot, Type styleKey)
-    {
-        if (_startupResourceProvider?.HasLanguageThemeKey(styleKey) != true &&
-            _staticResourceProvider?.HasLanguageThemeKey(styleKey) != true)
-        {
-            return null;
-        }
-        var language = snapshot.Language;
-        for (var token = language.LanguageTokenType; token is not null && token != typeof(LanguageDesignToken); token = token.BaseType)
-        {
-            if (token != language.LanguageTokenType)
-            {
-                foreach (var candidate in snapshot.Registry.Languages)
-                {
-                    if (candidate.LanguageTokenType == token)
-                    {
-                        language = candidate;
-                        break;
-                    }
-                }
-                if (token != language.LanguageTokenType)
-                {
-                    continue;
-                }
-            }
-            var languageType = language.Language.GetType();
-            if (_startupResourceProvider?.FindLanguageTheme(languageType, styleKey) is { } startup)
-            {
-                return startup;
-            }
-            if (_staticResourceProvider?.FindLanguageTheme(languageType, styleKey) is { } manual)
-            {
-                return manual;
-            }
-        }
-        return null;
-    }
+    private object? FindLanguageTheme(ThemeSnapshot snapshot, Type styleKey) =>
+        _startupResourceProvider?.FindLanguageTheme(snapshot.Language, styleKey);
 
     private bool TryGetLanguageTheme(ThemeSnapshot snapshot, Type styleKey, [NotNullWhen(true)] out ControlTheme? theme)
     {

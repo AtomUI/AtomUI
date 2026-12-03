@@ -6,6 +6,9 @@ namespace AtomUI.Generator.Diagnostics;
 internal static partial class AtomUIDiagnosticDescriptors
 {
     internal static readonly DiagnosticDescriptor RegistrationAmbiguousThemeExport = CreateRegistrationDiagnostic(AtomUIDiagnosticIds.RegistrationAmbiguousThemeExport, "Theme export is ambiguous", "Theme export is ambiguous: {0}");
+    internal static readonly DiagnosticDescriptor RegistrationLegacyLanguageThemeKey = CreateRegistrationDiagnostic(
+        AtomUIDiagnosticIds.RegistrationLegacyLanguageThemeKey, "Legacy design language theme key",
+        "Theme key '{0}' is obsolete. Declare [assembly: DesignLanguageThemePackage(...)] and use an x:Type key matching TargetType.");
     internal static readonly DiagnosticDescriptor RegistrationInvalidTokenOwner = CreateRegistrationDiagnostic(AtomUIDiagnosticIds.RegistrationInvalidTokenOwner, "Token owner cannot be resolved", "Token owner cannot be resolved to an accessible control: {0}");
     internal static readonly DiagnosticDescriptor RegistrationInaccessibleType = CreateRegistrationDiagnostic(AtomUIDiagnosticIds.RegistrationInaccessibleType, "Registration type is inaccessible", "Registration type is inaccessible or open: {0}");
     internal static readonly DiagnosticDescriptor RegistrationInvalidResourceDependency = CreateRegistrationDiagnostic(AtomUIDiagnosticIds.RegistrationInvalidResourceDependency, "Resource dependency is invalid", "Resource dependency is invalid: {0}");

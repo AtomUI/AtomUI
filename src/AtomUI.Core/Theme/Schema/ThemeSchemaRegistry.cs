@@ -1,3 +1,4 @@
+using AtomUI.Startup.Data;
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -175,7 +176,7 @@ internal sealed class ThemeSchemaRegistry
         // fingerprints continue from it instead of re-hashing the global names per asset.
         {
             var prefix = new SchemaFingerprintBuilder();
-            prefix.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+            prefix.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
             prefix.Add(globalArray.Length);
             foreach (var descriptor in globalArray)
             {
@@ -354,29 +355,13 @@ internal sealed class ThemeSchemaRegistry
         // Field order must stay byte-identical to the generated variant below and to the
         // prefix produced by HashGlobalTokenNames: [version head] → [global names] → [asset schema].
         var fingerprint = new SchemaFingerprintBuilder();
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        fingerprint.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         fingerprint.Add(globalTokenCount);
         foreach (var token in orderedGlobalTokens)
         {
             fingerprint.Add(token.Name);
         }
         AddAssetSchemaCore(ref fingerprint, descriptor);
-        return fingerprint.Value;
-    }
-
-    // Generated factories supply their compiled snapshot, never the current registry's globals.
-    internal static ulong ComputeGeneratedResourceKeySchemaFingerprint(
-        ControlThemeAssetDescriptor descriptor, IReadOnlyList<string> compiledGlobalTokenNames)
-    {
-        var fingerprint = new SchemaFingerprintBuilder();
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
-        fingerprint.Add(compiledGlobalTokenNames.Count);
-        foreach (var name in compiledGlobalTokenNames)
-        {
-            fingerprint.Add(name);
-        }
-        AddAssetSchemaCore(ref fingerprint, descriptor);
-
         return fingerprint.Value;
     }
 
@@ -387,7 +372,7 @@ internal sealed class ThemeSchemaRegistry
     {
         var fingerprint = new SchemaFingerprintBuilder();
         fingerprint.Add("AtomUI.GeneratedControlThemeAssetContract");
-        fingerprint.Add(1);
+        fingerprint.Add(ControlThemeFingerprintFormat.GeneratedContract);
         fingerprint.Add(compiledGlobalTokenNames.Count);
         foreach (var name in compiledGlobalTokenNames)
         {
@@ -410,7 +395,7 @@ internal sealed class ThemeSchemaRegistry
 
         var contract = new SchemaFingerprintBuilder();
         contract.Add("AtomUI.GeneratedControlThemeAssetContract");
-        contract.Add(1);
+        contract.Add(ControlThemeFingerprintFormat.GeneratedContract);
         contract.Add(globalTokenNames.Count);
         foreach (var name in globalTokenNames)
         {
@@ -418,7 +403,7 @@ internal sealed class ThemeSchemaRegistry
         }
 
         var resourceKey = new SchemaFingerprintBuilder();
-        resourceKey.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        resourceKey.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         resourceKey.Add(globalTokenNames.Count);
         foreach (var name in globalTokenNames)
         {
@@ -447,6 +432,9 @@ internal sealed class ThemeSchemaRegistry
             {
                 fingerprint.Add(language.Assembly.GetName().Name!);
                 fingerprint.Add(language.FullName!);
+                var languageToken = export.LanguageTokenType!;
+                fingerprint.Add(languageToken.Assembly.GetName().Name!);
+                fingerprint.Add(languageToken.FullName!);
             }
         }
         fingerprint.Add(descriptor.RequiredTokenOwners.Count);
@@ -1017,7 +1005,7 @@ internal sealed class ThemeSchemaRegistry
 
     private static void AddAssetSchema(ref SchemaFingerprintBuilder fingerprint, ControlThemeAssetDescriptor asset)
     {
-        fingerprint.Add(1); // Typed asset schema format, independent of the generated registration ABI.
+        fingerprint.Add(ControlThemeFingerprintFormat.ResourceKeySchema);
         AddAssetSchemaCore(ref fingerprint, asset);
     }
 
@@ -1034,6 +1022,7 @@ internal sealed class ThemeSchemaRegistry
             if (export.LanguageType is { } language)
             {
                 fingerprint.Add(language.AssemblyQualifiedName!);
+                fingerprint.Add(export.LanguageTokenType!.AssemblyQualifiedName!);
             }
         }
         fingerprint.Add(asset.RequiredTokenOwners.Count);

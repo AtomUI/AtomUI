@@ -9,7 +9,7 @@ internal static class StartupImageFormat
 
 internal static class StartupManifestCodec
 {
-    internal const int Version = 4;
+    internal const int Version = 5;
     private const int Magic = 0x41554953;
     private const int MaximumExpandedBytes = 4 * 1024 * 1024;
     private const int MaximumWireBytes = MaximumExpandedBytes + 4 + 5 * (MaximumExpandedBytes / 2);
@@ -156,6 +156,7 @@ internal static class StartupManifestCodec
             foreach (var theme in asset.LanguageThemes)
             {
                 writer.Write(theme.LanguageType);
+                writer.Write(theme.LanguageTokenType);
                 writer.Write(theme.ResourceKey);
             }
             writer.WriteTexts(asset.AmbientDefaultThemes);
@@ -247,7 +248,7 @@ internal static class StartupManifestCodec
     }
 
     private static StartupLanguageThemeData ReadLanguageTheme(ManifestReader reader) =>
-        new(reader.ReadText(), reader.ReadText());
+        new(reader.ReadText(), reader.ReadText(), reader.ReadText());
 
     private static StartupOwnerData ReadOwner(ManifestReader reader)
     {

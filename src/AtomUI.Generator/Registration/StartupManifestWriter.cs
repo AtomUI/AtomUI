@@ -47,7 +47,7 @@ internal static class StartupManifestWriter
             asset.Owners.Select(Owner), asset.Bindings.Select(binding => new StartupSemanticBindingData(Owner(binding.Owner),
                 new StartupSemanticThemeData(binding.Property, SimpleAssembly(binding.Target.AssemblyIdentity), binding.Target.MetadataName))),
             asset.Exports.Where(export => export.Language is not null).Select(export =>
-                new StartupLanguageThemeData(TypeIdentity(export.Language!), TypeKey(export.Target))),
+                new StartupLanguageThemeData(TypeIdentity(export.Language!.Value.Type), TypeIdentity(export.Language.Value.Token), TypeKey(export.Target))),
             asset.AmbientDefaultThemes.Select(TypeKey)));
         return new StartupPackageData(package.Id, assembly, controls, assets, package.PackageSchemaFingerprint, package.CompiledGlobalTokenNames);
     }

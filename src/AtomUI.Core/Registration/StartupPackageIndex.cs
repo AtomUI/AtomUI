@@ -22,7 +22,6 @@ internal sealed class StartupPackageIndex
     private readonly Dictionary<string, StartupControlEntry> _ownKeyTypes = new(StringComparer.Ordinal);
     private readonly StartupControlEntry[] _controls;
     private readonly StartupControlEntry[] _all;
-    private readonly ControlThemeAssetDescriptor[] _manualAssets;
     private readonly Dictionary<object, int> _manualOwnKeys = new();
     private readonly StartupImage? _image;
     private readonly HashSet<string> _enabledIds;
@@ -41,21 +40,12 @@ internal sealed class StartupPackageIndex
                     metadata.SchemaFingerprint, metadata.GlobalResourceTokens)).ToArray();
         var manual = (previous?._all.Where(entry => entry.Package is null) ?? [])
             .Concat(CreateManualEntries(manualRegistry, manualSemantics ?? [])).ToArray();
-        _manualAssets = (previous?._manualAssets ?? []).Concat(manualAssets ?? []).ToArray();
         var oldEntries = previous?._all.ToDictionary(entry => entry.Data);
         var manualData = new StartupPackageData("$manual", "$manual", manual.Select(entry => entry.Data),
-            _manualAssets.Select(asset => new StartupAssetData(asset.AssetId, asset.AssetUri.ToString(), 1, 0, null,
-                asset.RequiredTokenOwners.Select(owner => owner.ToString()),
-                asset.SemanticThemeBindings.Select(binding => binding.OwnerIdentity.ToString()),
-                asset.ExportedThemes.Where(export => export.LanguageType is null).Select(export => ResourceKey(export.ResourceKey)!),
-                asset.RequiredTokenOwners.Select(owner => OwnerData(owner, owner.OwnerType!)),
-                asset.SemanticThemeBindings.Select(binding => new StartupSemanticBindingData(
-                    OwnerData(binding.OwnerIdentity, binding.OwnerIdentity.OwnerType!),
-                    new StartupSemanticThemeData(binding.PropertyName, binding.TargetType.Assembly.GetName().Name!, binding.TargetType.FullName!))),
-                asset.ExportedThemes.Where(export => export.LanguageType is not null).Select(export =>
-                    new StartupLanguageThemeData(TypeKey(export.LanguageType!), ResourceKey(export.ResourceKey)!)))),
+            (previous?.ManualAssets ?? []).Concat((manualAssets ?? []).Select(DescribeManualAsset)),
             manualRegistry?.Revision.Value ?? 0);
-        var hasManual = manual.Length != 0 || _manualAssets.Length != 0;
+        ManualAssets = manualData.Assets;
+        var hasManual = manual.Length != 0 || ManualAssets.Count != 0;
         if (image is null || hasManual || previous is not null)
         {
             StartupManifestLinker.Validate(hasManual ? data.Concat([manualData]) : data,
@@ -202,6 +192,7 @@ internal sealed class StartupPackageIndex
     internal IReadOnlyList<StartupControlEntry> Controls => _controls;
     internal IReadOnlyList<StartupControlEntry> SemanticEntries { get; }
     internal IReadOnlyList<StartupAssetEntry> Assets { get; }
+    internal IReadOnlyList<StartupAssetData> ManualAssets { get; }
     internal int ControlCount => _controls.Length;
     internal ulong? CompiledStamp { get; }
     internal ulong? ManualSchemaStamp { get; }
@@ -407,6 +398,18 @@ internal sealed class StartupPackageIndex
         internal string Key { get; }
         internal string ResourceKey { get; }
     }
+
+    private static StartupAssetData DescribeManualAsset(ControlThemeAssetDescriptor asset) =>
+        new(asset.AssetId, asset.AssetUri.ToString(), 1, 0, null,
+            asset.RequiredTokenOwners.Select(owner => owner.ToString()),
+            asset.SemanticThemeBindings.Select(binding => binding.OwnerIdentity.ToString()),
+            asset.ExportedThemes.Where(export => export.LanguageType is null).Select(export => ResourceKey(export.ResourceKey)!),
+            asset.RequiredTokenOwners.Select(owner => OwnerData(owner, owner.OwnerType!)),
+            asset.SemanticThemeBindings.Select(binding => new StartupSemanticBindingData(
+                OwnerData(binding.OwnerIdentity, binding.OwnerIdentity.OwnerType!),
+                new StartupSemanticThemeData(binding.PropertyName, binding.TargetType.Assembly.GetName().Name!, binding.TargetType.FullName!))),
+            asset.ExportedThemes.Where(export => export.LanguageType is not null).Select(export =>
+                new StartupLanguageThemeData(TypeKey(export.LanguageType!), TypeKey(export.LanguageTokenType!), ResourceKey(export.ResourceKey)!)));
 
     private static StartupOwnerData OwnerData(ControlTokenIdentity identity, Type type) =>
         new(identity.ToString(), type.Assembly.GetName().Name!, type.FullName!);

@@ -306,11 +306,6 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
 
     internal void CompleteStartupRegistration()
     {
-        if (_startupPackageIndex is null)
-        {
-            _startupPackageIndex = StartupPackageIndex.Create([], null, _startupRegistry,
-                SemanticParts.Controls, _controlThemeAssetDescriptors);
-        }
         // Once registration is final, queries are served by the registry, SemanticParts and the stable resource
         // tables, so no second build database is kept.
         _controlTokenDescriptors.Clear();
@@ -2096,7 +2091,6 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
         var manualRegistry = _controlTokenDescriptors.Count == 0 ? null : new ThemeSchemaRegistry(
             GeneratedThemeSchema.GetGlobalTokens(), _controlTokenDescriptors, Array.Empty<DesignLanguageDescriptor>());
         _startupPackageIndex = StartupPackageIndex.Create(packages, image, manualRegistry, _stagedSemanticControls, _controlThemeAssetDescriptors);
-        _startupResourceProvider = new StartupResourceProvider(_startupPackageIndex, this);
     }
 
     internal void StageControlThemeResources(IControlThemesProvider provider, IReadOnlyList<ControlThemeResourceRegistration> resources)
@@ -2114,19 +2108,15 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
 
     private void MountStaticResources()
     {
-        _startupResourceProvider ??= new StartupResourceProvider(StartupPackageIndex.Create([]), this);
-        if (_startupResourceProvider is not null && !Resources.MergedDictionaries.Contains(_startupResourceProvider))
-        {
-            Resources.MergedDictionaries.Add(_startupResourceProvider);
-        }
-        // The static layer is fixed first even when there is no package, so that its priority relative to the
-        // Token providers stays stable.
-        if (_staticResourceProvider is null)
-        {
-            _staticResourceProvider = new StaticThemeResourceProvider(this);
-            Resources.MergedDictionaries.Add(_staticResourceProvider);
-        }
-        _staticResourceProvider.CommitTable(PrepareStaticResourceTable());
+        _staticResourceProvider = new StaticThemeResourceProvider(this);
+        var table = PrepareStaticResourceTable();
+        var index = _startupPackageIndex ??= StartupPackageIndex.Create([], null, _startupRegistry,
+            SemanticParts.Controls, _controlThemeAssetDescriptors);
+        var resources = StartupResourceProvider.PrepareIndex(index, table, _startupRegistry!.Languages);
+        _staticResourceProvider.CommitTable(table);
+        _startupResourceProvider = new StartupResourceProvider(resources, this);
+        Resources.MergedDictionaries.Add(_startupResourceProvider);
+        Resources.MergedDictionaries.Add(_staticResourceProvider);
         _controlThemesProviders.Clear();
     }
 
@@ -2178,7 +2168,7 @@ internal partial class ThemeManager : Styles, IThemeManager, IDisposable
                 resources.Add(resource);
             }
         }
-        return _staticResourceProvider!.PrepareTable(resources);
+        return new StaticThemeResourceProvider.ResourceTable(resources.ToArray());
     }
 
     private IReadOnlyList<ControlBehaviorDescriptor>? _startupBehaviors;

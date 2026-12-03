@@ -124,7 +124,7 @@ public sealed class DesignLanguageRegistrationGenerator : IIncrementalGenerator
         return output.Freeze();
     }
 
-    private static INamedTypeSymbol? FindLanguageTokenType(INamedTypeSymbol type, INamedTypeSymbol languageBase)
+    internal static INamedTypeSymbol? FindLanguageTokenType(INamedTypeSymbol type, INamedTypeSymbol? languageBase)
     {
         for (var current = type.BaseType; current is not null; current = current.BaseType)
         {

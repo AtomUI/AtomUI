@@ -19,6 +19,7 @@ internal static class AtomUIDiagnosticIds
     public const string StartupThemeContractMismatch = "ATOMUIREG013";
     public const string StartupLanguageContractMismatch = "ATOMUIREG014";
     public const string StartupImageManualHost = "ATOMUIREG015";
+    public const string RegistrationLegacyLanguageThemeKey = "ATOMUIREG016";
     public const string AotMissingGeneratedAccessor = "ATOMUIAOT001";
     public const string AotMissingGeneratedPath = "ATOMUIAOT002";
     public const string AotUnverifiableDataMemberPath = "ATOMUIAOT003";

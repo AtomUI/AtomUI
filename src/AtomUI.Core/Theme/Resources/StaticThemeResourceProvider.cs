@@ -10,17 +10,16 @@ namespace AtomUI.Theme.Resources;
 /// </summary>
 internal sealed class StaticThemeResourceProvider : IResourceProvider
 {
-    private readonly ThemeResourceOwnerBridge _ownerBridge;
+    private readonly ThemeResourceOwnerBridge _ownerBridge = new();
     private readonly HashSet<IResourceProvider> _attached = new(ReferenceEqualityComparer.Instance);
     private IResourceHost? _owner;
     private ResourceTable _table = new([]);
     private ResourceTable? _stagedTable;
-    private readonly WeakReference<ThemeManager>? _themeManager;
+    private readonly WeakReference<ThemeManager> _themeManager;
 
-    internal StaticThemeResourceProvider(ThemeManager? themeManager = null)
+    internal StaticThemeResourceProvider(ThemeManager themeManager)
     {
-        _ownerBridge = new ThemeResourceOwnerBridge();
-        _themeManager = themeManager is null ? null : new WeakReference<ThemeManager>(themeManager);
+        _themeManager = new WeakReference<ThemeManager>(themeManager);
     }
 
     internal int MaterializeAssets()
@@ -40,18 +39,11 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
     public event EventHandler? OwnerChanged;
     internal void StageTable(ResourceTable? table) => _stagedTable = table;
     private ThemeManager.PackageUpdate? ReadUpdate => _stagedTable is not null &&
-        _themeManager?.TryGetTarget(out var manager) == true ? manager.PackageReadUpdate : null;
+        _themeManager.TryGetTarget(out var manager) ? manager.PackageReadUpdate : null;
     private ResourceTable ActiveTable => ReadUpdate?.IsCandidateRead == true ? _stagedTable! : _table;
     public bool HasResources => ActiveTable.Resources.Length != 0;
 
     internal bool HasKnownKey(object key) => ActiveTable.HasKnownKey(key);
-
-    internal bool HasLanguageThemeKey(Type key) => ActiveTable.LanguageThemeKeys.Contains(key);
-
-    internal IEnumerable<Type> LanguageThemeTypes => ActiveTable.LanguageThemeKeys;
-
-    internal DeferredControlThemeResourceProvider? FindLanguageTheme(Type language, Type key) =>
-        ActiveTable.LanguageThemes.GetValueOrDefault((language, key));
 
     internal ControlTheme GetLanguageTheme(DeferredControlThemeResourceProvider provider, Type key)
     {
@@ -66,16 +58,15 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
     public bool TryGetResource(object key, ThemeVariant? theme, out object? value)
     {
         var found = ActiveTable.TryGetResource(key, theme, out value, ReadUpdate);
-        if (found && value is ControlTheme controlTheme && _themeManager?.TryGetTarget(out var manager) == true)
+        if (found && value is ControlTheme controlTheme && _themeManager.TryGetTarget(out var manager))
         {
             manager.NotifyControlThemeResolved(key, controlTheme);
         }
         return found;
     }
 
-    internal ResourceTable PrepareTable(IEnumerable<IResourceProvider> resources)
+    internal void AttachResources(ResourceTable table)
     {
-        var table = new ResourceTable(resources.ToArray());
         try
         {
             _ownerBridge.RunUpdate(() =>
@@ -97,7 +88,6 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             ThemeResourceOwnerBridge.TryCleanup(ReleaseUnusedResources, failures);
             ThemeResourceOwnerBridge.ThrowFailures(failures);
         }
-        return table;
     }
 
     internal void CommitTable(ResourceTable table) => _table = table;
@@ -142,7 +132,7 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             _ownerBridge.RunUpdate(() =>
             {
                 _ownerBridge.SetOwner(owner);
-                PrepareTable(_table.Resources);
+                AttachResources(_table);
             });
             if (HasResources)
             {
@@ -206,14 +196,6 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
             {
                 if (resources[index] is DeferredControlThemeResourceProvider deferred)
                 {
-                    foreach (var export in deferred.Exports)
-                    {
-                        if (export.LanguageType is { } language && export.ResourceKey is Type key)
-                        {
-                            LanguageThemes.Add((language, key), deferred);
-                            LanguageThemeKeys.Add(key);
-                        }
-                    }
                     if (deferred.ResourceKeys is { } keys)
                     {
                         IndexKeys(index, keys.Where(key => !deferred.IsLanguageThemeKey(key)));
@@ -253,9 +235,6 @@ internal sealed class StaticThemeResourceProvider : IResourceProvider
         internal IResourceProvider[] Resources { get; }
 
         internal bool HasKnownKey(object key) => _candidates.ContainsKey(key);
-
-        internal Dictionary<(Type Language, Type Key), DeferredControlThemeResourceProvider> LanguageThemes { get; } = new();
-        internal HashSet<Type> LanguageThemeKeys { get; } = new();
 
         internal bool TryGetResource(object key, ThemeVariant? theme, out object? value, ThemeManager.PackageUpdate? update = null)
         {

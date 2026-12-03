@@ -192,7 +192,7 @@ internal static class TypeMapRegistrationWriter
                       .Append(export.KeyType is null ? L(export.Key!) : "typeof(" + export.KeyType.Name + ")");
                 if (export.Language is { } language)
                 {
-                    source.Append(", typeof(").Append(language.Name).Append(')');
+                    source.Append(", typeof(").Append(language.Type.Name).Append(')');
                 }
                 source.AppendLine("),");
             }

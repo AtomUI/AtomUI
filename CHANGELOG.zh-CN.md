@@ -6,13 +6,34 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
-## Unreleased
+## 6.3.2
 
+`2026-12-04`
+
+- Breaking Changes
+  - 使用匹配的 Core 与 Generator 重建自定义控件包和设计语言包，以生成 v5 启动清单。将旧设计语言主题键迁移为所属语言资源字典中的类型键。[迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md#启动登记与设计语言主题)
+  - 显式引用所用 Alibaba 字体包并在 `AppBuilder` 上登记。`AtomUI.Controls` 移除对 Alibaba Sans 的传递依赖。[迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md#alibaba-字体包)
+  - 在完整的第三方 Upload 翻译中补齐 `Retry` 单元，并重建语言包。[迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md#upload-翻译)
+  - 复核自定义 RTL 适配中的物理边定位、反向滑块与弹层输入处理。[迁移指南](docs/releases/6.3.2-api-changes.zh-CN.md#布局与输入行为)
+
+- 布局方向与主题
+  - 应用布局可跟随语言或固定为从左到右、从右到左，窗口与子树可单独设置方向。Gallery 的桌面标题栏和浏览器工具栏提供方向切换。
+  - 局部作用域中的隐式控件主题按当前设计语言或最近的祖先 Token 类型解析。按实际生效的模板校验 Semantic PART，并降低主题查找和订阅开销。
+- Drawer、ProgressBar 与 ListView
+  - 底部 Drawer 可用 `IsDragToCloseEnabled` 启用拖动关闭，并通过 `DrawerDragHandleStyle` 定制手柄。
+  - 线形、分段、环形和仪表盘进度条通过 `IndeterminateSegmentRatio` 和 `IndeterminateEasing` 配置不确定态动画。显式成功与异常状态优先显示。
+  - ListView 通过 `IsGroupExpansionEnabled` 展开与收起分组，分组分页按数据行计数。
+- 弹层与菜单
+  - 修复绘制标题栏及其镜像布局中的弹层与工具提示定位。指针弹层在布局变化时保留锚点，按下窗口装饰时关闭启用了轻量关闭的弹层。[#556](https://github.com/AtomUI/AtomUI/issues/556)
+  - 在原生 Wayland 下移动或调整窗口大小后，首次右键即可重新打开上下文菜单。共享 Flyout 换用打开宿主时保持对应的轻量关闭策略。[#554](https://github.com/AtomUI/AtomUI/issues/554) · [#556](https://github.com/AtomUI/AtomUI/issues/556)
+- DataGrid
+  - 分组表头对齐可见及重排后的列，表头背景横贯表格，横向网格线位于行间居中，冻结列边界的阴影连续显示。[#552](https://github.com/AtomUI/AtomUI/issues/552)
 - 桌面控件
   - 可编辑 ComboBox 在筛选展开和上一次弹层结束关闭时保留文本选区。
   - `OtpLineEdit` 支持平台剪贴板粘贴快捷键，并沿用字符过滤和长度约束。
   - 在 `RangeDatePicker` 日历格按 Escape 可取消未确认编辑，弹层关闭后恢复输入框焦点。
   - 单击设置为禁止遮罩关闭的模态弹窗遮罩时，保留动作按钮的键盘焦点。
+  - Upload 支持在原列表项重试失败传输，切换列表呈现形式时保留触发器。下拉定位、键盘导航与选区跟随控件实际布局方向。
 
 ## 6.3.1
 

@@ -4,13 +4,34 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
-## Unreleased
+## 6.3.2
 
+`2026-12-04`
+
+- Breaking Changes
+  - Rebuild custom control and design-language packages with the matching Core and Generator for startup manifest v5. Migrate legacy language theme keys to typed keys in language-owned resource dictionaries. [Migration guide](docs/releases/6.3.2-api-changes.md#startup-registration-and-language-themes)
+  - Reference the Alibaba font packages you use directly and register them on `AppBuilder`. `AtomUI.Controls` drops its transitive Alibaba Sans dependency. [Migration guide](docs/releases/6.3.2-api-changes.md#alibaba-font-packages)
+  - Update full third-party Upload translations for the new `Retry` unit and rebuild their language packages. [Migration guide](docs/releases/6.3.2-api-changes.md#upload-translations)
+  - Review custom RTL workarounds for physical placement, reversed sliders, and popup input. [Migration guide](docs/releases/6.3.2-api-changes.md#layout-and-input-behavior)
+
+- Layout direction and themes
+  - Set the application layout to follow the language, stay left-to-right, or stay right-to-left. Windows and subtrees can set their own direction. Gallery exposes the setting in the desktop title bar and the browser toolbar.
+  - Resolve implicit control themes from the active design language or the nearest ancestor Token type, including in nested scopes. Validate Semantic PARTs against the effective template. Reduce theme lookup and subscription overhead.
+- Drawer, ProgressBar, and ListView
+  - Enable drag-to-close on bottom drawers with `IsDragToCloseEnabled` and customize the handle with `DrawerDragHandleStyle`.
+  - Configure indeterminate animation with `IndeterminateSegmentRatio` and `IndeterminateEasing` on line, steps, circle, and dashboard progress bars. Explicit success and error states take precedence.
+  - Enable group expansion and collapse with `IsGroupExpansionEnabled` and count data rows when paging grouped items.
+- Popups and menus
+  - Show popups and tooltips anchored in drawn title bars, including mirrored title bars. Keep pointer-positioned popups anchored through layout changes and dismiss light-dismiss popups on window decoration presses. [#556](https://github.com/AtomUI/AtomUI/issues/556)
+  - Reopen context menus on the first right-click after moving or resizing a window on native Wayland. Preserve a shared Flyout's light-dismiss policy when it is opened from a different host. [#554](https://github.com/AtomUI/AtomUI/issues/554) · [#556](https://github.com/AtomUI/AtomUI/issues/556)
+- DataGrid
+  - Align grouped headers with visible and reordered columns. Keep header backgrounds full width, center horizontal grid lines between rows, and draw continuous shadows at frozen column boundaries. [#552](https://github.com/AtomUI/AtomUI/issues/552)
 - Desktop controls
   - Preserve the text selection in an editable ComboBox when filtering opens the popup or an earlier popup finishes closing.
   - Accept platform clipboard paste shortcuts in `OtpLineEdit` and apply its usual filtering and length limit.
   - Cancel unconfirmed `RangeDatePicker` edits with Escape from a calendar cell and return focus when the popup closes.
   - Keep keyboard focus on dialog actions when clicking a modal mask that is configured to stay open.
+  - Retry failed Upload transfers in the original list item and preserve the trigger when changing list presentation. Keep dropdown placement, keyboard navigation, and selection aligned with the effective layout direction.
 
 ## 6.3.1
 

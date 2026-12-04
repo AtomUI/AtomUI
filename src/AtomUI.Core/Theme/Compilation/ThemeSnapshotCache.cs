@@ -31,11 +31,11 @@ internal sealed class ThemeSnapshotCache : IDisposable
             options.ProductionRetainedBytesLimit);
         // A cell may outlive its cache; the notification closure must not keep the whole snapshot cache alive.
         var owner = new WeakReference<ThemeSnapshotCache>(this);
-        _controlCompilations = new ControlCompilationCache(options, () =>
+        _controlCompilations = new ControlCompilationCache(options, bytes =>
         {
             if (owner.TryGetTarget(out var cache))
             {
-                cache._entries.RefreshRetainedBytes();
+                cache._entries.NoteValueGrowth(bytes);
             }
         });
     }

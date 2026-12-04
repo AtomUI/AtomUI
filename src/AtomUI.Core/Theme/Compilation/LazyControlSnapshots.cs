@@ -100,11 +100,11 @@ internal sealed class LazyControlSnapshotSource
             : Factory();
     }
 
-    internal void NotifyMaterialized()
+    internal void NotifyMaterialized(long bytes)
     {
         if (_cache?.TryGetTarget(out var cache) == true)
         {
-            cache.NotifyMaterialized();
+            cache.NotifyMaterialized(bytes);
         }
     }
 }
@@ -218,7 +218,7 @@ internal sealed class ControlSnapshotCell
         }
         // The cache scan reads published values only. It is started outside the cell lock so that eviction never
         // runs with the cell lock held, which would invert the lock order.
-        source.NotifyMaterialized();
+        source.NotifyMaterialized(snapshot.EstimatedRetainedBytes);
         return snapshot;
     }
 }

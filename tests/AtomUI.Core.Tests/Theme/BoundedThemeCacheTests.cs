@@ -256,6 +256,71 @@ public class BoundedThemeCacheTests
         cache.Count.ShouldBe(1);
     }
 
+    /// <summary>
+    /// Growth notifications that cannot take the cache past its byte limit do not estimate the entries again, and
+    /// the reported size is still exact.
+    /// </summary>
+    [Fact]
+    public async Task Value_Growth_Is_Estimated_Only_Once_It_Could_Exceed_The_Byte_Limit()
+    {
+        var estimates = 0;
+        var cache = new BoundedLruCache<CollisionKey, GrowingValue>(8, 1000, value =>
+        {
+            estimates++;
+            return value.RetainedBytes;
+        });
+        var values = new[] { new GrowingValue(10), new GrowingValue(10), new GrowingValue(10), new GrowingValue(10) };
+        for (var index = 0; index < values.Length; index++)
+        {
+            var value = values[index];
+            await cache.GetOrCreateAsync(new CollisionKey(index.ToString()), _ => ValueTask.FromResult(value),
+                TestContext.Current.CancellationToken);
+        }
+        estimates = 0;
+
+        for (var step = 0; step < 50; step++)
+        {
+            values[0].RetainedBytes++;
+            cache.NoteValueGrowth(1);
+        }
+
+        estimates.ShouldBe(0);
+        cache.RetainedBytes.ShouldBe(90);
+        cache.Count.ShouldBe(4);
+    }
+
+    /// <summary>
+    /// The byte limit holds under deferred estimation: growth that may exceed it evicts at once, and growth that
+    /// was left unestimated is charged when the next entry is inserted.
+    /// </summary>
+    [Fact]
+    public async Task Value_Growth_Past_The_Byte_Limit_Evicts_On_The_Notification_And_On_The_Next_Insert()
+    {
+        var cache = new BoundedLruCache<CollisionKey, GrowingValue>(8, 100, static value => value.RetainedBytes);
+        var first = new GrowingValue(40);
+        await cache.GetOrCreateAsync(new CollisionKey("first"), _ => ValueTask.FromResult(first),
+            TestContext.Current.CancellationToken);
+        await cache.GetOrCreateAsync(new CollisionKey("second"), _ => ValueTask.FromResult(new GrowingValue(40)),
+            TestContext.Current.CancellationToken);
+
+        first.RetainedBytes = 70;
+        cache.NoteValueGrowth(30);
+
+        cache.TryGetValue(new CollisionKey("first"), out _).ShouldBeFalse();
+        cache.RetainedBytes.ShouldBe(40);
+
+        // Growth that stays within the limit is not estimated until the entry set changes.
+        cache.TryGetValue(new CollisionKey("second"), out var second).ShouldBeTrue();
+        second!.RetainedBytes = 55;
+        cache.NoteValueGrowth(15);
+        await cache.GetOrCreateAsync(new CollisionKey("third"), _ => ValueTask.FromResult(new GrowingValue(50)),
+            TestContext.Current.CancellationToken);
+
+        cache.TryGetValue(new CollisionKey("second"), out _).ShouldBeFalse();
+        cache.Count.ShouldBe(1);
+        cache.RetainedBytes.ShouldBe(50);
+    }
+
     private static BoundedLruCache<CollisionKey, CacheValue> CreateCache(
         int entryLimit,
         long bytesLimit)
@@ -285,6 +350,11 @@ public class BoundedThemeCacheTests
     }
 
     private sealed record CacheValue(int Id, long RetainedBytes);
+
+    private sealed class GrowingValue(long retainedBytes)
+    {
+        internal long RetainedBytes { get; set; } = retainedBytes;
+    }
 
     private readonly record struct CollisionKey(string Value)
     {

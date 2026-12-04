@@ -6,9 +6,9 @@ namespace AtomUI.Theme.Compilation;
 internal sealed class ControlCompilationCache : IDisposable
 {
     private readonly BoundedLruCache<ControlCompilationCacheKey, ControlThemeSnapshot> _entries;
-    private Action? _onMaterialized;
+    private Action<long>? _onMaterialized;
 
-    internal ControlCompilationCache(ThemeCacheOptions options, Action? onMaterialized = null)
+    internal ControlCompilationCache(ThemeCacheOptions options, Action<long>? onMaterialized = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         _onMaterialized = onMaterialized;
@@ -25,7 +25,7 @@ internal sealed class ControlCompilationCache : IDisposable
     internal long RetainedBytes => _entries.RetainedBytes;
     internal int InFlightCount => _entries.InFlightCount;
 
-    internal void NotifyMaterialized() => _onMaterialized?.Invoke();
+    internal void NotifyMaterialized(long bytes) => _onMaterialized?.Invoke(bytes);
 
     public void Dispose()
     {

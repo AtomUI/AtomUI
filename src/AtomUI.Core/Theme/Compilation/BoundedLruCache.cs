@@ -16,6 +16,9 @@ internal sealed class BoundedLruCache<TKey, TValue> : IDisposable
     private readonly CancellationTokenSource _lifetime = new();
     private readonly CancellationToken _lifetimeToken;
     private long _retainedBytes;
+    // Upper bound of what each entry grew by since EstimateEntries last ran. A value can be shared by every entry, so
+    // the cache as a whole grew by at most this amount times the entry count.
+    private long _unestimatedGrowth;
     private long _productionRetainedBytes;
     private bool _disposed;
     private bool _cancellationCompleted;
@@ -60,6 +63,10 @@ internal sealed class BoundedLruCache<TKey, TValue> : IDisposable
         {
             lock (_gate)
             {
+                if (_unestimatedGrowth != 0)
+                {
+                    EstimateEntries();
+                }
                 return _retainedBytes;
             }
         }
@@ -271,6 +278,7 @@ internal sealed class BoundedLruCache<TKey, TValue> : IDisposable
             _entries.Clear();
             _lru.Clear();
             _retainedBytes = 0;
+            _unestimatedGrowth = 0;
         }
         // Cancellation callbacks are external code. Never run them under the cache lock;
         // live production records remain until their factories actually exit.
@@ -306,27 +314,54 @@ internal sealed class BoundedLruCache<TKey, TValue> : IDisposable
         _entries.Add(key, node);
         _retainedBytes += retainedBytes;
 
-        Trim();
+        if (_unestimatedGrowth != 0)
+        {
+            // The byte limit is checked against exact sizes whenever the entry set changes.
+            EstimateEntries();
+        }
+        else
+        {
+            Trim();
+        }
     }
 
-    internal void RefreshRetainedBytes()
+    /// <summary>
+    /// Records that a value reachable from the cached entries grew by at most <paramref name="bytes" /> after the
+    /// entries were last estimated.
+    /// </summary>
+    /// <remarks>
+    /// The entries are estimated again, and trimmed to the byte limit, only once the recorded growth could have
+    /// taken the cache past that limit. Until then <see cref="RetainedBytes" /> and the next insert settle it.
+    /// </remarks>
+    internal void NoteValueGrowth(long bytes)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(bytes);
         lock (_gate)
         {
-            if (_disposed)
+            if (_disposed || _entries.Count == 0)
             {
                 return;
             }
-            _retainedBytes = 0;
-            foreach (var entry in _lru)
+            _unestimatedGrowth = ThemeRetainedBytesEstimator.Add(_unestimatedGrowth, bytes);
+            if (_unestimatedGrowth > (_retainedBytesLimit - _retainedBytes) / _entries.Count)
             {
-                var bytes = EstimateEntry(entry.Key, entry.Value);
-                ArgumentOutOfRangeException.ThrowIfNegative(bytes);
-                entry.RetainedBytes = bytes;
-                _retainedBytes = ThemeRetainedBytesEstimator.Add(_retainedBytes, bytes);
+                EstimateEntries();
             }
-            Trim();
         }
+    }
+
+    private void EstimateEntries()
+    {
+        _unestimatedGrowth = 0;
+        _retainedBytes = 0;
+        foreach (var entry in _lru)
+        {
+            var bytes = EstimateEntry(entry.Key, entry.Value);
+            ArgumentOutOfRangeException.ThrowIfNegative(bytes);
+            entry.RetainedBytes = bytes;
+            _retainedBytes = ThemeRetainedBytesEstimator.Add(_retainedBytes, bytes);
+        }
+        Trim();
     }
 
     private void Trim()

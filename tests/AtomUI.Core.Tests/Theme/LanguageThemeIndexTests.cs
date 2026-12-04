@@ -148,6 +148,54 @@ public sealed class LanguageThemeIndexTests
     }
 
     /// <summary>
+    /// Without the scoped theme adapter, an element takes the theme of its active language unless a nearer theme
+    /// exists, and a type whose themes all belong to other languages keeps the native implicit lookup.
+    /// </summary>
+    [Fact]
+    public void Managed_Fallback_Selects_The_Active_Language_Theme_And_Leaves_Other_Languages_To_The_Implicit_Lookup()
+    {
+        HeadlessTestApp.Run(() =>
+        {
+            var application = Application.Current!;
+            var language = new ControlTheme(typeof(Button));
+            var nearer = new ControlTheme(typeof(Button));
+            var active = Package("Tests.Active", () => new ResourceDictionary { [typeof(Button)] = language });
+            var inactive = Package("Tests.Inactive", static () => new ResourceDictionary(), typeof(ProbeLanguage),
+                typeof(TextBox));
+            TestDesignLanguages.AttachWithAntDesign(application, builder =>
+            {
+                builder.Theme.AddControlPackage(active);
+                builder.Theme.AddControlPackage(inactive);
+            });
+            var lookups = new LookupCounter();
+            var button = new Button();
+            var textBox = new TextBox();
+            var plain = new Border();
+            var window = new Window();
+            window.Resources.MergedDictionaries.Add(lookups);
+            try
+            {
+                window.Content = new StackPanel { Children = { button, textBox, plain } };
+                window.Show();
+
+                button.Theme.ShouldBeSameAs(language);
+                textBox.Theme.ShouldBeNull();
+                lookups.Count(typeof(Border)).ShouldBeGreaterThan(0);
+                lookups.Count(typeof(TextBox)).ShouldBe(lookups.Count(typeof(Border)));
+
+                window.Resources[typeof(Button)] = nearer;
+                button.Theme.ShouldBeSameAs(nearer);
+                window.Resources.Remove(typeof(Button));
+                button.Theme.ShouldBeSameAs(language);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    /// <summary>
     /// An unbound language export fails before startup acquires ownership of the package dictionaries.
     /// </summary>
     [Fact]
@@ -167,14 +215,32 @@ public sealed class LanguageThemeIndexTests
         });
     }
 
-    private static ControlPackageRegistration Package(string assetId, Func<IResourceProvider> factory)
+    private static ControlPackageRegistration Package(string assetId, Func<IResourceProvider> factory,
+        Type? owner = null, Type? target = null)
     {
-        var owner = TestDesignLanguages.AntDesign.Language.GetType();
-        var asset = ControlThemeAssetContractTests.Asset([new(typeof(Button), typeof(Button), owner)], id: assetId,
+        owner ??= TestDesignLanguages.AntDesign.Language.GetType();
+        target ??= typeof(Button);
+        var asset = ControlThemeAssetContractTests.Asset([new(target, target, owner)], id: assetId,
             globals: AtomUI.Generated.AtomUICore.GeneratedThemeSchema.GetGlobalTokens());
         var provider = new TestThemesProvider(assetId);
         return new ControlPackageRegistration(provider.Id, [], [asset], [], provider,
             [new ControlThemeResourceRegistration(assetId, ControlResourcePhase.Control, 0, factory)]);
+    }
+
+    private sealed class LookupCounter : ResourceProvider
+    {
+        private readonly Dictionary<object, int> _lookups = [];
+
+        public override bool HasResources => true;
+
+        internal int Count(object key) => _lookups.GetValueOrDefault(key);
+
+        public override bool TryGetResource(object key, ThemeVariant? theme, out object? value)
+        {
+            _lookups[key] = _lookups.GetValueOrDefault(key) + 1;
+            value = null;
+            return false;
+        }
     }
 
     private sealed class TestThemesProvider : ControlThemesProvider

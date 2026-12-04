@@ -180,6 +180,15 @@ internal partial class ThemeManager
             return AvaloniaProperty.UnsetValue;
         }
 
+        // Only a language theme makes this binding differ from the native implicit lookup. Where the element's scope
+        // has none for the type, leaving Theme unset lets that lookup find whatever the walk below would return,
+        // so elements under a language without a theme of their type pay no ancestor walk here.
+        if (ThemeScope.ResolveContext(element) is not { } context ||
+            FindLanguageTheme(context.Snapshot, targetType) is null)
+        {
+            return AvaloniaProperty.UnsetValue;
+        }
+
         IResourceHost? host = element;
         while (host is not null && !ReferenceEquals(host, application))
         {
@@ -214,8 +223,7 @@ internal partial class ThemeManager
             var provider = merged[index];
             if (ReferenceEquals(provider, Resources))
             {
-                if (ThemeScope.ResolveContext(element) is { } context &&
-                    TryGetLanguageTheme(context.Snapshot, targetType, out var theme))
+                if (TryGetLanguageTheme(context.Snapshot, targetType, out var theme))
                 {
                     NotifyControlThemeResolved(targetType, theme);
                     return theme;
@@ -244,7 +252,10 @@ internal partial class ThemeManager
         };
     }
 
-    private sealed class ManagedScopedThemeAccessor(WeakReference<object?> source, ThemeManager manager, Type targetType) : IPropertyAccessor
+    // The accessor follows the element's theme context through the class-level observer of ThemeContextListeners; a
+    // PropertyChanged handler would run for every property change of every element of a type with a language theme.
+    private sealed class ManagedScopedThemeAccessor(WeakReference<object?> source, ThemeManager manager, Type targetType)
+        : IPropertyAccessor, IThemeContextListener
     {
         private StyledElement? _target;
         private Action<object?>? _listener;
@@ -261,7 +272,7 @@ internal partial class ThemeManager
             {
                 _target = target;
                 target.ResourcesChanged += OnResourcesChanged;
-                target.PropertyChanged += OnPropertyChanged;
+                ThemeContextListeners.Add(target, this);
                 _value = manager.ResolveManagedScopedControlTheme(target, targetType);
             }
             listener(_value);
@@ -281,13 +292,7 @@ internal partial class ThemeManager
             Refresh();
         }
 
-        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
-        {
-            if (args.Property == ThemeScope.ContextProperty)
-            {
-                Refresh();
-            }
-        }
+        void IThemeContextListener.OnThemeContextChanged(ThemeContext? context) => Refresh();
 
         private void Refresh()
         {
@@ -309,7 +314,7 @@ internal partial class ThemeManager
             if (_target is { } target)
             {
                 target.ResourcesChanged -= OnResourcesChanged;
-                target.PropertyChanged -= OnPropertyChanged;
+                ThemeContextListeners.Remove(target, this);
             }
             _target = null;
             _listener = null;

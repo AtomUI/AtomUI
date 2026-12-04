@@ -75,6 +75,51 @@ public class ThemeTokenResolverTests
         observed.ShouldBe([snapshot]);
     }
 
+    /// <summary>
+    /// A failing subscriber is reported without stopping the later ones, a subscription disposed during a publish is
+    /// not notified by it, and a disposed subscription leaves no listener on its context or its owner.
+    /// </summary>
+    [Fact]
+    public void Subscriptions_Are_Isolated_From_Each_Other_And_Release_Their_Context_And_Owner_Listeners()
+    {
+        var snapshot = ThemeTokenResourceProviderTests.Compile();
+        var manager = new ThemeManager(static () => true);
+        var context = new ThemeContext(manager, snapshot, 0);
+        var resolver = new ThemeTokenResolver();
+        var failing = new Border();
+        var releasing = new Border();
+        var released = new Border();
+        var last = new Border();
+        foreach (var owner in new[] { failing, releasing, released, last })
+        {
+            owner.SetValue(ThemeScope.ContextProperty, context);
+        }
+        var observed = new List<string>();
+        IDisposable? releasedSubscription = null;
+
+        using var failingSubscription = resolver.Subscribe(failing,
+            _ => throw new InvalidOperationException("observer failure"));
+        using var releasingSubscription = resolver.Subscribe(releasing, _ =>
+        {
+            observed.Add("releasing");
+            releasedSubscription!.Dispose();
+        });
+        releasedSubscription = resolver.Subscribe(released, _ => observed.Add("released"));
+        var lastSubscription = resolver.Subscribe(last, _ => observed.Add("last"));
+        context.SnapshotListenerCount.ShouldBe(4);
+
+        var diagnostics = context.Publish();
+
+        observed.ShouldBe(["releasing", "last"]);
+        diagnostics.ShouldHaveSingleItem().Message.ShouldContain("observer failure");
+        context.SnapshotListenerCount.ShouldBe(3);
+        ThemeContextListeners.Count(released).ShouldBe(0);
+
+        lastSubscription.Dispose();
+        context.SnapshotListenerCount.ShouldBe(2);
+        ThemeContextListeners.Count(last).ShouldBe(0);
+    }
+
     [Fact]
     public void Missing_Context_Is_Rejected_Instead_Of_Falling_Back_To_A_Global_Manager()
     {

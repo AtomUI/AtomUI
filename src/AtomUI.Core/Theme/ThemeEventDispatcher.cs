@@ -65,7 +65,7 @@ internal static class ThemeEventDispatcher
         }
     }
 
-    private static void AddObserverFailure(
+    internal static void AddObserverFailure(
         List<ThemeDiagnostic> publishDiagnostics,
         object sender,
         string source,

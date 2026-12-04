@@ -174,23 +174,24 @@ internal sealed class ThemeTokenResolver
             "The owner has no ThemeContext. Attach it to an AtomUI themed tree or provide an explicit owner context.");
     }
 
-    private sealed class ContextSubscription : IDisposable
+    // The subscription is its own node in the context's listener list and listens to context changes through the
+    // class-level observer, so a subscribing control adds no PropertyChanged handler and releases in constant time.
+    private sealed class ContextSubscription : ThemeSnapshotListener, IThemeContextListener, IDisposable
     {
+        private readonly StyledElement _owner;
         private readonly Action<ThemeSnapshot> _changed;
-        private readonly IDisposable _contextPropertySubscription;
         private ThemeContext? _context;
-        private bool _initializing = true;
         private bool _disposed;
 
         internal ContextSubscription(
             StyledElement owner,
             Action<ThemeSnapshot> changed)
         {
+            _owner   = owner;
             _changed = changed;
-            _contextPropertySubscription = owner
-                                           .GetObservable(ThemeScope.ContextProperty)
-                                           .Subscribe(AttachContext);
-            _initializing = false;
+            ThemeContextListeners.Add(owner, this);
+            _context = owner.GetValue(ThemeScope.ContextProperty);
+            _context?.AddSnapshotListener(this);
         }
 
         public void Dispose()
@@ -200,34 +201,29 @@ internal sealed class ThemeTokenResolver
                 return;
             }
             _disposed = true;
-            _contextPropertySubscription.Dispose();
-            AttachContext(null);
+            ThemeContextListeners.Remove(_owner, this);
+            _context?.RemoveSnapshotListener(this);
+            _context = null;
         }
 
-        private void AttachContext(ThemeContext? context)
+        void IThemeContextListener.OnThemeContextChanged(ThemeContext? context)
         {
-            if (ReferenceEquals(_context, context))
+            if (_disposed || ReferenceEquals(_context, context))
             {
                 return;
             }
-            if (_context is not null)
-            {
-                _context.Published -= HandlePublished;
-            }
+            _context?.RemoveSnapshotListener(this);
             _context = context;
-            if (!_disposed && context is not null)
+            if (context is not null)
             {
-                context.Published += HandlePublished;
-                if (!_initializing)
-                {
-                    _changed(context.Snapshot);
-                }
+                context.AddSnapshotListener(this);
+                _changed(context.Snapshot);
             }
         }
 
-        private void HandlePublished(object? sender, EventArgs args)
+        internal override void OnPublished(ThemeContext context)
         {
-            if (!_disposed && sender is ThemeContext context)
+            if (!_disposed)
             {
                 _changed(context.Snapshot);
             }

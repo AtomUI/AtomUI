@@ -1,3 +1,4 @@
+using System.Buffers;
 using AtomUI.Theme.Compilation;
 using AtomUI.Theme.Resources;
 using AtomUI.Theme.Schema;
@@ -14,6 +15,9 @@ internal sealed class ThemeContext
     private long _publishVersion;
     private ThemeSnapshot? _ownerSlotSnapshot;
     private Dictionary<ControlTokenIdentity, int>? _ownerSlots;
+    private ThemeSnapshotListener? _firstListener;
+    private ThemeSnapshotListener? _lastListener;
+    private int _listenerCount;
 
     internal ThemeContext(
         ThemeManager manager,
@@ -63,6 +67,73 @@ internal sealed class ThemeContext
     }
 
     internal event EventHandler? Published;
+
+    /// <summary>
+    /// The number of listeners added through <see cref="AddSnapshotListener" />; contract tests pin that
+    /// subscriptions release theirs.
+    /// </summary>
+    internal int SnapshotListenerCount => _listenerCount;
+
+    /// <summary>
+    /// Adds a listener that <see cref="Publish" /> notifies after the <see cref="Published" /> handlers, in the order
+    /// the listeners were added. Unlike a <see cref="Published" /> handler, a listener is added and removed in constant
+    /// time, so controls that subscribe one by one do not copy the list of all the others. UI thread only.
+    /// </summary>
+    internal void AddSnapshotListener(ThemeSnapshotListener listener)
+    {
+        ArgumentNullException.ThrowIfNull(listener);
+        if (listener.Context is not null)
+        {
+            throw new InvalidOperationException("The theme snapshot listener is already added to a ThemeContext.");
+        }
+
+        listener.Context  = this;
+        listener.Previous = _lastListener;
+        if (_lastListener is null)
+        {
+            _firstListener = listener;
+        }
+        else
+        {
+            _lastListener.Next = listener;
+        }
+        _lastListener = listener;
+        _listenerCount++;
+    }
+
+    /// <summary>
+    /// Removes a listener of this context; one that belongs to no context or to another one is left alone. A
+    /// listener removed while a publish is running is not notified by that publish any more.
+    /// </summary>
+    internal void RemoveSnapshotListener(ThemeSnapshotListener listener)
+    {
+        ArgumentNullException.ThrowIfNull(listener);
+        if (!ReferenceEquals(listener.Context, this))
+        {
+            return;
+        }
+
+        if (listener.Previous is null)
+        {
+            _firstListener = listener.Next;
+        }
+        else
+        {
+            listener.Previous.Next = listener.Next;
+        }
+        if (listener.Next is null)
+        {
+            _lastListener = listener.Previous;
+        }
+        else
+        {
+            listener.Next.Previous = listener.Previous;
+        }
+        listener.Context  = null;
+        listener.Previous = null;
+        listener.Next     = null;
+        _listenerCount--;
+    }
 
     internal void Commit(ThemeSnapshot snapshot)
     {
@@ -116,6 +187,10 @@ internal sealed class ThemeContext
                 EventArgs.Empty,
                 diagnostics,
                 $"ThemeContext[{RegistrationId}]");
+            if (_listenerCount != 0)
+            {
+                NotifySnapshotListeners(diagnostics);
+            }
         }
         finally
         {
@@ -123,4 +198,66 @@ internal sealed class ThemeContext
         }
         return diagnostics.AsReadOnly();
     }
+
+    private void NotifySnapshotListeners(List<ThemeDiagnostic> diagnostics)
+    {
+        // A listener may add or remove listeners, itself included, so the publish walks a copy of the list.
+        var count  = _listenerCount;
+        var buffer = ArrayPool<ThemeSnapshotListener>.Shared.Rent(count);
+        try
+        {
+            var index = 0;
+            for (var listener = _firstListener; listener is not null; listener = listener.Next)
+            {
+                buffer[index++] = listener;
+            }
+            for (index = 0; index < count; index++)
+            {
+                var listener = buffer[index];
+                if (!ReferenceEquals(listener.Context, this))
+                {
+                    continue;
+                }
+                try
+                {
+                    listener.OnPublished(this);
+                }
+                catch (Exception exception)
+                {
+                    ThemeEventDispatcher.AddObserverFailure(
+                        diagnostics,
+                        this,
+                        $"ThemeContext[{RegistrationId}]",
+                        exception);
+                }
+            }
+        }
+        finally
+        {
+            Array.Clear(buffer, 0, count);
+            ArrayPool<ThemeSnapshotListener>.Shared.Return(buffer);
+        }
+    }
+}
+
+/// <summary>
+/// A listener of the publishes of one <see cref="ThemeContext" />, and its own node in the list that context
+/// keeps: see <see cref="ThemeContext.AddSnapshotListener" />.
+/// </summary>
+internal abstract class ThemeSnapshotListener
+{
+    /// <summary>
+    /// The context the listener is added to, or <see langword="null" />. Written by that context only.
+    /// </summary>
+    internal ThemeContext? Context { get; set; }
+
+    internal ThemeSnapshotListener? Previous { get; set; }
+
+    internal ThemeSnapshotListener? Next { get; set; }
+
+    /// <summary>
+    /// Called by <see cref="ThemeContext.Publish" /> of <paramref name="context" />, the context the listener is
+    /// added to. An exception is recorded as a publish diagnostic and does not reach the other listeners.
+    /// </summary>
+    internal abstract void OnPublished(ThemeContext context);
 }

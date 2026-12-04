@@ -1599,7 +1599,9 @@ ThemeScopeGraph 在注册有效期间强持有 ScopeNode 和对应 ThemeConfigPr
   owner ThemeContext 和通知 subscription，不复制 snapshot 或 Token 表。
 - owner 变化必须先建立新 lease 的完整 local context/variant/resource bridge，再释放旧 lease；关闭或创建失败
   后不得在 owner context 的订阅列表中残留 bridge。
-- imperative Token 订阅返回 `IDisposable`，由控件在 detach、re-template 或 owner 变化时释放。
+- imperative Token 订阅返回 `IDisposable`，由控件在 detach、re-template 或 owner 变化时释放。订阅是所属
+  ThemeContext 监听者链表上的节点，增删为常数时间；它与语言模板的托管回退绑定都经类级观察者跟随
+  `ThemeScope.ContextProperty`，不在元素上挂 `PropertyChanged` 处理器。
 - 非 Visual `AvaloniaObject` 使用 DynamicResource 时必须有 scoped `IResourceHost` 和对称 release 路径。
 - 普通 Popup、Flyout 和逻辑树内 overlay 不额外创建 ThemeContext 传播订阅；仅独立资源根使用 lease/bridge。
 - static cache 不得持有 ThemeContext、Provider、Control 或 Visual。schema、descriptor、Type 与无捕获委托也可能

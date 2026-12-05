@@ -1,13 +1,20 @@
+using AtomUI;
 using Avalonia;
 using Avalonia.Browser;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using AtomUI.Registration.Fixtures;
 
-await AppBuilder.Configure<BrowserApp>().StartBrowserAppAsync("out");
+await AppBuilder.Configure<BrowserApp>()
+    .UseAtomUI(ProductApp.Configure)
+    .StartBrowserAppAsync("out");
 
+/// <summary>
+/// Runs the shared registration fixture in the browser's single-view lifetime.
+/// </summary>
 public sealed class BrowserApp : ProductApp
 {
+    /// <inheritdoc />
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is ISingleViewApplicationLifetime single)

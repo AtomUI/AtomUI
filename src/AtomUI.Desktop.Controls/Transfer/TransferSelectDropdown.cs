@@ -39,9 +39,7 @@ internal class TransferSelectDropdown : IconButton
     #region 公共事件定义
 
     public static readonly RoutedEvent<TransferSelectActionEventArgs> SelectActionRequestEvent =
-        RoutedEvent.Register<TransferSelectDropdown, TransferSelectActionEventArgs>(
-            nameof(SelectActionRequest),
-            RoutingStrategies.Bubble);
+        AbstractTransfer.SelectActionRequestEvent;
 
     public event EventHandler<TransferSelectActionEventArgs>? SelectActionRequest
     {

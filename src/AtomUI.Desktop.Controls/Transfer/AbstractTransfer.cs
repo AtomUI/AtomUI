@@ -615,7 +615,7 @@ public abstract class AbstractTransfer: TemplatedControl,
         AvaloniaProperty.Register<AbstractTransfer, bool>(nameof(IsPaginationEnabled));
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
-        TransferSelectDropdown.IsPopupPinnedOpenProperty.AddOwner<AbstractTransfer>();
+        Popup.IsPopupPinnedOpenProperty.AddOwner<AbstractTransfer>();
     
     internal IEnumerable<IItemKey>? SourceViewSource
     {
@@ -671,6 +671,18 @@ public abstract class AbstractTransfer: TemplatedControl,
     
     #endregion
 
+    #region 内部事件定义
+
+    /// <summary>
+    /// Lets transfer initialization register its handler independently of dropdown initialization.
+    /// </summary>
+    internal static readonly RoutedEvent<TransferSelectActionEventArgs> SelectActionRequestEvent =
+        RoutedEvent.Register<TransferSelectDropdown, TransferSelectActionEventArgs>(
+            nameof(TransferSelectDropdown.SelectActionRequest),
+            RoutingStrategies.Bubble);
+
+    #endregion
+
     private TransferItemDecorator? _sourceViewDecorator;
     private TransferItemDecorator? _targetViewDecorator;
     private ITransferView? _sourceView;
@@ -686,7 +698,7 @@ public abstract class AbstractTransfer: TemplatedControl,
     static AbstractTransfer()
     {
         IconButton.ClickEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleTransferRequest(args));
-        TransferSelectDropdown.SelectActionRequestEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleSelectActionRequest(args));
+        SelectActionRequestEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleSelectActionRequest(args));
         LineEdit.TextChangedEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleTransferFilterChanged(args));
     }
     

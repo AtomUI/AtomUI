@@ -33,7 +33,7 @@ Shadcn and PrimeNG follow the same package structure.
 ### Requirements
 
 - .NET 8, .NET 10, or .NET 11.
-- Avalonia 12.2.0.
+- Avalonia 12.2.1.
 - Windows, macOS or Linux desktop applications.
 
 ### Links

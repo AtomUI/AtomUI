@@ -80,7 +80,7 @@ dotnet_diagnostic.ATOMUIAOT001.severity = error
 
 | ID | Category | Severity | Trigger | Fix | Owner |
 |---|---|---|---|---|---|
-| `ATOMUITHEME001` | Theme | Error | 应用开启首次装载接入，但 Avalonia 运行时输入或构建工具与支持范围不符 | 核对应用目标框架、包版本及报错中的程序集位置，恢复匹配的包输入 | 基于包的构建接入 |
+| `ATOMUITHEME001` | Theme | Error | 应用开启首次装载接入，但构建工具缺失，或 Avalonia 运行时输入未通过身份、目标框架或 IL 接入校验 | 按诊断核对工具和程序集路径。若 Avalonia 内部接入点变化，需要适配相应成员或控制流 | 基于包的构建接入 |
 | `ATOMUITOKEN001` | Token | Error | 编译主题输入无效、超限，或构建中间产物不能可靠生成 | 修正 XML/输入路径及容量，清理失效输出后重建 | Compiled theme input task |
 | `ATOMUITOKEN002` | Token | Error | 编译主题绑定失败，或设计语言 / 控件取值规则的声明不合法，包括：主题 XML 的 `Language` 不由任何被引用的语言包声明（`Design language '…' is not declared by any referenced language package.`）、未知或重复的 Control、未知 Token、`<LanguageTokens>` 里的名称不是该语言的语言 Token、`Locked` 用在非种子或条件段 / Control 上、条件段里的 Control 固定轴、Token 类型没有静态字面量能力或字面量转换失败、包内重复的主题 `Id`（在 XML 行列，该主题不生成程序）；`[DesignLanguage]` 类不是派生自 `DesignLanguage<TLanguageToken>`、带公开无参构造函数的非抽象非泛型类，`Id` 不返回常量字符串，语言 Token 类型未在同一程序集用 `[LanguageDesignToken]` 声明，`[LanguageDesignToken]` 类不是派生自 `LanguageDesignToken` 的顶层非泛型类；`[ControlTokenRule]` 类不是带公开无参构造函数的非抽象非泛型类、未恰好实现一次 `IControlTokenRule<TLanguageToken, TToken>`、`TToken` 不是绑定了控件的控件 Token，或两个推导类绑定同一对类型（在出错的类型上） | 按带源位置的诊断修正主题定义或声明；主题引用的语言需由本程序集或被引用的语言包声明 | Compiled theme generator / Derivation generators |
 | `ATOMUIREG001` | Registration | Error | 顶层主题导出目标、key 不明确或重复 | 声明可解析的 target 和唯一 Type/string key | Registration generator |

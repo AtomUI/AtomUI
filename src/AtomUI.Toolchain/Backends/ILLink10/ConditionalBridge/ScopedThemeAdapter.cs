@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
@@ -7,10 +6,8 @@ namespace AtomUI.TypeMap.Linker.ConditionalBridge;
 /// <summary>
 /// Installs the scoped-theme integration into the application-local Avalonia runtime input.
 /// </summary>
-internal static class ScopedThemeAdapter
+internal static partial class ScopedThemeAdapter
 {
-    private const string Avalonia122Net10Hash = "007AB726F2BD1F90FB275C90B11F7DC8DDA33E0AFAE382E538F251F30438098D";
-
     public static void Prepare(string input, string output)
     {
         if (string.Equals(Path.GetFullPath(input), Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase))
@@ -18,46 +15,15 @@ internal static class ScopedThemeAdapter
             throw new InvalidDataException("Scoped theme output must be separate from the Avalonia package input.");
         }
         using var source = File.OpenRead(input);
-        if (Convert.ToHexString(SHA256.HashData(source)) != Avalonia122Net10Hash)
-        {
-            throw new InvalidDataException($"Scoped themes require the official Avalonia 12.2.0 net10.0 runtime assembly. Unexpected input: '{input}'.");
-        }
-        source.Position = 0;
         using var assembly = AssemblyDefinition.ReadAssembly(source);
-        var module = assembly.MainModule;
-        var element = module.GetType("Avalonia.StyledElement");
-        var eligibility = AddCallback(element, "_atomuiScopedThemeTarget", module.TypeSystem.Boolean);
-        var resolver = AddCallback(element, "_atomuiScopedThemeResource", module.TypeSystem.Object, module.TypeSystem.Object);
-        var refresh = AddCallback(element, "_atomuiScopedThemeRefresh", module.TypeSystem.Void);
-        var canResolve = AddMethod(element, "UsesAtomUIScopedTheme", module.TypeSystem.Boolean);
-        var body = canResolve.Body.GetILProcessor();
-        var invoke = body.Create(OpCodes.Ldarg_0);
-        body.Emit(OpCodes.Ldsfld, eligibility);
-        body.Emit(OpCodes.Dup);
-        body.Emit(OpCodes.Brtrue, invoke);
-        body.Emit(OpCodes.Pop);
-        body.Emit(OpCodes.Ldc_I4_0);
-        body.Emit(OpCodes.Ret);
-        body.Append(invoke);
-        body.Emit(OpCodes.Callvirt, GetInvoke(eligibility));
-        body.Emit(OpCodes.Ret);
-
-        var apply = FindMethod(element, "ApplyStyling", 0);
-        var getTheme = FindMethod(element, "GetEffectiveTheme", 0);
-        var prepare = AddMethod(element, "PrepareAtomUIScopedThemeSources", module.TypeSystem.Void);
-        EmitStylePreparation(prepare, apply, canResolve);
-        foreach (var entry in new[] { apply, getTheme })
+        try
         {
-            var il = entry.Body.GetILProcessor();
-            var start = entry.Body.Instructions[0];
-            il.InsertBefore(start, il.Create(OpCodes.Ldarg_0));
-            il.InsertBefore(start, il.Create(OpCodes.Call, prepare));
+            Adapt(ValidateRuntimeAssembly(assembly));
         }
-
-        DeferImplicitLookupDuringInitialization(getTheme, canResolve);
-        RouteImplicitLookup(getTheme, canResolve, resolver);
-        RefreshImplicitThemeOnResourceChange(element, canResolve, refresh);
-        DetachStylesFromStylingChildren(element, eligibility);
+        catch (InvalidDataException error)
+        {
+            throw new InvalidDataException($"Incompatible scoped-theme runtime input '{input}' ({assembly.Name.FullName}). {error.Message}", error);
+        }
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
         var pending = output + "." + Guid.NewGuid().ToString("N");
@@ -72,22 +38,65 @@ internal static class ScopedThemeAdapter
         }
     }
 
-    private static void EmitStylePreparation(MethodDefinition prepare, MethodDefinition apply, MethodDefinition canResolve)
+    private static void Adapt(TypeDefinition element)
+    {
+        var module = element.Module;
+        var initCount = FindField(element, "_initCount", "System.Int32");
+        var implicitTheme = FindField(element, "_implicitTheme", ControlThemeType);
+        var apply = FindMethod(element, "ApplyStyling", "System.Boolean");
+        var getTheme = FindMethod(element, "GetEffectiveTheme", ControlThemeType);
+        var reevaluate = FindMethod(element, "ReevaluateImplicitTheme", "System.Void");
+
+        var eligibility = AddCallback(element, "_atomuiScopedThemeTarget", module.TypeSystem.Boolean);
+        var resolver = AddCallback(element, "_atomuiScopedThemeResource", module.TypeSystem.Object, module.TypeSystem.Object);
+        var refresh = AddCallback(element, "_atomuiScopedThemeRefresh", module.TypeSystem.Void);
+        var (implicitLookup, resourceCall) = FindImplicitLookup(getTheme, implicitTheme);
+        ValidateImplicitRefresh(reevaluate, implicitTheme);
+        var canResolve = AddMethod(element, "UsesAtomUIScopedTheme", module.TypeSystem.Boolean);
+        var body = canResolve.Body.GetILProcessor();
+        var invoke = body.Create(OpCodes.Ldarg_0);
+        body.Emit(OpCodes.Ldsfld, eligibility);
+        body.Emit(OpCodes.Dup);
+        body.Emit(OpCodes.Brtrue, invoke);
+        body.Emit(OpCodes.Pop);
+        body.Emit(OpCodes.Ldc_I4_0);
+        body.Emit(OpCodes.Ret);
+        body.Append(invoke);
+        body.Emit(OpCodes.Callvirt, GetInvoke(eligibility));
+        body.Emit(OpCodes.Ret);
+
+        var prepare = AddMethod(element, "PrepareAtomUIScopedThemeSources", module.TypeSystem.Void);
+        EmitStylePreparation(prepare, apply, canResolve, initCount);
+        foreach (var entry in new[] { apply, getTheme })
+        {
+            var il = entry.Body.GetILProcessor();
+            var start = entry.Body.Instructions[0];
+            il.InsertBefore(start, il.Create(OpCodes.Ldarg_0));
+            il.InsertBefore(start, il.Create(OpCodes.Call, prepare));
+        }
+
+        DeferImplicitLookupDuringInitialization(getTheme, implicitLookup, canResolve, initCount);
+        RouteImplicitLookup(getTheme, resourceCall, canResolve, resolver);
+        ValidateShortBranches(getTheme);
+        RefreshImplicitThemeOnResourceChange(element, canResolve, refresh, implicitTheme);
+        DetachStylesFromStylingChildren(element, eligibility);
+    }
+
+    private static void EmitStylePreparation(MethodDefinition prepare, MethodDefinition apply, MethodDefinition canResolve,
+        FieldDefinition initCount)
     {
         var element = prepare.DeclaringType;
         var il = prepare.Body.GetILProcessor();
         var done = il.Create(OpCodes.Ret);
-        var getStore = FindCalledMethod(apply, "GetValueStore");
-        var begin = FindCalledMethod(apply, "BeginStyling");
-        var end = FindCalledMethod(apply, "EndStyling");
-        var stylesApplied = FindField(element, "_stylesApplied");
-        var parentApplied = FindField(element, "_templatedParentThemeApplied");
+        var stylesApplied = FindField(element, "_stylesApplied", "System.Boolean");
+        var parentApplied = FindField(element, "_templatedParentThemeApplied", "System.Boolean");
+        var (getStore, begin, end, applyParent, applyOrdinary) = FindStylePreparation(apply, parentApplied, stylesApplied);
 
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldfld, stylesApplied);
         il.Emit(OpCodes.Brtrue, done);
         il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Ldfld, FindField(element, "_initCount"));
+        il.Emit(OpCodes.Ldfld, initCount);
         il.Emit(OpCodes.Brtrue, done);
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Call, canResolve);
@@ -103,13 +112,13 @@ internal static class ScopedThemeAdapter
         il.Emit(OpCodes.Ldfld, parentApplied);
         il.Emit(OpCodes.Brtrue, applyStyles);
         il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Call, FindCalledMethod(apply, "ApplyTemplatedParentControlTheme"));
+        il.Emit(OpCodes.Call, applyParent);
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldc_I4_1);
         il.Emit(OpCodes.Stfld, parentApplied);
         il.Append(applyStyles);
         il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Call, FindCalledMethod(apply, "ApplyStyles"));
+        il.Emit(OpCodes.Call, applyOrdinary);
         il.Emit(OpCodes.Ldarg_0);
         il.Emit(OpCodes.Ldc_I4_1);
         il.Emit(OpCodes.Stfld, stylesApplied);
@@ -130,19 +139,17 @@ internal static class ScopedThemeAdapter
         });
     }
 
-    private static void DeferImplicitLookupDuringInitialization(MethodDefinition getTheme, MethodDefinition canResolve)
+    private static void DeferImplicitLookupDuringInitialization(MethodDefinition getTheme, Instruction implicitCache,
+        MethodDefinition canResolve, FieldDefinition initCount)
     {
-        var instructions = getTheme.Body.Instructions;
-        var implicitCache = instructions.First(op => op.OpCode == OpCodes.Ldfld &&
-            op.Operand is FieldReference { Name: "_implicitTheme" }).Previous;
         var il = getTheme.Body.GetILProcessor();
         var start = il.Create(OpCodes.Ldarg_0);
-        foreach (var op in instructions.Where(op => ReferenceEquals(op.Operand, implicitCache)))
+        foreach (var op in getTheme.Body.Instructions.Where(op => ReferenceEquals(op.Operand, implicitCache)))
         {
             op.Operand = start;
         }
         il.InsertBefore(implicitCache, start);
-        il.InsertBefore(implicitCache, il.Create(OpCodes.Ldfld, FindField(getTheme.DeclaringType, "_initCount")));
+        il.InsertBefore(implicitCache, il.Create(OpCodes.Ldfld, initCount));
         il.InsertBefore(implicitCache, il.Create(OpCodes.Brfalse, implicitCache));
         il.InsertBefore(implicitCache, il.Create(OpCodes.Ldarg_0));
         il.InsertBefore(implicitCache, il.Create(OpCodes.Call, canResolve));
@@ -151,11 +158,10 @@ internal static class ScopedThemeAdapter
         il.InsertBefore(implicitCache, il.Create(OpCodes.Ret));
     }
 
-    private static void RouteImplicitLookup(MethodDefinition getTheme, MethodDefinition canResolve, FieldDefinition resolver)
+    private static void RouteImplicitLookup(MethodDefinition getTheme, Instruction call, MethodDefinition canResolve, FieldDefinition resolver)
     {
         var element = getTheme.DeclaringType;
         var module = element.Module;
-        var call = getTheme.Body.Instructions.Single(op => op.Operand is MethodReference { Name: "TryFindResource" });
         var nativeFind = (MethodReference)call.Operand;
         var find = AddMethod(element, "FindAtomUIImplicitThemeResource", module.TypeSystem.Boolean, isStatic: true);
         foreach (var parameter in nativeFind.Parameters)
@@ -198,12 +204,13 @@ internal static class ScopedThemeAdapter
         call.Operand = find;
     }
 
-    private static void RefreshImplicitThemeOnResourceChange(TypeDefinition element, MethodDefinition canResolve, FieldDefinition refresh)
+    private static void RefreshImplicitThemeOnResourceChange(TypeDefinition element, MethodDefinition canResolve,
+        FieldDefinition refresh, FieldDefinition implicitTheme)
     {
-        var notify = FindMethod(element, "NotifyResourcesChanged", 2);
-        var afterDeduplication = notify.Body.Instructions.Single(instruction =>
-            instruction.OpCode == OpCodes.Stfld &&
-            instruction.Operand is FieldReference { Name: "_lastResourcesChangedEventArgs" }).Next;
+        var notify = FindMethod(element, "NotifyResourcesChanged", "System.Void", ResourceChangeType, "System.Boolean");
+        var lastChange = FindField(element, "_lastResourcesChangedEventArgs", ResourceChangeType);
+        var logicalRoot = FindField(element, "_logicalRoot", "Avalonia.LogicalTree.ILogicalRoot");
+        var afterDeduplication = FindResourceNotification(notify, lastChange);
         var il = notify.Body.GetILProcessor();
         var invoke = il.Create(OpCodes.Ldarg_0);
         void Emit(Instruction instruction) => il.InsertBefore(afterDeduplication, instruction);
@@ -213,10 +220,10 @@ internal static class ScopedThemeAdapter
         Emit(il.Create(OpCodes.Ldarg_2));
         Emit(il.Create(OpCodes.Brfalse, afterDeduplication));
         Emit(il.Create(OpCodes.Ldarg_0));
-        Emit(il.Create(OpCodes.Ldfld, FindField(element, "_logicalRoot")));
+        Emit(il.Create(OpCodes.Ldfld, logicalRoot));
         Emit(il.Create(OpCodes.Brfalse, afterDeduplication));
         Emit(il.Create(OpCodes.Ldarg_0));
-        Emit(il.Create(OpCodes.Ldfld, FindField(element, "_implicitTheme")));
+        Emit(il.Create(OpCodes.Ldfld, implicitTheme));
         Emit(il.Create(OpCodes.Brfalse, afterDeduplication));
         Emit(il.Create(OpCodes.Ldarg_0));
         Emit(il.Create(OpCodes.Call, canResolve));
@@ -228,18 +235,16 @@ internal static class ScopedThemeAdapter
         Emit(il.Create(OpCodes.Br, afterDeduplication));
         Emit(invoke);
         Emit(il.Create(OpCodes.Callvirt, GetInvoke(refresh)));
+        ValidateShortBranches(notify);
     }
 
     private static void DetachStylesFromStylingChildren(TypeDefinition element, FieldDefinition eligibility)
     {
-        var detach = FindMethod(element, "DetachStyles", 1);
-        var invalidate = FindMethod(element, "InvalidateStyles", 1);
-        var getChildren = FindCalledMethod(invalidate, "GetInheritanceChildren");
-        var getInheritanceParent = FindMethod(element.Module.GetType("Avalonia.AvaloniaObject"), "get_InheritanceParent", 0);
-        var native = detach.Body.Instructions.First(instruction =>
-            instruction.OpCode == OpCodes.Ldfld && instruction.Operand is FieldReference { Name: "_logicalChildren" }).Previous;
-        var nativeCall = detach.Body.Instructions.Single(instruction =>
-            instruction.OpCode == OpCodes.Call && instruction.Operand is MethodReference { Name: "DetachStyles" });
+        var detach = FindMethod(element, "DetachStyles", "System.Void", "System.Collections.Generic.IReadOnlyList`1<Avalonia.Styling.Style>");
+        var invalidate = FindMethod(element, "InvalidateStyles", "System.Void", "System.Boolean");
+        var getInheritanceParent = FindMethod(element.Module.GetType(AvaloniaObjectType), "get_InheritanceParent", AvaloniaObjectType);
+        var (getChildren, getChild, getCount) = FindInheritanceTraversal(invalidate);
+        var (native, nativeCall) = FindLogicalTraversal(detach);
 
         var detachLogical = AddMethod(element, "DetachAtomUILogicalChildStyles", element.Module.TypeSystem.Void, isStatic: true);
         detachLogical.Parameters.Add(new ParameterDefinition(element));
@@ -298,7 +303,7 @@ internal static class ScopedThemeAdapter
         Emit(il.Create(OpCodes.Br, condition));
         Emit(start);
         Emit(il.Create(OpCodes.Ldloc, index));
-        Emit(il.Create(OpCodes.Callvirt, FindCalledMethod(invalidate, "get_Item")));
+        Emit(il.Create(OpCodes.Callvirt, getChild));
         Emit(il.Create(OpCodes.Isinst, element));
         Emit(il.Create(OpCodes.Stloc, child));
         Emit(il.Create(OpCodes.Ldloc, child));
@@ -312,12 +317,14 @@ internal static class ScopedThemeAdapter
         Emit(il.Create(OpCodes.Stloc, index));
         Emit(condition);
         Emit(il.Create(OpCodes.Ldloc, children));
-        Emit(il.Create(OpCodes.Callvirt, FindCalledMethod(invalidate, "get_Count")));
+        Emit(il.Create(OpCodes.Callvirt, getCount));
         Emit(il.Create(OpCodes.Blt, start));
+        ValidateShortBranches(detach);
     }
 
     private static FieldDefinition AddCallback(TypeDefinition element, string name, TypeReference result, params TypeReference[] arguments)
     {
+        Require(element.Fields.All(field => field.Name != name), $"StyledElement already defines the callback '{name}'.");
         // Reference the same System.Runtime contract used by Avalonia, not the tool's runtime implementation.
         var runtime = element.Module.AssemblyReferences.Single(reference => reference.Name == "System.Runtime");
         var returnsValue = result.MetadataType != MetadataType.Void;
@@ -359,6 +366,7 @@ internal static class ScopedThemeAdapter
 
     private static MethodDefinition AddMethod(TypeDefinition owner, string name, TypeReference result, bool isStatic = false)
     {
+        Require(owner.Methods.All(method => method.Name != name), $"StyledElement already defines the adapter method '{name}'.");
         var flags = MethodAttributes.Private | MethodAttributes.HideBySig;
         if (isStatic)
         {
@@ -368,13 +376,4 @@ internal static class ScopedThemeAdapter
         owner.Methods.Add(method);
         return method;
     }
-
-    private static MethodReference FindCalledMethod(MethodDefinition method, string name) =>
-        method.Body.Instructions.Select(op => op.Operand).OfType<MethodReference>().First(called => called.Name == name);
-
-    private static MethodDefinition FindMethod(TypeDefinition type, string name, int parameters) =>
-        type.Methods.Single(method => method.Name == name && method.Parameters.Count == parameters);
-
-    private static FieldDefinition FindField(TypeDefinition type, string name) =>
-        type.Fields.Single(field => field.Name == name);
 }

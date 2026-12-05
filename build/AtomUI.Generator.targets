@@ -14,7 +14,7 @@
                                     Condition="'%(RuntimeCopyLocalItems.Filename)%(RuntimeCopyLocalItems.Extension)' == 'Avalonia.Base.dll'" />
         </ItemGroup>
         <Error Code="ATOMUITHEME001" Condition="'$(_AtomUIRegistrationFrameworkFamily)' != 'OfficialTypeMap' or '@(_AtomUIScopedThemeInput->Count())' != '1'"
-               Text="Scoped control themes require .NET 10 or later with exactly one Avalonia.Base.dll runtime asset from Avalonia 12.2.0." />
+               Text="Scoped control themes require .NET 10 or later with exactly one Avalonia.Base.dll runtime asset." />
         <PropertyGroup>
             <_AtomUIScopedThemeBackend Condition="'$(AtomUIConditionalBridgeAssembly)' != ''">$(AtomUIConditionalBridgeAssembly)</_AtomUIScopedThemeBackend>
             <_AtomUIScopedThemeBackend Condition="'$(_AtomUIScopedThemeBackend)' == ''">$(MSBuildThisFileDirectory)../tools/typemap/AtomUI.TypeMap.Linker.dll</_AtomUIScopedThemeBackend>

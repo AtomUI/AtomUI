@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 620" width="512" height="620">
+  <title>AtomUI 社区早鸟开发者勋章 · Early Bird Developer Badge</title>
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF6A2B"/>
+      <stop offset=".35" stop-color="#F2558F"/>
+      <stop offset=".68" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#2F7BF5"/>
+    </linearGradient>
+    <linearGradient id="rosette" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D9481A"/>
+      <stop offset=".5" stop-color="#B83A86"/>
+      <stop offset="1" stop-color="#3B4FC9"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".5" cy=".38" r=".7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".7" stop-color="#FFF7F0"/>
+      <stop offset="1" stop-color="#FCE9DE"/>
+    </radialGradient>
+    <radialGradient id="sun" cx=".5" cy=".55" r=".6">
+      <stop offset="0" stop-color="#FFD25E"/>
+      <stop offset=".6" stop-color="#FFA23A"/>
+      <stop offset="1" stop-color="#FF6A2B"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" y1="1" x2=".6" y2="0">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#2F7BF5"/>
+    </linearGradient>
+    <linearGradient id="ribbonL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C81E28"/><stop offset="1" stop-color="#E8222D"/>
+    </linearGradient>
+    <linearGradient id="ribbonR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B34C4"/><stop offset="1" stop-color="#7B4BE0"/>
+    </linearGradient>
+    <clipPath id="horizon"><rect x="0" y="0" width="512" height="262"/></clipPath>
+    <path id="arcTop" d="M 72,250 A 184 184 0 0 1 440,250"/>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2a1a4a" flood-opacity=".28"/>
+    </filter>
+  </defs>
+
+  <!-- ribbon tails -->
+  <g filter="url(#shadow)">
+    <path d="M196,380 L150,600 L176,578 L200,606 L246,396 Z" fill="url(#ribbonL)"/>
+    <path d="M316,380 L362,600 L336,578 L312,606 L266,396 Z" fill="url(#ribbonR)"/>
+  </g>
+
+  <!-- medal body -->
+  <g filter="url(#shadow)">
+    <polygon points="256.00,36.00 273.43,50.76 293.16,39.25 307.76,56.81 329.19,48.91 340.52,68.74 363.00,64.67 370.72,86.17 393.56,86.07 397.42,108.58 419.93,112.44 419.83,135.28 441.33,143.00 437.26,165.48 457.09,176.81 449.19,198.24 466.75,212.84 455.24,232.57 470.00,250.00 455.24,267.43 466.75,287.16 449.19,301.76 457.09,323.19 437.26,334.52 441.33,357.00 419.83,364.72 419.93,387.56 397.42,391.42 393.56,413.93 370.72,413.83 363.00,435.33 340.52,431.26 329.19,451.09 307.76,443.19 293.16,460.75 273.43,449.24 256.00,464.00 238.57,449.24 218.84,460.75 204.24,443.19 182.81,451.09 171.48,431.26 149.00,435.33 141.28,413.83 118.44,413.93 114.58,391.42 92.07,387.56 92.17,364.72 70.67,357.00 74.74,334.52 54.91,323.19 62.81,301.76 45.25,287.16 56.76,267.43 42.00,250.00 56.76,232.57 45.25,212.84 62.81,198.24 54.91,176.81 74.74,165.48 70.67,143.00 92.17,135.28 92.07,112.44 114.58,108.58 118.44,86.07 141.28,86.17 149.00,64.67 171.48,68.74 182.81,48.91 204.24,56.81 218.84,39.25 238.57,50.76" fill="url(#rosette)"/>
+  </g>
+  <circle cx="256" cy="250" r="200" fill="url(#ring)"/>
+  <circle cx="256" cy="250" r="196" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
+  <circle cx="256" cy="250" r="166" fill="url(#face)"/>
+  <circle cx="256" cy="250" r="166" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle cx="256" cy="250" r="154" fill="none" stroke="#E8222D" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 5"/>
+
+  <!-- ring text -->
+  <text font-family="'Avenir Next','Montserrat','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="20" letter-spacing="4" fill="#fff">
+    <textPath href="#arcTop" startOffset="50%" text-anchor="middle">ATOMUI · COMMUNITY</textPath>
+  </text>
+  <circle cx="83.54" cy="319.68" r="2.6" fill="#fff" opacity=".9"/><circle cx="428.46" cy="319.68" r="2.6" fill="#fff" opacity=".9"/>
+
+
+  <defs>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A1C5E"/><stop offset="1" stop-color="#140E30"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF6A2B"/><stop offset=".5" stop-color="#F2558F"/><stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6FE3FF"/>
+    </linearGradient>
+    <radialGradient id="aura" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#B07CFF" stop-opacity=".45"/><stop offset=".6" stop-color="#F2558F" stop-opacity=".14"/><stop offset="1" stop-color="#F2558F" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M8,0 H0 V8" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1"/>
+    </pattern>
+    <clipPath id="winClip"><rect x="166" y="126" width="180" height="156" rx="12"/></clipPath>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#2a1a4a" flood-opacity=".3"/>
+    </filter>
+  </defs>
+
+  <!-- aura -->
+  <ellipse cx="256" cy="206" rx="135" ry="105" fill="url(#aura)"/>
+
+  <!-- app window -->
+  <g filter="url(#lift)">
+    <rect x="166" y="126" width="180" height="156" rx="12" fill="url(#win)"/>
+  </g>
+  <g clip-path="url(#winClip)">
+    <rect x="166" y="126" width="180" height="156" fill="url(#grid)"/>
+    <rect x="166" y="126" width="180" height="22" fill="#fff" fill-opacity=".06"/>
+  </g>
+  <rect x="166" y="126" width="180" height="156" rx="12" fill="none" stroke="url(#ring)" stroke-width="3"/>
+  <!-- title bar -->
+  <circle cx="180" cy="137" r="3.4" fill="#FF5F57"/>
+  <circle cx="191" cy="137" r="3.4" fill="#FEBC2E"/>
+  <circle cx="202" cy="137" r="3.4" fill="#28C840"/>
+  <rect x="222" y="132" width="100" height="10" rx="5" fill="#fff" fill-opacity=".09"/>
+  <text x="272" y="139.6" text-anchor="middle" font-family="'SF Mono',Menlo,Consolas,monospace" font-size="6.4" fill="#fff" fill-opacity=".55">atomui.net</text>
+
+  <!-- sidebar -->
+  <rect x="174" y="156" width="30" height="118" rx="6" fill="#fff" fill-opacity=".05"/>
+  <rect x="178" y="162" width="22" height="8" rx="4" fill="url(#btn)"/>
+  <rect x="178" y="177" width="18" height="5" rx="2.5" fill="#fff" fill-opacity=".28"/>
+  <rect x="178" y="188" width="22" height="5" rx="2.5" fill="#fff" fill-opacity=".28"/>
+  <rect x="178" y="199" width="15" height="5" rx="2.5" fill="#fff" fill-opacity=".28"/>
+  <rect x="178" y="210" width="20" height="5" rx="2.5" fill="#fff" fill-opacity=".28"/>
+  <circle cx="189" cy="264" r="4" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+
+  <!-- row 1: avatar + text + switch -->
+  <circle cx="222" cy="166" r="8" fill="url(#ring)"/>
+  <circle cx="222" cy="163.5" r="2.8" fill="#fff" fill-opacity=".9"/>
+  <path d="M216.5,171.5 a5.5,4 0 0 1 11,0" fill="#fff" fill-opacity=".9"/>
+  <rect x="235" y="160" width="52" height="5" rx="2.5" fill="#fff" fill-opacity=".65"/>
+  <rect x="235" y="169" width="34" height="4" rx="2" fill="#fff" fill-opacity=".3"/>
+  <rect x="308" y="160" width="27" height="13" rx="6.5" fill="url(#cool)" filter="url(#glow)"/>
+  <circle cx="328.5" cy="166.5" r="4.6" fill="#fff"/>
+
+  <!-- row 2: slider -->
+  <rect x="212" y="186" width="126" height="4" rx="2" fill="#fff" fill-opacity=".15"/>
+  <rect x="212" y="186" width="78" height="4" rx="2" fill="url(#btn)"/>
+  <circle cx="290" cy="188" r="5.6" fill="#fff" stroke="#F2558F" stroke-width="2" filter="url(#glow)"/>
+
+  <!-- row 3: checkbox + radio -->
+  <rect x="212" y="200" width="11" height="11" rx="3" fill="url(#btn)"/>
+  <path d="M214.6,205.6 l2.4,2.4 l4.2,-4.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="228" y="203.5" width="40" height="4" rx="2" fill="#fff" fill-opacity=".4"/>
+  <circle cx="284" cy="205.5" r="5.3" fill="none" stroke="#6FE3FF" stroke-width="1.6"/>
+  <circle cx="284" cy="205.5" r="2.4" fill="#6FE3FF"/>
+  <rect x="294" y="203.5" width="30" height="4" rx="2" fill="#fff" fill-opacity=".3"/>
+
+  <!-- row 4: buttons -->
+  <rect x="212" y="222" width="78" height="20" rx="6" fill="url(#btn)" filter="url(#glow)"/>
+  <text x="251" y="235.2" text-anchor="middle" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="8.6" letter-spacing=".3" fill="#fff">Early Access</text>
+  <rect x="296.75" y="222.75" width="40.5" height="18.5" rx="6" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.5"/>
+  <text x="317" y="235.2" text-anchor="middle" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="8.6" fill="#fff" fill-opacity=".8">Docs</text>
+
+  <!-- design-tool selection on the primary button -->
+  <rect x="208" y="218" width="86" height="28" fill="none" stroke="#6FE3FF" stroke-width="1" stroke-dasharray="3 2"/>
+  <g fill="#fff" stroke="#6FE3FF" stroke-width="1.2">
+    <rect x="205.5" y="215.5" width="5" height="5"/><rect x="291.5" y="215.5" width="5" height="5"/>
+    <rect x="205.5" y="243.5" width="5" height="5"/><rect x="291.5" y="243.5" width="5" height="5"/>
+  </g>
+  <rect x="231" y="252" width="40" height="11" rx="3" fill="#6FE3FF"/>
+  <text x="251" y="259.8" text-anchor="middle" font-family="'SF Mono',Menlo,Consolas,monospace" font-weight="700" font-size="6.6" fill="#140E30">78 × 20</text>
+
+  <!-- cursor + click ripple -->
+  <circle cx="287" cy="238" r="7" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
+  <circle cx="287" cy="238" r="12" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>
+  <path transform="translate(287 238)" d="M0,0 L0,16 L4.4,12.2 L7.4,18.8 L10.2,17.6 L7.2,11 L12.8,11 Z" fill="#fff" stroke="#140E30" stroke-width="1.3" stroke-linejoin="round"/>
+
+  <!-- floating: theme palette -->
+  <g filter="url(#lift)"><rect x="138" y="158" width="32" height="70" rx="9" fill="#fff"/></g>
+  <circle cx="154" cy="172" r="6.5" fill="#FF6A2B"/>
+  <circle cx="154" cy="188" r="6.5" fill="#F2558F"/>
+  <circle cx="154" cy="204" r="6.5" fill="#8B5CF6"/>
+  <circle cx="154" cy="220" r="6.5" fill="#2F7BF5" stroke="#fff" stroke-width="2"/>
+  <circle cx="154" cy="220" r="8.6" fill="none" stroke="#2F7BF5" stroke-width="1.4"/>
+
+  <!-- floating: dark-mode switch -->
+  <g filter="url(#lift)"><circle cx="150" cy="256" r="12" fill="#fff"/></g>
+  <path d="M153.5,249.5 a7,7 0 1 0 3.2,10.4 a5.6,5.6 0 1 1 -3.2,-10.4 Z" fill="#8B5CF6"/>
+
+  <!-- floating: code chip -->
+  <g filter="url(#lift)"><rect x="330" y="194" width="66" height="22" rx="6" fill="#fff"/></g>
+  <text x="363" y="208.4" text-anchor="middle" font-family="'SF Mono',Menlo,Consolas,monospace" font-weight="700" font-size="8.2"><tspan fill="#B0A3CC">&lt;</tspan><tspan fill="#E8222D">Button</tspan><tspan fill="#B0A3CC"> /&gt;</tspan></text>
+
+  <!-- floating: typography token -->
+  <g filter="url(#lift)"><circle cx="366" cy="246" r="13" fill="#fff"/></g>
+  <text x="366" y="250.6" text-anchor="middle" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="12.5" fill="#2B1F5C">Aa</text>
+
+  <!-- sparkles -->
+  <g stroke-linecap="round" stroke-width="1.8">
+    <path d="M150,138 h8 M154,134 v8" stroke="#F2558F"/>
+    <path d="M362,150 h7 M365.5,146.5 v7" stroke="#2F7BF5"/>
+    <path d="M356,282 h6 M359,279 v6" stroke="#FF8A3D"/>
+  </g>
+
+  <!-- wordmark (traced from resources/logo.png) -->
+  <g transform="translate(160.00 302.88) scale(0.05818)"><g transform="translate(-0.709012,552.811583) scale(0.100000,-0.100000)" fill="#E60012" stroke="none"> <path d="M14410 5523 c-145 -8 -278 -26 -357 -49 -48 -14 -119 -32 -158 -40 -38 -8 -109 -30 -156 -49 -48 -19 -93 -35 -100 -35 -26 0 -327 -149 -419 -207 -728 -460 -1168 -1118 -1312 -1963 -23 -132 -16 -730 9 -860 33 -167 82 -368 97 -398 8 -15 26 -65 40 -112 14 -47 32 -95 41 -106 8 -12 24 -48 36 -80 12 -33 33 -76 46 -97 13 -21 28 -50 34 -65 17 -46 158 -265 240 -372 105 -139 312 -350 475 -486 184 -153 562 -364 789 -439 230 -77 339 -102 640 -147 131 -20 514 -13 650 12 66 12 158 27 206 35 76 11 264 64 359 100 112 43 299 126 375 168 92 50 120 67 192 114 279 184 509 398 704 658 106 141 234 346 265 425 10 25 27 61 39 80 12 19 28 53 35 75 7 22 23 61 36 87 13 26 33 82 45 125 11 43 32 109 45 148 14 38 34 130 44 205 10 74 24 157 30 183 33 147 35 476 4 647 -9 46 -24 142 -34 213 -16 111 -38 196 -105 402 -48 149 -157 369 -276 560 -213 340 -550 672 -889 877 -137 83 -369 196 -475 232 -38 13 -95 33 -125 44 -59 21 -233 66 -340 87 -136 27 -495 41 -730 28z m525 -1044 c77 -12 165 -30 195 -41 30 -10 87 -30 125 -42 297 -99 643 -375 827 -661 66 -103 125 -206 133 -235 4 -14 21 -54 38 -90 113 -245 156 -729 87 -985 -12 -44 -31 -115 -41 -158 -10 -43 -28 -95 -39 -117 -11 -21 -29 -64 -41 -94 -72 -194 -283 -469 -479 -625 -255 -203 -448 -292 -805 -372 -112 -24 -446 -28 -560 -5 -415 81 -707 235 -975 512 -176 182 -325 417 -380 599 -10 33 -30 92 -44 131 -36 101 -70 392 -62 535 15 266 70 500 156 668 16 31 36 72 44 91 17 36 76 129 155 242 127 181 361 370 616 498 66 33 125 60 131 60 7 0 52 15 100 34 80 30 220 57 424 80 65 8 255 -5 395 -25z"/> <path d="M19057 5319 c-36 -21 -91 -198 -122 -394 -9 -55 -27 -140 -40 -190 -14 -49 -31 -135 -40 -190 -8 -55 -26 -140 -40 -190 -13 -49 -30 -126 -36 -170 -6 -44 -23 -129 -39 -190 -16 -60 -34 -146 -40 -190 -6 -44 -24 -132 -40 -195 -16 -63 -36 -158 -44 -211 -9 -53 -27 -138 -40 -189 -14 -51 -30 -129 -37 -174 -6 -45 -24 -130 -40 -191 -15 -60 -35 -155 -44 -210 -8 -55 -26 -140 -39 -190 -14 -49 -30 -126 -36 -170 -6 -44 -25 -132 -40 -195 -16 -63 -36 -158 -44 -210 -9 -53 -27 -138 -40 -190 -14 -52 -32 -140 -41 -195 -9 -55 -27 -140 -40 -190 -13 -49 -31 -135 -40 -190 -8 -55 -26 -140 -40 -190 -13 -49 -31 -135 -40 -190 -8 -55 -26 -141 -39 -190 -31 -118 -50 -237 -42 -268 11 -46 28 -48 573 -45 593 3 546 -6 564 109 5 35 21 105 34 156 13 51 31 141 40 202 9 60 25 140 36 178 11 37 28 123 39 190 11 68 31 165 44 216 13 51 30 131 36 177 7 47 25 137 40 200 16 63 36 161 44 218 9 57 27 144 40 195 14 51 30 130 36 177 7 47 25 137 41 201 16 64 35 162 44 218 8 56 24 134 35 174 11 40 29 128 40 197 12 69 31 166 45 215 13 50 29 130 35 180 16 128 37 146 91 73 17 -24 46 -74 65 -113 18 -38 42 -86 53 -105 12 -19 29 -53 40 -75 21 -43 63 -126 186 -360 43 -82 97 -186 120 -230 56 -108 188 -362 240 -460 23 -44 77 -147 120 -230 43 -82 97 -186 120 -230 23 -44 52 -100 64 -125 12 -25 30 -58 39 -75 9 -16 35 -66 57 -110 56 -107 187 -359 243 -465 24 -47 60 -116 79 -155 42 -84 98 -162 121 -169 15 -5 245 -10 309 -7 36 2 102 70 138 141 18 36 51 99 73 140 22 41 59 111 83 155 53 101 108 204 159 300 77 144 123 231 165 310 23 44 60 114 82 155 50 94 103 195 176 332 146 277 310 585 323 608 8 14 30 54 49 90 42 81 111 212 163 310 22 41 58 109 80 150 119 225 133 244 174 238 29 -4 41 -39 63 -189 9 -63 27 -155 40 -204 14 -50 32 -140 40 -200 9 -61 28 -154 41 -208 14 -54 31 -144 40 -200 8 -56 26 -145 39 -198 14 -53 32 -146 41 -205 8 -60 26 -152 39 -204 14 -53 31 -141 40 -195 8 -55 29 -156 45 -225 16 -69 34 -163 40 -209 6 -46 22 -126 36 -178 13 -52 31 -142 40 -201 8 -59 27 -151 40 -205 14 -54 31 -141 39 -193 34 -224 46 -255 113 -274 25 -8 201 -10 538 -8 477 3 503 4 523 22 27 25 27 56 -3 159 -13 45 -32 132 -41 192 -9 61 -27 151 -40 200 -13 50 -31 137 -40 194 -9 58 -27 148 -40 201 -13 52 -33 152 -44 220 -12 69 -29 156 -40 193 -11 37 -27 116 -36 174 -8 58 -26 149 -40 202 -13 53 -33 153 -44 221 -12 69 -30 156 -40 194 -11 37 -25 105 -31 150 -7 44 -27 146 -45 226 -19 80 -39 181 -45 225 -6 44 -22 121 -35 170 -14 50 -31 137 -40 194 -9 57 -28 156 -44 220 -16 64 -34 154 -41 201 -6 46 -23 126 -36 178 -13 51 -31 138 -39 194 -9 55 -28 153 -44 217 -16 64 -34 154 -41 201 -6 46 -23 127 -37 180 -13 52 -31 140 -39 195 -17 116 -59 286 -80 326 -31 61 -10 59 -569 59 -643 0 -575 23 -713 -240 -16 -30 -43 -77 -60 -104 -18 -28 -32 -55 -32 -62 0 -6 -8 -22 -19 -35 -10 -13 -34 -53 -53 -89 -19 -36 -54 -99 -78 -140 -63 -111 -129 -228 -161 -288 -16 -29 -40 -69 -54 -90 -14 -20 -25 -41 -25 -47 0 -6 -14 -33 -31 -61 -18 -27 -44 -71 -59 -99 -15 -27 -46 -84 -70 -125 -64 -111 -129 -228 -162 -289 -16 -30 -37 -66 -47 -80 -10 -14 -28 -46 -40 -71 -12 -25 -42 -80 -66 -122 -86 -149 -134 -234 -175 -310 -55 -101 -117 -168 -155 -168 -37 0 -119 82 -147 149 -11 25 -30 60 -43 76 -12 17 -34 53 -49 80 -14 28 -46 84 -71 125 -24 41 -60 104 -80 140 -20 36 -56 99 -80 140 -52 90 -98 170 -152 265 -22 39 -51 88 -66 109 -15 21 -27 44 -27 51 0 7 -13 30 -28 51 -15 21 -42 64 -59 94 -38 69 -104 185 -154 270 -21 36 -54 94 -74 130 -20 36 -56 99 -80 140 -25 41 -57 98 -71 125 -15 28 -40 69 -55 92 -16 23 -29 46 -29 50 0 5 -20 40 -45 77 -25 38 -45 73 -45 78 0 24 -98 149 -127 163 -38 18 -1004 22 -1036 4z"/> <path d="M5920 5299 c-544 -10 -546 -10 -562 -45 -13 -27 -10 -33 61 -154 69 -118 124 -214 156 -275 17 -33 43 -78 58 -99 15 -21 27 -44 27 -50 0 -25 107 -172 135 -186 26 -13 178 -15 1162 -18 1080 -3 1134 -4 1155 -22 23 -18 23 -18 26 -2098 2 -2081 2 -2081 29 -2102 26 -21 32 -21 474 -18 447 3 447 3 473 27 26 24 26 24 26 2091 0 2067 0 2067 26 2091 26 24 26 24 1162 30 1212 5 1175 4 1209 56 22 34 33 654 13 704 -21 49 -60 58 -277 69 -240 12 -4654 10 -5353 -1z"/> <path d="M3285 5281 c-244 -45 -434 -207 -621 -526 -29 -49 -68 -115 -87 -145 -19 -30 -47 -77 -63 -104 -16 -27 -46 -77 -66 -110 -20 -34 -47 -79 -59 -101 -11 -22 -36 -62 -54 -90 -18 -27 -52 -84 -75 -125 -24 -41 -60 -102 -80 -135 -53 -87 -137 -227 -197 -330 -37 -62 -85 -142 -135 -221 -21 -33 -38 -64 -38 -69 0 -4 -11 -22 -24 -39 -12 -17 -31 -47 -41 -66 -9 -19 -32 -57 -49 -85 -46 -70 -95 -152 -124 -205 -13 -25 -30 -52 -37 -60 -7 -8 -20 -31 -30 -50 -9 -19 -32 -57 -50 -85 -18 -27 -52 -84 -75 -125 -24 -41 -60 -102 -80 -135 -74 -119 -165 -273 -190 -320 -12 -22 -37 -62 -54 -90 -46 -70 -96 -154 -114 -190 -9 -16 -29 -51 -46 -76 -17 -26 -44 -70 -61 -99 -16 -29 -46 -80 -67 -114 -20 -33 -49 -83 -65 -111 -37 -62 -85 -142 -135 -221 -21 -33 -38 -64 -38 -69 0 -4 -11 -22 -24 -39 -13 -17 -35 -53 -50 -81 -15 -27 -42 -75 -61 -105 -19 -30 -46 -77 -62 -103 -26 -45 -57 -96 -143 -237 -18 -30 -44 -75 -58 -100 -13 -25 -30 -52 -37 -60 -7 -8 -31 -51 -54 -94 -37 -71 -40 -82 -27 -100 13 -21 13 -21 2172 -24 1188 -1 2169 0 2181 3 64 15 44 77 -107 320 -20 33 -58 96 -83 140 -125 218 -166 283 -201 315 -28 25 -28 25 -1108 28 -774 2 -1085 5 -1095 13 -21 18 -15 60 15 106 15 23 47 76 72 118 25 42 61 102 81 133 65 104 102 167 117 197 9 17 29 51 46 77 17 26 51 81 76 123 25 42 61 102 81 133 20 31 49 79 65 106 76 130 121 205 259 431 87 143 132 217 160 265 17 28 51 86 77 128 146 240 206 339 248 407 81 132 126 206 155 255 17 29 45 75 63 103 19 28 49 79 69 112 70 120 107 140 144 78 40 -69 58 -97 166 -258 184 -277 227 -342 268 -410 22 -36 58 -95 80 -130 22 -36 60 -100 84 -142 24 -43 55 -96 70 -118 29 -45 76 -125 117 -200 14 -27 39 -68 54 -90 15 -22 33 -53 42 -70 8 -16 30 -55 48 -85 95 -156 117 -193 143 -237 16 -26 43 -73 62 -103 19 -30 46 -77 61 -105 14 -27 34 -60 44 -75 10 -14 30 -47 46 -74 16 -27 48 -81 71 -120 23 -39 54 -93 69 -121 15 -27 37 -63 49 -80 13 -16 35 -52 50 -80 46 -86 89 -160 111 -191 12 -16 33 -51 48 -79 24 -44 58 -102 131 -224 11 -18 40 -67 64 -109 24 -43 61 -104 81 -137 20 -33 56 -94 80 -135 24 -41 51 -88 61 -105 10 -16 36 -48 59 -70 41 -40 41 -40 243 -47 374 -12 919 -9 947 5 50 25 40 58 -65 237 -25 41 -57 98 -71 125 -15 28 -39 68 -54 90 -15 22 -33 54 -42 70 -8 17 -28 53 -45 80 -17 28 -51 86 -76 130 -59 103 -89 156 -134 230 -20 33 -49 84 -64 114 -16 30 -35 61 -43 70 -7 9 -26 39 -40 66 -15 28 -46 84 -71 125 -24 41 -60 104 -80 140 -36 66 -54 96 -108 185 -17 28 -40 68 -52 90 -12 22 -36 63 -52 90 -17 28 -51 86 -76 130 -58 102 -89 155 -134 230 -20 33 -45 78 -56 99 -10 22 -33 61 -51 87 -17 26 -51 83 -75 126 -24 43 -61 105 -82 139 -22 33 -39 64 -39 68 0 4 -13 26 -29 49 -15 23 -40 65 -55 92 -24 44 -48 85 -131 224 -11 18 -37 63 -58 100 -22 36 -53 89 -70 116 -16 28 -40 68 -52 90 -13 22 -39 67 -58 100 -20 33 -48 80 -62 105 -14 25 -42 72 -62 105 -20 33 -43 74 -51 90 -8 17 -27 48 -42 70 -15 22 -39 63 -54 90 -24 44 -48 85 -131 224 -11 18 -37 63 -58 100 -22 36 -53 89 -69 116 -17 28 -41 68 -53 90 -148 268 -267 388 -490 495 -149 71 -351 94 -530 61z"/> <path d="M32019 5261 c-24 -19 -24 -19 -29 -2533 -4 -1942 -2 -2520 7 -2546 19 -52 27 -53 515 -50 450 3 450 3 474 31 24 28 24 28 24 2537 0 1818 -3 2516 -11 2533 -21 46 -35 47 -508 47 -427 0 -450 -1 -472 -19z"/> <path d="M25794 5263 c-12 -2 -30 -13 -40 -25 -18 -19 -19 -74 -22 -1437 -3 -1537 0 -1671 44 -1838 15 -54 32 -129 40 -168 8 -38 30 -109 49 -156 19 -48 35 -93 35 -100 0 -11 59 -142 97 -214 172 -324 375 -570 648 -786 198 -157 481 -312 685 -375 320 -98 397 -107 945 -108 479 0 611 9 756 53 35 11 101 29 146 40 45 11 104 31 132 45 28 15 56 26 63 26 16 0 235 110 314 158 597 363 1015 992 1110 1672 13 96 29 245 34 330 14 215 13 2763 -1 2813 -19 68 -4 66 -513 68 -455 1 -459 1 -480 -20 -21 -22 -21 -22 -26 -1514 -5 -1400 -7 -1496 -23 -1552 -10 -33 -29 -100 -42 -150 -77 -293 -308 -601 -574 -763 -250 -154 -403 -186 -886 -187 -387 0 -534 17 -676 81 -42 19 -81 34 -86 34 -18 0 -197 112 -263 165 -159 127 -351 386 -400 540 -7 22 -24 67 -38 100 -65 156 -65 148 -71 1758 -6 1459 -6 1459 -34 1483 -28 24 -28 24 -436 24 -225 0 -421 2 -437 4 -16 2 -39 2 -50 -1z"/> </g></g>
+  <text x="256" y="358" text-anchor="middle" font-family="'Avenir Next','Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="12.5" letter-spacing="4" fill="#6B5A8E">EARLY BIRD · SINCE 2026</text>
+
+  <!-- banner -->
+  <g filter="url(#shadow)">
+    <path d="M98,410 L136,404 L136,452 L98,458 L112,433 Z" fill="#A9151E"/>
+    <path d="M414,410 L376,404 L376,452 L414,458 L400,433 Z" fill="#A9151E"/>
+    <path d="M136,452 L150,462 L150,446 Z" fill="#6E0E14"/>
+    <path d="M376,452 L362,462 L362,446 Z" fill="#6E0E14"/>
+    <path d="M136,396 Q256,378 376,396 L376,446 Q256,428 136,446 Z" fill="#E8222D"/>
+  </g>
+  <path d="M136,400 Q256,382 376,400" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+  <path d="M136,442 Q256,424 376,442" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+  <path id="bannerText" d="M140,430 Q256,412 372,430" fill="none"/>
+  <text font-family="'PingFang SC','Hiragino Sans GB','Noto Sans SC','Microsoft YaHei',sans-serif" font-weight="700" font-size="25" letter-spacing="8" fill="#fff">
+    <textPath href="#bannerText" startOffset="50%" text-anchor="middle">早鸟开发者</textPath>
+  </text>
+</svg>

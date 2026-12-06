@@ -1,197 +1,115 @@
 ---
 version: alpha
 name: AtomUI
-description: Design language for AtomUI controls on Avalonia and .NET, with semantic tokens, scoped themes, and typed customization.
+description: AtomUI 多设计语言桌面界面指南，含 Ant Design、Shadcn 和 PrimeNG 的视觉取值与 Avalonia 控件用法。
 ---
 
-# AtomUI Design Language
+# AtomUI 多设计语言设计指南
 
-[简体中文（默认）](DESIGN.md) | [English](DESIGN.en-US.md)
+[简体中文](DESIGN.md) | [English](DESIGN.en-US.md)
 
 ## Overview
 
-AtomUI 是基于 [Ant Design 6 设计语言](https://github.com/ant-design/ant-design/blob/master/DESIGN.md) 构建的 Avalonia/.NET 控件库，面向表单、数据表格、导航、工作台等信息密集型应用。
-本文描述 AtomUI 的视觉规范、控件和主题定制方式，遵循 [Google DESIGN.md 格式](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，供设计师、开发者和 AI 共同使用。
+AtomUI 为 Avalonia/.NET 应用提供表单、导航、数据展示和反馈控件。**设计页面时先确定所在作用域使用的设计语言，再选择控件和状态。** 例如，“保存”始终是提交操作，但按钮的底色、字重、圆角和按下反馈取决于当前语言。Ant Design、Shadcn 和 PrimeNG 是平级的设计语言。控件通过同一套属性、事件和语义部件支持它们，页面可以复用字段、校验和提交逻辑。
 
-四项设计价值贯穿界面生成与审查：
+[选择控件](#按任务选择控件) · [设计表单与提交反馈](#表单的标签与提交反馈) · [选择定制范围](#按影响范围定制)
 
-- **自然（Natural）**：遵循用户熟悉的操作与阅读习惯，桌面界面支持清晰的键盘焦点和合理的指针反馈。
-- **确定（Certain）**：输入、选择、加载、成功、失败等状态明确可辨，让用户知道操作结果和下一步。
-- **意义（Meaningful）**：用视觉强调传达任务优先级，装饰服务于信息、操作和状态。
-- **生长（Growing）**：相同规则能够覆盖简单表单、复杂数据界面和逐步扩展的业务模块。
+| 设计语言 | 风格与视觉选择 | 用户可调种子 |
+| --- | --- | --- |
+| Ant Design | 单一风格 `Default`。Daybreak Blue 是该语言的具名主题，其蓝色用于主要操作和选中态，页面、容器与浮层各有表面层次。 | `ColorPrimary`，Daybreak Blue 为 `#1677FF` |
+| Shadcn | 默认 `Nova`，另有 Vega、Maia、Lyra、Mira、Luma、Sera、Rhea。默认使用中性色，风格同时决定控件几何。例如 Nova 的中号按钮有圆角，Lyra 的为直角。 | `ColorPrimary`（默认 `#171717`）和语言种子 `BaseColor`（默认 `#737373`） |
+| PrimeNG | 默认 `Aura`，另有 Lara、Nora。默认品牌色为接近黑色的石板色。Lara 的输入框更高，Nora 的小圆角与双线焦点环使轮廓更鲜明。 | `ColorPrimary`（默认 `#020617`） |
 
-本文 YAML 描述未加应用覆盖的
-`DaybreakBlue + ThemeAlgorithm.Default` 浅色基准，通常使用控件默认中号尺寸。暗色和紧凑模式由算法生成。
-移动端控件包仍属目标架构，不属于本文已实现能力。
+**风格、明暗、密度、形态**是四个不同的维度。三种语言都提供 Light / Dark 和 Default / Compact。Shadcn 与 PrimeNG 的 Compact 是 AtomUI 扩展。Ant Design 声明 Desktop 和 Mobile 形态，另两种语言声明 Desktop。本文的数值和示例针对桌面控件。移动控件由独立仓库维护。[语言及变体目录](docs/guides/theming/design-language-packages.md) · [Mobile 架构入口](docs/architecture/systems/mobile/overview.md)
 
-YAML 是供设计工具读取的可移植视觉投影，**不是 AtomUI 主题配置文件**。其中 `px` 对应 Avalonia 的设备独立单位
-（DIP），不代表物理像素；实际缩放由平台和 Avalonia 处理。产品代码应消费 Token 和控件 API。
+后文 YAML 供静态设计工具读取。`ant-*`、`nova-*`、`aura-*` 分别取自 **Ant Design / Daybreak Blue、Shadcn / Nova、PrimeNG / Aura** 的桌面浅色、标准密度、无应用覆盖配置。只接受单个主色的工具可读取兼容键 `colors.primary`，它指向 Gallery 初始使用的 Ant Design 样本。生成指定语言的页面时选用同组的表面、文字和控件。运行时通过资源读取当前作用域的值。`px` 在这里对应 Avalonia DIP，八位颜色按 CSS 的 `#RRGGBBAA` 书写，写入 AXAML 时转为 `#AARRGGBB`。
 
 ## Colors
 
-品牌主色组织主要操作、链接、选中态和焦点；成功、警告、错误、信息色表达状态。预设色板适合分类和数据可视化。
-保留明确的主要操作层次，状态同时通过文字、图标或结构表达，避免仅靠颜色传递关键信息。
+页面背景用 `ColorBgLayout`，内容表面用 `ColorBgContainer`，弹层用 `ColorBgElevated`。即使浅色下容器与弹层同为白色，也保留各自的资源角色。主要操作使用当前语言为实底配好的前景和背景，超链接读 `ColorLink`，输入框焦点读取控件视图的 `InputActiveBorderColor`。错误信息同时给出字段、原因和文字反馈。
 
 ```yaml
 colors:
-  primary: '#1677FF'
-  primary-hover: '#4096FF'
-  primary-active: '#0958D9'
-  primary-container: '#E6F4FF'
-  success: '#52C41A'
-  success-container: '#F6FFED'
-  warning: '#FAAD14'
-  warning-container: '#FFFBE6'
-  error: '#FF4D4F'
-  error-container: '#FFF2F0'
-  error-border-hover: '#FFA39E'
-  info: '#1677FF'
-  info-container: '#E6F4FF'
-  surface: '#FFFFFF'
-  surface-container: '#FAFAFA'
-  surface-layout: '#F5F5F5'
-  surface-elevated: '#FFFFFF'
-  on-surface: '#000000E0'
-  on-surface-variant: '#000000A5'
-  on-surface-description: '#00000072'
-  on-surface-disabled: '#0000003F'
-  on-primary: '#FFFFFF'
-  outline: '#D9D9D9'
-  outline-variant: '#F0F0F0'
-  hover-fill: '#0000000F'
-  disabled-fill: '#0000000A'
-  inverse-surface: '#000000D8'
-  inverse-text: '#FFFFFF'
-  mask: '#00000073'
+  primary: '{colors.ant-primary}'
+  ant-layout: '#F5F5F5'
+  ant-surface: '#FFFFFF'
+  ant-text: '#000000E0'
+  ant-primary: '#126BEE'
+  ant-primary-hover: '#2072E9'
+  ant-primary-active: '#0958D9'
+  ant-on-primary: '#FFFFFF'
+  nova-layout: '#FFFFFF'
+  nova-surface: '#FFFFFF'
+  nova-text: '#0A0A0A'
+  nova-primary: '#171717'
+  nova-primary-hover: '#454545'
+  nova-on-primary: '#FAFAFA'
+  aura-layout: '#F8FAFC'
+  aura-surface: '#FFFFFF'
+  aura-text: '#334155'
+  aura-primary: '#020617'
+  aura-primary-hover: '#1E293B'
+  aura-primary-active: '#334155'
+  aura-on-primary: '#FFFFFF'
 ```
 
-| 文档语义 | AtomUI Token 或计算来源 |
-| --- | --- |
-| `primary` / `primary-hover` / `primary-active` / `primary-container` | `ColorPrimary` / `ColorPrimaryHover` / `ColorPrimaryActive` / `ColorPrimaryBg` |
-| `success` / `warning` / `error` / `info` 及其 `*-container` | `ColorSuccess` / `ColorWarning` / `ColorError` / `ColorInfo` 及对应 `*Bg` |
-| `surface` / `surface-layout` / `surface-elevated` | `ColorBgContainer` / `ColorBgLayout` / `ColorBgElevated` |
-| `surface-container` | `ColorFillAlter` 在 `ColorBgContainer` 上合成的浅色实色，DataGrid 表头等使用 |
-| 四级文字色 | `ColorText` / `ColorTextSecondary` / `ColorTextDescription` / `ColorTextDisabled` |
-| `outline` / `outline-variant` | `ColorBorder` / `ColorBorderSecondary` |
-| `hover-fill` / `disabled-fill` | `ColorBgTextHover` / `ColorBgContainerDisabled` |
-| `on-primary` / `inverse-text` | `ColorTextLightSolid` |
-| `inverse-surface` / `mask` | `ColorBgSpotlight` / `ColorBgMask` |
+品牌种子是推导输入。例如 Daybreak Blue 的 `#1677FF` 在上述配置中发布为常态实底 `#126BEE`，悬停为 `#2072E9`。蓝色资产、可点击文字、浅染选区和实心按钮各自使用对应角色。明暗切换时也要一起读取实底上的文字色。
 
-透明文字和填充应保留 alpha，使其与有色背景自然叠合。YAML 使用 CSS 的 `#RRGGBBAA`，Avalonia 八位色值使用
-`#AARRGGBB`；例如 `#000000E0` 对应 AXAML 的 `#E0000000`。AtomUI 以字节保存透明度，文字 alpha 实际为
-224/255、165/255、114/255、63/255，分别表达主要、次要、描述和禁用文字层级，不应再按显示灰度反推 Seed。
+| 暗色、标准密度（CSS 色值） | Ant Design / Daybreak Blue | Shadcn / Nova | PrimeNG / Aura |
+| --- | --- | --- | --- |
+| `ColorBgLayout` | `#000000` | `#0A0A0A` | `#09090B` |
+| `ColorBgContainer` | `#141414` | `#0A0A0A` | `#09090B` |
+| `ColorBgElevated` | `#1F1F1F` | `#171717` | `#18181B` |
+| `ColorText` | `#FFFFFFD8` | `#FAFAFA` | `#FFFFFF` |
+| `ColorPrimary` | `#1668DC` | `#E5E5E5` | `#FAFAFA` |
+| `ColorTextLightSolid` | `#FFFFFF` | `#171717` | `#09090B` |
 
-预设色板基色：blue `#1677FF`、purple `#722ED1`、cyan `#13C2C2`、green `#52C41A`、magenta `#EB2F96`、
-red `#F5222D`、orange `#FA8C16`、yellow `#FADB14`、volcano `#FA541C`、geekblue `#2F54EB`、gold `#FAAD14`、lime `#A0D911`。
-使用现有色板及派生梯度建立分类，不为单个页面随意增加视觉强调色。
+需要表示成功、警告、错误或信息时，选用 `ColorSuccess*`、`ColorWarning*`、`ColorError*` 或 `ColorInfo*` 中与文字、边框或浅底对应的角色。分类标签和图表系列使用当前语言的色板，保留状态色含义。
 
-默认品牌色并不保证所有文字组合达到 WCAG AA；白字配 `#1677FF` 就需要按目标字号评估。严格无障碍场景应通过
-全局或 Control Token 调整成套状态色，并在真实背景上检查文字、焦点和错误反馈。格式检查通过不等于无障碍验收通过。
-透明前景与背景的对比度应先在真实表面上合成；仅比较 RGB 通道会误报。描述文字色与遮罩是通用语义，控件字段未逐一引用。
-
-### 暗色视觉参考
-
-下表来自 `DaybreakBlue + Default + Dark` 的实际快照，供静态设计稿和预览使用；颜色采用 CSS 写法。应用仍通过算法和 Token 消费暗色主题，透明文字须叠合在实际表面上。
-
-| Token | 浅色 | 暗色 |
-| --- | --- | --- |
-| `ColorBgLayout` | `#F5F5F5` | `#000000` |
-| `ColorBgContainer` | `#FFFFFF` | `#141414` |
-| `ColorBgElevated` | `#FFFFFF` | `#1F1F1F` |
-| `ColorText` | `#000000E0` | `#FFFFFFD8` |
-| `ColorTextSecondary` | `#000000A5` | `#FFFFFFA5` |
-| `ColorTextDisabled` | `#0000003F` | `#FFFFFF3F` |
-| `ColorBorder` | `#D9D9D9` | `#424242` |
-| `ColorBorderSecondary` | `#F0F0F0` | `#303030` |
-| `ColorPrimary` | `#1677FF` | `#1668DC` |
+普通启用态文字在实际底面上至少达到 4.5∶1，独立传达状态的勾标或轨道至少达到 3∶1。同一前景用于多个状态时，逐一检查常态、悬停和按下。先合成前景、背景的透明度及画刷透明度，再计算对比度。禁用态按语言的禁用表现检查。[控件配色与对比度](docs/engineering/development/control-color-contrast-guidelines.md)
 
 ## Typography
 
-正文基准为 14 DIP，常用正文与控件使用 400 字重，标题类强调使用 600。
-选中态优先通过既有颜色、指示线和控件状态表达；具体控件允许使用其定义的选中态字重，例如 Select 选项。
+用正文呈现字段值，用标题标识任务分组，把说明和错误放在关联字段附近。正文读取 `FontSize`，辅助文字读取 `FontSizeSM`，标题使用 `FontSizeHeading1..5`。三个基准的正文均为 14 DIP、行高 22 DIP，小号正文分别为 12、12.8 和 12 DIP。控件字重也有独立语义，同是中号主要按钮，Ant Design 为 400，Nova 和 Aura 为 500。
 
 ```yaml
 typography:
-  display-lg: { fontFamily: &ui-font 'Alibaba Sans, Segoe UI, Segoe UI Symbol, Helvetica Neue, Noto Sans, Noto Sans CJK SC, 文泉驿正黑, Microsoft YaHei, PingFang SC, sans-serif', fontSize: 38px, fontWeight: 600, lineHeight: 46px }
-  headline-lg: { fontFamily: *ui-font, fontSize: 30px, fontWeight: 600, lineHeight: 38px }
+  body-md: { fontFamily: &ui-font 'Alibaba Sans, Segoe UI, Segoe UI Symbol, Helvetica Neue, Noto Sans, Noto Sans CJK SC, 文泉驿正黑, Microsoft YaHei, PingFang SC, sans-serif', fontSize: 14px, fontWeight: 400, lineHeight: 22px }
   headline-md: { fontFamily: *ui-font, fontSize: 24px, fontWeight: 600, lineHeight: 32px }
-  headline-sm: { fontFamily: *ui-font, fontSize: 20px, fontWeight: 600, lineHeight: 28px }
-  title-lg: { fontFamily: *ui-font, fontSize: 16px, fontWeight: 600, lineHeight: 24px }
-  title-md: { fontFamily: *ui-font, fontSize: 14px, fontWeight: 600, lineHeight: 22px }
-  body-lg: { fontFamily: *ui-font, fontSize: 16px, fontWeight: 400, lineHeight: 24px }
-  body-md: { fontFamily: *ui-font, fontSize: 14px, fontWeight: 400, lineHeight: 22px }
-  body-sm: { fontFamily: *ui-font, fontSize: 12px, fontWeight: 400, lineHeight: 20px }
+  label-medium: { fontFamily: *ui-font, fontSize: 14px, fontWeight: 500, lineHeight: 22px }
 ```
 
-九个排版角色通过同一 YAML 块内的 `&ui-font` / `*ui-font` 复用完整字体链；解析后每个角色仍有自己的 `fontFamily` 值。
-
-标题字号来自 `FontSizeHeading1..5`；正文来自 `FontSizeLG`、`FontSize`、`FontSizeSM`；强调字重来自 `FontWeightStrong`。
-这些是角色组合，不是额外的 AtomUI Token。不要为对齐名称而创建第二套字号或把所有控件的字号强制设成相同值。
-
-运行时 `FontFamily` 首项为 `fonts:AlibabaSans#Alibaba Sans`，末项为 Avalonia `$Default`。
-YAML 将其投影为可移植字族名及 `sans-serif` 回退。Alibaba Sans 需要字体包注册；默认链的中文候选来自系统字体，
-不能推断应用已经内置中文字体。需要确定字形时显式注册字体包并配置 `FontFamily`，详见[字体族解析](docs/architecture/systems/typography/font-family-resolution.md)。
-
-`RelativeLineHeight*` 是倍率，Avalonia `TextBlock.LineHeight` 是绝对长度。上表已换算为长度；消费运行时 Token 时应将
-对应字号与倍率相乘。`FontHeight*` 提供正文的已取整文本高度。修改 `FontSize` 会重新派生字号阶梯；Dark 不改变字号。
-当前 Compact 保留基准字号，并压缩间距和控件高度；计算规则见[字体 Token 与派生算法](docs/architecture/systems/typography/tokens-and-derivation.md)。
+`FontFamily` 决定字族回退顺序。需要固定中西文字形时，由宿主注册字体包并配置回退链。运行时的 `RelativeLineHeight*` 是倍率，写入 Avalonia `TextBlock.LineHeight` 时乘以对应字号。放大字号或更换字族后，应让标签、行和容器重新测量。[字体族解析](docs/architecture/systems/typography/font-family-resolution.md) · [字号与行高](docs/architecture/systems/typography/tokens-and-derivation.md)
 
 ## Layout
 
-以 4 DIP 为基本节奏，按任务关系分组：标签贴近字段，相关操作靠近内容，章节之间留出更明显的间隔。
-密集数据通过对齐、分组和稳定行高保持可读性；长内容保留滚动、裁剪和浮层边界，布局调整应维持完整交互。
+表单标签靠近字段，操作靠近其影响的对象。用 `Form` / `FormItem` 对齐字段和校验提示，用 `Space` 安排组内间距，用 `FlexPanel` 让工具栏换行。三个基准中的 `SpacingXS`、`Spacing`、`SpacingLG` 分别为 8、16、24 DIP。页面读取间距 Token，控件通过 `SizeType` 选尺寸。
 
 ```yaml
 spacing:
-  SizeUnit: 4px
-  SizeXXS: 4px
-  SizeXS: 8px
-  SizeSM: 12px
-  Size: 16px
-  SizeMD: 20px
-  SizeLG: 24px
-  SizeXL: 32px
-  SizeXXL: 48px
-  ControlHeightSM: 24px
-  ControlHeight: 32px
-  ControlHeightLG: 40px
+  ant-control-height: 32px
+  nova-control-height: 32px
+  aura-control-height: 35px
+  SpacingXS: 8px
+  Spacing: 16px
+  SpacingLG: 24px
 ```
 
-YAML key 直接使用真实 Token 名，按下表消费，避免根据 SM / XS 等缩写猜测数值。
+| 小 / 中 / 大号高度基准（DIP） | Ant Design / Daybreak Blue | Shadcn / Nova | PrimeNG / Aura |
+| --- | --- | --- | --- |
+| `ControlHeightSM` / `ControlHeight` / `ControlHeightLG` | 24 / 32 / 40 | 28 / 32 / 36 | 28 / 35 / 42 |
 
-| YAML key | AtomUI Token | 默认值（DIP） |
-| --- | --- | --- |
-| `spacing.SizeUnit` | `SizeUnit` | 4 |
-| `spacing.SizeXXS` | `SizeXXS` | 4 |
-| `spacing.SizeXS` | `SizeXS` | 8 |
-| `spacing.SizeSM` | `SizeSM` | 12 |
-| `spacing.Size` | `Size` | 16 |
-| `spacing.SizeMD` | `SizeMD` | 20 |
-| `spacing.SizeLG` | `SizeLG` | 24 |
-| `spacing.SizeXL` | `SizeXL` | 32 |
-| `spacing.SizeXXL` | `SizeXXL` | 48 |
-| `spacing.ControlHeightSM` | `ControlHeightSM` | 24 |
-| `spacing.ControlHeight` | `ControlHeight` | 32 |
-| `spacing.ControlHeightLG` | `ControlHeightLG` | 40 |
-应用布局读取 `UniformlyPadding*`、`UniformlyMargin*` 等适用 Token；控件内部几何使用对应 Own Token。
+高度基准用于最小尺寸、对齐和内边距推导。多行输入、换行标签、自定义内容可将控件撑高。YAML 内边距按 CSS 上、右、下、左书写，AXAML 的 `Thickness` 按左、上、右、下书写。例如 Aura 按钮的 `5.5px 11px` 对应 AXAML 的 `11,5.5`。
 
-32/24/40 是 `ControlHeight` / `ControlHeightSM` / `ControlHeightLG` 的标准高度基准；实际控件可能使用 `MinHeight`，
-并受内容和布局约束影响。选择控件尺寸 API，避免把所有高度固定成 32。边框补偿产生的 7、11、15 等内边距有真实
-几何意义，应保留 Token 派生关系；4 DIP 节奏不意味着每个模板坐标都必须是 4 的倍数。
+| 页面 | 布局与交互 |
+| --- | --- |
+| 表单或设置 | 校验消息留在字段旁，提交失败保留已填值，让焦点或滚动能到达首个错误。即时生效或统一保存应有明确反馈。 |
+| 工具栏与表格 | 用 `Grid` 的 `Auto,*` 行把剩余高度分给 DataGrid，由表格负责滚动。工具栏可以换行，筛选和主要操作始终可达。DataGrid 使用 `IDataGridSource`，本地集合可通过 `DataGridLocalSource.Create(...)` 接入。[DataGrid](docs/controls/desktop/data-display/data-grid/overview.md) |
+| 主从视图 | 宽窗口并排呈现列表与详情，窄窗口上下排列或进入详情。切换记录时保留列表选择、筛选与滚动位置。 |
 
-页面背景、内容容器、浮层分别使用 `ColorBgLayout`、`ColorBgContainer`、`ColorBgElevated`。浅色下后两者同为白色，
-仍需保留语义区别，以便暗色、品牌主题和浮层层次正确演进。响应式结构根据可用空间和任务调整，使用现有断点 Token，
-不把 Web 页面宽度或 Gallery 展示布局强加给桌面窗口。
+### 表单的标签与提交反馈
 
-### 布局控件与页面模式
-
-`Form` / `FormItem` 负责字段、标签、校验和提交；`Space` 组织一组控件的间距；`FlexPanel` 处理横向分配、换行和对齐；`Row` / `Col` 提供 24 栅格布局。页面剩余区域可用 Avalonia `Grid` 的 `*` 行列分配，保持滚动区域有明确可用尺寸。
-
-以下 AXAML 片段放入 View 内容区域，根元素声明 `xmlns="https://github.com/avaloniaui"`、`xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"`、`xmlns:atom="https://atomui.net"`，并通过 `x:DataType` 指定 ViewModel。示例绑定由应用提供；按钮提交后的业务处理也由应用负责。
-
-#### 表单页
-
-用 `FormLayout="Vertical"` 让标签随字段排列；较宽的表单可选 `Horizontal`，短筛选条可选 `Inline`。校验规则放在 `FormItem.Validators`，错误提示贴近对应字段；保留输入值，并让用户能够定位首个错误。字段间距和标签间距优先使用 Form 自身 Token，不在每个字段上重复硬编码 8 或 24。
+用 `FormItem.LabelText` 给字段一个输入后仍可见的名称。下例用“显示名称”标明要填什么，用“请输入显示名称”说明怎样修正空值。示例格式放在 `PlaceholderText`，填写过程中仍要查阅的要求放在 `FormItem.Help`。只供查阅和复制的编号可用 `LineEdit.IsReadOnly`，暂时无法使用的字段则在附近说明可用条件。[LineEdit](docs/controls/desktop/data-entry/line-edit/overview.md) · [Carbon 的字段设计指南](https://www.carbondesignsystem.com/building-blocks/core/components/text-input/guidelines)
 
 ```xml
 <atom:Form FormLayout="Vertical" ValidateTrigger="OnSubmit">
@@ -209,363 +127,181 @@ YAML key 直接使用真实 Token 名，按下表消费，避免根据 SM / XS �
 </atom:Form>
 ```
 
-#### 工具栏与表格
+在使用 `xmlns:atom="https://atomui.net"` 的 View 中，`DisplayName` 由数据上下文提供。编译绑定通过 View 的 `x:DataType` 指定类型。
 
-工具栏放搜索、筛选和该列表的主要操作，表格占用剩余高度；表格拥有自己的滚动区域，不再包一层同方向无限滚动容器。空间不足时工具栏换行。先启用独立包 `UseDesktopDataGrid()`；`DataSource` 必须是 `IDataGridSource`，本地集合使用 `DataGridLocalSource.Create(...)` 接入，不能把普通集合直接赋给 `DataGrid.ItemsSource`。数据源、列与 AOT 数据契约见 [DataGrid 文档](docs/controls/desktop/data-display/data-grid/overview.md)。
+| 用户操作或结果 | 表单应给出的反馈 |
+| --- | --- |
+| 显示名称留空，点击“保存” | 本例的 `OnSubmit` 在提交时执行必填校验。把“请输入显示名称”留在字段旁，保留其他字段的值。 |
+| 校验通过，保存请求尚在处理 | 从 `Form.Submitted` 开始业务保存。可给提交按钮设置 `IsLoading`，由应用在请求结束前防止重复提交。 |
+| 保存完成或服务端拒绝 | 成功后显示“已保存”。如果名称重复，在字段旁说明“此显示名称已被使用，请换一个”。连接中断时保留输入并提供“重试保存”。 |
 
-```xml
-<Grid RowDefinitions="Auto,*" RowSpacing="{atom:SharedTokenResource Spacing}">
-    <atom:FlexPanel Direction="Row" Wrap="Wrap" AlignItems="Center"
-                    ColumnSpacing="{atom:SharedTokenResource SpacingXS}"
-                    RowSpacing="{atom:SharedTokenResource SpacingXS}">
-        <atom:LineEdit MinWidth="160" atom:Flex.Grow="1" PlaceholderText="搜索" />
-        <atom:Button Content="新建" Color="Primary" Variant="Solid" />
-    </atom:FlexPanel>
-    <atom:DataGrid Grid.Row="1" ItemsSource="{Binding DataSource}"
-                   AutoGenerateColumns="True" />
-</Grid>
-```
-
-#### 主从布局
-
-列表与详情在同一窗口并排，列表选中项驱动详情；未选择时给出明确空态，切换记录时保留必要的筛选和滚动上下文。窄窗口改为上下布局或列表进入详情，避免把两列压到不可读。示例展示双列结构，不规定固定窗口宽度。
-
-```xml
-<Grid ColumnDefinitions="*,*" ColumnSpacing="{atom:SharedTokenResource SpacingLG}">
-    <atom:ListBox ItemsSource="{Binding Items}"
-                  SelectedItem="{Binding SelectedItem, Mode=TwoWay}" />
-    <atom:Card Grid.Column="1" Header="详情">
-        <TextBlock Text="{Binding SelectedItem}" TextWrapping="Wrap" />
-    </atom:Card>
-</Grid>
-```
-
-#### 设置页
-
-按任务分组，组内使用 Form 的标签和字段对齐。明确设置是即时生效还是统一保存：以下示例使用“保存设置”提交；若改成即时开关，应由应用处理持久化失败的项内提示与状态恢复。不要同时提供含义冲突的自动保存和未保存标记。
-
-```xml
-<atom:Form FormLayout="Horizontal">
-    <atom:FormItem LabelText="接收通知" FieldName="notifications">
-        <atom:ToggleSwitch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
-    </atom:FormItem>
-    <atom:FormItem LabelText="显示名称" FieldName="displayName">
-        <atom:LineEdit Text="{Binding DisplayName, Mode=TwoWay}" />
-    </atom:FormItem>
-    <atom:FormItem>
-        <atom:SubmitButton Content="保存设置" ButtonType="Primary" />
-    </atom:FormItem>
-</atom:Form>
-```
-
-### 页面验收规则
-
-- 同一次明确决策保留一个主要操作；多个独立任务区可以各自拥有主要操作。
-- 标准密度下，小组内间隔可选 `SpacingXS`（8），普通分组间隔可选 `Spacing`（16）或 `SpacingLG`（24）；读取 Token，随紧凑模式和主题覆盖变化。
-- 表单标签、字段和错误提示使用 Form 的布局与 Token；校验失败后焦点或滚动能到达错误项。
-- 缩小窗口和放大文本后，主要操作仍可达，滚动条可见，长标签和错误文字不会被固定高度截断。
-- 菜单保留键盘展开、关闭与焦点返回，弹层沿用 owner 和定位契约；不要只为 hover 增加视觉效果却移除键盘焦点。
-- 复用控件默认动效；关闭 `EnableMotion` 后布局和状态变化仍然完整，不依赖动画结束才能使用界面。
+`Form.SubmitFailed` 可用于处理字段校验失败。后台保存错误由应用在业务请求返回时处理。[Form 提交契约](docs/controls/desktop/data-entry/form/overview.md)
 
 ## Elevation & Depth
 
-普通内容主要通过边框、间距和色阶分组；弹出面板、提示和对话框通过阴影表达浮起。
-遮罩表达模态关系。以下为默认快照中的 Avalonia 阴影语法，字段为偏移、模糊、可选扩散和颜色：
+把常规内容放在页面或容器表面上。菜单与 Select 面板锚定触发项，Dialog 的遮罩和焦点范围表达模态关系。阴影、描边和遮罩强度由当前语言在对应控件上取值。例如 Nova 的菜单将细描边环与菜单阴影叠合，ToolTip 使用逆色表面。宿主负责命中、裁剪、定位和关闭。
 
-| AtomUI Token | 默认值 |
-| --- | --- |
-| `BoxShadows` | `0 6 16 #14000000, 0 3 6 -4 #1F000000, 0 9 28 8 #0D000000` |
-| `BoxShadowsSecondary` | `0 6 16 #1A000000, 0 3 6 -4 #1F000000, 0 9 28 8 #12000000` |
-| `BoxShadowsTertiary` | `0 1 2 #08000000, 0 1 6 -1 #05000000, 0 2 4 #05000000` |
-
-这些值由 AtomUI Alias 计算产生。Card 等控件还可能定义自己的阴影及变体，应按对应控件的主题和 Token 使用。
-浮层沿用框架的定位、焦点、遮罩和关闭行为，避免通过随意增加阴影或 ZIndex 掩盖宿主、命中或裁剪问题。
-
-动效为状态变化建立连续性：`MotionDurationFast` 为 100 ms，`MotionDurationMid` 为 200 ms，
-`MotionDurationSlow` 为 300 ms，`MotionDurationVerySlow` 为 800 ms。复用控件与 MotionScene 已有曲线和转场；
-根据交互场景选择已有的动效实现，保持同类状态变化的时长与节奏一致。
-`EnableMotion=false` 使主题动效时长归零；点击波纹由 `EnableWaveSpirit` 控制。
-主题作者将 `Transitions` 声明在 ControlTheme 的 Style Setter 中，遵循[主题定制契约](docs/guides/theming/customization.md)。
+把状态过渡与控件进出场分开设计。Shadcn 的 Select 打开时沿锚点轻移，PrimeNG 的 Select 使用缩放。控件作者复用已有动效槽和 `MotionScheme`，普通属性过渡在 ControlTheme 的 Style Setter 中声明 `Transitions`。关闭动效后，展开、提交、关闭和焦点返回仍应完成。[设计语言动效覆盖](docs/architecture/systems/motion/design-language-overrides.md)
 
 ## Shapes
 
-常规输入和按钮保持清晰轮廓，容器圆角略大，小标签更紧凑。
+按钮和输入框的轮廓随语言、风格和尺寸变化。下面是同一中号按钮在三个基准中的有效圆角，实际模板读取其控件视图的 `BorderRadiusMD`。头像、圆形按钮和状态点使用各自控件的形状契约。
 
 ```yaml
 rounded:
-  none: 0px
-  BorderRadiusXS: 2px
-  BorderRadiusSM: 4px
-  BorderRadius: 6px
-  BorderRadiusLG: 8px
+  ant-button: 6px
+  nova-button: 10px
+  aura-button: 6px
 ```
-
-| YAML key | AtomUI Token | 默认值（DIP） |
-| --- | --- | --- |
-| `rounded.BorderRadiusXS` | `BorderRadiusXS` | 2 |
-| `rounded.BorderRadiusSM` | `BorderRadiusSM` | 4 |
-| `rounded.BorderRadius` | `BorderRadius` | 6 |
-| `rounded.BorderRadiusLG` | `BorderRadiusLG` | 8 |
-| `rounded.none` | 直角常量，无对应 Token | 0 |
-
-`none` 表示直角。圆形头像、状态点、圆形按钮使用相应控件的形状 API，不能把某个极大圆角值视为通用运行时 Token。
-同一分组中的形状应有一致层级，品牌定制通过基准圆角及控件能力表达。具体控件可能拥有独立圆角 Token，例如 ToolTip。
 
 ## Components
 
-本节选取具有代表性的控件及状态，说明 AtomUI 的视觉与交互规则；完整控件列表及详细契约见[控件文档](docs/controls/desktop/overview.md)。
+### 按任务选择控件
 
-以下控件视觉角色记录默认浅色外观。YAML 的 `components` 为格式标准字段名，其条目均描述控件。
-只列出能由当前 Token 和主题资产确认的属性；省略项由控件自身处理。
-`padding` 使用 CSS 的上/右/下/左顺序；复制到 AXAML 前应转换为 Avalonia 的左/上/右/下顺序。
-
-```yaml
-components:
-  button-primary: { backgroundColor: '{colors.primary}', textColor: '{colors.on-primary}', typography: '{typography.body-md}', rounded: '{rounded.BorderRadius}', height: '{spacing.ControlHeight}', padding: 4px 15px }
-  button-primary-hover: { backgroundColor: '{colors.primary-hover}' }
-  button-primary-active: { backgroundColor: '{colors.primary-active}' }
-  button-default: { borderColor: '{colors.outline}', borderWidth: 1px, backgroundColor: '{colors.surface}', textColor: '{colors.on-surface}', typography: '{typography.body-md}', rounded: '{rounded.BorderRadius}', height: '{spacing.ControlHeight}', padding: 4px 15px }
-  button-default-hover: { textColor: '{colors.primary-hover}', borderColor: '{colors.primary-hover}' }
-  button-default-active: { textColor: '{colors.primary-active}', borderColor: '{colors.primary-active}' }
-  button-default-disabled: { borderColor: '{colors.outline}', backgroundColor: '{colors.disabled-fill}', textColor: '{colors.on-surface-disabled}' }
-  line-edit: { borderColor: '{colors.outline}', borderWidth: 1px, backgroundColor: '{colors.surface}', textColor: '{colors.on-surface}', typography: '{typography.body-md}', rounded: '{rounded.BorderRadius}', height: '{spacing.ControlHeight}' }
-  select: { borderColor: '{colors.outline}', borderWidth: 1px, backgroundColor: '{colors.surface}', textColor: '{colors.on-surface}', typography: '{typography.body-md}', rounded: '{rounded.BorderRadius}', height: '{spacing.ControlHeight}', padding: 4px 11px }
-  select-option-selected: { backgroundColor: '{colors.primary-container}', textColor: '{colors.on-surface}', typography: '{typography.title-md}' }
-  card: { backgroundColor: '{colors.surface}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 12px }
-  card-large: { backgroundColor: '{colors.surface}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 24px }
-  dialog: { backgroundColor: '{colors.surface-elevated}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}' }
-  nav-menu-inline-item-selected: { backgroundColor: '{colors.primary-container}', textColor: '{colors.primary}', typography: '{typography.body-md}' }
-  tab-control-tab-active: { textColor: '{colors.primary}', typography: '{typography.body-md}' }
-  data-grid-header: { backgroundColor: '{colors.surface-container}', textColor: '{colors.on-surface}', typography: '{typography.title-md}', padding: 16px }
-  tag: { backgroundColor: '{colors.surface-layout}', textColor: '{colors.on-surface}', typography: '{typography.body-sm}', rounded: '{rounded.BorderRadiusSM}', padding: 0px 7px }
-  tool-tip: { backgroundColor: '{colors.inverse-surface}', textColor: '{colors.inverse-text}', typography: '{typography.body-md}', rounded: '{rounded.BorderRadiusSM}', padding: 8px 12px }
-  menu-item-hover: { backgroundColor: '{colors.hover-fill}', textColor: '{colors.on-surface}' }
-  alert-success: { backgroundColor: '{colors.success-container}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 8px 12px }
-  alert-warning: { backgroundColor: '{colors.warning-container}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 8px 12px }
-  alert-error: { backgroundColor: '{colors.error-container}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 8px 12px }
-  alert-info: { backgroundColor: '{colors.info-container}', textColor: '{colors.on-surface}', rounded: '{rounded.BorderRadiusLG}', padding: 8px 12px }
-  dot-badge-error: { backgroundColor: '{colors.error}', width: 6px, height: 6px }
-  tag-blue: { backgroundColor: '{colors.primary-container}', textColor: '{colors.primary-active}', typography: '{typography.body-sm}', rounded: '{rounded.BorderRadiusSM}', padding: 0px 7px }
-  line-edit-hover: { borderColor: '{colors.primary-hover}' }
-  line-edit-focus: { borderColor: '{colors.primary}', boxShadow: '0 0 0 2px #0591FF19' }
-  line-edit-error: { borderColor: '{colors.error}' }
-  line-edit-error-focus: { borderColor: '{colors.error}', boxShadow: '0 0 0 2px #FF26050F' }
-  select-hover: { borderColor: '{colors.primary-hover}' }
-  select-focus: { borderColor: '{colors.primary}', boxShadow: '0 0 0 2px #0591FF19' }
-  select-error: { borderColor: '{colors.error}' }
-  select-error-focus: { borderColor: '{colors.error}', boxShadow: '0 0 0 2px #FF26050F' }
-  line-edit-error-hover: { borderColor: '{colors.error-border-hover}' }
-  select-error-hover: { borderColor: '{colors.error-border-hover}' }
-```
-
-### 边框与交互状态
-
-以下以 `LineEdit` 和 `Select` 的默认 Outlined 外观为例；Filled、Borderless、Underlined 使用各自主题，不能统一套用同一种边框。状态条目覆盖基础条目的部分属性，未列出的属性沿用基础视觉。
-
-`borderColor`、`borderWidth`、`boxShadow` 是 DESIGN.md 可保留的扩展属性，当前 lint 会警告；并非所有消费工具都会渲染这些属性。支持扩展的工具可直接读取，不支持时使用下表和真实控件主题。YAML 阴影为 CSS 语法；运行时继续使用对应的 Token。
-
-| 外观 / 状态 | AtomUI 来源与行为 |
-| --- | --- |
-| 默认边框 | `LineWidth`（1 DIP）与 `ColorBorder`；Button 使用 Own Token `DefaultBorderColor` |
-| 默认按钮 hover / pressed | 文字和边框一起使用 `DefaultHoverColor` / `DefaultHoverBorderColor`、`DefaultActiveColor` / `DefaultActiveBorderColor` |
-| 输入 hover | `ColorPrimaryHover`，默认内容和尺寸不变 |
-| 输入 focus | `ColorPrimary` + `InputActiveShadow`，其扩散宽度来自 `ControlOutlineWidth`（2 DIP） |
-| 输入 error / error-hover / error-focus | `ColorError` / `ColorErrorBorderHover`；聚焦错误项使用 `InputErrorActiveShadow` |
-| 默认按钮 disabled | `ColorTextDisabled`、`ColorBgContainerDisabled`、`BorderColorDisabled`；Text / Link 变体保持各自透明背景规则 |
-| 按钮键盘焦点 | 显示 FocusVisual，使用 `ColorFocusBorder` 与 `FocusVisualBorderThickness`（2 DIP）；不以 hover 代替 |
-
-| 控件 | YAML 条目 | 视觉与交互规则 |
+| 用户任务 | 选择与理由 | 随语言变化的表现 |
 | --- | --- | --- |
-| `Button` | `button-*` | 主要操作使用主要色，辅助操作降低强调；保留默认、hover、pressed、focus、disabled、loading 的差别。使用 `ButtonType` 或 `Color` / `Variant` API。 |
-| `LineEdit` | `line-edit*` | 输入与按钮保持尺度一致；边框、焦点和阴影表示输入位置，标签、帮助文字与错误反馈形成稳定结构。焦点不靠 placeholder 表达。 |
-| `Select` | `select*` | 单选触发器与输入体系一致；列表选中态和 hover 有不同含义，多选使用控件自身标签、换行和尺寸规则。 |
-| `CheckBox` / `RadioButton` / `ToggleSwitch` | — | 区分多选、互斥选择和即时开关；保留 checked、适用的 indeterminate、键盘焦点及禁用反馈。 |
-| `Card` | `card` / `card-large` | 通过标题、内容、操作区组织相关信息；边框和变体表达层次，内部控件遵循共同间距。 |
-| `Dialog` 家族 | `dialog` | 通过浮层表面和遮罩明确模态关系，清楚表达确认与取消；窗口与 overlay 形态遵守各自宿主和布局契约。 |
-| `NavMenu` | `nav-menu-inline-item-selected` | 用选中项表达当前位置；竖向/内联选中项使用主色浅底，水平导航使用其指示结构。桌面命令 `Menu` / `ContextMenu` 是另一种职责。 |
-| `TabControl` | `tab-control-tab-active` | 标准标签页以主色文字和指示线表达激活状态；`CardTabControl` 有独立的卡片式结构，不能用标准标签页规则抹掉其背景。 |
-| `DataGrid` | `data-grid-header` | 表头与数据行层次清晰，排序、选中和 hover 各有状态；按需启用独立 DataGrid 包，遵循其数据与列 API。 |
-| `Tag` / `DotBadge` 等 | `tag*` / `dot-badge-error` | Tag 表达分类，Badge 表达计数或状态；重要状态配合可理解的文字，不单独依赖色点。 |
-| `Alert` | `alert-*` | 状态图标、浅色背景和正文协同传达反馈；普通型与带描述型使用各自内边距。 |
-| `ToolTip` / `Flyout`、`FlyoutHost` | `tool-tip` | 提示使用逆色表面，交互内容通过现有 Flyout 体系承载；定位、箭头、焦点和关闭交给控件。 |
-| `MenuItem` 等命令项 | `menu-item-hover` | hover 表示当前指针目标，保持文字可读；按适用场景使用框架已有的键盘和子菜单行为。 |
+| 保存表单或执行命令 | 表单内用 `SubmitButton` 进入 Form 校验，独立命令用 `Button`。一次决策突出一个主要操作。 | 实底、文字、字重、内边距和按下反馈 |
+| 填写或选择一个值 | 自由输入用 `LineEdit`。固定选项需要并排比较时用 `RadioButton`，较长的选项列表用 `Select`。 | 输入边框、焦点环、选中标记与候选项底色 |
+| 选择多个项目或切换设置 | 用 `CheckBox` 勾选稍后一起提交的项目。开关立即改变当前设置时用 `ToggleSwitch`，用稳定的设置名作标签，例如“桌面通知”。 | 勾标、轨道、拇指形状与反馈 |
+| 在目的地、视图或记录之间移动 | 用 `NavMenu` 进入目的地，用 `TabControl` 切换同一上下文的视图，用 `DataGrid` 的选中行指定当前记录。键盘焦点与当前选择应各自可辨。 | 导航指示线、活动页签、表头和选中行底色 |
+| 分组内容、标记类别或说明异常 | 用 `Card` 聚合相关内容，用 `Tag` 标记类别，用 `Alert` 保留需要阅读的反馈。重要状态配文字或图标。 | 标题层次、语义色、留白和描边 |
+| 解释、就地操作或请求决定 | 简短解释用 `ToolTip`，带操作的锚定面板用 `Flyout`。任务需要用户先作决定时用模态 `Dialog`，保留页面上下文查看较长详情时用 `Drawer`。 | 表面、圆角、阴影和进出场动效 |
 
-**控件默认尺寸与内边距：**
+按钮文案写出执行结果，如“保存更改”或“删除草稿”。只有图标的按钮也应有可访问名称，例如给刷新按钮设置 `AutomationProperties.Name="刷新列表"`。提示文字可以补充说明用途。[Fluent 2 按钮指南](https://fluent2.microsoft.design/components/web/react/core/button/usage)
 
-- `Card` 的大号 `BodyPaddingLG` 为 24 DIP，默认中号 `BodyPadding` 为 12，小号为 8。
-- `ToolTip.ContentPadding` 为纵向 8、横向 12 DIP。
-- Button 的默认 Own Token `ContentPadding` 为 AXAML `15,4,15,4`，YAML 为 `4px 15px`，包含边框和内容行高补偿。
-- `Dialog` 的窗口内容内边距为 `24,16,24,16`，overlay 内容区为 `24,0,24,0`，头尾区分别使用各自的布局和 Token。
-- 默认 `Tag` 背景为 `ColorBgLayout`；分类色变体来自对应色板。`DataGrid` 默认尺寸为 Large，表头使用合成的 `HeaderBg` 和 16 DIP 单元格内边距。
+瞬时操作结果用窗口的 `WindowMessageManager`，带标题和详情的通知用 `WindowNotificationManager`。局部主题中的反馈应传入实际 owner，让独立弹窗可以获得触发位置的主题上下文。[桌面控件目录](docs/controls/desktop/overview.md) · [主题与资源宿主](docs/architecture/systems/theming/application-resource-host.md)
 
-新界面优先使用控件已有的尺寸和变体，通过公开属性、Token 或专用 Semantic Part Style 定制外观，并验证真实内容下的布局和交互。
+### 主要按钮的三种呈现
 
-### 内边距顺序对照
-
-单值在两种语法中都作用于四边；CSS 双值为纵向、横向，Avalonia 双值为横向、纵向。下表覆盖上述全部非等向 padding；四值转换为 CSS 上/右/下/左 → AXAML 左/上/右/下。
-
-| 控件 | CSS | AXAML |
-| --- | --- | --- |
-| `Button` | `4px 15px` | `15,4,15,4` |
-| `Select` | `4px 11px` | `11,4,11,4` |
-| `Tag` | `0px 7px` | `7,0,7,0` |
-| `ToolTip` / `Alert` | `8px 12px` | `12,8,12,8` |
-
-### 控件选型与最小用法
-
-| 控件 | 已实现的关键属性与取值 |
-| --- | --- |
-| `Button` | `ButtonType="Default / Primary / Dashed / Link / Text"`；或 `Color="Primary"` + `Variant="Solid / Outlined / Filled / Text / Link / Dashed"`；`SizeType="Large / Middle / Small"` |
-| `LineEdit` | `Text`、`PlaceholderText`、`StyleVariant="Outlined"`、`SizeType="Middle"`；表单校验交给 `FormItem` |
-| `Select` | `Mode="Single / Multiple / Tags"`、`OptionsSource`、`SelectedOption` / `SelectedOptions`；选项需符合 `ISelectOption` 契约 |
-| `Form` / `FormItem` | `FormLayout="Horizontal / Vertical / Inline"`；`LabelText`、`FieldName`、`Validators`、`ValidateTrigger="OnChanged / OnBlur / OnSubmit"` |
-| `Space` | `Orientation="Horizontal / Vertical"`、`SizeType="Small / Middle / Large"`；显式间距用 `ItemSpacing` / `LineSpacing` |
-| `FlexPanel` | `Direction="Row / Column"`、`Wrap="NoWrap / Wrap / WrapReverse"`、`AlignItems="Center"`、`ColumnSpacing` / `RowSpacing` |
-| `Row` / `Col` | `Gutter="16"`、`Span="12"`；响应式列可用 `Xs="24"`、`Md="12"`，总栅格为 24 |
-| `DataGrid` | `ItemsSource : IDataGridSource`、`AutoGenerateColumns="True"`、`SizeType="Large"`；显式列和查询使用专属数据契约 |
-| `ToggleSwitch` | `IsChecked` 绑定布尔设置值；批量保存或即时生效由应用明确选择 |
-
-表中用 `/` 列出可选值，实际属性一次只填一个值。以下按钮明确使用主要色实心变体和中号尺寸；不要同时设置两套含义冲突的 ButtonType 与 Color/Variant。
+**同一个主要操作使用同一段 AXAML。** 应用用 `Color` 和 `Variant` 指定意图。模板和取值包据此确定前景、实底、焦点表现和几何。下面的 `height` 为静态设计稿的基准，实际按钮使用 `MinHeight`。
 
 ```xml
 <atom:Button Content="保存" Color="Primary" Variant="Solid" SizeType="Middle" />
 ```
 
-以下 `Space` 使用小号间距（标准密度为 8 DIP），保留各按钮自己的高度和视觉状态。
-
-```xml
-<atom:Space Orientation="Horizontal" SizeType="Small">
-    <atom:Button Content="取消" />
-    <atom:Button Content="保存" ButtonType="Primary" />
-</atom:Space>
+```yaml
+components:
+  ant-page: { backgroundColor: '{colors.ant-layout}', textColor: '{colors.ant-text}', typography: '{typography.body-md}' }
+  ant-content-heading: { backgroundColor: '{colors.ant-surface}', textColor: '{colors.ant-text}', typography: '{typography.headline-md}' }
+  ant-button-primary: { backgroundColor: '{colors.ant-primary}', textColor: '{colors.ant-on-primary}', typography: '{typography.body-md}', rounded: '{rounded.ant-button}', height: '{spacing.ant-control-height}', padding: 4px 15px }
+  ant-button-primary-hover: { backgroundColor: '{colors.ant-primary-hover}', textColor: '{colors.ant-on-primary}' }
+  ant-button-primary-active: { backgroundColor: '{colors.ant-primary-active}', textColor: '{colors.ant-on-primary}' }
+  nova-page: { backgroundColor: '{colors.nova-layout}', textColor: '{colors.nova-text}', typography: '{typography.body-md}' }
+  nova-content-heading: { backgroundColor: '{colors.nova-surface}', textColor: '{colors.nova-text}', typography: '{typography.headline-md}' }
+  nova-button-primary: { backgroundColor: '{colors.nova-primary}', textColor: '{colors.nova-on-primary}', typography: '{typography.label-medium}', rounded: '{rounded.nova-button}', height: '{spacing.nova-control-height}', padding: 4px 15px }
+  nova-button-primary-hover: { backgroundColor: '{colors.nova-primary-hover}', textColor: '{colors.nova-on-primary}' }
+  aura-page: { backgroundColor: '{colors.aura-layout}', textColor: '{colors.aura-text}', typography: '{typography.body-md}' }
+  aura-content-heading: { backgroundColor: '{colors.aura-surface}', textColor: '{colors.aura-text}', typography: '{typography.headline-md}' }
+  aura-button-primary: { backgroundColor: '{colors.aura-primary}', textColor: '{colors.aura-on-primary}', typography: '{typography.label-medium}', rounded: '{rounded.aura-button}', height: '{spacing.aura-control-height}', padding: 5.5px 11px }
+  aura-button-primary-hover: { backgroundColor: '{colors.aura-primary-hover}', textColor: '{colors.aura-on-primary}' }
+  aura-button-primary-active: { backgroundColor: '{colors.aura-primary-active}', textColor: '{colors.aura-on-primary}' }
 ```
 
-这些 AXAML 片段使用 Layout 一节约定的根命名空间。更多用法见 [Form](docs/controls/desktop/data-entry/form/overview.md)、[Space](docs/controls/desktop/layout/space/overview.md)、[FlexPanel](docs/controls/desktop/layout/flex-panel/overview.md) 和 [Grid](docs/controls/desktop/layout/grid/overview.md) 文档。
-
-### 浮层与反馈选型
-
-| 场景 | 选择与边界 |
-| --- | --- |
-| 当前任务必须明确确认、取消或完成输入 | `Dialog`，保留模态焦点与关闭契约 |
-| 保持主页面上下文，同时查看或编辑较长详情 | `Drawer`，从边缘进入并为内容提供独立空间 |
-| 与触发操作紧邻的简短确认 | `PopupConfirm`，例如确认删除单条记录；复杂输入使用 Dialog |
-| 页面或字段附近持续可见的说明、警告或错误 | `Alert`；字段校验优先在 `FormItem` 内显示 |
-| 简短操作结果，如保存成功 | 通过 `WindowMessageManager` 显示 `Message`，避免替代字段错误提示 |
-| 有标题或详细内容的非模态通知 | 通过 `WindowNotificationManager` 显示 `Notification` |
-
-`Message` / `Notification` 是反馈数据对象，不是同名 AXAML 视觉控件。使用当前窗口的管理器或有 owner 的公开入口，业务处理和主题上下文遵循下文 Customization 的说明。
+Nova 的普通主要按钮按下时下移 1 DIP，保留当前常态或悬停底色。绘制按下帧时应保留这个位移，弹层触发按钮沿用自己的定位规则。[按钮取值](src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/Buttons/ButtonTokenCalculator.cs) · [按钮状态样式](src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonAppearanceResources.axaml)
 
 ## Do's and Don'ts
 
-- **Do** 先组织任务与信息层次，再选择控件。一次明确决策突出一个主要操作，辅助操作保持从属关系。
-- **Do** 使用角色 Token 描述表面、文字、边框和状态，修改少量 Seed 后让算法派生完整色阶。
-- **Don't** 在页面上复制一套浅色 Brush、手工反转颜色，或用无关色板替代错误、成功等功能语义。
-- **Do** 保留键盘焦点、禁用、加载、错误、选中和指针反馈，兼顾长文本、缩放和滚动。
-- **Don't** 为视觉一致而删除滚动条、裁剪边界、弹层定位或控件原有交互，也不要仅凭颜色表达关键信息。
-- **Do** 使用控件尺寸和派生间距，保持相邻控件的圆角与尺度关系；保留边框补偿等合理几何值。
-- **Do** 用生成的专用 Semantic Part Style 定制稳定部件，并显式声明 `x:SetterTargetType`。
-- **Don't** 按 `PART_*`、偶然模板层级或 Loaded 回调查找节点后设置视觉属性；完整结构变化使用公开主题入口。
-- **Do** 在 ControlTheme 能等价表达时声明样式与模板绑定；`Transitions` 放在 Style Setter 中。
-- **Don't** 为定制主题扫描程序集、反射 Token 属性或在资源查询时重算 Token；保留生成式注册和 AOT 边界。
-- **Do** 将 YAML 视作默认视觉参考，实际实现通过 AtomUI API 消费主题，并在真实内容、状态和宿主中验证。
+- 设计稿标明语言、风格、明暗和密度。用长标签和放大后的文字走一遍任务，确认字段错误能完整显示，最后一个操作仍可滚动到达。
+- 用 Tab 和 Shift+Tab 走一遍表单，确认焦点顺序与填写顺序一致。打开单选 Select 并移动到另一候选项，按 Esc 后应保留原值。再次打开，按 Enter 应提交当前候选项。[Select 键盘行为](docs/controls/desktop/data-entry/select/overview.md)
+- 切换产品支持的语言后，已填值和命令应继续可用，局部样式应命中同一公开部件，同级区域应保持各自的取值。[多设计语言控件契约](docs/engineering/development/multi-language-control-contracts.md)
 
 ## Customization
 
-AtomUI 通过不可变 `ThemeConfig`、Control 配置和
-`ThemeConfigProvider` 提供 Seed 派生、控件覆盖和嵌套主题。AXAML ControlTheme 由 Avalonia 编译；运行时计算 Token 并发布快照。
-包内 `.theme.xml` 可生成类型化声明，外部动态 XML 使用受限 Reader/Binder，最终进入同一运行时计算与提交路径。
+### 按影响范围定制
 
-```text
-ThemeDefinition + ThemeConfig + generated schema
-  -> Normalize / Merge -> Seed / ordered algorithms / Map / Alias
-  -> ThemeSnapshot -> scoped resource provider -> ControlTheme / visual states
-  -> per-Control effective globals + Own Tokens (materialized on demand)
-```
+| 设计需求 | AtomUI 入口 | 生效范围 |
+| --- | --- | --- |
+| 突出一个“保存”按钮 | 在实例上设置 `Color` 与 `Variant` | 该按钮 |
+| 增加一张账户卡正文的留白 | 在该 Card 的 `Styles` 中使用生成的 `CardBodyStyle` | 该卡的公开 `body` 部件，见[部件示例](#稳定部件与模板) |
+| 调整一个工具区的密度或按钮内边距 | 用 `ThemeConfigProvider` 包住工具区。用 `WithDensity` 改区域密度，用 `WithControl(ButtonTokens.Identity, …)` 改 Button 自身的内容留白 | 密度由子树继承，控件 Token 覆盖按 identity 匹配。`SubmitButton` 有自己的 identity |
+| 在应用中复用一套品牌色 | 为目标语言建立具名主题，配置品牌种子 `ColorPrimary` | 采用该主题的作用域及其继承区域，各状态由该语言推导 |
 
-`ThemeSnapshot` 是有效 Token 值的唯一真源；主题切换先准备候选状态，再统一提交和通知，保持根与局部作用域一致。
-静态模板、资源键和生成注册在切换时保持稳定。完整架构见[主题运行时](docs/architecture/systems/theming/runtime.md)与[编译主题包](docs/architecture/systems/theming/compiled-theme-packages/overview.md)。
+需要改变一种语言下的控件结构时，进入[语言模板与部件契约](#稳定部件与模板)。[AtomUI 主题定制](docs/guides/theming/customization.md) · [Material UI 的定制范围指南](https://mui.com/material-ui/customization/how-to-customize/)
 
-### 选择定制入口
+### 包与启动
 
-| 需求 | AtomUI 入口 |
+| 归属 | 负责的设计内容 |
 | --- | --- |
-| 改品牌、基础字号、圆角和全局状态 | `ThemeConfigBuilder.WithToken`，优先覆盖 Seed |
-| 暗色、紧凑及组合 | `WithAlgorithms`，内置算法身份为 `Default`、`Dark`、`Compact`；主题包可注册其他设计语言的算法 |
-| 仅改变某类 Control | `WithControl` + `ControlThemeConfigBuilder`，使用生成的 `XxxTokens.Identity` |
-| 页面或区域建立局部主题 | `ThemeConfigProvider.Config`，绑定或替换完整不可变配置 |
-| 调整稳定视觉部件 | 生成的专用 Semantic Part Style，如 `ButtonContentStyle`、`CardBodyStyle` |
-| 完整替换样式、模板或可替换 public 子控件 | `ControlTheme` 或对应 Semantic Part Theme 属性 |
+| 核心与控件包 | 核心声明全局 Token 词汇。控件包拥有公开属性、状态、事件、默认 ControlTheme、Own Token 声明与 Semantic Part 契约。 |
+| `AtomUI.DesignLanguages.<Lang>` | 声明支持的轴、种子、语言专用 Token 和全局推导，登记该语言的官方具名主题。 |
+| `<控件包>.Themes.<Lang>` | 引用对应的控件包和语言包，为 Own Token 及控件可见的全局 Token 提供取值，可贡献语言专用模板、行为或动效。 |
+| 应用或品牌主题包 | 选择语言和风格。用具名主题或局部配置表达品牌色、字体和特定控件的覆盖。XML v2 的具名主题属于指定语言，可固定轴和锁定可调种子。[主题 XML v2](docs/reference/theming/theme-definition-xml-v2.md) |
 
-### 全局配置与算法
+种子先进入语言的全局推导，控件取值规则再产生该控件可见的全局值与 Own Token。显式配置的 Map、Alias 或 Own 值在对应阶段保留。运行时把结果发布为主题快照，模板通过资源读取。只改品牌色时，优先调整种子，让链接、焦点和各状态按当前语言的规则一起更新。[Token 求值顺序](docs/architecture/systems/theming/language-token-evaluation.md)
 
-以下代码用于已经通过 `UseAtomUI` 初始化的应用；`application` 为当前 `Application`，在 UI 线程发起请求。
+使用桌面基础控件的三语言应用引用 `AtomUI.Desktop.Controls.Themes.AntDesign`、`AtomUI.Desktop.Controls.Themes.Shadcn` 和 `AtomUI.Desktop.Controls.Themes.PrimeNG`。使用 DataGrid 或 ColorPicker 时，再启用各自的控件包并引用每种已启用语言的对应取值包。启动映像按“控件包 × 语言”匹配已引用的取值包。每种已启用语言都要覆盖所用控件的 Own Token，必需规则缺失会在启动时报告。多个候选用 `UseValues(...)` 明确选择。下例传给 `appBuilder.UseAtomUI(Configure)`。[实际 Gallery 启动配置](controlgallery/AtomUIGallery.Desktop/GalleryApplication.cs)
 
 ```csharp
 using AtomUI;
-using AtomUI.Theme;
-using AtomUI.Theme.Algorithms;
-using AtomUI.Theme.Configuration;
-using AtomUI.Theme.DesignTokens;
+using AtomUI.Desktop.Controls;
+using AtomUI.DesignLanguages.AntDesign;
+using AtomUI.DesignLanguages.PrimeNG;
+using AtomUI.DesignLanguages.Shadcn;
 
-var config = new ThemeConfigBuilder()
-    .WithToken(nameof(DesignToken.ColorPrimary), "#00B96B")
-    .WithAlgorithms(ThemeAlgorithm.Default, ThemeAlgorithm.Dark, ThemeAlgorithm.Compact)
-    .Build();
-var result = await application.GetThemeManager()!.ApplyThemeAsync(
-    new ThemeRequest(IThemeManager.DEFAULT_THEME_ID, config, ThemeTransitionReason.UserRequest));
-// 由调用方处理 result；失败不能假定主题已经切换。
+static void Configure(IAtomUIBuilder builder)
+{
+    builder.UseDesktopControls();
+    builder.UseAntDesign(ant => ant.WithDefaultTheme(AntDesignThemes.DaybreakBlue));
+    builder.UseShadcn();
+    builder.UsePrimeNG();
+    builder.WithInitialDesignLanguage<AntDesignLanguage>();
+}
 ```
 
-Token 按 key 合并；算法列表**整体替换**。只给局部 Compact 不会自动保留父 Dark，需要显式提供完整组合。
-配置不支持原位修改集合后自动生效；更新时构造并替换完整值。局部 `Inherit=false` 回到库默认值，切断父配置与所选主题继承；
-根请求的 `Inherit=false` 保留库默认值与当前所选主题定义，仅丢弃较低层的应用初始覆盖。
+### 选择语言与局部覆盖
 
-### Control 覆盖
+用 `IThemeManager.Languages` 和 `Themes` 填充选择器。Shadcn 和 PrimeNG 可直接选择语言默认条目 `$Shadcn` 和 `$PrimeNG`。以下调用在已初始化的 UI 上切到 Nova 暗色紧凑模式。跟随系统明暗可用 `FollowSystemAppearance()`。风格属于语言，具名主题固定的轴及锁定的种子优先于用户选择。
 
 ```csharp
+using AtomUI;
+using AtomUI.DesignLanguages.Shadcn;
+using AtomUI.Theme;
+using AtomUI.Theme.Languages;
+using Avalonia;
+
+var manager = Application.Current!.GetThemeManager()!;
+var result = await manager.ApplyAsync(
+    ThemeSelection.Of<ShadcnLanguage>(ShadcnStyles.Nova)
+                  .WithAppearance(ThemeAppearance.Dark)
+                  .WithDensity(DesignDensity.Compact));
+```
+
+应用提交后根据 `result.Status` 更新选择器。`Committed` 和 `NoOp` 表示请求已生效。
+
+根主题之下可以嵌套 `ThemeConfigProvider`。局部配置可用 `WithLanguage("Shadcn")` 为该区域选择已启用的语言，明暗与密度独立继承。例如父区域已是暗色，下面的配置压缩子树的密度，并为其中的 Button 提供专用留白。修改设置时整体替换不可变的 `Config`。[局部主题合并与发布](docs/architecture/systems/theming/runtime.md)
+
+```csharp
+using AtomUI.Desktop.Controls;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Configuration;
-using AtomUI.Theme.DesignTokens;
+using AtomUI.Theme.Languages;
 
-var buttonConfig = new ThemeConfigBuilder()
+public ThemeConfig LocalThemeConfig { get; } = new ThemeConfigBuilder()
+    .WithDensity(DesignDensity.Compact)
     .WithControl(ButtonTokens.Identity, new ControlThemeConfigBuilder()
-        .WithAlgorithm(ControlAlgorithmMode.Global)
-        .WithToken(nameof(DesignToken.ColorPrimary), "#00B96B")
+        .WithToken(nameof(ButtonToken.ContentPadding), "12,3")
         .Build())
     .Build();
 ```
 
-该配置只改变 Button identity 的有效 Token，不创建 Button 内容树的主题作用域。Control 可覆盖自身 Own Token
-和任意已注册 Global Token；Own Token 名称由生成的 `XxxTokenKey`、控件 Token 文档和 schema 确认。
-`Unspecified` 继承父策略，最终默认 `Disabled`；`Disabled` 不因 Control Seed 覆盖重派生 Map/Alias；
-`Global` 使用作用域算法重新派生；`Custom` 使用显式有序算法链，可以由内置算法和已注册的包算法组成。
-
-### 局部作用域与资源读取
-
-以下 AXAML 片段共用 View 根的 `xmlns="https://github.com/avaloniaui"`、`xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"`
-和 `xmlns:atom="https://atomui.net"` 声明；编译绑定使用所在 View 的 `x:DataType`。`Config` 绑定 ViewModel 的不可变配置属性：
-
 ```xml
 <atom:ThemeConfigProvider Config="{Binding LocalThemeConfig}">
-    <atom:Button Content="保存" ButtonType="Primary" />
+    <atom:Button Content="保存" Color="Primary" Variant="Solid" />
 </atom:ThemeConfigProvider>
 ```
 
-AXAML `{atom:SharedTokenResource ColorPrimary}` 读取当前 ThemeContext 的全局值；
-`{atom:ButtonTokenResource ColorPrimary}` 读取 Button 的有效全局值，`ButtonTokenResource` 也可读取其 Own Token。
-后者显式表达 Control 身份，不能根据 `TargetType`、继承或 `BasedOn` 推断。
+`SharedTokenResource` 读取当前作用域的全局值，`ButtonTokenResource` 读取 Button 的有效全局值和 Own Token，共享模板部件用 `OwnerTokenResource` 读取所属控件的有效全局值。控件级覆盖只影响该 identity 的取值，页面子树的主题边界由 `ThemeConfigProvider` 建立。[主题定制指南](docs/guides/theming/customization.md)
 
-普通 Popup 通过逻辑关系继承主题；独立 TopLevel 需要框架显式绑定 owner context。使用带 owner 的公开反馈入口，
-无 owner 静态 Dialog、Notification 等只能使用根主题，不能从调用位置推断局部主题。
+### 稳定部件与模板
 
-### Semantic Part 定制
+只改 Card 正文区域的留白时，用生成的 `CardBodyStyle` 选择公开的 `body` 部件。此处让留白跟随所在作用域的间距。默认模板和语言覆盖模板都应让同一专用 Style 命中它承诺的部件。
 
 ```xml
 <atom:Card Header="账户信息">
     <atom:Card.Styles>
         <Style Selector="atom|Card">
             <atom:CardBodyStyle x:SetterTargetType="Border">
-                <Setter Property="Padding" Value="24" />
+                <Setter Property="Padding" Value="{atom:SharedTokenResource PaddingLG}" />
             </atom:CardBodyStyle>
         </Style>
     </atom:Card.Styles>
@@ -573,28 +309,12 @@ AXAML `{atom:SharedTokenResource ColorPrimary}` 读取当前 ThemeContext 的全
 </atom:Card>
 ```
 
-这通过专用 Style 明确采用 24 DIP 内容留白。生成器负责模板、逻辑后代或跨视觉根的 SelectorRoute；
-应用通过专用 Style 访问稳定契约，不自行拼接 route 或在 code-behind 操作目标节点。
-完整契约见[Semantic Part 系统](docs/architecture/systems/theming/semantic-parts.md)，使用路径见[主题定制指南](docs/guides/theming/customization.md)。
+若目标是换一套模板结构，语言取值包可以导出按控件类型键登记的编译 ControlTheme。框架先查当前语言，再查已登记的基语言，最后使用控件包默认主题。应用显式设置的主题遵循 Avalonia 的资源和属性优先级。[Semantic Part 契约](docs/architecture/systems/theming/semantic-parts.md) · [主题覆盖注册](docs/architecture/foundations/control-registration-contracts.md)
 
 ## Sources & Maintenance
 
-格式、设计语言和实现事实分别由以下来源维护；本文件是面向设计与应用生成的提炼，不替代完整 API 或架构文档。
-文档核对日期为 **2026-10-26**；`version: alpha` 表示 DESIGN.md 格式版本，不表示 AtomUI 产品成熟度或包版本。
+三组基准取值的核对日期为 **2026-12-06**。`version: alpha` 标识 DESIGN.md 格式版本。更新语言种子、控件取值或模板时，从同一语言、风格、明暗、密度和形态的运行时读取有效值，再核对消费该值的控件状态。中英文版同步更新 YAML、对照表和代码示例，并检查格式与引用。
 
-| 内容 | 正式来源 |
-| --- | --- |
-| 格式与工具规则 | [Google DESIGN.md](https://github.com/google-labs-code/design.md)、[格式规范](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) |
-| 默认主题与 Seed | [DaybreakBlue](src/AtomUI.Core/Assets/Themes/DaybreakBlue.theme.xml)、[DesignToken](src/AtomUI.Core/Theme/DesignTokens/Definitions/DesignToken.cs)、[Seed 定义](src/AtomUI.Core/Theme/DesignTokens/Definitions/DesignToken.Seed.cs) |
-| Token 派生及实际值顺序 | [算法](src/AtomUI.Core/Theme/Algorithms/DefaultThemeVariantCalculator.cs)、[ThemeCompiler](src/AtomUI.Core/Theme/Compilation/ThemeCompiler.cs)、[字体派生](docs/architecture/systems/typography/tokens-and-derivation.md) |
-| 主题作用域、资源与发布 | [主题系统入口](docs/architecture/systems/theming/overview.md)、[资源宿主](docs/architecture/systems/theming/application-resource-host.md)、[惰性物化](docs/architecture/systems/theming/lazy-materialization.md) |
-| 控件视觉与 Own Token | [控件文档入口](docs/controls/desktop/overview.md)及 `src/AtomUI.Desktop.Controls` 中对应 Token / Themes；DataGrid 由独立包拥有 |
-
-维护时遵循：
-
-1. 默认 Seed、算法、字体、控件 Token 或主题 Setter 改变时，同步核对这里的实际值、映射和状态说明。
-2. 设计原则、Token 与控件主题规则应符合 AtomUI 的正式契约；改变视觉行为时同步评估布局、状态和兼容性。
-3. 用实际快照核对派生值，用主题资产确认消费位置；不能用 Gallery 的应用覆盖代替库默认基准。
-4. 新例子使用当前公开 API、生成的 Token 入口和专用 Semantic Part Style；保持 NativeAOT 友好。
-5. 通过 `@google/design.md` 的 lint 检查结构与引用，检查仓库相对链接及示例编译；对比度警告结合背景与状态人工复核。
-6. 中文 `DESIGN.md` 为默认版本，英文 `DESIGN.en-US.md` 同步维护；两版章节、Token、数值和代码示例保持一致。
+- 语言的依赖边界、求值顺序和显式覆盖优先级见[设计语言架构](docs/architecture/systems/theming/design-languages.md)。新增语言、控件取值包或派生规则见[编写设计语言](docs/guides/theming/writing-design-languages.md)。
+- 三个样本的种子与风格分别见 [Daybreak Blue](src/DesignLanguages/AntDesign/AtomUI.DesignLanguages.AntDesign/Themes/DaybreakBlue.theme.xml)、[Shadcn 语言包](src/DesignLanguages/Shadcn/AtomUI.DesignLanguages.Shadcn/README.md)和 [PrimeNG 语言包](src/DesignLanguages/PrimeNG/AtomUI.DesignLanguages.PrimeNG/README.md)。
+- 静态设计工具读取的字段与单位遵循 [DESIGN.md 格式规范](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)。

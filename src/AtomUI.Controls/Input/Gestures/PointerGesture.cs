@@ -12,9 +12,7 @@ namespace AtomUI.Controls.Input;
 internal abstract class PointerGesture(InputElement target, RoutingStrategies route)
 {
     private static readonly ConditionalWeakTable<InputElement, PointerGesture> s_attachments = new();
-    private static readonly HashSet<Pointer> s_pendingCaptures = new();
     private Round? _round;
-    private Round? _captureRequest;
     private bool _disposed;
 
     protected InputElement Target { get; } = target;
@@ -62,10 +60,7 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
             Target.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
             Target.RemoveHandler(InputElement.PointerCaptureLostEvent, OnPointerCaptureLost);
             Target.DetachedFromVisualTree -= OnDetached;
-            if (_captureRequest is null)
-            {
-                s_attachments.Remove(Target);
-            }
+            s_attachments.Remove(Target);
         }
     }
 
@@ -95,8 +90,7 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
 
     protected bool Begin(Round round)
     {
-        if (_disposed || _round is not null || _captureRequest is not null ||
-            !IsHostValid(round) || !ReferenceEquals(round.Pointer.Captured, Target))
+        if (_disposed || _round is not null || !IsHostValid(round) || !ReferenceEquals(round.Pointer.Captured, Target))
         {
             return false;
         }
@@ -120,77 +114,33 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
         }
     }
 
+    /// <summary>
+    /// Takes ownership of the press capture the surface already holds.
+    /// </summary>
     protected bool Recognize(Round round)
     {
-        var checkpoint = round.Window ?? round.Root as InputElement;
-        if (checkpoint is null || ReferenceEquals(checkpoint, Target) ||
-            !IsCurrent(round) || _captureRequest is not null ||
-            !IsHostValid(round) || !ReferenceEquals(round.Pointer.Captured, Target) ||
-            round.Pointer.IsGestureRecognitionSkipped || !s_pendingCaptures.Add(round.Pointer))
+        if (!IsCurrent(round) || !IsHostValid(round) || !ReferenceEquals(round.Pointer.Captured, Target) ||
+            round.Pointer.IsGestureRecognitionSkipped)
         {
             CloseRound(round);
             return false;
         }
 
-        _captureRequest = round;
-        round.CaptureCheckpoint = checkpoint;
-        var notifications = new CaptureNotifications(round);
-        IDisposable? observation = null;
-        var requestedTarget = false;
-        try
+        // Avalonia 12 records the capture a press installs as implicit. Capturing the same element explicitly
+        // upgrades that capture in place: no element loses it, so neither the surface nor any ancestor receives
+        // PointerCaptureLost, and the platform capture stays as it is. Only Avalonia's internal
+        // PointerCaptureChanging event can refuse the upgrade; nothing in Avalonia 12.2.1 or AtomUI handles it.
+        // If a later version treats the call as a no-op, the surface still holds the press capture, which this
+        // round then releases with its own capture.
+        round.Pointer.Capture(Target);
+        if (!IsCurrent(round) || !IsHostValid(round) || !ReferenceEquals(round.Pointer.Captured, Target))
         {
-            checkpoint.AddHandler(InputElement.PointerPressedEvent, OnCheckpointPress,
-                RoutingStrategies.Tunnel, handledEventsToo: true);
-            checkpoint.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased,
-                RoutingStrategies.Tunnel, handledEventsToo: true);
-            observation = InputElement.PointerCaptureLostEvent.Raised.Subscribe(notifications.Observe);
-            // Compare distinct destinations and observe their loss notifications. The same
-            // checkpoint may be captured again by a reentrant handler before Capture returns.
-            notifications.Expect(Target, checkpoint);
-            round.Pointer.Capture(checkpoint);
-            if (!notifications.Confirm(checkpoint) ||
-                !IsCurrent(round) || !IsHostValid(round))
-            {
-                return false;
-            }
+            CloseRound(round);
+            return false;
+        }
 
-            round.CaptureCheckpoint = null;
-            requestedTarget = true;
-            notifications.Expect(checkpoint, Target);
-            round.Pointer.Capture(Target);
-            round.OwnsCapture = notifications.Confirm(Target) &&
-                                IsCurrent(round) && IsHostValid(round);
-            return round.OwnsCapture;
-        }
-        finally
-        {
-            try
-            {
-                observation?.Dispose();
-                checkpoint.RemoveHandler(InputElement.PointerPressedEvent, OnCheckpointPress);
-                checkpoint.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
-                if (!round.OwnsCapture)
-                {
-                    CloseRound(round);
-                    if (!round.LostCapture &&
-                        (ReferenceEquals(round.Pointer.Captured, checkpoint) ||
-                         (requestedTarget && ReferenceEquals(round.Pointer.Captured, Target))))
-                    {
-                        round.Pointer.Capture(null);
-                    }
-                }
-            }
-            finally
-            {
-                round.CaptureCheckpoint = null;
-                _captureRequest = null;
-                s_pendingCaptures.Remove(round.Pointer);
-                if (_disposed)
-                {
-                    s_attachments.Remove(Target);
-                }
-            }
-        }
+        round.OwnsCapture = true;
+        return true;
     }
 
     protected bool CloseRound(Round round)
@@ -274,22 +224,12 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
                 round.Pointer.IsGestureRecognitionSkipped = false;
             }
 
-            round.LostCapture = true;
             CancelCurrent(GestureCancellationReason.CaptureLost, captureReplaced: true);
         }
 
-        if (!_disposed && _captureRequest is null)
+        if (!_disposed)
         {
             Press(args);
-        }
-    }
-
-    private void OnCheckpointPress(object? sender, PointerPressedEventArgs args)
-    {
-        if (_captureRequest is { } round && ReferenceEquals(args.Pointer, round.Pointer))
-        {
-            round.LostCapture = true;
-            CancelCurrent(GestureCancellationReason.CaptureLost, captureReplaced: true);
         }
     }
 
@@ -310,12 +250,6 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs args)
     {
-        if (_captureRequest is { } request && ReferenceEquals(args.Pointer, request.Pointer) &&
-            DesktopMouse.IsRelease(args))
-        {
-            CancelCurrent(GestureCancellationReason.Invalidated);
-        }
-
         if (!_disposed)
         {
             Release(args);
@@ -324,19 +258,8 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
 
     private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs args)
     {
-        if (_captureRequest is { } request && ReferenceEquals(args.Pointer, request.Pointer))
-        {
-            if (request.CaptureCheckpoint is { } checkpoint && ReferenceEquals(args.Pointer.Captured, checkpoint))
-            {
-                return;
-            }
-
-            request.LostCapture = true;
-        }
-
         if (_round is { } round && ReferenceEquals(args.Pointer, round.Pointer))
         {
-            round.LostCapture = true;
             CancelCurrent(GestureCancellationReason.CaptureLost);
         }
     }
@@ -369,74 +292,12 @@ internal abstract class PointerGesture(InputElement target, RoutingStrategies ro
         }
     }
 
-    private sealed class CaptureNotifications(Round round)
-    {
-        private Visual? _boundary;
-        private Visual? _nextSource;
-
-        internal void Expect(InputElement source, InputElement destination)
-        {
-            _boundary = source.FindCommonVisualAncestor(destination);
-            while (_boundary is not null && _boundary is not InputElement)
-            {
-                _boundary = _boundary.GetVisualParent();
-            }
-
-            _nextSource = NextSource(source);
-        }
-
-        internal void Observe((object Sender, RoutedEventArgs Args) notification)
-        {
-            if (notification.Args is PointerCaptureLostEventArgs args && ReferenceEquals(args.Pointer, round.Pointer))
-            {
-                // Avalonia reports loss on the old capture path, stopping before the common input
-                // ancestor. A repeated or different source means a handler changed that capture.
-                if (_nextSource is { } source && ReferenceEquals(notification.Sender, source))
-                {
-                    _nextSource = NextSource(source.GetVisualParent());
-                }
-                else
-                {
-                    round.LostCapture = true;
-                }
-            }
-        }
-
-        internal bool Confirm(InputElement destination)
-        {
-            if (!ReferenceEquals(round.Pointer.Captured, destination))
-            {
-                return false;
-            }
-
-            round.LostCapture |= _nextSource is not null;
-            return !round.LostCapture;
-        }
-
-        private Visual? NextSource(Visual? visual)
-        {
-            while (visual is not null && !ReferenceEquals(visual, _boundary))
-            {
-                if (visual is InputElement)
-                {
-                    return visual;
-                }
-
-                visual = visual.GetVisualParent();
-            }
-
-            return null;
-        }
-    }
-
     protected class Round(Pointer pointer, Visual root, WindowBase? window)
     {
         internal Pointer Pointer { get; } = pointer;
         internal Visual Root { get; } = root;
         internal WindowBase? Window { get; } = window;
         internal CompositeDisposable Visibility { get; } = new();
-        internal InputElement? CaptureCheckpoint { get; set; }
         internal bool OwnsCapture { get; set; }
-        internal bool LostCapture { get; set; }
     }
 }

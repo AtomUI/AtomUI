@@ -1,4 +1,3 @@
-using System.Reflection;
 using AtomUI.Controls.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -19,9 +18,6 @@ namespace AtomUI.Controls.Tests;
 /// </summary>
 public sealed class GestureDeliveryTests
 {
-    private static readonly RoutedEvent CaptureChanging = (RoutedEvent)typeof(InputElement)
-        .GetField("PointerCaptureChangingEvent", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
-
     /// <summary>
     /// Verifies that both motion and release use the drag host's coordinate system.
     /// </summary>
@@ -63,141 +59,90 @@ public sealed class GestureDeliveryTests
     }
 
     /// <summary>
-    /// Verifies that a refused transfer leaves the original capture with the framework.
+    /// Verifies that recognition upgrades the press capture in place without a loss notification on its path.
     /// </summary>
     [AvaloniaFact]
-    public void Rejected_capture_does_not_adopt_or_clear_the_framework_capture()
+    public void Recognition_keeps_the_press_capture_without_loss_notifications()
     {
-        using var home = new WindowScope(HitBorder());
-        var target = (InputElement)home.Window.Content!;
+        var target = HitBorder();
+        var panel = new Panel { Children = { target } };
+        using var home = new WindowScope(panel);
+        var losses = new List<object>();
+        foreach (var element in new InputElement[] { target, panel, home.Window })
+        {
+            element.AddHandler(InputElement.PointerCaptureLostEvent, (sender, _) => losses.Add(sender!),
+                RoutingStrategies.Direct | RoutingStrategies.Bubble, handledEventsToo: true);
+        }
+
         var moves = new List<double>();
         using var attachment = HorizontalDragGesture.Attach(target, moves.Add, _ => { });
         using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
         Press(home.Window, target, pointer);
-        EventHandler<RoutedEventArgs> veto = (_, e) => e.Handled = true;
-        target.AddHandler(CaptureChanging, veto);
-        try
-        {
-            Move(home.Window, target, pointer, new Point(45, 20));
-        }
-        finally
-        {
-            target.RemoveHandler(CaptureChanging, veto);
-        }
-        attachment.Cancel();
-        Assert.Empty(moves);
+        Move(home.Window, target, pointer, new Point(45, 20));
+
+        Assert.Equal(new double[] { 0 }, moves);
+        Assert.Empty(losses);
         Assert.Same(target, pointer.Captured);
     }
 
     /// <summary>
-    /// Verifies rollback after acquiring the intermediate capture and failing the return transfer.
+    /// Verifies that disposing inside the recognition callback releases the owned capture silently.
     /// </summary>
     [AvaloniaFact]
-    public void Rejected_return_to_surface_clears_only_the_checkpoint()
-    {
-        using var home = new WindowScope(HitBorder());
-        var target = (InputElement)home.Window.Content!;
-        var moves = new List<double>();
-        using var attachment = HorizontalDragGesture.Attach(target, moves.Add, _ => { });
-        using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        Press(home.Window, target, pointer);
-        var requests = new List<IInputElement?>();
-        EventHandler<RoutedEventArgs> veto = (_, e) =>
-        {
-            var requested = (IInputElement?)e.GetType().GetProperty("NewValue")!.GetValue(e);
-            requests.Add(requested);
-            e.Handled = ReferenceEquals(requested, target);
-        };
-        home.Window.AddHandler(CaptureChanging, veto);
-        try
-        {
-            Move(home.Window, target, pointer, new Point(45, 20));
-        }
-        finally
-        {
-            home.Window.RemoveHandler(CaptureChanging, veto);
-        }
-        Assert.Equal(new IInputElement?[] { home.Window, target, null }, requests);
-        Assert.Empty(moves);
-        Assert.Null(pointer.Captured);
-    }
-
-    /// <summary>
-    /// Verifies that disposing inside a transfer callback releases the intermediate capture silently.
-    /// </summary>
-    [AvaloniaFact]
-    public void Reentrant_dispose_cleans_the_checkpoint_without_notifying()
+    public void Reentrant_dispose_releases_the_capture_without_notifying()
     {
         using var home = new WindowScope(HitBorder());
         var target = (InputElement)home.Window.Content!;
         var updates = 0;
-        using var attachment = HorizontalDragGesture.Attach(target, _ => updates++, _ => updates++);
+        GestureAttachment? attachment = null;
+        attachment = HorizontalDragGesture.Attach(target, _ =>
+        {
+            updates++;
+            attachment!.Dispose();
+        }, _ => updates++);
         using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
         Press(home.Window, target, pointer);
-        EventHandler<RoutedEventArgs> dispose = (_, _) => attachment.Dispose();
-        target.AddHandler(CaptureChanging, dispose);
-        try
-        {
-            Move(home.Window, target, pointer, new Point(45, 20));
-        }
-        finally
-        {
-            target.RemoveHandler(CaptureChanging, dispose);
-        }
+        Move(home.Window, target, pointer, new Point(45, 20));
+        Move(home.Window, target, pointer, new Point(55, 20));
+        Release(home.Window, target, pointer, new Point(55, 20));
         Assert.Null(pointer.Captured);
-        Assert.Equal(0, updates);
+        Assert.Equal(1, updates);
+
         using var replacement = HorizontalDragGesture.Attach(target, _ => updates++, _ => updates++);
         Press(home.Window, target, pointer);
         Move(home.Window, target, pointer, new Point(45, 20));
         Release(home.Window, target, pointer, new Point(50, 20));
-        Assert.Equal(2, updates);
+        Assert.Equal(3, updates);
     }
 
     /// <summary>
-    /// Verifies third-party ownership even when the final capture target matches the checkpoint.
+    /// Verifies that another element taking the capture cancels the drag, which then leaves that capture alone.
     /// </summary>
-    /// <param name="recaptureWindow">
-    /// Whether the third party transfers its capture back to the checkpoint window.
-    /// </param>
     /// <param name="takeAncestor">
-    /// Whether the initial third-party transfer takes capture on an ancestor of the gesture surface.
+    /// Whether the other element is an ancestor of the gesture surface.
     /// </param>
     [AvaloniaTheory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void Actual_third_party_transfer_is_preserved_during_checkpoint_capture(bool recaptureWindow, bool takeAncestor)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Capture_taken_by_another_element_cancels_without_reclaiming(bool takeAncestor)
     {
         var target = HitBorder();
         var other = HitBorder();
         var panel = new Panel { Children = { target, other } };
         using var home = new WindowScope(panel);
         using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
-        var transferred = false;
-        target.PointerCaptureLost += (_, _) =>
-        {
-            if (transferred)
-            {
-                return;
-            }
-
-            transferred = true;
-            pointer.Capture(takeAncestor ? panel : other);
-            if (recaptureWindow)
-            {
-                pointer.Capture(home.Window);
-            }
-        };
-        var updates = 0;
-        using var attachment = HorizontalDragGesture.Attach(target, _ => updates++, _ => updates++);
+        IInputElement thief = takeAncestor ? panel : other;
+        var results = new List<HorizontalDragResult>();
+        using var attachment = HorizontalDragGesture.Attach(target, _ => pointer.Capture(thief), results.Add);
         Press(home.Window, target, pointer);
         Move(home.Window, target, pointer, new Point(45, 20));
-        var expectedCapture = recaptureWindow ? (IInputElement)home.Window : other;
-        Assert.True(transferred);
-        Assert.Same(expectedCapture, pointer.Captured);
+
+        Assert.Equal(GestureCancellationReason.CaptureLost, Assert.Single(results).CancellationReason);
+        Assert.Same(thief, pointer.Captured);
         attachment.Cancel();
-        Assert.Same(expectedCapture, pointer.Captured);
-        Assert.Equal(0, updates);
+        Move(home.Window, target, pointer, new Point(60, 20));
+        Assert.Single(results);
+        Assert.Same(thief, pointer.Captured);
     }
 
     /// <summary>
@@ -298,11 +243,8 @@ public sealed class GestureDeliveryTests
             Window = new Window { Width = 250, Height = 200, Content = control };
             if (x.HasValue)
             {
-                // Headless placement is disabled by default. Enable it for this isolated app
-                // so routed events exercise the framework's real window-coordinate converter.
-                var impl = typeof(TopLevel).GetProperty("PlatformImpl")!.GetValue(Window)!;
-                var options = impl.GetType().GetField("_options", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(impl)!;
-                options.GetType().GetProperty("SupportsWindowPositioning")!.SetValue(options, true);
+                // Avalonia 12.2 Headless places windows by default, so routed events use the real
+                // window-coordinate converter between the two windows.
                 Window.Position = new PixelPoint(x.Value, 100);
             }
 

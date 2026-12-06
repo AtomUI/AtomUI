@@ -30,18 +30,18 @@ internal struct HoldProgress
         return true;
     }
 
-    internal GestureCancellationReason CheckRelease(ulong pressed, ulong released, double? uncertainty) =>
-        CheckDuration(pressed, released, _requiredMilliseconds, uncertainty);
+    internal GestureCancellationReason CheckRelease(ulong pressed, ulong released, DeviceClock? clock) =>
+        CheckDuration(pressed, released, _requiredMilliseconds, clock);
 
     internal static GestureCancellationReason CheckDuration(
-        ulong pressedAt, ulong releasedAt, double requiredMilliseconds, double? uncertainty)
+        ulong pressedAt, ulong releasedAt, double requiredMilliseconds, DeviceClock? clock)
     {
-        if (uncertainty is not { } error || releasedAt < pressedAt)
+        if (clock is not { } device || !device.TryMeasure(pressedAt, releasedAt, out var elapsed))
         {
             return GestureCancellationReason.Invalidated;
         }
 
-        var elapsed = (double)(releasedAt - pressedAt);
+        var error = device.Uncertainty;
         if (elapsed - error >= requiredMilliseconds)
         {
             return GestureCancellationReason.None;
@@ -50,6 +50,37 @@ internal struct HoldProgress
         return elapsed + error < requiredMilliseconds
             ? GestureCancellationReason.EarlyRelease
             : GestureCancellationReason.Invalidated;
+    }
+}
+
+/// <summary>
+/// Describes a backend's input timestamps in milliseconds.
+/// </summary>
+/// <param name="Uncertainty">
+/// The largest amount by which the difference of two stamps can differ from the real interval.
+/// </param>
+/// <param name="Wraps32">
+/// Whether the stamps are a 32-bit counter that restarts at zero.
+/// </param>
+internal readonly record struct DeviceClock(double Uncertainty, bool Wraps32)
+{
+    internal bool TryMeasure(ulong pressedAt, ulong releasedAt, out double elapsed)
+    {
+        if (releasedAt >= pressedAt)
+        {
+            elapsed = releasedAt - pressedAt;
+            return true;
+        }
+
+        // A hold shorter than the 49.7-day counter period that crosses the wrap appears to run backwards.
+        if (Wraps32 && pressedAt <= uint.MaxValue)
+        {
+            elapsed = (uint)((uint)releasedAt - (uint)pressedAt);
+            return true;
+        }
+
+        elapsed = 0;
+        return false;
     }
 }
 

@@ -35,7 +35,9 @@ public static class HoldGesture
     /// The surface itself must receive the press and must keep native mouse holding disabled.
     /// The attachment handles native button clicks for the owned input. The host keeps
     /// tapped and double-tapped events independent of the confirmation action.
-    /// Device timing currently supports native macOS mouse events.
+    /// Completion uses device timestamps from the native macOS, Win32, X11, Wayland, Linux framebuffer,
+    /// browser and Headless backends. Other backends end holds as
+    /// <see cref="GestureCancellationReason.Invalidated" />.
     /// </remarks>
     public static GestureAttachment Attach(
         InputElement target, HoldGestureOptions options, Action<HoldGestureResult> onEnded,
@@ -145,7 +147,7 @@ public static class HoldGesture
             }
 
             var hold = (HoldRound)round;
-            reason = hold.Progress.CheckRelease(hold.PressedAt, args.Timestamp, hold.TimestampUncertainty);
+            reason = hold.Progress.CheckRelease(hold.PressedAt, args.Timestamp, hold.Clock);
             if (CloseRound(hold))
             {
                 onEnded(new HoldGestureResult(reason == GestureCancellationReason.None ? 1 : hold.Progress.Value, reason));
@@ -237,7 +239,7 @@ public static class HoldGesture
         {
             internal ulong PressedAt { get; } = pressedAt;
             internal long StartedAt { get; } = Stopwatch.GetTimestamp();
-            internal double? TimestampUncertainty { get; } = DesktopMouse.GetTimestampUncertainty(topLevel);
+            internal DeviceClock? Clock { get; } = DesktopMouse.GetDeviceClock(topLevel);
             internal bool StartedFocused { get; } = startedFocused;
             internal HoldProgress Progress = new(initialProgress, duration);
         }

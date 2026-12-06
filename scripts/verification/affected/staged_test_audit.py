@@ -28,6 +28,7 @@ _CORE_CONTRACT_PATHS = (
     "tests/AtomUI.Desktop.Controls.DataGrid.Tests/Selection/DataGridSelectionStateTests.cs",
     "tests/AtomUI.Desktop.Controls.DataGrid.Tests/Virtualization/",
     "tests/AtomUI.Controls.Tests/ImageLoading/SvgImageCodecTests.cs",
+    "tests/AtomUI.Controls.Tests/Input/GestureDeliveryTests.cs",
     "tests/AtomUI.Controls.Tests/Motion/MotionGateTests.cs",
     "tests/AtomUI.Controls.Tests/FixedAvaloniaMemberRetentionTests.cs",
     "tests/AtomUI.Toolkits.GalleryBase.Tests/Controls/GalleryShowCaseRuntimeOptionsTests.cs",

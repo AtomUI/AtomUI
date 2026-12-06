@@ -11,6 +11,17 @@
 - 注册公共控件 Token、本地化 Catalog 和内置 Translation Bundle。
 - 提供 Icon、ItemsControl、ScrollViewer、Form、Watermark、QRCode、Badge 抽象等公共能力。
 
+## 共用手势输入预实现设计
+
+| 文档 | 职责 |
+| --- | --- |
+| [模块设计](gesture-input-design.md) | 模块边界、术语、架构、不变量、需求追溯与既有实现边界 |
+| [公共契约和状态机](gesture-input-contracts.md) | 挂接、默认值、原生行为共存、时间、输入去重、判轴、方向与终态 |
+| [Avalonia 接入和生命周期](gesture-input-integration.md) | 路由、捕获、坐标、释放与重入 |
+| [通用性与扩展机制](gesture-input-extensibility.md) | 控件合成、宿主策略、输入设备与兼容演进 |
+| [性能预算和测量](gesture-input-performance.md) | 空闲成本、热路径、分配预算与测量 |
+| [验收与公开门槛](gesture-input-verification.md) | 状态机、真实路由、后端、包消费与发布证据 |
+
 ## 注册入口
 
 入口位于 `src/AtomUI.Controls/ThemeManagerBuildExtensions.cs`：

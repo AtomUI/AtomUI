@@ -436,6 +436,11 @@
         <source>BorderBeam</source>
       </segment>
     </unit>
+    <unit id="Other_TextEffects">
+      <segment>
+        <source>Text Effects</source>
+      </segment>
+    </unit>
     <unit id="Other_Splash">
       <segment>
         <source>Splash</source>

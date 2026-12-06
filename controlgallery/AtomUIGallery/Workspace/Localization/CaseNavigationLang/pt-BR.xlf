@@ -523,6 +523,12 @@
         <target state="translated">BorderBeam</target>
       </segment>
     </unit>
+    <unit id="Other_TextEffects">
+      <segment>
+        <source>Text Effects</source>
+        <target state="translated">Efeitos de texto</target>
+      </segment>
+    </unit>
     <unit id="Other_Splash">
       <segment>
         <source>Splash</source>

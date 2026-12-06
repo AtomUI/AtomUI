@@ -59,6 +59,7 @@ using AtomUIGallery.ShowCases.Segmented;
 using AtomUIGallery.ShowCases.Select;
 using AtomUIGallery.ShowCases.Separator;
 using AtomUIGallery.ShowCases.Skeleton;
+using AtomUIGallery.ShowCases.TextEffects;
 using AtomUIGallery.ShowCases.Slider;
 using AtomUIGallery.ShowCases.Space;
 using AtomUIGallery.ShowCases.Spin;
@@ -243,6 +244,7 @@ public static class AtomUIGalleryModule
 
         components.AddGroup("Other", Nav(CaseNavigationLangResourceKind.Other, "Other"), Icon(AntDesignIconKind.BlockOutlined))
                   .AddPage(BorderBeamViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_BorderBeam, "BorderBeam"))
+                  .AddPage(TextEffectsViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_TextEffects, "Text Effects"))
                   .AddPage(SplashViewModel.ID, Nav(CaseNavigationLangResourceKind.Other_Splash, "Splash"));
     }
 
@@ -304,6 +306,7 @@ public static class AtomUIGalleryModule
         routes.Map(ResultViewModel.ID, screen => new ResultViewModel(screen), () => new ResultShowCase());
         routes.Map(BadgeViewModel.ID, screen => new BadgeViewModel(screen), () => new BadgeShowCase());
         routes.Map(BorderBeamViewModel.ID, screen => new BorderBeamViewModel(screen), () => new BorderBeamShowCase());
+        routes.Map(TextEffectsViewModel.ID, screen => new TextEffectsViewModel(screen), () => new TextEffectsShowCase());
         routes.Map(SplashViewModel.ID, screen => new SplashViewModel(screen), () => new SplashShowCase());
         routes.Map(WindowViewModel.ID, screen => new WindowViewModel(screen), () => new WindowShowCase());
         routes.Map(StatisticViewModel.ID, screen => new StatisticViewModel(screen), () => new StatisticShowCase());

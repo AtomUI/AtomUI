@@ -22,6 +22,11 @@
 | [性能预算和测量](gesture-input-performance.md) | 空闲成本、热路径、分配预算与测量 |
 | [验收与公开门槛](gesture-input-verification.md) | 状态机、真实路由、后端、包消费与发布证据 |
 
+## 通用文本效果
+
+[通用文本效果模块设计](text-effects-design.md)定义 `TextReveal`、`TextMorph` 和 `TextShimmer` 的公共契约，
+以及排版复用、按窗口帧调度、主题注册、扩展边界和性能验收。
+
 ## 注册入口
 
 入口位于 `src/AtomUI.Controls/ThemeManagerBuildExtensions.cs`：

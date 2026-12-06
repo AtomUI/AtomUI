@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             x:Class="AtomUIGallery.ShowCases.TextEffects.TextEffectsShowCase"
+             xmlns:vm="using:AtomUIGallery.ShowCases.TextEffects"
+             x:DataType="vm:TextEffectsViewModel">
+    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+        <gallery:GalleryStickyTabsHost StickyContentPadding="28,0,28,0">
+            <gallery:GalleryStickyTabsHost.Header>
+                <gallery:GalleryShowCaseHeader Title="Text Effects"
+                                              Namespace="AtomUI.Controls"
+                                              Package="AtomUI.Controls"
+                                              BaseClass="TextBlock" />
+            </gallery:GalleryStickyTabsHost.Header>
+            <gallery:ShowCasePanel Name="ExamplesContent" IsScrollEnabled="False"
+                                   ContentMargin="28,10,28,28">
+                <gallery:ShowCaseItem Title="Text reveal" SourceKey="text-effects-reveal" IsOccupyEntireRow="True">
+                    <StackPanel Spacing="12">
+                        <atom:Button HorizontalAlignment="Left" Content="Replay" Click="ReplayReveal" />
+                        <atom:TextReveal x:Name="NarrowTitle"
+                                         Text="Reveal a title at its natural wrapping width"
+                                         MaxWidth="235" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                         FontSize="24" Trigger="Manual" AutomationProperties.HeadingLevel="2" />
+                        <atom:TextReveal x:Name="WideTitle"
+                                         Text="在实际排版尺寸下逐段展示中英混排标题"
+                                         MaxWidth="430" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                         FontSize="24" Trigger="Manual" AutomationProperties.HeadingLevel="2" />
+                    </StackPanel>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="In-view title" SourceKey="text-effects-viewport" IsOccupyEntireRow="True">
+                    <ScrollViewer Height="210" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12">
+                            <TextBlock Height="224" Text="Scroll to reveal the section title." />
+                            <atom:TextReveal Text="A title inside the scroll viewport"
+                                             TextWrapping="Wrap" FontSize="24" Mode="Wipe"
+                                             Trigger="OnEnterViewport" RepeatOnViewportEntry="True"
+                                             AutomationProperties.HeadingLevel="2" />
+                            <Border Height="170" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Text morph" SourceKey="text-effects-morph" IsOccupyEntireRow="True">
+                    <StackPanel Spacing="12" Orientation="Horizontal">
+                        <atom:Button Content="Change status" Click="ChangeLabel" />
+                        <atom:TextMorph x:Name="StatusLabel" Text="Draft" MinWidth="144"
+                                        VerticalAlignment="Center" FontSize="18" />
+                    </StackPanel>
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Text shimmer" SourceKey="text-effects-shimmer" IsOccupyEntireRow="True">
+                    <StackPanel Spacing="12">
+                        <atom:CheckBox x:Name="Busy" Content="Working" />
+                        <atom:CheckBox x:Name="MotionAllowed" Content="Allow motion" IsChecked="True" />
+                        <atom:TextShimmer Text="Generating summary"
+                                          IsActive="{Binding #Busy.IsChecked, TargetNullValue=False}"
+                                          IsMotionEnabled="{Binding #MotionAllowed.IsChecked, TargetNullValue=False}"
+                                          FontSize="18" />
+                    </StackPanel>
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </gallery:GalleryStickyTabsHost>
+    </Grid>
+</UserControl>

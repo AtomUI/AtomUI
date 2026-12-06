@@ -91,5 +91,11 @@ public enum CaseNavigationLangResourceKind
     Feedback_Watermark,
     Other,
     Other_BorderBeam,
+
+    /// <summary>
+    /// Navigation label for the text effects showcase.
+    /// </summary>
+    Other_TextEffects,
+
     Other_Splash
 }

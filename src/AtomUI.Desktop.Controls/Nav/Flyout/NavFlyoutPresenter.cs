@@ -53,11 +53,25 @@ public class NavFlyoutPresenter : MenuFlyoutPresenter
     }
 
     /// <summary>
-    /// Prepares the container as the base member does, then binds it to its entry and applies the selection marks.
+    /// Prepares the container as the base member does, gives a menu item or group container the sub-menu semantic
+    /// level, so that it carries the sub-menu markers of the navigation and its contents follow, then binds it to its
+    /// entry and applies the selection marks.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
+        // The entries of a navigation flyout are the sub-menu level of the navigation: the base gives a plain menu
+        // container the first-level item marker, which the top-level parts of the navigation would match.
+        switch (container)
+        {
+            case MenuItem menuItem:
+                menuItem.SemanticLevel = MenuSemanticLevel.SubMenu;
+                break;
+            case MenuItemGroup group:
+                group.SemanticLevel = MenuSemanticLevel.SubMenu;
+                break;
+        }
+
         NavFlyoutItem.PrepareEntryContainer(container, item, NavSelection);
     }
 

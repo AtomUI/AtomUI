@@ -9,7 +9,13 @@ namespace AtomUI.Desktop.Controls;
 // Semantic Part declarations of SideNav. The part names reuse the key paths of the upstream Menu in its inline form:
 // root, item, itemIcon, itemContent, itemTitle and list at the top level; subMenu.item, subMenu.itemIcon,
 // subMenu.itemContent, subMenu.itemTitle and subMenu.list below it. "subMenu" names the child entries that an
-// expanded node shows in place, below its header.
+// expanded node shows in place, below its header, and the entries that a collapsed rail item shows in its flyout:
+// NavFlyoutPresenter gives the flyout containers the sub-menu level markers, so the top-level parts never reach
+// them. subMenu.item, subMenu.itemTitle and subMenu.list are declared CrossVisualRoot because their targets are
+// inline while the navigation is expanded and in the visual root of a runtime-created popup while it is collapsed.
+// A nested inline item is a HeaderedItemsControl and a flyout item a MenuItem, so the contract of subMenu.item is
+// their common public base, ItemsControl. subMenu.itemIcon and subMenu.itemContent reach the inline items only:
+// their route passes the header of a SideNavItem, which a flyout item does not have.
 // SideNav is the only public owner. SideNavItem, SideNavGroupItem and SideNavDividerItem are internal containers that
 // can neither hold a descriptor nor serve as a ContractType, so every part is declared on SideNav, and a
 // container-level ContractType is the nearest public base class.
@@ -79,15 +85,16 @@ namespace AtomUI.Desktop.Controls;
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
-// An item below the top level, shown below the header of an expanded node: its whole container. One per nested item,
-// created at runtime.
+// An item below the top level: shown below the header of an expanded node, or in the flyout of a collapsed rail item.
+// Its whole container. One per nested item, created at runtime.
 // SideNavSubMenuItemStyle applies to every nested item container.
 [SemanticPart(
     "subMenu.item",
     SelectorClass = "semantic-sub-menu-item",
     SelectorRoute = ">> .semantic-sub-menu-item",
-    ContractType = typeof(HeaderedItemsControl),
+    ContractType = typeof(ItemsControl),
     Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
@@ -115,8 +122,8 @@ namespace AtomUI.Desktop.Controls;
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
-// The title of a group among the child entries of a node, below the top level. One per nested group, created at
-// runtime.
+// The title of a group among the child entries of a node, below the top level, inline or in a flyout. One per nested
+// group, created at runtime.
 // SideNavSubMenuItemTitleStyle applies to every nested group title.
 [SemanticPart(
     "subMenu.itemTitle",
@@ -124,10 +131,12 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = ">> .semantic-sub-menu-group /template/ .semantic-sub-menu-item-title",
     ContractType = typeof(ContentPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
-// The list of entries below the title of a nested group. One per nested group, created at runtime.
+// The list of entries below the title of a nested group, inline or in a flyout. One per nested group, created at
+// runtime.
 // SideNavSubMenuListStyle applies to every nested group list.
 [SemanticPart(
     "subMenu.list",
@@ -135,6 +144,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = ">> .semantic-sub-menu-group /template/ .semantic-sub-menu-list",
     ContractType = typeof(ItemsPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]

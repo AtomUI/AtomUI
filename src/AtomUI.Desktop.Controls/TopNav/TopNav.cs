@@ -37,6 +37,14 @@ namespace AtomUI.Desktop.Controls;
 /// menu, and Enter and Space activate an item without entries like a pointer release. Escape in the flyout closes it
 /// and gives the focus back to its item. Automation sees the control as a list.
 /// </para>
+/// <para>
+/// Semantic parts: <c>item</c>, <c>itemIcon</c> and <c>itemContent</c> are the top-level items of the row, their
+/// icons and their content areas, also those of items that a root group contributes. <c>subMenu.item</c>,
+/// <c>subMenu.itemIcon</c> and <c>subMenu.itemContent</c> are the items of the flyouts at every depth, and
+/// <c>subMenu.itemTitle</c> and <c>subMenu.list</c> the titles and entry lists of the groups inside the flyouts.
+/// <c>popup.root</c> is the frame of each flyout popup and of its submenu popups. The row has no group titles or
+/// lists, so there are no top-level <c>itemTitle</c> and <c>list</c> parts.
+/// </para>
 /// </remarks>
 [PseudoClasses(TopNavPseudoClass.DarkStyle, TopNavPseudoClass.LightStyle)]
 public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationOwner

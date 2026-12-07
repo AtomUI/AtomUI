@@ -25,9 +25,11 @@
 | 公共包 | 最终源码的 `AtomUI.Controls` Release/net10.0 构建为 0 警告、0 错误。生成并检查本地 6.3.2 NuGet 验证包，包内控件 DLL 与最终 Release DLL 字节一致，包含公共控件的 buildTransitive 资产 |
 | 清理后模块验证 | 六项控件临时用例已移除。最终 `MotionGateTests` 13/13，Gallery 路由及语言目录 5/5。新增效果与 Gallery 示例的注释检查各为零违规 |
 
-Linux XWayland 的亮暗主题脚本视觉验收已通过。Windows、Linux 原生 Wayland 与 Browser 的实际宿主行为、
-三项效果的真实 60 Hz 性能预算和精细裁剪的单项消费正反场景仍需专项证据。
-[Linux 脚本视觉验收](2026-12-07-linux-gesture-text-effects-visual-verification.md)
+Windows 和 Linux XWayland 的亮暗主题脚本视觉验收已通过，Windows 另取得减动和系统 UI Automation 的证据。
+Windows 系统高对比、Linux 原生 Wayland 与 Browser 的实际宿主行为、三项效果的真实 60 Hz 性能预算和
+精细裁剪的单项消费正反场景仍需专项证据。
+[Windows 脚本视觉验收](2026-12-07-windows-gesture-text-effects-visual-verification.md) ·
+[Linux XWayland 脚本视觉验收](2026-12-07-linux-gesture-text-effects-visual-verification.md)
 
 ## macOS 原生窗口复验
 

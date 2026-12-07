@@ -163,9 +163,10 @@ Controls 项目 11 项通过，测试执行 6.445 s，任务总计 53.627 s，�
 
 修复前后证据：Headless 真实按住 80 ms 超过 30 ms 阈值，修复前结果为无效，修复后完成。新增的"认领不产生捕获丢失通知"用例
 在中转协议下因表面和面板各收到一次通知而失败，修复后通过。手势、长按进度、开始策略、越界、焦点和宿主失效的
-11 项 Headless 验收在本地通过后按测试生命周期删除。Linux XWayland 原生窗口的鼠标路由脚本验收已通过，
-物理鼠标到后端的事件链仍待取证。Windows、Linux 原生 Wayland 与 Browser 的宿主证据仍待补齐。
-[Linux 脚本视觉验收](2026-12-07-linux-gesture-text-effects-visual-verification.md)
+11 项 Headless 验收在本地通过后按测试生命周期删除。Windows 和 Linux XWayland 原生窗口的鼠标路由脚本验收已通过。
+物理鼠标到后端的事件链、Linux 原生 Wayland 与 Browser 的宿主证据仍待补齐。
+[Windows 脚本视觉验收](2026-12-07-windows-gesture-text-effects-visual-verification.md) ·
+[Linux XWayland 脚本视觉验收](2026-12-07-linux-gesture-text-effects-visual-verification.md)
 
 ### 常驻内核单测：`DeviceClockTests`
 

@@ -1,17 +1,11 @@
 using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
-using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -197,9 +191,6 @@ public class SideNav : ItemsControl, IMotionAwareControl
     #endregion
 
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
-    private static readonly object NodeRecycleKey = new();
-    private static readonly object GroupRecycleKey = new();
-    private static readonly object DividerRecycleKey = new();
 
     private readonly NavExpansionState _expansionState = new();
     private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
@@ -313,7 +304,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
     /// </summary>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        return NeedsEntryContainer(this, item, index, out recycleKey);
+        return SideNavEntryContainers.NeedsEntryContainer(this, item, index, out recycleKey);
     }
 
     /// <summary>
@@ -322,7 +313,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        return CreateEntryContainer(item, index, recycleKey);
+        return SideNavEntryContainers.CreateEntryContainer(item, index, recycleKey);
     }
 
     /// <summary>
@@ -332,7 +323,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        PrepareEntryContainer(this, container, item, index);
+        SideNavEntryContainers.PrepareEntryContainer(this, container, item, index);
     }
 
     /// <summary>
@@ -340,7 +331,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
     /// </summary>
     protected override void ClearContainerForItemOverride(Control container)
     {
-        ClearEntryContainer(container);
+        SideNavEntryContainers.ClearEntryContainer(container);
         base.ClearContainerForItemOverride(container);
     }
 
@@ -468,213 +459,4 @@ public class SideNav : ItemsControl, IMotionAwareControl
 
         return null;
     }
-
-    #region 内部协作 API
-
-    // Container creation and binding shared by SideNav, SideNavItem and SideNavGroupItem, the three owners of entries.
-
-    internal static bool NeedsEntryContainer(ItemsControl owner, object? item, int index, out object? recycleKey)
-    {
-        var entry = NavEntryValidation.Validate(item, owner, index);
-        recycleKey = entry switch
-        {
-            INavNode => NodeRecycleKey,
-            NavGroup => GroupRecycleKey,
-            NavDivider => DividerRecycleKey,
-            _ => throw new InvalidOperationException($"Unsupported SideNav entry type {entry.GetType().Name}.")
-        };
-        return true;
-    }
-
-    internal static Control CreateEntryContainer(object? item, int index, object? recycleKey)
-    {
-        return item switch
-        {
-            INavNode when ReferenceEquals(recycleKey, NodeRecycleKey) => new SideNavItem(),
-            NavGroup when ReferenceEquals(recycleKey, GroupRecycleKey) => new SideNavGroupItem(),
-            NavDivider when ReferenceEquals(recycleKey, DividerRecycleKey) => new SideNavDividerItem(),
-            _ => throw new InvalidOperationException(
-                $"Cannot create a SideNav container for index {index} and type {item?.GetType().Name ?? "<null>"}.")
-        };
-    }
-
-    internal static void PrepareEntryContainer(ItemsControl owner, Control container, object? item, int index)
-    {
-        (SideNav? OwnerNav, SideNavItem? ParentItem, int Level, bool IsTopLevel) context = owner switch
-        {
-            SideNav nav => (nav, null, 0, true),
-            SideNavItem parent => (parent.OwnerNav, parent, parent.Level + 1, false),
-            SideNavGroupItem group => (group.OwnerNav, group.ParentItem, group.Level, group.IsTopLevel),
-            _ => throw new InvalidOperationException($"Unsupported SideNav entry owner {owner.GetType().Name}.")
-        };
-
-        switch (container, item)
-        {
-            case (SideNavItem navItem, INavNode node):
-                navItem.UpdateEntryContext(context.OwnerNav, context.ParentItem, context.Level, context.IsTopLevel);
-                PrepareNodeContainer(owner, context.OwnerNav, navItem, node);
-                break;
-
-            case (SideNavGroupItem groupItem, NavGroup group):
-                groupItem.UpdateEntryContext(context.OwnerNav, context.ParentItem, context.Level, context.IsTopLevel);
-                PrepareGroupContainer(owner, context.OwnerNav, groupItem, group);
-                break;
-
-            case (SideNavDividerItem, NavDivider):
-                break;
-
-            default:
-                throw new InvalidOperationException(
-                    $"SideNav container {container.GetType().Name} is incompatible with entry {item?.GetType().Name ?? "<null>"} at index {index}.");
-        }
-    }
-
-    internal static void ClearEntryContainer(Control container)
-    {
-        switch (container)
-        {
-            case SideNavItem navItem:
-                navItem.ClearEntryContext();
-                break;
-
-            case SideNavGroupItem groupItem:
-                groupItem.ClearEntryContext();
-                break;
-        }
-    }
-
-    private static void PrepareNodeContainer(ItemsControl owner, SideNav? ownerNav, SideNavItem navItem, INavNode node)
-    {
-        var bindings = navItem.ResetEntryBindings();
-        Control resourceHost = ownerNav is not null ? ownerNav : owner;
-        navItem.SetCurrentValue(HeaderedItemsControl.HeaderProperty, node);
-        BindEntryLifetime(resourceHost, scope =>
-        {
-            if (node is NavNode navNode)
-            {
-                scope.Add(navNode.AttachResourceHost(resourceHost));
-            }
-
-            BindValue(scope, nameof(INavNode.Icon), n => n.Icon, SideNavItem.IconProperty);
-            BindValue(scope, nameof(INavNode.IsEnabled), n => n.IsEnabled, IsEnabledProperty);
-            BindValue(scope, nameof(INavNode.IsDanger), n => n.IsDanger, SideNavItem.IsDangerProperty);
-        }, bindings);
-        if (bindings.IsDisposed)
-        {
-            return;
-        }
-
-        bindings.Add(navItem.Bind(HeaderedItemsControl.HeaderTemplateProperty,
-            ObserveHeaderTemplate(node).CombineLatest(owner.GetObservable(ItemTemplateProperty),
-                (template, fallback) => template ?? fallback)));
-
-        if (ownerNav is not null)
-        {
-            bindings.Add(BindUtils.RelayBind(ownerNav, IsDarkStyleProperty, navItem, SideNavItem.IsDarkStyleProperty));
-            bindings.Add(BindUtils.RelayBind(ownerNav, IsItemBackgroundEnabledProperty, navItem,
-                SideNavItem.IsItemBackgroundEnabledProperty));
-            bindings.Add(BindUtils.RelayBind(ownerNav, IsMotionEnabledProperty, navItem, SideNavItem.IsMotionEnabledProperty));
-            navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
-        }
-
-        void BindValue<T>(CompositeDisposable scope, string propertyName, Func<INavNode, T> getter,
-                          AvaloniaProperty<T> targetProperty)
-        {
-            if (!scope.IsDisposed)
-            {
-                scope.Add(BindUtils.RelayBind(node, propertyName, getter, navItem, targetProperty));
-            }
-        }
-    }
-
-    private static void PrepareGroupContainer(ItemsControl owner, SideNav? ownerNav, SideNavGroupItem groupItem,
-                                              NavGroup group)
-    {
-        var bindings = groupItem.ResetEntryBindings();
-        Control resourceHost = ownerNav is not null ? ownerNav : owner;
-        BindEntryLifetime(resourceHost, scope =>
-        {
-            scope.Add(group.AttachResourceHost(resourceHost));
-            if (!scope.IsDisposed)
-            {
-                scope.Add(BindUtils.RelayBind(group, NavGroup.HeaderProperty, groupItem, SideNavGroupItem.HeaderProperty));
-            }
-
-            if (!scope.IsDisposed)
-            {
-                scope.Add(BindUtils.RelayBind(group, NavGroup.HeaderTemplateProperty, groupItem,
-                    SideNavGroupItem.HeaderTemplateProperty));
-            }
-        }, bindings);
-        if (bindings.IsDisposed)
-        {
-            return;
-        }
-
-        groupItem.SetCurrentValue(ItemsSourceProperty, group.Entries);
-        bindings.Add(BindUtils.RelayBind(owner, ItemTemplateProperty, groupItem, ItemTemplateProperty));
-        if (ownerNav is not null)
-        {
-            bindings.Add(BindUtils.RelayBind(ownerNav, IsDarkStyleProperty, groupItem, SideNavGroupItem.IsDarkStyleProperty));
-        }
-    }
-
-    private static IObservable<IDataTemplate?> ObserveHeaderTemplate(INavNode node)
-    {
-        return node switch
-        {
-            NavNode navNode => navNode.GetObservable(NavNode.HeaderTemplateProperty),
-            INotifyPropertyChanged observableNode => Observable
-                .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                    handler => observableNode.PropertyChanged += handler,
-                    handler => observableNode.PropertyChanged -= handler)
-                .Where(change => string.IsNullOrEmpty(change.EventArgs.PropertyName) ||
-                                 change.EventArgs.PropertyName == nameof(INavNode.HeaderTemplate))
-                .Select(_ => node.HeaderTemplate)
-                .StartWith(node.HeaderTemplate),
-            _ => Observable.Return(node.HeaderTemplate)
-        };
-    }
-
-    // Binds the entry while the resource host is attached to a visual tree, so that the resources of a node resolve
-    // against the mounted navigation and the subscriptions do not outlive it.
-    private static void BindEntryLifetime(Control host, Action<CompositeDisposable> bindEntry,
-                                          CompositeDisposable disposables)
-    {
-        var attachment = new SerialDisposable();
-
-        void BindCurrentEntry()
-        {
-            var scope = new CompositeDisposable();
-            // Own the scope before publishing values: a callback can recycle the container.
-            attachment.Disposable = scope;
-            if (!scope.IsDisposed)
-            {
-                bindEntry(scope);
-            }
-
-            if (!host.IsAttachedToVisualTree())
-            {
-                scope.Dispose();
-            }
-        }
-
-        void Attach(object? sender, VisualTreeAttachmentEventArgs e) => BindCurrentEntry();
-        void Detach(object? sender, VisualTreeAttachmentEventArgs e) => attachment.Disposable = null;
-
-        host.AttachedToVisualTree   += Attach;
-        host.DetachedFromVisualTree += Detach;
-        disposables.Add(Disposable.Create(() =>
-        {
-            host.AttachedToVisualTree   -= Attach;
-            host.DetachedFromVisualTree -= Detach;
-            attachment.Dispose();
-        }));
-        if (host.IsAttachedToVisualTree())
-        {
-            BindCurrentEntry();
-        }
-    }
-
-    #endregion
 }

@@ -99,23 +99,23 @@ internal sealed class SideNavGroupItem : ItemsControl
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        return SideNav.NeedsEntryContainer(this, item, index, out recycleKey);
+        return SideNavEntryContainers.NeedsEntryContainer(this, item, index, out recycleKey);
     }
 
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        return SideNav.CreateEntryContainer(item, index, recycleKey);
+        return SideNavEntryContainers.CreateEntryContainer(item, index, recycleKey);
     }
 
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        SideNav.PrepareEntryContainer(this, container, item, index);
+        SideNavEntryContainers.PrepareEntryContainer(this, container, item, index);
     }
 
     protected override void ClearContainerForItemOverride(Control container)
     {
-        SideNav.ClearEntryContainer(container);
+        SideNavEntryContainers.ClearEntryContainer(container);
         base.ClearContainerForItemOverride(container);
     }
 }

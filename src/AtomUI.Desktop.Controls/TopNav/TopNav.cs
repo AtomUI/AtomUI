@@ -93,7 +93,10 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
     /// node is marked selected; for a deeper node the item of its top-level ancestor is marked as its path, and no
     /// flyout opens. Setting a node raises <see cref="NodeSelected" /> when the property still holds the node after its
     /// change notification; it does not run the node command or raise <see cref="ItemClick" />. The value returns to
-    /// <see langword="null" /> when a change of the entries removes the node from the navigation.
+    /// <see langword="null" /> when a change of the entries removes the node from the navigation. A node that is not
+    /// in the entries of the control is accepted as well and raises <see cref="NodeSelected" />; the next change of the
+    /// entries at any depth that removes, replaces or resets entries returns the value to <see langword="null" /> while
+    /// the entries do not contain the node.
     /// </summary>
     public INavNode? SelectedItem
     {

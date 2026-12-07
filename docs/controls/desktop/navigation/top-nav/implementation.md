@@ -119,7 +119,7 @@ TopNavDividerItem (TopNavDividerItemTheme.axaml)
 
 ## 10. 维护不变量
 
-- 不为节点子条目生成导航容器；不新增溢出折叠以外的隐式布局行为。
+- 不为节点子条目生成导航容器；不新增溢出折叠等隐式布局行为。
 - 不设置 `TopNav` 的 `Width` / `Height`。
 - 选择不打开弹层。
 - 键盘打开父项弹层不执行命令、不派发 `ItemClick`。

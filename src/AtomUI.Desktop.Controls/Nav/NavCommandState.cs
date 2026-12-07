@@ -83,11 +83,6 @@ internal sealed class NavCommandState
         UpdateCanExecute();
     }
 
-    /// <summary>
-    /// Stops tracking: unsubscribes from the command and aborts a queued evaluation.
-    /// </summary>
-    public void Release() => Update(null, null, isActive: false);
-
     // A command can raise CanExecuteChanged from any thread and many times in a row; the evaluation is queued once on
     // the UI thread.
     private void HandleCanExecuteChanged(object? sender, EventArgs e)

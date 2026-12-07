@@ -22,6 +22,10 @@ namespace AtomUI.Desktop.Controls;
 /// capture, by any other press, also one handled by another control or a second mouse button, by
 /// <see cref="Forget" /> of the pressed item, and by the detachment of the owner.
 /// </para>
+/// <para>
+/// The transaction does not move the keyboard focus. The items are not focusable; Avalonia gives the focus to the
+/// nearest focusable ancestor of the event source, the owner, when a mouse press or a touch release tunnels.
+/// </para>
 /// </remarks>
 internal sealed class NavPointerActivation
 {
@@ -73,18 +77,6 @@ internal sealed class NavPointerActivation
         _owner.AddHandler(InputElement.PointerMovedEvent, HandlePointerMoved);
         _owner.AddHandler(InputElement.PointerReleasedEvent, HandlePointerReleased);
         _owner.DetachedFromVisualTree += HandleOwnerDetachedFromVisualTree;
-    }
-
-    /// <summary>
-    /// Cancels the pending transaction, if any, and stops observing the owner.
-    /// </summary>
-    public void Detach()
-    {
-        Cancel();
-        _owner.RemoveHandler(InputElement.PointerPressedEvent, HandlePointerPressed);
-        _owner.RemoveHandler(InputElement.PointerMovedEvent, HandlePointerMoved);
-        _owner.RemoveHandler(InputElement.PointerReleasedEvent, HandlePointerReleased);
-        _owner.DetachedFromVisualTree -= HandleOwnerDetachedFromVisualTree;
     }
 
     /// <summary>
@@ -161,10 +153,6 @@ internal sealed class NavPointerActivation
         header.PointerCaptureLost += HandleCaptureLost;
         SetPointerHoldTarget(target);
         pointer.Capture(header);
-        if (target is InputElement element)
-        {
-            element.Focus();
-        }
     }
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs e)

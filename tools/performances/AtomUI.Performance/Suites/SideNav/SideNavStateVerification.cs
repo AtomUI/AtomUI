@@ -39,6 +39,7 @@ internal static partial class Program
         VerifyDetachedNavigationsAreCollected(failures);
         VerifyHeaderTemplateFollowsReattach(failures);
         VerifyCollapsedTooltipFollowsToolTipProperties(failures);
+        VerifyCollapsedTitleFollowsHeader(failures);
 
         if (failures.Count == 0)
         {
@@ -664,6 +665,34 @@ internal static partial class Program
                 $"{actualBetweenShowDelay}.",
                 failures);
         }
+    }
+
+    // A rail item without an icon shows the first text element of its title, so a character outside the Basic
+    // Multilingual Plane is not split, and it follows a later change of the node header.
+    private static void VerifyCollapsedTitleFollowsHeader(ICollection<string> failures)
+    {
+        var nav = CreateSideNavWithParent(isCollapsed: true);
+        nav.IsMotionEnabled = false;
+        using var realized = RealizeControl(HostSideNav(nav));
+        var node      = nav.Items[3] as NavNode;
+        var header    = (nav.ContainerFromIndex(3) as SideNavItem)?.HeaderPart;
+        var presenter = header == null ? null : FindVisualByName<Avalonia.Controls.Presenters.ContentPresenter>(header, "CollapsedTitlePresenter");
+        if (node is null || presenter is null)
+        {
+            failures.Add("The collapsed title check should realize the title presenter of a rail item without icon.");
+            return;
+        }
+
+        Expect(presenter.IsVisible && Equals(presenter.Content, "N"),
+            $"A rail item without icon should show the first character of its title. Actual: '{presenter.Content}'.",
+            failures);
+
+        const string emoji = "\U0001F600";
+        node.Header = emoji + " Smile";
+        RefreshLayout(realized.Window);
+        Expect(Equals(presenter.Content, emoji),
+            $"The collapsed title should follow a header change and keep a surrogate pair whole. Actual: '{presenter.Content}'.",
+            failures);
     }
 
     private static bool HasNavFlyoutPresenter(TopLevel root)

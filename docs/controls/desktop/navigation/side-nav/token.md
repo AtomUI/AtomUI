@@ -104,7 +104,7 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 ## 4. 控件家族影响
 
 - `TopNav` 使用独立的 `TopNavToken`（[TopNav Token 设计](../top-nav/token.md)），两者不共享 Token 类；同名 Token 的值由各自 TokenRule 决定。
-- 折叠弹层与 `TopNav` 弹层共用 `NavFlyoutPresenterToken`（第 7 节）。
+- 折叠弹层与 `TopNav` 弹层共用 `NavFlyoutPresenterToken`（第 7 节）。弹层项的文字、背景与几何只由它决定：覆盖 `SideNavToken` 的项颜色（如 `ItemSelectedBg`）不改变折叠弹层，需要同时覆盖 `NavFlyoutPresenterToken` 的同名 Token。
 - Gallery 外壳读取 `InlineCollapsedWidth` 作为侧栏折叠宽度。
 
 ## 5. 兼容性要求

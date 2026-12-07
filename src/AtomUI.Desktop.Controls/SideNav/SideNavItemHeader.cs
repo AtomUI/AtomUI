@@ -1,3 +1,4 @@
+using System.Globalization;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -67,6 +68,9 @@ internal sealed class SideNavItemHeader : TemplatedControl
 
     public static readonly StyledProperty<bool> IsNavCollapsedProperty =
         SideNavItem.IsNavCollapsedProperty.AddOwner<SideNavItemHeader>();
+
+    public static readonly StyledProperty<object?> NodeHeaderProperty =
+        SideNavItem.NodeHeaderProperty.AddOwner<SideNavItemHeader>();
 
     public static readonly DirectProperty<SideNavItemHeader, Thickness> ContentIndentProperty =
         AvaloniaProperty.RegisterDirect<SideNavItemHeader, Thickness>(nameof(ContentIndent), o => o.ContentIndent);
@@ -180,6 +184,16 @@ internal sealed class SideNavItemHeader : TemplatedControl
         set => SetValue(IsNavCollapsedProperty, value);
     }
 
+    /// <summary>
+    /// The <c>Header</c> of the node of a top-level item, which the collapsed header abbreviates when the item has no
+    /// icon. The item relays it from the node, so a later change of the header is followed.
+    /// </summary>
+    public object? NodeHeader
+    {
+        get => GetValue(NodeHeaderProperty);
+        set => SetValue(NodeHeaderProperty, value);
+    }
+
     private Thickness _contentIndent;
 
     /// <summary>
@@ -194,13 +208,14 @@ internal sealed class SideNavItemHeader : TemplatedControl
     #endregion
 
     /// <summary>
-    /// Converts the header of an item, which is its node, to the first character of the node title. The collapsed
-    /// header shows it in place of a missing icon.
+    /// Converts the header of a node to the first text element of its text, so that a character outside the Basic
+    /// Multilingual Plane or a combined character is not split. The collapsed header shows it in place of a missing
+    /// icon.
     /// </summary>
     public static readonly IValueConverter CollapsedTitleConverter = new FuncValueConverter<object?, string?>(value =>
     {
-        var text = (value is INavNode node ? node.Header : value)?.ToString()?.Trim();
-        return string.IsNullOrEmpty(text) ? null : text[..1];
+        var text = value?.ToString()?.Trim();
+        return string.IsNullOrEmpty(text) ? null : text[..StringInfo.GetNextTextElementLength(text)];
     });
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

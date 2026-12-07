@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
 /// group and a divider a menu separator. The navigation control creates and configures the presenter; it is not
 /// meant to be created in application code.
 /// </summary>
-public class NavFlyoutPresenter : MenuFlyoutPresenter
+public sealed class NavFlyoutPresenter : MenuFlyoutPresenter
 {
     internal static readonly StyledProperty<bool> IsDarkStyleProperty =
         AvaloniaProperty.Register<NavFlyoutPresenter, bool>(nameof(IsDarkStyle), inherits: true);

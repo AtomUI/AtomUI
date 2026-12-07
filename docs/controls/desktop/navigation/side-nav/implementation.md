@@ -161,7 +161,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 | --- | --- | --- |
 | `NavItemFlyout` | internal | 一个导航项的弹层：首次打开时创建 `NavFlyout` 并交给项模板中的 `FlyoutHost`；把叶子选择交给控件的激活序列后关闭弹层；中继 `IsDarkStyle`；键盘打开的弹层关闭后把焦点还给导航；在项离开视觉树、容器清理或节点失去子条目时释放。静态成员统一释放、关闭和钉住一个控件的全部项弹层。 |
 | `NavFlyout` | internal | `MenuFlyout` 子类：以 `OwnerNode.Entries` 为数据源，从控件的 `NavSelectionState` 读取选中标记，叶子被调用时派发 `ItemInvoked`。它从不写选择、从不执行节点命令。为创建 `NavFlyoutPresenter` 重写 `CreatePresenter`，并重复 `MenuFlyout.CreatePresenter` 的属性中继绑定（`Menu/`、`Flyouts/` 目录不为导航修改）。 |
-| `NavFlyoutPresenter` | public | 弹层内容的 presenter 与 `NavFlyoutPresenterToken` 的 owner。生成器要求 Token 配对一个 public 控件，因此它是 public，但构造函数是 internal，应用不创建它。它把节点映射为 `NavFlyoutItem`、分组映射为 `NavFlyoutItemGroup`、分隔线映射为 `NavFlyoutSeparator`，并把容器层级设为子菜单，使导航的一级 Semantic Part 不进入弹层。 |
+| `NavFlyoutPresenter` | public sealed | 弹层内容的 presenter 与 `NavFlyoutPresenterToken` 的 owner。生成器要求 Token 配对一个 public 控件，因此它是 public，但类型是 sealed、构造函数是 internal，应用不创建也不派生它。它把节点映射为 `NavFlyoutItem`、分组映射为 `NavFlyoutItemGroup`、分隔线映射为 `NavFlyoutSeparator`，并把容器层级设为子菜单，使导航的一级 Semantic Part 不进入弹层。 |
 | `NavFlyoutItem` | internal | 节点菜单项：在视觉树中时读取节点的标题、模板、图标、可用状态和危险标记；节点子条目成为其子菜单；`:nav-selected` 标记选中节点，`:selected-path` 标记祖先。`:selected` 保留 Avalonia 的含义（指针或键盘高亮）。命令 `CanExecute=false` 时禁用。 |
 | `NavFlyoutItemHeader` | internal | 弹层项的标题，带 `.semantic-scope-header`，使 `subMenu.itemIcon` / `subMenu.itemContent` 的同一 route 同时命中原地嵌套项与弹层项。 |
 

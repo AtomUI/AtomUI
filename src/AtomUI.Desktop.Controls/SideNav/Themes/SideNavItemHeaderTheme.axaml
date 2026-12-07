@@ -47,7 +47,7 @@
                                           VerticalAlignment="Center"
                                           IsHitTestVisible="False"
                                           IsVisible="False"
-                                          Content="{TemplateBinding Header, Converter={x:Static atom:SideNavItemHeader.CollapsedTitleConverter}}" />
+                                          Content="{TemplateBinding NodeHeader, Converter={x:Static atom:SideNavItemHeader.CollapsedTitleConverter}}" />
                         <Border Name="MenuIndicatorIconFrame"
                                 Grid.Column="2"
                                 RenderTransform="{TemplateBinding IndicatorRenderTransform}">

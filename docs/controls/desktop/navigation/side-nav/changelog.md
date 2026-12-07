@@ -40,6 +40,7 @@
 - Behavior
   - 选择不再展开祖先：赋值 `SelectedItem` 或应用 `DefaultSelectedPath` 只标记选中节点与祖先路径，不展开任何节点。`NavMenu` 在这两种情况下会打开选中节点的每个祖先。需要显示选中节点时，同时使用 `DefaultExpandedPaths` 或 `SetNodeExpanded`。
   - `NodeSelected` 由用户激活叶子、赋值 `SelectedItem` 和应用 `DefaultSelectedPath` 派发；`ItemClick` 只由用户激活派发，带子条目的节点被指针激活时也派发。
+  - `DefaultSelectedPath` 与 `NavMenu` 相同，在每次加载且没有选择时应用；`DefaultExpandedPaths` 只在首次加载时应用一次。因此清空选择后重新加载，默认选择会恢复并再次派发 `NodeSelected`。
   - 折叠是样式变化：不重建容器、不缓存或回放展开路径；折叠期间被隐藏的子项让出节点图标，供弹层显示。
   - 控件不再设置或强制自身 `Width` / `MinWidth`，也不播放宽度动画；宿主（如 `Border`）拥有宽度与宽度过渡。
   - 折叠时顶层项的子条目由 `FlyoutHost` 打开的级联导航弹层（`NavFlyout`，`MenuFlyout` 子类）呈现，悬停打开与关闭延时 400 ms；控件不创建 `Popup`、不订阅全局输入、不实现悬停计时器。
@@ -50,7 +51,7 @@
   - Semantic Part：`SideNav` 声明 `item`、`itemIcon`、`itemContent`、`itemTitle`、`list`、`subMenu.*` 与 `popup.root`，`Since` 为 `6.3.4`。`subMenu.*` 同时覆盖原地嵌套项与折叠弹层中的项。`ContractType` 相对 `NavMenu`（`Since` 为 `6.2.0`）的变化：`item` 由 `HeaderedSelectingItemsControl` 变为 `HeaderedItemsControl`，`subMenu.item` 变为 `ItemsControl`，`popup.root` 由 `Border` 变为 `Control`。
 - Token
   - `NavMenuToken` 拆为 `SideNavToken`、`TopNavToken` 与 `NavFlyoutPresenterToken`；三套设计语言的 `NavMenuTokenRule` 对应拆分。
-  - 弹层 Token（`MenuPopupBg`、`DarkMenuPopupBg`、`MenuPopupShadows`、`MenuPopupContentPadding`、`MenuPopupMinWidth`、`MenuPopupMaxWidth`、`MenuPopupMaxHeight`、`TopLevelItemPopupMarginToAnchor`、`SubMenuItemBorderRadius`）移到 `NavFlyoutPresenterToken`，后者的 owner 是新的 public 类型 `NavFlyoutPresenter`。
+  - 弹层 Token（`MenuPopupBg`、`DarkMenuPopupBg`、`MenuPopupShadows`、`MenuPopupContentPadding`、`MenuPopupMinWidth`、`MenuPopupMaxWidth`、`MenuPopupMaxHeight`、`TopLevelItemPopupMarginToAnchor`、`SubMenuItemBorderRadius`）移到 `NavFlyoutPresenterToken`，后者的 owner 是新的 public sealed 类型 `NavFlyoutPresenter`。
   - 横向导航 Token（`MenuHorizontalHeight`、`Horizontal*`、`ActiveBar*`、`IconMargin`）移到 `TopNavToken`。
   - 删除保留 Token `CollapsedWidth` 与 `MenuSubMenuBg`（没有读取者）。
   - `InlineCollapsedWidth` 保留在 `SideNavToken`，标记为 `[ReservedToken]`：没有 SideNav 主题读取它，宿主用它作为折叠宽度。

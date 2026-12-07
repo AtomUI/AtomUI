@@ -38,11 +38,6 @@ internal sealed class SideNavActivation
     public void Commit(INavNode node) => NavNodeActivation.Commit(_nav, node, PerformParentAction);
 
     /// <summary>
-    /// Ends the pending transaction, if any, without committing it.
-    /// </summary>
-    public void Cancel() => _pointerActivation.Cancel();
-
-    /// <summary>
     /// Drops every reference to <paramref name="item" />, cancelling its pending transaction. The owner calls it
     /// before the container is cleared for recycling.
     /// </summary>

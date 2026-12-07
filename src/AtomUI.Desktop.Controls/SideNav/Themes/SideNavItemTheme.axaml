@@ -74,6 +74,7 @@
                                                     IsPointerHold="{TemplateBinding IsPointerHold}"
                                                     IsKeyboardActive="{TemplateBinding IsKeyboardActive}"
                                                     IsNavCollapsed="{TemplateBinding IsNavCollapsed}"
+                                                    NodeHeader="{TemplateBinding NodeHeader}"
                                                     IsEnabled="{TemplateBinding IsEnabled}"
                                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                     Focusable="{TemplateBinding Focusable}"

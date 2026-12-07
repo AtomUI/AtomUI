@@ -30,6 +30,7 @@
     | `INavMenu`、`INavMenuItem`、`INavMenuElement`、`HorizontalNavMenuItemHeader`、`BaseNavMenuItemHeader` | 删除；项是 internal 类型 |
     | `NavMenuPseudoClass`、`NavMenuItemPseudoClass` | `TopNavPseudoClass`：`:dark`、`:light`、`:selected`、`:selected-path`、`:keyboard-active`、`:open`；`:horizontal-mode`、`:toplevel` 等删除 |
     | 条目类型 `INavMenuEntry`、`INavMenuNode`、`NavMenuNode`、`NavMenuGroup`、`NavMenuDivider` | `INavEntry`、`INavNode`、`NavNode`、`NavGroup`、`NavDivider`（只改名） |
+    | `NavNodeKey` | 保留 |
     | Semantic Style `NavMenu*Style` | `TopNav*Style`（如 `TopNavItemStyle`、`TopNavSubMenuItemStyle`、`TopNavPopupRootStyle`） |
 - Behavior
   - 选择不再打开祖先：赋值 `SelectedItem` 或应用 `DefaultSelectedPath` 只标记选中节点所在的顶层项，不打开弹层。`NavMenu` 在这两种情况下会打开选中节点的每个祖先子菜单。

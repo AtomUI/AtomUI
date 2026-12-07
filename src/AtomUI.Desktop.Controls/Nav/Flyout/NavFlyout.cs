@@ -70,6 +70,10 @@ internal sealed class NavFlyout : MenuFlyout
     /// Raised when a leaf item of the flyout is invoked, with the node of the item. A node with child entries opens
     /// its submenu and does not raise it.
     /// </summary>
+    /// <remarks>
+    /// The flyout may still be open when the event is raised: the menu family does not close it for an item inside a
+    /// group. The owner closes the flyout after it has handled the event.
+    /// </remarks>
     public event EventHandler<NavFlyoutItemInvokedEventArgs>? ItemInvoked;
 
     internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>

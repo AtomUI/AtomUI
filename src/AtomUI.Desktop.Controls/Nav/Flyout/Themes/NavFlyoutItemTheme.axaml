@@ -100,8 +100,8 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- Light style. :nav-selected is the navigation selection; :selected is the menu highlight of the pointer or the
-             keyboard, shown with the keyboard-active fill and overridden by the hover fill under the pointer. -->
+        <!-- Light style. :nav-selected is the navigation selection. The hover fill keys on :pointerover only, as the
+             plain MenuItem theme does; Avalonia's menu highlight (:selected) has no look of its own. -->
         <Style Selector="^:not(:nav-selected):not(:selected-path):pointerover">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverColor}" />
         </Style>
@@ -110,9 +110,6 @@
         </Style>
         <Style Selector="^:selected-path">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedPathColor}" />
-        </Style>
-        <Style Selector="^:selected:not(:nav-selected)">
-            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemActiveBg}" />
         </Style>
         <Style Selector="^:pointerover">
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverBg}" />
@@ -151,9 +148,6 @@
             </Style>
             <Style Selector="^:selected-path">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedPathColor}" />
-            </Style>
-            <Style Selector="^:selected:not(:nav-selected)">
-                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />
             </Style>
             <Style Selector="^:pointerover">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />

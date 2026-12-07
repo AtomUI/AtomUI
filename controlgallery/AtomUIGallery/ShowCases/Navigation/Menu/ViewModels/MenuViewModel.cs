@@ -128,25 +128,25 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         set => this.RaiseAndSetIfChanged(ref _inlineCollapsedSelectedPath, value);
     }
 
-    private INavMenuNode? _defaultSelectedNode;
+    private INavNode? _defaultSelectedNode;
 
-    public INavMenuNode? DefaultSelectedNode
+    public INavNode? DefaultSelectedNode
     {
         get => _defaultSelectedNode;
         set => this.RaiseAndSetIfChanged(ref _defaultSelectedNode, value);
     }
 
-    private List<INavMenuNode>? _inlineNavMenuNodes;
+    private List<INavNode>? _inlineNavMenuNodes;
 
-    public List<INavMenuNode>? InlineNavMenuNodes
+    public List<INavNode>? InlineNavMenuNodes
     {
         get => _inlineNavMenuNodes;
         set => this.RaiseAndSetIfChanged(ref _inlineNavMenuNodes, value);
     }
 
-    private List<INavMenuNode>? _itemsSourceDemoNavMenuNodes;
+    private List<INavNode>? _itemsSourceDemoNavMenuNodes;
 
-    public List<INavMenuNode>? ItemsSourceDemoNavMenuNodes
+    public List<INavNode>? ItemsSourceDemoNavMenuNodes
     {
         get => _itemsSourceDemoNavMenuNodes;
         set => this.RaiseAndSetIfChanged(ref _itemsSourceDemoNavMenuNodes, value);

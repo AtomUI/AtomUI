@@ -12,13 +12,13 @@ namespace AtomUI.Desktop.Controls;
 /// can be owned by only one parent at a time.
 /// </summary>
 [GenerateScopedResourceHost]
-public partial class NavMenuGroup : AvaloniaObject, INavMenuEntry
+public partial class NavGroup : AvaloniaObject, INavEntry
 {
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuGroup, object?> HeaderProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuGroup, object?>(
+    public static readonly DirectProperty<NavGroup, object?> HeaderProperty =
+        AvaloniaProperty.RegisterDirect<NavGroup, object?>(
             nameof(Header),
             group => group.Header,
             (group, value) => group.Header = value);
@@ -26,18 +26,18 @@ public partial class NavMenuGroup : AvaloniaObject, INavMenuEntry
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuGroup, IDataTemplate?> HeaderTemplateProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuGroup, IDataTemplate?>(
+    public static readonly DirectProperty<NavGroup, IDataTemplate?> HeaderTemplateProperty =
+        AvaloniaProperty.RegisterDirect<NavGroup, IDataTemplate?>(
             nameof(HeaderTemplate),
             group => group.HeaderTemplate,
             (group, value) => group.HeaderTemplate = value);
 
     private object? _header;
     private IDataTemplate? _headerTemplate;
-    private readonly NavMenuEntryCollection _entries;
+    private readonly NavEntryCollection _entries;
     private WeakReference<object>? _structuralOwnerReference;
 
-    internal INavMenuNode? SemanticParentNode { get; private set; }
+    internal INavNode? SemanticParentNode { get; private set; }
 
     /// <summary>
     /// Gets or sets the content shown as the group title, or <see langword="null" /> to leave the title row empty.
@@ -66,22 +66,22 @@ public partial class NavMenuGroup : AvaloniaObject, INavMenuEntry
     /// it a second time throws an <see cref="InvalidOperationException" />.
     /// </summary>
     [Content]
-    public IList<INavMenuEntry> Entries
+    public IList<INavEntry> Entries
     {
         get => _entries;
         init => _entries.AddRange(value);
     }
 
-    public NavMenuGroup()
+    public NavGroup()
     {
-        _entries = new NavMenuEntryCollection(
+        _entries = new NavEntryCollection(
             this,
             ValidateEntry,
             AttachEntry,
             DetachEntry);
     }
 
-    internal void UpdateSemanticParentNode(INavMenuNode? parentNode)
+    internal void UpdateSemanticParentNode(INavNode? parentNode)
     {
         SemanticParentNode = parentNode;
         List<Exception>? callbackExceptions = null;
@@ -136,7 +136,7 @@ public partial class NavMenuGroup : AvaloniaObject, INavMenuEntry
             return;
         }
 
-        throw NavMenuEntryOwnership.CreateAlreadyAttachedException(this, owner, currentOwner!);
+        throw NavEntryOwnership.CreateAlreadyAttachedException(this, owner, currentOwner!);
     }
 
     internal void AttachStructuralOwner(object owner)
@@ -152,34 +152,34 @@ public partial class NavMenuGroup : AvaloniaObject, INavMenuEntry
         }
     }
 
-    private void ValidateEntry(INavMenuEntry entry)
+    private void ValidateEntry(INavEntry entry)
     {
-        NavMenuEntryGraph.ValidateInsertion(this, entry);
+        NavEntryGraph.ValidateInsertion(this, entry);
     }
 
-    private void AttachEntry(INavMenuEntry entry)
+    private void AttachEntry(INavEntry entry)
     {
         switch (entry)
         {
-            case INavMenuNode node:
+            case INavNode node:
                 node.UpdateParentNode(SemanticParentNode);
                 break;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 group.UpdateSemanticParentNode(SemanticParentNode);
                 break;
         }
     }
 
-    private void DetachEntry(INavMenuEntry entry)
+    private void DetachEntry(INavEntry entry)
     {
         switch (entry)
         {
-            case INavMenuNode node when ReferenceEquals(node.ParentNode, SemanticParentNode):
+            case INavNode node when ReferenceEquals(node.ParentNode, SemanticParentNode):
                 node.UpdateParentNode(null);
                 break;
 
-            case NavMenuGroup group when ReferenceEquals(group.SemanticParentNode, SemanticParentNode):
+            case NavGroup group when ReferenceEquals(group.SemanticParentNode, SemanticParentNode):
                 group.UpdateSemanticParentNode(null);
                 break;
         }

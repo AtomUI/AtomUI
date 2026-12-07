@@ -15,33 +15,33 @@ internal static class NavMenuItemContainerBinder
         object? item,
         CompositeDisposable disposables)
     {
-        if (item is not INavMenuNode menuNode)
+        if (item is not INavNode menuNode)
         {
             return;
         }
 
-        if (menuNode is NavMenuNode navMenuNode)
+        if (menuNode is NavNode navMenuNode)
         {
-            BindProperty(navMenuNode, NavMenuNode.CommandProperty, NavMenuItem.CommandProperty);
-            BindProperty(navMenuNode, NavMenuNode.CommandParameterProperty, NavMenuItem.CommandParameterProperty);
-            BindProperty(navMenuNode, NavMenuNode.HeaderProperty, NavMenuItem.NodeHeaderProperty);
-            BindProperty(navMenuNode, NavMenuNode.TooltipProperty, NavMenuItem.TooltipProperty);
-            BindProperty(navMenuNode, NavMenuNode.IsTooltipEnabledProperty, NavMenuItem.IsTooltipEnabledProperty);
-            BindProperty(navMenuNode, NavMenuNode.IsDangerProperty, NavMenuItem.IsDangerProperty);
+            BindProperty(navMenuNode, NavNode.CommandProperty, NavMenuItem.CommandProperty);
+            BindProperty(navMenuNode, NavNode.CommandParameterProperty, NavMenuItem.CommandParameterProperty);
+            BindProperty(navMenuNode, NavNode.HeaderProperty, NavMenuItem.NodeHeaderProperty);
+            BindProperty(navMenuNode, NavNode.TooltipProperty, NavMenuItem.TooltipProperty);
+            BindProperty(navMenuNode, NavNode.IsTooltipEnabledProperty, NavMenuItem.IsTooltipEnabledProperty);
+            BindProperty(navMenuNode, NavNode.IsDangerProperty, NavMenuItem.IsDangerProperty);
         }
         else
         {
-            BindValue(nameof(INavMenuNode.Command), node => node.Command, NavMenuItem.CommandProperty);
-            BindValue(nameof(INavMenuNode.CommandParameter), node => node.CommandParameter, NavMenuItem.CommandParameterProperty);
-            BindValue(nameof(INavMenuNode.Header), node => node.Header, NavMenuItem.NodeHeaderProperty);
-            BindValue(nameof(INavMenuNode.Tooltip), node => node.Tooltip, NavMenuItem.TooltipProperty);
-            BindValue(nameof(INavMenuNode.IsTooltipEnabled), node => node.IsTooltipEnabled, NavMenuItem.IsTooltipEnabledProperty);
-            BindValue(nameof(INavMenuNode.IsDanger), node => node.IsDanger, NavMenuItem.IsDangerProperty);
+            BindValue(nameof(INavNode.Command), node => node.Command, NavMenuItem.CommandProperty);
+            BindValue(nameof(INavNode.CommandParameter), node => node.CommandParameter, NavMenuItem.CommandParameterProperty);
+            BindValue(nameof(INavNode.Header), node => node.Header, NavMenuItem.NodeHeaderProperty);
+            BindValue(nameof(INavNode.Tooltip), node => node.Tooltip, NavMenuItem.TooltipProperty);
+            BindValue(nameof(INavNode.IsTooltipEnabled), node => node.IsTooltipEnabled, NavMenuItem.IsTooltipEnabledProperty);
+            BindValue(nameof(INavNode.IsDanger), node => node.IsDanger, NavMenuItem.IsDangerProperty);
         }
 
-        BindValue(nameof(INavMenuNode.Icon), node => node.Icon, NavMenuItem.IconProperty);
-        BindValue(nameof(INavMenuNode.IsEnabled), node => node.IsEnabled, NavMenuItem.IsEnabledProperty);
-        BindValue(nameof(INavMenuNode.ItemKey), node => node.ItemKey, NavMenuItem.ItemKeyProperty);
+        BindValue(nameof(INavNode.Icon), node => node.Icon, NavMenuItem.IconProperty);
+        BindValue(nameof(INavNode.IsEnabled), node => node.IsEnabled, NavMenuItem.IsEnabledProperty);
+        BindValue(nameof(INavNode.ItemKey), node => node.ItemKey, NavMenuItem.ItemKeyProperty);
 
         // Initial publication (including CanExecute) can synchronously recycle the container.
         // Never start another binding after that scope has been released.
@@ -53,7 +53,7 @@ internal static class NavMenuItemContainerBinder
             }
         }
 
-        void BindValue<T>(string propertyName, Func<INavMenuNode, T> getter, AvaloniaProperty<T> targetProperty)
+        void BindValue<T>(string propertyName, Func<INavNode, T> getter, AvaloniaProperty<T> targetProperty)
         {
             if (!disposables.IsDisposed)
             {
@@ -64,7 +64,7 @@ internal static class NavMenuItemContainerBinder
 
     public static void BindNodeHeaderTemplate(
         NavMenuItem menuItem,
-        INavMenuNode menuNode,
+        INavNode menuNode,
         ItemsControl owner,
         CompositeDisposable disposables)
     {
@@ -74,9 +74,9 @@ internal static class NavMenuItemContainerBinder
         }
 
         IObservable<IDataTemplate?> templates;
-        if (menuNode is NavMenuNode node)
+        if (menuNode is NavNode node)
         {
-            templates = node.GetObservable(NavMenuNode.HeaderTemplateProperty);
+            templates = node.GetObservable(NavNode.HeaderTemplateProperty);
         }
         else if (menuNode is INotifyPropertyChanged observableNode)
         {
@@ -84,7 +84,7 @@ internal static class NavMenuItemContainerBinder
                                       handler => observableNode.PropertyChanged += handler,
                                       handler => observableNode.PropertyChanged -= handler)
                                   .Where(change => string.IsNullOrEmpty(change.EventArgs.PropertyName) ||
-                                                   change.EventArgs.PropertyName == nameof(INavMenuNode.HeaderTemplate))
+                                                   change.EventArgs.PropertyName == nameof(INavNode.HeaderTemplate))
                                   .Select(_ => menuNode.HeaderTemplate)
                                   .StartWith(menuNode.HeaderTemplate);
         }

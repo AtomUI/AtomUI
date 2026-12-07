@@ -91,7 +91,7 @@ internal static partial class Program
         var selectedNodes  = CreateNavMenuNodes();
         selectedInline.ItemsSource          = selectedNodes;
         selectedInline.DefaultSelectedPath  = new TreeNodePath(["3", "SubGroup1", "Option1"]);
-        selectedInline.SelectedItem         = ((NavMenuNode)selectedNodes[2].Children[0]).Children[0];
+        selectedInline.SelectedItem         = ((NavNode)selectedNodes[2].Children[0]).Children[0];
         root.Children.Add(selectedInline);
 
         return root;
@@ -106,7 +106,7 @@ internal static partial class Program
         };
     }
 
-    private static List<NavMenuNode> CreateNavMenuNodes()
+    private static List<NavNode> CreateNavMenuNodes()
     {
         return
         [
@@ -117,7 +117,7 @@ internal static partial class Program
         ];
     }
 
-    private static NavMenuNode CreateNavSubmenuNode(string header, EntityKey itemKey, PathIcon? icon)
+    private static NavNode CreateNavSubmenuNode(string header, EntityKey itemKey, PathIcon? icon)
     {
         var node = CreateNavNode(header, itemKey, icon);
         var item1 = CreateNavNode("Item 1", "SubGroup1");
@@ -133,12 +133,12 @@ internal static partial class Program
         return node;
     }
 
-    private static NavMenuNode CreateNavNode(string header,
+    private static NavNode CreateNavNode(string header,
                                              EntityKey itemKey,
                                              PathIcon? icon = null,
                                              bool isEnabled = true)
     {
-        return new NavMenuNode
+        return new NavNode
         {
             Header    = header,
             ItemKey   = itemKey,

@@ -2,13 +2,13 @@ using System.Collections;
 
 namespace AtomUI.Desktop.Controls;
 
-internal static class NavMenuEntryGraph
+internal static class NavEntryGraph
 {
-    public static void ValidateInsertion(INavMenuEntry owner, INavMenuEntry candidate)
+    public static void ValidateInsertion(INavEntry owner, INavEntry candidate)
     {
-        var visited = new HashSet<INavMenuEntry>(ReferenceEqualityComparer.Instance);
-        var active  = new HashSet<INavMenuEntry>(ReferenceEqualityComparer.Instance);
-        var pending = new Stack<(INavMenuEntry Entry, bool Exit)>();
+        var visited = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
+        var active  = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<(INavEntry Entry, bool Exit)>();
         pending.Push((candidate, false));
 
         while (pending.Count > 0)
@@ -41,16 +41,16 @@ internal static class NavMenuEntryGraph
         }
     }
 
-    public static bool ContainsDirectNode(IEnumerable entries, INavMenuNode target)
+    public static bool ContainsDirectNode(IEnumerable entries, INavNode target)
     {
         foreach (var entry in entries)
         {
             switch (entry)
             {
-                case INavMenuNode node when ReferenceEquals(node, target):
+                case INavNode node when ReferenceEquals(node, target):
                     return true;
 
-                case NavMenuGroup group when ContainsDirectNode(group.Entries, target):
+                case NavGroup group when ContainsDirectNode(group.Entries, target):
                     return true;
             }
         }
@@ -58,12 +58,12 @@ internal static class NavMenuEntryGraph
         return false;
     }
 
-    private static IEnumerable<INavMenuEntry> EnumerateOwnedEntries(INavMenuEntry entry)
+    private static IEnumerable<INavEntry> EnumerateOwnedEntries(INavEntry entry)
     {
         return entry switch
         {
-            INavMenuNode node => node.Entries,
-            NavMenuGroup group => group.Entries,
+            INavNode node => node.Entries,
+            NavGroup group => group.Entries,
             _ => []
         };
     }

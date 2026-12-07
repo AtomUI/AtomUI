@@ -2,7 +2,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal sealed class NavMenuSelectionCoordinator
 {
-    private INavMenuNode? _appliedSelectedNode;
+    private INavNode? _appliedSelectedNode;
     private NavMenuItem? _appliedSelectedItem;
     // This owns only the selected-path projection on generated containers. ParentNode can
     // already be cleared when an entry is removed; Forget releases recycled containers.
@@ -161,7 +161,7 @@ internal sealed class NavMenuSelectionCoordinator
         }
     }
 
-    private NavMenuItem? ResolveLatestSelectedItem(NavMenu menu, INavMenuNode? selectedNode)
+    private NavMenuItem? ResolveLatestSelectedItem(NavMenu menu, INavNode? selectedNode)
     {
         if (_appliedSelectedItem is not null)
         {
@@ -173,20 +173,20 @@ internal sealed class NavMenuSelectionCoordinator
             : null;
     }
 
-    private static bool BelongsToMenu(NavMenu menu, INavMenuNode node)
+    private static bool BelongsToMenu(NavMenu menu, INavNode node)
     {
         var rootNode = node;
-        while (rootNode.ParentNode is INavMenuNode parentNode)
+        while (rootNode.ParentNode is INavNode parentNode)
         {
             rootNode = parentNode;
         }
 
-        return NavMenuEntryGraph.ContainsDirectNode(menu.Items, rootNode);
+        return NavEntryGraph.ContainsDirectNode(menu.Items, rootNode);
     }
 
-    private static bool IsAncestorOf(INavMenuNode candidate, INavMenuNode? selectedNode)
+    private static bool IsAncestorOf(INavNode candidate, INavNode? selectedNode)
     {
-        var current = selectedNode?.ParentNode as INavMenuNode;
+        var current = selectedNode?.ParentNode as INavNode;
         while (current is not null)
         {
             if (ReferenceEquals(current, candidate))
@@ -194,7 +194,7 @@ internal sealed class NavMenuSelectionCoordinator
                 return true;
             }
 
-            current = current.ParentNode as INavMenuNode;
+            current = current.ParentNode as INavNode;
         }
 
         return false;

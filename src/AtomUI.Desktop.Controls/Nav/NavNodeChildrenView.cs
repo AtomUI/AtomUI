@@ -4,16 +4,16 @@ using System.ComponentModel;
 
 namespace AtomUI.Desktop.Controls;
 
-internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
+internal sealed class NavNodeChildrenView : IList<INavNode>,
                                                 IList,
                                                 INotifyCollectionChanged,
                                                 INotifyPropertyChanged
 {
-    private readonly IList<INavMenuEntry> _entries;
+    private readonly IList<INavEntry> _entries;
     private readonly INotifyCollectionChanged _rootNotifier;
     private readonly HashSet<INotifyCollectionChanged> _groupNotifiers = [];
 
-    public NavMenuNodeChildrenView(IList<INavMenuEntry> entries)
+    public NavNodeChildrenView(IList<INavEntry> entries)
     {
         _entries      = entries;
         _rootNotifier = (INotifyCollectionChanged)entries;
@@ -41,7 +41,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
     bool ICollection.IsSynchronized => false;
     object ICollection.SyncRoot => this;
 
-    public INavMenuNode this[int index]
+    public INavNode this[int index]
     {
         get
         {
@@ -70,7 +70,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         set => this[index] = GetNode(value);
     }
 
-    public void Add(INavMenuNode item)
+    public void Add(INavNode item)
     {
         ArgumentNullException.ThrowIfNull(item);
         _entries.Add(item);
@@ -87,17 +87,17 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         _entries.Clear();
     }
 
-    public bool Contains(INavMenuNode item)
+    public bool Contains(INavNode item)
     {
         return IndexOf(item) >= 0;
     }
 
     bool IList.Contains(object? value)
     {
-        return value is INavMenuNode node && Contains(node);
+        return value is INavNode node && Contains(node);
     }
 
-    public void CopyTo(INavMenuNode[] array, int arrayIndex)
+    public void CopyTo(INavNode[] array, int arrayIndex)
     {
         foreach (var node in this)
         {
@@ -113,12 +113,12 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         }
     }
 
-    public IEnumerator<INavMenuNode> GetEnumerator()
+    public IEnumerator<INavNode> GetEnumerator()
     {
         return EnumerateNodes(_entries).GetEnumerator();
     }
 
-    public int IndexOf(INavMenuNode item)
+    public int IndexOf(INavNode item)
     {
         var index = 0;
         foreach (var node in this)
@@ -136,10 +136,10 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
 
     int IList.IndexOf(object? value)
     {
-        return value is INavMenuNode node ? IndexOf(node) : -1;
+        return value is INavNode node ? IndexOf(node) : -1;
     }
 
-    public void Insert(int index, INavMenuNode item)
+    public void Insert(int index, INavNode item)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (index == Count)
@@ -161,7 +161,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         Insert(index, GetNode(value));
     }
 
-    public bool Remove(INavMenuNode item)
+    public bool Remove(INavNode item)
     {
         if (!TryLocateNode(_entries, item, out var owner, out var entryIndex))
         {
@@ -174,7 +174,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
 
     void IList.Remove(object? value)
     {
-        if (value is INavMenuNode node)
+        if (value is INavNode node)
         {
             Remove(node);
         }
@@ -195,10 +195,10 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         return GetEnumerator();
     }
 
-    private static INavMenuNode GetNode(object? value)
+    private static INavNode GetNode(object? value)
     {
-        return value as INavMenuNode ??
-               throw new ArgumentException($"Expected {nameof(INavMenuNode)}.", nameof(value));
+        return value as INavNode ??
+               throw new ArgumentException($"Expected {nameof(INavNode)}.", nameof(value));
     }
 
     private void HandleRootCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -226,7 +226,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
     private bool CanForwardRootChange(NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Reset ||
-            _entries.Any(entry => entry is not INavMenuNode))
+            _entries.Any(entry => entry is not INavNode))
         {
             return false;
         }
@@ -243,7 +243,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
 
         foreach (var item in items)
         {
-            if (item is not INavMenuNode)
+            if (item is not INavNode)
             {
                 return false;
             }
@@ -263,11 +263,11 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         SubscribeGroups(_entries);
     }
 
-    private void SubscribeGroups(IEnumerable<INavMenuEntry> entries)
+    private void SubscribeGroups(IEnumerable<INavEntry> entries)
     {
         foreach (var entry in entries)
         {
-            if (entry is not NavMenuGroup group)
+            if (entry is not NavGroup group)
             {
                 continue;
             }
@@ -294,15 +294,15 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
             new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 
-    private static IEnumerable<INavMenuNode> EnumerateNodes(IEnumerable<INavMenuEntry> entries)
+    private static IEnumerable<INavNode> EnumerateNodes(IEnumerable<INavEntry> entries)
     {
         foreach (var entry in entries)
         {
-            if (entry is INavMenuNode node)
+            if (entry is INavNode node)
             {
                 yield return node;
             }
-            else if (entry is NavMenuGroup group)
+            else if (entry is NavGroup group)
             {
                 foreach (var groupedNode in EnumerateNodes(group.Entries))
                 {
@@ -312,43 +312,43 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         }
     }
 
-    private static void CountNodes(IEnumerable<INavMenuEntry> entries, ref int count)
+    private static void CountNodes(IEnumerable<INavEntry> entries, ref int count)
     {
         foreach (var entry in entries)
         {
-            if (entry is INavMenuNode)
+            if (entry is INavNode)
             {
                 count++;
             }
-            else if (entry is NavMenuGroup group)
+            else if (entry is NavGroup group)
             {
                 CountNodes(group.Entries, ref count);
             }
         }
     }
 
-    private static bool TryLocateNode(IList<INavMenuEntry> entries,
+    private static bool TryLocateNode(IList<INavEntry> entries,
                                       int targetIndex,
-                                      out IList<INavMenuEntry> owner,
+                                      out IList<INavEntry> owner,
                                       out int entryIndex,
-                                      out INavMenuNode node)
+                                      out INavNode node)
     {
         var currentIndex = 0;
         return TryLocateNode(entries, targetIndex, ref currentIndex, out owner, out entryIndex, out node);
     }
 
-    private static bool TryLocateNode(IList<INavMenuEntry> entries,
+    private static bool TryLocateNode(IList<INavEntry> entries,
                                       int targetIndex,
                                       ref int currentIndex,
-                                      out IList<INavMenuEntry> owner,
+                                      out IList<INavEntry> owner,
                                       out int entryIndex,
-                                      out INavMenuNode node)
+                                      out INavNode node)
     {
         for (var i = 0; i < entries.Count; i++)
         {
             switch (entries[i])
             {
-                case INavMenuNode currentNode:
+                case INavNode currentNode:
                     if (currentIndex == targetIndex)
                     {
                         owner      = entries;
@@ -360,7 +360,7 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
                     currentIndex++;
                     break;
 
-                case NavMenuGroup group:
+                case NavGroup group:
                     if (TryLocateNode(group.Entries,
                             targetIndex,
                             ref currentIndex,
@@ -380,21 +380,21 @@ internal sealed class NavMenuNodeChildrenView : IList<INavMenuNode>,
         return false;
     }
 
-    private static bool TryLocateNode(IList<INavMenuEntry> entries,
-                                      INavMenuNode target,
-                                      out IList<INavMenuEntry> owner,
+    private static bool TryLocateNode(IList<INavEntry> entries,
+                                      INavNode target,
+                                      out IList<INavEntry> owner,
                                       out int entryIndex)
     {
         for (var i = 0; i < entries.Count; i++)
         {
             switch (entries[i])
             {
-                case INavMenuNode node when ReferenceEquals(node, target):
+                case INavNode node when ReferenceEquals(node, target):
                     owner      = entries;
                     entryIndex = i;
                     return true;
 
-                case NavMenuGroup group when TryLocateNode(group.Entries, target, out owner, out entryIndex):
+                case NavGroup group when TryLocateNode(group.Entries, target, out owner, out entryIndex):
                     return true;
             }
         }

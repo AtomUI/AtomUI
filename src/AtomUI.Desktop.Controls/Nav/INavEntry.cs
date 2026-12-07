@@ -1,50 +1,50 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// An element of a <see cref="NavMenu" /> entry tree. The entry types are <see cref="INavMenuNode" />,
-/// <see cref="NavMenuGroup" /> and <see cref="NavMenuDivider" />; owners accept no other type.
+/// An element of a <see cref="NavMenu" /> entry tree. The entry types are <see cref="INavNode" />,
+/// <see cref="NavGroup" /> and <see cref="NavDivider" />; owners accept no other type.
 /// </summary>
-public interface INavMenuEntry
+public interface INavEntry
 {
 }
 
 /// <summary>
 /// A divider line placed between the entries of a <see cref="NavMenu" />, of a node or of a
-/// <see cref="NavMenuGroup" />. It carries no state, so the same instance can be placed in several positions.
+/// <see cref="NavGroup" />. It carries no state, so the same instance can be placed in several positions.
 /// </summary>
-public sealed class NavMenuDivider : INavMenuEntry
+public sealed class NavDivider : INavEntry
 {
 }
 
-internal static class NavMenuEntryOwnership
+internal static class NavEntryOwnership
 {
-    public static bool IsTracked(INavMenuEntry entry)
+    public static bool IsTracked(INavEntry entry)
     {
-        return entry is NavMenuNode or NavMenuGroup;
+        return entry is NavNode or NavGroup;
     }
 
-    public static void EnsureCanAttach(INavMenuEntry entry, object owner)
+    public static void EnsureCanAttach(INavEntry entry, object owner)
     {
         switch (entry)
         {
-            case NavMenuNode node:
+            case NavNode node:
                 node.EnsureCanAttachStructuralOwner(owner);
                 break;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 group.EnsureCanAttachStructuralOwner(owner);
                 break;
         }
     }
 
-    public static bool TryGetOwner(INavMenuEntry entry, out object? owner)
+    public static bool TryGetOwner(INavEntry entry, out object? owner)
     {
         switch (entry)
         {
-            case NavMenuNode node:
+            case NavNode node:
                 return node.TryGetStructuralOwner(out owner);
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 return group.TryGetStructuralOwner(out owner);
 
             default:
@@ -53,35 +53,35 @@ internal static class NavMenuEntryOwnership
         }
     }
 
-    public static void Attach(INavMenuEntry entry, object owner)
+    public static void Attach(INavEntry entry, object owner)
     {
         switch (entry)
         {
-            case NavMenuNode node:
+            case NavNode node:
                 node.AttachStructuralOwner(owner);
                 break;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 group.AttachStructuralOwner(owner);
                 break;
         }
     }
 
-    public static void Detach(INavMenuEntry entry, object owner)
+    public static void Detach(INavEntry entry, object owner)
     {
         switch (entry)
         {
-            case NavMenuNode node:
+            case NavNode node:
                 node.DetachStructuralOwner(owner);
                 break;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 group.DetachStructuralOwner(owner);
                 break;
         }
     }
 
-    public static InvalidOperationException CreateDuplicateException(INavMenuEntry entry,
+    public static InvalidOperationException CreateDuplicateException(INavEntry entry,
                                                                      object owner,
                                                                      int firstIndex,
                                                                      int duplicateIndex)
@@ -92,7 +92,7 @@ internal static class NavMenuEntryOwnership
             "in an entry tree.");
     }
 
-    public static InvalidOperationException CreateTreeDuplicateException(INavMenuEntry entry,
+    public static InvalidOperationException CreateTreeDuplicateException(INavEntry entry,
                                                                          object owner,
                                                                          object firstOwner,
                                                                          object duplicateOwner)
@@ -103,7 +103,7 @@ internal static class NavMenuEntryOwnership
             "cannot appear more than once in an entry tree.");
     }
 
-    public static InvalidOperationException CreateAlreadyAttachedException(INavMenuEntry entry,
+    public static InvalidOperationException CreateAlreadyAttachedException(INavEntry entry,
                                                                            object owner,
                                                                            object currentOwner)
     {

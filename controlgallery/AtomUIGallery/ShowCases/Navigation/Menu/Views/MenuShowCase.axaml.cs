@@ -15,7 +15,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
 {
     public const string LanguageId = nameof(MenuShowCase);
 
-    private NavMenuNode? _navMenuDefaultSelectedItem;
+    private NavNode? _navMenuDefaultSelectedItem;
     private readonly List<AvaloniaPopup> _trackedSemanticPreviewPopups = [];
     // Semantic previews that host popup parts (vertical NavMenu and plain Menu): the popup content lives
     // outside the visual root, so its root must be registered explicitly.
@@ -385,60 +385,60 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         viewModel.DefaultSelectedNode         = _navMenuDefaultSelectedItem;
     }
 
-    private static List<INavMenuNode> BuildNavMenuNodes(out NavMenuNode defaultSelected)
+    private static List<INavNode> BuildNavMenuNodes(out NavNode defaultSelected)
     {
-        defaultSelected = new NavMenuNode
+        defaultSelected = new NavNode
         {
             Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderOptionN4, "Option 4"),
             ItemKey = "Option4",
             Icon    = new TwitterOutlined()
         };
-        return new List<INavMenuNode>
+        return new List<INavNode>
         {
-            new NavMenuNode
+            new NavNode
             {
                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderNavigationOne, "Navigation One"),
                 Icon    = new MailOutlined(),
                 ItemKey = "1"
             },
-            new NavMenuNode
+            new NavNode
             {
                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderNavigationTwo, "Navigation Two"),
                 Icon    = new AppstoreOutlined(),
                 ItemKey = "2"
             },
-            new NavMenuNode
+            new NavNode
             {
                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderNavigationThreeSubmenu, "Navigation Three - Submenu"),
                 Icon    = new SettingOutlined(),
                 ItemKey = "3",
                 Children =
                 [
-                    new NavMenuNode
+                    new NavNode
                     {
                         Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderItemN1, "Item 1"),
                         ItemKey = "SubGroup1",
                         Children =
                         [
-                            new NavMenuNode
+                            new NavNode
                             {
                                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderOptionN1, "Option 1"),
                                 ItemKey = "Option1"
                             },
-                            new NavMenuNode
+                            new NavNode
                             {
                                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderOptionN2, "Option 2"),
                                 ItemKey = "Option2"
                             }
                         ]
                     },
-                    new NavMenuNode
+                    new NavNode
                     {
                         Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderItemN2, "Item 2"),
                         ItemKey = "SubGroup2",
                         Children =
                         [
-                            new NavMenuNode
+                            new NavNode
                             {
                                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderOptionN3, "Option 3"),
                                 ItemKey = "Option3"
@@ -448,7 +448,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                     }
                 ]
             },
-            new NavMenuNode
+            new NavNode
             {
                 Header  = Lang(MenuShowCaseLangResourceKind.P2HeaderNavigationFour, "Navigation Four"),
                 ItemKey = "4"

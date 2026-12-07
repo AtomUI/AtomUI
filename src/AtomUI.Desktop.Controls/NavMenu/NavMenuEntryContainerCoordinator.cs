@@ -26,12 +26,12 @@ internal static class NavMenuEntryContainerCoordinator
         int index,
         out object? recycleKey)
     {
-        var entry = NavMenuEntryValidation.Validate(item, owner, index);
+        var entry = NavEntryValidation.Validate(item, owner, index);
         recycleKey = entry switch
         {
-            INavMenuNode => NodeRecycleKey,
-            NavMenuGroup => GroupRecycleKey,
-            NavMenuDivider => DividerRecycleKey,
+            INavNode => NodeRecycleKey,
+            NavGroup => GroupRecycleKey,
+            NavDivider => DividerRecycleKey,
             _ => throw new InvalidOperationException($"Unsupported NavMenu entry type {entry.GetType().Name}.")
         };
         return true;
@@ -41,9 +41,9 @@ internal static class NavMenuEntryContainerCoordinator
     {
         return item switch
         {
-            INavMenuNode when ReferenceEquals(recycleKey, NodeRecycleKey) => new NavMenuItem(),
-            NavMenuGroup when ReferenceEquals(recycleKey, GroupRecycleKey) => new NavMenuGroupItem(),
-            NavMenuDivider when ReferenceEquals(recycleKey, DividerRecycleKey) => new NavMenuDividerItem(),
+            INavNode when ReferenceEquals(recycleKey, NodeRecycleKey) => new NavMenuItem(),
+            NavGroup when ReferenceEquals(recycleKey, GroupRecycleKey) => new NavMenuGroupItem(),
+            NavDivider when ReferenceEquals(recycleKey, DividerRecycleKey) => new NavMenuDividerItem(),
             _ => throw new InvalidOperationException(
                 $"Cannot create a NavMenu container for index {index} and type {item?.GetType().Name ?? "<null>"}.")
         };
@@ -58,15 +58,15 @@ internal static class NavMenuEntryContainerCoordinator
         var context = ResolveContext(owner);
         switch (container, item)
         {
-            case (NavMenuItem menuItem, INavMenuNode):
+            case (NavMenuItem menuItem, INavNode):
                 PrepareNodeContainer(owner, menuItem, item, index, context);
                 break;
 
-            case (NavMenuGroupItem groupItem, NavMenuGroup group):
+            case (NavMenuGroupItem groupItem, NavGroup group):
                 PrepareGroupContainer(owner, groupItem, group, context);
                 break;
 
-            case (NavMenuDividerItem dividerItem, NavMenuDivider):
+            case (NavMenuDividerItem dividerItem, NavDivider):
                 PrepareDividerContainer(owner, dividerItem, context);
                 break;
 
@@ -129,12 +129,12 @@ internal static class NavMenuEntryContainerCoordinator
         menuItem.SetCurrentValue(NavMenuItem.HeaderProperty, item);
         BindEntryLifetime(resourceHost, bindings =>
         {
-            if (item is NavMenuNode node)
+            if (item is NavNode node)
             {
                 bindings.Add(node.AttachResourceHost(resourceHost));
             }
             NavMenuItemContainerBinder.BindNode(menuItem, item, bindings);
-            NavMenuItemContainerBinder.BindNodeHeaderTemplate(menuItem, (INavMenuNode)item, owner, bindings);
+            NavMenuItemContainerBinder.BindNodeHeaderTemplate(menuItem, (INavNode)item, owner, bindings);
         }, nodeBindingDisposables);
         if (nodeBindingDisposables.IsDisposed)
         {
@@ -185,7 +185,7 @@ internal static class NavMenuEntryContainerCoordinator
     private static void PrepareGroupContainer(
         ItemsControl owner,
         NavMenuGroupItem groupItem,
-        NavMenuGroup group,
+        NavGroup group,
         EntryContext context)
     {
         groupItem.UpdateEntryContext(
@@ -210,7 +210,7 @@ internal static class NavMenuEntryContainerCoordinator
             }
             bindings.Add(BindUtils.RelayBind(
                 group,
-                NavMenuGroup.HeaderProperty,
+                NavGroup.HeaderProperty,
                 groupItem,
                 NavMenuGroupItem.HeaderProperty));
             if (bindings.IsDisposed)
@@ -219,7 +219,7 @@ internal static class NavMenuEntryContainerCoordinator
             }
             bindings.Add(BindUtils.RelayBind(
                 group,
-                NavMenuGroup.HeaderTemplateProperty,
+                NavGroup.HeaderTemplateProperty,
                 groupItem,
                 NavMenuGroupItem.HeaderTemplateProperty));
         }, disposables);

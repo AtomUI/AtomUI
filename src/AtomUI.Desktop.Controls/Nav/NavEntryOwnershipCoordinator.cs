@@ -4,11 +4,11 @@ using Avalonia.Collections;
 
 namespace AtomUI.Desktop.Controls;
 
-internal sealed class NavMenuEntryOwnershipCoordinator
+internal sealed class NavEntryOwnershipCoordinator
 {
     private readonly object _owner;
     private readonly Func<IEnumerable> _rootEntriesAccessor;
-    private readonly HashSet<INavMenuEntry> _ownedEntries = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<INavEntry> _ownedEntries = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<INotifyCollectionChanged, IDisposable> _sourceSubscriptions =
         new(ReferenceEqualityComparer.Instance);
 
@@ -16,11 +16,11 @@ internal sealed class NavMenuEntryOwnershipCoordinator
     // reconcile succeeded and its scope held no custom node. In that state every tracked entry in the
     // scope is a direct entry owned by this coordinator's owner, so appending built-in entries can be
     // validated against this index alone instead of rescanning the whole scope on every addition.
-    private readonly Dictionary<INavMenuEntry, int> _directEntryIndexes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<INavEntry, int> _directEntryIndexes = new(ReferenceEqualityComparer.Instance);
     private int _directEntryCount;
     private bool _isDirectScopeIndexed = true;
 
-    public NavMenuEntryOwnershipCoordinator(object owner, Func<IEnumerable> rootEntriesAccessor)
+    public NavEntryOwnershipCoordinator(object owner, Func<IEnumerable> rootEntriesAccessor)
     {
         _owner = owner;
         _rootEntriesAccessor = rootEntriesAccessor;
@@ -87,7 +87,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             var item = entries[offset];
             // Custom nodes open nested scopes and invalid items must report through the full scan,
             // so only built-in entries take the incremental path.
-            if (item is not (NavMenuNode or NavMenuGroup or NavMenuDivider) ||
+            if (item is not (NavNode or NavGroup or NavDivider) ||
                 (apply && !ReferenceEquals(currentEntries[startIndex + offset], item)))
             {
                 return false;
@@ -97,13 +97,13 @@ internal sealed class NavMenuEntryOwnershipCoordinator
         // Appended entries come last in scope order, so the existing occurrence is always the first
         // one and the same exceptions as the full reconcile are produced in the same precedence.
         InvalidOperationException? validationException = null;
-        List<(INavMenuEntry Entry, int Index)>? appendedEntries = null;
-        Dictionary<INavMenuEntry, int>? appendedIndexes = null;
+        List<(INavEntry Entry, int Index)>? appendedEntries = null;
+        Dictionary<INavEntry, int>? appendedIndexes = null;
         for (var offset = 0; offset < entries.Count; offset++)
         {
-            var entry = (INavMenuEntry)entries[offset]!;
+            var entry = (INavEntry)entries[offset]!;
             var index = startIndex + offset;
-            if (!NavMenuEntryOwnership.IsTracked(entry))
+            if (!NavEntryOwnership.IsTracked(entry))
             {
                 continue;
             }
@@ -111,7 +111,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             if (_directEntryIndexes.TryGetValue(entry, out var firstIndex) ||
                 (appendedIndexes is not null && appendedIndexes.TryGetValue(entry, out firstIndex)))
             {
-                validationException ??= NavMenuEntryOwnership.CreateDuplicateException(
+                validationException ??= NavEntryOwnership.CreateDuplicateException(
                     entry,
                     _owner,
                     firstIndex,
@@ -119,7 +119,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                 continue;
             }
 
-            (appendedIndexes ??= new Dictionary<INavMenuEntry, int>(ReferenceEqualityComparer.Instance))
+            (appendedIndexes ??= new Dictionary<INavEntry, int>(ReferenceEqualityComparer.Instance))
                 .Add(entry, index);
             (appendedEntries ??= []).Add((entry, index));
         }
@@ -128,10 +128,10 @@ internal sealed class NavMenuEntryOwnershipCoordinator
         {
             foreach (var (entry, _) in appendedEntries)
             {
-                if (NavMenuEntryOwnership.TryGetOwner(entry, out var currentOwner) &&
+                if (NavEntryOwnership.TryGetOwner(entry, out var currentOwner) &&
                     !ReferenceEquals(currentOwner, _owner))
                 {
-                    validationException ??= NavMenuEntryOwnership.CreateAlreadyAttachedException(
+                    validationException ??= NavEntryOwnership.CreateAlreadyAttachedException(
                         entry,
                         _owner,
                         currentOwner!);
@@ -159,9 +159,9 @@ internal sealed class NavMenuEntryOwnershipCoordinator
         {
             foreach (var (entry, index) in appendedEntries)
             {
-                if (!NavMenuEntryOwnership.TryGetOwner(entry, out _))
+                if (!NavEntryOwnership.TryGetOwner(entry, out _))
                 {
-                    NavMenuEntryOwnership.Attach(entry, _owner);
+                    NavEntryOwnership.Attach(entry, _owner);
                 }
 
                 _ownedEntries.Add(entry);
@@ -188,9 +188,9 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             InvalidateDirectScopeIndex();
         }
 
-        var expectedOwners = new Dictionary<INavMenuEntry, object>(ReferenceEqualityComparer.Instance);
-        var firstOccurrences = new Dictionary<INavMenuEntry, EntryOccurrence>(ReferenceEqualityComparer.Instance);
-        var activeEntries = new HashSet<INavMenuEntry>(ReferenceEqualityComparer.Instance);
+        var expectedOwners = new Dictionary<INavEntry, object>(ReferenceEqualityComparer.Instance);
+        var firstOccurrences = new Dictionary<INavEntry, EntryOccurrence>(ReferenceEqualityComparer.Instance);
+        var activeEntries = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
         var nestedSources = new HashSet<INotifyCollectionChanged>(ReferenceEqualityComparer.Instance);
         var pendingEntries = new Stack<PendingEntry>();
         InvalidOperationException? validationException = null;
@@ -202,14 +202,14 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             var pendingEntry = pendingEntries.Pop();
             if (pendingEntry.IsExit)
             {
-                activeEntries.Remove((INavMenuEntry)pendingEntry.Item!);
+                activeEntries.Remove((INavEntry)pendingEntry.Item!);
                 continue;
             }
 
-            INavMenuEntry? entry = null;
+            INavEntry? entry = null;
             try
             {
-                entry = NavMenuEntryValidation.Validate(
+                entry = NavEntryValidation.Validate(
                     pendingEntry.Item,
                     pendingEntry.ValidationOwner,
                     pendingEntry.Index);
@@ -224,13 +224,13 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                 continue;
             }
 
-            if (_owner is INavMenuEntry ownerEntry &&
+            if (_owner is INavEntry ownerEntry &&
                 !ReferenceEquals(pendingEntry.ValidationOwner, _owner) &&
-                NavMenuEntryOwnership.IsTracked(entry))
+                NavEntryOwnership.IsTracked(entry))
             {
                 try
                 {
-                    NavMenuEntryGraph.ValidateInsertion(ownerEntry, entry);
+                    NavEntryGraph.ValidateInsertion(ownerEntry, entry);
                 }
                 catch (InvalidOperationException exception)
                 {
@@ -246,7 +246,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                 continue;
             }
 
-            if (NavMenuEntryOwnership.IsTracked(entry))
+            if (NavEntryOwnership.IsTracked(entry))
             {
                 if (!expectedOwners.TryAdd(entry, pendingEntry.StructuralOwner))
                 {
@@ -254,12 +254,12 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                     validationException ??= ReferenceEquals(
                         firstOccurrence.Owner,
                         pendingEntry.ValidationOwner)
-                        ? NavMenuEntryOwnership.CreateDuplicateException(
+                        ? NavEntryOwnership.CreateDuplicateException(
                             entry,
                             pendingEntry.ValidationOwner,
                             firstOccurrence.Index,
                             pendingEntry.Index)
-                        : NavMenuEntryOwnership.CreateTreeDuplicateException(
+                        : NavEntryOwnership.CreateTreeDuplicateException(
                             entry,
                             _owner,
                             firstOccurrence.Owner,
@@ -276,11 +276,11 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             pendingEntries.Push(PendingEntry.Exit(entry));
             switch (entry)
             {
-                case NavMenuNode:
-                case NavMenuGroup:
+                case NavNode:
+                case NavGroup:
                     break;
 
-                case INavMenuNode customNode:
+                case INavNode customNode:
                     containsCustomNode = true;
                     PushEntries(
                         customNode.Entries,
@@ -293,7 +293,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
             }
         }
 
-        var currentOwnedEntries = new HashSet<INavMenuEntry>(ReferenceEqualityComparer.Instance);
+        var currentOwnedEntries = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
         foreach (var (entry, expectedOwner) in expectedOwners)
         {
             if (ReferenceEquals(expectedOwner, _owner))
@@ -301,10 +301,10 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                 currentOwnedEntries.Add(entry);
             }
 
-            if (NavMenuEntryOwnership.TryGetOwner(entry, out var currentOwner) &&
+            if (NavEntryOwnership.TryGetOwner(entry, out var currentOwner) &&
                 !ReferenceEquals(currentOwner, expectedOwner))
             {
-                validationException ??= NavMenuEntryOwnership.CreateAlreadyAttachedException(
+                validationException ??= NavEntryOwnership.CreateAlreadyAttachedException(
                     entry,
                     expectedOwner,
                     currentOwner!);
@@ -325,7 +325,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
         {
             if (!currentOwnedEntries.Contains(entry))
             {
-                NavMenuEntryOwnership.Detach(entry, _owner);
+                NavEntryOwnership.Detach(entry, _owner);
             }
         }
 
@@ -339,9 +339,9 @@ internal sealed class NavMenuEntryOwnershipCoordinator
 
         foreach (var (entry, expectedOwner) in expectedOwners)
         {
-            if (!NavMenuEntryOwnership.TryGetOwner(entry, out _))
+            if (!NavEntryOwnership.TryGetOwner(entry, out _))
             {
-                NavMenuEntryOwnership.Attach(entry, expectedOwner);
+                NavEntryOwnership.Attach(entry, expectedOwner);
             }
         }
 
@@ -418,7 +418,7 @@ internal sealed class NavMenuEntryOwnershipCoordinator
                                                 int Index,
                                                 bool IsExit)
     {
-        public static PendingEntry Exit(INavMenuEntry entry)
+        public static PendingEntry Exit(INavEntry entry)
         {
             return new PendingEntry(entry, entry, entry, -1, true);
         }

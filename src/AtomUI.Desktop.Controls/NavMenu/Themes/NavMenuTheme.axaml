@@ -96,7 +96,7 @@
 
         <Setter Property="ItemTemplate">
             <TreeDataTemplate ItemsSource="{Binding Entries}"
-                              x:DataType="atom:INavMenuNode">
+                              x:DataType="atom:INavNode">
                 <atom:TextBlock Text="{Binding Header}" />
             </TreeDataTemplate>
         </Setter>

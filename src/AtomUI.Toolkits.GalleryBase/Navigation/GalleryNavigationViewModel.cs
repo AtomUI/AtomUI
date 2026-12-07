@@ -28,14 +28,14 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
     private int _diagnosticRouteIndex;
 
     private EntityKey? _currentRoute;
-    private INavMenuNode? _selectedItem;
+    private INavNode? _selectedItem;
 
     /// <summary>
     /// The navigation menu node that is currently selected, or <see langword="null" />. This class only
     /// stores the value and raises change notifications; navigating with <see cref="NavigateToCommand" />
     /// does not update it.
     /// </summary>
-    public INavMenuNode? SelectedItem
+    public INavNode? SelectedItem
     {
         get => _selectedItem;
         set => this.RaiseAndSetIfChanged(ref _selectedItem, value);

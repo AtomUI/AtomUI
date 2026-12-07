@@ -5,29 +5,29 @@ using System.Runtime.ExceptionServices;
 
 namespace AtomUI.Desktop.Controls;
 
-internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
+internal sealed class NavEntryCollection : IList<INavEntry>,
                                                 IList,
                                                 INotifyCollectionChanged,
                                                 INotifyPropertyChanged
 {
-    private readonly List<INavMenuEntry> _entries = [];
+    private readonly List<INavEntry> _entries = [];
     private readonly object _owner;
-    private readonly Action<INavMenuEntry> _validate;
-    private readonly Action<INavMenuEntry> _attach;
-    private readonly Action<INavMenuEntry> _detach;
-    private readonly NavMenuEntryOwnershipCoordinator _ownershipCoordinator;
+    private readonly Action<INavEntry> _validate;
+    private readonly Action<INavEntry> _attach;
+    private readonly Action<INavEntry> _detach;
+    private readonly NavEntryOwnershipCoordinator _ownershipCoordinator;
     private bool _isReplacing;
 
-    public NavMenuEntryCollection(object owner,
-                                  Action<INavMenuEntry> validate,
-                                  Action<INavMenuEntry> attach,
-                                  Action<INavMenuEntry> detach)
+    public NavEntryCollection(object owner,
+                                  Action<INavEntry> validate,
+                                  Action<INavEntry> attach,
+                                  Action<INavEntry> detach)
     {
         _owner    = owner;
         _validate = validate;
         _attach   = attach;
         _detach   = detach;
-        _ownershipCoordinator = new NavMenuEntryOwnershipCoordinator(owner, () => _entries);
+        _ownershipCoordinator = new NavEntryOwnershipCoordinator(owner, () => _entries);
     }
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
@@ -41,7 +41,7 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
     bool ICollection.IsSynchronized => false;
     object ICollection.SyncRoot => ((ICollection)_entries).SyncRoot;
 
-    public INavMenuEntry this[int index]
+    public INavEntry this[int index]
     {
         get => _entries[index];
         set
@@ -110,21 +110,21 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
     object? IList.this[int index]
     {
         get => this[index];
-        set => this[index] = NavMenuEntryValidation.Validate(value, _owner, index);
+        set => this[index] = NavEntryValidation.Validate(value, _owner, index);
     }
 
-    public void Add(INavMenuEntry item)
+    public void Add(INavEntry item)
     {
         Insert(_entries.Count, item);
     }
 
     int IList.Add(object? value)
     {
-        Add(NavMenuEntryValidation.Validate(value, _owner, Count));
+        Add(NavEntryValidation.Validate(value, _owner, Count));
         return Count - 1;
     }
 
-    public void AddRange(IEnumerable<INavMenuEntry> entries)
+    public void AddRange(IEnumerable<INavEntry> entries)
     {
         EnsureCanMutate();
         ArgumentNullException.ThrowIfNull(entries);
@@ -184,17 +184,17 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
             new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
     }
 
-    public bool Contains(INavMenuEntry item)
+    public bool Contains(INavEntry item)
     {
         return _entries.Contains(item);
     }
 
     bool IList.Contains(object? value)
     {
-        return value is INavMenuEntry entry && Contains(entry);
+        return value is INavEntry entry && Contains(entry);
     }
 
-    public void CopyTo(INavMenuEntry[] array, int arrayIndex)
+    public void CopyTo(INavEntry[] array, int arrayIndex)
     {
         _entries.CopyTo(array, arrayIndex);
     }
@@ -204,22 +204,22 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
         ((ICollection)_entries).CopyTo(array, index);
     }
 
-    public IEnumerator<INavMenuEntry> GetEnumerator()
+    public IEnumerator<INavEntry> GetEnumerator()
     {
         return _entries.GetEnumerator();
     }
 
-    public int IndexOf(INavMenuEntry item)
+    public int IndexOf(INavEntry item)
     {
         return _entries.IndexOf(item);
     }
 
     int IList.IndexOf(object? value)
     {
-        return value is INavMenuEntry entry ? IndexOf(entry) : -1;
+        return value is INavEntry entry ? IndexOf(entry) : -1;
     }
 
-    public void Insert(int index, INavMenuEntry item)
+    public void Insert(int index, INavEntry item)
     {
         EnsureCanMutate();
         Validate(item, index);
@@ -245,10 +245,10 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
 
     void IList.Insert(int index, object? value)
     {
-        Insert(index, NavMenuEntryValidation.Validate(value, _owner, index));
+        Insert(index, NavEntryValidation.Validate(value, _owner, index));
     }
 
-    public bool Remove(INavMenuEntry item)
+    public bool Remove(INavEntry item)
     {
         EnsureCanMutate();
         var index = _entries.IndexOf(item);
@@ -263,7 +263,7 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
 
     void IList.Remove(object? value)
     {
-        if (value is INavMenuEntry entry)
+        if (value is INavEntry entry)
         {
             Remove(entry);
         }
@@ -298,11 +298,11 @@ internal sealed class NavMenuEntryCollection : IList<INavMenuEntry>,
         }
     }
 
-    private void Validate(INavMenuEntry? entry, int index)
+    private void Validate(INavEntry? entry, int index)
     {
-        var validatedEntry = NavMenuEntryValidation.Validate(entry, _owner, index);
+        var validatedEntry = NavEntryValidation.Validate(entry, _owner, index);
         _validate(validatedEntry);
-        NavMenuEntryOwnership.EnsureCanAttach(validatedEntry, _owner);
+        NavEntryOwnership.EnsureCanAttach(validatedEntry, _owner);
     }
 
     private void SynchronizeOwnership(bool isIncrementalAppend, IList insertedEntries, int index)

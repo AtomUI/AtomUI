@@ -30,14 +30,14 @@ public class NavMenuNodeSelectedEventArgs : RoutedEventArgs
     /// <summary>
     /// Creates the event arguments that report <paramref name="menuNode" /> as the selected node.
     /// </summary>
-    public NavMenuNodeSelectedEventArgs(RoutedEvent routedEvent, INavMenuNode menuNode)
+    public NavMenuNodeSelectedEventArgs(RoutedEvent routedEvent, INavNode menuNode)
         : base(routedEvent)
     {
-        NavMenuNode = menuNode;
+        NavNode = menuNode;
     }
 
     /// <summary>
     /// Gets the node that became selected.
     /// </summary>
-    public INavMenuNode NavMenuNode { get; }
+    public INavNode NavNode { get; }
 }

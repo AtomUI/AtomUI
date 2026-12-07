@@ -22,7 +22,7 @@ public sealed class GalleryNavigationMenuAdapter
     /// <returns>
     /// One menu node per input node, each carrying its converted children.
     /// </returns>
-    public IReadOnlyList<NavMenuNode> BuildNodes(IEnumerable<GalleryNavigationNode> nodes)
+    public IReadOnlyList<NavNode> BuildNodes(IEnumerable<GalleryNavigationNode> nodes)
     {
         return nodes.Select(BuildNode).ToArray();
     }
@@ -42,9 +42,9 @@ public sealed class GalleryNavigationMenuAdapter
         return defaultOpenKeys.Select(key => new TreeNodePath(key.Value)).ToArray();
     }
 
-    private static NavMenuNode BuildNode(GalleryNavigationNode node)
+    private static NavNode BuildNode(GalleryNavigationNode node)
     {
-        var navMenuNode = new NavMenuNode
+        var navMenuNode = new NavNode
         {
             Header  = ResolveHeader(node.Header),
             ItemKey = node.Key,

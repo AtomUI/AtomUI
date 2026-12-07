@@ -610,7 +610,7 @@ internal abstract class NavMenuInteractionHandlerBase : INavMenuInteractionHandl
         return null;
     }
 
-    private static NavMenuItem? TryFindSelectedNavigationItem(ItemsControl owner, INavMenuNode selectedNode)
+    private static NavMenuItem? TryFindSelectedNavigationItem(ItemsControl owner, INavNode selectedNode)
     {
         foreach (var item in NavMenuSemanticNavigator.EnumerateDirectItems(owner))
         {

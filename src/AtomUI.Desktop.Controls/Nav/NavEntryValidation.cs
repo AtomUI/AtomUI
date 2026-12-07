@@ -1,30 +1,30 @@
 namespace AtomUI.Desktop.Controls;
 
-internal static class NavMenuEntryValidation
+internal static class NavEntryValidation
 {
-    public static INavMenuEntry Validate(object? item, object owner, int index)
+    public static INavEntry Validate(object? item, object owner, int index)
     {
         switch (item)
         {
-            case INavMenuNode node:
+            case INavNode node:
                 return node;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 return group;
 
-            case NavMenuDivider divider:
+            case NavDivider divider:
                 return divider;
 
-            case INavMenuEntry entry:
+            case INavEntry entry:
                 throw new InvalidOperationException(
                     $"{owner.GetType().Name} contains an unsupported NavMenu entry at index {index}. " +
-                    $"Expected {nameof(INavMenuNode)}, {nameof(NavMenuGroup)}, or {nameof(NavMenuDivider)}, " +
+                    $"Expected {nameof(INavNode)}, {nameof(NavGroup)}, or {nameof(NavDivider)}, " +
                     $"actual {entry.GetType().Name}.");
         }
 
         var actualType = item?.GetType().Name ?? "<null>";
         throw new InvalidOperationException(
             $"{owner.GetType().Name} contains an invalid NavMenu entry at index {index}. " +
-            $"Expected {nameof(INavMenuEntry)}, actual {actualType}.");
+            $"Expected {nameof(INavEntry)}, actual {actualType}.");
     }
 }

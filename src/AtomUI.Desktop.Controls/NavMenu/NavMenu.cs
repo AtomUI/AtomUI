@@ -27,7 +27,7 @@ using Avalonia.VisualTree;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A navigation menu that shows a tree of <see cref="INavMenuNode" /> entries, with optional groups and
+/// A navigation menu that shows a tree of <see cref="INavNode" /> entries, with optional groups and
 /// dividers. <see cref="Mode" /> selects the layout and how submenus open: in place below the parent in
 /// the inline layout, as popups in the horizontal and vertical layouts. The menu is a single keyboard
 /// stop and draws its own keyboard focus outline.
@@ -48,8 +48,8 @@ public partial class NavMenu : ItemsControl,
     /// <summary>
     /// Identifies the <see cref="SelectedItem" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenu, INavMenuNode?> SelectedItemProperty =
-        AvaloniaProperty.RegisterDirect<NavMenu, INavMenuNode?>(
+    public static readonly DirectProperty<NavMenu, INavNode?> SelectedItemProperty =
+        AvaloniaProperty.RegisterDirect<NavMenu, INavNode?>(
             nameof(SelectedItem),
             o => o.SelectedItem,
             (o, v) => o.SelectedItem = v,
@@ -177,7 +177,7 @@ public partial class NavMenu : ItemsControl,
     public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty = 
         AvaloniaProperty.Register<NavMenu, bool>(nameof (ShouldUseOverlayPopup));
     
-    private INavMenuNode? _selectedItem;
+    private INavNode? _selectedItem;
     private int _selectedItemRevision;
 
     /// <summary>
@@ -188,7 +188,7 @@ public partial class NavMenu : ItemsControl,
     /// The node is set while <c>Items</c> is not empty and the root of its <c>ParentNode</c> chain is not a
     /// direct entry of <c>Items</c>.
     /// </exception>
-    public INavMenuNode? SelectedItem
+    public INavNode? SelectedItem
     {
         get => _selectedItem;
         set => SetAndRaise(SelectedItemProperty, ref _selectedItem, value);
@@ -532,12 +532,12 @@ public partial class NavMenu : ItemsControl,
     private bool _isAttachedToVisualTree;
     private int _motionContextLevel;
     private bool _originIsMotionEnabled;
-    private List<IReadOnlyList<INavMenuNode>>? _inlineCollapsedOpenNodePathCache;
+    private List<IReadOnlyList<INavNode>>? _inlineCollapsedOpenNodePathCache;
     private List<TreeNodePath>? _inlineCollapsedDefaultOpenPathCache;
     private CancellationTokenSource? _inlineCollapsedWidthMotionCancellationTokenSource;
     private readonly NavMenuSelectionCoordinator _selectionCoordinator = new();
     private readonly NavMenuPinnedOpenCoordinator _pinnedOpenCoordinator = new();
-    private readonly NavMenuEntryOwnershipCoordinator _entryOwnershipCoordinator;
+    private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
     private double _lastInlineExpandedWidth = double.NaN;
     
     static NavMenu()
@@ -564,7 +564,7 @@ public partial class NavMenu : ItemsControl,
     
     public NavMenu()
     {
-        _entryOwnershipCoordinator = new NavMenuEntryOwnershipCoordinator(this, () => Items);
+        _entryOwnershipCoordinator = new NavEntryOwnershipCoordinator(this, () => Items);
         UpdatePseudoClasses();
         Items.CollectionChanged += HandleItemsViewCollectionChanged;
 
@@ -1312,17 +1312,17 @@ public partial class NavMenu : ItemsControl,
         CoerceInlineCollapsedLayoutConstraints();
     }
 
-    private List<IReadOnlyList<INavMenuNode>>? CollectOpenInlineNodePaths()
+    private List<IReadOnlyList<INavNode>>? CollectOpenInlineNodePaths()
     {
-        var paths = new List<IReadOnlyList<INavMenuNode>>();
-        CollectOpenInlineNodePaths(this, new List<INavMenuNode>(), paths);
+        var paths = new List<IReadOnlyList<INavNode>>();
+        CollectOpenInlineNodePaths(this, new List<INavNode>(), paths);
         return paths.Count > 0 ? paths : null;
     }
 
     private static void CollectOpenInlineNodePaths(
         ItemsControl owner,
-        List<INavMenuNode> currentPath,
-        List<IReadOnlyList<INavMenuNode>> openPaths)
+        List<INavNode> currentPath,
+        List<IReadOnlyList<INavNode>> openPaths)
     {
         foreach (var item in NavMenuSemanticNavigator.EnumerateDirectItems(owner))
         {
@@ -1371,7 +1371,7 @@ public partial class NavMenu : ItemsControl,
         }
     }
 
-    private void RestoreInlineOpenNodePath(IReadOnlyList<INavMenuNode> path)
+    private void RestoreInlineOpenNodePath(IReadOnlyList<INavNode> path)
     {
         ItemsControl current = this;
         for (var i = 0; i < path.Count; i++)
@@ -1425,7 +1425,7 @@ public partial class NavMenu : ItemsControl,
         }
     }
 
-    private void SelectTargetMenuNode(INavMenuNode node, int selectedItemRevision)
+    private void SelectTargetMenuNode(INavNode node, int selectedItemRevision)
     {
         var selectPathNodes = CollectPathNodes(node);
         if (selectPathNodes.Count > 0)
@@ -1494,8 +1494,8 @@ public partial class NavMenu : ItemsControl,
     }
 
     private void ReplaySelectedNodePath(
-        INavMenuNode node,
-        IReadOnlyList<INavMenuNode> pathNodes,
+        INavNode node,
+        IReadOnlyList<INavNode> pathNodes,
         int selectedItemRevision,
         int remainingPasses)
     {
@@ -1524,7 +1524,7 @@ public partial class NavMenu : ItemsControl,
             remainingPasses - 1), DispatcherPriority.Loaded);
     }
 
-    private bool IsSelectedNodeAlreadyApplied(INavMenuNode node)
+    private bool IsSelectedNodeAlreadyApplied(INavNode node)
     {
         var pathNodes = CollectPathNodes(node);
         if (pathNodes.Count == 0)
@@ -1558,7 +1558,7 @@ public partial class NavMenu : ItemsControl,
         return false;
     }
 
-    internal NavMenuItem? FindRealizedMenuItem(INavMenuNode node)
+    internal NavMenuItem? FindRealizedMenuItem(INavNode node)
     {
         var pathNodes = CollectPathNodes(node);
         if (pathNodes.Count == 0)
@@ -1687,7 +1687,7 @@ public partial class NavMenu : ItemsControl,
             action);
     }
     
-    private List<NavMenuItem>? TraverseNavMenuPath(IReadOnlyList<INavMenuNode> pathNodes, Action<NavMenuItem, int>? action = null)
+    private List<NavMenuItem>? TraverseNavMenuPath(IReadOnlyList<INavNode> pathNodes, Action<NavMenuItem, int>? action = null)
     {
         if (pathNodes.Count == 0)
         {
@@ -1702,7 +1702,7 @@ public partial class NavMenu : ItemsControl,
 
     private List<NavMenuItem>? TraverseNavMenuPath<TSegment>(
         IReadOnlyList<TSegment> segments,
-        Func<INavMenuNode, NavMenuItem, TSegment, bool> isTargetSegment,
+        Func<INavNode, NavMenuItem, TSegment, bool> isTargetSegment,
         Action<NavMenuItem, int>? action = null)
     {
         try
@@ -1775,10 +1775,10 @@ public partial class NavMenu : ItemsControl,
         }
     }
 
-    private List<INavMenuNode> CollectPathNodes(INavMenuNode node)
+    private List<INavNode> CollectPathNodes(INavNode node)
     {
         var pathCount = CountPathNodes(node);
-        var pathNodes = new List<INavMenuNode>(pathCount);
+        var pathNodes = new List<INavNode>(pathCount);
 
         if (Items.Count > 0)
         {
@@ -1791,30 +1791,30 @@ public partial class NavMenu : ItemsControl,
             for (var i = pathCount - 1; current != null; i--)
             {
                 pathNodes[i] = current;
-                current      = current.ParentNode as INavMenuNode;
+                current      = current.ParentNode as INavNode;
             }
         
             Debug.Assert(pathNodes.Count > 0);
             // Reject wild data: a node whose root is not among Items, or that is not the last node of its path.
             var rootNode  = pathNodes[0];
-            var foundRoot = NavMenuEntryGraph.ContainsDirectNode(Items, rootNode);
+            var foundRoot = NavEntryGraph.ContainsDirectNode(Items, rootNode);
             if (!foundRoot || node != pathNodes[^1])
             {
-                throw new ArgumentOutOfRangeException(nameof(node), "Wild INavMenuNode, Only part of the path was found");
+                throw new ArgumentOutOfRangeException(nameof(node), "Wild INavNode, Only part of the path was found");
             }
         }
         
         return pathNodes;
     }
 
-    private static int CountPathNodes(INavMenuNode node)
+    private static int CountPathNodes(INavNode node)
     {
         var count   = 0;
         var current = node;
         while (current != null)
         {
             count++;
-            current = current.ParentNode as INavMenuNode;
+            current = current.ParentNode as INavNode;
         }
 
         return count;
@@ -1856,7 +1856,7 @@ public partial class NavMenu : ItemsControl,
         NavMenuSemanticNavigator.EnsureGroupContainers(current, ExecuteLayoutPass);
     }
 
-    private static bool HasNodeChildren(INavMenuNode node)
+    private static bool HasNodeChildren(INavNode node)
     {
         foreach (var _ in node.Children)
         {

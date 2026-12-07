@@ -207,7 +207,7 @@ internal class NavMenuItem : HeaderedSelectingItemsControl,
     }
     
     bool INavMenuItem.IsPointerOverSubMenu => _popup?.IsPointerOverPopup ?? false;
-    INavMenuNode? INavMenuItem.Node => DataContext as INavMenuNode;
+    INavNode? INavMenuItem.Node => DataContext as INavNode;
     
     INavMenuElement? INavMenuItem.Parent => SemanticParentItem is not null
         ? SemanticParentItem

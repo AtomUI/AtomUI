@@ -7,7 +7,7 @@ namespace AtomUI.Desktop.Controls;
 /// Owns the pinned-open request of a <see cref="NavMenu" /> and applies it to the menu item containers that are
 /// generated at run time.
 ///
-/// The request is keyed by <see cref="INavMenuNode" />, not by the <see cref="NavMenuItem" /> container.
+/// The request is keyed by <see cref="INavNode" />, not by the <see cref="NavMenuItem" /> container.
 /// Applying it only to the containers that are realized at a given moment loses requests: property changes,
 /// attach and mode switches all happen before containers are generated or while they are rebuilt. A declaration
 /// such as <c>IsPopupPinnedOpen="True"</c> in AXAML writes the property before the template is applied and
@@ -24,7 +24,7 @@ internal sealed class NavMenuPinnedOpenCoordinator
 {
     // The nodes of the sub-menus to keep open, in root -> leaf order. The list may contain nodes whose container
     // is not realized yet.
-    private readonly List<INavMenuNode> _pinnedPath = [];
+    private readonly List<INavNode> _pinnedPath = [];
 
     // The realized containers that are pinned for _pinnedPath. They are tracked so that a release unpins exactly
     // these containers and leaves no pinned state behind.
@@ -245,7 +245,7 @@ internal sealed class NavMenuPinnedOpenCoordinator
         }
     }
 
-    private static List<INavMenuNode> ResolvePath(NavMenu menu)
+    private static List<INavNode> ResolvePath(NavMenu menu)
     {
         // The open chain wins: when a sub-menu is already open at the time of pinning, the intent is to pin the
         // currently open chain, not to force the first item.
@@ -266,7 +266,7 @@ internal sealed class NavMenuPinnedOpenCoordinator
         return [];
     }
 
-    private static List<INavMenuNode> ResolveOpenPath(NavMenu menu)
+    private static List<INavNode> ResolveOpenPath(NavMenu menu)
     {
         foreach (var topLevelItem in NavMenuSemanticNavigator.EnumerateDirectItems(menu))
         {
@@ -303,10 +303,10 @@ internal sealed class NavMenuPinnedOpenCoordinator
         return menuItem;
     }
 
-    private static List<INavMenuNode> BuildPathToNode(INavMenuNode node)
+    private static List<INavNode> BuildPathToNode(INavNode node)
     {
-        var path = new List<INavMenuNode>();
-        for (var current = node; current is not null; current = current.ParentNode as INavMenuNode)
+        var path = new List<INavNode>();
+        for (var current = node; current is not null; current = current.ParentNode as INavNode)
         {
             path.Add(current);
         }
@@ -315,28 +315,28 @@ internal sealed class NavMenuPinnedOpenCoordinator
         return path;
     }
 
-    private static bool IsNodeInMenu(NavMenu menu, INavMenuNode node)
+    private static bool IsNodeInMenu(NavMenu menu, INavNode node)
     {
         var root = node;
-        while (root.ParentNode is INavMenuNode parent)
+        while (root.ParentNode is INavNode parent)
         {
             root = parent;
         }
 
-        return NavMenuEntryGraph.ContainsDirectNode(menu.Items, root);
+        return NavEntryGraph.ContainsDirectNode(menu.Items, root);
     }
 
-    private static IEnumerable<INavMenuNode> EnumerateNodes(IEnumerable entries)
+    private static IEnumerable<INavNode> EnumerateNodes(IEnumerable entries)
     {
         foreach (var entry in entries)
         {
             switch (entry)
             {
-                case INavMenuNode node:
+                case INavNode node:
                     yield return node;
                     break;
 
-                case NavMenuGroup group:
+                case NavGroup group:
                     foreach (var nested in EnumerateNodes(group.Entries))
                     {
                         yield return nested;

@@ -24,7 +24,7 @@ internal static class NavMenuSemanticNavigator
         }
     }
 
-    public static NavMenuItem? FindDirectItem(ItemsControl owner, INavMenuNode node)
+    public static NavMenuItem? FindDirectItem(ItemsControl owner, INavNode node)
     {
         if (owner.ContainerFromItem(node) is NavMenuItem directItem)
         {

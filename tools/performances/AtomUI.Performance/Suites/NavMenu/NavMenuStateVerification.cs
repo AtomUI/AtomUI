@@ -47,7 +47,7 @@ internal static partial class Program
             "NavMenu leaf header without Icon should keep ItemIconPresenter hidden.",
             failures);
 
-        var node = menu.Items[0] as NavMenuNode;
+        var node = menu.Items[0] as NavNode;
         Expect(node != null, "NavMenu test node should be available.", failures);
         if (node is null)
         {
@@ -179,10 +179,10 @@ internal static partial class Program
             RefreshLayout(realized.Window);
         }
 
-        var rootNode      = menu.Items[2] as NavMenuNode;
-        var group1Node    = rootNode?.Children[0] as NavMenuNode;
-        var group2Node    = rootNode?.Children[1] as NavMenuNode;
-        var option1Node   = group1Node?.Children[0] as NavMenuNode;
+        var rootNode      = menu.Items[2] as NavNode;
+        var group1Node    = rootNode?.Children[0] as NavNode;
+        var group2Node    = rootNode?.Children[1] as NavNode;
+        var option1Node   = group1Node?.Children[0] as NavNode;
         var rootItem      = rootNode == null ? null : menu.ContainerFromItem(rootNode) as NavMenuItem;
         var group1Item    = group1Node == null || rootItem == null ? null : rootItem.ContainerFromItem(group1Node) as NavMenuItem;
         var group2Item    = group2Node == null || rootItem == null ? null : rootItem.ContainerFromItem(group2Node) as NavMenuItem;
@@ -209,7 +209,7 @@ internal static partial class Program
     {
         var menu = CreateNavMenuLeaf(NavMenuMode.Inline);
         using var realized = RealizeControl(menu);
-        var node      = menu.Items[0] as NavMenuNode;
+        var node      = menu.Items[0] as NavNode;
         var container = menu.ContainerFromIndex(0) as NavMenuItem;
 
         Expect(node != null, "NavMenu binding test node should be available.", failures);
@@ -225,7 +225,7 @@ internal static partial class Program
         RefreshLayout(realized.Window);
 
         Expect(container.Icon == null,
-            "Cleared NavMenu container should release INavMenuNode.Icon binding.",
+            "Cleared NavMenu container should release INavNode.Icon binding.",
             failures);
         Expect(container.GetVisualParent() == null,
             "Cleared NavMenu container should not keep a visual parent.",

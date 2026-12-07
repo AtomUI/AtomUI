@@ -16,7 +16,7 @@ public interface INavMenuItem: INavMenuElement
     /// <summary>
     /// Gets the node that the item presents, or <see langword="null" /> when the item presents none.
     /// </summary>
-    INavMenuNode? Node { get; }
+    INavNode? Node { get; }
     
     /// <summary>
     /// Gets a value that indicates whether the item has a submenu.

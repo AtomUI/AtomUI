@@ -14,7 +14,7 @@ namespace AtomUI.Desktop.Controls;
 /// command, so an implementation overrides only what it changes. <see cref="UpdateParentNode" /> is the
 /// exception: its default throws a <c>NotImplementedException</c>, so an implementation must override it.
 /// </summary>
-public interface INavMenuNode : ITreeNode<INavMenuNode>, INavMenuEntry
+public interface INavNode : ITreeNode<INavNode>, INavEntry
 {
     /// <summary>
     /// Template that the item generated for the node applies to its header content. When it is
@@ -53,7 +53,7 @@ public interface INavMenuNode : ITreeNode<INavMenuNode>, INavMenuEntry
     /// The entries of the sub-menu of the node: child nodes, groups and dividers. The menu builds the sub-menu of
     /// the item from it and traverses it to find items. The default implementation returns <c>Children</c>.
     /// </summary>
-    IEnumerable<INavMenuEntry> Entries => Children;
+    IEnumerable<INavEntry> Entries => Children;
     /// <summary>
     /// Records that the node is an entry of <paramref name="parentNode" />, or of a group that it owns. The owner
     /// calls it when it adds the node to its entries, and with <see langword="null" /> when it removes the node.
@@ -62,22 +62,22 @@ public interface INavMenuNode : ITreeNode<INavMenuNode>, INavMenuEntry
     /// <param name="parentNode">
     /// The node that owns this node from now on, or <see langword="null" /> when the node has no owner any more.
     /// </param>
-    void UpdateParentNode(INavMenuNode? parentNode) => throw new NotImplementedException();
+    void UpdateParentNode(INavNode? parentNode) => throw new NotImplementedException();
 }
 
 /// <summary>
-/// The built-in <see cref="INavMenuNode" />: a data object that holds the values of one item of a
+/// The built-in <see cref="INavNode" />: a data object that holds the values of one item of a
 /// <see cref="NavMenu" /> entry tree together with the entries of its sub-menu. The menu forwards the values to
 /// the <see cref="NavMenuItem" /> that it generates for the node.
 /// </summary>
 [GenerateScopedResourceHost]
-public partial class NavMenuNode : AvaloniaObject, INavMenuNode
+public partial class NavNode : AvaloniaObject, INavNode
 {
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, object?> HeaderProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, object?>(
+    public static readonly DirectProperty<NavNode, object?> HeaderProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, object?>(
             nameof(Header),
             o => o.Header,
             (o, v) => o.Header = v);
@@ -85,8 +85,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, IDataTemplate?> HeaderTemplateProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, IDataTemplate?>(
+    public static readonly DirectProperty<NavNode, IDataTemplate?> HeaderTemplateProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, IDataTemplate?>(
             nameof(HeaderTemplate),
             o => o.HeaderTemplate,
             (o, v) => o.HeaderTemplate = v);
@@ -94,8 +94,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="Tooltip" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, object?> TooltipProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, object?>(
+    public static readonly DirectProperty<NavNode, object?> TooltipProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, object?>(
             nameof(Tooltip),
             o => o.Tooltip,
             (o, v) => o.Tooltip = v);
@@ -103,8 +103,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="IsTooltipEnabled" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, bool> IsTooltipEnabledProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, bool>(
+    public static readonly DirectProperty<NavNode, bool> IsTooltipEnabledProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, bool>(
             nameof(IsTooltipEnabled),
             o => o.IsTooltipEnabled,
             (o, v) => o.IsTooltipEnabled = v,
@@ -113,8 +113,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="Command" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, ICommand?> CommandProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, ICommand?>(
+    public static readonly DirectProperty<NavNode, ICommand?> CommandProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, ICommand?>(
             nameof(Command),
             o => o.Command,
             (o, v) => o.Command = v);
@@ -122,8 +122,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="CommandParameter" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, object?> CommandParameterProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, object?>(
+    public static readonly DirectProperty<NavNode, object?> CommandParameterProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, object?>(
             nameof(CommandParameter),
             o => o.CommandParameter,
             (o, v) => o.CommandParameter = v);
@@ -131,8 +131,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="ItemKey" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, EntityKey?> ItemKeyProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, EntityKey?>(
+    public static readonly DirectProperty<NavNode, EntityKey?> ItemKeyProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, EntityKey?>(
             nameof(ItemKey),
             o => o.ItemKey,
             (o, v) => o.ItemKey = v);
@@ -140,8 +140,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, PathIcon?> IconProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, PathIcon?>(
+    public static readonly DirectProperty<NavNode, PathIcon?> IconProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, PathIcon?>(
             nameof(Icon),
             o => o.Icon,
             (o, v) => o.Icon = v);
@@ -149,8 +149,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="IsEnabled" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, bool> IsEnabledProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, bool>(
+    public static readonly DirectProperty<NavNode, bool> IsEnabledProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, bool>(
             nameof(IsEnabled),
             o => o.IsEnabled,
             (o, v) => o.IsEnabled = v);
@@ -158,8 +158,8 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <summary>
     /// Identifies the <see cref="IsDanger" /> property.
     /// </summary>
-    public static readonly DirectProperty<NavMenuNode, bool> IsDangerProperty =
-        AvaloniaProperty.RegisterDirect<NavMenuNode, bool>(
+    public static readonly DirectProperty<NavNode, bool> IsDangerProperty =
+        AvaloniaProperty.RegisterDirect<NavNode, bool>(
             nameof(IsDanger),
             o => o.IsDanger,
             (o, v) => o.IsDanger = v);
@@ -274,10 +274,10 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// The node that owns this node: the node whose entries contain it directly or inside a group. It is set by
     /// <see cref="UpdateParentNode" /> and is <see langword="null" /> while the node has no owner.
     /// </summary>
-    public ITreeNode<INavMenuNode>? ParentNode { get; private set; }
+    public ITreeNode<INavNode>? ParentNode { get; private set; }
     
-    private readonly NavMenuEntryCollection _entries;
-    private NavMenuNodeChildrenView? _children;
+    private readonly NavEntryCollection _entries;
+    private NavNodeChildrenView? _children;
     private WeakReference<object>? _structuralOwnerReference;
 
     /// <summary>
@@ -288,22 +288,22 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <see cref="ParentNode" />; a node that is removed loses its parent.
     /// </summary>
     [Content]
-    public IList<INavMenuEntry> Entries
+    public IList<INavEntry> Entries
     {
         get => _entries;
         init => _entries.AddRange(value);
     }
 
-    IEnumerable<INavMenuEntry> INavMenuNode.Entries => Entries;
+    IEnumerable<INavEntry> INavNode.Entries => Entries;
 
     /// <summary>
     /// The child nodes of this node: the nodes of <see cref="Entries" />, including the nodes inside groups, as a
     /// view that follows changes of <see cref="Entries" />. Dividers are not part of it. In an object initializer,
     /// the listed nodes are appended to <see cref="Entries" />.
     /// </summary>
-    public IList<INavMenuNode> Children
+    public IList<INavNode> Children
     {
-        get => _children ??= new NavMenuNodeChildrenView(_entries);
+        get => _children ??= new NavNodeChildrenView(_entries);
         init
         {
             foreach (var child in value)
@@ -313,11 +313,11 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
         }
     }
 
-    IEnumerable<INavMenuNode> ITreeNode<INavMenuNode>.Children => Children;
+    IEnumerable<INavNode> ITreeNode<INavNode>.Children => Children;
     
-    public NavMenuNode()
+    public NavNode()
     {
-        _entries = new NavMenuEntryCollection(
+        _entries = new NavEntryCollection(
             this,
             ValidateEntry,
             AttachEntry,
@@ -331,7 +331,7 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
     /// <param name="parentNode">
     /// The node that owns this node from now on, or <see langword="null" /> when the node has no owner any more.
     /// </param>
-    public void UpdateParentNode(INavMenuNode? parentNode)
+    public void UpdateParentNode(INavNode? parentNode)
     {
         ParentNode = parentNode;
     }
@@ -363,7 +363,7 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
             return;
         }
 
-        throw NavMenuEntryOwnership.CreateAlreadyAttachedException(this, owner, currentOwner!);
+        throw NavEntryOwnership.CreateAlreadyAttachedException(this, owner, currentOwner!);
     }
 
     internal void AttachStructuralOwner(object owner)
@@ -379,34 +379,34 @@ public partial class NavMenuNode : AvaloniaObject, INavMenuNode
         }
     }
 
-    private void ValidateEntry(INavMenuEntry entry)
+    private void ValidateEntry(INavEntry entry)
     {
-        NavMenuEntryGraph.ValidateInsertion(this, entry);
+        NavEntryGraph.ValidateInsertion(this, entry);
     }
 
-    private void AttachEntry(INavMenuEntry entry)
+    private void AttachEntry(INavEntry entry)
     {
         switch (entry)
         {
-            case INavMenuNode node:
+            case INavNode node:
                 node.UpdateParentNode(this);
                 break;
 
-            case NavMenuGroup group:
+            case NavGroup group:
                 group.UpdateSemanticParentNode(this);
                 break;
         }
     }
 
-    private void DetachEntry(INavMenuEntry entry)
+    private void DetachEntry(INavEntry entry)
     {
         switch (entry)
         {
-            case INavMenuNode node when ReferenceEquals(node.ParentNode, this):
+            case INavNode node when ReferenceEquals(node.ParentNode, this):
                 node.UpdateParentNode(null);
                 break;
 
-            case NavMenuGroup group when ReferenceEquals(group.SemanticParentNode, this):
+            case NavGroup group when ReferenceEquals(group.SemanticParentNode, this):
                 group.UpdateSemanticParentNode(null);
                 break;
         }

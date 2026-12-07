@@ -21,7 +21,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(TopNavPseudoClass.Selected, TopNavPseudoClass.SelectedPath, TopNavPseudoClass.KeyboardActive,
     TopNavPseudoClass.Open)]
-internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavFlyoutItem
+internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavFlyoutItem, INavKeyboardItem
 {
     #region 内部属性定义
 
@@ -225,6 +225,14 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
 
     Control? INavActivationTarget.HeaderPart => _header;
     INavNode? INavActivationTarget.Node => Node;
+    Control? INavKeyboardItem.HeaderPart => _header;
+
+    bool INavKeyboardItem.IsKeyboardActive
+    {
+        get => IsKeyboardActive;
+        set => SetCurrentValue(IsKeyboardActiveProperty, value);
+    }
+
 
     bool INavActivationTarget.IsPointerHold
     {

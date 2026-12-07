@@ -1,6 +1,5 @@
 using System.Collections;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -30,24 +29,19 @@ namespace AtomUI.Desktop.Controls;
 internal sealed class SideNavKeyboardNavigator
 {
     private readonly SideNav _nav;
-    private readonly ManagedFocusOutline _focusOutline = new();
-    private INavNode? _activeNode;
-    private bool _isFocusVisible;
+    private readonly NavKeyboardFocus _focus;
 
     public SideNavKeyboardNavigator(SideNav nav)
     {
-        _nav = nav;
-        // The handler lives as long as the navigation that owns this object, so it is never removed. It also sees
-        // presses that the activation transaction handled.
-        nav.AddHandler(InputElement.PointerPressedEvent, (_, _) => SetFocusVisible(false),
-            RoutingStrategies.Bubble, handledEventsToo: true);
+        _nav   = nav;
+        _focus = new NavKeyboardFocus(nav, node => nav.FindRealizedItem(node), IsNavigable);
     }
 
     /// <summary>
     /// The realized container of the keyboard active node, or <see langword="null" /> when no node is active or the
     /// container of the active node does not exist.
     /// </summary>
-    public SideNavItem? ActiveItem { get; private set; }
+    public SideNavItem? ActiveItem => _focus.ActiveItem as SideNavItem;
 
     /// <summary>
     /// Handles a key pressed while the navigation has focus and returns whether the key was used. Up and Down move
@@ -74,7 +68,7 @@ internal sealed class SideNavKeyboardNavigator
         {
             if (handled)
             {
-                SetFocusVisible(true);
+                _focus.SetFocusVisible(true);
             }
 
             return handled;
@@ -89,10 +83,10 @@ internal sealed class SideNavKeyboardNavigator
                 Move(-1);
                 break;
             case Key.Home:
-                SetActiveNode(EnumerateNavigableNodes().FirstOrDefault());
+                _focus.SetActiveNode(EnumerateNavigableNodes().FirstOrDefault());
                 break;
             case Key.End:
-                SetActiveNode(EnumerateNavigableNodes().LastOrDefault());
+                _focus.SetActiveNode(EnumerateNavigableNodes().LastOrDefault());
                 break;
             case Key.Right:
                 ExpandActiveNode();
@@ -116,117 +110,43 @@ internal sealed class SideNavKeyboardNavigator
     /// Makes <paramref name="node" /> the active node and gives the keyboard focus back to the navigation, with the
     /// focus visible. A flyout that the keyboard opened calls it after it closes.
     /// </summary>
-    public void ReturnFocus(INavNode node)
-    {
-        SetActiveNode(IsNavigable(node) ? node : null);
-        _nav.Focus(NavigationMethod.Directional);
-        SetFocusVisible(true);
-    }
+    public void ReturnFocus(INavNode node) => _focus.ReturnFocus(node);
 
     /// <summary>
     /// Shows or hides the keyboard focus indication: the active item mark and the focus outline.
     /// </summary>
-    public void SetFocusVisible(bool isVisible)
-    {
-        if (_isFocusVisible == isVisible)
-        {
-            return;
-        }
-
-        _isFocusVisible = isVisible;
-        ActiveItem?.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, isVisible);
-        UpdateFocusOutline();
-    }
+    public void SetFocusVisible(bool isVisible) => _focus.SetFocusVisible(isVisible);
 
     /// <summary>
     /// Gives a prepared item the keyboard active mark when <paramref name="node" /> is the active node.
     /// </summary>
-    public void ApplyActiveMark(SideNavItem item, INavNode node)
-    {
-        if (!ReferenceEquals(node, _activeNode) || ReferenceEquals(item, ActiveItem))
-        {
-            return;
-        }
-
-        ActiveItem?.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, false);
-        ActiveItem = item;
-        item.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, _isFocusVisible);
-        UpdateFocusOutline();
-    }
+    public void ApplyActiveMark(SideNavItem item, INavNode node) => _focus.ApplyActiveMark(item, node);
 
     /// <summary>
     /// Drops the reference to an item container that is about to be cleared. The active node is kept, so a container
     /// prepared for it later is marked again.
     /// </summary>
-    public void Forget(SideNavItem item)
-    {
-        if (!ReferenceEquals(item, ActiveItem))
-        {
-            return;
-        }
-
-        item.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, false);
-        ActiveItem = null;
-        UpdateFocusOutline();
-    }
+    public void Forget(SideNavItem item) => _focus.Forget(item);
 
     /// <summary>
     /// Forgets the active node when it can no longer be reached by the keyboard: it left the navigation, an ancestor
     /// collapsed, or it was disabled.
     /// </summary>
-    public void Revalidate()
-    {
-        if (_activeNode is { } node && !IsNavigable(node))
-        {
-            SetActiveNode(null);
-        }
-    }
+    public void Revalidate() => _focus.Revalidate();
 
     /// <summary>
     /// Forgets the active node and hides the keyboard focus indication. The owner calls it when it leaves the visual
     /// tree.
     /// </summary>
-    public void Reset()
-    {
-        // The focus indication is dropped first, so forgetting the node cannot move the outline to the navigation.
-        _isFocusVisible = false;
-        SetActiveNode(null);
-        _focusOutline.Hide();
-    }
+    public void Reset() => _focus.Reset();
 
     /// <summary>
     /// Refreshes the focus outline after the focus of the navigation changed.
     /// </summary>
-    public void UpdateFocusOutline()
-    {
-        var target = !_isFocusVisible ? null
-            : ActiveItem is { } item ? item.HeaderPart
-            : _activeNode is null && _nav.IsFocused ? _nav
-            : null;
-        if (target is null)
-        {
-            _focusOutline.Hide();
-        }
-        else
-        {
-            _focusOutline.Show(target);
-        }
-    }
+    public void UpdateFocusOutline() => _focus.UpdateFocusOutline();
 
-    private void Move(int delta)
-    {
-        var nodes = EnumerateNavigableNodes().ToList();
-        if (nodes.Count == 0)
-        {
-            SetActiveNode(null);
-            return;
-        }
-
-        // Without an active node the walk starts from the selected node when it is visible, else at the first node.
-        var anchor = GetValidActiveNode() ?? _nav.SelectedItem;
-        var index = anchor is null ? -1 : nodes.FindIndex(node => ReferenceEquals(node, anchor));
-        SetActiveNode(index < 0 ? nodes[0] : nodes[(index + delta + nodes.Count) % nodes.Count]);
-    }
+    // Without an active node the walk starts from the selected node when it is visible, else at the first node.
+    private void Move(int delta) => _focus.Move(EnumerateNavigableNodes().ToList(), _nav.SelectedItem, delta);
 
     // The keys whose meaning changes on the rail, or null for the keys that keep the expanded meaning.
     private bool? HandleCollapsedKey(Key key)
@@ -236,7 +156,7 @@ internal sealed class SideNavKeyboardNavigator
             case Key.Right:
             case Key.Enter:
             case Key.Space:
-                if (GetValidActiveNode() is { } node && node.Entries.Any())
+                if (_focus.ValidActiveNode is { } node && node.Entries.Any())
                 {
                     _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: true);
                     return true;
@@ -248,7 +168,7 @@ internal sealed class SideNavKeyboardNavigator
             case Key.Escape:
                 if (SideNavItemFlyout.CloseOpen(_nav) is { Node: { } openNode })
                 {
-                    SetActiveNode(IsNavigable(openNode) ? openNode : null);
+                    _focus.SetActiveNode(IsNavigable(openNode) ? openNode : null);
                     return true;
                 }
 
@@ -260,7 +180,7 @@ internal sealed class SideNavKeyboardNavigator
 
     private void ExpandActiveNode()
     {
-        if (GetValidActiveNode() is { } node && node.Entries.Any() && !_nav.IsNodeExpanded(node))
+        if (_focus.ValidActiveNode is { } node && node.Entries.Any() && !_nav.IsNodeExpanded(node))
         {
             _nav.SetNodeExpanded(node, true);
         }
@@ -268,7 +188,7 @@ internal sealed class SideNavKeyboardNavigator
 
     private void CollapseOrLeaveActiveNode()
     {
-        if (GetValidActiveNode() is not { } node)
+        if (_focus.ValidActiveNode is not { } node)
         {
             return;
         }
@@ -279,13 +199,13 @@ internal sealed class SideNavKeyboardNavigator
         }
         else if (node.ParentNode is INavNode parent)
         {
-            SetActiveNode(parent);
+            _focus.SetActiveNode(parent);
         }
     }
 
     private void CommitActiveNode()
     {
-        if (GetValidActiveNode() is { } node)
+        if (_focus.ValidActiveNode is { } node)
         {
             _nav.Activation.Commit(node);
         }
@@ -293,30 +213,6 @@ internal sealed class SideNavKeyboardNavigator
         {
             Move(1);
         }
-    }
-
-    private INavNode? GetValidActiveNode()
-    {
-        return _activeNode is { } node && IsNavigable(node) ? node : null;
-    }
-
-    private void SetActiveNode(INavNode? node)
-    {
-        if (ReferenceEquals(node, _activeNode))
-        {
-            return;
-        }
-
-        _activeNode = node;
-        var item = node is null ? null : _nav.FindRealizedItem(node);
-        if (!ReferenceEquals(item, ActiveItem))
-        {
-            ActiveItem?.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, false);
-            ActiveItem = item;
-            item?.SetCurrentValue(SideNavItem.IsKeyboardActiveProperty, _isFocusVisible);
-        }
-
-        UpdateFocusOutline();
     }
 
     // A node is reachable while it is in the navigation, every ancestor is expanded and it can be activated. On the

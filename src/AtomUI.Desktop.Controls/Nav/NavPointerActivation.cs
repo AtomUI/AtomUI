@@ -111,6 +111,37 @@ internal sealed class NavPointerActivation
         }
     }
 
+    /// <summary>
+    /// Returns the item whose header part contains <paramref name="source" />, when <paramref name="isOwned" />
+    /// accepts it, for the target resolution of a navigation control. A source inside an item but outside its header,
+    /// such as the area of its child items, has no target.
+    /// </summary>
+    /// <param name="source">
+    /// The source of a pointer event.
+    /// </param>
+    /// <param name="isOwned">
+    /// Returns whether the item belongs to the navigation control.
+    /// </param>
+    public static TItem? FindItemOfHeader<TItem>(object? source, Func<TItem, bool> isOwned)
+        where TItem : Control, INavActivationTarget
+    {
+        for (var current = source as Visual; current is not null; current = current.GetVisualParent())
+        {
+            if (current is TItem)
+            {
+                return null;
+            }
+
+            if (current is Control { TemplatedParent: TItem item } header &&
+                ReferenceEquals(((INavActivationTarget)item).HeaderPart, header))
+            {
+                return isOwned(item) ? item : null;
+            }
+        }
+
+        return null;
+    }
+
     // Starts a transaction for the target, replacing any pending one. Nothing is committed until a release of the
     // pointer over the header of the target.
     private void Begin(INavActivationTarget target, IPointer pointer)

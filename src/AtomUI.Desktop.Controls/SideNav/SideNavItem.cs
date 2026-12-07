@@ -20,7 +20,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
     SideNavPseudoClass.SelectedPath, SideNavPseudoClass.KeyboardActive)]
-internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, INavFlyoutItem
+internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, INavFlyoutItem, INavKeyboardItem
 {
     #region 内部属性定义
 
@@ -296,6 +296,14 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
 
     Control? INavActivationTarget.HeaderPart => _header;
     INavNode? INavActivationTarget.Node => Node;
+    Control? INavKeyboardItem.HeaderPart => _header;
+
+    bool INavKeyboardItem.IsKeyboardActive
+    {
+        get => IsKeyboardActive;
+        set => SetCurrentValue(IsKeyboardActiveProperty, value);
+    }
+
     INavNode? INavFlyoutItem.Node => Node;
     bool INavFlyoutItem.CanOpenFlyout => SideNavItemFlyout.CanOpen(this);
     NavItemFlyout? INavFlyoutItem.ItemFlyout => _itemFlyout;

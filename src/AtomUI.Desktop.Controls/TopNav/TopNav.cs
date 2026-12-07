@@ -39,7 +39,7 @@ namespace AtomUI.Desktop.Controls;
 /// </para>
 /// </remarks>
 [PseudoClasses(TopNavPseudoClass.DarkStyle, TopNavPseudoClass.LightStyle)]
-public partial class TopNav : ItemsControl, IMotionAwareControl
+public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationOwner
 {
     #region 公共属性定义
 
@@ -436,6 +436,10 @@ public partial class TopNav : ItemsControl, IMotionAwareControl
     internal TopNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
 
     internal NavSelectionState SelectionState => _selectionState;
+
+    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
+    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
+    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
 
     internal bool ContainsNode(INavNode node) => NavEntryGraph.ContainsNode(Items, node);
 

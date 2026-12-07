@@ -1,5 +1,4 @@
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -23,23 +22,18 @@ namespace AtomUI.Desktop.Controls;
 internal sealed class TopNavKeyboardNavigator
 {
     private readonly TopNav _nav;
-    private readonly ManagedFocusOutline _focusOutline = new();
-    private INavNode? _activeNode;
-    private bool _isFocusVisible;
+    private readonly NavKeyboardFocus _focus;
 
     public TopNavKeyboardNavigator(TopNav nav)
     {
-        _nav = nav;
-        // The handler lives as long as the navigation that owns this object, so it is never removed. It also sees
-        // presses that the activation transaction handled.
-        nav.AddHandler(InputElement.PointerPressedEvent, (_, _) => SetFocusVisible(false),
-            RoutingStrategies.Bubble, handledEventsToo: true);
+        _nav   = nav;
+        _focus = new NavKeyboardFocus(nav, node => nav.FindRealizedItem(node), IsNavigable);
     }
 
     /// <summary>
     /// The realized container of the keyboard active node, or <see langword="null" /> when no node is active.
     /// </summary>
-    public TopNavItem? ActiveItem { get; private set; }
+    public TopNavItem? ActiveItem => _focus.ActiveItem as TopNavItem;
 
     /// <summary>
     /// Handles a key pressed while the navigation has focus and returns whether the key was used. Right and Left move
@@ -65,13 +59,13 @@ internal sealed class TopNavKeyboardNavigator
             Key.Right => Move(1),
             Key.Left => Move(-1),
             Key.Down => OpenActiveFlyout(),
-            Key.Enter or Key.Space => OpenActiveFlyout() || CommitActiveNode(),
+            Key.Enter or Key.Space => ActivateActiveNode(),
             Key.Escape => CloseOpenFlyout(),
             _ => false
         };
         if (handled)
         {
-            SetFocusVisible(true);
+            _focus.SetFocusVisible(true);
         }
 
         return handled;
@@ -81,136 +75,67 @@ internal sealed class TopNavKeyboardNavigator
     /// Makes <paramref name="node" /> the active node and gives the keyboard focus back to the navigation, with the
     /// focus visible. A flyout that the keyboard opened calls it after it closes.
     /// </summary>
-    public void ReturnFocus(INavNode node)
-    {
-        SetActiveNode(IsNavigable(node) ? node : null);
-        _nav.Focus(NavigationMethod.Directional);
-        SetFocusVisible(true);
-    }
+    public void ReturnFocus(INavNode node) => _focus.ReturnFocus(node);
 
     /// <summary>
     /// Shows or hides the keyboard focus indication: the active item mark and the focus outline.
     /// </summary>
-    public void SetFocusVisible(bool isVisible)
-    {
-        if (_isFocusVisible == isVisible)
-        {
-            return;
-        }
-
-        _isFocusVisible = isVisible;
-        ActiveItem?.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, isVisible);
-        UpdateFocusOutline();
-    }
+    public void SetFocusVisible(bool isVisible) => _focus.SetFocusVisible(isVisible);
 
     /// <summary>
     /// Gives a prepared item the keyboard active mark when <paramref name="node" /> is the active node.
     /// </summary>
-    public void ApplyActiveMark(TopNavItem item, INavNode node)
-    {
-        if (!ReferenceEquals(node, _activeNode) || ReferenceEquals(item, ActiveItem))
-        {
-            return;
-        }
-
-        ActiveItem?.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, false);
-        ActiveItem = item;
-        item.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, _isFocusVisible);
-        UpdateFocusOutline();
-    }
+    public void ApplyActiveMark(TopNavItem item, INavNode node) => _focus.ApplyActiveMark(item, node);
 
     /// <summary>
     /// Drops the reference to an item container that is about to be cleared. The active node is kept, so a container
     /// prepared for it later is marked again.
     /// </summary>
-    public void Forget(TopNavItem item)
-    {
-        if (!ReferenceEquals(item, ActiveItem))
-        {
-            return;
-        }
-
-        item.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, false);
-        ActiveItem = null;
-        UpdateFocusOutline();
-    }
+    public void Forget(TopNavItem item) => _focus.Forget(item);
 
     /// <summary>
     /// Forgets the active node when it can no longer be reached by the keyboard: it left the navigation or it was
     /// disabled.
     /// </summary>
-    public void Revalidate()
-    {
-        if (_activeNode is { } node && !IsNavigable(node))
-        {
-            SetActiveNode(null);
-        }
-    }
+    public void Revalidate() => _focus.Revalidate();
 
     /// <summary>
     /// Forgets the active node and hides the keyboard focus indication. The owner calls it when it leaves the visual
     /// tree.
     /// </summary>
-    public void Reset()
-    {
-        // The focus indication is dropped first, so forgetting the node cannot move the outline to the navigation.
-        _isFocusVisible = false;
-        SetActiveNode(null);
-        _focusOutline.Hide();
-    }
+    public void Reset() => _focus.Reset();
 
     /// <summary>
     /// Refreshes the focus outline after the focus of the navigation changed.
     /// </summary>
-    public void UpdateFocusOutline()
-    {
-        var target = !_isFocusVisible ? null
-            : ActiveItem is { } item ? item.HeaderPart
-            : _activeNode is null && _nav.IsFocused ? _nav
-            : null;
-        if (target is null)
-        {
-            _focusOutline.Hide();
-        }
-        else
-        {
-            _focusOutline.Show(target);
-        }
-    }
+    public void UpdateFocusOutline() => _focus.UpdateFocusOutline();
 
+    // Without an active node the walk starts from the top-level node of the selection, else at the first node.
     private bool Move(int delta)
     {
-        var nodes = EnumerateNavigableNodes().ToList();
-        if (nodes.Count == 0)
-        {
-            SetActiveNode(null);
-            return true;
-        }
-
-        // Without an active node the walk starts from the selected top-level node, else at the first node.
-        var anchor = GetValidActiveNode() ?? TopLevelNodeOf(_nav.SelectedItem);
-        var index = anchor is null ? -1 : nodes.FindIndex(node => ReferenceEquals(node, anchor));
-        SetActiveNode(index < 0 ? nodes[0] : nodes[(index + delta + nodes.Count) % nodes.Count]);
+        _focus.Move(EnumerateNavigableNodes().ToList(), TopLevelNodeOf(_nav.SelectedItem), delta);
         return true;
     }
 
     private bool OpenActiveFlyout()
     {
-        return GetValidActiveNode() is { } node && node.Entries.Any() &&
+        return _focus.ValidActiveNode is { } node && node.Entries.Any() &&
                _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: true) == true;
     }
 
-    private bool CommitActiveNode()
+    private bool ActivateActiveNode()
     {
-        if (GetValidActiveNode() is { } node)
+        if (OpenActiveFlyout())
         {
-            _nav.Activation.Commit(node);
-        }
-        else
-        {
-            Move(1);
+            return true;
         }
 
+        if (_focus.ValidActiveNode is not { } node)
+        {
+            return Move(1);
+        }
+
+        _nav.Activation.Commit(node);
         return true;
     }
 
@@ -221,32 +146,8 @@ internal sealed class TopNavKeyboardNavigator
             return false;
         }
 
-        SetActiveNode(IsNavigable(openNode) ? openNode : null);
+        _focus.SetActiveNode(IsNavigable(openNode) ? openNode : null);
         return true;
-    }
-
-    private INavNode? GetValidActiveNode()
-    {
-        return _activeNode is { } node && IsNavigable(node) ? node : null;
-    }
-
-    private void SetActiveNode(INavNode? node)
-    {
-        if (ReferenceEquals(node, _activeNode))
-        {
-            return;
-        }
-
-        _activeNode = node;
-        var item = node is null ? null : _nav.FindRealizedItem(node);
-        if (!ReferenceEquals(item, ActiveItem))
-        {
-            ActiveItem?.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, false);
-            ActiveItem = item;
-            item?.SetCurrentValue(TopNavItem.IsKeyboardActiveProperty, _isFocusVisible);
-        }
-
-        UpdateFocusOutline();
     }
 
     // A node is reachable while it is a top-level node of the navigation and it can be activated.

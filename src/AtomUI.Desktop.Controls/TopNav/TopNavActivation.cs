@@ -1,7 +1,3 @@
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.VisualTree;
-
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
@@ -31,32 +27,11 @@ internal sealed class TopNavActivation
     }
 
     /// <summary>
-    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation
-    /// or cannot be activated, as <see cref="NavEntryGraph.IsEffectivelyEnabled" /> decides.
+    /// Activates <paramref name="node" /> as the user would, through <see cref="NavNodeActivation.Commit" />. The action
+    /// of a node with entries opens its flyout.
     /// </summary>
-    public void Commit(INavNode node)
-    {
-        if (!_nav.ContainsNode(node) || !NavEntryGraph.IsEffectivelyEnabled(node))
-        {
-            return;
-        }
-
-        if (node.Entries.Any())
-        {
-            _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
-        }
-        else if (!_nav.CommitSelection(node))
-        {
-            return;
-        }
-
-        if (node.Command is { } command && command.CanExecute(node.CommandParameter))
-        {
-            command.Execute(node.CommandParameter);
-        }
-
-        _nav.RaiseItemClick(node);
-    }
+    public void Commit(INavNode node) =>
+        NavNodeActivation.Commit(_nav, node, parent => _nav.FindRealizedItem(parent)?.OpenFlyout(focusMenu: false));
 
     /// <summary>
     /// Ends the pending transaction, if any, without committing it.
@@ -86,21 +61,6 @@ internal sealed class TopNavActivation
 
     private INavActivationTarget? FindItemOfHeader(object? source)
     {
-        for (var current = source as Visual; current is not null; current = current.GetVisualParent())
-        {
-            if (current is TopNavItem)
-            {
-                // The source is inside an item but outside its header.
-                return null;
-            }
-
-            if (current is Control { TemplatedParent: TopNavItem item } header &&
-                ReferenceEquals(item.HeaderPart, header))
-            {
-                return ReferenceEquals(item.OwnerNav, _nav) ? item : null;
-            }
-        }
-
-        return null;
+        return NavPointerActivation.FindItemOfHeader<TopNavItem>(source, item => ReferenceEquals(item.OwnerNav, _nav));
     }
 }

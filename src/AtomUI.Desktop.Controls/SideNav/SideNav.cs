@@ -36,7 +36,7 @@ namespace AtomUI.Desktop.Controls;
 /// </para>
 /// </remarks>
 [PseudoClasses(SideNavPseudoClass.DarkStyle, SideNavPseudoClass.LightStyle, SideNavPseudoClass.Collapsed)]
-public partial class SideNav : ItemsControl, IMotionAwareControl
+public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivationOwner
 {
     #region 公共属性定义
 
@@ -714,6 +714,10 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     internal SideNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
 
     internal NavSelectionState SelectionState => _selectionState;
+
+    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
+    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
+    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
 
     internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
 

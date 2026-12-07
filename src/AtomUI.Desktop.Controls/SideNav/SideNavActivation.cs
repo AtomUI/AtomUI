@@ -1,6 +1,3 @@
-using Avalonia;
-using Avalonia.VisualTree;
-
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
@@ -34,41 +31,11 @@ internal sealed class SideNavActivation
     }
 
     /// <summary>
-    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation
-    /// or is not effectively enabled, as <see cref="IsEffectivelyEnabled" /> decides.
+    /// Activates <paramref name="node" /> as the user would, through <see cref="NavNodeActivation.Commit" />. The action
+    /// of a node with entries toggles its expansion, or, on the rail of a collapsed navigation, opens its flyout and
+    /// leaves the hidden expansion as it is.
     /// </summary>
-    public void Commit(INavNode node)
-    {
-        if (!_nav.ContainsNode(node) || !IsEffectivelyEnabled(node))
-        {
-            return;
-        }
-
-        if (node.Entries.Any())
-        {
-            // The expansion action of a parent. On the rail of a collapsed navigation it opens the flyout of the
-            // node and leaves the hidden expansion as it is.
-            if (_nav.IsCollapsed)
-            {
-                _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
-            }
-            else
-            {
-                _nav.SetNodeExpanded(node, !_nav.IsNodeExpanded(node));
-            }
-        }
-        else if (!_nav.CommitSelection(node))
-        {
-            return;
-        }
-
-        if (node.Command is { } command && command.CanExecute(node.CommandParameter))
-        {
-            command.Execute(node.CommandParameter);
-        }
-
-        _nav.RaiseItemClick(node);
-    }
+    public void Commit(INavNode node) => NavNodeActivation.Commit(_nav, node, PerformParentAction);
 
     /// <summary>
     /// Ends the pending transaction, if any, without committing it.
@@ -98,23 +65,19 @@ internal sealed class SideNavActivation
 
     private INavActivationTarget? FindItemOfHeader(object? source)
     {
-        for (var current = source as Visual; current is not null; current = current.GetVisualParent())
+        return NavPointerActivation.FindItemOfHeader<SideNavItem>(source, item => ReferenceEquals(item.OwnerNav, _nav));
+    }
+
+    private void PerformParentAction(INavNode node)
+    {
+        if (_nav.IsCollapsed)
         {
-            if (current is SideNavItem)
-            {
-                // The source is inside an item but outside its header, such as the area of its child items.
-                return null;
-            }
-
-            if (current is SideNavItemHeader header &&
-                header.TemplatedParent is SideNavItem item &&
-                ReferenceEquals(item.HeaderPart, header))
-            {
-                return ReferenceEquals(item.OwnerNav, _nav) ? item : null;
-            }
+            _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
         }
-
-        return null;
+        else
+        {
+            _nav.SetNodeExpanded(node, !_nav.IsNodeExpanded(node));
+        }
     }
 
     /// <summary>

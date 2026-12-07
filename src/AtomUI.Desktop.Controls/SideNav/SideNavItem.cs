@@ -10,7 +10,6 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -21,7 +20,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
     SideNavPseudoClass.SelectedPath, SideNavPseudoClass.KeyboardActive)]
-internal sealed class SideNavItem : HeaderedItemsControl
+internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget
 {
     #region 内部属性定义
 
@@ -295,6 +294,15 @@ internal sealed class SideNavItem : HeaderedItemsControl
     internal FlyoutHost? FlyoutHostPart => _flyoutHost;
     internal SideNavItemFlyout? ItemFlyout => _itemFlyout;
 
+    Control? INavActivationTarget.HeaderPart => _header;
+    INavNode? INavActivationTarget.Node => Node;
+
+    bool INavActivationTarget.IsPointerHold
+    {
+        get => IsPointerHold;
+        set => SetCurrentValue(IsPointerHoldProperty, value);
+    }
+
     internal CompositeDisposable ResetEntryBindings()
     {
         _entryBindings?.Dispose();
@@ -408,10 +416,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
 
     private CompositeDisposable? _entryBindings;
-    private ICommand? _subscribedCommand;
-    private EventHandler? _canExecuteChangedHandler;
-    private DispatcherOperation? _pendingCanExecuteUpdate;
-    private bool _commandCanExecute = true;
+    private readonly NavCommandState _commandState;
     // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
     private bool _isAttachedToVisualTree;
     private Control? _header;
@@ -422,6 +427,11 @@ internal sealed class SideNavItem : HeaderedItemsControl
     static SideNavItem()
     {
         ItemsPanelProperty.OverrideDefaultValue<SideNavItem>(DefaultPanel);
+    }
+
+    public SideNavItem()
+    {
+        _commandState = new NavCommandState(UpdateIsEffectivelyEnabled);
     }
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
@@ -496,7 +506,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
         }
     }
 
-    protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandState.CanExecute;
 
     protected override AutomationPeer OnCreateAutomationPeer() => new SideNavItemAutomationPeer(this);
 
@@ -541,13 +551,9 @@ internal sealed class SideNavItem : HeaderedItemsControl
         {
             PseudoClasses.Set(SideNavPseudoClass.KeyboardActive, change.GetNewValue<bool>());
         }
-        else if (change.Property == CommandProperty)
+        else if (change.Property == CommandProperty || change.Property == CommandParameterProperty)
         {
             UpdateCommandSubscription();
-        }
-        else if (change.Property == CommandParameterProperty)
-        {
-            UpdateCanExecute();
         }
         else if (change.Property == ItemCountProperty)
         {
@@ -594,70 +600,11 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     // The command holds the item through CanExecuteChanged only while the item is attached and bound to a node of a
     // navigation, so a detached or recycled container is never kept alive by the command. Every change of those
-    // conditions or of the command comes through here: Command changes, attachment, detachment, and the entry
-    // context update that ClearEntryContext makes.
+    // conditions, of the command or of its parameter comes through here: Command and CommandParameter changes,
+    // attachment, detachment, and the entry context update that ClearEntryContext makes.
     private void UpdateCommandSubscription()
     {
-        var command = OwnerNav is not null && _isAttachedToVisualTree ? Command : null;
-        if (!ReferenceEquals(command, _subscribedCommand))
-        {
-            _canExecuteChangedHandler ??= HandleCanExecuteChanged;
-            if (_subscribedCommand is not null)
-            {
-                _subscribedCommand.CanExecuteChanged -= _canExecuteChangedHandler;
-            }
-
-            _subscribedCommand = command;
-            if (command is not null)
-            {
-                command.CanExecuteChanged += _canExecuteChangedHandler;
-            }
-        }
-
-        if (_subscribedCommand is null)
-        {
-            _pendingCanExecuteUpdate?.Abort();
-            _pendingCanExecuteUpdate = null;
-        }
-
-        UpdateCanExecute();
-    }
-
-    // A command can raise CanExecuteChanged from any thread and many times in a row; the evaluation is queued once on
-    // the UI thread.
-    private void HandleCanExecuteChanged(object? sender, EventArgs e)
-    {
-        if (!Dispatcher.CheckAccess())
-        {
-            Dispatcher.Post(QueueCanExecuteUpdate, DispatcherPriority.Input);
-            return;
-        }
-
-        QueueCanExecuteUpdate();
-    }
-
-    private void QueueCanExecuteUpdate()
-    {
-        if (_subscribedCommand is null || _pendingCanExecuteUpdate is not null)
-        {
-            return;
-        }
-
-        _pendingCanExecuteUpdate = Dispatcher.InvokeAsync(() =>
-        {
-            _pendingCanExecuteUpdate = null;
-            UpdateCanExecute();
-        }, DispatcherPriority.Input);
-    }
-
-    private void UpdateCanExecute()
-    {
-        var canExecute = _subscribedCommand?.CanExecute(CommandParameter) ?? true;
-        if (canExecute != _commandCanExecute)
-        {
-            _commandCanExecute = canExecute;
-            UpdateIsEffectivelyEnabled();
-        }
+        _commandState.Update(Command, CommandParameter, OwnerNav is not null && _isAttachedToVisualTree);
     }
 
     private void UpdateEffectiveIcon()

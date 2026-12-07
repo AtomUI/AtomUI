@@ -1,11 +1,9 @@
 using System.Reactive.Disposables;
-using System.Windows.Input;
 using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Layout;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -31,12 +29,14 @@ internal sealed class NavFlyoutItem : MenuItem
     private static readonly object DividerRecycleKey = new();
 
     private CompositeDisposable? _nodeBindings;
-    private ICommand? _subscribedCommand;
-    private EventHandler? _canExecuteChangedHandler;
-    private DispatcherOperation? _pendingCanExecuteUpdate;
-    private bool _commandCanExecute = true;
+    private readonly NavCommandState _commandState;
     // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
     private bool _isAttachedToVisualTree;
+
+    public NavFlyoutItem()
+    {
+        _commandState = new NavCommandState(UpdateIsEffectivelyEnabled);
+    }
 
     internal bool IsDarkStyle
     {
@@ -79,7 +79,7 @@ internal sealed class NavFlyoutItem : MenuItem
 
     // The item reads the command state of the node so that it looks and behaves as the expanded navigation item; it
     // never executes the command.
-    protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandState.CanExecute;
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
@@ -127,66 +127,7 @@ internal sealed class NavFlyoutItem : MenuItem
     // closed popup or a recycled container is never kept alive by the command.
     private void UpdateCommandSubscription()
     {
-        var command = _isAttachedToVisualTree ? Node?.Command : null;
-        if (!ReferenceEquals(command, _subscribedCommand))
-        {
-            _canExecuteChangedHandler ??= HandleCanExecuteChanged;
-            if (_subscribedCommand is not null)
-            {
-                _subscribedCommand.CanExecuteChanged -= _canExecuteChangedHandler;
-            }
-
-            _subscribedCommand = command;
-            if (command is not null)
-            {
-                command.CanExecuteChanged += _canExecuteChangedHandler;
-            }
-        }
-
-        if (_subscribedCommand is null)
-        {
-            _pendingCanExecuteUpdate?.Abort();
-            _pendingCanExecuteUpdate = null;
-        }
-
-        UpdateCanExecute();
-    }
-
-    // A command can raise CanExecuteChanged from any thread and many times in a row; the evaluation is queued once on
-    // the UI thread.
-    private void HandleCanExecuteChanged(object? sender, EventArgs e)
-    {
-        if (!Dispatcher.CheckAccess())
-        {
-            Dispatcher.Post(QueueCanExecuteUpdate, DispatcherPriority.Input);
-            return;
-        }
-
-        QueueCanExecuteUpdate();
-    }
-
-    private void QueueCanExecuteUpdate()
-    {
-        if (_subscribedCommand is null || _pendingCanExecuteUpdate is not null)
-        {
-            return;
-        }
-
-        _pendingCanExecuteUpdate = Dispatcher.InvokeAsync(() =>
-        {
-            _pendingCanExecuteUpdate = null;
-            UpdateCanExecute();
-        }, DispatcherPriority.Input);
-    }
-
-    private void UpdateCanExecute()
-    {
-        var canExecute = _subscribedCommand?.CanExecute(Node?.CommandParameter) ?? true;
-        if (canExecute != _commandCanExecute)
-        {
-            _commandCanExecute = canExecute;
-            UpdateIsEffectivelyEnabled();
-        }
+        _commandState.Update(Node?.Command, Node?.CommandParameter, _isAttachedToVisualTree && Node is not null);
     }
 
     private void BindNodeValues()

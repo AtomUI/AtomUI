@@ -27,7 +27,7 @@ internal sealed class NavPointerActivation
 {
     private readonly Control _owner;
     private readonly Func<object?, INavActivationTarget?> _resolveTarget;
-    private readonly Func<INavActivationTarget, bool> _canBegin;
+    private readonly Func<INavActivationTarget, bool> _canActivate;
     private readonly Action<INavActivationTarget> _commit;
     private INavActivationTarget? _pressedTarget;
     private IPointer? _pressedPointer;
@@ -44,7 +44,7 @@ internal sealed class NavPointerActivation
     /// Maps the source of a pointer event to the item whose header it is inside, or to <see langword="null" /> when
     /// it is not inside a header of an item of <paramref name="owner" />.
     /// </param>
-    /// <param name="canBegin">
+    /// <param name="canActivate">
     /// Whether an item may be activated. It is evaluated at the press and at the release.
     /// </param>
     /// <param name="commit">
@@ -54,12 +54,12 @@ internal sealed class NavPointerActivation
     public NavPointerActivation(
         Control owner,
         Func<object?, INavActivationTarget?> resolveTarget,
-        Func<INavActivationTarget, bool> canBegin,
+        Func<INavActivationTarget, bool> canActivate,
         Action<INavActivationTarget> commit)
     {
         _owner         = owner;
         _resolveTarget = resolveTarget;
-        _canBegin      = canBegin;
+        _canActivate   = canActivate;
         _commit        = commit;
     }
 
@@ -116,7 +116,7 @@ internal sealed class NavPointerActivation
     private void Begin(INavActivationTarget target, IPointer pointer)
     {
         Cancel();
-        if (target.HeaderPart is not { } header || target.Node is null || !_canBegin(target))
+        if (target.HeaderPart is not { } header || target.Node is null || !_canActivate(target))
         {
             return;
         }
@@ -181,7 +181,7 @@ internal sealed class NavPointerActivation
 
         if (target.Node is null ||
             e.InitialPressMouseButton != MouseButton.Left ||
-            !_canBegin(target) ||
+            !_canActivate(target) ||
             !IsOverHeader(target, e))
         {
             Cancel();

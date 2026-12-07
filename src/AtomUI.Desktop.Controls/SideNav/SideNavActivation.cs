@@ -28,7 +28,7 @@ internal sealed class SideNavActivation
     public SideNavActivation(SideNav nav)
     {
         _nav               = nav;
-        _pointerActivation = new NavPointerActivation(nav, FindItemOfHeader, CanBegin, CommitPointerActivation);
+        _pointerActivation = new NavPointerActivation(nav, FindItemOfHeader, CanActivate, CommitPointerActivation);
         // The handlers live as long as the navigation that owns this object, so they are never removed.
         _pointerActivation.Attach();
     }
@@ -82,13 +82,14 @@ internal sealed class SideNavActivation
     public void Forget(SideNavItem item) => _pointerActivation.Forget(item);
 
     // A pressed item can be activated while it still belongs to this navigation and is effectively enabled.
-    private bool CanBegin(INavActivationTarget target)
+    private bool CanActivate(INavActivationTarget target)
     {
         return target is SideNavItem item && ReferenceEquals(item.OwnerNav, _nav) && item.IsEffectivelyEnabled;
     }
 
     private void CommitPointerActivation(INavActivationTarget target)
     {
+        // A node unbound from the item while the capture was released commits nothing.
         if (target.Node is { } node)
         {
             Commit(node);

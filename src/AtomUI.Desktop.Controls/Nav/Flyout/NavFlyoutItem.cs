@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reactive.Disposables;
 using AtomUI.Data;
 using Avalonia;
@@ -150,6 +151,23 @@ internal sealed class NavFlyoutItem : MenuItem
         {
             _nodeBindings.Add(BindUtils.RelayBind(node, nameof(INavNode.HeaderTemplate), n => n.HeaderTemplate, this,
                 HeaderTemplateProperty));
+        }
+
+        // The command and its parameter are read from the node on every evaluation, so a change of either is followed
+        // while the item is shown, as the expanded navigation item follows it.
+        if (node is INotifyPropertyChanged notifier)
+        {
+            notifier.PropertyChanged += HandleNodePropertyChanged;
+            _nodeBindings.Add(Disposable.Create(() => notifier.PropertyChanged -= HandleNodePropertyChanged));
+        }
+    }
+
+    private void HandleNodePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // An empty name stands for all properties.
+        if (e.PropertyName is nameof(INavNode.Command) or nameof(INavNode.CommandParameter) or "" or null)
+        {
+            UpdateCommandSubscription();
         }
     }
 

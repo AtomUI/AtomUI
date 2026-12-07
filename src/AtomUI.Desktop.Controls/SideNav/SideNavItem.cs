@@ -9,7 +9,6 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -267,6 +266,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
     private EventHandler? _canExecuteChangedHandler;
     private DispatcherOperation? _pendingCanExecuteUpdate;
     private bool _commandCanExecute = true;
+    // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
+    private bool _isAttachedToVisualTree;
     private Control? _header;
     private ContentViewport? _childItemsViewport;
 
@@ -310,6 +311,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _isAttachedToVisualTree = true;
         SnapChildItemsViewport();
         UpdateCommandSubscription();
     }
@@ -318,6 +320,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     {
         SnapChildItemsViewport();
         base.OnDetachedFromVisualTree(e);
+        _isAttachedToVisualTree = false;
         UpdateCommandSubscription();
     }
 
@@ -365,7 +368,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     // context update that ClearEntryContext makes.
     private void UpdateCommandSubscription()
     {
-        var command = OwnerNav is not null && this.IsAttachedToVisualTree() ? Command : null;
+        var command = OwnerNav is not null && _isAttachedToVisualTree ? Command : null;
         if (!ReferenceEquals(command, _subscribedCommand))
         {
             _canExecuteChangedHandler ??= HandleCanExecuteChanged;
@@ -374,13 +377,17 @@ internal sealed class SideNavItem : HeaderedItemsControl
                 _subscribedCommand.CanExecuteChanged -= _canExecuteChangedHandler;
             }
 
-            _pendingCanExecuteUpdate?.Abort();
-            _pendingCanExecuteUpdate = null;
-            _subscribedCommand       = command;
+            _subscribedCommand = command;
             if (command is not null)
             {
                 command.CanExecuteChanged += _canExecuteChangedHandler;
             }
+        }
+
+        if (_subscribedCommand is null)
+        {
+            _pendingCanExecuteUpdate?.Abort();
+            _pendingCanExecuteUpdate = null;
         }
 
         UpdateCanExecute();

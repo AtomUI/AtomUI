@@ -1,0 +1,70 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:SideNav}" TargetType="atom:SideNav">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <atom:PixelAlignedBorder HorizontalAlignment="Stretch"
+                                         Padding="{TemplateBinding Padding}"
+                                         Background="{TemplateBinding Background}"
+                                         BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                         BorderThickness="{TemplateBinding BorderThickness}"
+                                         BorderBrush="{TemplateBinding BorderBrush}"
+                                         CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <ContentPresenter Name="PART_HeaderPresenter"
+                                          HorizontalContentAlignment="Stretch"
+                                          Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <atom:ScrollViewer Grid.Row="1"
+                                           AllowAutoHide="{TemplateBinding atom:ScrollViewer.AllowAutoHide}"
+                                           IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
+                                           HorizontalScrollBarVisibility="{TemplateBinding atom:ScrollViewer.HorizontalScrollBarVisibility}"
+                                           VerticalScrollBarVisibility="{TemplateBinding atom:ScrollViewer.VerticalScrollBarVisibility}"
+                                           IsScrollChainingEnabled="{TemplateBinding atom:ScrollViewer.IsScrollChainingEnabled}"
+                                           IsDeferredScrollingEnabled="{TemplateBinding atom:ScrollViewer.IsDeferredScrollingEnabled}">
+                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                                            KeyboardNavigation.TabNavigation="Continue" />
+                        </atom:ScrollViewer>
+                        <ContentPresenter Name="PART_FooterPresenter"
+                                          Grid.Row="2"
+                                          HorizontalContentAlignment="Stretch"
+                                          Content="{TemplateBinding Footer}"
+                                          ContentTemplate="{TemplateBinding FooterTemplate}"
+                                          IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                </atom:PixelAlignedBorder>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical"
+                            Spacing="{TemplateBinding ItemSpacing}" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <TreeDataTemplate ItemsSource="{Binding Entries}"
+                              x:DataType="atom:INavNode">
+                <atom:TextBlock Text="{Binding Header}" />
+            </TreeDataTemplate>
+        </Setter>
+        <Setter Property="ItemSpacing" Value="{atom:SideNavTokenResource VerticalItemsPanelSpacing}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:SideNavTokenResource EnableMotion}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Padding" Value="{atom:SideNavTokenResource VerticalMenuContentPadding}" />
+        <Setter Property="Background" Value="{atom:SideNavTokenResource ItemBg}" />
+        <Setter Property="BorderBrush" Value="{atom:SideNavTokenResource ColorBorderSecondary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="atom:ScrollViewer.IsLiteMode" Value="True" />
+        <Setter Property="atom:ScrollViewer.AllowAutoHide" Value="True" />
+
+        <Style Selector="^[IsDarkStyle=True]">
+            <Setter Property="Background" Value="{atom:SideNavTokenResource DarkMenuBg}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

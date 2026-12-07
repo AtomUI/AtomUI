@@ -1,0 +1,38 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:SideNavGroupItem}"
+                  TargetType="atom:SideNavGroupItem">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical"
+                            Spacing="{TemplateBinding ItemSpacing}" />
+            </ItemsPanelTemplate>
+        </Setter>
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel>
+                    <ContentPresenter Name="PART_HeaderPresenter"
+                                      Height="{atom:SideNavTokenResource GroupTitleLineHeight}"
+                                      Margin="{atom:SideNavTokenResource ItemContentMargin}"
+                                      Padding="{atom:SideNavTokenResource ItemContentPadding}"
+                                      HorizontalContentAlignment="Stretch"
+                                      VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding Header}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      TextElement.FontSize="{atom:SideNavTokenResource GroupTitleFontSize}"
+                                      TextElement.Foreground="{atom:SideNavTokenResource GroupTitleColor}" />
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^[IsDarkStyle=True] /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="TextElement.Foreground" Value="{atom:SideNavTokenResource DarkGroupTitleColor}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

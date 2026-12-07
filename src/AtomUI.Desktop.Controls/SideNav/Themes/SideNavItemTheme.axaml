@@ -1,0 +1,73 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:SideNavItem}" TargetType="atom:SideNavItem">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- Group the collapsing viewport before its opacity is applied. -->
+                <StackPanel Orientation="Vertical"
+                            RenderOptions.RequiresFullOpacityHandling="True">
+                    <atom:SideNavItemHeader Name="PART_Header"
+                                            Icon="{TemplateBinding Icon}"
+                                            Header="{TemplateBinding Header}"
+                                            HeaderTemplate="{TemplateBinding HeaderTemplate}"
+                                            Level="{TemplateBinding Level}"
+                                            HasChildren="{TemplateBinding HasChildren}"
+                                            IsExpanded="{TemplateBinding IsExpanded}"
+                                            IsDanger="{TemplateBinding IsDanger}"
+                                            IsDarkStyle="{TemplateBinding IsDarkStyle}"
+                                            IsEnabled="{TemplateBinding IsEnabled}"
+                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                            Focusable="{TemplateBinding Focusable}" />
+
+                    <atom:ContentViewport Name="PART_ChildItemsViewport"
+                                          atom:Motion.IsVisible="{TemplateBinding IsExpanded}"
+                                          atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
+                                          atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration}">
+                        <atom:Motion.Enter>
+                            <atom:ExpandMotion />
+                        </atom:Motion.Enter>
+                        <atom:Motion.Leave>
+                            <atom:CollapseMotion />
+                        </atom:Motion.Leave>
+                        <Border Name="PART_ChildItemsFrame">
+                            <ItemsPresenter Name="ChildItemsPresenter"
+                                            Focusable="False"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </Border>
+                    </atom:ContentViewport>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Vertical"
+                            Spacing="{TemplateBinding ItemSpacing}" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="ExpandMotionDuration" Value="{atom:SideNavTokenResource MotionDurationMid}" />
+        <Setter Property="Focusable" Value="False" />
+
+        <Style Selector="^[IsItemBackgroundEnabled=True]">
+            <Style Selector="^ /template/ Border#PART_ChildItemsFrame">
+                <Setter Property="Margin" Value="{atom:SideNavTokenResource VerticalChildItemsMargin}" />
+                <Setter Property="Background" Value="{atom:SideNavTokenResource SubMenuItemBg}" />
+            </Style>
+
+            <Style Selector="^[IsDarkStyle=True]">
+                <Style Selector="^ /template/ Border#PART_ChildItemsFrame">
+                    <Setter Property="Background" Value="{atom:SideNavTokenResource DarkSubMenuItemBg}" />
+                </Style>
+            </Style>
+        </Style>
+
+        <Style Selector="^[IsItemBackgroundEnabled=False]">
+            <Style Selector="^ /template/ Border#PART_ChildItemsFrame">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

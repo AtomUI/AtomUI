@@ -1,0 +1,206 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    xmlns:antdicons="https://atomui.net/icons/antdesign"
+    x:ClassModifier="internal">
+    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
+    <ControlTheme x:Key="{x:Type atom:SideNavItemHeader}" TargetType="atom:SideNavItemHeader">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Frame"
+                        Background="{TemplateBinding Background}"
+                        MinHeight="{TemplateBinding MinHeight}"
+                        Padding="{TemplateBinding Padding}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Grid Margin="{TemplateBinding ContentIndent}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="IconPresenter" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto"
+                                              SharedSizeGroup="MenuIndicatorIcon" />
+                        </Grid.ColumnDefinitions>
+                        <atom:IconPresenter Name="ItemIconPresenter"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="{TemplateBinding IsEnabled}"
+                                            Icon="{TemplateBinding Icon}"
+                                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <ContentPresenter Name="ItemTextPresenter"
+                                          Grid.Column="1"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"
+                                          IsHitTestVisible="False"
+                                          Content="{TemplateBinding Header, Converter={StaticResource StringToTextBlockConverter}}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                        <Border Name="MenuIndicatorIconFrame"
+                                Grid.Column="2"
+                                RenderTransform="{TemplateBinding IndicatorRenderTransform}">
+                            <antdicons:RightOutlined Name="MenuIndicatorIcon"
+                                                     HorizontalAlignment="Right"
+                                                     VerticalAlignment="Center"
+                                                     IsEnabled="{TemplateBinding IsEnabled}" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Height" Value="{atom:SideNavTokenResource ItemHeight}" />
+        <Setter Property="Margin" Value="{atom:SideNavTokenResource ItemContentMargin}" />
+        <Setter Property="Padding" Value="{atom:SideNavTokenResource ItemContentPadding}" />
+        <Setter Property="CornerRadius" Value="{atom:SideNavTokenResource ItemBorderRadius}" />
+        <Setter Property="IndentUnit" Value="{atom:SideNavTokenResource InlineItemIndentUnit}" />
+        <Setter Property="IndicatorRenderTransform" Value="rotate(90deg)" />
+        <Setter Property="Foreground" Value="{atom:SideNavTokenResource ItemColor}" />
+        <Setter Property="Background" Value="Transparent" />
+
+        <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
+            <Setter Property="Margin" Value="{atom:SideNavTokenResource ItemMargin}" />
+        </Style>
+
+        <Style Selector="^[IsExpanded=True]">
+            <Setter Property="IndicatorRenderTransform" Value="rotate(-90deg)" />
+        </Style>
+
+        <Style Selector="^:not(^[IsSelected=True]):not(^[IsInSelectedPath=True])">
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource ItemHoverColor}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[IsSelected=True]">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource ItemSelectedColor}" />
+        </Style>
+
+        <Style Selector="^[IsInSelectedPath=True]">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource ItemSelectedPathColor}" />
+        </Style>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{atom:SideNavTokenResource ItemHoverBg}" />
+        </Style>
+
+        <Style Selector="^[IsSelected=True]">
+            <Setter Property="Background" Value="{atom:SideNavTokenResource ItemSelectedBg}" />
+        </Style>
+
+        <Style Selector="^[IsKeyboardActive=True]:not(^[IsSelected=True])">
+            <Setter Property="Background" Value="{atom:SideNavTokenResource ItemActiveBg}" />
+        </Style>
+
+        <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
+            <Setter Property="Background" Value="{atom:SideNavTokenResource ItemPressedBg}" />
+        </Style>
+
+        <!-- Danger items (antd menu item-danger): text, hover text, pressed and selected backgrounds. -->
+        <Style Selector="^[IsDanger=True]">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource DangerItemColor}" />
+            <Style Selector="^:pointerover:not(^[IsSelected=True])">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource DangerItemHoverColor}" />
+            </Style>
+            <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DangerItemActiveBg}" />
+            </Style>
+            <Style Selector="^[IsSelected=True]">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource DangerItemSelectedColor}" />
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DangerItemSelectedBg}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[IsDarkStyle=True]">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkItemColor}" />
+            <Style Selector="^:not(^[IsSelected=True]):not(^[IsInSelectedPath=True])">
+                <Style Selector="^:pointerover">
+                    <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkItemHoverColor}" />
+                </Style>
+            </Style>
+
+            <Style Selector="^[IsSelected=True]">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkItemSelectedColor}" />
+            </Style>
+
+            <Style Selector="^[IsInSelectedPath=True]">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkItemSelectedPathColor}" />
+            </Style>
+
+            <Setter Property="Background" Value="{atom:SideNavTokenResource DarkItemBg}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DarkItemHoverBg}" />
+            </Style>
+
+            <Style Selector="^[IsSelected=True]">
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DarkItemSelectedBg}" />
+            </Style>
+
+            <Style Selector="^[IsKeyboardActive=True]:not(^[IsSelected=True])">
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DarkItemHoverBg}" />
+            </Style>
+
+            <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
+                <Setter Property="Background" Value="{atom:SideNavTokenResource DarkItemPressedBg}" />
+            </Style>
+
+            <Style Selector="^[IsDanger=True]">
+                <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkDangerItemColor}" />
+                <Style Selector="^:pointerover:not(^[IsSelected=True])">
+                    <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkDangerItemHoverColor}" />
+                </Style>
+                <Style Selector="^[IsPointerHold=True]:not(^[IsSelected=True])">
+                    <Setter Property="Background" Value="{atom:SideNavTokenResource DarkDangerItemActiveBg}" />
+                </Style>
+                <Style Selector="^[IsSelected=True]">
+                    <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkDangerItemSelectedColor}" />
+                    <Setter Property="Background" Value="{atom:SideNavTokenResource DarkDangerItemSelectedBg}" />
+                </Style>
+            </Style>
+        </Style>
+
+        <Style Selector="^ /template/ atom|Icon#MenuIndicatorIcon">
+            <Setter Property="Width" Value="{atom:SideNavTokenResource MenuArrowSize}" />
+            <Setter Property="Height" Value="{atom:SideNavTokenResource MenuArrowSize}" />
+            <Setter Property="FillBrush" Value="{TemplateBinding Foreground}" />
+            <Setter Property="StrokeBrush" Value="{TemplateBinding Foreground}" />
+        </Style>
+
+        <Style Selector="^[HasChildren=False] /template/ Border#MenuIndicatorIconFrame">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Margin" Value="{atom:SideNavTokenResource ItemMargin}" />
+            <Setter Property="Width" Value="{atom:SideNavTokenResource ItemIconSize}" />
+            <Setter Property="Height" Value="{atom:SideNavTokenResource ItemIconSize}" />
+            <Setter Property="IconBrush" Value="{TemplateBinding Foreground}" />
+        </Style>
+
+        <Style Selector="^:icon /template/ atom|IconPresenter#ItemIconPresenter">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource ItemDisabledColor}" />
+        </Style>
+
+        <Style Selector="^[IsDarkStyle=True]:disabled">
+            <Setter Property="Foreground" Value="{atom:SideNavTokenResource DarkItemDisabledColor}" />
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:FramePacedTransformOperationsTransition Property="IndicatorRenderTransform" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

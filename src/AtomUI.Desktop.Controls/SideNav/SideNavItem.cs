@@ -1,0 +1,288 @@
+using System.Reactive.Disposables;
+using AtomUI.Animations;
+using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+
+namespace AtomUI.Desktop.Controls;
+
+/// <summary>
+/// The container of one node of a <see cref="SideNav" />. It shows the header of the node and, below it, the child
+/// entries of the node in a viewport that expands in place. Its <c>DataContext</c> is the node.
+/// </summary>
+[PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel)]
+internal sealed class SideNavItem : HeaderedItemsControl
+{
+    #region 内部属性定义
+
+    public static readonly StyledProperty<bool> IsExpandedProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsExpanded));
+
+    public static readonly DirectProperty<SideNavItem, int> LevelProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, int>(nameof(Level), o => o.Level);
+
+    public static readonly DirectProperty<SideNavItem, bool> HasChildrenProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, bool>(nameof(HasChildren), o => o.HasChildren);
+
+    public static readonly StyledProperty<PathIcon?> IconProperty =
+        AvaloniaProperty.Register<SideNavItem, PathIcon?>(nameof(Icon));
+
+    public static readonly StyledProperty<bool> IsDangerProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsDanger));
+
+    public static readonly StyledProperty<bool> IsDarkStyleProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsDarkStyle));
+
+    public static readonly StyledProperty<bool> IsItemBackgroundEnabledProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsItemBackgroundEnabled), true);
+
+    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
+        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SideNavItem>();
+
+    public static readonly StyledProperty<double> ItemSpacingProperty =
+        SideNav.ItemSpacingProperty.AddOwner<SideNavItem>();
+
+    public static readonly StyledProperty<TimeSpan> ExpandMotionDurationProperty =
+        AvaloniaProperty.Register<SideNavItem, TimeSpan>(nameof(ExpandMotionDuration));
+
+    /// <summary>
+    /// Whether the child entries of the node are shown below the header. The owning <see cref="SideNav" /> sets it
+    /// from its expansion state when the container is prepared; a change made on the item is written back to that
+    /// state.
+    /// </summary>
+    public bool IsExpanded
+    {
+        get => GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
+    }
+
+    private int _level;
+
+    /// <summary>
+    /// The nesting depth of the node: 0 for an entry of the first level, also inside a top-level group.
+    /// </summary>
+    public int Level
+    {
+        get => _level;
+        private set => SetAndRaise(LevelProperty, ref _level, value);
+    }
+
+    private bool _hasChildren;
+
+    public bool HasChildren
+    {
+        get => _hasChildren;
+        private set => SetAndRaise(HasChildrenProperty, ref _hasChildren, value);
+    }
+
+    public PathIcon? Icon
+    {
+        get => GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    public bool IsDanger
+    {
+        get => GetValue(IsDangerProperty);
+        set => SetValue(IsDangerProperty, value);
+    }
+
+    public bool IsDarkStyle
+    {
+        get => GetValue(IsDarkStyleProperty);
+        set => SetValue(IsDarkStyleProperty, value);
+    }
+
+    public bool IsItemBackgroundEnabled
+    {
+        get => GetValue(IsItemBackgroundEnabledProperty);
+        set => SetValue(IsItemBackgroundEnabledProperty, value);
+    }
+
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
+    public double ItemSpacing
+    {
+        get => GetValue(ItemSpacingProperty);
+        set => SetValue(ItemSpacingProperty, value);
+    }
+
+    public TimeSpan ExpandMotionDuration
+    {
+        get => GetValue(ExpandMotionDurationProperty);
+        set => SetValue(ExpandMotionDurationProperty, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal SideNav? OwnerNav { get; private set; }
+    internal SideNavItem? ParentItem { get; private set; }
+    internal bool IsTopLevel { get; private set; }
+    internal INavNode? Node => DataContext as INavNode;
+
+    internal CompositeDisposable ResetEntryBindings()
+    {
+        _entryBindings?.Dispose();
+        _entryBindings = new CompositeDisposable();
+        return _entryBindings;
+    }
+
+    internal void UpdateEntryContext(SideNav? ownerNav, SideNavItem? parentItem, int level, bool isTopLevel)
+    {
+        OwnerNav   = ownerNav;
+        ParentItem = parentItem;
+        Level      = level;
+        IsTopLevel = isTopLevel;
+        PseudoClasses.Set(SideNavPseudoClass.TopLevel, isTopLevel);
+    }
+
+    /// <summary>
+    /// Releases what the container borrowed from its entry. The owner is dropped first, so that resetting
+    /// <see cref="IsExpanded" /> is not written back to the expansion state.
+    /// </summary>
+    internal void ClearEntryContext()
+    {
+        _entryBindings?.Dispose();
+        _entryBindings = null;
+        SnapChildItemsViewport();
+        UpdateEntryContext(null, null, 0, false);
+        ClearValue(IsExpandedProperty);
+        ClearValue(IconProperty);
+        ClearValue(IsDangerProperty);
+        ClearValue(IsEnabledProperty);
+        ClearValue(IsDarkStyleProperty);
+        ClearValue(IsItemBackgroundEnabledProperty);
+        ClearValue(IsMotionEnabledProperty);
+        ClearValue(HeaderProperty);
+        ClearValue(HeaderTemplateProperty);
+        ClearValue(ItemsSourceProperty);
+    }
+
+    /// <summary>
+    /// Applies an expansion state decided by the owner. With <paramref name="animate" /> set to
+    /// <see langword="false" /> the child viewport takes its final state at once.
+    /// </summary>
+    internal void ApplyExpanded(bool isExpanded, bool animate)
+    {
+        SetCurrentValue(IsExpandedProperty, isExpanded);
+        if (!animate)
+        {
+            SnapChildItemsViewport();
+        }
+    }
+
+    #endregion
+
+    private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
+
+    private CompositeDisposable? _entryBindings;
+    private Control? _header;
+    private ContentViewport? _childItemsViewport;
+
+    static SideNavItem()
+    {
+        ItemsPanelProperty.OverrideDefaultValue<SideNavItem>(DefaultPanel);
+    }
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+    {
+        return SideNav.NeedsEntryContainer(this, item, index, out recycleKey);
+    }
+
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
+    {
+        return SideNav.CreateEntryContainer(item, index, recycleKey);
+    }
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        SideNav.PrepareEntryContainer(this, container, item, index);
+    }
+
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        SideNav.ClearEntryContainer(container);
+        base.ClearContainerForItemOverride(container);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _header             = e.NameScope.Find<Control>("PART_Header");
+        _childItemsViewport = e.NameScope.Find<ContentViewport>("PART_ChildItemsViewport");
+        SnapChildItemsViewport();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        SnapChildItemsViewport();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        SnapChildItemsViewport();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsExpandedProperty)
+        {
+            var isExpanded = change.GetNewValue<bool>();
+            PseudoClasses.Set(SideNavPseudoClass.Expanded, isExpanded);
+            if (OwnerNav is { } ownerNav && Node is { } node)
+            {
+                ownerNav.SetNodeExpanded(node, isExpanded);
+            }
+        }
+        else if (change.Property == ItemCountProperty)
+        {
+            HasChildren = ItemCount > 0;
+        }
+        else if (change.Property == IsMotionEnabledProperty && !change.GetNewValue<bool>())
+        {
+            SnapChildItemsViewport();
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (e.Handled ||
+            e.InitialPressMouseButton != MouseButton.Left ||
+            !HasChildren ||
+            _header is null ||
+            e.Source is not Visual source ||
+            !(ReferenceEquals(source, _header) || _header.IsVisualAncestorOf(source)) ||
+            !new Rect(_header.Bounds.Size).Contains(e.GetPosition(_header)))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        SetCurrentValue(IsExpandedProperty, !IsExpanded);
+    }
+
+    private void SnapChildItemsViewport()
+    {
+        if (_childItemsViewport is { } viewport)
+        {
+            Motion.SnapVisibility(viewport);
+        }
+    }
+}

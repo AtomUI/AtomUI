@@ -1,0 +1,34 @@
+namespace AtomUI.Desktop.Controls;
+
+/// <summary>
+/// Pseudo-class names that <see cref="SideNav" /> sets on itself, on its item containers and on their headers.
+/// </summary>
+public static class SideNavPseudoClass
+{
+    /// <summary>
+    /// Set on the <see cref="SideNav" /> while <c>IsDarkStyle</c> is <see langword="true" />.
+    /// </summary>
+    public const string DarkStyle = ":dark";
+
+    /// <summary>
+    /// Set on the <see cref="SideNav" /> while <c>IsDarkStyle</c> is <see langword="false" />, so that exactly one of
+    /// this class and <see cref="DarkStyle" /> is set.
+    /// </summary>
+    public const string LightStyle = ":light";
+
+    /// <summary>
+    /// Set on an item container while its node is expanded and its child items are shown below its header.
+    /// </summary>
+    public const string Expanded = ":expanded";
+
+    /// <summary>
+    /// Set on an item container whose node is an entry of the first level of the navigation, directly or inside a
+    /// top-level group.
+    /// </summary>
+    public const string TopLevel = ":toplevel";
+
+    /// <summary>
+    /// Set on an item header while its <c>Icon</c> is set.
+    /// </summary>
+    public const string Icon = ":icon";
+}

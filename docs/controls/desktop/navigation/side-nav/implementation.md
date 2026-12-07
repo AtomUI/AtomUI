@@ -195,7 +195,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 ### 7.3 折叠
 
-`IsCollapsed` 变为假时先调用 `SideNavItemFlyout.ReleaseAll`，让弹层项先归还节点图标，再由项通过中继属性恢复原位显示；随后更新伪类、重新校验键盘 active 节点并重新应用钉住打开。项把 `IsNavCollapsed` 投影到：第一层以下项的 `EffectiveIcon` 为空（让出图标）、子项背景块隐藏、顶层叶子的 `EffectiveCollapsedTooltip`。
+`IsCollapsed` 变为假时先调用 `SideNavItemFlyout.ReleaseAll`，让弹层项先归还节点图标，再由项通过中继属性恢复原位显示；随后更新伪类、重新校验键盘 active 节点并重新应用钉住打开。项把 `IsNavCollapsed` 投影到：第一层以下项的 `EffectiveIcon` 为空（让出图标）、子项背景块隐藏、顶层叶子的 `EffectiveCollapsedTooltip`。折叠提示的放置与延时来自顶层项的 `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay`，项模板把它们写到标题的 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 上。这三个项属性由容器准备时建立的中继跟随控件上设置的同名 `ToolTip` 附加属性；控件上未设置时中继不提供值，项属性保持默认的右侧、400 ms、100 ms，不使用附加属性自身的默认值。
 
 弹层惰性创建：首次打开前 `FlyoutHost` 没有弹层，会忽略指针；项在第一次悬停时创建弹层，并请求宿主在其自身的进入延时后打开。键盘与指针激活父节点时直接调用 `OpenFlyout`。
 

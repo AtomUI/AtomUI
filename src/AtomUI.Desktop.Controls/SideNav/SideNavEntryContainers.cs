@@ -153,6 +153,12 @@ internal static class SideNavEntryContainers
             {
                 bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedTooltipEnabledProperty, navItem,
                     SideNavItem.IsCollapsedTooltipEnabledProperty));
+                bindings.Add(RelayToolTipValue(ownerNav, ToolTip.PlacementProperty, navItem,
+                    SideNavItem.CollapsedTooltipPlacementProperty));
+                bindings.Add(RelayToolTipValue(ownerNav, ToolTip.ShowDelayProperty, navItem,
+                    SideNavItem.CollapsedTooltipShowDelayProperty));
+                bindings.Add(RelayToolTipValue(ownerNav, ToolTip.BetweenShowDelayProperty, navItem,
+                    SideNavItem.CollapsedTooltipBetweenShowDelayProperty));
             }
 
             navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
@@ -202,6 +208,18 @@ internal static class SideNavEntryContainers
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedProperty, groupItem,
                 SideNavGroupItem.IsNavCollapsedProperty));
         }
+    }
+
+    // Relays a ToolTip attached property that the application set on the navigation. While it is not set there, the
+    // relay supplies no value, so the item property keeps the default of the collapsed rail instead of the default of
+    // the attached property.
+    private static IDisposable RelayToolTipValue<T>(SideNav ownerNav, AttachedProperty<T> sourceProperty,
+                                                    SideNavItem navItem, StyledProperty<T> targetProperty)
+    {
+        return navItem.Bind(targetProperty, ownerNav.GetObservable(sourceProperty)
+                                                    .Select(value => ownerNav.IsSet(sourceProperty)
+                                                        ? (object?)value
+                                                        : AvaloniaProperty.UnsetValue));
     }
 
     // A container keeps exactly one of the two level markers. A recycled container is prepared again by the same

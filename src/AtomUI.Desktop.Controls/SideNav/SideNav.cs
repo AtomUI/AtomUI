@@ -301,7 +301,10 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     /// <summary>
     /// Gets or sets whether a top-level node without entries shows a tooltip on its item while
     /// <see cref="IsCollapsed" /> is set. The tooltip shows the <c>Tooltip</c> of the node, or its <c>Header</c> when
-    /// it has none; a node whose <c>IsTooltipEnabled</c> is <see langword="false" /> shows none.
+    /// it has none; a node whose <c>IsTooltipEnabled</c> is <see langword="false" /> shows none. The tooltip opens on
+    /// the right after 400 milliseconds, or at once within 100 milliseconds after another tooltip closed; the
+    /// <c>ToolTip.Placement</c>, <c>ToolTip.ShowDelay</c> and <c>ToolTip.BetweenShowDelay</c> attached properties set
+    /// on the control replace these values.
     /// </summary>
     public bool IsCollapsedTooltipEnabled
     {

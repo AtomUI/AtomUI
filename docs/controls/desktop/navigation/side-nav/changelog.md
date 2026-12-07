@@ -25,7 +25,7 @@
     | `NavMenuNodeSelectedEventArgs.NavMenuNode` | `NavNodeSelectedEventArgs.Node` |
     | `NavMenuItemClickEventArgs.NavMenuItem`（`INavMenuItem`） | `NavItemClickEventArgs.Node`（`INavNode`） |
     | `IsCollapsedTooltipEnabled` | 保留 |
-    | `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay` | 删除：提示放置在右侧，延时 400 ms / 100 ms 由主题给出 |
+    | `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay` | 删除：改为在 `SideNav` 上设置 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 附加属性；未设置时为右侧、400 ms、100 ms |
     | `ShouldUseOverlayPopup` | 删除：折叠弹层由 `FlyoutHost` 与 `Menu` 家族承载 |
     | `IsPopupPinnedOpen` | 保留，转发给顶层项的 `FlyoutHost`，只在折叠时生效 |
     | `Close()` | 删除；清空选择改为把 `SelectedItem` 设为 `null` |

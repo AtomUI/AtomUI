@@ -140,7 +140,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 - 容器不重建，各节点的展开状态保留；重新展开时已展开的节点自然恢复。
 - 带子条目的顶层项通过其 `PART_FlyoutHost` 在右侧打开级联导航弹层，内容是该节点的子条目树。弹层在首次打开时才创建；指针悬停打开与离开关闭都有 400 ms 延时，由 `FlyoutHost` 执行。
 - 被隐藏的子项在折叠期间释放节点图标：`PathIcon` 只能有一个视觉父级，弹层项需要显示同一图标。展开前弹层先归还图标，展开后子项重新显示。
-- 无子条目的顶层项在 `IsCollapsedTooltipEnabled=true` 时显示提示：节点 `Tooltip`，未设置时回退到 `Header`；节点 `IsTooltipEnabled=false` 时不显示。提示放置在右侧，显示延时 400 ms，连续提示切换窗口 100 ms，这些值由主题给出。
+- 无子条目的顶层项在 `IsCollapsedTooltipEnabled=true` 时显示提示：节点 `Tooltip`，未设置时回退到 `Header`；节点 `IsTooltipEnabled=false` 时不显示。提示默认放置在右侧，显示延时 400 ms，连续提示切换窗口 100 ms。在 `SideNav` 上设置 AtomUI 的 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 附加属性（XAML 中写作 `atom:ToolTip.Placement` 等）即替换对应的值，例如 `<atom:SideNav IsCollapsed="True" atom:ToolTip.Placement="Bottom" atom:ToolTip.ShowDelay="200" />`；未设置的属性保持上述默认值，清除后恢复默认值。这三个值只作用于折叠态提示。
 
 ### 4.5 交互状态
 

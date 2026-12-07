@@ -90,6 +90,15 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     public static readonly StyledProperty<bool> IsCollapsedTooltipEnabledProperty =
         SideNav.IsCollapsedTooltipEnabledProperty.AddOwner<SideNavItem>();
 
+    public static readonly StyledProperty<PlacementMode> CollapsedTooltipPlacementProperty =
+        AvaloniaProperty.Register<SideNavItem, PlacementMode>(nameof(CollapsedTooltipPlacement), PlacementMode.Right);
+
+    public static readonly StyledProperty<int> CollapsedTooltipShowDelayProperty =
+        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipShowDelay), 400);
+
+    public static readonly StyledProperty<int> CollapsedTooltipBetweenShowDelayProperty =
+        AvaloniaProperty.Register<SideNavItem, int>(nameof(CollapsedTooltipBetweenShowDelay), 100);
+
     public static readonly DirectProperty<SideNavItem, object?> EffectiveCollapsedTooltipProperty =
         AvaloniaProperty.RegisterDirect<SideNavItem, object?>(nameof(EffectiveCollapsedTooltip),
             o => o.EffectiveCollapsedTooltip);
@@ -270,6 +279,36 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         set => SetValue(IsCollapsedTooltipEnabledProperty, value);
     }
 
+    /// <summary>
+    /// The placement of the collapsed tooltip: <c>ToolTip.Placement</c> of the owning <see cref="SideNav" /> when it
+    /// is set there, otherwise <see cref="PlacementMode.Right" />.
+    /// </summary>
+    public PlacementMode CollapsedTooltipPlacement
+    {
+        get => GetValue(CollapsedTooltipPlacementProperty);
+        set => SetValue(CollapsedTooltipPlacementProperty, value);
+    }
+
+    /// <summary>
+    /// The show delay of the collapsed tooltip in milliseconds: <c>ToolTip.ShowDelay</c> of the owning
+    /// <see cref="SideNav" /> when it is set there, otherwise 400.
+    /// </summary>
+    public int CollapsedTooltipShowDelay
+    {
+        get => GetValue(CollapsedTooltipShowDelayProperty);
+        set => SetValue(CollapsedTooltipShowDelayProperty, value);
+    }
+
+    /// <summary>
+    /// The window in milliseconds within which the collapsed tooltip of the next item opens without the show delay:
+    /// <c>ToolTip.BetweenShowDelay</c> of the owning <see cref="SideNav" /> when it is set there, otherwise 100.
+    /// </summary>
+    public int CollapsedTooltipBetweenShowDelay
+    {
+        get => GetValue(CollapsedTooltipBetweenShowDelayProperty);
+        set => SetValue(CollapsedTooltipBetweenShowDelayProperty, value);
+    }
+
     private object? _effectiveCollapsedTooltip;
 
     /// <summary>
@@ -359,6 +398,9 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         ClearValue(TooltipProperty);
         ClearValue(IsTooltipEnabledProperty);
         ClearValue(IsCollapsedTooltipEnabledProperty);
+        ClearValue(CollapsedTooltipPlacementProperty);
+        ClearValue(CollapsedTooltipShowDelayProperty);
+        ClearValue(CollapsedTooltipBetweenShowDelayProperty);
         ClearValue(IsDangerProperty);
         ClearValue(IsEnabledProperty);
         ClearValue(IsDarkStyleProperty);

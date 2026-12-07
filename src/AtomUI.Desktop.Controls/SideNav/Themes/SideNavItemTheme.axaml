@@ -78,9 +78,9 @@
                                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                     Focusable="{TemplateBinding Focusable}"
                                                     atom:ToolTip.Tip="{TemplateBinding EffectiveCollapsedTooltip}"
-                                                    atom:ToolTip.Placement="Right"
-                                                    atom:ToolTip.ShowDelay="400"
-                                                    atom:ToolTip.BetweenShowDelay="100" />
+                                                    atom:ToolTip.Placement="{TemplateBinding CollapsedTooltipPlacement}"
+                                                    atom:ToolTip.ShowDelay="{TemplateBinding CollapsedTooltipShowDelay}"
+                                                    atom:ToolTip.BetweenShowDelay="{TemplateBinding CollapsedTooltipBetweenShowDelay}" />
                         </atom:FlyoutHost>
 
                         <atom:ContentViewport Name="PART_ChildItemsViewport"

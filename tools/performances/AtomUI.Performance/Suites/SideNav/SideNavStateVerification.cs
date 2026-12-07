@@ -15,6 +15,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AtomToolTip = AtomUI.Desktop.Controls.ToolTip;
 
 namespace AtomUI.Performance;
 
@@ -37,6 +38,7 @@ internal static partial class Program
         VerifyTopNavFlyoutLifecycle(failures);
         VerifyDetachedNavigationsAreCollected(failures);
         VerifyHeaderTemplateFollowsReattach(failures);
+        VerifyCollapsedTooltipFollowsToolTipProperties(failures);
 
         if (failures.Count == 0)
         {
@@ -617,6 +619,51 @@ internal static partial class Program
         Expect(flyout?.IsOpen == false && flyout.OwnerNode == null && flyout.Selection == null,
             "The released NavFlyout should be closed and drop the node and the selection state.",
             failures);
+    }
+
+    // The collapsed tooltip of a rail leaf opens on the right after 400 ms with a 100 ms window between tooltips. The
+    // ToolTip attached properties set on the SideNav replace these values, and clearing them restores them.
+    private static void VerifyCollapsedTooltipFollowsToolTipProperties(ICollection<string> failures)
+    {
+        var nav = CreateSideNavWithParent(isCollapsed: true);
+        nav.IsMotionEnabled = false;
+        using var realized = RealizeControl(HostSideNav(nav));
+        var header = (nav.ContainerFromIndex(0) as SideNavItem)?.HeaderPart;
+        if (header is null)
+        {
+            failures.Add("The collapsed tooltip check should realize the header of the first rail leaf.");
+            return;
+        }
+
+        Expect(header.GetValue(AtomToolTip.TipProperty) is not null,
+            "A rail leaf header should carry the collapsed tooltip.",
+            failures);
+        ExpectToolTipValues(PlacementMode.Right, 400, 100, "without ToolTip properties on the SideNav");
+
+        AtomToolTip.SetPlacement(nav, PlacementMode.Bottom);
+        AtomToolTip.SetShowDelay(nav, 250);
+        AtomToolTip.SetBetweenShowDelay(nav, 0);
+        RefreshLayout(realized.Window);
+        ExpectToolTipValues(PlacementMode.Bottom, 250, 0, "after the ToolTip properties were set on the SideNav");
+
+        nav.ClearValue(AtomToolTip.PlacementProperty);
+        nav.ClearValue(AtomToolTip.ShowDelayProperty);
+        nav.ClearValue(AtomToolTip.BetweenShowDelayProperty);
+        RefreshLayout(realized.Window);
+        ExpectToolTipValues(PlacementMode.Right, 400, 100, "after the ToolTip properties were cleared on the SideNav");
+
+        void ExpectToolTipValues(PlacementMode placement, int showDelay, int betweenShowDelay, string state)
+        {
+            var actualPlacement        = header.GetValue(AtomToolTip.PlacementProperty);
+            var actualShowDelay        = header.GetValue(AtomToolTip.ShowDelayProperty);
+            var actualBetweenShowDelay = header.GetValue(AtomToolTip.BetweenShowDelayProperty);
+            Expect(actualPlacement == placement && actualShowDelay == showDelay &&
+                   actualBetweenShowDelay == betweenShowDelay,
+                $"A rail leaf header {state} should carry ToolTip.Placement {placement}, ShowDelay {showDelay} and " +
+                $"BetweenShowDelay {betweenShowDelay}. Actual: {actualPlacement}, {actualShowDelay}, " +
+                $"{actualBetweenShowDelay}.",
+                failures);
+        }
     }
 
     private static bool HasNavFlyoutPresenter(TopLevel root)

@@ -50,7 +50,6 @@ public sealed partial class NavFlyoutPresenterToken : AbstractControlDesignToken
     /// <summary>
     /// Gap between a top-level navigation item and the popup that it opens.
     /// </summary>
-    [ReservedToken("The popup placement of the top-level items of TopNav reads this gap; TopNav does not exist yet.")]
     public partial double TopLevelItemPopupMarginToAnchor { get; set; }
 
     /// <summary>

@@ -3,6 +3,7 @@ using AtomUI.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -16,6 +17,9 @@ internal sealed class NavFlyout : MenuFlyout
 {
     public static readonly StyledProperty<bool> IsDarkStyleProperty =
         AvaloniaProperty.Register<NavFlyout, bool>(nameof(IsDarkStyle));
+
+    public static readonly StyledProperty<double> PresenterMinWidthProperty =
+        AvaloniaProperty.Register<NavFlyout, double>(nameof(PresenterMinWidth));
 
     private INavNode? _ownerNode;
     private NavSelectionState? _selection;
@@ -70,6 +74,16 @@ internal sealed class NavFlyout : MenuFlyout
     {
         get => GetValue(IsDarkStyleProperty);
         set => SetValue(IsDarkStyleProperty, value);
+    }
+
+    /// <summary>
+    /// The least width of the popup, on top of the minimum width that the presenter theme gives it. A top navigation
+    /// sets the width of its item, so that the popup below the item is never narrower than the item.
+    /// </summary>
+    public double PresenterMinWidth
+    {
+        get => GetValue(PresenterMinWidthProperty);
+        set => SetValue(PresenterMinWidthProperty, value);
     }
 
     /// <summary>
@@ -135,6 +149,8 @@ internal sealed class NavFlyout : MenuFlyout
 
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, IsDarkStyleProperty, _navPresenter, NavFlyoutPresenter.IsDarkStyleProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, PresenterMinWidthProperty, _navPresenter, Layoutable.MinWidthProperty));
         _presenterBindingDisposables.Add(Disposable.Create(_navPresenter, presenter =>
             presenter.MenuItemClicked -= HandleMenuItemClicked));
         return _navPresenter;

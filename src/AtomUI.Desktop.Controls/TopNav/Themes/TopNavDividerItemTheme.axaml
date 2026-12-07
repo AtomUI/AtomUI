@@ -1,0 +1,17 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:TopNavDividerItem}"
+                  TargetType="atom:TopNavDividerItem">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <atom:PixelAlignedBorder Background="{atom:TopNavTokenResource ColorSplit}" />
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="Width" Value="{atom:TopNavTokenResource LineWidth}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </ControlTheme>
+</ResourceDictionary>

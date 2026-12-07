@@ -80,6 +80,7 @@ internal sealed class NavItemFlyout
         };
         _bindings.Add(BindUtils.RelayBind(navigation, isDarkStyleProperty, _flyout, NavFlyout.IsDarkStyleProperty));
         _flyout.ItemInvoked += HandleItemInvoked;
+        _flyout.Opened      += HandleOpened;
         _flyout.Closed      += HandleClosed;
         _host.Flyout        =  _flyout;
     }
@@ -87,6 +88,17 @@ internal sealed class NavItemFlyout
     public bool IsOpen => _flyout.IsOpen;
 
     public bool IsPinned => _host.IsPopupPinnedOpen;
+
+    /// <summary>
+    /// The flyout, for the item to configure what its template does not, such as the least width of the popup.
+    /// </summary>
+    public NavFlyout Flyout => _flyout;
+
+    /// <summary>
+    /// Raised after the flyout opened or closed, also when the host opened it on hover or <see cref="Release" />
+    /// closed it.
+    /// </summary>
+    public event EventHandler? IsOpenChanged;
 
     /// <summary>
     /// Opens the flyout at once, unless it is open, and moves the keyboard focus to its first enabled item when
@@ -146,7 +158,9 @@ internal sealed class NavItemFlyout
             _host.ClearValue(FlyoutHost.FlyoutProperty);
         }
 
+        _flyout.Opened -= HandleOpened;
         _flyout.Closed -= HandleClosed;
+        IsOpenChanged  =  null;
         _bindings.Dispose();
         _flyout.OwnerNode = null;
         _flyout.Selection = null;
@@ -223,8 +237,11 @@ internal sealed class NavItemFlyout
         }
     }
 
+    private void HandleOpened(object? sender, EventArgs e) => IsOpenChanged?.Invoke(this, EventArgs.Empty);
+
     private void HandleClosed(object? sender, EventArgs e)
     {
+        IsOpenChanged?.Invoke(this, EventArgs.Empty);
         if (!_returnsFocus)
         {
             return;

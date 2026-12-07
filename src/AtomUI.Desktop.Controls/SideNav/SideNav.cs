@@ -562,7 +562,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     {
         if (SelectedItem is null && DefaultSelectedPath is { Length: > 0 } path)
         {
-            var nodes = ResolvePathNodes(path);
+            var nodes = NavEntryGraph.ResolvePath(Items, path);
             if (nodes.Count == path.Length)
             {
                 SetCurrentValue(SelectedItemProperty, nodes[^1]);
@@ -588,7 +588,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
         {
             foreach (var path in paths)
             {
-                foreach (var node in ResolvePathNodes(path))
+                foreach (var node in NavEntryGraph.ResolvePath(Items, path))
                 {
                     SetNodeExpanded(node, true);
                 }
@@ -693,30 +693,11 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
 
     private void CollapseTopLevelNodes(INavNode? except)
     {
-        foreach (var node in EnumerateTopLevelNodes(Items))
+        foreach (var node in NavEntryGraph.EnumerateNodes(Items))
         {
             if (!ReferenceEquals(node, except))
             {
                 SetNodeExpanded(node, false);
-            }
-        }
-    }
-
-    private static IEnumerable<INavNode> EnumerateTopLevelNodes(IEnumerable<object?> entries)
-    {
-        foreach (var entry in entries)
-        {
-            switch (entry)
-            {
-                case INavNode node:
-                    yield return node;
-                    break;
-                case NavGroup group:
-                    foreach (var groupedNode in EnumerateTopLevelNodes(group.Entries))
-                    {
-                        yield return groupedNode;
-                    }
-                    break;
             }
         }
     }
@@ -791,33 +772,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
 
     private bool IsNodeInTree(INavNode node)
     {
-        var root = node;
-        while (root.ParentNode is INavNode parent)
-        {
-            root = parent;
-        }
-
-        return NavEntryGraph.ContainsDirectNode(Items, root);
-    }
-
-    private List<INavNode> ResolvePathNodes(TreeNodePath path)
-    {
-        var nodes = new List<INavNode>(path.Length);
-        IEnumerable<object?> entries = Items;
-        foreach (var segment in path.Segments)
-        {
-            var match = EnumerateTopLevelNodes(entries)
-                .FirstOrDefault(node => node.ItemKey is { } key && key.Value == segment);
-            if (match is null)
-            {
-                break;
-            }
-
-            nodes.Add(match);
-            entries = match.Entries;
-        }
-
-        return nodes;
+        return NavEntryGraph.ContainsNode(Items, node);
     }
 
     /// <summary>

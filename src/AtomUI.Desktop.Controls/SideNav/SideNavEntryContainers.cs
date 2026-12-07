@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using AtomUI.Data;
@@ -6,9 +5,7 @@ using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -108,7 +105,7 @@ internal static class SideNavEntryContainers
         var bindings = navItem.ResetEntryBindings();
         Control resourceHost = ownerNav is not null ? ownerNav : owner;
         navItem.SetCurrentValue(HeaderedItemsControl.HeaderProperty, node);
-        BindEntryLifetime(resourceHost, scope =>
+        NavEntryBinding.BindWhileAttached(resourceHost, scope =>
         {
             if (node is NavNode navNode)
             {
@@ -136,7 +133,7 @@ internal static class SideNavEntryContainers
         }
 
         bindings.Add(navItem.Bind(HeaderedItemsControl.HeaderTemplateProperty,
-            ObserveHeaderTemplate(node).CombineLatest(owner.GetObservable(ItemsControl.ItemTemplateProperty),
+            NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(owner.GetObservable(ItemsControl.ItemTemplateProperty),
                 (template, fallback) => template ?? fallback)));
 
         if (ownerNav is not null)
@@ -172,7 +169,7 @@ internal static class SideNavEntryContainers
     {
         var bindings = groupItem.ResetEntryBindings();
         Control resourceHost = ownerNav is not null ? ownerNav : owner;
-        BindEntryLifetime(resourceHost, scope =>
+        NavEntryBinding.BindWhileAttached(resourceHost, scope =>
         {
             scope.Add(group.AttachResourceHost(resourceHost));
             if (!scope.IsDisposed)
@@ -211,63 +208,6 @@ internal static class SideNavEntryContainers
         if (!container.Classes.Contains(keep))
         {
             container.Classes.Add(keep);
-        }
-    }
-
-    private static IObservable<IDataTemplate?> ObserveHeaderTemplate(INavNode node)
-    {
-        return node switch
-        {
-            NavNode navNode => navNode.GetObservable(NavNode.HeaderTemplateProperty),
-            INotifyPropertyChanged observableNode => Observable
-                .FromEventPattern<PropertyChangedEventHandler, PropertyChangedEventArgs>(
-                    handler => observableNode.PropertyChanged += handler,
-                    handler => observableNode.PropertyChanged -= handler)
-                .Where(change => string.IsNullOrEmpty(change.EventArgs.PropertyName) ||
-                                 change.EventArgs.PropertyName == nameof(INavNode.HeaderTemplate))
-                .Select(_ => node.HeaderTemplate)
-                .StartWith(node.HeaderTemplate),
-            _ => Observable.Return(node.HeaderTemplate)
-        };
-    }
-
-    // Binds the entry while the resource host is attached to a visual tree, so that the resources of a node resolve
-    // against the mounted navigation and the subscriptions do not outlive it.
-    private static void BindEntryLifetime(Control host, Action<CompositeDisposable> bindEntry,
-                                          CompositeDisposable disposables)
-    {
-        var attachment = new SerialDisposable();
-
-        void BindCurrentEntry()
-        {
-            var scope = new CompositeDisposable();
-            // Own the scope before publishing values: a callback can recycle the container.
-            attachment.Disposable = scope;
-            if (!scope.IsDisposed)
-            {
-                bindEntry(scope);
-            }
-
-            if (!host.IsAttachedToVisualTree())
-            {
-                scope.Dispose();
-            }
-        }
-
-        void Attach(object? sender, VisualTreeAttachmentEventArgs e) => BindCurrentEntry();
-        void Detach(object? sender, VisualTreeAttachmentEventArgs e) => attachment.Disposable = null;
-
-        host.AttachedToVisualTree   += Attach;
-        host.DetachedFromVisualTree += Detach;
-        disposables.Add(Disposable.Create(() =>
-        {
-            host.AttachedToVisualTree   -= Attach;
-            host.DetachedFromVisualTree -= Detach;
-            attachment.Dispose();
-        }));
-        if (host.IsAttachedToVisualTree())
-        {
-            BindCurrentEntry();
         }
     }
 }

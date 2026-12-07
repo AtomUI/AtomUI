@@ -122,16 +122,5 @@ internal sealed class SideNavActivation
     /// disabled or has a command that cannot execute. These are the conditions that disable an item, either its own
     /// or through the disabled item of an ancestor.
     /// </summary>
-    internal static bool IsEffectivelyEnabled(INavNode node)
-    {
-        for (INavNode? current = node; current is not null; current = current.ParentNode as INavNode)
-        {
-            if (!current.IsEnabled || current.Command?.CanExecute(current.CommandParameter) == false)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    internal static bool IsEffectivelyEnabled(INavNode node) => NavEntryGraph.IsEffectivelyEnabled(node);
 }

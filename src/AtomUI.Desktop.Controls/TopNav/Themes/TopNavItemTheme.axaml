@@ -1,0 +1,161 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
+    <ControlTheme x:Key="{x:Type atom:TopNavItem}" TargetType="atom:TopNavItem">
+        <!-- The header is the anchor of a FlyoutHost, which opens the flyout of the child entries below the item. The
+             flyout is supplied on the first opening; until then the host has none. -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <atom:FlyoutHost Name="PART_FlyoutHost"
+                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}">
+                    <Panel Name="PART_Header">
+                        <Border Name="Frame"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Background="{TemplateBinding Background}">
+                            <Panel>
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <atom:IconPresenter Name="ItemIconPresenter"
+                                                        Classes.semantic-item-icon="True"
+                                                        Grid.Column="0"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"
+                                                        IsEnabled="{TemplateBinding IsEnabled}"
+                                                        Icon="{TemplateBinding Icon}"
+                                                        IconBrush="{TemplateBinding Foreground}"
+                                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <ContentPresenter Name="ItemTextPresenter"
+                                                      Classes.semantic-item-content="True"
+                                                      Grid.Column="1"
+                                                      HorizontalAlignment="Stretch"
+                                                      VerticalAlignment="Center"
+                                                      RecognizesAccessKey="True"
+                                                      IsHitTestVisible="False"
+                                                      Content="{TemplateBinding Header, Converter={StaticResource StringToTextBlockConverter}}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                </Grid>
+                                <Rectangle Name="PART_ActiveIndicator"
+                                           HorizontalAlignment="Stretch"
+                                           VerticalAlignment="Bottom"
+                                           Fill="{TemplateBinding ActiveBarColor}"
+                                           Height="{TemplateBinding ActiveBarHeight}"
+                                           IsVisible="False" />
+                            </Panel>
+                        </Border>
+                    </Panel>
+                </atom:FlyoutHost>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontSize" Value="{atom:TopNavTokenResource FontSize}" />
+        <!-- The vertical padding stays 0: the title fills the row through HorizontalLineHeight, which centers it the
+             way a CSS line-height does. -->
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{atom:TopNavTokenResource HorizontalItemBorderRadius}" />
+        <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemColor}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ActiveBarScaleX" Value="{atom:TopNavTokenResource ActiveBarScaleX}" />
+        <Setter Property="ActiveBarHeight" Value="{atom:TopNavTokenResource ActiveBarHeight}" />
+        <Setter Property="ActiveBarColor" Value="Transparent" />
+
+        <Style Selector="^ /template/ Border#Frame">
+            <Setter Property="Margin" Value="{atom:TopNavTokenResource HorizontalItemMargin}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
+            <Setter Property="LineHeight" Value="{atom:TopNavTokenResource HorizontalLineHeight}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Setter Property="Margin" Value="{atom:TopNavTokenResource IconMargin}" />
+            <Setter Property="Width" Value="{atom:TopNavTokenResource ItemIconSize}" />
+            <Setter Property="Height" Value="{atom:TopNavTokenResource ItemIconSize}" />
+        </Style>
+
+        <!-- The foreground of an item that is neither selected nor on the selected path. The selected looks of the
+             light and the dark style below take precedence over all of these. -->
+        <Style Selector="^:pointerover:not(:selected):not(:selected-path)">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemHoverColor}" />
+        </Style>
+        <Style Selector="^[IsDanger=True]">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource DangerItemColor}" />
+            <Style Selector="^:pointerover:not(:selected)">
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource DangerItemHoverColor}" />
+            </Style>
+        </Style>
+        <Style Selector="^[IsDarkStyle=True]">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemColor}" />
+            <Style Selector="^:pointerover:not(:selected):not(:selected-path)">
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemHoverColor}" />
+            </Style>
+            <Style Selector="^[IsDanger=True]">
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkDangerItemColor}" />
+                <Style Selector="^:pointerover:not(:selected)">
+                    <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkDangerItemHoverColor}" />
+                </Style>
+            </Style>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemDisabledColor}" />
+        </Style>
+        <Style Selector="^[IsDarkStyle=True]:disabled">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemDisabledColor}" />
+        </Style>
+
+        <!-- Light style (antd horizontal menu): the hover and open fill, the selected fill and text color, and the
+             active bar, which only the light style shows. -->
+        <Style Selector="^[IsDarkStyle=False]">
+            <Style Selector="^ /template/ Rectangle#PART_ActiveIndicator">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:pointerover, ^:open">
+                <Setter Property="Background" Value="{atom:TopNavTokenResource HorizontalItemHoverBg}" />
+            </Style>
+            <Style Selector="^:selected, ^:selected-path">
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource HorizontalItemSelectedColor}" />
+                <Setter Property="Background" Value="{atom:TopNavTokenResource HorizontalItemSelectedBg}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[IsDarkStyle=True]">
+            <Style Selector="^:selected, ^:selected-path">
+                <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemSelectedColor}" />
+                <Setter Property="Background" Value="{atom:TopNavTokenResource DarkItemSelectedBg}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:pointerover, ^:open, ^:selected, ^:selected-path">
+            <Setter Property="ActiveBarColor" Value="{atom:TopNavTokenResource HorizontalActiveBarColor}" />
+        </Style>
+
+        <!-- The flyout opens on hover below the item, like the drop-down of the horizontal navigation menu it
+             replaces, with its 400 ms delay before opening and before closing (milliseconds). -->
+        <Style Selector="^ /template/ atom|FlyoutHost#PART_FlyoutHost">
+            <Setter Property="Trigger" Value="Hover" />
+            <Setter Property="MouseEnterDelay" Value="400" />
+            <Setter Property="MouseLeaveDelay" Value="400" />
+            <Setter Property="Placement" Value="Bottom" />
+            <Setter Property="MarginToAnchor"
+                    Value="{atom:NavFlyoutPresenterTokenResource TopLevelItemPopupMarginToAnchor}" />
+            <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />
+            <Setter Property="CloseMotion" Value="{atom:MotionResource NavigationMenuClose}" />
+            <Setter Property="PopupRootShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+            <Setter Property="OverlayHostShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="ActiveBarColor" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

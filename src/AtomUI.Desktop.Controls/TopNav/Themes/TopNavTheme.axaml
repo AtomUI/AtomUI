@@ -1,0 +1,61 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:TopNav}" TargetType="atom:TopNav">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The row takes its height from the template; the control itself has no Height. -->
+                <DockPanel LastChildFill="True"
+                           Height="{atom:TopNavTokenResource MenuHorizontalHeight}">
+                    <atom:PixelAlignedBorder Name="PART_HorizontalLine"
+                                             DockPanel.Dock="Bottom"
+                                             Height="{atom:TopNavTokenResource LineWidth}" />
+                    <atom:PixelAlignedBorder HorizontalAlignment="Stretch"
+                                             Padding="{TemplateBinding Padding}"
+                                             Background="{TemplateBinding Background}"
+                                             BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                             BorderThickness="{TemplateBinding BorderThickness}"
+                                             BorderBrush="{TemplateBinding BorderBrush}"
+                                             CornerRadius="{TemplateBinding CornerRadius}">
+                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                        ItemsPanel="{TemplateBinding ItemsPanel}"
+                                        KeyboardNavigation.TabNavigation="Continue" />
+                    </atom:PixelAlignedBorder>
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <TreeDataTemplate ItemsSource="{Binding Entries}"
+                              x:DataType="atom:INavNode">
+                <atom:TextBlock Text="{Binding Header}" />
+            </TreeDataTemplate>
+        </Setter>
+        <!-- The keyboard focus is drawn by the navigation itself, on the active item or on the control. -->
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="IsMotionEnabled" Value="{atom:TopNavTokenResource EnableMotion}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Background" Value="{atom:TopNavTokenResource ItemBg}" />
+        <Setter Property="BorderBrush" Value="{atom:TopNavTokenResource ColorBorderSecondary}" />
+
+        <!-- The bottom divider is a LineWidth-high strip filled with the divider colour. -->
+        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HorizontalLine">
+            <Setter Property="Background" Value="{atom:TopNavTokenResource ColorBorderSecondary}" />
+        </Style>
+
+        <Style Selector="^[IsDarkStyle=True]">
+            <Setter Property="Background" Value="{atom:TopNavTokenResource DarkMenuBg}" />
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HorizontalLine">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

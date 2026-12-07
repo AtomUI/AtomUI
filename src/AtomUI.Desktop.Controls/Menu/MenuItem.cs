@@ -571,7 +571,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         }
 
         base.OnApplyTemplate(e);
-        // The level markers of the icon and of the content are declared statically by the template, as in NavMenu;
+        // The level markers of the icon and of the content are declared statically by the template, as in SideNav;
         // they are not injected here by name.
         _popup = e.NameScope.Find<Popup>("PART_Popup");
         if (_popup != null)

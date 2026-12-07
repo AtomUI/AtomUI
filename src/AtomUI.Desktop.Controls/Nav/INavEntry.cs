@@ -1,15 +1,15 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// An element of a <see cref="NavMenu" /> entry tree. The entry types are <see cref="INavNode" />,
-/// <see cref="NavGroup" /> and <see cref="NavDivider" />; owners accept no other type.
+/// An element of the entry tree of a <see cref="SideNav" /> or a <see cref="TopNav" />. The entry types are
+/// <see cref="INavNode" />, <see cref="NavGroup" /> and <see cref="NavDivider" />; owners accept no other type.
 /// </summary>
 public interface INavEntry
 {
 }
 
 /// <summary>
-/// A divider line placed between the entries of a <see cref="NavMenu" />, of a node or of a
+/// A divider line placed between the entries of a <see cref="SideNav" />, a <see cref="TopNav" />, a node or a
 /// <see cref="NavGroup" />. It carries no state, so the same instance can be placed in several positions.
 /// </summary>
 public sealed class NavDivider : INavEntry
@@ -88,7 +88,7 @@ internal static class NavEntryOwnership
     {
         return new InvalidOperationException(
             $"{owner.GetType().Name} contains the same {entry.GetType().Name} instance at indexes " +
-            $"{firstIndex} and {duplicateIndex}. Stateful NavMenu entries cannot appear more than once " +
+            $"{firstIndex} and {duplicateIndex}. Stateful navigation entries cannot appear more than once " +
             "in an entry tree.");
     }
 
@@ -99,7 +99,7 @@ internal static class NavEntryOwnership
     {
         return new InvalidOperationException(
             $"{owner.GetType().Name} contains the same {entry.GetType().Name} instance in " +
-            $"{firstOwner.GetType().Name} and {duplicateOwner.GetType().Name}. Stateful NavMenu entries " +
+            $"{firstOwner.GetType().Name} and {duplicateOwner.GetType().Name}. Stateful navigation entries " +
             "cannot appear more than once in an entry tree.");
     }
 
@@ -110,6 +110,6 @@ internal static class NavEntryOwnership
         return new InvalidOperationException(
             $"The {entry.GetType().Name} instance cannot be attached to {owner.GetType().Name} because it " +
             $"is already attached to {currentOwner.GetType().Name}. Remove it from its current owner before " +
-            "adding it elsewhere in a NavMenu entry tree.");
+            "adding it elsewhere in a navigation entry tree.");
     }
 }

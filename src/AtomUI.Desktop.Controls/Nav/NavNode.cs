@@ -8,8 +8,8 @@ using Avalonia.Metadata;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A node of the entry tree of a <see cref="NavMenu" />. The menu generates one <see cref="NavMenuItem" /> for
-/// each node and reads the header template, tooltip, danger state and command of the item from the node.
+/// A node of the entry tree of a <see cref="SideNav" /> or a <see cref="TopNav" />. The navigation generates one
+/// item for each node and reads the header template, tooltip, danger state and command of the item from the node.
 /// The members have default implementations for a node without a header template, tooltip, danger state or
 /// command, so an implementation overrides only what it changes. <see cref="UpdateParentNode" /> is the
 /// exception: its default throws a <c>NotImplementedException</c>, so an implementation must override it.
@@ -23,9 +23,10 @@ public interface INavNode : ITreeNode<INavNode>, INavEntry
     /// </summary>
     IDataTemplate? HeaderTemplate { get; }
     /// <summary>
-    /// Tooltip of the item generated for the node. The menu shows it only for a top-level item without a sub-menu,
-    /// while the menu is collapsed inline and its collapsed tooltips are enabled; <see langword="null" /> makes the
-    /// menu show the header instead. The default implementation returns <see langword="null" />.
+    /// Tooltip of the item generated for the node. A <see cref="SideNav" /> shows it only for a top-level item without
+    /// entries, while it is collapsed and <see cref="SideNav.IsCollapsedTooltipEnabled" /> is set;
+    /// <see langword="null" /> makes it show the header instead. The default implementation returns
+    /// <see langword="null" />.
     /// </summary>
     object? Tooltip => null;
     /// <summary>
@@ -67,8 +68,8 @@ public interface INavNode : ITreeNode<INavNode>, INavEntry
 
 /// <summary>
 /// The built-in <see cref="INavNode" />: a data object that holds the values of one item of a
-/// <see cref="NavMenu" /> entry tree together with the entries of its sub-menu. The menu forwards the values to
-/// the <see cref="NavMenuItem" /> that it generates for the node.
+/// <see cref="SideNav" /> or <see cref="TopNav" /> entry tree together with the entries of its sub-menu. The
+/// navigation forwards the values to the item that it generates for the node.
 /// </summary>
 [GenerateScopedResourceHost]
 public partial class NavNode : AvaloniaObject, INavNode
@@ -225,8 +226,8 @@ public partial class NavNode : AvaloniaObject, INavNode
     private EntityKey? _itemKey;
 
     /// <summary>
-    /// Key that identifies this node among the entries of its parent. The menu compares it with each segment of a
-    /// <c>TreeNodePath</c>, such as <see cref="NavMenu.DefaultSelectedPath" />, to find the item of each level of
+    /// Key that identifies this node among the entries of its parent. The navigation compares it with each segment
+    /// of a <c>TreeNodePath</c>, such as <see cref="SideNav.DefaultSelectedPath" />, to find the item of each level of
     /// the path; a node without a key matches no segment.
     /// </summary>
     public EntityKey? ItemKey

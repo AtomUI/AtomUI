@@ -17,14 +17,14 @@ internal static class NavEntryValidation
 
             case INavEntry entry:
                 throw new InvalidOperationException(
-                    $"{owner.GetType().Name} contains an unsupported NavMenu entry at index {index}. " +
+                    $"{owner.GetType().Name} contains an unsupported navigation entry at index {index}. " +
                     $"Expected {nameof(INavNode)}, {nameof(NavGroup)}, or {nameof(NavDivider)}, " +
                     $"actual {entry.GetType().Name}.");
         }
 
         var actualType = item?.GetType().Name ?? "<null>";
         throw new InvalidOperationException(
-            $"{owner.GetType().Name} contains an invalid NavMenu entry at index {index}. " +
+            $"{owner.GetType().Name} contains an invalid navigation entry at index {index}. " +
             $"Expected {nameof(INavEntry)}, actual {actualType}.");
     }
 }

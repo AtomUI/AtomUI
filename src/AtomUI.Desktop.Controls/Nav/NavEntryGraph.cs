@@ -25,7 +25,8 @@ internal static class NavEntryGraph
             if (ReferenceEquals(entry, owner) || !active.Add(entry))
             {
                 throw new InvalidOperationException(
-                    $"Adding {candidate.GetType().Name} to {owner.GetType().Name} would create a NavMenu entry cycle.");
+                    $"Adding {candidate.GetType().Name} to {owner.GetType().Name} would create a navigation " +
+                    "entry cycle.");
             }
 
             if (visited.Contains(entry))

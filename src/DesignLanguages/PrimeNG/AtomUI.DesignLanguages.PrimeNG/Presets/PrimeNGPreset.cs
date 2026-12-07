@@ -228,7 +228,7 @@ internal sealed record PrimeNGSwitchRule(
 /// </param>
 /// <param name="NavigationItemActive">
 /// PrimeUIX <c>navigation.item.active.background</c>, a stop of the surface scale: the neutral background of an active
-/// menu item (an open submenu's path in menubar and tieredmenu), which the NavMenu derivation uses for the selected,
+/// menu item (an open submenu's path in menubar and tieredmenu), which the navigation controls use for the selected,
 /// hovered and keyboard-active items. PrimeUIX navigation has no highlight: Aura and Lara also focus on it
 /// (<c>navigation.item.focus.background</c>, surface 100 / 800).
 /// </param>

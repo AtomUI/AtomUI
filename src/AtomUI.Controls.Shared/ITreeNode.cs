@@ -3,7 +3,8 @@ using Avalonia.Controls;
 namespace AtomUI.Controls;
 
 /// <summary>
-/// A node of the hierarchical item data that a <c>TreeView</c>, a menu, a <c>NavMenu</c> or a cascader presents.
+/// A node of the hierarchical item data that a <c>TreeView</c>, a menu, a <c>SideNav</c>, a <c>TopNav</c> or a
+/// cascader presents.
 /// The control that presents the data creates one item per node from the values of this interface.
 /// </summary>
 /// <typeparam name="TChild">

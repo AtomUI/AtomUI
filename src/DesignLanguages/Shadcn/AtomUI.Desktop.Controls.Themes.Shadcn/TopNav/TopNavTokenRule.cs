@@ -7,8 +7,8 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
 /// <summary>
-/// The shadcn view of <see cref="TopNavToken" />. The values are the horizontal top-level values of the NavMenu rule:
-/// the Ant formula, with the registry values for the dark rows merged at the end.
+/// The shadcn view of <see cref="TopNavToken" />: the Ant formula of the horizontal menu row, with the registry
+/// values for the dark rows merged at the end.
 /// </summary>
 [ControlTokenRule]
 internal sealed class TopNavTokenRule : IControlTokenRule<ShadcnToken, TopNavToken>

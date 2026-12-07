@@ -39,7 +39,7 @@ internal enum MenuSemanticLevel
 internal static class MenuSemanticLevelScope
 {
     // A group is only an intermediate hop of the selector routes, not a public Part, so it has no generated constant.
-    // This follows the same practice as the group hop of NavMenu.
+    // This follows the same practice as the group hop of SideNav and TopNav.
     private const string TopLevelGroupClass = "semantic-scope-group";
     private const string SubMenuGroupClass  = "semantic-sub-menu-group";
 

@@ -7,8 +7,7 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
 /// <summary>
-/// The AntDesign view of <see cref="NavFlyoutPresenterToken" />. The values are the popup values of the NavMenu
-/// rule.
+/// The AntDesign view of <see cref="NavFlyoutPresenterToken" />: the antd menu popup values.
 /// </summary>
 [ControlTokenRule]
 internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<AntDesignToken, NavFlyoutPresenterToken>

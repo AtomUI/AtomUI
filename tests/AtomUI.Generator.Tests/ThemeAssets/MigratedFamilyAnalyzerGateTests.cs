@@ -44,7 +44,7 @@ public class MigratedFamilyAnalyzerGateTests
         // Feedback family
         "Alert", "Popup", "Tooltip", "Dialog", "MessageBox", "Message", "Notifications", "PopupConfirm",
         // Navigation family
-        "NavMenu", "Menu", "TabControl", "Breadcrumb", "Pagination", "Tour",
+        "SideNav", "TopNav", "Nav", "Menu", "TabControl", "Breadcrumb", "Pagination", "Tour",
         // Layout / container family
         "Card", "Collapse", "Expander", "GroupBox", "Splitter", "SplitView", "Separator", "Space", "Masonry",
         // Data family (first half)
@@ -88,7 +88,7 @@ public class MigratedFamilyAnalyzerGateTests
         "Tag", "CheckableTag", "CheckableTagGroup", "CountBadge", "DotBadge", "RibbonBadge",
         "Alert", "Popup", "ToolTip", "Dialog", "DialogButtonBox", "MessageBox", "MessageCard", "WindowMessageManager",
         "NotificationCard", "WindowNotificationManager", "PopupConfirm",
-        "NavMenu", "HorizontalNavMenuItemHeader", "InlineNavMenuItemHeader", "Menu", "MenuItem", "MenuItemGroup",
+        "SideNav", "TopNav", "NavFlyoutPresenter", "Menu", "MenuItem", "MenuItemGroup",
         "MenuSeparator", "ContextMenu", "MenuFlyoutPresenter",
         "TabControl", "CardTabControl", "TabStrip", "CardTabStrip", "TabItem", "TabStripItem",
         "Breadcrumb", "BreadcrumbItem", "Pagination", "SimplePagination", "Tour", "TourStep", "DefaultTourIndicator",
@@ -264,15 +264,19 @@ public class MigratedFamilyAnalyzerGateTests
         IdentityControls.Value.ShouldNotContain("MessageBoxContent");
         IdentityControls.Value.ShouldNotContain("PopupConfirmContainer");
         IdentityControls.Value.ShouldNotContain("NotificationProgressBar");
-        // Navigation family: the NavMenu's horizontal and inline headers are registered (Token-owner transparent); its
-        // items, groups, dividers, popup frame and vertical header are not. Menu items, groups, separators, context menus and
+        // Navigation family: SideNav, TopNav and the navigation flyout presenter are registered; their items, item
+        // headers, groups and dividers and the flyout items are not. Menu items, groups, separators, context menus and
         // the flyout presenter are registered; the popup scroll host is not.
-        IdentityControls.Value.ShouldContain("HorizontalNavMenuItemHeader");
-        IdentityControls.Value.ShouldContain("InlineNavMenuItemHeader");
-        IdentityControls.Value.ShouldNotContain("NavMenuItem");
-        IdentityControls.Value.ShouldNotContain("VerticalNavMenuItemHeader");
-        IdentityControls.Value.ShouldNotContain("NavMenuPopupFrame");
-        IdentityControls.Value.ShouldNotContain("NavMenuGroupItem");
+        IdentityControls.Value.ShouldContain("SideNav");
+        IdentityControls.Value.ShouldContain("TopNav");
+        IdentityControls.Value.ShouldContain("NavFlyoutPresenter");
+        IdentityControls.Value.ShouldNotContain("SideNavItem");
+        IdentityControls.Value.ShouldNotContain("SideNavItemHeader");
+        IdentityControls.Value.ShouldNotContain("SideNavGroupItem");
+        IdentityControls.Value.ShouldNotContain("TopNavItem");
+        IdentityControls.Value.ShouldNotContain("TopNavGroupItem");
+        IdentityControls.Value.ShouldNotContain("NavFlyoutItem");
+        IdentityControls.Value.ShouldNotContain("NavFlyoutSeparator");
         IdentityControls.Value.ShouldContain("MenuItem");
         IdentityControls.Value.ShouldContain("MenuFlyoutPresenter");
         IdentityControls.Value.ShouldNotContain("MenuPopupScrollHost");

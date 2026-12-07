@@ -294,7 +294,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
         if (_isReplacing)
         {
             throw new InvalidOperationException(
-                "Cannot modify a NavMenu entry collection while its replacement is being applied or notified.");
+                "Cannot modify a navigation entry collection while its replacement is being applied or notified.");
         }
     }
 

@@ -7,8 +7,8 @@ namespace AtomUI.Controls;
 public interface IItemKey
 {
     /// <summary>
-    /// The key of the item, or <see langword="null" /> when the item has no key. In a <c>TreeView</c> and a
-    /// <c>NavMenu</c> the key text is the segment that stands for the item in a path.
+    /// The key of the item, or <see langword="null" /> when the item has no key. In a <c>TreeView</c>, a
+    /// <c>SideNav</c> and a <c>TopNav</c> the key text is the segment that stands for the item in a path.
     /// </summary>
     EntityKey? ItemKey { get; }
 }

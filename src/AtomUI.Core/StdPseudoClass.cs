@@ -77,8 +77,7 @@ public static class StdPseudoClass
     /// </summary>
     public const string Expanded = ":expanded";
     /// <summary>
-    /// The <c>:open</c> pseudo-class, set by <c>NavMenuItem</c> while its sub-menu is open and by
-    /// <c>FullScreenTitleBarHost</c> while it is open.
+    /// The <c>:open</c> pseudo-class, set by <c>FullScreenTitleBarHost</c> while it is open.
     /// </summary>
     public const string Open = ":open";
     /// <summary>

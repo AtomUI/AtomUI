@@ -241,7 +241,7 @@ internal sealed class NavEntryOwnershipCoordinator
             if (!activeEntries.Add(entry))
             {
                 validationException ??= new InvalidOperationException(
-                    $"{pendingEntry.ValidationOwner.GetType().Name} contains a NavMenu entry cycle involving " +
+                    $"{pendingEntry.ValidationOwner.GetType().Name} contains a navigation entry cycle involving " +
                     $"{entry.GetType().Name}.");
                 continue;
             }

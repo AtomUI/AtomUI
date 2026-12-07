@@ -38,7 +38,7 @@ builder.UseShadcn(language => language.AddDesktopControls());
 | Popup | — | 描边环 + 菜单阴影、风格菜单圆角 | registry `dropdown-menu`、`select` 面板 |
 | FlyoutHost、ArrowDecoratedBox | — | Popover 阴影；环色一体描边、Popover 内边距、Tooltip 箭头 | registry `popover` |
 | Menu、ContextMenu、MenuFlyoutPresenter | — | 描边环 + 菜单阴影；Menu 上下留白；Presenter 一体描边 | registry `menubar`、`context-menu`、`dropdown-menu` |
-| NavMenu | — | 子菜单透明底、选中/悬停合成色、暗色样式的行色、弹出阴影 | registry `navigation-menu` / `sidebar` |
+| SideNav、TopNav、NavFlyoutPresenter | — | 子菜单透明底、选中/悬停合成色、暗色样式的行色、弹出阴影 | registry `navigation-menu` / `sidebar` |
 | ToolTip | — | 反色底与字、风格圆角、12×6 内边距、无阴影、箭头 | registry `tooltip` |
 | ProgressBar | — | 指示 `--primary`、轨道 `--muted`、风格单一高度与圆角 | registry `progress` |
 | Empty | 填充阶梯按 Ant 的 15%/6%/4%/2% 前景合成重建 | — | registry `empty`（插画为 AtomUI 内置） |
@@ -124,7 +124,7 @@ A 对标：官方有对应组件，按视觉验收口径对官方实测；B 协�
 | `MenuItemGroupToken` | A 对标 | Dropdown Menu | Ant 公式（经 shadcn 全局 Token 着色） |
 | `MessageBoxToken` | A 对标 | Alert Dialog | Ant 公式（经 shadcn 全局 Token 着色） |
 | `MessageCardToken` | A 对标 | Sonner | Ant 公式（经 shadcn 全局 Token 着色） |
-| `NavMenuToken` | A 对标 | Navigation Menu | shadcn 覆盖 + Ant 公式起点 |
+| `NavFlyoutPresenterToken` | A 对标 | Navigation Menu | shadcn 覆盖 + Ant 公式起点 |
 | `NotificationCardToken` | A 对标 | Sonner | Ant 公式（经 shadcn 全局 Token 着色） |
 | `NumericUpDownToken` | B 协调 | — | Ant 公式（经 shadcn 全局 Token 着色） |
 | `OptionButtonToken` | A 对标 | Toggle Group | Ant 公式（经 shadcn 全局 Token 着色） |
@@ -147,6 +147,7 @@ A 对标：官方有对应组件，按视觉验收口径对官方实测；B 协�
 | `SegmentedToken` | B 协调 | — | shadcn 覆盖 + Ant 公式起点 |
 | `SelectToken` | A 对标 | Select | shadcn 覆盖 + Ant 公式起点 |
 | `SeparatorToken` | A 对标 | Separator | Ant 公式（经 shadcn 全局 Token 着色） |
+| `SideNavToken` | A 对标 | Sidebar | shadcn 覆盖 + Ant 公式起点 |
 | `SimplePaginationToken` | A 对标 | Pagination | shadcn 覆盖 + Ant 公式起点 |
 | `SkeletonToken` | A 对标 | Skeleton | Ant 公式（经 shadcn 全局 Token 着色） |
 | `SliderToken` | A 对标 | Slider | Ant 公式（经 shadcn 全局 Token 着色） |
@@ -170,6 +171,7 @@ A 对标：官方有对应组件，按视觉验收口径对官方实测；B 协�
 | `TimerStatisticToken` | B 协调 | — | Ant 公式（经 shadcn 全局 Token 着色） |
 | `ToggleSwitchToken` | A 对标 | Switch | shadcn 覆盖 + Ant 公式起点 |
 | `ToolTipToken` | A 对标 | Tooltip | shadcn 覆盖 + Ant 公式起点 |
+| `TopNavToken` | A 对标 | Navigation Menu | shadcn 覆盖 + Ant 公式起点 |
 | `TourToken` | B 协调 | — | Ant 公式（经 shadcn 全局 Token 着色） |
 | `TransferListViewToken` | B 协调 | — | Ant 公式（经 shadcn 全局 Token 着色） |
 | `TransferTreeViewToken` | B 协调 | — | Ant 公式（经 shadcn 全局 Token 着色） |

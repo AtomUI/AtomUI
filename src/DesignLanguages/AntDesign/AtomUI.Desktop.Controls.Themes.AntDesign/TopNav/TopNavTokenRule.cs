@@ -7,8 +7,7 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
 /// <summary>
-/// The AntDesign view of <see cref="TopNavToken" />. The values are the horizontal top-level values of the NavMenu
-/// rule.
+/// The AntDesign view of <see cref="TopNavToken" />: the values of the antd horizontal menu row.
 /// </summary>
 [ControlTokenRule]
 internal sealed class TopNavTokenRule : IControlTokenRule<AntDesignToken, TopNavToken>

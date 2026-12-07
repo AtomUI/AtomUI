@@ -7,9 +7,9 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
 /// <summary>
-/// The PrimeNG view of <see cref="NavFlyoutPresenterToken" />. The values are the popup values of the NavMenu rule
-/// together with the preset values of <see cref="PrimeNGNavMenuTokens" />: the items follow PrimeUIX 3.1.1
-/// <c>navigation.item</c>, where the selected item takes the neutral active pair.
+/// The PrimeNG view of <see cref="NavFlyoutPresenterToken" />: the Ant formula of the navigation popup with the
+/// PrimeNG preset values. The items follow PrimeUIX 3.1.1 <c>navigation.item</c>, where the selected item takes the
+/// neutral active pair.
 /// </summary>
 [ControlTokenRule]
 internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<PrimeNGToken, NavFlyoutPresenterToken>
@@ -66,8 +66,8 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<PrimeNGTok
         token.MenuPopupBg             = global.ColorBgElevated;
         token.MenuPopupContentPadding = new Thickness(0, global.UniformlyMarginXXS, 0, 0);
 
-        // PrimeNG preset values (PrimeNGNavMenuTokens.EvaluateOwn). The dark navigation keeps AtomUI's fixed navy
-        // surface; its text is white-based in both appearances.
+        // PrimeNG preset values. The dark navigation keeps AtomUI's fixed navy surface; its text is white-based in both
+        // appearances.
         var white = Colors.White;
         token.DarkItemColor         = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkGroupTitleColor   = Color.FromArgb(0xA6, 255, 255, 255);

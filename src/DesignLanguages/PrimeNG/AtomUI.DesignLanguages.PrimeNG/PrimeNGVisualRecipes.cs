@@ -123,8 +123,8 @@ public readonly ref struct PrimeNGVisualRecipes
     /// <summary>
     /// The background and text colors of an active navigation item (PrimeUIX
     /// <c>navigation.item.active.background</c> and <c>navigation.item.active.color</c>), stops of the surface scale
-    /// resolved for the current appearance. Menus use them for an open submenu's path; the NavMenu for its selected,
-    /// hovered and keyboard-active items.
+    /// resolved for the current appearance. Menus use them for an open submenu's path; the navigation controls
+    /// (SideNav, TopNav and their flyouts) for their selected, hovered and keyboard-active items.
     /// </summary>
     public (Color Background, Color Foreground) NavigationItemActive
     {

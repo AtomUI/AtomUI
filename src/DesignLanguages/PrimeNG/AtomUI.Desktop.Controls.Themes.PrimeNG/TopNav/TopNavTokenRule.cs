@@ -7,9 +7,9 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
 /// <summary>
-/// The PrimeNG view of <see cref="TopNavToken" />. The values are the horizontal top-level values of the NavMenu rule
-/// together with the preset values of <see cref="PrimeNGNavMenuTokens" />: the row follows the PrimeUIX 3.1.1
-/// menubar, where the selected item takes the neutral active pair with the content radius and no active bar.
+/// The PrimeNG view of <see cref="TopNavToken" />: the Ant formula of the horizontal menu row with the PrimeNG preset
+/// values. The row follows the PrimeUIX 3.1.1 menubar, where the selected item takes the neutral active pair with the
+/// content radius and no active bar.
 /// </summary>
 [ControlTokenRule]
 internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavToken>

@@ -260,7 +260,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- The navigation divider: one line high in the split color, as the legacy NavMenu divider. -->
+    <!-- The navigation divider: one line high in the split color, as the SideNav divider. -->
     <ControlTheme x:Key="{x:Type atom:NavFlyoutSeparator}" TargetType="atom:NavFlyoutSeparator">
         <Setter Property="MinHeight" Value="{atom:NavFlyoutPresenterTokenResource LineWidth}" />
         <Setter Property="LineWidth" Value="{atom:NavFlyoutPresenterTokenResource LineWidth}" />

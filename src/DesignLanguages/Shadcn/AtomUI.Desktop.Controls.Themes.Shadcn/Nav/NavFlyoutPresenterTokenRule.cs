@@ -7,7 +7,8 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls.Themes.Shadcn;
 
 /// <summary>
-/// The shadcn view of <see cref="NavFlyoutPresenterToken" />. The values are the popup values of the NavMenu rule.
+/// The shadcn view of <see cref="NavFlyoutPresenterToken" />: the Ant formula of the navigation popups, with the
+/// registry values merged at the end.
 /// </summary>
 [ControlTokenRule]
 internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<ShadcnToken, NavFlyoutPresenterToken>

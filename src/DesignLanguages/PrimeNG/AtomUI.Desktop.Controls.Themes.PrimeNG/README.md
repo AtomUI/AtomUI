@@ -20,8 +20,8 @@ stages of the previous `AtomUI.Themes.PrimeNG` package, one static class per con
    tags, alerts and message cards, the tooltip's `FontSize` and `ControlHeight`);
 2. the control's formulas, which read those overrides;
 3. `EvaluateOwn`: the preset's control values over the formulas; where a formula read a value the preset replaces
-   (button small paddings, dropdown button extra margins, skeleton gradients, NavMenu popup height, dialog minimum
-   heights), it runs again after it, as the previous second evaluation round did.
+   (button small paddings, dropdown button extra margins, skeleton gradients, NavFlyoutPresenter popup height, dialog
+   minimum heights), it runs again after it, as the previous second evaluation round did.
 
 The only value that lived in a theme XML file, Lara's compact Select `PopupContentPadding 4`, is part of the Select
 derivation. The controls without PrimeNG rules take the Ant Design formulas over the PrimeNG global tokens.
@@ -88,7 +88,7 @@ its values are composed from the PrimeNG global and language tokens and its key 
 | `MenuToken` | `menubar` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGMenuTokens`) |
 | `MessageBoxToken` | `confirmdialog` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGMessageBoxTokens`) |
 | `MessageCardToken` | `message` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGMessageCardTokens`) |
-| `NavMenuToken` | `panelmenu / menu` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGNavMenuTokens`) |
+| `NavFlyoutPresenterToken` | `menubar (submenu)` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control values in the rule |
 | `NotificationCardToken` | `toast` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGNotificationCardTokens`) |
 | `NumericUpDownToken` | `inputnumber` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGNumericUpDownTokens`) |
 | `OptionButtonToken` | `selectbutton` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGOptionButtonTokens`) |
@@ -111,6 +111,7 @@ its values are composed from the PrimeNG global and language tokens and its key 
 | `SegmentedToken` | `selectbutton` | A | Ant Design formulas over the PrimeNG global tokens |
 | `SelectToken` | `select / multiselect` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSelectTokens`) |
 | `SeparatorToken` | `divider` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSeparatorTokens`) |
+| `SideNavToken` | `panelmenu` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSideNavTokens`) |
 | `SimplePaginationToken` | `paginator` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSimplePaginationTokens`) |
 | `SkeletonToken` | `skeleton` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSkeletonTokens`) |
 | `SliderToken` | `slider` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSliderTokens`) |
@@ -134,6 +135,7 @@ its values are composed from the PrimeNG global and language tokens and its key 
 | `TimerStatisticToken` | none | B | Ant Design formulas over the PrimeNG global tokens |
 | `ToggleSwitchToken` | `toggleswitch` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGToggleSwitchTokens`) |
 | `ToolTipToken` | `tooltip` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGToolTipTokens`) |
+| `TopNavToken` | `menubar` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control values in the rule |
 | `TourToken` | none | B | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGTourTokens`) |
 | `TransferListViewToken` | `picklist (list)` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGTransferListViewTokens`) |
 | `TransferTreeViewToken` | `picklist (tree)` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGTransferTreeViewTokens`) |

@@ -73,7 +73,8 @@ internal static class PrimeNGNoraPreset
             // PrimeUIX progressbar.background (surface.300 / surface.600).
             ProgressTrack: new(300),
             // PrimeUIX navigation.item.active.background / activeColor (menubar, tieredmenu): surface.200 with
-            // text.hover.color; the hover row too (see PrimeNGNavMenuTokens: Nora's solid primary focus is not used).
+            // text.hover.color; the hover row too. Nora's solid primary focus is not used: a hovered navigation header
+            // on the selected path keeps the selected text color, which would vanish on the solid primary.
             NavigationItemActive: new(200),
             NavigationItemActiveColor: new(950),
             // PrimeUIX menu / tieredmenu / contextmenu / menubar submenu border: content.border.color (surface.400).
@@ -129,7 +130,8 @@ internal static class PrimeNGNoraPreset
             // PrimeUIX progressbar.background (surface.300 / surface.600).
             ProgressTrack: new(600),
             // PrimeUIX navigation.item.active.background / activeColor (menubar, tieredmenu): surface.700 with
-            // text.color; the hover row too (see PrimeNGNavMenuTokens: Nora's solid primary focus is not used).
+            // text.color; the hover row too. Nora's solid primary focus is not used: a hovered navigation header on
+            // the selected path keeps the selected text color, which would vanish on the solid primary.
             NavigationItemActive: new(700),
             NavigationItemActiveColor: new(White),
             // PrimeUIX menu / tieredmenu / contextmenu / menubar submenu border: content.border.color (surface.500).

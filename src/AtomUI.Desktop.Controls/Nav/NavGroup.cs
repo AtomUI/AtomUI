@@ -7,9 +7,9 @@ using Avalonia.Metadata;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A titled group of entries in a <see cref="NavMenu" />. A group is an entry itself, so it can sit in the menu,
-/// in the children of a node or in another group. Its own entries are nodes, groups and dividers. An instance
-/// can be owned by only one parent at a time.
+/// A titled group of entries in a <see cref="SideNav" /> or a <see cref="TopNav" />. A group is an entry itself, so
+/// it can sit in the navigation, in the children of a node or in another group. Its own entries are nodes, groups
+/// and dividers. An instance can be owned by only one parent at a time.
 /// </summary>
 [GenerateScopedResourceHost]
 public partial class NavGroup : AvaloniaObject, INavEntry

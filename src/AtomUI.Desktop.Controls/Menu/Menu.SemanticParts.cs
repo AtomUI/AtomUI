@@ -10,14 +10,15 @@ namespace AtomUI.Desktop.Controls;
 // subMenu.itemTitle and subMenu.list; and popup.root. The Part names are these key paths verbatim.
 //
 // Menu, MenuItem and MenuItemGroup are public types, but the menu item containers are created at runtime by
-// Menu / MenuItem / MenuItemGroup, so every Part is declared on Menu. This is the same owner model as NavMenu.
+// Menu / MenuItem / MenuItemGroup, so every Part is declared on Menu. This is the same owner model as SideNav and
+// TopNav.
 //
 // MenuSemanticLevelScope injects the level markers when a container is prepared. A top-level container carries only
 // .semantic-item / .semantic-scope-group, and a submenu container only .semantic-sub-menu-item /
 // .semantic-sub-menu-group. Reusers outside the Menu subtree (the popups of ContextMenu, MenuFlyout and
 // DropdownButton) pass no level and keep the existing .semantic-item behavior.
 //
-// The menu item template declares the icon / content markers of both levels statically, as NavMenu does, and the
+// The menu item template declares the icon / content markers of both levels statically, as SideNav does, and the
 // container anchor of the route decides which level is hit. The title and list of the group template work the
 // same way. That is why every route starts with >>, and the parts inside a popup add CrossVisualRoot.
 //

@@ -4,6 +4,22 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.3.3
+
+`2026-12-07`
+
+- Breaking Changes
+  - Raise the minimum Avalonia version to 12.2.1. Update explicit and centrally managed Avalonia references before restoring and publishing. [Migration guide](docs/releases/6.3.3-api-changes.md#avalonia-1221)
+  - Rebuild packages and apps that reference generated `ControlPackageGroup_*` types or carry precomputed registration data. Use the package registration entry points to avoid binding to generated names. [Migration guide](docs/releases/6.3.3-api-changes.md#generated-registration-types)
+- Text effects
+  - Add TextReveal for slide, fade, and wipe entrances, TextMorph for crossfading short labels, and TextShimmer for indicating ongoing work. The effects respect inherited motion settings and preserve text layout.
+  - Replay TextReveal when text exits the viewport during playback and reenters with repeat enabled.
+- Pointer gestures
+  - Add opt-in mouse hold and horizontal drag gestures. Holds confirm on release using backend timestamps. Horizontal drags lock to the horizontal axis and yield to vertical scrolling when it wins.
+- Transfer and scoped themes
+  - Fix Transfer initialization in Browser Mono AOT by removing the static dependency cycle between Transfer and its dropdown.
+  - Validate the scoped theme adapter against the members and IL it uses in the resolved Avalonia assembly so compatible servicing builds can use it.
+
 ## 6.3.2
 
 `2026-12-04`

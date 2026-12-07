@@ -11,6 +11,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public sealed class TextReveal : TextBlock, IMotionAwareControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
@@ -146,6 +148,8 @@ public sealed class TextReveal : TextBlock, IMotionAwareControl
         get => GetValue(RepeatOnViewportEntryProperty);
         set => SetValue(RepeatOnViewportEntryProperty, value);
     }
+
+    #endregion
 
     // How long partly visible text below the threshold waits for the viewport to stop moving before it
     // reveals anyway, so text that can never reach the threshold does not stay hidden.
@@ -356,12 +360,13 @@ public sealed class TextReveal : TextBlock, IMotionAwareControl
     {
         if (_playing)
         {
-            if (!_session.CanPlay || !CanReveal)
+            if (_session.CanPlay && CanReveal)
             {
-                Finish();
+                return;
             }
 
-            return;
+            // A single viewport exit can finish the current entrance and arm the next one.
+            Finish();
         }
 
         if (!_session.HasViewport)

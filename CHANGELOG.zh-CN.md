@@ -6,6 +6,22 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.3.3
+
+`2026-12-07`
+
+- Breaking Changes
+  - 最低 Avalonia 版本提高到 12.2.1。还原和发布前，请更新显式引用及集中管理的 Avalonia 版本。[迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md#avalonia-1221)
+  - 引用生成的 `ControlPackageGroup_*` 类型或携带预计算登记数据的包与应用需要重建。请使用包登记入口，避免绑定生成类型名。[迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md#生成的登记类型)
+- 文本效果
+  - 新增支持滑入、淡入和擦入的 TextReveal、可交叉淡化短标签的 TextMorph，以及提示工作进行中的 TextShimmer。效果遵循继承的动效设置并保留文本布局。
+  - 修复 TextReveal 在播放过程中退出视口后再次进入时，启用了重复播放却未重播的问题。
+- 指针手势
+  - 新增可按需启用的鼠标长按和横向拖动。长按根据后端时间戳在松开时确认。横拖锁定横轴，纵向先超过阈值时让出滚动。
+- Transfer 与局部主题
+  - 解除 Transfer 与下拉部件之间的静态依赖环，修复 Browser Mono AOT 下的初始化失败。
+  - 局部主题适配器验证实际解析的 Avalonia 程序集中的必要成员和 IL，使兼容的补丁版本可以使用该适配器。
+
 ## 6.3.2
 
 `2026-12-04`

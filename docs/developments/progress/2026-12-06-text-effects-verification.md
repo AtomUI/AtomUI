@@ -48,5 +48,6 @@ Windows 系统高对比、Linux 原生 Wayland 与 Browser 的实际宿主行为
 固定 60 Hz 的原生截图夹具通过同状态 A/A 零差、1 DIP 正扰动和还原零差门槛。235/430 DIP 宽度的中英
 Slide、Fade、Wipe 均有中间帧和匹配的终态。较早实帧还观察到 Shimmer 的移动高光、减动静态还原与暗色主题呈现。
 
-最新的性能采样在收集有效帧前因原生窗口失去焦点而被拒绝。macOS 的 `SecurityAgent` 系统对话框占住前台，
-因此当前无可判定的 60 Hz p95 结果。恢复前台后须重做最新 Morph 快速换词和整组三效果性能采样。
+12 月 6 日的性能采样在收集有效帧前因 `SecurityAgent` 系统对话框占住前台而中止。三项效果的原生 60 Hz p95 仍待有效采样。
+
+12 月 7 日的 macOS 原生验收已通过 TextMorph 快速换词复验，以及 TextReveal 播放中退出视口后的修复复验。 [最终验收记录](2026-12-07-gesture-text-effects-visual-acceptance.md)

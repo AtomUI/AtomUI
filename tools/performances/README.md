@@ -25,7 +25,7 @@
 - `Suites/GroupBox/`: GroupBox header icon lazy、Gallery shape 和状态/生命周期验证。
 - `Suites/Icon/`: Icon micro benchmark、隐藏 icon slot、AntDesign metadata、provider cache 验证。
 - `Suites/ImagePreviewer/`: ImagePreviewer 关闭态 source list lazy、Gallery shape 和状态/生命周期验证。
-- `Suites/NavMenu/`: NavMenu/NavMenuItem 默认路径、全局关闭订阅、container binding 生命周期验证。
+- `Suites/SideNav/`: SideNav/TopNav 默认展开与选中路径、折叠态 NavFlyout 首次打开才创建、不订阅全局输入、container binding 与 flyout 生命周期验证。
 - `Suites/ScrollViewer/`: ScrollViewer/ScrollBar 模板、overlay host、lite/auto-hide 和 motion 状态验证。
 - `TestSupport/`: 断言、测试 brush、marker template、probe icon 等测试辅助类型。
 
@@ -72,7 +72,9 @@ PrimeNG → Ant Design 的冷切换和缓存命中、Ant Design 两种 idiom 冷
 `AtomUI.GalleryPerformance --native-motion` 是单独的原生宿主模式，运行真实 `GalleryApplication`、Workspace和页面。
 原有导航/构建模式仍为Headless，两种口径分开使用。场景为 `sidebar`、`submenu`、`progress`、`statistic`、
 `beam`、`popup`、`beam-offscreen`、`all`；所有动作通过公开控件API驱动，不测原生鼠标输入延迟。
-Popup场景使用真实NavMenu Popup，必须出现真实动画中间值；缺失默认动效会明确失败，不接收静态终值作为动画样本。
+`sidebar` 通过导航的折叠按钮切换 `SideNav.IsCollapsed`，采样 Gallery 外壳侧栏容器 `Border` 的 `Width` 过渡；
+`submenu` 通过 `SetNodeExpanded` 开合第一个父节点；`popup` 在折叠的 `SideNav` 上用 `IsPopupPinnedOpen` 打开
+第一个父节点的真实 NavFlyout Popup，必须出现真实动画中间值；缺失默认动效会明确失败，不接收静态终值作为动画样本。
 离屏循环允许零更新，且必须通过真实viewport几何断言，不用隐藏控件模拟离屏。
 
 ```bash
@@ -195,17 +197,17 @@ dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.cs
   --verify-breadcrumb-states
 ```
 
-控件级 NavMenu 基准与状态验证：
+控件级 SideNav / TopNav 基准与状态验证：
 
 ```bash
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj \
   -c Debug --framework net10.0 --no-build -- \
-  --suite navmenu --count 80 \
-  --markdown /tmp/atomui-navmenu-control.md
+  --suite sidenav --count 80 \
+  --markdown /tmp/atomui-sidenav-control.md
 
 dotnet run --project tools/performances/AtomUI.Performance/AtomUI.Performance.csproj \
   -c Debug --framework net10.0 --no-build -- \
-  --verify-navmenu-states
+  --verify-sidenav-states
 ```
 
 控件级 Drawer 基准：
@@ -294,7 +296,10 @@ dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.Gallery
   --markdown /tmp/atomui-imagepreviewer-gallery.md
 ```
 
-Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`icon`、`button`、`space`、`select`、`cascader`、`drawer`、`groupbox`、`imagepreviewer`、`menu`、`breadcrumb`。`menu` 的 ready 条件包含 `NavMenu` 默认路径完整展开，避免把未完全显示的 `791 visuals` 形态误判为完成。例如验证 Icon Phase 4 影响到的控件真实场景：
+Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`icon`、`button`、`space`、`select`、`cascader`、`drawer`、`groupbox`、`imagepreviewer`、`menu`、`breadcrumb`。`menu` 的 ready 条件要求页面上的 SideNav 项头和 TopNav 项全部显示（共 43 个），避免把未完全显示的形态误判为完成。
+导航由 Headless 指针在侧栏 `SideNav` 叶子项头上按下并抬起触发（Trigger 列为 `SideNavLeafClick`），与用户点击走同一激活事务；
+计时包含展开祖先节点、滚动到可见、一次渲染 tick 和指针事件。侧栏折叠或项头无法命中时回退到导航命令（`NavigateToCommand`）。
+例如验证 Icon Phase 4 影响到的控件真实场景：
 
 ```bash
 dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj \

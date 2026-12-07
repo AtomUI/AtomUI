@@ -487,8 +487,9 @@ internal static class Program
                 MenuViewModel.ID,
                 "AtomUIGallery.ShowCases.Menu.MenuShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Navigation/Menu/Views/MenuShowCase.axaml",
+                // The fully mounted page shows 31 SideNav item headers and 12 TopNav items.
                 stats => stats.MenuItemCount > 0 &&
-                         stats.NavMenuItemHeaderCount >= 42 &&
+                         stats.NavItemHeaderCount >= 43 &&
                          stats.MotionTargetCount >= 30),
             ["tag"] = new(
                 "TagShowCase",
@@ -1082,21 +1083,123 @@ internal static class Program
 
     internal static string TriggerNavigation(WorkspaceWindow window, ShowCaseSpec showCase)
     {
-        var navMenu = window.GetSelfAndVisualDescendants().OfType<NavMenu>().FirstOrDefault();
-        var navItem = window.GetSelfAndVisualDescendants()
-                            .OfType<INavMenuItem>()
-                            .Concat(window.GetSelfAndLogicalDescendants().OfType<INavMenuItem>())
-                            .FirstOrDefault(item => item.ItemKey.HasValue &&
-                                                    item.ItemKey.Value == showCase.Key);
-
-        if (navMenu is not null && navItem is not null)
+        if (TryClickSidebarLeaf(window, showCase.Key))
         {
-            navMenu.RaiseEvent(new NavMenuItemClickEventArgs(NavMenu.NavMenuItemClickEvent, navItem));
-            return "NavMenuItemClick";
+            return "SideNavLeafClick";
         }
 
         ExecuteNavigateCommand(window, showCase.Key);
         return "NavigateToCommand";
+    }
+
+    // The Gallery navigates when a leaf of its sidebar SideNav raises ItemClick. The leaf is reached the way a user
+    // reaches it, by expanding its ancestors and scrolling its header into view, and is then clicked with the headless
+    // pointer: the press prepares the activation and the release on the same header commits it. A collapsed sidebar,
+    // an unknown key or a header that the pointer cannot hit falls back to the navigation command, and the trigger
+    // column of the report says which of the two ran.
+    private static bool TryClickSidebarLeaf(WorkspaceWindow window, EntityKey key)
+    {
+        var host = window.GetSelfAndVisualDescendants()
+                         .OfType<AtomUI.Toolkits.GalleryBase.Shell.IGallerySidebarNavHost>()
+                         .FirstOrDefault();
+        if (host?.SidebarNav is not { IsCollapsed: false, IsEffectivelyVisible: true } nav ||
+            FindNavPath(nav.Items.OfType<INavEntry>(), key) is not { } path)
+        {
+            return false;
+        }
+
+        // The header is clicked once it is where the user would click it, so the ancestors expand without their
+        // motion here.
+        if (path.Take(path.Count - 1).Any(ancestor => !nav.IsNodeExpanded(ancestor)))
+        {
+            var isMotionEnabled = nav.IsMotionEnabled;
+            nav.SetCurrentValue(SideNav.IsMotionEnabledProperty, false);
+            foreach (var ancestor in path.Take(path.Count - 1))
+            {
+                nav.SetNodeExpanded(ancestor, true);
+            }
+            SettleLayout(window);
+            nav.SetCurrentValue(SideNav.IsMotionEnabledProperty, isMotionEnabled);
+        }
+
+        Control? container = nav;
+        foreach (var node in path)
+        {
+            container = container is ItemsControl owner ? FindNavContainer(owner, node) : null;
+        }
+
+        var header = container?.GetVisualDescendants()
+                               .OfType<Control>()
+                               .FirstOrDefault(control => control.Name == "PART_Header" &&
+                                                          ReferenceEquals(control.TemplatedParent, container));
+        if (header is null)
+        {
+            return false;
+        }
+
+        header.BringIntoView();
+        SettleLayout(window);
+        var center = header.TranslatePoint(new Point(header.Bounds.Width / 2, header.Bounds.Height / 2), window);
+        if (center is not { } point ||
+            Avalonia.Input.InputExtensions.InputHitTest(window, point) is not Visual hit ||
+            !(ReferenceEquals(hit, header) || header.IsVisualAncestorOf(hit)))
+        {
+            return false;
+        }
+
+        window.MouseDown(point, Avalonia.Input.MouseButton.Left);
+        window.MouseUp(point, Avalonia.Input.MouseButton.Left);
+        return true;
+    }
+
+    // Pointer input is hit tested against the composited scene, which follows the layout at the next render tick.
+    private static void SettleLayout(WorkspaceWindow window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static List<INavNode>? FindNavPath(IEnumerable<INavEntry> entries, EntityKey key)
+    {
+        foreach (var entry in entries)
+        {
+            switch (entry)
+            {
+                case INavNode node when node.ItemKey.HasValue && node.ItemKey.Value == key && !node.Entries.Any():
+                    return [node];
+                case INavNode node when FindNavPath(node.Entries, key) is { } childPath:
+                    childPath.Insert(0, node);
+                    return childPath;
+                case NavGroup group when FindNavPath(group.Entries, key) is { } groupPath:
+                    return groupPath;
+            }
+        }
+
+        return null;
+    }
+
+    // The container of a node is a direct container of its owner, or the container inside one of the owner's group
+    // containers.
+    internal static Control? FindNavContainer(ItemsControl owner, INavNode node)
+    {
+        if (owner.ContainerFromItem(node) is { } direct)
+        {
+            return direct;
+        }
+
+        for (var i = 0; i < owner.ItemCount; i++)
+        {
+            if (owner.ContainerFromIndex(i) is ItemsControl groupContainer &&
+                owner.ItemFromContainer(groupContainer) is NavGroup &&
+                FindNavContainer(groupContainer, node) is { } grouped)
+            {
+                return grouped;
+            }
+        }
+
+        return null;
     }
 
     private static void ApplyNavigationVariant(WorkspaceWindow window, PerfOptions options)
@@ -1621,14 +1724,14 @@ internal static class Program
         builder.AppendLine();
         builder.AppendLine(SourceXamlStats.Read(showCase.XamlPath).RenderMarkdown());
         builder.AppendLine();
-        builder.AppendLine("| Set | Trigger | Mean ms | Median ms | P95 ms | Min ms | Max ms | Alloc KB mean | Visuals | Logical | Space | CompactSpace | CompactSpaceItem | Icon | IconPresenter | PathIcon | Avatar | AvatarGroup | Image | Svg | TextBlock | FlyoutHost | CountBadge | DotBadge | RibbonBadge | CountBadgeAdorner | DotBadgeAdorner | RibbonBadgeAdorner | DotBadgeIndicator | MotionTarget | Label | Alert | MarqueeLabel | LineEdit total | LineEdit direct | SearchEdit | TextArea | Button | IconButton | ToggleIconButton | ButtonSpinner | ButtonSpinnerBox | ButtonSpinnerHandle | ButtonSpinnerContentPanel | Card | CardActionPanel | CardActionButton | CardMetaContent | CardGridContent | CardGridItem | CardTabsContent | Collapse | CollapseItem | Collapse content motion | Collapse expand button | Collapse addon presenter | Carousel | CarouselPage | CarouselPagination | CarouselIndicator | CarouselNavButton | CarouselLayoutTransform | CarouselProgressBorder | CarouselPageTransition | CarouselTimer | CarouselIndicatorAnimation | Skeleton | SkeletonLine | Select | ComboBox | ComboBoxItem | ComboBoxHandle | ComboBoxHost | DatePicker | RangeDatePicker | InfoPicker | PickerHost | DatePickerPresenter | RangePickerPresenter | DateCalendar | DateCalendarItem | DateDayButton | DateCalendarButton | TimeView | DateTimePanel | AutoComplete | AC popup fields | AC candidate fields | CandidateList visuals | TreeSelect | Cascader | Menu | MenuItem | NavMenuHeader | ShowCaseItem | IconGallery | IconInfoItem | AddOnDecoratedBox | CheckBox | CheckBoxGroup | CheckBoxIndicator | CheckBox checked mark | CheckBox tristate mark | RadioButton | RadioButtonGroup | RadioIndicator | WaveSpiritDecorator | Descriptions | DescriptionDefaultItem | DescriptionBorderedItemLabel | DescriptionBorderedItemContent | Dialog | MessageBox | OverlayDialogPresenter | DialogWindow | DialogSurface | DialogButtonBox | DialogButton | DialogCaptionButton | OverlayDialogMask | OverlayDialogResizer | MessageBoxContent | Drawer | GroupBox | GroupBoxHeaderIcon |");
+        builder.AppendLine("| Set | Trigger | Mean ms | Median ms | P95 ms | Min ms | Max ms | Alloc KB mean | Visuals | Logical | Space | CompactSpace | CompactSpaceItem | Icon | IconPresenter | PathIcon | Avatar | AvatarGroup | Image | Svg | TextBlock | FlyoutHost | CountBadge | DotBadge | RibbonBadge | CountBadgeAdorner | DotBadgeAdorner | RibbonBadgeAdorner | DotBadgeIndicator | MotionTarget | Label | Alert | MarqueeLabel | LineEdit total | LineEdit direct | SearchEdit | TextArea | Button | IconButton | ToggleIconButton | ButtonSpinner | ButtonSpinnerBox | ButtonSpinnerHandle | ButtonSpinnerContentPanel | Card | CardActionPanel | CardActionButton | CardMetaContent | CardGridContent | CardGridItem | CardTabsContent | Collapse | CollapseItem | Collapse content motion | Collapse expand button | Collapse addon presenter | Carousel | CarouselPage | CarouselPagination | CarouselIndicator | CarouselNavButton | CarouselLayoutTransform | CarouselProgressBorder | CarouselPageTransition | CarouselTimer | CarouselIndicatorAnimation | Skeleton | SkeletonLine | Select | ComboBox | ComboBoxItem | ComboBoxHandle | ComboBoxHost | DatePicker | RangeDatePicker | InfoPicker | PickerHost | DatePickerPresenter | RangePickerPresenter | DateCalendar | DateCalendarItem | DateDayButton | DateCalendarButton | TimeView | DateTimePanel | AutoComplete | AC popup fields | AC candidate fields | CandidateList visuals | TreeSelect | Cascader | Menu | MenuItem | NavItemHeader | ShowCaseItem | IconGallery | IconInfoItem | AddOnDecoratedBox | CheckBox | CheckBoxGroup | CheckBoxIndicator | CheckBox checked mark | CheckBox tristate mark | RadioButton | RadioButtonGroup | RadioIndicator | WaveSpiritDecorator | Descriptions | DescriptionDefaultItem | DescriptionBorderedItemLabel | DescriptionBorderedItemContent | Dialog | MessageBox | OverlayDialogPresenter | DialogWindow | DialogSurface | DialogButtonBox | DialogButton | DialogCaptionButton | OverlayDialogMask | OverlayDialogResizer | MessageBoxContent | Drawer | GroupBox | GroupBoxHeaderIcon |");
         builder.AppendLine("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
         builder.AppendLine(RenderSampleRow("Cold first navigation", result.ColdRuns));
         builder.AppendLine(RenderSampleRow("Repeated navigation", result.Samples));
         builder.AppendLine();
         builder.AppendLine("## Samples");
         builder.AppendLine();
-        builder.AppendLine("| Iteration | Phase | Trigger | Elapsed ms | Alloc KB | Visuals | Logical | Space | CompactSpace | CompactSpaceItem | Icon | IconPresenter | PathIcon | Avatar | AvatarGroup | Image | Svg | TextBlock | FlyoutHost | CountBadge | DotBadge | RibbonBadge | CountBadgeAdorner | DotBadgeAdorner | RibbonBadgeAdorner | DotBadgeIndicator | MotionTarget | Label | Alert | MarqueeLabel | LineEdit total | LineEdit direct | SearchEdit | TextArea | Button | IconButton | ToggleIconButton | ButtonSpinner | ButtonSpinnerBox | ButtonSpinnerHandle | ButtonSpinnerContentPanel | Card | CardActionPanel | CardActionButton | CardMetaContent | CardGridContent | CardGridItem | CardTabsContent | Collapse | CollapseItem | Collapse content motion | Collapse expand button | Collapse addon presenter | Carousel | CarouselPage | CarouselPagination | CarouselIndicator | CarouselNavButton | CarouselLayoutTransform | CarouselProgressBorder | CarouselPageTransition | CarouselTimer | CarouselIndicatorAnimation | Skeleton | SkeletonLine | Select | ComboBox | ComboBoxItem | ComboBoxHandle | ComboBoxHost | DatePicker | RangeDatePicker | InfoPicker | PickerHost | DatePickerPresenter | RangePickerPresenter | DateCalendar | DateCalendarItem | DateDayButton | DateCalendarButton | TimeView | DateTimePanel | AutoComplete | AC popup fields | AC candidate fields | CandidateList visuals | TreeSelect | Cascader | Menu | MenuItem | NavMenuHeader | ShowCaseItem | IconGallery | IconInfoItem | AddOnDecoratedBox | CheckBox | CheckBoxGroup | CheckBoxIndicator | CheckBox checked mark | CheckBox tristate mark | RadioButton | RadioButtonGroup | RadioIndicator | WaveSpiritDecorator | Descriptions | DescriptionDefaultItem | DescriptionBorderedItemLabel | DescriptionBorderedItemContent | Dialog | MessageBox | OverlayDialogPresenter | DialogWindow | DialogSurface | DialogButtonBox | DialogButton | DialogCaptionButton | OverlayDialogMask | OverlayDialogResizer | MessageBoxContent | Drawer | GroupBox | GroupBoxHeaderIcon |");
+        builder.AppendLine("| Iteration | Phase | Trigger | Elapsed ms | Alloc KB | Visuals | Logical | Space | CompactSpace | CompactSpaceItem | Icon | IconPresenter | PathIcon | Avatar | AvatarGroup | Image | Svg | TextBlock | FlyoutHost | CountBadge | DotBadge | RibbonBadge | CountBadgeAdorner | DotBadgeAdorner | RibbonBadgeAdorner | DotBadgeIndicator | MotionTarget | Label | Alert | MarqueeLabel | LineEdit total | LineEdit direct | SearchEdit | TextArea | Button | IconButton | ToggleIconButton | ButtonSpinner | ButtonSpinnerBox | ButtonSpinnerHandle | ButtonSpinnerContentPanel | Card | CardActionPanel | CardActionButton | CardMetaContent | CardGridContent | CardGridItem | CardTabsContent | Collapse | CollapseItem | Collapse content motion | Collapse expand button | Collapse addon presenter | Carousel | CarouselPage | CarouselPagination | CarouselIndicator | CarouselNavButton | CarouselLayoutTransform | CarouselProgressBorder | CarouselPageTransition | CarouselTimer | CarouselIndicatorAnimation | Skeleton | SkeletonLine | Select | ComboBox | ComboBoxItem | ComboBoxHandle | ComboBoxHost | DatePicker | RangeDatePicker | InfoPicker | PickerHost | DatePickerPresenter | RangePickerPresenter | DateCalendar | DateCalendarItem | DateDayButton | DateCalendarButton | TimeView | DateTimePanel | AutoComplete | AC popup fields | AC candidate fields | CandidateList visuals | TreeSelect | Cascader | Menu | MenuItem | NavItemHeader | ShowCaseItem | IconGallery | IconInfoItem | AddOnDecoratedBox | CheckBox | CheckBoxGroup | CheckBoxIndicator | CheckBox checked mark | CheckBox tristate mark | RadioButton | RadioButtonGroup | RadioIndicator | WaveSpiritDecorator | Descriptions | DescriptionDefaultItem | DescriptionBorderedItemLabel | DescriptionBorderedItemContent | Dialog | MessageBox | OverlayDialogPresenter | DialogWindow | DialogSurface | DialogButtonBox | DialogButton | DialogCaptionButton | OverlayDialogMask | OverlayDialogResizer | MessageBoxContent | Drawer | GroupBox | GroupBoxHeaderIcon |");
         builder.AppendLine("| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
         foreach (var sample in result.ColdRuns)
         {
@@ -1747,7 +1850,7 @@ internal static class Program
             stats.CascaderCount.ToString(CultureInfo.InvariantCulture),
             stats.MenuCount.ToString(CultureInfo.InvariantCulture),
             stats.MenuItemCount.ToString(CultureInfo.InvariantCulture),
-            stats.NavMenuItemHeaderCount.ToString(CultureInfo.InvariantCulture),
+            stats.NavItemHeaderCount.ToString(CultureInfo.InvariantCulture),
             stats.ShowCaseItemCount.ToString(CultureInfo.InvariantCulture),
             stats.IconGalleryCount.ToString(CultureInfo.InvariantCulture),
             stats.IconInfoItemCount.ToString(CultureInfo.InvariantCulture),
@@ -1874,7 +1977,7 @@ internal static class Program
             sample.Stats.CascaderCount.ToString(CultureInfo.InvariantCulture),
             sample.Stats.MenuCount.ToString(CultureInfo.InvariantCulture),
             sample.Stats.MenuItemCount.ToString(CultureInfo.InvariantCulture),
-            sample.Stats.NavMenuItemHeaderCount.ToString(CultureInfo.InvariantCulture),
+            sample.Stats.NavItemHeaderCount.ToString(CultureInfo.InvariantCulture),
             sample.Stats.ShowCaseItemCount.ToString(CultureInfo.InvariantCulture),
             sample.Stats.IconGalleryCount.ToString(CultureInfo.InvariantCulture),
             sample.Stats.IconInfoItemCount.ToString(CultureInfo.InvariantCulture),
@@ -2352,7 +2455,7 @@ internal sealed record RouteStats(
     int CascaderCount,
     int MenuCount,
     int MenuItemCount,
-    int NavMenuItemHeaderCount,
+    int NavItemHeaderCount,
     int CheckBoxCount,
     int CheckBoxGroupCount,
     int CheckBoxIndicatorCount,
@@ -2494,7 +2597,7 @@ internal sealed record RouteStats(
         var cascaderCount           = 0;
         var menuCount               = 0;
         var menuItemCount           = 0;
-        var navMenuItemHeaderCount  = 0;
+        var navItemHeaderCount      = 0;
         var checkBoxCount           = 0;
         var checkBoxGroupCount      = 0;
         var checkBoxIndicatorCount  = 0;
@@ -2969,9 +3072,12 @@ internal sealed record RouteStats(
             {
                 menuItemCount++;
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.BaseNavMenuItemHeader"))
+            // The headers of the navigation items: the header part of a SideNav item and a TopNav item, which is
+            // its own header.
+            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.SideNavItemHeader") ||
+                IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TopNavItem"))
             {
-                navMenuItemHeaderCount++;
+                navItemHeaderCount++;
             }
             if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CheckBox"))
             {
@@ -3183,7 +3289,7 @@ internal sealed record RouteStats(
             cascaderCount,
             menuCount,
             menuItemCount,
-            navMenuItemHeaderCount,
+            navItemHeaderCount,
             checkBoxCount,
             checkBoxGroupCount,
             checkBoxIndicatorCount,
@@ -3322,7 +3428,7 @@ internal sealed record RouteStats(
                CascaderCount == other.CascaderCount &&
                MenuCount == other.MenuCount &&
                MenuItemCount == other.MenuItemCount &&
-               NavMenuItemHeaderCount == other.NavMenuItemHeaderCount &&
+               NavItemHeaderCount == other.NavItemHeaderCount &&
                CheckBoxCount == other.CheckBoxCount &&
                CheckBoxGroupCount == other.CheckBoxGroupCount &&
                CheckBoxIndicatorCount == other.CheckBoxIndicatorCount &&

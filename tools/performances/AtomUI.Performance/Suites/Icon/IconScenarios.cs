@@ -43,14 +43,14 @@ internal static partial class Program
             }),
             new PerfScenario("Icon.HiddenSlots.MenuItemSubmenu", _ => CreateMenuItemWithSubmenu()),
             new PerfScenario("Icon.HiddenSlots.ToggleIconButton", _ => CreateToggleIconButton()),
-            new PerfScenario("Icon.HiddenSlots.NavMenuInlineLeaf", _ => new InlineNavMenuItemHeader
+            new PerfScenario("Icon.HiddenSlots.SideNavLeafHeader", _ => new SideNavItemHeader
             {
                 Header = "Leaf item"
             }),
-            new PerfScenario("Icon.HiddenSlots.NavMenuInlineSubmenu", _ => new InlineNavMenuItemHeader
+            new PerfScenario("Icon.HiddenSlots.SideNavParentHeader", _ => new SideNavItemHeader
             {
-                Header     = "Parent item",
-                HasSubMenu = true
+                Header      = "Parent item",
+                HasChildren = true
             }),
             new PerfScenario("Icon.HiddenSlots.ButtonDefault", _ => new AtomUI.Desktop.Controls.Button
             {

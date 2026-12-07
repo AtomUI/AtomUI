@@ -87,7 +87,7 @@ internal static partial class Program
         VerifyMenuItemIndicatorSlot(failures);
         VerifyToggleIconButtonSlot(failures);
         VerifySelectHandleIndicatorSlots(failures);
-        VerifyNavMenuIndicatorSlots(failures);
+        VerifyNavIndicatorSlots(failures);
         VerifyButtonLoadingIconSlot(failures);
 
         if (failures.Count == 0)
@@ -339,45 +339,53 @@ internal static partial class Program
             "SelectHandle should restore the shared indicator when clear state ends.", failures);
     }
 
-    private static void VerifyNavMenuIndicatorSlots(ICollection<string> failures)
+    // The SideNav header template always contains its indicator icon and hides its frame for a leaf, so this checks
+    // the visibility of the indicator; the earlier inline navigation menu header created the icon only for a submenu.
+    private static void VerifyNavIndicatorSlots(ICollection<string> failures)
     {
-        var inlineHeader = new InlineNavMenuItemHeader
+        var sideHeader = new SideNavItemHeader
         {
             Header = "Leaf item"
         };
-        using var inlineRealized = RealizeControl(inlineHeader);
-        var inlineHost = FindVisualByName<Panel>(inlineHeader, "PART_MenuIndicatorIconHost");
-        Expect(inlineHost != null, "InlineNavMenuItemHeader should create the indicator host.", failures);
-        Expect(FindVisualByName<RightOutlined>(inlineHeader, "MenuIndicatorIcon") == null,
-            "Leaf InlineNavMenuItemHeader should not create MenuIndicatorIcon.", failures);
+        using var sideRealized = RealizeControl(sideHeader);
+        var sideFrame = FindVisualByName<Border>(sideHeader, "MenuIndicatorIconFrame");
+        Expect(sideFrame != null, "SideNavItemHeader should create the indicator frame.", failures);
+        Expect(sideFrame?.IsVisible == false,
+            "Leaf SideNavItemHeader should hide the indicator frame.", failures);
 
-        inlineHeader.HasSubMenu = true;
-        RefreshLayout(inlineRealized.Window);
-        var inlineIndicator = FindVisualByName<RightOutlined>(inlineHeader, "MenuIndicatorIcon");
-        Expect(inlineIndicator != null,
-            "InlineNavMenuItemHeader with submenu should create MenuIndicatorIcon.", failures);
+        sideHeader.HasChildren = true;
+        RefreshLayout(sideRealized.Window);
+        Expect(sideFrame?.IsVisible == true &&
+               FindVisualByName<RightOutlined>(sideHeader, "MenuIndicatorIcon") is { IsEffectivelyVisible: true },
+            "SideNavItemHeader with children should show MenuIndicatorIcon.", failures);
 
-        inlineHeader.HasSubMenu = false;
-        RefreshLayout(inlineRealized.Window);
-        Expect(FindVisualByName<RightOutlined>(inlineHeader, "MenuIndicatorIcon") == null,
-            "InlineNavMenuItemHeader should remove MenuIndicatorIcon when HasSubMenu becomes false.", failures);
-        Expect(inlineIndicator?.GetVisualParent() == null,
-            "Removed InlineNavMenuItemHeader indicator should not keep a visual parent.", failures);
+        sideHeader.HasChildren = false;
+        RefreshLayout(sideRealized.Window);
+        Expect(sideFrame?.IsVisible == false,
+            "SideNavItemHeader should hide the indicator frame when HasChildren becomes false.", failures);
 
-        var horizontalHeader = new HorizontalNavMenuItemHeader
+        // A TopNav item shows no indicator; its nested parents are items of the flyout, which belongs to the menu
+        // family and creates the indicator of a nested parent.
+        var topNav = CreateTopNavWithParent();
+        topNav.IsMotionEnabled = false;
+        using var topRealized = RealizeControl(CreateOverlayScope(topNav));
+        var topParent = topNav.ContainerFromIndex(2) as TopNavItem;
+        Expect(topParent != null && topParent.HasChildren,
+            "TopNav parent container should be realized.", failures);
+        Expect(topParent == null || FindVisualByName<RightOutlined>(topParent, "MenuIndicatorIcon") == null,
+            "Top-level TopNavItem should not create MenuIndicatorIcon.", failures);
+        if (topParent is null || !topParent.OpenFlyout(focusMenu: false))
         {
-            Header     = "Top parent item",
-            HasSubMenu = true,
-            IsTopLevel = true
-        };
-        using var horizontalRealized = RealizeControl(horizontalHeader);
-        Expect(FindVisualByName<RightOutlined>(horizontalHeader, "MenuIndicatorIcon") == null,
-            "Top-level HorizontalNavMenuItemHeader should not create MenuIndicatorIcon.", failures);
+            failures.Add("TopNav parent should open its flyout for the nested indicator check.");
+            return;
+        }
 
-        horizontalHeader.IsTopLevel = false;
-        RefreshLayout(horizontalRealized.Window);
-        Expect(FindVisualByName<RightOutlined>(horizontalHeader, "MenuIndicatorIcon") != null,
-            "Nested HorizontalNavMenuItemHeader with submenu should create MenuIndicatorIcon.", failures);
+        var presenter = topParent.ItemFlyout?.Flyout.NavPresenter;
+        WaitUntil(() => presenter?.ContainerFromIndex(0) is NavFlyoutItem, "TopNav flyout items realized");
+        var nestedParent = presenter?.ContainerFromIndex(0) as NavFlyoutItem;
+        Expect(nestedParent != null && FindVisualByName<RightOutlined>(nestedParent, "MenuIndicatorIcon") != null,
+            "Nested TopNav flyout item with children should create MenuIndicatorIcon.", failures);
+        topParent.ItemFlyout?.Close();
     }
 
     private static void VerifyButtonLoadingIconSlot(ICollection<string> failures)

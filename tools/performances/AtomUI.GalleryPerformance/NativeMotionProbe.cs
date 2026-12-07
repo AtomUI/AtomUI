@@ -124,7 +124,7 @@ internal static class NativeMotionProbe
                 Configuration = BuildConfiguration,
                 GalleryAssembly = typeof(GalleryApplication).Assembly.Location,
                 AvaloniaVersion = typeof(Application).Assembly.GetName().Version?.ToString(),
-                ControlsAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(AtomUI.Desktop.Controls.NavMenu).Assembly.Location))),
+                ControlsAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(AtomUI.Desktop.Controls.SideNav).Assembly.Location))),
                 CoreAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(AtomUI.Animations.Motion).Assembly.Location))),
                 SharedControlsAssemblySha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(typeof(AtomUI.Controls.Primitives.ContentViewport).Assembly.Location))),
                 SourceRevision = Git("rev-parse", "HEAD"),

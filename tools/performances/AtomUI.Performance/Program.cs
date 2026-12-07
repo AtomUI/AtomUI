@@ -78,7 +78,7 @@ internal static partial class Program
             options.VerifyMarqueeLabelStates ||
             options.VerifyMentionsStates ||
             options.VerifyMenuStates ||
-            options.VerifyNavMenuStates ||
+            options.VerifySideNavStates ||
             options.VerifyMessageStates ||
             options.VerifyMessageBoxStates ||
             options.VerifyNotificationStates ||
@@ -295,9 +295,9 @@ internal static partial class Program
             {
                 verified &= RunMenuStateVerification();
             }
-            if (options.VerifyNavMenuStates)
+            if (options.VerifySideNavStates)
             {
-                verified &= RunNavMenuStateVerification();
+                verified &= RunSideNavStateVerification();
             }
             if (options.VerifyMessageStates)
             {
@@ -509,7 +509,7 @@ internal static partial class Program
             "marqueelabel" => CreateMarqueeLabelScenarios(),
             "mentions" => CreateMentionsScenarios(),
             "menu" => CreateMenuScenarios(),
-            "navmenu" => CreateNavMenuScenarios(),
+            "sidenav" => CreateSideNavScenarios(),
             "message" => CreateMessageScenarios(),
             "messagebox" => CreateMessageBoxScenarios(),
             "notification" => CreateNotificationScenarios(),

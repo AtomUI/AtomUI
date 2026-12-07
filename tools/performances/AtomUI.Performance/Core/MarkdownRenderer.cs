@@ -108,7 +108,7 @@ internal static partial class Program
                 "infoflyout" => "# InfoFlyout Baseline",
                 "marqueelabel" => "# MarqueeLabel / Alert Baseline",
                 "menu" => "# Menu Baseline",
-                "navmenu" => "# NavMenu Baseline",
+                "sidenav" => "# SideNav / TopNav Baseline",
                 "numericupdown" => "# NumericUpDown Baseline",
                 "pagination" => "# Pagination Baseline",
                 "popupconfirm" => "# PopupConfirm Baseline",

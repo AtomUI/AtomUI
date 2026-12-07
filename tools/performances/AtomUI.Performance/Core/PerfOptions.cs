@@ -53,7 +53,7 @@ internal sealed record PerfOptions(
     bool VerifyMarqueeLabelStates,
     bool VerifyMentionsStates,
     bool VerifyMenuStates,
-    bool VerifyNavMenuStates,
+    bool VerifySideNavStates,
     bool VerifyMessageStates,
     bool VerifyMessageBoxStates,
     bool VerifyNotificationStates,
@@ -139,7 +139,7 @@ internal sealed record PerfOptions(
         var verifyMarqueeLabelStates = false;
         var verifyMentionsStates = false;
         var verifyMenuStates = false;
-        var verifyNavMenuStates = false;
+        var verifySideNavStates = false;
         var verifyMessageStates = false;
         var verifyMessageBoxStates = false;
         var verifyNotificationStates = false;
@@ -334,8 +334,8 @@ internal sealed record PerfOptions(
                 case "--verify-menu-states":
                     verifyMenuStates = true;
                     break;
-                case "--verify-navmenu-states":
-                    verifyNavMenuStates = true;
+                case "--verify-sidenav-states":
+                    verifySideNavStates = true;
                     break;
                 case "--verify-message-states":
                     verifyMessageStates = true;
@@ -483,7 +483,7 @@ internal sealed record PerfOptions(
             verifyMarqueeLabelStates,
             verifyMentionsStates,
             verifyMenuStates,
-            verifyNavMenuStates,
+            verifySideNavStates,
             verifyMessageStates,
             verifyMessageBoxStates,
             verifyNotificationStates,

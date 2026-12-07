@@ -296,7 +296,7 @@ dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.Gallery
   --markdown /tmp/atomui-imagepreviewer-gallery.md
 ```
 
-Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`icon`、`button`、`space`、`select`、`cascader`、`drawer`、`groupbox`、`imagepreviewer`、`menu`、`breadcrumb`。`menu` 的 ready 条件要求页面上的 SideNav 项头和 TopNav 项全部显示（共 43 个），避免把未完全显示的形态误判为完成。
+Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`icon`、`button`、`space`、`select`、`cascader`、`drawer`、`groupbox`、`imagepreviewer`、`menu`、`breadcrumb`。`menu` 页面启用延迟加载，只物化视口及其 600 DIP 缓冲区内的示例（本工具窗口尺寸下为前 10 个），其余示例保持占位直到滚动到附近；ready 条件要求这些示例中的两个 SideNav 示例已显示（8 个项头和 8 个子项视口），避免把未完全显示的形态误判为完成。
 导航由 Headless 指针在侧栏 `SideNav` 叶子项头上按下并抬起触发（Trigger 列为 `SideNavLeafClick`），与用户点击走同一激活事务；
 计时包含展开祖先节点、滚动到可见、一次渲染 tick 和指针事件。侧栏折叠或项头无法命中时回退到导航命令（`NavigateToCommand`）。
 例如验证 Icon Phase 4 影响到的控件真实场景：

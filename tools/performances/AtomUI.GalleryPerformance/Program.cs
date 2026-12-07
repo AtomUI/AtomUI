@@ -487,10 +487,12 @@ internal static class Program
                 MenuViewModel.ID,
                 "AtomUIGallery.ShowCases.Menu.MenuShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Navigation/Menu/Views/MenuShowCase.axaml",
-                // The fully mounted page shows 31 SideNav item headers and 12 TopNav items.
+                // With deferred loading, the page materializes only the examples within the viewport and its 600 DIP
+                // buffer, the first ten at the window size of this tool; the others keep their placeholders until
+                // scrolled to. Those ten hold two SideNav examples with 8 item headers and 8 child viewports in all.
                 stats => stats.MenuItemCount > 0 &&
-                         stats.NavItemHeaderCount >= 43 &&
-                         stats.MotionTargetCount >= 30),
+                         stats.NavItemHeaderCount >= 8 &&
+                         stats.MotionTargetCount >= 8),
             ["tag"] = new(
                 "TagShowCase",
                 AtomUIGallery.ShowCases.Tag.TagViewModel.ID,

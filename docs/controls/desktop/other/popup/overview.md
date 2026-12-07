@@ -133,7 +133,7 @@ Popup 是语义中立的宿主原语，通用默认允许无动效；具体组�
 ## 6. 控件家族与集成关系
 
 Flyout、MenuFlyout、TreeViewFlyout、PopupConfirm、ToolTip、ContextMenu、ComboBox、Select、Cascader、TreeSelect、
-AutoComplete、Mentions、Picker、菜单、NavMenu、Tour 与 ColorPicker 家族全部继承 content-owned 默认值。委托 Flyout 的
+AutoComplete、Mentions、Picker、菜单、导航弹层（SideNav / TopNav）、Tour 与 ColorPicker 家族全部继承 content-owned 默认值。委托 Flyout 的
 DropdownButton、SplitButton、AvatarGroup、Transfer、TabControl 和 DataGrid 不创建第二套表面策略，也不重复写入默认值。
 
 Dialog/Drawer 只影响 Popup 的 owning TopLevel 和 layer 归属，不改变 surface ownership。完整家族和宿主不变量见

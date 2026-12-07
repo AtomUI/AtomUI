@@ -636,12 +636,13 @@ public void RegisterViews(DefaultViewLocator locator)
 ```
 
 #### Step 7.5: Add Menu Item (CRITICAL - MOST COMMONLY FORGOTTEN)
-File: `controlgallery/AtomUIGallery/Workspace/Views/CaseNavigation.axaml`
+File: `controlgallery/AtomUIGallery/AtomUIGalleryModule.cs` (`ConfigureNavigation`)
 
-Add under the appropriate category node:
-```xml
-<atom:NavMenuNode Header="{gallery:CaseNavigationLangResource Category_YourControl}"
-                  ItemKey="{x:Static viewmodels:YourViewModel.ID}" />
+The Gallery side navigation (`SideNav` in `CaseNavigation`) is generated from this configuration by
+`GalleryNavigationMenuAdapter`; do not add `NavNode` entries to `CaseNavigation.axaml` by hand. Add a page under the
+appropriate category group:
+```csharp
+.AddPage(YourViewModel.ID, Nav(CaseNavigationLangResourceKind.Category_YourControl, "YourControl"))
 ```
 
 **Categories:**

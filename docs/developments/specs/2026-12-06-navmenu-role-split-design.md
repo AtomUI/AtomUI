@@ -244,3 +244,17 @@ flowchart TB
 2. **脱离 `SplitView` 使用时的折叠动画。** `SideNav` 单独放置时，折叠只会瞬间改变宽度。是否需要提供一个类似 Ant `Sider` 的轻量容器。默认：不提供。
 3. **`Vertical` 模式。** 是否有 Gallery 以外的使用方。默认：直接删除。
 4. **条目数据模型。** 约 1160 行的归属校验、集合和子节点视图是否纳入本次重构，还是另行评估。默认：不纳入，另行评估。
+
+## 实施中的变更
+
+实施结果与上文设计的差异，每条附原因。现行契约以控件文档为准：[SideNav](../../controls/desktop/navigation/side-nav/overview.md)、[TopNav](../../controls/desktop/navigation/top-nav/overview.md)。
+
+- **`NavFlyoutPresenter` 成为 public 类型。** 弹层 Token 需要一个 owner：Token 生成器要求控件 Token 与同名 public 控件配对，`NavFlyout` 不是控件。因此新增 public 的 `NavFlyoutPresenter`（构造函数 internal）持有 `NavFlyoutPresenterToken`，`NavFlyout` 与弹层项保持 internal。
+- **宿主不用 `SplitView`。** AtomUI 的 `SplitView` 标记为 `[UnsupportedOSPlatform("browser")]`，Browser Gallery 无法使用。Gallery 外壳与示例改用普通容器（`Border`）拥有宽度，在展开宽度与 `SideNavToken.InlineCollapsedWidth` 之间切换，动效开启时使用 `DoubleTransition`（`MotionDurationMid`，`CubicEaseOut`）。上文“设计”一节的 `SplitView` 用法不再推荐。
+- **`Nav/` 增加不感知具体控件的共享辅助类型。** `NavCommandState`、`NavPointerActivation`、`NavNodeActivation`、`NavKeyboardFocus`、`NavItemFlyout` 等原本会在 `SideNav`、`TopNav` 和弹层项中各复制一份；放到 `Nav/` 后两个控件仍无共享基类、无按控件分支。
+- **Semantic Part 键沿用旧的层级含义。** `item*` 表示第一层，`subMenu.*` 表示更深层级，包括弹层中的内容；弹层容器带子菜单层级 marker，一级 Part 不进入弹层。`TopNav` 因此声明 `subMenu.*` 与 `popup.root`，不声明顶层 `itemTitle` / `list`。
+- **`TopNav` 展平根层分组。** 同一棵条目树要能交给任一控件；根层 `NavGroup` 的条目成为行内顶层项，标题不显示，而不是拒绝该树。
+- **弹层中的选中标记使用 `:nav-selected`。** Avalonia 的 `MenuItem` 已用 `:selected` 表示指针或键盘高亮；选中节点改用 `:nav-selected`，祖先仍为 `:selected-path`。
+- **选择不展开祖先。** 赋值 `SelectedItem` 与 `DefaultSelectedPath` 只标记选中路径，不展开节点、不打开弹层；展开只来自 `DefaultExpandedPaths`、`SetNodeExpanded` 和用户操作。这与旧 `NavMenu` 不同（它会打开每个祖先），记录在两个控件的 changelog 中。
+- **删除 Shadcn 的菜单家族阴影理论测试。** 删除 `NavMenu` 后该理论测试必须改动一行，而暂存测试审计不允许在具体控件测试中新增行；按测试生命周期政策把它作为存量控件测试整体删除（删除记录在对应提交说明中），Shadcn 下 Menu / ContextMenu / MenuFlyoutPresenter 的阴影覆盖随之移除。
+- **`TopNav` 第一层弹层向下滑入。** 弹层由 `FlyoutHost` 打开，旧的横向判定不再命中；`Popup` 改为在放置目标是 `TopNavItem` 模板部件时按横向菜单第一层处理，`NavigationMenuOpen` / `NavigationMenuClose` 因此选择向下滑入，其余层级缩放。

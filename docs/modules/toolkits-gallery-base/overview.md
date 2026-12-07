@@ -48,7 +48,7 @@ Mobile 依赖闭包。
 |---|---|
 | `Controls/` | Gallery 展示控件、瀑布流布局、Sticky Tabs、场景 lazy controller 和 Semantic Part Preview 基础设施 |
 | `Shell/` | Gallery 共享 Workspace ViewModel、Shell 布局、Browser 宿主、OverlayLayer 和媒体断点 |
-| `Navigation/` | 导航节点模型、导航构建器、NavMenu 适配 |
+| `Navigation/` | 导航节点模型、导航构建器、SideNav 条目适配 |
 | `Routing/` | 路由注册、ViewModel 工厂、ReactiveUI ViewLocator 适配 |
 | `Theming/` | GalleryBase Token、ControlThemesProvider、主题注册扩展 |
 | `Localization/` | GalleryBase 本地化抽象，例如 `IGalleryLocalizedText` |

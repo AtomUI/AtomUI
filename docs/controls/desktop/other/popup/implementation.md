@@ -174,7 +174,7 @@ Flyout global resource bindings。Window deactivation 是普通关闭来源，�
 
 AtomUI 自有弹层通过 Popup 原语统一继承 `SurfaceBackground=null`：
 
-- 17 个 runtime AXAML Popup 文件覆盖选择器、自动建议、Picker、菜单、NavMenu、Tour 与 ColorPicker 家族。
+- 17 个 runtime AXAML Popup 文件覆盖选择器、自动建议、Picker、菜单（含导航弹层项）、Tour 与 ColorPicker 家族。
 - `Flyout.CreatePopup()`、ToolTip 和 ContextMenu 是三个共享 C# 构造路径。
 
 这些入口不写入冗余 local value。Flyout 派生与委托消费控件通过共享 `Flyout.CreatePopup()` 继承同一默认值。

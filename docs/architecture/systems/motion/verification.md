@@ -117,11 +117,11 @@ Rendered最大间隔60.81ms，未取得正式帧率预算达标证据。临时�
 | --- | --- |
 | 定义与执行 | Core/Animations/Motion 已实现 AbstractMotion/Build、Motion 附加属性接入、内置家族、组合、类型化属性和原生执行；第三方子类与 atom: AXAML 消费有定向证据；变换通道写入 CompositionVisual，播放由 MotionFrameDriver 直接驱动 |
 | 目标 | 真实 Control；应用 RenderTransform 可与变换动效共存；旧 Actor、接口族和 MotionScene 已删除 |
-| 内容展开 | 公开 IMotionLayout 与 Controls.ContentViewport 已接入 Expander、Collapse、NavMenu Inline 和 TreeView 系列，几何 / 输入有定向证据 |
+| 内容展开 | 公开 IMotionLayout 与 Controls.ContentViewport 已接入 Expander、Collapse、SideNav 和 TreeView 系列；Expander、Collapse、TreeView 系列有几何 / 输入定向证据，SideNav 的接入沿用其前身 NavMenu Inline 的视口合同，当前没有常驻定向测试 |
 | 状态初始化 | Animations 下已有 TransitionInitializationSession/TransitionSuppressionScope，继续服从独立初始化合同 |
 | 显示隐藏 | 内置消费者已迁入 Motion，Overlay Dialog 使用框架时钟并校准为普通 Zoom；实际呈现的支持矩阵尚未验收 |
 | 注册 | 基础 Motion 不依赖 Desktop animator 注册；旧 TransformOperations 注册已删除；Masonry 不再做位置动画，已移除其 ITransform 适配注册 |
-| 性能 | 已运行 NavMenu 侧栏与子菜单原生探针；没有实际 display present 数据及最低设备证据，跨平台帧率目标尚未验收 |
+| 性能 | 已运行侧栏（宿主 `Border` 宽度过渡）、导航弹层与子项展开的原生探针（macOS）；没有实际 display present 数据及最低设备证据，跨平台帧率目标尚未验收 |
 
 源码入口：[定义基类](../../../../src/AtomUI.Core/Animations/Motion/AbstractMotion.cs)、
 [Motion 接入](../../../../src/AtomUI.Core/Animations/Motion/Motion.cs)、

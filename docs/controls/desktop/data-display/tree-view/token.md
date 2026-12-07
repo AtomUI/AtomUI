@@ -106,7 +106,7 @@ TreeViewToken 影响 TreeView 与 TreeViewItem 体系：
 - `NodeSwitcherButton` 使用 `HeaderHeight` 作为 switcher 区域尺寸，并使用 `NodeHoverBg` 作为 pointerover 背景。
 - `FloatableTreeView` 继承 TreeView 的 Token 语义，不定义独立 Token。
 
-TreeViewToken 不影响 NavMenu、Masonry、GroupBox 或其他 Data Display 控件。
+TreeViewToken 不影响 SideNav、TopNav、Masonry、GroupBox 或其他 Data Display 控件。
 
 ## 5. 兼容性要求
 

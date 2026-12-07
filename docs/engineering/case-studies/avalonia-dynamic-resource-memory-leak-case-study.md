@@ -2,6 +2,8 @@
 
 本文记录 2026-06 Gallery 内存泄露排查与修复过程，并沉淀为 AtomUI 控件库处理 `DynamicResource` 生命周期问题的标准案例。
 
+案例中的 `NavMenu` 已拆分为 `SideNav` 与 `TopNav`，`NavMenuNode` 改名为 `NavNode`（`src/AtomUI.Desktop.Controls/Nav/NavNode.cs`）。原则 3 的 attach token 机制保持不变：项容器在附着视觉树期间把节点挂到所属导航控件，脱离时释放，见[SideNav 桌面版实现原理](../../controls/desktop/navigation/side-nav/implementation.md)。下文保留排查当时的类型名、路径和测试位置。
+
 核心结论：当一个非 Visual 的 `AvaloniaObject` 使用 `DynamicResource`，但自身不是 `IResourceHost` 时，Avalonia 会从 XAML anchor 查找资源宿主。Gallery 场景里这个宿主经常落到 `Application`，随后 `Application.ResourcesChanged` 会强引用 `DynamicResourceExpression`，再通过 binding/value store 链路把目标对象和整棵 ShowCase 页面留住。
 
 ## 适用范围

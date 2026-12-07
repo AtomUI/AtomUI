@@ -235,7 +235,7 @@ Avalonia 原生 `AdornerLayer` 是共享的 T2 内容装饰层，紧贴控件的
   - 输入家族用外框的 `:focus-within` 表达焦点（`InputControlFrameTheme` 统一设置）；
   - Slider 手柄放大并画外圈、OtpLineEdit 当前格外发光、Calendar 全屏日期格顶部主色线、DataGrid 展开按钮变色；
   - Carousel 指示点没有描边（Ant Design `outline: none`），键盘焦点复用悬停透明度。
-- **宿主持有焦点的列表**：TreeView、NavMenu 的键盘焦点留在宿主上，键盘位置是内部活动项。它们把 `FocusAdorner` 设为空，改用内部的 `ManagedFocusOutline` 在活动项上显示同一个 `DefaultFocusAdorner`：
+- **宿主持有焦点的列表**：TreeView、SideNav、TopNav 的键盘焦点留在宿主上，键盘位置是内部活动项。它们把 `FocusAdorner` 设为空，改用内部的 `ManagedFocusOutline` 在活动项上显示同一个 `DefaultFocusAdorner`：
   - `ManagedFocusOutline` 从目标自己的装饰层构建并挂载描边，所以弹层里的项画在弹层的装饰层中；
   - 显示条件模拟 `:focus-visible`：宿主持有焦点并且最近一次交互是键盘；
   - 拥有者在目标离开视觉树时必须移除描边。

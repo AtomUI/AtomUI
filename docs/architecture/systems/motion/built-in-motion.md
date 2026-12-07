@@ -77,8 +77,8 @@ Modal 表面与遮罩、Drawer 表面与遮罩是不同目标，不因为同一�
 | ComboBox、Select、AutoComplete 家族、Cascader 根弹层、TreeSelect 根弹层 | Select/AutoComplete/Cascader/TreeSelect | Slide，Mid；实际下方 SlideUp，上方 SlideDown |
 | DatePicker、RangeDatePicker、TimePicker、RangeTimePicker | 单值/范围 Picker | Slide，Mid；根据实际上下方切换，范围箭头随表面同步 |
 | DropdownButton、SplitButton 的菜单路径、MenuFlyout/ContextMenu 根弹层、DataGrid 筛选 | Dropdown；ContextMenu 对应 contextMenu 触发方式 | 四方向 Slide，Mid；实际下/上/右/左分别为 SlideUp/Down/Left/Right |
-| Menu/NavMenu 水平顶层菜单 | Menu horizontal | 固定 SlideUp，Mid；与选择器自动翻转策略分开 |
-| 独立 Menu 次级、NavMenu Vertical/Horizontal 次级与 InlineCollapsed 弹层 | Menu other/vertical | ZoomBig，Mid；LTR 按 placement 选角点，RTL 最终原点右上 |
+| Menu 水平顶层菜单、TopNav 第一层弹层 | Menu horizontal | 固定 SlideUp，Mid；与选择器自动翻转策略分开 |
+| 独立 Menu 次级、TopNav 级联子菜单、SideNav 折叠弹层及其级联子菜单 | Menu other/vertical | ZoomBig，Mid；LTR 按 placement 选角点，RTL 最终原点右上 |
 | Dropdown、MenuFlyout、ContextMenu 内嵌子菜单 | Dropdown 内嵌 Menu | ZoomBig，Mid；固定左上原点，包含 RTL 和翻转 |
 | ToolTip、OverflowTip、折叠菜单 Tooltip | Tooltip | ZoomBig，Fast；原点来自 alignment 与箭头 Token 偏移 |
 | 内容 Flyout、FlyoutHost/InfoFlyout、PopupConfirm、ColorPicker | Popover/Popconfirm/ColorPicker | ZoomBig，Mid；原点来自 alignment 与箭头 Token 偏移 |

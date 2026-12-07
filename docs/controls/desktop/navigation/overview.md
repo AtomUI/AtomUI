@@ -1,6 +1,6 @@
 # Navigation 控件
 
-导航类桌面控件文档放在本目录，覆盖路径、菜单、页签、分页、下拉和候选导航能力。
+导航类桌面控件文档放在本目录，覆盖路径、菜单、侧边与顶部导航、页签、分页、下拉和候选导航能力。
 
 ## 控件文档
 
@@ -23,14 +23,16 @@
 - [Menu 桌面版实现原理](menu/implementation.md)
 - [Menu Token 设计](menu/token.md)
 - [Menu Changelog](menu/changelog.md)
-- [NavMenu 桌面版架构设计](nav-menu/overview.md)
-- [NavMenu 桌面版实现原理](nav-menu/implementation.md)
-- [NavMenu Token 设计](nav-menu/token.md)
-- [NavMenu Changelog](nav-menu/changelog.md)
 - [Pagination 桌面版架构设计](pagination/overview.md)
 - [Pagination 桌面版实现原理](pagination/implementation.md)
 - [Pagination Token 设计](pagination/token.md)
 - [Pagination Changelog](pagination/changelog.md)
+- [SideNav 桌面版架构设计](side-nav/overview.md)
+- [SideNav 桌面版实现原理](side-nav/implementation.md)
+- [SideNav 项激活事务设计](side-nav/item-activation-design.md)
+- [SideNav Semantic Part 契约](side-nav/semantic-part.md)
+- [SideNav Token 设计](side-nav/token.md)
+- [SideNav Changelog](side-nav/changelog.md)
 - [Steps 桌面版架构设计](steps/overview.md)
 - [Steps 桌面版实现原理](steps/implementation.md)
 - [Steps Token 设计](steps/token.md)
@@ -43,3 +45,8 @@
 - [TabStrip 桌面版架构设计](tab-strip/overview.md)
 - [TabStrip 桌面版实现原理](tab-strip/implementation.md)
 - [TabStrip Changelog](tab-strip/changelog.md)
+- [TopNav 桌面版架构设计](top-nav/overview.md)
+- [TopNav 桌面版实现原理](top-nav/implementation.md)
+- [TopNav Semantic Part 契约](top-nav/semantic-part.md)
+- [TopNav Token 设计](top-nav/token.md)
+- [TopNav Changelog](top-nav/changelog.md)

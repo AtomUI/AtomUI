@@ -50,7 +50,7 @@ Owner-based objects, such as `DataGridColumn`:
 - Owner `ResourcesChanged` and `ActualThemeVariantChanged` are forwarded through the object.
 - Owner attach/detach raises `ResourcesChanged` so dynamic resources republish.
 
-Container-driven data nodes, such as `NavMenuNode`:
+Container-driven data nodes, such as `NavNode` (the navigation entry node of `SideNav` and `TopNav`):
 
 - Do not store a permanent last-container reference.
 - Attach through an API that returns `IDisposable`.
@@ -100,5 +100,5 @@ Any non-Visual `AvaloniaObject` with dynamic resource/token binding and no scope
 Use object counts, not RSS alone:
 
 - Current `ShowCase` count should settle to 1 after navigation.
-- Old `ShowCaseItem`, `DataGridColumn`, `NavMenuNode`, and `DynamicResourceExpression` counts must not grow monotonically across random navigation.
+- Old `ShowCaseItem`, `DataGridColumn`, `NavNode`, and `DynamicResourceExpression` counts must not grow monotonically across random navigation.
 - RSS can have load peaks; persistent old object graphs are the leak signal.

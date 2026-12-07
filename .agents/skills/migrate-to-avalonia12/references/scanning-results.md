@@ -27,6 +27,8 @@ Comprehensive code scanning completed to identify all Avalonia 11 → 12 breakin
 - **Verification:** Grep found 2 files, both using correct parameter type
 
 #### 2. TopLevel API Migration
+
+> Scan record. The `NavMenu` files listed below have since been removed (replaced by `SideNav` and `TopNav`).
 - **Status:** ✅ MIGRATED
 - **Files:** 15 files using `TopLevel.GetTopLevel()`
 - **Details:** 

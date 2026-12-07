@@ -52,7 +52,7 @@ internal bool IsPopupPinnedOpen
 | Mentions | `Mentions` | 内部 Popup |
 | Flyout 家族 | `FlyoutHost` / `Flyout` | `Flyout` 创建的 Popup |
 | Menu | `Menu` / `MenuFlyout` | MenuFlyout Popup |
-| NavMenu | `NavMenu` / `NavMenuItem` | submenu Popup |
+| SideNav、TopNav | `SideNav` / `TopNav`，转发给顶层项的 `FlyoutHost` | `FlyoutHost` -> `NavFlyout`（`MenuFlyout`）Popup |
 | Tour | `Tour` | `PART_Popup` |
 | ToolTip、ContextMenu | 各自控件或服务 owner | 手动创建 Popup |
 | TreeView | `TreeView` | `TreeViewFlyout` Popup |
@@ -167,7 +167,7 @@ pin=true / attach / template apply / popup closed / target restored
 - `InfoPickerInput` 负责 DatePicker/TimePicker 的 `PickerPopup` relay，并在范围输入切换 PlacementTarget 时重新验证会话；`IsPickerOpen` coercion 不发布瞬态 `false`。
 - AutoComplete、ComboBox、Mentions 在候选清理前拦截普通关闭；候选、焦点和过滤状态仍由各自 owner 管理，业务 open state coercion 不发布瞬态 `false`。
 - 具体控件先把自身的 internal 属性收敛到业务 open state，再由 `FlyoutHost`、`FlyoutStateHelper`、overflow `ScrollViewer` 或专用 adapter 传递到 Flyout/Popup；hover leave、focus lost 和外点 Hide 在 pinned 状态下被拦截，但 detach teardown 始终放行。
-- Menu、NavMenu、Tour、TreeView、Transfer、Tab overflow、DataGrid filter、DropdownButton、SplitButton 和 AvatarGroup 都由各自具体控件或共享基类拥有语义属性，不直接修改每个模板项。
+- Menu、SideNav、TopNav、Tour、TreeView、Transfer、Tab overflow、DataGrid filter、DropdownButton、SplitButton 和 AvatarGroup 都由各自具体控件或共享基类拥有语义属性，不直接修改每个模板项。
 - ToolTip、ContextMenu 在创建手动 Popup 时 relay，并把 `Close`、Escape、window deactivation 和菜单项关闭分为普通关闭与生命周期清理；pending unpin 必须同时清理 attached open state。
 
 ## 9. 资源、性能与 AOT 边界

@@ -1,6 +1,6 @@
 # 内容展开与收起动效设计
 
-本文定义 NavMenu Inline、Collapse、Expander 与 TreeView 系列共用的内容几何和接入合同。
+本文定义 SideNav、Collapse、Expander 与 TreeView 系列共用的内容几何和接入合同。
 播放身份、结果与属性覆盖见 [Motion 系统](../motion/overview.md)，实际布局能力见
 [目标与布局](../motion/targets-and-layout.md)。Core 拥有播放，Controls 拥有 ContentViewport，具体控件拥有业务状态。
 
@@ -69,7 +69,7 @@ L(p) = max(0, S + (T - S) * p)
 | --- | --- |
 | Expander | PART_ContentViewport；主题绑定 IsExpanded、IsMotionEnabled、MotionDuration，方向 selector 提供 LayoutDirection |
 | CollapseItem | PART_ContentViewport；主题绑定 IsSelected、动效开关和有效时长，父 selection 同步协调互斥 |
-| NavMenu Inline | PART_ChildItemsViewport；主题声明开合，item 持有排队版本和事件核对，不持有执行器 |
+| SideNav | PART_ChildItemsViewport；主题以 `Motion.IsVisible` 绑定项的 `IsExpanded`、动效开关与 `MotionDurationMid`，展开状态由控件按节点持有；默认路径、容器准备与回收时项把视口直接定格到终态，不持有执行器 |
 | TreeView / TreeSelect / Transfer | PART_ChildrenViewport；owner 捕获自定义定义和请求参数，反向不丢弃，完成时核对业务和模板身份 |
 
 ExpandMotion / CollapseMotion 使用该能力，普通 Control 缺少能力时在写目标前拒绝布局轨迹。
@@ -86,5 +86,5 @@ ExpandMotion / CollapseMotion 使用该能力，普通 Control 缺少能力时�
 
 控件实现入口：[Expander](../../../controls/desktop/data-display/expander/implementation.md)、
 [Collapse](../../../controls/desktop/data-display/collapse/implementation.md)、
-[NavMenu](../../../controls/desktop/navigation/nav-menu/implementation.md)、
+[SideNav](../../../controls/desktop/navigation/side-nav/implementation.md)、
 [TreeView](../../../controls/desktop/data-display/tree-view/implementation.md)。

@@ -1,0 +1,56 @@
+# SideNav Changelog
+
+本文档记录 SideNav 控件级设计、API、主题契约、Token 和实现结构的变化。
+它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
+
+## 2026-12-07
+
+- Docs
+  - `SideNav` 从 `NavMenu` 拆分而来：`NavMenu` 的 `Inline` 模式成为 `SideNav`，`Horizontal` 模式成为 `TopNav`（见 [TopNav Changelog](../top-nav/changelog.md)），`Vertical` 模式没有替代控件，命令菜单使用 `Menu` / `MenuFlyout`。`NavMenu` 及其文档目录已删除，不提供兼容层。
+  - 新建 `overview.md`、`implementation.md`、`item-activation-design.md`（由 NavMenu 的项激活事务设计改写，去掉三种模式的表述）、`semantic-part.md`、`token.md`。条目数据模型与导航弹层的正式说明由本目录维护，`TopNav` 文档只链接。
+- API
+  - 下表列出旧 API 到新 API 的对应关系。
+
+    | `NavMenu`（旧） | `SideNav`（新） |
+    | --- | --- |
+    | `NavMenu` | `SideNav`（只保留原地展开一种子项呈现） |
+    | `Mode`、`NavMenuMode` | 删除：`Inline` → `SideNav`，`Horizontal` → `TopNav`，`Vertical` → 无替代 |
+    | `IsInlineCollapsed` | `IsCollapsed` |
+    | `InlineCollapsedWidth` | 删除：宿主拥有宽度；`SideNavToken.InlineCollapsedWidth` Token 保留给宿主使用 |
+    | `IsAccordionMode` | `IsAccordion` |
+    | `DefaultOpenPaths` | `DefaultExpandedPaths`（只在首次加载时应用） |
+    | `SelectedItem`、`DefaultSelectedPath` | 保留；选择不再展开祖先（见 Behavior） |
+    | `NavMenuNodeSelected` / `NavMenuNodeSelectedEvent` | `NodeSelected` / `NodeSelectedEvent` |
+    | `NavMenuItemClick` / `NavMenuItemClickEvent` | `ItemClick` / `ItemClickEvent` |
+    | `NavMenuNodeSelectedEventArgs.NavMenuNode` | `NavNodeSelectedEventArgs.Node` |
+    | `NavMenuItemClickEventArgs.NavMenuItem`（`INavMenuItem`） | `NavItemClickEventArgs.Node`（`INavNode`） |
+    | `IsCollapsedTooltipEnabled` | 保留 |
+    | `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay` | 删除：提示放置在右侧，延时 400 ms / 100 ms 由主题给出 |
+    | `ShouldUseOverlayPopup` | 删除：折叠弹层由 `FlyoutHost` 与 `Menu` 家族承载 |
+    | `IsPopupPinnedOpen` | 保留，转发给顶层项的 `FlyoutHost`，只在折叠时生效 |
+    | `Close()` | 删除；清空选择改为把 `SelectedItem` 设为 `null` |
+    | `IsDarkStyle`、`IsItemBackgroundEnabled`、`IsMotionEnabled`、`Header`、`HeaderTemplate`、`Footer`、`FooterTemplate`、`ItemSpacing` | 保留 |
+    | — | 新增 `IsNodeExpanded(INavNode)`、`SetNodeExpanded(INavNode, bool)` |
+    | `INavMenu`、`INavMenuItem`、`INavMenuElement` | 删除 |
+    | `BaseNavMenuItemHeader`、`InlineNavMenuItemHeader`、`HorizontalNavMenuItemHeader` | 删除；项标题是 internal 类型 |
+    | `NavMenuPseudoClass`、`NavMenuItemPseudoClass` | `SideNavPseudoClass`：`:dark`、`:light`、`:collapsed`（替代 `:inline-collapsed`）、`:expanded`、`:toplevel`、`:selected`、`:selected-path`、`:keyboard-active`；`:inline-mode`、`:vertical-mode`、`:horizontal-mode`、`:separator` 删除，`:icon` 不再公开 |
+    | `INavMenuEntry`、`INavMenuNode`、`NavMenuNode`、`NavMenuGroup`、`NavMenuDivider` | `INavEntry`、`INavNode`、`NavNode`、`NavGroup`、`NavDivider`（只改名，成员不变） |
+    | `NavNodeKey` | 保留 |
+    | Semantic Style `NavMenu*Style` | `SideNav*Style`（如 `SideNavItemStyle`、`SideNavSubMenuItemStyle`、`SideNavPopupRootStyle`） |
+- Behavior
+  - 选择不再展开祖先：赋值 `SelectedItem` 或应用 `DefaultSelectedPath` 只标记选中节点与祖先路径，不展开任何节点。`NavMenu` 在这两种情况下会打开选中节点的每个祖先。需要显示选中节点时，同时使用 `DefaultExpandedPaths` 或 `SetNodeExpanded`。
+  - `NodeSelected` 由用户激活叶子、赋值 `SelectedItem` 和应用 `DefaultSelectedPath` 派发；`ItemClick` 只由用户激活派发，带子条目的节点被指针激活时也派发。
+  - 折叠是样式变化：不重建容器、不缓存或回放展开路径；折叠期间被隐藏的子项让出节点图标，供弹层显示。
+  - 控件不再设置或强制自身 `Width` / `MinWidth`，也不播放宽度动画；宿主（如 `Border`）拥有宽度与宽度过渡。
+  - 折叠时顶层项的子条目由 `FlyoutHost` 打开的级联导航弹层（`NavFlyout`，`MenuFlyout` 子类）呈现，悬停打开与关闭延时 400 ms；控件不创建 `Popup`、不订阅全局输入、不实现悬停计时器。
+  - 弹层中带子条目的节点只打开子菜单，不执行命令、不派发 `ItemClick`。
+  - 键盘：整个控件是一个 Tab 停靠点；Up / Down / Home / End 移动，Right / Left 展开、收起或回到父节点，Enter / Space 激活。自动化控件类型为列表，不再是菜单。
+- Theme
+  - 主题拆为 `SideNavTheme`、`SideNavItemTheme`（嵌套项与带 `PART_FlyoutHost` 的顶层项两个模板）、`SideNavItemHeaderTheme`、`SideNavGroupItemTheme`、`SideNavDividerItemTheme`；Vertical / Horizontal 模板、`PART_Popup`、`PART_PopupFrame`、`PART_HorizontalLine`、`PART_ActiveIndicator` 不再属于本控件。
+  - Semantic Part：`SideNav` 声明 `item`、`itemIcon`、`itemContent`、`itemTitle`、`list`、`subMenu.*` 与 `popup.root`，`Since` 为 `6.3.4`。`subMenu.*` 同时覆盖原地嵌套项与折叠弹层中的项。`ContractType` 相对 `NavMenu`（`Since` 为 `6.2.0`）的变化：`item` 由 `HeaderedSelectingItemsControl` 变为 `HeaderedItemsControl`，`subMenu.item` 变为 `ItemsControl`，`popup.root` 由 `Border` 变为 `Control`。
+- Token
+  - `NavMenuToken` 拆为 `SideNavToken`、`TopNavToken` 与 `NavFlyoutPresenterToken`；三套设计语言的 `NavMenuTokenRule` 对应拆分。
+  - 弹层 Token（`MenuPopupBg`、`DarkMenuPopupBg`、`MenuPopupShadows`、`MenuPopupContentPadding`、`MenuPopupMinWidth`、`MenuPopupMaxWidth`、`MenuPopupMaxHeight`、`TopLevelItemPopupMarginToAnchor`、`SubMenuItemBorderRadius`）移到 `NavFlyoutPresenterToken`，后者的 owner 是新的 public 类型 `NavFlyoutPresenter`。
+  - 横向导航 Token（`MenuHorizontalHeight`、`Horizontal*`、`ActiveBar*`、`IconMargin`）移到 `TopNavToken`。
+  - 删除保留 Token `CollapsedWidth` 与 `MenuSubMenuBg`（没有读取者）。
+  - `InlineCollapsedWidth` 保留在 `SideNavToken`，标记为 `[ReservedToken]`：没有 SideNav 主题读取它，宿主用它作为折叠宽度。

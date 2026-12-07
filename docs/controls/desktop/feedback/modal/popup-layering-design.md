@@ -122,11 +122,11 @@ ComboBox 只是 `Popup` 宿主失效的一个触发入口。只要控件最终�
 
 | 创建路径 | 直接实现或模板入口 | 主要公共控件与消费者 |
 | --- | --- | --- |
-| Template 内 `AtomUI.Popup` | `PART_Popup`、AutoComplete popup part | ComboBox、AutoComplete 三种输入形态、Select、Cascader、TreeSelect、Mentions、DatePicker、TimePicker、RangeDatePicker、RangeTimePicker、ColorPicker、GradientColorPicker、Menu/MenuItem、NavMenu、Tour |
+| Template 内 `AtomUI.Popup` | `PART_Popup`、AutoComplete popup part | ComboBox、AutoComplete 三种输入形态、Select、Cascader、TreeSelect、Mentions、DatePicker、TimePicker、RangeDatePicker、RangeTimePicker、ColorPicker、GradientColorPicker、Menu/MenuItem（含导航弹层项 `NavFlyoutItem`）、Tour |
 | C# 创建 `AtomUI.Popup` | `new Popup` | ToolTip、ContextMenu |
 | Avalonia `PopupFlyoutBase` | `Flyout.CreatePopup()` | Flyout、MenuFlyout、TreeViewFlyout、PopupConfirm |
-| Flyout 消费控件 | `ShowAt(anchor)` 或 `FlyoutHost` | DropdownButton、SplitButton、AvatarGroup fold、Transfer dropdown、TabControl overflow、DataGrid filter |
-| Attached popup 服务 | `ToolTip.Tip`、attached/context flyout | Slider、Form、Steps、Upload、DataGrid、NavMenu，以及应用代码附加到任意 Dialog 内容的 ToolTip/ContextMenu |
+| Flyout 消费控件 | `ShowAt(anchor)` 或 `FlyoutHost` | DropdownButton、SplitButton、AvatarGroup fold、Transfer dropdown、TabControl overflow、DataGrid filter、SideNav 折叠弹层、TopNav 弹层 |
+| Attached popup 服务 | `ToolTip.Tip`、attached/context flyout | Slider、Form、Steps、Upload、DataGrid、SideNav 折叠提示，以及应用代码附加到任意 Dialog 内容的 ToolTip/ContextMenu |
 
 该清单描述当前源码中不同的 Popup 构造与接入路径。新增 Popup-bearing 控件时必须归入已有路径并复用其回归，或者在
 引入新路径的同一变更中扩充清单与测试矩阵。
@@ -164,7 +164,7 @@ surface 时才能显式提供非空 Brush，否则由 content Presenter 拥有�
 | 自动建议 | AutoComplete、AutoCompleteSearchEdit、AutoCompleteTextArea、Mentions | 文本 anchor、候选 popup、选择或关闭 |
 | 日期时间 | DatePicker、TimePicker、RangeDatePicker、RangeTimePicker | shared InfoPicker 与 range template 两条路径、确认或关闭 |
 | 颜色 | ColorPicker、GradientColorPicker | optional package template、选择或关闭 |
-| 菜单 | Menu/MenuItem、NavMenu | 顶层与级联 popup、命中和关闭 |
+| 菜单与导航 | Menu/MenuItem、SideNav 折叠弹层、TopNav 弹层 | 顶层与级联 popup、命中和关闭 |
 | Flyout 消费 | DropdownButton、SplitButton、PopupConfirm、AvatarGroup fold、Transfer dropdown、TabControl overflow、DataGrid filter | `ShowAt` anchor 归属、操作和关闭 |
 | 特殊 popup | Tour | 独立 placement 或动态创建路径 |
 

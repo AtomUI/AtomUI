@@ -272,7 +272,7 @@ Type == Panel           -> Horizontal
 
 ## 6. 控件家族或集成关系
 
-Steps 位于 Desktop Navigation 分类，与 Breadcrumb、Pagination、TabControl 和 NavMenu 同属导航体系，但不共享 Selection、路由或页面内容模型。
+Steps 位于 Desktop Navigation 分类，与 Breadcrumb、Pagination、TabControl、SideNav 和 TopNav 同属导航体系，但不共享 Selection、路由或页面内容模型。
 
 - `ItemsControl` 提供 Items、ItemsSource、ItemTemplate 和容器生成基础。
 - `StepsItem` 是公开 item 容器。

@@ -16,7 +16,7 @@
 - 类型由 Control、collection、container 或其他 owner 管理生命周期。
 - 对象离开 owner 后必须停止资源和主题通知。
 
-典型对象包括 `DescriptionItem`、`NavMenuNode`、DataGrid column/group item 和其他描述型对象。
+典型对象包括 `DescriptionItem`、`NavNode`、`NavGroup`、DataGrid column/group item 和其他描述型对象。
 
 以下对象不使用该机制：
 

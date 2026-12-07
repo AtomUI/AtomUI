@@ -161,7 +161,7 @@ Native 通过安装回调交出 `WaylandPresentationTiming`；Native 不引用 C
 同一连接的多窗口/多输出共享一套计数与呈现网格，跨不同刷新输出时可能偏差（采样单调钳制，不回退）。
 internal 计数（presented/predicted/hits）仅供诊断工具读取。
 
-该路径不改变 NavMenu 布局或动画参数。当前实测有明显收益，但尚未满足所有场景的稳定刷新验收，
+该路径不改变导航控件的布局或动画参数。当前实测有明显收益，但尚未满足所有场景的稳定刷新验收，
 不能作为已经解决 60/120 FPS 的保证。测量与未覆盖项见
 [Motion 验证状态](../../architecture/systems/motion/verification.md)，采样契约见
 [Motion 帧流水线](../../architecture/systems/motion/frame-pipeline.md)；升级后需要重新做真实呈现、生命周期与 NativeAOT 验证。
@@ -170,7 +170,7 @@ internal 计数（presented/predicted/hits）仅供诊断工具读取。
 
 Wayland toplevel 默认以缩放 1 起步，mutter 在窗口映射并进入输出后才发送
 `wp_fractional_scale.preferred_scale`，因此首次布局与首帧按 1 进行，约 250ms 后整窗按真实缩放重新布局
-（本机表现为 NavMenu 文字尺寸 62×22 → 62.4×22.2、窗口缩放 1 → 5/3，观感为“字体变化”，字体族与字号实际不变）。
+（本机表现为侧栏导航文字尺寸 62×22 → 62.4×22.2、窗口缩放 1 → 5/3，观感为“字体变化”，字体族与字号实际不变）。
 
 Native 的 `WaylandInitialScaling`（`Linux/WaylandInitialScaling.cs`）由 AtomUI `Window` 构造末尾、首次布局前调用，
 先只读校验窗口、worker、globals、输出列表及各输出属性的完整成员契约，再读取输出：
@@ -182,7 +182,7 @@ Native 的 `WaylandInitialScaling`（`Linux/WaylandInitialScaling.cs`）由 Atom
 正常跳过/应用为 Debug，其他后端不产生日志。Popup 本就继承父窗口缩放，不需要处理。
 
 剩余：首次 configure 时客户区宽度由 1300 变为 1300.2 DIP（合成器整数窗口几何 + 阴影边距），
-仅页面区域重新布局一次，NavMenu 尺寸与文字不变；该几何取整未处理。
+仅页面区域重新布局一次，侧栏导航尺寸与文字不变；该几何取整未处理。
 
 ## Wayland CSD/SSD
 

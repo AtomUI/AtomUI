@@ -344,7 +344,7 @@ AOT 边界：
   `ExpanderTitleStyle` / `ExpanderBodyStyle` 各精确命中一个节点；`body` 从未展开命中 0、展开后命中 1 且
   `TemplatedParent` 为 owner、再次收起保持 1；方向、尺寸档、图标位置、触发模式、视觉模式、自定义 padding 与 disabled
   切换后 `header`/`icon`/`title` 命中数量不变；未声明用户 Semantic Style 时不增加 selector activator。
-- 修改主题或动效时运行 Expander 定向测试；共享机制变化时增加该机制、NavMenu、Collapse 及必要直接消费者的定向验证。
+- 修改主题或动效时运行 Expander 定向测试；共享机制变化时增加该机制、SideNav、Collapse 及必要直接消费者的定向验证。
 - 文档改动运行 `git diff --check`，并检查相对链接存在。
 
 共享契约的中间帧验证需要四方向分别覆盖首个 tick 前、最终 tick 后且 continuation 前、播放中反转、方向改变和

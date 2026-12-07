@@ -84,14 +84,14 @@ options.Navigation.AddPage(
 
 页面内部文案仍由产品页面自己的 `{gallery:...LangResource}` 或绑定策略维护，不进入 GalleryBase。
 
-## NavMenu 适配
+## SideNav 适配
 
-GalleryBase 提供 NavMenu 适配器：
+GalleryBase 提供把导航配置转为 `SideNav` 条目的适配器：
 
 ```csharp
 public sealed class GalleryNavigationMenuAdapter
 {
-    public IReadOnlyList<NavMenuNode> BuildNodes(
+    public IReadOnlyList<NavNode> BuildNodes(
         IEnumerable<GalleryNavigationNode> nodes);
 
     public IList<TreeNodePath> BuildDefaultOpenPaths(
@@ -101,10 +101,10 @@ public sealed class GalleryNavigationMenuAdapter
 
 职责：
 
-- 把 `GalleryNavigationNode` 转为 AtomUI `NavMenuNode`。
+- 把 `GalleryNavigationNode` 转为 AtomUI `NavNode`。
 - 设置 `ItemKey`。
 - 应用图标。
-- 设置默认展开路径。
+- 生成默认展开路径（产品导航视图赋给 `SideNav.DefaultExpandedPaths`）。
 - 解析 `IGalleryLocalizedText` Header。
 
 该适配器是 AtomUI UI 实现边界。未来如果 GalleryBase 支持其他 UI 实现，可以替换该适配层。
@@ -189,14 +189,14 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
 - 调用 `HostScreen.Router.NavigateAndReset`。
 - 避免重复导航到当前页面。
 - 提供诊断命令循环切换页面，用于内存和延迟加载压测。
-- AtomUI Gallery 的 `CaseNavigation` 监听语言变化后重建 NavMenu，使 `GalleryLocalizedText<TResourceKind>` 重新解析。
+- AtomUI Gallery 的 `CaseNavigation` 监听语言变化后重建 `SideNav` 的条目，使 `GalleryLocalizedText<TResourceKind>` 重新解析。
 - 释放时停止诊断 timer、解绑 activation subscription；如果诊断命令由当前实例启动，则恢复 ShowCase 延迟创建开关。
 
 ## 导航流程
 
 ```text
-User clicks NavMenu item
-  -> Product navigation view receives item key
+User activates a SideNav leaf item
+  -> Product navigation view receives the node of ItemClick and its item key
   -> GalleryNavigationViewModel.CanNavigateTo(key)
   -> GalleryRouteRegistry.CreateViewModel(key, hostScreen)
   -> HostScreen.Router.NavigateAndReset(viewModel)
@@ -237,7 +237,7 @@ Activator.Activated.Subscribe(_ =>
 - 每个 key 必须存在于导航树。
 - 每个 key 必须指向分组节点，不能指向页面 route。
 - key 不允许重复。
-- 语言切换只重建 NavMenu header 和 icon，不改变这些稳定 key。
+- 语言切换只重建 `SideNav` 条目的 header 和 icon，不改变这些稳定 key。
 
 ## 测试要求
 

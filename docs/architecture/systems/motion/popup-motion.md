@@ -60,7 +60,8 @@ flowchart TD
 | ContextMenu | ContextMenu 实例 |
 | DropdownButton、SplitButton | 各自控件实例声明入口，关联 Flyout 只转发；普通 Button 不声明 |
 | ToolTip、OverflowTip | ToolTip 实例声明入口；OverflowTip 复用实际 ToolTip，不重复注册或新增宿主 Motion 附加属性 |
-| 菜单 popup 项 | 真正拥有子菜单 Popup 的 MenuItem/内部 NavMenuItem；Menu/NavMenu 本体不增加含义不清的整树开关配置 |
+| 菜单 popup 项 | 真正拥有子菜单 Popup 的 MenuItem（含内部导航弹层项 `NavFlyoutItem`）；Menu、SideNav、TopNav 本体不增加含义不清的整树开关配置 |
+| 导航弹层第一层 | SideNav / TopNav 项模板中的 `FlyoutHost`，由项主题声明 `NavigationMenuOpen` / `NavigationMenuClose` |
 | DataGrid 筛选 | 实际筛选 Flyout 继承已有配置；DataGrid 本体不增加控制行、列或全部浮层的同名入口 |
 | 直接 Popup | Popup 本身，默认无动效 |
 
@@ -70,7 +71,7 @@ flowchart TD
 更换 Flyout/owner 时先退役旧身份，强制结束旧物理宿主，再释放定位/配置转发，最后登记新接入。
 
 Menu 各 popup 层级的默认可不同；未提供菜单项配置时保留各层主题默认，显式 null 关闭对应方向。
-不得将根 Menu 的空值无条件广播给全部子菜单，也不得把 NavMenuItem 的内部实现类型提升为新的公开类型。
+不得将根 Menu 的空值无条件广播给全部子菜单，也不得把导航项容器（`SideNavItem`、`TopNavItem`、`NavFlyoutItem`）等内部实现类型提升为新的公开类型。
 Inline、TreeView、Expander/Collapse 的内容展开不并入 popup 配置，尤其不改变已有 TreeView 的 null 回退合同。
 
 内部数据只包括请求前取得的值类型几何/菜单语义快照及活动反向原点。快照包含实际 placement、翻转、FlowDirection、
@@ -102,7 +103,7 @@ IsMotionEnabled 和 MotionDuration 继续表达组件开关与有效请求时长
 
 默认定义通过内部可执行准备契约接受值快照并返回本次内置定义。Popup 只对实现该契约的定义执行准备，
 不按用户 Motion 的内置基类猜测默认来源。源定义的 Duration/Delay/Easing/Origin/FillMode 均不被修改；显式 Origin 优先。
-菜单层级与横向 NavMenu 的区别在准备阶段读取真实语义值，不以高优先级条件 Setter 覆盖应用 Style。
+菜单层级与 TopNav 第一层弹层的区别在准备阶段读取真实语义值（放置目标是否为 `TopNavItem` 模板部件），不以高优先级条件 Setter 覆盖应用 Style。
 初始化在物理 Show 前完成默认接入，首次布局后才解析实际几何，提交前重新读取有效值。
 
 组件主题的内部默认值写法为：
@@ -163,7 +164,7 @@ Horizontal Menu 是固定 SlideUp 的单独规格，不合并进自动翻转策�
 
 ### 4.2 独立 Menu 与 Dropdown 子菜单
 
-独立 Menu/NavMenu 的 LTR ZoomBig 原点为：
+独立 Menu 与导航弹层（SideNav 折叠弹层、TopNav 级联子菜单）的 LTR ZoomBig 原点为：
 
 | 最终 placement | 内容框内比例原点 |
 | --- | --- |
@@ -320,6 +321,6 @@ WeakReference 场景在独立创建方法中返回弱引用，先处理 Dispatch
 
 - 选择器：[ComboBox](../../../controls/desktop/navigation/combo-box/overview.md)、[Select](../../../controls/desktop/data-entry/select/overview.md)、[AutoComplete](../../../controls/desktop/data-entry/auto-complete/overview.md)、[Cascader](../../../controls/desktop/data-entry/cascader/overview.md)、[TreeSelect](../../../controls/desktop/data-entry/tree-select/overview.md)。
 - Picker：[DatePicker](../../../controls/desktop/data-entry/date-picker/overview.md)、[TimePicker](../../../controls/desktop/data-entry/time-picker/overview.md)。
-- 菜单：[Menu/ContextMenu/MenuFlyout](../../../controls/desktop/navigation/menu/overview.md)、[NavMenu](../../../controls/desktop/navigation/nav-menu/overview.md)、[DropdownButton](../../../controls/desktop/navigation/dropdown-button/overview.md)、[SplitButton](../../../controls/desktop/general/split-button/overview.md)、[DataGrid 筛选](../../../controls/desktop/data-display/data-grid/overview.md)。
+- 菜单：[Menu/ContextMenu/MenuFlyout](../../../controls/desktop/navigation/menu/overview.md)、[SideNav](../../../controls/desktop/navigation/side-nav/overview.md)、[TopNav](../../../controls/desktop/navigation/top-nav/overview.md)、[DropdownButton](../../../controls/desktop/navigation/dropdown-button/overview.md)、[SplitButton](../../../controls/desktop/general/split-button/overview.md)、[DataGrid 筛选](../../../controls/desktop/data-display/data-grid/overview.md)。
 - 浮层：[InfoFlyout](../../../controls/desktop/data-display/info-flyout/overview.md)、[Tooltip](../../../controls/desktop/data-display/tooltip/overview.md)、[PopupConfirm](../../../controls/desktop/feedback/popup-confirm/overview.md)、[ColorPicker](../../../controls/desktop/data-entry/color-picker/overview.md)。
 - 宿主：[Popup 架构](../../../controls/desktop/other/popup/overview.md)、[Popup 实现](../../../controls/desktop/other/popup/implementation.md)。

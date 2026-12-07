@@ -173,7 +173,7 @@ ToolTip、OverflowTip 和菜单折叠提示遵循 Tooltip：ZoomBig、MotionDura
 - 生命周期类附加属性（`ShowDelay`、`BetweenShowDelay`、`ServiceEnabled`、`ShowOnDisabled`、`IsUseOverlayHost`）不参与覆盖，始终归宿主与悬停服务。
 - 实例级取值来源在弹层打开时确定；打开期间对实例属性的修改经活绑定生效，但"是否覆盖宿主"的归属判定不随打开状态切换。
 
-宿主够不到的场景（如 NavMenu 折叠项的内部 header）通过该模型获得完整 tooltip 定制能力，宿主侧不需要新增任何配置语言。
+宿主够不到的场景（如 SideNav 折叠图标栏项的内部 header，节点 `Tooltip` 可以直接是一个 `ToolTip` 实例）通过该模型获得完整 tooltip 定制能力，宿主侧不需要新增任何配置语言。
 
 ## 9. 文档导航与验证策略
 

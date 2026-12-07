@@ -11,7 +11,7 @@ Menu 家族的弹层滚动模式用于统一控制 `Menu` 顶层菜单弹层、`
 - `IsScrollEnabled=true` 时，弹层内容由 `ScrollViewer` 承载，`DisplayPageSize` 用于计算弹层最大高度。
 - `IsScrollEnabled=false` 时，弹层内容直接显示全部菜单项，不创建 `ScrollViewer`，也不使用 `DisplayPageSize` 限制弹层高度。
 
-`NavMenu` 是导航菜单控件，不属于本文档定义的 Menu 弹层滚动模式。
+`SideNav` 与 `TopNav` 是导航控件，不属于本文档定义的 Menu 弹层滚动模式；导航控件不公开 `IsScrollEnabled` / `DisplayPageSize`，导航弹层（`NavFlyoutPresenter`）复用 `MenuPopupScrollHost`，最大高度由 `NavFlyoutPresenterToken.MenuPopupMaxHeight` 决定。
 
 ## 2. 设计原则
 

@@ -524,7 +524,7 @@ Gallery 语义预览的授权写法与「产品控件负责抑制」的完整说
 #### `IsPopupPinnedOpen` 的可见性
 
 `IsPopupPinnedOpen` 及其 Avalonia 属性字段原为 `internal`，本次改造提升为 `public`，与
-`Select` / `AbstractSelect`、`AutoComplete`、`Mentions`、`ColorPicker`、`InfoPickerInput`、`Menu`、`NavMenu`、
+`Select` / `AbstractSelect`、`AutoComplete`、`Mentions`、`ColorPicker`、`InfoPickerInput`、`Menu`、`SideNav`、`TopNav`、
 `DropdownButton`、`SplitButton`、`Tour`、`FlyoutHost` 的既有声明一致（标准 XML 注释也逐字对齐）。
 
 Gallery 示例见

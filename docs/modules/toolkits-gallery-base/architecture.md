@@ -44,7 +44,7 @@ Mobile 先依赖 Desktop 再通过构建过滤补偿。目标边界见 [Mobile G
 | Gallery Shell | Sidebar、footer、routing host、Browser overlay 和 media breakpoint 已位于 GalleryBase；产品侧保留标题栏菜单和导航视图适配 | 后续继续抽出可复用标题栏菜单和平台日志 helper |
 | AtomUI 产品内容 | AtomUI 示例页面、首页、社区页、logo、链接、版本、语言文案 | 保留在 `AtomUIGallery` |
 
-导航、路由和 Shell 基础已经改为由产品模块显式配置并由 GalleryBase 承载。`AtomUIGalleryModule` 作为第一个消费方注册 AtomUI 的品牌、导航树、路由工厂和 ViewLocator 映射；`CaseNavigationViewModel` 使用 GalleryBase 的 `GalleryNavigationViewModel`，`CaseNavigation` 由 `GalleryNavigationMenuAdapter` 从配置生成 `NavMenuNode` 树；Desktop 和 Browser 共用 `GalleryShellView` 渲染 sidebar、footer 和 routing host，Browser 通过 `GalleryBrowserShellView` 复用 OverlayLayer 和 media breakpoint 逻辑。
+导航、路由和 Shell 基础已经改为由产品模块显式配置并由 GalleryBase 承载。`AtomUIGalleryModule` 作为第一个消费方注册 AtomUI 的品牌、导航树、路由工厂和 ViewLocator 映射；`CaseNavigationViewModel` 使用 GalleryBase 的 `GalleryNavigationViewModel`，`CaseNavigation` 由 `GalleryNavigationMenuAdapter` 从配置生成 `NavNode` 树并交给 `SideNav`；Desktop 和 Browser 共用 `GalleryShellView` 渲染 sidebar、footer 和 routing host，Browser 通过 `GalleryBrowserShellView` 复用 OverlayLayer 和 media breakpoint 逻辑。
 
 ## 模块分层
 
@@ -215,12 +215,12 @@ public sealed class GalleryNavigationNode
 规则：
 
 - `Key` 是稳定路由身份，不使用自然语言文案。
-- `Header` 可以是字符串或 `IGalleryLocalizedText`，语言切换时由 NavMenu 适配器重新解析。
+- `Header` 可以是字符串或 `IGalleryLocalizedText`，语言切换时由导航适配器重新解析。
 - 分组节点 `IsRoute=false`，点击后只展开或收起。
 - 页面节点 `IsRoute=true`，点击后通过 `GalleryRouteRegistry` 创建目标 ViewModel。
 - 默认展开路径由配置提供，不能写死为 `Components`。
 
-GalleryBase 内部提供 AtomUI `NavMenu` 适配器，把 `GalleryNavigationNode` 转成 `NavMenuNode`。
+GalleryBase 提供 AtomUI 导航适配器 `GalleryNavigationMenuAdapter`，把 `GalleryNavigationNode` 转成 `SideNav` 使用的 `NavNode`。
 
 ## 路由模型
 
@@ -256,7 +256,7 @@ GalleryBase 提供两个宿主：
 |---|---|
 | `GalleryShellView` | Desktop 与 Browser 共用的侧边栏、footer 和内容路由布局 |
 | `GalleryBrowserShellView` | Browser 单页面基础视图，继承 `UserControl` 并实现 `IScreen`、`IMediaBreakAwareControl` |
-| `IGallerySidebarNavMenuHost` | 产品导航视图显式暴露根 `NavMenu` 和可选品牌区 Header Action，使共享 Shell 可以跟随 NavMenu 的有效折叠宽度并摆放产品操作，而不遍历产品视图内部结构 |
+| `IGallerySidebarNavHost` | 产品导航视图显式暴露侧栏 `SideNav`（`SidebarNav`）和可选品牌区 Header Action，使共享 Shell 能读取折叠状态、拥有侧栏宽度并摆放产品操作，而不遍历产品视图内部结构 |
 
 两者共享：
 
@@ -271,7 +271,7 @@ Desktop 与 Browser 的差异只保留在宿主边界：
 - Desktop 负责窗口标题栏、caption button、窗口尺寸和崩溃日志。
 - Browser 启动项目负责 `ISingleViewApplicationLifetime` 和浏览器字体策略；`GalleryBrowserShellView` 负责媒体断点和 OverlayLayer 初始化。
 
-产品侧不应再复制侧边栏、footer、NavMenu 事件和 routing host。
+产品侧不应再复制侧边栏、footer、导航事件和 routing host。
 
 ## 展示控件迁移
 
@@ -365,7 +365,7 @@ GalleryBase 必须避免以下设计：
 1. 新建 `AtomUI.Toolkits.GalleryBase` 项目，只接入构建，不改变现有 Gallery 行为。
 2. 迁移展示控件、Token、主题和 runtime options，`AtomUIGallery` 引用新库并更新 XAML namespace。
 3. 引入 `GalleryBaseOptions`、导航模型和路由注册模型，但先让 `AtomUIGallery` 用配置复刻现有导航树。
-4. 替换 `CaseNavigationViewModel` 中的硬编码 ViewModel factory，替换 `CaseNavigation.axaml` 中的硬编码 `NavMenuNode`。
+4. 替换 `CaseNavigationViewModel` 中的硬编码 ViewModel factory，替换 `CaseNavigation.axaml` 中硬编码的导航节点。
 5. 抽出 Desktop 和 Browser 共用 Shell，删除 Browser 中重复手写的 sidebar/footer/routing host。
 6. 拆分测试：GalleryBase 控件和 Shell 测试迁入 `AtomUI.Toolkits.GalleryBase.Tests`，AtomUI 产品页面快照测试保留在 `AtomUIGallery.Tests`。
 

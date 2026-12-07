@@ -2,7 +2,7 @@
 
 本文档定义 `Menu` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [Menu 桌面版实现原理](implementation.md)，弹层滚动专项设计见 [Menu 弹层滚动模式设计](popup-scroll-design.md)，Menu Token 的专项设计见 [Menu Token 设计](token.md)，设计和契约变化记录见 [Menu Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `Menu` 与 `MenuFlyout` 各自的具体控件：`Menu.IsPopupPinnedOpen` 是公开属性（与 `NavMenu`、`Tour`、`DropdownButton` 等家族约定一致），因为跨程序集的 Gallery 语义预览需要在 AXAML 中声明钉住；`MenuFlyout` 一侧的钉住入口保持 internal。设置为 true 时保持 menu open state 并 relay 到子菜单 Popup，设置为 false 时只解除关闭拦截。声明式钉住在容器生成之前写入时，`Menu` 在容器 prepare 阶段按同一份请求补齐，晚到的容器同样被钉住。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `Menu` 与 `MenuFlyout` 各自的具体控件：`Menu.IsPopupPinnedOpen` 是公开属性（与 `SideNav`、`TopNav`、`Tour`、`DropdownButton` 等家族约定一致），因为跨程序集的 Gallery 语义预览需要在 AXAML 中声明钉住；`MenuFlyout` 一侧的钉住入口保持 internal。设置为 true 时保持 menu open state 并 relay 到子菜单 Popup，设置为 false 时只解除关闭拦截。声明式钉住在容器生成之前写入时，`Menu` 在容器 prepare 阶段按同一份请求补齐，晚到的容器同样被钉住。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
 
 ## 1. 控件定位
 
@@ -74,7 +74,7 @@ MenuFlyoutPresenter 准备容器时投影到未本地设置该属性的 `MenuIte
 Menu 家族对应用公开基于 Selector 的 Semantic Part 契约，完整定义见 [Menu Semantic Part 契约](semantic-part.md)。Part 只描述
 与实现结构无关的稳定视觉职责，不替代 StyledProperty、伪类、事件或 Token；AtomUI 默认主题不消费 `.semantic-*`。
 
-上游基线为 6.6.3 稳定发布源码公开的 12 个 Semantic 键路径，与 NavMenu 逐字相同：一级 `root`、`item`、`itemIcon`、
+上游基线为 6.6.3 稳定发布源码公开的 12 个 Semantic 键路径（`SideNav` 使用同一组键路径）：一级 `root`、`item`、`itemIcon`、
 `itemContent`、`itemTitle`、`list`，子菜单 `subMenu.item`、`subMenu.itemIcon`、`subMenu.itemContent`、
 `subMenu.itemTitle`、`subMenu.list`，以及 `popup.root`。Part 名称逐字沿用这些键路径，不新增、不改名、不合并。
 
@@ -181,7 +181,7 @@ Menu 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证�
 - 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
 - 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
 - `Menu`、`ContextMenu` 和默认 `MenuFlyoutPresenter` 必须共享 AtomUI 的子菜单 hover intent 语义，不能分别依赖行为不同的默认处理器。
-- `NavMenu` 使用独立的导航菜单交互处理器，不与 Menu 家族共享选择状态，但延迟任务同样遵守可取消和 owner 释放原则。
+- `SideNav` 与 `TopNav` 不实现菜单交互处理器：它们的导航弹层 `NavFlyout` 是 `MenuFlyout` 子类，由 `FlyoutHost` 打开，级联、悬停延时和关闭都复用 Menu 家族；导航选择状态由导航控件持有，Menu 家族不感知。
 - 用户显式注入 `IMenuInteractionHandler` 时，由该处理器负责自身的 pointer intent、定时任务和 attach/detach 生命周期；AtomUI 不在控件外再叠加第二套延迟状态。
 
 ## 7. 兼容性不变量

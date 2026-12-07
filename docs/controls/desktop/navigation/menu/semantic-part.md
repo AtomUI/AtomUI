@@ -3,12 +3,12 @@
 本文档定义 `Menu` 桌面版对应用公开的 Semantic Part、Selector、类型约束、数量语义和定制边界。Menu 的整体设计见
 [Menu 桌面版架构设计](overview.md)，descriptor 与真实模板节点映射见
 [Menu 桌面版实现原理](implementation.md)，系统级规则见
-[AtomUI Semantic Part 系统设计](../../../../architecture/systems/theming/semantic-parts.md)，NavMenu 家族的同类契约见
-[NavMenu Semantic Part 契约](../nav-menu/semantic-part.md)。
+[AtomUI Semantic Part 系统设计](../../../../architecture/systems/theming/semantic-parts.md)，导航控件的同类契约见
+[SideNav Semantic Part 契约](../side-nav/semantic-part.md) 与 [TopNav Semantic Part 契约](../top-nav/semantic-part.md)。
 
 ## 1. 上游基线与 Owner 边界
 
-上游基线为 6.6.3 稳定发布源码公开的 Semantic DOM 契约。`Menu` 的公开键路径共 12 个，与 `NavMenu` 逐字相同，分为三组：
+上游基线为 6.6.3 稳定发布源码公开的 Semantic DOM 契约。`Menu` 的公开键路径共 12 个（`SideNav` 使用同一组键路径），分为三组：
 
 ```text
 Menu：      root、itemTitle、list、item、itemIcon、itemContent
@@ -44,7 +44,7 @@ Popup：     popup.root
 | `MenuSeparator` | public | 否，上游在 plain Menu 没有对应 semantic 键。 |
 | `MenuPopupScrollHost` | internal | 否，只承载弹层滚动。 |
 
-与 NavMenu 的关键差别：`MenuItem` / `MenuItemGroup` 是 **public** 类型，但它们不是 plain Menu 专属容器，而是被
+与 SideNav / TopNav 的关键差别：`MenuItem` / `MenuItemGroup` 是 **public** 类型，但它们不是 plain Menu 专属容器，而是被
 ContextMenu、MenuFlyout 与 DropdownButton 弹层共同复用的共享容器。若把它们提升为递归 owner，这些复用方会被迫接受
 plain Menu 的层级语义。因此 plain Menu 仍采用"单一 owner + 运行时容器 marker"的模型，`ContractType` 直接用 `MenuItem`
 （它是 public，无需退化到基类）。
@@ -156,8 +156,8 @@ ControlTheme 定制。
 
 ### 3.1 为什么 route 直接是 `>> .semantic-item /template/ .semantic-item-icon`
 
-与 NavMenu 不同，plain Menu 的菜单项容器模板就是 `MenuItem` 自己的 `MenuItemTheme` / `TopLevelMenuItemTheme`，不存在一层
-额外的 header 子模板，因此 route 只有一段 `/template/` 步进，不需要 NavMenu 的 `.semantic-scope-header` 跳点。
+与 SideNav 不同，plain Menu 的菜单项容器模板就是 `MenuItem` 自己的 `MenuItemTheme` / `TopLevelMenuItemTheme`，不存在一层
+额外的 header 子模板，因此 route 只有一段 `/template/` 步进，不需要 SideNav 的 `.semantic-scope-header` 跳点。
 
 三个组合符的语义由 Avalonia 选择器实现确定，不能互换：
 

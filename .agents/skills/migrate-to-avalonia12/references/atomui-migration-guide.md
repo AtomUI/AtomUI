@@ -11,6 +11,10 @@ AtomUI is a comprehensive UI component library for Avalonia with a three-tier ar
 
 ### 1. NavMenu Control Migration
 
+> Migration record. `NavMenu` has since been removed and replaced by `SideNav` and `TopNav`
+> (`docs/controls/desktop/navigation/side-nav/overview.md`, `docs/controls/desktop/navigation/top-nav/overview.md`);
+> the files below no longer exist.
+
 **Files affected:**
 - `src/AtomUI.Desktop.Controls/NavMenu/INavMenu.cs`
 - `src/AtomUI.Desktop.Controls/NavMenu/NavMenu.cs`

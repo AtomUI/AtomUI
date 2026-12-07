@@ -20,7 +20,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
     SideNavPseudoClass.SelectedPath, SideNavPseudoClass.KeyboardActive)]
-internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget
+internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, INavFlyoutItem
 {
     #region 内部属性定义
 
@@ -292,10 +292,15 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget
     internal INavNode? Node => DataContext as INavNode;
     internal Control? HeaderPart => _header;
     internal FlyoutHost? FlyoutHostPart => _flyoutHost;
-    internal SideNavItemFlyout? ItemFlyout => _itemFlyout;
+    internal NavItemFlyout? ItemFlyout => _itemFlyout;
 
     Control? INavActivationTarget.HeaderPart => _header;
     INavNode? INavActivationTarget.Node => Node;
+    INavNode? INavFlyoutItem.Node => Node;
+    bool INavFlyoutItem.CanOpenFlyout => SideNavItemFlyout.CanOpen(this);
+    NavItemFlyout? INavFlyoutItem.ItemFlyout => _itemFlyout;
+    NavItemFlyout? INavFlyoutItem.EnsureFlyout() => EnsureFlyout();
+    void INavFlyoutItem.ReleaseFlyout() => ReleaseFlyout();
 
     bool INavActivationTarget.IsPointerHold
     {
@@ -391,11 +396,11 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget
         return true;
     }
 
-    internal SideNavItemFlyout? EnsureFlyout()
+    internal NavItemFlyout? EnsureFlyout()
     {
         if (_itemFlyout is null && _flyoutHost is { } host && SideNavItemFlyout.CanOpen(this))
         {
-            _itemFlyout = new SideNavItemFlyout(this, host);
+            _itemFlyout = SideNavItemFlyout.Create(this, host);
         }
 
         return _itemFlyout;
@@ -421,7 +426,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget
     private bool _isAttachedToVisualTree;
     private Control? _header;
     private FlyoutHost? _flyoutHost;
-    private SideNavItemFlyout? _itemFlyout;
+    private NavItemFlyout? _itemFlyout;
     private ContentViewport? _childItemsViewport;
 
     static SideNavItem()

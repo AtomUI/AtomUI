@@ -1014,13 +1014,14 @@ internal static class Program
                                                                PerfOptions options,
                                                                ShowCaseSpec showCase)
     {
+        var prepared = PrepareNavigation(window, showCase);
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
 
         var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var totalStopwatch  = Stopwatch.StartNew();
-        var trigger         = TriggerNavigation(window, showCase);
+        var trigger         = TriggerNavigation(window, showCase, prepared);
         ApplyNavigationVariant(window, options);
         var triggerElapsed  = totalStopwatch.Elapsed;
         var trace           = WaitForRouteTrace(window, showCase, options.Timeout, totalStopwatch);
@@ -1067,13 +1068,14 @@ internal static class Program
                                                        PerfOptions options,
                                                        ShowCaseSpec showCase)
     {
+        var prepared = PrepareNavigation(window, showCase);
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
 
         var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var stopwatch       = Stopwatch.StartNew();
-        var trigger         = TriggerNavigation(window, showCase);
+        var trigger         = TriggerNavigation(window, showCase, prepared);
         ApplyNavigationVariant(window, options);
         var route           = WaitForRoute(window, showCase, options.Timeout);
         stopwatch.Stop();
@@ -1085,8 +1087,23 @@ internal static class Program
 
     internal static string TriggerNavigation(WorkspaceWindow window, ShowCaseSpec showCase)
     {
-        if (TryClickSidebarLeaf(window, showCase.Key))
+        return TriggerNavigation(window, showCase, PrepareNavigation(window, showCase));
+    }
+
+    // Prepares the trigger outside the measured interval: the sidebar leaf is made clickable, as a user would reach it
+    // before clicking.
+    internal static NavigationTrigger PrepareNavigation(WorkspaceWindow window, ShowCaseSpec showCase)
+    {
+        return new NavigationTrigger(FindSidebarLeafClickPoint(window, showCase.Key));
+    }
+
+    // Runs a prepared trigger. Only this and the wait for the route belong to the measured navigation.
+    internal static string TriggerNavigation(WorkspaceWindow window, ShowCaseSpec showCase, NavigationTrigger trigger)
+    {
+        if (trigger.ClickPoint is { } point)
         {
+            window.MouseDown(point, Avalonia.Input.MouseButton.Left);
+            window.MouseUp(point, Avalonia.Input.MouseButton.Left);
             return "SideNavLeafClick";
         }
 
@@ -1095,11 +1112,11 @@ internal static class Program
     }
 
     // The Gallery navigates when a leaf of its sidebar SideNav raises ItemClick. The leaf is reached the way a user
-    // reaches it, by expanding its ancestors and scrolling its header into view, and is then clicked with the headless
-    // pointer: the press prepares the activation and the release on the same header commits it. A collapsed sidebar,
-    // an unknown key or a header that the pointer cannot hit falls back to the navigation command, and the trigger
-    // column of the report says which of the two ran.
-    private static bool TryClickSidebarLeaf(WorkspaceWindow window, EntityKey key)
+    // reaches it, by expanding its ancestors and scrolling its header into view; the returned point is then clicked
+    // with the headless pointer, whose press prepares the activation and whose release on the same header commits it.
+    // A collapsed sidebar, an unknown key or a header that the pointer cannot hit gives no point, and the navigation
+    // command runs instead; the trigger column of the report says which of the two ran.
+    private static Point? FindSidebarLeafClickPoint(WorkspaceWindow window, EntityKey key)
     {
         var host = window.GetSelfAndVisualDescendants()
                          .OfType<AtomUI.Toolkits.GalleryBase.Shell.IGallerySidebarNavHost>()
@@ -1107,7 +1124,7 @@ internal static class Program
         if (host?.SidebarNav is not { IsCollapsed: false, IsEffectivelyVisible: true } nav ||
             FindNavPath(nav.Items.OfType<INavEntry>(), key) is not { } path)
         {
-            return false;
+            return null;
         }
 
         // The header is clicked once it is where the user would click it, so the ancestors expand without their
@@ -1136,7 +1153,7 @@ internal static class Program
                                                           ReferenceEquals(control.TemplatedParent, container));
         if (header is null)
         {
-            return false;
+            return null;
         }
 
         header.BringIntoView();
@@ -1146,13 +1163,14 @@ internal static class Program
             Avalonia.Input.InputExtensions.InputHitTest(window, point) is not Visual hit ||
             !(ReferenceEquals(hit, header) || header.IsVisualAncestorOf(hit)))
         {
-            return false;
+            return null;
         }
 
-        window.MouseDown(point, Avalonia.Input.MouseButton.Left);
-        window.MouseUp(point, Avalonia.Input.MouseButton.Left);
-        return true;
+        return point;
     }
+
+    // A sidebar leaf click point, or none when the navigation command is the trigger.
+    internal readonly record struct NavigationTrigger(Point? ClickPoint);
 
     // Pointer input is hit tested against the composited scene, which follows the layout at the next render tick.
     private static void SettleLayout(WorkspaceWindow window)

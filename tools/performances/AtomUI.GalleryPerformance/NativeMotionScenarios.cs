@@ -9,6 +9,7 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NativePopup = AtomUI.Desktop.Controls.Popup;
@@ -117,14 +118,18 @@ internal sealed class NativeMotionScenarios : IDisposable
             {
                 Root = window, Target = sidebar, PropertyName = "Width", Directions = ["collapse", "expand"],
                 Change = direction => SetCollapsed(direction == "collapse"),
-                Validate = direction => Require(nav.IsCollapsed == (direction == "collapse") &&
-                                                Math.Abs(sidebar.Bounds.Width - (direction == "collapse" ? collapsedWidth : expandedWidth)) <= 0.5,
-                    "Sidebar did not settle"),
+                Validate = direction =>
+                {
+                    Require(nav.IsCollapsed == (direction == "collapse") &&
+                            Math.Abs(sidebar.Bounds.Width - (direction == "collapse" ? collapsedWidth : expandedWidth)) <= 0.5,
+                        "Sidebar did not settle");
+                    Require(!nav.IsSet(Layoutable.WidthProperty), "The SideNav has a Width of its own");
+                },
                 ReadFinalValue = () => sidebar.Bounds.Width,
                 AnimationContract = $"Gallery shell sidebar container Border.Width between {expandedWidth} and {collapsedWidth}: " +
                                     $"DoubleTransition {widthTransition?.Duration.TotalMilliseconds.ToString() ?? "none"} ms " +
                                     $"{widthTransition?.Easing?.GetType().Name ?? "none"}, driven by SideNav.IsCollapsed from the " +
-                                    "collapse button. The SideNav sets no width of its own."
+                                    "collapse button. Each sample checks that no Width is set on the SideNav."
             };
         }
 
@@ -176,7 +181,10 @@ internal sealed class NativeMotionScenarios : IDisposable
             Root = window, Target = contentActor, PropertyName = "Opacity", Directions = ["open", "close"],
             Change = direction => nav.SetNodeExpanded(node, direction == "open"),
             Validate = direction => Require(nav.IsNodeExpanded(node) == (direction == "open") && contentActor.IsVisible == (direction == "open"), "Submenu did not settle"),
-            ReadFinalValue = () => contentActor.Bounds.Height
+            ReadFinalValue = () => contentActor.Bounds.Height,
+            AnimationContract = "PART_ChildItemsViewport of the first sidebar parent, expanded and collapsed by " +
+                                "SideNav.SetNodeExpanded: the sampled value is the Opacity of the viewport; the " +
+                                "final value is the settled viewport Bounds.Height. Animated values are required."
         };
     }
 

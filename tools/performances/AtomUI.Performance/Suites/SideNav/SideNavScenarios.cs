@@ -1,10 +1,13 @@
 using System.Reflection;
 using AtomUI.Controls;
+using AtomUI.Data;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 
 namespace AtomUI.Performance;
 
@@ -14,12 +17,12 @@ internal static partial class Program
     {
         return
         [
-            new PerfScenario("SideNav.Leaf.NoIcon", _ => CreateSideNavLeaf()),
-            new PerfScenario("SideNav.Leaf.Icon", _ => CreateSideNavLeaf(withIcon: true)),
-            new PerfScenario("SideNav.Parent.NotExpanded", _ => CreateSideNavWithParent()),
-            new PerfScenario("SideNav.Parent.DefaultExpandedPath", _ => CreateSideNavWithDefaultExpandedPath()),
-            new PerfScenario("SideNav.Collapsed.Rail", _ => CreateSideNavWithParent(isCollapsed: true)),
-            new PerfScenario("SideNav.Collapsed.PinnedFlyoutOpen", _ => CreateOverlayScope(CreatePinnedCollapsedSideNav())),
+            new PerfScenario("SideNav.Leaf.NoIcon", _ => HostSideNav(CreateSideNavLeaf())),
+            new PerfScenario("SideNav.Leaf.Icon", _ => HostSideNav(CreateSideNavLeaf(withIcon: true))),
+            new PerfScenario("SideNav.Parent.NotExpanded", _ => HostSideNav(CreateSideNavWithParent())),
+            new PerfScenario("SideNav.Parent.DefaultExpandedPath", _ => HostSideNav(CreateSideNavWithDefaultExpandedPath())),
+            new PerfScenario("SideNav.Collapsed.Rail", _ => HostSideNav(CreateSideNavWithParent(isCollapsed: true))),
+            new PerfScenario("SideNav.Collapsed.PinnedFlyoutOpen", _ => CreateOverlayScope(HostSideNav(CreatePinnedCollapsedSideNav()))),
             new PerfScenario("TopNav.TopLevel.Closed", _ => CreateTopNavWithParent()),
             new PerfScenario("TopNav.PinnedFlyoutOpen", _ => CreateOverlayScope(CreatePinnedTopNav())),
             new PerfScenario("SideNav.WorkspaceNavigationShape", _ => CreateWorkspaceNavigationShape()),
@@ -110,9 +113,9 @@ internal static partial class Program
         {
             Spacing = 8
         };
-        root.Children.Add(CreateSideNavWithParent());
-        root.Children.Add(CreateSideNavWithParent());
-        root.Children.Add(CreateSideNavWithParent());
+        root.Children.Add(HostSideNav(CreateSideNavWithParent()));
+        root.Children.Add(HostSideNav(CreateSideNavWithParent()));
+        root.Children.Add(HostSideNav(CreateSideNavWithParent()));
         return root;
     }
 
@@ -128,35 +131,52 @@ internal static partial class Program
 
         var itemsSourceNav = CreateSideNav();
         itemsSourceNav.ItemsSource = CreateNavNodes();
-        root.Children.Add(itemsSourceNav);
+        root.Children.Add(HostSideNav(itemsSourceNav));
 
-        root.Children.Add(CreateSideNavWithParent(isCollapsed: true));
-        root.Children.Add(CreateSideNavWithParent());
+        root.Children.Add(HostSideNav(CreateSideNavWithParent(isCollapsed: true)));
+        root.Children.Add(HostSideNav(CreateSideNavWithParent()));
         root.Children.Add(CreateTopNavWithParent());
 
         var darkTopNav = CreateTopNavWithParent();
         darkTopNav.IsDarkStyle = true;
         root.Children.Add(darkTopNav);
 
-        root.Children.Add(CreateSideNavWithParent());
-        root.Children.Add(CreateSideNavWithDefaultExpandedPath());
+        root.Children.Add(HostSideNav(CreateSideNavWithParent()));
+        root.Children.Add(HostSideNav(CreateSideNavWithDefaultExpandedPath()));
 
         var selectedNav   = CreateSideNav();
         var selectedNodes = CreateNavNodes();
         selectedNav.ItemsSource         = selectedNodes;
         selectedNav.DefaultSelectedPath = new TreeNodePath(["3", "SubGroup1", "Option1"]);
         selectedNav.SelectedItem        = ((NavNode)selectedNodes[2].Children[0]).Children[0];
-        root.Children.Add(selectedNav);
+        root.Children.Add(HostSideNav(selectedNav));
 
         return root;
     }
 
     private static SideNav CreateSideNav()
     {
-        return new SideNav
+        return new SideNav();
+    }
+
+    // A SideNav sets no width of its own; like the Gallery shell, its host does. An expanded navigation is 300 wide
+    // and a collapsed one has the InlineCollapsedWidth token of the navigation.
+    private static Border HostSideNav(SideNav nav)
+    {
+        var host = new Border
         {
-            Width = 300
+            Child = nav
         };
+        if (nav.IsCollapsed)
+        {
+            TokenResourceBinder.CreateControlTokenBinding(nav, host, Layoutable.WidthProperty,
+                SideNavTokenKind.InlineCollapsedWidth);
+        }
+        else
+        {
+            host.Width = 300;
+        }
+        return host;
     }
 
     private static List<NavNode> CreateNavNodes()

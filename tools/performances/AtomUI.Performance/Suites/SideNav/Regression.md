@@ -54,6 +54,27 @@ before the migration; the new columns are two runs after it. Values are ms/item,
   so that the overlay popups can open in the headless window and every anchor of the batch stays inside its client
   area; the popup content is counted in the visuals.
 
+Rerun after the hosts changed (same machine and settings, one run). Every `SideNav` now sits in a host `Border` that
+sets its width, as the Gallery shell does: 300 when expanded, the `InlineCollapsedWidth` token when collapsed; the
+`SideNav` itself has no `Width`. The runs above measured the collapsed rail 300 wide, and the host adds one visual per
+navigation.
+
+| New scenario | ms/item / KB/item / visuals |
+| --- | --- |
+| SideNav.Leaf.NoIcon | 8.98 / 1320 / 58 |
+| SideNav.Leaf.Icon | 7.53 / 1374 / 59 |
+| SideNav.Parent.NotExpanded | 6.12 / 1903 / 75 |
+| SideNav.Parent.DefaultExpandedPath | 10.14 / 3302 / 131 |
+| SideNav.Collapsed.Rail | 4.06 / 1681 / 72 |
+| SideNav.Collapsed.PinnedFlyoutOpen | 15.79 / 4490 / 195.5 |
+| TopNav.TopLevel.Closed | 2.50 / 1149 / 53 |
+| TopNav.PinnedFlyoutOpen | 12.79 / 3830 / 167.7 |
+| SideNav.WorkspaceNavigationShape | 15.09 / 5765 / 226 |
+| SideNav.MenuShowCaseShape | 43.54 / 15053 / 610 |
+
+Apart from the added host visuals, the differences from the runs above are within their run-to-run spread; the
+narrower rail did not change its cost measurably.
+
 Native Gallery sidebar motion (`run_native_motion.py --scenario sidebar --processes 3 --warmup 5 --iterations 30
 --sample-ms 450`, Debug apphost), macOS 27.2 arm64, `Avalonia.Native`, render scaling 2, refresh rate not declared;
 intervals of about 8.3 ms show a 120 Hz output. The sample is the width of the Gallery shell's sidebar `Border`,

@@ -25,7 +25,7 @@
 - `Suites/GroupBox/`: GroupBox header icon lazy、Gallery shape 和状态/生命周期验证。
 - `Suites/Icon/`: Icon micro benchmark、隐藏 icon slot、AntDesign metadata、provider cache 验证。
 - `Suites/ImagePreviewer/`: ImagePreviewer 关闭态 source list lazy、Gallery shape 和状态/生命周期验证。
-- `Suites/SideNav/`: SideNav/TopNav 默认展开与选中路径、折叠态 NavFlyout 首次打开才创建、不订阅全局输入、container binding 与 flyout 生命周期验证。
+- `Suites/SideNav/`: SideNav/TopNav 默认展开与选中路径、折叠态 NavFlyout 首次打开才创建、附加时不订阅全局输入且 flyout 打开再关闭后不残留订阅、container binding 与 flyout 生命周期验证。
 - `Suites/ScrollViewer/`: ScrollViewer/ScrollBar 模板、overlay host、lite/auto-hide 和 motion 状态验证。
 - `TestSupport/`: 断言、测试 brush、marker template、probe icon 等测试辅助类型。
 
@@ -297,8 +297,9 @@ dotnet run --project tools/performances/AtomUI.GalleryPerformance/AtomUI.Gallery
 ```
 
 Gallery 工具支持多个真实 ShowCase，常用例子包括 `lineedit`、`icon`、`button`、`space`、`select`、`cascader`、`drawer`、`groupbox`、`imagepreviewer`、`menu`、`breadcrumb`。`menu` 页面启用延迟加载，只物化视口及其 600 DIP 缓冲区内的示例（本工具窗口尺寸下为前 10 个），其余示例保持占位直到滚动到附近；ready 条件要求这些示例中的两个 SideNav 示例已显示（8 个项头和 8 个子项视口），避免把未完全显示的形态误判为完成。
-导航由 Headless 指针在侧栏 `SideNav` 叶子项头上按下并抬起触发（Trigger 列为 `SideNavLeafClick`），与用户点击走同一激活事务；
-计时包含展开祖先节点、滚动到可见、一次渲染 tick 和指针事件。侧栏折叠或项头无法命中时回退到导航命令（`NavigateToCommand`）。
+导航由 Headless 指针在侧栏 `SideNav` 叶子项头上按下并抬起触发（Trigger 列为 `SideNavLeafClick`），与用户点击走同一激活事务。
+展开祖先节点、滚动到可见、一次渲染 tick 和命中测试在 GC、分配基线和计时开始之前完成，计时只包含指针按下/抬起和等待路由就绪。
+侧栏折叠或项头无法命中时回退到导航命令（`NavigateToCommand`）。
 例如验证 Icon Phase 4 影响到的控件真实场景：
 
 ```bash

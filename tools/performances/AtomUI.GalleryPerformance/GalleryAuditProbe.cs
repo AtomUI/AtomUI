@@ -273,6 +273,7 @@ internal static class GalleryAuditProbe
                                               bool looseReady,
                                               out GalleryAuditShape shape)
     {
+        var prepared = Program.PrepareNavigation(window, showCase);
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -285,7 +286,7 @@ internal static class GalleryAuditProbe
 
         var allocBefore = GC.GetAllocatedBytesForCurrentThread();
         var start       = Stopwatch.GetTimestamp();
-        Program.TriggerNavigation(window, showCase);
+        Program.TriggerNavigation(window, showCase, prepared);
         var triggerTicks = Stopwatch.GetTimestamp() - start;
         allocated += GC.GetAllocatedBytesForCurrentThread() - allocBefore;
         workTicks += triggerTicks;

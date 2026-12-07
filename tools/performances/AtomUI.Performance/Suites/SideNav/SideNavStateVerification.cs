@@ -8,6 +8,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
@@ -17,12 +19,15 @@ internal static partial class Program
     private static bool RunSideNavStateVerification()
     {
         var failures = new List<string>();
+        // Taken before this suite attaches any navigation.
+        var processInputObservers = CountInputManagerProcessObservers();
         VerifySideNavHeaderIconState(failures);
         VerifySideNavCollapsedFlyoutState(failures);
         VerifyPinnedFlyoutOpensOnAttach(failures);
         VerifySideNavNestedExpansionState(failures);
         VerifySideNavDefaultPathsApply(failures);
         VerifyNavInteractionSubscriptionsAreLazy(failures);
+        VerifyNavSubscriptionsReleasedAfterUse(processInputObservers, failures);
         VerifySideNavContainerBindingsRelease(failures);
         VerifyTopNavContainerBindingsRelease(failures);
         VerifyTopNavFlyoutLifecycle(failures);
@@ -82,7 +87,11 @@ internal static partial class Program
     {
         var nav = CreateSideNavWithParent(isCollapsed: true);
         nav.IsMotionEnabled = false;
-        using var realized = RealizeControl(CreateOverlayScope(nav));
+        using var realized = RealizeControl(CreateOverlayScope(HostSideNav(nav)));
+        var railWidth = (nav.Parent as Border)?.Width ?? double.NaN;
+        Expect(!nav.IsSet(Layoutable.WidthProperty) && railWidth < 300 && Math.Abs(nav.Bounds.Width - railWidth) <= 0.5,
+            $"The collapsed SideNav should have no Width of its own and fill its host at the collapsed width token. Host: {railWidth}, rail: {nav.Bounds.Width}.",
+            failures);
 
         var items  = Enumerable.Range(0, nav.ItemCount).Select(index => nav.ContainerFromIndex(index) as SideNavItem).ToList();
         var leaf   = items[0];
@@ -131,6 +140,10 @@ internal static partial class Program
         Expect(flyout?.NavPresenter != null,
             "The open NavFlyout should expose its NavFlyoutPresenter.",
             failures);
+        RefreshLayout(realized.Window);
+        Expect(HasNavFlyoutPresenter(realized.Window),
+            "The window should hold the NavFlyoutPresenter of the open rail flyout, so its absence before is meaningful.",
+            failures);
         Expect(items.Where(item => !ReferenceEquals(item, parent)).All(item => item?.ItemFlyout == null),
             "Opening one rail flyout should not create a flyout for another rail item.",
             failures);
@@ -167,10 +180,10 @@ internal static partial class Program
     {
         const int batchCount = 80;
         using (var batch = RealizeScenario(
-                   new PerfScenario("SideNav.Collapsed.PinnedFlyoutOpen", _ => CreateOverlayScope(CreatePinnedCollapsedSideNav())),
+                   new PerfScenario("SideNav.Collapsed.PinnedFlyoutOpen", _ => CreateOverlayScope(HostSideNav(CreatePinnedCollapsedSideNav()))),
                    batchCount))
         {
-            var navs = batch.RootControls.Select(root => (SideNav)((VisualLayerManager)root).Child!).ToList();
+            var navs = batch.RootControls.Select(root => (SideNav)((Border)((VisualLayerManager)root).Child!).Child!).ToList();
             var open = navs.Count(nav => (nav.ContainerFromIndex(2) as SideNavItem)?.ItemFlyout?.IsOpen == true);
             Expect(open == batchCount,
                 $"Every pinned collapsed SideNav of a batch should have opened its first parent's flyout when realization returns. Open: {open}/{batchCount}.",
@@ -320,9 +333,9 @@ internal static partial class Program
     }
 
     // The earlier vertical navigation menu subscribed to the input manager of the application from its interaction
-    // handler. The navigation controls must not subscribe to global input at all: the menu family that the flyouts
-    // open owns its input handling. Attaching each control must leave the observer count of IInputManager.Process and
-    // the handler count of Window.Deactivated unchanged.
+    // handler. Attaching a navigation control must leave the observer count of IInputManager.Process and the handler
+    // count of Window.Deactivated unchanged; what an open flyout subscribes belongs to the menu family and is checked
+    // to be released by VerifyNavSubscriptionsReleasedAfterUse.
     private static void VerifyNavInteractionSubscriptionsAreLazy(ICollection<string> failures)
     {
         VerifyAttachAddsNoGlobalSubscription("Expanded SideNav", () => CreateSideNavWithParent(), failures);
@@ -359,6 +372,87 @@ internal static partial class Program
             $"{name} should not subscribe to Window.Deactivated on attach. " +
             $"Handlers: {deactivatedBefore} -> {deactivatedAfter}.",
             failures);
+    }
+
+    // The menu family that a flyout opens may subscribe to global input while the flyout is open. After flyouts of the
+    // collapsed rail and of a TopNav were opened and closed three times each, the IInputManager.Process observers and
+    // the Window.Deactivated handlers must be back at their counts from before the navigations were attached, and once
+    // the window is gone the observer count must be back at the count from before this suite attached any navigation:
+    // no subscription stays per opening or once per process.
+    private static void VerifyNavSubscriptionsReleasedAfterUse(int? processInputObservers, ICollection<string> failures)
+    {
+        int? inputBefore;
+        int? inputAfterClose;
+        int? deactivatedBefore;
+        int? deactivatedAfterClose;
+        var host = new StackPanel();
+        using (var realized = RealizeControl(CreateOverlayScope(host)))
+        {
+            inputBefore       = CountInputManagerProcessObservers();
+            deactivatedBefore = CountWindowDeactivatedHandlers(realized.Window);
+
+            var sideNav = CreateSideNavWithParent(isCollapsed: true);
+            sideNav.IsMotionEnabled = false;
+            var topNav = CreateTopNavWithParent();
+            topNav.IsMotionEnabled = false;
+            host.Children.Add(HostSideNav(sideNav));
+            host.Children.Add(topNav);
+            RefreshLayout(realized.Window);
+
+            var sideParent = sideNav.ContainerFromIndex(2) as SideNavItem;
+            var topParent  = topNav.ContainerFromIndex(2) as TopNavItem;
+            if (sideParent is null || topParent is null)
+            {
+                failures.Add("The subscription-after-use check should realize the parent items.");
+                return;
+            }
+
+            for (var round = 0; round < 3; round++)
+            {
+                OpenAndClose(sideParent.OpenFlyout, () => sideParent.ItemFlyout, realized.Window, "rail", failures);
+                OpenAndClose(topParent.OpenFlyout, () => topParent.ItemFlyout, realized.Window, "TopNav", failures);
+            }
+
+            inputAfterClose       = CountInputManagerProcessObservers();
+            deactivatedAfterClose = CountWindowDeactivatedHandlers(realized.Window);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        var inputAfterWindow = CountInputManagerProcessObservers();
+        if (processInputObservers is null || inputBefore is null || deactivatedBefore is null)
+        {
+            failures.Add("The global subscription probe could not read IInputManager.Process observers or " +
+                         "Window.Deactivated handlers; the Avalonia internals it reads changed.");
+            return;
+        }
+
+        Expect(inputAfterClose == inputBefore,
+            "Opening and closing rail and TopNav flyouts should leave no IInputManager.Process observer behind. " +
+            $"Observers: {inputBefore} -> {inputAfterClose}.",
+            failures);
+        Expect(deactivatedAfterClose == deactivatedBefore,
+            "Opening and closing rail and TopNav flyouts should leave no Window.Deactivated handler behind. " +
+            $"Handlers: {deactivatedBefore} -> {deactivatedAfterClose}.",
+            failures);
+        Expect(inputAfterWindow == processInputObservers,
+            "After the suite's windows are closed, IInputManager.Process should have the observers it had before " +
+            $"the suite attached any navigation. Observers: {processInputObservers} -> {inputAfterWindow}.",
+            failures);
+    }
+
+    private static void OpenAndClose(Func<bool, bool> openFlyout,
+                                     Func<NavItemFlyout?> itemFlyout,
+                                     Avalonia.Controls.Window window,
+                                     string name,
+                                     ICollection<string> failures)
+    {
+        openFlyout(false);
+        WaitUntil(() => itemFlyout()?.IsOpen == true, $"{name} flyout opened");
+        Expect(itemFlyout()?.IsOpen == true, $"The {name} flyout should open in the subscription-after-use check.", failures);
+        itemFlyout()?.Close();
+        WaitUntil(() => itemFlyout()?.IsOpen == false, $"{name} flyout closed");
+        RefreshLayout(window);
+        Expect(itemFlyout()?.IsOpen == false, $"The {name} flyout should close in the subscription-after-use check.", failures);
     }
 
     private static int? CountInputManagerProcessObservers()
@@ -500,6 +594,10 @@ internal static partial class Program
         Expect(flyout != null && ReferenceEquals(host.Flyout, flyout) &&
                GetPopupLazyState(flyout) is { IsCreated: true, HasChild: true },
             "The first opening should register the NavFlyout and create its popup and presenter.",
+            failures);
+        RefreshLayout(realized.Window);
+        Expect(HasNavFlyoutPresenter(realized.Window),
+            "The window should hold the NavFlyoutPresenter of the open TopNav flyout, so its absence before is meaningful.",
             failures);
 
         nav.Items.Remove(parentNode);

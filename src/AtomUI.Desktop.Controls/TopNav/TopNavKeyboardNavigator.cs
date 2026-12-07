@@ -123,19 +123,23 @@ internal sealed class TopNavKeyboardNavigator
                _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: true) == true;
     }
 
+    // Enter and Space never commit a node with entries: they only open its flyout, also when it cannot open.
     private bool ActivateActiveNode()
     {
-        if (OpenActiveFlyout())
-        {
-            return true;
-        }
-
         if (_focus.ValidActiveNode is not { } node)
         {
             return Move(1);
         }
 
-        _nav.Activation.Commit(node);
+        if (node.Entries.Any())
+        {
+            OpenActiveFlyout();
+        }
+        else
+        {
+            _nav.Activation.Commit(node);
+        }
+
         return true;
     }
 

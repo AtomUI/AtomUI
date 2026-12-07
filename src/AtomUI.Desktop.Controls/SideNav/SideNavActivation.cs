@@ -32,7 +32,8 @@ internal sealed class SideNavActivation
     {
         _nav = nav;
         // The handlers live as long as the navigation that owns this object, so they are never removed.
-        nav.AddHandler(InputElement.PointerPressedEvent, HandlePointerPressed);
+        // Presses already handled by another control are seen too, so that they still end a pending transaction.
+        nav.AddHandler(InputElement.PointerPressedEvent, HandlePointerPressed, handledEventsToo: true);
         nav.AddHandler(InputElement.PointerMovedEvent, HandlePointerMoved);
         nav.AddHandler(InputElement.PointerReleasedEvent, HandlePointerReleased);
         nav.DetachedFromVisualTree += (_, _) => Cancel();
@@ -116,10 +117,12 @@ internal sealed class SideNavActivation
 
     private void HandlePointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(_nav).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
+        if (e.Handled ||
+            e.GetCurrentPoint(_nav).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
             FindItemOfHeader(e.Source as Visual) is not { } item)
         {
-            // A new press replaces the pending transaction even when it starts none itself.
+            // A new press replaces the pending transaction even when it starts none itself, also when another
+            // control handled it.
             Cancel();
             return;
         }
@@ -130,10 +133,22 @@ internal sealed class SideNavActivation
 
     private void HandlePointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_pressedItem is { } item && ReferenceEquals(e.Pointer, _pressedPointer))
+        if (_pressedItem is not { } item || !ReferenceEquals(e.Pointer, _pressedPointer))
         {
-            SetPointerHoldItem(IsOverHeader(item, e) ? item : null);
+            return;
         }
+
+        // A mouse reports another button pressed during the hold as a move of the same pointer, not as a press.
+        // It is a new press all the same, so it ends the transaction.
+        if (e.GetCurrentPoint(_nav).Properties.PointerUpdateKind is PointerUpdateKind.MiddleButtonPressed or
+            PointerUpdateKind.RightButtonPressed or PointerUpdateKind.XButton1Pressed or
+            PointerUpdateKind.XButton2Pressed)
+        {
+            Cancel();
+            return;
+        }
+
+        SetPointerHoldItem(IsOverHeader(item, e) ? item : null);
     }
 
     private void HandlePointerReleased(object? sender, PointerReleasedEventArgs e)

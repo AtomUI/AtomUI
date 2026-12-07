@@ -33,11 +33,11 @@ public class NavMenuNodeSelectedEventArgs : RoutedEventArgs
     public NavMenuNodeSelectedEventArgs(RoutedEvent routedEvent, INavNode menuNode)
         : base(routedEvent)
     {
-        NavNode = menuNode;
+        NavMenuNode = menuNode;
     }
 
     /// <summary>
     /// Gets the node that became selected.
     /// </summary>
-    public INavNode NavNode { get; }
+    public INavNode NavMenuNode { get; }
 }

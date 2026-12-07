@@ -1,0 +1,147 @@
+using System.Reactive.Disposables;
+using AtomUI.Data;
+using AtomUI.Desktop.Controls.DesignTokens;
+using Avalonia;
+using Avalonia.Controls;
+
+namespace AtomUI.Desktop.Controls;
+
+/// <summary>
+/// The menu flyout that a navigation control opens for an item with child entries: it shows the entries of
+/// <see cref="OwnerNode" /> as cascading menu items with the navigation look, marks the selected node and its
+/// ancestors from <see cref="Selection" />, and raises <see cref="ItemInvoked" /> when a leaf is invoked. It never
+/// writes the selection and never runs the command of a node; the owning control does both.
+/// </summary>
+internal sealed class NavFlyout : MenuFlyout
+{
+    public static readonly StyledProperty<bool> IsDarkStyleProperty =
+        AvaloniaProperty.Register<NavFlyout, bool>(nameof(IsDarkStyle));
+
+    private INavNode? _ownerNode;
+    private NavSelectionState? _selection;
+    private NavFlyoutPresenter? _navPresenter;
+    private CompositeDisposable? _presenterBindingDisposables;
+
+    /// <summary>
+    /// The node whose entries the flyout shows, or <see langword="null" /> for an empty flyout.
+    /// </summary>
+    /// <remarks>
+    /// The items show the icons of the nodes, and a <c>PathIcon</c> has one visual parent at a time: the owner must
+    /// have released the icons of the entries of the node before the flyout opens. The items read the values of the
+    /// nodes but do not attach to them as resource host or logical owner.
+    /// </remarks>
+    public INavNode? OwnerNode
+    {
+        get => _ownerNode;
+        set
+        {
+            _ownerNode = value;
+            ItemsSource = value?.Entries;
+        }
+    }
+
+    /// <summary>
+    /// The selection state of the owning control that the items read <c>:selected</c> and <c>:selected-path</c>
+    /// from. The flyout reads it only.
+    /// </summary>
+    public NavSelectionState? Selection
+    {
+        get => _selection;
+        set
+        {
+            _selection = value;
+            if (_navPresenter is not null)
+            {
+                _navPresenter.NavSelection = value;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the popups and the items take the dark navigation colors.
+    /// </summary>
+    public bool IsDarkStyle
+    {
+        get => GetValue(IsDarkStyleProperty);
+        set => SetValue(IsDarkStyleProperty, value);
+    }
+
+    /// <summary>
+    /// Raised when a leaf item of the flyout is invoked, with the node of the item. A node with child entries opens
+    /// its submenu and does not raise it.
+    /// </summary>
+    public event EventHandler<NavFlyoutItemInvokedEventArgs>? ItemInvoked;
+
+    internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
+        (NavFlyoutPresenterTokenKind.MenuPopupShadows, NavFlyoutPresenterTokenKind.MenuPopupShadows);
+
+    protected override Control CreatePresenter()
+    {
+        // Releases the relay bindings and the click subscription of a previous presenter.
+        _presenterBindingDisposables?.Dispose();
+        _presenterBindingDisposables = new CompositeDisposable(10);
+
+        _navPresenter = new NavFlyoutPresenter
+        {
+            MenuFlyout   = this,
+            ItemsSource  = Items,
+            NavSelection = _selection
+        };
+        Presenter = _navPresenter;
+
+        _navPresenter.MenuItemClicked += HandleMenuItemClicked;
+        // Mirrors the relay bindings of MenuFlyout.CreatePresenter, which always creates a plain MenuFlyoutPresenter.
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, ItemTemplateProperty, _navPresenter, MenuFlyoutPresenter.ItemTemplateProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, ItemContainerThemeProperty, _navPresenter,
+                MenuFlyoutPresenter.ItemContainerThemeProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, IsArrowVisibleEffectiveProperty, _navPresenter,
+                MenuFlyoutPresenter.IsArrowVisibleProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, IsMotionEnabledProperty, _navPresenter,
+                MenuFlyoutPresenter.IsMotionEnabledProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, IsScrollEnabledProperty, _navPresenter,
+                MenuFlyoutPresenter.IsScrollEnabledProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, ShouldUseOverlayPopupProperty, _navPresenter,
+                MenuFlyoutPresenter.ShouldUseOverlayPopupProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, ArrowPositionProperty, _navPresenter,
+                MenuFlyoutPresenter.ArrowPositionProperty));
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, _navPresenter,
+                MenuFlyoutPresenter.IsPopupPinnedOpenProperty));
+        ConfigureArrowPosition();
+        ConfigureShowArrowEffective();
+
+        _presenterBindingDisposables.Add(
+            BindUtils.RelayBind(this, IsDarkStyleProperty, _navPresenter, NavFlyoutPresenter.IsDarkStyleProperty));
+        _presenterBindingDisposables.Add(Disposable.Create(_navPresenter, presenter =>
+            presenter.MenuItemClicked -= HandleMenuItemClicked));
+        return _navPresenter;
+    }
+
+    private void HandleMenuItemClicked(object? sender, FlyoutMenuItemClickedEventArgs e)
+    {
+        if (e.Item is NavFlyoutItem { IsLeaf: true, Node: { } node })
+        {
+            ItemInvoked?.Invoke(this, new NavFlyoutItemInvokedEventArgs(node));
+        }
+    }
+}
+
+/// <summary>
+/// The arguments of <see cref="NavFlyout.ItemInvoked" />: the node of the invoked leaf item.
+/// </summary>
+internal sealed class NavFlyoutItemInvokedEventArgs : EventArgs
+{
+    public NavFlyoutItemInvokedEventArgs(INavNode node)
+    {
+        Node = node;
+    }
+
+    public INavNode Node { get; }
+}

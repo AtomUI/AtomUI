@@ -1,0 +1,249 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    xmlns:antdicons="https://atomui.net/icons/antdesign"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:NavFlyoutItem}" TargetType="atom:NavFlyoutItem">
+        <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />
+        <Setter Property="CloseMotion" Value="{atom:MotionResource NavigationMenuClose}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="atom:NavFlyoutItem">
+                <Panel>
+                    <Border Name="Frame"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="IconPresenter" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="MenuIndicatorIcon" />
+                            </Grid.ColumnDefinitions>
+                            <atom:IconPresenter Name="ItemIconPresenter"
+                                                Classes.semantic-item-icon="True"
+                                                Classes.semantic-sub-menu-item-icon="True"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Icon="{TemplateBinding Icon}"
+                                                IconBrush="{TemplateBinding Foreground}"
+                                                IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ContentPresenter Name="ItemTextPresenter"
+                                              Classes.semantic-item-content="True"
+                                              Classes.semantic-sub-menu-item-content="True"
+                                              Grid.Column="1"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding Header, Converter={x:Static atom:MenuItemTheme.StringToTextBlockConverter}}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            <antdicons:RightOutlined Name="MenuIndicatorIcon"
+                                                     Grid.Column="2"
+                                                     HorizontalAlignment="Right"
+                                                     VerticalAlignment="Center"
+                                                     FillBrush="{TemplateBinding Foreground}"
+                                                     StrokeBrush="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Border>
+                    <atom:Popup Name="PART_Popup"
+                                OpenMotion="{TemplateBinding OpenMotion}"
+                                CloseMotion="{TemplateBinding CloseMotion}"
+                                WindowManagerAddShadowHint="False"
+                                IsLightDismissEnabled="False"
+                                RequestedPlacement="RightEdgeAlignedTop"
+                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}">
+                        <Border Name="PopupFrame"
+                                Classes.semantic-popup-root="True">
+                            <atom:MenuPopupScrollHost IsScrollEnabled="{TemplateBinding IsScrollEnabled}"
+                                                      IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                      atom:ScrollViewer.IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
+                                                      AllowAutoHide="{TemplateBinding atom:ScrollViewer.AllowAutoHide}">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                Grid.IsSharedSizeScope="True" />
+                            </atom:MenuPopupScrollHost>
+                        </Border>
+                    </atom:Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="atom:ScrollViewer.IsLiteMode" Value="True" />
+        <Setter Property="atom:ScrollViewer.AllowAutoHide" Value="True" />
+        <Setter Property="Padding" Value="{atom:NavFlyoutPresenterTokenResource ItemContentPadding}" />
+        <Setter Property="CornerRadius" Value="{atom:NavFlyoutPresenterTokenResource SubMenuItemBorderRadius}" />
+        <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemColor}" />
+        <Setter Property="Background" Value="Transparent" />
+
+        <Style Selector="^ /template/ Border#Frame">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemContentMargin}" />
+            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource ItemHeight}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
+            <Setter Property="Width" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
+            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Icon#MenuIndicatorIcon">
+            <Setter Property="Width" Value="{atom:NavFlyoutPresenterTokenResource MenuArrowSize}" />
+            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource MenuArrowSize}" />
+        </Style>
+        <Style Selector="^:empty /template/ atom|Icon#MenuIndicatorIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- Light style. :selected is the navigation selection; keyboard navigation in the menu shows as :focus-visible. -->
+        <Style Selector="^:not(:selected):not(:selected-path):pointerover">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverColor}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedColor}" />
+        </Style>
+        <Style Selector="^:selected-path">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedPathColor}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemActiveBg}" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverBg}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedBg}" />
+        </Style>
+        <Style Selector="^:pressed:not(:selected)">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemPressedBg}" />
+        </Style>
+
+        <!-- Danger items (antd menu item-danger): text, hover text, pressed and selected backgrounds. -->
+        <Style Selector="^[IsDanger=True]">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemColor}" />
+            <Style Selector="^:pointerover:not(:selected)">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemHoverColor}" />
+            </Style>
+            <Style Selector="^:pressed:not(:selected)">
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DangerItemActiveBg}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemSelectedColor}" />
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DangerItemSelectedBg}" />
+            </Style>
+        </Style>
+
+        <!-- Dark style. -->
+        <Style Selector="^[IsDarkStyle=True]">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemColor}" />
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemBg}" />
+            <Style Selector="^:not(:selected):not(:selected-path):pointerover">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverColor}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedColor}" />
+            </Style>
+            <Style Selector="^:selected-path">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedPathColor}" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedBg}" />
+            </Style>
+            <Style Selector="^:pressed:not(:selected)">
+                <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemPressedBg}" />
+            </Style>
+            <Style Selector="^[IsDanger=True]">
+                <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemColor}" />
+                <Style Selector="^:pointerover:not(:selected)">
+                    <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemHoverColor}" />
+                </Style>
+                <Style Selector="^:pressed:not(:selected)">
+                    <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemActiveBg}" />
+                </Style>
+                <Style Selector="^:selected">
+                    <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemSelectedColor}" />
+                    <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemSelectedBg}" />
+                </Style>
+            </Style>
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemDisabledColor}" />
+        </Style>
+        <Style Selector="^[IsDarkStyle=True]:disabled">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemDisabledColor}" />
+        </Style>
+
+        <!-- The submenu popup of a nested level. -->
+        <Style Selector="^ /template/ Border#PopupFrame">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupBg}" />
+            <Setter Property="CornerRadius" Value="{atom:PopupTokenResource PopupCornerRadius}" />
+            <Setter Property="Padding" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupContentPadding}" />
+            <Setter Property="MinWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMinWidth}" />
+            <Setter Property="MaxWidth" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxWidth}" />
+            <Setter Property="MaxHeight" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupMaxHeight}" />
+        </Style>
+        <Style Selector="^[IsDarkStyle=True] /template/ Border#PopupFrame">
+            <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkMenuPopupBg}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Popup#PART_Popup">
+            <Setter Property="PopupRootShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+            <Setter Property="OverlayHostShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+            <Setter Property="HorizontalOffset" Value="{atom:NavFlyoutPresenterTokenResource SpacingXS}" />
+            <Setter Property="VerticalOffset" Value="{atom:NavFlyoutPresenterTokenResource SpacingXXS}" />
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type atom:NavFlyoutItemGroup}" TargetType="atom:NavFlyoutItemGroup">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="atom:NavFlyoutItemGroup">
+                <StackPanel>
+                    <ContentPresenter Name="GroupTitlePresenter"
+                                      Classes.semantic-item-title="True"
+                                      Classes.semantic-sub-menu-item-title="True"
+                                      HorizontalContentAlignment="Stretch"
+                                      VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding Header}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                    Classes.semantic-list="True"
+                                    Classes.semantic-sub-menu-list="True"
+                                    ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ ContentPresenter#GroupTitlePresenter">
+            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource GroupTitleLineHeight}" />
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemContentMargin}" />
+            <Setter Property="Padding" Value="{atom:NavFlyoutPresenterTokenResource ItemContentPadding}" />
+            <Setter Property="FontSize" Value="{atom:NavFlyoutPresenterTokenResource GroupTitleFontSize}" />
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource GroupTitleColor}" />
+        </Style>
+        <Style Selector="^[IsDarkStyle=True] /template/ ContentPresenter#GroupTitlePresenter">
+            <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkGroupTitleColor}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

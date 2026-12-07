@@ -28,8 +28,14 @@ namespace AtomUI.Desktop.Controls;
 /// over the visible enabled items, Right and Left expand and collapse, and Enter and Space activate the active item
 /// like a pointer release. Automation sees the control as a list.
 /// </para>
+/// <para>
+/// While <see cref="IsCollapsed" /> is set the control shows an icon rail. This changes the style only: the item
+/// containers and the expansion of the nodes are kept. A top-level node with entries opens its entries as a cascading
+/// menu flyout, through a <see cref="FlyoutHost" /> of its item; the flyout is created when it opens for the first
+/// time.
+/// </para>
 /// </remarks>
-[PseudoClasses(SideNavPseudoClass.DarkStyle, SideNavPseudoClass.LightStyle)]
+[PseudoClasses(SideNavPseudoClass.DarkStyle, SideNavPseudoClass.LightStyle, SideNavPseudoClass.Collapsed)]
 public partial class SideNav : ItemsControl, IMotionAwareControl
 {
     #region 公共属性定义
@@ -115,6 +121,24 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SideNav>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsCollapsed" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCollapsedProperty =
+        AvaloniaProperty.Register<SideNav, bool>(nameof(IsCollapsed));
+
+    /// <summary>
+    /// Identifies the <see cref="IsCollapsedTooltipEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsCollapsedTooltipEnabledProperty =
+        AvaloniaProperty.Register<SideNav, bool>(nameof(IsCollapsedTooltipEnabled), true);
+
+    /// <summary>
+    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
+        FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<SideNav>();
 
     /// <summary>
     /// Gets or sets whether at most one top-level node is expanded: expanding one collapses the other top-level
@@ -261,6 +285,43 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
+    /// <summary>
+    /// Gets or sets whether the control shows an icon rail: the headers of the top-level items show only their icon,
+    /// or the first character of the title when there is no icon, and the child items are hidden. A top-level node
+    /// with entries opens them in a cascading menu flyout on the right, when the pointer rests on its item or when the
+    /// keyboard activates it. The item containers and the expansion of the nodes are kept, so turning the value off
+    /// shows the expanded nodes again. The control does not change its width; the host gives the rail its width.
+    /// </summary>
+    public bool IsCollapsed
+    {
+        get => GetValue(IsCollapsedProperty);
+        set => SetValue(IsCollapsedProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether a top-level node without entries shows a tooltip on its item while
+    /// <see cref="IsCollapsed" /> is set. The tooltip shows the <c>Tooltip</c> of the node, or its <c>Header</c> when
+    /// it has none; a node whose <c>IsTooltipEnabled</c> is <see langword="false" /> shows none.
+    /// </summary>
+    public bool IsCollapsedTooltipEnabled
+    {
+        get => GetValue(IsCollapsedTooltipEnabledProperty);
+        set => SetValue(IsCollapsedTooltipEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets whether the flyout of one top-level item stays open without user interaction while
+    /// <see cref="IsCollapsed" /> is set, so that the parts of the flyout can be inspected, as Gallery semantic
+    /// previews do. The flyout that is open is kept; otherwise the first enabled top-level item with entries opens
+    /// its flyout. The value is forwarded to the <see cref="FlyoutHost" /> of that item and has no effect while the
+    /// control is expanded.
+    /// </summary>
+    public bool IsPopupPinnedOpen
+    {
+        get => GetValue(IsPopupPinnedOpenProperty);
+        set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
+    }
+
     #endregion
 
     #region 公共事件定义
@@ -377,8 +438,9 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
 
     /// <summary>
     /// Calls the base method, then refreshes the <c>:dark</c> and <c>:light</c> pseudo-classes after
-    /// <see cref="IsDarkStyle" /> changes and collapses every top-level node when <see cref="IsAccordion" /> turns
-    /// on. A derived override must call this method.
+    /// <see cref="IsDarkStyle" /> changes, switches the icon rail after <see cref="IsCollapsed" /> changes, applies
+    /// <see cref="IsPopupPinnedOpen" /> and collapses every top-level node when <see cref="IsAccordion" /> turns on.
+    /// A derived override must call this method.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -386,6 +448,23 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
         if (change.Property == IsDarkStyleProperty)
         {
             UpdatePseudoClasses();
+        }
+        else if (change.Property == IsCollapsedProperty)
+        {
+            // The flyouts give the icons of the child nodes back before the item containers, which follow this
+            // property through their relays, show them inline again.
+            if (!change.GetNewValue<bool>())
+            {
+                SideNavItemFlyout.ReleaseAll(this);
+            }
+
+            UpdatePseudoClasses();
+            _keyboardNavigator.Revalidate();
+            SideNavItemFlyout.ReconcilePinned(this);
+        }
+        else if (change.Property == IsPopupPinnedOpenProperty)
+        {
+            SideNavItemFlyout.ReconcilePinned(this);
         }
         else if (change.Property == IsAccordionProperty && change.GetNewValue<bool>())
         {
@@ -466,6 +545,17 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     {
         base.OnDetachedFromVisualTree(e);
         _keyboardNavigator.Reset();
+    }
+
+    /// <summary>
+    /// Calls the base method, then pins the flyout of a top-level item open again when
+    /// <see cref="IsPopupPinnedOpen" /> and <see cref="IsCollapsed" /> are set. A derived override must call this
+    /// method.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        SideNavItemFlyout.ReconcilePinned(this);
     }
 
     private void ApplyDefaultSelectedPath()
@@ -598,6 +688,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     {
         PseudoClasses.Set(SideNavPseudoClass.DarkStyle, IsDarkStyle);
         PseudoClasses.Set(SideNavPseudoClass.LightStyle, !IsDarkStyle);
+        PseudoClasses.Set(SideNavPseudoClass.Collapsed, IsCollapsed);
     }
 
     private void CollapseTopLevelNodes(INavNode? except)
@@ -640,6 +731,8 @@ public partial class SideNav : ItemsControl, IMotionAwareControl
     internal SideNavActivation Activation => _activation;
 
     internal SideNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
+
+    internal NavSelectionState SelectionState => _selectionState;
 
     internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
 

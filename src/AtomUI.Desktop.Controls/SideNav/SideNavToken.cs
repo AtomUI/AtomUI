@@ -159,17 +159,16 @@ public sealed partial class SideNavToken : AbstractControlDesignToken
     public partial double InlineItemIndentUnit { get; set; }
 
     /// <summary>
-    /// Width of the navigation surface while it is collapsed to an icon rail.
+    /// Width of the navigation surface while it is collapsed to an icon rail. The host of the navigation, such as a
+    /// split view pane, uses it as the length of the collapsed pane.
     /// </summary>
-    [ReservedToken("The collapsed icon-rail state of SideNav is not implemented yet; the rail reads this width once it " +
-                   "exists. SideNav itself never sets its own Width.")]
+    [ReservedToken("Read by the hosts of a collapsed SideNav for the length of their pane, such as the Gallery shell; " +
+                   "SideNav itself never sets its own Width, so no SideNav theme reads it.")]
     public partial double InlineCollapsedWidth { get; set; }
 
     /// <summary>
     /// Width and height of an item icon while the navigation is collapsed to an icon rail.
     /// </summary>
-    [ReservedToken("The collapsed icon-rail state of SideNav is not implemented yet; its icon-only header reads this " +
-                   "size once it exists.")]
     public partial double CollapsedIconSize { get; set; }
 
     /// <summary>

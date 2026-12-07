@@ -9,7 +9,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -70,6 +72,28 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<SideNavItem, object?>(nameof(CommandParameter));
+
+    public static readonly StyledProperty<bool> IsNavCollapsedProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsNavCollapsed));
+
+    public static readonly DirectProperty<SideNavItem, PathIcon?> EffectiveIconProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, PathIcon?>(nameof(EffectiveIcon), o => o.EffectiveIcon);
+
+    public static readonly StyledProperty<object?> NodeHeaderProperty =
+        AvaloniaProperty.Register<SideNavItem, object?>(nameof(NodeHeader));
+
+    public static readonly StyledProperty<object?> TooltipProperty =
+        AvaloniaProperty.Register<SideNavItem, object?>(nameof(Tooltip));
+
+    public static readonly StyledProperty<bool> IsTooltipEnabledProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsTooltipEnabled), true);
+
+    public static readonly StyledProperty<bool> IsCollapsedTooltipEnabledProperty =
+        SideNav.IsCollapsedTooltipEnabledProperty.AddOwner<SideNavItem>();
+
+    public static readonly DirectProperty<SideNavItem, object?> EffectiveCollapsedTooltipProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, object?>(nameof(EffectiveCollapsedTooltip),
+            o => o.EffectiveCollapsedTooltip);
 
     /// <summary>
     /// Whether the child entries of the node are shown below the header. The owning <see cref="SideNav" /> sets it
@@ -198,6 +222,67 @@ internal sealed class SideNavItem : HeaderedItemsControl
         set => SetValue(CommandParameterProperty, value);
     }
 
+    /// <summary>
+    /// Whether the owning <see cref="SideNav" /> shows its icon rail. It is relayed from <c>SideNav.IsCollapsed</c>.
+    /// </summary>
+    public bool IsNavCollapsed
+    {
+        get => GetValue(IsNavCollapsedProperty);
+        set => SetValue(IsNavCollapsedProperty, value);
+    }
+
+    private PathIcon? _effectiveIcon;
+
+    /// <summary>
+    /// The icon that the header shows. It is <see cref="Icon" />, except for an item below the top level while the
+    /// navigation is collapsed: such an item is hidden and gives the icon up, because a <c>PathIcon</c> has one
+    /// visual parent and the flyout of the top-level item shows it.
+    /// </summary>
+    public PathIcon? EffectiveIcon
+    {
+        get => _effectiveIcon;
+        private set => SetAndRaise(EffectiveIconProperty, ref _effectiveIcon, value);
+    }
+
+    /// <summary>
+    /// The <c>Header</c> of the node, relayed for a top-level item, for the collapsed tooltip.
+    /// </summary>
+    public object? NodeHeader
+    {
+        get => GetValue(NodeHeaderProperty);
+        set => SetValue(NodeHeaderProperty, value);
+    }
+
+    public object? Tooltip
+    {
+        get => GetValue(TooltipProperty);
+        set => SetValue(TooltipProperty, value);
+    }
+
+    public bool IsTooltipEnabled
+    {
+        get => GetValue(IsTooltipEnabledProperty);
+        set => SetValue(IsTooltipEnabledProperty, value);
+    }
+
+    public bool IsCollapsedTooltipEnabled
+    {
+        get => GetValue(IsCollapsedTooltipEnabledProperty);
+        set => SetValue(IsCollapsedTooltipEnabledProperty, value);
+    }
+
+    private object? _effectiveCollapsedTooltip;
+
+    /// <summary>
+    /// The tooltip of the header: on a top-level item without child items while the navigation is collapsed, the
+    /// <see cref="Tooltip" /> of the node or else its header, unless the navigation or the node turned it off.
+    /// </summary>
+    public object? EffectiveCollapsedTooltip
+    {
+        get => _effectiveCollapsedTooltip;
+        private set => SetAndRaise(EffectiveCollapsedTooltipProperty, ref _effectiveCollapsedTooltip, value);
+    }
+
     #endregion
 
     #region 内部协作 API
@@ -207,6 +292,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
     internal bool IsTopLevel { get; private set; }
     internal INavNode? Node => DataContext as INavNode;
     internal Control? HeaderPart => _header;
+    internal FlyoutHost? FlyoutHostPart => _flyoutHost;
+    internal SideNavItemFlyout? ItemFlyout => _itemFlyout;
 
     internal CompositeDisposable ResetEntryBindings()
     {
@@ -223,6 +310,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
         IsTopLevel = isTopLevel;
         PseudoClasses.Set(SideNavPseudoClass.TopLevel, isTopLevel);
         UpdateCommandSubscription();
+        UpdateEffectiveIcon();
+        UpdateEffectiveCollapsedTooltip();
     }
 
     /// <summary>
@@ -231,6 +320,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     /// </summary>
     internal void ClearEntryContext()
     {
+        ReleaseFlyout();
         _entryBindings?.Dispose();
         _entryBindings = null;
         SnapChildItemsViewport();
@@ -243,6 +333,11 @@ internal sealed class SideNavItem : HeaderedItemsControl
         ClearValue(CommandProperty);
         ClearValue(CommandParameterProperty);
         ClearValue(IconProperty);
+        ClearValue(IsNavCollapsedProperty);
+        ClearValue(NodeHeaderProperty);
+        ClearValue(TooltipProperty);
+        ClearValue(IsTooltipEnabledProperty);
+        ClearValue(IsCollapsedTooltipEnabledProperty);
         ClearValue(IsDangerProperty);
         ClearValue(IsEnabledProperty);
         ClearValue(IsDarkStyleProperty);
@@ -272,6 +367,42 @@ internal sealed class SideNavItem : HeaderedItemsControl
         }
     }
 
+    /// <summary>
+    /// Opens the flyout of the item, creating it on the first opening, and moves the keyboard focus into the menu when
+    /// <paramref name="focusMenu" /> is set. Returns <see langword="false" /> when the item cannot open a flyout: it is
+    /// not a top-level item with child items of a collapsed navigation.
+    /// </summary>
+    internal bool OpenFlyout(bool focusMenu)
+    {
+        if (EnsureFlyout() is not { } itemFlyout)
+        {
+            return false;
+        }
+
+        itemFlyout.Open(focusMenu);
+        return true;
+    }
+
+    internal SideNavItemFlyout? EnsureFlyout()
+    {
+        if (_itemFlyout is null && _flyoutHost is { } host && SideNavItemFlyout.CanOpen(this))
+        {
+            _itemFlyout = new SideNavItemFlyout(this, host);
+        }
+
+        return _itemFlyout;
+    }
+
+    /// <summary>
+    /// Closes and drops the flyout of the item, if it was created. The next opening creates a new one.
+    /// </summary>
+    internal void ReleaseFlyout()
+    {
+        var itemFlyout = _itemFlyout;
+        _itemFlyout = null;
+        itemFlyout?.Release();
+    }
+
     #endregion
 
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
@@ -284,6 +415,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
     // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
     private bool _isAttachedToVisualTree;
     private Control? _header;
+    private FlyoutHost? _flyoutHost;
+    private SideNavItemFlyout? _itemFlyout;
     private ContentViewport? _childItemsViewport;
 
     static SideNavItem()
@@ -316,9 +449,51 @@ internal sealed class SideNavItem : HeaderedItemsControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        // A flyout belongs to the host of the previous template.
+        ReleaseFlyout();
+        if (_header is not null)
+        {
+            _header.PointerEntered -= HandleHeaderPointerEntered;
+        }
+
         _header             = e.NameScope.Find<Control>("PART_Header");
+        _flyoutHost         = e.NameScope.Find<FlyoutHost>("PART_FlyoutHost");
         _childItemsViewport = e.NameScope.Find<ContentViewport>("PART_ChildItemsViewport");
+        if (_header is not null && _flyoutHost is not null)
+        {
+            _header.PointerEntered += HandleHeaderPointerEntered;
+        }
+
         SnapChildItemsViewport();
+        if (OwnerNav is { } ownerNav)
+        {
+            // The focus outline of the keyboard active item adorns the header part, which a new template replaces.
+            // The outline leaves the old header at once; a new header inside the FlyoutHost joins the visual tree
+            // only when the host applies its own template, and takes the outline then.
+            if (ReferenceEquals(ownerNav.KeyboardNavigator.ActiveItem, this))
+            {
+                ownerNav.KeyboardNavigator.UpdateFocusOutline();
+                if (_header is { } header && !header.IsAttachedToVisualTree())
+                {
+                    header.AttachedToVisualTree += HandleHeaderAttachedToVisualTree;
+                }
+            }
+
+            if (IsTopLevel && ownerNav.IsPopupPinnedOpen)
+            {
+                SideNavItemFlyout.ReconcilePinned(ownerNav);
+            }
+        }
+    }
+
+    private void HandleHeaderAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        ((Control)sender!).AttachedToVisualTree -= HandleHeaderAttachedToVisualTree;
+        if (ReferenceEquals(sender, _header) && OwnerNav is { } ownerNav &&
+            ReferenceEquals(ownerNav.KeyboardNavigator.ActiveItem, this))
+        {
+            ownerNav.KeyboardNavigator.UpdateFocusOutline();
+        }
     }
 
     protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
@@ -336,6 +511,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         SnapChildItemsViewport();
+        ReleaseFlyout();
         base.OnDetachedFromVisualTree(e);
         _isAttachedToVisualTree = false;
         UpdateCommandSubscription();
@@ -376,6 +552,39 @@ internal sealed class SideNavItem : HeaderedItemsControl
         else if (change.Property == ItemCountProperty)
         {
             HasChildren = ItemCount > 0;
+            if (!HasChildren)
+            {
+                ReleaseFlyout();
+            }
+
+            UpdateEffectiveCollapsedTooltip();
+        }
+        else if (change.Property == IsNavCollapsedProperty)
+        {
+            if (!change.GetNewValue<bool>())
+            {
+                ReleaseFlyout();
+            }
+
+            UpdateEffectiveIcon();
+            UpdateEffectiveCollapsedTooltip();
+            // The navigation applies a pin before its items follow IsCollapsed, so a rail item that turns collapsed
+            // takes it up here.
+            if (IsTopLevel && OwnerNav is { IsPopupPinnedOpen: true } ownerNav)
+            {
+                SideNavItemFlyout.ReconcilePinned(ownerNav);
+            }
+        }
+        else if (change.Property == IconProperty)
+        {
+            UpdateEffectiveIcon();
+        }
+        else if (change.Property == NodeHeaderProperty ||
+                 change.Property == TooltipProperty ||
+                 change.Property == IsTooltipEnabledProperty ||
+                 change.Property == IsCollapsedTooltipEnabledProperty)
+        {
+            UpdateEffectiveCollapsedTooltip();
         }
         else if (change.Property == IsMotionEnabledProperty && !change.GetNewValue<bool>())
         {
@@ -448,6 +657,29 @@ internal sealed class SideNavItem : HeaderedItemsControl
         {
             _commandCanExecute = canExecute;
             UpdateIsEffectivelyEnabled();
+        }
+    }
+
+    private void UpdateEffectiveIcon()
+    {
+        EffectiveIcon = IsNavCollapsed && !IsTopLevel ? null : Icon;
+    }
+
+    private void UpdateEffectiveCollapsedTooltip()
+    {
+        EffectiveCollapsedTooltip = IsNavCollapsed && IsTopLevel && !HasChildren && IsCollapsedTooltipEnabled &&
+                                    IsTooltipEnabled
+            ? Tooltip ?? NodeHeader
+            : null;
+    }
+
+    // FlyoutHost runs the hover trigger. Before the first opening it has no flyout and ignores the pointer, so the
+    // first hover supplies the flyout and asks the host to open it after its own enter delay.
+    private void HandleHeaderPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (_itemFlyout is null && EnsureFlyout() is not null)
+        {
+            _flyoutHost?.ShowFlyout(immediately: false);
         }
     }
 

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -11,7 +12,8 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// The header of a <see cref="SideNavItem" />: the icon, the title content and the arrow of an item that has child
 /// items, indented by the nesting depth of the item. The item template forwards the item state to it; the header
-/// only mirrors that state for its theme.
+/// only mirrors that state for its theme. While the navigation is collapsed it shows only the icon, or the first
+/// character of the title when there is no icon.
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Icon)]
 internal sealed class SideNavItemHeader : TemplatedControl
@@ -62,6 +64,9 @@ internal sealed class SideNavItemHeader : TemplatedControl
 
     public static readonly StyledProperty<bool> IsPointerHoldProperty =
         AvaloniaProperty.Register<SideNavItemHeader, bool>(nameof(IsPointerHold));
+
+    public static readonly StyledProperty<bool> IsNavCollapsedProperty =
+        SideNavItem.IsNavCollapsedProperty.AddOwner<SideNavItemHeader>();
 
     public static readonly DirectProperty<SideNavItemHeader, Thickness> ContentIndentProperty =
         AvaloniaProperty.RegisterDirect<SideNavItemHeader, Thickness>(nameof(ContentIndent), o => o.ContentIndent);
@@ -169,6 +174,12 @@ internal sealed class SideNavItemHeader : TemplatedControl
         set => SetValue(IsPointerHoldProperty, value);
     }
 
+    public bool IsNavCollapsed
+    {
+        get => GetValue(IsNavCollapsedProperty);
+        set => SetValue(IsNavCollapsedProperty, value);
+    }
+
     private Thickness _contentIndent;
 
     /// <summary>
@@ -181,6 +192,16 @@ internal sealed class SideNavItemHeader : TemplatedControl
     }
 
     #endregion
+
+    /// <summary>
+    /// Converts the header of an item, which is its node, to the first character of the node title. The collapsed
+    /// header shows it in place of a missing icon.
+    /// </summary>
+    public static readonly IValueConverter CollapsedTitleConverter = new FuncValueConverter<object?, string?>(value =>
+    {
+        var text = (value is INavNode node ? node.Header : value)?.ToString()?.Trim();
+        return string.IsNullOrEmpty(text) ? null : text[..1];
+    });
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

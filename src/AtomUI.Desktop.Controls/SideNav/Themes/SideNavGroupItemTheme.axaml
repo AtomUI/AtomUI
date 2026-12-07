@@ -38,5 +38,10 @@
         <Style Selector="^[IsDarkStyle=True] /template/ ContentPresenter#PART_HeaderPresenter">
             <Setter Property="TextElement.Foreground" Value="{atom:SideNavTokenResource DarkGroupTitleColor}" />
         </Style>
+
+        <!-- The rail shows the items of a top-level group without its title. -->
+        <Style Selector="^[IsNavCollapsed=True]:toplevel /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

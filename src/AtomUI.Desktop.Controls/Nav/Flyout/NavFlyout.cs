@@ -82,6 +82,12 @@ internal sealed class NavFlyout : MenuFlyout
     /// </remarks>
     public event EventHandler<NavFlyoutItemInvokedEventArgs>? ItemInvoked;
 
+    /// <summary>
+    /// The presenter of the current or last opening, or <see langword="null" /> before the first opening. The owner
+    /// reads it to move the keyboard focus into the menu.
+    /// </summary>
+    internal NavFlyoutPresenter? NavPresenter => _navPresenter;
+
     internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
         (NavFlyoutPresenterTokenKind.MenuPopupShadows, NavFlyoutPresenterTokenKind.MenuPopupShadows);
 

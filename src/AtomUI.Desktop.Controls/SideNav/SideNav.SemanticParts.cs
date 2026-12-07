@@ -138,6 +138,22 @@ namespace AtomUI.Desktop.Controls;
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
+// The frame of a popup of the collapsed navigation: the root box of the flyout that a top-level item opens, and the
+// frame of each cascading submenu popup inside it. The flyout is created in code on its first opening and lives in
+// the visual root of its popup, but its logical parent chain leads back through the FlyoutHost of the item, so the
+// owner-scoped >> route reaches it. The first level is an ArrowDecoratedBox and the submenus are Borders, so the
+// contract is Control. One per open popup, created at run time.
+// SideNavPopupRootStyle applies to every popup frame.
+[SemanticPart(
+    "popup.root",
+    SelectorClass = "semantic-popup-root",
+    SelectorRoute = ">> .semantic-popup-root",
+    ContractType = typeof(Control),
+    Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
+    CrossNestedOwners = true,
+    RuntimeCreated = true,
+    Since = "6.3.4")]
 public partial class SideNav
 {
 }

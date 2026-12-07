@@ -40,6 +40,14 @@
                                           IsHitTestVisible="False"
                                           Content="{TemplateBinding Header, Converter={StaticResource StringToTextBlockConverter}}"
                                           ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                        <ContentPresenter Name="CollapsedTitlePresenter"
+                                          Grid.Column="0"
+                                          Grid.ColumnSpan="3"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          IsHitTestVisible="False"
+                                          IsVisible="False"
+                                          Content="{TemplateBinding Header, Converter={x:Static atom:SideNavItemHeader.CollapsedTitleConverter}}" />
                         <Border Name="MenuIndicatorIconFrame"
                                 Grid.Column="2"
                                 RenderTransform="{TemplateBinding IndicatorRenderTransform}">
@@ -185,6 +193,31 @@
 
         <Style Selector="^:icon /template/ atom|IconPresenter#ItemIconPresenter">
             <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- The rail header shows only the icon, centered at the collapsed icon size, or the first character of the
+             title when the item has no icon. -->
+        <Style Selector="^[IsNavCollapsed=True]">
+            <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ Border#MenuIndicatorIconFrame">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+                <Setter Property="Grid.Column" Value="0" />
+                <Setter Property="Grid.ColumnSpan" Value="3" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="Width" Value="{atom:SideNavTokenResource CollapsedIconSize}" />
+                <Setter Property="Height" Value="{atom:SideNavTokenResource CollapsedIconSize}" />
+            </Style>
+            <Style Selector="^ /template/ ContentPresenter#CollapsedTitlePresenter">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:icon /template/ ContentPresenter#CollapsedTitlePresenter">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
         </Style>
 
         <Style Selector="^:disabled">

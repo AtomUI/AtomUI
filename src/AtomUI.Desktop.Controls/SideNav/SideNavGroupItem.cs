@@ -1,6 +1,7 @@
 using System.Reactive.Disposables;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
 
 namespace AtomUI.Desktop.Controls;
@@ -9,6 +10,7 @@ namespace AtomUI.Desktop.Controls;
 /// The container of a <see cref="NavGroup" /> of a <see cref="SideNav" />: the group title above the entries of the
 /// group. The entries keep the level of the group's owner.
 /// </summary>
+[PseudoClasses(SideNavPseudoClass.TopLevel)]
 internal sealed class SideNavGroupItem : ItemsControl
 {
     #region 内部属性定义
@@ -24,6 +26,9 @@ internal sealed class SideNavGroupItem : ItemsControl
 
     public static readonly StyledProperty<double> ItemSpacingProperty =
         SideNav.ItemSpacingProperty.AddOwner<SideNavGroupItem>();
+
+    public static readonly StyledProperty<bool> IsNavCollapsedProperty =
+        SideNavItem.IsNavCollapsedProperty.AddOwner<SideNavGroupItem>();
 
     public object? Header
     {
@@ -49,6 +54,16 @@ internal sealed class SideNavGroupItem : ItemsControl
         set => SetValue(ItemSpacingProperty, value);
     }
 
+    /// <summary>
+    /// Whether the owning <see cref="SideNav" /> shows its icon rail, where a top-level group hides its title. It is
+    /// relayed from <c>SideNav.IsCollapsed</c>.
+    /// </summary>
+    public bool IsNavCollapsed
+    {
+        get => GetValue(IsNavCollapsedProperty);
+        set => SetValue(IsNavCollapsedProperty, value);
+    }
+
     #endregion
 
     #region 内部协作 API
@@ -71,6 +86,7 @@ internal sealed class SideNavGroupItem : ItemsControl
         ParentItem = parentItem;
         Level      = level;
         IsTopLevel = isTopLevel;
+        PseudoClasses.Set(SideNavPseudoClass.TopLevel, isTopLevel);
     }
 
     internal void ClearEntryContext()
@@ -81,6 +97,7 @@ internal sealed class SideNavGroupItem : ItemsControl
         ClearValue(HeaderProperty);
         ClearValue(HeaderTemplateProperty);
         ClearValue(IsDarkStyleProperty);
+        ClearValue(IsNavCollapsedProperty);
         ClearValue(ItemTemplateProperty);
         ClearValue(ItemsSourceProperty);
     }

@@ -17,6 +17,12 @@ public static class SideNavPseudoClass
     public const string LightStyle = ":light";
 
     /// <summary>
+    /// Set on the <see cref="SideNav" /> while <c>IsCollapsed</c> is <see langword="true" /> and the navigation shows
+    /// its icon rail.
+    /// </summary>
+    public const string Collapsed = ":collapsed";
+
+    /// <summary>
     /// Set on an item container while its node is expanded and its child items are shown below its header.
     /// </summary>
     public const string Expanded = ":expanded";

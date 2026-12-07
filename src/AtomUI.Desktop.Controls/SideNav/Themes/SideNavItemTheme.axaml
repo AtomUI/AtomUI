@@ -4,6 +4,7 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:SideNavItem}" TargetType="atom:SideNavItem">
+        <!-- An item below the top level. -->
         <Setter Property="Template">
             <ControlTemplate>
                 <!-- Group the collapsing viewport before its opacity is applied. -->
@@ -11,7 +12,7 @@
                             RenderOptions.RequiresFullOpacityHandling="True">
                     <atom:SideNavItemHeader Name="PART_Header"
                                             Classes.semantic-scope-header="True"
-                                            Icon="{TemplateBinding Icon}"
+                                            Icon="{TemplateBinding EffectiveIcon}"
                                             Header="{TemplateBinding Header}"
                                             HeaderTemplate="{TemplateBinding HeaderTemplate}"
                                             Level="{TemplateBinding Level}"
@@ -46,6 +47,80 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+
+        <!-- A top-level item is also an item of the collapsed rail: its header is the anchor of a FlyoutHost, which
+             opens the flyout of the child entries while the navigation is collapsed. The flyout is supplied on the
+             first opening; until then the host has none. Items below the top level have no host. -->
+        <Style Selector="^:toplevel">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <!-- Group the collapsing viewport before its opacity is applied. -->
+                    <StackPanel Orientation="Vertical"
+                                RenderOptions.RequiresFullOpacityHandling="True">
+                        <atom:FlyoutHost Name="PART_FlyoutHost"
+                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}">
+                            <atom:SideNavItemHeader Name="PART_Header"
+                                                    Classes.semantic-scope-header="True"
+                                                    Icon="{TemplateBinding EffectiveIcon}"
+                                                    Header="{TemplateBinding Header}"
+                                                    HeaderTemplate="{TemplateBinding HeaderTemplate}"
+                                                    Level="{TemplateBinding Level}"
+                                                    HasChildren="{TemplateBinding HasChildren}"
+                                                    IsExpanded="{TemplateBinding IsExpanded}"
+                                                    IsDanger="{TemplateBinding IsDanger}"
+                                                    IsDarkStyle="{TemplateBinding IsDarkStyle}"
+                                                    IsSelected="{TemplateBinding IsSelected}"
+                                                    IsInSelectedPath="{TemplateBinding IsInSelectedPath}"
+                                                    IsPointerHold="{TemplateBinding IsPointerHold}"
+                                                    IsKeyboardActive="{TemplateBinding IsKeyboardActive}"
+                                                    IsNavCollapsed="{TemplateBinding IsNavCollapsed}"
+                                                    IsEnabled="{TemplateBinding IsEnabled}"
+                                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                    Focusable="{TemplateBinding Focusable}"
+                                                    atom:ToolTip.Tip="{TemplateBinding EffectiveCollapsedTooltip}"
+                                                    atom:ToolTip.Placement="Right"
+                                                    atom:ToolTip.ShowDelay="400"
+                                                    atom:ToolTip.BetweenShowDelay="100" />
+                        </atom:FlyoutHost>
+
+                        <atom:ContentViewport Name="PART_ChildItemsViewport"
+                                              atom:Motion.IsVisible="{TemplateBinding IsExpanded}"
+                                              atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
+                                              atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration}">
+                            <atom:Motion.Enter>
+                                <atom:ExpandMotion />
+                            </atom:Motion.Enter>
+                            <atom:Motion.Leave>
+                                <atom:CollapseMotion />
+                            </atom:Motion.Leave>
+                            <Border Name="PART_ChildItemsFrame">
+                                <ItemsPresenter Name="ChildItemsPresenter"
+                                                Focusable="False"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </Border>
+                        </atom:ContentViewport>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+
+            <!-- The flyout opens on hover to the right of the header, like the submenu popups of the collapsed
+                 navigation menu it replaces. -->
+            <Style Selector="^ /template/ atom|FlyoutHost#PART_FlyoutHost">
+                <Setter Property="Trigger" Value="Hover" />
+                <Setter Property="Placement" Value="RightEdgeAlignedTop" />
+                <Setter Property="MarginToAnchor" Value="{atom:SideNavTokenResource SpacingXS}" />
+                <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />
+                <Setter Property="CloseMotion" Value="{atom:MotionResource NavigationMenuClose}" />
+                <Setter Property="PopupRootShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+                <Setter Property="OverlayHostShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
+            </Style>
+
+            <!-- The rail shows no child items. The viewport keeps its state, so expanding the navigation shows the
+                 expanded nodes again. -->
+            <Style Selector="^[IsNavCollapsed=True] /template/ Border#PART_ChildItemsFrame">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </Style>
 
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>

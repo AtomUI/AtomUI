@@ -121,6 +121,14 @@ internal static class SideNavEntryContainers
             BindValue(scope, nameof(INavNode.Command), n => n.Command, SideNavItem.CommandProperty);
             BindValue(scope, nameof(INavNode.CommandParameter), n => n.CommandParameter,
                 SideNavItem.CommandParameterProperty);
+            // Only a top-level item shows the collapsed tooltip.
+            if (navItem.IsTopLevel)
+            {
+                BindValue(scope, nameof(INavNode.Header), n => n.Header, SideNavItem.NodeHeaderProperty);
+                BindValue(scope, nameof(INavNode.Tooltip), n => n.Tooltip, SideNavItem.TooltipProperty);
+                BindValue(scope, nameof(INavNode.IsTooltipEnabled), n => n.IsTooltipEnabled,
+                    SideNavItem.IsTooltipEnabledProperty);
+            }
         }, bindings);
         if (bindings.IsDisposed)
         {
@@ -137,6 +145,13 @@ internal static class SideNavEntryContainers
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsItemBackgroundEnabledProperty, navItem,
                 SideNavItem.IsItemBackgroundEnabledProperty));
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsMotionEnabledProperty, navItem, SideNavItem.IsMotionEnabledProperty));
+            bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedProperty, navItem, SideNavItem.IsNavCollapsedProperty));
+            if (navItem.IsTopLevel)
+            {
+                bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedTooltipEnabledProperty, navItem,
+                    SideNavItem.IsCollapsedTooltipEnabledProperty));
+            }
+
             navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
             ownerNav.ApplySelectionMarks(navItem, node);
             ownerNav.KeyboardNavigator.ApplyActiveMark(navItem, node);
@@ -181,6 +196,8 @@ internal static class SideNavEntryContainers
         if (ownerNav is not null)
         {
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsDarkStyleProperty, groupItem, SideNavGroupItem.IsDarkStyleProperty));
+            bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedProperty, groupItem,
+                SideNavGroupItem.IsNavCollapsedProperty));
         }
     }
 

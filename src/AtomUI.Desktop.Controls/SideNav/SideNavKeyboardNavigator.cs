@@ -21,6 +21,11 @@ namespace AtomUI.Desktop.Controls;
 /// is visible a focus outline is drawn on the header of the active item, or on the navigation itself while it owns
 /// focus and no node is active.
 /// </para>
+/// <para>
+/// While the navigation is collapsed only the nodes of the rail are visible: the top-level nodes, also those inside
+/// top-level groups. A node with entries then opens its flyout instead of expanding, and the keys inside the flyout
+/// belong to the menu.
+/// </para>
 /// </remarks>
 internal sealed class SideNavKeyboardNavigator
 {
@@ -49,7 +54,9 @@ internal sealed class SideNavKeyboardNavigator
     /// over the visible enabled nodes and wrap around; Home and End go to the first and the last of them. Right
     /// expands the active node; Left collapses the active node when it is expanded and otherwise moves to its parent.
     /// Enter and Space activate the active node through <see cref="SideNavActivation.Commit" />. Left and Right are
-    /// swapped in a right-to-left layout. Other keys, Escape included, are not used.
+    /// swapped in a right-to-left layout. While the navigation is collapsed, Right, Enter and Space open the flyout of
+    /// an active node with entries and move the focus into it, Enter and Space activate an active leaf, Left is used
+    /// without effect, and Escape closes an open flyout. Other keys, and Escape while no flyout is open, are not used.
     /// </summary>
     public bool HandleKey(Key key)
     {
@@ -61,6 +68,16 @@ internal sealed class SideNavKeyboardNavigator
                 Key.Right => Key.Left,
                 _ => key
             };
+        }
+
+        if (_nav.IsCollapsed && HandleCollapsedKey(key) is { } handled)
+        {
+            if (handled)
+            {
+                SetFocusVisible(true);
+            }
+
+            return handled;
         }
 
         switch (key)
@@ -93,6 +110,17 @@ internal sealed class SideNavKeyboardNavigator
 
         SetFocusVisible(true);
         return true;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="node" /> the active node and gives the keyboard focus back to the navigation, with the
+    /// focus visible. A flyout that the keyboard opened calls it after it closes.
+    /// </summary>
+    public void ReturnFocus(INavNode node)
+    {
+        SetActiveNode(IsNavigable(node) ? node : null);
+        _nav.Focus(NavigationMethod.Directional);
+        SetFocusVisible(true);
     }
 
     /// <summary>
@@ -200,6 +228,36 @@ internal sealed class SideNavKeyboardNavigator
         SetActiveNode(index < 0 ? nodes[0] : nodes[(index + delta + nodes.Count) % nodes.Count]);
     }
 
+    // The keys whose meaning changes on the rail, or null for the keys that keep the expanded meaning.
+    private bool? HandleCollapsedKey(Key key)
+    {
+        switch (key)
+        {
+            case Key.Right:
+            case Key.Enter:
+            case Key.Space:
+                if (GetValidActiveNode() is { } node && node.Entries.Any())
+                {
+                    _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: true);
+                    return true;
+                }
+
+                return key == Key.Right ? true : null;
+            case Key.Left:
+                return true;
+            case Key.Escape:
+                if (SideNavItemFlyout.CloseOpen(_nav) is { Node: { } openNode })
+                {
+                    SetActiveNode(IsNavigable(openNode) ? openNode : null);
+                    return true;
+                }
+
+                return false;
+            default:
+                return null;
+        }
+    }
+
     private void ExpandActiveNode()
     {
         if (GetValidActiveNode() is { } node && node.Entries.Any() && !_nav.IsNodeExpanded(node))
@@ -261,12 +319,18 @@ internal sealed class SideNavKeyboardNavigator
         UpdateFocusOutline();
     }
 
-    // A node is reachable while it is in the navigation, every ancestor is expanded and it can be activated.
+    // A node is reachable while it is in the navigation, every ancestor is expanded and it can be activated. On the
+    // rail of a collapsed navigation only top-level nodes are reachable.
     private bool IsNavigable(INavNode node)
     {
         if (!_nav.ContainsNode(node) || !SideNavActivation.IsEffectivelyEnabled(node))
         {
             return false;
+        }
+
+        if (_nav.IsCollapsed)
+        {
+            return node.ParentNode is null;
         }
 
         for (var parent = node.ParentNode as INavNode; parent is not null; parent = parent.ParentNode as INavNode)
@@ -280,7 +344,8 @@ internal sealed class SideNavKeyboardNavigator
         return true;
     }
 
-    // The visible nodes in display order: entries of groups in place, entries of expanded nodes below their node.
+    // The visible nodes in display order: entries of groups in place, entries of expanded nodes below their node
+    // unless the navigation is collapsed.
     private IEnumerable<INavNode> EnumerateNavigableNodes()
     {
         return EnumerateVisibleNodes(_nav.Items).Where(SideNavActivation.IsEffectivelyEnabled);
@@ -294,7 +359,7 @@ internal sealed class SideNavKeyboardNavigator
             {
                 case INavNode node:
                     yield return node;
-                    if (_nav.IsNodeExpanded(node))
+                    if (!_nav.IsCollapsed && _nav.IsNodeExpanded(node))
                     {
                         foreach (var child in EnumerateVisibleNodes(node.Entries))
                         {

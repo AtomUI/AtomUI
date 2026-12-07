@@ -67,5 +67,14 @@
         <Style Selector="^[IsDarkStyle=True]">
             <Setter Property="Background" Value="{atom:SideNavTokenResource DarkMenuBg}" />
         </Style>
+
+        <!-- The rail fills the width that its host gives it, so the icons are centered in it; the footer is hidden
+             as in the collapsed navigation menu it replaces. No width is set. -->
+        <Style Selector="^:collapsed">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Style Selector="^ /template/ ContentPresenter#PART_FooterPresenter">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

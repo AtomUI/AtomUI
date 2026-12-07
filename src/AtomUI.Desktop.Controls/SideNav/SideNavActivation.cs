@@ -9,7 +9,8 @@ namespace AtomUI.Desktop.Controls;
 /// The item activation transaction of a <see cref="SideNav" />. A primary-button press on an item header only
 /// prepares the activation: it records the pending item, shows the pointer-hold background and captures the pointer
 /// on the header. A release of the same pointer over that header commits through <see cref="Commit" />; every other
-/// end of the press cancels without changing the selection, running a command or raising an event.
+/// end of the press cancels without changing the selection, running a command or raising an event. On the rail of a
+/// collapsed navigation, the release over a top-level item with child items opens its flyout instead.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -176,7 +177,12 @@ internal sealed class SideNavActivation
         e.Handled = true;
         try
         {
-            Commit(node);
+            // On the rail of a collapsed navigation a node with entries opens its flyout; its hidden expansion is
+            // left as it is.
+            if (!item.OpenFlyout(focusMenu: false))
+            {
+                Commit(node);
+            }
         }
         finally
         {

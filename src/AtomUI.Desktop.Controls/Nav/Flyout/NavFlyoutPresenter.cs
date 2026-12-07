@@ -45,7 +45,7 @@ public class NavFlyoutPresenter : MenuFlyoutPresenter
 
     /// <summary>
     /// Creates the container of an entry: a navigation menu item for a node, a menu item group for a group and a
-    /// <see cref="MenuSeparator" /> for a divider.
+    /// <see cref="MenuSeparator" /> with the navigation divider look for a divider.
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {

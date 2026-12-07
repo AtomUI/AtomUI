@@ -3,8 +3,6 @@ using AtomUI.Data;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
-using Avalonia.Controls.Primitives;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 
@@ -13,15 +11,14 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// The menu item that a <see cref="NavFlyout" /> shows for an <see cref="INavNode" />. Its <c>DataContext</c> is the
 /// node; header, header template, icon, enabled state and danger flag are read from the node while the item is in
-/// a visual tree, and the child entries of the node become its submenu. <c>:selected</c> marks the selected node and
-/// <c>:selected-path</c> its ancestors, both read from the selection state of the owning navigation control.
-/// Avalonia also writes <c>:selected</c> for its menu highlight (<c>IsSelected</c>); the item restores the navigation
-/// value after it.
+/// a visual tree, and the child entries of the node become its submenu. <c>:nav-selected</c> marks the selected
+/// node and <c>:selected-path</c> its ancestors, both read from the selection state of the owning navigation control.
+/// <c>:selected</c> keeps the meaning Avalonia gives it: the item highlighted by the pointer or the keyboard.
 /// </summary>
-[PseudoClasses(SelectedPseudoClass, SelectedPathPseudoClass)]
+[PseudoClasses(NavSelectedPseudoClass, SelectedPathPseudoClass)]
 internal sealed class NavFlyoutItem : MenuItem
 {
-    internal const string SelectedPseudoClass = ":selected";
+    internal const string NavSelectedPseudoClass = ":nav-selected";
     internal const string SelectedPathPseudoClass = ":selected-path";
 
     internal static readonly StyledProperty<bool> IsDarkStyleProperty =
@@ -32,14 +29,6 @@ internal sealed class NavFlyoutItem : MenuItem
     private static readonly object DividerRecycleKey = new();
 
     private CompositeDisposable? _nodeBindings;
-
-    static NavFlyoutItem()
-    {
-        // Avalonia's SelectableMixin writes ":selected" from IsSelected (the menu highlight) and then raises
-        // IsSelectedChanged; the item takes the class back for the navigation selection right after.
-        SelectingItemsControl.IsSelectedChangedEvent.AddClassHandler<NavFlyoutItem>(
-            (item, e) => item.HandleIsSelectedChanged(e));
-    }
 
     internal bool IsDarkStyle
     {
@@ -126,12 +115,16 @@ internal sealed class NavFlyoutItem : MenuItem
         _nodeBindings = new CompositeDisposable(5)
         {
             BindUtils.RelayBind(node, nameof(INavNode.Header), n => n.Header, this, HeaderProperty),
-            BindUtils.RelayBind(node, nameof(INavNode.HeaderTemplate), n => n.HeaderTemplate, this,
-                HeaderTemplateProperty),
             BindUtils.RelayBind(node, nameof(INavNode.Icon), n => n.Icon, this, IconProperty),
             BindUtils.RelayBind(node, nameof(INavNode.IsEnabled), n => n.IsEnabled, this, IsEnabledProperty),
             BindUtils.RelayBind(node, nameof(INavNode.IsDanger), n => n.IsDanger, this, IsDangerProperty)
         };
+        // A node without a template keeps the item template that the owner of the container relays.
+        if (node.HeaderTemplate is not null)
+        {
+            _nodeBindings.Add(BindUtils.RelayBind(node, nameof(INavNode.HeaderTemplate), n => n.HeaderTemplate, this,
+                HeaderTemplateProperty));
+        }
     }
 
     private void ReleaseNodeBindings()
@@ -143,16 +136,8 @@ internal sealed class NavFlyoutItem : MenuItem
     private void ApplySelectionMarks()
     {
         var node = Node;
-        PseudoClasses.Set(SelectedPseudoClass, node is not null && NavSelection?.IsSelected(node) == true);
+        PseudoClasses.Set(NavSelectedPseudoClass, node is not null && NavSelection?.IsSelected(node) == true);
         PseudoClasses.Set(SelectedPathPseudoClass, node is not null && NavSelection?.IsInSelectedPath(node) == true);
-    }
-
-    private void HandleIsSelectedChanged(RoutedEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, this))
-        {
-            ApplySelectionMarks();
-        }
     }
 
     internal static bool NeedsEntryContainer(object? item, out object? recycleKey)
@@ -174,7 +159,7 @@ internal sealed class NavFlyoutItem : MenuItem
         {
             INavNode => new NavFlyoutItem(),
             NavGroup => new NavFlyoutItemGroup(),
-            NavDivider => new MenuSeparator(),
+            NavDivider => new NavFlyoutSeparator(),
             _ => throw new InvalidOperationException(
                 $"Unsupported navigation flyout entry type {item?.GetType().Name ?? "<null>"}.")
         };

@@ -100,39 +100,40 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
-        <!-- Light style. :selected is the navigation selection; keyboard navigation in the menu shows as :focus-visible. -->
-        <Style Selector="^:not(:selected):not(:selected-path):pointerover">
+        <!-- Light style. :nav-selected is the navigation selection; :selected is the menu highlight of the pointer or the
+             keyboard, shown with the keyboard-active fill and overridden by the hover fill under the pointer. -->
+        <Style Selector="^:not(:nav-selected):not(:selected-path):pointerover">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverColor}" />
         </Style>
-        <Style Selector="^:selected">
+        <Style Selector="^:nav-selected">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedColor}" />
         </Style>
         <Style Selector="^:selected-path">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedPathColor}" />
         </Style>
-        <Style Selector="^:focus-visible">
+        <Style Selector="^:selected:not(:nav-selected)">
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemActiveBg}" />
         </Style>
         <Style Selector="^:pointerover">
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemHoverBg}" />
         </Style>
-        <Style Selector="^:selected">
+        <Style Selector="^:nav-selected">
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemSelectedBg}" />
         </Style>
-        <Style Selector="^:pressed:not(:selected)">
+        <Style Selector="^:pressed:not(:nav-selected)">
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource ItemPressedBg}" />
         </Style>
 
         <!-- Danger items (antd menu item-danger): text, hover text, pressed and selected backgrounds. -->
         <Style Selector="^[IsDanger=True]">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemColor}" />
-            <Style Selector="^:pointerover:not(:selected)">
+            <Style Selector="^:pointerover:not(:nav-selected)">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemHoverColor}" />
             </Style>
-            <Style Selector="^:pressed:not(:selected)">
+            <Style Selector="^:pressed:not(:nav-selected)">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DangerItemActiveBg}" />
             </Style>
-            <Style Selector="^:selected">
+            <Style Selector="^:nav-selected">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DangerItemSelectedColor}" />
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DangerItemSelectedBg}" />
             </Style>
@@ -142,36 +143,36 @@
         <Style Selector="^[IsDarkStyle=True]">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemColor}" />
             <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemBg}" />
-            <Style Selector="^:not(:selected):not(:selected-path):pointerover">
+            <Style Selector="^:not(:nav-selected):not(:selected-path):pointerover">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverColor}" />
             </Style>
-            <Style Selector="^:selected">
+            <Style Selector="^:nav-selected">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedColor}" />
             </Style>
             <Style Selector="^:selected-path">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedPathColor}" />
             </Style>
-            <Style Selector="^:focus-visible">
+            <Style Selector="^:selected:not(:nav-selected)">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />
             </Style>
             <Style Selector="^:pointerover">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemHoverBg}" />
             </Style>
-            <Style Selector="^:selected">
+            <Style Selector="^:nav-selected">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemSelectedBg}" />
             </Style>
-            <Style Selector="^:pressed:not(:selected)">
+            <Style Selector="^:pressed:not(:nav-selected)">
                 <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkItemPressedBg}" />
             </Style>
             <Style Selector="^[IsDanger=True]">
                 <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemColor}" />
-                <Style Selector="^:pointerover:not(:selected)">
+                <Style Selector="^:pointerover:not(:nav-selected)">
                     <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemHoverColor}" />
                 </Style>
-                <Style Selector="^:pressed:not(:selected)">
+                <Style Selector="^:pressed:not(:nav-selected)">
                     <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemActiveBg}" />
                 </Style>
-                <Style Selector="^:selected">
+                <Style Selector="^:nav-selected">
                     <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemSelectedColor}" />
                     <Setter Property="Background" Value="{atom:NavFlyoutPresenterTokenResource DarkDangerItemSelectedBg}" />
                 </Style>
@@ -245,5 +246,12 @@
         <Style Selector="^[IsDarkStyle=True] /template/ ContentPresenter#GroupTitlePresenter">
             <Setter Property="Foreground" Value="{atom:NavFlyoutPresenterTokenResource DarkGroupTitleColor}" />
         </Style>
+    </ControlTheme>
+
+    <!-- The navigation divider: one line high in the split color, as the legacy NavMenu divider. -->
+    <ControlTheme x:Key="{x:Type atom:NavFlyoutSeparator}" TargetType="atom:NavFlyoutSeparator">
+        <Setter Property="MinHeight" Value="{atom:NavFlyoutPresenterTokenResource LineWidth}" />
+        <Setter Property="LineWidth" Value="{atom:NavFlyoutPresenterTokenResource LineWidth}" />
+        <Setter Property="BorderBrush" Value="{atom:NavFlyoutPresenterTokenResource ColorSplit}" />
     </ControlTheme>
 </ResourceDictionary>

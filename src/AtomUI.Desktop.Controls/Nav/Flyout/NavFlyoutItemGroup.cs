@@ -57,7 +57,17 @@ internal sealed class NavFlyoutItemGroup : MenuItemGroup
 
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
-        base.PrepareContainerForItemOverride(container, item, index);
+        if (container is MenuItemGroup nestedGroup)
+        {
+            // MenuItemGroup rejects a group container, but a group inside a group is valid navigation data: the
+            // nested group takes the semantic level of this group, which is all the base would give it.
+            nestedGroup.SemanticLevel = SemanticLevel;
+        }
+        else
+        {
+            base.PrepareContainerForItemOverride(container, item, index);
+        }
+
         NavFlyoutItem.PrepareEntryContainer(container, item, _selection);
     }
 

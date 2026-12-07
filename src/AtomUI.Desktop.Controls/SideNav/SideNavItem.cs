@@ -4,6 +4,7 @@ using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
@@ -17,7 +18,7 @@ namespace AtomUI.Desktop.Controls;
 /// entries of the node in a viewport that expands in place. Its <c>DataContext</c> is the node.
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
-    SideNavPseudoClass.SelectedPath)]
+    SideNavPseudoClass.SelectedPath, SideNavPseudoClass.KeyboardActive)]
 internal sealed class SideNavItem : HeaderedItemsControl
 {
     #region 内部属性定义
@@ -60,6 +61,9 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     public static readonly StyledProperty<bool> IsPointerHoldProperty =
         AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsPointerHold));
+
+    public static readonly StyledProperty<bool> IsKeyboardActiveProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsKeyboardActive));
 
     public static readonly StyledProperty<ICommand?> CommandProperty =
         AvaloniaProperty.Register<SideNavItem, ICommand?>(nameof(Command));
@@ -169,6 +173,16 @@ internal sealed class SideNavItem : HeaderedItemsControl
     }
 
     /// <summary>
+    /// Whether the item is the keyboard active item of the owning <see cref="SideNav" /> while the keyboard focus is
+    /// visible. The keyboard navigation of the owner sets it.
+    /// </summary>
+    public bool IsKeyboardActive
+    {
+        get => GetValue(IsKeyboardActiveProperty);
+        set => SetValue(IsKeyboardActiveProperty, value);
+    }
+
+    /// <summary>
     /// The command of the node. While it cannot execute with <see cref="CommandParameter" />, the item is disabled.
     /// The item does not run it; activation runs the command of the node.
     /// </summary>
@@ -225,6 +239,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
         ClearValue(IsSelectedProperty);
         ClearValue(IsInSelectedPathProperty);
         ClearValue(IsPointerHoldProperty);
+        ClearValue(IsKeyboardActiveProperty);
         ClearValue(CommandProperty);
         ClearValue(CommandParameterProperty);
         ClearValue(IconProperty);
@@ -308,6 +323,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new SideNavItemAutomationPeer(this);
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -343,6 +360,10 @@ internal sealed class SideNavItem : HeaderedItemsControl
         else if (change.Property == IsInSelectedPathProperty)
         {
             PseudoClasses.Set(SideNavPseudoClass.SelectedPath, change.GetNewValue<bool>());
+        }
+        else if (change.Property == IsKeyboardActiveProperty)
+        {
+            PseudoClasses.Set(SideNavPseudoClass.KeyboardActive, change.GetNewValue<bool>());
         }
         else if (change.Property == CommandProperty)
         {

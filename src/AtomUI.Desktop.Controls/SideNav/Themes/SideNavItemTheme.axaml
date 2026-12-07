@@ -10,6 +10,7 @@
                 <StackPanel Orientation="Vertical"
                             RenderOptions.RequiresFullOpacityHandling="True">
                     <atom:SideNavItemHeader Name="PART_Header"
+                                            Classes.semantic-scope-header="True"
                                             Icon="{TemplateBinding Icon}"
                                             Header="{TemplateBinding Header}"
                                             HeaderTemplate="{TemplateBinding HeaderTemplate}"
@@ -21,6 +22,7 @@
                                             IsSelected="{TemplateBinding IsSelected}"
                                             IsInSelectedPath="{TemplateBinding IsInSelectedPath}"
                                             IsPointerHold="{TemplateBinding IsPointerHold}"
+                                            IsKeyboardActive="{TemplateBinding IsKeyboardActive}"
                                             IsEnabled="{TemplateBinding IsEnabled}"
                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                             Focusable="{TemplateBinding Focusable}" />

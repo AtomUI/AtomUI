@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using AtomUI.Data;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -20,6 +21,12 @@ internal static class SideNavEntryContainers
     private static readonly object NodeRecycleKey = new();
     private static readonly object GroupRecycleKey = new();
     private static readonly object DividerRecycleKey = new();
+
+    // Marker classes that give a group container its semantic level for route hops. A top-level group and a group
+    // inside a node never carry the same marker, so the routes of itemTitle/list and subMenu.itemTitle/subMenu.list
+    // tell the two levels apart. Groups are not public owners, so no part constants are generated for them.
+    private const string TopLevelGroupSemanticClass = "semantic-scope-group";
+    private const string SubMenuGroupSemanticClass = "semantic-sub-menu-group";
 
     internal static bool NeedsEntryContainer(ItemsControl owner, object? item, int index, out object? recycleKey)
     {
@@ -60,11 +67,15 @@ internal static class SideNavEntryContainers
         {
             case (SideNavItem navItem, INavNode node):
                 navItem.UpdateEntryContext(context.OwnerNav, context.ParentItem, context.Level, context.IsTopLevel);
+                ApplySemanticLevelClass(navItem, SideNavSemanticParts.ItemClass, SideNavSemanticParts.SubMenuItemClass,
+                    context.IsTopLevel);
                 PrepareNodeContainer(owner, context.OwnerNav, navItem, node);
                 break;
 
             case (SideNavGroupItem groupItem, NavGroup group):
                 groupItem.UpdateEntryContext(context.OwnerNav, context.ParentItem, context.Level, context.IsTopLevel);
+                ApplySemanticLevelClass(groupItem, TopLevelGroupSemanticClass, SubMenuGroupSemanticClass,
+                    context.IsTopLevel);
                 PrepareGroupContainer(owner, context.OwnerNav, groupItem, group);
                 break;
 
@@ -128,6 +139,7 @@ internal static class SideNavEntryContainers
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsMotionEnabledProperty, navItem, SideNavItem.IsMotionEnabledProperty));
             navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
             ownerNav.ApplySelectionMarks(navItem, node);
+            ownerNav.KeyboardNavigator.ApplyActiveMark(navItem, node);
         }
 
         void BindValue<T>(CompositeDisposable scope, string propertyName, Func<INavNode, T> getter,
@@ -169,6 +181,19 @@ internal static class SideNavEntryContainers
         if (ownerNav is not null)
         {
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsDarkStyleProperty, groupItem, SideNavGroupItem.IsDarkStyleProperty));
+        }
+    }
+
+    // A container keeps exactly one of the two level markers. A recycled container is prepared again by the same
+    // owner, but the marker is still recomputed so that it always matches the level of the current entry.
+    private static void ApplySemanticLevelClass(Control container, string topLevelClass, string subMenuClass,
+                                                bool isTopLevel)
+    {
+        container.Classes.Remove(isTopLevel ? subMenuClass : topLevelClass);
+        var keep = isTopLevel ? topLevelClass : subMenuClass;
+        if (!container.Classes.Contains(keep))
+        {
+            container.Classes.Add(keep);
         }
     }
 

@@ -39,7 +39,10 @@ public static class SideNavPseudoClass
     public const string SelectedPath = ":selected-path";
 
     /// <summary>
-    /// Set on an item header while its <c>Icon</c> is set.
+    /// Set on an item container while it is the keyboard active item and the keyboard focus is visible.
     /// </summary>
-    public const string Icon = ":icon";
+    public const string KeyboardActive = ":keyboard-active";
+
+    // Set on an item header while its Icon is set. The header is internal, so the name is not public.
+    internal const string Icon = ":icon";
 }

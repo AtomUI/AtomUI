@@ -2,10 +2,13 @@ using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
@@ -20,9 +23,14 @@ namespace AtomUI.Desktop.Controls;
 /// The control never sets or coerces its own <c>Width</c> or <c>MinWidth</c>; it is laid out by its content and its
 /// parent.
 /// </para>
+/// <para>
+/// The control is a single Tab stop and keeps the keyboard focus itself. The arrow keys move a keyboard active item
+/// over the visible enabled items, Right and Left expand and collapse, and Enter and Space activate the active item
+/// like a pointer release. Automation sees the control as a list.
+/// </para>
 /// </remarks>
 [PseudoClasses(SideNavPseudoClass.DarkStyle, SideNavPseudoClass.LightStyle)]
-public class SideNav : ItemsControl, IMotionAwareControl
+public partial class SideNav : ItemsControl, IMotionAwareControl
 {
     #region 公共属性定义
 
@@ -305,12 +313,17 @@ public class SideNav : ItemsControl, IMotionAwareControl
     private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
     private readonly NavEntryTreeObserver _entryTreeObserver;
     private readonly SideNavActivation _activation;
+    private readonly SideNavKeyboardNavigator _keyboardNavigator;
     private bool _defaultExpandedPathsApplied;
     private bool _isApplyingDefaultExpandedPaths;
 
     static SideNav()
     {
         ItemsPanelProperty.OverrideDefaultValue<SideNav>(DefaultPanel);
+        KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<SideNav>(KeyboardNavigationMode.Once);
+        FocusableProperty.OverrideDefaultValue<SideNav>(true);
+        AutomationProperties.AccessibilityViewProperty.OverrideDefaultValue<SideNav>(AccessibilityView.Control);
+        AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<SideNav>(AutomationControlType.List);
     }
 
     /// <summary>
@@ -322,6 +335,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
         _entryOwnershipCoordinator = new NavEntryOwnershipCoordinator(this, () => Items);
         _entryTreeObserver         = new NavEntryTreeObserver(HandleEntryTreeChanged);
         _activation                = new SideNavActivation(this);
+        _keyboardNavigator         = new SideNavKeyboardNavigator(this);
         Items.CollectionChanged += HandleItemsCollectionChanged;
         UpdatePseudoClasses();
     }
@@ -355,6 +369,10 @@ public class SideNav : ItemsControl, IMotionAwareControl
         }
 
         FindRealizedItem(node)?.ApplyExpanded(isExpanded, !_isApplyingDefaultExpandedPaths);
+        if (!isExpanded)
+        {
+            _keyboardNavigator.Revalidate();
+        }
     }
 
     /// <summary>
@@ -385,6 +403,69 @@ public class SideNav : ItemsControl, IMotionAwareControl
         base.OnLoaded(e);
         ApplyDefaultExpandedPaths();
         ApplyDefaultSelectedPath();
+    }
+
+    /// <summary>
+    /// Lets the keyboard navigation handle a key without modifiers that is pressed while the control itself has
+    /// focus, then calls the base method. Keys of a focused element inside the control, such as one in
+    /// <see cref="Header" />, are left to that element. A derived override must call this method.
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!e.Handled &&
+            ReferenceEquals(e.Source, this) &&
+            e.KeyModifiers == KeyModifiers.None &&
+            _keyboardNavigator.HandleKey(e.Key))
+        {
+            e.Handled = true;
+        }
+
+        base.OnKeyDown(e);
+    }
+
+    /// <summary>
+    /// Calls the base method, then makes the keyboard focus visible when the control itself received focus by Tab or
+    /// directional navigation, and hides it when an element inside the control received focus. A derived override
+    /// must call this method.
+    /// </summary>
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (!ReferenceEquals(e.Source, this))
+        {
+            _keyboardNavigator.SetFocusVisible(false);
+        }
+        else if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional)
+        {
+            _keyboardNavigator.SetFocusVisible(true);
+        }
+
+        _keyboardNavigator.UpdateFocusOutline();
+    }
+
+    /// <summary>
+    /// Calls the base method, then hides the keyboard focus indication when the control itself lost focus. A derived
+    /// override must call this method.
+    /// </summary>
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        if (ReferenceEquals(e.Source, this))
+        {
+            _keyboardNavigator.SetFocusVisible(false);
+        }
+
+        _keyboardNavigator.UpdateFocusOutline();
+    }
+
+    /// <summary>
+    /// Calls the base method, then forgets the keyboard active item and removes the keyboard focus outline. A derived
+    /// override must call this method.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _keyboardNavigator.Reset();
     }
 
     private void ApplyDefaultSelectedPath()
@@ -485,6 +566,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
         }
 
         _expansionState.Prune(IsNodeInTree);
+        _keyboardNavigator.Revalidate();
         if (SelectedItem is { } selected && !IsNodeInTree(selected))
         {
             SetCurrentValue(SelectedItemProperty, null);
@@ -557,6 +639,8 @@ public class SideNav : ItemsControl, IMotionAwareControl
 
     internal SideNavActivation Activation => _activation;
 
+    internal SideNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
+
     internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
 
     /// <summary>
@@ -607,6 +691,7 @@ public class SideNav : ItemsControl, IMotionAwareControl
     {
         _selectionMarkedItems.Remove(item);
         _activation.Forget(item);
+        _keyboardNavigator.Forget(item);
     }
 
     #endregion
@@ -642,7 +727,11 @@ public class SideNav : ItemsControl, IMotionAwareControl
         return nodes;
     }
 
-    private SideNavItem? FindRealizedItem(INavNode node)
+    /// <summary>
+    /// Returns the realized item container of <paramref name="node" />, or <see langword="null" /> when the container
+    /// of the node or of one of its ancestors does not exist. No container is created.
+    /// </summary>
+    internal SideNavItem? FindRealizedItem(INavNode node)
     {
         var path = new List<INavNode>();
         for (var current = node; current is not null; current = current.ParentNode as INavNode)

@@ -16,6 +16,8 @@
             <ControlTemplate>
                 <StackPanel>
                     <ContentPresenter Name="PART_HeaderPresenter"
+                                      Classes.semantic-item-title="True"
+                                      Classes.semantic-sub-menu-item-title="True"
                                       Height="{atom:SideNavTokenResource GroupTitleLineHeight}"
                                       Margin="{atom:SideNavTokenResource ItemContentMargin}"
                                       Padding="{atom:SideNavTokenResource ItemContentPadding}"
@@ -26,6 +28,8 @@
                                       TextElement.FontSize="{atom:SideNavTokenResource GroupTitleFontSize}"
                                       TextElement.Foreground="{atom:SideNavTokenResource GroupTitleColor}" />
                     <ItemsPresenter Name="PART_ItemsPresenter"
+                                    Classes.semantic-list="True"
+                                    Classes.semantic-sub-menu-list="True"
                                     ItemsPanel="{TemplateBinding ItemsPanel}" />
                 </StackPanel>
             </ControlTemplate>

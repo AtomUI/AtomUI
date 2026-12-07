@@ -54,6 +54,7 @@
             </TreeDataTemplate>
         </Setter>
         <Setter Property="ItemSpacing" Value="{atom:SideNavTokenResource VerticalItemsPanelSpacing}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SideNavTokenResource EnableMotion}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="Padding" Value="{atom:SideNavTokenResource VerticalMenuContentPadding}" />

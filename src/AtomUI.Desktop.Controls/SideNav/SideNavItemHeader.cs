@@ -1,6 +1,7 @@
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
@@ -12,6 +13,7 @@ namespace AtomUI.Desktop.Controls;
 /// items, indented by the nesting depth of the item. The item template forwards the item state to it; the header
 /// only mirrors that state for its theme.
 /// </summary>
+[PseudoClasses(SideNavPseudoClass.Icon)]
 internal sealed class SideNavItemHeader : TemplatedControl
 {
     #region 内部属性定义

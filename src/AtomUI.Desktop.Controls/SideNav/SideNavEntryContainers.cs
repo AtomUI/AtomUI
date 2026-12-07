@@ -82,6 +82,7 @@ internal static class SideNavEntryContainers
         switch (container)
         {
             case SideNavItem navItem:
+                navItem.OwnerNav?.ForgetItem(navItem);
                 navItem.ClearEntryContext();
                 break;
 
@@ -123,6 +124,7 @@ internal static class SideNavEntryContainers
                 SideNavItem.IsItemBackgroundEnabledProperty));
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsMotionEnabledProperty, navItem, SideNavItem.IsMotionEnabledProperty));
             navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
+            ownerNav.ApplySelectionMarks(navItem, node);
         }
 
         void BindValue<T>(CompositeDisposable scope, string propertyName, Func<INavNode, T> getter,

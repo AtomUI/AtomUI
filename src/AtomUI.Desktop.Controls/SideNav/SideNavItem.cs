@@ -7,8 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Input;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -16,7 +14,8 @@ namespace AtomUI.Desktop.Controls;
 /// The container of one node of a <see cref="SideNav" />. It shows the header of the node and, below it, the child
 /// entries of the node in a viewport that expands in place. Its <c>DataContext</c> is the node.
 /// </summary>
-[PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel)]
+[PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
+    SideNavPseudoClass.SelectedPath)]
 internal sealed class SideNavItem : HeaderedItemsControl
 {
     #region 内部属性定义
@@ -50,6 +49,15 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     public static readonly StyledProperty<TimeSpan> ExpandMotionDurationProperty =
         AvaloniaProperty.Register<SideNavItem, TimeSpan>(nameof(ExpandMotionDuration));
+
+    public static readonly StyledProperty<bool> IsSelectedProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsSelected));
+
+    public static readonly StyledProperty<bool> IsInSelectedPathProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsInSelectedPath));
+
+    public static readonly StyledProperty<bool> IsPointerHoldProperty =
+        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsPointerHold));
 
     /// <summary>
     /// Whether the child entries of the node are shown below the header. The owning <see cref="SideNav" /> sets it
@@ -123,6 +131,35 @@ internal sealed class SideNavItem : HeaderedItemsControl
         set => SetValue(ExpandMotionDurationProperty, value);
     }
 
+    /// <summary>
+    /// Whether the node is the selected node of the owning <see cref="SideNav" />. The owner sets it from its
+    /// selection state.
+    /// </summary>
+    public bool IsSelected
+    {
+        get => GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
+
+    /// <summary>
+    /// Whether the node is an ancestor of the selected node of the owning <see cref="SideNav" />.
+    /// </summary>
+    public bool IsInSelectedPath
+    {
+        get => GetValue(IsInSelectedPathProperty);
+        set => SetValue(IsInSelectedPathProperty, value);
+    }
+
+    /// <summary>
+    /// Whether a pending pointer activation of this item is held over its header. It drives the pressed background of
+    /// the header and never changes the selection.
+    /// </summary>
+    public bool IsPointerHold
+    {
+        get => GetValue(IsPointerHoldProperty);
+        set => SetValue(IsPointerHoldProperty, value);
+    }
+
     #endregion
 
     #region 内部协作 API
@@ -131,6 +168,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
     internal SideNavItem? ParentItem { get; private set; }
     internal bool IsTopLevel { get; private set; }
     internal INavNode? Node => DataContext as INavNode;
+    internal Control? HeaderPart => _header;
 
     internal CompositeDisposable ResetEntryBindings()
     {
@@ -159,6 +197,9 @@ internal sealed class SideNavItem : HeaderedItemsControl
         SnapChildItemsViewport();
         UpdateEntryContext(null, null, 0, false);
         ClearValue(IsExpandedProperty);
+        ClearValue(IsSelectedProperty);
+        ClearValue(IsInSelectedPathProperty);
+        ClearValue(IsPointerHoldProperty);
         ClearValue(IconProperty);
         ClearValue(IsDangerProperty);
         ClearValue(IsEnabledProperty);
@@ -168,6 +209,12 @@ internal sealed class SideNavItem : HeaderedItemsControl
         ClearValue(HeaderProperty);
         ClearValue(HeaderTemplateProperty);
         ClearValue(ItemsSourceProperty);
+    }
+
+    internal void ApplySelection(bool isSelected, bool isInSelectedPath)
+    {
+        SetCurrentValue(IsSelectedProperty, isSelected);
+        SetCurrentValue(IsInSelectedPathProperty, isInSelectedPath);
     }
 
     /// <summary>
@@ -250,6 +297,14 @@ internal sealed class SideNavItem : HeaderedItemsControl
                 ownerNav.SetNodeExpanded(node, isExpanded);
             }
         }
+        else if (change.Property == IsSelectedProperty)
+        {
+            PseudoClasses.Set(SideNavPseudoClass.Selected, change.GetNewValue<bool>());
+        }
+        else if (change.Property == IsInSelectedPathProperty)
+        {
+            PseudoClasses.Set(SideNavPseudoClass.SelectedPath, change.GetNewValue<bool>());
+        }
         else if (change.Property == ItemCountProperty)
         {
             HasChildren = ItemCount > 0;
@@ -258,24 +313,6 @@ internal sealed class SideNavItem : HeaderedItemsControl
         {
             SnapChildItemsViewport();
         }
-    }
-
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        base.OnPointerReleased(e);
-        if (e.Handled ||
-            e.InitialPressMouseButton != MouseButton.Left ||
-            !HasChildren ||
-            _header is null ||
-            e.Source is not Visual source ||
-            !(ReferenceEquals(source, _header) || _header.IsVisualAncestorOf(source)) ||
-            !new Rect(_header.Bounds.Size).Contains(e.GetPosition(_header)))
-        {
-            return;
-        }
-
-        e.Handled = true;
-        SetCurrentValue(IsExpandedProperty, !IsExpanded);
     }
 
     private void SnapChildItemsViewport()

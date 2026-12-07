@@ -28,6 +28,17 @@ public static class SideNavPseudoClass
     public const string TopLevel = ":toplevel";
 
     /// <summary>
+    /// Set on an item container whose node is the selected node.
+    /// </summary>
+    public const string Selected = ":selected";
+
+    /// <summary>
+    /// Set on an item container whose node is an ancestor of the selected node. The selected item itself does not
+    /// carry it.
+    /// </summary>
+    public const string SelectedPath = ":selected-path";
+
+    /// <summary>
     /// Set on an item header while its <c>Icon</c> is set.
     /// </summary>
     public const string Icon = ":icon";

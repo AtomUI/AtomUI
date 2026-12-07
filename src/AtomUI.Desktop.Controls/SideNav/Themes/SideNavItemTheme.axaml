@@ -18,6 +18,9 @@
                                             IsExpanded="{TemplateBinding IsExpanded}"
                                             IsDanger="{TemplateBinding IsDanger}"
                                             IsDarkStyle="{TemplateBinding IsDarkStyle}"
+                                            IsSelected="{TemplateBinding IsSelected}"
+                                            IsInSelectedPath="{TemplateBinding IsInSelectedPath}"
+                                            IsPointerHold="{TemplateBinding IsPointerHold}"
                                             IsEnabled="{TemplateBinding IsEnabled}"
                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                             Focusable="{TemplateBinding Focusable}" />

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
@@ -39,6 +40,25 @@ public class SideNav : ItemsControl, IMotionAwareControl
             nameof(DefaultExpandedPaths),
             o => o.DefaultExpandedPaths,
             (o, v) => o.DefaultExpandedPaths = v);
+
+    /// <summary>
+    /// Identifies the <see cref="SelectedItem" /> property.
+    /// </summary>
+    public static readonly DirectProperty<SideNav, INavNode?> SelectedItemProperty =
+        AvaloniaProperty.RegisterDirect<SideNav, INavNode?>(
+            nameof(SelectedItem),
+            o => o.SelectedItem,
+            (o, v) => o.SelectedItem = v,
+            defaultBindingMode: BindingMode.TwoWay);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultSelectedPath" /> property.
+    /// </summary>
+    public static readonly DirectProperty<SideNav, TreeNodePath?> DefaultSelectedPathProperty =
+        AvaloniaProperty.RegisterDirect<SideNav, TreeNodePath?>(
+            nameof(DefaultSelectedPath),
+            o => o.DefaultSelectedPath,
+            (o, v) => o.DefaultSelectedPath = v);
 
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
@@ -110,6 +130,44 @@ public class SideNav : ItemsControl, IMotionAwareControl
     {
         get => _defaultExpandedPaths;
         set => SetAndRaise(DefaultExpandedPathsProperty, ref _defaultExpandedPaths, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the selected node, or <see langword="null" /> for no selection. The item of the node is marked
+    /// selected and the items of its ancestors are marked as its path, also while they are collapsed; setting the
+    /// value expands no node and creates no item container. Setting it does not raise <see cref="NodeSelected" />,
+    /// run the node command or raise <see cref="ItemClick" />. The value returns to <see langword="null" /> when a
+    /// change of the entries removes the node from the navigation.
+    /// </summary>
+    public INavNode? SelectedItem
+    {
+        get => _selectionState.Selected;
+        set
+        {
+            var oldValue = _selectionState.Selected;
+            if (!_selectionState.Set(value))
+            {
+                return;
+            }
+
+            // The item marks are applied before observers of the property run.
+            ApplySelectionMarks();
+            RaisePropertyChanged(SelectedItemProperty, oldValue, value);
+        }
+    }
+
+    private TreeNodePath? _defaultSelectedPath;
+
+    /// <summary>
+    /// Gets or sets the path of the node that is selected when the control loads for the first time while
+    /// <see cref="SelectedItem" /> is <see langword="null" />. The segments of the path are matched against the
+    /// <c>ItemKey</c> of the nodes, from a top-level node down; a path that does not match completely selects nothing.
+    /// The selection expands no node. Later loads and later changes of the value have no effect.
+    /// </summary>
+    public TreeNodePath? DefaultSelectedPath
+    {
+        get => _defaultSelectedPath;
+        set => SetAndRaise(DefaultSelectedPathProperty, ref _defaultSelectedPath, value);
     }
 
     /// <summary>
@@ -190,11 +248,55 @@ public class SideNav : ItemsControl, IMotionAwareControl
 
     #endregion
 
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="NodeSelected" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<NavNodeSelectedEventArgs> NodeSelectedEvent =
+        RoutedEvent.Register<SideNav, NavNodeSelectedEventArgs>(nameof(NodeSelected), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Identifies the <see cref="ItemClick" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<NavItemClickEventArgs> ItemClickEvent =
+        RoutedEvent.Register<SideNav, NavItemClickEventArgs>(nameof(ItemClick), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Raised when the user activates a node without entries that was not selected, after <see cref="SelectedItem" />
+    /// holds the node and before the node command runs. A handler that changes <see cref="SelectedItem" /> stops the
+    /// activation: the command of the node does not run and <see cref="ItemClick" /> is not raised. Activating the
+    /// selected node again and setting <see cref="SelectedItem" /> do not raise it.
+    /// </summary>
+    public event EventHandler<NavNodeSelectedEventArgs>? NodeSelected
+    {
+        add => AddHandler(NodeSelectedEvent, value);
+        remove => RemoveHandler(NodeSelectedEvent, value);
+    }
+
+    /// <summary>
+    /// Raised each time the user activates a node, after the node command ran. For a node without entries it follows
+    /// the selection and <see cref="NodeSelected" />; for a node with entries it follows the toggle of the expansion,
+    /// and the selection is unchanged. A press that is released outside the header of the item raises nothing.
+    /// </summary>
+    public event EventHandler<NavItemClickEventArgs>? ItemClick
+    {
+        add => AddHandler(ItemClickEvent, value);
+        remove => RemoveHandler(ItemClickEvent, value);
+    }
+
+    #endregion
+
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
 
     private readonly NavExpansionState _expansionState = new();
+    private readonly NavSelectionState _selectionState = new();
+    private readonly HashSet<SideNavItem> _selectionMarkedItems = new(ReferenceEqualityComparer.Instance);
     private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
+    private readonly NavEntryTreeObserver _entryTreeObserver;
+    private readonly SideNavActivation _activation;
     private bool _defaultExpandedPathsApplied;
+    private bool _defaultSelectedPathApplied;
     private bool _isApplyingDefaultExpandedPaths;
 
     static SideNav()
@@ -209,6 +311,8 @@ public class SideNav : ItemsControl, IMotionAwareControl
     public SideNav()
     {
         _entryOwnershipCoordinator = new NavEntryOwnershipCoordinator(this, () => Items);
+        _entryTreeObserver         = new NavEntryTreeObserver(HandleEntryTreeChanged);
+        _activation                = new SideNavActivation(this);
         Items.CollectionChanged += HandleItemsCollectionChanged;
         UpdatePseudoClasses();
     }
@@ -263,12 +367,36 @@ public class SideNav : ItemsControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Calls the base method, then applies <see cref="DefaultExpandedPaths" /> the first time the control loads. A
-    /// derived override must call this method.
+    /// Calls the base method, then applies <see cref="DefaultExpandedPaths" /> and <see cref="DefaultSelectedPath" />
+    /// the first time the control loads. A derived override must call this method.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+        ApplyDefaultExpandedPaths();
+        ApplyDefaultSelectedPath();
+    }
+
+    private void ApplyDefaultSelectedPath()
+    {
+        if (_defaultSelectedPathApplied)
+        {
+            return;
+        }
+
+        _defaultSelectedPathApplied = true;
+        if (SelectedItem is null && DefaultSelectedPath is { Length: > 0 } path)
+        {
+            var nodes = ResolvePathNodes(path);
+            if (nodes.Count == path.Length)
+            {
+                SetCurrentValue(SelectedItemProperty, nodes[^1]);
+            }
+        }
+    }
+
+    private void ApplyDefaultExpandedPaths()
+    {
         if (_defaultExpandedPathsApplied)
         {
             return;
@@ -338,11 +466,45 @@ public class SideNav : ItemsControl, IMotionAwareControl
     private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         _entryOwnershipCoordinator.Synchronize(e);
-        if (e.Action is NotifyCollectionChangedAction.Remove or
-            NotifyCollectionChangedAction.Replace or
-            NotifyCollectionChangedAction.Reset)
+        _entryTreeObserver.Observe(Items);
+        HandleEntryTreeChanged(e);
+    }
+
+    // Runs after a change of the entries at any depth: the root entries, the entries of a node or of a group.
+    private void HandleEntryTreeChanged(NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action is not (NotifyCollectionChangedAction.Remove or
+                             NotifyCollectionChangedAction.Replace or
+                             NotifyCollectionChangedAction.Reset))
         {
-            _expansionState.Prune(IsNodeInTree);
+            return;
+        }
+
+        _expansionState.Prune(IsNodeInTree);
+        if (SelectedItem is { } selected && !IsNodeInTree(selected))
+        {
+            SetCurrentValue(SelectedItemProperty, null);
+        }
+    }
+
+    // Recomputes the marks of every item that carries one and of every realized item on the selected path. The
+    // marked set is needed because a removal can cut the ParentNode chain that led from the old selection to them.
+    private void ApplySelectionMarks()
+    {
+        foreach (var item in _selectionMarkedItems.ToArray())
+        {
+            if (item.Node is { } node)
+            {
+                ApplySelectionMarks(item, node);
+            }
+        }
+
+        for (var node = SelectedItem; node is not null; node = node.ParentNode as INavNode)
+        {
+            if (FindRealizedItem(node) is { } item)
+            {
+                ApplySelectionMarks(item, node);
+            }
         }
     }
 
@@ -386,6 +548,69 @@ public class SideNav : ItemsControl, IMotionAwareControl
     {
         return node.ParentNode is null && NavEntryGraph.ContainsDirectNode(Items, node);
     }
+
+    #region 内部协作 API
+
+    internal SideNavActivation Activation => _activation;
+
+    internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
+
+    /// <summary>
+    /// Applies a user selection of <paramref name="node" />: sets <see cref="SelectedItem" />, then raises
+    /// <see cref="NodeSelected" /> unless the node was already selected. Returns whether <see cref="SelectedItem" />
+    /// still holds the node afterwards, so that the activation stops when an observer selected another node.
+    /// </summary>
+    internal bool CommitSelection(INavNode node)
+    {
+        if (ReferenceEquals(SelectedItem, node))
+        {
+            return true;
+        }
+
+        SetCurrentValue(SelectedItemProperty, node);
+        if (!ReferenceEquals(SelectedItem, node))
+        {
+            return false;
+        }
+
+        RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, node));
+        return ReferenceEquals(SelectedItem, node);
+    }
+
+    internal void RaiseItemClick(INavNode node)
+    {
+        RaiseEvent(new NavItemClickEventArgs(ItemClickEvent, node));
+    }
+
+    /// <summary>
+    /// Gives a prepared item the selection marks of <paramref name="node" /> from the selection state.
+    /// </summary>
+    internal void ApplySelectionMarks(SideNavItem item, INavNode node)
+    {
+        var isSelected       = _selectionState.IsSelected(node);
+        var isInSelectedPath = _selectionState.IsInSelectedPath(node);
+        if (isSelected || isInSelectedPath)
+        {
+            _selectionMarkedItems.Add(item);
+        }
+        else
+        {
+            _selectionMarkedItems.Remove(item);
+        }
+
+        item.ApplySelection(isSelected, isInSelectedPath);
+    }
+
+    /// <summary>
+    /// Drops every reference to an item container that is about to be cleared for recycling.
+    /// </summary>
+    internal void ForgetItem(SideNavItem item)
+    {
+        _selectionMarkedItems.Remove(item);
+        _activation.Forget(item);
+    }
+
+    #endregion
 
     private bool IsNodeInTree(INavNode node)
     {

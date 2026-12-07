@@ -31,7 +31,7 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
     private INavNode? _selectedItem;
 
     /// <summary>
-    /// The navigation menu node that is currently selected, or <see langword="null" />. This class only
+    /// The navigation node that is currently selected, or <see langword="null" />. This class only
     /// stores the value and raises change notifications; navigating with <see cref="NavigateToCommand" />
     /// does not update it.
     /// </summary>

@@ -17,7 +17,7 @@ using Window = Avalonia.Controls.Window;
 namespace AtomUIGallery.Workspace.Views;
 
 public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationViewModel>,
-                                      IGallerySidebarNavMenuHost
+                                      IGallerySidebarNavHost
 {
     public const string LanguageId = nameof(CaseNavigation);
     private ILanguageManager? _subscribedLanguageManager;
@@ -26,8 +26,8 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
     private readonly PathIcon _expandNavigationIcon;
     private readonly DesktopButton _navigationCollapseButton;
 
-    NavMenu IGallerySidebarNavMenuHost.SidebarNavMenu => ShowCaseNavMenu;
-    Control? IGallerySidebarNavMenuHost.SidebarHeaderAction => _navigationCollapseButton;
+    SideNav? IGallerySidebarNavHost.SidebarNav => ShowCaseSideNav;
+    Control? IGallerySidebarNavHost.SidebarHeaderAction => _navigationCollapseButton;
 
     public CaseNavigation()
     {
@@ -44,15 +44,17 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
             VerticalAlignment   = VerticalAlignment.Center
         };
         _navigationCollapseButton.Click += HandleToggleNavigationCollapsedClick;
-        ConfigureNavigationMenu();
+        ConfigureNavigation();
         UpdateNavigationCollapseButtonPresentation();
 
         this.WhenActivated(disposables =>
         {
-            void NavMenuItemClickHandler(object? sender, NavMenuItemClickEventArgs args)
+            // ItemClick also follows the expansion toggle of a node with entries; only a page node navigates.
+            void ItemClickHandler(object? sender, NavItemClickEventArgs args)
             {
-                var key = args.NavMenuItem.ItemKey;
-                if (key.HasValue &&
+                var key = args.Node.ItemKey;
+                if (!args.Node.Entries.Any() &&
+                    key.HasValue &&
                     ViewModel is not null &&
                     ViewModel.CanNavigateTo(key.Value))
                 {
@@ -62,27 +64,27 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
                 }
             }
 
-            ShowCaseNavMenu.NavMenuItemClick += NavMenuItemClickHandler;
-            Disposable.Create(() => ShowCaseNavMenu.NavMenuItemClick -= NavMenuItemClickHandler)
+            ShowCaseSideNav.ItemClick += ItemClickHandler;
+            Disposable.Create(() => ShowCaseSideNav.ItemClick -= ItemClickHandler)
                       .DisposeWith(disposables);
-            ShowCaseNavMenu.GetObservable(NavMenu.IsInlineCollapsedProperty)
+            ShowCaseSideNav.GetObservable(SideNav.IsCollapsedProperty)
                            .Subscribe(_ => UpdateNavigationCollapseButtonPresentation())
                            .DisposeWith(disposables);
         });
     }
 
-    private void ConfigureNavigationMenu()
+    private void ConfigureNavigation()
     {
         var configuration = AtomUIGalleryModule.GetConfiguration();
         var adapter       = new GalleryNavigationMenuAdapter();
 
-        ShowCaseNavMenu.Items.Clear();
+        ShowCaseSideNav.Items.Clear();
         foreach (var node in adapter.BuildNodes(configuration.NavigationNodes))
         {
-            ShowCaseNavMenu.Items.Add(node);
+            ShowCaseSideNav.Items.Add(node);
         }
 
-        ShowCaseNavMenu.DefaultOpenPaths = adapter.BuildDefaultOpenPaths(configuration.DefaultOpenKeys);
+        ShowCaseSideNav.DefaultExpandedPaths = adapter.BuildDefaultOpenPaths(configuration.DefaultOpenKeys);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -123,7 +125,7 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
 
         _languageChangedHandler = (_, _) =>
         {
-            ConfigureNavigationMenu();
+            ConfigureNavigation();
             UpdateNavigationCollapseButtonPresentation();
         };
         _subscribedLanguageManager.LanguageChanged += _languageChangedHandler;
@@ -161,13 +163,13 @@ public partial class CaseNavigation : GalleryReactiveUserControl<CaseNavigationV
 
     private void HandleToggleNavigationCollapsedClick(object? sender, RoutedEventArgs e)
     {
-        ShowCaseNavMenu.IsInlineCollapsed = !ShowCaseNavMenu.IsInlineCollapsed;
+        ShowCaseSideNav.IsCollapsed = !ShowCaseSideNav.IsCollapsed;
         UpdateNavigationCollapseButtonPresentation();
     }
 
     private void UpdateNavigationCollapseButtonPresentation()
     {
-        var isCollapsed = ShowCaseNavMenu.IsInlineCollapsed;
+        var isCollapsed = ShowCaseSideNav.IsCollapsed;
         var resourceKind = isCollapsed
             ? CaseNavigationLangResourceKind.ExpandNavigation
             : CaseNavigationLangResourceKind.CollapseNavigation;

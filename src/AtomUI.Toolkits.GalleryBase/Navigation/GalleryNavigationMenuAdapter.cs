@@ -7,20 +7,20 @@ using Avalonia.Controls;
 namespace AtomUI.Toolkits.GalleryBase.Navigation;
 
 /// <summary>
-/// Converts configured Gallery navigation nodes into the node model and the initially open paths of
-/// the showcase navigation menu.
+/// Converts configured Gallery navigation nodes into the node model and the initially expanded paths of
+/// the showcase side navigation.
 /// </summary>
 public sealed class GalleryNavigationMenuAdapter
 {
     /// <summary>
-    /// Builds the menu nodes for the given Gallery nodes, keeping their order and hierarchy. Localized
+    /// Builds the navigation nodes for the given Gallery nodes, keeping their order and hierarchy. Localized
     /// headers are resolved to text and icon factories are invoked.
     /// </summary>
     /// <param name="nodes">
     /// The Gallery navigation nodes to convert.
     /// </param>
     /// <returns>
-    /// One menu node per input node, each carrying its converted children.
+    /// One navigation node per input node, each carrying its converted children.
     /// </returns>
     public IReadOnlyList<NavNode> BuildNodes(IEnumerable<GalleryNavigationNode> nodes)
     {
@@ -28,7 +28,7 @@ public sealed class GalleryNavigationMenuAdapter
     }
 
     /// <summary>
-    /// Builds the paths of the menu nodes that are open initially, one path per key created from the
+    /// Builds the paths of the navigation nodes that are expanded initially, one path per key created from the
     /// key's value.
     /// </summary>
     /// <param name="defaultOpenKeys">
@@ -44,7 +44,7 @@ public sealed class GalleryNavigationMenuAdapter
 
     private static NavNode BuildNode(GalleryNavigationNode node)
     {
-        var navMenuNode = new NavNode
+        var navNode = new NavNode
         {
             Header  = ResolveHeader(node.Header),
             ItemKey = node.Key,
@@ -53,10 +53,10 @@ public sealed class GalleryNavigationMenuAdapter
 
         foreach (var child in node.Children)
         {
-            navMenuNode.Children.Add(BuildNode(child));
+            navNode.Children.Add(BuildNode(child));
         }
 
-        return navMenuNode;
+        return navNode;
     }
 
     private static object ResolveHeader(object header)

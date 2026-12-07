@@ -2,19 +2,22 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using AtomUI.Controls;
 using AtomUI.Data;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using AtomUI.Toolkits.GalleryBase.Configuration;
 using AtomUI.Toolkits.GalleryBase.Controls;
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 using DesktopHyperLinkButton = AtomUI.Desktop.Controls.HyperLinkButton;
-using DesktopNavMenu = AtomUI.Desktop.Controls.NavMenu;
-using DesktopNavMenuMode = AtomUI.Desktop.Controls.NavMenuMode;
+using DesktopSideNav = AtomUI.Desktop.Controls.SideNav;
 using DesktopTag = AtomUI.Desktop.Controls.Tag;
 using SvgControl = Avalonia.Svg.Svg;
 
@@ -26,8 +29,9 @@ namespace AtomUI.Toolkits.GalleryBase.Shell;
 /// </summary>
 /// <remarks>
 /// The shell follows the media breakpoint of the media owner that encloses it: it collapses the sidebar navigation
-/// menu at <see cref="MediaBreakPoint.Medium" /> and below, and expands it above. A manual collapse or expand by
-/// the user suspends this until the breakpoint next switches between compact and not compact.
+/// at <see cref="MediaBreakPoint.Medium" /> and below, and expands it above. A manual collapse or expand by the user
+/// suspends this until the breakpoint next switches between compact and not compact. The shell owns the width of the
+/// sidebar and animates its changes; the navigation never sets its own width.
 /// The layout is wrapped in a code drawer host and a zoom overlay host, so the source code drawer and the zoom
 /// overlay cover the whole page.
 /// </remarks>
@@ -44,6 +48,24 @@ public sealed class GalleryShellView : UserControl, IDisposable
         set => SetValue(CollapsedSidebarHeaderSpacingProperty, value);
     }
 
+    internal static readonly StyledProperty<double> CollapsedSidebarWidthProperty =
+        AvaloniaProperty.Register<GalleryShellView, double>(nameof(CollapsedSidebarWidth));
+
+    internal double CollapsedSidebarWidth
+    {
+        get => GetValue(CollapsedSidebarWidthProperty);
+        set => SetValue(CollapsedSidebarWidthProperty, value);
+    }
+
+    internal static readonly StyledProperty<TimeSpan> SidebarWidthMotionDurationProperty =
+        AvaloniaProperty.Register<GalleryShellView, TimeSpan>(nameof(SidebarWidthMotionDuration));
+
+    internal TimeSpan SidebarWidthMotionDuration
+    {
+        get => GetValue(SidebarWidthMotionDurationProperty);
+        set => SetValue(SidebarWidthMotionDurationProperty, value);
+    }
+
     #endregion
 
     private const MediaBreakPoint SidebarAutoCollapseBreakPoint = MediaBreakPoint.Medium;
@@ -51,7 +73,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
     private readonly CompositeDisposable _sidebarBindings = new();
     private readonly Border              _navigationSeparator;
     private readonly GalleryContentMediaBreakHost? _contentMediaBreakHost;
-    private DesktopNavMenu? _responsiveSidebarNavMenu;
+    private DesktopSideNav? _responsiveSidebarNav;
     private IMediaBreakAwareControl? _mediaOwner;
     private IDisposable? _mediaOwnerBreakPointBinding;
     private bool? _lastResponsiveSidebarCompact;
@@ -80,9 +102,9 @@ public sealed class GalleryShellView : UserControl, IDisposable
     /// Supplies the branding and the sidebar settings of the shell.
     /// </param>
     /// <param name="navigationView">
-    /// The view shown below the brand header of the sidebar. When it implements
-    /// <see cref="IGallerySidebarNavMenuHost" />, the shell sizes the sidebar from its navigation menu and follows
-    /// the collapsed state of that menu.
+    /// The view shown below the brand header of the sidebar. When it implements <see cref="IGallerySidebarNavHost" />
+    /// with a side navigation, the collapsed state of that navigation collapses the sidebar, and the shell switches the
+    /// sidebar between the configured width and the collapsed width of the navigation.
     /// </param>
     /// <param name="router">
     /// The routing state whose current view <see cref="RoutedViewHost" /> displays.
@@ -99,24 +121,23 @@ public sealed class GalleryShellView : UserControl, IDisposable
                               RoutingState router,
                               bool enableContentMediaBreakpoints)
     {
-        var sidebarHost    = navigationView as IGallerySidebarNavMenuHost;
-        var sidebarNavMenu = sidebarHost?.SidebarNavMenu;
-        _responsiveSidebarNavMenu = sidebarNavMenu;
-        sidebarNavMenu?.SetCurrentValue(WidthProperty, configuration.Shell.SidebarWidth);
+        var sidebarHost = navigationView as IGallerySidebarNavHost;
+        var sidebarNav  = sidebarHost?.SidebarNav;
+        _responsiveSidebarNav = sidebarNav;
 
         var sidebar = new Border
         {
             Name         = "WorkspaceSidebar",
-            ClipToBounds = sidebarNavMenu is not null,
+            ClipToBounds = sidebarNav is not null,
             Child        = CreateSidebar(configuration,
                                          navigationView,
-                                         sidebarNavMenu,
+                                         sidebarNav,
                                          sidebarHost?.SidebarHeaderAction)
         };
         BindToken(sidebar, Border.BackgroundProperty, SharedTokenKind.ColorBgContainer);
-        if (sidebarNavMenu is not null)
+        if (sidebarNav is not null)
         {
-            _sidebarBindings.Add(sidebar.Bind(WidthProperty, sidebarNavMenu.GetObservable(WidthProperty)));
+            BindSidebarWidth(sidebar, sidebarNav, configuration.Shell.SidebarWidth);
         }
 
         RoutedViewHost = new RoutedViewHost
@@ -156,7 +177,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         var rootLayout = new Grid
         {
             Name = "WorkspaceRootLayout",
-            ColumnDefinitions = sidebarNavMenu is not null
+            ColumnDefinitions = sidebarNav is not null
                 ? new ColumnDefinitions("Auto,Auto,*")
                 : new ColumnDefinitions($"{configuration.Shell.SidebarWidth},Auto,*"),
             Children =
@@ -224,7 +245,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
     private Grid CreateSidebar(GalleryBaseConfiguration configuration,
                                Control navigationView,
-                               DesktopNavMenu? sidebarNavMenu,
+                               DesktopSideNav? sidebarNav,
                                Control? sidebarHeaderAction)
     {
         var brandContent = new Border
@@ -282,7 +303,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
                                 brandContent,
                                 sidebarHeaderActionHost,
                                 footer,
-                                sidebarNavMenu,
+                                sidebarNav,
                                 configuration.Shell.CollapsedSidebarHeaderSpacing);
 
         return sidebar;
@@ -292,10 +313,10 @@ public sealed class GalleryShellView : UserControl, IDisposable
                                          Control brandContent,
                                          Border? sidebarHeaderActionHost,
                                          Control? footer,
-                                         DesktopNavMenu? sidebarNavMenu,
+                                         DesktopSideNav? sidebarNav,
                                          double? collapsedSidebarHeaderSpacing)
     {
-        if (sidebarNavMenu is null)
+        if (sidebarNav is null)
         {
             return;
         }
@@ -311,23 +332,22 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
         void UpdatePresentation()
         {
-            var isInlineCollapsed = sidebarNavMenu.Mode == DesktopNavMenuMode.Inline &&
-                                    sidebarNavMenu.IsInlineCollapsed;
-            // Collapsed: keep the same gap between the header action and the first menu item as between menu items.
-            brandHeader.SetCurrentValue(MarginProperty, isInlineCollapsed
+            var isCollapsed = sidebarNav.IsCollapsed;
+            // Collapsed: keep the same gap between the header action and the first item as between items.
+            brandHeader.SetCurrentValue(MarginProperty, isCollapsed
                 ? new Thickness(0, 20, 0, CollapsedSidebarHeaderSpacing)
                 : new Thickness(0, 20, 0, 16));
-            brandContent.IsVisible = !isInlineCollapsed;
+            brandContent.IsVisible = !isCollapsed;
             if (footer is not null)
             {
-                footer.IsVisible = !isInlineCollapsed;
+                footer.IsVisible = !isCollapsed;
             }
             if (sidebarHeaderActionHost is not null)
             {
-                sidebarHeaderActionHost.HorizontalAlignment = isInlineCollapsed
+                sidebarHeaderActionHost.HorizontalAlignment = isCollapsed
                     ? HorizontalAlignment.Center
                     : HorizontalAlignment.Right;
-                sidebarHeaderActionHost.SetCurrentValue(MarginProperty, isInlineCollapsed
+                sidebarHeaderActionHost.SetCurrentValue(MarginProperty, isCollapsed
                     ? default
                     : new Thickness(0, 0, 4, 0));
             }
@@ -335,26 +355,73 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
         _sidebarBindings.Add(this.GetObservable(CollapsedSidebarHeaderSpacingProperty)
                                  .Subscribe(_ => UpdatePresentation()));
-        _sidebarBindings.Add(sidebarNavMenu.GetObservable(DesktopNavMenu.IsInlineCollapsedProperty)
-                                           .Subscribe(_ => UpdatePresentation()));
-        _sidebarBindings.Add(sidebarNavMenu.GetObservable(DesktopNavMenu.ModeProperty)
-                                           .Subscribe(_ => UpdatePresentation()));
+        _sidebarBindings.Add(sidebarNav.GetObservable(DesktopSideNav.IsCollapsedProperty)
+                                       .Subscribe(_ => UpdatePresentation()));
 
         var hasObservedInitialCollapsedState = false;
-        _sidebarBindings.Add(sidebarNavMenu.GetObservable(DesktopNavMenu.IsInlineCollapsedProperty)
-                                           .Subscribe(_ =>
+        _sidebarBindings.Add(sidebarNav.GetObservable(DesktopSideNav.IsCollapsedProperty)
+                                       .Subscribe(_ =>
+                                       {
+                                           if (!hasObservedInitialCollapsedState)
                                            {
-                                               if (!hasObservedInitialCollapsedState)
-                                               {
-                                                   hasObservedInitialCollapsedState = true;
-                                                   return;
-                                               }
+                                               hasObservedInitialCollapsedState = true;
+                                               return;
+                                           }
 
-                                               if (!_isApplyingResponsiveSidebarState)
-                                               {
-                                                   _hasManualSidebarCollapseOverride = true;
-                                               }
-                                           }));
+                                           if (!_isApplyingResponsiveSidebarState)
+                                           {
+                                               _hasManualSidebarCollapseOverride = true;
+                                           }
+                                       }));
+    }
+
+    private void BindSidebarWidth(Border sidebar, DesktopSideNav sidebarNav, double expandedWidth)
+    {
+        // The collapsed width and the motion duration are read in the scope of the navigation, as its own theme
+        // would read them.
+        _sidebarBindings.Add(TokenResourceBinder.CreateControlTokenBinding(sidebarNav,
+                                                                           this,
+                                                                           CollapsedSidebarWidthProperty,
+                                                                           SideNavTokenKind.InlineCollapsedWidth));
+        _sidebarBindings.Add(TokenResourceBinder.CreateControlTokenBinding(sidebarNav,
+                                                                           this,
+                                                                           SidebarWidthMotionDurationProperty,
+                                                                           SharedTokenKind.MotionDurationMid));
+
+        var width = sidebarNav.GetObservable(DesktopSideNav.IsCollapsedProperty)
+                              .CombineLatest(this.GetObservable(CollapsedSidebarWidthProperty),
+                                             (isCollapsed, collapsedWidth) =>
+                                                 isCollapsed ? collapsedWidth : expandedWidth);
+        _sidebarBindings.Add(sidebar.Bind(WidthProperty, width));
+
+        void UpdateWidthMotion()
+        {
+            // Only a loaded sidebar animates, so the width that the first breakpoint applies is not animated.
+            sidebar.Transitions = sidebar.IsLoaded && sidebarNav.IsMotionEnabled
+                ? [
+                    new DoubleTransition
+                    {
+                        Property = WidthProperty,
+                        Duration = SidebarWidthMotionDuration,
+                        Easing   = new CubicEaseOut()
+                    }
+                ]
+                : null;
+        }
+
+        void HandleSidebarLoadedChanged(object? sender, RoutedEventArgs args) => UpdateWidthMotion();
+
+        sidebar.Loaded   += HandleSidebarLoadedChanged;
+        sidebar.Unloaded += HandleSidebarLoadedChanged;
+        _sidebarBindings.Add(Disposable.Create(() =>
+        {
+            sidebar.Loaded   -= HandleSidebarLoadedChanged;
+            sidebar.Unloaded -= HandleSidebarLoadedChanged;
+        }));
+        _sidebarBindings.Add(sidebarNav.GetObservable(DesktopSideNav.IsMotionEnabledProperty)
+                                       .Subscribe(_ => UpdateWidthMotion()));
+        _sidebarBindings.Add(this.GetObservable(SidebarWidthMotionDurationProperty)
+                                 .Subscribe(_ => UpdateWidthMotion()));
     }
 
     private void AttachMediaOwner(IMediaBreakAwareControl? mediaOwner)
@@ -405,7 +472,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
     private void ApplyResponsiveSidebarState(MediaBreakPoint mediaBreakPoint)
     {
-        if (_responsiveSidebarNavMenu is null)
+        if (_responsiveSidebarNav is null)
         {
             return;
         }
@@ -428,8 +495,8 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
     private void SetResponsiveSidebarCollapsed(bool isCollapsed)
     {
-        if (_responsiveSidebarNavMenu is null ||
-            _responsiveSidebarNavMenu.IsInlineCollapsed == isCollapsed)
+        if (_responsiveSidebarNav is null ||
+            _responsiveSidebarNav.IsCollapsed == isCollapsed)
         {
             return;
         }
@@ -437,7 +504,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         _isApplyingResponsiveSidebarState = true;
         try
         {
-            _responsiveSidebarNavMenu.SetCurrentValue(DesktopNavMenu.IsInlineCollapsedProperty, isCollapsed);
+            _responsiveSidebarNav.SetCurrentValue(DesktopSideNav.IsCollapsedProperty, isCollapsed);
         }
         finally
         {

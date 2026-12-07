@@ -3,7 +3,7 @@
              x:Class="AtomUIGallery.Workspace.Views.CaseNavigation"
              xmlns:atom="https://atomui.net"
              x:CompileBindings="True">
-    <atom:NavMenu Mode="Inline" Name="ShowCaseNavMenu"
+    <atom:SideNav Name="ShowCaseSideNav"
                   HorizontalAlignment="Stretch"
                   IsItemBackgroundEnabled="False"
                   Padding="0"

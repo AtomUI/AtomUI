@@ -113,16 +113,20 @@ internal static class TopNavEntryContainers
             BindValue(scope, nameof(INavNode.Command), n => n.Command, TopNavItem.CommandProperty);
             BindValue(scope, nameof(INavNode.CommandParameter), n => n.CommandParameter,
                 TopNavItem.CommandParameterProperty);
+            // The node holds this subscription, so it ends with the attachment like the values above; otherwise an
+            // entry tree that outlives the navigation would keep the detached navigation alive.
+            if (!scope.IsDisposed)
+            {
+                scope.Add(navItem.Bind(TopNavItem.HeaderTemplateProperty,
+                    NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(
+                        ((Control?)ownerNav ?? owner).GetObservable(ItemsControl.ItemTemplateProperty),
+                        (template, fallback) => template ?? fallback)));
+            }
         }, bindings);
         if (bindings.IsDisposed)
         {
             return;
         }
-
-        bindings.Add(navItem.Bind(TopNavItem.HeaderTemplateProperty,
-            NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(
-                ((Control?)ownerNav ?? owner).GetObservable(ItemsControl.ItemTemplateProperty),
-                (template, fallback) => template ?? fallback)));
 
         if (ownerNav is not null)
         {

@@ -126,15 +126,21 @@ internal static class SideNavEntryContainers
                 BindValue(scope, nameof(INavNode.IsTooltipEnabled), n => n.IsTooltipEnabled,
                     SideNavItem.IsTooltipEnabledProperty);
             }
+
+            // The node holds this subscription, so it ends with the attachment like the values above; otherwise an
+            // entry tree that outlives the navigation would keep the detached navigation alive.
+            if (!scope.IsDisposed)
+            {
+                scope.Add(navItem.Bind(HeaderedItemsControl.HeaderTemplateProperty,
+                    NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(
+                        owner.GetObservable(ItemsControl.ItemTemplateProperty),
+                        (template, fallback) => template ?? fallback)));
+            }
         }, bindings);
         if (bindings.IsDisposed)
         {
             return;
         }
-
-        bindings.Add(navItem.Bind(HeaderedItemsControl.HeaderTemplateProperty,
-            NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(owner.GetObservable(ItemsControl.ItemTemplateProperty),
-                (template, fallback) => template ?? fallback)));
 
         if (ownerNav is not null)
         {

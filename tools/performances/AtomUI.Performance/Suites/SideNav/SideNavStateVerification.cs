@@ -1,5 +1,7 @@
 using System.Collections;
+using System.ComponentModel;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
@@ -7,6 +9,8 @@ using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
@@ -31,6 +35,8 @@ internal static partial class Program
         VerifySideNavContainerBindingsRelease(failures);
         VerifyTopNavContainerBindingsRelease(failures);
         VerifyTopNavFlyoutLifecycle(failures);
+        VerifyDetachedNavigationsAreCollected(failures);
+        VerifyHeaderTemplateFollowsReattach(failures);
 
         if (failures.Count == 0)
         {
@@ -616,5 +622,240 @@ internal static partial class Program
     private static bool HasNavFlyoutPresenter(TopLevel root)
     {
         return root.GetSelfAndVisualDescendants().OfType<NavFlyoutPresenter>().Any();
+    }
+
+    // An entry tree usually outlives the navigation that shows it, for example in a view model. Once a navigation
+    // left its window and the window is closed, no subscription from a node to an item container may keep the
+    // navigation alive. Each tree below holds built-in nodes, groups, dividers and a custom node that reports its
+    // changes through INotifyPropertyChanged, so both kinds of node subscription are covered. The nodes carry no
+    // icon: an icon is a control that keeps the header template it was first shown in as its TemplatedParent, a
+    // reference that IconPresenter and Avalonia make, not a subscription of the navigation. A templated control shown
+    // the same way proves that the window, the dispatcher and the compositor keep nothing alive by themselves.
+    private static void VerifyDetachedNavigationsAreCollected(ICollection<string> failures)
+    {
+        Expect(IsCollected(ShowAndDetachTemplatedControl()),
+            "A templated control shown and detached like the navigations should be collected; the collect check is not reliable.",
+            failures);
+
+        var sideNodes = CreateCollectibleEntryTree();
+        Expect(IsCollected(ShowAndDetachExpandedSideNav(sideNodes)),
+            "An expanded SideNav that left its closed window should be collected while its entry tree is alive.",
+            failures);
+
+        var railNodes = CreateCollectibleEntryTree();
+        Expect(IsCollected(ShowAndDetachCollapsedSideNav(railNodes, failures)),
+            "A collapsed SideNav whose rail flyout was opened and closed should be collected once it left its closed " +
+            "window, while its entry tree is alive.",
+            failures);
+
+        var topNodes = CreateCollectibleEntryTree();
+        Expect(IsCollected(ShowAndDetachTopNav(topNodes, failures)),
+            "A TopNav whose flyout was opened and closed should be collected once it left its closed window, while " +
+            "its entry tree is alive.",
+            failures);
+
+        GC.KeepAlive(sideNodes);
+        GC.KeepAlive(railNodes);
+        GC.KeepAlive(topNodes);
+    }
+
+    // The header template binding of an item ends when the navigation leaves the visual tree; attaching it again must
+    // bind it again, so a template that the node receives afterwards reaches the item.
+    private static void VerifyHeaderTemplateFollowsReattach(ICollection<string> failures)
+    {
+        var sideNav = CreateSideNavLeaf();
+        var topNav  = CreateTopNavWithParent();
+        var host    = new StackPanel();
+        using var realized = RealizeControl(host);
+        VerifyReattach("SideNav", sideNav, () => sideNav.ContainerFromIndex(0) as HeaderedItemsControl,
+            item => item.HeaderTemplate);
+        VerifyReattach("TopNav", topNav, () => topNav.ContainerFromIndex(0) as TopNavItem,
+            item => item.HeaderTemplate);
+
+        void VerifyReattach<TItem>(string name, ItemsControl nav, Func<TItem?> item, Func<TItem, IDataTemplate?> template)
+            where TItem : Control
+        {
+            host.Children.Add(nav);
+            RefreshLayout(realized.Window);
+            host.Children.Remove(nav);
+            RefreshLayout(realized.Window);
+            host.Children.Add(nav);
+            RefreshLayout(realized.Window);
+
+            var node        = nav.Items[0] as NavNode;
+            var newTemplate = new FuncDataTemplate<object>((_, _) => new Avalonia.Controls.TextBlock());
+            if (node is null || item() is not { } container)
+            {
+                failures.Add($"The {name} reattach check should realize the first item.");
+                return;
+            }
+
+            node.HeaderTemplate = newTemplate;
+            RefreshLayout(realized.Window);
+            Expect(ReferenceEquals(template(container), newTemplate),
+                $"A {name} item should follow a header template that its node receives after the navigation was " +
+                "attached again.",
+                failures);
+        }
+    }
+
+    private static List<INavEntry> CreateCollectibleEntryTree()
+    {
+        var parent = CreateNavParentNode("Navigation Three - Submenu", "3", null);
+        parent.Entries.Add(new NavDivider());
+        parent.Entries.Add(new NavGroup
+        {
+            Header  = "Item 3",
+            Entries = { CreateNavNode("Option 5", "Option5") }
+        });
+        return
+        [
+            CreateNavNode("Navigation One", "1"),
+            CreateNavNode("Navigation Two", "2", isEnabled: false),
+            parent,
+            new ObservableNavNode("Navigation Four", "4"),
+            new NavDivider(),
+            new NavGroup
+            {
+                Header  = "Group",
+                Entries = { CreateNavNode("Navigation Five", "5") }
+            }
+        ];
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndDetachTemplatedControl()
+    {
+        var control = new ItemsControl { ItemsSource = new[] { "One", "Two" } };
+        var host    = new Border { Child = control };
+        using (var realized = RealizeControl(host))
+        {
+            host.Child = null;
+            RefreshLayout(realized.Window);
+        }
+
+        return new WeakReference(control);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndDetachExpandedSideNav(IReadOnlyList<INavEntry> nodes)
+    {
+        var nav = CreateSideNav();
+        nav.IsMotionEnabled = false;
+        nav.ItemsSource     = nodes;
+        var host = HostSideNav(nav);
+        using (var realized = RealizeControl(host))
+        {
+            nav.SetNodeExpanded((INavNode)nodes[2], true);
+            RefreshLayout(realized.Window);
+            host.Child = null;
+            RefreshLayout(realized.Window);
+        }
+
+        return new WeakReference(nav);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndDetachCollapsedSideNav(IReadOnlyList<INavEntry> nodes,
+                                                               ICollection<string> failures)
+    {
+        var nav = CreateSideNav();
+        nav.IsMotionEnabled = false;
+        nav.IsCollapsed     = true;
+        nav.ItemsSource     = nodes;
+        var host = HostSideNav(nav);
+        using (var realized = RealizeControl(CreateOverlayScope(host)))
+        {
+            if (nav.ContainerFromIndex(2) is SideNavItem parent)
+            {
+                OpenAndClose(parent.OpenFlyout, () => parent.ItemFlyout, realized.Window, "collect rail", failures);
+            }
+            else
+            {
+                failures.Add("The collect check should realize the parent item of the collapsed SideNav.");
+            }
+
+            host.Child = null;
+            RefreshLayout(realized.Window);
+        }
+
+        return new WeakReference(nav);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndDetachTopNav(IReadOnlyList<INavEntry> nodes, ICollection<string> failures)
+    {
+        var nav = new TopNav
+        {
+            IsMotionEnabled = false,
+            ItemsSource     = nodes
+        };
+        var host = new Border { Child = nav };
+        using (var realized = RealizeControl(CreateOverlayScope(host)))
+        {
+            if (nav.ContainerFromIndex(2) is TopNavItem parent)
+            {
+                OpenAndClose(parent.OpenFlyout, () => parent.ItemFlyout, realized.Window, "collect TopNav", failures);
+            }
+            else
+            {
+                failures.Add("The collect check should realize the parent item of the TopNav.");
+            }
+
+            host.Child = null;
+            RefreshLayout(realized.Window);
+        }
+
+        return new WeakReference(nav);
+    }
+
+    private static bool IsCollected(WeakReference reference)
+    {
+        for (var round = 0; round < 5 && reference.IsAlive; round++)
+        {
+            // The compositor holds the visuals of its last changes until it commits them on a render tick, which the
+            // headless platform runs only on request.
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+            Dispatcher.UIThread.RunJobs();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+
+        return !reference.IsAlive;
+    }
+
+    // A custom node as an application writes it: a plain object that reports its changes through
+    // INotifyPropertyChanged instead of being an AvaloniaObject.
+    private sealed class ObservableNavNode : INavNode, INotifyPropertyChanged
+    {
+        private object? _header;
+
+        public ObservableNavNode(string header, EntityKey itemKey)
+        {
+            _header = header;
+            ItemKey = itemKey;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public EntityKey? ItemKey { get; }
+        public ITreeNode<INavNode>? ParentNode { get; private set; }
+        public PathIcon? Icon => null;
+        public bool IsEnabled => true;
+        public IEnumerable<INavNode> Children => [];
+        public IDataTemplate? HeaderTemplate => null;
+
+        public object? Header
+        {
+            get => _header;
+            set
+            {
+                _header = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Header)));
+            }
+        }
+
+        public void UpdateParentNode(INavNode? parentNode) => ParentNode = parentNode;
     }
 }

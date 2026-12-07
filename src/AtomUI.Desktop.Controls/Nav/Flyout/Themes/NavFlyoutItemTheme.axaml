@@ -200,7 +200,6 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <atom:IconPresenter Name="ItemIconPresenter"
-                                        Classes.semantic-item-icon="True"
                                         Classes.semantic-sub-menu-item-icon="True"
                                         Grid.Column="0"
                                         HorizontalAlignment="Center"
@@ -209,7 +208,6 @@
                                         IconBrush="{TemplateBinding Foreground}"
                                         IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <ContentPresenter Name="ItemTextPresenter"
-                                      Classes.semantic-item-content="True"
                                       Classes.semantic-sub-menu-item-content="True"
                                       Grid.Column="1"
                                       HorizontalAlignment="Stretch"
@@ -244,7 +242,6 @@
                                       Content="{TemplateBinding Header}"
                                       ContentTemplate="{TemplateBinding HeaderTemplate}" />
                     <ItemsPresenter Name="PART_ItemsPresenter"
-                                    Classes.semantic-list="True"
                                     Classes.semantic-sub-menu-list="True"
                                     ItemsPanel="{TemplateBinding ItemsPanel}" />
                 </StackPanel>

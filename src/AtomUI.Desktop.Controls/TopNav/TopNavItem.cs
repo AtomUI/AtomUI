@@ -233,7 +233,6 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         set => SetCurrentValue(IsKeyboardActiveProperty, value);
     }
 
-
     bool INavActivationTarget.IsPointerHold
     {
         get => IsPointerHold;

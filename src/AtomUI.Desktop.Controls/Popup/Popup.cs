@@ -952,8 +952,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     }
 
     // The flyout of a TopNav row item slides down below the row. Its FlyoutHost anchors the flyout at the header
-    // declared in the TopNavItem template, so the placement target is a template part of the item; the cascading
-    // levels below it are anchored at their NavFlyoutItem instead.
+    // declared in the TopNavItem template, so the placement target is a template part of the item. The popup of a
+    // nested NavFlyoutItem has no PlacementTarget, so the predicate is false for every cascading level.
+    // The predicate is true for any popup placed at a TopNavItem template part; that is harmless because only the
+    // navigation-menu motion reads IsHorizontalMenu.
     private bool IsTopNavFlyout()
     {
         return PlacementTarget is { TemplatedParent: TopNavItem };

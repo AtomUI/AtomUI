@@ -264,9 +264,9 @@ public class MigratedFamilyAnalyzerGateTests
         IdentityControls.Value.ShouldNotContain("MessageBoxContent");
         IdentityControls.Value.ShouldNotContain("PopupConfirmContainer");
         IdentityControls.Value.ShouldNotContain("NotificationProgressBar");
-        // Navigation family: SideNav, TopNav and the navigation flyout presenter are registered; their items, item
-        // headers, groups and dividers and the flyout items are not. Menu items, groups, separators, context menus and
-        // the flyout presenter are registered; the popup scroll host is not.
+        // Navigation family: SideNav, TopNav and the navigation flyout presenter are registered; the side and top items,
+        // the side item header, the side and top group items, the flyout item and the flyout separator are not. Menu
+        // items, groups, separators, context menus and the flyout presenter are registered; the popup scroll host is not.
         IdentityControls.Value.ShouldContain("SideNav");
         IdentityControls.Value.ShouldContain("TopNav");
         IdentityControls.Value.ShouldContain("NavFlyoutPresenter");

@@ -87,8 +87,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>The SideNav sits in a SplitView pane: closing the pane collapses it to an icon rail whose width comes from the InlineCollapsedWidth token.</source>
-        <target state="translated">SideNav 放在 SplitView 面板中：關閉面板時收起為圖示欄，欄寬取自 InlineCollapsedWidth Token。</target>
+        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
+        <target state="translated">SideNav 的寬度由外層 Border 負責：收起時導航變為圖示欄，Border 以寬度過渡收窄到 InlineCollapsedWidth Token。</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
@@ -627,8 +627,8 @@
     </unit>
     <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The SplitView pane owns the width and collapses the navigation to an icon rail.</source>
-        <target state="translated">組合固定頁頭與頁尾、分組項、分隔線、嵌套分組和自定義條目間距。寬度由 SplitView 面板負責，面板關閉時導航收起為圖示欄。</target>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
+        <target state="translated">組合固定頁頭與頁尾、分組項、分隔線、嵌套分組和自定義條目間距。寬度由外層 Border 負責，導航收起時收窄為圖示欄。</target>
       </segment>
     </unit>
     <unit id="SideNavCompositionTitle">

@@ -73,7 +73,7 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>The SideNav sits in a SplitView pane: closing the pane collapses it to an icon rail whose width comes from the InlineCollapsedWidth token.</source>
+        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
@@ -523,7 +523,7 @@
     </unit>
     <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The SplitView pane owns the width and collapses the navigation to an icon rail.</source>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
       </segment>
     </unit>
     <unit id="SideNavCompositionTitle">

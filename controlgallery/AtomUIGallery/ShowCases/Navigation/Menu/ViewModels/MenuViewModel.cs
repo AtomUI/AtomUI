@@ -91,8 +91,8 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
     private bool _isInlineCollapsedPaneOpen = true;
 
     /// <summary>
-    /// Gets or sets whether the SplitView pane of the inline collapsed example is open; the SideNav in it is
-    /// collapsed while the pane is closed.
+    /// Gets or sets whether the inline collapsed example is expanded: its host Border then has the open width, and
+    /// otherwise the InlineCollapsedWidth token width while the SideNav in it is collapsed.
     /// </summary>
     public bool IsInlineCollapsedPaneOpen
     {
@@ -103,8 +103,8 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
     private bool _isStructuredSideNavPaneOpen = true;
 
     /// <summary>
-    /// Gets or sets whether the SplitView pane of the structured side navigation example is open; the SideNav in it
-    /// is collapsed while the pane is closed.
+    /// Gets or sets whether the structured side navigation example is expanded: its host Border then has the open
+    /// width, and otherwise the InlineCollapsedWidth token width while the SideNav in it is collapsed.
     /// </summary>
     public bool IsStructuredSideNavPaneOpen
     {
@@ -194,7 +194,7 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
     }
 
     /// <summary>
-    /// Opens or closes the SplitView pane of the structured side navigation example.
+    /// Expands or collapses the structured side navigation example.
     /// </summary>
     public void HandleToggleStructuredSideNavCollapsedClick(object? sender, RoutedEventArgs? args)
     {

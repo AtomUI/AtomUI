@@ -39,7 +39,6 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<ShadcnToke
         token.ItemHoverColor          = global.ColorText;
         token.GroupTitleColor         = global.ColorTextDescription;
         token.ItemHoverBg             = global.ColorBgTextHover;
-        token.ItemActiveBg            = global.ColorFillContent;
         var pathColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
 
         // Disabled

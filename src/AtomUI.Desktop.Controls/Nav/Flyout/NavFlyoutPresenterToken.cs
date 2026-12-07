@@ -119,13 +119,6 @@ public sealed partial class NavFlyoutPresenterToken : AbstractControlDesignToken
     public partial Color ItemHoverBg { get; set; }
 
     /// <summary>
-    /// Fill of an unselected item while it is the highlighted item of keyboard navigation in the light style.
-    /// </summary>
-    [ReservedToken("The menu family shows no look for its keyboard highlight; the navigation flyout follows it and " +
-                   "keys its fill on the pointer only. The keyboard highlight reads this fill once menus show one.")]
-    public partial Color ItemActiveBg { get; set; }
-
-    /// <summary>
     /// Fill of the selected item in the light style. Pairs with <see cref="ItemSelectedColor" />.
     /// </summary>
     public partial Color ItemSelectedBg { get; set; }

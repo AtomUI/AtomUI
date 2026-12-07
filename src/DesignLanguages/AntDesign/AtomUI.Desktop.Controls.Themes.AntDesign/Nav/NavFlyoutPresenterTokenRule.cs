@@ -38,7 +38,6 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<AntDesignT
         token.ItemHoverColor          = global.ColorText;
         token.GroupTitleColor         = global.ColorTextDescription;
         token.ItemHoverBg             = global.ColorBgTextHover;
-        token.ItemActiveBg            = global.ColorFillContent;
         token.ItemSelectedBg          = global.ControlItemBgActive;
         var pathColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
 

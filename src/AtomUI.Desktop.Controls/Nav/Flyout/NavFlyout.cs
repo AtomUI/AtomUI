@@ -28,7 +28,8 @@ internal sealed class NavFlyout : MenuFlyout
     /// <remarks>
     /// The items show the icons of the nodes, and a <c>PathIcon</c> has one visual parent at a time: the owner must
     /// have released the icons of the entries of the node before the flyout opens. The items read the values of the
-    /// nodes but do not attach to them as resource host or logical owner.
+    /// nodes but do not attach to them as resource host or logical owner. A <see langword="null" /> owner, or an owner
+    /// without entries, opens an empty popup; the owner is expected not to open the flyout then.
     /// </remarks>
     public INavNode? OwnerNode
     {
@@ -41,9 +42,14 @@ internal sealed class NavFlyout : MenuFlyout
     }
 
     /// <summary>
-    /// The selection state of the owning control that the items read <c>:selected</c> and <c>:selected-path</c>
+    /// The selection state of the owning control that the items read <c>:nav-selected</c> and <c>:selected-path</c>
     /// from. The flyout reads it only.
     /// </summary>
+    /// <remarks>
+    /// Set it once, before the first opening. Realized containers keep the state instance they were prepared with, so
+    /// a different instance assigned later does not reach them; changes inside the same instance are read on every
+    /// opening.
+    /// </remarks>
     public NavSelectionState? Selection
     {
         get => _selection;
@@ -130,7 +136,7 @@ internal sealed class NavFlyout : MenuFlyout
 
     private void HandleMenuItemClicked(object? sender, FlyoutMenuItemClickedEventArgs e)
     {
-        if (e.Item is NavFlyoutItem { IsLeaf: true, Node: { } node })
+        if (e.Item is NavFlyoutItem { IsLeaf: true, IsEffectivelyEnabled: true, Node: { } node })
         {
             ItemInvoked?.Invoke(this, new NavFlyoutItemInvokedEventArgs(node));
         }

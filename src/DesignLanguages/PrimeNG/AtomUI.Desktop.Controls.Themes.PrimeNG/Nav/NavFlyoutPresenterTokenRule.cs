@@ -80,7 +80,6 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<PrimeNGTok
         token.ItemSelectedColor = ColorContrast.OnSurface(color, token.ItemSelectedBg, global.ColorBgContainer);
         token.ItemHoverBg       = background;
         token.ItemHoverColor    = color;
-        token.ItemActiveBg      = background;
 
         // The popups take the menu frame (PrimeUIX menubar submenu).
         token.MenuPopupShadows = PrimeNGMenuFrame.Shadows(context, global);

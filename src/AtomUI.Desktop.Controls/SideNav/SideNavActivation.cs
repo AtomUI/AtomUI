@@ -9,16 +9,17 @@ namespace AtomUI.Desktop.Controls;
 /// The item activation transaction of a <see cref="SideNav" />. A primary-button press on an item header only
 /// prepares the activation: it records the pending item, shows the pointer-hold background and captures the pointer
 /// on the header. A release of the same pointer over that header commits through <see cref="Commit" />; every other
-/// end of the press cancels without changing the selection, running a command or raising an event. On the rail of a
-/// collapsed navigation, the release over a top-level item with child items opens its flyout instead.
+/// end of the press cancels without changing the selection, running a command or raising an event.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <see cref="Commit" /> is the single entry of user activation, shared by pointer release, keyboard activation and
 /// item choices made in a flyout. A leaf commits the selection, raises <c>NodeSelected</c>, runs the node
 /// <c>Command</c> and raises <c>ItemClick</c>, stopping as soon as <see cref="SideNav.SelectedItem" /> no longer holds
-/// the node. A node with entries toggles its expansion, runs its <c>Command</c> and raises <c>ItemClick</c> without
-/// touching the selection.
+/// the node. A node with entries performs its expansion action, runs its <c>Command</c> and raises <c>ItemClick</c>
+/// without touching the selection: the action toggles its expansion, or, on the rail of a collapsed navigation, opens
+/// its flyout and leaves the hidden expansion unchanged. The keyboard does not commit a parent on the rail; it only
+/// opens the flyout.
 /// </para>
 /// </remarks>
 internal sealed class SideNavActivation
@@ -80,7 +81,16 @@ internal sealed class SideNavActivation
 
         if (node.Entries.Any())
         {
-            _nav.SetNodeExpanded(node, !_nav.IsNodeExpanded(node));
+            // The expansion action of a parent. On the rail of a collapsed navigation it opens the flyout of the
+            // node and leaves the hidden expansion as it is.
+            if (_nav.IsCollapsed)
+            {
+                _nav.FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
+            }
+            else
+            {
+                _nav.SetNodeExpanded(node, !_nav.IsNodeExpanded(node));
+            }
         }
         else if (!_nav.CommitSelection(node))
         {
@@ -177,12 +187,7 @@ internal sealed class SideNavActivation
         e.Handled = true;
         try
         {
-            // On the rail of a collapsed navigation a node with entries opens its flyout; its hidden expansion is
-            // left as it is.
-            if (!item.OpenFlyout(focusMenu: false))
-            {
-                Commit(node);
-            }
+            Commit(node);
         }
         finally
         {

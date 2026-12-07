@@ -104,9 +104,11 @@
             </Setter>
 
             <!-- The flyout opens on hover to the right of the header, like the submenu popups of the collapsed
-                 navigation menu it replaces. -->
+                 navigation menu it replaces, with its 400 ms delay before opening and before closing (milliseconds). -->
             <Style Selector="^ /template/ atom|FlyoutHost#PART_FlyoutHost">
                 <Setter Property="Trigger" Value="Hover" />
+                <Setter Property="MouseEnterDelay" Value="400" />
+                <Setter Property="MouseLeaveDelay" Value="400" />
                 <Setter Property="Placement" Value="RightEdgeAlignedTop" />
                 <Setter Property="MarginToAnchor" Value="{atom:SideNavTokenResource SpacingXS}" />
                 <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />

@@ -7,7 +7,6 @@ public enum MenuShowCaseLangResourceKind
     ScenarioFeatures,
     ScenarioItemsSource,
     ScenarioContext,
-    ScenarioNavMenu,
     ComponentCategory,
     ComponentStatusStable,
     PageSubtitle,
@@ -17,8 +16,14 @@ public enum MenuShowCaseLangResourceKind
     BasicDescription,
     MenuItemItemsSourceTitle,
     MenuItemItemsSourceDescription,
-    InlineNavMenuItemsSourceTitle,
-    InlineNavMenuItemsSourceDescription,
+    /// <summary>
+    /// Title of the example that builds a SideNav from ItemsSource and an item template.
+    /// </summary>
+    SideNavItemTemplateTitle,
+    /// <summary>
+    /// Description of the example that builds a SideNav from ItemsSource and an item template.
+    /// </summary>
+    SideNavItemTemplateDescription,
     IconAndSubmenuTitle,
     IconAndSubmenuDescription,
     ToggleTypeTitle,
@@ -31,24 +36,46 @@ public enum MenuShowCaseLangResourceKind
     ContextMenuItemsSourceDescription,
     MenuFlyoutTitle,
     MenuFlyoutDescription,
-    VerticalNavMenuTitle,
-    VerticalNavMenuDescription,
     InlineMenuTitle,
     InlineMenuDescription,
-    NavMenuNodeCommandTitle,
-    NavMenuNodeCommandDescription,
+    /// <summary>
+    /// Title of the example in which navigation nodes invoke a view model command.
+    /// </summary>
+    NavNodeCommandTitle,
+    /// <summary>
+    /// Description of the example in which navigation nodes invoke a view model command.
+    /// </summary>
+    NavNodeCommandDescription,
     InlineCollapsedMenuTitle,
     InlineCollapsedMenuDescription,
     TopNavigationTitle,
     TopNavigationDescription,
-    SwitchMenuTypeTitle,
-    SwitchMenuTypeDescription,
+    /// <summary>
+    /// Title of the example that switches a SideNav between the light and the dark style.
+    /// </summary>
+    SwitchStyleTitle,
+    /// <summary>
+    /// Description of the example that switches a SideNav between the light and the dark style.
+    /// </summary>
+    SwitchStyleDescription,
     DefaultOpenedPathsTitle,
     DefaultOpenedPathsDescription,
-    NavMenuItemItemsSourceTitle,
-    NavMenuItemItemsSourceDescription,
-    NavMenuCompositionTitle,
-    NavMenuCompositionDescription,
+    /// <summary>
+    /// Title of the example that builds SideNav items from ItemsSource.
+    /// </summary>
+    SideNavItemsSourceTitle,
+    /// <summary>
+    /// Description of the example that builds SideNav items from ItemsSource.
+    /// </summary>
+    SideNavItemsSourceDescription,
+    /// <summary>
+    /// Title of the structured side navigation example.
+    /// </summary>
+    SideNavCompositionTitle,
+    /// <summary>
+    /// Description of the structured side navigation example.
+    /// </summary>
+    SideNavCompositionDescription,
     P2HeaderFile,
     P2HeaderNewTextFile,
     P2HeaderNewFile,
@@ -92,7 +119,6 @@ public enum MenuShowCaseLangResourceKind
     P2HeaderCustomerOverview,
     P2HeaderInvoiceList,
     P2TextLastCommandKey,
-    P2TextChangeMode,
     P2TextChangeStyle,
     P2HeaderWorkspaceNavigation,
     P2HeaderWorkspaceGroup,

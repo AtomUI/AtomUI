@@ -87,14 +87,14 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>Inline menus can be collapsed and expanded.</source>
-        <target state="translated">Embutido menus pode ser collapsed e expanded.</target>
+        <source>The SideNav sits in a SplitView pane: closing the pane collapses it to an icon rail whose width comes from the InlineCollapsedWidth token.</source>
+        <target state="translated">O SideNav fica no painel de um SplitView: ao fechar o painel, ele se recolhe em uma barra de ícones cuja largura vem do token InlineCollapsedWidth.</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
       <segment>
         <source>Inline collapsed menu</source>
-        <target state="translated">Embutido collapsed menu</target>
+        <target state="translated">Menu embutido recolhido</target>
       </segment>
     </unit>
     <unit id="InlineMenuDescription">
@@ -107,18 +107,6 @@
       <segment>
         <source>Inline menu</source>
         <target state="translated">Embutido menu</target>
-      </segment>
-    </unit>
-    <unit id="InlineNavMenuItemsSourceDescription">
-      <segment>
-        <source>Generate inline NavMenu structure based on ItemsSource and template.</source>
-        <target state="translated">Generate embutido NavMenu structure based em ItemsSource e template.</target>
-      </segment>
-    </unit>
-    <unit id="InlineNavMenuItemsSourceTitle">
-      <segment>
-        <source>Inline NavMenu by ItemsSource</source>
-        <target state="translated">Embutido NavMenu por ItemsSource</target>
       </segment>
     </unit>
     <unit id="MenuFlyoutDescription">
@@ -145,40 +133,16 @@
         <target state="translated">Generate MenuItem por ItemsSource</target>
       </segment>
     </unit>
-    <unit id="NavMenuCompositionDescription">
-      <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups, and custom item spacing.</source>
-        <target state="translated">Compose fixed cabeçalho e rodapé slots com grouped entries, dividers, nested groups, e personalizado item espaçamento.</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuCompositionTitle">
-      <segment>
-        <source>Structured nav menu</source>
-        <target state="translated">Structured nav menu</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuItemItemsSourceDescription">
-      <segment>
-        <source>Generate structure based on ItemsSource and template.</source>
-        <target state="translated">Generate structure based em ItemsSource e template.</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuItemItemsSourceTitle">
-      <segment>
-        <source>Generate NavMenuItem by ItemsSource</source>
-        <target state="translated">Generate NavMenuItem por ItemsSource</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuNodeCommandDescription">
+    <unit id="NavNodeCommandDescription">
       <segment>
         <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
-        <target state="translated">Each navegação nó invokes o ViewModel command com its explicit business key.</target>
+        <target state="translated">Cada nó de navegação invoca o comando do ViewModel com a sua chave de negócio explícita.</target>
       </segment>
     </unit>
-    <unit id="NavMenuNodeCommandTitle">
+    <unit id="NavNodeCommandTitle">
       <segment>
-        <source>NavMenuNode command</source>
-        <target state="translated">NavMenuNode command</target>
+        <source>NavNode command</source>
+        <target state="translated">Comando de NavNode</target>
       </segment>
     </unit>
     <unit id="P2HeaderAccountGroup">
@@ -475,12 +439,6 @@
         <target state="translated">Workspace navegação</target>
       </segment>
     </unit>
-    <unit id="P2TextChangeMode">
-      <segment>
-        <source>Change Mode</source>
-        <target state="translated">Alterar Modo</target>
-      </segment>
-    </unit>
     <unit id="P2TextChangeStyle">
       <segment>
         <source>Change Style</source>
@@ -531,8 +489,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Menu, ContextMenu, MenuFlyout, and NavMenu provide command lists, contextual actions, nested navigation, data-driven menu generation, and vertical, inline, or horizontal navigation layouts.</source>
-        <target state="translated">Menu, ContextMenu, MenuFlyout, e NavMenu fornecer command listas, contextual ações, nested navegação, dados-driven menu generation, e vertical, embutido, ou horizontal navegação layouts.</target>
+        <source>Menu, ContextMenu, MenuFlyout, SideNav and TopNav provide command lists, contextual actions, nested navigation, data-driven menu generation, and side or top navigation layouts.</source>
+        <target state="translated">Menu, ContextMenu, MenuFlyout, SideNav e TopNav oferecem listas de comandos, ações contextuais, navegação aninhada, geração de menus a partir de dados e layouts de navegação lateral ou superior.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -571,12 +529,6 @@
         <target state="translated">ItemsSource</target>
       </segment>
     </unit>
-    <unit id="ScenarioNavMenu">
-      <segment>
-        <source>NavMenu</source>
-        <target state="translated">NavMenu</target>
-      </segment>
-    </unit>
     <unit id="ScrollableDescription">
       <segment>
         <source>When there are too many menu items, up and down scroll buttons will appear.</source>
@@ -609,8 +561,8 @@
     </unit>
     <unit id="SemanticItemTitleDescription">
       <segment>
-        <source>Top-level group title (hidden in horizontal mode)</source>
-        <target state="translated">Top-level group title (hidden in horizontal mode)</target>
+        <source>Top-level group title</source>
+        <target state="translated">Título de um grupo de primeiro nível</target>
       </segment>
     </unit>
     <unit id="SemanticListDescription">
@@ -621,8 +573,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Customize the menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
-        <target state="translated">Customize the menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</target>
+        <source>Customize TopNav, SideNav and Menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">Personalize TopNav, SideNav e Menu com os estilos de Semantic Part gerados: cor do texto e altura mínima dos itens de primeiro nível, cor dos ícones, peso do texto dos itens, peso dos títulos de grupo, espaçamento das listas de grupo, cor dos itens de submenu, espaçamento das listas de submenu e a borda, o raio dos cantos e o preenchimento da moldura do popup de submenu. O elemento raiz é personalizado por propriedades visuais com escopo do owner.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -633,8 +585,8 @@
     </unit>
     <unit id="SemanticPopupRootDescription">
       <segment>
-        <source>Submenu popup frame (absent in inline mode)</source>
-        <target state="translated">Submenu popup frame (absent in inline mode)</target>
+        <source>Submenu popup frame</source>
+        <target state="translated">Moldura do popup de submenu</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
@@ -673,16 +625,52 @@
         <target state="translated">Group list inside a submenu</target>
       </segment>
     </unit>
-    <unit id="SwitchMenuTypeDescription">
+    <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Show the dynamic switching mode (between inline and vertical).</source>
-        <target state="translated">Mostrar o dinâmico switching modo (between embutido e vertical).</target>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The SplitView pane owns the width and collapses the navigation to an icon rail.</source>
+        <target state="translated">Combina slots fixos de cabeçalho e rodapé com entradas agrupadas, divisores, grupos aninhados e espaçamento de itens personalizado. O painel do SplitView define a largura e recolhe a navegação em uma barra de ícones.</target>
       </segment>
     </unit>
-    <unit id="SwitchMenuTypeTitle">
+    <unit id="SideNavCompositionTitle">
       <segment>
-        <source>Switch the menu type</source>
-        <target state="translated">Alternância o menu tipo</target>
+        <source>Structured side navigation</source>
+        <target state="translated">Navegação lateral estruturada</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateDescription">
+      <segment>
+        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+        <target state="translated">Gera a estrutura do SideNav a partir do ItemsSource e de um template de item.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateTitle">
+      <segment>
+        <source>SideNav by ItemsSource and template</source>
+        <target state="translated">SideNav por ItemsSource e template</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceDescription">
+      <segment>
+        <source>Generate the structure based on ItemsSource.</source>
+        <target state="translated">Gera a estrutura a partir do ItemsSource.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceTitle">
+      <segment>
+        <source>Generate SideNav items by ItemsSource</source>
+        <target state="translated">Gerar itens do SideNav por ItemsSource</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleDescription">
+      <segment>
+        <source>Switch the SideNav between the light and the dark style.</source>
+        <target state="translated">Alterna o SideNav entre o estilo claro e o escuro.</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleTitle">
+      <segment>
+        <source>Switch the style</source>
+        <target state="translated">Alternar o estilo</target>
       </segment>
     </unit>
     <unit id="ToggleTypeDescription">
@@ -707,18 +695,6 @@
       <segment>
         <source>Top Navigation</source>
         <target state="translated">Superior Navegação</target>
-      </segment>
-    </unit>
-    <unit id="VerticalNavMenuDescription">
-      <segment>
-        <source>Submenus open as pop-ups.</source>
-        <target state="translated">Submenus abrir as pop-ups.</target>
-      </segment>
-    </unit>
-    <unit id="VerticalNavMenuTitle">
-      <segment>
-        <source>Vertical nav menu</source>
-        <target state="translated">Vertical nav menu</target>
       </segment>
     </unit>
   </file>

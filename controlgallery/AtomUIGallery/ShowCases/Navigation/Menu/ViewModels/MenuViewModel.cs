@@ -56,14 +56,6 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         set => this.RaiseAndSetIfChanged(ref _isPopupScrollEnabled, value);
     }
 
-    private NavMenuMode _mode = NavMenuMode.Inline;
-
-    public NavMenuMode Mode
-    {
-        get => _mode;
-        set => this.RaiseAndSetIfChanged(ref _mode, value);
-    }
-
     private IList<TreeNodePath>? _defaultOpenPaths;
 
     public IList<TreeNodePath>? DefaultOpenPaths
@@ -96,20 +88,28 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         set => this.RaiseAndSetIfChanged(ref _semanticPreviewSelectedPath, value);
     }
 
-    private bool _isInlineCollapsed;
+    private bool _isInlineCollapsedPaneOpen = true;
 
-    public bool IsInlineCollapsed
+    /// <summary>
+    /// Gets or sets whether the SplitView pane of the inline collapsed example is open; the SideNav in it is
+    /// collapsed while the pane is closed.
+    /// </summary>
+    public bool IsInlineCollapsedPaneOpen
     {
-        get => _isInlineCollapsed;
-        set => this.RaiseAndSetIfChanged(ref _isInlineCollapsed, value);
+        get => _isInlineCollapsedPaneOpen;
+        set => this.RaiseAndSetIfChanged(ref _isInlineCollapsedPaneOpen, value);
     }
 
-    private bool _isStructuredNavMenuCollapsed;
+    private bool _isStructuredSideNavPaneOpen = true;
 
-    public bool IsStructuredNavMenuCollapsed
+    /// <summary>
+    /// Gets or sets whether the SplitView pane of the structured side navigation example is open; the SideNav in it
+    /// is collapsed while the pane is closed.
+    /// </summary>
+    public bool IsStructuredSideNavPaneOpen
     {
-        get => _isStructuredNavMenuCollapsed;
-        set => this.RaiseAndSetIfChanged(ref _isStructuredNavMenuCollapsed, value);
+        get => _isStructuredSideNavPaneOpen;
+        set => this.RaiseAndSetIfChanged(ref _isStructuredSideNavPaneOpen, value);
     }
 
     private IList<TreeNodePath>? _inlineCollapsedOpenPaths;
@@ -136,20 +136,26 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         set => this.RaiseAndSetIfChanged(ref _defaultSelectedNode, value);
     }
 
-    private List<INavNode>? _inlineNavMenuNodes;
+    private List<INavNode>? _sideNavTemplateNodes;
 
-    public List<INavNode>? InlineNavMenuNodes
+    /// <summary>
+    /// Gets or sets the nodes of the SideNav that uses an item template.
+    /// </summary>
+    public List<INavNode>? SideNavTemplateNodes
     {
-        get => _inlineNavMenuNodes;
-        set => this.RaiseAndSetIfChanged(ref _inlineNavMenuNodes, value);
+        get => _sideNavTemplateNodes;
+        set => this.RaiseAndSetIfChanged(ref _sideNavTemplateNodes, value);
     }
 
-    private List<INavNode>? _itemsSourceDemoNavMenuNodes;
+    private List<INavNode>? _itemsSourceDemoSideNavNodes;
 
-    public List<INavNode>? ItemsSourceDemoNavMenuNodes
+    /// <summary>
+    /// Gets or sets the nodes of the SideNav that is built from ItemsSource with a default selected node.
+    /// </summary>
+    public List<INavNode>? ItemsSourceDemoSideNavNodes
     {
-        get => _itemsSourceDemoNavMenuNodes;
-        set => this.RaiseAndSetIfChanged(ref _itemsSourceDemoNavMenuNodes, value);
+        get => _itemsSourceDemoSideNavNodes;
+        set => this.RaiseAndSetIfChanged(ref _itemsSourceDemoSideNavNodes, value);
     }
 
     private string _lastCommandKey = "-";
@@ -174,21 +180,6 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
         LastCommandKey = itemKey;
     }
 
-    public void HandleChangeModeCheckChanged(object? sender, RoutedEventArgs? args)
-    {
-        if (sender is AtomUIToggleSwitch changeModeSwitch)
-        {
-            if (changeModeSwitch.IsChecked.HasValue)
-            {
-                Mode = changeModeSwitch.IsChecked.Value ? NavMenuMode.Vertical : NavMenuMode.Inline;
-            }
-            else
-            {
-                Mode = NavMenuMode.Inline;
-            }
-        }
-    }
-
     public void HandleChangeStyleCheckChanged(object? sender, RoutedEventArgs? args)
     {
         if (sender is AtomUIToggleSwitch changeStyleSwitch)
@@ -199,12 +190,15 @@ public class MenuViewModel : ReactiveObject, IRoutableViewModel, IActivatableVie
 
     public void HandleToggleInlineCollapsedClick(object? sender, RoutedEventArgs? args)
     {
-        IsInlineCollapsed = !IsInlineCollapsed;
+        IsInlineCollapsedPaneOpen = !IsInlineCollapsedPaneOpen;
     }
 
-    public void HandleToggleStructuredNavMenuCollapsedClick(object? sender, RoutedEventArgs? args)
+    /// <summary>
+    /// Opens or closes the SplitView pane of the structured side navigation example.
+    /// </summary>
+    public void HandleToggleStructuredSideNavCollapsedClick(object? sender, RoutedEventArgs? args)
     {
-        IsStructuredNavMenuCollapsed = !IsStructuredNavMenuCollapsed;
+        IsStructuredSideNavPaneOpen = !IsStructuredSideNavPaneOpen;
     }
 
 }

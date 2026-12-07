@@ -87,8 +87,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>Inline menus can be collapsed and expanded.</source>
-        <target state="translated">内联菜单可以被缩起或展开。</target>
+        <source>The SideNav sits in a SplitView pane: closing the pane collapses it to an icon rail whose width comes from the InlineCollapsedWidth token.</source>
+        <target state="translated">SideNav 放在 SplitView 面板中：关闭面板时收起为图标栏，栏宽取自 InlineCollapsedWidth Token。</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
@@ -107,18 +107,6 @@
       <segment>
         <source>Inline menu</source>
         <target state="translated">内联菜单</target>
-      </segment>
-    </unit>
-    <unit id="InlineNavMenuItemsSourceDescription">
-      <segment>
-        <source>Generate inline NavMenu structure based on ItemsSource and template.</source>
-        <target state="translated">基于 ItemsSource 和模板生成内联 NavMenu 结构。</target>
-      </segment>
-    </unit>
-    <unit id="InlineNavMenuItemsSourceTitle">
-      <segment>
-        <source>Inline NavMenu by ItemsSource</source>
-        <target state="translated">通过 ItemsSource 生成内联 NavMenu</target>
       </segment>
     </unit>
     <unit id="MenuFlyoutDescription">
@@ -145,40 +133,16 @@
         <target state="translated">通过 ItemsSource 生成 MenuItem</target>
       </segment>
     </unit>
-    <unit id="NavMenuCompositionDescription">
-      <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups, and custom item spacing.</source>
-        <target state="translated">组合固定页头与页脚、分组项、分隔线、嵌套分组和自定义菜单项间距。</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuCompositionTitle">
-      <segment>
-        <source>Structured nav menu</source>
-        <target state="translated">结构化导航菜单</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuItemItemsSourceDescription">
-      <segment>
-        <source>Generate structure based on ItemsSource and template.</source>
-        <target state="translated">基于 ItemsSource 和模板生成结构。</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuItemItemsSourceTitle">
-      <segment>
-        <source>Generate NavMenuItem by ItemsSource</source>
-        <target state="translated">通过 ItemsSource 生成 NavMenuItem</target>
-      </segment>
-    </unit>
-    <unit id="NavMenuNodeCommandDescription">
+    <unit id="NavNodeCommandDescription">
       <segment>
         <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
         <target state="translated">每个导航节点通过显式业务 key 调用 ViewModel 命令。</target>
       </segment>
     </unit>
-    <unit id="NavMenuNodeCommandTitle">
+    <unit id="NavNodeCommandTitle">
       <segment>
-        <source>NavMenuNode command</source>
-        <target state="translated">NavMenuNode 命令</target>
+        <source>NavNode command</source>
+        <target state="translated">NavNode 命令</target>
       </segment>
     </unit>
     <unit id="P2HeaderAccountGroup">
@@ -475,12 +439,6 @@
         <target state="translated">工作区导航</target>
       </segment>
     </unit>
-    <unit id="P2TextChangeMode">
-      <segment>
-        <source>Change Mode</source>
-        <target state="translated">切换模式</target>
-      </segment>
-    </unit>
     <unit id="P2TextChangeStyle">
       <segment>
         <source>Change Style</source>
@@ -531,8 +489,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Menu, ContextMenu, MenuFlyout, and NavMenu provide command lists, contextual actions, nested navigation, data-driven menu generation, and vertical, inline, or horizontal navigation layouts.</source>
-        <target state="translated">Menu、ContextMenu、MenuFlyout 和 NavMenu 覆盖命令列表、上下文操作、嵌套导航、数据驱动生成，以及垂直、内联、水平导航布局。</target>
+        <source>Menu, ContextMenu, MenuFlyout, SideNav and TopNav provide command lists, contextual actions, nested navigation, data-driven menu generation, and side or top navigation layouts.</source>
+        <target state="translated">Menu、ContextMenu、MenuFlyout、SideNav 和 TopNav 覆盖命令列表、上下文操作、嵌套导航、数据驱动生成，以及侧边与顶部导航布局。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -571,12 +529,6 @@
         <target state="translated">数据源</target>
       </segment>
     </unit>
-    <unit id="ScenarioNavMenu">
-      <segment>
-        <source>NavMenu</source>
-        <target state="translated">导航菜单</target>
-      </segment>
-    </unit>
     <unit id="ScrollableDescription">
       <segment>
         <source>When there are too many menu items, up and down scroll buttons will appear.</source>
@@ -609,8 +561,8 @@
     </unit>
     <unit id="SemanticItemTitleDescription">
       <segment>
-        <source>Top-level group title (hidden in horizontal mode)</source>
-        <target state="translated">一级分组标题（horizontal 模式隐藏）</target>
+        <source>Top-level group title</source>
+        <target state="translated">一级分组标题</target>
       </segment>
     </unit>
     <unit id="SemanticListDescription">
@@ -621,8 +573,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Customize the menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
-        <target state="translated">通过生成的 Semantic Part 样式定制菜单：一级条目文字颜色与最小高度、条目图标颜色、条目文字字重、分组标题字重、分组列表间距、子菜单条目颜色、子菜单列表间距，以及子菜单弹层框体的边框、圆角与内边距。根元素通过 owner 作用域的视觉属性定制。</target>
+        <source>Customize TopNav, SideNav and Menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">通过生成的 Semantic Part 样式定制 TopNav、SideNav 和 Menu：一级条目文字颜色与最小高度、条目图标颜色、条目文字字重、分组标题字重、分组列表间距、子菜单条目颜色、子菜单列表间距，以及子菜单弹层框体的边框、圆角与内边距。根元素通过 owner 作用域的视觉属性定制。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -633,8 +585,8 @@
     </unit>
     <unit id="SemanticPopupRootDescription">
       <segment>
-        <source>Submenu popup frame (absent in inline mode)</source>
-        <target state="translated">子菜单弹层框体（inline 模式不存在）</target>
+        <source>Submenu popup frame</source>
+        <target state="translated">子菜单弹层框体</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
@@ -673,16 +625,52 @@
         <target state="translated">子菜单内的分组列表</target>
       </segment>
     </unit>
-    <unit id="SwitchMenuTypeDescription">
+    <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Show the dynamic switching mode (between inline and vertical).</source>
-        <target state="translated">展示 inline 和 vertical 模式之间的动态切换。</target>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The SplitView pane owns the width and collapses the navigation to an icon rail.</source>
+        <target state="translated">组合固定页头与页脚、分组项、分隔线、嵌套分组和自定义条目间距。宽度由 SplitView 面板负责，面板关闭时导航收起为图标栏。</target>
       </segment>
     </unit>
-    <unit id="SwitchMenuTypeTitle">
+    <unit id="SideNavCompositionTitle">
       <segment>
-        <source>Switch the menu type</source>
-        <target state="translated">切换菜单类型</target>
+        <source>Structured side navigation</source>
+        <target state="translated">结构化侧边导航</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateDescription">
+      <segment>
+        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+        <target state="translated">基于 ItemsSource 和条目模板生成 SideNav 结构。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateTitle">
+      <segment>
+        <source>SideNav by ItemsSource and template</source>
+        <target state="translated">通过 ItemsSource 和模板生成 SideNav</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceDescription">
+      <segment>
+        <source>Generate the structure based on ItemsSource.</source>
+        <target state="translated">基于 ItemsSource 生成结构。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceTitle">
+      <segment>
+        <source>Generate SideNav items by ItemsSource</source>
+        <target state="translated">通过 ItemsSource 生成 SideNav 条目</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleDescription">
+      <segment>
+        <source>Switch the SideNav between the light and the dark style.</source>
+        <target state="translated">在亮色与暗色风格之间切换 SideNav。</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleTitle">
+      <segment>
+        <source>Switch the style</source>
+        <target state="translated">切换菜单风格</target>
       </segment>
     </unit>
     <unit id="ToggleTypeDescription">
@@ -707,18 +695,6 @@
       <segment>
         <source>Top Navigation</source>
         <target state="translated">顶部导航</target>
-      </segment>
-    </unit>
-    <unit id="VerticalNavMenuDescription">
-      <segment>
-        <source>Submenus open as pop-ups.</source>
-        <target state="translated">子菜单以弹出层方式打开。</target>
-      </segment>
-    </unit>
-    <unit id="VerticalNavMenuTitle">
-      <segment>
-        <source>Vertical nav menu</source>
-        <target state="translated">垂直导航菜单</target>
       </segment>
     </unit>
   </file>

@@ -15,9 +15,9 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
 {
     public const string LanguageId = nameof(MenuShowCase);
 
-    private NavNode? _navMenuDefaultSelectedItem;
+    private NavNode? _sideNavDefaultSelectedItem;
     private readonly List<AvaloniaPopup> _trackedSemanticPreviewPopups = [];
-    // Semantic previews that host popup parts (vertical NavMenu and plain Menu): the popup content lives
+    // Semantic previews that host popup parts (the collapsed SideNav, TopNav and plain Menu): the popup content lives
     // outside the visual root, so its root must be registered explicitly.
     private readonly List<SemanticPartPreview> _popupHostPreviews = [];
 
@@ -42,29 +42,18 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         });
     }
 
-    // The NavMenu submenu popup of the semantic preview is created by the menu item template and rendered
-    // outside the owner's visual root. TemplateExtensions.GetTemplateDescendants only walks down template
-    // descendants whose TemplatedParent is the owner and stops at the runtime-generated menu item containers
-    // (TemplatedParent is null), so the highlight session cannot discover that popup by itself. Following the
-    // AdditionalRoots pattern also used by DropdownButton and InfoFlyout, the Child of each open popup is
-    // registered with the preview explicitly.
+    // The popups of these previews are rendered outside the owner's visual root. The plain Menu creates its submenu
+    // popup in the menu item template; SideNav and TopNav open their flyouts through the FlyoutHost of a
+    // runtime-generated item container. TemplateExtensions.GetTemplateDescendants only walks down template
+    // descendants whose TemplatedParent is the owner and stops at runtime-generated containers, so the highlight
+    // session cannot discover those popups by itself. Following the AdditionalRoots pattern also used by
+    // DropdownButton and InfoFlyout, the Child of each open popup is registered with the preview explicitly.
     //
-    // Keeping the popup open is the job of the public NavMenu pin property (the preview declares
-    // IsPopupPinnedOpen="True" in AXAML): it makes NavMenu open and pin the first expandable item and blocks
-    // ordinary closing. This code only registers the popup root with the preview once the popup is open, and
-    // registers it again after the popup closes for lifetime reasons, such as the preview scrolling out of
+    // Keeping the popup open is the job of the public pin property of each control (the previews declare
+    // IsPopupPinnedOpen="True" in AXAML). This code only registers the popup root with the preview once the popup is
+    // open, and registers it again after the popup closes for lifetime reasons, such as the preview scrolling out of
     // the viewport.
-    private void HandleVerticalSemanticPreviewLoaded(object? sender, RoutedEventArgs args)
-    {
-        TrackPopupHostPreview(sender);
-    }
-
-    private void HandleMenuSemanticPreviewLoaded(object? sender, RoutedEventArgs args)
-    {
-        TrackPopupHostPreview(sender);
-    }
-
-    private void TrackPopupHostPreview(object? sender)
+    private void HandlePopupHostSemanticPreviewLoaded(object? sender, RoutedEventArgs args)
     {
         if (sender is not SemanticPartPreview preview)
         {
@@ -75,33 +64,23 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         {
             _popupHostPreviews.Add(preview);
         }
-        // NavMenu opens the popup asynchronously after the container is created, later than this callback, and in
-        // overlay mode the popup content hangs in the overlay layer, so it cannot be inferred reliably from the
-        // owner subtree. The additional root is registered on layout passes once the popup is really open. The
-        // callback only registers idempotently and never writes control state, so it cannot loop with opening and
-        // closing.
-        preview.LayoutUpdated += HandleVerticalSemanticPreviewLayoutUpdated;
+        // The controls open the pinned popup asynchronously after the containers are created, later than this
+        // callback, and in overlay mode the popup content hangs in the overlay layer, so it cannot be inferred
+        // reliably from the owner subtree. The additional root is registered on layout passes once the popup is
+        // really open. The callback only registers idempotently and never writes control state, so it cannot loop
+        // with opening and closing.
+        preview.LayoutUpdated += HandlePopupHostSemanticPreviewLayoutUpdated;
         RegisterSemanticPreviewPopupRoots();
     }
 
-    private void HandleVerticalSemanticPreviewUnloaded(object? sender, RoutedEventArgs args)
-    {
-        UntrackPopupHostPreview(sender);
-    }
-
-    private void HandleMenuSemanticPreviewUnloaded(object? sender, RoutedEventArgs args)
-    {
-        UntrackPopupHostPreview(sender);
-    }
-
-    private void UntrackPopupHostPreview(object? sender)
+    private void HandlePopupHostSemanticPreviewUnloaded(object? sender, RoutedEventArgs args)
     {
         if (sender is not SemanticPartPreview preview)
         {
             return;
         }
 
-        preview.LayoutUpdated -= HandleVerticalSemanticPreviewLayoutUpdated;
+        preview.LayoutUpdated -= HandlePopupHostSemanticPreviewLayoutUpdated;
         preview.AdditionalRoots.Clear();
         _popupHostPreviews.Remove(preview);
         if (_popupHostPreviews.Count > 0)
@@ -118,7 +97,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         _trackedSemanticPreviewPopups.Clear();
     }
 
-    private void HandleVerticalSemanticPreviewLayoutUpdated(object? sender, EventArgs args)
+    private void HandlePopupHostSemanticPreviewLayoutUpdated(object? sender, EventArgs args)
     {
         RegisterSemanticPreviewPopupRoots();
     }
@@ -152,7 +131,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                 continue;
             }
 
-            foreach (var popup in content.GetVisualDescendants().OfType<AvaloniaPopup>())
+            foreach (var popup in EnumeratePreviewPopups(content))
             {
                 if (popup.IsOpen && popup.Child is { } child)
                 {
@@ -162,6 +141,23 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                         preview.AdditionalRoots.Add(child);
                     }
                 }
+            }
+        }
+    }
+
+    // The template popups of the preview content, and the popups of the flyouts that the FlyoutHosts of its item
+    // containers have created. A FlyoutHost has no flyout before its first opening.
+    private static IEnumerable<AvaloniaPopup> EnumeratePreviewPopups(Avalonia.Visual content)
+    {
+        foreach (var descendant in content.GetVisualDescendants())
+        {
+            if (descendant is AvaloniaPopup popup)
+            {
+                yield return popup;
+            }
+            else if (descendant is FlyoutHost { Flyout: { } flyout })
+            {
+                yield return flyout.Popup;
             }
         }
     }
@@ -185,14 +181,6 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         RefreshCurrentViewModelData();
     }
 
-    public void HandleChangeModeCheckChanged(object? sender, RoutedEventArgs? args)
-    {
-        if (DataContext is MenuViewModel viewModel)
-        {
-            viewModel.HandleChangeModeCheckChanged(sender, args);
-        }
-    }
-
     public void HandleChangeStyleCheckChanged(object? sender, RoutedEventArgs? args)
     {
         if (DataContext is MenuViewModel viewModel)
@@ -209,11 +197,14 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         }
     }
 
-    public void HandleToggleStructuredNavMenuCollapsedClick(object? sender, RoutedEventArgs? args)
+    /// <summary>
+    /// Forwards the click of the collapse button in the structured side navigation example to the view model.
+    /// </summary>
+    public void HandleToggleStructuredSideNavCollapsedClick(object? sender, RoutedEventArgs? args)
     {
         if (DataContext is MenuViewModel viewModel)
         {
-            viewModel.HandleToggleStructuredNavMenuCollapsedClick(sender, args);
+            viewModel.HandleToggleStructuredSideNavCollapsedClick(sender, args);
         }
     }
 
@@ -226,8 +217,8 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
                 new TreeNodePath("/3/SubGroup2")
             ];
             viewModel.DefaultSelectedPath = new TreeNodePath("/3/SubGroup1/Option1");
-            viewModel.IsInlineCollapsed             = false;
-            viewModel.IsStructuredNavMenuCollapsed  = false;
+            viewModel.IsInlineCollapsedPaneOpen   = true;
+            viewModel.IsStructuredSideNavPaneOpen = true;
             viewModel.InlineCollapsedOpenPaths =
             [
                 new TreeNodePath("/NavigationOne")
@@ -250,14 +241,14 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         }
 
         viewModel.MenuItems                   = null;
-        viewModel.InlineNavMenuNodes          = null;
-        viewModel.ItemsSourceDemoNavMenuNodes = null;
+        viewModel.SideNavTemplateNodes        = null;
+        viewModel.ItemsSourceDemoSideNavNodes = null;
         viewModel.MenuFlyoutItems             = null;
         viewModel.ContextMenuItems            = null;
         viewModel.DefaultOpenPaths            = null;
         viewModel.DefaultSelectedPath         = null;
-        viewModel.IsInlineCollapsed           = false;
-        viewModel.IsStructuredNavMenuCollapsed = false;
+        viewModel.IsInlineCollapsedPaneOpen   = true;
+        viewModel.IsStructuredSideNavPaneOpen = true;
         viewModel.InlineCollapsedOpenPaths    = null;
         viewModel.InlineCollapsedSelectedPath = null;
         viewModel.SemanticPreviewOpenPaths    = null;
@@ -267,7 +258,7 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
 
     private void RefreshMenuSources(MenuViewModel viewModel)
     {
-        InitInlineNavMenuNodes(viewModel);
+        InitSideNavNodes(viewModel);
         InitMenuTreeNodes(viewModel);
         InitContextMenuItems(viewModel);
         InitMenuFlyoutMenuItems(viewModel);
@@ -378,14 +369,14 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         };
     }
 
-    private void InitInlineNavMenuNodes(MenuViewModel viewModel)
+    private void InitSideNavNodes(MenuViewModel viewModel)
     {
-        viewModel.InlineNavMenuNodes          = BuildNavMenuNodes(out _);
-        viewModel.ItemsSourceDemoNavMenuNodes = BuildNavMenuNodes(out _navMenuDefaultSelectedItem);
-        viewModel.DefaultSelectedNode         = _navMenuDefaultSelectedItem;
+        viewModel.SideNavTemplateNodes        = BuildSideNavNodes(out _);
+        viewModel.ItemsSourceDemoSideNavNodes = BuildSideNavNodes(out _sideNavDefaultSelectedItem);
+        viewModel.DefaultSelectedNode         = _sideNavDefaultSelectedItem;
     }
 
-    private static List<INavNode> BuildNavMenuNodes(out NavNode defaultSelected)
+    private static List<INavNode> BuildSideNavNodes(out NavNode defaultSelected)
     {
         defaultSelected = new NavNode
         {

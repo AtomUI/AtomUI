@@ -66,15 +66,12 @@ internal sealed class SideNavActivation
     }
 
     /// <summary>
-    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation,
-    /// when the node or one of its ancestors is disabled, or when the node command cannot execute, which is the
-    /// condition that disables its item.
+    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation
+    /// or is not effectively enabled, as <see cref="IsEffectivelyEnabled" /> decides.
     /// </summary>
     public void Commit(INavNode node)
     {
-        if (!_nav.ContainsNode(node) ||
-            !IsEnabledWithAncestors(node) ||
-            node.Command?.CanExecute(node.CommandParameter) == false)
+        if (!_nav.ContainsNode(node) || !IsEffectivelyEnabled(node))
         {
             return;
         }
@@ -122,6 +119,8 @@ internal sealed class SideNavActivation
         if (e.GetCurrentPoint(_nav).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
             FindItemOfHeader(e.Source as Visual) is not { } item)
         {
+            // A new press replaces the pending transaction even when it starts none itself.
+            Cancel();
             return;
         }
 
@@ -244,11 +243,16 @@ internal sealed class SideNavActivation
         return item.HeaderPart is { } header && header.GetVisualAt(e.GetPosition(header)) is not null;
     }
 
-    private static bool IsEnabledWithAncestors(INavNode node)
+    /// <summary>
+    /// Returns whether <paramref name="node" /> can be activated: neither the node nor one of its ancestors is
+    /// disabled or has a command that cannot execute. These are the conditions that disable an item, either its own
+    /// or through the disabled item of an ancestor.
+    /// </summary>
+    internal static bool IsEffectivelyEnabled(INavNode node)
     {
         for (INavNode? current = node; current is not null; current = current.ParentNode as INavNode)
         {
-            if (!current.IsEnabled)
+            if (!current.IsEnabled || current.Command?.CanExecute(current.CommandParameter) == false)
             {
                 return false;
             }

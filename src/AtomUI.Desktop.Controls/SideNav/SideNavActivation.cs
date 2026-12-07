@@ -66,12 +66,15 @@ internal sealed class SideNavActivation
     }
 
     /// <summary>
-    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation
-    /// or when the node or one of its ancestors is disabled.
+    /// Activates <paramref name="node" /> as the user would. It does nothing when the node is not in the navigation,
+    /// when the node or one of its ancestors is disabled, or when the node command cannot execute, which is the
+    /// condition that disables its item.
     /// </summary>
     public void Commit(INavNode node)
     {
-        if (!_nav.ContainsNode(node) || !IsEnabledWithAncestors(node))
+        if (!_nav.ContainsNode(node) ||
+            !IsEnabledWithAncestors(node) ||
+            node.Command?.CanExecute(node.CommandParameter) == false)
         {
             return;
         }

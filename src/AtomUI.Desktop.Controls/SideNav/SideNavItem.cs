@@ -1,4 +1,5 @@
 using System.Reactive.Disposables;
+using System.Windows.Input;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
@@ -7,6 +8,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -58,6 +61,12 @@ internal sealed class SideNavItem : HeaderedItemsControl
 
     public static readonly StyledProperty<bool> IsPointerHoldProperty =
         AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsPointerHold));
+
+    public static readonly StyledProperty<ICommand?> CommandProperty =
+        AvaloniaProperty.Register<SideNavItem, ICommand?>(nameof(Command));
+
+    public static readonly StyledProperty<object?> CommandParameterProperty =
+        AvaloniaProperty.Register<SideNavItem, object?>(nameof(CommandParameter));
 
     /// <summary>
     /// Whether the child entries of the node are shown below the header. The owning <see cref="SideNav" /> sets it
@@ -160,6 +169,22 @@ internal sealed class SideNavItem : HeaderedItemsControl
         set => SetValue(IsPointerHoldProperty, value);
     }
 
+    /// <summary>
+    /// The command of the node. While it cannot execute with <see cref="CommandParameter" />, the item is disabled.
+    /// The item does not run it; activation runs the command of the node.
+    /// </summary>
+    public ICommand? Command
+    {
+        get => GetValue(CommandProperty);
+        set => SetValue(CommandProperty, value);
+    }
+
+    public object? CommandParameter
+    {
+        get => GetValue(CommandParameterProperty);
+        set => SetValue(CommandParameterProperty, value);
+    }
+
     #endregion
 
     #region 内部协作 API
@@ -184,6 +209,7 @@ internal sealed class SideNavItem : HeaderedItemsControl
         Level      = level;
         IsTopLevel = isTopLevel;
         PseudoClasses.Set(SideNavPseudoClass.TopLevel, isTopLevel);
+        UpdateCommandSubscription();
     }
 
     /// <summary>
@@ -200,6 +226,8 @@ internal sealed class SideNavItem : HeaderedItemsControl
         ClearValue(IsSelectedProperty);
         ClearValue(IsInSelectedPathProperty);
         ClearValue(IsPointerHoldProperty);
+        ClearValue(CommandProperty);
+        ClearValue(CommandParameterProperty);
         ClearValue(IconProperty);
         ClearValue(IsDangerProperty);
         ClearValue(IsEnabledProperty);
@@ -235,6 +263,10 @@ internal sealed class SideNavItem : HeaderedItemsControl
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
 
     private CompositeDisposable? _entryBindings;
+    private ICommand? _subscribedCommand;
+    private EventHandler? _canExecuteChangedHandler;
+    private DispatcherOperation? _pendingCanExecuteUpdate;
+    private bool _commandCanExecute = true;
     private Control? _header;
     private ContentViewport? _childItemsViewport;
 
@@ -273,16 +305,20 @@ internal sealed class SideNavItem : HeaderedItemsControl
         SnapChildItemsViewport();
     }
 
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandCanExecute;
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         SnapChildItemsViewport();
+        UpdateCommandSubscription();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         SnapChildItemsViewport();
         base.OnDetachedFromVisualTree(e);
+        UpdateCommandSubscription();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -305,6 +341,14 @@ internal sealed class SideNavItem : HeaderedItemsControl
         {
             PseudoClasses.Set(SideNavPseudoClass.SelectedPath, change.GetNewValue<bool>());
         }
+        else if (change.Property == CommandProperty)
+        {
+            UpdateCommandSubscription();
+        }
+        else if (change.Property == CommandParameterProperty)
+        {
+            UpdateCanExecute();
+        }
         else if (change.Property == ItemCountProperty)
         {
             HasChildren = ItemCount > 0;
@@ -312,6 +356,70 @@ internal sealed class SideNavItem : HeaderedItemsControl
         else if (change.Property == IsMotionEnabledProperty && !change.GetNewValue<bool>())
         {
             SnapChildItemsViewport();
+        }
+    }
+
+    // The command holds the item through CanExecuteChanged only while the item is attached and bound to a node of a
+    // navigation, so a detached or recycled container is never kept alive by the command. Every change of those
+    // conditions or of the command comes through here: Command changes, attachment, detachment, and the entry
+    // context update that ClearEntryContext makes.
+    private void UpdateCommandSubscription()
+    {
+        var command = OwnerNav is not null && this.IsAttachedToVisualTree() ? Command : null;
+        if (!ReferenceEquals(command, _subscribedCommand))
+        {
+            _canExecuteChangedHandler ??= HandleCanExecuteChanged;
+            if (_subscribedCommand is not null)
+            {
+                _subscribedCommand.CanExecuteChanged -= _canExecuteChangedHandler;
+            }
+
+            _pendingCanExecuteUpdate?.Abort();
+            _pendingCanExecuteUpdate = null;
+            _subscribedCommand       = command;
+            if (command is not null)
+            {
+                command.CanExecuteChanged += _canExecuteChangedHandler;
+            }
+        }
+
+        UpdateCanExecute();
+    }
+
+    // A command can raise CanExecuteChanged from any thread and many times in a row; the evaluation is queued once on
+    // the UI thread.
+    private void HandleCanExecuteChanged(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Post(QueueCanExecuteUpdate, DispatcherPriority.Input);
+            return;
+        }
+
+        QueueCanExecuteUpdate();
+    }
+
+    private void QueueCanExecuteUpdate()
+    {
+        if (_subscribedCommand is null || _pendingCanExecuteUpdate is not null)
+        {
+            return;
+        }
+
+        _pendingCanExecuteUpdate = Dispatcher.InvokeAsync(() =>
+        {
+            _pendingCanExecuteUpdate = null;
+            UpdateCanExecute();
+        }, DispatcherPriority.Input);
+    }
+
+    private void UpdateCanExecute()
+    {
+        var canExecute = _subscribedCommand?.CanExecute(CommandParameter) ?? true;
+        if (canExecute != _commandCanExecute)
+        {
+            _commandCanExecute = canExecute;
+            UpdateIsEffectivelyEnabled();
         }
     }
 

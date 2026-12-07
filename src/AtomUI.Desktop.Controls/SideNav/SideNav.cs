@@ -135,9 +135,10 @@ public class SideNav : ItemsControl, IMotionAwareControl
     /// <summary>
     /// Gets or sets the selected node, or <see langword="null" /> for no selection. The item of the node is marked
     /// selected and the items of its ancestors are marked as its path, also while they are collapsed; setting the
-    /// value expands no node and creates no item container. Setting it does not raise <see cref="NodeSelected" />,
-    /// run the node command or raise <see cref="ItemClick" />. The value returns to <see langword="null" /> when a
-    /// change of the entries removes the node from the navigation.
+    /// value expands no node and creates no item container. Setting a node raises <see cref="NodeSelected" /> when
+    /// the property still holds the node after its change notification; it does not run the node command or raise
+    /// <see cref="ItemClick" />. The value returns to <see langword="null" /> when a change of the entries removes
+    /// the node from the navigation.
     /// </summary>
     public INavNode? SelectedItem
     {
@@ -150,19 +151,25 @@ public class SideNav : ItemsControl, IMotionAwareControl
                 return;
             }
 
-            // The item marks are applied before observers of the property run.
+            // The item marks are applied before observers of the property run. An observer can select another
+            // node; the event is then left to that newer selection.
             ApplySelectionMarks();
             RaisePropertyChanged(SelectedItemProperty, oldValue, value);
+            if (value is not null && ReferenceEquals(_selectionState.Selected, value))
+            {
+                RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, value));
+            }
         }
     }
 
     private TreeNodePath? _defaultSelectedPath;
 
     /// <summary>
-    /// Gets or sets the path of the node that is selected when the control loads for the first time while
+    /// Gets or sets the path of the node that is selected each time the control loads while
     /// <see cref="SelectedItem" /> is <see langword="null" />. The segments of the path are matched against the
     /// <c>ItemKey</c> of the nodes, from a top-level node down; a path that does not match completely selects nothing.
-    /// The selection expands no node. Later loads and later changes of the value have no effect.
+    /// The selection expands no node and raises <see cref="NodeSelected" /> like an assignment to
+    /// <see cref="SelectedItem" />.
     /// </summary>
     public TreeNodePath? DefaultSelectedPath
     {
@@ -263,10 +270,13 @@ public class SideNav : ItemsControl, IMotionAwareControl
         RoutedEvent.Register<SideNav, NavItemClickEventArgs>(nameof(ItemClick), RoutingStrategies.Bubble);
 
     /// <summary>
-    /// Raised when the user activates a node without entries that was not selected, after <see cref="SelectedItem" />
-    /// holds the node and before the node command runs. A handler that changes <see cref="SelectedItem" /> stops the
-    /// activation: the command of the node does not run and <see cref="ItemClick" /> is not raised. Activating the
-    /// selected node again and setting <see cref="SelectedItem" /> do not raise it.
+    /// Raised after a selection is committed, while <see cref="SelectedItem" /> holds the node: for a node without
+    /// entries that the user activated, for a node assigned to <see cref="SelectedItem" /> and for a node reached
+    /// through <see cref="DefaultSelectedPath" />. It is not raised when <see cref="SelectedItem" /> no longer holds
+    /// the node after its change notification, for <see langword="null" />, or when the selected node is activated
+    /// again. During a user activation it comes before the node command; a handler that changes
+    /// <see cref="SelectedItem" /> stops that activation, so the command does not run and <see cref="ItemClick" /> is
+    /// not raised.
     /// </summary>
     public event EventHandler<NavNodeSelectedEventArgs>? NodeSelected
     {
@@ -296,7 +306,6 @@ public class SideNav : ItemsControl, IMotionAwareControl
     private readonly NavEntryTreeObserver _entryTreeObserver;
     private readonly SideNavActivation _activation;
     private bool _defaultExpandedPathsApplied;
-    private bool _defaultSelectedPathApplied;
     private bool _isApplyingDefaultExpandedPaths;
 
     static SideNav()
@@ -367,8 +376,9 @@ public class SideNav : ItemsControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Calls the base method, then applies <see cref="DefaultExpandedPaths" /> and <see cref="DefaultSelectedPath" />
-    /// the first time the control loads. A derived override must call this method.
+    /// Calls the base method, then applies <see cref="DefaultExpandedPaths" /> on the first load and
+    /// <see cref="DefaultSelectedPath" /> on every load while no node is selected. A derived override must call this
+    /// method.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {
@@ -379,12 +389,6 @@ public class SideNav : ItemsControl, IMotionAwareControl
 
     private void ApplyDefaultSelectedPath()
     {
-        if (_defaultSelectedPathApplied)
-        {
-            return;
-        }
-
-        _defaultSelectedPathApplied = true;
         if (SelectedItem is null && DefaultSelectedPath is { Length: > 0 } path)
         {
             var nodes = ResolvePathNodes(path);
@@ -556,9 +560,10 @@ public class SideNav : ItemsControl, IMotionAwareControl
     internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
 
     /// <summary>
-    /// Applies a user selection of <paramref name="node" />: sets <see cref="SelectedItem" />, then raises
-    /// <see cref="NodeSelected" /> unless the node was already selected. Returns whether <see cref="SelectedItem" />
-    /// still holds the node afterwards, so that the activation stops when an observer selected another node.
+    /// Applies a user selection of <paramref name="node" /> through <see cref="SelectedItem" />, whose setter raises
+    /// <see cref="NodeSelected" />; an already selected node is left as it is. Returns whether
+    /// <see cref="SelectedItem" /> still holds the node afterwards, so that the activation stops when an observer or an
+    /// event handler selected another node.
     /// </summary>
     internal bool CommitSelection(INavNode node)
     {
@@ -568,12 +573,6 @@ public class SideNav : ItemsControl, IMotionAwareControl
         }
 
         SetCurrentValue(SelectedItemProperty, node);
-        if (!ReferenceEquals(SelectedItem, node))
-        {
-            return false;
-        }
-
-        RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, node));
         return ReferenceEquals(SelectedItem, node);
     }
 

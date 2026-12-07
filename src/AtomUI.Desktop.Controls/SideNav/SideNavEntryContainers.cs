@@ -107,6 +107,9 @@ internal static class SideNavEntryContainers
             BindValue(scope, nameof(INavNode.Icon), n => n.Icon, SideNavItem.IconProperty);
             BindValue(scope, nameof(INavNode.IsEnabled), n => n.IsEnabled, InputElement.IsEnabledProperty);
             BindValue(scope, nameof(INavNode.IsDanger), n => n.IsDanger, SideNavItem.IsDangerProperty);
+            BindValue(scope, nameof(INavNode.Command), n => n.Command, SideNavItem.CommandProperty);
+            BindValue(scope, nameof(INavNode.CommandParameter), n => n.CommandParameter,
+                SideNavItem.CommandParameterProperty);
         }, bindings);
         if (bindings.IsDisposed)
         {

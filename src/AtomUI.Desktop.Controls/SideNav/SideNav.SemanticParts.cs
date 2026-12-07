@@ -11,11 +11,11 @@ namespace AtomUI.Desktop.Controls;
 // subMenu.itemContent, subMenu.itemTitle and subMenu.list below it. "subMenu" names the child entries that an
 // expanded node shows in place, below its header, and the entries that a collapsed rail item shows in its flyout:
 // NavFlyoutPresenter gives the flyout containers the sub-menu level markers, so the top-level parts never reach
-// them. subMenu.item, subMenu.itemTitle and subMenu.list are declared CrossVisualRoot because their targets are
-// inline while the navigation is expanded and in the visual root of a runtime-created popup while it is collapsed.
+// them. Every subMenu part is declared CrossVisualRoot because its targets are inline while the navigation is
+// expanded and in the visual root of a runtime-created popup while it is collapsed.
 // A nested inline item is a HeaderedItemsControl and a flyout item a MenuItem, so the contract of subMenu.item is
-// their common public base, ItemsControl. subMenu.itemIcon and subMenu.itemContent reach the inline items only:
-// their route passes the header of a SideNavItem, which a flyout item does not have.
+// their common public base, ItemsControl. subMenu.itemIcon and subMenu.itemContent pass the header scope, which the
+// header of a nested inline item and the header of a flyout item both carry (.semantic-scope-header).
 // SideNav is the only public owner. SideNavItem, SideNavGroupItem and SideNavDividerItem are internal containers that
 // can neither hold a descriptor nor serve as a ContractType, so every part is declared on SideNav, and a
 // container-level ContractType is the nearest public base class.
@@ -107,6 +107,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-scope-header /template/ .semantic-sub-menu-item-icon",
     ContractType = typeof(IconPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]
@@ -119,6 +120,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-scope-header /template/ .semantic-sub-menu-item-content",
     ContractType = typeof(ContentPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
+    CrossVisualRoot = true,
     CrossNestedOwners = true,
     RuntimeCreated = true,
     Since = "6.3.4")]

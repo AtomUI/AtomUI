@@ -16,31 +16,19 @@
                             CornerRadius="{TemplateBinding CornerRadius}">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="IconPresenter" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="MenuIndicatorIcon" />
                             </Grid.ColumnDefinitions>
-                            <atom:IconPresenter Name="ItemIconPresenter"
-                                                Classes.semantic-item-icon="True"
-                                                Classes.semantic-sub-menu-item-icon="True"
-                                                Grid.Column="0"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                Icon="{TemplateBinding Icon}"
-                                                IconBrush="{TemplateBinding Foreground}"
-                                                IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <ContentPresenter Name="ItemTextPresenter"
-                                              Classes.semantic-item-content="True"
-                                              Classes.semantic-sub-menu-item-content="True"
-                                              Grid.Column="1"
-                                              HorizontalAlignment="Stretch"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              IsHitTestVisible="False"
-                                              Content="{TemplateBinding Header, Converter={x:Static atom:MenuItemTheme.StringToTextBlockConverter}}"
-                                              ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                            <!-- The header scope of the icon and the title, as in the header of an inline item, so that the
+                                 sub-menu icon and content routes reach them. -->
+                            <atom:NavFlyoutItemHeader Name="ItemHeader"
+                                                      Classes.semantic-scope-header="True"
+                                                      Grid.Column="0"
+                                                      Icon="{TemplateBinding Icon}"
+                                                      Header="{TemplateBinding Header}"
+                                                      HeaderTemplate="{TemplateBinding HeaderTemplate}" />
                             <antdicons:RightOutlined Name="MenuIndicatorIcon"
-                                                     Grid.Column="2"
+                                                     Grid.Column="1"
                                                      HorizontalAlignment="Right"
                                                      VerticalAlignment="Center"
                                                      FillBrush="{TemplateBinding Foreground}"
@@ -83,14 +71,6 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemContentMargin}" />
             <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource ItemHeight}" />
-        </Style>
-        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
-            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
-            <Setter Property="Width" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
-            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
-        </Style>
-        <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
-            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
         </Style>
         <Style Selector="^ /template/ atom|Icon#MenuIndicatorIcon">
             <Setter Property="Width" Value="{atom:NavFlyoutPresenterTokenResource MenuArrowSize}" />
@@ -208,6 +188,47 @@
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type atom:NavFlyoutItemHeader}" TargetType="atom:NavFlyoutItemHeader">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="atom:NavFlyoutItemHeader">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="IconPresenter" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <atom:IconPresenter Name="ItemIconPresenter"
+                                        Classes.semantic-item-icon="True"
+                                        Classes.semantic-sub-menu-item-icon="True"
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Icon="{TemplateBinding Icon}"
+                                        IconBrush="{TemplateBinding Foreground}"
+                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ContentPresenter Name="ItemTextPresenter"
+                                      Classes.semantic-item-content="True"
+                                      Classes.semantic-sub-menu-item-content="True"
+                                      Grid.Column="1"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Center"
+                                      RecognizesAccessKey="True"
+                                      IsHitTestVisible="False"
+                                      Content="{TemplateBinding Header, Converter={x:Static atom:MenuItemTheme.StringToTextBlockConverter}}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ atom|IconPresenter#ItemIconPresenter">
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
+            <Setter Property="Width" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
+            <Setter Property="Height" Value="{atom:NavFlyoutPresenterTokenResource ItemIconSize}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#ItemTextPresenter">
+            <Setter Property="Margin" Value="{atom:NavFlyoutPresenterTokenResource ItemMargin}" />
         </Style>
     </ControlTheme>
 

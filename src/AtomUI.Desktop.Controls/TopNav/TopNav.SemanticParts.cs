@@ -21,7 +21,8 @@ namespace AtomUI.Desktop.Controls;
 // anchor is a runtime-created container that /template/ cannot reach. CrossNestedOwners is set because the
 // generator's route syntax requires it for such a route. The flyout parts are code-created and live in the visual
 // root of a popup, but their logical parent chain leads back through the FlyoutHost of the item, so the
-// owner-scoped >> route reaches them; they are declared CrossVisualRoot.
+// owner-scoped >> route reaches them; they are declared CrossVisualRoot. The icon and the content of a flyout item
+// sit in its header, which carries the .semantic-scope-header marker as the header of a SideNav item does.
 // A top-level item of the row, also one contributed by a group at the root: its whole container. One instance per
 // top-level item, created at runtime.
 // TopNavItemStyle applies to every item container.
@@ -75,7 +76,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "subMenu.itemIcon",
     SelectorClass = "semantic-sub-menu-item-icon",
-    SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-sub-menu-item-icon",
+    SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-scope-header /template/ .semantic-sub-menu-item-icon",
     ContractType = typeof(IconPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
     CrossVisualRoot = true,
@@ -88,7 +89,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "subMenu.itemContent",
     SelectorClass = "semantic-sub-menu-item-content",
-    SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-sub-menu-item-content",
+    SelectorRoute = ">> .semantic-sub-menu-item /template/ .semantic-scope-header /template/ .semantic-sub-menu-item-content",
     ContractType = typeof(ContentPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
     CrossVisualRoot = true,

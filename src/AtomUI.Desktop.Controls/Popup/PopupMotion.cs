@@ -19,8 +19,8 @@ internal static class PopupMotionDefaults
     public static AbstractMotion HorizontalMenuClose => new SlideOut(GetBottomDirection);
     public static AbstractMotion MenuOpen => new ZoomIn(GetMenuOrigin);
     public static AbstractMotion MenuClose => new ZoomOut(GetMenuOrigin);
-    public static AbstractMotion NavMenuOpen => new NavMenuIn();
-    public static AbstractMotion NavMenuClose => new NavMenuOut();
+    public static AbstractMotion NavigationMenuOpen => new NavigationMenuIn();
+    public static AbstractMotion NavigationMenuClose => new NavigationMenuOut();
     public static AbstractMotion PopoverOpen => new ZoomIn(GetPopoverOrigin) { RequiresPositionedAnchorForEntry = true };
     public static AbstractMotion PopoverClose => new ZoomOut(GetPopoverOrigin);
     public static AbstractMotion TooltipOpen => new ZoomIn(GetTooltipOrigin) { RequiresPositionedAnchorForEntry = true };
@@ -36,8 +36,8 @@ internal static class PopupMotionDefaults
         MotionSlot.SubMenuClose => MenuClose,
         MotionSlot.HorizontalMenuOpen => HorizontalMenuOpen,
         MotionSlot.HorizontalMenuClose => HorizontalMenuClose,
-        MotionSlot.NavigationMenuOpen => NavMenuOpen,
-        MotionSlot.NavigationMenuClose => NavMenuClose,
+        MotionSlot.NavigationMenuOpen => NavigationMenuOpen,
+        MotionSlot.NavigationMenuClose => NavigationMenuClose,
         MotionSlot.PopoverOpen => PopoverOpen,
         MotionSlot.PopoverClose => PopoverClose,
         MotionSlot.TooltipOpen => TooltipOpen,
@@ -176,9 +176,9 @@ internal static class PopupMotionDefaults
             Configure(this, new ZoomBigOutMotion { Origin = new RelativePoint(origin(geometry), RelativeUnit.Absolute) }, retainedOrigin);
     }
 
-    private sealed class NavMenuIn : SlideUpInMotion, IPlacementAwareMotion, ITemplate
+    private sealed class NavigationMenuIn : SlideUpInMotion, IPlacementAwareMotion, ITemplate
     {
-        object ITemplate.Build() => Configure(this, new NavMenuIn(), null);
+        object ITemplate.Build() => Configure(this, new NavigationMenuIn(), null);
 
         public AbstractMotion Resolve(PlacementMotionContext geometry, RelativePoint? retainedOrigin) =>
             Configure(this, geometry.IsHorizontalMenu
@@ -186,9 +186,9 @@ internal static class PopupMotionDefaults
                 : new ZoomBigInMotion { Origin = new RelativePoint(GetMenuOrigin(geometry), RelativeUnit.Absolute) }, retainedOrigin);
     }
 
-    private sealed class NavMenuOut : SlideUpOutMotion, IPlacementAwareMotion, ITemplate
+    private sealed class NavigationMenuOut : SlideUpOutMotion, IPlacementAwareMotion, ITemplate
     {
-        object ITemplate.Build() => Configure(this, new NavMenuOut(), null);
+        object ITemplate.Build() => Configure(this, new NavigationMenuOut(), null);
 
         public AbstractMotion Resolve(PlacementMotionContext geometry, RelativePoint? retainedOrigin) =>
             Configure(this, geometry.IsHorizontalMenu

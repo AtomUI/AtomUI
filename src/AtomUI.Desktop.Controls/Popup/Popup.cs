@@ -948,7 +948,15 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         return new PlacementMotionContext(placement, IsHorizontalFlipped, IsVerticalFlipped,
             FlowDirection, bounds, anchorBounds, hasAlignment, radius,
             TemplatedParent is MenuItem { SemanticLevel: MenuSemanticLevel.None },
-            TemplatedParent is NavMenuItem { Mode: NavMenuMode.Horizontal, IsTopLevel: true });
+            IsTopNavFlyout());
+    }
+
+    // The flyout of a TopNav row item slides down below the row. Its FlyoutHost anchors the flyout at the header
+    // declared in the TopNavItem template, so the placement target is a template part of the item; the cascading
+    // levels below it are anchored at their NavFlyoutItem instead.
+    private bool IsTopNavFlyout()
+    {
+        return PlacementTarget is { TemplatedParent: TopNavItem };
     }
 
     internal bool CanOpenPinnedPopup()

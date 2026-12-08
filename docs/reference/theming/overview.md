@@ -1,7 +1,7 @@
 # 主题 Reference
 
 - [AtomUI 主题定义 XML v2](theme-definition-xml-v2.md)
-- [XML Schema v2](schemas/atomui-theme-v2.xsd)
+- [XML Schema v2](../../../src/AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd)
 - [完整示例](examples/daybreak-blue.theme.xml)
 - [编译主题 ABI v4](compiled-theme-abi-v4.md)
 - [主题系统架构](../../architecture/systems/theming/runtime.md)

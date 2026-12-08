@@ -17,8 +17,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <AvaloniaResource Include="Assets/**/*.*"/>
-        <EmbeddedResource Include="../../docs/reference/theming/schemas/atomui-theme-v2.xsd"
+        <!-- XML schemas are read through the assembly manifest, not avares://. -->
+        <AvaloniaResource Include="Assets/**/*.*" Exclude="Assets/Schemas/**"/>
+        <EmbeddedResource Include="Assets/Schemas/atomui-theme-v2.xsd"
                           LogicalName="AtomUI.Theme.Definitions.Schemas.atomui-theme-v2.xsd" />
     </ItemGroup>
 

@@ -45,7 +45,7 @@
              without a runtime Core reference or a second parser/schema. -->
         <Compile Include="../AtomUI.Core/Theme/Definitions/ThemeDocumentReader.cs;../AtomUI.Core/Theme/Definitions/ThemeDocumentReaderOptions.cs;../AtomUI.Core/Theme/Definitions/ThemeDocument.cs;../AtomUI.Core/Theme/Definitions/ThemeDefinitionDiagnostic.cs;../AtomUI.Core/Theme/ThemeAppearance.cs;../AtomUI.Core/Theme/Schema/SchemaIdentifier.cs"
                  Link="CoreThemeReader/%(Filename)%(Extension)" />
-        <EmbeddedResource Include="../../docs/reference/theming/schemas/atomui-theme-v2.xsd"
+        <EmbeddedResource Include="../AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd"
                           LogicalName="AtomUI.Theme.Definitions.Schemas.atomui-theme-v2.xsd" />
         <InternalsVisibleTo Include="AtomUI.Build.Tasks.Tests" />
     </ItemGroup>

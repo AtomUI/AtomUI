@@ -130,7 +130,7 @@ ThemeManager 管理自己的主题资源字典与根 Context Style；Localizatio
 - [AtomUI 本地化系统架构](../../architecture/systems/localization/overview.md)
 - [主题定制指南](../../guides/theming/customization.md)
 - [主题定义 XML v2 规范](../../reference/theming/theme-definition-xml-v2.md)
-- [AtomUI Theme Definition XML Schema v2](../../reference/theming/schemas/atomui-theme-v2.xsd)
+- [AtomUI Theme Definition XML Schema v2](../../../src/AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd)
 - [启动与注册链路](../../architecture/foundations/startup-and-registration.md)
 - [运行平台策略](../../architecture/foundations/runtime-platforms.md)
 - [统一图片加载系统](../../architecture/systems/image-loading/overview.md)

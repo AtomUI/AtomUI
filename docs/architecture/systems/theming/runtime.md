@@ -447,7 +447,7 @@ TypeMap 条件及包引导信息；Runtime 只查询映射和收集记录，官�
 
 完整格式、词法、安全限制、diagnostic 和版本演进规则见
 [主题定义 XML v2 规范](../../../reference/theming/theme-definition-xml-v2.md)，机器可读标准见
-[AtomUI Theme Definition XML Schema v2](../../../reference/theming/schemas/atomui-theme-v2.xsd)。
+[AtomUI Theme Definition XML Schema v2](../../../../src/AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd)。
 
 ### 6.2 两阶段处理
 

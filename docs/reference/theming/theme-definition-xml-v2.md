@@ -7,7 +7,7 @@
 规范配套文件：
 
 - XML namespace：`https://atomui.net/schemas/theme/v2`
-- XML Schema：[schemas/atomui-theme-v2.xsd](schemas/atomui-theme-v2.xsd)（规范性文件，与本文冲突时以 XSD 为准）
+- XML Schema：[src/AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd](../../../src/AtomUI.Core/Assets/Schemas/atomui-theme-v2.xsd)（规范性文件，与本文冲突时以 XSD 为准）
 - 完整示例：[examples/daybreak-blue.theme.xml](examples/daybreak-blue.theme.xml)
 - 随 Ant Design 语言包发布的主题：`src/DesignLanguages/AntDesign/AtomUI.DesignLanguages.AntDesign/Themes/DaybreakBlue.theme.xml`
 

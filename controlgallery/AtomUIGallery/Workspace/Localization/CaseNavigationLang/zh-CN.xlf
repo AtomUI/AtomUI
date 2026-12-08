@@ -487,6 +487,12 @@
         <target state="translated">Menu 菜单</target>
       </segment>
     </unit>
+    <unit id="Navigation_Nav">
+      <segment>
+        <source>SideNav / TopNav</source>
+        <target state="translated">SideNav / TopNav 导航</target>
+      </segment>
+    </unit>
     <unit id="Navigation_Pagination">
       <segment>
         <source>Pagination</source>

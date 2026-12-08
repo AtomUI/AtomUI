@@ -406,6 +406,11 @@
         <source>Menu</source>
       </segment>
     </unit>
+    <unit id="Navigation_Nav">
+      <segment>
+        <source>SideNav / TopNav</source>
+      </segment>
+    </unit>
     <unit id="Navigation_Pagination">
       <segment>
         <source>Pagination</source>

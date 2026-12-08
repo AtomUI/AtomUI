@@ -11,7 +11,7 @@
 | NuGet 包 | `AtomUI.Desktop.Controls` |
 | .NET 命名空间 | `AtomUI.Desktop.Controls` |
 | AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Navigation/Menu`（与 `TopNav`、`Menu` 示例同页） |
+| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Navigation/Nav`（与 `TopNav` 示例同页） |
 | 控件状态 | Stable |
 
 `SideNav` 是 AtomUI 桌面导航体系中的侧边导航控件，用于表达应用页面、模块或功能入口之间的层级关系。它以树形条目为数据模型，带子条目的节点只在原地展开：子项显示在父项标题下方。
@@ -225,7 +225,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 - `Menu` 家族：折叠弹层是 `MenuFlyout` 的导航子类 `NavFlyout`，由 `FlyoutHost` 打开；级联、悬停延时、窗口失活关闭、弹层滚动和弹层内键盘行为都属于 `Menu` 家族。
 - Popup 钉住打开：`IsPopupPinnedOpen` 是弹层家族共用的公开契约（[Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)）。`SideNav` 只在折叠时生效：保留已打开或已钉住的弹层，否则由第一个可用且带子条目的顶层项打开并钉住；值转发给该项的 `FlyoutHost`。
 - Resource Host：`NavNode` 与 `NavGroup` 使用 scoped resource-host generator，节点 `Header`、`Tooltip` 等动态资源跟随当前控件资源域，容器回收时释放。
-- Gallery：Menu ShowCase 展示展开、手风琴、折叠（宿主 `Border` 拥有宽度）、Dark、ItemsSource、默认选中与展开路径、Header/Footer、分组与分隔线、Semantic Part 预览。
+- Gallery：Nav ShowCase 展示展开、手风琴、折叠（宿主 `Border` 拥有宽度）、Dark、ItemsSource、默认选中与展开路径、Header/Footer、分组与分隔线、Semantic Part 预览。
 
 `SideNav` 不实现 Form、CompactSpace 或 Button 家族接口。
 
@@ -301,4 +301,4 @@ INavEntry
 | Semantic Part | descriptor 与 [Semantic Part 契约](semantic-part.md) 一致；`item*` 不命中嵌套项与弹层项。 |
 | Token | `SideNavToken`、`NavFlyoutPresenterToken` 与三套设计语言 TokenRule。 |
 | 性能与状态 | `tools/performances/AtomUI.Performance` 的 `--verify-sidenav-states`（默认展开与选中路径、弹层惰性创建、不订阅全局输入、容器绑定与弹层生命周期）和 `--suite sidenav` 基准。 |
-| Gallery | Menu ShowCase 的 SideNav 示例与 Gallery 外壳侧栏折叠走查。 |
+| Gallery | Nav ShowCase 的 SideNav 示例与 Gallery 外壳侧栏折叠走查。 |

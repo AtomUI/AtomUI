@@ -26,7 +26,7 @@ internal static partial class Program
             new PerfScenario("TopNav.TopLevel.Closed", _ => CreateTopNavWithParent()),
             new PerfScenario("TopNav.PinnedFlyoutOpen", _ => CreateOverlayScope(CreatePinnedTopNav())),
             new PerfScenario("SideNav.WorkspaceNavigationShape", _ => CreateWorkspaceNavigationShape()),
-            new PerfScenario("SideNav.MenuShowCaseShape", _ => CreateMenuShowCaseNavigationShape())
+            new PerfScenario("SideNav.NavShowCaseShape", _ => CreateNavShowCaseShape())
         ];
     }
 
@@ -119,10 +119,10 @@ internal static partial class Program
         return root;
     }
 
-    // The navigation examples of the Gallery menu page before the split: an ItemsSource navigation, the collapsed
-    // rail in place of the vertical popup menu, expanded side navigations, a light and a dark top navigation, a
-    // default expanded path and an explicit selection.
-    private static Control CreateMenuShowCaseNavigationShape()
+    // The navigation examples of the Gallery Nav page, which the Menu page held before the split: an ItemsSource
+    // navigation, the collapsed rail in place of the vertical popup menu, expanded side navigations, a light and a
+    // dark top navigation, a default expanded path and an explicit selection.
+    private static Control CreateNavShowCaseShape()
     {
         var root = new StackPanel
         {

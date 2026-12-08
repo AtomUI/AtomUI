@@ -46,7 +46,7 @@ before the migration; the new columns are two runs after it. Values are ms/item,
 | Horizontal.TopLevel.Closed | TopNav.TopLevel.Closed | 5.19 / 1851 / 60 | 2.52 / 1149 / 53 | 2.39 / 1149 / 53 | no: different control |
 | (none) | TopNav.PinnedFlyoutOpen | - | 12.67 / 3830 / 167.7 | 12.78 / 3829 / 167.7 | new: includes the first NavFlyout opening |
 | WorkspaceNavigationShape | SideNav.WorkspaceNavigationShape | 14.63 / 5174 / 187 | 15.06 / 5751 / 223 | 14.85 / 5751 / 223 | yes |
-| MenuShowCaseShape | SideNav.MenuShowCaseShape | 78.12 / 19895 / 631 | 43.93 / 15026 / 604 | 44.57 / 15025 / 604 | no: rail and TopNav replace the vertical and horizontal menus |
+| MenuShowCaseShape | SideNav.NavShowCaseShape | 78.12 / 19895 / 631 | 43.93 / 15026 / 604 | 44.57 / 15025 / 604 | no: rail and TopNav replace the vertical and horizontal menus |
 
 - An expanded `SideNav` costs about the same time as the inline `NavMenu`, but allocates about 10% more and creates more
   visuals: 3 more per item header in the leaf scenarios, and more `ContentPresenter`s (11 instead of 5 per root).
@@ -70,7 +70,7 @@ navigation.
 | TopNav.TopLevel.Closed | 2.50 / 1149 / 53 |
 | TopNav.PinnedFlyoutOpen | 12.79 / 3830 / 167.7 |
 | SideNav.WorkspaceNavigationShape | 15.09 / 5765 / 226 |
-| SideNav.MenuShowCaseShape | 43.54 / 15053 / 610 |
+| SideNav.NavShowCaseShape | 43.54 / 15053 / 610 |
 
 Apart from the added host visuals, the differences from the runs above are within their run-to-run spread; the
 narrower rail did not change its cost measurably.

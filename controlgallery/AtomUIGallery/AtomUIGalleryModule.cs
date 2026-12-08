@@ -44,6 +44,7 @@ using AtomUIGallery.ShowCases.Mentions;
 using AtomUIGallery.ShowCases.Menu;
 using AtomUIGallery.ShowCases.Message;
 using AtomUIGallery.ShowCases.Modal;
+using AtomUIGallery.ShowCases.Nav;
 using AtomUIGallery.ShowCases.Notification;
 using AtomUIGallery.ShowCases.NumberUpDown;
 using AtomUIGallery.ShowCases.Overview;
@@ -180,6 +181,7 @@ public static class AtomUIGalleryModule
                   .AddPage(DropdownButtonViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_DropdownButton, "DropdownButton"))
                   .AddPage(MenuViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_Menu, "Menu"))
                   .AddPage(PaginationViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_Pagination, "Pagination"))
+                  .AddPage(NavViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_Nav, "SideNav / TopNav"))
                   .AddPage(StepsViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_Steps, "Steps"))
                   .AddPage(TabControlViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_TabControl, "TabControl"))
                   .AddPage(TabStripViewModel.ID, Nav(CaseNavigationLangResourceKind.Navigation_TabStrip, "TabStrip"));
@@ -326,6 +328,7 @@ public static class AtomUIGalleryModule
         routes.Map(ProgressBarViewModel.ID, screen => new ProgressBarViewModel(screen), () => new ProgressBarShowCase());
         routes.Map(PaginationViewModel.ID, screen => new PaginationViewModel(screen), () => new PaginationShowCase());
         routes.Map(MenuViewModel.ID, screen => new MenuViewModel(screen), () => new MenuShowCase());
+        routes.Map(NavViewModel.ID, screen => new NavViewModel(screen), () => new NavShowCase());
         routes.Map(TimePickerViewModel.ID, screen => new TimePickerViewModel(screen), () => new TimePickerShowCase());
         routes.Map(DatePickerViewModel.ID, screen => new DatePickerViewModel(screen), () => new DatePickerShowCase());
         routes.Map(DateViewerViewModel.ID, screen => new DateViewerViewModel(screen), () => new DateViewerShowCase());

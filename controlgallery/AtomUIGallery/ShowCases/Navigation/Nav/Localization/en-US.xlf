@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.NavShowCaseLangResourceKind">
+    <unit id="AccordionMenuDescription">
+      <segment>
+        <source>In accordion mode, only one top-level submenu can be expanded at a time. Opening another top-level submenu automatically collapses the previous one.</source>
+      </segment>
+    </unit>
+    <unit id="AccordionMenuTitle">
+      <segment>
+        <source>SideNav · Accordion mode</source>
+      </segment>
+    </unit>
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Navigation</source>
+      </segment>
+    </unit>
+    <unit id="ComponentStatusStable">
+      <segment>
+        <source>Stable</source>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsDescription">
+      <segment>
+        <source>You can open or select the path by default.</source>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsTitle">
+      <segment>
+        <source>SideNav · Default expanded paths</source>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuDescription">
+      <segment>
+        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuTitle">
+      <segment>
+        <source>SideNav · Collapsed</source>
+      </segment>
+    </unit>
+    <unit id="InlineMenuDescription">
+      <segment>
+        <source>Vertical menu with inline submenus.</source>
+      </segment>
+    </unit>
+    <unit id="InlineMenuTitle">
+      <segment>
+        <source>SideNav · Inline</source>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandDescription">
+      <segment>
+        <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandTitle">
+      <segment>
+        <source>SideNav · NavNode command</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountGroup">
+      <segment>
+        <source>Account</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountSettings">
+      <segment>
+        <source>Account settings</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderDashboard">
+      <segment>
+        <source>Dashboard</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN1">
+      <segment>
+        <source>Item 1</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN2">
+      <segment>
+        <source>Item 2</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderManagementGroup">
+      <segment>
+        <source>Management</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationFour">
+      <segment>
+        <source>Navigation Four</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationOne">
+      <segment>
+        <source>Navigation One</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThree">
+      <segment>
+        <source>Navigation Three</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThreeSubmenu">
+      <segment>
+        <source>Navigation Three - Submenu</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationTwo">
+      <segment>
+        <source>Navigation Two</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN1">
+      <segment>
+        <source>Option 1</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN2">
+      <segment>
+        <source>Option 2</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN3">
+      <segment>
+        <source>Option 3</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN4">
+      <segment>
+        <source>Option 4</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN5">
+      <segment>
+        <source>Option 5</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN6">
+      <segment>
+        <source>Option 6</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN7">
+      <segment>
+        <source>Option 7</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN8">
+      <segment>
+        <source>Option 8</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPermissions">
+      <segment>
+        <source>Permissions</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPersonalGroup">
+      <segment>
+        <source>Personal</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProfile">
+      <segment>
+        <source>Profile</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProjects">
+      <segment>
+        <source>Projects</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSecurity">
+      <segment>
+        <source>Security</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSignOut">
+      <segment>
+        <source>Sign out</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderTeamMembers">
+      <segment>
+        <source>Team members</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceGroup">
+      <segment>
+        <source>Workspace</source>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceNavigation">
+      <segment>
+        <source>Workspace navigation</source>
+      </segment>
+    </unit>
+    <unit id="P2TextChangeStyle">
+      <segment>
+        <source>Change Style</source>
+      </segment>
+    </unit>
+    <unit id="P2TextCurrentWorkspace">
+      <segment>
+        <source>Current workspace: AtomUI</source>
+      </segment>
+    </unit>
+    <unit id="P2TextLastClickedItem">
+      <segment>
+        <source>Last clicked item:</source>
+      </segment>
+    </unit>
+    <unit id="P2TextLastCommandKey">
+      <segment>
+        <source>Last executed key:</source>
+      </segment>
+    </unit>
+    <unit id="P2TextSelectedItem">
+      <segment>
+        <source>Selected item:</source>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>SideNav and TopNav share the NavNode, NavGroup and NavDivider entry model. SideNav provides vertical navigation with inline expansion, accordion mode and a collapsed icon rail with cascading flyouts; TopNav provides a horizontal navigation bar whose submenus open as flyouts.</source>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Navigation controls for side and top application layouts.</source>
+      </segment>
+    </unit>
+    <unit id="SemanticItemContentDescription">
+      <segment>
+        <source>Text content area of a first-level item</source>
+      </segment>
+    </unit>
+    <unit id="SemanticItemDescription">
+      <segment>
+        <source>First-level item container, including items inside top-level groups</source>
+      </segment>
+    </unit>
+    <unit id="SemanticItemIconDescription">
+      <segment>
+        <source>Icon area of a first-level item</source>
+      </segment>
+    </unit>
+    <unit id="SemanticItemTitleDescription">
+      <segment>
+        <source>Top-level group title</source>
+      </segment>
+    </unit>
+    <unit id="SemanticListDescription">
+      <segment>
+        <source>Top-level group list</source>
+      </segment>
+    </unit>
+    <unit id="SemanticPopupRootDescription">
+      <segment>
+        <source>Submenu popup frame</source>
+      </segment>
+    </unit>
+    <unit id="SemanticRootDescription">
+      <segment>
+        <source>Root element hosting the menu API, selection, expansion and theme entry</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemContentDescription">
+      <segment>
+        <source>Text content area of an item inside a submenu</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemDescription">
+      <segment>
+        <source>Item container inside a submenu</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemIconDescription">
+      <segment>
+        <source>Icon area of an item inside a submenu</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemTitleDescription">
+      <segment>
+        <source>Group title inside a submenu</source>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuListDescription">
+      <segment>
+        <source>Group list inside a submenu</source>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionDescription">
+      <segment>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionTitle">
+      <segment>
+        <source>SideNav · Structured navigation</source>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateDescription">
+      <segment>
+        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateTitle">
+      <segment>
+        <source>SideNav · ItemsSource and item template</source>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceDescription">
+      <segment>
+        <source>Generate the structure based on ItemsSource.</source>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceTitle">
+      <segment>
+        <source>SideNav · ItemsSource</source>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize SideNav through the generated Semantic Part styles: group title weight, group list spacing, submenu item color, submenu list spacing, submenu group title weight and submenu item text weight. The root element is customized through owner-scoped visual properties.</source>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleTitle">
+      <segment>
+        <source>SideNav · Custom Semantic Part styling</source>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleDescription">
+      <segment>
+        <source>Switch the SideNav between the light and the dark style.</source>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleTitle">
+      <segment>
+        <source>SideNav · Switch the style</source>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandDescription">
+      <segment>
+        <source>NavNode.Command runs when an item is activated, and ItemClick follows it; the text below shows the last command parameter and the last clicked item.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandTitle">
+      <segment>
+        <source>TopNav · Commands and ItemClick</source>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedDescription">
+      <segment>
+        <source>DefaultSelectedPath selects an item inside a submenu on load; the text below follows SelectedItem.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedTitle">
+      <segment>
+        <source>TopNav · Default selected path</source>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerDescription">
+      <segment>
+        <source>NavGroup, NavDivider and IsDanger structure the entries of a submenu.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerTitle">
+      <segment>
+        <source>TopNav · Groups, dividers and danger items</source>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceDescription">
+      <segment>
+        <source>Builds the navigation from NavNode objects of the view model through ItemsSource, with a default selected node.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceTitle">
+      <segment>
+        <source>TopNav · ItemsSource</source>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize TopNav through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleTitle">
+      <segment>
+        <source>TopNav · Custom Semantic Part styling</source>
+      </segment>
+    </unit>
+    <unit id="TopNavigationDescription">
+      <segment>
+        <source>Horizontal top navigation in the light and the dark style; submenus open as flyouts.</source>
+      </segment>
+    </unit>
+    <unit id="TopNavigationTitle">
+      <segment>
+        <source>TopNav · Basic and dark style</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

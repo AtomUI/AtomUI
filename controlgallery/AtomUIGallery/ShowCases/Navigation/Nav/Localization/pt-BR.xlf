@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.NavShowCaseLangResourceKind">
+    <unit id="AccordionMenuDescription">
+      <segment>
+        <source>In accordion mode, only one top-level submenu can be expanded at a time. Opening another top-level submenu automatically collapses the previous one.</source>
+        <target state="translated">No modo acordeão, apenas um submenu de nível superior pode ficar expandido por vez. Ao abrir outro submenu de nível superior, o anterior é recolhido automaticamente.</target>
+      </segment>
+    </unit>
+    <unit id="AccordionMenuTitle">
+      <segment>
+        <source>SideNav · Accordion mode</source>
+        <target state="translated">SideNav · Modo acordeão</target>
+      </segment>
+    </unit>
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Navigation</source>
+        <target state="translated">Navegação</target>
+      </segment>
+    </unit>
+    <unit id="ComponentStatusStable">
+      <segment>
+        <source>Stable</source>
+        <target state="translated">Estável</target>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsDescription">
+      <segment>
+        <source>You can open or select the path by default.</source>
+        <target state="translated">Você pode abrir ou selecionar o path por padrão.</target>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsTitle">
+      <segment>
+        <source>SideNav · Default expanded paths</source>
+        <target state="translated">SideNav · Caminhos expandidos por padrão</target>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuDescription">
+      <segment>
+        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
+        <target state="translated">A largura do SideNav pertence ao Border que o contém: ao recolher, a navegação vira uma barra de ícones e o Border se estreita com uma transição até a largura do token InlineCollapsedWidth.</target>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuTitle">
+      <segment>
+        <source>SideNav · Collapsed</source>
+        <target state="translated">SideNav · Recolhido</target>
+      </segment>
+    </unit>
+    <unit id="InlineMenuDescription">
+      <segment>
+        <source>Vertical menu with inline submenus.</source>
+        <target state="translated">Vertical menu com embutido submenus.</target>
+      </segment>
+    </unit>
+    <unit id="InlineMenuTitle">
+      <segment>
+        <source>SideNav · Inline</source>
+        <target state="translated">SideNav · Expansão embutida</target>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandDescription">
+      <segment>
+        <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
+        <target state="translated">Cada nó de navegação invoca o comando do ViewModel com a sua chave de negócio explícita.</target>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandTitle">
+      <segment>
+        <source>SideNav · NavNode command</source>
+        <target state="translated">SideNav · Comando de NavNode</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountGroup">
+      <segment>
+        <source>Account</source>
+        <target state="translated">Conta</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountSettings">
+      <segment>
+        <source>Account settings</source>
+        <target state="translated">Configurações da conta</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderDashboard">
+      <segment>
+        <source>Dashboard</source>
+        <target state="translated">Dashboard</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN1">
+      <segment>
+        <source>Item 1</source>
+        <target state="translated">Item 1</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN2">
+      <segment>
+        <source>Item 2</source>
+        <target state="translated">Item 2</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderManagementGroup">
+      <segment>
+        <source>Management</source>
+        <target state="translated">Management</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationFour">
+      <segment>
+        <source>Navigation Four</source>
+        <target state="translated">Navegação Four</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationOne">
+      <segment>
+        <source>Navigation One</source>
+        <target state="translated">Navegação Um</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThree">
+      <segment>
+        <source>Navigation Three</source>
+        <target state="translated">Navigation Three</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThreeSubmenu">
+      <segment>
+        <source>Navigation Three - Submenu</source>
+        <target state="translated">Navegação Três - Submenu</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationTwo">
+      <segment>
+        <source>Navigation Two</source>
+        <target state="translated">Navegação Dois</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN1">
+      <segment>
+        <source>Option 1</source>
+        <target state="translated">Opção 1</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN2">
+      <segment>
+        <source>Option 2</source>
+        <target state="translated">Opção 2</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN3">
+      <segment>
+        <source>Option 3</source>
+        <target state="translated">Opção 3</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN4">
+      <segment>
+        <source>Option 4</source>
+        <target state="translated">Opção 4</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN5">
+      <segment>
+        <source>Option 5</source>
+        <target state="translated">Opção 5</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN6">
+      <segment>
+        <source>Option 6</source>
+        <target state="translated">Opção 6</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN7">
+      <segment>
+        <source>Option 7</source>
+        <target state="translated">Opção 7</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN8">
+      <segment>
+        <source>Option 8</source>
+        <target state="translated">Opção 8</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPermissions">
+      <segment>
+        <source>Permissions</source>
+        <target state="translated">Permissions</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPersonalGroup">
+      <segment>
+        <source>Personal</source>
+        <target state="translated">Personal</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProfile">
+      <segment>
+        <source>Profile</source>
+        <target state="translated">Profile</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProjects">
+      <segment>
+        <source>Projects</source>
+        <target state="translated">Projects</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSecurity">
+      <segment>
+        <source>Security</source>
+        <target state="translated">Security</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSignOut">
+      <segment>
+        <source>Sign out</source>
+        <target state="translated">Sair</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderTeamMembers">
+      <segment>
+        <source>Team members</source>
+        <target state="translated">Team members</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceGroup">
+      <segment>
+        <source>Workspace</source>
+        <target state="translated">Workspace</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceNavigation">
+      <segment>
+        <source>Workspace navigation</source>
+        <target state="translated">Workspace navegação</target>
+      </segment>
+    </unit>
+    <unit id="P2TextChangeStyle">
+      <segment>
+        <source>Change Style</source>
+        <target state="translated">Alterar Estilo</target>
+      </segment>
+    </unit>
+    <unit id="P2TextCurrentWorkspace">
+      <segment>
+        <source>Current workspace: AtomUI</source>
+        <target state="translated">Atual workspace: AtomUI</target>
+      </segment>
+    </unit>
+    <unit id="P2TextLastClickedItem">
+      <segment>
+        <source>Last clicked item:</source>
+        <target state="translated">Último item clicado:</target>
+      </segment>
+    </unit>
+    <unit id="P2TextLastCommandKey">
+      <segment>
+        <source>Last executed key:</source>
+        <target state="translated">Último executed key:</target>
+      </segment>
+    </unit>
+    <unit id="P2TextSelectedItem">
+      <segment>
+        <source>Selected item:</source>
+        <target state="translated">Item selecionado:</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>SideNav and TopNav share the NavNode, NavGroup and NavDivider entry model. SideNav provides vertical navigation with inline expansion, accordion mode and a collapsed icon rail with cascading flyouts; TopNav provides a horizontal navigation bar whose submenus open as flyouts.</source>
+        <target state="translated">SideNav e TopNav compartilham o modelo de entradas NavNode, NavGroup e NavDivider. SideNav oferece navegação vertical com expansão embutida, modo acordeão e uma barra de ícones recolhida com flyouts em cascata; TopNav oferece uma barra de navegação horizontal cujos submenus abrem como flyouts.</target>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Navigation controls for side and top application layouts.</source>
+        <target state="translated">Controles de navegação para layouts de aplicação laterais e superiores.</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemContentDescription">
+      <segment>
+        <source>Text content area of a first-level item</source>
+        <target state="translated">Text content area of a first-level item</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemDescription">
+      <segment>
+        <source>First-level item container, including items inside top-level groups</source>
+        <target state="translated">First-level item container, including items inside top-level groups</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemIconDescription">
+      <segment>
+        <source>Icon area of a first-level item</source>
+        <target state="translated">Icon area of a first-level item</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemTitleDescription">
+      <segment>
+        <source>Top-level group title</source>
+        <target state="translated">Título de um grupo de primeiro nível</target>
+      </segment>
+    </unit>
+    <unit id="SemanticListDescription">
+      <segment>
+        <source>Top-level group list</source>
+        <target state="translated">Top-level group list</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPopupRootDescription">
+      <segment>
+        <source>Submenu popup frame</source>
+        <target state="translated">Moldura do popup de submenu</target>
+      </segment>
+    </unit>
+    <unit id="SemanticRootDescription">
+      <segment>
+        <source>Root element hosting the menu API, selection, expansion and theme entry</source>
+        <target state="translated">Root element hosting the menu API, selection, expansion and theme entry</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemContentDescription">
+      <segment>
+        <source>Text content area of an item inside a submenu</source>
+        <target state="translated">Text content area of an item inside a submenu</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemDescription">
+      <segment>
+        <source>Item container inside a submenu</source>
+        <target state="translated">Item container inside a submenu</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemIconDescription">
+      <segment>
+        <source>Icon area of an item inside a submenu</source>
+        <target state="translated">Icon area of an item inside a submenu</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemTitleDescription">
+      <segment>
+        <source>Group title inside a submenu</source>
+        <target state="translated">Group title inside a submenu</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuListDescription">
+      <segment>
+        <source>Group list inside a submenu</source>
+        <target state="translated">Group list inside a submenu</target>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionDescription">
+      <segment>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
+        <target state="translated">Combina slots fixos de cabeçalho e rodapé com entradas agrupadas, divisores, grupos aninhados e espaçamento de itens personalizado. O Border que o contém define a largura e se estreita em uma barra de ícones quando a navegação é recolhida.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionTitle">
+      <segment>
+        <source>SideNav · Structured navigation</source>
+        <target state="translated">SideNav · Navegação estruturada</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateDescription">
+      <segment>
+        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+        <target state="translated">Gera a estrutura do SideNav a partir do ItemsSource e de um template de item.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateTitle">
+      <segment>
+        <source>SideNav · ItemsSource and item template</source>
+        <target state="translated">SideNav · ItemsSource e template de item</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceDescription">
+      <segment>
+        <source>Generate the structure based on ItemsSource.</source>
+        <target state="translated">Gera a estrutura a partir do ItemsSource.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceTitle">
+      <segment>
+        <source>SideNav · ItemsSource</source>
+        <target state="translated">SideNav · Itens por ItemsSource</target>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize SideNav through the generated Semantic Part styles: group title weight, group list spacing, submenu item color, submenu list spacing, submenu group title weight and submenu item text weight. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">Personalize o SideNav com os estilos de Semantic Part gerados: peso dos títulos de grupo, espaçamento das listas de grupo, cor dos itens de submenu, espaçamento das listas de submenu, peso dos títulos de grupo de submenu e peso do texto dos itens de submenu. O elemento raiz é personalizado por propriedades visuais com escopo do owner.</target>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleTitle">
+      <segment>
+        <source>SideNav · Custom Semantic Part styling</source>
+        <target state="translated">SideNav · Estilo personalizado de Semantic Part</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleDescription">
+      <segment>
+        <source>Switch the SideNav between the light and the dark style.</source>
+        <target state="translated">Alterna o SideNav entre o estilo claro e o escuro.</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleTitle">
+      <segment>
+        <source>SideNav · Switch the style</source>
+        <target state="translated">SideNav · Alternar o estilo</target>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandDescription">
+      <segment>
+        <source>NavNode.Command runs when an item is activated, and ItemClick follows it; the text below shows the last command parameter and the last clicked item.</source>
+        <target state="translated">NavNode.Command é executado quando um item é ativado e ItemClick vem em seguida; o texto abaixo mostra o último parâmetro de comando e o último item clicado.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandTitle">
+      <segment>
+        <source>TopNav · Commands and ItemClick</source>
+        <target state="translated">TopNav · Comandos e ItemClick</target>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedDescription">
+      <segment>
+        <source>DefaultSelectedPath selects an item inside a submenu on load; the text below follows SelectedItem.</source>
+        <target state="translated">DefaultSelectedPath seleciona um item dentro de um submenu ao carregar; o texto abaixo acompanha SelectedItem.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedTitle">
+      <segment>
+        <source>TopNav · Default selected path</source>
+        <target state="translated">TopNav · Caminho selecionado por padrão</target>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerDescription">
+      <segment>
+        <source>NavGroup, NavDivider and IsDanger structure the entries of a submenu.</source>
+        <target state="translated">NavGroup, NavDivider e IsDanger estruturam as entradas de um submenu.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerTitle">
+      <segment>
+        <source>TopNav · Groups, dividers and danger items</source>
+        <target state="translated">TopNav · Grupos, divisores e itens de perigo</target>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceDescription">
+      <segment>
+        <source>Builds the navigation from NavNode objects of the view model through ItemsSource, with a default selected node.</source>
+        <target state="translated">Gera a navegação a partir de objetos NavNode do view model por ItemsSource, com um nó selecionado por padrão.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceTitle">
+      <segment>
+        <source>TopNav · ItemsSource</source>
+        <target state="translated">TopNav · Itens por ItemsSource</target>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize TopNav through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">Personalize o TopNav com os estilos de Semantic Part gerados: cor do texto e altura mínima dos itens de primeiro nível, cor dos ícones, peso do texto dos itens e a borda, o raio dos cantos e o preenchimento da moldura do popup de submenu. O elemento raiz é personalizado por propriedades visuais com escopo do owner.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleTitle">
+      <segment>
+        <source>TopNav · Custom Semantic Part styling</source>
+        <target state="translated">TopNav · Estilo personalizado de Semantic Part</target>
+      </segment>
+    </unit>
+    <unit id="TopNavigationDescription">
+      <segment>
+        <source>Horizontal top navigation in the light and the dark style; submenus open as flyouts.</source>
+        <target state="translated">Navegação superior horizontal nos estilos claro e escuro; os submenus abrem como flyouts.</target>
+      </segment>
+    </unit>
+    <unit id="TopNavigationTitle">
+      <segment>
+        <source>TopNav · Basic and dark style</source>
+        <target state="translated">TopNav · Uso básico e estilo escuro</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

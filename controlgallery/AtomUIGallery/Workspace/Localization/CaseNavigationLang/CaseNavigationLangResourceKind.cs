@@ -30,6 +30,10 @@ public enum CaseNavigationLangResourceKind
     Navigation_ComboBox,
     Navigation_DropdownButton,
     Navigation_Menu,
+    /// <summary>
+    /// Sidebar label of the showcase page for SideNav and TopNav.
+    /// </summary>
+    Navigation_Nav,
     Navigation_Pagination,
     Navigation_Steps,
     Navigation_TabControl,

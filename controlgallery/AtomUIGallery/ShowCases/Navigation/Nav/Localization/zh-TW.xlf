@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-TW" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.NavShowCaseLangResourceKind">
+    <unit id="AccordionMenuDescription">
+      <segment>
+        <source>In accordion mode, only one top-level submenu can be expanded at a time. Opening another top-level submenu automatically collapses the previous one.</source>
+        <target state="translated">手風琴模式下，同一時間只能展開一個頂層子選單。展開其他頂層子選單時，會自動收起之前展開的子選單。</target>
+      </segment>
+    </unit>
+    <unit id="AccordionMenuTitle">
+      <segment>
+        <source>SideNav · Accordion mode</source>
+        <target state="translated">SideNav · 手風琴模式</target>
+      </segment>
+    </unit>
+    <unit id="ComponentCategory">
+      <segment>
+        <source>Navigation</source>
+        <target state="translated">導航</target>
+      </segment>
+    </unit>
+    <unit id="ComponentStatusStable">
+      <segment>
+        <source>Stable</source>
+        <target state="translated">穩定</target>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsDescription">
+      <segment>
+        <source>You can open or select the path by default.</source>
+        <target state="translated">可以默認展開或選中指定路徑。</target>
+      </segment>
+    </unit>
+    <unit id="DefaultOpenedPathsTitle">
+      <segment>
+        <source>SideNav · Default expanded paths</source>
+        <target state="translated">SideNav · 默認展開路徑</target>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuDescription">
+      <segment>
+        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
+        <target state="translated">SideNav 的寬度由外層 Border 負責：收起時導航變為圖示欄，Border 以寬度過渡收窄到 InlineCollapsedWidth Token。</target>
+      </segment>
+    </unit>
+    <unit id="InlineCollapsedMenuTitle">
+      <segment>
+        <source>SideNav · Collapsed</source>
+        <target state="translated">SideNav · 摺疊</target>
+      </segment>
+    </unit>
+    <unit id="InlineMenuDescription">
+      <segment>
+        <source>Vertical menu with inline submenus.</source>
+        <target state="translated">帶內聯子菜單的垂直菜單。</target>
+      </segment>
+    </unit>
+    <unit id="InlineMenuTitle">
+      <segment>
+        <source>SideNav · Inline</source>
+        <target state="translated">SideNav · 內聯展開</target>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandDescription">
+      <segment>
+        <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
+        <target state="translated">每個導航節點透過明確的業務 key 呼叫 ViewModel 命令。</target>
+      </segment>
+    </unit>
+    <unit id="NavNodeCommandTitle">
+      <segment>
+        <source>SideNav · NavNode command</source>
+        <target state="translated">SideNav · NavNode 命令</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountGroup">
+      <segment>
+        <source>Account</source>
+        <target state="translated">帳戶</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderAccountSettings">
+      <segment>
+        <source>Account settings</source>
+        <target state="translated">帳戶設定</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderDashboard">
+      <segment>
+        <source>Dashboard</source>
+        <target state="translated">儀表板</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN1">
+      <segment>
+        <source>Item 1</source>
+        <target state="translated">項目 1</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderItemN2">
+      <segment>
+        <source>Item 2</source>
+        <target state="translated">項目 2</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderManagementGroup">
+      <segment>
+        <source>Management</source>
+        <target state="translated">管理</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationFour">
+      <segment>
+        <source>Navigation Four</source>
+        <target state="translated">導航四</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationOne">
+      <segment>
+        <source>Navigation One</source>
+        <target state="translated">導航一</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThree">
+      <segment>
+        <source>Navigation Three</source>
+        <target state="translated">導航三</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationThreeSubmenu">
+      <segment>
+        <source>Navigation Three - Submenu</source>
+        <target state="translated">導航三 - 子菜單</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderNavigationTwo">
+      <segment>
+        <source>Navigation Two</source>
+        <target state="translated">導航二</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN1">
+      <segment>
+        <source>Option 1</source>
+        <target state="translated">選項 1</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN2">
+      <segment>
+        <source>Option 2</source>
+        <target state="translated">選項 2</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN3">
+      <segment>
+        <source>Option 3</source>
+        <target state="translated">選項 3</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN4">
+      <segment>
+        <source>Option 4</source>
+        <target state="translated">選項 4</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN5">
+      <segment>
+        <source>Option 5</source>
+        <target state="translated">選項 5</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN6">
+      <segment>
+        <source>Option 6</source>
+        <target state="translated">選項 6</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN7">
+      <segment>
+        <source>Option 7</source>
+        <target state="translated">選項 7</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderOptionN8">
+      <segment>
+        <source>Option 8</source>
+        <target state="translated">選項 8</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPermissions">
+      <segment>
+        <source>Permissions</source>
+        <target state="translated">權限</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderPersonalGroup">
+      <segment>
+        <source>Personal</source>
+        <target state="translated">個人</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProfile">
+      <segment>
+        <source>Profile</source>
+        <target state="translated">個人資料</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderProjects">
+      <segment>
+        <source>Projects</source>
+        <target state="translated">項目</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSecurity">
+      <segment>
+        <source>Security</source>
+        <target state="translated">安全</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderSignOut">
+      <segment>
+        <source>Sign out</source>
+        <target state="translated">登出</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderTeamMembers">
+      <segment>
+        <source>Team members</source>
+        <target state="translated">團隊成員</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceGroup">
+      <segment>
+        <source>Workspace</source>
+        <target state="translated">工作區</target>
+      </segment>
+    </unit>
+    <unit id="P2HeaderWorkspaceNavigation">
+      <segment>
+        <source>Workspace navigation</source>
+        <target state="translated">工作區導航</target>
+      </segment>
+    </unit>
+    <unit id="P2TextChangeStyle">
+      <segment>
+        <source>Change Style</source>
+        <target state="translated">切換樣式</target>
+      </segment>
+    </unit>
+    <unit id="P2TextCurrentWorkspace">
+      <segment>
+        <source>Current workspace: AtomUI</source>
+        <target state="translated">目前工作區：AtomUI</target>
+      </segment>
+    </unit>
+    <unit id="P2TextLastClickedItem">
+      <segment>
+        <source>Last clicked item:</source>
+        <target state="translated">最後點擊：</target>
+      </segment>
+    </unit>
+    <unit id="P2TextLastCommandKey">
+      <segment>
+        <source>Last executed key:</source>
+        <target state="translated">最後執行的 key：</target>
+      </segment>
+    </unit>
+    <unit id="P2TextSelectedItem">
+      <segment>
+        <source>Selected item:</source>
+        <target state="translated">目前選中：</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>SideNav and TopNav share the NavNode, NavGroup and NavDivider entry model. SideNav provides vertical navigation with inline expansion, accordion mode and a collapsed icon rail with cascading flyouts; TopNav provides a horizontal navigation bar whose submenus open as flyouts.</source>
+        <target state="translated">SideNav 與 TopNav 共用 NavNode、NavGroup 和 NavDivider 條目模型。SideNav 提供縱向導航，支援內聯展開、手風琴模式以及帶級聯彈層的摺疊圖示欄；TopNav 提供橫向導航欄，子選單以彈層方式展開。</target>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Navigation controls for side and top application layouts.</source>
+        <target state="translated">用於側邊與頂部應用佈局的導航控件。</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemContentDescription">
+      <segment>
+        <source>Text content area of a first-level item</source>
+        <target state="translated">一級條目的文字內容區域</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemDescription">
+      <segment>
+        <source>First-level item container, including items inside top-level groups</source>
+        <target state="translated">一級條目容器，包含一級分組內部的條目</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemIconDescription">
+      <segment>
+        <source>Icon area of a first-level item</source>
+        <target state="translated">一級條目的圖示區域</target>
+      </segment>
+    </unit>
+    <unit id="SemanticItemTitleDescription">
+      <segment>
+        <source>Top-level group title</source>
+        <target state="translated">一級分組標題</target>
+      </segment>
+    </unit>
+    <unit id="SemanticListDescription">
+      <segment>
+        <source>Top-level group list</source>
+        <target state="translated">一級分組列表</target>
+      </segment>
+    </unit>
+    <unit id="SemanticPopupRootDescription">
+      <segment>
+        <source>Submenu popup frame</source>
+        <target state="translated">子菜單彈層框體</target>
+      </segment>
+    </unit>
+    <unit id="SemanticRootDescription">
+      <segment>
+        <source>Root element hosting the menu API, selection, expansion and theme entry</source>
+        <target state="translated">根元素，承載菜單 API、選擇、展開與主題入口</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemContentDescription">
+      <segment>
+        <source>Text content area of an item inside a submenu</source>
+        <target state="translated">子菜單內條目的文字內容區域</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemDescription">
+      <segment>
+        <source>Item container inside a submenu</source>
+        <target state="translated">子菜單內的條目容器</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemIconDescription">
+      <segment>
+        <source>Icon area of an item inside a submenu</source>
+        <target state="translated">子菜單內條目的圖示區域</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuItemTitleDescription">
+      <segment>
+        <source>Group title inside a submenu</source>
+        <target state="translated">子菜單內的分組標題</target>
+      </segment>
+    </unit>
+    <unit id="SemanticSubMenuListDescription">
+      <segment>
+        <source>Group list inside a submenu</source>
+        <target state="translated">子菜單內的分組列表</target>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionDescription">
+      <segment>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
+        <target state="translated">組合固定頁頭與頁尾、分組項、分隔線、嵌套分組和自定義條目間距。寬度由外層 Border 負責，導航收起時收窄為圖示欄。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavCompositionTitle">
+      <segment>
+        <source>SideNav · Structured navigation</source>
+        <target state="translated">SideNav · 結構化導航</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateDescription">
+      <segment>
+        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+        <target state="translated">基於 ItemsSource 和條目模板生成 SideNav 結構。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemTemplateTitle">
+      <segment>
+        <source>SideNav · ItemsSource and item template</source>
+        <target state="translated">SideNav · ItemsSource 與條目模板</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceDescription">
+      <segment>
+        <source>Generate the structure based on ItemsSource.</source>
+        <target state="translated">基於 ItemsSource 生成結構。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavItemsSourceTitle">
+      <segment>
+        <source>SideNav · ItemsSource</source>
+        <target state="translated">SideNav · 通過 ItemsSource 生成條目</target>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize SideNav through the generated Semantic Part styles: group title weight, group list spacing, submenu item color, submenu list spacing, submenu group title weight and submenu item text weight. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">透過生成的 Semantic Part 樣式定製 SideNav：分組標題字重、分組列表間距、子選單條目顏色、子選單列表間距、子選單分組標題字重與子選單條目文字字重。根元素透過 owner 作用域的視覺屬性定製。</target>
+      </segment>
+    </unit>
+    <unit id="SideNavSemanticPartStyleTitle">
+      <segment>
+        <source>SideNav · Custom Semantic Part styling</source>
+        <target state="translated">SideNav · 自訂語義結構的樣式</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleDescription">
+      <segment>
+        <source>Switch the SideNav between the light and the dark style.</source>
+        <target state="translated">在亮色與暗色風格之間切換 SideNav。</target>
+      </segment>
+    </unit>
+    <unit id="SwitchStyleTitle">
+      <segment>
+        <source>SideNav · Switch the style</source>
+        <target state="translated">SideNav · 切換風格</target>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandDescription">
+      <segment>
+        <source>NavNode.Command runs when an item is activated, and ItemClick follows it; the text below shows the last command parameter and the last clicked item.</source>
+        <target state="translated">啟用條目時執行 NavNode.Command，隨後派發 ItemClick；下方顯示最後一次的命令參數和最後點擊的條目。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavCommandTitle">
+      <segment>
+        <source>TopNav · Commands and ItemClick</source>
+        <target state="translated">TopNav · 命令與 ItemClick</target>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedDescription">
+      <segment>
+        <source>DefaultSelectedPath selects an item inside a submenu on load; the text below follows SelectedItem.</source>
+        <target state="translated">DefaultSelectedPath 在載入時選中子選單內的條目；下方文字跟隨 SelectedItem。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavDefaultSelectedTitle">
+      <segment>
+        <source>TopNav · Default selected path</source>
+        <target state="translated">TopNav · 默認選中路徑</target>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerDescription">
+      <segment>
+        <source>NavGroup, NavDivider and IsDanger structure the entries of a submenu.</source>
+        <target state="translated">用 NavGroup、NavDivider 和 IsDanger 組織子選單中的條目。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavGroupDividerTitle">
+      <segment>
+        <source>TopNav · Groups, dividers and danger items</source>
+        <target state="translated">TopNav · 分組、分割線與危險項</target>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceDescription">
+      <segment>
+        <source>Builds the navigation from NavNode objects of the view model through ItemsSource, with a default selected node.</source>
+        <target state="translated">通過 ItemsSource 由視圖模型中的 NavNode 物件生成導航，並帶有預設選中節點。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavItemsSourceTitle">
+      <segment>
+        <source>TopNav · ItemsSource</source>
+        <target state="translated">TopNav · 通過 ItemsSource 生成條目</target>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleDescription">
+      <segment>
+        <source>Customize TopNav through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">透過生成的 Semantic Part 樣式定製 TopNav：一級條目文字顏色與最小高度、條目圖示顏色、條目文字字重，以及子選單彈層框體的邊框、圓角與內距。根元素透過 owner 作用域的視覺屬性定製。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavSemanticPartStyleTitle">
+      <segment>
+        <source>TopNav · Custom Semantic Part styling</source>
+        <target state="translated">TopNav · 自訂語義結構的樣式</target>
+      </segment>
+    </unit>
+    <unit id="TopNavigationDescription">
+      <segment>
+        <source>Horizontal top navigation in the light and the dark style; submenus open as flyouts.</source>
+        <target state="translated">淺色與暗色風格的水平頂部導航，子選單以彈層展開。</target>
+      </segment>
+    </unit>
+    <unit id="TopNavigationTitle">
+      <segment>
+        <source>TopNav · Basic and dark style</source>
+        <target state="translated">TopNav · 基本用法與暗色風格</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

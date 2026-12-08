@@ -25,7 +25,7 @@ public partial class SplitButtonShowCase : GalleryReactiveUserControl<SplitButto
     // popup is registered in SemanticPartPreview.AdditionalRoots. That lets the highlight session resolve
     // popup.root, itemTitle, item, itemContent and itemIcon.
     //
-    // Registration follows the flexible mode of MenuShowCase: the popup is opened asynchronously by the
+    // Registration follows the flexible mode of SemanticPreviewPopupRoots (used by the Menu and Nav showcases): the popup is opened asynchronously by the
     // SplitButton pin property, later than Loaded, and scrolling the preview makes the popup close for
     // placement-target lifetime reasons and reopen when it scrolls back. Registration therefore retraces on
     // LayoutUpdated, and Opened and Closed trigger a rescan after the popup state changes. The callbacks only

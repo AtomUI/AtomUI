@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff version="2.1" srcLang="en-US" trgLang="zh-CN" xmlns="urn:oasis:names:tc:xliff:document:2.0">
   <file id="AtomUIGallery.Localization.MenuShowCaseLangResourceKind">
-    <unit id="AccordionMenuDescription">
-      <segment>
-        <source>In accordion mode, only one top-level submenu can be expanded at a time. Opening another top-level submenu automatically collapses the previous one.</source>
-        <target state="translated">手风琴模式下，同一时间只能展开一个顶层子菜单。展开其他顶层子菜单时，会自动收起之前展开的子菜单。</target>
-      </segment>
-    </unit>
-    <unit id="AccordionMenuTitle">
-      <segment>
-        <source>Accordion mode</source>
-        <target state="translated">手风琴模式</target>
-      </segment>
-    </unit>
     <unit id="BasicDescription">
       <segment>
         <source>Simplest Usage.</source>
@@ -61,18 +49,6 @@
         <target state="translated">上下文菜单</target>
       </segment>
     </unit>
-    <unit id="DefaultOpenedPathsDescription">
-      <segment>
-        <source>You can open or select the path by default.</source>
-        <target state="translated">可以默认展开或选中指定路径。</target>
-      </segment>
-    </unit>
-    <unit id="DefaultOpenedPathsTitle">
-      <segment>
-        <source>Default Opened paths</source>
-        <target state="translated">默认展开路径</target>
-      </segment>
-    </unit>
     <unit id="IconAndSubmenuDescription">
       <segment>
         <source>With icon and submenu.</source>
@@ -83,30 +59,6 @@
       <segment>
         <source>Icon and submenu</source>
         <target state="translated">图标和子菜单</target>
-      </segment>
-    </unit>
-    <unit id="InlineCollapsedMenuDescription">
-      <segment>
-        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
-        <target state="translated">SideNav 的宽度由外层 Border 负责：收起时导航变为图标栏，Border 以宽度过渡收窄到 InlineCollapsedWidth Token。</target>
-      </segment>
-    </unit>
-    <unit id="InlineCollapsedMenuTitle">
-      <segment>
-        <source>Inline collapsed menu</source>
-        <target state="translated">缩起内联菜单</target>
-      </segment>
-    </unit>
-    <unit id="InlineMenuDescription">
-      <segment>
-        <source>Vertical menu with inline submenus.</source>
-        <target state="translated">带内联子菜单的垂直菜单。</target>
-      </segment>
-    </unit>
-    <unit id="InlineMenuTitle">
-      <segment>
-        <source>Inline menu</source>
-        <target state="translated">内联菜单</target>
       </segment>
     </unit>
     <unit id="MenuFlyoutDescription">
@@ -133,30 +85,6 @@
         <target state="translated">通过 ItemsSource 生成 MenuItem</target>
       </segment>
     </unit>
-    <unit id="NavNodeCommandDescription">
-      <segment>
-        <source>Each navigation node invokes the ViewModel command with its explicit business key.</source>
-        <target state="translated">每个导航节点通过显式业务 key 调用 ViewModel 命令。</target>
-      </segment>
-    </unit>
-    <unit id="NavNodeCommandTitle">
-      <segment>
-        <source>NavNode command</source>
-        <target state="translated">NavNode 命令</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderAccountGroup">
-      <segment>
-        <source>Account</source>
-        <target state="translated">账户</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderAccountSettings">
-      <segment>
-        <source>Account settings</source>
-        <target state="translated">账户设置</target>
-      </segment>
-    </unit>
     <unit id="P2HeaderCopy">
       <segment>
         <source>Copy</source>
@@ -173,12 +101,6 @@
       <segment>
         <source>Cut</source>
         <target state="translated">剪切</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderDashboard">
-      <segment>
-        <source>Dashboard</source>
-        <target state="translated">仪表盘</target>
       </segment>
     </unit>
     <unit id="P2HeaderDelete">
@@ -229,18 +151,6 @@
         <target state="translated">项目 1</target>
       </segment>
     </unit>
-    <unit id="P2HeaderItemN2">
-      <segment>
-        <source>Item 2</source>
-        <target state="translated">项目 2</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderManagementGroup">
-      <segment>
-        <source>Management</source>
-        <target state="translated">管理</target>
-      </segment>
-    </unit>
     <unit id="P2HeaderMenu">
       <segment>
         <source>_Menu</source>
@@ -257,36 +167,6 @@
       <segment>
         <source>Menu Item</source>
         <target state="translated">菜单项</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderNavigationFour">
-      <segment>
-        <source>Navigation Four</source>
-        <target state="translated">导航四</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderNavigationOne">
-      <segment>
-        <source>Navigation One</source>
-        <target state="translated">导航一</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderNavigationThree">
-      <segment>
-        <source>Navigation Three</source>
-        <target state="translated">导航三</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderNavigationThreeSubmenu">
-      <segment>
-        <source>Navigation Three - Submenu</source>
-        <target state="translated">导航三 - 子菜单</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderNavigationTwo">
-      <segment>
-        <source>Navigation Two</source>
-        <target state="translated">导航二</target>
       </segment>
     </unit>
     <unit id="P2HeaderNewFile">
@@ -307,54 +187,6 @@
         <target state="translated">新建窗口</target>
       </segment>
     </unit>
-    <unit id="P2HeaderOptionN1">
-      <segment>
-        <source>Option 1</source>
-        <target state="translated">选项 1</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN2">
-      <segment>
-        <source>Option 2</source>
-        <target state="translated">选项 2</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN3">
-      <segment>
-        <source>Option 3</source>
-        <target state="translated">选项 3</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN4">
-      <segment>
-        <source>Option 4</source>
-        <target state="translated">选项 4</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN5">
-      <segment>
-        <source>Option 5</source>
-        <target state="translated">选项 5</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN6">
-      <segment>
-        <source>Option 6</source>
-        <target state="translated">选项 6</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN7">
-      <segment>
-        <source>Option 7</source>
-        <target state="translated">选项 7</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderOptionN8">
-      <segment>
-        <source>Option 8</source>
-        <target state="translated">选项 8</target>
-      </segment>
-    </unit>
     <unit id="P2HeaderPaste">
       <segment>
         <source>Paste</source>
@@ -365,30 +197,6 @@
       <segment>
         <source>Paste from History</source>
         <target state="translated">从历史记录粘贴</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderPermissions">
-      <segment>
-        <source>Permissions</source>
-        <target state="translated">权限</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderPersonalGroup">
-      <segment>
-        <source>Personal</source>
-        <target state="translated">个人</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderProfile">
-      <segment>
-        <source>Profile</source>
-        <target state="translated">个人资料</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderProjects">
-      <segment>
-        <source>Projects</source>
-        <target state="translated">项目</target>
       </segment>
     </unit>
     <unit id="P2HeaderSave">
@@ -409,58 +217,16 @@
         <target state="translated">另存为...</target>
       </segment>
     </unit>
-    <unit id="P2HeaderSecurity">
-      <segment>
-        <source>Security</source>
-        <target state="translated">安全</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderTeamMembers">
-      <segment>
-        <source>Team members</source>
-        <target state="translated">团队成员</target>
-      </segment>
-    </unit>
     <unit id="P2HeaderUndo">
       <segment>
         <source>Undo</source>
         <target state="translated">撤销</target>
       </segment>
     </unit>
-    <unit id="P2HeaderWorkspaceGroup">
-      <segment>
-        <source>Workspace</source>
-        <target state="translated">工作区</target>
-      </segment>
-    </unit>
-    <unit id="P2HeaderWorkspaceNavigation">
-      <segment>
-        <source>Workspace navigation</source>
-        <target state="translated">工作区导航</target>
-      </segment>
-    </unit>
-    <unit id="P2TextChangeStyle">
-      <segment>
-        <source>Change Style</source>
-        <target state="translated">切换样式</target>
-      </segment>
-    </unit>
-    <unit id="P2TextCurrentWorkspace">
-      <segment>
-        <source>Current workspace: AtomUI</source>
-        <target state="translated">当前工作区：AtomUI</target>
-      </segment>
-    </unit>
     <unit id="P2TextEnablePopupScroll">
       <segment>
         <source>Enable popup scrolling</source>
         <target state="translated">开启弹层滚动</target>
-      </segment>
-    </unit>
-    <unit id="P2TextLastCommandKey">
-      <segment>
-        <source>Last executed key:</source>
-        <target state="translated">最后执行的 key：</target>
       </segment>
     </unit>
     <unit id="P2TextRightClickToShowContextFlyout">
@@ -489,14 +255,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Menu, ContextMenu, MenuFlyout, SideNav and TopNav provide command lists, contextual actions, nested navigation, data-driven menu generation, and side or top navigation layouts.</source>
-        <target state="translated">Menu、ContextMenu、MenuFlyout、SideNav 和 TopNav 覆盖命令列表、上下文操作、嵌套导航、数据驱动生成，以及侧边与顶部导航布局。</target>
+        <source>Menu, ContextMenu and MenuFlyout provide command lists, contextual actions, nested submenus, check and radio items, and data-driven menu generation. For application navigation, see the SideNav / TopNav page.</source>
+        <target state="translated">Menu、ContextMenu 和 MenuFlyout 覆盖命令列表、上下文操作、嵌套子菜单、勾选与单选菜单项，以及数据驱动生成。应用导航请参见 SideNav / TopNav 页面。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Menus organize commands and navigation actions.</source>
-        <target state="translated">用于组织命令与导航动作的菜单控件。</target>
+        <source>Menus organize commands and contextual actions.</source>
+        <target state="translated">用于组织命令与上下文操作的菜单控件。</target>
       </segment>
     </unit>
     <unit id="ScenarioBasic">
@@ -573,8 +339,8 @@
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Customize TopNav, SideNav and Menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, group title weight, group list spacing, submenu item color, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
-        <target state="translated">通过生成的 Semantic Part 样式定制 TopNav、SideNav 和 Menu：一级条目文字颜色与最小高度、条目图标颜色、条目文字字重、分组标题字重、分组列表间距、子菜单条目颜色、子菜单列表间距，以及子菜单弹层框体的边框、圆角与内边距。根元素通过 owner 作用域的视觉属性定制。</target>
+        <source>Customize Menu through the generated Semantic Part styles: first-level item text color and minimum height, item icon color, item text weight, submenu item color and icon color, submenu group title weight, submenu list spacing, and the submenu popup frame border, corner radius and padding. The root element is customized through owner-scoped visual properties.</source>
+        <target state="translated">通过生成的 Semantic Part 样式定制 Menu：一级条目文字颜色与最小高度、条目图标颜色、条目文字字重、子菜单条目颜色与图标颜色、子菜单分组标题字重、子菜单列表间距，以及子菜单弹层框体的边框、圆角与内边距。根元素通过 owner 作用域的视觉属性定制。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -625,54 +391,6 @@
         <target state="translated">子菜单内的分组列表</target>
       </segment>
     </unit>
-    <unit id="SideNavCompositionDescription">
-      <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
-        <target state="translated">组合固定页头与页脚、分组项、分隔线、嵌套分组和自定义条目间距。宽度由外层 Border 负责，导航收起时收窄为图标栏。</target>
-      </segment>
-    </unit>
-    <unit id="SideNavCompositionTitle">
-      <segment>
-        <source>Structured side navigation</source>
-        <target state="translated">结构化侧边导航</target>
-      </segment>
-    </unit>
-    <unit id="SideNavItemTemplateDescription">
-      <segment>
-        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
-        <target state="translated">基于 ItemsSource 和条目模板生成 SideNav 结构。</target>
-      </segment>
-    </unit>
-    <unit id="SideNavItemTemplateTitle">
-      <segment>
-        <source>SideNav by ItemsSource and template</source>
-        <target state="translated">通过 ItemsSource 和模板生成 SideNav</target>
-      </segment>
-    </unit>
-    <unit id="SideNavItemsSourceDescription">
-      <segment>
-        <source>Generate the structure based on ItemsSource.</source>
-        <target state="translated">基于 ItemsSource 生成结构。</target>
-      </segment>
-    </unit>
-    <unit id="SideNavItemsSourceTitle">
-      <segment>
-        <source>Generate SideNav items by ItemsSource</source>
-        <target state="translated">通过 ItemsSource 生成 SideNav 条目</target>
-      </segment>
-    </unit>
-    <unit id="SwitchStyleDescription">
-      <segment>
-        <source>Switch the SideNav between the light and the dark style.</source>
-        <target state="translated">在亮色与暗色风格之间切换 SideNav。</target>
-      </segment>
-    </unit>
-    <unit id="SwitchStyleTitle">
-      <segment>
-        <source>Switch the style</source>
-        <target state="translated">切换菜单风格</target>
-      </segment>
-    </unit>
     <unit id="ToggleTypeDescription">
       <segment>
         <source>Renders a checkbox or radio button on a menu.</source>
@@ -683,18 +401,6 @@
       <segment>
         <source>Menu item with ToggleType</source>
         <target state="translated">带 ToggleType 的菜单项</target>
-      </segment>
-    </unit>
-    <unit id="TopNavigationDescription">
-      <segment>
-        <source>Horizontal top navigation menu.</source>
-        <target state="translated">水平顶部导航菜单。</target>
-      </segment>
-    </unit>
-    <unit id="TopNavigationTitle">
-      <segment>
-        <source>Top Navigation</source>
-        <target state="translated">顶部导航</target>
       </segment>
     </unit>
   </file>

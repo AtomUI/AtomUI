@@ -15,7 +15,7 @@
 | NuGet 包 | `AtomUI.Desktop.Controls` |
 | .NET 命名空间 | `AtomUI.Desktop.Controls` |
 | AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Navigation/Menu`（与 `SideNav`、`Menu` 示例同页） |
+| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Navigation/Nav`（与 `SideNav` 示例同页） |
 | 控件状态 | Stable |
 
 `TopNav` 是顶部导航控件：把条目树的顶层节点排成一行，标出选中节点所在的顶层项（Light 样式使用活动指示条）。带子条目的顶层节点在项下方打开级联导航弹层。
@@ -126,7 +126,7 @@
 - `SideNav`：共用数据模型、选择状态、激活、键盘焦点状态与导航弹层，不共享控件基类。
 - `Menu` 家族：弹层是 `MenuFlyout` 的导航子类，由 `FlyoutHost` 打开。
 - Popup 钉住打开：`IsPopupPinnedOpen` 遵循 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)，供 Gallery 语义预览使用。
-- Gallery：Menu ShowCase 展示 TopNav 基本用法、Dark、语义样式示例和钉住弹层的 Semantic Parts 预览。
+- Gallery：Nav ShowCase（侧栏标签 “SideNav / TopNav”）展示 TopNav 基本用法与 Dark、默认选中路径、ItemsSource、命令与 `ItemClick`、分组/分割线/危险项、语义样式示例和钉住弹层的 Semantic Parts 预览。
 
 ## 7. 兼容性不变量
 
@@ -162,4 +162,4 @@
 | Semantic Part | descriptor 与 [Semantic Part 契约](semantic-part.md) 一致；`item*` 不命中弹层内容。 |
 | Token / Theme | `TopNavToken`、`NavFlyoutPresenterToken` 与三套设计语言；Light / Dark 指示条与选中路径视觉。 |
 | 性能与状态 | `--verify-sidenav-states` 中的 TopNav 检查（弹层惰性创建、全局输入订阅）。 |
-| Gallery | Menu ShowCase 的 TopNav 示例走查。 |
+| Gallery | Nav ShowCase 的 TopNav 示例走查。 |

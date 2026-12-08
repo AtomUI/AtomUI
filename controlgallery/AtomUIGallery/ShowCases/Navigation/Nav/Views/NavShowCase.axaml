@@ -1,0 +1,922 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AtomUIGallery.ShowCases.Nav.NavShowCase"
+             xmlns:atom="https://atomui.net"
+             xmlns:antdicons="https://atomui.net/icons/antdesign"
+             xmlns:gallery="https://atomui.net/oss-controls/gallery"
+             xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Nav"
+             x:DataType="viewModels:NavViewModel"
+             x:CompileBindings="True">
+    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+        <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
+            <gallery:GalleryShowCaseHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="SideNav / TopNav"
+                    Category="{gallery:NavShowCaseLangResource ComponentCategory}"
+                    Status="{gallery:NavShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{gallery:NavShowCaseLangResource PageSubtitle}"
+                    Description="{gallery:NavShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="ItemsControl" />
+            </gallery:GalleryShowCaseHost.Header>
+
+            <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+                <DataTemplate x:DataType="viewModels:NavViewModel">
+                    <StackPanel Spacing="24">
+                        <!-- Expanded SideNav: the top-level parts and the subMenu.* parts of the nested items, which
+                        an expanded node shows in place. The host Border gives the navigation its width.
+                        -->
+                        <gallery:SemanticPartPreview Name="SideNavSemanticPreview"
+                                                     SemanticOwner="{Binding #SideNavSemanticOwner}"
+                                                     SemanticOwnerType="{x:Type atom:SideNav}">
+                            <gallery:SemanticPartPreview.PreviewContent>
+                                <Border Width="260"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <atom:SideNav x:Name="SideNavSemanticOwner"
+                                                  IsMotionEnabled="False"
+                                                  DefaultExpandedPaths="{Binding SemanticPreviewOpenPaths}"
+                                                  DefaultSelectedPath="{Binding SemanticPreviewSelectedPath}">
+                                        <atom:NavNode ItemKey="nav-one"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                                      Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                        <atom:NavNode ItemKey="sub-menu"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                                                      Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                                            <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                                                <atom:NavNode ItemKey="option-1"
+                                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                                <atom:NavNode ItemKey="option-2"
+                                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                                            </atom:NavGroup>
+                                        </atom:NavNode>
+                                        <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThree}">
+                                            <atom:NavNode ItemKey="option-3"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                                            <atom:NavNode ItemKey="option-4"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                                        </atom:NavGroup>
+                                    </atom:SideNav>
+                                </Border>
+                            </gallery:SemanticPartPreview.PreviewContent>
+                            <gallery:SemanticPartPreview.PartDescriptions>
+                                <gallery:SemanticPartDescription Path="root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticRootDescription}" />
+                                <gallery:SemanticPartDescription Path="item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemDescription}" />
+                                <gallery:SemanticPartDescription Path="itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="itemTitle"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemTitleDescription}" />
+                                <gallery:SemanticPartDescription Path="list"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticListDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemTitle"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemTitleDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.list"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuListDescription}" />
+                                <gallery:SemanticPartDescription Path="popup.root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticPopupRootDescription}" />
+                            </gallery:SemanticPartPreview.PartDescriptions>
+                        </gallery:SemanticPartPreview>
+
+                        <!-- Collapsed SideNav: the icon rail pins the flyout of its first top-level item with entries,
+                        so the subMenu.* parts of the flyout items and popup.root become locatable targets. The flyout
+                        is opened through the FlyoutHost of a runtime-generated item container and lives in the
+                        visual root of its popup; GetTemplateDescendants cannot discover it, so the code-behind
+                        registers Popup.Child in AdditionalRoots. The host Border takes the rail width from the
+                        InlineCollapsedWidth token.
+                        -->
+                        <gallery:SemanticPartPreview Name="CollapsedSideNavSemanticPreview"
+                                                     SemanticOwner="{Binding #CollapsedSideNavSemanticOwner}"
+                                                     SemanticOwnerType="{x:Type atom:SideNav}"
+                                                     Loaded="HandlePopupHostSemanticPreviewLoaded"
+                                                     Unloaded="HandlePopupHostSemanticPreviewUnloaded">
+                            <gallery:SemanticPartPreview.PreviewContent>
+                                <Border Width="{atom:SideNavTokenResource InlineCollapsedWidth}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <atom:SideNav x:Name="CollapsedSideNavSemanticOwner"
+                                                  IsCollapsed="True"
+                                                  IsMotionEnabled="False"
+                                                  IsPopupPinnedOpen="True"
+                                                  DefaultExpandedPaths="{Binding SemanticPreviewOpenPaths}"
+                                                  DefaultSelectedPath="{Binding SemanticPreviewSelectedPath}">
+                                        <atom:NavNode ItemKey="nav-one"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                                      Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                        <atom:NavNode ItemKey="sub-menu"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                                                      Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                                            <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                                                <atom:NavNode ItemKey="option-1"
+                                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                                <atom:NavNode ItemKey="option-2"
+                                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                                            </atom:NavGroup>
+                                        </atom:NavNode>
+                                        <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThree}">
+                                            <atom:NavNode ItemKey="option-3"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                                            <atom:NavNode ItemKey="option-4"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                                        </atom:NavGroup>
+                                    </atom:SideNav>
+                                </Border>
+                            </gallery:SemanticPartPreview.PreviewContent>
+                            <gallery:SemanticPartPreview.PartDescriptions>
+                                <gallery:SemanticPartDescription Path="root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticRootDescription}" />
+                                <gallery:SemanticPartDescription Path="item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemDescription}" />
+                                <gallery:SemanticPartDescription Path="itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="itemTitle"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemTitleDescription}" />
+                                <gallery:SemanticPartDescription Path="list"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticListDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemTitle"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemTitleDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.list"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuListDescription}" />
+                                <gallery:SemanticPartDescription Path="popup.root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticPopupRootDescription}" />
+                            </gallery:SemanticPartPreview.PartDescriptions>
+                        </gallery:SemanticPartPreview>
+
+                        <!-- TopNav: the row items are the top-level parts; a root group contributes its entries to
+                        the row and shows no title, so TopNav has no top-level itemTitle or list. The pinned flyout
+                        of the first item with entries makes the subMenu.* parts and popup.root locatable; its popup
+                        root is registered in AdditionalRoots by the code-behind, as for the collapsed SideNav.
+                        -->
+                        <gallery:SemanticPartPreview Name="TopNavSemanticPreview"
+                                                     SemanticOwner="{Binding #TopNavSemanticOwner}"
+                                                     SemanticOwnerType="{x:Type atom:TopNav}"
+                                                     Loaded="HandlePopupHostSemanticPreviewLoaded"
+                                                     Unloaded="HandlePopupHostSemanticPreviewUnloaded">
+                            <gallery:SemanticPartPreview.PreviewContent>
+                                <atom:TopNav x:Name="TopNavSemanticOwner"
+                                             IsMotionEnabled="False"
+                                             IsPopupPinnedOpen="True"
+                                             DefaultSelectedPath="{Binding SemanticPreviewSelectedPath}"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Top">
+                                    <atom:NavNode ItemKey="nav-one"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                    <atom:NavNode ItemKey="sub-menu"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                                                  Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                                        <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                                            <atom:NavNode ItemKey="option-1"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                          Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                            <atom:NavNode ItemKey="option-2"
+                                                          Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                                        </atom:NavGroup>
+                                    </atom:NavNode>
+                                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThree}">
+                                        <atom:NavNode ItemKey="option-3"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                                        <atom:NavNode ItemKey="option-4"
+                                                      Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                                    </atom:NavGroup>
+                                </atom:TopNav>
+                            </gallery:SemanticPartPreview.PreviewContent>
+                            <gallery:SemanticPartPreview.PartDescriptions>
+                                <gallery:SemanticPartDescription Path="root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticRootDescription}" />
+                                <gallery:SemanticPartDescription Path="item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemDescription}" />
+                                <gallery:SemanticPartDescription Path="itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.item"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemIcon"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemIconDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemContent"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemContentDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.itemTitle"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuItemTitleDescription}" />
+                                <gallery:SemanticPartDescription Path="subMenu.list"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticSubMenuListDescription}" />
+                                <gallery:SemanticPartDescription Path="popup.root"
+                                                                 Description="{gallery:NavShowCaseLangResource SemanticPopupRootDescription}" />
+                            </gallery:SemanticPartPreview.PartDescriptions>
+                        </gallery:SemanticPartPreview>
+                    </StackPanel>
+                </DataTemplate>
+            </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+
+            <gallery:ShowCasePanel Name="ExamplesContent"
+                                   IsScrollEnabled="False"
+                                   IsDeferredLoadingEnabled="True"
+                                   InitialDeferredLoadItemCount="4"
+                                   DeferredLoadBatchSize="2"
+                                   ContentMargin="28,10,28,28">
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource InlineMenuTitle}"
+        Description="{gallery:NavShowCaseLangResource InlineMenuDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <Border Width="300" Margin="0, 0, 0, 20">
+        <atom:SideNav>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                              IsEnabled="False" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}" Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                </atom:NavNode>
+
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                </atom:NavNode>
+            </atom:NavNode>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}" />
+        </atom:SideNav>
+        </Border>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource AccordionMenuTitle}"
+        Description="{gallery:NavShowCaseLangResource AccordionMenuDescription}"
+        SourceKey="side-nav-accordion"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <Border Width="300" Margin="0, 0, 0, 20">
+        <atom:SideNav IsAccordion="True">
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                </atom:NavNode>
+            </atom:NavNode>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                </atom:NavNode>
+            </atom:NavNode>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN5}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN6}" />
+                </atom:NavNode>
+            </atom:NavNode>
+        </atom:SideNav>
+        </Border>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource SwitchStyleTitle}"
+        Description="{gallery:NavShowCaseLangResource SwitchStyleDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel Orientation="Vertical" Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+                <atom:ToggleSwitch Name="ChangeStyleSwitch" IsCheckedChanged="HandleChangeStyleCheckChanged" />
+                <atom:TextBlock Text="{gallery:NavShowCaseLangResource P2TextChangeStyle}" />
+            </StackPanel>
+            <Border Width="300" Margin="0, 0, 0, 20">
+            <atom:SideNav IsDarkStyle="{Binding IsDark}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                  IsEnabled="False" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                    </atom:NavNode>
+
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                    </atom:NavNode>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}" />
+            </atom:SideNav>
+            </Border>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource DefaultOpenedPathsTitle}"
+        Description="{gallery:NavShowCaseLangResource DefaultOpenedPathsDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <atom:SideNav Margin="0, 0, 0, 20"
+                      DefaultExpandedPaths="{Binding DefaultOpenPaths}"
+                      DefaultSelectedPath="{Binding DefaultSelectedPath}">
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" ItemKey="1" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                              IsEnabled="False"
+                              ItemKey="2" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}" Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
+                              ItemKey="3">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}" ItemKey="SubGroup1">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" ItemKey="Option1" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" ItemKey="Option2" />
+                </atom:NavNode>
+
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}" ItemKey="SubGroup2">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" ItemKey="Option3" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" ItemKey="Option4" />
+                </atom:NavNode>
+            </atom:NavNode>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}" ItemKey="4" />
+        </atom:SideNav>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource SideNavItemsSourceTitle}"
+        Description="{gallery:NavShowCaseLangResource SideNavItemsSourceDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <atom:SideNav Name="ItemsSourceDemoSideNav"
+                      ItemsSource="{Binding ItemsSourceDemoSideNavNodes}"
+                      SelectedItem="{Binding DefaultSelectedNode}"
+                      DefaultSelectedPath="{Binding DefaultSelectedPath}" />
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource SideNavItemTemplateTitle}"
+        Description="{gallery:NavShowCaseLangResource SideNavItemTemplateDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <atom:SideNav Name="ItemTemplateSideNav"
+                      ItemsSource="{Binding SideNavTemplateNodes}">
+            <atom:SideNav.ItemTemplate>
+                <TreeDataTemplate ItemsSource="{Binding Children}"
+                                  x:DataType="atom:INavNode">
+                    <atom:TextBlock Text="{Binding Header}" />
+                </TreeDataTemplate>
+            </atom:SideNav.ItemTemplate>
+        </atom:SideNav>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource NavNodeCommandTitle}"
+        Description="{gallery:NavShowCaseLangResource NavNodeCommandDescription}"
+        BadgeText="v6.1.0"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel Spacing="12">
+            <Border Width="300">
+            <atom:SideNav>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                                  ItemKey="command-navigation-one"
+                                  Command="{Binding NavigateCommand}"
+                                  CommandParameter="navigation-one" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                  IsEnabled="False" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                          ItemKey="command-option-1"
+                                          Command="{Binding NavigateCommand}"
+                                          CommandParameter="option-1" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}"
+                                          ItemKey="command-option-2"
+                                          Command="{Binding NavigateCommand}"
+                                          CommandParameter="option-2" />
+                    </atom:NavNode>
+
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}"
+                                          ItemKey="command-option-3"
+                                          Command="{Binding NavigateCommand}"
+                                          CommandParameter="option-3" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}"
+                                          ItemKey="command-option-4"
+                                          Command="{Binding NavigateCommand}"
+                                          CommandParameter="option-4" />
+                    </atom:NavNode>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}"
+                                  ItemKey="command-navigation-four"
+                                  Command="{Binding NavigateCommand}"
+                                  CommandParameter="navigation-four" />
+            </atom:SideNav>
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <atom:TextBlock Text="{gallery:NavShowCaseLangResource P2TextLastCommandKey}" />
+                <atom:TextBlock Text="{Binding LastCommandKey}" FontWeight="SemiBold" />
+            </StackPanel>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource InlineCollapsedMenuTitle}"
+        Description="{gallery:NavShowCaseLangResource InlineCollapsedMenuDescription}"
+        BadgeText="v6.0.6"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel Spacing="16">
+            <atom:Button ButtonType="Primary"
+                         Icon="{antdicons:AntDesignIconProvider Kind=MenuFoldOutlined}"
+                         Click="HandleToggleInlineCollapsedClick" />
+            <!-- The host Border owns the width: 300 while open, the InlineCollapsedWidth token while collapsed, with a
+            width transition between them. The same flag drives the collapsed state of the navigation. -->
+            <Border Classes="side-nav-host"
+                    Classes.collapsed="{Binding !IsInlineCollapsedPaneOpen}"
+                    HorizontalAlignment="Left"
+                    ClipToBounds="True">
+                <Border.Styles>
+                    <Style Selector="Border.side-nav-host">
+                        <Setter Property="Width" Value="300" />
+                        <Setter Property="Transitions">
+                            <atom:TokenTransitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Width"
+                                                      Easing="CubicEaseOut"
+                                                      atom:TokenTransitions.Duration="MotionDurationMid" />
+                                </Transitions>
+                            </atom:TokenTransitions>
+                        </Setter>
+                    </Style>
+                    <Style Selector="Border.side-nav-host.collapsed">
+                        <Setter Property="Width" Value="{atom:SideNavTokenResource InlineCollapsedWidth}" />
+                    </Style>
+                </Border.Styles>
+            <atom:SideNav IsDarkStyle="True"
+                          IsCollapsed="{Binding !IsInlineCollapsedPaneOpen}"
+                          DefaultExpandedPaths="{Binding InlineCollapsedOpenPaths}"
+                          DefaultSelectedPath="{Binding InlineCollapsedSelectedPath}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                  Tooltip="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=PieChartOutlined}"
+                                  ItemKey="Option1" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=DesktopOutlined}"
+                                  ItemKey="Option2">
+                    <atom:NavNode.Tooltip>
+                        <atom:ToolTip atom:ToolTip.Placement="Bottom"
+                                      atom:ToolTip.PresetColor="GeekBlue"
+                                      Content="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                    </atom:NavNode.Tooltip>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=ContainerOutlined}"
+                                  ItemKey="Option3" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                                  ItemKey="NavigationOne">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN5}" ItemKey="Option5" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN6}" ItemKey="Option6" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN7}" ItemKey="Option7" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN8}" ItemKey="Option8" />
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                  ItemKey="NavigationTwo">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" ItemKey="NavigationTwoOption1" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" ItemKey="NavigationTwoOption2" />
+                </atom:NavNode>
+            </atom:SideNav>
+            </Border>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource SideNavCompositionTitle}"
+        Description="{gallery:NavShowCaseLangResource SideNavCompositionDescription}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+                <!-- The host Border owns the width: 320 while open, the InlineCollapsedWidth token while collapsed, with
+                a width transition between them. The same flag drives the collapsed state of the navigation. -->
+                <Border Classes="side-nav-host"
+                        Classes.collapsed="{Binding !IsStructuredSideNavPaneOpen}"
+                        HorizontalAlignment="Left"
+                        ClipToBounds="True">
+                    <Border.Styles>
+                        <Style Selector="Border.side-nav-host">
+                            <Setter Property="Width" Value="320" />
+                            <Setter Property="Transitions">
+                                <atom:TokenTransitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Width"
+                                                          Easing="CubicEaseOut"
+                                                          atom:TokenTransitions.Duration="MotionDurationMid" />
+                                    </Transitions>
+                                </atom:TokenTransitions>
+                            </Setter>
+                        </Style>
+                        <Style Selector="Border.side-nav-host.collapsed">
+                            <Setter Property="Width" Value="{atom:SideNavTokenResource InlineCollapsedWidth}" />
+                        </Style>
+                    </Border.Styles>
+                <atom:SideNav ItemSpacing="4"
+                              IsCollapsed="{Binding !IsStructuredSideNavPaneOpen}">
+                    <atom:SideNav.Header>
+                        <Grid Margin="8"
+                              ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0"
+                                        IsVisible="{Binding IsStructuredSideNavPaneOpen}"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                <atom:IconPresenter Icon="{antdicons:AntDesignIconProvider Kind=ProductOutlined}" />
+                                <atom:TextBlock VerticalAlignment="Center"
+                                                FontWeight="SemiBold"
+                                                Text="{gallery:NavShowCaseLangResource P2HeaderWorkspaceNavigation}" />
+                            </StackPanel>
+                            <atom:Button Grid.Column="1"
+                                         ButtonType="Text"
+                                         Icon="{antdicons:AntDesignIconProvider Kind=MenuFoldOutlined}"
+                                         Click="HandleToggleStructuredSideNavCollapsedClick" />
+                        </Grid>
+                    </atom:SideNav.Header>
+
+                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderWorkspaceGroup}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderDashboard}"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=DashboardOutlined}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderProjects}"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=ProjectOutlined}" />
+                    </atom:NavGroup>
+
+                    <atom:NavDivider />
+
+                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderAccountGroup}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderAccountSettings}"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                            <atom:NavNode.Entries>
+                                <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderManagementGroup}">
+                                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderTeamMembers}" />
+                                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderPermissions}" />
+                                </atom:NavGroup>
+
+                                <atom:NavDivider />
+
+                                <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderPersonalGroup}">
+                                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderProfile}" />
+                                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderSecurity}" />
+                                </atom:NavGroup>
+                            </atom:NavNode.Entries>
+                        </atom:NavNode>
+                    </atom:NavGroup>
+
+                    <atom:SideNav.Footer>
+                        <atom:TextBlock Margin="12,12,12,8"
+                                        Foreground="{atom:SharedTokenResource ColorTextSecondary}"
+                                        Text="{gallery:NavShowCaseLangResource P2TextCurrentWorkspace}" />
+                    </atom:SideNav.Footer>
+                </atom:SideNav>
+                </Border>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource SideNavSemanticPartStyleTitle}"
+        Description="{gallery:NavShowCaseLangResource SideNavSemanticPartStyleDescription}"
+        SourceKey="side-nav-semantic-part"
+        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+                <Border Width="240" HorizontalAlignment="Left">
+                    <Border.Styles>
+                        <Style Selector="atom|SideNav.semantic-inline-style-demo">
+                            <Setter Property="Background" Value="{atom:SharedTokenResource ColorInfoBg}" />
+                            <atom:SideNavItemTitleStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                            </atom:SideNavItemTitleStyle>
+                            <atom:SideNavListStyle x:SetterTargetType="ItemsPresenter">
+                                <Setter Property="Margin" Value="0,2,0,0" />
+                            </atom:SideNavListStyle>
+                            <atom:SideNavSubMenuItemStyle x:SetterTargetType="ItemsControl">
+                                <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorWarningText}" />
+                            </atom:SideNavSubMenuItemStyle>
+                            <atom:SideNavSubMenuListStyle x:SetterTargetType="ItemsPresenter">
+                                <Setter Property="Margin" Value="0,4,0,0" />
+                            </atom:SideNavSubMenuListStyle>
+                            <atom:SideNavSubMenuItemTitleStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                            </atom:SideNavSubMenuItemTitleStyle>
+                            <atom:SideNavSubMenuItemContentStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </atom:SideNavSubMenuItemContentStyle>
+                        </Style>
+                    </Border.Styles>
+                    <atom:SideNav Classes="semantic-inline-style-demo"
+                                  DefaultExpandedPaths="{Binding SemanticPreviewOpenPaths}">
+                        <atom:NavNode ItemKey="sub-menu"
+                                          Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                            <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                                <atom:NavNode ItemKey="option-1"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                <atom:NavNode ItemKey="option-2"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                            </atom:NavGroup>
+                        </atom:NavNode>
+                        <atom:NavNode ItemKey="nav-two"
+                                          Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" />
+                        <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThree}">
+                            <atom:NavNode ItemKey="option-3"
+                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                            <atom:NavNode ItemKey="option-4"
+                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        </atom:NavGroup>
+                    </atom:SideNav>
+                </Border>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavigationTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavigationDescription}"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel>
+            <atom:TopNav>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                  IsEnabled="False" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                    </atom:NavNode>
+
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                    </atom:NavNode>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}" />
+            </atom:TopNav>
+            <atom:Separator />
+            <atom:TopNav IsDarkStyle="True">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}"
+                                  IsEnabled="False" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                                  Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                    </atom:NavNode>
+
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                    </atom:NavNode>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}" />
+            </atom:TopNav>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavDefaultSelectedTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavDefaultSelectedDescription}"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel Spacing="12">
+            <atom:TopNav DefaultSelectedPath="{Binding TopNavDefaultSelectedPath}"
+                         SelectedItem="{Binding TopNavSelectedNode, Mode=TwoWay}">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                              ItemKey="1" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}"
+                              ItemKey="3">
+                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}" ItemKey="Option1" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" ItemKey="Option2" />
+                    </atom:NavGroup>
+                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN2}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" ItemKey="Option3" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" ItemKey="Option4" />
+                    </atom:NavGroup>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}"
+                              ItemKey="4" />
+            </atom:TopNav>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <atom:TextBlock Text="{gallery:NavShowCaseLangResource P2TextSelectedItem}" />
+                <atom:TextBlock Text="{Binding TopNavSelectedHeader}" FontWeight="SemiBold" />
+            </StackPanel>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavItemsSourceTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavItemsSourceDescription}"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <atom:TopNav ItemsSource="{Binding TopNavNodes}"
+                     SelectedItem="{Binding TopNavDefaultSelectedNode}" />
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavCommandTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavCommandDescription}"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <StackPanel Spacing="12">
+            <atom:TopNav ItemClick="HandleTopNavItemClick">
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}"
+                              Command="{Binding TopNavNavigateCommand}"
+                              CommandParameter="navigation-one" />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThreeSubmenu}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                    <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                      Command="{Binding TopNavNavigateCommand}"
+                                      CommandParameter="option-1" />
+                        <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}"
+                                      Command="{Binding TopNavNavigateCommand}"
+                                      CommandParameter="option-2" />
+                    </atom:NavGroup>
+                </atom:NavNode>
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationFour}"
+                              Command="{Binding TopNavNavigateCommand}"
+                              CommandParameter="navigation-four" />
+            </atom:TopNav>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <atom:TextBlock Text="{gallery:NavShowCaseLangResource P2TextLastCommandKey}" />
+                <atom:TextBlock Text="{Binding TopNavLastCommandKey}" FontWeight="SemiBold" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <atom:TextBlock Text="{gallery:NavShowCaseLangResource P2TextLastClickedItem}" />
+                <atom:TextBlock Text="{Binding TopNavLastClickedItem}" FontWeight="SemiBold" />
+            </StackPanel>
+        </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavGroupDividerTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavGroupDividerDescription}"
+        IsOccupyEntireRow="True"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+        <atom:TopNav>
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderDashboard}"
+                          Icon="{antdicons:AntDesignIconProvider Kind=DashboardOutlined}" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderProjects}"
+                          Icon="{antdicons:AntDesignIconProvider Kind=ProjectOutlined}" />
+            <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderAccountSettings}"
+                          Icon="{antdicons:AntDesignIconProvider Kind=SettingOutlined}">
+                <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderManagementGroup}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderTeamMembers}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderPermissions}" />
+                </atom:NavGroup>
+                <atom:NavDivider />
+                <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderPersonalGroup}">
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderProfile}" />
+                    <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderSecurity}" />
+                </atom:NavGroup>
+                <atom:NavDivider />
+                <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderSignOut}"
+                              Icon="{antdicons:AntDesignIconProvider Kind=LogoutOutlined}"
+                              IsDanger="True" />
+            </atom:NavNode>
+        </atom:TopNav>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+
+    <gallery:ShowCaseItem
+        Title="{gallery:NavShowCaseLangResource TopNavSemanticPartStyleTitle}"
+        Description="{gallery:NavShowCaseLangResource TopNavSemanticPartStyleDescription}"
+        SourceKey="top-nav-semantic-part"
+        BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        MinHeight="300"
+        IsDeferredContentEnabled="True">
+        <gallery:ShowCaseItem.DeferredContentTemplate>
+            <DataTemplate x:DataType="viewModels:NavViewModel">
+                <StackPanel>
+                    <StackPanel.Styles>
+                        <Style Selector="atom|TopNav.semantic-style-demo">
+                            <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgElevated}" />
+                            <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorBorder}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Setter Property="CornerRadius" Value="8" />
+                            <Setter Property="Padding" Value="8" />
+                            <atom:TopNavItemStyle x:SetterTargetType="TemplatedControl">
+                                <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
+                                <Setter Property="MinHeight" Value="36" />
+                            </atom:TopNavItemStyle>
+                            <atom:TopNavItemIconStyle x:SetterTargetType="atom:IconPresenter">
+                                <Setter Property="IconBrush" Value="{atom:SharedTokenResource ColorInfoText}" />
+                            </atom:TopNavItemIconStyle>
+                            <atom:TopNavItemContentStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </atom:TopNavItemContentStyle>
+                            <atom:TopNavPopupRootStyle x:SetterTargetType="Border">
+                                <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorBorder}" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Setter Property="CornerRadius" Value="8" />
+                                <Setter Property="Padding" Value="8" />
+                            </atom:TopNavPopupRootStyle>
+                        </Style>
+                    </StackPanel.Styles>
+                    <!-- The first-level and popup frame styles; the flyout opens on hover. -->
+                    <atom:TopNav Classes="semantic-style-demo"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Top">
+                        <atom:NavNode ItemKey="sub-menu"
+                                          Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}"
+                                          Icon="{antdicons:AntDesignIconProvider Kind=AppstoreOutlined}">
+                            <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderItemN1}">
+                                <atom:NavNode ItemKey="option-1"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderOptionN1}"
+                                                  Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" />
+                                <atom:NavNode ItemKey="option-2"
+                                                  Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
+                            </atom:NavGroup>
+                        </atom:NavNode>
+                        <atom:NavNode ItemKey="nav-two"
+                                          Header="{gallery:NavShowCaseLangResource P2HeaderNavigationTwo}" />
+                        <atom:NavGroup Header="{gallery:NavShowCaseLangResource P2HeaderNavigationThree}">
+                            <atom:NavNode ItemKey="option-3"
+                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}" />
+                            <atom:NavNode ItemKey="option-4"
+                                              Header="{gallery:NavShowCaseLangResource P2HeaderOptionN4}" />
+                        </atom:NavGroup>
+                    </atom:TopNav>
+                </StackPanel>
+            </DataTemplate>
+        </gallery:ShowCaseItem.DeferredContentTemplate>
+    </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </gallery:GalleryShowCaseHost>
+    </Grid>
+</UserControl>

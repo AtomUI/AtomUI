@@ -44,6 +44,7 @@ using AtomUIGallery.ShowCases.LineEdit;
 using AtomUIGallery.ShowCases.List;
 using AtomUIGallery.ShowCases.Mentions;
 using AtomUIGallery.ShowCases.Menu;
+using AtomUIGallery.ShowCases.Nav;
 using AtomUIGallery.ShowCases.Message;
 using AtomUIGallery.ShowCases.Modal;
 using AtomUIGallery.ShowCases.Notification;
@@ -487,11 +488,16 @@ internal static class Program
                 MenuViewModel.ID,
                 "AtomUIGallery.ShowCases.Menu.MenuShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Navigation/Menu/Views/MenuShowCase.axaml",
+                stats => stats.MenuItemCount > 0),
+            ["nav"] = new(
+                "NavShowCase",
+                NavViewModel.ID,
+                "AtomUIGallery.ShowCases.Nav.NavShowCase",
+                "controlgallery/AtomUIGallery/ShowCases/Navigation/Nav/Views/NavShowCase.axaml",
                 // With deferred loading, the page materializes only the examples within the viewport and its 600 DIP
-                // buffer, the first ten at the window size of this tool; the others keep their placeholders until
-                // scrolled to. Those ten hold two SideNav examples with 8 item headers and 8 child viewports in all.
-                stats => stats.MenuItemCount > 0 &&
-                         stats.NavItemHeaderCount >= 8 &&
+                // buffer; the others keep their placeholders until scrolled to. The first examples are SideNavs, which
+                // hold at least 8 item headers and 8 child viewports in all.
+                stats => stats.NavItemHeaderCount >= 8 &&
                          stats.MotionTargetCount >= 8),
             ["tag"] = new(
                 "TagShowCase",

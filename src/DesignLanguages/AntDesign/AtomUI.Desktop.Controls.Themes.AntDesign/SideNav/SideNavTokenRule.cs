@@ -99,6 +99,7 @@ internal sealed class SideNavTokenRule : IControlTokenRule<AntDesignToken, SideN
             .OrDefault(pathColor).Color;
         token.ItemPressedBg             = token.ItemSelectedBg;
         token.DarkItemSelectedPathColor = token.DarkItemSelectedColor;
-        token.DarkItemPressedBg         = token.DarkItemSelectedBg;
+        // antd sets itemActiveBg to transparent in the dark menu: a held item keeps its unpressed fill.
+        token.DarkItemPressedBg         = Colors.Transparent;
     }
 }

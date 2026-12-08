@@ -97,7 +97,9 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<PrimeNGTok
 
         token.ItemSelectedPathColor     = token.ItemSelectedColor;
         token.ItemPressedBg             = token.ItemSelectedBg;
-        token.DarkItemSelectedPathColor = token.DarkItemSelectedColor;
-        token.DarkItemPressedBg         = token.DarkItemSelectedBg;
+        // The dark selected fill is near white and only the selected item has it: a selected-path title sits on the
+        // navy surface and a held item keeps its light text, so both take the colours of the dark hover state.
+        token.DarkItemSelectedPathColor = token.DarkItemHoverColor;
+        token.DarkItemPressedBg         = token.DarkItemHoverBg;
     }
 }

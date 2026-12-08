@@ -50,6 +50,10 @@
         <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HorizontalLine">
             <Setter Property="Background" Value="{atom:TopNavTokenResource ColorBorderSecondary}" />
         </Style>
+        <!-- A navigation that draws its own border frames itself: the divider would add a second line under it. -->
+        <Style Selector="^:not(^[BorderThickness=0]) /template/ atom|PixelAlignedBorder#PART_HorizontalLine">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
 
         <Style Selector="^[IsDarkStyle=True]">
             <Setter Property="Background" Value="{atom:TopNavTokenResource DarkMenuBg}" />

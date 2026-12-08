@@ -6,16 +6,19 @@
     <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <ControlTheme x:Key="{x:Type atom:TopNavItem}" TargetType="atom:TopNavItem">
         <!-- The header is the anchor of a FlyoutHost, which opens the flyout of the child entries below the item. The
-             flyout is supplied on the first opening; until then the host has none. -->
+             flyout is supplied on the first opening; until then the host has none.
+             The header paints the background over the whole item, the horizontal item margin included, like the
+             padding box of an antd horizontal menu item, and so also takes the pointer there. The frame inside it is
+             inset by that margin, so the active bar of the light style keeps the width of the icon and the title. -->
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:FlyoutHost Name="PART_FlyoutHost"
                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}">
-                    <Panel Name="PART_Header">
+                    <Border Name="PART_Header"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Background="{TemplateBinding Background}">
                         <Border Name="Frame"
-                                Padding="{TemplateBinding Padding}"
-                                CornerRadius="{TemplateBinding CornerRadius}"
-                                Background="{TemplateBinding Background}">
+                                Padding="{TemplateBinding Padding}">
                             <Panel>
                                 <Grid ColumnDefinitions="Auto,*">
                                     <atom:IconPresenter Name="ItemIconPresenter"
@@ -45,7 +48,7 @@
                                            IsVisible="False" />
                             </Panel>
                         </Border>
-                    </Panel>
+                    </Border>
                 </atom:FlyoutHost>
             </ControlTemplate>
         </Setter>
@@ -138,6 +141,8 @@
             <Setter Property="MouseEnterDelay" Value="400" />
             <Setter Property="MouseLeaveDelay" Value="400" />
             <Setter Property="Placement" Value="Bottom" />
+            <!-- Navigation submenu popups have no arrow, like the antd menu; FlyoutHost shows one by default. -->
+            <Setter Property="IsArrowVisible" Value="False" />
             <Setter Property="MarginToAnchor"
                     Value="{atom:NavFlyoutPresenterTokenResource TopLevelItemPopupMarginToAnchor}" />
             <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />

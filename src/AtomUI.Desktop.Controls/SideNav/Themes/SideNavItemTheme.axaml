@@ -111,6 +111,8 @@
                 <Setter Property="MouseEnterDelay" Value="400" />
                 <Setter Property="MouseLeaveDelay" Value="400" />
                 <Setter Property="Placement" Value="RightEdgeAlignedTop" />
+                <!-- Navigation submenu popups have no arrow, like the antd menu; FlyoutHost shows one by default. -->
+                <Setter Property="IsArrowVisible" Value="False" />
                 <Setter Property="MarginToAnchor" Value="{atom:SideNavTokenResource SpacingXS}" />
                 <Setter Property="OpenMotion" Value="{atom:MotionResource NavigationMenuOpen}" />
                 <Setter Property="CloseMotion" Value="{atom:MotionResource NavigationMenuClose}" />

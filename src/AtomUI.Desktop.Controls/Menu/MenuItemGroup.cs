@@ -129,6 +129,24 @@ public class MenuItemGroup : ItemsControl
         return true;
     }
 
+    // The menu container that holds the group: a menu item, a menu, a context menu or a flyout presenter. Nested
+    // groups are skipped.
+    private ItemsControl? FindOwnerMenu()
+    {
+        Control current = this;
+        while (ItemsControl.ItemsControlFromItemContainer(current) is { } owner)
+        {
+            if (owner is not MenuItemGroup)
+            {
+                return owner;
+            }
+
+            current = owner;
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// Fills a <see cref="MenuItem" /> container with the values of its item.
     /// </summary>
@@ -140,7 +158,8 @@ public class MenuItemGroup : ItemsControl
     /// <see cref="SemanticLevel" /> of the group. An item that is not a <see cref="Visual" /> becomes the
     /// <c>Header</c> of the menu item unless it is already set. An item that implements <see cref="IMenuItemData" />
     /// also supplies the icon, key, enabled state, input gesture and danger flag, each unless the menu item already
-    /// has a value. A <see cref="MenuSeparator" /> container is laid out horizontally.
+    /// has a value, and takes the motion switch of the menu container that holds the group. A
+    /// <see cref="MenuSeparator" /> container is laid out horizontally.
     /// </remarks>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
@@ -149,6 +168,12 @@ public class MenuItemGroup : ItemsControl
         {
             menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
             ApplyChildSemanticLevel(menuItem);
+            // The owning menu container binds the motion switch of the items it prepares itself; the items of a
+            // group are prepared here, so they take it from the same container.
+            if (FindOwnerMenu() is { } owner)
+            {
+                menuItem[!MenuItem.IsMotionEnabledProperty] = owner[!MenuItem.IsMotionEnabledProperty];
+            }
 
             if (item != null && item is not Visual)
             {

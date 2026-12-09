@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "repository": "AtomUI/AtomUI",
+  "projects": [
+    "src/AtomUI.Desktop.Controls/AtomUI.Desktop.Controls.csproj",
+    "src/AtomUI.Desktop.Controls.ColorPicker/AtomUI.Desktop.Controls.ColorPicker.csproj",
+    "src/AtomUI.Desktop.Controls.DataGrid/AtomUI.Desktop.Controls.DataGrid.csproj",
+    "src/AtomUI.Desktop.Controls.Extras/AtomUI.Desktop.Controls.Extras.csproj"
+  ],
+  "targetFramework": "net10.0",
+  "theme": {
+    "contractVersion": "1",
+    "semanticPartAttribute": "AtomUI.Theme.SemanticPartAttribute"
+  },
+  "products": [
+    {
+      "id": "AtomUI",
+      "displayName": "AtomUI",
+      "description": "An Avalonia UI framework with reusable controls, design tokens, and multiple design languages.",
+      "assemblies": [
+        "AtomUI.Core",
+        "AtomUI.Controls.Shared",
+        "AtomUI.Controls",
+        "AtomUI.Desktop.Controls",
+        "AtomUI.Desktop.Controls.ColorPicker",
+        "AtomUI.Desktop.Controls.DataGrid",
+        "AtomUI.Desktop.Controls.Extras"
+      ]
+    }
+  ]
+}

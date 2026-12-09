@@ -1,3 +1,4 @@
+using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives;
 using AtomUI.Media;
@@ -9,8 +10,14 @@ namespace AtomUI.Desktop.Controls.Themes;
 internal class ListViewTheme : ControlTheme
 {
     public static BindingBase SelectedForeground { get; } =
-        SurfaceForegroundBinding.ForSelection(ListViewTokenKind.ItemSelectedColor, ListView.ItemSelectedBgProperty, ColorContrast.Text);
+        ContrastAwareForegroundBinding.OnInstanceFill(ListViewTokenKind.ItemSelectedColor, ListView.ItemSelectedBgProperty,
+            ListView.ItemSelectedBgColorProperty, SurfaceUsage.LabelOnFill);
 
     public static BindingBase SelectedIndicatorBrush { get; } =
-        SurfaceForegroundBinding.ForSelection(ListViewTokenKind.ItemSelectedIndicatorColor, ListView.ItemSelectedBgProperty, ColorContrast.Indicator);
+        ContrastAwareForegroundBinding.OnInstanceFill(ListViewTokenKind.ItemSelectedIndicatorColor, ListView.ItemSelectedBgProperty,
+            ListView.ItemSelectedBgColorProperty, SurfaceUsage.IndicatorOnFill);
+
+    public static BindingBase HoverForeground { get; } =
+        ContrastAwareForegroundBinding.OnInstanceFill(ListViewTokenKind.ItemHoverColor, ListView.ItemHoverBgProperty,
+            ListView.ItemHoverBgColorProperty, SurfaceUsage.LabelOnFill);
 }

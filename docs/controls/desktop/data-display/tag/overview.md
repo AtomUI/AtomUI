@@ -177,7 +177,7 @@ Tag 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规
 
 ### 8.1 颜色与 Variant 模型
 
-Tag 的视觉选项通过 `TagColor` 和 `Variant` 归一为颜色类别、Brush、伪类或模板绑定。预设颜色从当前 `ThemeSnapshot.PresetColorPalettes` 读取，状态颜色从 SharedToken 读取，自定义颜色使用 HSL 亮背景算法。Token 保存组件语义值，不能保存实例运行时状态或业务色值，也不能展开完整的颜色组合矩阵。
+Tag 的视觉选项通过 `TagColor` 和 `Variant` 归一为颜色类别、Brush、伪类或模板绑定。预设颜色读取 Tag 自身外观的预设色板，状态颜色读取 Tag 控件视图的有效 Global，自定义颜色按 Tag 外观的色板算法生成色阶。实底变体的底色与文字按设计语言的 `SolidLabel` 规则求值（框架规则为白色系优先），浅染与描边变体只调整文字；`atom:ColorFit.Mode="Preserve"` 时实底按原色绘制、只选择可读文字。详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。Token 保存组件语义值，不能保存实例运行时状态或业务色值，也不能展开完整的颜色组合矩阵。
 
 ### 8.2 CheckableTag 选择模型
 

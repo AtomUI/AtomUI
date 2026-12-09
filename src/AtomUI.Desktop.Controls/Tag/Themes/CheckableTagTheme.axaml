@@ -43,7 +43,11 @@
     <Setter Property="VerticalAlignment" Value="Top" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Background" Value="Transparent" />
+    <!-- The state fill and text are published in ThemeBackground / ThemeLabel; the fill is projected onto Background and
+         the text is drawn as is on it, while a Background the application supplies gets a fitted label. -->
+    <Setter Property="ThemeBackground" Value="Transparent" />
+    <Setter Property="Background" Value="{CompiledBinding $self.ThemeBackground}" />
+    <Setter Property="Foreground" Value="{x:Static atom:CheckableTagThemeBindings.LabelForeground}" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="{atom:CheckableTagTokenResource BorderThickness}" />
     <Setter Property="CornerRadius" Value="{atom:CheckableTagTokenResource BorderRadiusSM}" />
@@ -51,7 +55,7 @@
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="FontSize" Value="{atom:CheckableTagTokenResource TagFontSize}" />
     <Setter Property="FontWeight" Value="{atom:CheckableTagTokenResource TagFontWeight}" />
-    <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorText}" />
+    <Setter Property="ThemeLabel" Value="{atom:CheckableTagTokenResource ColorText}" />
     <Setter Property="IsMotionEnabled" Value="{atom:CheckableTagTokenResource EnableMotion}" />
     <Setter Property="MinHeight" Value="{atom:CheckableTagTokenResource TagLineHeight}" />
     <Setter Property="Padding" Value="{atom:CheckableTagTokenResource TagPadding}" />
@@ -77,22 +81,22 @@
     </Style>
 
     <Style Selector="^:not(:checked):pointerover:not(:disabled)">
-        <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorFillSecondary}" />
-        <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorPrimaryText}" />
+        <Setter Property="ThemeBackground" Value="{atom:CheckableTagTokenResource ColorFillSecondary}" />
+        <Setter Property="ThemeLabel" Value="{atom:CheckableTagTokenResource ColorPrimaryText}" />
     </Style>
 
     <Style Selector="^:checked:not(:disabled)">
-        <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorPrimary}" />
-        <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorTextLightSolid}" />
+        <Setter Property="ThemeBackground" Value="{atom:CheckableTagTokenResource ColorPrimary}" />
+        <Setter Property="ThemeLabel" Value="{atom:CheckableTagTokenResource ColorTextLightSolid}" />
     </Style>
 
     <Style Selector="^:checked:pointerover:not(:disabled)">
-        <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorPrimaryHover}" />
+        <Setter Property="ThemeBackground" Value="{atom:CheckableTagTokenResource ColorPrimaryHover}" />
     </Style>
 
     <Style Selector="^:pressed:not(:disabled)">
-        <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorPrimaryActive}" />
-        <Setter Property="Foreground" Value="{atom:CheckableTagTokenResource ColorTextLightSolid}" />
+        <Setter Property="ThemeBackground" Value="{atom:CheckableTagTokenResource ColorPrimaryActive}" />
+        <Setter Property="ThemeLabel" Value="{atom:CheckableTagTokenResource ColorTextLightSolid}" />
     </Style>
 
     <Style Selector="^:focus-visible /template/ Border#FocusVisual">
@@ -105,6 +109,6 @@
     </Style>
 
     <Style Selector="^:checked:disabled">
-        <Setter Property="Background" Value="{atom:CheckableTagTokenResource ColorBgContainerDisabled}" />
+        <Setter Property="ThemeBackground" Value="{atom:CheckableTagTokenResource ColorBgContainerDisabled}" />
     </Style>
 </ControlTheme>

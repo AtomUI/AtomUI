@@ -52,24 +52,27 @@
         <Setter Property="IsMotionEnabled" Value="{atom:AvatarTokenResource EnableMotion}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Foreground" Value="{atom:AvatarTokenResource AvatarColor}" />
+        <!-- The theme fill is published in ThemeBackground and projected onto Background; an application Background
+             replaces the projection and gets a fitted label. -->
+        <Setter Property="Background" Value="{CompiledBinding $self.ThemeBackground}" />
+        <Setter Property="Foreground" Value="{x:Static atom:AvatarThemeBindings.LabelForeground}" />
         <Setter Property="BorderBrush" Value="{atom:AvatarTokenResource GroupBorderColor}" />
         <Style Selector="^[ContentType=Icon]">
-            <Setter Property="Background" Value="{atom:AvatarTokenResource AvatarBg}" />
+            <Setter Property="ThemeBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
             <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[ContentType=Text]">
-            <Setter Property="Background" Value="{atom:AvatarTokenResource AvatarBg}" />
+            <Setter Property="ThemeBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
             <Style Selector="^ /template/ TextBlock#PART_TextPresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[ContentType=Image]">
-            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="ThemeBackground" Value="Transparent" />
             <Style Selector="^ /template/ Image#ImagePresenter">
                 <Setter Property="IsVisible" Value="True" />
             </Style>

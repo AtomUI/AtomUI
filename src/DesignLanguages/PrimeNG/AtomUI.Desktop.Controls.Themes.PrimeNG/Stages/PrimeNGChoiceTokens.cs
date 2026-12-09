@@ -134,7 +134,8 @@ internal static class PrimeNGListBoxTokens
         token.ItemHoverBgColor = item.HoverBackground;
         // The check mark of a selected item takes the selected text color (PrimeUIX highlight.color): the primary check
         // vanishes on a solid primary highlight (noir, Nora), and on the pale highlight it is the primary 700 text.
-        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(token.ItemSelectedColor,
-            token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
+        token.ItemSelectedIndicatorColor = context.SurfaceSolver(SurfaceUsage.IndicatorOnFill).OnFixedFill(
+            token.ItemSelectedColor, token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer,
+            effectiveGlobal.ColorWhite, effectiveGlobal.ColorBlack);
     }
 }

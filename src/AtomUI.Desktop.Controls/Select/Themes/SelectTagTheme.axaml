@@ -10,7 +10,9 @@
         </ControlTheme.BasedOn>
 
         <Style Selector="^:is(atom|SelectTag)">
-            <Setter Property="Background" Value="{CompiledBinding $self.(atom:SelectTag.TagBackground)}" />
+            <!-- The host's chip fill is the computed fill, which TagTheme projects onto Background: the chip text keeps
+                 its theme pair, and only a Background an application style supplies gets a fitted label. -->
+            <Setter Property="CalculatedBackground" Value="{CompiledBinding $self.(atom:SelectTag.TagBackground)}" />
             <!-- The chip text is the field text on the selector's item background, not the standalone tag's default
                  colour (which a theme may pair with a solid tag fill). -->
             <Setter Property="CalculatedForeground" Value="{atom:OwnerTokenResource ColorText}" />

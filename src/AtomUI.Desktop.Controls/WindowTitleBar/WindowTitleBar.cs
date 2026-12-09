@@ -30,6 +30,37 @@ public class WindowTitleBar : TemplatedControl,
                               IMotionAwareControl, 
                               IOperationSystemAware
 {
+    // The theme publishes its fill and its title color here and projects the fill onto Background; the title is drawn
+    // as is on it, and only a fill the application supplies (a projected TitleBarFrameBackground) gets a fitted title.
+    // PaintedBackground is the fill actually painted behind the title: Background, or the window's title bar frame
+    // background where the drawn decorations paint it under a transparent title bar.
+    internal static readonly StyledProperty<IBrush?> ThemeBackgroundProperty =
+        AvaloniaProperty.Register<WindowTitleBar, IBrush?>(nameof(ThemeBackground));
+
+    internal static readonly StyledProperty<IBrush?> ThemeLabelProperty =
+        AvaloniaProperty.Register<WindowTitleBar, IBrush?>(nameof(ThemeLabel));
+
+    internal static readonly StyledProperty<IBrush?> PaintedBackgroundProperty =
+        AvaloniaProperty.Register<WindowTitleBar, IBrush?>(nameof(PaintedBackground));
+
+    internal IBrush? ThemeBackground
+    {
+        get => GetValue(ThemeBackgroundProperty);
+        set => SetValue(ThemeBackgroundProperty, value);
+    }
+
+    internal IBrush? ThemeLabel
+    {
+        get => GetValue(ThemeLabelProperty);
+        set => SetValue(ThemeLabelProperty, value);
+    }
+
+    internal IBrush? PaintedBackground
+    {
+        get => GetValue(PaintedBackgroundProperty);
+        set => SetValue(PaintedBackgroundProperty, value);
+    }
+
     #region 公共属性定义
 
     /// <summary>

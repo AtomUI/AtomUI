@@ -358,3 +358,7 @@ git diff --check
 
 `ListBoxItem` 在构造阶段抑制过渡，覆盖生成容器挂载后才写入的初始选择；自身加载完成后恢复最新集合。父控件在清理容器之前复位会话，使虚拟化清理和下次挂载共用初始化边界。
 共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
+
+## 配色与对比度
+
+主题把选中底色发布在 `ThemeItemSelectedBg` 并投射到 `ItemSelectedBg`，再传给每个 `ListBoxItem`。选中文字（`LabelOnFill`）与勾标（`IndicatorOnFill`）经 `ContrastAwareForegroundBinding.OnInstanceFill` 绑定：底色是主题发布的画刷时使用主题配好的前景，应用设置的 `ItemSelectedBg` 才求值。悬停底色同理：主题发布在 `ThemeItemHoverBg` 并投射到 `ItemHoverBg`，悬停文字（`LabelOnFill`）只为应用设置的 `ItemHoverBg` 求值。派生主题（如 CandidateList）设置 `ThemeItemSelectedBg`、`ThemeItemHoverBg` 而不是消费属性；CandidateList 键盘高亮项的文字在悬停底色上按同一规则求值，来源 Token 由宿主发布（`ItemColorTokenKey`）。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

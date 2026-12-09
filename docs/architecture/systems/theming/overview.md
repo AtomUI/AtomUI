@@ -14,6 +14,7 @@ AtomUI 主题系统跨越 Core 运行时、Control 包、主题资产、Source G
 - [Control Design Token 继承架构](control-design-token-inheritance.md)：抽象定义层、终端 `sealed` Token、生成期
   schema 扁平化、跨程序集复用和运行时隔离边界。
 - [Semantic Part 系统](semantic-parts.md)：稳定视觉区域、Selector、descriptor、Popup 和兼容性。
+- [实例配色与对比度](instance-surface-contrast.md)：控件实例在运行时提供颜色时的绘制用途、色阶、显式值、设计语言扩展和生命周期。
 - [字体子系统](../typography/overview.md)：字体 Token 的定义、派生算法和字体资源注册边界。
 - [主题定制指南](../../../guides/theming/customization.md)：应用主题、Token、ControlTheme 和 Semantic Part 的使用路径。
 - [Control Token 规范](../../../engineering/development/control-token-guidelines.md)与[主题生效测试规范](../../../engineering/development/theme-effect-tests.md)：承诺面、三种 TokenResource 读法、控件消费规则与生效门禁。

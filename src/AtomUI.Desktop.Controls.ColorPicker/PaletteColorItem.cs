@@ -29,6 +29,17 @@ internal class PaletteColorItem : AvaloniaRadioButton
     internal static readonly StyledProperty<IBrush?> CheckedMarkForegroundProperty =
         AvaloniaProperty.Register<PaletteColorItem, IBrush?>(nameof(CheckedMarkForeground));
 
+    // The mark the theme prefers for the swatch (dark on a light swatch, light on a dark one); the drawn mark is fitted
+    // to the swatch, whose color always comes from the application.
+    internal static readonly StyledProperty<IBrush?> PreferredCheckedMarkProperty =
+        AvaloniaProperty.Register<PaletteColorItem, IBrush?>(nameof(PreferredCheckedMark));
+
+    internal IBrush? PreferredCheckedMark
+    {
+        get => GetValue(PreferredCheckedMarkProperty);
+        set => SetValue(PreferredCheckedMarkProperty, value);
+    }
+
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<PaletteColorItem>();

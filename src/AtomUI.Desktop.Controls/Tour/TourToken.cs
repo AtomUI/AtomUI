@@ -43,6 +43,12 @@ public sealed partial class TourToken : AbstractControlDesignToken
     /// </summary>
     public partial Color HeaderColor { get; set; }
 
+    /// <summary>
+    /// Close icon of a tour step in the Primary style type while the pointer is over the close button or presses it.
+    /// The language fits it on the hover and pressed fills of the button over the primary panel.
+    /// </summary>
+    public partial Color PrimaryCloseIconHoverColor { get; set; }
+
     #region 内部使用
     
     /// <summary>

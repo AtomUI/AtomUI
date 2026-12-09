@@ -27,7 +27,8 @@ internal sealed class AvatarTokenRule : IControlTokenRule<PrimeNGToken, AvatarTo
         token.AvatarColor = global.ColorWhite;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGAvatarTokens.EvaluateOwn(in context, global, token);
-        token.AvatarColor = ColorContrast.OnSolid(
-            token.AvatarColor, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
+        // The label on the theme fill, by the same SolidLabel rule an application fill gets at run time.
+        token.AvatarColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(token.AvatarColor, token.AvatarBg,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

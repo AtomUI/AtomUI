@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -29,5 +31,7 @@ internal sealed class ButtonTokenRule : IControlTokenRule<AntDesignToken, Button
         token.ContentPaddingLG = ButtonGeometryTokenCalculator.CalculateContentPadding(token, global, token.ContentLineHeightLG, CustomizableSizeType.Large);
         token.IconOnyPaddingLG = ButtonGeometryTokenCalculator.CalculateIconPadding(token, global, token.ContentLineHeightLG, CustomizableSizeType.Large);
         token.CirclePadding = new Thickness(token.ContentPaddingSM.Left / 2);
+        // The language pairs the solid danger, success and warning labels with the fills they are drawn on, last.
+        ButtonSolidLabels.Fit(context.SurfaceSolver(SurfaceUsage.SolidLabelStates), target);
     }
 }

@@ -53,10 +53,13 @@ public static class ButtonVariantTokenCalculator
         var target = new ControlTokenTarget<AbstractButtonVariantToken>(token, global);
         var primary = target.PrimarySurface;
         var palette = target.SurfacePalette;
-        token.PrimaryColor = palette.OnFill(primary.Foreground, primary.Rest.Color);
+        token.PrimaryColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(primary.Foreground, primary.Rest.Color,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         var label = target.FromOwn(nameof(token.PrimaryColor), token.PrimaryColor).OrDefault(primary.Foreground);
-        token.PrimaryHoverColor = palette.OnFill(label, global.ColorPrimaryHover);
-        token.PrimaryActiveColor = palette.OnFill(label, global.ColorPrimaryActive);
+        token.PrimaryHoverColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(label, global.ColorPrimaryHover,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
+        token.PrimaryActiveColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(label, global.ColorPrimaryActive,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         token.DangerColor             = global.ColorTextLightSolid;
         token.DefaultGhostColor       = global.ColorBgContainer;
         token.GhostBg                 = Colors.Transparent;
@@ -85,6 +88,11 @@ public static class ButtonVariantTokenCalculator
         {
             token.SolidTextColor = Colors.White;
         }
+
+        // The solid status labels start from the language's light ink; ButtonSolidLabels pairs them with the status
+        // fills last in the rule.
+        token.SuccessColor = global.ColorTextLightSolid;
+        token.WarningColor = global.ColorTextLightSolid;
 
         token.TextTextColor       = global.ColorText;
         token.TextTextHoverColor  = global.ColorText;

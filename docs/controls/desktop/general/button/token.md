@@ -99,10 +99,15 @@ Theme 把上述 ButtonToken 或 SharedToken 资源设置到 Button 自身的 `Ic
 - `PrimaryHoverColor`
 - `PrimaryActiveColor`
 - `DangerColor`
+- `SuccessColor`
+- `WarningColor`
 - `PrimaryShadow`
 - `DangerShadow`
 
-主色实底的三个前景分别与当前控件视图的 `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 配对。应用显式给出的 `PrimaryColor` 是共享前景，显式状态前景可以单独覆盖。升级控件包时相应取值包须针对新 Token Schema 重编。危险语义优先级高，不应通过普通样式覆盖隐式消失。
+主色实底的三个前景分别与当前控件视图的 `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 配对。`DangerColor`、
+`SuccessColor`、`WarningColor` 是 Danger、Success、Warning 实底三态共用的文字色，各语言的 Button 系取值规则最后经
+`ButtonSolidLabels.Fit` 按 `SolidLabelStates` 规则与该语言的三态底色配对（取最难读的一态；带配方的语言取软底
+`ColorErrorBg` / `ColorErrorBgHover`）；应用显式设置时原样使用。Dropdown、Submit、Reset 按钮映射到同名 Token。应用显式给出的 `PrimaryColor` 是共享前景，显式状态前景可以单独覆盖。升级控件包时相应取值包须针对新 Token Schema 重编。危险语义优先级高，不应通过普通样式覆盖隐式消失。
 
 ### 2.6 Ghost、Text、Link Token
 

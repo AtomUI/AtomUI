@@ -71,12 +71,15 @@
             <Setter Property="CheckedMarkRenderTransform" Value="scale(1.0)"/>
         </Style>
         
+        <!-- The swatch color is the application's: the preferred mark is fitted to it by the IndicatorOnFill rule. -->
+        <Setter Property="CheckedMarkForeground" Value="{x:Static atom:PaletteColorItemThemeBindings.CheckedMark}" />
+
         <Style Selector="^[IsLightColor=True]">
-            <Setter Property="CheckedMarkForeground" Value="{atom:OwnerTokenResource ColorTextSecondary}" />
+            <Setter Property="PreferredCheckedMark" Value="{atom:OwnerTokenResource ColorTextSecondary}" />
         </Style>
         
         <Style Selector="^[IsLightColor=False]">
-            <Setter Property="CheckedMarkForeground" Value="{atom:OwnerTokenResource ColorWhite}" />
+            <Setter Property="PreferredCheckedMark" Value="{atom:OwnerTokenResource ColorWhite}" />
         </Style>
 
     </ControlTheme>

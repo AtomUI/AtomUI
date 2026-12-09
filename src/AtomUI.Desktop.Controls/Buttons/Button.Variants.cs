@@ -1,3 +1,5 @@
+using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Media;
 using AtomUI.Theme;
@@ -29,7 +31,6 @@ public partial class Button
     private const int PresetHoverIndex = 4;
     private const int PresetPressedIndex = 6;
     private const double PresetShadowBlurRadius = 3;
-    private const double TranslucentFillContrastMargin = 0.06;
     private static readonly IBrush TransparentBrush = new ImmutableSolidColorBrush(Colors.Transparent);
     private static readonly VariantValue TransparentVariant = new(TransparentBrush, false);
     private static readonly VariantValue NoShadowVariant = new(new BoxShadows(), false);
@@ -43,7 +44,10 @@ public partial class Button
 
     private readonly VariantValue?[] _variantSlots = new VariantValue?[(int)VariantSlot.Count];
     private OwnerTokenSet? _variantTokens;
-    private PaletteInfo? _presetPalette;
+    // The scale of a preset color the instance names, read for the button's own appearance; null for every other color,
+    // whose fills and labels are pairs the language published.
+    private SurfaceScale? _presetScale;
+    private static readonly ThemeTokenResolver s_presetResolver = new();
     private bool _switchPaintTogether;
 
     // The behavior Tokens only change with the theme snapshot, so ConfigureThemeAppearance resolves them and every
@@ -52,7 +56,7 @@ public partial class Button
 
     private void ConfigureVariantThemeVariables()
     {
-        _presetPalette = null;
+        _presetScale = null;
         var tokens = new VariantTokens(this, _behavior);
         if (EffectiveColor == ButtonColor.Default ||
             (EffectiveColor == ButtonColor.Primary && EffectiveVariant == ButtonVariant.Link &&
@@ -97,7 +101,8 @@ public partial class Button
                 SharedTokenKind.ColorSuccessActive,
                 SharedTokenKind.ColorSuccessBg,
                 SharedTokenKind.ColorSuccessBgHover,
-                SharedTokenKind.ColorSuccessBorder);
+                SharedTokenKind.ColorSuccessBorder,
+                ButtonTokenKind.SuccessColor);
         }
         else if (EffectiveColor == ButtonColor.Warning)
         {
@@ -108,17 +113,22 @@ public partial class Button
                 SharedTokenKind.ColorWarningActive,
                 SharedTokenKind.ColorWarningBg,
                 SharedTokenKind.ColorWarningBgHover,
-                SharedTokenKind.ColorWarningBorder);
+                SharedTokenKind.ColorWarningBorder,
+                ButtonTokenKind.WarningColor);
         }
         else if (TryGetPresetPrimaryColor(EffectiveColor, out var presetColor) &&
-                 TryCaptureSnapshotTokens(out var snapshotTokens))
+                 TryCaptureSnapshotTokens(out var snapshotTokens) &&
+                 ThemeScope.ResolveContext(this)?.Snapshot is { } snapshot &&
+                 PresetColorPalette.TryResolveSequence(snapshot, presetColor, ViewAppearance(snapshot), out var colors) &&
+                 colors.Count > PresetPressedIndex)
         {
-            var palette = snapshotTokens.GetPresetPalette(presetColor);
-            _presetPalette = palette;
-            var colors = palette.ColorSequence;
+            // The preset ramp and the shades a fill may move to follow the button's own appearance, which a control
+            // configuration can fix apart from its scope.
+            _presetScale = SurfaceScale.Resolve(s_presetResolver, snapshot, SurfaceInks.ControlSlot(snapshot, this),
+                InstanceColor.FromPreset(presetColor));
             ConfigureSemanticVariantThemeVariables(
                 tokens,
-                VariantValue.Of(palette.Primary),
+                VariantValue.Of(colors[5]),
                 VariantValue.Of(colors[PresetHoverIndex]),
                 VariantValue.Of(colors[PresetPressedIndex]),
                 VariantValue.Of(colors[PresetBackgroundIndex]),
@@ -142,7 +152,8 @@ public partial class Button
         SharedTokenKind activeColor,
         SharedTokenKind bgColor,
         SharedTokenKind bgHoverColor,
-        SharedTokenKind borderColor)
+        SharedTokenKind borderColor,
+        ButtonTokenKind solidLabel)
     {
         var shadow = !tokens.Behavior.RecipeVariants && TryCaptureSnapshotTokens(out var snapshotTokens)
             ? VariantValue.Of(CreatePresetShadow(snapshotTokens, snapshotTokens.GetEffectiveGlobal<Color>(bgColor)))
@@ -155,7 +166,7 @@ public partial class Button
             tokens.Global(bgColor),
             tokens.Global(bgHoverColor),
             tokens.Global(borderColor),
-            tokens.Own(ButtonTokenKind.SolidTextColor),
+            tokens.Own(solidLabel),
             shadow);
     }
 
@@ -169,13 +180,14 @@ public partial class Button
         switch (EffectiveVariant)
         {
             case ButtonVariant.Solid when tokens.Behavior.RecipeVariants:
+                // The recipe's soft danger fill stays soft when pressed; the pressed state shows in the outline.
                 SetVariantThemeVariables(
                     dangerColor,
                     dangerColor,
                     dangerColor,
                     tokens.Global(SharedTokenKind.ColorErrorBg),
                     tokens.Global(SharedTokenKind.ColorErrorBgHover),
-                    colorErrorActive,
+                    tokens.Global(SharedTokenKind.ColorErrorBgHover),
                     TransparentVariant,
                     TransparentVariant,
                     colorErrorActive,
@@ -513,6 +525,10 @@ public partial class Button
         var paint = EffectiveVariant == ButtonVariant.Solid
             ? ResolveSolid(appearance, surface)
             : ResolveStateText(appearance, surface);
+        if (_applicationBackground is { } applicationFill)
+        {
+            paint = OnApplicationBackground(paint, applicationFill, surface);
+        }
         var switchPaintTogether = ChangesContrastPolarity(paint, surface);
         if (switchPaintTogether && !_switchPaintTogether)
         {
@@ -572,10 +588,10 @@ public partial class Button
 
     private ButtonVariantAppearance ResolveSolid(ButtonVariantAppearance source, ISolidColorBrush? surface)
     {
-        if (EffectiveColor == ButtonColor.Primary)
+        if (_presetScale is null)
         {
-            // Each primary state is complete in the current language. Only a brush supplied by the
-            // application after compilation creates a new pair to resolve for that particular state.
+            // Primary, Default and the status colors are pairs the language published, never rewritten. Only a brush
+            // the application supplies creates a new pair to resolve for that particular state.
             return source with
             {
                 Text = PrimaryLabel(VariantSlot.Text, VariantSlot.Background, source.Text, source.Background, surface),
@@ -598,16 +614,17 @@ public partial class Button
         // Application brush resources can still replace individual members after theme compilation.
         var light = (BrushFor(VariantSlot.LightInk) as ISolidColorBrush)?.Color ?? ink.Color;
         var dark = (BrushFor(VariantSlot.DarkInk) as ISolidColorBrush)?.Color ?? ink.Color;
-        var palette = new SurfacePalette(light, dark, surface?.Color ?? Colors.Transparent, rest, hover, pressed);
+        var backdrop = surface?.Color ?? Colors.Transparent;
         var inputs = new SurfaceStateInputs(new SurfaceColor(color, IsFixedPaint(VariantSlot.Text)),
             new SurfaceColor(rest, IsFixedPaint(VariantSlot.Background)),
             new SurfaceColor(hover, IsFixedPaint(VariantSlot.BackgroundHover)),
             new SurfaceColor(pressed, IsFixedPaint(VariantSlot.BackgroundPressed)));
-        var colors = _presetPalette is { } preset
-            ? palette.FitBrand(inputs, ColorContrast.Text, preset.Shades)
-            : EffectiveColor == ButtonColor.Default
-                ? ColorContrast.FitTextOnFixedFills(palette, inputs)
-                : ColorContrast.UseBrandSurface(palette, inputs);
+        var inks = new SurfaceInks(inputs.Foreground, light, dark, backdrop, ControlViewSlot());
+        var snapshot = ThemeScope.ResolveContext(this)?.Snapshot;
+        // A preset names an instance color: its states move along the darker side of its scale for the label.
+        // ColorFit.Mode = Preserve draws the preset ramp exactly; only the label is chosen.
+        var colors = InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabelStates, inks,
+            ColorFit.Preserves(this) ? Fixed(inputs) : inputs, _presetScale.Value.Shades);
         var label = colors.Foreground == color ? source.Text : ToBrush(colors.Foreground);
         var result = source with
         {
@@ -628,6 +645,96 @@ public partial class Button
         };
     }
 
+    // A Background the application sets on the button (a local value or an application style) replaces every state
+    // fill of the theme: the state labels are chosen for it by the SolidLabel rule; an explicit label slot is kept.
+    private ButtonVariantAppearance OnApplicationBackground(ButtonVariantAppearance paint, ISolidColorBrush fill,
+        ISolidColorBrush? surface)
+    {
+        if (GetOpaqueFill(fill, surface) is not { } background)
+        {
+            return paint;
+        }
+        return paint with
+        {
+            Text = ApplicationLabel(VariantSlot.Text, paint.Text, background, surface),
+            TextHover = ApplicationLabel(VariantSlot.TextHover, paint.TextHover ?? paint.Text, background, surface),
+            TextPressed = ApplicationLabel(VariantSlot.TextPressed, paint.TextPressed ?? paint.TextHover ?? paint.Text,
+                background, surface)
+        };
+    }
+
+    private IBrush? ApplicationLabel(VariantSlot slot, IBrush? text, Color background, ISolidColorBrush? surface)
+    {
+        if (text is not ISolidColorBrush ink || ink.Color.A == 0)
+        {
+            return text;
+        }
+        var preferred = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        var inks = new SurfaceInks(new SurfaceColor(preferred, IsFixedPaint(slot)), LanguageInk(VariantSlot.LightInk, preferred),
+            LanguageInk(VariantSlot.DarkInk, preferred), surface?.Color ?? Colors.Transparent, ControlViewSlot());
+        var readable = InstanceSurface.Resolve(ThemeScope.ResolveContext(this)?.Snapshot, SurfaceUsage.SolidLabel, inks,
+            new SurfaceColor(background, true), []).Foreground;
+        return readable == preferred ? text : ToBrush(readable);
+    }
+
+    // A theme state fill that the generated appearance does not carry (disabled fills, an open flyout, a host's add-on
+    // or tour button): theme styles publish it here and project it onto Background, so it is never taken for an
+    // application fill.
+    internal static readonly StyledProperty<IBrush?> ThemeFillProperty =
+        AvaloniaProperty.Register<Button, IBrush?>(nameof(ThemeFill));
+
+    internal IBrush? ThemeFill
+    {
+        get => GetValue(ThemeFillProperty);
+        set => SetValue(ThemeFillProperty, value);
+    }
+
+    private ISolidColorBrush? _applicationBackground;
+    private IDisposable? _applicationBackgroundSubscription;
+
+    // The theme projects the state fills of VariantAppearance, or a published ThemeFill, onto Background; a base value
+    // that is none of them comes from the application.
+    private void UpdateApplicationBackground()
+    {
+        var baseValue = this.GetBaseValue(BackgroundProperty);
+        var brush = baseValue.HasValue ? baseValue.Value : null;
+        var paint = VariantAppearance;
+        var themeOwned = brush is null || ReferenceEquals(brush, ThemeFill) || ReferenceEquals(brush, paint.Background) ||
+                         ReferenceEquals(brush, paint.BackgroundHover) || ReferenceEquals(brush, paint.BackgroundPressed);
+        var applicationFill = themeOwned ? null : brush as ISolidColorBrush;
+        if (ReferenceEquals(applicationFill, _applicationBackground))
+        {
+            return;
+        }
+        _applicationBackgroundSubscription?.Dispose();
+        _applicationBackground = applicationFill;
+        _applicationBackgroundSubscription = applicationFill is null
+            ? null
+            : SolidFillObserver.OnChanged([applicationFill], PublishVariantAppearance);
+        PublishVariantAppearance();
+    }
+
+    private static SurfaceStateInputs Fixed(SurfaceStateInputs inputs) => inputs with
+    {
+        Rest = inputs.Rest with { IsFixed = true },
+        Hover = inputs.Hover is { } hover ? hover with { IsFixed = true } : null,
+        Pressed = inputs.Pressed is { } pressed ? pressed with { IsFixed = true } : null
+    };
+
+    // The control view whose variant selects the language's rule, as the compiler used for the Button tokens.
+    private int? ControlViewSlot() =>
+        ThemeScope.ResolveContext(this)?.Snapshot is { } snapshot ? SurfaceInks.ControlSlot(snapshot, this) : null;
+
+    private ThemeAppearance ViewAppearance(AtomUI.Theme.Compilation.ThemeSnapshot snapshot) =>
+        SurfaceInks.ControlSlot(snapshot, this) is { } slot ? snapshot.Controls[slot].Appearance : snapshot.Appearance;
+
+    private static VariantSlot FillSlotOf(VariantSlot text) => text switch
+    {
+        VariantSlot.TextHover => VariantSlot.BackgroundHover,
+        VariantSlot.TextPressed => VariantSlot.BackgroundPressed,
+        _ => VariantSlot.Background
+    };
+
     private IBrush? PrimaryLabel(VariantSlot textSlot, VariantSlot fillSlot, IBrush? text, IBrush? fill, ISolidColorBrush? surface)
     {
         if ((!FromApplication(textSlot) && !FromApplication(fillSlot)) || IsFixedPaint(textSlot) ||
@@ -636,7 +743,11 @@ public partial class Button
             return text;
         }
         var preferred = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
-        var readable = ColorContrast.OnSolid(preferred, background);
+        // The application brush is kept: the label stays where it reads, otherwise takes the language ink.
+        var inks = new SurfaceInks(preferred, LanguageInk(VariantSlot.LightInk, preferred),
+            LanguageInk(VariantSlot.DarkInk, preferred), surface?.Color ?? Colors.Transparent, ControlViewSlot());
+        var readable = InstanceSurface.Resolve(ThemeScope.ResolveContext(this)?.Snapshot, SurfaceUsage.SolidLabel, inks,
+            new SurfaceColor(background, true), []).Foreground;
         return readable == preferred ? text : ToBrush(readable);
     }
 
@@ -677,27 +788,29 @@ public partial class Button
 
     private IBrush? ReadableText(VariantSlot slot, IBrush? original, IBrush? background, ISolidColorBrush? surface)
     {
+        // A language pair is kept as published; a preset color or an application brush makes a new pair to fit.
         if (original is not ISolidColorBrush ink || ink.Color.A == 0 ||
-            GetOpaqueFill(background, surface) is not { } fill)
+            GetOpaqueFill(background, surface) is null ||
+            (_presetScale is null && !FromApplication(slot) && !FromApplication(FillSlotOf(slot))))
         {
             return original;
         }
 
         var color = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
-        // A tint is composited and rounded when the renderer paints it. Leave
-        // a small contrast margin for that rounding at the text threshold.
-        var minimum = background is ISolidColorBrush tint &&
-                      tint.Color.GetAlphaF() * tint.Opacity is > 0 and < 1
-            ? ColorContrast.Text + TranslucentFillContrastMargin
-            : ColorContrast.Text;
-        var readable = ColorContrast.FitForeground(color, fill, minimum);
-        if (readable == color || IsFixedPaint(slot))
-        {
-            return original;
-        }
-
-        return ToBrush(readable);
+        // The fill is passed as painted, so that the rule composites a tint over the surface and keeps its margin for
+        // the rounding of the renderer.
+        var fill = background is ISolidColorBrush solid
+            ? solid.Color.SetAlphaF(solid.Color.GetAlphaF() * solid.Opacity)
+            : Colors.Transparent;
+        var inks = new SurfaceInks(new SurfaceColor(color, IsFixedPaint(slot)), LanguageInk(VariantSlot.LightInk, color),
+            LanguageInk(VariantSlot.DarkInk, color), surface?.Color ?? Colors.Transparent, ControlViewSlot());
+        var readable = InstanceSurface.Resolve(ThemeScope.ResolveContext(this)?.Snapshot, SurfaceUsage.LabelOnFill, inks,
+            new SurfaceColor(fill, true), []).Foreground;
+        return readable == color ? original : ToBrush(readable);
     }
+
+    private Color LanguageInk(VariantSlot slot, Color fallback) =>
+        (BrushFor(slot) as ISolidColorBrush)?.Color ?? fallback;
 
     private object? ValueFor(VariantSlot slot)
     {
@@ -883,6 +996,8 @@ public partial class Button
                 key = _identity == DropdownButtonTokens.Identity ? kind switch
                 {
                     ButtonTokenKind.DangerColor => DropdownButtonTokenKind.DangerColor,
+                    ButtonTokenKind.SuccessColor => DropdownButtonTokenKind.SuccessColor,
+                    ButtonTokenKind.WarningColor => DropdownButtonTokenKind.WarningColor,
                     ButtonTokenKind.DangerShadow => DropdownButtonTokenKind.DangerShadow,
                     ButtonTokenKind.DefaultActiveBg => DropdownButtonTokenKind.DefaultActiveBg,
                     ButtonTokenKind.DefaultActiveBorderColor => DropdownButtonTokenKind.DefaultActiveBorderColor,
@@ -913,6 +1028,8 @@ public partial class Button
                 } : _identity == SubmitButtonTokens.Identity ? kind switch
                 {
                     ButtonTokenKind.DangerColor => SubmitButtonTokenKind.DangerColor,
+                    ButtonTokenKind.SuccessColor => SubmitButtonTokenKind.SuccessColor,
+                    ButtonTokenKind.WarningColor => SubmitButtonTokenKind.WarningColor,
                     ButtonTokenKind.DangerShadow => SubmitButtonTokenKind.DangerShadow,
                     ButtonTokenKind.DefaultActiveBg => SubmitButtonTokenKind.DefaultActiveBg,
                     ButtonTokenKind.DefaultActiveBorderColor => SubmitButtonTokenKind.DefaultActiveBorderColor,
@@ -943,6 +1060,8 @@ public partial class Button
                 } : _identity == ResetButtonTokens.Identity ? kind switch
                 {
                     ButtonTokenKind.DangerColor => ResetButtonTokenKind.DangerColor,
+                    ButtonTokenKind.SuccessColor => ResetButtonTokenKind.SuccessColor,
+                    ButtonTokenKind.WarningColor => ResetButtonTokenKind.WarningColor,
                     ButtonTokenKind.DangerShadow => ResetButtonTokenKind.DangerShadow,
                     ButtonTokenKind.DefaultActiveBg => ResetButtonTokenKind.DefaultActiveBg,
                     ButtonTokenKind.DefaultActiveBorderColor => ResetButtonTokenKind.DefaultActiveBorderColor,

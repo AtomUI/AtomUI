@@ -393,6 +393,26 @@ public abstract class AbstractProgressBar : RangeBase,
     public static readonly StyledProperty<IBrush?> GrooveBrushProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(GrooveBrush));
 
+    // The theme publishes its indicator and groove brushes here and projects the same instances onto StrokeBrush and
+    // GrooveBrush: the bar is the theme's own while the base value of the public property is that very brush.
+    internal static readonly StyledProperty<IBrush?> ThemeStrokeBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeStrokeBrush));
+
+    internal static readonly StyledProperty<IBrush?> ThemeGrooveBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeGrooveBrush));
+
+    internal IBrush? ThemeStrokeBrush
+    {
+        get => GetValue(ThemeStrokeBrushProperty);
+        set => SetValue(ThemeStrokeBrushProperty, value);
+    }
+
+    internal IBrush? ThemeGrooveBrush
+    {
+        get => GetValue(ThemeGrooveBrushProperty);
+        set => SetValue(ThemeGrooveBrushProperty, value);
+    }
+
     /// <summary>
     /// Identifies the <see cref="IsPercentLabelVisible" /> property.
     /// </summary>

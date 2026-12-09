@@ -29,6 +29,13 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
         AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, IBrush?>(
             nameof(RibbonColor));
 
+    /// <summary>
+    /// The label the badge fitted together with an instance <see cref="RibbonColor" />, or <see langword="null" />
+    /// for the theme foreground. The theme foreground binding uses it unless the label token is set explicitly.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> InstanceLabelColorProperty =
+        AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, IBrush?>(nameof(InstanceLabelColor));
+
     internal static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, string?>(
             nameof(Text));
@@ -58,6 +65,12 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     {
         get => GetValue(RibbonColorProperty);
         set => SetValue(RibbonColorProperty, value);
+    }
+
+    internal IBrush? InstanceLabelColor
+    {
+        get => GetValue(InstanceLabelColorProperty);
+        set => SetValue(InstanceLabelColorProperty, value);
     }
 
     /// <summary>

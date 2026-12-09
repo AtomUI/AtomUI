@@ -1,3 +1,5 @@
+using AtomUI.Theme.Resources;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Controls.Commons;
 using AtomUI.Generated.AtomUIDesktopControls;
 
@@ -11,6 +13,13 @@ public partial class RibbonBadge : AbstractRibbonBadge
     public RibbonBadge()
     {
     }
+
+    /// <summary>
+    /// The label token of the ribbon, its view of <c>ColorTextLightSolid</c>, which the fill of an instance ribbon color
+    /// is fitted for.
+    /// </summary>
+    private protected override object? LabelTokenKey =>
+        ControlTokenResourceKey.Global(RibbonBadgeTokens.Identity, SharedTokenKind.ColorTextLightSolid);
     
     /// <summary>
     /// Returns the ribbon indicator of the badge. The <see cref="RibbonBadgeAdorner" /> is created on the first

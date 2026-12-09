@@ -1,3 +1,6 @@
+using Avalonia.Media.Immutable;
+using AtomUI.Media;
+using AtomUI.Controls.Primitives;
 using AtomUI.Theme;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Compilation;
@@ -9,45 +12,11 @@ namespace AtomUI.Controls.Commons;
 
 internal static class BadgeColorUtils
 {
-    // Preset entries keep a fixed light-theme color for callers that have no theme snapshot (ribbon badge,
-    // detached controls); with a snapshot the preset resolves from the palette so it follows dark mode.
-#pragma warning disable ATOMUIGEN044 // Ant Design preset seed colors: reference data for callers without a theme snapshot.
-    private static readonly (string Name, Color Color, PresetColorType Type)[] PresetColorEntries =
-    {
-        (nameof(PresetColorType.Red), Color.FromRgb(0xF5, 0x22, 0x2D), PresetColorType.Red),
-        (nameof(PresetColorType.Volcano), Color.FromRgb(0xFA, 0x54, 0x1C), PresetColorType.Volcano),
-        (nameof(PresetColorType.Orange), Color.FromRgb(0xFA, 0x8C, 0x16), PresetColorType.Orange),
-        (nameof(PresetColorType.Gold), Color.FromRgb(0xFA, 0xAD, 0x14), PresetColorType.Gold),
-        (nameof(PresetColorType.Yellow), Color.FromRgb(0xFA, 0xDB, 0x14), PresetColorType.Yellow),
-        (nameof(PresetColorType.Lime), Color.FromRgb(0xA0, 0xD9, 0x11), PresetColorType.Lime),
-        (nameof(PresetColorType.Green), Color.FromRgb(0x52, 0xC4, 0x1A), PresetColorType.Green),
-        (nameof(PresetColorType.Cyan), Color.FromRgb(0x13, 0xC2, 0xC2), PresetColorType.Cyan),
-        (nameof(PresetColorType.Blue), Color.FromRgb(0x16, 0x77, 0xFF), PresetColorType.Blue),
-        (nameof(PresetColorType.GeekBlue), Color.FromRgb(0x2F, 0x54, 0xEB), PresetColorType.GeekBlue),
-        (nameof(PresetColorType.Purple), Color.FromRgb(0x72, 0x2E, 0xD1), PresetColorType.Purple),
-        (nameof(PresetColorType.Pink), Color.FromRgb(0xEB, 0x2F, 0x96), PresetColorType.Pink),
-        (nameof(PresetColorType.Magenta), Color.FromRgb(0xEB, 0x2F, 0x96), PresetColorType.Magenta),
-        (nameof(PresetColorType.Grey), Color.FromRgb(0x66, 0x66, 0x66), PresetColorType.Grey)
-    };
-#pragma warning restore ATOMUIGEN044
-
-    // "danger" is an alias of "error".
-    private static readonly (string Name, SharedTokenKind Token)[] StatusColorEntries =
-    {
-        ("primary", SharedTokenKind.ColorPrimary),
-        ("success", SharedTokenKind.ColorSuccess),
-        ("warning", SharedTokenKind.ColorWarning),
-        ("error", SharedTokenKind.ColorError),
-        ("danger", SharedTokenKind.ColorError)
-    };
-
-    // The 6th palette entry is the preset's base color.
-    private const int PresetBaseColorIndex = 5;
-
     private static readonly ThemeTokenResolver s_themeTokenResolver = new();
 
     /// <summary>
-    /// Resolves against the theme snapshot that applies to <paramref name="owner" />.
+    /// The color a badge names, as named, for a part that carries no label (a dot): a preset is step 6 of its scale for
+    /// the owner's appearance, a status is the status color of the owner's control view, a value is itself.
     /// </summary>
     /// <returns>
     /// A solid brush, or <see langword="null" /> when <paramref name="colorStr" /> is empty or unknown, or when it is
@@ -55,121 +24,85 @@ internal static class BadgeColorUtils
     /// </returns>
     internal static IBrush? CalculateColor(StyledElement owner, string? colorStr)
     {
-        return CalculateColor(colorStr, ThemeScope.ResolveContext(owner)?.Snapshot);
-    }
-
-    /// <summary>
-    /// Resolves without a theme: presets use the fixed light palette, status names do not resolve.
-    /// </summary>
-    /// <returns>
-    /// A solid brush, or <see langword="null" /> when <paramref name="colorStr" /> is empty, a status name or unknown.
-    /// </returns>
-    internal static IBrush? CalculateColor(string? colorStr)
-    {
-        return CalculateColor(colorStr, null);
-    }
-
-    internal static IBrush? CalculateColor(string? colorStr, ThemeSnapshot? snapshot)
-    {
-        if (string.IsNullOrEmpty(colorStr))
+        if (string.IsNullOrEmpty(colorStr) || !InstanceColor.TryParse(colorStr, out var color))
         {
             return null;
         }
-        var colorSpan = colorStr.AsSpan().Trim();
-
-        if (TryGetPresetColor(colorSpan, snapshot, out var presetColor))
+        if (ThemeScope.ResolveContext(owner)?.Snapshot is not { } snapshot)
         {
-            return new SolidColorBrush(presetColor);
+            // Without a theme a preset takes the framework's light palette; a status has no value.
+            return color.Preset is { } preset
+                ? new ImmutableSolidColorBrush(PresetPalettes.GetPresetPalette(preset).ColorSequence[5])
+                : color.Status is null ? new ImmutableSolidColorBrush(color.Value) : null;
         }
-
-        if (snapshot is not null && TryGetStatusColor(colorSpan, snapshot, out var statusColor))
-        {
-            return new SolidColorBrush(statusColor);
-        }
-
-        if (Color.TryParse(colorSpan, out var color))
-        {
-            return new SolidColorBrush(color);
-        }
-        return null;
+        var scale = SurfaceScale.Resolve(s_themeTokenResolver, snapshot, SurfaceInks.ControlSlot(snapshot, owner),
+            color);
+        return new ImmutableSolidColorBrush(scale.Base);
     }
 
     /// <summary>
-    /// True when the value is a preset or status name, whose result depends on the theme.
+    /// Resolves the fill of a colored solid surface that carries a label, a count badge or a ribbon, with the
+    /// <see cref="SurfaceUsage.SolidLabel" /> rule of the language (<see cref="InstanceSurface" />): the fill may move to
+    /// the darker neighbors of its scale (for a status, the scale generated from the status color) until the label
+    /// reads on it, and the label comes from the same decision. The label starts from <paramref name="labelTokenKey" />
+    /// read from <paramref name="labelScope" />, then the owner, and is kept as given when that token is set explicitly.
     /// </summary>
-    internal static bool IsThemeDependent(string? colorStr)
+    /// <returns>
+    /// The fill and its label, or <see langword="null" /> for both when <paramref name="colorStr" /> is empty or
+    /// unknown. Without a snapshot the fill is the color as named, a status name gives no fill, and the label is
+    /// <see langword="null" />.
+    /// </returns>
+    internal static (IBrush? Fill, IBrush? Label) CalculateSolidLabel(StyledElement owner, string? colorStr,
+        object? labelTokenKey = null, StyledElement? labelScope = null)
     {
-        if (string.IsNullOrEmpty(colorStr))
+        if (string.IsNullOrEmpty(colorStr) || !InstanceColor.TryParse(colorStr, out var color))
         {
-            return false;
+            return (null, null);
         }
-
-        var colorSpan = colorStr.AsSpan().Trim();
-        return TryGetPresetColor(colorSpan, out _) || TryGetStatusToken(colorSpan, out _);
+        // The fill and the label come from one decision: the label starts from the foreground token of the part that
+        // draws it, kept as given when the token is set explicitly, and is handed to the indicator with the fill.
+        var preferred = SurfaceInks.ReadPreferred(labelTokenKey, labelScope, owner);
+        return InstanceSurface.TryResolveSolidLabel(owner, color, preferred, out var paint)
+            ? (new ImmutableSolidColorBrush(paint.Rest), new ImmutableSolidColorBrush(paint.Foreground))
+            : (CalculateColor(owner, colorStr), null);
     }
 
-    internal static bool TryGetPresetColor(ReadOnlySpan<char> colorSpan, out Color color)
+    /// <summary>
+    /// Writes a solid brush of <paramref name="value" />'s color, clears the property for <see langword="null" />, and
+    /// leaves an equal opaque color in place, so that a theme publication that changes nothing raises no change.
+    /// </summary>
+    internal static void SetSolidIfChanged(AvaloniaObject target, StyledProperty<IBrush?> property, IBrush? value)
     {
-        foreach (var entry in PresetColorEntries)
+        if (value is not ISolidColorBrush solid)
         {
-            if (entry.Name.AsSpan().Equals(colorSpan, StringComparison.OrdinalIgnoreCase))
+            if (value is null)
             {
-                color = entry.Color;
-                return true;
+                target.ClearValue(property);
             }
-        }
-
-        color = default;
-        return false;
-    }
-
-    private static bool TryGetPresetColor(ReadOnlySpan<char> colorSpan, ThemeSnapshot? snapshot, out Color color)
-    {
-        foreach (var entry in PresetColorEntries)
-        {
-            if (!entry.Name.AsSpan().Equals(colorSpan, StringComparison.OrdinalIgnoreCase))
+            else
             {
-                continue;
+                target.SetValue(property, value);
             }
-
-            color = entry.Color;
-            if (snapshot is not null &&
-                snapshot.PresetColorPalettes.TryGetValue(PresetPrimaryColor.GetColor(entry.Type), out var palette) &&
-                palette.ColorSequence.Count > PresetBaseColorIndex)
-            {
-                color = palette.ColorSequence[PresetBaseColorIndex];
-            }
-            return true;
+            return;
         }
-
-        color = default;
-        return false;
-    }
-
-    private static bool TryGetStatusToken(ReadOnlySpan<char> colorSpan, out SharedTokenKind token)
-    {
-        foreach (var entry in StatusColorEntries)
+        if (target.GetValue(property) is ISolidColorBrush { Opacity: 1.0 } current && solid.Opacity == 1.0 &&
+            current.Color == solid.Color && target.IsSet(property))
         {
-            if (entry.Name.AsSpan().Equals(colorSpan, StringComparison.OrdinalIgnoreCase))
-            {
-                token = entry.Token;
-                return true;
-            }
+            return;
         }
-
-        token = default;
-        return false;
+        target.SetValue(property, value);
     }
 
-    private static bool TryGetStatusColor(ReadOnlySpan<char> colorSpan, ThemeSnapshot snapshot, out Color color)
-    {
-        if (TryGetStatusToken(colorSpan, out var token))
-        {
-            color = s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)token);
-            return true;
-        }
+    /// <summary>
+    /// Whether <paramref name="colorStr" /> names a preset or a status, which take their value from the theme.
+    /// </summary>
+    /// <summary>
+    /// Whether <paramref name="colorStr" /> names an instance color; an empty or unparsable value falls back to the theme
+    /// default and needs no theme tracking.
+    /// </summary>
+    internal static bool IsInstanceColor(string? colorStr) =>
+        !string.IsNullOrWhiteSpace(colorStr) && InstanceColor.TryParse(colorStr, out _);
 
-        color = default;
-        return false;
-    }
+    internal static bool IsThemeDependent(string? colorStr) =>
+        !string.IsNullOrEmpty(colorStr) && InstanceColor.TryParse(colorStr, out var color) && color.IsNamed;
 }

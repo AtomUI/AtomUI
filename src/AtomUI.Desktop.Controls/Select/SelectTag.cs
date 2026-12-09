@@ -8,6 +8,11 @@ namespace AtomUI.Desktop.Controls;
 
 internal partial class SelectTag : Tag
 {
+    // SelectTagTheme draws the chip text with the owner's ColorText, not the standalone tag's text tokens.
+    private protected override object DefaultLabelTokenKey(AtomUI.Controls.TagVariant variant) =>
+        AtomUI.Theme.Resources.OwnerTokenBinding.GetResourceKey(AtomUI.Theme.ThemeScope.GetTokenOwner(this),
+            AtomUI.Theme.Resources.SharedTokenKind.ColorText);
+
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<SelectTag>();
 

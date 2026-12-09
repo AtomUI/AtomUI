@@ -275,3 +275,7 @@ CheckableTag IsCheckedChanged
 | Theme | unchecked/checked/hover/pressed/focus/disabled、Light/Dark 和 Browser/Desktop 一致性。 |
 | Gallery | 独立 Checkable、可取消 Single 和 Multiple 示例，并展示 TwoWay 状态。 |
 | AOT | 不新增 ReflectionBinding、运行时扫描或 trimming warning；Gallery NativeAOT publish 可用。 |
+
+## 配色与对比度
+
+各状态的底色与文字由主题发布在 `ThemeBackground`、`ThemeLabel`，底色投射到 `Background`。文字经 `CheckableTagThemeBindings.LabelForeground`（`OnInstanceFill`，`SolidLabel`）绑定：底色是主题画刷时原样使用主题文字；应用设置 `Background` 时求值，当前状态的文字 Token（`ColorText`、`ColorPrimaryText`、`ColorTextLightSolid`）显式设置时保留。禁用态文字保持主题值。各语言的 CheckableTag 取值规则以 `SolidLabelStates` 为选中三态配对 `ColorTextLightSolid`，以 `LabelOnFill` 为悬停配对 `ColorPrimaryText`。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

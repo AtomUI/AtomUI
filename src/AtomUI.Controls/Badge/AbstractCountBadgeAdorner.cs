@@ -31,6 +31,13 @@ internal abstract class AbstractCountBadgeAdorner : TemplatedControl
         AvaloniaProperty.Register<AbstractCountBadgeAdorner, IBrush?>(
             nameof(BadgeColor));
 
+    /// <summary>
+    /// The label the badge fitted together with an instance <see cref="BadgeColor" />, or <see langword="null" />
+    /// for the theme foreground. The theme foreground binding uses it unless the label token is set explicitly.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> InstanceLabelColorProperty =
+        AvaloniaProperty.Register<AbstractCountBadgeAdorner, IBrush?>(nameof(InstanceLabelColor));
+
     public static readonly StyledProperty<Point> OffsetProperty =
         AvaloniaProperty.Register<AbstractCountBadgeAdorner, Point>(
             nameof(Offset));
@@ -55,6 +62,12 @@ internal abstract class AbstractCountBadgeAdorner : TemplatedControl
     {
         get => GetValue(BadgeColorProperty);
         set => SetValue(BadgeColorProperty, value);
+    }
+
+    internal IBrush? InstanceLabelColor
+    {
+        get => GetValue(InstanceLabelColorProperty);
+        set => SetValue(InstanceLabelColorProperty, value);
     }
 
     public Point Offset

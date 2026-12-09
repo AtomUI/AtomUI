@@ -73,8 +73,53 @@ internal static class PresetColorPalette
     }
 
     /// <summary>
+    /// The full palette of a preset in the snapshot, ten steps from step 1.
+    /// </summary>
+    internal static bool TryResolveSequence(ThemeSnapshot snapshot, PresetPrimaryColor color,
+        out IReadOnlyList<Color> sequence) => TryResolveSequence(snapshot, color, snapshot.Appearance, out sequence);
+
+    /// <summary>
+    /// The full palette of a preset for <paramref name="appearance" />: the snapshot's palette when the appearance is
+    /// the snapshot's, otherwise the framework palette of that appearance, for a control whose appearance is fixed apart
+    /// from its scope.
+    /// </summary>
+    internal static bool TryResolveSequence(ThemeSnapshot snapshot, PresetPrimaryColor color, ThemeAppearance appearance,
+        out IReadOnlyList<Color> sequence)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (appearance != snapshot.Appearance)
+        {
+            sequence = PresetPalettes.GetPresetPalette(color, appearance == ThemeAppearance.Dark).ColorSequence;
+            return true;
+        }
+        if (snapshot.PresetColorPalettes.TryGetValue(color, out var palette))
+        {
+            sequence = palette.ColorSequence;
+            return true;
+        }
+
+        sequence = [];
+        return false;
+    }
+
+    /// <summary>
+    /// The full palette of a custom seed color, generated for the snapshot's appearance; step 6 is the seed.
+    /// </summary>
+    internal static IReadOnlyList<Color> ResolveCustomSequence(ThemeSnapshot snapshot, Color seed) =>
+        ResolveCustomSequence(seed, snapshot.Appearance);
+
+    /// <summary>
+    /// The full palette of a custom seed color generated for <paramref name="appearance" />; step 6 is the seed.
+    /// </summary>
+    internal static IReadOnlyList<Color> ResolveCustomSequence(Color seed, ThemeAppearance appearance) =>
+        PaletteGenerator.GeneratePalette(seed, appearance == ThemeAppearance.Dark ? s_darkPaletteOption : null);
+
+    /// <summary>
     /// The genPresetColor colors of a custom seed color, generated for the snapshot's appearance.
     /// </summary>
+    internal static PresetColorSet ResolveCustom(Color seed, ThemeAppearance appearance) =>
+        PresetColorSet.From(ResolveCustomSequence(seed, appearance));
+
     internal static PresetColorSet ResolveCustom(ThemeSnapshot snapshot, Color seed)
     {
         ArgumentNullException.ThrowIfNull(snapshot);

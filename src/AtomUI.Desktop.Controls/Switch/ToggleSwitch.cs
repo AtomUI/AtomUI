@@ -33,4 +33,25 @@ public partial class ToggleSwitch : AbstractToggleSwitch
     public ToggleSwitch()
     {
     }
+
+    // The theme publishes the groove fill and the content color of the current state here and projects the fill onto
+    // GrooveBackground: the content keeps the theme pair, and only a groove the application supplies gets a fitted
+    // label.
+    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeGrooveBackgroundProperty =
+        Avalonia.AvaloniaProperty.Register<ToggleSwitch, Avalonia.Media.IBrush?>(nameof(ThemeGrooveBackground));
+
+    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeContentColorProperty =
+        Avalonia.AvaloniaProperty.Register<ToggleSwitch, Avalonia.Media.IBrush?>(nameof(ThemeContentColor));
+
+    internal Avalonia.Media.IBrush? ThemeGrooveBackground
+    {
+        get => GetValue(ThemeGrooveBackgroundProperty);
+        set => SetValue(ThemeGrooveBackgroundProperty, value);
+    }
+
+    internal Avalonia.Media.IBrush? ThemeContentColor
+    {
+        get => GetValue(ThemeContentColorProperty);
+        set => SetValue(ThemeContentColorProperty, value);
+    }
 }

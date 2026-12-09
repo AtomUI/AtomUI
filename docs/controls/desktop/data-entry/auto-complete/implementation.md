@@ -133,6 +133,10 @@ AutoComplete 的交互事件应从输入源收敛到控件级语义事件：
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
 
+### 候选项选中文字的配色
+
+候选列表选中项的文字（`ItemSelectedColor`，来自宿主的 `OptionSelectedColor`）由 `CandidateListItemThemeBindings.SelectedForeground` 绑定，按 `LabelOnFill` 求值：底色是主题发布的 `ThemeItemSelectedBg` 时原样使用；应用为候选列表设置 `ItemSelectedBg` 时调整文字。宿主主题以 `ItemSelectedColorTokenKey` 发布该文字来自的 Token，显式设置时原样保留。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 8. 资源、性能与 AOT 边界
 
 资源和 AOT 约束：

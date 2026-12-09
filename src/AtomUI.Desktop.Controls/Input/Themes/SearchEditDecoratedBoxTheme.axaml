@@ -143,31 +143,38 @@
 
         <Style Selector="^[StyleVariant=Filled]">
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorFillTertiary}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorFillTertiary}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
         </Style>
 
         <Style Selector="^[EffectiveStatus=Error]">
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorErrorBg}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorErrorBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]:pointerover">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorErrorBgHover}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorErrorBgHover}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]:pressed">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorErrorBgActive}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorErrorBgActive}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
         </Style>
 
         <Style Selector="^[EffectiveStatus=Warning]">
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorWarningBg}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorWarningBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]:pointerover">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorWarningHover}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorWarningHover}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             <Style Selector="^ /template/ atom|Button#PART_RightAddOn[ButtonType=Text]:pressed">
-                <Setter Property="Background" Value="{atom:SearchEditTokenResource ColorWarningActive}" />
+                <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorWarningActive}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
         </Style>
 

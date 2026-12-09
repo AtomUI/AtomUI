@@ -9,7 +9,7 @@
               TargetType="atom:ListView">
         <Setter Property="ContentPadding" Value="{atom:ListViewTokenResource ContentPadding}" />
         <Setter Property="ItemColor" Value="{atom:ListViewTokenResource ItemColor}" />
-        <Setter Property="ItemHoverColor" Value="{atom:ListViewTokenResource ItemHoverColor}" />
+        <Setter Property="ItemHoverColor" Value="{x:Static atom:ListViewTheme.HoverForeground}" />
         <Setter Property="ItemSelectedColor" Value="{x:Static atom:ListViewTheme.SelectedForeground}" />
         <Setter Property="ItemSelectedIndicatorColor" Value="{x:Static atom:ListViewTheme.SelectedIndicatorBrush}" />
         <Setter Property="ItemDisabledColor" Value="{atom:ListViewTokenResource ItemDisabledColor}" />

@@ -651,6 +651,7 @@ public partial class Button : AbstractButton,
             this,
             _ => ConfigureThemeAppearance());
         ConfigureThemeAppearance();
+        UpdateApplicationBackground();
     }
 
     /// <summary>
@@ -661,6 +662,9 @@ public partial class Button : AbstractButton,
     {
         _themeScopeSubscription?.Dispose();
         _themeScopeSubscription = null;
+        _applicationBackgroundSubscription?.Dispose();
+        _applicationBackgroundSubscription = null;
+        _applicationBackground = null;
         base.OnDetachedFromLogicalTree(e);
     }
 
@@ -727,6 +731,14 @@ public partial class Button : AbstractButton,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == AtomUI.Controls.ColorFit.ModeProperty && _presetScale is not null)
+        {
+            PublishVariantAppearance();
+        }
+        if (change.Property == BackgroundProperty || change.Property == ThemeFillProperty)
+        {
+            UpdateApplicationBackground();
+        }
         if (change.Property == IconProperty ||
             change.Property == IsIconVisibleProperty ||
             change.Property == IsLoadingProperty)

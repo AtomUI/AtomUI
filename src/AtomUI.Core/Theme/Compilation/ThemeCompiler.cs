@@ -329,7 +329,7 @@ internal sealed class ThemeCompiler
                 parent.LanguageTokenValues, parent.GlobalResources, parent.PresetColorPalettes);
         }
 
-        var (builder, language) = CompileUnitGlobal(unit);
+        var (builder, language) = CompileUnitGlobal(unit, input.Registry.Languages);
         var values = TokenValueTable.Freeze(builder, input.Registry.GlobalTokens);
         // Unchanged global values keep the previous publish's instances (see BuildResourceMap).
         var resources = BuildResourceMap(builder, input.Registry.GlobalTokens, values,
@@ -341,7 +341,8 @@ internal sealed class ThemeCompiler
     /// <summary>
     /// Steps 2 to 5 of the pipeline for one evaluation unit: seeds, language tokens, global tokens, normalization.
     /// </summary>
-    internal static (DesignToken Global, LanguageDesignToken Language) CompileUnitGlobal(UnitInputs unit)
+    internal static (DesignToken Global, LanguageDesignToken Language) CompileUnitGlobal(UnitInputs unit,
+        IReadOnlyList<DesignLanguageDescriptor>? languages = null)
     {
         var language = unit.Language;
         var variant = unit.Variant;
@@ -370,7 +371,7 @@ internal sealed class ThemeCompiler
         FreezeValues(token, unit.GlobalTokens, TokenStage.Alias);
         try
         {
-            language.Language.DeriveGlobalCore(in variant, languageToken, token);
+            language.Language.DeriveGlobalCore(in variant, languageToken, token, language, languages);
         }
         catch (Exception exception)
         {
@@ -470,7 +471,7 @@ internal sealed class ThemeCompiler
             {
                 cells[slot] = new ControlSnapshotCell(new ControlThemeSnapshot(
                     descriptor.Slot,
-                    global.Variant.Appearance,
+                    global.Variant,
                     FrozenDictionary<int, object?>.Empty,
                     FrozenDictionary<object, object?>.Empty,
                     TokenValueTable.Empty,
@@ -536,7 +537,7 @@ internal sealed class ThemeCompiler
             }
             if (config is null && !input.Registry.ControlHasOwnTokens(slot))
             {
-                cells[slot] = new ControlSnapshotCell(new ControlThemeSnapshot(slot, global.Variant.Appearance,
+                cells[slot] = new ControlSnapshotCell(new ControlThemeSnapshot(slot, global.Variant,
                     FrozenDictionary<int, object?>.Empty, FrozenDictionary<object, object?>.Empty,
                     TokenValueTable.Empty, FrozenDictionary<object, object?>.Empty));
                 continue;
@@ -687,7 +688,8 @@ internal sealed class ThemeCompiler
         }
         if (config is null && parentConfig is null && !descriptor.HasOwnTokens)
         {
-            return parent.Variant.Appearance == variant.Appearance;
+            // The cell records the variant its run-time rules are chosen for, so the whole variant must match.
+            return parent.Variant == variant;
         }
 
         if (!reuseGlobal)
@@ -718,7 +720,6 @@ internal sealed class ThemeCompiler
         ControlGlobalTokenPool? globalPool = null)
     {
         var globalDescriptors = registry.GlobalTokens;
-        var appearance = unit.Variant.Appearance;
         var variant = unit.Variant;
         var globalOverrides = unit.GlobalTokens;
         DesignToken controlGlobal;
@@ -726,9 +727,8 @@ internal sealed class ThemeCompiler
         if (config is { IsOwnEvaluationUnit: true })
         {
             var controlUnit = unit.ForControlUnit(config);
-            (controlGlobal, languageToken) = CompileUnitGlobal(controlUnit);
+            (controlGlobal, languageToken) = CompileUnitGlobal(controlUnit, registry.Languages);
             globalOverrides = controlUnit.GlobalTokens;
-            appearance = controlUnit.Variant.Appearance;
             variant = controlUnit.Variant;
             effectiveGlobalMatchesRoot = false;
         }
@@ -787,7 +787,7 @@ internal sealed class ThemeCompiler
             try
             {
                 controlGlobal.SetInheritedColorOverrides(globalOverrides);
-                rule.Apply(in variant, languageToken, controlBuilder, controlGlobal);
+                rule.Apply(in variant, languageToken, controlBuilder, controlGlobal, unit.Language, registry.Languages);
             }
             catch (Exception exception)
             {
@@ -850,7 +850,7 @@ internal sealed class ThemeCompiler
             : null;
         return new ControlThemeSnapshot(
             descriptor.Slot,
-            appearance,
+            variant,
             globalDelta,
             globalResourceDelta,
             controlTokenValues,

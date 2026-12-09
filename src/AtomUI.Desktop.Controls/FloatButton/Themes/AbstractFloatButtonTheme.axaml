@@ -7,7 +7,7 @@
     <Style Selector="^:is(atomc|AbstractFloatButton)">
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="BadgeEffectiveColor" Value="{atom:OwnerTokenResource ColorError}" />
+        <Setter Property="BadgeEffectiveDotColor" Value="{atom:OwnerTokenResource ColorError}" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <!-- Foreground is set per ButtonType below (Default / Primary); a base ColorText read here would be shadowed
              by both branches and would only leave a dead global read the effect contract must guard. -->

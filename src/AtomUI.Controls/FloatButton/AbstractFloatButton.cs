@@ -1,3 +1,5 @@
+using System.Reactive.Linq;
+using Avalonia.VisualTree;
 using AtomUI.Controls.Primitives;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Theme.Resources;
@@ -347,6 +349,25 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(
             nameof(BadgeEffectiveColor));
 
+    /// <summary>
+    /// The badge label fitted together with <see cref="BadgeEffectiveColor" />, or <see langword="null" /> for the
+    /// theme foreground.
+    /// </summary>
+    /// <summary>
+    /// The color of a dot badge: <see cref="BadgeColor" /> as named, since a dot carries no label to fit it for.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> BadgeEffectiveDotColorProperty =
+        AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(nameof(BadgeEffectiveDotColor));
+
+    internal IBrush? BadgeEffectiveDotColor
+    {
+        get => GetValue(BadgeEffectiveDotColorProperty);
+        set => SetValue(BadgeEffectiveDotColorProperty, value);
+    }
+
+    internal static readonly StyledProperty<IBrush?> BadgeEffectiveLabelColorProperty =
+        AvaloniaProperty.Register<AbstractFloatButton, IBrush?>(nameof(BadgeEffectiveLabelColor));
+
     internal static readonly StyledProperty<bool> UseContentMeasureProperty =
         AvaloniaProperty.Register<AbstractFloatButton, bool>(nameof(UseContentMeasure));
 
@@ -370,6 +391,12 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// <see cref="BadgeColor" /> into it, and clears it when <see cref="BadgeColor" /> is unset, invalid or a status
     /// name without a theme, so that the <c>ColorError</c> of the theme applies then.
     /// </summary>
+    internal IBrush? BadgeEffectiveLabelColor
+    {
+        get => GetValue(BadgeEffectiveLabelColorProperty);
+        set => SetValue(BadgeEffectiveLabelColorProperty, value);
+    }
+
     internal IBrush? BadgeEffectiveColor
     {
         get => GetValue(BadgeEffectiveColorProperty);
@@ -394,8 +421,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     private protected ScopeAwareOverlayLayer? _overlayLayer;
     private protected Canvas? _badgeLayout;
     private protected Control? _badge;
-    private IDisposable? _themeSubscription;
-    private static readonly ThemeTokenResolver s_themeTokenResolver = new();
+    private InstanceSurfaceTracker? _colorTracker;
 
     static AbstractFloatButton()
     {
@@ -476,6 +502,8 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         base.OnApplyTemplate(e);
         _badgeLayout = e.NameScope.Find<Canvas>("PART_BadgeLayout");
         ConfigureBadge();
+        // The label token is read from the new badge part first.
+        ConfigureBadgeColor();
     }
 
     /// <summary>
@@ -521,6 +549,10 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ColorFit.ModeProperty)
+        {
+            ConfigureBadgeColor();
+        }
         if (change.Property == IconProperty ||
             change.Property == ContentProperty ||
             change.Property == ContentTemplateProperty ||
@@ -561,6 +593,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
 
         {
             ConfigureBadge();
+            ConfigureBadgeColor();
         }
         else if (change.Property == BadgeOffsetProperty)
         {
@@ -568,7 +601,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         }
         else if (change.Property == BadgeColorProperty)
         {
-            ConfigureBadgeColor();
+            UpdateBadgeColorTracking();
         }
     }
 
@@ -583,9 +616,7 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
         base.OnAttachedToVisualTree(e);
         // Preset badge colors come from the snapshot's palettes: resolve them for this attach's context (a XAML value
         // set before attach has none) and again whenever the theme publishes.
-        _themeSubscription?.Dispose();
-        _themeSubscription = s_themeTokenResolver.Subscribe(this, _ => ConfigureBadgeColor());
-        ConfigureBadgeColor();
+        UpdateBadgeColorTracking();
         if (DragTranslation != default)
         {
             UpdateDragVisual();
@@ -598,25 +629,69 @@ public abstract class AbstractFloatButton : AvaloniaButton, IMotionAwareControl
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
         base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
     /// Writes the resolved <see cref="BadgeColor" /> into the internal <see cref="BadgeEffectiveColor" /> the badge
-    /// binds, or clears it so the theme's ColorError applies when the color is unset, invalid or a status name
-    /// without a theme.
+    /// binds, or clears it so the badge part keeps its own default fill when the color is unset, invalid or a status
+    /// name without a theme.
     /// </summary>
     private void ConfigureBadgeColor()
     {
-        if (BadgeColorUtils.CalculateColor(this, BadgeColor) is { } brush)
+        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, BadgeColor, BadgeLabelTokenKey, _badge);
+        BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveLabelColorProperty, label);
+        BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveDotColorProperty, BadgeColorUtils.CalculateColor(this, BadgeColor));
+        if (fill is { } brush)
         {
-            BadgeEffectiveColor = brush;
+            BadgeColorUtils.SetSolidIfChanged(this, BadgeEffectiveColorProperty, brush);
         }
         else
         {
             ClearValue(BadgeEffectiveColorProperty);
+        }
+    }
+
+    /// <summary>
+    /// The resource key of the foreground token the count badge draws its label with, which the fill of an instance
+    /// badge color is fitted for; <see langword="null" /> fits the fill for <c>ColorTextLightSolid</c>.
+    /// </summary>
+    private protected virtual object? BadgeLabelTokenKey => null;
+
+    /// <summary>
+    /// Writes the fill of an instance <see cref="BadgeColor" /> into <paramref name="property" /> of the count badge
+    /// part, and clears it without one, so the part keeps the default fill its own theme pairs with its label.
+    /// </summary>
+    private protected IDisposable LinkInstanceBadgeFill(AvaloniaObject badge, StyledProperty<IBrush?> property) =>
+        this.GetObservable(BadgeEffectiveColorProperty).Subscribe(brush =>
+        {
+            if (brush is null)
+            {
+                badge.ClearValue(property);
+            }
+            else
+            {
+                badge.SetValue(property, brush);
+            }
+        });
+
+    // Only an instance badge color depends on the theme snapshot here; the default badge takes its colors from the theme.
+    private void UpdateBadgeColorTracking()
+    {
+        _colorTracker ??= new InstanceSurfaceTracker(this, ConfigureBadgeColor);
+        if (this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(BadgeColor))
+        {
+            if (_colorTracker.IsTracking)
+            {
+                ConfigureBadgeColor();
+            }
+            _colorTracker.Track(true);
+        }
+        else
+        {
+            _colorTracker.Track(false);
+            ConfigureBadgeColor();
         }
     }
 

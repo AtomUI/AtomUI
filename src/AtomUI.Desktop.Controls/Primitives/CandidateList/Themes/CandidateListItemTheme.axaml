@@ -49,12 +49,12 @@
         </Style>
 
         <Style Selector="^[IsSelected=False][IsCandidateSelected=True]:not(:disabled)">
-            <Setter Property="Foreground" Value="{CompiledBinding $self.ItemColor}" />
+            <Setter Property="Foreground" Value="{x:Static atom:CandidateListItemThemeBindings.HighlightedForeground}" />
             <Setter Property="Background" Value="{Binding ItemHoverBg, RelativeSource={RelativeSource Self}}" />
         </Style>
         
         <Style Selector="^[IsSelected=True]:not(:disabled)">
-            <Setter Property="Foreground" Value="{CompiledBinding $self.ItemSelectedColor}" />
+            <Setter Property="Foreground" Value="{x:Static atom:CandidateListItemThemeBindings.SelectedForeground}" />
             <Setter Property="Background" Value="{Binding ItemSelectedBg, RelativeSource={RelativeSource Self}}" />
         </Style>
     </Style>

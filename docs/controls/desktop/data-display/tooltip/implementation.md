@@ -238,3 +238,7 @@ ToolTip 实例拥有 OpenMotion/CloseMotion，主题提供 ZoomBig/Fast 默认�
 
 组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
 不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+
+## 预设色与自定义色
+
+`PresetColor` 取主题快照中预设色阶的第 6 号色，`Color` 取指定颜色。两者都经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求出底色和文字色，分别写入 `ColorBackground` 与 `ColorForeground`；框架默认规则为白色系优先，Yellow、Lime、Gold 等色阶中找不到能让白字达到 4.5∶1 的颜色时使用深色文字。未指定颜色时两者回到 `ToolTipBackground` 与 `ToolTipColor` Token。FloatButton 的 `TooltipColor` 经 `ToolTip.Color` 走同一路径。ToolTip 自身或宿主上的 `PresetColor`、`Color` 变化时立即重新求值，ToolTip 自身的值优先。应用设置 `Background` 时文字按 `SolidLabel` 求值，计算文字正是显式设置的 `ToolTipColor` 时保留。

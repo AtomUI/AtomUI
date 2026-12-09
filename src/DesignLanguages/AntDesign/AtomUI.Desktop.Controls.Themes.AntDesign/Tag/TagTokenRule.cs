@@ -27,7 +27,9 @@ internal sealed class TagTokenRule : IControlTokenRule<AntDesignToken, TagToken>
         var solidText = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
             ? Colors.Black
             : Colors.White;
-        token.SolidTextColor = ColorContrast.OnSolid(solidText, global.ColorBgSolid, global.ColorBgContainer);
-        global.ColorPrimaryText = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
+        token.SolidTextColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(solidText, global.ColorBgSolid,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
+        global.ColorPrimaryText = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(global.ColorPrimary,
+            global.ColorBgContainer, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

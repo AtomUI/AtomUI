@@ -30,6 +30,7 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<AntDesignToken, ToolT
         token.ArrowTipRadius       = global.BorderRadiusXS.TopLeft;
         token.ArrowBaseRadius      = global.BorderRadiusOuter.TopLeft;
         token.ArrowStrokeThickness = 1;
-        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
+        token.ToolTipColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(token.ToolTipColor,
+            token.ToolTipBackground, token.ToolTipBackground, global.ColorWhite, global.ColorBlack);
     }
 }

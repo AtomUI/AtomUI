@@ -19,8 +19,12 @@ internal sealed class ListViewTokenRule : IControlTokenRule<ShadcnToken, ListVie
         // Ant Design formula kept as is: the list item recipe is merged by ListViewTokenCalculator above.
         token.GroupHeaderPadding = new Thickness(global.UniformlyPaddingSM, global.UniformlyPaddingXS);
         token.SelectedIndicatorMargin = new Thickness(global.UniformlyMarginXXS, 0, 0, 0);
-        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
-            token.ItemSelectedBgColor, global.ColorBgContainer, ColorContrast.Indicator);
+        token.ItemSelectedIndicatorColor = context.SurfaceSolver(SurfaceUsage.IndicatorOnFill).OnFixedFill(global.ColorPrimary,
+            token.ItemSelectedBgColor, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         token.PaginationMargin = new Thickness(0, global.UniformlyMarginXS);
+        // The hovered text is paired with the hover fill by the language's LabelOnFill rule, after every stage.
+        token.ItemHoverColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(
+            target.FromOwn(nameof(token.ItemHoverColor), token.ItemHoverColor), token.ItemHoverBgColor,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

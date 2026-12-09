@@ -49,7 +49,8 @@
         <Setter Property="CalculatedForeground" Value="{atom:TagTokenResource DefaultColor}" />
         <Setter Property="CalculatedBorderBrush" Value="Transparent" />
         <Setter Property="Background" Value="{CompiledBinding $self.CalculatedBackground}" />
-        <Setter Property="Foreground" Value="{CompiledBinding $self.CalculatedForeground}" />
+        <!-- The computed foreground on the computed fill; an application Background gets a fitted label. -->
+        <Setter Property="Foreground" Value="{x:Static atom:TagThemeBindings.LabelForeground}" />
         <Setter Property="BorderBrush" Value="{CompiledBinding $self.CalculatedBorderBrush}" />
         <Setter Property="FontSize" Value="{atom:TagTokenResource TagFontSize}" />
         <Setter Property="FontWeight" Value="{atom:TagTokenResource TagFontWeight}" />

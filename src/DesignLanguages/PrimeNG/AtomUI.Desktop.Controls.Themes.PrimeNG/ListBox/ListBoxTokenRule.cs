@@ -30,8 +30,8 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<PrimeNGToken, ListBox
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = colorBgTextHover;
         token.ItemSelectedBgColor = item.SelectedBackground;
-        token.ItemSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
-            token.ItemSelectedBgColor, global.ColorBgContainer);
+        token.ItemSelectedColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(item.SelectedForeground,
+            token.ItemSelectedBgColor, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
 
         token.ItemDisabledColor = colorTextDisabled;
 
@@ -50,5 +50,9 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<PrimeNGToken, ListBox
         token.SelectedIndicatorMargin = new Thickness(global.UniformlyMarginXXS, 0, 0, 0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGListBoxTokens.EvaluateOwn(in context, global, token);
+        // The hovered text is paired with the hover fill by the language's LabelOnFill rule, after every stage.
+        token.ItemHoverColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(
+            target.FromOwn(nameof(token.ItemHoverColor), token.ItemHoverColor), token.ItemHoverBgColor,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

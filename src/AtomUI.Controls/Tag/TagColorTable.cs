@@ -1,3 +1,5 @@
+using AtomUI.Theme;
+using AtomUI.Controls.Primitives;
 using System.Runtime.CompilerServices;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Compilation;
@@ -37,7 +39,9 @@ internal sealed class TagColorTable
         Primary
     }
 
-    private static readonly ConditionalWeakTable<ThemeSnapshot, TagColorTable> s_tables = new();
+    // One table per snapshot and appearance: a tag whose appearance is fixed apart from its scope reads the preset
+    // palettes of its own appearance.
+    private static readonly ConditionalWeakTable<ThemeSnapshot, TagColorTable?[]> s_tables = new();
     private static readonly ThemeTokenResolver s_themeTokenResolver = new();
 
     private static readonly (string Name, PresetPrimaryColor Color)[] PresetColorEntries =
@@ -58,40 +62,29 @@ internal sealed class TagColorTable
         (nameof(PresetColorType.Grey), PresetPrimaryColor.Grey)
     ];
 
-    // "processing" aliases info, "danger" aliases error.
-    private static readonly (string Name, StatusSlot Slot)[] StatusColorEntries =
-    [
-        (nameof(TagStatus.Success), StatusSlot.Success),
-        (nameof(TagStatus.Info), StatusSlot.Info),
-        ("processing", StatusSlot.Info),
-        (nameof(TagStatus.Warning), StatusSlot.Warning),
-        (nameof(TagStatus.Error), StatusSlot.Error),
-        ("danger", StatusSlot.Error),
-        ("primary", StatusSlot.Primary)
-    ];
-
     private readonly TagCalcColor?[] _presets;
     private readonly TagStatusCalcColor[] _statuses;
 
     internal Color SolidTextColor { get; }
 
-    private TagColorTable(ThemeSnapshot snapshot)
+    private TagColorTable(ThemeSnapshot snapshot, ThemeAppearance appearance)
     {
         _presets = new TagCalcColor?[PresetColorEntries.Length];
         for (var i = 0; i < PresetColorEntries.Length; i++)
         {
-            if (!snapshot.PresetColorPalettes.TryGetValue(PresetColorEntries[i].Color, out var palette))
+            if (!PresetColorPalette.TryResolveSequence(snapshot, PresetColorEntries[i].Color, appearance,
+                    out var sequence) || sequence.Count < 8)
             {
                 continue;
             }
 
             _presets[i] = new TagCalcColor
             {
-                LightColor       = palette.ColorSequence[0],
-                LightBorderColor = palette.ColorSequence[2],
-                DarkColor        = palette.ColorSequence[5],
-                TextColor        = palette.ColorSequence[6],
-                NextShade        = palette.ColorSequence[7]
+                LightColor       = sequence[0],
+                LightBorderColor = sequence[2],
+                DarkColor        = sequence[5],
+                TextColor        = sequence[6],
+                NextShade        = sequence[7]
             };
         }
 
@@ -106,19 +99,26 @@ internal sealed class TagColorTable
         SolidTextColor = Global(snapshot, SharedTokenKind.ColorTextLightSolid);
     }
 
-    internal static TagColorTable For(ThemeSnapshot snapshot)
+    internal static TagColorTable For(ThemeSnapshot snapshot) => For(snapshot, snapshot.Appearance);
+
+    internal static TagColorTable For(ThemeSnapshot snapshot, ThemeAppearance appearance)
     {
-        return s_tables.GetValue(snapshot, static key => new TagColorTable(key));
+        var tables = s_tables.GetValue(snapshot, static _ => new TagColorTable?[2]);
+        var index = appearance == ThemeAppearance.Dark ? 1 : 0;
+        return tables[index] ??= new TagColorTable(snapshot, appearance);
     }
 
-    internal bool TryGetPreset(ReadOnlySpan<char> name, out TagCalcColor color)
+    /// <summary>
+    /// The colors of <paramref name="preset" />, a name <see cref="InstanceColor" /> parsed; <see langword="false" /> for
+    /// a preset the tag does not paint or the palettes of the snapshot do not contain.
+    /// </summary>
+    internal bool TryGetPreset(PresetPrimaryColor preset, out TagCalcColor color)
     {
         for (var i = 0; i < PresetColorEntries.Length; i++)
         {
-            if (PresetColorEntries[i].Name.AsSpan().Equals(name, StringComparison.OrdinalIgnoreCase) &&
-                _presets[i] is { } preset)
+            if (Equals(PresetColorEntries[i].Color, preset) && _presets[i] is { } value)
             {
-                color = preset;
+                color = value;
                 return true;
             }
         }
@@ -127,20 +127,17 @@ internal sealed class TagColorTable
         return false;
     }
 
-    internal bool TryGetStatus(ReadOnlySpan<char> name, out TagStatusCalcColor color)
+    /// <summary>
+    /// The colors of <paramref name="status" />, a name <see cref="InstanceColor" /> parsed with its aliases.
+    /// </summary>
+    internal TagStatusCalcColor GetStatus(InstanceStatusColor status) => _statuses[(int)(status switch
     {
-        foreach (var entry in StatusColorEntries)
-        {
-            if (entry.Name.AsSpan().Equals(name, StringComparison.OrdinalIgnoreCase))
-            {
-                color = _statuses[(int)entry.Slot];
-                return true;
-            }
-        }
-
-        color = default;
-        return false;
-    }
+        InstanceStatusColor.Success => StatusSlot.Success,
+        InstanceStatusColor.Info => StatusSlot.Info,
+        InstanceStatusColor.Warning => StatusSlot.Warning,
+        InstanceStatusColor.Error => StatusSlot.Error,
+        _ => StatusSlot.Primary
+    })];
 
     private static TagStatusCalcColor Status(
         ThemeSnapshot snapshot, SharedTokenKind color, SharedTokenKind background, SharedTokenKind border)

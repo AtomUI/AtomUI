@@ -30,8 +30,8 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<AntDesignToken, Co
         var input = new SurfaceStateInputs(target.FromGlobal(nameof(global.ColorWhite), global.ColorWhite), error);
         var hover = global.ColorErrorHover;
         var active = global.ColorErrorActive;
-        target.SetIndicatorSurface(input, (palette, colors) =>
-            palette.FitBrand(colors, ColorContrast.Text, [hover, active]));
+        var solve = context.SurfaceSolver(SurfaceUsage.SolidLabel);
+        target.SetIndicatorSurface(input, (palette, colors) => solve(palette, colors, [hover, active]));
         token.ShadowSize         = lineWidth;
         token.ShadowColor        = global.ColorBorderBg;
         token.TextPadding        = new Thickness(global.UniformlyPaddingXXS, 0);

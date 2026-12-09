@@ -207,6 +207,10 @@ AOT 边界：
 - `SwitchDisabledOpacity` 只表达 disabled/loading 的整体视觉透明度（根样式 `Opacity`），不改变 enabled 状态。
 - WaveSpirit 只作为视觉反馈，不影响 `IsChecked`。
 
+## 配色与对比度
+
+开关轨道的底色与内容颜色由主题按状态发布在 `ThemeGrooveBackground`、`ThemeContentColor`，底色投射到 `GrooveBackground`。开/关内容的文字经 `ToggleSwitchThemeBindings.ContentForeground`（`OnInstanceFill`，`SolidLabel`）绑定：底色是主题画刷时原样使用主题颜色；应用设置 `GrooveBackground` 时求值，当前状态的内容 Token（选中为 `ColorTextLightSolid`，未选中为 `UncheckedContentColor`）显式设置时保留。各语言的取值规则以 `SolidLabelStates` 为选中轨道配对内容颜色；未选中的内容颜色有意保留语言的值（AntDesign 为白色，与 antd 一致），不配对，因此在浅灰轨道上对比度较低，只在应用设置 `GrooveBackground` 时求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 10. 测试与验证
 
 验证范围：

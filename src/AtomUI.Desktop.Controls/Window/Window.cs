@@ -208,6 +208,18 @@ public partial class Window : AvaloniaWindow,
     /// </summary>
     public static readonly StyledProperty<IBrush?> TitleBarFrameBackgroundProperty =
         AvaloniaProperty.Register<Window, IBrush?>(nameof(TitleBarFrameBackground));
+
+    // A theme that gives the title bar a fill of its own (the image previewer) publishes it here and projects it onto
+    // TitleBarFrameBackground; the window then hands it to the title bar as the theme's fill, so the theme's title color
+    // is kept on it.
+    internal static readonly StyledProperty<IBrush?> ThemeTitleBarFrameBackgroundProperty =
+        AvaloniaProperty.Register<Window, IBrush?>(nameof(ThemeTitleBarFrameBackground));
+
+    internal IBrush? ThemeTitleBarFrameBackground
+    {
+        get => GetValue(ThemeTitleBarFrameBackgroundProperty);
+        set => SetValue(ThemeTitleBarFrameBackgroundProperty, value);
+    }
     
     /// <summary>
     /// Identifies the <see cref="IsMinimizeCaptionButtonVisible" /> property.
@@ -1935,6 +1947,8 @@ public partial class Window : AvaloniaWindow,
             // its priority.
             this.GetObservable(TitleBarFrameBackgroundProperty).Subscribe(
                 brush => ProjectTitleBarFrameBackground(titleBar, brush)),
+            this.GetObservable(ThemeTitleBarFrameBackgroundProperty).Subscribe(
+                _ => ProjectTitleBarFrameBackground(titleBar, TitleBarFrameBackground)),
             this.GetObservable(IsCsdEnabledProperty).Subscribe(
                 _ => ProjectTitleBarFrameBackground(titleBar, TitleBarFrameBackground)),
             // When the default title bar migrates between the normal slot and the full-screen slot, the painter of
@@ -1956,17 +1970,39 @@ public partial class Window : AvaloniaWindow,
         // bar shows the content beneath it. On the other platforms the default title bar paints it directly.
         if (OsType == OsType.Linux && IsCsdEnabled && ReferenceEquals(NormalSlotTitleBar, titleBar))
         {
-            _titleBarFrameBackgroundProjection = titleBar.SetValue(
-                WindowTitleBar.BackgroundProperty,
-                Brushes.Transparent,
-                BindingPriority.Template);
+            // The title reads against the fill the drawn decorations paint behind the transparent title bar: the
+            // window's title bar background, or the title bar's own theme fill without one.
+            var csd = new CompositeDisposable
+            {
+                titleBar.SetValue(WindowTitleBar.BackgroundProperty, Brushes.Transparent, BindingPriority.Template)
+                ?? Disposable.Empty
+            };
+            if (brush is null)
+            {
+                csd.Add(titleBar.Bind(WindowTitleBar.PaintedBackgroundProperty,
+                    titleBar.GetObservable(WindowTitleBar.ThemeBackgroundProperty), BindingPriority.Template));
+            }
+            else
+            {
+                csd.Add(titleBar.SetValue(WindowTitleBar.PaintedBackgroundProperty, brush, BindingPriority.Template)
+                        ?? Disposable.Empty);
+                if (ReferenceEquals(brush, ThemeTitleBarFrameBackground))
+                {
+                    csd.Add(titleBar.SetValue(WindowTitleBar.ThemeBackgroundProperty, brush, BindingPriority.Template)
+                            ?? Disposable.Empty);
+                }
+            }
+            _titleBarFrameBackgroundProjection = csd;
             return;
         }
 
+        // A fill the window's theme publishes becomes the title bar's theme fill; any other is the application's.
         _titleBarFrameBackgroundProjection = brush is null
             ? null
             : titleBar.SetValue(
-                WindowTitleBar.BackgroundProperty,
+                ReferenceEquals(brush, ThemeTitleBarFrameBackground)
+                    ? WindowTitleBar.ThemeBackgroundProperty
+                    : WindowTitleBar.BackgroundProperty,
                 brush,
                 BindingPriority.Template);
     }

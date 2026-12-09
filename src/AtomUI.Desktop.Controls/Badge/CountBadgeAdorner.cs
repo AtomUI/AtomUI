@@ -1,3 +1,5 @@
+using AtomUI.Media;
+using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls.Primitives;
 using Avalonia.Data;
 using AtomUI.Controls.Commons;
@@ -11,7 +13,7 @@ internal class CountBadgeAdorner : AbstractCountBadgeAdorner
     /// The label's effective foreground when this adorner draws its instance fill.
     /// </summary>
     public static BindingBase LabelForeground { get; } =
-        SurfaceForegroundBinding.ForSolidLabel(CountBadgeTokenKind.TextColor, BadgeColorProperty);
+        ContrastAwareForegroundBinding.OnSolidFill(CountBadgeTokenKind.TextColor, InstanceLabelColorProperty);
 
     public static BadgeShadowTokenResourceKeys IndicatorShadowTokenResourceKeys { get; } =
         new(CountBadgeTokenKind.ShadowColor, CountBadgeTokenKind.ShadowSize);

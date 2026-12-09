@@ -33,7 +33,8 @@ internal sealed class TagTokenRule : IControlTokenRule<PrimeNGToken, TagToken>
         var solidText = ColorUtils.IsBright(global.ColorBgSolid, Colors.White)
             ? Colors.Black
             : Colors.White;
-        token.SolidTextColor = ColorContrast.OnSolid(solidText, global.ColorBgSolid, global.ColorBgContainer);
+        token.SolidTextColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(solidText, global.ColorBgSolid,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGTagTokens.EvaluateOwn(in context, global, token);
     }

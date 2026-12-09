@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls;
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -37,5 +39,7 @@ internal sealed class ResetButtonTokenRule : IControlTokenRule<PrimeNGToken, Res
         // staged evaluation did (its second round kept the preset's value).
         token.IconOnyPaddingSM = ButtonGeometryTokenCalculator.CalculateIconPadding(token, global, token.ContentLineHeightSM, CustomizableSizeType.Small);
         token.CirclePadding = new Thickness(token.ContentPaddingSM.Left / 2);
+        // The language pairs the solid danger, success and warning labels with the fills they are drawn on, last.
+        ButtonSolidLabels.Fit(context.SurfaceSolver(SurfaceUsage.SolidLabelStates), target);
     }
 }

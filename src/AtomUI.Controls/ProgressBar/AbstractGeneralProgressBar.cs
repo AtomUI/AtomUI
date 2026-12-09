@@ -1,3 +1,5 @@
+using AtomUI.Theme;
+using AtomUI.Controls.Primitives;
 using AtomUI.Media;
 using AtomUI.Utils;
 using Avalonia;
@@ -55,7 +57,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1600);
 
     private LineProgressPanel? _progressBody;
-    private (Color? Label, Color? Solid) _innerLabelColors;
+    private (SurfaceColor? Label, SurfaceColor? Solid) _innerLabelColors;
+    private InstanceSurfaceTracker? _labelTracker;
+    private IDisposable? _labelFillSubscription;
+    private IBrush? _observedLabelFill;
 
     /// <summary>
     /// Whether the applied template supplied the <c>PART_ProgressBody</c> panel, which then draws the groove
@@ -704,6 +709,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         base.NotifyPropertyChanged(change);
         if (change.Property == StrokeBrushProperty ||
+            change.Property == GrooveBrushProperty ||
+            change.Property == ThemeStrokeBrushProperty ||
+            change.Property == ThemeGrooveBrushProperty ||
+            change.Property == ValueProperty ||
             change.Property == ForegroundProperty ||
             change.Property == PercentPositionProperty)
         {
@@ -817,7 +826,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         }
     }
 
-    private protected void SetInnerLabelColorCandidates(Color? label, Color? solid)
+    private protected void SetInnerLabelColorCandidates(SurfaceColor? label, SurfaceColor? solid)
     {
         if (_innerLabelColors != (label, solid))
         {
@@ -830,41 +839,76 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         if (!PercentPosition.IsInner)
         {
+            ObserveApplicationLabelFill(null);
             SetPercentageLabelColorIfChanged(Foreground);
+            return;
         }
-        else
+        if (_innerLabelColors is not ({ } label, { } solid))
         {
-            if (_innerLabelColors is ({ } colorTextLabel, { } colorTextLightSolid))
-            {
-                // Pick the candidate that reads best against the brush under the label: the groove at value zero,
-                // the indicator otherwise. Only solid brushes are supported; with a gradient brush the color is not
-                // changed.
-                if (MathUtils.AreClose(Value, 0))
-                {
-                    if (GrooveBrush is ISolidColorBrush grooveBrush)
-                    {
-                        var mostReadable = SelectMostReadable(grooveBrush.Color, colorTextLabel, colorTextLightSolid);
-                        SetPercentageLabelColorIfChanged(mostReadable);
-                    }
-                }
-                else
-                {
-                    if (StrokeBrush is ISolidColorBrush solidColorBrush)
-                    {
-                        var mostReadable = SelectMostReadable(solidColorBrush.Color, colorTextLabel, colorTextLightSolid);
-                        SetPercentageLabelColorIfChanged(mostReadable);
-                    }
-                }
-            }
+            ObserveApplicationLabelFill(null);
+            return;
         }
+        // The label sits on the groove at value zero and on the indicator otherwise. The base value is the brush the
+        // bar settles on, not a frame of its color transition. Only solid brushes are supported; with a gradient brush
+        // the color is not changed.
+        var onGroove = MathUtils.AreClose(Value, 0);
+        var (fillProperty, themeFill) = onGroove
+            ? (GrooveBrushProperty, ThemeGrooveBrush)
+            : (StrokeBrushProperty, ThemeStrokeBrush);
+        var fill = this.GetBaseValue(fillProperty);
+        if (!fill.HasValue || fill.Value is not ISolidColorBrush brush)
+        {
+            ObserveApplicationLabelFill(null);
+            return;
+        }
+        var (preferred, other) = onGroove ? (label, solid) : (solid, label);
+        var color = brush.Color.SetAlphaF(brush.Color.GetAlphaF() * brush.Opacity);
+        var themeOwned = ReferenceEquals(brush, themeFill);
+        ObserveApplicationLabelFill(themeOwned ? null : brush);
+        SetPercentageLabelColorIfChanged(themeOwned
+            ? ThemeLabel(color, preferred.Color, other.Color)
+            : ReadableLabel(color, preferred, label.Color, solid.Color));
     }
 
-    private static Color SelectMostReadable(Color baseColor, Color first, Color second)
+    // A label fitted on an application bar follows the theme (inks and backdrop) and a mutable brush's color; a theme
+    // bar changes through its own properties and needs neither.
+    private void ObserveApplicationLabelFill(IBrush? fill)
     {
-        return ColorUtils.Readability(baseColor, first) >= ColorUtils.Readability(baseColor, second)
-            ? first
-            : second;
+        var observed = this.IsAttachedToVisualTree() ? fill : null;
+        if (!ReferenceEquals(_observedLabelFill, observed))
+        {
+            _labelFillSubscription?.Dispose();
+            _observedLabelFill     = observed;
+            _labelFillSubscription = observed is null ? null : SolidFillObserver.OnChanged([observed], SetupPercentLabelColor);
+        }
+        // Starting re-enters SetupPercentLabelColor once; the fill is already recorded, so that pass changes nothing.
+        _labelTracker ??= new InstanceSurfaceTracker(this, SetupPercentLabelColor);
+        _labelTracker.Track(observed is not null);
     }
+
+    // The theme's own bar keeps the pairing the tokens declare: the label candidate for the bar while it reads,
+    // otherwise the more readable of the two candidates. Nothing outside the two candidates is used.
+    private Color ThemeLabel(Color fill, Color preferred, Color other)
+    {
+        if (fill.A < byte.MaxValue && ThemeScope.ResolveContext(this)?.Snapshot is { } snapshot)
+        {
+            fill = ColorUtils.OnBackground(fill, SurfaceInks.Read(s_labelResolver, snapshot, this).Backdrop);
+        }
+        return SurfaceSolvers.ThemeCandidate(fill, preferred, other);
+    }
+
+    // A bar the application supplies is kept: the label stays where it reads, otherwise takes the language's light or
+    // dark ink, composited over the container for a translucent groove. A candidate set explicitly is kept as given.
+    private Color ReadableLabel(Color fill, SurfaceColor preferred, Color label, Color solid)
+    {
+        var snapshot = ThemeScope.ResolveContext(this)?.Snapshot;
+        var inks = snapshot is not null
+            ? SurfaceInks.Read(s_labelResolver, snapshot, this, preferred)
+            : new SurfaceInks(preferred, solid, label, Colors.Transparent);
+        return InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel, inks, new SurfaceColor(fill, true), []).Foreground;
+    }
+
+    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver s_labelResolver = new();
 
     private void SetPercentageLabelColorIfChanged(IBrush? brush)
     {
@@ -900,6 +944,19 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         base.OnAttachedToVisualTree(e);
         UpdatePseudoClasses();
+        SetupPercentLabelColor();
+    }
+
+    /// <summary>
+    /// Releases the theme tracking and the brush subscription of a label on an application bar.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _labelTracker?.Dispose();
+        _labelFillSubscription?.Dispose();
+        _labelFillSubscription = null;
+        _observedLabelFill = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     internal Rect GetLineProgressBarRect(Size size)

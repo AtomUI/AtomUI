@@ -155,6 +155,14 @@ CornerRadius；`Width`、`Size`、`SizeType` 或 `Shape` 任一变化都会重�
 在首次赋值之后再次变化时同样重新配置 `Width`、`Height` 与图标尺寸。`Stretch` 只由模板 `ImagePresenter` 通过
 `TemplateBinding` 消费，不进入加载请求。图片请求尺寸来自 Bounds 与 TopLevel render scaling，而不是 Token 名称或逻辑像素直接值。
 
+### 底色与文字配色
+
+主题把底色写入 internal `ThemeBackground`（Icon、Text 为 `AvatarBg`，Image 为透明），再以非触发 Setter 把同一支画刷投射到
+`Background`；前景由 `AvatarThemeBindings.LabelForeground`（`ContrastAwareForegroundBinding.OnInstanceFill`，`SolidLabel`）
+给出。有效 `Background` 仍是主题发布的画刷时，文字保持 `AvatarColor`，主题自身的配对不被改写；应用只设置 `Background`
+时，文字按[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)适配到 4.5∶1；应用同时
+设置 `Foreground` 时以应用的值为准。
+
 ## 9. 资源、性能与 AOT 边界
 
 - 不进行同步网络或文件 I/O。

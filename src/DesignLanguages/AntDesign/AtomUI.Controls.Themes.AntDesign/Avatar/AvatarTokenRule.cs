@@ -22,7 +22,8 @@ internal sealed class AvatarTokenRule : IControlTokenRule<AntDesignToken, Avatar
         token.TextFontSizeSM = global.FontSize;
         token.GroupBorderColor = global.ColorBorderBg;
         token.AvatarBg = global.ColorTextPlaceholder;
-        token.AvatarColor = ColorContrast.OnSolid(
-            global.ColorWhite, ColorUtils.OnBackground(token.AvatarBg, global.ColorBgContainer));
+        // The label on the theme fill, by the same SolidLabel rule an application fill gets at run time.
+        token.AvatarColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(global.ColorWhite, token.AvatarBg,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

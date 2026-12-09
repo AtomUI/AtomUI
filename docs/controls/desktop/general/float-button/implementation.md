@@ -255,3 +255,7 @@ FloatButton 的交互事件应从输入源收敛到控件级语义事件：
 - DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
 - Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+
+## 配色与对比度
+
+徽标计数按 `SolidLabel` 求值：`BadgeColor` 的底色与数字颜色由控件路径一起求出（`BadgeEffectiveColor`、`BadgeEffectiveLabelColor`），交给计数徽标的 Adorner。点状徽标不承载文字，使用 `BadgeEffectiveDotColor`，按原色绘制。没有 `BadgeColor`（或无法解析）时，计数徽标保留其自身主题的 `IndicatorColor` 与 `TextColor` 配对，FloatButton 不替换该底色；点状徽标取主题的 `ColorError`；均不跟踪主题。计数徽标的文字 Token 从徽标部位读取，部位创建后重新求值。`TooltipColor` 经 ToolTip 的 `SolidLabel` 规则求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

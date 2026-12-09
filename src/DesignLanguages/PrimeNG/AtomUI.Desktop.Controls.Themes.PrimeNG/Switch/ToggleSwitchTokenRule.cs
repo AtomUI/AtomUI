@@ -82,10 +82,16 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<PrimeNGToken, To
         PrimeNGToggleSwitchTokens.EvaluateOwn(in context, global, token);
         var checkedHover = context.Language.GetVisualRecipes(global, context.Variant).ToggleSwitch.CheckedHoverKeepsPrimary
             ? global.ColorPrimary : global.ColorPrimaryHover;
+        // The checked content shares the checked and hover tracks; the language's SolidLabelStates rule pairs them, over
+        // the same primary shades the framework rule searched.
+        var checkedLabels = context.SurfaceSolver(SurfaceUsage.SolidLabelStates);
         target.SetCheckedTrack(new SurfaceStateInputs(global.ColorTextLightSolid,
-            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover), ColorContrast.FitBrandStates);
+            target.FromOwn(nameof(token.SwitchColor), token.SwitchColor), checkedHover),
+            (palette, inputs) => checkedLabels(palette, inputs, [palette.Brand, palette.Hover, palette.Active]));
         token.HandleCheckedBg      = ColorContrast.OnSolid(token.HandleCheckedBg, token.TrackCheckedBg, ColorContrast.Indicator);
         token.HandleCheckedHoverBg = ColorContrast.OnSolid(token.HandleCheckedHoverBg, token.TrackCheckedHoverBg, ColorContrast.Indicator);
 
+        // The unchecked content keeps the language's declared color on the unchecked track (white in Ant Design, as antd
+        // draws it), a theme pair deliberately left unpaired; only a GrooveBackground the application supplies fits it.
     }
 }

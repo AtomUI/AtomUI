@@ -1,10 +1,14 @@
 using System.Globalization;
+using AtomUI.Controls.Primitives;
+using AtomUI.Media;
+using AtomUI.Theme;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 using AtomUI.Desktop.Controls.Internal.DateViewer;
 using DateViewerControl = AtomUI.Desktop.Controls.DateViewer;
@@ -160,6 +164,9 @@ internal sealed class CalendarRangeBarPanel : Panel
     private IBrush? _themeLabelForeground;
     private double? _labelFontSizeOverride;
     private (bool IsSet, IBrush? Value) _labelForegroundOverride;
+    private InstanceSurfaceTracker? _labelTracker;
+    private IDisposable? _labelFillSubscription;
+    private IBrush[] _observedLabelFills = [];
 
     public CalendarRangeBarPanel()
     {
@@ -258,12 +265,42 @@ internal sealed class CalendarRangeBarPanel : Panel
     {
         base.OnAttachedToVisualTree(e);
         SubscribeLayoutSource();
+        UpdateLabelObservation();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         UnsubscribeLayoutSource();
+        UpdateLabelObservation();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    // Labels fitted on the application's bars follow the theme (inks, backdrop) and a mutable bar brush's color.
+    private void UpdateLabelObservation()
+    {
+        var fills = this.IsAttachedToVisualTree() && !_labelForegroundOverride.IsSet
+            ? _segments.Where(segment => segment.Label is not null && segment.Background is ISolidColorBrush)
+                       .Select(segment => segment.Background).Distinct().ToArray()
+            : [];
+        if (!fills.SequenceEqual(_observedLabelFills))
+        {
+            _labelFillSubscription?.Dispose();
+            _observedLabelFills    = fills;
+            _labelFillSubscription = SolidFillObserver.OnChanged(fills, RefreshLabels);
+        }
+        _labelTracker ??= new InstanceSurfaceTracker(this, RefreshLabels);
+        _labelTracker.Track(fills.Length > 0);
+    }
+
+    private void RefreshLabels()
+    {
+        for (var i = 0; i < Children.Count && i < _segments.Count; i++)
+        {
+            if (Children[i] is Border { Child: TextBlock label })
+            {
+                ApplyLabelStyle(label, _segments[i].Background);
+            }
+        }
     }
 
     private void SubscribeLayoutSource()
@@ -506,6 +543,7 @@ internal sealed class CalendarRangeBarPanel : Panel
         {
             ApplySegment((Border)Children[i], _segments[i]);
         }
+        UpdateLabelObservation();
     }
 
     private void MeasureChildren()
@@ -580,7 +618,7 @@ internal sealed class CalendarRangeBarPanel : Panel
                 label.TextAlignment = textAlignment;
             }
 
-            ApplyLabelStyle(label);
+            ApplyLabelStyle(label, segment.Background);
         }
         else
         {
@@ -589,12 +627,12 @@ internal sealed class CalendarRangeBarPanel : Panel
     }
 
     /// <summary>
-    /// Applies <see cref="RangeBarLabelForeground" /> and <see cref="RangeBarLabelFontSize" /> to a label, so an
+    /// Applies the label color on <paramref name="bar" /> and <see cref="RangeBarLabelFontSize" /> to a label, so an
     /// explicit value wins over the themed one.
     /// </summary>
-    private void ApplyLabelStyle(TextBlock label)
+    private void ApplyLabelStyle(TextBlock label, IBrush bar)
     {
-        var foreground = RangeBarLabelForeground;
+        var foreground = LabelForegroundOn(bar);
         if (!Equals(label.Foreground, foreground))
         {
             label.SetCurrentValue(TextBlock.ForegroundProperty, foreground);
@@ -619,13 +657,45 @@ internal sealed class CalendarRangeBarPanel : Panel
         {
             Text = text,
             FontSize = RangeBarLabelFontSize,
-            Foreground = RangeBarLabelForeground,
+            Foreground = LabelForegroundOn(bar.Background),
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
             TextAlignment = bar.FlowDirection == FlowDirection.RightToLeft ? TextAlignment.Right : TextAlignment.Left,
             IsHitTestVisible = false
         };
         return textBlock;
+    }
+
+    private static readonly ThemeTokenResolver s_labelResolver = new();
+
+    // Every bar fill is the application's (CalendarRangeBar.Background) and is kept: the themed label stays where it
+    // reads on the bar, otherwise takes the language's light or dark ink by its SolidLabel rule. An explicit
+    // RangeBarLabelForeground, and a ColorTextLightSolid set explicitly, are kept as given.
+    private IBrush? LabelForegroundOn(IBrush? bar)
+    {
+        var foreground = RangeBarLabelForeground;
+        if (_labelForegroundOverride.IsSet || foreground is not ISolidColorBrush ink || bar is not ISolidColorBrush fill)
+        {
+            return foreground;
+        }
+        var fillColor = fill.Color.SetAlphaF(fill.Color.GetAlphaF() * fill.Opacity);
+        if (fillColor.A == 0)
+        {
+            return foreground;
+        }
+        if (ThemeScope.ResolveContext(this)?.Snapshot is not { } snapshot)
+        {
+            return foreground;
+        }
+        var tokenOwner = ThemeScope.GetTokenOwner(this);
+        var inkColor = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        var fixedInk = SurfaceInks.ReadPreferred(
+            OwnerTokenBinding.GetResourceKey(tokenOwner, SharedTokenKind.ColorTextLightSolid), null, this) is { IsFixed: true };
+        var preferred = new SurfaceColor(inkColor, fixedInk);
+        var inks = SurfaceInks.Read(s_labelResolver, snapshot, this, preferred);
+        var result = InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel, inks, new SurfaceColor(fillColor, true),
+            []).Foreground;
+        return result == inkColor ? foreground : new ImmutableSolidColorBrush(result);
     }
 
     private readonly record struct CalendarRangeBarSegment(

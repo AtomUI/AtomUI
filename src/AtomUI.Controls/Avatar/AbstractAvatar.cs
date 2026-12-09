@@ -33,6 +33,19 @@ internal enum AvatarContentType
 public abstract class AbstractAvatar : TemplatedControl, IMotionAwareControl, IImageLoadControl, IImageLoadControllerHost
 {
     /// <summary>
+    /// The fill the theme gives the avatar. The theme projects this same brush onto <c>Background</c>, so the label is
+    /// fitted only when the application replaces <c>Background</c> with a fill of its own.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeBackgroundProperty =
+        AvaloniaProperty.Register<AbstractAvatar, IBrush?>(nameof(ThemeBackground));
+
+    internal IBrush? ThemeBackground
+    {
+        get => GetValue(ThemeBackgroundProperty);
+        set => SetValue(ThemeBackgroundProperty, value);
+    }
+
+    /// <summary>
     /// Identifies the <see cref="Gap" /> property.
     /// </summary>
     public static readonly StyledProperty<double> GapProperty =

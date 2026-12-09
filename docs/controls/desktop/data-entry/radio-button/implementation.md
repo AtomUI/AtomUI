@@ -204,6 +204,10 @@ RadioButton 的交互事件应从输入源收敛到控件级语义事件：
 - OptionButtonGroup Orientation 默认 Horizontal，横向可观察行为保持；纵向宽度遵循 Avalonia Alignment 和 Width。
 - Custom 尺寸不使用专属 selector，实例值和 owner-scoped Style 可以接管对应尺寸维度。
 
+## OptionButton 的配色与对比度
+
+OptionButton 各样式各状态的底色与文字由主题发布在 `ThemeBackground`、`ThemeLabel`，底色投射到 `Background`；Outline 样式的选中底色另发布在 `ThemeOutlineCheckedFill` 并投射到 `OutlineCheckedFill`。文字经 `OptionButtonThemeBindings` 绑定：底色是主题画刷时原样使用主题文字；应用设置 `Background`（`SolidLabel`）或 `OutlineCheckedFill`（`LabelOnFill`）时求值，当前状态的文字 Token 显式设置时保留。禁用态的配色由主题直接给出。各语言的取值规则以 `SolidLabelStates` 配对 Solid 选中三态，以 `LabelOnFill` 配对 Outline 选中文字。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 10. 测试与验证
 
 推荐验证：

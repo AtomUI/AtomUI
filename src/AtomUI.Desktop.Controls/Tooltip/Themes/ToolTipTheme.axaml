@@ -27,6 +27,8 @@
         <!-- Preset / custom colours are written to ColorBackground by the control; the Token is its theme value. The
              untriggered Background setter keeps app styles and local values above it. -->
         <Setter Property="ColorBackground" Value="{atom:ToolTipTokenResource ToolTipBackground}" />
+        <Setter Property="ColorForeground" Value="{atom:ToolTipTokenResource ToolTipColor}" />
+        <Setter Property="LabelForeground" Value="{x:Static atom:ToolTipThemeBindings.LabelForeground}" />
         <Setter Property="Background" Value="{CompiledBinding $self.ColorBackground}" />
         <Setter Property="MotionDuration" Value="{atom:ToolTipTokenResource MotionDuration}" />
         <Setter Property="ThemeMarginToAnchor" Value="{atom:ToolTipTokenResource MarginToAnchor}" />
@@ -34,7 +36,8 @@
         <Style Selector="^ /template/ atom|ArrowDecoratedBox#PART_ArrowDecorator">
             <Setter Property="FontSize" Value="{atom:ToolTipTokenResource ToolTipFontSize}" />
             <Setter Property="MaxWidth" Value="{atom:ToolTipTokenResource ToolTipMaxWidth}" />
-            <Setter Property="Foreground" Value="{atom:ToolTipTokenResource ToolTipColor}" />
+            <!-- ToolTipColor, or the label the control fits to a preset or custom ColorBackground. -->
+            <Setter Property="Foreground" Value="{TemplateBinding LabelForeground}" />
             <Setter Property="MinHeight" Value="{atom:ToolTipTokenResource ToolTipMinHeight}" />
             <Setter Property="Padding" Value="{atom:ToolTipTokenResource ContentPadding}" />
             <Setter Property="CornerRadius" Value="{atom:ToolTipTokenResource ToolTipCornerRadius}" />

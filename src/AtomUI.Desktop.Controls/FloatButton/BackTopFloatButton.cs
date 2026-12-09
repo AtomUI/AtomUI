@@ -1,5 +1,6 @@
 using AtomUI.Animations;
 using AtomUI.Controls.Commons;
+using Avalonia.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using Avalonia;
@@ -26,6 +27,12 @@ internal static class BackTopRingResources
 /// </summary>
 public partial class BackTopFloatButton : AbstractBackTopFloatButton
 {
+    /// <summary>
+    /// The label token of the count badge part, <c>TextColor</c> of the count badge, which the fill of an instance
+    /// badge color is fitted for.
+    /// </summary>
+    private protected override object? BadgeLabelTokenKey => CountBadgeTokenKind.TextColor;
+
     /// <summary>
     /// Identifies the <see cref="ShowMotion" /> property.
     /// </summary>
@@ -126,14 +133,15 @@ public partial class BackTopFloatButton : AbstractBackTopFloatButton
                 if (IsDotBadge)
                 {
                     var dotBadge = new DotBadgeAdorner();
-                    dotBadge[!DotBadgeAdorner.BadgeDotColorProperty]   = this[!BadgeEffectiveColorProperty];
+                    dotBadge[!DotBadgeAdorner.BadgeDotColorProperty]   = this[!BadgeEffectiveDotColorProperty];
                     dotBadge[!DotBadgeAdorner.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
                     _badge                                             = dotBadge;
                 }
                 else
                 {
                     var countBadge = new CountBadgeAdorner();
-                    countBadge[!CountBadgeAdorner.BadgeColorProperty]      = this[!BadgeEffectiveColorProperty];
+                    LinkInstanceBadgeFill(countBadge, CountBadgeAdorner.BadgeColorProperty);
+                    countBadge[!CountBadgeAdorner.InstanceLabelColorProperty] = this[!BadgeEffectiveLabelColorProperty];
                     countBadge[!CountBadgeAdorner.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
                     countBadge[!CountBadgeAdorner.CountProperty]           = this[!BadgeCountProperty];
                     countBadge[!CountBadgeAdorner.OverflowCountProperty]   = this[!BadgeOverflowCountProperty];

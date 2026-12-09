@@ -317,8 +317,8 @@
             <Setter Property="BorderBrush"
                     Value="{atom:DropdownButtonTokenResource BorderColorDisabled}" />
 
-            <Setter Property="Background"
-                    Value="{atom:DropdownButtonTokenResource ColorBgContainerDisabled}" />
+            <Setter Property="ThemeFill" Value="{atom:DropdownButtonTokenResource ColorBgContainerDisabled}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
         </Style>
         <Style Selector="^:disabled[DisablesWithOpacity=True]">
             <Setter Property="Opacity" Value="{CompiledBinding $self.ThemeDisabledOpacity}" />
@@ -369,7 +369,8 @@
 
         <Style
             Selector="^[EffectiveVariant=Text]:disabled[DisablesWithOpacity=False], ^[EffectiveVariant=Link]:disabled[DisablesWithOpacity=False]">
-            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="ThemeFill" Value="Transparent" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
 
@@ -382,7 +383,8 @@
             <Style Selector="^:flyout-open, ^[IsExternalPopupOpen=True]">
                 <Style Selector="^[EffectiveVariant=Outlined], ^[EffectiveVariant=Text]">
                     <Setter Property="Foreground" Value="{atom:DropdownButtonTokenResource ColorText}" />
-                    <Setter Property="Background" Value="{atom:DropdownButtonTokenResource ColorFillContent}" />
+                    <Setter Property="ThemeFill" Value="{atom:DropdownButtonTokenResource ColorFillContent}" />
+                    <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
                 </Style>
                 <Style Selector="^:is(atom|Button)[EffectiveVariant=Filled]">
                     <Setter Property="Foreground"

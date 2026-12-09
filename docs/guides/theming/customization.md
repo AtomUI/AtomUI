@@ -821,6 +821,29 @@ await themeManager.ApplyAsync(ThemeSelection
 
 当前所选的具名主题因目录刷新而消失时，回到「同一语言、同样的变体、不带主题」，而不是换成另一个主题。
 
+## 实例颜色与可读性
+
+控件实例自带的颜色——`Tag.TagColor`、`CountBadge.BadgeColor`、`RibbonBadge.RibbonColor`、ToolTip 的 `PresetColor` /
+`Color`、Button 的预设色——由当前设计语言按统一的对比度规则配出文字颜色。框架规则为白色系优先：底色或同一色阶中稍深的
+颜色能让白字达到 4.5∶1 时取该色，否则底色不变、文字改用深色。暗色主题沿暗色色阶取更深的颜色。
+
+```xml
+<!-- 默认：#52c41a 可能被微调到稍深的绿色，以便白字可读 -->
+<atom:Tag TagColor="#52c41a" Variant="Solid">Fitted</atom:Tag>
+
+<!-- 按原色绘制：只选择可读的文字颜色。可设在任一容器上，对其中所有控件生效 -->
+<StackPanel atom:ColorFit.Mode="Preserve">
+  <atom:Tag TagColor="#52c41a" Variant="Solid">Exact</atom:Tag>
+  <atom:CountBadge BadgeColor="#52c41a" Count="5" />
+</StackPanel>
+```
+
+- 显式指定的文字颜色（控件属性、样式或对应 Token）始终保留。
+- 应用为 Avatar 或列表选中项替换底色时，文字按新底色适配；主题自身的默认配色不会被改写。
+- 单独为某个控件固定了明暗外观时，色阶也按该控件的外观取。
+- 设计语言可以替换这些规则，见[编写设计语言](writing-design-languages.md#自定义控件配色)。完整规范见
+  [实例配色与对比度](../../architecture/systems/theming/instance-surface-contrast.md)。
+
 ## 相关文档
 
 - [AtomUI 主题系统架构](../../architecture/systems/theming/runtime.md)：完整运行时模型、事务、缓存、生命周期和验收标准。

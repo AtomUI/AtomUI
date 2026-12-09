@@ -43,10 +43,15 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Foreground" Value="{atom:ToggleSwitchTokenResource ColorTextLightSolid}" />
+        <!-- The state's groove fill and content color are published in ThemeGrooveBackground / ThemeContentColor; the
+             fill is projected onto GrooveBackground and the content is drawn as is on it, while a GrooveBackground the
+             application supplies gets a fitted content color. -->
+        <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource ColorTextLightSolid}" />
         <Style Selector="^[IsChecked=False]">
-            <Setter Property="Foreground" Value="{atom:ToggleSwitchTokenResource UncheckedContentColor}" />
+            <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource UncheckedContentColor}" />
         </Style>
+        <Setter Property="GrooveBackground" Value="{CompiledBinding $self.ThemeGrooveBackground}" />
+        <Setter Property="Foreground" Value="{x:Static atom:ToggleSwitchThemeBindings.ContentForeground}" />
         <Setter Property="IsMotionEnabled" Value="{atom:ToggleSwitchTokenResource EnableMotion}" />
         <Setter Property="IsInteractionEffectEnabled"
                 Value="{atom:ToggleSwitchTokenResource EnableInteractionEffect}" />
@@ -78,23 +83,19 @@
         </Style>
 
         <Style Selector="^[IsChecked=True]">
-            <Setter Property="GrooveBackground"
-                    Value="{atom:ToggleSwitchTokenResource TrackCheckedBg}" />
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedBg}" />
         </Style>
 
         <Style Selector="^[IsChecked=True]:pointerover">
-            <Setter Property="GrooveBackground"
-                    Value="{atom:ToggleSwitchTokenResource TrackCheckedHoverBg}" />
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedHoverBg}" />
         </Style>
 
         <Style Selector="^[IsChecked=False]">
-            <Setter Property="GrooveBackground"
-                    Value="{atom:ToggleSwitchTokenResource TrackBg}" />
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackBg}" />
         </Style>
 
         <Style Selector="^[IsChecked=False]:pointerover">
-            <Setter Property="GrooveBackground"
-                    Value="{atom:ToggleSwitchTokenResource TrackHoverBg}" />
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackHoverBg}" />
         </Style>
 
         <!-- The track outline (none by default: TrackBorderThickness 0) lies inside the track. -->

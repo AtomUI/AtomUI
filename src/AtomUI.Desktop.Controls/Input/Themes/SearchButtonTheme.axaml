@@ -11,13 +11,13 @@
     
     <Style Selector="^:is(atom|Button)[ButtonType=Text]">
         <Style Selector="^:pointerover">
-            <Setter Property="Background"
-                    Value="{atom:SearchEditTokenResource ColorBgTextHover}" />
+            <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorBgTextHover}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
         </Style>
 
         <Style Selector="^:pressed">
-            <Setter Property="Background"
-                    Value="{atom:SearchEditTokenResource ColorBgTextActive}" />
+            <Setter Property="ThemeFill" Value="{atom:SearchEditTokenResource ColorBgTextActive}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
         </Style>
 
         <Setter Property="Foreground" Value="{atom:SearchEditTokenResource ColorTextDescription}" />

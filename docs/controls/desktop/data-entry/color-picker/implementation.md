@@ -224,6 +224,10 @@ AbstractColorPicker 实例拥有公开配置，主题提供 Popover ZoomBig 默�
 固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
 具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
 
+## 配色与对比度
+
+色板色块的颜色来自应用。勾标的首选颜色由主题按色块明暗给出（浅色色块为 `ColorTextSecondary`，深色为 `ColorWhite`），实际绘制的 `CheckedMarkForeground` 经 `PaletteColorItemThemeBindings.CheckedMark`（`OnApplicationFill`，`IndicatorOnFill`）在色块上求值，保证不低于 3∶1。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 10. 测试与验证
 
 推荐验证：

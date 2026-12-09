@@ -41,6 +41,7 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<ShadcnToken, ToolTipT
         token.ArrowSize           = ShadcnOverlayShapes.ArrowSize;
         token.ArrowTipRadius      = ShadcnOverlayShapes.ArrowTipRadius;
         token.ArrowBaseRadius     = 0;
-        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
+        token.ToolTipColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(token.ToolTipColor,
+            token.ToolTipBackground, token.ToolTipBackground, global.ColorWhite, global.ColorBlack);
     }
 }

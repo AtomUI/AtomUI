@@ -1,3 +1,5 @@
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using System.Diagnostics;
 using System.Reactive.Disposables;
 using AtomUI.Animations;
@@ -304,6 +306,14 @@ public partial class ToolTip : ContentControl,
         AvaloniaProperty.Register<ToolTip, IBrush?>(nameof(ColorBackground));
 
     /// <summary>
+    /// The effective tooltip text color: the ControlTheme gives it the ToolTipColor Token; for a preset or custom
+    /// color the tooltip writes the label the <see cref="SurfaceUsage.SolidLabel" /> rule of the language fits to the
+    /// fill written to <see cref="ColorBackgroundProperty" />.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ColorForegroundProperty =
+        AvaloniaProperty.Register<ToolTip, IBrush?>(nameof(ColorForeground));
+
+    /// <summary>
     /// The theme's gap to the anchor (the <c>MarginToAnchor</c> token), used while neither the host nor this tooltip
     /// sets <see cref="MarginToAnchorProperty" />.
     /// </summary>
@@ -323,6 +333,25 @@ public partial class ToolTip : ContentControl,
     {
         get => GetValue(ColorBackgroundProperty);
         set => SetValue(ColorBackgroundProperty, value);
+    }
+
+    /// <summary>
+    /// The text color the content is drawn with: <see cref="ColorForeground" />, or a label fitted to a
+    /// <c>Background</c> the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> LabelForegroundProperty =
+        AvaloniaProperty.Register<ToolTip, IBrush?>(nameof(LabelForeground));
+
+    internal IBrush? LabelForeground
+    {
+        get => GetValue(LabelForegroundProperty);
+        set => SetValue(LabelForegroundProperty, value);
+    }
+
+    internal IBrush? ColorForeground
+    {
+        get => GetValue(ColorForegroundProperty);
+        set => SetValue(ColorForegroundProperty, value);
     }
 
     internal double ThemeMarginToAnchor
@@ -357,14 +386,14 @@ public partial class ToolTip : ContentControl,
 
     private ContentPresenter? _contentPresenter;
 
-    private static readonly ThemeTokenResolver s_themeTokenResolver = new();
 
-    private IDisposable? _themeSubscription;
+    private InstanceSurfaceTracker? _colorTracker;
 
     // The preset / custom color requested by the host (or the tip instance) of the current opening.
     private PresetColorType? _requestedPresetColor;
 
     private Color? _requestedColor;
+    private WeakReference<Control>? _colorFitHost;
 
     #endregion
 
@@ -375,6 +404,10 @@ public partial class ToolTip : ContentControl,
         IsOpenProperty.Changed.Subscribe(IsOpenChanged);
         TipProperty.Changed.Subscribe(TipChanged);
         IsPopupPinnedOpenProperty.Changed.Subscribe(IsPopupPinnedOpenChanged);
+        // ColorFit.Mode is inherited: a change on a container reaches every host inside it.
+        AtomUI.Controls.ColorFit.ModeProperty.Changed.Subscribe(HostColorFitChanged);
+        PresetColorProperty.Changed.Subscribe(RequestedColorChanged);
+        ColorProperty.Changed.Subscribe(RequestedColorChanged);
     }
 
     #endregion
@@ -994,11 +1027,10 @@ public partial class ToolTip : ContentControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        // Preset colors come from the snapshot's palettes: re-resolve them whenever the theme publishes. The
-        // subscription does not fire for the first context, so resolve against the context of this attach too.
-        _themeSubscription?.Dispose();
-        _themeSubscription = s_themeTokenResolver.Subscribe(this, _ => UpdateColorBackground());
+        // A requested color is fitted to the snapshot: re-resolve it whenever the theme publishes, and once against the
+        // context of this attach. Without a requested color the theme colors apply and nothing is tracked.
         UpdateColorBackground();
+        UpdateColorTracking();
     }
 
     /// <summary>
@@ -1009,8 +1041,7 @@ public partial class ToolTip : ContentControl,
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
     }
 
     /// <summary>
@@ -1104,6 +1135,28 @@ public partial class ToolTip : ContentControl,
     {
         var control = (Control)e.Sender;
         ReconcileOpenState(control);
+    }
+
+    // The colors of an open tooltip follow a change of its host's ColorFit.Mode at once, as the controls do.
+    private static void HostColorFitChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Sender is Control host && host.GetValue(ToolTipProperty) is { } toolTip &&
+            toolTip._colorFitHost?.TryGetTarget(out var current) == true && ReferenceEquals(current, host))
+        {
+            toolTip.UpdateColorBackground();
+        }
+    }
+
+    // A preset or custom color changed on the tooltip or on the host it shows for is applied at once, as on the
+    // controls; the tooltip's own value keeps precedence over the host's.
+    private static void RequestedColorChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        var toolTip = e.Sender as ToolTip ?? (e.Sender as Control)?.GetValue(ToolTipProperty);
+        if (toolTip?._colorFitHost?.TryGetTarget(out var host) == true &&
+            (ReferenceEquals(e.Sender, toolTip) || ReferenceEquals(e.Sender, host)))
+        {
+            toolTip.SetToolTipColor(host);
+        }
     }
 
     private static void TipChanged(AvaloniaPropertyChangedEventArgs e)
@@ -1482,37 +1535,61 @@ public partial class ToolTip : ContentControl,
         // The preset color takes precedence over the custom color.
         _requestedPresetColor = GetToolTipValue(control, PresetColorProperty);
         _requestedColor       = GetToolTipValue(control, ColorProperty);
+        _colorFitHost         = new WeakReference<Control>(control);
         UpdateColorBackground();
+        UpdateColorTracking();
+    }
+
+    private void UpdateColorTracking()
+    {
+        _colorTracker ??= new InstanceSurfaceTracker(this, UpdateColorBackground);
+        _colorTracker.Track(this.IsAttachedToVisualTree() && (_requestedPresetColor is not null || _requestedColor is not null));
     }
 
     private void UpdateColorBackground()
     {
-        Color? background = null;
-        if (_requestedPresetColor is { } presetColorType)
+        InstanceColor? requested = _requestedPresetColor is { } presetColorType
+            ? InstanceColor.FromPreset(PresetPrimaryColor.GetColor(presetColorType))
+            : _requestedColor is { } color
+                ? InstanceColor.FromValue(color)
+                : null;
+        if (requested is not { } instanceColor)
         {
-            // antd genPresetColor darkColor: palette step 6 of the snapshot (dark palettes under a dark theme).
-            if (ThemeScope.ResolveContext(this) is { } context &&
-                PresetColorPalette.TryResolve(context.Snapshot, PresetPrimaryColor.GetColor(presetColorType), out var colors))
-            {
-                background = colors.DarkColor;
-            }
-        }
-        else if (_requestedColor is { } color)
-        {
-            background = color;
+            // Falls back to the ToolTipBackground and ToolTipColor Tokens the ControlTheme gives both properties.
+            ClearValue(ColorBackgroundProperty);
+            ClearValue(ColorForegroundProperty);
+            return;
         }
 
-        if (background is { } effective)
+        // A preset is step 6 of its scale in the snapshot (antd genPresetColor darkColor), a custom color is taken as
+        // named; both may move along their scale so that the light label reads, by the rule of the language.
+        // The label starts from ToolTipColor, kept as given when it is set explicitly.
+        var preferred = SurfaceInks.ReadPreferred(ToolTipTokenKind.ToolTipColor, null, this);
+        // ColorFit.Mode is read from the host the tooltip belongs to, whose tree the popup is not part of.
+        if (InstanceSurface.TryResolveSolidLabel(this, instanceColor, preferred, out var paint,
+                _colorFitHost?.TryGetTarget(out var host) == true ? host : null))
         {
-            if (ColorBackground is not ISolidColorBrush { Opacity: 1.0 } current || current.Color != effective)
-            {
-                ColorBackground = new ImmutableSolidColorBrush(effective);
-            }
+            SetPaint(ColorBackgroundProperty, paint.Rest);
+            SetPaint(ColorForegroundProperty, paint.Foreground);
+        }
+        else if (instanceColor.Preset is null)
+        {
+            // Without a theme a custom color is drawn as named; a preset needs the snapshot's palettes.
+            SetPaint(ColorBackgroundProperty, instanceColor.Value);
+            ClearValue(ColorForegroundProperty);
         }
         else
         {
-            // Falls back to the ToolTipBackground Token the ControlTheme gives ColorBackground.
             ClearValue(ColorBackgroundProperty);
+            ClearValue(ColorForegroundProperty);
+        }
+    }
+
+    private void SetPaint(StyledProperty<IBrush?> property, Color color)
+    {
+        if (GetValue(property) is not ISolidColorBrush { Opacity: 1.0 } current || current.Color != color)
+        {
+            SetValue(property, new ImmutableSolidColorBrush(color));
         }
     }
 

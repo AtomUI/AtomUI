@@ -1,4 +1,6 @@
 using AtomUI.Controls.Commons;
+using Avalonia;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -9,4 +11,23 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class CheckableTag : AbstractCheckableTag
 {
+    // The theme publishes the fill and the text of the current state here and projects the fill onto Background: the
+    // text keeps the theme pair, and only a Background the application supplies gets a fitted label.
+    internal static readonly StyledProperty<IBrush?> ThemeBackgroundProperty =
+        AvaloniaProperty.Register<CheckableTag, IBrush?>(nameof(ThemeBackground));
+
+    internal static readonly StyledProperty<IBrush?> ThemeLabelProperty =
+        AvaloniaProperty.Register<CheckableTag, IBrush?>(nameof(ThemeLabel));
+
+    internal IBrush? ThemeBackground
+    {
+        get => GetValue(ThemeBackgroundProperty);
+        set => SetValue(ThemeBackgroundProperty, value);
+    }
+
+    internal IBrush? ThemeLabel
+    {
+        get => GetValue(ThemeLabelProperty);
+        set => SetValue(ThemeLabelProperty, value);
+    }
 }

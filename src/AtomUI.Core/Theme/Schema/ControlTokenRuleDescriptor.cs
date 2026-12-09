@@ -107,15 +107,17 @@ public sealed class ControlTokenRuleDescriptor
     }
 
     internal void Apply(in DesignVariant variant, LanguageDesignToken language, AbstractControlDesignToken token,
-        DesignToken global) =>
-        _evaluator.Apply(in variant, language, token, global, Control);
+        DesignToken global, DesignLanguageDescriptor? languageDescriptor = null,
+        IReadOnlyList<DesignLanguageDescriptor>? languages = null) =>
+        _evaluator.Apply(in variant, language, token, global, Control, languageDescriptor, languages);
 
     private abstract class Evaluator
     {
         internal abstract string? TokenSchemaDigest { get; }
 
         internal abstract void Apply(in DesignVariant variant, LanguageDesignToken language,
-            AbstractControlDesignToken token, DesignToken global, ControlTokenIdentity control);
+            AbstractControlDesignToken token, DesignToken global, ControlTokenIdentity control,
+            DesignLanguageDescriptor? languageDescriptor, IReadOnlyList<DesignLanguageDescriptor>? languages);
     }
 
     private sealed class Evaluator<TLanguageToken, TToken, TRule> : Evaluator
@@ -128,7 +130,8 @@ public sealed class ControlTokenRuleDescriptor
         internal override string? TokenSchemaDigest => TToken.TokenSchemaDigest;
 
         internal override void Apply(in DesignVariant variant, LanguageDesignToken language,
-            AbstractControlDesignToken token, DesignToken global, ControlTokenIdentity control)
+            AbstractControlDesignToken token, DesignToken global, ControlTokenIdentity control,
+            DesignLanguageDescriptor? languageDescriptor, IReadOnlyList<DesignLanguageDescriptor>? languages)
         {
             if (token is not TToken typed || language is not TLanguageToken typedLanguage)
             {
@@ -151,7 +154,7 @@ public sealed class ControlTokenRuleDescriptor
                     }
                 }
             }
-            rule.Apply(new TokenEvaluationContext<TLanguageToken>(variant, typedLanguage),
+            rule.Apply(new TokenEvaluationContext<TLanguageToken>(variant, typedLanguage, languageDescriptor, languages),
                 new ControlTokenTarget<TToken>(typed, global));
         }
     }

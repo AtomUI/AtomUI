@@ -1,3 +1,4 @@
+using AtomUI.Controls.Primitives;
 using AtomUI.Animations;
 ﻿using AtomUI.Theme.Resources;
 using AtomUI.Utils;
@@ -267,9 +268,8 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     private int _adornerLayerRetryCount;
     private IDisposable? _motionBinding;
     private AncestorVisibilityTracker? _ancestorVisibilityTracker;
-    private IDisposable? _themeSubscription;
+    private InstanceSurfaceTracker? _colorTracker;
     private Panel? _standaloneContentHost;
-    private static readonly ThemeTokenResolver s_themeTokenResolver = new();
 
     static AbstractCountBadge()
     {
@@ -474,24 +474,14 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         }
     }
 
-    // Named colors (presets and statuses) depend on the theme snapshot; a hex value or no color needs no subscription.
+    // Every color depends on the theme snapshot: a named color takes its value from it, and every fill is fitted to
+    // the inks and the palette algorithm of the snapshot. No color needs no subscription.
     private void UpdateThemeSubscription()
     {
-        if (this.IsAttachedToVisualTree() && BadgeColorUtils.IsThemeDependent(BadgeColor))
-        {
-            if (_themeSubscription is null)
-            {
-                _themeSubscription = s_themeTokenResolver.Subscribe(this, _ => RefreshThemeColor());
-                // Subscribing does not report the current snapshot, and a theme switch while detached was
-                // missed. A reused adorner still carries the old color, so resolve once on (re)subscription.
-                RefreshThemeColor();
-            }
-        }
-        else
-        {
-            _themeSubscription?.Dispose();
-            _themeSubscription = null;
-        }
+        // Starting to track resolves once: a theme switch while detached was missed, and a reused adorner still
+        // carries the old color.
+        _colorTracker ??= new InstanceSurfaceTracker(this, RefreshThemeColor);
+        _colorTracker.Track(this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(BadgeColor));
     }
 
     private void RefreshThemeColor()
@@ -512,8 +502,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         base.OnDetachedFromVisualTree(e);
         _motionBinding?.Dispose();
         _motionBinding = null;
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
         _ancestorVisibilityTracker?.Dispose();
         _ancestorVisibilityTracker = null;
         Loaded -= HandleAdornerLayerRetryLoaded;
@@ -600,6 +589,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
             _badgeAdorner.MotionSource = this;
         }
     }
+
 
     private void AttachChild(Control child)
     {
@@ -768,6 +758,10 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ColorFit.ModeProperty)
+        {
+            ConfigureDotColor(BadgeColor);
+        }
         if (change.Property == BadgeIsVisibleProperty)
         {
             if (BadgeIsVisible)
@@ -870,13 +864,14 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
             return;
         }
 
-        if (BadgeColorUtils.CalculateColor(this, colorStr) is { } brush)
-        {
-            _badgeAdorner.BadgeColor = brush;
-        }
-        else
-        {
-            _badgeAdorner.ClearValue(AbstractCountBadgeAdorner.BadgeColorProperty);
-        }
+        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, colorStr, LabelTokenKey, _badgeAdorner);
+        BadgeColorUtils.SetSolidIfChanged(_badgeAdorner, AbstractCountBadgeAdorner.BadgeColorProperty, fill);
+        BadgeColorUtils.SetSolidIfChanged(_badgeAdorner, AbstractCountBadgeAdorner.InstanceLabelColorProperty, label);
     }
+
+    /// <summary>
+    /// The resource key of the foreground token the indicator draws its label with, which the fill of an instance
+    /// color is fitted for; <see langword="null" /> fits the fill for <c>ColorTextLightSolid</c>.
+    /// </summary>
+    private protected virtual object? LabelTokenKey => null;
 }

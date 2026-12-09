@@ -1,6 +1,8 @@
 using AtomUI.Controls;
 using AtomUI.Controls.Commons;
 using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Theme;
+using AtomUI.Theme.Resources;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -29,5 +31,17 @@ public partial class Tag : AbstractTag
         TagStatus.Info    => TagTokenKind.InfoColor,
         TagStatus.Warning => TagTokenKind.WarningColor,
         _                 => TagTokenKind.ErrorColor
+    };
+
+    /// <summary>
+    /// Returns the token a tag without a color draws its text with: <c>TagTokenKind.SolidTextColor</c> for
+    /// <c>Solid</c>, the tag's <c>ColorPrimaryText</c> for <c>Outline</c>, and <c>TagTokenKind.DefaultColor</c>
+    /// otherwise, as <c>TagTheme</c> sets them.
+    /// </summary>
+    private protected override object DefaultLabelTokenKey(TagVariant variant) => variant switch
+    {
+        TagVariant.Solid   => TagTokenKind.SolidTextColor,
+        TagVariant.Outline => OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorPrimaryText),
+        _                  => TagTokenKind.DefaultColor
     };
 }

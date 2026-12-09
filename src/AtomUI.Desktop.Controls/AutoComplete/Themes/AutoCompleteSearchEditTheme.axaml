@@ -69,7 +69,9 @@
         </Setter>
         <Style Selector="^ /template/ atom|CandidateList">
             <Setter Property="ItemColor" Value="{atom:AutoCompleteSearchEditTokenResource OptionColor}" />
+            <Setter Property="ItemColorTokenKey" Value="{x:Static atom:AutoCompleteSearchEditTokenKind.OptionColor}" />
             <Setter Property="ItemSelectedColor" Value="{atom:AutoCompleteSearchEditTokenResource OptionSelectedColor}" />
+            <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:AutoCompleteSearchEditTokenKind.OptionSelectedColor}" />
             <Setter Property="ItemMargin" Value="{atom:AutoCompleteSearchEditTokenResource OptionMargin}" />
             <Setter Property="ItemCornerRadius" Value="{atom:AutoCompleteSearchEditTokenResource OptionBorderRadius}" />
             <Setter Property="ItemMinHeight" Value="{atom:AutoCompleteSearchEditTokenResource OptionHeight}" />

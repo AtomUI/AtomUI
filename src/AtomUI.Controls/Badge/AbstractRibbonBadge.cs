@@ -1,3 +1,4 @@
+using AtomUI.Controls.Primitives;
 ﻿using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
@@ -149,8 +150,7 @@ public abstract class AbstractRibbonBadge : Control
     }
     
     private protected AbstractRibbonBadgeAdorner? _ribbonBadgeAdorner;
-    private IDisposable? _themeSubscription;
-    private static readonly ThemeTokenResolver s_themeTokenResolver = new();
+    private InstanceSurfaceTracker? _colorTracker;
 
     private void AttachChild(Control child)
     {
@@ -213,15 +213,18 @@ public abstract class AbstractRibbonBadge : Control
             return;
         }
 
-        if (BadgeColorUtils.CalculateColor(this, RibbonColor) is { } brush)
-        {
-            _ribbonBadgeAdorner.RibbonColor = brush;
-        }
-        else
-        {
-            _ribbonBadgeAdorner.ClearValue(AbstractRibbonBadgeAdorner.RibbonColorProperty);
-        }
+        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, RibbonColor, LabelTokenKey,
+            _ribbonBadgeAdorner);
+        BadgeColorUtils.SetSolidIfChanged(_ribbonBadgeAdorner, AbstractRibbonBadgeAdorner.RibbonColorProperty, fill);
+        BadgeColorUtils.SetSolidIfChanged(_ribbonBadgeAdorner, AbstractRibbonBadgeAdorner.InstanceLabelColorProperty,
+            label);
     }
+
+    /// <summary>
+    /// The resource key of the foreground token the ribbon draws its text with, which the fill of an instance color is
+    /// fitted for; <see langword="null" /> fits the fill for <c>ColorTextLightSolid</c>.
+    /// </summary>
+    private protected virtual object? LabelTokenKey => null;
 
     /// <summary>
     /// Binds the internal ribbon stored in <c>_ribbonBadgeAdorner</c> to <see cref="Text" />,
@@ -252,6 +255,10 @@ public abstract class AbstractRibbonBadge : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ColorFit.ModeProperty)
+        {
+            ConfigureRibbonColor();
+        }
         if (change.Property == IsVisibleProperty ||
             change.Property == BadgeIsVisibleProperty)
         {
@@ -275,7 +282,7 @@ public abstract class AbstractRibbonBadge : Control
 
             if (change.Property == RibbonColorProperty)
             {
-                ConfigureRibbonColor();
+                UpdateColorTracking();
             }
         }
     }
@@ -338,9 +345,6 @@ public abstract class AbstractRibbonBadge : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        // Preset ribbon colors come from the snapshot's palettes: re-resolve them whenever the theme publishes.
-        _themeSubscription?.Dispose();
-        _themeSubscription = s_themeTokenResolver.Subscribe(this, _ => ConfigureRibbonColor());
         if (BadgeIsVisible)
         {
             PrepareAdorner();
@@ -349,9 +353,29 @@ public abstract class AbstractRibbonBadge : Control
         {
             HideAdorner();
         }
-        // The subscription does not fire for the first context, and a re-attached badge reuses its adorner: resolve
-        // against the context of this attach (the theme may have changed, or the badge moved to another provider).
-        ConfigureRibbonColor();
+        // Every ribbon color is fitted to the snapshot: re-resolve it whenever the theme publishes. Starting to track
+        // resolves once against the context of this attach (the theme may have changed, or the badge moved to another
+        // provider), after the ribbon exists.
+        UpdateColorTracking();
+    }
+
+    // Only an instance color depends on the theme snapshot here; the default ribbon takes its colors from the theme.
+    private void UpdateColorTracking()
+    {
+        _colorTracker ??= new InstanceSurfaceTracker(this, ConfigureRibbonColor);
+        var track = this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(RibbonColor);
+        if (!track)
+        {
+            _colorTracker.Track(false);
+            ConfigureRibbonColor();
+            return;
+        }
+        // Starting to track resolves once against the context of this attach.
+        if (_colorTracker.IsTracking)
+        {
+            ConfigureRibbonColor();
+        }
+        _colorTracker.Track(true);
     }
 
     /// <summary>
@@ -361,8 +385,7 @@ public abstract class AbstractRibbonBadge : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
         HideAdorner();
     }
 

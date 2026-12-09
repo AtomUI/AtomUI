@@ -1,3 +1,4 @@
+using AtomUI.Theme.Languages;
 using AtomUI.Theme.Schema;
 
 namespace AtomUI.Theme.Compilation;
@@ -6,7 +7,7 @@ internal sealed class ControlThemeSnapshot
 {
     internal ControlThemeSnapshot(
         int controlSlot,
-        ThemeAppearance appearance,
+        DesignVariant variant,
         IReadOnlyDictionary<int, object?> effectiveGlobalTokenDelta,
         IReadOnlyDictionary<object, object?> effectiveGlobalResourceDelta,
         TokenValueTable controlTokenValues,
@@ -20,7 +21,7 @@ internal sealed class ControlThemeSnapshot
         ArgumentNullException.ThrowIfNull(controlResources);
 
         ControlSlot                  = controlSlot;
-        Appearance                   = appearance;
+        Variant                      = variant;
         EffectiveGlobalTokenDelta    = effectiveGlobalTokenDelta;
         EffectiveGlobalResourceDelta = effectiveGlobalResourceDelta;
         ControlTokenValues           = controlTokenValues;
@@ -30,7 +31,13 @@ internal sealed class ControlThemeSnapshot
     }
 
     internal int ControlSlot { get; }
-    internal ThemeAppearance Appearance { get; }
+    /// <summary>
+    /// The variant the control's tokens were evaluated in: the scope's, or the appearance and density its own
+    /// configuration fixes. Run-time rules of the control view are chosen for this same variant.
+    /// </summary>
+    internal DesignVariant Variant { get; }
+
+    internal ThemeAppearance Appearance => Variant.Appearance;
     internal IReadOnlyDictionary<int, object?> EffectiveGlobalTokenDelta { get; }
     internal IReadOnlyDictionary<object, object?> EffectiveGlobalResourceDelta { get; }
     internal TokenValueTable ControlTokenValues { get; }

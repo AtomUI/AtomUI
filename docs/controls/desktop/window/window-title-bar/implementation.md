@@ -331,6 +331,10 @@ Windows caption 类按钮的测量由 `WindowsCaptionButtonLayout` 统一：水�
 - Windows AddOn 仅对齐 managed caption 几何、背景反馈和光标；不设置 `WindowDecorationProperties.ElementRole`，不获得 snap hover、native glyph 或窗口操作命令。Linux/macOS 保持原有圆角、Hand 光标与内容驱动尺寸。
 - `WindowTitleBarToken`、generated resource key 和 Theme 消费名保持同步。
 
+## 配色与对比度
+
+标题栏的底色与标题颜色由主题发布在 `ThemeBackground`、`ThemeLabel`（窗口激活时为 `ActiveColor`，否则为 `InactiveColor`），底色投射到 `Background`。激活窗口的标题经 `WindowTitleBarThemeBindings.TitleForeground`（`OnInstanceFill`，`SolidLabel`）按 `PaintedBackground`——标题后实际绘制的底色——判定：底色是主题画刷时原样使用主题颜色；应用的 `TitleBarFrameBackground` 投射到标题栏时求值，显式的标题 Token 保留。非激活窗口的标题刻意低对比，不求值，始终取 `InactiveColor`。窗口主题自己的标题栏底色（如图片预览对话框）经 `ThemeTitleBarFrameBackground` 发布，作为标题栏的主题底色交出，不求值。Linux 客户端装饰下标题栏保持透明，由绘制的装饰层画出底色，Window 同时把该底色交给 `PaintedBackground`。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 11. 测试与验证
 
 - 临时验收覆盖 Logo 默认值、平台规则、全屏状态下同一标题栏实例的 Logo 呈现和 Window 投影。

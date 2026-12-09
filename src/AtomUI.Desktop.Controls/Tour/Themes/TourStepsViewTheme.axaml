@@ -103,20 +103,24 @@
             <Setter Property="Foreground" Value="{atom:TourTokenResource ColorTextLightSolid}" />
             <Style Selector="^ /template/ atom|Button.previous-btn">
                 <Setter Property="Foreground" Value="{atom:TourTokenResource ColorTextLightSolid}" />
-                <Setter Property="Background" Value="{atom:TourTokenResource ColorPrimary}" />
+                <Setter Property="ThemeFill" Value="{atom:TourTokenResource ColorPrimary}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
                 <Setter Property="BorderBrush" Value="{atom:TourTokenResource PrimaryPrevBtnBg}" />
             </Style>
             <Style Selector="^ /template/ atom|Button.previous-btn:pointerover">
-                <Setter Property="Background" Value="{atom:TourTokenResource PrimaryPrevBtnBg}" />
+                <Setter Property="ThemeFill" Value="{atom:TourTokenResource PrimaryPrevBtnBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Style>
             
             <Style Selector="^ /template/ atom|Button.next-btn">
                 <Setter Property="Foreground" Value="{atom:TourTokenResource ColorPrimary}" />
-                <Setter Property="Background" Value="{atom:TourTokenResource ColorWhite}" />
+                <Setter Property="ThemeFill" Value="{atom:TourTokenResource ColorWhite}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             <Style Selector="^ /template/ atom|Button.next-btn:pointerover">
-                <Setter Property="Background" Value="{atom:TourTokenResource PrimaryNextBtnHoverBg}" />
+                <Setter Property="ThemeFill" Value="{atom:TourTokenResource PrimaryNextBtnHoverBg}" />
+                <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
             
         </Style>

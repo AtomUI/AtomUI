@@ -72,6 +72,19 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AvatarGroup>();
     
     /// <summary>
+    /// The fold avatar fill the theme gives the group, projected onto <see cref="FoldInfoAvatarBackground" />; the fold
+    /// avatar fits its text only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeFoldInfoAvatarBackgroundProperty =
+        AvaloniaProperty.Register<AvatarGroup, IBrush?>(nameof(ThemeFoldInfoAvatarBackground));
+
+    internal IBrush? ThemeFoldInfoAvatarBackground
+    {
+        get => GetValue(ThemeFoldInfoAvatarBackgroundProperty);
+        set => SetValue(ThemeFoldInfoAvatarBackgroundProperty, value);
+    }
+
+    /// <summary>
     /// Background of the "+N" avatar that stands in for the avatars hidden by <see cref="MaxDisplayCount" />.
     /// The default theme sets it from a design token, which applies again when the value is cleared.
     /// <see langword="null" /> leaves the "+N" avatar without a background.
@@ -305,6 +318,10 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == FoldInfoAvatarForegroundProperty)
+        {
+            SyncFoldInfoAvatarForeground();
+        }
         if (change.Property == FoldAvatarFlyoutTriggerTypeProperty)
         {
             ConfigureFoldAvatarCursor();
@@ -414,11 +431,31 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
             _foldCountAvatar = new Avatar();
 
             BindAvatarProperties(_foldCountAvatar);
-            _foldCountAvatar[!ForegroundProperty] = this[!FoldInfoAvatarForegroundProperty];
+            // The theme fold fill is the avatar's theme fill, so an application FoldInfoAvatarBackground gets a fitted
+            // label from the avatar's own rule; a FoldInfoAvatarForeground the application sets is drawn as given.
+            _foldCountAvatar[!AbstractAvatar.ThemeBackgroundProperty] = this[!ThemeFoldInfoAvatarBackgroundProperty];
             _foldCountAvatar[!BackgroundProperty] = this[!FoldInfoAvatarBackgroundProperty];
+            SyncFoldInfoAvatarForeground();
         }
 
         return _foldCountAvatar;
+    }
+
+    // The fold avatar keeps its theme foreground until the application gives the group one.
+    private void SyncFoldInfoAvatarForeground()
+    {
+        if (_foldCountAvatar is null)
+        {
+            return;
+        }
+        if (FoldInfoAvatarForeground is not null)
+        {
+            _foldCountAvatar[!ForegroundProperty] = this[!FoldInfoAvatarForegroundProperty];
+        }
+        else
+        {
+            _foldCountAvatar.ClearValue(ForegroundProperty);
+        }
     }
 
     private FlyoutHost GetFoldCountFlyout()

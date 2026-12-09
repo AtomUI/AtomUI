@@ -8,9 +8,9 @@
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="GroupSpace" Value="{atom:AvatarGroupTokenResource GroupSpace}" />
         <Setter Property="GroupOverlapping" Value="{atom:AvatarGroupTokenResource GroupOverlapping}" />
-        <Setter Property="FoldInfoAvatarForeground"
-                Value="{atom:AvatarTokenResource AvatarColor}" />
-        <Setter Property="FoldInfoAvatarBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
+        <!-- The fold avatar takes the avatar's theme foreground; the theme fold fill is published apart and projected. -->
+        <Setter Property="ThemeFoldInfoAvatarBackground" Value="{atom:AvatarTokenResource AvatarBg}" />
+        <Setter Property="FoldInfoAvatarBackground" Value="{CompiledBinding $self.ThemeFoldInfoAvatarBackground}" />
         <Setter Property="BorderThickness" Value="{atom:AvatarGroupTokenResource BorderThickness}" />
     </ControlTheme>
 </ResourceDictionary>

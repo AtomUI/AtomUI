@@ -25,12 +25,16 @@ internal sealed class OptionButtonTokenRule : IControlTokenRule<PrimeNGToken, Op
         PrimeNGOptionButtonTokens.EvaluateGlobal(in context, global);
         // Ant Design formula kept as is; the PrimeNG stage, at the end of the method, replaces the outline checked
         // values (ButtonOutlineChecked*) under Nora only.
-        target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface);
+        // The solid checked text shares the checked state fills; the language's SolidLabelStates rule pairs them over the
+        // primary shades, keeping the authored ramp where it reads.
+        var solidChecked = context.SurfaceSolver(SurfaceUsage.SolidLabelStates);
+        target.SetSolidChecked(target.PrimarySurface,
+            (palette, inputs) => solidChecked(palette, inputs, [palette.Brand, palette.Hover, palette.Active]));
         token.ButtonBackground                   = global.ColorBgContainer;
         token.ButtonOutlineCheckedBackground     = Colors.Transparent;
-        token.ButtonOutlineCheckedColor          = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
-        token.ButtonOutlineCheckedHoverColor     = ColorContrast.FitForeground(global.ColorPrimaryHover, global.ColorBgContainer);
-        token.ButtonOutlineCheckedActiveColor    = ColorContrast.FitForeground(global.ColorPrimaryActive, global.ColorBgContainer);
+        token.ButtonOutlineCheckedColor          = global.ColorPrimary;
+        token.ButtonOutlineCheckedHoverColor     = global.ColorPrimaryHover;
+        token.ButtonOutlineCheckedActiveColor    = global.ColorPrimaryActive;
         token.ButtonCheckedBackground            = global.ColorBgContainer;
         token.ButtonColor                        = global.ColorText;
         token.ButtonCheckedBgDisabled            = global.ControlItemBgActiveDisabled;
@@ -66,5 +70,16 @@ internal sealed class OptionButtonTokenRule : IControlTokenRule<PrimeNGToken, Op
             Math.Max((controlHeightSM - token.ContentFontSizeSM * token.ContentLineHeightSM) / 2 - lineWidth, 0));
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGOptionButtonTokens.EvaluateOwn(in context, global, token);
+        // The Outline checked text, per state, on the Outline checked fill, by the language's LabelOnFill rule.
+        var outlineChecked = context.SurfaceSolver(SurfaceUsage.LabelOnFill);
+        token.ButtonOutlineCheckedColor = outlineChecked.OnFixedFill(
+            target.FromOwn(nameof(token.ButtonOutlineCheckedColor), token.ButtonOutlineCheckedColor),
+            token.ButtonOutlineCheckedBackground, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
+        token.ButtonOutlineCheckedHoverColor = outlineChecked.OnFixedFill(
+            target.FromOwn(nameof(token.ButtonOutlineCheckedHoverColor), token.ButtonOutlineCheckedHoverColor),
+            token.ButtonOutlineCheckedBackground, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
+        token.ButtonOutlineCheckedActiveColor = outlineChecked.OnFixedFill(
+            target.FromOwn(nameof(token.ButtonOutlineCheckedActiveColor), token.ButtonOutlineCheckedActiveColor),
+            token.ButtonOutlineCheckedBackground, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

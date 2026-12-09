@@ -336,7 +336,29 @@ internal sealed class ButtonTokenRule : IControlTokenRule<AntDesignToken, Button
 
 #### 自定义控件配色
 
-通过 `AtomUI.Media.ColorContrast` 可复用框架配色算法。`OnSolid` 在固定实底选择前景，`FitForeground` 将现有前景调整为
+控件实例在运行时带来的颜色（预设色、状态色、自定义色、应用画刷）按四种绘制用途求值：`SolidLabel`、`SolidLabelStates`、
+`LabelOnFill`、`IndicatorOnFill`。语言可以重写 `DesignLanguage.SurfaceContrastScheme`，按用途返回自己的 `SurfaceSolver`；
+未回答的用途继承基语言，再回到框架规则（`SurfaceSolvers`）。
+
+```csharp
+public sealed class MyLanguage : DesignLanguage<MyToken>
+{
+    public override SurfaceContrastScheme? SurfaceContrastScheme { get; } = new MyContrastScheme();
+}
+```
+
+同一规则必须同时用于编译期：有实例颜色路径的控件，其取值规则用 `context.SurfaceSolver(usage)` 配对默认颜色，只需一个前景时用
+`SurfaceSolverExtensions.OnFixedFill`；`DeriveGlobal` 中的 `context.SurfaceSolver` 同样返回本语言的规则。
+
+```csharp
+token.ToolTipColor = context.SurfaceSolver(SurfaceUsage.SolidLabel)
+    .OnFixedFill(token.ToolTipColor, token.ToolTipBackground, token.ToolTipBackground, global.ColorWhite, global.ColorBlack);
+```
+
+规则须为纯函数，遵守 `SurfaceColor.IsFixed`，可以按 `DesignVariant` 区分，不得依赖控件类型。完整规范见
+[实例配色与对比度](../../architecture/systems/theming/instance-surface-contrast.md)。
+
+其余品牌表面通过 `AtomUI.Media.ColorContrast` 复用框架配色算法。`OnSolid` 在固定实底选择前景，`FitForeground` 将现有前景调整为
 适合指定背景的颜色，`FitBrandSurface` 从本语言提供的前景偏好、状态底色和相邻色阶推导一组可读的颜色。
 设计语言继续提供色阶和语义，跟随自己的明暗主题。对带透明度的颜色，先以实际背板合成后再计算对比度。
 

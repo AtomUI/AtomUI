@@ -74,6 +74,13 @@ Calendar 提交策略维护月首/月末禁用、日号截断、周号行首和�
 overlay 使用面板的拓扑与实际 arrange 几何，不按 Value 再计算一份网格。
 农历只做内容与有效支持范围投影，详见 [农历设计](lunar-calendar-design.md)。
 
+### 范围条标签的配色与对比度
+
+范围条的底色只来自应用（`CalendarRangeBar.Background`），保持不变。标签按 `SolidLabel` 规则逐条求值：首选
+`ColorTextLightSolid`（Calendar 控件视图的有效值），在该条底色上可读则保留，否则取语言的 `ColorWhite` 或
+`ColorBlack`。显式设置的 `RangeBarLabelForeground` 与显式设置的 `ColorTextLightSolid` 原样保留；渐变、透明底色与无主题
+快照时不求值。存在带标签的纯色范围条时，面板以 `InstanceSurfaceTracker` 跟随主题，并订阅可变画刷的颜色变化。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 9. 资源、性能与 AOT
 
 静态主题引用 DateViewer 的资产；农历资源属于农历消费，不强制独立面板保留 Provider 或历法表。

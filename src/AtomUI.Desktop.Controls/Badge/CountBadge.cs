@@ -1,3 +1,5 @@
+using AtomUI.Theme.Resources;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Controls.Commons;
 
 namespace AtomUI.Desktop.Controls;
@@ -11,6 +13,12 @@ public partial class CountBadge : AbstractCountBadge
     public CountBadge()
     {
     }
+
+    /// <summary>
+    /// The label token of the indicator, which the fill of an instance badge color is fitted
+    /// for.
+    /// </summary>
+    private protected override object? LabelTokenKey => CountBadgeTokenKind.TextColor;
     
     /// <summary>
     /// Returns the indicator of the count badge. The <see cref="CountBadgeAdorner" /> is created on the first call;

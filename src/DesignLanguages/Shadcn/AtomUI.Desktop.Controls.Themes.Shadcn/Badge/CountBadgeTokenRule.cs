@@ -29,8 +29,9 @@ internal sealed class CountBadgeTokenRule : IControlTokenRule<ShadcnToken, Count
         token.TextFontSizeSM     = global.FontSizeSM - 2;
         token.TextFontWeight     = FontWeight.Normal;
         var input = new SurfaceStateInputs(target.FromGlobal(nameof(global.ColorWhite), global.ColorWhite), error);
+        var solve = context.SurfaceSolver(SurfaceUsage.SolidLabel);
         target.SetIndicatorSurface(input, (palette, colors) =>
-            palette.FitBrand(colors, ColorContrast.Text, [ShadcnRecipes.TailwindStop("red", 500), ShadcnRecipes.TailwindStop("red", 600)]));
+            solve(palette, colors, [ShadcnRecipes.TailwindStop("red", 500), ShadcnRecipes.TailwindStop("red", 600)]));
         token.ShadowSize         = lineWidth;
         token.ShadowColor        = global.ColorBorderBg;
         token.TextPadding        = new Thickness(global.UniformlyPaddingXXS, 0);

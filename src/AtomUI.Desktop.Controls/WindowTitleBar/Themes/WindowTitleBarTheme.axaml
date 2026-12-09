@@ -291,15 +291,22 @@
         <Setter Property="Padding" Value="{atom:WindowTitleBarTokenResource TitleBarPadding}" />
         <Setter Property="Height" Value="{atom:WindowTitleBarTokenResource Height}" />
 
-        <Setter Property="Foreground" Value="{atom:WindowTitleBarTokenResource ActiveColor}" />
+        <!-- The fill and title color are published in ThemeBackground / ThemeLabel; the fill is projected onto Background
+             and the title is drawn as is on it, while a fill the application supplies gets a fitted title. -->
+        <Setter Property="ThemeLabel" Value="{atom:WindowTitleBarTokenResource ActiveColor}" />
+        <Setter Property="Foreground" Value="{x:Static atom:WindowTitleBarThemeBindings.TitleForeground}" />
         <Setter Property="FontSize" Value="{atom:WindowTitleBarTokenResource TitleFontSize}" />
         <Setter Property="FontWeight" Value="{atom:WindowTitleBarTokenResource TitleFontWeight}" />
 
         <Style Selector="^[IsWindowActive=False]">
-            <Setter Property="Foreground" Value="{atom:WindowTitleBarTokenResource InactiveColor}" />
+            <Setter Property="ThemeLabel" Value="{atom:WindowTitleBarTokenResource InactiveColor}" />
+            <!-- An inactive title is exempt: it keeps its low-contrast theme color on any fill. -->
+            <Setter Property="Foreground" Value="{CompiledBinding $self.ThemeLabel}" />
         </Style>
 
-        <Setter Property="Background" Value="{atom:WindowTitleBarTokenResource ColorBgContainer}" />
+        <Setter Property="ThemeBackground" Value="{atom:WindowTitleBarTokenResource ColorBgContainer}" />
+        <Setter Property="Background" Value="{CompiledBinding $self.ThemeBackground}" />
+        <Setter Property="PaintedBackground" Value="{CompiledBinding $self.Background}" />
 
         <Style Selector="^ /template/ ContentPresenter#PART_Logo">
             <Setter Property="Width" Value="{atom:WindowTitleBarTokenResource LogoSize}" />

@@ -25,10 +25,10 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<AntDesignToken, ListB
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = colorBgTextHover;
         token.ItemSelectedBgColor = global.ControlItemBgActive;
-        token.ItemSelectedColor = ColorContrast.OnSurface(global.ControlItemColorActive,
-            token.ItemSelectedBgColor, global.ColorBgContainer);
-        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(global.ColorPrimary,
-            token.ItemSelectedBgColor, global.ColorBgContainer, ColorContrast.Indicator);
+        token.ItemSelectedColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(global.ControlItemColorActive,
+            token.ItemSelectedBgColor, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
+        token.ItemSelectedIndicatorColor = context.SurfaceSolver(SurfaceUsage.IndicatorOnFill).OnFixedFill(global.ColorPrimary,
+            token.ItemSelectedBgColor, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
 
         token.ItemDisabledColor = colorTextDisabled;
 
@@ -42,5 +42,9 @@ internal sealed class ListBoxTokenRule : IControlTokenRule<AntDesignToken, ListB
         token.FilterHighlightColor = global.ColorError;
 
         token.SelectedIndicatorMargin = new Thickness(global.UniformlyMarginXXS, 0, 0, 0);
+        // The hovered text is paired with the hover fill by the language's LabelOnFill rule, after every stage.
+        token.ItemHoverColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(
+            target.FromOwn(nameof(token.ItemHoverColor), token.ItemHoverColor), token.ItemHoverBgColor,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

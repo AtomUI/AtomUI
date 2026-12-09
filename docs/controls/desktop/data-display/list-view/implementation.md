@@ -558,3 +558,7 @@ git diff --check
 
 `ListViewItem` 在构造阶段抑制过渡，覆盖 owner 准备容器时写入的初始选中外观；加载后恢复最新集合。父控件在清理容器之前复位会话，避免离树前的清理写入启动过渡。
 共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
+
+## 配色与对比度
+
+主题把选中底色发布在 `ItemSelectedBgColor` 并投射到 `ItemSelectedBg`。选中文字（`LabelOnFill`）与勾标（`IndicatorOnFill`）经 `ContrastAwareForegroundBinding.OnInstanceFill` 绑定，只为应用设置的 `ItemSelectedBg` 求值，主题配好的前景不被改写。悬停底色发布在 `ItemHoverBgColor` 并投射到 `ItemHoverBg`，悬停文字（`LabelOnFill`）只为应用设置的 `ItemHoverBg` 求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

@@ -37,6 +37,11 @@
         <Setter Property="FontSize" Value="{atom:OptionButtonTokenResource ContentFontSize}" />
         <Setter Property="Padding" Value="{atom:OptionButtonTokenResource ContentPadding}" />
         <Setter Property="CornerRadius" Value="{atom:OptionButtonTokenResource BorderRadius}" />
+        <!-- Each style state publishes its fill and text in ThemeBackground / ThemeLabel; the fill is projected onto
+             Background and the text is drawn as is on it, while a Background the application supplies gets a fitted
+             label. Disabled states set their colors directly. -->
+        <Setter Property="Background" Value="{CompiledBinding $self.ThemeBackground}" />
+        <Setter Property="Foreground" Value="{x:Static atom:OptionButtonThemeBindings.LabelForeground}" />
 
         <Style Selector="^ /template/ DockPanel#ContentLayout">
             <Setter Property="HorizontalSpacing" Value="{atom:OptionButtonTokenResource SpacingXXS}" />
@@ -115,33 +120,33 @@
                 </Setter>
             </Style>
             <Style Selector="^:checked">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ButtonSolidCheckedColor}" />
-                <Setter Property="Background"
+                <Setter Property="ThemeBackground"
                         Value="{atom:OptionButtonTokenResource ButtonSolidCheckedBackground}" />
 
                 <Style Selector="^:pointerover">
-                    <Setter Property="Background"
+                    <Setter Property="ThemeBackground"
                             Value="{atom:OptionButtonTokenResource ButtonSolidCheckedHoverBackground}" />
                 </Style>
 
                 <Style Selector="^:pressed">
-                    <Setter Property="Background"
+                    <Setter Property="ThemeBackground"
                             Value="{atom:OptionButtonTokenResource ButtonSolidCheckedActiveBackground}" />
                 </Style>
             </Style>
 
             <Style Selector="^:unchecked">
-                <Setter Property="Foreground" Value="{atom:OptionButtonTokenResource ColorText}" />
-                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="ThemeLabel" Value="{atom:OptionButtonTokenResource ColorText}" />
+                <Setter Property="ThemeBackground" Value="Transparent" />
 
                 <Style Selector="^:pointerover">
-                    <Setter Property="Foreground"
+                    <Setter Property="ThemeLabel"
                             Value="{atom:OptionButtonTokenResource ColorPrimaryHover}" />
                 </Style>
 
                 <Style Selector="^:pressed">
-                    <Setter Property="Foreground"
+                    <Setter Property="ThemeLabel"
                             Value="{atom:OptionButtonTokenResource ColorPrimaryActive}" />
                 </Style>
             </Style>
@@ -164,7 +169,7 @@
 
         <Style Selector="^[ButtonStyle=Outline]">
             <!-- The group draws the frame and the selection border behind the options; options stay transparent. -->
-            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="ThemeBackground" Value="Transparent" />
             <Style Selector="^[IsMotionEnabled=True]">
                 <Setter Property="Transitions">
                     <atom:TokenTransitions>
@@ -175,31 +180,35 @@
                     </atom:TokenTransitions>
                 </Setter>
             </Style>
+            <!-- The checked fill and text are published in ThemeOutlineCheckedFill / ThemeLabel; the fill is
+                 projected onto OutlineCheckedFill, and an OutlineCheckedFill the application supplies gets fitted text. -->
             <Style Selector="^:checked">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ButtonOutlineCheckedColor}" />
+                <Setter Property="Foreground" Value="{x:Static atom:OptionButtonThemeBindings.OutlineCheckedForeground}" />
                 <Setter Property="BorderBrush"
                         Value="{atom:OptionButtonTokenResource ColorPrimary}" />
-                <Setter Property="OutlineCheckedFill"
+                <Setter Property="ThemeOutlineCheckedFill"
                         Value="{atom:OptionButtonTokenResource ButtonOutlineCheckedBackground}" />
+                <Setter Property="OutlineCheckedFill" Value="{CompiledBinding $self.ThemeOutlineCheckedFill}" />
             </Style>
 
             <Style Selector="^:unchecked">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ButtonColor}" />
                 <Setter Property="BorderBrush"
                         Value="{atom:OptionButtonTokenResource ColorBorder}" />
             </Style>
 
             <Style Selector="^:pointerover">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ColorPrimaryHover}" />
                 <Setter Property="BorderBrush"
                         Value="{atom:OptionButtonTokenResource ColorPrimaryHover}" />
             </Style>
 
             <Style Selector="^:pressed">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ColorPrimaryActive}" />
                 <Setter Property="BorderBrush"
                         Value="{atom:OptionButtonTokenResource ColorPrimaryActive}" />
@@ -207,13 +216,15 @@
 
             <!-- After the generic hover / pressed rules: the checked text keeps its own colours (on a filled cell). -->
             <Style Selector="^:checked:pointerover">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ButtonOutlineCheckedHoverColor}" />
+                <Setter Property="Foreground" Value="{x:Static atom:OptionButtonThemeBindings.OutlineCheckedForeground}" />
             </Style>
 
             <Style Selector="^:checked:pressed">
-                <Setter Property="Foreground"
+                <Setter Property="ThemeLabel"
                         Value="{atom:OptionButtonTokenResource ButtonOutlineCheckedActiveColor}" />
+                <Setter Property="Foreground" Value="{x:Static atom:OptionButtonThemeBindings.OutlineCheckedForeground}" />
             </Style>
 
             <Style Selector="^:disabled">

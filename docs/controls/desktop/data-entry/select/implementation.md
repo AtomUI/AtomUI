@@ -36,7 +36,7 @@ Tags 模式的动态选项必须作为 Select 自身运行时状态维护。用�
 
 `SelectCandidateList` 是候选选择边界。它继承 `ListView`，拥有唯一 active candidate，负责把鼠标移动和键盘导航映射到同一候选状态，并处理过滤、分组、虚拟化容器、最大选择数禁用和 `Commit/Cancel` 事件。完整交互不变量见 [Select 候选交互设计](candidate-interaction-design.md)。
 
-`SelectResultOptionsBox` 是多选结果边界。它根据 `SelectedOptions` 创建 `SelectTag`，并在过滤启用时插入 `SelectFilterTextBox`。
+`SelectResultOptionsBox` 是多选结果边界。它根据 `SelectedOptions` 创建 `SelectTag`，并在过滤启用时插入 `SelectFilterTextBox`。`SelectTag` 的底色（宿主主题的 `MultipleItemBg`，经 `SelectTag.TagBackground` 继承）作为 Tag 的计算底色投射，文字保持主题配对，不在运行期求值；只有应用样式为标签设置的 `Background` 才求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
 
 预设尺寸下，多选和 Tags 模式用同一个首行高度预算。标签高于该尺寸的文本行高时，
 `SelectAddOnDecoratedBox` 从上下内边距中扣除可容纳的差值。只要标签和过滤输入能放在一行，

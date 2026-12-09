@@ -1,4 +1,6 @@
 using AtomUI.Controls.Commons;
+using AtomUI.Controls.Primitives;
+using AtomUI.Media;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using Avalonia.LogicalTree;
@@ -72,9 +74,16 @@ public partial class ProgressBar : AbstractGeneralProgressBar
         }
         base.OnLineSizeTokensChanged(fontPresetsChanged || spacingChanged);
         SetInnerLabelColorCandidates(
-            usesProgressTokens ? ReadLineColorToken(LineFontPresetCount + 5) : null,
-            usesProgressTokens ? ReadLineColorToken(LineFontPresetCount + 6) : null);
+            usesProgressTokens ? ReadLabelCandidate(LineFontPresetCount + 5) : null,
+            usesProgressTokens ? ReadLabelCandidate(LineFontPresetCount + 6) : null);
     }
+
+    // A candidate is kept as given on a bar the application supplies while its token is set explicitly.
+    private SurfaceColor? ReadLabelCandidate(int index) =>
+        ReadLineColorToken(index) is { } color
+            ? new SurfaceColor(color, SurfaceInks.ReadPreferred(s_progressKeys[index - LineFontPresetCount], null, this)
+                is { IsFixed: true })
+            : null;
 
     /// <summary>
     /// Puts the stroke thickness presets back to the built-in defaults and removes the Token candidates of the inner

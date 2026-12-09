@@ -49,5 +49,10 @@ internal sealed class WindowTitleBarTokenRule : IControlTokenRule<PrimeNGToken, 
 
         token.TitleFontSize = 13;
         token.TitleFontWeight = FontWeight.Bold;
+        // The active title is paired with the title bar fill by the language's SolidLabel rule. The inactive title is
+        // deliberately low in contrast, as inactive interface is, and is not paired.
+        token.ActiveColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(
+            target.FromOwn(nameof(token.ActiveColor), token.ActiveColor),
+            global.ColorBgContainer, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 多个控件共用的品牌或状态角色 | 设计语言在 `DeriveGlobal` 中推导并发布具名 Global Token | 从品牌种子和本语言色阶得到 `ColorPrimary`、`ColorPrimaryHover`、`ColorPrimaryActive` 及共用前景 `ColorTextLightSolid` |
 | 控件的部位、状态或多个状态之间的配色关系 | 当前语言的 `IControlTokenRule.Apply` 读取有效输入并写入最终 Own Token，或写入该控件视图允许覆盖的 Global Map/Alias | 分页按选中页的实际底色确定悬停页码文字。DataGrid 为选中行及其悬停底色选择共用文字色 |
-| 实例在运行时提供的画刷 | ControlTheme 先按状态选择具名 Token。实例改变实际底面时，在已有的模板或宿主传递路径上适配默认前景 | 两个 ListView 可以有不同的选中底色，其中一个还可以显式指定勾色 |
+| 实例在运行时提供的颜色或画刷 | 经实例配色设施按绘制用途求值，见第 6 节。实例命名的颜色（预设、状态、自定义色）在控件内求底色与前景；只有画刷时在模板绑定上只调整前景 | 两个 ListView 可以有不同的选中底色，其中一个还可以显式指定勾色；`BadgeColor="green"` 的徽标沿绿色色阶取可读底色 |
 
 同一作用域中，每个最终颜色应能从模板追到一个负责给值的位置。控件类和主题编译器均不得在取值规则返回后再次改写配色。由 Token 已经确定的颜色应直接作为资源消费，虚拟化项可复用已满足要求的画刷。[控件 Token 取值规则](../../architecture/systems/theming/control-token-rules.md)
 
@@ -53,3 +53,18 @@ target.SetSolidChecked(target.PrimarySurface, ColorContrast.UseBrandSurface);
 1. **验证语言意图。** 用同一控件、同一状态对照各受影响语言及预设各自的基线。共享品牌算法变更覆盖受影响语言的品牌配置及浅深外观。局部规则变更覆盖它实际消费的部位与状态。
 2. **验证覆盖及隔离。** 对可独立配置的成员检查仅改前景、仅改单个底色、两者冲突、显式值与默认值相同及撤销覆盖。涉及作用域或实例画刷时，复验嵌套作用域、语言往返切换及同级实例隔离。
 3. **验证最终消费。** 将发布的 Token 对照实际模板画刷，在原始交互状态采样绘制结果。分别记录可计算色对的最低比值、显式冲突和无法确定底面的样本。涉及公共契约时，还应验证独立取值包能通过公开入口编译、赋值并由模板消费。[主题生效测试规范](theme-effect-tests.md) · [单元测试与验收规范](test-value-and-lifecycle.md)
+
+## 6. 实例颜色接入
+
+实例在运行时带来的颜色和画刷按[实例配色与对比度](../../architecture/systems/theming/instance-surface-contrast.md)求值，
+该文是用途、门槛、色阶、显式值、语言扩展与生命周期的唯一规范。接入或修改这类控件时逐项检查：
+
+1. 每个承载前景的部位都声明了 `SurfaceUsage`，并写进控件实现文档。
+2. 种子颜色（预设、状态、自定义色）走控件路径，经 `InstanceColor`、`SurfaceScale`、`InstanceSurface` 求值；只有画刷时走
+   `ContrastAwareForegroundBinding`。控件中没有直接调用 `ColorContrast` 具体函数或 `ColorUtils.Readability` 的实例配色代码。
+3. 主题 Token 配好的默认颜色对没有被改写。
+4. 显式前景、显式底色和禁用态前景保持原样。
+5. 用 `InstanceSurfaceTracker` 跟随主题，卸载后订阅释放；颜色未变时不写回。
+6. 控件路径的首选前景取自绘制部位的前景 Token，显式 Token 作为固定前景；`ColorFit.Mode` 生效。
+7. 底色可能来自主题或应用的部位声明了底色来源；编译期取值规则用 `TokenEvaluationContext.SurfaceSolver` 配对默认颜色。
+8. 验收覆盖各内置语言 × 浅色、暗色、控件单独固定外观，记录实测对比度和使用深色墨的颜色。

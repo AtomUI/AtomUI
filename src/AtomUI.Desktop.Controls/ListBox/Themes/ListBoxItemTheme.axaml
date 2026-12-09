@@ -61,7 +61,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
 
         <Style Selector="^:pointerover:not(:disabled)">
-            <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemHoverColor}" />
+            <Setter Property="Foreground" Value="{x:Static atom:ListBoxItemTheme.HoverForeground}" />
             <Setter Property="Background" Value="{Binding ItemHoverBg, RelativeSource={RelativeSource Self}}" />
         </Style>
 

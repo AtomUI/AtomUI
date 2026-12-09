@@ -51,7 +51,9 @@ internal static class PrimeNGTagTokens
         // tag.border.radius is the md step of border.radius. The Tag theme reads the corner radius from
         // BorderRadiusSM, so the scope's SM step is moved to the md value.
         controlGlobal.BorderRadiusSM = controlGlobal.BorderRadius;
-        controlGlobal.ColorPrimaryText = ColorContrast.FitForeground(controlGlobal.ColorPrimary, controlGlobal.ColorBgContainer);
+        controlGlobal.ColorPrimaryText = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(
+            controlGlobal.ColorPrimary, controlGlobal.ColorBgContainer, controlGlobal.ColorBgContainer,
+            controlGlobal.ColorWhite, controlGlobal.ColorBlack);
         var success = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorSuccess);
         var info    = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorInfo);
         var warning = context.Language.GetStatusScale(context.Variant, controlGlobal.ColorWarning);
@@ -135,8 +137,9 @@ internal static class PrimeNGCountBadgeTokens
         var shade500 = error[500];
         var shade600 = error[600];
         var shade700 = error[700];
+        var solve = context.SurfaceSolver(SurfaceUsage.SolidLabel);
         target.SetIndicatorSurface(new SurfaceStateInputs(ink, fill), (palette, colors) =>
-            (palette with { Dark = ink }).FitBrand(colors, ColorContrast.Text, [shade500, shade600, shade700]));
+            solve(palette with { Dark = ink }, colors, [shade500, shade600, shade700]));
         token.CornerRadius      = new CornerRadius(6);
         token.CornerRadiusSM    = new CornerRadius(6);
         token.IndicatorHeight   = 20;
@@ -285,8 +288,8 @@ internal static class PrimeNGListViewTokens
             : effectiveGlobal.ColorText;
         // The check mark of a selected item takes the selected text color (PrimeUIX highlight.color): the primary check
         // vanishes on a solid primary highlight (noir, Nora), and on the pale highlight it is the primary 700 text.
-        token.ItemSelectedIndicatorColor = ColorContrast.OnSurface(token.ItemSelectedColor,
-            token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer, ColorContrast.Indicator);
+        token.ItemSelectedIndicatorColor = context.SurfaceSolver(SurfaceUsage.IndicatorOnFill).OnFixedFill(token.ItemSelectedColor,
+            token.ItemSelectedBgColor, effectiveGlobal.ColorBgContainer, effectiveGlobal.ColorWhite, effectiveGlobal.ColorBlack);
     }
 }
 

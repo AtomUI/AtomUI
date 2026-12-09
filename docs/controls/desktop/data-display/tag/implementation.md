@@ -185,8 +185,8 @@ Error 语义 Token，实心文字读取有效 `ColorTextLightSolid`，因此 `Co
 Outlined 使用色板第 1 号色背景、原色边框和原色文字。antd 固定把 HSL 亮度设为 0.95，暗色主题下仍接近白色；AtomUI 改用
 与预设色相同的色板算法，暗色主题下得到暗色色板的第 1 号色。
 
-有色实底状态使用框架共用的白色系优先规则。该规则读取预设、状态或自定义色阶的相邻色，并协调文字、图标与对应底色。
-浅染和描边状态继续按所画的底色与前景处理。控件显式指定的画刷沿用 Avalonia 属性优先级。
+有色实底状态经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求值，框架默认规则为白色系优先。预设与自定义色读取色阶中第 6 号色在较暗一侧的两个相邻色（浅色色板为第 7、8 号，暗色色板为第 5、4 号），状态色读取由该状态色生成的色阶中较暗一侧的相邻色（Tag 自身 Token 显式设置的状态色保持不动），文字、图标与底色出自同一次求值。浅染和描边状态按 `LabelOnFill` 规则只调整文字。
+浅染和描边状态继续按所画的底色与前景处理；Tag 自身状态色 Token 显式设置时，它作为浅染、描边文字原样保留。应用设置 `Background` 时文字按 `SolidLabel` 求值，计算文字来自的 Token（有色实底为 `ColorTextLightSolid`，浅染与描边状态为自身状态色 Token，无色时为 `DefaultColor`、`SolidTextColor` 或 `ColorPrimaryText`）显式设置时保留。颜色名经 `InstanceColor` 一次解析；无法解析的值回到主题默认，不跟踪主题。控件显式指定的画刷沿用 Avalonia 属性优先级。
 
 Default 颜色由 `TagTheme.axaml` 的 Variant selector 写入 `Calculated*` 输入的主题值；Preset、Status 和 Custom 颜色由控件根据
 当前主题计算并写入 `Calculated*` 的本地值，主题经非触发 Setter 投射到公开画刷；颜色类别回到 Default 时清除本地值。

@@ -54,9 +54,15 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     
     internal static readonly StyledProperty<IBrush?> ItemHoverBgProperty =
         ListBox.ItemHoverBgProperty.AddOwner<ListBoxItem>();
+
+    internal static readonly StyledProperty<IBrush?> ThemeItemHoverBgProperty =
+        ListBox.ThemeItemHoverBgProperty.AddOwner<ListBoxItem>();
     
     internal static readonly StyledProperty<IBrush?> ItemSelectedBgProperty =
         ListBox.ItemSelectedBgProperty.AddOwner<ListBoxItem>();
+
+    internal static readonly StyledProperty<IBrush?> ThemeItemSelectedBgProperty =
+        ListBox.ThemeItemSelectedBgProperty.AddOwner<ListBoxItem>();
 
     internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
         ListBox.ItemSelectedIndicatorColorProperty.AddOwner<ListBoxItem>();

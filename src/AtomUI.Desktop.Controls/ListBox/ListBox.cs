@@ -59,6 +59,32 @@ public partial class ListBox : AvaloniaListBox,
     /// </summary>
     public static readonly StyledProperty<IBrush?> ItemSelectedBgProperty =
         AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ItemSelectedBg));
+
+    /// <summary>
+    /// The selected item fill the theme gives the list. The theme projects this same brush onto
+    /// <see cref="ItemSelectedBg" />, so the selected text and mark are fitted only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeItemSelectedBgProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemSelectedBg));
+
+    internal IBrush? ThemeItemSelectedBg
+    {
+        get => GetValue(ThemeItemSelectedBgProperty);
+        set => SetValue(ThemeItemSelectedBgProperty, value);
+    }
+
+    /// <summary>
+    /// The hovered item fill the theme gives the list. The theme projects this same brush onto
+    /// <see cref="ItemHoverBg" />, so the hovered text is fitted only to a fill the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> ThemeItemHoverBgProperty =
+        AvaloniaProperty.Register<ListBox, IBrush?>(nameof(ThemeItemHoverBg));
+
+    internal IBrush? ThemeItemHoverBg
+    {
+        get => GetValue(ThemeItemHoverBgProperty);
+        set => SetValue(ThemeItemHoverBgProperty, value);
+    }
     
     /// <summary>
     /// Identifies the <see cref="IsShowSelectedIndicator" /> property.
@@ -612,7 +638,9 @@ public partial class ListBox : AvaloniaListBox,
             listBoxItem[!ListBoxItem.IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
             listBoxItem[!ListBoxItem.SelectedIndicatorProperty]         = this[!SelectedIndicatorProperty];
             listBoxItem[!ListBoxItem.ItemHoverBgProperty]               = this[!ItemHoverBgProperty];
+            listBoxItem[!ListBoxItem.ThemeItemHoverBgProperty]          = this[!ThemeItemHoverBgProperty];
             listBoxItem[!ListBoxItem.ItemSelectedBgProperty]            = this[!ItemSelectedBgProperty];
+            listBoxItem[!ListBoxItem.ThemeItemSelectedBgProperty]       = this[!ThemeItemSelectedBgProperty];
             listBoxItem[!ListBoxItem.ItemSelectedIndicatorColorProperty] = this[!ItemSelectedIndicatorColorProperty];
             listBoxItem[!ListBoxItem.IsShowSelectedIndicatorProperty]   = this[!IsShowSelectedIndicatorProperty];
             listBoxItem[!ListBoxItem.FilterHighlightStrategyProperty]   = this[!FilterHighlightStrategyProperty];

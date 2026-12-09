@@ -58,7 +58,11 @@ Count / Status / Text / Color / Offset / Placement / Visibility / Motion
 - Dot owner 把 `Status`、`Text`、`Offset`、`IsMotionEnabled` 绑定到 Adorner；`DotColor` 解析后写入 Adorner。状态色由 Adorner Theme 映射。
 - Ribbon owner 把 `Text`、`Offset`、`Placement` 绑定到 Adorner；`RibbonColor` 解析后写入 Adorner。
 
-CountBadge 和 RibbonBadge 的标签从 Adorner 的 `Foreground` 直接绘制。各取值包提供默认前景和底色。实例指定新底色时，统一画刷绑定基于 Adorner 的有效底色选取默认文字，显式文字则按当前资源作用域原样保留。禁用状态保留主题前景。
+CountBadge 和 RibbonBadge 的标签从 Adorner 的 `Foreground` 直接绘制。各取值包提供默认前景和底色。实例指定底色（`BadgeColor`、
+`RibbonColor`，以及 FloatButton 的 `BadgeColor`）时，底色与实底 Tag 一样经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求值，框架默认规则为白色系优先：
+预设色和自定义色读取色阶中第 6 号色在较暗一侧的两个相邻色（浅色色板为第 7、8 号，暗色色板为第 5、4 号），状态色读取对应的 Hover、Active 色；底色或相邻色能让浅色文字达到正文对比度时取该色，
+色阶中没有这样的颜色时底色保持不变。Adorner 的 `ContrastAwareForegroundBinding` 随后按有效底色选取文字：浅色文字可读时保留，否则取深色文字。
+显式文字按当前资源作用域原样保留，禁用状态保留主题前景。自定义色同样随主题快照重新求值。
 - `BadgeIsVisible`、Count 零值规则和 `DecoratedTarget` nullability 决定运行时宿主是否存在以及采用 standalone 还是 target mode。
 - Semantic descriptor 不参与状态计算；marker 不随状态反复增删。
 - Count owner 另把 `Content`、`IsBordered` 绑定到 Adorner；Adorner 的 `PresentedContent`（`Content ?? CountText`）是模板文本入口。非空 `Content` 使徽标始终显示，空字符串隐藏，`null` 沿用 Count 零值规则。Dot owner 把 `IsBordered` 转发给 Adorner。

@@ -47,7 +47,7 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | --- | --- | --- |
 | 内容 | `DecoratedTarget` | 可选的被装饰 `Control`，同时是 XAML content property；默认 `null`。 |
 | 数值 | `Count`、`OverflowCount`、`IsZeroVisible` | `Count` 默认 `0` 且被约束为非负值；`OverflowCount` 默认 `99` 且被约束为非负值；零值默认不显示。 |
-| 外观 | `BadgeColor`、`Size`、`IsBordered` | `BadgeColor` 接受预设色名、状态名（`primary`、`success`、`warning`、`error`、`danger`）或可解析颜色字符串，名称随主题解析；`Size` 默认为 `Default`，另支持 `Small`；`IsBordered` 默认 `true`，为 `false` 时去除白色描边。 |
+| 外观 | `BadgeColor`、`Size`、`IsBordered` | `BadgeColor` 接受预设色名、状态名（`primary`、`success`、`info`、`processing`、`warning`、`error`、`danger`）或可解析颜色字符串，名称随主题解析，底色与数字颜色按设计语言的对比度规则求值（见下文）；`Size` 默认为 `Default`，另支持 `Small`；`IsBordered` 默认 `true`，为 `false` 时去除白色描边。 |
 | 自定义内容 | `Content` | 默认 `null`；非空时替代计数文本且始终显示，空字符串隐藏徽标。 |
 | 定位 | `Offset` | 调整指示器相对目标或独立布局位置；默认 `(0,0)`。 |
 | 状态 | `BadgeIsVisible`、`IsMotionEnabled` | 控制徽标可见性与动效；`BadgeIsVisible` 默认 `true`。 |
@@ -67,11 +67,18 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | 契约组 | 成员 | 语义与默认值 |
 | --- | --- | --- |
 | 内容 | `DecoratedTarget`、`Text` | `DecoratedTarget` 是可选 XAML content property；`Text` 为 Ribbon 文本；二者默认 `null`。 |
-| 外观 | `RibbonColor` | 接受预设色名或可解析颜色字符串。 |
+| 外观 | `RibbonColor` | 接受预设色名、状态名或可解析颜色字符串；底色与文字颜色按设计语言的对比度规则求值（见下文）。 |
 | 定位 | `Placement`、`Offset` | `Placement` 默认为 `End`，另支持 `Start`；`Offset` 默认 `(0,0)`。 |
 | 状态 | `BadgeIsVisible` | 控制 Ribbon 是否存在；默认 `true`。 |
 
 Badge 家族没有控件专属 public 事件；状态变化通过 Avalonia 属性、继承事件和绑定系统表达。
+
+#### 实例颜色与对比度
+
+`BadgeColor`、`RibbonColor` 与 FloatButton 的 `BadgeColor` 给出的颜色默认可以沿其色阶微调：框架规则为白色系优先，底色或相邻的
+较深颜色能让白字达到 4.5∶1 时取该色，色阶中没有这样的颜色时（如浅色主题的 Gold、Yellow、Lime）底色不变、文字改用深色。
+需要按原色绘制时设置 `atom:ColorFit.Mode="Preserve"`（可设在徽标或任一容器上），此时只选择可读的文字颜色。显式设置的文字
+Token 保持不变，底色为它调整。规则由当前设计语言决定，详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。
 
 ### 3.2 Semantic Parts
 

@@ -21,8 +21,10 @@
     <Setter Property="MinWidth" Value="{CompiledBinding $self.(atom:ImageViewer.DialogMinWidth)}" />
     <Setter Property="MinHeight" Value="{CompiledBinding $self.(atom:ImageViewer.DialogMinHeight)}" />
     <Setter Property="Background" Value="{CompiledBinding $self.(atom:ImageViewer.LayoutBackground)}" />
-    <Setter Property="TitleBarFrameBackground"
+    <!-- The theme's title bar fill is published and projected, so the window hands it to the title bar as a theme fill. -->
+    <Setter Property="ThemeTitleBarFrameBackground"
             Value="{CompiledBinding $self.(atom:ImageViewer.TitleBarBackground)}" />
+    <Setter Property="TitleBarFrameBackground" Value="{CompiledBinding $self.ThemeTitleBarFrameBackground}" />
 
     <Style Selector="^ /template/ atom|ImagePreviewNavButton">
         <Setter Property="Margin" Value="{CompiledBinding $self.(atom:ImageViewer.MarginSM)}" />

@@ -11,8 +11,8 @@
         </ControlTheme.BasedOn>
 
         <Setter Property="LineSizeTokenResourceMode" Value="FontAndStepPresets" />
-        <Setter Property="GrooveBrush" Value="{atom:StepsProgressBarTokenResource RemainingColor}" />
-        <Setter Property="StrokeBrush" Value="{atom:StepsProgressBarTokenResource DefaultColor}" />
+        <Setter Property="ThemeGrooveBrush" Value="{atom:StepsProgressBarTokenResource RemainingColor}" />
+        <Setter Property="ThemeStrokeBrush" Value="{atom:StepsProgressBarTokenResource DefaultColor}" />
         <Setter Property="LineInfoIconSize" Value="{atom:StepsProgressBarTokenResource LineInfoIconSize}" />
 
         <Style Selector="^[EffectiveSizeType=Middle], ^[EffectiveSizeType=Small]">

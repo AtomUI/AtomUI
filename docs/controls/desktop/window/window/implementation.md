@@ -365,3 +365,7 @@ ControlTheme Setter 和 `TemplateBinding` 无法覆盖这条赋值路径。`Wind
 本专项当前实机证据为 Windows、macOS 和 Ubuntu GNOME Wayland 已测试；Wayland 证据仅覆盖 Dialog
 内容 Popup 真实窗口人工回归，不包含 Drawer。Linux X11 仍未测试。Headless 结果只能证明 managed 层级与生命周期，
 不能替代未执行平台或未执行控件的真实窗口、chrome、pointer 和 focus 验证。
+
+## 配色与对比度
+
+`TitleBarFrameBackground` 投射到默认标题栏时视为应用底色，标题文字按标题栏的 `SolidLabel` 规则求值（见 WindowTitleBar 实现文档）。`Window.Background` 是内容容器的底色，不在实例配色范围内，设置它时由应用负责内容的前景。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

@@ -173,3 +173,7 @@ Tour 的交互事件应从输入源收敛到控件级语义事件：
 - Gallery 示例或源码片段变更临时验收对应页面。
 - Semantic Part 声明或 marker 变更时同步 `semantic-part.md`，临时验收部件命中，并验证 Gallery Tour 语义预览与高亮。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+
+## 配色与对比度
+
+Primary 风格的关闭图标在悬停与按下时取 Token `PrimaryCloseIconHoverColor`。它是主题配对：各语言的 `TourTokenRule` 以 `IndicatorOnFill` 规则，把 `ColorTextLightSolid` 配到关闭按钮的 `ColorBgTextHover`、`ColorBgTextActive` 叠在 `ColorPrimary` 面板上的底色，运行期不再求值。Primary 面板上下一步按钮的底色 `ColorWhite` 同样由 `SolidLabel` 规则与 `ColorPrimary` 配对。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

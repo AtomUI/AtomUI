@@ -241,3 +241,7 @@ Transfer 的交互事件应从输入源收敛到控件级语义事件：
 - DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
 - Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+
+## 配色与对比度
+
+TransferListView 沿用 ListView 的选中底色来源：主题底色发布在 `ItemSelectedBgColor`，选中文字按 `LabelOnFill` 只为应用设置的 `ItemSelectedBg` 求值；悬停文字同样只为应用设置的 `ItemHoverBg` 求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

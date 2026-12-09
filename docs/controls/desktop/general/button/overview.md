@@ -240,6 +240,7 @@ Button 与 CompactSpace、FormItem、Wave 和宿主注册协同。`Color + Varia
 - `ButtonType=Text` 是 `Default + Text` 的兼容语法，表达中性低强调动作，不隐式跟随品牌色。
 - 品牌色文本动作使用 `Color=Primary + Variant=Text`，其 normal、hover、pressed 状态跟随当前主题主色色阶。
 - Danger Text 使用错误语义色阶，与品牌主色保持独立。
+- 预设色实底的三态底色与共用文字按设计语言的 `SolidLabelStates` 规则求值；`atom:ColorFit.Mode="Preserve"` 时三态底色按预设色阶原样绘制，只选择可读文字。应用替换的底色画刷保持原样，文字在语言的浅色、深色墨色中选择。详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。
 
 ### 8.2 Root 表面定制模型
 

@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -17,5 +18,9 @@ internal sealed class TransferListViewTokenRule : IControlTokenRule<AntDesignTok
         ListViewTokenCalculator.Calculate(in context, global, token);
 
         token.PaginationMargin = new Thickness(0, global.UniformlyMarginXXS);
+        // The hovered text is paired with the hover fill by the language's LabelOnFill rule, after every stage.
+        token.ItemHoverColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(
+            target.FromOwn(nameof(token.ItemHoverColor), token.ItemHoverColor), token.ItemHoverBgColor,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
     }
 }

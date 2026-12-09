@@ -18,6 +18,18 @@ public abstract partial class AbstractButtonVariantToken : AbstractControlDesign
     public partial Color DangerColor { get; set; }
 
     /// <summary>
+    /// Foreground over the solid success fill and its hover and pressed fills (<c>ColorSuccess</c>,
+    /// <c>ColorSuccessHover</c>, <c>ColorSuccessActive</c>). The language pairs it with those fills.
+    /// </summary>
+    public partial Color SuccessColor { get; set; }
+
+    /// <summary>
+    /// Foreground over the solid warning fill and its hover and pressed fills (<c>ColorWarning</c>,
+    /// <c>ColorWarningHover</c>, <c>ColorWarningActive</c>). The language pairs it with those fills.
+    /// </summary>
+    public partial Color WarningColor { get; set; }
+
+    /// <summary>
     /// Resting danger color used on the solid fill and on the outline or text of other danger variants.
     /// </summary>
     public partial Color DangerAccentColor { get; set; }

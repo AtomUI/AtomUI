@@ -1,5 +1,10 @@
 using System.Diagnostics;
+using AtomUI.Controls.Primitives;
+using AtomUI.Media;
+using AtomUI.Theme;
 using Avalonia;
+using Avalonia.Data;
+using Avalonia.VisualTree;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
@@ -123,6 +128,10 @@ public class HighlightableTextBlock : TextBlock
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == HighlightBackgroundProperty)
+        {
+            UpdateHighlightFillObservation();
+        }
         if (change.Property == HighlightStrategyProperty ||
             change.Property == HighlightWordsProperty ||
             change.Property == HighlightBackgroundProperty ||
@@ -131,6 +140,92 @@ public class HighlightableTextBlock : TextBlock
         {
             NotifyBuildFilterHighlightRuns();
         }
+        else if (change.Property == ForegroundProperty && HighlightBackground is not null && HighlightForeground is null)
+        {
+            // The highlighted text follows the inherited foreground; the runs are recolored, not rebuilt, so a color
+            // transition of an ancestor does not rebuild the inlines on every frame.
+            RefreshHighlightRunForegrounds();
+        }
+    }
+
+    private bool _isAttached;
+    private readonly List<Run> _highlightRuns = new();
+    private InstanceSurfaceTracker? _highlightTracker;
+    private IDisposable? _highlightFillSubscription;
+    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver s_highlightResolver = new();
+
+    /// <summary>
+    /// Follows the theme and a mutable highlight brush while a highlight background is shown.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _isAttached = true;
+        UpdateHighlightFillObservation();
+    }
+
+    /// <summary>
+    /// Releases the theme tracking and the brush subscription of the highlight background.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        // The visual root is still reachable while this runs, so the release does not ask whether the block is attached.
+        _isAttached = false;
+        _highlightFillSubscription?.Dispose();
+        _highlightFillSubscription = null;
+        _highlightTracker?.Dispose();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    // The highlight background is always the application's; its text follows the theme inks and the brush's color.
+    private void UpdateHighlightFillObservation()
+    {
+        _highlightFillSubscription?.Dispose();
+        var fill = _isAttached ? HighlightBackground as ISolidColorBrush : null;
+        _highlightFillSubscription = fill is null ? null : SolidFillObserver.OnChanged([fill], NotifyBuildFilterHighlightRuns);
+        _highlightTracker ??= new InstanceSurfaceTracker(this, NotifyBuildFilterHighlightRuns);
+        _highlightTracker.Track(fill is not null);
+    }
+
+    // The text of a highlighted run on the highlight background: kept where it reads, otherwise fitted by the
+    // language's LabelOnFill rule; an explicit HighlightForeground is kept.
+    // A HighlightForeground the application sets (a local value or an application style) is explicit and kept; one a
+    // template binds from its owner's token is the theme's and is fitted.
+    private bool IsExplicitHighlightForeground() =>
+        HighlightForeground is not null &&
+        Avalonia.Diagnostics.AvaloniaObjectExtensions.GetDiagnostic(this, HighlightForegroundProperty).Priority is
+            BindingPriority.LocalValue or BindingPriority.StyleTrigger or BindingPriority.Style;
+
+    private void RefreshHighlightRunForegrounds()
+    {
+        var foreground = HighlightText();
+        foreach (var run in _highlightRuns)
+        {
+            if (!Equals(run.Foreground, foreground))
+            {
+                run.Foreground = foreground;
+            }
+        }
+    }
+
+    private IBrush? HighlightText()
+    {
+        var text = HighlightForeground ?? Foreground;
+        if (IsExplicitHighlightForeground() || HighlightBackground is not ISolidColorBrush fill ||
+            text is not ISolidColorBrush ink || ThemeScope.ResolveContext(this)?.Snapshot is not { } snapshot)
+        {
+            return HighlightForeground;
+        }
+        var fillColor = fill.Color.SetAlphaF(fill.Color.GetAlphaF() * fill.Opacity);
+        var preferred = ink.Color.SetAlphaF(ink.Color.GetAlphaF() * ink.Opacity);
+        if (fillColor.A == 0 || preferred.A == 0)
+        {
+            return HighlightForeground;
+        }
+        var inks = SurfaceInks.Read(s_highlightResolver, snapshot, this, preferred);
+        var readable = InstanceSurface.Resolve(snapshot, SurfaceUsage.LabelOnFill, inks, new SurfaceColor(fillColor, true),
+            []).Foreground;
+        return readable == preferred ? HighlightForeground : new Avalonia.Media.Immutable.ImmutableSolidColorBrush(readable);
     }
 
     /// <summary>
@@ -142,6 +237,7 @@ public class HighlightableTextBlock : TextBlock
     /// </summary>
     protected virtual void NotifyBuildFilterHighlightRuns()
     {
+        _highlightRuns.Clear();
         if (string.IsNullOrEmpty(HighlightWords))
         {
             Inlines = null;
@@ -204,8 +300,9 @@ public class HighlightableTextBlock : TextBlock
         var run = new Run(segment);
         if (isHighlighted)
         {
-            run.Foreground = HighlightForeground;
+            run.Foreground = HighlightText();
             run.Background = HighlightBackground;
+            _highlightRuns.Add(run);
             if (bold)
             {
                 run.FontWeight = FontWeight.Bold;

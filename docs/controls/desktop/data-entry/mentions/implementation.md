@@ -205,6 +205,10 @@ MaxPopupHeight = ItemHeight * DisplayCandidateCount
 
 `ItemHeight` 和 `PopupContentPadding` 来自 `MentionsToken`，`DisplayCandidateCount` 是实例属性。
 
+### 候选项选中文字的配色
+
+候选列表选中项的文字（`ItemSelectedColor`，来自宿主的 `OptionSelectedColor`）由 `CandidateListItemThemeBindings.SelectedForeground` 绑定，按 `LabelOnFill` 求值：底色是主题发布的 `ThemeItemSelectedBg` 时原样使用；应用为候选列表设置 `ItemSelectedBg` 时调整文字。宿主主题以 `ItemSelectedColorTokenKey` 发布该文字来自的 Token，显式设置时原样保留。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+
 ## 8. 资源、性能与 AOT 边界
 
 Mentions 不依赖运行时反射发现模板结构。模板协作通过固定 template part、接口、事件和 owner 引用完成。

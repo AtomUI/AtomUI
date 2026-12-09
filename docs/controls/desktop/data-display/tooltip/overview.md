@@ -175,6 +175,12 @@ ToolTip、OverflowTip 和菜单折叠提示遵循 Tooltip：ZoomBig、MotionDura
 
 宿主够不到的场景（如 SideNav 折叠图标栏项的内部 header，节点 `Tooltip` 可以直接是一个 `ToolTip` 实例）通过该模型获得完整 tooltip 定制能力，宿主侧不需要新增任何配置语言。
 
+### 8.3 颜色模型
+
+`PresetColor` 与 `Color` 给出的气泡颜色按设计语言的 `SolidLabel` 规则求出底色与文字颜色：默认可沿色阶微调底色，让文字达到
+4.5∶1；宿主或其容器设置 `atom:ColorFit.Mode="Preserve"` 时按原色绘制，只选择可读文字，打开期间修改也立即生效。显式设置的
+`ToolTipColor` 保持不变。详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。
+
 ## 9. 文档导航与验证策略
 
 关联文档：

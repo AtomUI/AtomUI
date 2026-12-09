@@ -57,8 +57,12 @@
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="False" />
-        <Setter Property="ItemHoverBg" Value="{atom:ListBoxTokenResource ItemHoverBgColor}" />
-        <Setter Property="ItemSelectedBg" Value="{atom:ListBoxTokenResource ItemSelectedBgColor}" />
+        <!-- The hover and selected fills are published in ThemeItemHoverBg / ThemeItemSelectedBg and projected onto
+             ItemHoverBg / ItemSelectedBg; an application fill replaces the projection and gets fitted text and marks. -->
+        <Setter Property="ThemeItemHoverBg" Value="{atom:ListBoxTokenResource ItemHoverBgColor}" />
+        <Setter Property="ItemHoverBg" Value="{CompiledBinding $self.ThemeItemHoverBg}" />
+        <Setter Property="ThemeItemSelectedBg" Value="{atom:ListBoxTokenResource ItemSelectedBgColor}" />
+        <Setter Property="ItemSelectedBg" Value="{CompiledBinding $self.ThemeItemSelectedBg}" />
         <Setter Property="ItemSelectedIndicatorColor" Value="{x:Static atom:ListBoxTheme.SelectedIndicatorBrush}" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorSplit}" />

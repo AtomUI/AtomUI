@@ -35,6 +35,7 @@ internal sealed class ToolTipTokenRule : IControlTokenRule<PrimeNGToken, ToolTip
         token.ArrowStrokeThickness = 1;
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGToolTipTokens.EvaluateOwn(in context, global, token);
-        token.ToolTipColor = ColorContrast.OnSolid(token.ToolTipColor, token.ToolTipBackground);
+        token.ToolTipColor = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(token.ToolTipColor,
+            token.ToolTipBackground, token.ToolTipBackground, global.ColorWhite, global.ColorBlack);
     }
 }

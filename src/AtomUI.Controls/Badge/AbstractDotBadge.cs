@@ -1,5 +1,5 @@
-﻿using AtomUI.Theme.Resources;
 using AtomUI.Animations;
+using AtomUI.Controls.Primitives;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -229,9 +229,8 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     private int _adornerLayerRetryCount;
     private IDisposable? _motionBinding;
     private AncestorVisibilityTracker? _ancestorVisibilityTracker;
-    private IDisposable? _themeSubscription;
+    private InstanceSurfaceTracker? _colorTracker;
     private Panel? _standaloneContentHost;
-    private static readonly ThemeTokenResolver s_themeTokenResolver = new();
 
     static AbstractDotBadge()
     {
@@ -434,21 +433,10 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     // Named colors (presets and statuses) depend on the theme snapshot; a hex value or no color needs no subscription.
     private void UpdateThemeSubscription()
     {
-        if (this.IsAttachedToVisualTree() && BadgeColorUtils.IsThemeDependent(DotColor))
-        {
-            if (_themeSubscription is null)
-            {
-                _themeSubscription = s_themeTokenResolver.Subscribe(this, _ => RefreshThemeColor());
-                // Subscribing does not report the current snapshot, and a theme switch while detached was
-                // missed. A reused adorner still carries the old color, so resolve once on (re)subscription.
-                RefreshThemeColor();
-            }
-        }
-        else
-        {
-            _themeSubscription?.Dispose();
-            _themeSubscription = null;
-        }
+        // Starting to track resolves once: a theme switch while detached was missed, and a reused adorner still
+        // carries the old color.
+        _colorTracker ??= new InstanceSurfaceTracker(this, RefreshThemeColor);
+        _colorTracker.Track(this.IsAttachedToVisualTree() && BadgeColorUtils.IsThemeDependent(DotColor));
     }
 
     private void RefreshThemeColor()
@@ -469,8 +457,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
         base.OnDetachedFromVisualTree(e);
         _motionBinding?.Dispose();
         _motionBinding = null;
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
         _ancestorVisibilityTracker?.Dispose();
         _ancestorVisibilityTracker = null;
         Loaded -= HandleAdornerLayerRetryLoaded;
@@ -560,6 +547,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
             _dotBadgeAdorner.MotionSource = this;
         }
     }
+
 
     private void AttachChild(Control child)
     {
@@ -806,13 +794,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
             return;
         }
 
-        if (BadgeColorUtils.CalculateColor(this, colorStr) is { } brush)
-        {
-            _dotBadgeAdorner.BadgeDotColor = brush;
-        }
-        else
-        {
-            _dotBadgeAdorner.ClearValue(AbstractDotBadgeAdorner.BadgeDotColorProperty);
-        }
+        BadgeColorUtils.SetSolidIfChanged(_dotBadgeAdorner, AbstractDotBadgeAdorner.BadgeDotColorProperty,
+            BadgeColorUtils.CalculateColor(this, colorStr));
     }
 }

@@ -310,14 +310,14 @@ public abstract class AbstractTag : TemplatedControl
     private Decorator? _closeButtonHost;
     private bool _closeButtonCreatedOnDemand;
     private IDisposable? _closeIconBinding;
-    private IDisposable? _themeSubscription;
+    private InstanceSurfaceTracker? _colorTracker;
     private (Color Background, Color Foreground, Color Border)? _calculatedColors;
     private IDisposable? _borderThicknessValue;
     private TagColorTable? _colorTable;
 
     // Null while the tag has no color to resolve: tags without a color never touch the theme snapshot.
     internal TagColorTable? ColorTable => _colorTable;
-    internal bool IsThemeTracked => _themeSubscription is not null;
+    internal bool IsThemeTracked => _colorTracker?.IsTracking == true;
 
     static AbstractTag()
     {
@@ -375,26 +375,33 @@ public abstract class AbstractTag : TemplatedControl
     /// </summary>
     private void RefreshThemeTracking()
     {
-        if (!this.IsAttachedToVisualTree() || IsColorEmpty(TagColor))
+        // An unparsable name falls back to the theme default: there is no instance color to track.
+        if (!this.IsAttachedToVisualTree() || IsColorEmpty(TagColor) || !InstanceColor.TryParse(TagColor, out _))
         {
             ReleaseThemeTracking();
             return;
         }
 
-        _themeSubscription ??= s_themeTokenResolver.Subscribe(this, HandleThemeSnapshotChanged);
-        _colorTable = ThemeScope.ResolveContext(this) is { } context ? TagColorTable.For(context.Snapshot) : null;
+        _colorTable = ThemeScope.ResolveContext(this) is { } context ? TableFor(context.Snapshot) : null;
+        _colorTracker ??= new InstanceSurfaceTracker(this, HandleThemeChanged);
+        _colorTracker.Track(true);
     }
 
     private void ReleaseThemeTracking()
     {
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
+        _colorTracker?.Dispose();
         _colorTable = null;
     }
 
-    private void HandleThemeSnapshotChanged(ThemeSnapshot snapshot)
+    // The table of the tag's own appearance, which a control configuration can fix apart from its scope.
+    private TagColorTable TableFor(ThemeSnapshot snapshot) => TagColorTable.For(snapshot, ViewAppearance(snapshot));
+
+    private ThemeAppearance ViewAppearance(ThemeSnapshot snapshot) =>
+        SurfaceInks.ControlSlot(snapshot, this) is { } slot ? snapshot.Controls[slot].Appearance : snapshot.Appearance;
+
+    private void HandleThemeChanged()
     {
-        _colorTable = TagColorTable.For(snapshot);
+        _colorTable = ThemeScope.ResolveContext(this) is { } context ? TableFor(context.Snapshot) : null;
         UpdateTagColorVisualState();
     }
 
@@ -445,6 +452,10 @@ public abstract class AbstractTag : TemplatedControl
                 SetupDefaultCloseIcon();
             }
             SyncCloseButton();
+        }
+        else if (change.Property == ColorFit.ModeProperty)
+        {
+            UpdateTagColorVisualState();
         }
         else if (change.Property == TagColorProperty)
         {
@@ -501,40 +512,57 @@ public abstract class AbstractTag : TemplatedControl
         // reach them; preset palettes belong to the snapshot. A subclass without a registered Token identity reads the
         // snapshot's globals.
         var snapshot    = s_themeTokenResolver.Capture(this);
-        int? controlSlot = snapshot.Registry.TryGetControl(GetType(), out var descriptor) ? descriptor.Slot : null;
+        var controlSlot = SurfaceInks.ControlSlot(snapshot, this);
         Color Global(SharedTokenKind kind) => controlSlot is { } slot
             ? s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, slot, (int)kind)
             : s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)kind);
 
-        var inks = new SolidTagInks(Global(SharedTokenKind.ColorTextLightSolid), Global(SharedTokenKind.ColorWhite),
-            Global(SharedTokenKind.ColorBlack), Global(SharedTokenKind.ColorBgContainer));
-        if (table.TryGetPreset(colorSpan, out var presetColor))
+        // The solid label starts from the tag's ColorTextLightSolid, kept as given when it is set explicitly.
+        var preferredInk = SurfaceInks.ReadPreferred(
+            OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid), null, this);
+        var inks = new SolidTagInks(snapshot, SurfaceInks.Read(s_themeTokenResolver, snapshot, this, preferredInk));
+        // One parser names the colors of every control: presets, statuses with their aliases, then color values.
+        if (!InstanceColor.TryParse(colorSpan, out var named))
         {
+            return false;
+        }
+
+        if (named.Preset is { } preset)
+        {
+            if (!table.TryGetPreset(preset, out var presetColor))
+            {
+                return false;
+            }
             ApplyPresetColor(presetColor, inks);
             PseudoClasses.Set(TagPseudoClass.PresetColor, true);
             return true;
         }
 
-        if (table.TryGetStatus(colorSpan, out var statusColor))
+        if (named.Status is { } status)
         {
-            var actual = ResolveEffectiveStatusColor(colorSpan, Global, controlSlot is { } own
-                ? status => s_themeTokenResolver.GetOwn<Color>(snapshot, own, StatusColorTokenKey(status)!)
-                : null) ?? statusColor;
-            ApplyStatusColor(actual, inks);
+            var actual = ResolveEffectiveStatusColor(status, Global, controlSlot is { } own
+                ? tagStatus => s_themeTokenResolver.GetOwn<Color>(snapshot, own, StatusColorTokenKey(tagStatus)!)
+                : null) ?? table.GetStatus(status);
+            // A solid status fill moves along the darker side of the scale of the status color the tag shows; a status
+            // color the tag's own token sets explicitly is kept.
+            var statusShades = SurfaceScale.Resolve(s_themeTokenResolver, snapshot, controlSlot,
+                InstanceColor.FromValue(actual.Color)).Shades;
+            // A status color the tag's own token sets explicitly is fixed: the solid fill does not move, and the
+            // tinted and outline text keeps it.
+            var statusTokenKey = ToTagStatus(status) is { } parsed ? StatusColorTokenKey(parsed) : null;
+            var fixedStatus = statusTokenKey is not null &&
+                              ThemeTokenResourceProvider.FindSource(this, statusTokenKey).IsFixed;
+            ApplyStatusColor(actual, inks, statusShades, fixedStatus, statusTokenKey);
             PseudoClasses.Set(TagPseudoClass.StatusColor, true);
             return true;
         }
 
-        if (Color.TryParse(colorSpan, out var color))
-        {
-            // antd lightens a custom color to a fixed HSL lightness, which stays near-white under a dark theme; the
-            // palette algorithm of the snapshot's appearance gives the same step 1 color preset tags use.
-            ApplyCustomColor(color, PresetColorPalette.ResolveCustom(snapshot, color), inks);
-            PseudoClasses.Set(TagPseudoClass.CustomColor, true);
-            return true;
-        }
-
-        return false;
+        // antd lightens a custom color to a fixed HSL lightness, which stays near-white under a dark theme; the
+        // palette algorithm of the snapshot's appearance gives the same step 1 color preset tags use.
+        var color = named.Value;
+        ApplyCustomColor(color, PresetColorPalette.ResolveCustom(color, ViewAppearance(snapshot)), inks);
+        PseudoClasses.Set(TagPseudoClass.CustomColor, true);
+        return true;
     }
 
     /// <summary>
@@ -545,23 +573,36 @@ public abstract class AbstractTag : TemplatedControl
     /// </summary>
     private protected virtual object? StatusColorTokenKey(TagStatus status) => null;
 
-    private TagStatusCalcColor? ResolveEffectiveStatusColor(ReadOnlySpan<char> name, Func<SharedTokenKind, Color> global,
+    /// <summary>
+    /// Returns the key of the token the theme draws the text of a tag without a color with in
+    /// <paramref name="variant" />, or <see langword="null" /> for a tag without a token identity.
+    /// </summary>
+    private protected virtual object? DefaultLabelTokenKey(TagVariant variant) => null;
+
+    // The token the current label comes from; null for a label computed from a palette.
+    private object? _instanceLabelTokenKey;
+
+    /// <summary>
+    /// The foreground token the current label comes from, which keeps an explicitly set label on an application
+    /// background: <c>ColorTextLightSolid</c> for a colored solid tag, the tag's own status color token for tinted and
+    /// outline status text, the theme's text token for a tag without a color, and <see langword="null" /> for text
+    /// computed from a palette.
+    /// </summary>
+    // The computed colors are recorded before they are published, so the binding reads the key of the colors it sees.
+    internal object? LabelTokenKey => _calculatedColors is not null ? _instanceLabelTokenKey : DefaultLabelTokenKey(Variant);
+
+    private TagStatusCalcColor? ResolveEffectiveStatusColor(InstanceStatusColor parsed, Func<SharedTokenKind, Color> global,
         Func<TagStatus, Color>? own)
     {
-        (SharedTokenKind Color, SharedTokenKind Background, SharedTokenKind Border)? kinds =
-            name.Equals(nameof(TagStatus.Success), StringComparison.OrdinalIgnoreCase)
-                ? (SharedTokenKind.ColorSuccess, SharedTokenKind.ColorSuccessBg, SharedTokenKind.ColorSuccessBorder)
-                : name.Equals(nameof(TagStatus.Info), StringComparison.OrdinalIgnoreCase) ||
-                  name.Equals("processing", StringComparison.OrdinalIgnoreCase)
-                    ? (SharedTokenKind.ColorInfo, SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder)
-                    : name.Equals(nameof(TagStatus.Warning), StringComparison.OrdinalIgnoreCase)
-                        ? (SharedTokenKind.ColorWarning, SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder)
-                        : name.Equals(nameof(TagStatus.Error), StringComparison.OrdinalIgnoreCase) ||
-                          name.Equals("danger", StringComparison.OrdinalIgnoreCase)
-                            ? (SharedTokenKind.ColorError, SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder)
-                            : name.Equals("primary", StringComparison.OrdinalIgnoreCase)
-                                ? (SharedTokenKind.ColorPrimary, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder)
-                                : null;
+        (SharedTokenKind Color, SharedTokenKind Background, SharedTokenKind Border)? kinds = parsed switch
+        {
+            InstanceStatusColor.Success => (SharedTokenKind.ColorSuccess, SharedTokenKind.ColorSuccessBg, SharedTokenKind.ColorSuccessBorder),
+            InstanceStatusColor.Info => (SharedTokenKind.ColorInfo, SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder),
+            InstanceStatusColor.Warning => (SharedTokenKind.ColorWarning, SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder),
+            InstanceStatusColor.Error => (SharedTokenKind.ColorError, SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder),
+            InstanceStatusColor.Primary => (SharedTokenKind.ColorPrimary, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder),
+            _ => null
+        };
         if (kinds is not { } k)
         {
             return null;
@@ -594,10 +635,20 @@ public abstract class AbstractTag : TemplatedControl
             _                   => (colorInfo.LightColor, colorInfo.TextColor, Colors.Transparent)
         };
         ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
-            [colorInfo.TextColor, colorInfo.NextShade]);
+            SolidShades(inks, colorInfo.DarkColor));
     }
 
-    private void ApplyStatusColor(TagStatusCalcColor colorInfo, SolidTagInks inks)
+    private static TagStatus? ToTagStatus(InstanceStatusColor status) => status switch
+    {
+        InstanceStatusColor.Success => TagStatus.Success,
+        InstanceStatusColor.Info => TagStatus.Info,
+        InstanceStatusColor.Warning => TagStatus.Warning,
+        InstanceStatusColor.Error => TagStatus.Error,
+        _ => null
+    };
+
+    private void ApplyStatusColor(TagStatusCalcColor colorInfo, SolidTagInks inks, ReadOnlySpan<Color> shades,
+        bool fixedStatus, object? statusTokenKey)
     {
         var (background, foreground, border) = Variant switch
         {
@@ -608,7 +659,8 @@ public abstract class AbstractTag : TemplatedControl
             _                   => (colorInfo.Background, colorInfo.Color, Colors.Transparent)
         };
         ApplyCalculatedColors(background, foreground, border, inks,
-            Variant == TagVariant.Solid || (Variant == TagVariant.Filled && IsFilledStatusSolid), []);
+            Variant == TagVariant.Solid || (Variant == TagVariant.Filled && IsFilledStatusSolid), shades, fixedStatus,
+            statusTokenKey);
     }
 
     private void ApplyCustomColor(Color color, PresetColorSet palette, SolidTagInks inks)
@@ -621,21 +673,45 @@ public abstract class AbstractTag : TemplatedControl
             _                   => (palette.LightColor, color, Colors.Transparent)
         };
         ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
-            [palette.TextColor, palette.NextShade]);
+            SolidShades(inks, color));
     }
 
-    private readonly record struct SolidTagInks(Color Preferred, Color Light, Color Dark, Color Surface);
+    // The shades a solid fill may move to: the darker neighbors in the scale of the named color, in either appearance.
+    private Color[] SolidShades(SolidTagInks inks, Color fill)
+    {
+        if (!InstanceColor.TryParse(TagColor.AsSpan(), out var named) || named.Status is not null)
+        {
+            return [];
+        }
+        var color = named.Preset is not null ? named : InstanceColor.FromValue(fill);
+        return SurfaceScale.Resolve(s_themeTokenResolver, inks.Snapshot,
+            SurfaceInks.ControlSlot(inks.Snapshot, this), color).Shades;
+    }
+
+    // The snapshot whose language supplies the contrast rule, and the inks of the tag's control view.
+    private readonly record struct SolidTagInks(ThemeSnapshot Snapshot, SurfaceInks Inks)
+    {
+        public Color Preferred => Inks.Preferred.Color;
+        public Color Surface => Inks.Backdrop;
+    }
 
     private void ApplyCalculatedColors(Color background, Color foreground, Color border, SolidTagInks inks, bool solid,
-        ReadOnlySpan<Color> adjacentShades)
+        ReadOnlySpan<Color> adjacentShades, bool fixedStatus = false, object? textTokenKey = null)
     {
+        _instanceLabelTokenKey = solid
+            ? OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid)
+            : textTokenKey;
         var fill = background.A == byte.MaxValue || inks.Surface.A != byte.MaxValue
             ? background
             : ColorUtils.OnBackground(background, inks.Surface);
         if (solid && fill.A == byte.MaxValue)
         {
-            var paint = ColorContrast.FitBrandSurface(foreground, inks.Light, inks.Dark, fill, fill, fill,
-                adjacentShades: adjacentShades);
+            // ColorFit.Mode = Preserve, or a status color the tag's own token sets explicitly, keeps the fill; only the
+            // label is chosen. The solid label keeps the explicit identity of ColorTextLightSolid.
+            var preferred = foreground == inks.Preferred ? inks.Inks.Preferred : (SurfaceColor)foreground;
+            var paint = InstanceSurface.Resolve(inks.Snapshot, SurfaceUsage.SolidLabel,
+                inks.Inks with { Preferred = preferred }, new SurfaceColor(fill, ColorFit.Preserves(this) || fixedStatus),
+                adjacentShades);
             if (paint.Rest != fill)
             {
                 if (border == background)
@@ -648,7 +724,9 @@ public abstract class AbstractTag : TemplatedControl
         }
         else
         {
-            foreground = ColorContrast.FitForeground(foreground, fill);
+            // Tinted and outline text: an explicit own status color is the text and is kept.
+            foreground = InstanceSurface.Resolve(inks.Snapshot, SurfaceUsage.LabelOnFill,
+                inks.Inks with { Preferred = new SurfaceColor(foreground, fixedStatus) }, fill, []).Foreground;
         }
 
         // Theme publications and variant refreshes re-run this projection; unchanged colors keep their brushes and

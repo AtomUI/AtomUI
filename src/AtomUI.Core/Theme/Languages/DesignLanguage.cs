@@ -55,13 +55,20 @@ public abstract class DesignLanguage
     /// </summary>
     public virtual MotionScheme? MotionScheme => null;
 
+    /// <summary>
+    /// Optional contrast rules for colors that a control instance brings at run time. Null uses the rules of the base
+    /// language, then the framework rules.
+    /// </summary>
+    public virtual SurfaceContrastScheme? SurfaceContrastScheme => null;
+
     internal abstract LanguageDesignToken CreateLanguageToken();
 
     internal abstract void DefineSeedsCore(in DesignVariant variant, DesignToken seed, LanguageDesignToken languageSeed);
 
     internal abstract void DeriveLanguageCore(in DesignVariant variant, DesignToken seed, LanguageDesignToken language);
 
-    internal abstract void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token);
+    internal abstract void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token,
+        DesignLanguageDescriptor? descriptor = null, IReadOnlyList<DesignLanguageDescriptor>? languages = null);
 
     /// <summary>
     /// Returns the language identity.
@@ -129,9 +136,13 @@ public abstract class DesignLanguage<TLanguageToken> : DesignLanguage
     internal sealed override void DeriveLanguageCore(in DesignVariant variant, DesignToken seed, LanguageDesignToken language) =>
         DeriveLanguage(in variant, seed, (TLanguageToken)language);
 
-    internal sealed override void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token)
+    internal sealed override void DeriveGlobalCore(in DesignVariant variant, LanguageDesignToken language, DesignToken token,
+        DesignLanguageDescriptor? descriptor = null, IReadOnlyList<DesignLanguageDescriptor>? languages = null)
     {
         token.WindowFrameShadows = DefaultWindowFrameShadows;
-        DeriveGlobal(new TokenEvaluationContext<TLanguageToken>(variant, (TLanguageToken)language), token);
+        // The context carries the language and its base languages, so SurfaceSolver gives the language's own rule here
+        // as it does to control rules and to colors an instance brings at run time.
+        DeriveGlobal(new TokenEvaluationContext<TLanguageToken>(variant, (TLanguageToken)language, descriptor,
+            languages ?? (descriptor is null ? null : [descriptor])), token);
     }
 }

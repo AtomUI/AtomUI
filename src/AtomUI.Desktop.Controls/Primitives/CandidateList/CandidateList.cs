@@ -144,6 +144,15 @@ public class CandidateList : ListBox, ICandidateList
     internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
         AvaloniaProperty.Register<CandidateList, IBrush?>(nameof(ItemSelectedColor));
 
+    // The key of the token ItemSelectedColor comes from, set by the host theme beside it: an explicitly set token keeps
+    // the selected text on a selected fill the application supplies.
+    internal static readonly StyledProperty<object?> ItemSelectedColorTokenKeyProperty =
+        AvaloniaProperty.Register<CandidateList, object?>(nameof(ItemSelectedColorTokenKey));
+
+    // The key of the token ItemColor comes from, for the highlighted candidate on a hover fill the application supplies.
+    internal static readonly StyledProperty<object?> ItemColorTokenKeyProperty =
+        AvaloniaProperty.Register<CandidateList, object?>(nameof(ItemColorTokenKey));
+
     // Candidate row margin and corners from the host's Token (a design language insets rounded rows with a gap).
     internal static readonly StyledProperty<Thickness> ItemMarginProperty =
         AvaloniaProperty.Register<CandidateList, Thickness>(nameof(ItemMargin));
@@ -183,6 +192,18 @@ public class CandidateList : ListBox, ICandidateList
     {
         get => GetValue(ItemSelectedColorProperty);
         set => SetValue(ItemSelectedColorProperty, value);
+    }
+
+    internal object? ItemColorTokenKey
+    {
+        get => GetValue(ItemColorTokenKeyProperty);
+        set => SetValue(ItemColorTokenKeyProperty, value);
+    }
+
+    internal object? ItemSelectedColorTokenKey
+    {
+        get => GetValue(ItemSelectedColorTokenKeyProperty);
+        set => SetValue(ItemSelectedColorTokenKeyProperty, value);
     }
 
     /// <summary>

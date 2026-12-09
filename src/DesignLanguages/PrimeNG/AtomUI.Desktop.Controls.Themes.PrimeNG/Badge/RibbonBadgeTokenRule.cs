@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.PrimeNG;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -17,7 +18,8 @@ internal sealed class RibbonBadgeTokenRule : IControlTokenRule<PrimeNGToken, Rib
         var global = target.Global;
 
         var foreground = target.PrimarySurface.Foreground;
-        var text = target.SurfacePalette.OnFill(foreground, global.ColorPrimary);
+        var text = context.SurfaceSolver(SurfaceUsage.SolidLabel).OnFixedFill(foreground, global.ColorPrimary,
+            global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         if (text != foreground.Color)
         {
             global.ColorTextLightSolid = text;

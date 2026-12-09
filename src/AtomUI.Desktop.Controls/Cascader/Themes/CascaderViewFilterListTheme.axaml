@@ -24,7 +24,8 @@
             </Style>
 
             <Style Selector="^[IsSelected=False][IsCandidateSelected=True]:not(:disabled)">
-                <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemHoverColor}" />
+                <!-- One pair: the ListView hover text that its language rule pairs with the ListView hover fill. -->
+                <Setter Property="Foreground" Value="{atom:ListViewTokenResource ItemHoverColor}" />
                 <Setter Property="Background" Value="{atom:ListViewTokenResource ItemHoverBgColor}" />
             </Style>
 

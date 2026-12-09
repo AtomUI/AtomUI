@@ -28,8 +28,8 @@ public static class ListViewTokenCalculator
         token.ItemBgColor         = global.ColorTransparent;
         token.ItemHoverBgColor    = item.HoverBackground;
         token.ItemSelectedBgColor = item.SelectedBackground;
-        token.ItemSelectedColor = ColorContrast.OnSurface(item.SelectedForeground,
-            token.ItemSelectedBgColor, global.ColorBgContainer);
+        token.ItemSelectedColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(item.SelectedForeground,
+            token.ItemSelectedBgColor, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
 
         token.ItemDisabledColor = colorTextDisabled;
 

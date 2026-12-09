@@ -82,7 +82,7 @@ Root 表面定制不进入归一流程：`Background` / `BorderBrush` 是 `Templ
 Text 时使用 `Primary + Text`。两者都由 `ConfigureVariantThemeVariables()` 生成最终 normal、hover、pressed 主题变量，
 ControlTheme 只绑定这些变量。
 
-主色实底分别消费 `PrimaryColor`、`PrimaryHoverColor`、`PrimaryActiveColor`。语言取值规则先读取当前控件视图的对应底色，再确定前景。单独覆盖悬停底色只改变悬停配色。应用资源在运行时替换某个画刷时，Button 从该状态实际命中的资源一次生成外观，并保留显式成员。实例选择预设色时，候选色阶来自主题发布的完整预设色板。
+主色实底分别消费 `PrimaryColor`、`PrimaryHoverColor`、`PrimaryActiveColor`。语言取值规则先读取当前控件视图的对应底色，再确定前景。单独覆盖悬停底色只改变悬停配色。应用资源在运行时替换某个画刷时，Button 从该状态实际命中的资源一次生成外观，并保留显式成员。实例选择预设色时，候选色阶来自主题发布的完整预设色板，三态经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)按 `SolidLabelStates` 规则求值；Default 按钮按 `LabelOnFill` 只调整文字；应用替换的实底画刷保持原样，标签按 `SolidLabel` 规则在该语言的浅色与深色墨色间选择。主色与状态色实底是语言发布的色阶，可读时原样使用。状态色实底的文字取 `DangerColor`、`SuccessColor`、`WarningColor`，由语言取值规则经 `ButtonSolidLabels.Fit` 配对，运行期不改写；Shadcn 配方的 Danger 按下底为软底 `ColorErrorBgHover`，与常态、悬停共用破坏性红字。Button 因主题外观已订阅主题快照，预设色在该订阅中一并重新求值，不另建跟踪器。应用在按钮上设置 `Background`（本地值或应用样式）时，其基础值不是外观中的任何状态底色，Button 按 `SolidLabel` 为各状态文字求值并写入外观；显式的文字成员与应用设置的 `Foreground` 保留；以透明度表现禁用的语言在禁用时仍使用求出的文字。外观之外的主题底色（禁用底色、弹出层打开时的底色、SearchEdit 附加按钮与 Tour 按钮的底色）发布在内部属性 `ThemeFill` 并投射到 `Background`，不会被当作应用底色。可变画刷的颜色变化同样触发求值。
 
 当前景必须从亮于底色变为暗于底色，或反向变化时，Button 在同一帧切换前景、底色与边框，避免独立插值经过低对比度。取色和过渡策略都在状态外观的发布入口确定，ControlTheme 直接消费各状态画刷。
 

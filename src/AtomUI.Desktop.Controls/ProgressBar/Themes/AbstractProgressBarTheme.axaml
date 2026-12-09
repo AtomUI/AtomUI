@@ -31,6 +31,10 @@
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
         <Setter Property="ExceptionIconBrush" Value="{atom:OwnerTokenResource ColorError}" />
         <Setter Property="SuccessIconBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
+        <!-- The theme bars are published in ThemeStrokeBrush and ThemeGrooveBrush and projected here; a brush the
+             application supplies replaces the projection, and only such a bar gets its inner label fitted. -->
+        <Setter Property="StrokeBrush" Value="{CompiledBinding $self.ThemeStrokeBrush}" />
+        <Setter Property="GrooveBrush" Value="{CompiledBinding $self.ThemeGrooveBrush}" />
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
@@ -66,7 +70,7 @@
             </Style>
 
             <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
-                <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
+                <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
                 <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                     <Setter Property="IsVisible" Value="True" />
                 </Style>
@@ -83,7 +87,7 @@
             </Style>
 
             <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
-                <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
+                <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
                 <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
                     <Setter Property="IsVisible" Value="True" />
                 </Style>
@@ -91,7 +95,7 @@
         </Style>
 
         <Style Selector="^[Status=Exception]">
-            <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorError}" />
+            <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorError}" />
 
             <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
                 <Setter Property="IsVisible" Value="True" />
@@ -103,7 +107,7 @@
         </Style>
 
         <Style Selector="^[Status=Success]">
-            <Setter Property="StrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
+            <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
 
             <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
                 <Setter Property="IsVisible" Value="False" />
@@ -125,9 +129,9 @@
         </Style>
 
         <Style Selector="^:disabled">
-            <Setter Property="GrooveBrush"
+            <Setter Property="ThemeGrooveBrush"
                     Value="{atom:OwnerTokenResource ColorBgContainerDisabled}" />
-            <Setter Property="StrokeBrush"
+            <Setter Property="ThemeStrokeBrush"
                     Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />
             <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
             <Setter Property="ExceptionIconBrush" Value="{atom:OwnerTokenResource ControlItemBgActiveDisabled}" />

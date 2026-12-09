@@ -331,3 +331,7 @@ body 是 owner 模板 target；已声明的 rail、track 和 indicator 是 body 
 - disabled 状态和 `IsMotionEnabled=false`。
 
 文档改动至少运行 `git diff --check`，并检查 `overview.md`、`implementation.md`、`token.md`、`changelog.md` 之间的相对链接存在。
+
+## 配色与对比度
+
+内嵌百分比标签位于进度条上时首选 `ColorTextLightSolid`，位于零值轨道上时首选 `InnerLabelColor`。主题把进度条与轨道画刷发布在内部属性 `ThemeStrokeBrush`、`ThemeGrooveBrush` 并投射到 `StrokeBrush`、`GrooveBrush`；以不含过渡帧的基础值判定来源。底色是主题画刷时使用 Token 声明的配对（`SurfaceSolvers.ThemeCandidate`）：首选候选可读则保留，否则取两个候选中较可读者，不改写为候选以外的颜色。应用设置的 `StrokeBrush`、`GrooveBrush` 或 `TrailColor` 按 `SolidLabel`（底色固定）求值：首选色可读则保留，否则取语言的 `ColorWhite` 或 `ColorBlack`；候选 Token 被显式设置时原样保留。半透明轨道先与 `ColorBgContainer` 合成；渐变画刷不求值。数值进入或离开 0 时标签随所在底色重新求值。标签位于应用画刷上时，控件以 `InstanceSurfaceTracker` 跟随主题，并订阅可变画刷的颜色变化。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)

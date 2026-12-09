@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.3-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.4-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-contributors-shield]][github-contributors-link]
 [![][github-stars-shield]][github-stars-link]
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
@@ -85,9 +85,9 @@ and consumed outputs.
 
 #### Latest Release Notes
 
-AtomUI 6.3.3 adds the TextReveal, TextMorph, and TextShimmer controls and shared mouse hold and horizontal drag gestures.
-It also updates Avalonia to 12.2.1 and fixes a Transfer initialization failure in Browser Mono AOT.
-[Migration guide](docs/releases/6.3.3-api-changes.md) · [Changelog](./CHANGELOG.md#633)
+AtomUI 6.3.4 replaces `NavMenu` with `SideNav` and `TopNav`, adds design-language defaults for more component motions,
+and improves text contrast on named colors and custom fills. Review the migration guide before upgrading existing navigation.
+[Migration guide](docs/releases/6.3.4-api-changes.md) · [Changelog](./CHANGELOG.md#634)
 
 #### Incubator
 
@@ -141,7 +141,7 @@ The following packages are available on NuGet.
 | AtomUI.Generator                    | Source generators for custom controls, tokens and localization             |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.3
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.4
 ```
 
 You can also install the packages from your IDE's NuGet package manager. In Rider, open:
@@ -169,7 +169,7 @@ Search for "AtomUI" and install the packages your project needs.
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.3"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.4"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
         <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>

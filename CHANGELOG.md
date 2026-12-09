@@ -4,6 +4,27 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.3.4
+
+`2026-12-09`
+
+- Breaking Changes
+  - Replace inline `NavMenu` with `SideNav` and horizontal `NavMenu` with `TopNav`. Migrate node types, events, tokens and Semantic PART styles. The legacy vertical flyout mode has no direct replacement. [Migration guide](docs/releases/6.3.4-api-changes.md#navigation)
+  - Update custom GalleryBase sidebars to `IGallerySidebarNavHost` and rebuild code that consumes navigation nodes. [Migration guide](docs/releases/6.3.4-api-changes.md#gallerybase-sidebar)
+  - Update repository performance scripts to use `--suite sidenav` and `--verify-sidenav-states`. [Migration guide](docs/releases/6.3.4-api-changes.md#navigation-performance-tool)
+  - Review color-dependent theme overrides. Affected controls now fit named colors and select readable foregrounds on application-supplied fills. [Migration guide](docs/releases/6.3.4-api-changes.md#custom-colors-and-theme-values)
+  - Rebuild packages and apps that refer to generated registration types or carry precomputed registration data. [Migration guide](docs/releases/6.3.4-api-changes.md#generated-registration-types)
+  - Recompile code that uses Button-family and Tour Token enums. Migrate keys stored as numbers before loading them with this version. [Migration guide](docs/releases/6.3.4-api-changes.md#token-enum-values)
+- Navigation and popups
+  - SideNav supports collapsible rails, inline expansion and accordion behavior. TopNav shows the selected navigation path and opens cascading flyouts. Both support keyboard navigation and share a node model.
+  - Refresh flyout selection marks immediately, keep a flyout open when its parent header is clicked and correct arrowed popup spacing. The Gallery gives command menus and navigation separate showcase pages.
+- Themes and motion
+  - Let design languages supply component motions for navigation, badges, floating buttons, expandable content, masonry layout and tab reordering. Set the relevant control motion property to override a design language or disable that motion.
+  - Choose readable foregrounds for named colors and application-supplied fills across buttons, tags, badges, tooltips and other controls. Keep an explicit foreground or opt in to preserving a named fill with `ColorFit.Mode`.
+  - Keep theme labels readable during fill transitions. TextShimmer dims the label around its moving band.
+- Packaging
+  - Include the AtomUI package icon in the `AtomUI.I18n.PtBR` aggregate package.
+
 ## 6.3.3
 
 `2026-12-07`

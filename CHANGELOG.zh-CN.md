@@ -6,6 +6,27 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.3.4
+
+`2026-12-09`
+
+- Breaking Changes
+  - 原地展开的 `NavMenu` 迁移到 `SideNav`，横向 `NavMenu` 迁移到 `TopNav`。同时更新节点类型、事件、Token 和 Semantic PART 样式。旧纵向弹层模式没有直接替代控件。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#导航)
+  - 自定义 GalleryBase 侧栏改用 `IGallerySidebarNavHost`，并重新编译使用导航节点的代码。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#gallerybase-侧栏)
+  - 仓库性能脚本改用 `--suite sidenav` 和 `--verify-sidenav-states`。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#导航性能工具)
+  - 复核依赖颜色的主题覆盖。受影响控件会拟合命名颜色，并为应用提供的底色选择可读的前景。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#自定义颜色与主题取值)
+  - 重建引用生成登记类型或携带预计算登记数据的包与应用。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#生成的登记类型)
+  - 重新编译使用 Button 系列及 Tour Token 枚举的代码。以数值持久化的键须先完成迁移，再用新版读取。[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md#token-枚举数值)
+- 导航与弹层
+  - SideNav 支持折叠为图标栏、原地展开和手风琴模式。TopNav 显示选中节点所在的路径，并打开级联弹层。两者均支持键盘导航，共用节点模型。
+  - 弹层内的选中标记即时更新，点击父项标题时保留当前弹层，并修正带箭头弹层的间距。Gallery 分别展示命令菜单与导航控件。
+- 主题与动效
+  - 设计语言可为导航、徽标、悬浮按钮、可展开内容、瀑布流布局和标签页重排提供组件动效。设置控件的对应动效属性可覆盖或关闭该动效。
+  - Button、Tag、Badge、ToolTip 等控件为命名颜色和应用提供的底色选择可读的前景。可显式设置前景，或使用 `ColorFit.Mode` 保留指定的命名底色。
+  - 填充色过渡时维持主题标签的可读性。TextShimmer 压暗移动亮带周围的文字。
+- 打包
+  - `AtomUI.I18n.PtBR` 聚合包包含 AtomUI 包图标。
+
 ## 6.3.3
 
 `2026-12-07`

@@ -3,7 +3,7 @@
 <div align="center">
 
 [![AntDesign](https://img.shields.io/badge/AntDesign%20-6.0-1677ff?style=flat-square&logo=antdesign)](https://ant-design.antgroup.com/components/overview-cn)
-[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.3-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
+[![AtomUI](https://img.shields.io/badge/AtomUI-6.3.4-1677ff?style=flat-square)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![NuGet Download](https://img.shields.io/nuget/dt/AtomUI.Desktop.Controls?style=flat-square&logo=nuget&label=downloads)](https://www.nuget.org/packages/AtomUI.Desktop.Controls)
 [![][github-license-shield]][github-license-link]
 
@@ -76,9 +76,9 @@ net8-only 包兼容桥接面向 .NET 10 及以后，net8 裁剪与 NativeAOT 后
 
 #### 最新版本说明
 
-AtomUI 6.3.3 新增 TextReveal、TextMorph、TextShimmer 文本控件，以及可复用的鼠标长按与横向拖动手势。
-本版将 Avalonia 更新至 12.2.1，并修复 Browser Mono AOT 下的 Transfer 初始化失败。
-[迁移指南](docs/releases/6.3.3-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#633)
+AtomUI 6.3.4 用 `SideNav` 和 `TopNav` 替代 `NavMenu`，扩展设计语言可配置的组件动效，并改善命名颜色和自定义底色上的文字对比度。
+已有导航代码升级前请查阅迁移指南。
+[迁移指南](docs/releases/6.3.4-api-changes.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md#634)
 
 #### 感谢通明湖中心孵化 AtomUI OSS
 
@@ -134,7 +134,7 @@ DataGrid、ColorPicker 和 Extras 按需添加。
 | AtomUI.Generator                    | 面向自定义控件、Token 与本地化开发的源代码生成器   |
 
 ```bash
-dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.3
+dotnet add package AtomUI.Desktop.Controls.Themes.AntDesign --version 6.3.4
 ```
 
 您也可以在 IDE 的 NuGet 包管理器中安装。以 Rider 为例，可以依次点击：
@@ -161,7 +161,7 @@ NuGet -> 软件包
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.3"/>
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="6.3.4"/>
         <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1"/>
         <PackageReference Include="AtomUI.Fonts.AlibabaSans" Version="6.3.2"/>
     </ItemGroup>

@@ -50,20 +50,45 @@ internal sealed class NavFlyout : MenuFlyout
     /// from. The flyout reads it only.
     /// </summary>
     /// <remarks>
-    /// Set it once, before the first opening. Realized containers keep the state instance they were prepared with, so
-    /// a different instance assigned later does not reach them; changes inside the same instance are read on every
-    /// opening.
+    /// Set it once, before the first opening, and back to <see langword="null" /> when the flyout is released. Realized
+    /// containers keep the state instance they were prepared with, so a different instance assigned later does not
+    /// reach them. A change of the selection inside the instance is applied to every realized item at once, open or
+    /// closed: an open flyout shows the new selection while it closes, and a closed one opens with the current marks
+    /// and runs no state transition from the earlier selection.
     /// </remarks>
     public NavSelectionState? Selection
     {
         get => _selection;
         set
         {
+            if (ReferenceEquals(_selection, value))
+            {
+                return;
+            }
+
+            if (_selection is not null)
+            {
+                _selection.Changed -= HandleSelectionChanged;
+            }
+
             _selection = value;
+            if (_selection is not null)
+            {
+                _selection.Changed += HandleSelectionChanged;
+            }
+
             if (_navPresenter is not null)
             {
                 _navPresenter.NavSelection = value;
             }
+        }
+    }
+
+    private void HandleSelectionChanged(object? sender, EventArgs e)
+    {
+        if (_navPresenter is not null)
+        {
+            NavFlyoutItem.RefreshSelectionMarks(_navPresenter);
         }
     }
 

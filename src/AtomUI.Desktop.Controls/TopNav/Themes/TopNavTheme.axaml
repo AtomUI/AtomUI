@@ -6,9 +6,10 @@
     <ControlTheme x:Key="{x:Type atom:TopNav}" TargetType="atom:TopNav">
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- The row takes its height from the template; the control itself has no Height. -->
-                <DockPanel LastChildFill="True"
-                           Height="{atom:TopNavTokenResource MenuHorizontalHeight}">
+                <!-- The item row is at least MenuHorizontalHeight high, the line height of the item titles, like the
+                     line box of an antd horizontal menu; the padding, the border and the divider add to it. The
+                     control itself has no Height. -->
+                <DockPanel LastChildFill="True">
                     <atom:PixelAlignedBorder Name="PART_HorizontalLine"
                                              DockPanel.Dock="Bottom"
                                              Height="{atom:TopNavTokenResource LineWidth}" />
@@ -20,6 +21,7 @@
                                              BorderBrush="{TemplateBinding BorderBrush}"
                                              CornerRadius="{TemplateBinding CornerRadius}">
                         <ItemsPresenter Name="PART_ItemsPresenter"
+                                        MinHeight="{atom:TopNavTokenResource MenuHorizontalHeight}"
                                         ItemsPanel="{TemplateBinding ItemsPanel}"
                                         KeyboardNavigation.TabNavigation="Continue" />
                     </atom:PixelAlignedBorder>

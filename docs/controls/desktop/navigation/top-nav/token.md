@@ -16,7 +16,7 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 
 | Token | 语义 |
 | --- | --- |
-| `MenuHorizontalHeight` | 行高，含底部分隔线。 |
+| `MenuHorizontalHeight` | 项所在行的最小高度；导航的 `Padding`、边框与底部分隔线在此之外叠加。 |
 | `ItemBg` / `DarkMenuBg` | 行背景（Light / Dark）。 |
 
 ### 2.2 项文字

@@ -108,8 +108,8 @@ internal sealed class NavFlyoutItem : MenuItem
     {
         base.OnAttachedToVisualTree(e);
         _isAttachedToVisualTree = true;
-        // The flyout keeps its containers between openings, and the owner commits the selection while the popup is
-        // closed, so the marks are read again on every opening.
+        // The flyout refreshes the marks of its realized items on every change of the selection, so this finds them
+        // current and starts no transition; it only covers a container prepared outside the flyout.
         ApplySelectionMarks();
         BindNodeValues();
         UpdateCommandSubscription();
@@ -182,6 +182,26 @@ internal sealed class NavFlyoutItem : MenuItem
         var node = Node;
         PseudoClasses.Set(NavSelectedPseudoClass, node is not null && NavSelection?.IsSelected(node) == true);
         PseudoClasses.Set(SelectedPathPseudoClass, node is not null && NavSelection?.IsInSelectedPath(node) == true);
+    }
+
+    /// <summary>
+    /// Reads the selection marks again for every realized item under <paramref name="owner" />, at any depth, also
+    /// while the items are not in a visual tree.
+    /// </summary>
+    internal static void RefreshSelectionMarks(ItemsControl owner)
+    {
+        foreach (var container in owner.GetRealizedContainers())
+        {
+            if (container is NavFlyoutItem item)
+            {
+                item.ApplySelectionMarks();
+            }
+
+            if (container is ItemsControl children)
+            {
+                RefreshSelectionMarks(children);
+            }
+        }
     }
 
     internal static bool NeedsEntryContainer(object? item, out object? recycleKey)

@@ -13,7 +13,8 @@ namespace AtomUI.Desktop.Controls;
 public sealed partial class TopNavToken : AbstractControlDesignToken
 {
     /// <summary>
-    /// Height of the row, the bottom divider line included.
+    /// Minimum height of the item row. The padding, the border and the bottom divider line of the navigation are
+    /// added to it.
     /// </summary>
     public partial double MenuHorizontalHeight { get; set; }
 

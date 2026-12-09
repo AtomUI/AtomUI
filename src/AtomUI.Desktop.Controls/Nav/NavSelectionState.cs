@@ -3,11 +3,17 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// The committed selection of one navigation control. It is the only store of the selection: item containers read
 /// it when they are prepared, so the selection does not depend on which containers are realized. The selected path
-/// is derived from the <c>ParentNode</c> chain of the selected node.
+/// is derived from the <c>ParentNode</c> chain of the selected node. <see cref="Changed" /> tells the flyouts of the
+/// control, whose items keep their containers while closed, to read it again.
 /// </summary>
 internal sealed class NavSelectionState
 {
     public INavNode? Selected { get; private set; }
+
+    /// <summary>
+    /// Raised after <see cref="Set" /> changed the selected node.
+    /// </summary>
+    public event EventHandler? Changed;
 
     public bool IsSelected(INavNode node) => ReferenceEquals(Selected, node);
 
@@ -39,6 +45,7 @@ internal sealed class NavSelectionState
         }
 
         Selected = node;
+        Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 }

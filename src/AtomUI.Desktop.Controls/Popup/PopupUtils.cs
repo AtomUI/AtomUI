@@ -587,6 +587,11 @@ internal static class PopupUtils
                 direction = FlipDirection(direction.Value, flipX, flipY);
             }
 
+            // antd (getPlacements) keeps half the arrow base plus the margin between the target and the body of a
+            // popup that shows an arrow. The arrow sticks out by its depth only, so its tip stays the difference
+            // further from the target than the margin.
+            marginToAnchor += GetArrowBodyOffset(direction, arrowIndicatorLayoutBounds);
+
             if (!isUseOverlayHost)
             {
                 var arrowPosition = CalculateArrowPosition(requestedPlacement, anchor, gravity);
@@ -659,6 +664,28 @@ internal static class PopupUtils
             Direction.Bottom => Math.Max(shadowThickness.Top - arrowIndicatorLayoutBounds.Height, 0),
             Direction.Left => Math.Max(shadowThickness.Right - arrowIndicatorLayoutBounds.Width, 0),
             Direction.Right => Math.Max(shadowThickness.Left - arrowIndicatorLayoutBounds.Width, 0),
+            _ => 0
+        };
+    }
+
+    /// <summary>
+    /// Returns how much further from the anchor than the margin the tip of a visible arrow stays, so that the body of the
+    /// popup keeps half the arrow base plus the margin from the anchor, as antd places a popup with an arrow.
+    /// </summary>
+    /// <param name="direction">
+    /// The side of the popup relative to the anchor, after flipping. <see langword="null" /> returns 0.
+    /// </param>
+    /// <param name="arrowIndicatorLayoutBounds">
+    /// The layout bounds of the arrow indicator, or an empty rect when no arrow is shown, which returns 0.
+    /// </param>
+    internal static double GetArrowBodyOffset(Direction? direction, Rect arrowIndicatorLayoutBounds)
+    {
+        return direction switch
+        {
+            Direction.Left or Direction.Right =>
+                Math.Max(arrowIndicatorLayoutBounds.Height / 2 - arrowIndicatorLayoutBounds.Width, 0),
+            Direction.Top or Direction.Bottom =>
+                Math.Max(arrowIndicatorLayoutBounds.Width / 2 - arrowIndicatorLayoutBounds.Height, 0),
             _ => 0
         };
     }

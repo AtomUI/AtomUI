@@ -100,11 +100,8 @@ internal static class ContrastAwareForegroundBinding
         var source = new ClrPropertyInfo("ContrastAwareForeground", target =>
         {
             var owner = (Control)target;
-            // The base value is the fill the part settles on, not a frame of its color transition.
             var settled = owner.GetObservable(background)
-                               .Select(_ => owner.GetBaseValue(background) is { HasValue: true } value
-                                   ? value.Value
-                                   : owner.GetValue(background))
+                               .Select(_ => SettledFill(owner, background))
                                .DistinctUntilChanged(ReferenceEqualityComparer.Instance);
             var fills = settled.Select(fill => ObserveFill((IBrush?)fill)).Switch();
             var foregrounds = preferredProperty is not null
@@ -141,14 +138,14 @@ internal static class ContrastAwareForegroundBinding
                         currentThemeFill = theme;
                     }
                 }
+                var label = preferredProperty is not null ? owner.GetValue(preferredProperty) : preferred;
                 var result = themeFill is not null && IsThemeFill(owner, background, currentThemeFill, previousThemeFill)
-                    ? preferredProperty is not null ? owner.GetValue(preferredProperty) : preferred
-                    : Fit(owner, labelToken?.Invoke(owner) ?? token, usage,
-                        preferredProperty is not null ? owner.GetValue(preferredProperty) : preferred, fill);
+                    ? label
+                    : Fit(owner, labelToken?.Invoke(owner) ?? token, usage, label, fill);
                 // A fitted brush of the color already published is not published again: descendants inherit the
                 // foreground, and a new instance of an equal color would invalidate them for nothing.
-                if (result is ISolidColorBrush fresh && last is ImmutableSolidColorBrush previous &&
-                    !ReferenceEquals(fresh, previous) && fresh is ImmutableSolidColorBrush && fresh.Color == previous.Color &&
+                if (result is ImmutableSolidColorBrush fresh && last is ImmutableSolidColorBrush previous &&
+                    !ReferenceEquals(fresh, previous) && fresh.Color == previous.Color &&
                     fresh.Opacity.Equals(previous.Opacity))
                 {
                     return last;
@@ -166,9 +163,17 @@ internal static class ContrastAwareForegroundBinding
     private static bool IsThemeFill(Control owner, StyledProperty<IBrush?> background, IBrush? themeFill,
         IBrush? previousThemeFill)
     {
-        var settled = owner.GetBaseValue(background) is { HasValue: true } value ? value.Value : owner.GetValue(background);
+        var settled = SettledFill(owner, background);
         return settled is not null && (ReferenceEquals(settled, themeFill) || ReferenceEquals(settled, previousThemeFill));
     }
+
+    // The fill the part settles on, never a frame of its color transition: the base value, or the effective value when
+    // there is no base value (a control writes the fill with SetCurrentValue). While styles re-apply, the base value can
+    // be briefly absent during a transition; the frame then shown is not a fill, or a theme fill would be fitted.
+    private static IBrush? SettledFill(Control owner, StyledProperty<IBrush?> background) =>
+        owner.GetBaseValue(background) is { HasValue: true } value
+            ? value.Value
+            : owner.IsAnimating(background) ? null : owner.GetValue(background);
 
     // The label is kept when it is the value of its token set explicitly: for a token-bound foreground that is the token
     // itself, for a computed one only while the control still uses the token's value.

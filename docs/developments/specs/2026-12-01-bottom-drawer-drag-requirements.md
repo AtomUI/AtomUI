@@ -43,6 +43,6 @@
 
 ## 附带原型
 
-[打开底部 Drawer 拖动 HTML 原型](../../../resources/prototypes/2026-12-01-bottom-drawer-drag.html)。列表可单独滚动，短拖手柄会回弹，拖过演示阈值会关闭。勾选后点击「应用筛选」再重新打开，可核对已应用的选项。原型用于评审交互，AtomUI 控件验收按上表记录。
+底部 Drawer 拖动 HTML 原型已从仓库移除，可用 `git show dfac0bac4^:resources/prototypes/2026-12-01-bottom-drawer-drag.html` 取回。列表可单独滚动，短拖手柄会回弹，拖过演示阈值会关闭。勾选后点击「应用筛选」再重新打开，可核对已应用的选项。原型用于评审交互，AtomUI 控件验收按上表记录。
 
 已在 Chrome 中以本地文件打开并阻断网络请求，验证列表滚动、拖动 42 CSS px 回弹、拖动 145 CSS px 关闭、焦点归还、底层任务首击以及筛选草稿与已应用选项的保留规则。

@@ -5,6 +5,7 @@
     <version>$version$</version>
     <authors>Qinware Technologies Ltd.</authors>
     <description>Aggregate Brazilian Portuguese translations for official AtomUI components.</description>
+    <icon>logo.png</icon>
     <readme>README.nuget.md</readme>
     <dependencies>
       <dependency id="AtomUI.Controls.I18n.PtBR" version="[$version$]" />
@@ -15,5 +16,6 @@
   </metadata>
   <files>
     <file src="README.nuget.md" target="" />
+    <file src="logo.png" target="" />
   </files>
 </package>

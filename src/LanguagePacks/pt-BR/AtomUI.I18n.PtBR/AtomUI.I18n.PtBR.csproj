@@ -25,7 +25,8 @@
     <Target Name="AtomUIPrepareAggregateNuspecBase" BeforeTargets="GenerateNuspec">
         <RemoveDir Directories="$(NuspecBasePath)" />
         <MakeDir Directories="$(NuspecBasePath)" />
-        <Copy SourceFiles="$(MSBuildThisFileDirectory)../../../../README.nuget.md"
-              DestinationFiles="$(NuspecBasePath)/README.nuget.md" />
+        <Copy SourceFiles="$(MSBuildThisFileDirectory)../../../../README.nuget.md;
+                           $(MSBuildThisFileDirectory)../../../../resources/logo.png"
+              DestinationFolder="$(NuspecBasePath)" />
     </Target>
 </Project>

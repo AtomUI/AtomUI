@@ -302,12 +302,18 @@ public sealed class OfficialPtBrLanguagePackTests
         var aggregatePath = PackagePath(feed, AggregatePackageId, packageVersion);
         var aggregateEntries = PackageEntries(aggregatePath);
         aggregateEntries.ShouldContain("README.nuget.md");
+        aggregateEntries.ShouldContain("logo.png");
         aggregateEntries.ShouldAllBe(static path =>
             IsOfficialAggregateMetadataEntry(path) ||
-            path.Equals("README.nuget.md", StringComparison.Ordinal));
+            path.Equals("README.nuget.md", StringComparison.Ordinal) ||
+            path.Equals("logo.png", StringComparison.Ordinal));
         var aggregateNuspec = XDocument.Parse(PackageEntryText(
             aggregatePath,
             $"{AggregatePackageId}.nuspec"));
+        aggregateNuspec.Descendants()
+                       .Where(static element => element.Name.LocalName == "icon")
+                       .ShouldHaveSingleItem()
+                       .Value.ShouldBe("logo.png");
         aggregateNuspec.Descendants()
                        .Where(static element => element.Name.LocalName == "readme")
                        .ShouldHaveSingleItem()
@@ -666,7 +672,8 @@ public sealed class OfficialPtBrLanguagePackTests
         const string corePropertiesPrefix = "package/services/metadata/core-properties/";
         if (path.Equals("_rels/.rels", StringComparison.Ordinal) ||
             path.Equals("[Content_Types].xml", StringComparison.Ordinal) ||
-            path.Equals($"{AggregatePackageId}.nuspec", StringComparison.Ordinal))
+            path.Equals($"{AggregatePackageId}.nuspec", StringComparison.Ordinal) ||
+            path.Equals(corePropertiesPrefix + "nuget.psmdcp", StringComparison.Ordinal))
         {
             return true;
         }

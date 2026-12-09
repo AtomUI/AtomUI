@@ -313,8 +313,8 @@ Build Tasks 校验和打包；它自身不运行 Localization Generator 生成 C
 
 纯聚合语言包是单独的普通 pack 项目：`IncludeBuildOutput=false`，不设置 `AtomUIBuildLanguagePackage`，不调用上述
 任务。源码项目中的模块语言包 `ProjectReference` 只作为仓库构建顺序边；.NET SDK pack 会把普通项目引用版本写成
-最低版本范围，因此不能用它表达官方包要求的精确同版本依赖。聚合包必须使用除 NuGet 包 README 外无文件 payload
-的自定义 nuspec 作为依赖图的唯一权威来源，并把每个模块语言包版本写成 `[$version$]`。聚合包自身不得向消费项目
+最低版本范围，因此不能用它表达官方包要求的精确同版本依赖。聚合包以自定义 nuspec 为依赖图的唯一权威来源，
+在包根目录嵌入 NuGet README 和共享图标，并把每个模块语言包版本写成 `[$version$]`。聚合包自身不得向消费项目
 传递 XLIFF、manifest、props、analyzer、AdditionalFiles、build targets、DLL、runtime asset 或组件包依赖。
 
 源码仓库构建中，`AtomUI.Build.Tasks.dll` 可能在消费项目完成 MSBuild 求值之后才由 Generator 的项目依赖生成。

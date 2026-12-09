@@ -680,11 +680,10 @@ public class LocalizationBuildAssetsTests
         var aggregateFiles = aggregateNuspec.Descendants()
                                             .Where(element => element.Name.LocalName == "files")
                                             .ShouldHaveSingleItem();
-        var aggregateReadme = aggregateFiles.Elements()
-                                                .Where(element => element.Name.LocalName == "file")
-                                                .ShouldHaveSingleItem();
-        ((string?)aggregateReadme.Attribute("src")).ShouldBe("README.nuget.md");
-        ((string?)aggregateReadme.Attribute("target")).ShouldBeEmpty();
+        var packageFiles = aggregateFiles.Elements("file").ToArray();
+        packageFiles.Select(file => (string?)file.Attribute("src"))
+                    .ShouldBe(new[] { "README.nuget.md", "logo.png" }, ignoreOrder: true);
+        packageFiles.ShouldAllBe(file => (string?)file.Attribute("target") == string.Empty);
 
         var solution = XDocument.Load(GetRepoFile("AtomUI.slnx"));
         var solutionProjectPaths = solution.Descendants("Project")

@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 namespace AtomUI.Controls;
 
 /// <summary>
-/// Adds a traveling highlight to text that describes ongoing work.
+/// Shows that text describes ongoing work: while active, the label dims and a full-strength band travels across it.
 /// </summary>
 public sealed class TextShimmer : TextBlock, IMotionAwareControl
 {
@@ -64,7 +64,8 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
     }
 
     /// <summary>
-    /// The highlight paint. When unset, a solid foreground supplies a neutral tint.
+    /// The paint of the traveling band. When unset, the band draws the text in its foreground at full strength while the
+    /// rest of the label is dimmed.
     /// </summary>
     public IBrush? HighlightBrush
     {
@@ -73,8 +74,12 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
     }
 
     private const int MaxRuns = 48;
+
+    // The opacity of the dimmed label while the shimmer runs. Text at ColorText keeps about 4.5:1 on a light container,
+    // and the full-strength band stands out against it.
+    private const double DimmedOpacity = 0.62;
     private static readonly TimeSpan s_rest = TimeSpan.FromMilliseconds(220);
-    private static readonly TimeSpan s_exit = TimeSpan.FromMilliseconds(140);
+    private static readonly TimeSpan s_fade = TimeSpan.FromMilliseconds(140);
 
     // Only the mask alpha is sampled; the RGB channels never reach the screen.
     private static readonly ImmutableLinearGradientBrush s_mask = new(
@@ -89,7 +94,6 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         endPoint: new RelativePoint(1, 0.5, RelativeUnit.Relative));
 
     private readonly TextEffectSession _session;
-    private ImmutableSolidColorBrush? _defaultHighlight;
     private TextLayout? _preparedLayout;
     private TextEffectGlyphs.Run[]? _runs;
     private double _runsLeft;
@@ -98,7 +102,10 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
     private bool _exiting;
     private bool _unpaintable;
     private double _phase;
-    private double _exitElapsed;
+
+    // How far the label is dimmed, 0 to 1: it rises over s_fade when the shimmer starts and falls over s_fade when it
+    // stops; the band fades with it.
+    private double _dim;
     private TimeSpan _restRemaining;
 
     /// <summary>
@@ -179,12 +186,21 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
     /// <inheritdoc />
     protected override void RenderTextLayout(DrawingContext context, Point origin)
     {
-        base.RenderTextLayout(context, origin);
-
         // Rendering only reads the state prepared by layout and frame callbacks.
         var layout = TextLayout;
-        if (!_running || _phase == 0 || _runs is not { Length: > 0 } runs || !ReferenceEquals(_preparedLayout, layout) ||
-            (HighlightBrush ?? _defaultHighlight) is not { } paint)
+        if (!_running || _runs is not { Length: > 0 } runs || !ReferenceEquals(_preparedLayout, layout))
+        {
+            base.RenderTextLayout(context, origin);
+            return;
+        }
+
+        // The label is drawn natively, only dimmed, so its brush, glyphs and baseline stay as the text block draws them.
+        using (context.PushOpacity(1 - _dim * (1 - DimmedOpacity)))
+        {
+            base.RenderTextLayout(context, origin);
+        }
+
+        if (_phase <= 0 || _phase >= 1 || (HighlightBrush ?? Foreground) is not { } paint)
         {
             return;
         }
@@ -200,7 +216,7 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         }
 
         using var clip = context.PushClip(visible);
-        using var exit = context.PushOpacity(_exiting ? 1 - _exitElapsed / s_exit.TotalMilliseconds : 1);
+        using var fade = context.PushOpacity(_dim);
         using var mask = context.PushOpacityMask(s_mask, band);
         foreach (var run in runs)
         {
@@ -237,6 +253,7 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
             _running = false;
             _exiting = false;
             _phase = 0;
+            _dim = 0;
             _restRemaining = TimeSpan.Zero;
             _session.Disarm();
             InvalidateVisual();
@@ -253,25 +270,6 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         }
 
         return true;
-    }
-
-    private void UpdateDefaultHighlight()
-    {
-        // Read the foreground on every frame so an animated brush keeps its matching highlight.
-        if (HighlightBrush is not null || Foreground is not ISolidColorBrush foreground)
-        {
-            _defaultHighlight = null;
-            return;
-        }
-
-        var color = foreground.Color;
-        var towards = color.R * 0.2126 + color.G * 0.7152 + color.B * 0.0722 < 128 ? 255 : 0;
-        byte Mix(byte channel) => (byte)(channel + (towards - channel) * 0.45);
-        var highlight = Color.FromArgb(color.A, Mix(color.R), Mix(color.G), Mix(color.B));
-        if (_defaultHighlight is not { } current || current.Color != highlight || current.Opacity != foreground.Opacity)
-        {
-            _defaultHighlight = new ImmutableSolidColorBrush(highlight, foreground.Opacity);
-        }
     }
 
     private void Evaluate()
@@ -301,14 +299,14 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         {
             if (!_exiting)
             {
-                if (_phase == 0)
+                if (_dim <= 0)
                 {
                     Stop(reset: true);
                     return;
                 }
 
+                // The label returns to full strength and the band fades out over s_fade.
                 _exiting = true;
-                _exitElapsed = 0;
                 _session.Start();
             }
         }
@@ -329,21 +327,27 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
             return;
         }
 
-        UpdateDefaultHighlight();
-        _phase += delta.TotalMilliseconds / SweepDuration.TotalMilliseconds;
+        var fade = delta.TotalMilliseconds / s_fade.TotalMilliseconds;
         if (_exiting)
         {
-            _exitElapsed += delta.TotalMilliseconds;
-            if (_exitElapsed >= s_exit.TotalMilliseconds || _phase >= 1)
+            _dim = Math.Max(0, _dim - fade);
+            _phase = Math.Min(1, _phase + delta.TotalMilliseconds / SweepDuration.TotalMilliseconds);
+            if (_dim <= 0)
             {
                 Stop(reset: true);
                 return;
             }
         }
-        else if (_phase >= 1)
+        else
         {
-            _phase = 0;
-            _session.Start(s_rest);
+            _dim = Math.Min(1, _dim + fade);
+            _phase += delta.TotalMilliseconds / SweepDuration.TotalMilliseconds;
+            if (_phase >= 1)
+            {
+                // The label stays dimmed through the pause between sweeps.
+                _phase = 0;
+                _session.Start(s_rest);
+            }
         }
 
         InvalidateVisual();
@@ -371,6 +375,7 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         if (reset)
         {
             _phase = 0;
+            _dim = 0;
             _restRemaining = TimeSpan.Zero;
         }
 
@@ -387,6 +392,5 @@ public sealed class TextShimmer : TextBlock, IMotionAwareControl
         _preparedLayout = null;
         _runs = null;
         _unpaintable = false;
-        _defaultHighlight = null;
     }
 }

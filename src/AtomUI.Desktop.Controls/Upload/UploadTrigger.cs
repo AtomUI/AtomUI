@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Data;
@@ -57,8 +56,7 @@ public class UploadTrigger : ContentControl, IMotionAwareControl
     /// Form of the area, following the owning <see cref="Upload" /> while attached. Any value other than
     /// <see cref="UploadListType.PictureCard" /> and <see cref="UploadListType.PictureCircle" /> shows the content
     /// without a frame. Those two draw a dashed card of <c>PictureCardSize</c> with centered content, and
-    /// <see cref="UploadListType.PictureCircle" /> rounds it with a corner radius that follows the larger of the
-    /// trigger's width and height.
+    /// <see cref="UploadListType.PictureCircle" /> rounds it into a circle whose radius is half of the trigger's size.
     /// </summary>
     public UploadListType ListType
     {
@@ -105,68 +103,8 @@ public class UploadTrigger : ContentControl, IMotionAwareControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Calls the base member, then, when <see cref="ListType" /> changes, updates the corner radius of the
-    /// <see cref="UploadListType.PictureCircle" /> form from the larger of <c>Width</c> and <c>Height</c>, or from the
-    /// smaller desired dimension when either is not set.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == ListTypeProperty)
-        {
-            var radius = Math.Max(Width, Height);
-            if (double.IsNaN(radius))
-            {
-                radius = Math.Min(DesiredSize.Width, DesiredSize.Height);
-            }
-            ConfigureEffectiveCornerRadius(radius);
-        }
-    }
-
-    /// <summary>
-    /// Calls the base member, then sets the corner radius of the <see cref="UploadListType.PictureCircle" /> form from
-    /// the larger side of the new size.
-    /// </summary>
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        ConfigureEffectiveCornerRadius(Math.Max(e.NewSize.Width, e.NewSize.Height));
-    }
-
-    private void HandlePointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        var owner = this.FindAncestorOfType<Upload>();
-        if (owner is null)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        var task = SourceKind == UploadSourceKind.Directories
-            ? owner.SelectDirectoriesAsync()
-            : owner.SelectFilesAsync();
-        if (!task.IsCompletedSuccessfully)
-        {
-            _ = ObserveSelectionOperationAsync(task);
-        }
-    }
-
-    private static async Task ObserveSelectionOperationAsync(Task operation)
-    {
-        try
-        {
-            await operation.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Upload picker processing failed: {ex.Message}");
-        }
-    }
+    private void HandlePointerReleased(object? sender, PointerReleasedEventArgs e) =>
+        Upload.OpenPickerOnClick(this, SourceKind, e);
 
     private void ConfigureOwnerBindings()
     {
@@ -195,13 +133,5 @@ public class UploadTrigger : ContentControl, IMotionAwareControl
     {
         _ownerBindings?.Dispose();
         _ownerBindings = null;
-    }
-
-    private void ConfigureEffectiveCornerRadius(double cornerRadius)
-    {
-        if (ListType == UploadListType.PictureCircle)
-        {
-            SetCurrentValue(CornerRadiusProperty, new CornerRadius(cornerRadius));
-        }
     }
 }

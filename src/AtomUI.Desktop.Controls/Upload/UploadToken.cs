@@ -48,7 +48,7 @@ public sealed partial class UploadToken : AbstractControlDesignToken
     public partial Thickness TextListProgressPadding { get; set; }
     
     /// <summary>
-    /// Width and height of the file-type icon in an upload item.
+    /// Width and height of the file-type, ready-or-queued and uploading icons in a picture upload item.
     /// </summary>
     public partial double UploadThumbnailSize { get; set; }
     
@@ -73,7 +73,7 @@ public sealed partial class UploadToken : AbstractControlDesignToken
     public partial Thickness PictureListItemMargin { get; set; }
     
     /// <summary>
-    /// Size reserved for an image preview in a picture-list item.
+    /// Height of the content row of a picture-list item, and the size of the image thumbnail in it.
     /// </summary>
     public partial double PictureListPreviewerSize { get; set; }
     

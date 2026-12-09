@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Logging;
 using Avalonia.VisualTree;
 
 namespace AtomUIGallery.ShowCases.Form;
@@ -257,6 +258,69 @@ public partial class FormShowCase : GalleryReactiveUserControl<FormViewModel>
         if (sender is AtomUI.Desktop.Controls.Slider formSliderItem)
         {
             formSliderItem.Marks = CreateSliderMarks();
+        }
+    }
+
+    // The required upload field validates on submit and when its uploads settle, not on every change: a change starts
+    // an upload, and validating then would show "required" for a file that is still on its way. It settles when
+    // IsUploading turns false, when a file finishes while nothing else uploads, and when a file is removed while
+    // nothing uploads.
+    private void HandleRequiredUploadLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is AtomUI.Desktop.Controls.Upload upload)
+        {
+            upload.PropertyChanged -= HandleRequiredUploadPropertyChanged;
+            upload.PropertyChanged += HandleRequiredUploadPropertyChanged;
+        }
+    }
+
+    private void HandleRequiredUploadUnloaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is AtomUI.Desktop.Controls.Upload upload)
+        {
+            upload.PropertyChanged -= HandleRequiredUploadPropertyChanged;
+        }
+    }
+
+    private void HandleRequiredUploadPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == AtomUI.Desktop.Controls.Upload.IsUploadingProperty && !e.GetNewValue<bool>())
+        {
+            ValidateSettledUpload(sender);
+        }
+    }
+
+    private void HandleRequiredUploadFileStatusChanged(object? sender, UploadFileStatusChangedEventArgs e)
+    {
+        if (e.NewStatus is UploadFileStatus.Succeeded or UploadFileStatus.Failed or UploadFileStatus.Cancelled)
+        {
+            ValidateSettledUpload(sender);
+        }
+    }
+
+    private void HandleRequiredUploadFileRemoved(object? sender, UploadFileEventArgs e)
+    {
+        ValidateSettledUpload(sender);
+    }
+
+    private async void ValidateSettledUpload(object? sender)
+    {
+        if (sender is not AtomUI.Desktop.Controls.Upload { IsUploading: false } upload ||
+            upload.FindAncestorOfType<AbstractFormItem>() is not { } formItem)
+        {
+            return;
+        }
+
+        try
+        {
+            await formItem.ValidateValueAsync(CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(
+                this,
+                "Could not validate the upload field: {Error}",
+                exception);
         }
     }
 
@@ -534,5 +598,25 @@ public class PriceValidator : AbstractFormValidator
     {
         var price = value as PriceInfo;
         return await Task.FromResult(price != null && price.Value > 0);
+    }
+}
+
+/// <summary>
+/// Fails while an upload has no successfully uploaded file. It reads the form value of an upload in any
+/// <see cref="UploadFileValueMode" />: files count only when their status is <see cref="UploadFileStatus.Succeeded" />,
+/// and every upload result stands for a succeeded file.
+/// </summary>
+public class UploadRequiredValidator : AbstractFormValidator
+{
+    /// <inheritdoc />
+    protected override Task<bool> ValidateCoreAsync(string fieldName, object? value, CancellationToken cancellationToken)
+    {
+        var hasSucceededFile = value switch
+        {
+            IEnumerable<UploadFile> files => files.Any(file => file.Status == UploadFileStatus.Succeeded),
+            IEnumerable<UploadResult> results => results.Any(),
+            _ => false
+        };
+        return Task.FromResult(hasSucceededFile);
     }
 }

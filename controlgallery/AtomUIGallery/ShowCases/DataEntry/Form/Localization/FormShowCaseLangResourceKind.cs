@@ -234,6 +234,10 @@ public enum FormShowCaseLangResourceKind
     P2LabelTextCheckboxGroup,
     P2LabelTextDragger,
     P2MessageColorIsRequired,
+    /// <summary>
+    /// Message shown when the required upload field has no successfully uploaded file.
+    /// </summary>
+    P2MessageUploadIsRequired,
     P2ContentLogIn,
     P2LabelTextEmail,
     P2MessagePleaseInputYourEMail,

@@ -28,7 +28,8 @@
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Upload x:Name="UploadSemanticOwner"
                                          AutoUpload="False"
-                                         Files="{Binding DefaultFiles}"
+                                         Loaded="HandleRestoredUploadLoaded"
+                                         DefaultFiles="{Binding SemanticOwnerFiles}"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Center">
                                 <atom:Upload.TriggerContent>
@@ -73,8 +74,7 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="BasicUpload"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -94,17 +94,18 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="20">
                                 <atom:Upload Name="AvatarDemoPictureCardUpload"
+                                             AdmissionPolicy="{Binding AvatarAdmissionPolicy}"
+                                             MaxCount="1"
+                                             CountOverflowBehavior="ReplaceExisting"
                                              ListType="PictureCard"
                                              UploadTransport="{Binding UploadTransport}"
-                                             UploadTaskFailed="HandleUploadFailed"
-                                             UploadTaskCompleted="HandleUploadCompleted"
-                                             UploadTaskAboutToScheduling="HandleImageUploadAboutToScheduling">
+                                             FileStatusChanged="HandleFileStatusChanged">
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <StackPanel Orientation="Vertical">
                                                 <Panel>
-                                                    <antdicons:PlusOutlined IsVisible="{Binding IsTaskRunning, RelativeSource={RelativeSource AncestorType=atom:Upload}, Converter={x:Static BoolConverters.Not}}" />
-                                                    <antdicons:LoadingOutlined IsVisible="{Binding IsTaskRunning, RelativeSource={RelativeSource AncestorType=atom:Upload}}"
+                                                    <antdicons:PlusOutlined IsVisible="{Binding IsUploading, RelativeSource={RelativeSource AncestorType=atom:Upload}, Converter={x:Static BoolConverters.Not}}" />
+                                                    <antdicons:LoadingOutlined IsVisible="{Binding IsUploading, RelativeSource={RelativeSource AncestorType=atom:Upload}}"
                                                                                LoadingAnimation="Spin" />
                                                 </Panel>
                                                 <TextBlock Margin="0, 8, 0, 0"
@@ -114,11 +115,12 @@
                                     </atom:Upload.TriggerContent>
                                 </atom:Upload>
                                 <atom:Upload Name="AvatarDemoPictureCircleUpload"
+                                             AdmissionPolicy="{Binding AvatarAdmissionPolicy}"
+                                             MaxCount="1"
+                                             CountOverflowBehavior="ReplaceExisting"
                                              ListType="PictureCircle"
                                              UploadTransport="{Binding UploadTransport}"
-                                             UploadTaskFailed="HandleUploadFailed"
-                                             UploadTaskCompleted="HandleUploadCompleted"
-                                             UploadTaskAboutToScheduling="HandleImageUploadAboutToScheduling">
+                                             FileStatusChanged="HandleFileStatusChanged">
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <StackPanel Orientation="Vertical">
@@ -142,10 +144,11 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="DefaultFileList"
-                                         Files="{Binding DefaultFiles}"
-                                         UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         DefaultFiles="{Binding DefaultFiles}"
+                                         UploadTransport="{Binding SlowUploadTransport}"
+                                         FileStatusChanged="HandleFileStatusChanged"
+                                         Loaded="HandlePreloadedUploadLoaded"
+                                         Unloaded="HandlePreloadedUploadUnloaded">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -165,10 +168,11 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PicturesWallUpload"
-                                         Files="{Binding PicturesWallFiles}"
-                                         UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted"
+                                         DefaultFiles="{Binding PicturesWallFiles}"
+                                         UploadTransport="{Binding SlowUploadTransport}"
+                                         FileStatusChanged="HandleFileStatusChanged"
+                                         Loaded="HandlePreloadedUploadLoaded"
+                                         Unloaded="HandlePreloadedUploadUnloaded"
                                          ListType="PictureCard">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
@@ -192,10 +196,10 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PicturesCircleWallUpload"
-                                         Files="{Binding PictureCircleFiles}"
+                                         DefaultFiles="{Binding PictureCircleFiles}"
+                                         Loaded="HandleRestoredUploadLoaded"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted"
+                                         FileStatusChanged="HandleFileStatusChanged"
                                          ListType="PictureCircle">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
@@ -221,8 +225,7 @@
                             <atom:Upload Name="DragAndDropUpload"
                                          IsMultipleEnabled="True"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadDropZone>
                                         <atom:UploadDefaultDropArea />
@@ -240,10 +243,11 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PictureListUpload"
-                                         Files="{Binding PictureListStyleFiles}"
-                                         UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted"
+                                         DefaultFiles="{Binding PictureListStyleFiles}"
+                                         UploadTransport="{Binding SlowUploadTransport}"
+                                         FileStatusChanged="HandleFileStatusChanged"
+                                         Loaded="HandlePreloadedUploadLoaded"
+                                         Unloaded="HandlePreloadedUploadUnloaded"
                                          ListType="Picture">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
@@ -266,9 +270,9 @@
                             <StackPanel Orientation="Vertical" Spacing="20">
                                 <atom:Upload Name="MaxCount1Upload"
                                              MaxCount="1"
+                                             CountOverflowBehavior="ReplaceExisting"
                                              UploadTransport="{Binding UploadTransport}"
-                                             UploadTaskFailed="HandleUploadFailed"
-                                             UploadTaskCompleted="HandleUploadCompleted">
+                                             FileStatusChanged="HandleFileStatusChanged">
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -281,8 +285,7 @@
                                              MaxCount="3"
                                              IsMultipleEnabled="True"
                                              UploadTransport="{Binding UploadTransport}"
-                                             UploadTaskFailed="HandleUploadFailed"
-                                             UploadTaskCompleted="HandleUploadCompleted">
+                                             FileStatusChanged="HandleFileStatusChanged">
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
                                             <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -303,8 +306,7 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="FileAndDirectoryUpload"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <atom:UploadTrigger SourceKind="Files">
@@ -329,10 +331,9 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="PngOnlyUpload"
                                          AllowedFileTypes="{Binding PngFileTypes}"
+                                         BatchCompleted="HandlePngOnlyBatchCompleted"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted"
-                                         UploadTaskAboutToScheduling="HandlePngUploadAboutToScheduling">
+                                         FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -352,12 +353,13 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <atom:Upload Name="ScrollableUpload"
-                                         Files="{Binding ScrollableUploadFiles}"
+                                         DefaultFiles="{Binding ScrollableUploadFiles}"
                                          ListMaxHeight="160"
                                          ListScrollBarVisibility="Auto"
-                                         UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         UploadTransport="{Binding SlowUploadTransport}"
+                                         FileStatusChanged="HandleFileStatusChanged"
+                                         Loaded="HandlePreloadedUploadLoaded"
+                                         Unloaded="HandlePreloadedUploadUnloaded">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
@@ -378,14 +380,118 @@
                             <atom:Upload Name="SuccessAutoRemoveUpload"
                                          SuccessAutoRemoveDelay="0:0:3"
                                          UploadTransport="{Binding UploadTransport}"
-                                         UploadTaskFailed="HandleUploadFailed"
-                                         UploadTaskCompleted="HandleUploadCompleted">
+                                         FileStatusChanged="HandleFileStatusChanged">
                                 <atom:Upload.TriggerContent>
                                     <atom:UploadTrigger SourceKind="Files">
                                         <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
                                                      Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
                                     </atom:UploadTrigger>
                                 </atom:Upload.TriggerContent>
+                            </atom:Upload>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:UploadShowCaseLangResource ManualUploadTitle}"
+                    IsDeferredContentEnabled="True"
+                    Description="{gallery:UploadShowCaseLangResource ManualUploadDescription}">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:UploadViewModel">
+                            <StackPanel Orientation="Vertical" Spacing="16">
+                                <atom:Upload Name="ManualUpload"
+                                             AutoUpload="False"
+                                             IsMultipleEnabled="True"
+                                             UploadTransport="{Binding UploadTransport}"
+                                             FileStatusChanged="HandleFileStatusChanged">
+                                    <atom:Upload.TriggerContent>
+                                        <atom:UploadTrigger SourceKind="Files">
+                                            <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
+                                                         Content="{gallery:UploadShowCaseLangResource P2ContentSelectFile}" />
+                                        </atom:UploadTrigger>
+                                    </atom:Upload.TriggerContent>
+                                </atom:Upload>
+                                <atom:Button ButtonType="Primary"
+                                             HorizontalAlignment="Left"
+                                             IsLoading="{Binding #ManualUpload.IsUploading}"
+                                             IsEnabled="{Binding !#ManualUpload.IsUploading}"
+                                             Content="{gallery:UploadShowCaseLangResource P2ContentStartUpload}"
+                                             Tag="{Binding #ManualUpload}"
+                                             Click="HandleStartUploadClick" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
+                    Title="{gallery:UploadShowCaseLangResource CustomItemTemplateTitle}"
+                    IsDeferredContentEnabled="True"
+                    Description="{gallery:UploadShowCaseLangResource CustomItemTemplateDescription}">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:UploadViewModel">
+                            <atom:Upload Name="CustomItemTemplateUpload"
+                                         IsMultipleEnabled="True"
+                                         UploadTransport="{Binding UploadTransport}"
+                                         FileStatusChanged="HandleFileStatusChanged">
+                                <atom:Upload.TriggerContent>
+                                    <atom:UploadTrigger SourceKind="Files">
+                                        <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}"
+                                                     Content="{gallery:UploadShowCaseLangResource P2ContentClickToUpload}" />
+                                    </atom:UploadTrigger>
+                                </atom:Upload.TriggerContent>
+                                <atom:Upload.ItemTemplate>
+                                    <DataTemplate x:DataType="atom:UploadFile">
+                                        <Border Margin="0, 8, 0, 0"
+                                                Padding="12, 8"
+                                                CornerRadius="{atom:SharedTokenResource BorderRadiusLG}"
+                                                BorderBrush="{atom:SharedTokenResource ColorBorder}"
+                                                BorderThickness="1">
+                                            <StackPanel Orientation="Vertical" Spacing="4">
+                                                <DockPanel LastChildFill="True">
+                                                    <antdicons:FileOutlined DockPanel.Dock="Left"
+                                                                            Margin="0, 0, 8, 0"
+                                                                            VerticalAlignment="Center" />
+                                                    <atom:Button DockPanel.Dock="Right"
+                                                                 ButtonType="Link"
+                                                                 SizeType="Small"
+                                                                 Content="{gallery:UploadShowCaseLangResource P2ContentRemove}"
+                                                                 Command="{Binding $parent[atom:Upload].RemoveCommand}"
+                                                                 CommandParameter="{Binding}" />
+                                                    <atom:Button DockPanel.Dock="Right"
+                                                                 ButtonType="Link"
+                                                                 SizeType="Small"
+                                                                 IsVisible="{Binding CanUpload}"
+                                                                 Content="{gallery:UploadShowCaseLangResource P2ContentRetry}"
+                                                                 Command="{Binding $parent[atom:Upload].UploadCommand}"
+                                                                 CommandParameter="{Binding}" />
+                                                    <TextBlock DockPanel.Dock="Right"
+                                                               Margin="8, 0"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{atom:SharedTokenResource ColorTextDescription}"
+                                                               Text="{Binding Size, Converter={x:Static vm:UploadShowCaseConverters.FileSize}}" />
+                                                    <TextBlock VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Text="{Binding Name}" />
+                                                </DockPanel>
+                                                <atom:ProgressBar SizeType="Small"
+                                                                  IsProgressInfoVisible="False"
+                                                                  IsVisible="{Binding Status, Converter={x:Static vm:UploadShowCaseConverters.IsUploading}}"
+                                                                  IsIndeterminate="{Binding IsProgressIndeterminate}"
+                                                                  Value="{Binding Progress}" />
+                                                <TextBlock Foreground="{atom:SharedTokenResource ColorError}"
+                                                           TextWrapping="Wrap"
+                                                           IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding Converter="{x:Static vm:UploadShowCaseConverters.FailureText}">
+                                                            <Binding Path="Status" />
+                                                            <Binding Path="ErrorMessage" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </atom:Upload.ItemTemplate>
                             </atom:Upload>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -412,9 +518,11 @@
                                         </atom:UploadItemStyle>
                                     </Style>
                                 </StackPanel.Styles>
-                                <atom:Upload AutoUpload="False"
+                                <atom:Upload Name="SemanticStyleUpload"
+                                             AutoUpload="False"
                                              Classes="semantic-style-demo-object"
-                                             Files="{Binding DefaultFiles}"
+                                             DefaultFiles="{Binding SemanticStyleFiles}"
+                                             Loaded="HandleRestoredUploadLoaded"
                                              HorizontalAlignment="Stretch">
                                     <atom:Upload.TriggerContent>
                                         <atom:UploadTrigger SourceKind="Files">
@@ -434,9 +542,11 @@
                                         BorderBrush="#5459AC"
                                         BorderThickness="1"
                                         Padding="12">
-                                    <atom:Upload AutoUpload="False"
+                                    <atom:Upload Name="SemanticStyleFramedUpload"
+                                                 AutoUpload="False"
                                                  Classes="semantic-style-demo-object"
-                                                 Files="{Binding DefaultFiles}"
+                                                 DefaultFiles="{Binding SemanticStyleFramedFiles}"
+                                                 Loaded="HandleRestoredUploadLoaded"
                                                  HorizontalAlignment="Stretch">
                                         <atom:Upload.TriggerContent>
                                             <atom:UploadTrigger SourceKind="Files">

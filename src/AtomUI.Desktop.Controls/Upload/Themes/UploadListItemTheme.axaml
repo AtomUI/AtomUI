@@ -1,0 +1,633 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:antdicons="https://atomui.net/icons/antdesign"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+
+    <atom:UploadThumbnailCornerRadiusConverter x:Key="UploadPictureCornerRadiusConverter" />
+
+    <!-- The shell of a list item. With Upload.ItemTemplate set, the list hands the template to the container as its
+         ContentTemplate, the container sets :custom-content, and this template shows it. Each list type has its own
+         theme below, which draws the default content directly in the container template, so that its state styles
+         reach that content from the status pseudo-classes of the container through a single /template/ step. -->
+    <ControlTheme x:Key="{x:Type atom:UploadListItem}" TargetType="atom:UploadListItem">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="Stretch" />
+            </ControlTemplate>
+        </Setter>
+        <Setter Property="IsMotionEnabled" Value="{atom:UploadTokenResource EnableMotion}" />
+    </ControlTheme>
+
+    <!-- Default content of the Text list. -->
+    <ControlTheme x:Key="UploadTextListItemTheme"
+                  TargetType="atom:UploadListItem"
+                  BasedOn="{StaticResource {x:Type atom:UploadListItem}}">
+        <!-- The row takes keyboard focus, so that its hover-only actions are reachable without a pointer. -->
+        <Style Selector="^:not(:custom-content)">
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="AutomationProperties.Name" Value="{CompiledBinding Name, DataType=atom:UploadFile}" />
+            <Setter Property="Template">
+                <ControlTemplate x:DataType="atom:UploadFile">
+                    <StackPanel Name="UploadItemLayout"
+                                Orientation="Vertical"
+                                Spacing="{atom:UploadTokenResource SpacingXXS}">
+                        <Border Name="UploadItemFrame"
+                                Margin="{atom:UploadTokenResource TextListItemMargin}"
+                                CornerRadius="{atom:UploadTokenResource BorderRadiusSM}"
+                                Padding="{atom:UploadTokenResource TextListItemPadding}"
+                                Background="{atom:UploadTokenResource ColorFillSecondary}"
+                                Cursor="Hand">
+                            <DockPanel Height="{atom:UploadTokenResource FontHeight}" LastChildFill="True">
+                                <Panel DockPanel.Dock="Left">
+                                    <antdicons:PaperClipOutlined Name="UploadItemNormalIcon" />
+                                    <antdicons:LoadingOutlined Name="UploadItemLoadingIcon"
+                                                               IsVisible="False"
+                                                               LoadingAnimation="Spin" />
+                                </Panel>
+                                <atom:IconButton Name="UploadItemDownloadAction"
+                                                 DockPanel.Dock="Right"
+                                                 IsVisible="{TemplateBinding ShowDownload}"
+                                                 Icon="{antdicons:AntDesignIconProvider DownloadOutlined}"
+                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                 Command="{CompiledBinding $parent[atom:Upload].DownloadCommand}"
+                                                 CommandParameter="{CompiledBinding}"
+                                                 AutomationProperties.Name="{atom:UploadLangResource Download}"
+                                                 atom:ToolTip.Tip="{atom:UploadLangResource Download}" />
+                                <atom:IconButton Name="UploadItemRemoveAction"
+                                                 DockPanel.Dock="Right"
+                                                 IsVisible="False"
+                                                 Icon="{antdicons:AntDesignIconProvider DeleteOutlined}"
+                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                 Command="{CompiledBinding $parent[atom:Upload].RemoveCommand}"
+                                                 CommandParameter="{CompiledBinding}"
+                                                 AutomationProperties.Name="{atom:UploadLangResource Remove}"
+                                                 atom:ToolTip.Tip="{atom:UploadLangResource Remove}" />
+                                <atom:IconButton Name="UploadItemRetryAction"
+                                                 DockPanel.Dock="Right"
+                                                 IsVisible="{TemplateBinding ShowRetry}"
+                                                 Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
+                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                 Command="{CompiledBinding $parent[atom:Upload].UploadCommand}"
+                                                 CommandParameter="{CompiledBinding}"
+                                                 AutomationProperties.Name="{atom:UploadLangResource Retry}"
+                                                 atom:ToolTip.Tip="{atom:UploadLangResource Retry}" />
+                                <TextBlock Name="UploadItemStatusText"
+                                           DockPanel.Dock="Right"
+                                           IsVisible="False"
+                                           Padding="{atom:UploadTokenResource TextListNamePadding}" />
+                                <atom:HyperLinkTextBlock Name="UploadItemFileName"
+                                                         Background="Transparent"
+                                                         Margin="{atom:UploadTokenResource TextListNamePadding}"
+                                                         TextTrimming="CharacterEllipsis"
+                                                         IsHitTestVisible="{TemplateBinding ShowPreview}"
+                                                         Focusable="{TemplateBinding ShowPreview}"
+                                                         AutomationProperties.Name="{CompiledBinding Name}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Text="{CompiledBinding Name}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
+                                                         CommandParameter="{CompiledBinding}" />
+                            </DockPanel>
+                        </Border>
+                        <Border Name="UploadItemProgressFrame"
+                                Padding="{atom:UploadTokenResource TextListProgressPadding}"
+                                IsHitTestVisible="False"
+                                IsVisible="False">
+                            <atom:ProgressBar Name="UploadItemProgressBar"
+                                              SizeType="Small"
+                                              IndicatorThickness="{atom:UploadTokenResource TextListProgressLineHeight}"
+                                              Value="{CompiledBinding Progress}"
+                                              IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
+                                              IsProgressInfoVisible="False" />
+                        </Border>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="^ /template/ atom|Icon">
+            <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorIcon}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton">
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Width" Value="{atom:UploadTokenResource FontHeight}" />
+            <Setter Property="IconBrush" Value="{atom:UploadTokenResource ActionsColor}" />
+            <Setter Property="IconWidth" Value="{atom:UploadTokenResource IconSize}" />
+            <Setter Property="IconHeight" Value="{atom:UploadTokenResource IconSize}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton:pointerover">
+            <Setter Property="Background" Value="{atom:UploadTokenResource ControlItemBgHover}" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextDescription}" />
+        </Style>
+        <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
+            <Setter Property="GrooveBrush" Value="{atom:UploadTokenResource ColorFillSecondary}" />
+            <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ Border#UploadItemFrame">
+            <Setter Property="Background" Value="{atom:UploadTokenResource ControlItemBgHover}" />
+        </Style>
+        <Style Selector="^[ShowRemove=True]:pointerover /template/ atom|IconButton#UploadItemRemoveAction,
+                         ^[ShowRemove=True]:focus-within /template/ atom|IconButton#UploadItemRemoveAction">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:ready /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Text" Value="{atom:UploadLangResource Ready}" />
+        </Style>
+        <Style Selector="^:queued /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Text" Value="{atom:UploadLangResource Queued}" />
+        </Style>
+
+        <Style Selector="^:uploading">
+            <Style Selector="^ /template/ atom|Icon#UploadItemNormalIcon">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|Icon#UploadItemLoadingIcon">
+                <Setter Property="IsVisible" Value="True" />
+                <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
+            </Style>
+            <Style Selector="^ /template/ Border#UploadItemProgressFrame">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:not(:custom-content):failed, ^:not(:custom-content):rejected, ^:not(:custom-content):cancelled">
+            <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ErrorMessage, DataType=atom:UploadFile}" />
+            <Setter Property="atom:ToolTip.Placement" Value="Top" />
+        </Style>
+        <Style Selector="^:not(:custom-content):failed[HasErrorMessage=False]">
+            <Setter Property="atom:ToolTip.Tip" Value="{atom:UploadLangResource UploadFailed}" />
+        </Style>
+        <Style Selector="^:failed, ^:rejected">
+            <Style Selector="^ /template/ atom|HyperLinkTextBlock#UploadItemFileName">
+                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|Icon">
+                <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|IconButton">
+                <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+        </Style>
+        <Style Selector="^[ShowRemove=True]:failed /template/ atom|IconButton#UploadItemRemoveAction,
+                         ^[ShowRemove=True]:rejected /template/ atom|IconButton#UploadItemRemoveAction">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:rejected /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Text" Value="{atom:UploadLangResource Rejected}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True] /template/ Border#UploadItemFrame">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background"
+                                                        atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+    </ControlTheme>
+
+    <!-- Default content of the Picture list. -->
+    <ControlTheme x:Key="UploadPictureListItemTheme"
+                  TargetType="atom:UploadListItem"
+                  BasedOn="{StaticResource {x:Type atom:UploadListItem}}">
+        <Setter Property="Margin" Value="{atom:UploadTokenResource PictureListItemMargin}" />
+        <Style Selector="^:not(:custom-content)">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+            <Setter Property="Template">
+                <ControlTemplate x:DataType="atom:UploadFile">
+                    <atom:PixelAlignedBorder Name="UploadItemFrame"
+                                             Background="Transparent"
+                                             BorderBrush="{atom:UploadTokenResource ColorBorder}"
+                                             BorderThickness="{atom:UploadTokenResource BorderThickness}"
+                                             CornerRadius="{atom:UploadTokenResource BorderRadiusLG}"
+                                             Padding="{atom:UploadTokenResource PaddingXS}">
+                        <DockPanel Name="UploadItemLayout"
+                                   LastChildFill="True"
+                                   Height="{atom:UploadTokenResource PictureListPreviewerSize}"
+                                   HorizontalSpacing="{atom:UploadTokenResource SpacingXS}">
+                            <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <atom:UploadThumbnail Name="UploadItemThumbnail"
+                                                      IsImage="{CompiledBinding IsImage}"
+                                                      IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
+                                                      IconBrush="{atom:UploadTokenResource ColorPrimary}"
+                                                      ImageSize="{atom:UploadTokenResource PictureListPreviewerSize}"
+                                                      IsHitTestVisible="False"
+                                                      Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
+                                                      CommandParameter="{CompiledBinding}" />
+                                <antdicons:HistoryOutlined Name="UploadItemReadyQueuedIcon" IsVisible="False" />
+                                <antdicons:LoadingOutlined Name="UploadItemLoadingIcon"
+                                                           IsVisible="False"
+                                                           LoadingAnimation="Spin" />
+                            </Panel>
+                            <atom:IconButton Name="UploadItemDownloadAction"
+                                             DockPanel.Dock="Right"
+                                             IsVisible="{TemplateBinding ShowDownload}"
+                                             Icon="{antdicons:AntDesignIconProvider DownloadOutlined}"
+                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                             Command="{CompiledBinding $parent[atom:Upload].DownloadCommand}"
+                                             CommandParameter="{CompiledBinding}"
+                                             AutomationProperties.Name="{atom:UploadLangResource Download}"
+                                             atom:ToolTip.Tip="{atom:UploadLangResource Download}" />
+                            <atom:IconButton Name="UploadItemRemoveAction"
+                                             DockPanel.Dock="Right"
+                                             IsVisible="{TemplateBinding ShowRemove}"
+                                             Icon="{antdicons:AntDesignIconProvider DeleteOutlined}"
+                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                             Command="{CompiledBinding $parent[atom:Upload].RemoveCommand}"
+                                             CommandParameter="{CompiledBinding}"
+                                             AutomationProperties.Name="{atom:UploadLangResource Remove}"
+                                             atom:ToolTip.Tip="{atom:UploadLangResource Remove}" />
+                            <atom:IconButton Name="UploadItemRetryAction"
+                                             DockPanel.Dock="Right"
+                                             IsVisible="{TemplateBinding ShowRetry}"
+                                             Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
+                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                             Command="{CompiledBinding $parent[atom:Upload].UploadCommand}"
+                                             CommandParameter="{CompiledBinding}"
+                                             AutomationProperties.Name="{atom:UploadLangResource Retry}"
+                                             atom:ToolTip.Tip="{atom:UploadLangResource Retry}" />
+                            <StackPanel Name="UploadItemInfoLayout"
+                                        VerticalAlignment="Center"
+                                        Orientation="Vertical"
+                                        Spacing="{atom:UploadTokenResource SpacingXS}">
+                                <atom:HyperLinkTextBlock Name="UploadItemFileName"
+                                                         Background="Transparent"
+                                                         HorizontalAlignment="Left"
+                                                         VerticalAlignment="Center"
+                                                         TextTrimming="CharacterEllipsis"
+                                                         IsHitTestVisible="False"
+                                                         Focusable="{TemplateBinding ShowPreview}"
+                                                         AutomationProperties.Name="{CompiledBinding Name}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Text="{CompiledBinding Name}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
+                                                         CommandParameter="{CompiledBinding}" />
+                                <TextBlock Name="UploadItemStatusText" IsVisible="False" />
+                                <atom:ProgressBar Name="UploadItemProgressBar"
+                                                  IsVisible="False"
+                                                  SizeType="Small"
+                                                  Value="{CompiledBinding Progress}"
+                                                  IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
+                                                  IsProgressInfoVisible="False" />
+                            </StackPanel>
+                        </DockPanel>
+                    </atom:PixelAlignedBorder>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="^ /template/ atom|IconButton">
+            <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+            <Setter Property="IconWidth" Value="{atom:UploadTokenResource FontSizeLG}" />
+            <Setter Property="IconHeight" Value="{atom:UploadTokenResource FontSizeLG}" />
+            <Setter Property="Padding" Value="{atom:UploadTokenResource PaddingXXS}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton:pointerover">
+            <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+            <Setter Property="Background" Value="{atom:UploadTokenResource ColorBgTextHover}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Icon#UploadItemReadyQueuedIcon">
+            <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+            <Setter Property="Width" Value="{atom:UploadTokenResource UploadThumbnailSize}" />
+            <Setter Property="Height" Value="{atom:UploadTokenResource UploadThumbnailSize}" />
+        </Style>
+        <Style Selector="^ /template/ atom|Icon#UploadItemLoadingIcon">
+            <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
+            <Setter Property="Width" Value="{atom:UploadTokenResource UploadThumbnailSize}" />
+            <Setter Property="Height" Value="{atom:UploadTokenResource UploadThumbnailSize}" />
+        </Style>
+        <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextDescription}" />
+        </Style>
+
+        <!-- The name reads as plain text; it becomes the preview link only on a file that can be previewed. -->
+        <Style Selector="^[ShowPreview=False] /template/ atom|HyperLinkTextBlock#UploadItemFileName">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+        </Style>
+        <Style Selector="^[ShowPreview=True]">
+            <Style Selector="^ /template/ atom|HyperLinkTextBlock#UploadItemFileName">
+                <Setter Property="IsHitTestVisible" Value="True" />
+            </Style>
+            <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+                <Setter Property="IsHitTestVisible" Value="True" />
+                <Setter Property="Cursor" Value="Hand" />
+            </Style>
+        </Style>
+        <Style Selector="^:succeeded /template/ atom|UploadThumbnail#UploadItemThumbnail">
+            <Setter Property="Source" Value="{CompiledBinding PreviewUri, DataType=atom:UploadFile}" />
+        </Style>
+
+        <Style Selector="^:ready, ^:queued">
+            <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|Icon#UploadItemReadyQueuedIcon">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </Style>
+        <Style Selector="^:ready /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Text" Value="{atom:UploadLangResource Ready}" />
+        </Style>
+        <Style Selector="^:queued /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Text" Value="{atom:UploadLangResource Queued}" />
+        </Style>
+
+        <Style Selector="^:uploading">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+                <Setter Property="StrokeDashArray" Value="4, 2" />
+            </Style>
+            <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|Icon#UploadItemLoadingIcon">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:not(:custom-content):failed, ^:not(:custom-content):cancelled, ^:not(:custom-content):rejected">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ErrorMessage, DataType=atom:UploadFile}" />
+            <Setter Property="atom:ToolTip.Placement" Value="Top" />
+        </Style>
+        <Style Selector="^:not(:custom-content):failed[HasErrorMessage=False]">
+            <Setter Property="atom:ToolTip.Tip" Value="{atom:UploadLangResource UploadFailed}" />
+        </Style>
+        <Style Selector="^:failed, ^:cancelled, ^:rejected">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+                <Setter Property="BorderBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|HyperLinkTextBlock#UploadItemFileName">
+                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+                <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|IconButton">
+                <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+        </Style>
+        <Style Selector="^:rejected /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Text" Value="{atom:UploadLangResource Rejected}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Default content of the PictureCard list: a square card whose content changes with the status, and a mask with
+         the actions that appears on hover or keyboard focus. -->
+    <ControlTheme x:Key="UploadPictureCardListItemTheme"
+                  TargetType="atom:UploadListItem"
+                  BasedOn="{StaticResource {x:Type atom:UploadListItem}}">
+        <Style Selector="^:not(:custom-content)">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextSecondary}" />
+            <Setter Property="Template">
+                <ControlTemplate x:DataType="atom:UploadFile">
+                    <atom:PixelAlignedBorder Name="UploadItemFrame"
+                                             Width="{atom:UploadTokenResource PictureCardSize}"
+                                             Height="{atom:UploadTokenResource PictureCardSize}"
+                                             Background="Transparent"
+                                             BorderBrush="{atom:UploadTokenResource ColorBorder}"
+                                             BorderThickness="{atom:UploadTokenResource BorderThickness}"
+                                             Padding="{atom:UploadTokenResource PaddingXS}">
+                        <Border Name="UploadItemContentFrame" ClipToBounds="True">
+                            <Panel>
+                                <atom:UploadThumbnail Name="UploadItemThumbnail"
+                                                      IsVisible="False"
+                                                      IsImage="{CompiledBinding IsImage}"
+                                                      IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
+                                                      IconBrush="{atom:UploadTokenResource ColorPrimary}" />
+                                <StackPanel Name="UploadItemInfoLayout"
+                                            IsVisible="False"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <atom:UploadThumbnail Name="UploadItemIcon"
+                                                          HorizontalAlignment="Center"
+                                                          IsImage="{CompiledBinding IsImage}"
+                                                          IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
+                                                          IconBrush="{atom:UploadTokenResource ColorPrimary}" />
+                                    <TextBlock Name="UploadItemFileName"
+                                               HorizontalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{CompiledBinding Name}" />
+                                </StackPanel>
+                                <StackPanel Name="UploadItemStatusLayout"
+                                            IsVisible="False"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Center"
+                                            Spacing="{atom:UploadTokenResource SpacingXXS}">
+                                    <TextBlock Name="UploadItemStatusText"
+                                               HorizontalAlignment="Center"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <atom:ProgressBar Name="UploadItemProgressBar"
+                                                      IsVisible="False"
+                                                      HorizontalAlignment="Stretch"
+                                                      SizeType="Small"
+                                                      Value="{CompiledBinding Progress}"
+                                                      IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
+                                                      IsProgressInfoVisible="False" />
+                                </StackPanel>
+                                <Border Name="UploadItemMask"
+                                        Opacity="0"
+                                        Background="{atom:UploadTokenResource ColorBgMask}">
+                                    <StackPanel Name="UploadItemActionsLayout"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="{atom:UploadTokenResource SpacingXXS}">
+                                        <atom:IconButton Name="UploadItemPreviewAction"
+                                                         IsVisible="{TemplateBinding ShowPreview}"
+                                                         Icon="{antdicons:AntDesignIconProvider EyeOutlined}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].PreviewCommand}"
+                                                         CommandParameter="{CompiledBinding}"
+                                                         AutomationProperties.Name="{atom:UploadLangResource Preview}"
+                                                         atom:ToolTip.Tip="{atom:UploadLangResource Preview}" />
+                                        <atom:IconButton Name="UploadItemDownloadAction"
+                                                         IsVisible="{TemplateBinding ShowDownload}"
+                                                         Icon="{antdicons:AntDesignIconProvider DownloadOutlined}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].DownloadCommand}"
+                                                         CommandParameter="{CompiledBinding}"
+                                                         AutomationProperties.Name="{atom:UploadLangResource Download}"
+                                                         atom:ToolTip.Tip="{atom:UploadLangResource Download}" />
+                                        <atom:IconButton Name="UploadItemRetryAction"
+                                                         IsVisible="{TemplateBinding ShowRetry}"
+                                                         Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].UploadCommand}"
+                                                         CommandParameter="{CompiledBinding}"
+                                                         AutomationProperties.Name="{atom:UploadLangResource Retry}"
+                                                         atom:ToolTip.Tip="{atom:UploadLangResource Retry}" />
+                                        <atom:IconButton Name="UploadItemRemoveAction"
+                                                         IsVisible="{TemplateBinding ShowRemove}"
+                                                         Icon="{antdicons:AntDesignIconProvider DeleteOutlined}"
+                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                         Command="{CompiledBinding $parent[atom:Upload].RemoveCommand}"
+                                                         CommandParameter="{CompiledBinding}"
+                                                         AutomationProperties.Name="{atom:UploadLangResource Remove}"
+                                                         atom:ToolTip.Tip="{atom:UploadLangResource Remove}" />
+                                    </StackPanel>
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </atom:PixelAlignedBorder>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- The corner radii are set by styles, so that the circle theme can replace them. Inside the card frame the
+             content follows the frame's corners less the padding and border. -->
+        <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+            <Setter Property="CornerRadius" Value="{atom:UploadTokenResource BorderRadiusLG}" />
+        </Style>
+        <Style Selector="^ /template/ Border#UploadItemContentFrame">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
+                    <Binding Path="CornerRadius" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                    <Binding Path="Padding" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                    <Binding Path="BorderThickness" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
+                    <Binding Path="CornerRadius" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                    <Binding Path="Padding" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                    <Binding Path="BorderThickness" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton">
+            <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorTextLightSolid}" />
+            <Setter Property="IconWidth" Value="{atom:UploadTokenResource FontSizeLG}" />
+            <Setter Property="IconHeight" Value="{atom:UploadTokenResource FontSizeLG}" />
+        </Style>
+        <Style Selector="^ /template/ atom|IconButton:pointerover">
+            <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorTextLightSolid}" />
+        </Style>
+        <Style Selector="^ /template/ Border#UploadItemMask">
+            <Setter Property="TextElement.Foreground" Value="{atom:UploadTokenResource ColorTextLightSolid}" />
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#UploadItemMask,
+                         ^:focus-within /template/ Border#UploadItemMask">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="^:succeeded:image /template/ atom|UploadThumbnail#UploadItemThumbnail">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Source" Value="{CompiledBinding PreviewUri, DataType=atom:UploadFile}" />
+        </Style>
+        <Style Selector="^:succeeded:not(:image) /template/ StackPanel#UploadItemInfoLayout,
+                         ^:failed /template/ StackPanel#UploadItemInfoLayout,
+                         ^:cancelled /template/ StackPanel#UploadItemInfoLayout,
+                         ^:rejected /template/ StackPanel#UploadItemInfoLayout">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:ready /template/ StackPanel#UploadItemStatusLayout,
+                         ^:queued /template/ StackPanel#UploadItemStatusLayout,
+                         ^:uploading /template/ StackPanel#UploadItemStatusLayout">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:ready /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Text" Value="{atom:UploadLangResource Ready}" />
+        </Style>
+        <Style Selector="^:queued /template/ TextBlock#UploadItemStatusText">
+            <Setter Property="Text" Value="{atom:UploadLangResource Queued}" />
+        </Style>
+        <Style Selector="^:uploading">
+            <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
+                <Setter Property="Text" Value="{atom:UploadLangResource Uploading}" />
+            </Style>
+            <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+                <Setter Property="StrokeDashArray" Value="4, 2" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:not(:custom-content):failed, ^:not(:custom-content):cancelled, ^:not(:custom-content):rejected">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ErrorMessage, DataType=atom:UploadFile}" />
+            <Setter Property="atom:ToolTip.Placement" Value="Top" />
+        </Style>
+        <Style Selector="^:not(:custom-content):failed[HasErrorMessage=False]">
+            <Setter Property="atom:ToolTip.Tip" Value="{atom:UploadLangResource UploadFailed}" />
+        </Style>
+        <Style Selector="^:failed, ^:cancelled, ^:rejected">
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+                <Setter Property="BorderBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+            <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemIcon">
+                <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorError}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True] /template/ Border#UploadItemMask">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity"
+                                          atom:TokenTransitions.Duration="StateTransitionDurationSlow" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+    </ControlTheme>
+
+    <!-- Default content of the PictureCircle list: the card content in a circle. The frame, the clip of its content and
+         the thumbnail each take half of their own size as their corner radius, from the same converter. -->
+    <ControlTheme x:Key="UploadPictureCircleListItemTheme"
+                  TargetType="atom:UploadListItem"
+                  BasedOn="{StaticResource UploadPictureCardListItemTheme}">
+        <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
+                    <Binding Path="Bounds" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Border#UploadItemContentFrame">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
+                    <Binding Path="Bounds" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
+                    <Binding Path="Bounds" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

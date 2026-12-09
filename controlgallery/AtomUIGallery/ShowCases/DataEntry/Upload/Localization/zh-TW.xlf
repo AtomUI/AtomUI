@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.UploadShowCaseLangResourceKind">
     <unit id="AvatarDescription">
       <segment>
-        <source>Click to upload user's avatar, and validate size and format of picture with beforeUpload.</source>
-        <target state="translated">點擊上傳用戶頭像，並通過 beforeUpload 校驗圖片大小和格式。</target>
+        <source>Click to upload the avatar of the user. An admission policy checks the format and size of the picture; a rejected file stays in the list with the reason.</source>
+        <target state="translated">點擊上傳使用者頭像，並透過准入策略校驗圖片格式和大小；被拒絕的文件留在清單中並顯示原因。</target>
       </segment>
     </unit>
     <unit id="AvatarTitle">
@@ -25,10 +25,22 @@
         <target state="translated">穩定</target>
       </segment>
     </unit>
+    <unit id="CustomItemTemplateDescription">
+      <segment>
+        <source>ItemTemplate replaces the content of each list item, with the UploadFile as its data context. The actions bind to the RemoveCommand and UploadCommand of the upload control.</source>
+        <target state="translated">ItemTemplate 取代每個清單項目的內容，資料內容為 UploadFile。動作按鈕繫結上傳控制項的 RemoveCommand 與 UploadCommand。</target>
+      </segment>
+    </unit>
+    <unit id="CustomItemTemplateTitle">
+      <segment>
+        <source>Custom item template</source>
+        <target state="translated">自訂清單項目範本</target>
+      </segment>
+    </unit>
     <unit id="DefaultFilesDescription">
       <segment>
-        <source>Bind Files to provide an initial observable upload file list.</source>
-        <target state="translated">透過綁定 Files 提供初始的可觀察上傳文件列表。</target>
+        <source>Assign DefaultFiles with files restored by UploadFile.Restore to show files uploaded earlier. The file being uploaded is a real upload that a mock transport runs when the example loads.</source>
+        <target state="translated">為 DefaultFiles 指派由 UploadFile.Restore 回填的文件，展示先前上傳過的文件。正在上傳的文件是範例載入時由模擬 transport 實際執行的上傳。</target>
       </segment>
     </unit>
     <unit id="DefaultFilesTitle">
@@ -59,6 +71,18 @@
       <segment>
         <source>Files and directories</source>
         <target state="translated">文件與目錄</target>
+      </segment>
+    </unit>
+    <unit id="ManualUploadDescription">
+      <segment>
+        <source>Set AutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+        <target state="translated">將 AutoUpload 設為 False，選取的文件停留在清單中，再由按鈕呼叫 UploadAsync() 上傳。IsUploading 為 true 時按鈕停用。</target>
+      </segment>
+    </unit>
+    <unit id="ManualUploadTitle">
+      <segment>
+        <source>Upload manually</source>
+        <target state="translated">手動上傳</target>
       </segment>
     </unit>
     <unit id="MaxCountDescription">
@@ -95,6 +119,30 @@
       <segment>
         <source>Click to Upload</source>
         <target state="translated">點擊上傳</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentRemove">
+      <segment>
+        <source>Remove</source>
+        <target state="translated">移除</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentRetry">
+      <segment>
+        <source>Retry</source>
+        <target state="translated">重試</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentSelectFile">
+      <segment>
+        <source>Select File</source>
+        <target state="translated">選擇文件</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentStartUpload">
+      <segment>
+        <source>Start Upload</source>
+        <target state="translated">開始上傳</target>
       </segment>
     </unit>
     <unit id="P2ContentUploadDirectory">
@@ -285,8 +333,8 @@
     </unit>
     <unit id="UploadPngOnlyDescription">
       <segment>
-        <source>beforeUpload only prevent upload behavior when return false or reject promise, the prevented file would still show in file list. Here is the example you can keep prevented files out of list by return UPLOAD.LIST_IGNORE.</source>
-        <target state="translated">beforeUpload 返回 false 或拒絕 promise 時只會阻止上傳行為，被阻止的文件仍會顯示在文件列表中。本示例通過返回 UPLOAD.LIST_IGNORE 將被阻止的文件排除在列表外。</target>
+        <source>AllowedFileTypes filters the file picker and rejects other files from every source. A rejected file does not enter the list; BatchCompleted reports it, and this example shows a message for it.</source>
+        <target state="translated">AllowedFileTypes 篩選文件選擇器，並拒絕來自任何來源的其他文件。被拒絕的文件不進入清單，由 BatchCompleted 回報，本範例據此顯示提示。</target>
       </segment>
     </unit>
     <unit id="UploadPngOnlyTitle">

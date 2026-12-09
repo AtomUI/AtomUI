@@ -4,9 +4,8 @@ using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Desktop.Controls;
 
-// The file list under the trigger: a single element created by the template. Its type follows ListType (the
-// text and picture list, or the picture-card and picture-circle list), and it is hidden when IsShowUploadList
-// is false.
+// The file list under the trigger: a single element created by the template for every ListType, hidden when
+// IsListVisible is false.
 // UploadListStyle applies to the list.
 [SemanticPart(
     "list",

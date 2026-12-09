@@ -4,74 +4,59 @@ namespace AtomUI.Desktop.Controls;
 
 public partial class Upload
 {
-    private void ScheduleSuccessAutoRemove(UploadFileItem item)
+    // Starts the removal delay of a file that has just succeeded. The delay source lives in the dictionary until the
+    // delay ends, the file stops being succeeded or leaves the list; whoever takes it out of the dictionary disposes it.
+    private void ScheduleSuccessAutoRemove(UploadFile file)
     {
-        if (SuccessAutoRemoveDelay is null || item.Status != FileUploadStatus.Success)
+        if (SuccessAutoRemoveDelay is not { } delay)
         {
             return;
         }
 
-        CancelSuccessAutoRemove(item.Id);
-        var delay = SuccessAutoRemoveDelay.Value;
-        var cancellationTokenSource = new CancellationTokenSource();
-        _successAutoRemoveDelays[item.Id] = cancellationTokenSource;
-        _ = RunSuccessAutoRemoveAsync(item.Id, delay, cancellationTokenSource.Token);
+        CancelSuccessAutoRemove(file);
+        var cancellation = new CancellationTokenSource();
+        _successAutoRemoveDelays[file] = cancellation;
+        ObserveInBackground(RunSuccessAutoRemoveAsync(file, delay, cancellation));
     }
 
-    private async Task RunSuccessAutoRemoveAsync(Guid id, TimeSpan delay, CancellationToken cancellationToken)
+    private async Task RunSuccessAutoRemoveAsync(UploadFile file, TimeSpan delay, CancellationTokenSource cancellation)
     {
         try
         {
-            await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-            if (!cancellationToken.IsCancellationRequested)
-            {
-                Dispatcher.Post(() =>
-                {
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        return;
-                    }
-
-                    var removeTask = RemoveFileAsync(id);
-                    if (!removeTask.IsCompletedSuccessfully)
-                    {
-                        _ = ObserveAutoRemoveTaskAsync(removeTask);
-                    }
-                });
-            }
+            await Task.Delay(delay, cancellation.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
-        {
-        }
-    }
-
-    private static async Task ObserveAutoRemoveTaskAsync(Task task)
-    {
-        try
-        {
-            await task.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-    }
-
-    private void CancelSuccessAutoRemove(Guid id)
-    {
-        if (!_successAutoRemoveDelays.Remove(id, out var cancellationTokenSource))
         {
             return;
         }
 
-        cancellationTokenSource.Cancel();
-        cancellationTokenSource.Dispose();
+        Dispatcher.Post(() => CompleteSuccessAutoRemove(file, cancellation));
     }
 
-    private void CancelAllSuccessAutoRemove()
+    private void CompleteSuccessAutoRemove(UploadFile file, CancellationTokenSource cancellation)
     {
-        foreach (var id in _successAutoRemoveDelays.Keys.ToArray())
+        if (!_successAutoRemoveDelays.TryGetValue(file, out var current) || !ReferenceEquals(current, cancellation))
         {
-            CancelSuccessAutoRemove(id);
+            // The delay was canceled or replaced after it had ended.
+            return;
         }
+
+        _successAutoRemoveDelays.Remove(file);
+        cancellation.Dispose();
+        if (file.Status == UploadFileStatus.Succeeded)
+        {
+            ObserveInBackground(RemoveFiles([file]));
+        }
+    }
+
+    private void CancelSuccessAutoRemove(UploadFile file)
+    {
+        if (!_successAutoRemoveDelays.Remove(file, out var cancellation))
+        {
+            return;
+        }
+
+        cancellation.Cancel();
+        cancellation.Dispose();
     }
 }

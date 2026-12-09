@@ -981,6 +981,11 @@
         <source>URL must be at least 6 characters!</source>
       </segment>
     </unit>
+    <unit id="P2MessageUploadIsRequired">
+      <segment>
+        <source>Please upload at least one file!</source>
+      </segment>
+    </unit>
     <unit id="P2PlaceholderTextIMSelect">
       <segment>
         <source>I'm Select</source>

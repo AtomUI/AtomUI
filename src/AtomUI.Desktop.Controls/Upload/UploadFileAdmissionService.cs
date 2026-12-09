@@ -4,17 +4,20 @@ using AtomUI.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
+// The outcome of the admission of one file. A rejection that IsKeptInList still adds the file, as a rejected file.
 internal sealed record UploadFileAdmissionResult(
     bool IsAccepted,
-    UploadRejectedItem? Rejection = null);
+    UploadRejectedItem? Rejection = null,
+    bool IsKeptInList = false);
 
 internal static class UploadFileAdmissionService
 {
     internal static async ValueTask<UploadFileAdmissionResult> EvaluateAsync(
         Guid batchId,
-        UploadInputSource inputSource,
+        UploadSource inputSource,
         UploadFileInfo file,
         IReadOnlyList<UploadFileTypeRule> allowedFileTypes,
+        long? maxFileSize,
         IUploadAdmissionPolicy? admissionPolicy,
         CancellationToken cancellationToken = default)
     {
@@ -30,6 +33,18 @@ internal static class UploadFileAdmissionService
                     file.Path,
                     UploadRejectionReason.FileTypeNotAllowed,
                     message: "The file does not match AllowedFileTypes."));
+        }
+
+        // A file of unknown size passes; the transport sees its real size.
+        if (maxFileSize is { } limit && file.Size is { } size && size > limit)
+        {
+            return new UploadFileAdmissionResult(
+                false,
+                new UploadRejectedItem(
+                    file.Name,
+                    file.Path,
+                    UploadRejectionReason.FileTooLarge,
+                    message: "The file is larger than MaxFileSize."));
         }
 
         if (admissionPolicy is null)
@@ -54,9 +69,10 @@ internal static class UploadFileAdmissionService
                     file.Path,
                     UploadRejectionReason.AdmissionRejected,
                     decision.RejectionCode,
-                    decision.Message));
+                    decision.Message),
+                decision.IsKeptInList && decision.Message is not null);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }

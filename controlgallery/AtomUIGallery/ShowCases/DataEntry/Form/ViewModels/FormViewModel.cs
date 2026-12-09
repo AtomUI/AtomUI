@@ -1,6 +1,7 @@
 ﻿using AtomUI;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using AtomUIGallery.ShowCases.Upload;
 using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Form;
@@ -12,6 +13,11 @@ public class FormViewModel : ReactiveObject, IRoutableViewModel
     public IScreen HostScreen { get; }
     
     public string? UrlPathSegment => ID.ToString();
+
+    /// <summary>
+    /// The pretend transport of the upload fields, so that a picked file is uploaded and the field becomes valid.
+    /// </summary>
+    public IUploadTransport UploadTransport { get; } = new UploadMockTransport();
 
     
     private FormLayout _formLayout = FormLayout.Horizontal;

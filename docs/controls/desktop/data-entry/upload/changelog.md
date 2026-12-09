@@ -2,6 +2,86 @@
 
 本文档记录 Upload 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-09
+
+发布版本：`<VERSION>`（占位，由发布流程按 `build/Versions.props` 的 `AtomUIVersion` 填写；本次为破坏性变更）。
+
+- Breaking Changes
+  - API: Redesign Upload around a control-owned file list. `Upload.Files` becomes a read-only `IReadOnlyList<UploadFile>`; applications fill the list through `DefaultFiles`, the input methods or a form, and change it only through `UploadAsync`, `CancelAsync`, `RemoveAsync`, `ClearAsync` and the item commands. No forwarding type, alias or `[Obsolete]` member is kept; migrate with the table below.
+  - API: Replace `UploadFileItem` with `UploadFile` (`AtomUI.Controls`). Its upload state is read-only; only `UserData` is writable. Display-only files from saved data are created with `UploadFile.Restore(...)`. The `TypeForwardedTo` of `UploadFileItem` in the Desktop assembly is removed.
+  - API: Replace `IFileUploadTransport` and `FileUploadResult` with `IUploadTransport`, `UploadRequest`, `UploadProgress`, `UploadResult` and `UploadErrorKind`. Custom transports must take an `UploadRequest`, report progress in bytes and end within bounded time.
+  - API: Merge the pre-scheduling interception into `AdmissionPolicy`. Rejections that should stay visible return `UploadAdmissionDecision.RejectInList(message)`.
+  - API: Rename the batch types and event: drop `Input` from `UploadInputSource`, `UploadInputBatchStatus`, `UploadInputFailureReason`, `UploadInputBatchCompletedEventArgs` and `InputBatchCompleted`. `AcceptedFiles` now holds `UploadFile` entries.
+  - Behavior: Leaving the visual tree no longer cancels queued or running uploads; it releases every other content source. A ready file becomes `Cancelled` with the localized `SourceReleased` message. The release runs at the next idle (`DispatcherPriority.Background`) and only if the control is still detached; a control re-attached by then, as when it moves to a zoom overlay or a docking panel, keeps everything, and until the check runs it works as attached.
+  - Localization: Replace the `Pending` resource key of `UploadLangResourceKind` with `Ready` and `Queued`.
+- API
+  - Add `UploadAsync()`, `UploadAsync(UploadFile)` and `CancelAsync(UploadFile)` for manual upload, retry and per-file cancellation; `UploadAsync` completes when the files it queued reach a final status.
+  - Add `DefaultFiles`, `MaxFileSize` with `UploadRejectionReason.FileTooLarge`, `ItemTemplate`, `ItemActions` (`UploadItemActions`), `IsListVisible`, `IsUploading`, `MaxConcurrentUploads` and `ImageFilePredicate`.
+  - Add `UploadCommand`, `RemoveCommand`, `PreviewCommand`, `DownloadCommand` and the `FileStatusChanged`, `FileRemoved`, `PreviewRequested`, `DownloadRequested` events.
+  - Add `UploadFileStatus.Ready`, `Queued` and `Rejected`, and `UploadFile.IsProgressIndeterminate`, `RemoteUrl`, `PreviewUri` and `CanUpload`.
+  - Add the built-in `HttpUploadTransport` with `StallTimeout` (60 s) and `MaxResponseBodySize` (1 MiB).
+  - Enforce single ownership: a file belongs to one control at a time, and a file that had a content source cannot join a control again after it left its list; restored files can.
+- Behavior
+  - Remove and clear change the list at once and release content sources after the transport call exits.
+  - Notify the form when a file becomes or stops being succeeded, so required-field validation runs again after an upload succeeds.
+  - Without a transport, files stay `Ready`; setting a transport or turning on `AutoUpload` later does not queue existing files.
+  - Run the upload scheduler on the UI thread without locks and coalesce progress reports into one pending update.
+  - Report exceptions of application handlers through the dispatcher after the control finished its own steps; `RemoveAsync`, `ClearAsync` and form writes never fault because of a handler.
+  - Deliver `Files` change notifications to each subscriber separately and fold changes made during a notification into one `Reset`.
+- Theme
+  - Replace the per-list-type item, content and picture-shape controls with one `UploadListItem` container that maps the file status to `:ready`, `:queued`, `:uploading`, `:succeeded`, `:failed`, `:cancelled`, `:rejected` and `:image`, plus `:custom-content` for `ItemTemplate`.
+  - Draw thumbnails with one internal `UploadThumbnail` and host the built-in image preview in one hidden `ImagePreviewer` template part.
+  - Keep the `root`, `list` and `item` Semantic Parts and their routes; `list` is the same `UploadList` for every list type and `item` is always an `UploadListItem`.
+  - Give PictureCard and PictureCircle their own root template: `UploadPictureWrapPanel` wraps the cards and places the trigger after the last card in the same flow, outside the panel children, so the trigger is never an item.
+  - Add keyed item themes `UploadTextListItemTheme`, `UploadPictureListItemTheme`, `UploadPictureCardListItemTheme` and `UploadPictureCircleListItemTheme`; round every picture-wall part through the single `UploadThumbnailCornerRadiusConverter`.
+  - `IsListVisible=false` hides the item containers in all four list types; the trigger stays visible, and the Text and Picture layouts leave no gap after the trigger.
+  - Make Text rows and preview links focusable and show hover-only actions on `:focus-within`.
+  - Show the localized `UploadFailed` text for a failed file without a message of its own.
+  - Offer the preview action only for succeeded files that the built-in preview can open or when `PreviewRequested` has a handler; a second preview replaces the open image.
+- Token
+  - Keep all 13 Upload tokens; all of them are referenced by the new themes.
+- Docs
+  - Rewrite `overview.md`, `implementation.md`, `semantic-part.md` and `token.md` for the redesigned control; update names and interfaces in `drag-drop-design.md`.
+
+旧→新对照（文档对照不构成兼容层）：
+
+| 删除或改名的公共成员 | 替代 |
+| --- | --- |
+| `UploadFileItem`（`AtomUI.Controls`，含 Desktop 程序集中的 `TypeForwardedTo`） | `UploadFile`（`AtomUI.Controls`）；只由控件创建，回填用 `UploadFile.Restore(...)` |
+| `UploadFileItem.Id`、`Name`、`Size`（可写；`Size` 为 `long`） | `UploadFile.Id`、`Name`、`Size`（只读；`Size` 为 `long?`） |
+| `UploadFileItem.Path` | `UploadFile.LocalPath`；预览地址用 `UploadFile.PreviewUri` |
+| `UploadFileItem.Status`、`Progress`、`ErrorMessage`、`Result`（可写） | `UploadFile` 同名只读属性；`Result` 类型为 `UploadResult?` |
+| `UploadFileItem.IsImageFile` | `UploadFile.IsImage` |
+| `UploadFileItem.UserData` | `UploadFile.UserData`（唯一可写字段，每次尝试开始时随 `UploadRequest.UserData` 交给 transport） |
+| `UploadFileItem.PendingText`、`Upload.PendingText` / `PendingTextProperty` | 删除；使用本地化文案 `Ready`、`Queued`，或 `ItemTemplate` |
+| `FileUploadStatus`（`Pending`、`Uploading`、`Success`、`Failed`、`Cancelled`） | `UploadFileStatus`（`Ready`、`Queued`、`Uploading`、`Succeeded`、`Failed`、`Cancelled`、`Rejected`）；`Pending` 拆为 `Ready` 与 `Queued` |
+| `FileUploadResult`（`SuccessResult`、`FailureResult`、`CancelledResult`、`Status`、`ErrorCode`、`UserFriendlyMessage`、`InternalErrorMessage`、`FileId`、`FileHash`、`FileSize`、`ElapsedTime`、`AverageSpeed`、`ResumableSessionId`、`BytesUploaded`、`Metadata`） | `UploadResult`（`Success(remoteUrl, payload)`、`Failure(kind, message, exception)`、`IsSuccess`、`RemoteUrl`、`Payload`、`ErrorKind`、`ErrorMessage`、`Exception`）；取消由 transport 抛出 `OperationCanceledException` 表达；其余字段删除 |
+| `FileUploadErrorCode` | `UploadErrorKind`（`NetworkError`→`Network`、`ServerError`→`Server`、`ClientError`→`Client`、`FileError`→`File`、`Unknown`→`Unknown`）；`ValidationFailed` 由准入表达，`Cancelled` 由文件状态表达 |
+| `IFileUploadTransport.UploadAsync(UploadFileInfo, object? context, IProgress<FileUploadProgress>?, CancellationToken)` | `IUploadTransport.UploadAsync(UploadRequest, IProgress<UploadProgress>, CancellationToken)` |
+| `FileUploadProgress`（`BytesSent`、`TotalBytes`、`Percentage`） | `UploadProgress(long BytesSent, long? TotalBytes)` |
+| `Upload.Files`（`IList<UploadFileItem>?`，双向可写 StyledProperty） | `Upload.Files`（`IReadOnlyList<UploadFile>`，只读 DirectProperty）；初始内容用 `DefaultFiles` |
+| `Upload.UploadTransport`（`IFileUploadTransport?`） | `Upload.UploadTransport`（`IUploadTransport?`） |
+| `Upload.ExtraContext` / `ExtraContextProperty` | 删除；上下文属于 transport 实例自身的配置，逐文件数据用 `UploadFile.UserData` |
+| `Upload.MaxConcurrentTasks` / `MaxConcurrentTasksProperty` | `Upload.MaxConcurrentUploads` / `MaxConcurrentUploadsProperty` |
+| `Upload.IsShowUploadList` / `IsShowUploadListProperty` | `Upload.IsListVisible` / `IsListVisibleProperty`（四种列表都只隐藏文件项，不隐藏触发入口） |
+| `Upload.IsTaskRunning` / `IsTaskRunningProperty` | `Upload.IsUploading` / `IsUploadingProperty` |
+| `Upload.IsImageFilePredicate` | `Upload.ImageFilePredicate` |
+| `Upload.EnqueueFilesAsync(IEnumerable<UploadFileInfo>, CancellationToken)` | `Upload.AddFilesAsync(IEnumerable<UploadFileInfo>, CancellationToken)` |
+| `Upload.RemoveFileAsync(Guid, CancellationToken)` | `Upload.RemoveAsync(UploadFile)` |
+| `Upload.ResetAsync(CancellationToken)`、`Upload.Reset()` | `Upload.ClearAsync()` |
+| `Upload.UploadTaskCreated` / `UploadTaskCreatedEventArgs` | `BatchCompleted` 的 `AcceptedFiles` |
+| `Upload.UploadTaskAboutToScheduling` / `UploadTaskAboutToSchedulingEventArgs`、`UploadPredicateResult`（`Schedule`、`Cancel`、`CancelWithInTaskList`） | `AdmissionPolicy` 返回 `Accept()`、`Reject(...)` 或 `RejectInList(message)` |
+| `Upload.UploadTaskProgress` / `UploadTaskProgressEventArgs` | 绑定 `UploadFile.Progress` 与 `IsProgressIndeterminate` |
+| `Upload.UploadTaskCompleted`、`UploadTaskFailed`、`UploadTaskCancelled` 及其 EventArgs | `FileStatusChanged`（`NewStatus` 为 `Succeeded`、`Failed`、`Cancelled`），结果读 `UploadFile.Result` 与 `ErrorMessage` |
+| `Upload.UploadTaskRemoved` / `UploadTaskRemovedEventArgs` | `FileRemoved` / `UploadFileEventArgs` |
+| `Upload.InputBatchCompleted` / `UploadInputBatchCompletedEventArgs` | `Upload.BatchCompleted` / `UploadBatchCompletedEventArgs`；`AcceptedFiles` 类型由 `IReadOnlyList<UploadFileInfo>` 改为 `IReadOnlyList<UploadFile>` |
+| `UploadInputSource` | `UploadSource` |
+| `UploadInputBatchStatus` | `UploadBatchStatus` |
+| `UploadInputFailureReason` | `UploadBatchFailureReason` |
+| `UploadLangResourceKind.Pending` | `UploadLangResourceKind.Ready`、`UploadLangResourceKind.Queued` |
+
+内部类型 `FileUploadScheduler`、`IFileUploadScheduler`、`FileUploadTask`、`UploadQueue`、`UploadImagePreviewer`、`UploadPictureShapeList`、`UploadAppendContentItem`、`AbstractUploadListItem`、`AbstractUploadPictureContent` 及各列表项与内容控件一并删除，由 `UploadScheduler`、`UploadList`、`UploadListItem`、`UploadThumbnail` 和模板中的 `ImagePreviewer` 替代；内部属性 `Upload.EffectivePictureItems` 一并删除。
+
 ## 2026-11-10
 
 - Theme

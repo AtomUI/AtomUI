@@ -5,61 +5,65 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Upload}" TargetType="atom:Upload">
 
-        <Style Selector="^[ListType=Text], ^[ListType=Picture]">
+        <!-- The Text and Picture lists: the trigger above the list. The picture wall has its own template below. In both,
+             IsListVisible hides the item containers through the list, never the list or the trigger. -->
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Name="RootLayout" Orientation="Vertical">
+                    <ContentPresenter Name="PART_TriggerContent"
+                                      Content="{TemplateBinding TriggerContent}"
+                                      ContentTemplate="{TemplateBinding TriggerContentTemplate}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    <atom:UploadList Name="PART_UploadList"
+                                     Classes.semantic-list="True"
+                                     ListType="{TemplateBinding ListType}"
+                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                     IsListVisible="{TemplateBinding IsListVisible}"
+                                     LeadingSpacing="{atom:UploadTokenResource SpacingXS}"
+                                     ListMaxHeight="{TemplateBinding ListMaxHeight}"
+                                     ListScrollBarVisibility="{TemplateBinding ListScrollBarVisibility}"
+                                     ItemTemplate="{TemplateBinding ItemTemplate}"
+                                     ItemActions="{TemplateBinding ItemActions}"
+                                     HasPreviewHandler="{TemplateBinding HasPreviewRequestedHandler}"
+                                     ItemsSource="{TemplateBinding Files}" />
+                    <!-- The single dialog host of the built-in image preview; it is never shown in the layout. -->
+                    <atom:ImagePreviewer Name="PART_ImagePreviewer"
+                                         IsVisible="False"
+                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- The picture wall: the list stays visible and its panel carries the trigger after the last card. -->
+        <Style Selector="^[ListType=PictureCard], ^[ListType=PictureCircle]">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <StackPanel Name="RootLayout"
-                                Orientation="Vertical"
-                                Spacing="{atom:UploadTokenResource SpacingXS}">
-                        <ContentPresenter Name="PART_TriggerContent"
-                                          Content="{TemplateBinding TriggerContent}"
-                                          ContentTemplate="{TemplateBinding TriggerContentTemplate}"
-                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    <Panel Name="RootLayout">
                         <atom:UploadList Name="PART_UploadList"
                                          Classes.semantic-list="True"
                                          ListType="{TemplateBinding ListType}"
                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                         IsVisible="{TemplateBinding IsShowUploadList}"
+                                         IsListVisible="{TemplateBinding IsListVisible}"
                                          ListMaxHeight="{TemplateBinding ListMaxHeight}"
                                          ListScrollBarVisibility="{TemplateBinding ListScrollBarVisibility}"
-                                         ItemsSource="{TemplateBinding EffectiveFiles}" />
-                    </StackPanel>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <Style Selector="^[ListType=PictureCard], ^[ListType=PictureCircle]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <StackPanel Name="RootLayout"
-                                Orientation="Vertical"
-                                Spacing="{atom:UploadTokenResource SpacingXS}">
-                        <atom:UploadPictureShapeList Name="PART_UploadList"
-                                                     Classes.semantic-list="True"
-                                                     ListType="{TemplateBinding ListType}"
-                                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                     IsShowUploadList="{TemplateBinding IsShowUploadList}"
-                                                     ListMaxHeight="{TemplateBinding ListMaxHeight}"
-                                                     ListScrollBarVisibility="{TemplateBinding ListScrollBarVisibility}"
-                                                     ItemsSource="{TemplateBinding EffectivePictureItems}" />
-                    </StackPanel>
+                                         ItemTemplate="{TemplateBinding ItemTemplate}"
+                                         ItemActions="{TemplateBinding ItemActions}"
+                                         HasPreviewHandler="{TemplateBinding HasPreviewRequestedHandler}"
+                                         TrailingContent="{TemplateBinding TriggerContent}"
+                                         TrailingContentTemplate="{TemplateBinding TriggerContentTemplate}"
+                                         ItemsSource="{TemplateBinding Files}" />
+                        <atom:ImagePreviewer Name="PART_ImagePreviewer"
+                                             IsVisible="False"
+                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
+                    </Panel>
                 </ControlTemplate>
             </Setter>
         </Style>
 
         <Setter Property="IsMotionEnabled" Value="{atom:UploadTokenResource EnableMotion}" />
+
         <Setter Property="ClipToBounds" Value="False" />
-
-        <Style Selector="^[ListType=PictureCard]">
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-
-        <Style Selector="^[ListType=PictureCircle]">
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
 
         <Style Selector="^:disabled">
             <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextDisabled}" />

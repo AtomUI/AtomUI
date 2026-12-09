@@ -51,6 +51,7 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | 自定义内容 | `Content` | 默认 `null`；非空时替代计数文本且始终显示，空字符串隐藏徽标。 |
 | 定位 | `Offset` | 调整指示器相对目标或独立布局位置；默认 `(0,0)`。 |
 | 状态 | `BadgeIsVisible`、`IsMotionEnabled` | 控制徽标可见性与动效；`BadgeIsVisible` 默认 `true`。 |
+| 动效 | `ShowMotion`、`HideMotion`（`CountBadge`、`DotBadge`） | 指示器出现与消失的动效；未设置时取设计语言的 `BadgeShow` / `BadgeHide` 槽位（AntDesign 同 antd：缩放与淡入淡出，`MotionDurationSlow`、`motionEaseOutBack`；PrimeNG 与 Shadcn 的徽标没有动效，声明为关闭），设为 `null` 时立即出现或消失。 |
 
 #### DotBadge
 

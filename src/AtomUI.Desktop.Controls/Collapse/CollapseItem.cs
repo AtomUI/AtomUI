@@ -224,7 +224,10 @@ public class CollapseItem : AbstractCollapseItem, ISelectable
         AvaloniaProperty.Register<CollapseItem, CornerRadius>(nameof(ContentCornerRadius));
 
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        MotionAwareControlProperty.MotionDurationProperty.AddOwner<CollapseItem>();
+        // Zero leaves the duration to the expand and collapse motions of the design language; a positive value
+        // replaces it.
+        MotionAwareControlProperty.MotionDurationProperty.AddOwner<CollapseItem>(
+            new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<CollapseItem>();

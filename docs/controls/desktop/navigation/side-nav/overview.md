@@ -19,7 +19,6 @@
 `SideNav` 的职责是生成条目容器、维护展开状态和选择状态、执行项激活事务、绘制导航视觉，并在折叠为图标栏时通过级联导航弹层呈现顶层节点的子条目。它不负责：
 
 - 路由切换、页面生命周期、权限过滤、数据懒加载和业务命令编排；业务导航通过节点 `Command`、`NodeSelected`、`ItemClick` 或外部 ViewModel 处理。
-- 自身宽度。`SideNav` 从不设置、强制或动画自己的 `Width` / `MinWidth`，宽度由宿主决定（第 5.2 节）。
 - 弹层交互。折叠态的级联弹层、悬停延时、窗口失活关闭和弹层滚动属于 `Menu` 家族；`SideNav` 不创建 `Popup`、不订阅全局输入、不实现悬停计时器。
 - “纵向排列 + 侧向弹出”的命令菜单形态。该形态使用 `Menu` / `MenuFlyout`。
 
@@ -55,6 +54,8 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 | `IsDarkStyle` | `bool` | 使用 Dark Token 绘制控件与弹层。 |
 | `IsItemBackgroundEnabled` | `bool` | 子项背景块模型，默认 `true`。 |
 | `IsMotionEnabled` | `bool` | 展开收起与颜色过渡动效；未设置时由主题取 `EnableMotion` Token。 |
+| `CollapseMotion` / `ExpandMotion` | `AbstractMotion?` | 折叠为图标栏与展开时的宽度动效；主题取设计语言的 `SideNavCollapse` / `SideNavExpand` 槽位，`null` 表示立即到位（第 4.4、5.2 节）。 |
+| `SubMenuOpenMotion` / `SubMenuCloseMotion` | `AbstractMotion?` | 子项列表展开与收起的动效；主题取 `InlineExpand` / `InlineCollapse` 槽位，`null` 表示立即到位。 |
 | `Header` / `HeaderTemplate` | `object?` / `IDataTemplate?` | 条目区上方的固定内容，为 `null` 时不占位。 |
 | `Footer` / `FooterTemplate` | `object?` / `IDataTemplate?` | 条目区下方的固定内容，为 `null` 时不占位；折叠时隐藏。 |
 | `ItemSpacing` | `double` | 顶层项之间、每个展开节点与分组内各项之间的间距；未设置时取 `VerticalItemsPanelSpacing` Token。该属性向子容器继承。 |
@@ -121,7 +122,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 ### 4.2 展开
 
 - 只有 `DefaultExpandedPaths`、`SetNodeExpanded` 和用户操作（合法释放带子条目的项、键盘 Right/Left/Enter/Space）改变展开状态。
-- 展开与收起使用子项视口的高度与透明度动效（`MotionDurationMid`），`IsMotionEnabled=false` 时立即到达终态；`DefaultExpandedPaths` 的初始展开不播放动效。
+- 展开与收起在子项视口上播放 `SubMenuOpenMotion` / `SubMenuCloseMotion`（默认取 `InlineExpand` / `InlineCollapse` 槽位，与 `Collapse`、`Expander`、`TreeView` 一致），`IsMotionEnabled=false` 或动效为 `null` 时立即到达终态；`DefaultExpandedPaths` 的初始展开不播放动效。
 - 条目变化移除节点时，被移除节点的展开记录随之清理。
 
 ### 4.3 选择
@@ -136,10 +137,11 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 
 `IsCollapsed=true` 是样式变化：
 
-- 顶层项标题只显示图标（`CollapsedIconSize`）或无图标时标题首字符（节点 `Header` 文本去掉首尾空白后的第一个文本元素，代理对与组合字符不被拆开，跟随 `Header` 变化），标题和箭头收起；子项视口隐藏；根层分组标题隐藏；`Footer` 隐藏，`Header` 保持可见。
+- 顶层项标题只显示图标（`CollapsedIconSize`）或无图标时标题首字符（节点 `Header` 文本去掉首尾空白后的第一个文本元素，代理对与组合字符不被拆开，跟随 `Header` 变化），标题和箭头立即收起；子项视口隐藏；根层分组标题隐藏；`Footer` 隐藏，`Header` 保持可见。
+- 折叠与展开播放 `CollapseMotion` / `ExpandMotion`。定义为 `NavigationRailMotion` 时：`FoldsOpenLists` 为真则已展开的子项列表随宽度一起以子项动效收起、展开时恢复（同 rc-menu），为假则立即隐藏与显示；`TitleMotion` 在展开时作用于顶层项标题与箭头。
 - 容器不重建，各节点的展开状态保留；重新展开时已展开的节点自然恢复。
 - 带子条目的顶层项通过其 `PART_FlyoutHost` 在右侧打开级联导航弹层，内容是该节点的子条目树。弹层在首次打开时才创建；指针悬停打开与离开关闭都有 400 ms 延时，由 `FlyoutHost` 执行。
-- 被隐藏的子项在折叠期间释放节点图标：`PathIcon` 只能有一个视觉父级，弹层项需要显示同一图标。展开前弹层先归还图标，展开后子项重新显示。
+- 被隐藏的子项在折叠期间释放节点图标：`PathIcon` 只能有一个视觉父级，弹层项需要显示同一图标。子项列表收起动效播放期间保留图标，结束（或该顶层项先创建弹层）后才释放；展开前弹层先归还图标，展开后子项重新显示。
 - 无子条目的顶层项在 `IsCollapsedTooltipEnabled=true` 时显示提示：节点 `Tooltip`，未设置时回退到 `Header`；节点 `IsTooltipEnabled=false` 时不显示。提示默认放置在右侧，显示延时 400 ms，连续提示切换窗口 100 ms。在 `SideNav` 上设置 AtomUI 的 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 附加属性（XAML 中写作 `atom:ToolTip.Placement` 等）即替换对应的值，例如 `<atom:SideNav IsCollapsed="True" atom:ToolTip.Placement="Bottom" atom:ToolTip.ShowDelay="200" />`；未设置的属性保持上述默认值，清除后恢复默认值。这三个值只作用于折叠态提示。
 
 ### 4.5 交互状态
@@ -177,41 +179,23 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 
 ### 5.2 宽度与宿主
 
-`SideNav` 不设置、不强制、不动画自身 `Width` / `MinWidth`；它按内容和父容器布局，折叠时水平拉伸以让图标在宿主宽度内居中。宽度由宿主拥有：
+宽度行为对齐 antd 内联菜单：菜单自身 `width: 100%`，`inlineCollapsed` 时宽度为 `collapsedWidth` 并带宽度过渡；应用只切换 `inlineCollapsed`，不写宽度动画。
 
-- 推荐宿主是普通容器（如 `Border`），其 `Width` 在展开宽度与 `SideNavToken.InlineCollapsedWidth` 之间切换，并在动效开启时使用 `DoubleTransition`（时长 `MotionDurationMid`，缓动 `CubicEaseOut`）。
-- 同一个布尔值同时驱动宿主宽度和 `SideNav.IsCollapsed`。
-- 不使用 `SplitView` 作为宿主：AtomUI 的 `SplitView` 标记为 `[UnsupportedOSPlatform("browser")]`，在 Browser 中没有主题与模板。
+- `SideNav` 默认水平拉伸，展开时填满布局给出的宽度；对齐方式不随折叠切换。
+- 折叠时模板根部的 `SideNavCollapseFrame` 把绘制的导航收窄到 `SideNavToken.InlineCollapsedWidth`，靠起始边。拉伸的导航在原布局槽内收窄，槽本身不变；其他对齐方式的导航把收窄中的宽度作为期望宽度报告给布局，周围布局随之移动。
+- 宽度变化由 `CollapseMotion` / `ExpandMotion` 驱动：`SideNavCollapseFrame` 实现 `IMotionLayout`，动效的 `Collapse(Direction.Right)` / `Expand(Direction.Right)` 布局轨道收窄到图标栏宽度或恢复。动效关闭或为 `null` 时立即到位。控件从不设置自身 `Width` / `MinWidth`。
+- 各设计语言的默认值：AntDesign 宽度 `MotionDurationSlow`、`cubic-bezier(0.2, 0, 0, 1)`，子项列表随之收起与展开，展开时标题以 `MotionDurationSlow`、`MotionEaseInOut` 淡入；PrimeNG 宽度取 `StateTransitionDuration`（PrimeUIX `transition.duration`，Aura、Lara 为 0.2s，Nora 为 0）与 CSS `ease`，其余同 AntDesign；Shadcn 宽度 200 ms 线性，子项列表立即隐藏，标题不淡入（同 shadcn/ui Sidebar 的图标模式）。
+- 应用只需给 `SideNav` 一个普通容器并切换 `IsCollapsed`。不使用 `SplitView` 作为宿主：AtomUI 的 `SplitView` 标记为 `[UnsupportedOSPlatform("browser")]`，在 Browser 中没有主题与模板。
 
 ```xml
-<Border Classes="side-nav-host"
-        Classes.collapsed="{Binding IsSidebarCollapsed}"
-        HorizontalAlignment="Left"
-        ClipToBounds="True">
-    <Border.Styles>
-        <Style Selector="Border.side-nav-host">
-            <Setter Property="Width" Value="256" />
-            <Setter Property="Transitions">
-                <atom:TokenTransitions>
-                    <Transitions>
-                        <DoubleTransition Property="Width"
-                                          Easing="CubicEaseOut"
-                                          atom:TokenTransitions.Duration="MotionDurationMid" />
-                    </Transitions>
-                </atom:TokenTransitions>
-            </Setter>
-        </Style>
-        <Style Selector="Border.side-nav-host.collapsed">
-            <Setter Property="Width" Value="{atom:SideNavTokenResource InlineCollapsedWidth}" />
-        </Style>
-    </Border.Styles>
+<Border Width="256" HorizontalAlignment="Left">
     <atom:SideNav ItemsSource="{Binding Entries}"
                   SelectedItem="{Binding Current}"
                   IsCollapsed="{Binding IsSidebarCollapsed}" />
 </Border>
 ```
 
-主题关闭动效（`EnableMotion=false`）时 `MotionDurationMid` 为零，宽度立即到位。宿主需要跟随 `SideNav.IsMotionEnabled` 时，只在它为真时设置 `Transitions`；Gallery 外壳 `GalleryShellView` 以这种方式在代码中拥有侧栏宽度（见 [Shell 与平台集成](../../../../modules/toolkits-gallery-base/shell-and-platform.md)）。
+需要让出内容区宽度的外壳（如 antd 的 `Layout.Sider`）自己拥有并动画侧栏窗格宽度，折叠宽度读取 `InlineCollapsedWidth`；Gallery 外壳 `GalleryShellView` 以这种方式拥有侧栏宽度（见 [Shell 与平台集成](../../../../modules/toolkits-gallery-base/shell-and-platform.md)）。
 
 ### 5.3 动效
 

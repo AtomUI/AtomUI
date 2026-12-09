@@ -34,7 +34,8 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     /// Identifies the <see cref="MotionDuration" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        MotionAwareControlProperty.MotionDurationProperty.AddOwner<AbstractBackTopFloatButtonHost>();
+        MotionAwareControlProperty.MotionDurationProperty.AddOwner<AbstractBackTopFloatButtonHost>(
+            new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
 
     /// <summary>
     /// Identifies the <see cref="IsShowProgress" /> property.
@@ -74,9 +75,9 @@ public abstract class AbstractBackTopFloatButtonHost : AbstractFloatButtonHost
     }
     
     /// <summary>
-    /// Gets or sets how long the fade in and fade out of the button take when its visibility changes. The value is
-    /// forwarded to the button. Unset, the theme of the derived host sets it from the <c>MotionDurationMid</c>
-    /// token.
+    /// Gets or sets a duration that replaces the duration of the show and hide motions of the button. The value is
+    /// forwarded to the button. Zero, the default, keeps the duration that the motions give, which comes from the
+    /// design language.
     /// </summary>
     public TimeSpan MotionDuration
     {

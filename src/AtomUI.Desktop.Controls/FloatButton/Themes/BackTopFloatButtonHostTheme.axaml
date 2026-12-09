@@ -8,6 +8,8 @@
         <Setter Property="Placement" Value="BottomRight" />
         <Setter Property="FloatOffsetX" Value="{atom:FloatButtonTokenResource FloatOffsetX}" />
         <Setter Property="FloatOffsetY" Value="{atom:FloatButtonTokenResource FloatOffsetY}" />
-        <Setter Property="MotionDuration" Value="{atom:BackTopFloatButtonHostTokenResource MotionDurationMid}" />
+        <!-- The show and hide motions of the design language, forwarded to the button. -->
+        <Setter Property="ShowMotion" Value="{atom:MotionResource BackTopShow}" />
+        <Setter Property="HideMotion" Value="{atom:MotionResource BackTopHide}" />
     </ControlTheme>
 </ResourceDictionary>

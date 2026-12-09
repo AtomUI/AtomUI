@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
+using AtomUI.Data;
+using AtomUI.Theme.Resources;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation;
@@ -539,7 +541,7 @@ internal static class TabReorderHelper
         {
             if (animateTransform)
             {
-                EnsurePreviewTransformTransitions(translateTransform);
+                EnsurePreviewTransformTransitions(translateTransform, container);
             }
             translateTransform.X = x;
             translateTransform.Y = y;
@@ -634,7 +636,7 @@ internal static class TabReorderHelper
         var translateTransform = new TranslateTransform(currentOffset.X, currentOffset.Y);
         if (animateTransform)
         {
-            translateTransform.Transitions = CreatePreviewTransformTransitions();
+            translateTransform.Transitions = CreatePreviewTransformTransitions(container);
             translateTransform.X           = x;
             translateTransform.Y           = y;
         }
@@ -647,14 +649,14 @@ internal static class TabReorderHelper
         return translateTransform;
     }
 
-    private static void EnsurePreviewTransformTransitions(TranslateTransform translateTransform)
+    private static void EnsurePreviewTransformTransitions(TranslateTransform translateTransform, Control container)
     {
         if (translateTransform.Transitions is not null)
         {
             return;
         }
 
-        translateTransform.Transitions = CreatePreviewTransformTransitions();
+        translateTransform.Transitions = CreatePreviewTransformTransitions(container);
     }
 
     private static Vector GetTransformOffset(ITransform? transform)
@@ -663,21 +665,27 @@ internal static class TabReorderHelper
         return new Vector(matrix.M31, matrix.M32);
     }
 
-    private static Transitions CreatePreviewTransformTransitions()
+    // The tabs make way with the MotionDurationMid and MotionEaseOut tokens of the design language, read from the tab
+    // being moved; outside a theme they fall back to the antd values.
+    private static Transitions CreatePreviewTransformTransitions(Control scope)
     {
+        var duration = TokenResourceUtils.FindTokenResource(scope, SharedTokenKind.MotionDurationMid) as TimeSpan? ??
+                       TimeSpan.FromMilliseconds(200);
+        var easing = TokenResourceUtils.FindTokenResource(scope, SharedTokenKind.MotionEaseOut) as Easing ??
+                     new CubicEaseOut();
         return
         [
             new DoubleTransition
             {
                 Property = TranslateTransform.XProperty,
-                Duration = TimeSpan.FromMilliseconds(160),
-                Easing   = new CubicEaseOut()
+                Duration = duration,
+                Easing   = easing
             },
             new DoubleTransition
             {
                 Property = TranslateTransform.YProperty,
-                Duration = TimeSpan.FromMilliseconds(160),
-                Easing   = new CubicEaseOut()
+                Duration = duration,
+                Easing   = easing
             }
         ];
     }

@@ -54,6 +54,18 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     public static readonly StyledProperty<TimeSpan> ExpandMotionDurationProperty =
         AvaloniaProperty.Register<SideNavItem, TimeSpan>(nameof(ExpandMotionDuration));
 
+    /// <summary>
+    /// Identifies the <see cref="SubMenuOpenMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> SubMenuOpenMotionProperty =
+        SideNav.SubMenuOpenMotionProperty.AddOwner<SideNavItem>();
+
+    /// <summary>
+    /// Identifies the <see cref="SubMenuCloseMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> SubMenuCloseMotionProperty =
+        SideNav.SubMenuCloseMotionProperty.AddOwner<SideNavItem>();
+
     public static readonly StyledProperty<bool> IsSelectedProperty =
         AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsSelected));
 
@@ -77,6 +89,12 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
 
     public static readonly DirectProperty<SideNavItem, PathIcon?> EffectiveIconProperty =
         AvaloniaProperty.RegisterDirect<SideNavItem, PathIcon?>(nameof(EffectiveIcon), o => o.EffectiveIcon);
+
+    /// <summary>
+    /// Identifies the <see cref="IsChildItemsShown" /> property.
+    /// </summary>
+    public static readonly DirectProperty<SideNavItem, bool> IsChildItemsShownProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, bool>(nameof(IsChildItemsShown), o => o.IsChildItemsShown);
 
     public static readonly StyledProperty<object?> NodeHeaderProperty =
         AvaloniaProperty.Register<SideNavItem, object?>(nameof(NodeHeader));
@@ -169,10 +187,32 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         set => SetValue(ItemSpacingProperty, value);
     }
 
+    /// <summary>
+    /// A duration that replaces the duration of the motions of the child items. Zero, the default, keeps the duration
+    /// that the motions themselves give, which comes from the design language.
+    /// </summary>
     public TimeSpan ExpandMotionDuration
     {
         get => GetValue(ExpandMotionDurationProperty);
         set => SetValue(ExpandMotionDurationProperty, value);
+    }
+
+    /// <summary>
+    /// The motion that shows the child items, relayed from <see cref="SideNav.SubMenuOpenMotion" />.
+    /// </summary>
+    public AbstractMotion? SubMenuOpenMotion
+    {
+        get => GetValue(SubMenuOpenMotionProperty);
+        set => SetValue(SubMenuOpenMotionProperty, value);
+    }
+
+    /// <summary>
+    /// The motion that hides the child items, relayed from <see cref="SideNav.SubMenuCloseMotion" />.
+    /// </summary>
+    public AbstractMotion? SubMenuCloseMotion
+    {
+        get => GetValue(SubMenuCloseMotionProperty);
+        set => SetValue(SubMenuCloseMotionProperty, value);
     }
 
     /// <summary>
@@ -250,6 +290,20 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     {
         get => _effectiveIcon;
         private set => SetAndRaise(EffectiveIconProperty, ref _effectiveIcon, value);
+    }
+
+    private bool _isChildItemsShown;
+
+    /// <summary>
+    /// Whether the child items are shown inline below the header: the item is expanded and, for a top-level item,
+    /// the navigation is not collapsed. A change plays the expand or collapse motion of the child items, so collapsing
+    /// the navigation folds an open list and expanding it unfolds the list again, like the inline submenus of an antd
+    /// menu whose <c>inlineCollapsed</c> changes.
+    /// </summary>
+    public bool IsChildItemsShown
+    {
+        get => _isChildItemsShown;
+        private set => SetAndRaise(IsChildItemsShownProperty, ref _isChildItemsShown, value);
     }
 
     /// <summary>
@@ -370,6 +424,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         IsTopLevel = isTopLevel;
         PseudoClasses.Set(SideNavPseudoClass.TopLevel, isTopLevel);
         UpdateCommandSubscription();
+        UpdateChildItemsShown();
         UpdateEffectiveIcon();
         UpdateEffectiveCollapsedTooltip();
     }
@@ -406,6 +461,8 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         ClearValue(IsDarkStyleProperty);
         ClearValue(IsItemBackgroundEnabledProperty);
         ClearValue(IsMotionEnabledProperty);
+        ClearValue(SubMenuOpenMotionProperty);
+        ClearValue(SubMenuCloseMotionProperty);
         ClearValue(HeaderProperty);
         ClearValue(HeaderTemplateProperty);
         ClearValue(ItemsSourceProperty);
@@ -450,6 +507,14 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     {
         if (_itemFlyout is null && _flyoutHost is { } host && SideNavItemFlyout.CanOpen(this))
         {
+            // The flyout shows the icons that the folding list still holds: the fold ends first.
+            if (_isFoldingToRail)
+            {
+                ++_railFoldVersion;
+                SnapChildItemsViewport();
+                EndRailFold();
+            }
+
             _itemFlyout = SideNavItemFlyout.Create(this, host);
         }
 
@@ -478,6 +543,11 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     private FlyoutHost? _flyoutHost;
     private NavItemFlyout? _itemFlyout;
     private ContentViewport? _childItemsViewport;
+    // Set on a top-level item while its open list folds away because the navigation collapsed: the items of the list
+    // keep their icons until the fold ends, then give them up for the flyout. The version drops a fold that a later
+    // change replaced.
+    private bool _isFoldingToRail;
+    private long _railFoldVersion;
 
     static SideNavItem()
     {
@@ -589,6 +659,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         {
             var isExpanded = change.GetNewValue<bool>();
             PseudoClasses.Set(SideNavPseudoClass.Expanded, isExpanded);
+            UpdateChildItemsShown();
             if (OwnerNav is { } ownerNav && Node is { } node)
             {
                 ownerNav.SetNodeExpanded(node, isExpanded);
@@ -622,9 +693,31 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         }
         else if (change.Property == IsNavCollapsedProperty)
         {
-            if (!change.GetNewValue<bool>())
+            var isNavCollapsed = change.GetNewValue<bool>();
+            if (!isNavCollapsed)
             {
                 ReleaseFlyout();
+            }
+
+            // A top-level item whose list is open folds it away with the collapse motion before its items give their
+            // icons up, like rc-menu, which closes the inline submenus with their motion when the menu collapses. The
+            // rail motion of the navigation decides whether the lists fold or are hidden and shown at once.
+            var animatesLists = AnimatesListsWithRail(isNavCollapsed);
+            var folds = animatesLists && isNavCollapsed && IsTopLevel && IsChildItemsShown;
+            UpdateChildItemsShown();
+            if (IsTopLevel && !animatesLists)
+            {
+                SnapChildItemsViewport();
+            }
+
+            if (folds)
+            {
+                BeginRailFold();
+            }
+            else if (_isFoldingToRail)
+            {
+                ++_railFoldVersion;
+                EndRailFold();
             }
 
             UpdateEffectiveIcon();
@@ -664,7 +757,80 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
 
     private void UpdateEffectiveIcon()
     {
-        EffectiveIcon = IsNavCollapsed && !IsTopLevel ? null : Icon;
+        EffectiveIcon = IsNavCollapsed && !IsTopLevel && !IsInFoldingList() ? null : Icon;
+    }
+
+    // The lists take part in the change of the rail with their motion unless the rail motion is turned off or says
+    // they do not.
+    private bool AnimatesListsWithRail(bool isNavCollapsed)
+    {
+        var railMotion = isNavCollapsed ? OwnerNav?.CollapseMotion : OwnerNav?.ExpandMotion;
+        return railMotion is not null and not NavigationRailMotion { FoldsOpenLists: false };
+    }
+
+    private void UpdateChildItemsShown()
+    {
+        IsChildItemsShown = IsExpanded && !(IsTopLevel && IsNavCollapsed);
+    }
+
+    // Whether the item sits in the list of a top-level item that is still folding away.
+    private bool IsInFoldingList()
+    {
+        var item = ParentItem;
+        while (item is { IsTopLevel: false })
+        {
+            item = item.ParentItem;
+        }
+
+        return item is { _isFoldingToRail: true };
+    }
+
+    private void BeginRailFold()
+    {
+        _isFoldingToRail = true;
+        var version = ++_railFoldVersion;
+        UpdateListIcons();
+        if (_childItemsViewport is { } viewport)
+        {
+            _ = EndRailFoldAfterMotionAsync(viewport, version);
+        }
+        else
+        {
+            EndRailFold();
+        }
+    }
+
+    private async Task EndRailFoldAfterMotionAsync(ContentViewport viewport, long version)
+    {
+        try
+        {
+            await Motion.GetVisibilityTask(viewport);
+        }
+        catch (Exception exception)
+        {
+            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?
+                .Log(this, "SideNav fold motion failed: {Exception}", exception);
+        }
+
+        if (version == _railFoldVersion)
+        {
+            EndRailFold();
+        }
+    }
+
+    private void EndRailFold()
+    {
+        _isFoldingToRail = false;
+        UpdateListIcons();
+    }
+
+    // The realized items of the list take up or give up their icons after the fold state changed.
+    private void UpdateListIcons()
+    {
+        foreach (var item in this.GetVisualDescendants().OfType<SideNavItem>())
+        {
+            item.UpdateEffectiveIcon();
+        }
     }
 
     private void UpdateEffectiveCollapsedTooltip()

@@ -65,7 +65,6 @@
         <Setter Property="atom:ScrollViewer.IsScrollChainingEnabled" Value="False" />
         <Setter Property="IsShowEmptyIndicator" Value="True" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
-        <Setter Property="MotionDuration" Value="{atom:OwnerTokenResource MotionDurationSlow}" />
         <Setter Property="UseDragIndicatorTokenResources" Value="True" />
         
         <Setter Property="ItemTemplate">

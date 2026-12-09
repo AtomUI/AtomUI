@@ -15,8 +15,8 @@ internal static class PopupMotionDefaults
     public static AbstractMotion SelectClose => new SlideOut(GetSelectDirection);
     public static AbstractMotion DropdownOpen => new SlideIn(GetDirection);
     public static AbstractMotion DropdownClose => new SlideOut(GetDirection);
-    public static AbstractMotion HorizontalMenuOpen => new SlideIn(GetBottomDirection);
-    public static AbstractMotion HorizontalMenuClose => new SlideOut(GetBottomDirection);
+    public static AbstractMotion HorizontalMenuOpen => new SlideIn(GetHorizontalMenuDirection);
+    public static AbstractMotion HorizontalMenuClose => new SlideOut(GetHorizontalMenuDirection);
     public static AbstractMotion MenuOpen => new ZoomIn(GetMenuOrigin);
     public static AbstractMotion MenuClose => new ZoomOut(GetMenuOrigin);
     public static AbstractMotion NavigationMenuOpen => new NavigationMenuIn();
@@ -50,17 +50,20 @@ internal static class PopupMotionDefaults
     private static Direction GetSelectDirection(PlacementMotionContext geometry) =>
         GetDirection(geometry) is Direction.Top ? Direction.Top : Direction.Bottom;
 
-    private static Direction GetBottomDirection(PlacementMotionContext geometry) => Direction.Bottom;
+    // A horizontal menu opens below its row; a popup that had no room there and flipped above grows upward instead.
+    private static Direction GetHorizontalMenuDirection(PlacementMotionContext geometry) =>
+        PopupUtils.FlipDirection(Direction.Bottom, geometry.HorizontalFlipped, geometry.VerticalFlipped);
+
     private static Point GetPopoverOrigin(PlacementMotionContext geometry) => GetAlignedOrigin(geometry, geometry.SurfaceCornerRadius);
     private static Point GetTooltipOrigin(PlacementMotionContext geometry) => GetAlignedOrigin(geometry, geometry.SurfaceCornerRadius);
 
+    // The origin is the corner or edge of the surface that faces the anchor. It is chosen from the requested placement
+    // and moved to the opposite side on each axis the positioner flipped, so a popup moved away from a window or screen
+    // edge still grows out of its anchor. A right-to-left surface is mirrored as a whole, so its coordinates already
+    // follow the logical placement and need no mirroring here.
     private static Point GetMenuOrigin(PlacementMotionContext geometry)
     {
-        if (geometry.IsRootMenu)
-        {
-            return geometry.ContentBounds.TopLeft;
-        }
-        var point = geometry.Placement switch
+        var point = geometry.IsRootMenu ? new Point(0, 0) : geometry.Placement switch
         {
             PlacementMode.RightEdgeAlignedTop or PlacementMode.BottomEdgeAlignedLeft => new Point(0, 0),
             PlacementMode.LeftEdgeAlignedTop or PlacementMode.BottomEdgeAlignedRight => new Point(1, 0),
@@ -72,12 +75,13 @@ internal static class PopupMotionDefaults
             PlacementMode.Left => new Point(1, .5),
             _ => new Point(.5, .5)
         };
-        point = geometry.FlowDirection == FlowDirection.RightToLeft
-            ? new Point(1, 0)
-            : new Point(geometry.HorizontalFlipped ? 1 - point.X : point.X, geometry.VerticalFlipped ? 1 - point.Y : point.Y);
+        point = new Point(geometry.HorizontalFlipped ? 1 - point.X : point.X,
+            geometry.VerticalFlipped ? 1 - point.Y : point.Y);
         return ToSurface(point, geometry.ContentBounds);
     }
 
+    // The side of the anchor the popup takes: the requested side, flipped on each axis the positioner flipped. The
+    // surface of a right-to-left popup is mirrored as a whole, so the logical side is the one to slide from.
     private static Direction GetDirection(PlacementMotionContext geometry)
     {
         var direction = PopupUtils.IsCanonicalAnchorPlacementMode(geometry.Placement)
@@ -182,7 +186,7 @@ internal static class PopupMotionDefaults
 
         public AbstractMotion Resolve(PlacementMotionContext geometry, RelativePoint? retainedOrigin) =>
             Configure(this, geometry.IsHorizontalMenu
-                ? CreateSlide(Direction.Bottom, true, geometry.ContentBounds)
+                ? CreateSlide(GetHorizontalMenuDirection(geometry), true, geometry.ContentBounds)
                 : new ZoomBigInMotion { Origin = new RelativePoint(GetMenuOrigin(geometry), RelativeUnit.Absolute) }, retainedOrigin);
     }
 
@@ -192,7 +196,7 @@ internal static class PopupMotionDefaults
 
         public AbstractMotion Resolve(PlacementMotionContext geometry, RelativePoint? retainedOrigin) =>
             Configure(this, geometry.IsHorizontalMenu
-                ? CreateSlide(Direction.Bottom, false, geometry.ContentBounds)
+                ? CreateSlide(GetHorizontalMenuDirection(geometry), false, geometry.ContentBounds)
                 : new ZoomBigOutMotion { Origin = new RelativePoint(GetMenuOrigin(geometry), RelativeUnit.Absolute) }, retainedOrigin);
     }
 }

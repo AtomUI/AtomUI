@@ -1,4 +1,5 @@
 ﻿using AtomUI.Theme.Resources;
+using AtomUI.Animations;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -98,6 +99,18 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
         = MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractDotBadge>();
 
     /// <summary>
+    /// Identifies the <see cref="ShowMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        AbstractCountBadge.ShowMotionProperty.AddOwner<AbstractDotBadge>();
+
+    /// <summary>
+    /// Identifies the <see cref="HideMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        AbstractCountBadge.HideMotionProperty.AddOwner<AbstractDotBadge>();
+
+    /// <summary>
     /// Fill of the dot. A preset color name such as <c>Red</c>, or a status color name such as <c>primary</c>,
     /// <c>success</c>, <c>warning</c>, <c>error</c> or <c>danger</c>, is resolved from the theme and follows theme
     /// changes. Any other value is parsed as a color, for example <c>#52c41a</c>. <see langword="null" />, an
@@ -185,6 +198,26 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that shows the dot. While unset, the default, the dot plays the <c>BadgeShow</c> motion
+    /// of the design language; set to <see langword="null" /> it appears at once.
+    /// </summary>
+    public AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the dot. While unset, the default, the dot plays the <c>BadgeHide</c> motion
+    /// of the design language; set to <see langword="null" /> it disappears at once.
+    /// </summary>
+    public AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
     }
 
     #endregion
@@ -524,6 +557,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
             _dotBadgeAdorner[!AbstractDotBadgeAdorner.OffsetProperty] = this[!OffsetProperty];
             _dotBadgeAdorner[!AbstractDotBadgeAdorner.IsBorderedProperty] = this[!IsBorderedProperty];
             _dotBadgeAdorner[!IsMotionEnabledProperty]                = this[!IsMotionEnabledProperty];
+            _dotBadgeAdorner.MotionSource = this;
         }
     }
 

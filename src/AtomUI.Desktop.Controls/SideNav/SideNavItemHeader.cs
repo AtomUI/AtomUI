@@ -1,4 +1,5 @@
 using System.Globalization;
+using AtomUI.Animations;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -217,6 +218,47 @@ internal sealed class SideNavItemHeader : TemplatedControl
         var text = value?.ToString()?.Trim();
         return string.IsNullOrEmpty(text) ? null : text[..StringInfo.GetNextTextElementLength(text)];
     });
+
+    private Control? _titlePart;
+    private Control? _indicatorPart;
+
+    /// <summary>
+    /// Plays <paramref name="motion" /> on the title and the arrow, as the navigation does when it widens back from
+    /// its rail.
+    /// </summary>
+    internal void PlayTitleMotion(AbstractMotion motion)
+    {
+        foreach (var part in new[] { _titlePart, _indicatorPart })
+        {
+            if (part is not null)
+            {
+                _ = PlayTitleMotionAsync(motion, part);
+            }
+        }
+    }
+
+    private async Task PlayTitleMotionAsync(AbstractMotion motion, Control part)
+    {
+        try
+        {
+            await motion.PlayAsync(part);
+        }
+        catch (Exception exception)
+        {
+            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?
+                .Log(this, "SideNav title motion failed: {Exception}", exception);
+        }
+    }
+
+    /// <summary>
+    /// Calls the base method, then takes the title and the arrow, on which the title motion of the navigation plays.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _titlePart     = e.NameScope.Find<Control>("ItemTextPresenter");
+        _indicatorPart = e.NameScope.Find<Control>("MenuIndicatorIconFrame");
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

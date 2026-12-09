@@ -149,6 +149,10 @@ internal static class SideNavEntryContainers
                 SideNavItem.IsItemBackgroundEnabledProperty));
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsMotionEnabledProperty, navItem, SideNavItem.IsMotionEnabledProperty));
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedProperty, navItem, SideNavItem.IsNavCollapsedProperty));
+            bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.SubMenuOpenMotionProperty, navItem,
+                SideNavItem.SubMenuOpenMotionProperty));
+            bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.SubMenuCloseMotionProperty, navItem,
+                SideNavItem.SubMenuCloseMotionProperty));
             if (navItem.IsTopLevel)
             {
                 bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsCollapsedTooltipEnabledProperty, navItem,

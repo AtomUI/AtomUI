@@ -24,7 +24,11 @@ public enum MotionSlot
     OverlayMaskOpen, OverlayMaskClose,
     InlineExpand, InlineCollapse,
     MessageEnter, MessageLeave,
-    NotificationEnter, NotificationLeave
+    NotificationEnter, NotificationLeave,
+    SideNavCollapse, SideNavExpand,
+    FloatButtonMenuOpen, FloatButtonMenuClose,
+    BackTopShow, BackTopHide,
+    BadgeShow, BadgeHide
 }
 
 /// <summary>

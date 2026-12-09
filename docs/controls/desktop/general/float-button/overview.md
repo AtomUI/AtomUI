@@ -45,7 +45,7 @@ FloatButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 | 命令与动作 | `Command`、`CommandParameter`、`Href` | 通过 Avalonia `Button` 命令语义触发业务动作；host 只做投影转发，不自行执行命令。 |
 | 交互与状态 | `IsBadgeEnabled`、`IsDotBadge`、`IsMotionEnabled`、`IsOpen`、`IsShowProgress` | 表达用户可观察状态、可用性、清除、加载或反馈语义；`FloatButtonGroup.IsOpen` 与 `FloatButtonGroupHost.IsOpen` 默认双向绑定；`IsShowProgress` 是 BackTop 进度环显示开关。 |
 | 视觉与布局 | `BadgeColor`、`BadgeOffset`、`BoxShadow`、`FloatOffsetX`、`FloatOffsetY`、`MenuPlacement`、`Orientation`、`Placement`、`SeparatorBrush`、`Shape` 等 12 项 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 动效与异步 | `MenuMotionDuration`、`MotionDuration`、`ToTopDuration` | 约束动效开关、异步加载、播放速度、超时和任务边界。 |
+| 动效与异步 | `MenuOpenMotion`、`MenuCloseMotion`、`ShowMotion`、`HideMotion`、`MenuMotionDuration`、`MotionDuration`、`ToTopDuration` | 约束动效定义、动效开关、异步加载、播放速度、超时和任务边界。 |
 | 其他稳定入口 | `ButtonType`、`Target`、`Tooltip`、`Trigger` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
 
 稳定事件包括 `Clicked`、`Closed`、`Opened`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。`FloatButtonGroup.Opened`/`Closed` 在 `IsOpen` 实际变化后触发；`Clicked` 在点击 trigger 按钮时触发（`Click` 与 `Hover` 模式均触发），对应 Ant Design 的 `onClick`。
@@ -177,6 +177,13 @@ FloatButton 涉及弹层、窗口或 overlay 宿主时，打开状态、取消�
 ### 8.3 动效模型
 
 FloatButton 的动效只表达状态变化反馈，不应改变 public API 语义。初始加载、禁用态和卸载路径应能抑制或取消动效，避免保留旧控件实例。
+
+动效定义由设计语言给出，应用可以覆盖：
+
+- `FloatButtonGroup.MenuOpenMotion` / `MenuCloseMotion` 默认取 `FloatButtonMenuOpen` / `FloatButtonMenuClose` 槽位；实现 `IPlacementAwareMotion` 的定义在播放前以 `MenuPlacement` 为放置方向、trigger 尺寸为锚点解析。
+- `BackTopFloatButton.ShowMotion` / `HideMotion` 默认取 `BackTopShow` / `BackTopHide` 槽位；`BackTopFloatButtonHost` 上的同名属性转发给按钮。
+- 属性为 `null` 时立即显示或隐藏。`MenuMotionDuration`、`MotionDuration` 只作时长覆盖：为 0（默认）时使用动效定义自身的时长。
+- 各设计语言默认值：AntDesign 菜单为按钮尺寸位移加淡入淡出，`MotionDurationSlow`、CSS `ease`，回到顶部为 `MotionDurationMid` 线性淡入淡出；PrimeNG 菜单同 SpeedDial，从 0 缩放 200 ms、`cubic-bezier(0.4, 0, 0.2, 1)`，回到顶部同 ScrollTop，300 ms `ease` 淡入淡出；Shadcn 没有对应组件，菜单沿用其锚定浮层的进出动效（4 px 位移加淡入淡出、进出 Token），回到顶部为进出 Token 的淡入淡出。
 
 ### 8.4 视觉选项模型
 

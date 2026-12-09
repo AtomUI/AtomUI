@@ -40,7 +40,8 @@ internal sealed class TabSelectionIndicator(SelectingItemsControl owner)
 {
     private const string ScaleChannel = "Scale";
     private const string TranslationChannel = "Translation";
-    private static readonly CubicEaseOut EaseOut = new();
+    // The MotionEaseOut token of the design language (antd motionEaseOut); read per motion, like the duration.
+    private Easing EaseOut => ControlTokenAccessor.Capture(owner).GetEffectiveGlobal<Easing>(SharedTokenKind.MotionEaseOut);
 
     private Border? _indicator;
     private ScrollViewer? _scroll;

@@ -1,6 +1,8 @@
 using System.Reactive.Disposables;
+using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Data;
+using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -12,10 +14,42 @@ namespace AtomUI.Desktop.Controls;
 public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
 {
     /// <summary>
+    /// Identifies the <see cref="ShowMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        BackTopFloatButton.ShowMotionProperty.AddOwner<BackTopFloatButtonHost>();
+
+    /// <summary>
+    /// Identifies the <see cref="HideMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        BackTopFloatButton.HideMotionProperty.AddOwner<BackTopFloatButtonHost>();
+
+    /// <summary>
+    /// Gets or sets the motion that shows the button, forwarded to <see cref="BackTopFloatButton.ShowMotion" />. The
+    /// theme sets the <c>BackTopShow</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the button, forwarded to <see cref="BackTopFloatButton.HideMotion" />. The
+    /// theme sets the <c>BackTopHide</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
+    }
+
+    /// <summary>
     /// Creates a <see cref="BackTopFloatButton" /> and binds the properties of the host to it: those that
     /// <c>BindFloatButtonProperties</c> forwards, plus <c>ToTopDuration</c>,
-    /// <c>Target</c>, <c>VisibilityHeight</c>, <c>MotionDuration</c> and
-    /// <c>IsShowProgress</c>. The bindings are added to <paramref name="disposables" />.
+    /// <c>Target</c>, <c>VisibilityHeight</c>, <c>MotionDuration</c>, <see cref="ShowMotion" />,
+    /// <see cref="HideMotion" /> and <c>IsShowProgress</c>. The bindings are added to <paramref name="disposables" />.
     /// </summary>
     protected override AbstractFloatButton CreateFloatButton(CompositeDisposable disposables)
     {
@@ -27,6 +61,8 @@ public class BackTopFloatButtonHost : AbstractBackTopFloatButtonHost
         disposables.Add(BindUtils.RelayBind(this, VisibilityHeightProperty, floatButton, BackTopFloatButton.VisibilityHeightProperty));
         disposables.Add(BindUtils.RelayBind(this, MotionDurationProperty, floatButton, BackTopFloatButton.MotionDurationProperty));
         disposables.Add(BindUtils.RelayBind(this, IsShowProgressProperty, floatButton, BackTopFloatButton.IsShowProgressProperty));
+        disposables.Add(BindUtils.RelayBind(this, ShowMotionProperty, floatButton, BackTopFloatButton.ShowMotionProperty));
+        disposables.Add(BindUtils.RelayBind(this, HideMotionProperty, floatButton, BackTopFloatButton.HideMotionProperty));
         
         return floatButton;
     }

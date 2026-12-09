@@ -11,7 +11,11 @@ namespace AtomUI.Controls.Commons;
 /// <summary>
 /// Coordinates badge readiness and physical removal; Core owns finite playback.
 /// </summary>
-internal sealed class BadgeMotionSession(Control owner)
+/// <remarks>
+/// The motions come from the owner: <paramref name="motions" /> returns the show motion for <see langword="true" /> and
+/// the hide motion for <see langword="false" />. The duration the owner passes is a fallback for a motion without one.
+/// </remarks>
+internal sealed class BadgeMotionSession(Control owner, Func<bool, AbstractMotion?> motions)
 {
     private Control? _target;
     private IDisposable? _preparation;
@@ -201,8 +205,14 @@ internal sealed class BadgeMotionSession(Control owner)
             Task<MotionResult> playback;
             try
             {
-                AbstractMotion motion = visible ? new BadgeInMotion(_duration) : new BadgeOutMotion(_duration);
-                playback = motion.PlayAsync(target);
+                // The owner reports no motion as disabled, so a request that reaches here has one; a motion removed
+                // meanwhile ends the request at once.
+                if (motions(visible) is not { } motion)
+                {
+                    Complete(version);
+                    return;
+                }
+                playback = motion.PlayWithFallbackAsync(target, _duration, CancellationToken.None);
             }
             finally
             {

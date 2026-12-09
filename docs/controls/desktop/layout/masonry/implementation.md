@@ -209,7 +209,7 @@ Masonry 的 item 支持入场淡入与离场淡出。**重新布局不做任何 
 
 - `MotionDuration`（入场）：ControlTheme Setter 取 `MotionDurationSlow` token，默认 300ms。
 - `LeaveMotionDuration`（离场）：ControlTheme Setter 取 `MotionDurationFast` token，默认 100ms。
-- 缓动为 `CubicEaseOut`，等价 antd `motionEaseOut = cubic-bezier(0.215, 0.61, 0.355, 1)`。
+- 缓动取设计语言的全局 `MotionEaseOut` Token（antd `motionEaseOut = cubic-bezier(0.215, 0.61, 0.355, 1)`），主题外回退到 `CubicEaseOut`。
 - 全局 `EnableMotion=false` 时 token 值归零，全部动效退化为瞬时（无预置、无动画、立即移除）。
 
 驱动模型（`MasonryPanel`）：

@@ -528,8 +528,6 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     
     #endregion
     
-    private static readonly AbstractMotion DefaultOpenMotion = new ExpandMotion(Direction.Top, easing: new CubicEaseOut());
-    private static readonly AbstractMotion DefaultCloseMotion = new CollapseMotion(Direction.Top, easing: new CubicEaseIn());
     private ContentViewport? _childrenViewport;
     private long _childrenRequestVersion;
     private TreeViewItemHeader? _header;
@@ -865,11 +863,12 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         // OwnerTreeView is assigned during runtime container preparation. The one-request
         // ExpandAll/initialization flag has no equivalent ControlTheme binding source.
         // Configure the request once; Motion owns the clock and the target lifecycle.
-        Motion.SetEnter(viewport, ComponentMotionSelection.TryResolve(owner, TreeView.OpenMotionProperty,
-            MotionSlot.InlineExpand, out var opening) ? opening : DefaultOpenMotion);
-        Motion.SetLeave(viewport, ComponentMotionSelection.TryResolve(owner, TreeView.CloseMotionProperty,
-            MotionSlot.InlineCollapse, out var closing) ? closing : DefaultCloseMotion);
-        Motion.SetDurationOverride(viewport, owner.MotionDuration);
+        // The child list grows from the top edge of the viewport, as before; the motions themselves are those of the
+        // tree or of the design language, with the built-in definitions that Collapse and Expander also use.
+        Motion.SetLayoutDirection(viewport, Direction.Top);
+        Motion.SetEnter(viewport, ComponentMotionSelection.Resolve(owner, TreeView.OpenMotionProperty, MotionSlot.InlineExpand));
+        Motion.SetLeave(viewport, ComponentMotionSelection.Resolve(owner, TreeView.CloseMotionProperty, MotionSlot.InlineCollapse));
+        Motion.SetDurationOverride(viewport, owner.MotionDuration > TimeSpan.Zero ? owner.MotionDuration : null);
         var animate = IsMotionEnabled && !owner.IsExpandAllProcess && !forceDisabledMotion;
         Motion.SetIsEnabled(viewport, animate);
         Motion.SetIsVisible(viewport, IsExpanded);

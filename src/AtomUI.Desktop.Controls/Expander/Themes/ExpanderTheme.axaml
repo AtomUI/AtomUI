@@ -68,7 +68,7 @@
                             ClipToBounds="True"
                             atom:Motion.IsVisible="{TemplateBinding IsExpanded}"
                             atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                            atom:Motion.DurationOverride="{TemplateBinding MotionDuration}"
+                            atom:Motion.DurationOverride="{TemplateBinding MotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
                             atom:Motion.Enter="{atom:MotionResource InlineExpand}"
                             atom:Motion.Leave="{atom:MotionResource InlineCollapse}">
                             <atom:PixelAlignedBorder
@@ -86,7 +86,6 @@
             </ControlTemplate>
         </Setter>
 
-        <Setter Property="MotionDuration" Value="{atom:ExpanderTokenResource MotionDurationSlow}" />
         <Setter Property="IsMotionEnabled" Value="{atom:ExpanderTokenResource EnableMotion}" />
         <Setter Property="BorderThickness" Value="{atom:ExpanderTokenResource BorderThickness}" />
         

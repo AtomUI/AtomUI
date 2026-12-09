@@ -93,7 +93,7 @@ Public API / ItemsSource / Command / Event
 - 交互与状态：`IsBadgeEnabled`、`IsDotBadge`、`IsMotionEnabled`、`IsOpen`、`IsShowProgress`。`FloatButtonGroup.IsOpen` 与 `FloatButtonGroupHost.IsOpen` 默认双向绑定。
 - 命令与动作：`Command`、`CommandParameter`、`Href`。普通按钮直接继承 Avalonia Button 语义；host 类型只把命令投影给 overlay 中的真实按钮。
 - 视觉与布局：`BadgeColor`、`BadgeOffset`、`BoxShadow`、`FloatOffsetX`、`FloatOffsetY`、`MenuPlacement`、`Orientation`、`Placement`、`SeparatorBrush`、`Shape` 等 12 项。
-- 动效与异步：`MenuMotionDuration`、`MotionDuration`、`ToTopDuration`。
+- 动效与异步：`MenuOpenMotion`、`MenuCloseMotion`、`ShowMotion`、`HideMotion`、`MenuMotionDuration`、`MotionDuration`、`ToTopDuration`。
 - 其他稳定入口：`ButtonType`、`Target`、`Tooltip`、`Trigger`。
 
 维护要求：
@@ -162,11 +162,11 @@ Semantic marker 与模板结构的真实映射：
 
 - `AbstractFloatButtonTheme` 的 Circle/Square 双模板中，`IconPresenter.semantic-icon` 静态存在；
   `ContentPresenter.semantic-content` 只在 Square 模板存在。`BackTopFloatButtonTheme` 在既有 Panel 上声明 `atom:Motion`，
-  由 `IsActive` 驱动 Fade，提供同一组 marker；不持有方向 guard、显隐执行器或 Actor。
+  由 `IsActive` 驱动 `ShowMotion` / `HideMotion`，提供同一组 marker；不持有方向 guard、显隐执行器或 Actor。
 - `FloatButtonGroupTheme` 的 Default 模板只有 `FloatButtonItemsControl.semantic-list`；Click/Hover 模板中
   `FloatButton.semantic-trigger` 与 `Border#PART_MenuSurface` 是 Canvas 下的 sibling，`semantic-list` 位于该静态表面内。
-  表面隔离菜单位移与 list 自定义变换；有效时长和启用状态由主题绑定。位移距离取 trigger 当前 DIP 尺寸，
-  控件在提交可见性前一次性构建 Motion 参数快照，播放与替代由 Core 负责。
+  表面隔离菜单位移与 list 自定义变换；启用状态和时长覆盖由主题绑定。`MenuOpenMotion` / `MenuCloseMotion` 实现
+  `IPlacementAwareMotion` 时，控件在提交可见性前以 `MenuPlacement` 与 trigger 当前 DIP 尺寸解析出动效快照，播放与替代由 Core 负责。
 - Badge adorner 由 `ConfigureBadge` 在运行时创建并加入 `PART_BadgeLayout`，属于 Badge 家族 descriptor 的范围；
   FloatButton 不为其声明 marker。
 - 已知不一致：`BackTopFloatButtonTheme` 的模板把徽标画布命名为 `BadgeLayout`（缺少 `PART_` 前缀），而

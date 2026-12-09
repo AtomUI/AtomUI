@@ -527,8 +527,8 @@ public partial class TreeView : AvaloniaTreeView,
     }
     
     /// <summary>
-    /// The motion that plays on the children of a node when it expands. <see langword="null" />, the default,
-    /// uses the built-in open motion.
+    /// The motion that plays on the children of a node when it expands. While unset, the default, the tree uses the
+    /// <c>InlineExpand</c> motion of the design language; set to <see langword="null" /> the children appear at once.
     /// </summary>
     public AbstractMotion? OpenMotion
     {
@@ -537,8 +537,9 @@ public partial class TreeView : AvaloniaTreeView,
     }
     
     /// <summary>
-    /// The motion that plays on the children of a node when it collapses. <see langword="null" />, the default,
-    /// uses the built-in close motion.
+    /// The motion that plays on the children of a node when it collapses. While unset, the default, the tree uses the
+    /// <c>InlineCollapse</c> motion of the design language; set to <see langword="null" /> the children disappear at
+    /// once.
     /// </summary>
     public AbstractMotion? CloseMotion
     {
@@ -825,7 +826,10 @@ public partial class TreeView : AvaloniaTreeView,
     #region 内部属性定义
     
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        MotionAwareControlProperty.MotionDurationProperty.AddOwner<TreeView>();
+        // Zero leaves the duration to the expand and collapse motions of the design language; a positive value
+        // replaces it.
+        MotionAwareControlProperty.MotionDurationProperty.AddOwner<TreeView>(
+            new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
     
     internal static readonly DirectProperty<TreeView, bool> IsEffectiveEmptyVisibleProperty =
         AvaloniaProperty.RegisterDirect<TreeView, bool>(

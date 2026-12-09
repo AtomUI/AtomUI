@@ -19,7 +19,8 @@ public interface IMotionLayout
     /// </param>
     /// <param name="expanded">
     /// <see langword="true" /> when the transition ends with the content fully shown. <see langword="false" /> when it
-    /// ends with the content taking no space.
+    /// ends collapsed: the control decides how much space it keeps then, which is no space for a content viewport and
+    /// the width of the rail for a navigation that collapses to an icon rail.
     /// </param>
     /// <returns>
     /// The lease that receives the progress of the transition. It stays in charge until it is disposed. A new lease can

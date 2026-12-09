@@ -39,8 +39,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
-        <target state="translated">A largura do SideNav pertence ao Border que o contém: ao recolher, a navegação vira uma barra de ícones e o Border se estreita com uma transição até a largura do token InlineCollapsedWidth.</target>
+        <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
+        <target state="translated">Ao recolher, o SideNav vira uma barra de ícones: a navegação se estreita até a largura do token InlineCollapsedWidth com o movimento de recolher da linguagem de design, e o exemplo só alterna IsCollapsed.</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
@@ -357,8 +357,8 @@
     </unit>
     <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
-        <target state="translated">Combina slots fixos de cabeçalho e rodapé com entradas agrupadas, divisores, grupos aninhados e espaçamento de itens personalizado. O Border que o contém define a largura e se estreita em uma barra de ícones quando a navegação é recolhida.</target>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. Collapsing narrows the navigation itself to an icon rail.</source>
+        <target state="translated">Combina slots fixos de cabeçalho e rodapé com entradas agrupadas, divisores, grupos aninhados e espaçamento de itens personalizado. Ao recolher, a própria navegação se estreita em uma barra de ícones.</target>
       </segment>
     </unit>
     <unit id="SideNavCompositionTitle">

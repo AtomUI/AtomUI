@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 ﻿using AtomUI.Theme.Resources;
 using AtomUI.Utils;
 using Avalonia;
@@ -104,6 +105,18 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractCountBadge>();
+
+    /// <summary>
+    /// Identifies the <see cref="ShowMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        AvaloniaProperty.Register<AbstractCountBadge, AbstractMotion?>(nameof(ShowMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="HideMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        AvaloniaProperty.Register<AbstractCountBadge, AbstractMotion?>(nameof(HideMotion));
 
     /// <summary>
     /// Fill of the indicator. A preset color name such as <c>Red</c>, or a status name such as <c>primary</c>,
@@ -223,6 +236,26 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that shows the indicator. While unset, the default, the indicator plays the
+    /// <c>BadgeShow</c> motion of the design language; set to <see langword="null" /> it appears at once.
+    /// </summary>
+    public AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the indicator. While unset, the default, the indicator plays the
+    /// <c>BadgeHide</c> motion of the design language; set to <see langword="null" /> it disappears at once.
+    /// </summary>
+    public AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
     }
 
     #endregion
@@ -564,6 +597,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
             _badgeAdorner[!AbstractCountBadgeAdorner.ContentProperty]       = this[!ContentProperty];
             _badgeAdorner[!AbstractCountBadgeAdorner.IsBorderedProperty]    = this[!IsBorderedProperty];
             _badgeAdorner[!AbstractCountBadgeAdorner.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
+            _badgeAdorner.MotionSource = this;
         }
     }
 

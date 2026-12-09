@@ -90,8 +90,8 @@ public class NavViewModel : ReactiveObject, IRoutableViewModel, IActivatableView
     private bool _isInlineCollapsedPaneOpen = true;
 
     /// <summary>
-    /// Gets or sets whether the inline collapsed example is expanded: its host Border then has the open width, and
-    /// otherwise the InlineCollapsedWidth token width while the SideNav in it is collapsed.
+    /// Gets or sets whether the inline collapsed example is expanded. The SideNav of the example is collapsed while
+    /// it is <see langword="false" />, and narrows itself to its rail.
     /// </summary>
     public bool IsInlineCollapsedPaneOpen
     {
@@ -102,8 +102,8 @@ public class NavViewModel : ReactiveObject, IRoutableViewModel, IActivatableView
     private bool _isStructuredSideNavPaneOpen = true;
 
     /// <summary>
-    /// Gets or sets whether the structured side navigation example is expanded: its host Border then has the open
-    /// width, and otherwise the InlineCollapsedWidth token width while the SideNav in it is collapsed.
+    /// Gets or sets whether the structured side navigation example is expanded. The SideNav of the example is
+    /// collapsed while it is <see langword="false" />, and narrows itself to its rail.
     /// </summary>
     public bool IsStructuredSideNavPaneOpen
     {

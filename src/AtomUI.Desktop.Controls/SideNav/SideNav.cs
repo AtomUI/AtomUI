@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using Avalonia;
@@ -10,6 +11,8 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -29,10 +32,11 @@ namespace AtomUI.Desktop.Controls;
 /// like a pointer release. Automation sees the control as a list.
 /// </para>
 /// <para>
-/// While <see cref="IsCollapsed" /> is set the control shows an icon rail. This changes the style only: the item
-/// containers and the expansion of the nodes are kept. A top-level node with entries opens its entries as a cascading
-/// menu flyout, through a <see cref="FlyoutHost" /> of its item; the flyout is created when it opens for the first
-/// time.
+/// While <see cref="IsCollapsed" /> is set the control shows an icon rail of the <c>InlineCollapsedWidth</c> token,
+/// and the drawn width moves between the two states with <see cref="CollapseMotion" /> and <see cref="ExpandMotion" />,
+/// which the design language supplies. The item containers and the
+/// expansion of the nodes are kept. A top-level node with entries opens its entries as a cascading menu flyout,
+/// through a <see cref="FlyoutHost" /> of its item; the flyout is created when it opens for the first time.
 /// </para>
 /// </remarks>
 [PseudoClasses(SideNavPseudoClass.DarkStyle, SideNavPseudoClass.LightStyle, SideNavPseudoClass.Collapsed)]
@@ -139,6 +143,30 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     /// </summary>
     public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<SideNav>();
+
+    /// <summary>
+    /// Identifies the <see cref="CollapseMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> CollapseMotionProperty =
+        AvaloniaProperty.Register<SideNav, AbstractMotion?>(nameof(CollapseMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="ExpandMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> ExpandMotionProperty =
+        AvaloniaProperty.Register<SideNav, AbstractMotion?>(nameof(ExpandMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="SubMenuOpenMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> SubMenuOpenMotionProperty =
+        AvaloniaProperty.Register<SideNav, AbstractMotion?>(nameof(SubMenuOpenMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="SubMenuCloseMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> SubMenuCloseMotionProperty =
+        AvaloniaProperty.Register<SideNav, AbstractMotion?>(nameof(SubMenuCloseMotion));
 
     /// <summary>
     /// Gets or sets whether at most one top-level node is expanded: expanding one collapses the other top-level
@@ -292,7 +320,11 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     /// or the first character of the title when there is no icon, and the child items are hidden. A top-level node
     /// with entries opens them in a cascading menu flyout on the right, when the pointer rests on its item or when the
     /// keyboard activates it. The item containers and the expansion of the nodes are kept, so turning the value off
-    /// shows the expanded nodes again. The control does not change its width; the host gives the rail its width.
+    /// shows the expanded nodes again. The rail is <c>InlineCollapsedWidth</c> wide: a navigation that stretches
+    /// narrows inside its layout slot, any other one reports the narrower width to the layout. While
+    /// <see cref="IsMotionEnabled" /> is set the width moves with <see cref="CollapseMotion" /> and
+    /// <see cref="ExpandMotion" />, like the width of an antd inline menu whose <c>inlineCollapsed</c> changes; the
+    /// control never sets <c>Width</c> itself.
     /// </summary>
     public bool IsCollapsed
     {
@@ -325,6 +357,50 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     {
         get => GetValue(IsPopupPinnedOpenProperty);
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that narrows the control to its icon rail when <see cref="IsCollapsed" /> turns on, or
+    /// <see langword="null" /> to narrow it at once. The theme sets the <c>SideNavCollapse</c> motion of the design
+    /// language. The motion plays on the root of the template, which carries the width of the rail; a
+    /// <see cref="NavigationRailMotion" /> also decides whether the open lists fold away with their motion.
+    /// </summary>
+    public AbstractMotion? CollapseMotion
+    {
+        get => GetValue(CollapseMotionProperty);
+        set => SetValue(CollapseMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that widens the control back when <see cref="IsCollapsed" /> turns off, or
+    /// <see langword="null" /> to widen it at once. The theme sets the <c>SideNavExpand</c> motion of the design
+    /// language. A <see cref="NavigationRailMotion" /> also decides whether the open lists unfold with their motion and
+    /// which motion the titles of the rail items play.
+    /// </summary>
+    public AbstractMotion? ExpandMotion
+    {
+        get => GetValue(ExpandMotionProperty);
+        set => SetValue(ExpandMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that shows the child items of a node when it expands, or <see langword="null" /> to
+    /// show them at once. The theme sets the <c>InlineExpand</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? SubMenuOpenMotion
+    {
+        get => GetValue(SubMenuOpenMotionProperty);
+        set => SetValue(SubMenuOpenMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the child items of a node when it collapses, or <see langword="null" /> to
+    /// hide them at once. The theme sets the <c>InlineCollapse</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? SubMenuCloseMotion
+    {
+        get => GetValue(SubMenuCloseMotionProperty);
+        set => SetValue(SubMenuCloseMotionProperty, value);
     }
 
     #endregion
@@ -380,6 +456,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     private readonly NavEntryTreeObserver _entryTreeObserver;
     private readonly SideNavActivation _activation;
     private readonly SideNavKeyboardNavigator _keyboardNavigator;
+    private SideNavCollapseFrame? _collapseFrame;
     private bool _defaultExpandedPathsApplied;
     private bool _isApplyingDefaultExpandedPaths;
 
@@ -466,6 +543,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
             UpdatePseudoClasses();
             _keyboardNavigator.Revalidate();
             SideNavItemFlyout.ReconcilePinned(this);
+            PlayRailMotion(change.GetNewValue<bool>());
         }
         else if (change.Property == IsPopupPinnedOpenProperty)
         {
@@ -685,6 +763,89 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
             if (FindRealizedItem(node) is { } item)
             {
                 ApplySelectionMarks(item, node);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Calls the base method, then takes the root of the template, which carries the width of the rail, and puts it
+    /// in the state of <see cref="IsCollapsed" /> without motion. A derived override must call this method.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _collapseFrame = e.NameScope.Find<SideNavCollapseFrame>("PART_CollapseFrame");
+        _collapseFrame?.SnapTo(IsCollapsed);
+    }
+
+    // Narrows or widens the template root with the motion of the change. A null motion, or a control outside a visual
+    // tree, takes the end state at once; the motion system applies the end state at once as well while motion is off.
+    private void PlayRailMotion(bool isCollapsed)
+    {
+        if (_collapseFrame is not { } frame)
+        {
+            return;
+        }
+
+        var motion = isCollapsed ? CollapseMotion : ExpandMotion;
+        if (motion is null || !frame.IsAttachedToVisualTree())
+        {
+            frame.SnapTo(isCollapsed);
+            return;
+        }
+
+        _ = PlayRailMotionAsync(motion, frame);
+        if (!isCollapsed && motion is NavigationRailMotion { TitleMotion: { } titleMotion } && IsMotionEnabled)
+        {
+            // The titles of the rail items fade in, like the titles of an antd menu that leaves inlineCollapsed.
+            foreach (var header in EnumerateRailHeaders())
+            {
+                header.PlayTitleMotion(titleMotion);
+            }
+        }
+    }
+
+    private async Task PlayRailMotionAsync(AbstractMotion motion, SideNavCollapseFrame frame)
+    {
+        try
+        {
+            await motion.PlayAsync(frame);
+        }
+        catch (Exception exception)
+        {
+            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?
+                .Log(this, "SideNav rail motion failed: {Exception}", exception);
+            frame.SnapTo(IsCollapsed);
+        }
+    }
+
+    // The headers of the realized top-level items, also those inside top-level groups.
+    private IEnumerable<SideNavItemHeader> EnumerateRailHeaders()
+    {
+        foreach (var item in EnumerateTopLevelItems(this))
+        {
+            if (item.HeaderPart is SideNavItemHeader header)
+            {
+                yield return header;
+            }
+        }
+
+        static IEnumerable<SideNavItem> EnumerateTopLevelItems(ItemsControl owner)
+        {
+            foreach (var container in owner.GetRealizedContainers())
+            {
+                switch (container)
+                {
+                    case SideNavItem item:
+                        yield return item;
+                        break;
+                    case SideNavGroupItem group:
+                        foreach (var groupedItem in EnumerateTopLevelItems(group))
+                        {
+                            yield return groupedItem;
+                        }
+                        break;
+                }
             }
         }
     }

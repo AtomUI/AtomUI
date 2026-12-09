@@ -59,7 +59,7 @@
                             ClipToBounds="True"
                             atom:Motion.IsVisible="{TemplateBinding IsSelected}"
                             atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                            atom:Motion.DurationOverride="{TemplateBinding MotionDuration}"
+                            atom:Motion.DurationOverride="{TemplateBinding MotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
                             atom:Motion.Enter="{atom:MotionResource InlineExpand}"
                             atom:Motion.Leave="{atom:MotionResource InlineCollapse}">
                             <atom:PixelAlignedBorder Name="PART_ContentFrame"
@@ -77,7 +77,6 @@
             </ControlTemplate>
         </Setter>
 
-        <Setter Property="MotionDuration" Value="{atom:CollapseTokenResource MotionDurationSlow}" />
         <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_HeaderDecorator">
             <Setter Property="Background" Value="{atom:CollapseTokenResource HeaderBg}" />
             <Setter Property="BorderBrush" Value="{atom:CollapseTokenResource ColorBorder}" />

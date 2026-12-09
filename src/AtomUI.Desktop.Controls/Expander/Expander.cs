@@ -273,7 +273,10 @@ public partial class Expander : AvaloniaExpander, IMotionAwareControl, IFocusOut
         AvaloniaProperty.Register<Expander, Thickness>(nameof(ContentBorderThickness));
     
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        MotionAwareControlProperty.MotionDurationProperty.AddOwner<Expander>();
+        // Zero leaves the duration to the expand and collapse motions of the design language; a positive value
+        // replaces it.
+        MotionAwareControlProperty.MotionDurationProperty.AddOwner<Expander>(
+            new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
     
     internal static readonly DirectProperty<Expander, Thickness> EffectiveBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<Expander, Thickness>(nameof(EffectiveBorderThickness),

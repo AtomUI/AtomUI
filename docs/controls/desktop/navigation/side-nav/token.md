@@ -85,7 +85,7 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 | Token | 语义 |
 | --- | --- |
 | `CollapsedIconSize` | 折叠时顶层项图标的宽高。 |
-| `InlineCollapsedWidth` | 折叠图标栏的宽度。`SideNav` 从不设置自身宽度，因此没有 SideNav 主题读取它；它是给宿主使用的值（`[ReservedToken]`），宿主折叠时把自身宽度设为它。 |
+| `InlineCollapsedWidth` | 折叠图标栏的宽度，对应 antd 的 `collapsedWidth`。SideNav 主题折叠时把绘制的导航收窄到它；拥有侧栏窗格的外壳也可读取它作为窗格折叠宽度。 |
 
 ## 3. 控件专项模型中的 Token 使用
 
@@ -99,7 +99,7 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 
 ### 3.3 折叠
 
-`CollapsedIconSize` 由折叠时的标题主题读取。`InlineCollapsedWidth` 只由宿主读取，例如 Gallery 外壳与 Menu ShowCase 的宿主 `Border` 在折叠时把宽度设为 `{atom:SideNavTokenResource InlineCollapsedWidth}`（见 [SideNav 桌面版架构设计第 5.2 节](overview.md#52-宽度与宿主)）。
+`CollapsedIconSize` 由折叠时的标题主题读取。`InlineCollapsedWidth` 由 SideNav 主题的 `SideNavCollapseFrame` 读取，作为折叠时的绘制宽度；宽度动效不是 Token，来自设计语言的 `SideNavCollapse` / `SideNavExpand` 动效槽位；Gallery 外壳另外读取它作为侧栏窗格的折叠宽度（见 [SideNav 桌面版架构设计第 5.2 节](overview.md#52-宽度与宿主)）。
 
 ## 4. 控件家族影响
 
@@ -111,7 +111,7 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 
 - Token 名称、类型和语义是公共主题契约；删除或改名是破坏性变更。
 - 三套设计语言的展开外观保持与各自设计规格一致；修改 TokenRule 需要逐套检查 Light / Dark。
-- `InlineCollapsedWidth` 不得被 SideNav 主题用于设置控件自身宽度。
+- SideNav 主题用 `InlineCollapsedWidth` 收窄绘制的导航，但不设置控件自身的 `Width`。
 - 不把实例状态、展开或折叠状态写成 Token。
 
 ## 6. 验证策略

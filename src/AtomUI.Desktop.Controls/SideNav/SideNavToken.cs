@@ -159,11 +159,10 @@ public sealed partial class SideNavToken : AbstractControlDesignToken
     public partial double InlineItemIndentUnit { get; set; }
 
     /// <summary>
-    /// Width of the navigation surface while it is collapsed to an icon rail. The host of the navigation, a host
-    /// container such as a <c>Border</c>, uses it as the length of the collapsed pane.
+    /// Width of the navigation surface while it is collapsed to an icon rail, like <c>collapsedWidth</c> of the antd
+    /// menu. The SideNav theme narrows the drawn navigation to it; a host that sizes a pane around the navigation, such
+    /// as the Gallery shell, can read it for the length of the collapsed pane.
     /// </summary>
-    [ReservedToken("Read by the hosts of a collapsed SideNav for the length of their pane, such as the Gallery shell; " +
-                   "SideNav itself never sets its own Width, so no SideNav theme reads it.")]
     public partial double InlineCollapsedWidth { get; set; }
 
     /// <summary>

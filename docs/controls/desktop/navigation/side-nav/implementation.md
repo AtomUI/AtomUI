@@ -195,7 +195,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 ### 7.3 折叠
 
-`IsCollapsed` 变为假时先调用 `SideNavItemFlyout.ReleaseAll`，让弹层项先归还节点图标，再由项通过中继属性恢复原位显示；随后更新伪类、重新校验键盘 active 节点并重新应用钉住打开。项把 `IsNavCollapsed` 投影到：第一层以下项的 `EffectiveIcon` 为空（让出图标）、子项背景块隐藏、顶层叶子的 `EffectiveCollapsedTooltip`。折叠提示的放置与延时来自顶层项的 `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay`，项模板把它们写到标题的 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 上。这三个项属性由容器准备时建立的中继跟随控件上设置的同名 `ToolTip` 附加属性；控件上未设置时中继不提供值，项属性保持默认的右侧、400 ms、100 ms，不使用附加属性自身的默认值。
+`IsCollapsed` 变为假时先调用 `SideNavItemFlyout.ReleaseAll`，让弹层项先归还节点图标，再由项通过中继属性恢复原位显示；随后更新伪类、重新校验键盘 active 节点并重新应用钉住打开。项把 `IsNavCollapsed` 投影到：顶层项的 `IsChildItemsShown`（`IsExpanded` 且导航未折叠，子项视口的 `Motion.IsVisible` 跟随它）、第一层以下项的 `EffectiveIcon` 为空（让出图标）、顶层叶子的 `EffectiveCollapsedTooltip`。与 rc-menu 在 `inlineCollapsed` 切换时用折叠动效关闭、再用展开动效恢复内联子菜单一致：折叠时已展开的子项列表以收起动效退出，期间其中的项保留图标，动效结束（或该顶层项先创建弹层）后才让出；展开时按保留的展开状态以展开动效恢复。是否随宽度收起由 `CollapseMotion` / `ExpandMotion` 的 `NavigationRailMotion.FoldsOpenLists` 决定，为假（Shadcn）或动效为 `null` 时子项视口立即到位。`SideNav.OnApplyTemplate` 取得 `PART_CollapseFrame` 并按 `IsCollapsed` 直接到位；`IsCollapsed` 变化时在框架上播放对应动效，框架作为 `IMotionLayout` 把布局轨道的进度换算为收窄进度。展开时若定义带 `TitleMotion`，各顶层项标题部件（`ItemTextPresenter`、`MenuIndicatorIconFrame`）播放它；折叠时标题立即隐藏。折叠提示的放置与延时来自顶层项的 `CollapsedTooltipPlacement`、`CollapsedTooltipShowDelay`、`CollapsedTooltipBetweenShowDelay`，项模板把它们写到标题的 `ToolTip.Placement`、`ToolTip.ShowDelay`、`ToolTip.BetweenShowDelay` 上。这三个项属性由容器准备时建立的中继跟随控件上设置的同名 `ToolTip` 附加属性；控件上未设置时中继不提供值，项属性保持默认的右侧、400 ms、100 ms，不使用附加属性自身的默认值。
 
 弹层惰性创建：首次打开前 `FlyoutHost` 没有弹层，会忽略指针；项在第一次悬停时创建弹层，并请求宿主在其自身的进入延时后打开。键盘与指针激活父节点时直接调用 `OpenFlyout`。
 

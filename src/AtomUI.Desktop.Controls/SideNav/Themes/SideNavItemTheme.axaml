@@ -29,15 +29,11 @@
                                             Focusable="{TemplateBinding Focusable}" />
 
                     <atom:ContentViewport Name="PART_ChildItemsViewport"
-                                          atom:Motion.IsVisible="{TemplateBinding IsExpanded}"
+                                          atom:Motion.IsVisible="{TemplateBinding IsChildItemsShown}"
                                           atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                                          atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration}">
-                        <atom:Motion.Enter>
-                            <atom:ExpandMotion />
-                        </atom:Motion.Enter>
-                        <atom:Motion.Leave>
-                            <atom:CollapseMotion />
-                        </atom:Motion.Leave>
+                                          atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
+                                          atom:Motion.Enter="{TemplateBinding SubMenuOpenMotion}"
+                                          atom:Motion.Leave="{TemplateBinding SubMenuCloseMotion}">
                         <Border Name="PART_ChildItemsFrame">
                             <ItemsPresenter Name="ChildItemsPresenter"
                                             Focusable="False"
@@ -85,15 +81,11 @@
                         </atom:FlyoutHost>
 
                         <atom:ContentViewport Name="PART_ChildItemsViewport"
-                                              atom:Motion.IsVisible="{TemplateBinding IsExpanded}"
+                                              atom:Motion.IsVisible="{TemplateBinding IsChildItemsShown}"
                                               atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                                              atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration}">
-                            <atom:Motion.Enter>
-                                <atom:ExpandMotion />
-                            </atom:Motion.Enter>
-                            <atom:Motion.Leave>
-                                <atom:CollapseMotion />
-                            </atom:Motion.Leave>
+                                              atom:Motion.DurationOverride="{TemplateBinding ExpandMotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
+                                          atom:Motion.Enter="{TemplateBinding SubMenuOpenMotion}"
+                                          atom:Motion.Leave="{TemplateBinding SubMenuCloseMotion}">
                             <Border Name="PART_ChildItemsFrame">
                                 <ItemsPresenter Name="ChildItemsPresenter"
                                                 Focusable="False"
@@ -120,11 +112,9 @@
                 <Setter Property="OverlayHostShadow" Value="{atom:NavFlyoutPresenterTokenResource MenuPopupShadows}" />
             </Style>
 
-            <!-- The rail shows no child items. The viewport keeps its state, so expanding the navigation shows the
-                 expanded nodes again. -->
-            <Style Selector="^[IsNavCollapsed=True] /template/ Border#PART_ChildItemsFrame">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
+            <!-- The rail shows no child items: IsChildItemsShown turns false while the navigation is collapsed, so an
+                 open list folds away with the collapse motion, and unfolds again when the navigation expands, like the
+                 inline submenus of an antd menu whose inlineCollapsed changes. The expansion state is kept. -->
         </Style>
 
         <Setter Property="ItemsPanel">
@@ -133,7 +123,6 @@
                             Spacing="{TemplateBinding ItemSpacing}" />
             </ItemsPanelTemplate>
         </Setter>
-        <Setter Property="ExpandMotionDuration" Value="{atom:SideNavTokenResource MotionDurationMid}" />
         <Setter Property="Focusable" Value="False" />
 
         <Style Selector="^[IsItemBackgroundEnabled=True]">

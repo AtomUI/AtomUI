@@ -74,8 +74,6 @@ public enum FloatButtonGroupTrigger
 /// </summary>
 public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
 {
-    private static readonly CubicEaseOut DefaultShowMotionEasing = new();
-    private static readonly CubicEaseIn DefaultHideMotionEasing = new();
 
     #region 公共属性定义
     /// <summary>
@@ -157,6 +155,18 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<TimeSpan> MenuMotionDurationProperty =
         AvaloniaProperty.Register<FloatButtonGroup, TimeSpan>(nameof(MenuMotionDuration));
+
+    /// <summary>
+    /// Identifies the <see cref="MenuOpenMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> MenuOpenMotionProperty =
+        AvaloniaProperty.Register<FloatButtonGroup, AbstractMotion?>(nameof(MenuOpenMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="MenuCloseMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> MenuCloseMotionProperty =
+        AvaloniaProperty.Register<FloatButtonGroup, AbstractMotion?>(nameof(MenuCloseMotion));
     
     /// <summary>
     /// Gets or sets the edge or corner of the scoped overlay layer that the group is anchored to. It applies when
@@ -294,15 +304,38 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
     }
     
     /// <summary>
-    /// Gets or sets the duration of the animation of the menu of the group when it opens and closes. It applies
-    /// when <see cref="Trigger" /> is <c>Click</c> or <c>Hover</c> and <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />. When unset, the theme sets it from the <c>MotionDurationMid</c> Token of the float
-    /// button group.
+    /// Gets or sets a duration that replaces the duration of <see cref="MenuOpenMotion" /> and
+    /// <see cref="MenuCloseMotion" />. Zero, the default, keeps the duration that the motions give, which comes from
+    /// the design language. It applies when <see cref="Trigger" /> is <c>Click</c> or <c>Hover</c> and
+    /// <see cref="IsMotionEnabled" /> is <see langword="true" />.
     /// </summary>
     public TimeSpan MenuMotionDuration
     {
         get => GetValue(MenuMotionDurationProperty);
         set => SetValue(MenuMotionDurationProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that shows the menu of the group, or <see langword="null" /> to show it at once. The
+    /// theme sets the <c>FloatButtonMenuOpen</c> motion of the design language. A motion that implements
+    /// <see cref="IPlacementAwareMotion" /> is resolved with <see cref="MenuPlacement" /> as the placement and the
+    /// trigger button as the anchor, as <see cref="FloatButtonMenuMotion" /> needs.
+    /// </summary>
+    public AbstractMotion? MenuOpenMotion
+    {
+        get => GetValue(MenuOpenMotionProperty);
+        set => SetValue(MenuOpenMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the menu of the group, or <see langword="null" /> to hide it at once. The
+    /// theme sets the <c>FloatButtonMenuClose</c> motion of the design language; it is resolved like
+    /// <see cref="MenuOpenMotion" />.
+    /// </summary>
+    public AbstractMotion? MenuCloseMotion
+    {
+        get => GetValue(MenuCloseMotionProperty);
+        set => SetValue(MenuCloseMotionProperty, value);
     }
 
     /// <summary>
@@ -447,6 +480,10 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
             change.Property == MenuPlacementProperty)
         {
             CalculateItemsControlPosition();
+        }
+        if (change.Property == MenuOpenMotionProperty || change.Property == MenuCloseMotionProperty)
+        {
+            UpdateMenuMotion();
         }
     }
 
@@ -857,6 +894,9 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
         Canvas.SetTop(_menuSurface, offsetY);
     }
 
+    private static AbstractMotion? ResolveMenuMotion(AbstractMotion? motion, in PlacementMotionContext geometry) =>
+        motion is IPlacementAwareMotion placementAware ? placementAware.Resolve(geometry, null) : motion;
+
     private void UpdateMenuMotion(bool initialize = false)
     {
         if (_menuSurface is not { } surface || Trigger == FloatButtonGroupTrigger.Default)
@@ -864,27 +904,20 @@ public partial class FloatButtonGroup : TemplatedControl, IMotionAwareControl
             return;
         }
 
-        // The offset is the trigger's current DIP size, rather than the animated
-        // menu's size. Motion definitions are plain snapshot inputs, so this
-        // runtime value cannot be expressed as a binding inside the definition.
-        var vertical = MenuPlacement is FloatButtonGroupMenuPlacement.Top or FloatButtonGroupMenuPlacement.Bottom;
-        var offset = vertical ? DesiredSize.Height : DesiredSize.Width;
-        AbstractMotion enter = MenuPlacement switch
+        // The travel is the trigger's current DIP size, rather than the animated menu's size. Motion definitions are
+        // plain snapshot inputs, so a placement-aware motion receives the side of the menu and the trigger when the
+        // menu plays.
+        var placement = MenuPlacement switch
         {
-            FloatButtonGroupMenuPlacement.Top => new MoveDownInMotion(offset, easing: DefaultShowMotionEasing),
-            FloatButtonGroupMenuPlacement.Bottom => new MoveUpInMotion(offset, easing: DefaultShowMotionEasing),
-            FloatButtonGroupMenuPlacement.Left => new MoveRightInMotion(offset, easing: DefaultShowMotionEasing),
-            _ => new MoveLeftInMotion(offset, easing: DefaultShowMotionEasing)
+            FloatButtonGroupMenuPlacement.Top => PlacementMode.Top,
+            FloatButtonGroupMenuPlacement.Bottom => PlacementMode.Bottom,
+            FloatButtonGroupMenuPlacement.Left => PlacementMode.Left,
+            _ => PlacementMode.Right
         };
-        AbstractMotion leave = MenuPlacement switch
-        {
-            FloatButtonGroupMenuPlacement.Top => new MoveDownOutMotion(offset, easing: DefaultHideMotionEasing),
-            FloatButtonGroupMenuPlacement.Bottom => new MoveUpOutMotion(offset, easing: DefaultHideMotionEasing),
-            FloatButtonGroupMenuPlacement.Left => new MoveRightOutMotion(offset, easing: DefaultHideMotionEasing),
-            _ => new MoveLeftOutMotion(offset, easing: DefaultHideMotionEasing)
-        };
-        Motion.SetEnter(surface, enter);
-        Motion.SetLeave(surface, leave);
+        var geometry = new PlacementMotionContext(placement, false, false, FlowDirection, new Rect(surface.Bounds.Size),
+            new Rect(DesiredSize), true, 0);
+        Motion.SetEnter(surface, ResolveMenuMotion(MenuOpenMotion, geometry));
+        Motion.SetLeave(surface, ResolveMenuMotion(MenuCloseMotion, geometry));
         Motion.SetIsVisible(surface, IsOpen);
         if (initialize)
         {

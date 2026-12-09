@@ -268,8 +268,8 @@ public partial class Masonry : ItemsControl
 
     #region 离场动效（ghost 层托管）
 
-    // antd motionEaseOut == CubicEaseOut, the same easing as MasonryPanel.MotionEasing.
-    private static readonly CubicEaseOut MotionEasing = new();
+    // The MotionEaseOut token of the design language (antd motionEaseOut), the same easing as MasonryPanel uses.
+    private Easing MotionEasing => MasonryMotionEasing.Resolve(this);
     private Canvas? _motionGhostLayer;
     private readonly List<Border> _motionGhostHosts = new();
 

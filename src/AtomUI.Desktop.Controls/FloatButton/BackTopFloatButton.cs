@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
@@ -25,6 +26,38 @@ internal static class BackTopRingResources
 /// </summary>
 public partial class BackTopFloatButton : AbstractBackTopFloatButton
 {
+    /// <summary>
+    /// Identifies the <see cref="ShowMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        AvaloniaProperty.Register<BackTopFloatButton, AbstractMotion?>(nameof(ShowMotion));
+
+    /// <summary>
+    /// Identifies the <see cref="HideMotion" /> property.
+    /// </summary>
+    public static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        AvaloniaProperty.Register<BackTopFloatButton, AbstractMotion?>(nameof(HideMotion));
+
+    /// <summary>
+    /// Gets or sets the motion that shows the button when the target scrolls past <c>VisibilityHeight</c>, or
+    /// <see langword="null" /> to show it at once. The theme sets the <c>BackTopShow</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the motion that hides the button, or <see langword="null" /> to hide it at once. The theme sets
+    /// the <c>BackTopHide</c> motion of the design language.
+    /// </summary>
+    public AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
+    }
+
     private FloatButtonAppearanceBinding? _themeInputs;
 
     /// <summary>

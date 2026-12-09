@@ -137,7 +137,8 @@ internal class MasonryPanel : Panel
 
     // antd motionEaseOut == cubic-bezier(0.215, 0.61, 0.355, 1) == easeOutCubic == Avalonia CubicEaseOut, the
     // same easing as the default motion of DrawerContainer. Used for the appear fade of new items.
-    private static readonly CubicEaseOut MotionEasing = new();
+    // The MotionEaseOut token of the design language (antd motionEaseOut).
+    private Easing MotionEasing => MasonryMotionEasing.Resolve(this);
 
     private readonly Dictionary<Control, Rect> _lastArrangedRects = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Control, ItemMotionState> _itemMotions = new(ReferenceEqualityComparer.Instance);

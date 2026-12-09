@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
@@ -146,6 +147,41 @@ internal abstract class AbstractCountBadgeAdorner : TemplatedControl
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty
         = MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractCountBadgeAdorner>();
 
+    internal static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        AbstractCountBadge.ShowMotionProperty.AddOwner<AbstractCountBadgeAdorner>();
+
+    internal static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        AbstractCountBadge.HideMotionProperty.AddOwner<AbstractCountBadgeAdorner>();
+
+    // The show motion of the design language, set by the theme.
+    internal AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    // The hide motion of the design language, set by the theme.
+    internal AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
+    }
+
+    // The badge that owns the indicator. A motion it sets, null included, replaces the motion of the theme; it is read
+    // when the motion plays, so setting null, which raises no change, still applies.
+    internal AvaloniaObject? MotionSource { get; set; }
+
+    private AbstractMotion? EffectiveMotion(bool visible)
+    {
+        var property = visible ? AbstractCountBadge.ShowMotionProperty : AbstractCountBadge.HideMotionProperty;
+        if (MotionSource is { } source && source.IsSet(property))
+        {
+            return source.GetValue(property);
+        }
+
+        return visible ? ShowMotion : HideMotion;
+    }
+
     private bool _isAdornerMode;
 
     /// <summary>
@@ -235,7 +271,7 @@ internal abstract class AbstractCountBadgeAdorner : TemplatedControl
 
     protected AbstractCountBadgeAdorner()
     {
-        _motion = new BadgeMotionSession(this);
+        _motion = new BadgeMotionSession(this, EffectiveMotion);
     }
 
     static AbstractCountBadgeAdorner()
@@ -383,14 +419,14 @@ internal abstract class AbstractCountBadgeAdorner : TemplatedControl
             adornerLayer.Children.Add(this);
         }
 
-        _motion.Show(IsMotionEnabled, MotionDuration, onShowReady);
+        _motion.Show(IsMotionEnabled && EffectiveMotion(true) is not null, MotionDuration, onShowReady);
     }
 
     internal void DetachFromTarget(AdornerLayer? adornerLayer,
                                    bool enableMotion = true,
                                    Action? onDetachCompleted = null)
     {
-        _motion.Hide(enableMotion && IsMotionEnabled, MotionDuration, () =>
+        _motion.Hide(enableMotion && IsMotionEnabled && EffectiveMotion(false) is not null, MotionDuration, () =>
         {
             DetachFromAdornerLayer(adornerLayer);
             onDetachCompleted?.Invoke();

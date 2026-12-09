@@ -342,6 +342,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <atom:SideNav Margin="0, 0, 0, 20"
+                      HorizontalAlignment="Left"
                       DefaultExpandedPaths="{Binding DefaultOpenPaths}"
                       DefaultSelectedPath="{Binding DefaultSelectedPath}">
             <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderNavigationOne}" Icon="{antdicons:AntDesignIconProvider Kind=MailOutlined}" ItemKey="1" />
@@ -373,6 +374,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <atom:SideNav Name="ItemsSourceDemoSideNav"
+                      HorizontalAlignment="Left"
                       ItemsSource="{Binding ItemsSourceDemoSideNavNodes}"
                       SelectedItem="{Binding DefaultSelectedNode}"
                       DefaultSelectedPath="{Binding DefaultSelectedPath}" />
@@ -387,6 +389,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
         <atom:SideNav Name="ItemTemplateSideNav"
+                      HorizontalAlignment="Left"
                       ItemsSource="{Binding SideNavTemplateNodes}">
             <atom:SideNav.ItemTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
@@ -467,29 +470,10 @@
             <atom:Button ButtonType="Primary"
                          Icon="{antdicons:AntDesignIconProvider Kind=MenuFoldOutlined}"
                          Click="HandleToggleInlineCollapsedClick" />
-            <!-- The host Border owns the width: 300 while open, the InlineCollapsedWidth token while collapsed, with a
-            width transition between them. The same flag drives the collapsed state of the navigation. -->
-            <Border Classes="side-nav-host"
-                    Classes.collapsed="{Binding !IsInlineCollapsedPaneOpen}"
-                    HorizontalAlignment="Left"
-                    ClipToBounds="True">
-                <Border.Styles>
-                    <Style Selector="Border.side-nav-host">
-                        <Setter Property="Width" Value="300" />
-                        <Setter Property="Transitions">
-                            <atom:TokenTransitions>
-                                <Transitions>
-                                    <DoubleTransition Property="Width"
-                                                      Easing="CubicEaseOut"
-                                                      atom:TokenTransitions.Duration="MotionDurationMid" />
-                                </Transitions>
-                            </atom:TokenTransitions>
-                        </Setter>
-                    </Style>
-                    <Style Selector="Border.side-nav-host.collapsed">
-                        <Setter Property="Width" Value="{atom:SideNavTokenResource InlineCollapsedWidth}" />
-                    </Style>
-                </Border.Styles>
+            <!-- A plain container of 300 wide, like the antd example: the navigation narrows to its rail and
+                 animates its width itself, so the example only toggles IsCollapsed. -->
+            <Border Width="300"
+                    HorizontalAlignment="Left">
             <atom:SideNav IsDarkStyle="True"
                           IsCollapsed="{Binding !IsInlineCollapsedPaneOpen}"
                           DefaultExpandedPaths="{Binding InlineCollapsedOpenPaths}"
@@ -500,13 +484,7 @@
                                   ItemKey="Option1" />
                 <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN2}"
                                   Icon="{antdicons:AntDesignIconProvider Kind=DesktopOutlined}"
-                                  ItemKey="Option2">
-                    <atom:NavNode.Tooltip>
-                        <atom:ToolTip atom:ToolTip.Placement="Bottom"
-                                      atom:ToolTip.PresetColor="GeekBlue"
-                                      Content="{gallery:NavShowCaseLangResource P2HeaderOptionN2}" />
-                    </atom:NavNode.Tooltip>
-                </atom:NavNode>
+                                  ItemKey="Option2" />
                 <atom:NavNode Header="{gallery:NavShowCaseLangResource P2HeaderOptionN3}"
                                   Icon="{antdicons:AntDesignIconProvider Kind=ContainerOutlined}"
                                   ItemKey="Option3" />
@@ -537,29 +515,10 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
-                <!-- The host Border owns the width: 320 while open, the InlineCollapsedWidth token while collapsed, with
-                a width transition between them. The same flag drives the collapsed state of the navigation. -->
-                <Border Classes="side-nav-host"
-                        Classes.collapsed="{Binding !IsStructuredSideNavPaneOpen}"
-                        HorizontalAlignment="Left"
-                        ClipToBounds="True">
-                    <Border.Styles>
-                        <Style Selector="Border.side-nav-host">
-                            <Setter Property="Width" Value="320" />
-                            <Setter Property="Transitions">
-                                <atom:TokenTransitions>
-                                    <Transitions>
-                                        <DoubleTransition Property="Width"
-                                                          Easing="CubicEaseOut"
-                                                          atom:TokenTransitions.Duration="MotionDurationMid" />
-                                    </Transitions>
-                                </atom:TokenTransitions>
-                            </Setter>
-                        </Style>
-                        <Style Selector="Border.side-nav-host.collapsed">
-                            <Setter Property="Width" Value="{atom:SideNavTokenResource InlineCollapsedWidth}" />
-                        </Style>
-                    </Border.Styles>
+                <!-- A plain container of 320 wide, like the antd example: the navigation narrows to its rail and
+                     animates its width itself, so the example only toggles IsCollapsed. -->
+                <Border Width="320"
+                        HorizontalAlignment="Left">
                 <atom:SideNav ItemSpacing="4"
                               IsCollapsed="{Binding !IsStructuredSideNavPaneOpen}">
                     <atom:SideNav.Header>
@@ -858,6 +817,7 @@
         Description="{gallery:NavShowCaseLangResource TopNavSemanticPartStyleDescription}"
         SourceKey="top-nav-semantic-part"
         BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
+        IsOccupyEntireRow="True"
         MinHeight="300"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>

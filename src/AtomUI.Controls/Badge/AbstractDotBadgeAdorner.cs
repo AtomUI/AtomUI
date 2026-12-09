@@ -1,3 +1,4 @@
+using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -103,6 +104,41 @@ internal abstract class AbstractDotBadgeAdorner : TemplatedControl
     
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractDotBadgeAdorner>();
+
+    internal static readonly StyledProperty<AbstractMotion?> ShowMotionProperty =
+        AbstractCountBadge.ShowMotionProperty.AddOwner<AbstractDotBadgeAdorner>();
+
+    internal static readonly StyledProperty<AbstractMotion?> HideMotionProperty =
+        AbstractCountBadge.HideMotionProperty.AddOwner<AbstractDotBadgeAdorner>();
+
+    // The show motion of the design language, set by the theme.
+    internal AbstractMotion? ShowMotion
+    {
+        get => GetValue(ShowMotionProperty);
+        set => SetValue(ShowMotionProperty, value);
+    }
+
+    // The hide motion of the design language, set by the theme.
+    internal AbstractMotion? HideMotion
+    {
+        get => GetValue(HideMotionProperty);
+        set => SetValue(HideMotionProperty, value);
+    }
+
+    // The badge that owns the indicator. A motion it sets, null included, replaces the motion of the theme; it is read
+    // when the motion plays, so setting null, which raises no change, still applies.
+    internal AvaloniaObject? MotionSource { get; set; }
+
+    private AbstractMotion? EffectiveMotion(bool visible)
+    {
+        var property = visible ? AbstractCountBadge.ShowMotionProperty : AbstractCountBadge.HideMotionProperty;
+        if (MotionSource is { } source && source.IsSet(property))
+        {
+            return source.GetValue(property);
+        }
+
+        return visible ? ShowMotion : HideMotion;
+    }
     
     /// <summary>
     /// Duration of the motion that shows the dot on its target and hides it before the dot is detached. The motion
@@ -128,7 +164,7 @@ internal abstract class AbstractDotBadgeAdorner : TemplatedControl
 
     protected AbstractDotBadgeAdorner()
     {
-        _motion = new BadgeMotionSession(this);
+        _motion = new BadgeMotionSession(this, EffectiveMotion);
     }
 
     static AbstractDotBadgeAdorner()
@@ -193,7 +229,7 @@ internal abstract class AbstractDotBadgeAdorner : TemplatedControl
             adornerLayer.Children.Add(this);
         }
         
-        _motion.Show(IsMotionEnabled, MotionDuration, onShowReady);
+        _motion.Show(IsMotionEnabled && EffectiveMotion(true) is not null, MotionDuration, onShowReady);
     }
 
     internal void ShowWithoutMotion()
@@ -205,7 +241,7 @@ internal abstract class AbstractDotBadgeAdorner : TemplatedControl
                                         bool enableMotion = true,
                                         Action? onDetachCompleted = null)
     {
-        _motion.Hide(enableMotion && IsMotionEnabled, MotionDuration, () =>
+        _motion.Hide(enableMotion && IsMotionEnabled && EffectiveMotion(false) is not null, MotionDuration, () =>
         {
             DetachFromAdornerLayer(adornerLayer);
             onDetachCompleted?.Invoke();

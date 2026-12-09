@@ -44,7 +44,8 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
     /// Identifies the <see cref="MotionDuration" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeSpan> MotionDurationProperty =
-        MotionAwareControlProperty.MotionDurationProperty.AddOwner<AbstractBackTopFloatButton>();
+        MotionAwareControlProperty.MotionDurationProperty.AddOwner<AbstractBackTopFloatButton>(
+            new StyledPropertyMetadata<TimeSpan>(TimeSpan.Zero));
 
     /// <summary>
     /// Identifies the <see cref="IsShowProgress" /> property.
@@ -85,10 +86,9 @@ public abstract class AbstractBackTopFloatButton : AbstractFloatButton
     }
 
     /// <summary>
-    /// Gets or sets how long the fade in and fade out of the button take when its visibility changes. The fade
-    /// runs only while <see cref="AbstractFloatButton.IsMotionEnabled" /> is <see langword="true" />. The theme of
-    /// the derived controls sets the value from the <c>MotionDurationMid</c> token; without it the value is
-    /// 200 milliseconds.
+    /// Gets or sets a duration that replaces the duration of the show and hide motions of the button. Zero, the
+    /// default, keeps the duration that the motions give, which comes from the design language. The motions run only
+    /// while <see cref="AbstractFloatButton.IsMotionEnabled" /> is <see langword="true" />.
     /// </summary>
     public TimeSpan MotionDuration
     {

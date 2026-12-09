@@ -49,9 +49,12 @@
                                Background="{atom:ScrollViewerTokenResource ColorBgContainer}"
                                Opacity="0">
                             <Panel.Transitions>
-                                <Transitions>
-                                    <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
-                                </Transitions>
+                                <atom:TokenTransitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Opacity"
+                                                          atom:TokenTransitions.Duration="MotionDurationFast" />
+                                    </Transitions>
+                                </atom:TokenTransitions>
                             </Panel.Transitions>
                         </Panel>
                     </Grid>

@@ -60,8 +60,8 @@ public sealed class MotionBuilder
     }
 
     /// <summary>
-    /// Declares a layout transition that hides the content of the target: its share of the layout shrinks to zero while
-    /// the motion plays.
+    /// Declares a layout transition that hides the content of the target: its share of the layout shrinks to zero, or to
+    /// the collapsed extent that the target decides, while the motion plays.
     /// </summary>
     /// <param name="direction">
     /// The side of the target where space is removed. The default is <see cref="Direction.Bottom" />.

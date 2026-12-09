@@ -251,6 +251,7 @@ flowchart TB
 
 - **`NavFlyoutPresenter` 成为 public 类型。** 弹层 Token 需要一个 owner：Token 生成器要求控件 Token 与同名 public 控件配对，`NavFlyout` 不是控件。因此新增 public 的 `NavFlyoutPresenter`（构造函数 internal）持有 `NavFlyoutPresenterToken`，`NavFlyout` 与弹层项保持 internal。
 - **宿主不用 `SplitView`。** AtomUI 的 `SplitView` 标记为 `[UnsupportedOSPlatform("browser")]`，Browser Gallery 无法使用。Gallery 外壳与示例改用普通容器（`Border`）拥有宽度，在展开宽度与 `SideNavToken.InlineCollapsedWidth` 之间切换，动效开启时使用 `DoubleTransition`（`MotionDurationMid`，`CubicEaseOut`）。上文“设计”一节的 `SplitView` 用法不再推荐。
+- **折叠宽度由 SideNav 自己拥有。** 与 antd 内联菜单一致（`inlineCollapsed` 时宽度为 `collapsedWidth`，`transition: width motionDurationSlow cubic-bezier(0.2, 0, 0, 1)`），SideNav 主题的 `SideNavCollapseFrame` 在折叠时把绘制的导航收窄到 `InlineCollapsedWidth` 并做宽度过渡；示例只切换 `IsCollapsed`，不再由宿主写宽度动画。拥有侧栏窗格的 Gallery 外壳（对应 antd 的 `Layout.Sider`）仍自己动画窗格宽度。
 - **`Nav/` 增加不感知具体控件的共享辅助类型。** `NavCommandState`、`NavPointerActivation`、`NavNodeActivation`、`NavKeyboardFocus`、`NavItemFlyout` 等原本会在 `SideNav`、`TopNav` 和弹层项中各复制一份；放到 `Nav/` 后两个控件仍无共享基类、无按控件分支。
 - **Semantic Part 键沿用旧的层级含义。** `item*` 表示第一层，`subMenu.*` 表示更深层级，包括弹层中的内容；弹层容器带子菜单层级 marker，一级 Part 不进入弹层。`TopNav` 因此声明 `subMenu.*` 与 `popup.root`，不声明顶层 `itemTitle` / `list`。
 - **`TopNav` 展平根层分组。** 同一棵条目树要能交给任一控件；根层 `NavGroup` 的条目成为行内顶层项，标题不显示，而不是拒绝该树。

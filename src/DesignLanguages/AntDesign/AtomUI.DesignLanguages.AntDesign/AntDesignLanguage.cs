@@ -34,6 +34,17 @@ public sealed class AntDesignLanguage : DesignLanguage<AntDesignToken>
     public override string Id => "AntDesign";
 
     /// <summary>
+    /// The motion scheme of the component motions that Ant Design declares itself; the other slots use the built-in
+    /// definitions, which follow antd.
+    /// </summary>
+    public override AtomUI.Animations.MotionScheme MotionScheme => Motions.Default;
+
+    private static class Motions
+    {
+        internal static readonly AntDesignMotionScheme Default = new();
+    }
+
+    /// <summary>
     /// The single style <see cref="DefaultStyle" />, which is also the default style; the default and compact
     /// densities; the desktop and mobile idioms; and the primary color as the only adjustable seed.
     /// </summary>

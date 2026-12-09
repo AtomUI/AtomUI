@@ -6,7 +6,14 @@
     <ControlTheme x:Key="{x:Type atom:SideNav}" TargetType="atom:SideNav">
         <Setter Property="Template">
             <ControlTemplate>
+                <!-- The frame narrows the navigation to InlineCollapsedWidth while it is collapsed; CollapseMotion and
+                     ExpandMotion play on it and drive its width. -->
+                <atom:SideNavCollapseFrame Name="PART_CollapseFrame"
+                                           IsCollapsed="{TemplateBinding IsCollapsed}"
+                                           CollapsedWidth="{atom:SideNavTokenResource InlineCollapsedWidth}"
+                                           atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}">
                 <atom:PixelAlignedBorder HorizontalAlignment="Stretch"
+                                         ClipToBounds="True"
                                          Padding="{TemplateBinding Padding}"
                                          Background="{TemplateBinding Background}"
                                          BackgroundSizing="{TemplateBinding BackgroundSizing}"
@@ -38,6 +45,7 @@
                                           IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </Grid>
                 </atom:PixelAlignedBorder>
+                </atom:SideNavCollapseFrame>
             </ControlTemplate>
         </Setter>
 
@@ -56,7 +64,14 @@
         <Setter Property="ItemSpacing" Value="{atom:SideNavTokenResource VerticalItemsPanelSpacing}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SideNavTokenResource EnableMotion}" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
+        <!-- The motions of the design language: the width of the rail, and the child items of a node. -->
+        <Setter Property="CollapseMotion" Value="{atom:MotionResource SideNavCollapse}" />
+        <Setter Property="ExpandMotion" Value="{atom:MotionResource SideNavExpand}" />
+        <Setter Property="SubMenuOpenMotion" Value="{atom:MotionResource InlineExpand}" />
+        <Setter Property="SubMenuCloseMotion" Value="{atom:MotionResource InlineCollapse}" />
+        <!-- The navigation fills the width of its layout slot, like the inline menu of antd (width: 100%); collapsing
+             narrows it inside the slot (see PART_CollapseFrame). The alignment never changes with IsCollapsed. -->
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="{atom:SideNavTokenResource VerticalMenuContentPadding}" />
         <Setter Property="Background" Value="{atom:SideNavTokenResource ItemBg}" />
         <Setter Property="BorderBrush" Value="{atom:SideNavTokenResource ColorBorderSecondary}" />
@@ -68,13 +83,13 @@
             <Setter Property="Background" Value="{atom:SideNavTokenResource DarkMenuBg}" />
         </Style>
 
-        <!-- The rail fills the width that its host gives it, so the icons are centered in it; the footer is hidden
-             as in the collapsed navigation menu it replaces. No width is set. -->
+        <!-- The rail is InlineCollapsedWidth wide and centers its icons; the footer is hidden as in the collapsed
+             navigation menu it replaces. -->
         <Style Selector="^:collapsed">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Style Selector="^ /template/ ContentPresenter#PART_FooterPresenter">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
         </Style>
+
     </ControlTheme>
 </ResourceDictionary>

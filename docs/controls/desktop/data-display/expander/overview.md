@@ -262,7 +262,7 @@ Expander 与 Collapse 的边界：
 ### 8.4 Motion 归一模型
 
 动效的目标状态由 `IsExpanded` 单独拥有。公共机制负责尺寸、透明度、内容测量和执行生命周期，不给 Expander 增加
-手风琴状态或公开动画配置。时长继续消费 `MotionDurationSlow` 的有效值，收放使用统一进度曲线。
+手风琴状态或公开动画配置。收放动效取设计语言的 `InlineExpand` / `InlineCollapse` 槽位，时长与缓动由动效定义决定（AntDesign 为 `MotionDurationMid`、`motionEaseInOut`，同 antd 的 collapse 动效）；内部 `MotionDuration` 为 0 时不覆盖。
 
 横向展开保持完整内容的排版宽度，不能逐帧用缩小的视口宽度重新换行。Down / Right 以内容起边锚定，Up / Left
 以靠近标题的尾边锚定，分隔线随内容保持在对应边。仅改变方向时按新方向和当前目标建立稳定布局，释放旧轴临时值。

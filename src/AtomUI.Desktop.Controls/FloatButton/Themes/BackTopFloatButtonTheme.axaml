@@ -16,21 +16,9 @@
                            ClipToBounds="False"
                            atom:Motion.IsVisible="{TemplateBinding IsActive}"
                            atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                           atom:Motion.DurationOverride="{TemplateBinding MotionDuration}">
-                        <atom:Motion.Enter>
-                            <atom:FadeInMotion>
-                                <atom:FadeInMotion.Easing>
-                                    <QuadraticEaseOut />
-                                </atom:FadeInMotion.Easing>
-                            </atom:FadeInMotion>
-                        </atom:Motion.Enter>
-                        <atom:Motion.Leave>
-                            <atom:FadeOutMotion>
-                                <atom:FadeOutMotion.Easing>
-                                    <QuadraticEaseOut />
-                                </atom:FadeOutMotion.Easing>
-                            </atom:FadeOutMotion>
-                        </atom:Motion.Leave>
+                           atom:Motion.DurationOverride="{TemplateBinding MotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
+                           atom:Motion.Enter="{TemplateBinding ShowMotion}"
+                           atom:Motion.Leave="{TemplateBinding HideMotion}">
                             <Border Name="BackgroundFrame"
                                     BoxShadow="{TemplateBinding BoxShadow}"
                                     CornerRadius="{TemplateBinding CornerRadius}" />
@@ -71,21 +59,9 @@
                            ClipToBounds="False"
                            atom:Motion.IsVisible="{TemplateBinding IsActive}"
                            atom:Motion.IsEnabled="{TemplateBinding IsMotionEnabled}"
-                           atom:Motion.DurationOverride="{TemplateBinding MotionDuration}">
-                        <atom:Motion.Enter>
-                            <atom:FadeInMotion>
-                                <atom:FadeInMotion.Easing>
-                                    <QuadraticEaseOut />
-                                </atom:FadeInMotion.Easing>
-                            </atom:FadeInMotion>
-                        </atom:Motion.Enter>
-                        <atom:Motion.Leave>
-                            <atom:FadeOutMotion>
-                                <atom:FadeOutMotion.Easing>
-                                    <QuadraticEaseOut />
-                                </atom:FadeOutMotion.Easing>
-                            </atom:FadeOutMotion>
-                        </atom:Motion.Leave>
+                           atom:Motion.DurationOverride="{TemplateBinding MotionDuration, Converter={x:Static atom:MotionDurationOverrideConverter.Instance}}"
+                           atom:Motion.Enter="{TemplateBinding ShowMotion}"
+                           atom:Motion.Leave="{TemplateBinding HideMotion}">
                             <Border Name="BackgroundFrame"
                                     BoxShadow="{TemplateBinding BoxShadow}"
                                     CornerRadius="{TemplateBinding CornerRadius}" />
@@ -113,7 +89,9 @@
             </Setter>
         </Style>
         
-        <Setter Property="MotionDuration" Value="{atom:BackTopFloatButtonTokenResource MotionDurationMid}" />
+        <!-- The show and hide motions of the design language. -->
+        <Setter Property="ShowMotion" Value="{atom:MotionResource BackTopShow}" />
+        <Setter Property="HideMotion" Value="{atom:MotionResource BackTopHide}" />
         <Setter Property="IsActive" Value="True" />
 
         <Style Selector="^ /template/ atomc|BackTopProgressRing#ProgressRing">

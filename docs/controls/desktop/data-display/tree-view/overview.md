@@ -70,7 +70,7 @@ TreeView 核心 API：
 | `Filter` / `FilterValue` / `FilterValueSelector` / `FilterStrategy` | 过滤、高亮、展开路径和隐藏未命中节点入口。 |
 | `FilterResultCount` | 当前过滤命中数量。 |
 | `EmptyIndicator` / `EmptyIndicatorTemplate` / `IsShowEmptyIndicator` / `EmptyIndicatorPadding` | 空状态展示入口。 |
-| `IsMotionEnabled` / `OpenMotion` / `CloseMotion` | 展开收起动效入口，OpenMotion/CloseMotion 接收 AbstractMotion 定义。 |
+| `IsMotionEnabled` / `OpenMotion` / `CloseMotion` | 展开收起动效入口，OpenMotion/CloseMotion 接收 AbstractMotion 定义；未设置时取设计语言的 `InlineExpand` / `InlineCollapse` 槽位（与 Collapse、Expander 相同），设为 `null` 时立即到位。 |
 
 TreeViewItem 节点 API：
 
@@ -197,7 +197,7 @@ TreeView 的状态模型由节点状态、选择状态、勾选状态、展开�
 - switcher 点击和键盘左右键触发展开收起，二者使用同一个展开请求入口。
 - `IsDefaultExpandAll=true` 时加载后展开全部节点，并优先于 `DefaultExpandedPaths`。
 - 默认路径通过 `TreeNodePath` 和 `ItemKey` / `Value` 匹配。
-- 展开收起动效由 `IsMotionEnabled`、`OpenMotion`、`CloseMotion` 和 `MotionDuration` 控制。
+- 展开收起动效由 `IsMotionEnabled`、`OpenMotion`、`CloseMotion` 控制；内部 `MotionDuration` 只在大于 0 时覆盖动效自身的时长（默认 0，由设计语言决定）。
 
 过滤行为：
 

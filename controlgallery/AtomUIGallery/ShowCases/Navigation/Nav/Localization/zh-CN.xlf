@@ -39,8 +39,8 @@
     </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
-        <source>The host Border owns the width of the SideNav: collapsing turns the navigation into an icon rail and narrows the host to the InlineCollapsedWidth token with a width transition.</source>
-        <target state="translated">SideNav 的宽度由外层 Border 负责：收起时导航变为图标栏，Border 以宽度过渡收窄到 InlineCollapsedWidth Token。</target>
+        <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
+        <target state="translated">收起时 SideNav 变为图标栏：导航以设计语言的收起动效把自身收窄到 InlineCollapsedWidth Token，示例只切换 IsCollapsed。</target>
       </segment>
     </unit>
     <unit id="InlineCollapsedMenuTitle">
@@ -357,8 +357,8 @@
     </unit>
     <unit id="SideNavCompositionDescription">
       <segment>
-        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. The host Border owns the width and narrows to an icon rail when the navigation collapses.</source>
-        <target state="translated">组合固定页头与页脚、分组项、分隔线、嵌套分组和自定义条目间距。宽度由外层 Border 负责，导航收起时收窄为图标栏。</target>
+        <source>Compose fixed header and footer slots with grouped entries, dividers, nested groups and custom item spacing. Collapsing narrows the navigation itself to an icon rail.</source>
+        <target state="translated">组合固定页头与页脚、分组项、分隔线、嵌套分组和自定义条目间距。收起时导航自身收窄为图标栏。</target>
       </segment>
     </unit>
     <unit id="SideNavCompositionTitle">

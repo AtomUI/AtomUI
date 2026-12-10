@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Input.TextInput;
 using Avalonia.Media;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -18,7 +19,6 @@ namespace AtomUI.Desktop.Controls;
 /// separator between the cells and an optional clear button beside them; <see cref="AbstractOtpInput" /> owns
 /// the text and the editing.
 /// </summary>
-[global::System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
 public partial class OtpLineEdit : AbstractOtpInput,
                                    IMotionAwareControl,
                                    ICustomizableSizeTypeAware,
@@ -424,6 +424,8 @@ public partial class OtpLineEdit : AbstractOtpInput,
     #endregion
 
     private IconButton? _clearButton;
+    private ItemsControl? _cellsHost;
+    private OtpInputMethodClient? _inputMethodClient;
     private IDisposable? _feedbackStatusSubscription;
 
     private bool AreCellsJoined => JoinCells && Separator is null;
@@ -431,6 +433,8 @@ public partial class OtpLineEdit : AbstractOtpInput,
     static OtpLineEdit()
     {
         AffectsMeasure<OtpLineEdit>(LengthProperty, SizeTypeProperty);
+        TextInputMethodClientRequestedEvent.AddClassHandler<OtpLineEdit>(
+            static (control, args) => control.ProvideInputMethodClient(args));
     }
 
     public OtpLineEdit()
@@ -526,6 +530,20 @@ public partial class OtpLineEdit : AbstractOtpInput,
         {
             ConfigureFormFeedbackSubscription();
         }
+
+        if ((change.Property == IsReadOnlyProperty || change.Property == IsEffectivelyEnabledProperty) &&
+            IsFocused && this.IsAttachedToVisualTree())
+        {
+            RaiseEvent(new TextInputMethodClientRequeryRequestedEventArgs
+            {
+                RoutedEvent = InputMethod.TextInputMethodClientRequeryRequestedEvent
+            });
+        }
+
+        if (change.Property == InputMethod.IsInputMethodEnabledProperty && !change.GetNewValue<bool>())
+        {
+            ReleaseInputMethodClient();
+        }
     }
 
     /// <summary>
@@ -537,6 +555,17 @@ public partial class OtpLineEdit : AbstractOtpInput,
         base.OnGotFocus(e);
 
         UpdateCellItems();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.Source, this))
+        {
+            ReleaseInputMethodClient();
+        }
+
+        base.OnLostFocus(e);
     }
 
     /// <summary>
@@ -560,8 +589,16 @@ public partial class OtpLineEdit : AbstractOtpInput,
             _clearButton.Click += HandleClearButtonClicked;
         }
 
+        _cellsHost = e.NameScope.Find<ItemsControl>("PART_CellsHost");
         ConfigureEffectiveShowClearButton();
         UpdateCellItems();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ReleaseInputMethodClient();
+        base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
@@ -593,6 +630,67 @@ public partial class OtpLineEdit : AbstractOtpInput,
 
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e) => base.OnKeyDown(e);
+
+    #region 实现 FormItem 接口
+
+    void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value)
+    {
+        if (!ReferenceEquals(FormFeedback, value))
+        {
+            FormFeedback = value;
+        }
+    }
+
+    #endregion
+
+    private void ProvideInputMethodClient(TextInputMethodClientRequestedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, this) || e.Client is not null)
+        {
+            return;
+        }
+
+        if (!IsFocused || !CanEdit() || !this.IsAttachedToVisualTree())
+        {
+            ReleaseInputMethodClient();
+            return;
+        }
+
+        if (_inputMethodClient is null)
+        {
+            _inputMethodClient = new OtpInputMethodClient(this);
+            LayoutUpdated += UpdateInputMethodCursorRectangle;
+        }
+
+        e.Client = _inputMethodClient;
+    }
+
+    private void ReleaseInputMethodClient()
+    {
+        if (_inputMethodClient is not null)
+        {
+            LayoutUpdated -= UpdateInputMethodCursorRectangle;
+            _inputMethodClient = null;
+        }
+    }
+
+    private void UpdateInputMethodCursorRectangle(object? sender, EventArgs e)
+    {
+        _inputMethodClient?.UpdateCursorRectangle();
+    }
+
+    private Rect GetInputMethodCursorRectangle()
+    {
+        var container = _cellsHost?.ContainerFromIndex(ActiveIndex);
+        var cell = container as OtpLineEditCell ?? container?.GetVisualDescendants().OfType<OtpLineEditCell>().FirstOrDefault();
+        var caret = cell?.CaretVisual ?? cell;
+        if (caret?.TransformToVisual(this) is { } transform)
+        {
+            return new Rect(caret.Bounds.Size).TransformToAABB(transform);
+        }
+
+        return new Rect(0, 0, 1, Bounds.Height);
+    }
 
     private void HandleDescendantTextInput(object? sender, TextInputEventArgs e)
     {
@@ -667,6 +765,8 @@ public partial class OtpLineEdit : AbstractOtpInput,
             item.JoinsNextCell      = joined && index < Length - 1;
             item.FocusZIndex        = joined && item.IsActive ? 1 : 0;
         }
+
+        _inputMethodClient?.UpdateCursorRectangle();
     }
 
     private void SyncCellItemCount()
@@ -730,24 +830,42 @@ public partial class OtpLineEdit : AbstractOtpInput,
         }
     }
 
-    #region 实现 FormItem 接口
-
-    void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value)
-    {
-        if (!ReferenceEquals(FormFeedback, value))
-        {
-            FormFeedback = value;
-        }
-    }
-
-    #endregion
-
     private void HandlePasteKeyDown(object? sender, KeyEventArgs e)
     {
         if (ReferenceEquals(e.Source, this) || IsCellInputSource(e.Source))
         {
             // Handle the gesture before the read-only cell TextBox can consume it.
             TryHandlePasteKeyDown(e);
+        }
+    }
+
+    private sealed class OtpInputMethodClient(OtpLineEdit owner) : TextInputMethodClient
+    {
+        private Rect _cursorRectangle = owner.GetInputMethodCursorRectangle();
+
+        public override Visual TextViewVisual => owner;
+        public override Rect CursorRectangle => _cursorRectangle;
+
+        // OTP cells display committed characters. Avalonia delivers the IME commit through TextInput.
+        public override bool SupportsPreedit => false;
+        public override bool SupportsSurroundingText => false;
+        public override string SurroundingText => string.Empty;
+
+        // The platform's composition selection belongs to its own input buffer.
+        public override TextSelection Selection
+        {
+            get => default;
+            set { }
+        }
+
+        internal void UpdateCursorRectangle()
+        {
+            var cursorRectangle = owner.GetInputMethodCursorRectangle();
+            if (cursorRectangle != _cursorRectangle)
+            {
+                _cursorRectangle = cursorRectangle;
+                RaiseCursorRectangleChanged();
+            }
         }
     }
 }

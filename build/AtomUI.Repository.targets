@@ -44,6 +44,7 @@
     </ItemGroup>
 
     <Import Project="$(MSBuildThisFileDirectory)AtomUI.Generator.targets" />
+    <Import Project="$(MSBuildThisFileDirectory)../src/AtomUI.Native/Browser/AtomUI.Native.targets" />
 
     <ItemGroup>
         <ProjectReference Update="@(ProjectReference->WithMetadataValue('Filename', 'AtomUI.Toolchain'))">

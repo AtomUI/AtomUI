@@ -1,0 +1,290 @@
+diff --git a/src/Browser/Avalonia.Browser/BrowserInputHandler.cs b/src/Browser/Avalonia.Browser/BrowserInputHandler.cs
+--- a/src/Browser/Avalonia.Browser/BrowserInputHandler.cs
++++ b/src/Browser/Avalonia.Browser/BrowserInputHandler.cs
+@@ -36,7 +36,7 @@
+         TextInputMethod = new BrowserTextInputMethod(this, container, inputElement);
+         InputPane = new BrowserInputPane();
+
+-        InputHelper.SubscribeInputEvents(container, topLevelId);
++        InputHelper.SubscribeInputEvents(container, inputElement, topLevelId);
+     }
+
+     public BrowserTextInputMethod TextInputMethod { get; }
+@@ -237,9 +237,10 @@
+
+         _topLevelImpl.Input?.Invoke(args);
+
+-        // An unhandled key press with a printable symbol is delivered as text input as well.
++        // An active IME client gets text from DOM input events. Without one, deliver unhandled printable keys as text.
+         // The handled state of the text event is what the browser gets back for preventDefault().
+-        if (args is RawKeyEventArgs { Type: RawKeyEventType.KeyDown, Handled: false, KeySymbol: { Length: 1 } symbol })
++        if (!TextInputMethod.HasClient &&
++            args is RawKeyEventArgs { Type: RawKeyEventType.KeyDown, Handled: false, KeySymbol: { Length: 1 } symbol })
+         {
+             var textArgs = new RawTextInputEventArgs(BrowserWindowingPlatform.Keyboard, args.Timestamp, _inputRoot, symbol);
+             _topLevelImpl.Input?.Invoke(textArgs);
+diff --git a/src/Browser/Avalonia.Browser/BrowserTextInputMethod.cs b/src/Browser/Avalonia.Browser/BrowserTextInputMethod.cs
+--- a/src/Browser/Avalonia.Browser/BrowserTextInputMethod.cs
++++ b/src/Browser/Avalonia.Browser/BrowserTextInputMethod.cs
+@@ -16,7 +16,7 @@
+     private readonly BrowserInputHandler _inputHandler = inputHandler ?? throw new ArgumentNullException(nameof(inputHandler));
+     private TextInputMethodClient? _client;
+
+-    public bool IsComposing { get; private set; }
++    public bool HasClient => _client != null;
+
+     private void HideIme()
+     {
+@@ -128,7 +128,6 @@
+             return;
+
+         _client.SetPreeditText(null);
+-        IsComposing = true;
+     }
+
+     public void OnCompositionUpdate(string? data)
+@@ -144,6 +143,4 @@
+         if (_client == null)
+             return;
+
+-        IsComposing = false;
+-
+         _client.SetPreeditText(null);
+@@ -151,6 +148,10 @@
+-        if (data != null)
+-        {
++        if (!string.IsNullOrEmpty(data))
++            OnTextInput(timestamp, data);
++    }
++
++    public void OnTextInput(ulong timestamp, string data)
++    {
++        if (_client != null && data.Length != 0)
+             _inputHandler.RawTextEvent(timestamp, data);
+-        }
+     }
+ }
+diff --git a/src/Browser/Avalonia.Browser/Interop/InputHelper.cs b/src/Browser/Avalonia.Browser/Interop/InputHelper.cs
+--- a/src/Browser/Avalonia.Browser/Interop/InputHelper.cs
++++ b/src/Browser/Avalonia.Browser/Interop/InputHelper.cs
+@@ -15,7 +15,7 @@
+     }
+
+     [JSImport("InputHelper.subscribeInputEvents", AvaloniaModule.MainModuleName)]
+-    public static partial void SubscribeInputEvents(JSObject htmlElement, int topLevelId);
++    public static partial void SubscribeInputEvents(JSObject htmlElement, JSObject inputElement, int topLevelId);
+
+     /// <summary>
+     /// Hands the input queue control block to JS. <paramref name="threadingEnabled"/> tells JS that
+@@ -38,6 +38,10 @@
+     [JSExport]
+     public static Task OnBeforeInput(int topLevelId, string inputType, int start, int end) =>
+         RedirectInputAsync(topLevelId, t => t.InputHandler.TextInputMethod.OnBeforeInput(inputType, start, end));
++
++    [JSExport]
++    public static Task OnTextInput(int topLevelId, double timeStamp, string data) =>
++        RedirectInputAsync(topLevelId, t => t.InputHandler.TextInputMethod.OnTextInput((ulong)timeStamp, data));
+
+     [JSExport]
+     public static Task OnCompositionStart(int topLevelId) =>
+diff --git a/src/Browser/Avalonia.Browser/webapp/modules/avalonia/input.ts b/src/Browser/Avalonia.Browser/webapp/modules/avalonia/input.ts
+--- a/src/Browser/Avalonia.Browser/webapp/modules/avalonia/input.ts
++++ b/src/Browser/Avalonia.Browser/webapp/modules/avalonia/input.ts
+@@ -4,6 +4,7 @@
+ import { StorageItem } from "../storage/storageItem";
+ import { InputQueue } from "./inputQueue";
+ import { RecordType } from "./inputLayout.g";
++import { TextInputCommit } from "./textInputCommit";
+
+ /*
+ * This is a hack to handle older Firefox (before v127 from June 2024) clipboard events in a more convenient way for framework users.
+@@ -59,6 +60,7 @@
+ };
+
+ export class InputHelper {
++    private static readonly textInputCommits = new WeakMap<HTMLInputElement, TextInputCommit>();
+     static clipboardState: ClipboardState = ClipboardState.None;
+     static resolveClipboard?: (value: ClipboardResult) => void;
+     static rejectClipboard?: (reason?: any) => void;
+@@ -335,10 +337,12 @@
+             : new Uint8Array(await blob.arrayBuffer());
+     }
+
+-    public static subscribeInputEvents(element: HTMLInputElement, topLevelId: number) {
+-        const keySub = this.subscribeKeyEvents(element, topLevelId);
++    public static subscribeInputEvents(element: HTMLInputElement, inputElement: HTMLInputElement, topLevelId: number) {
++        const commit = new TextInputCommit();
++        this.textInputCommits.set(inputElement, commit);
++        const keySub = this.subscribeKeyEvents(element, inputElement, topLevelId, commit);
+         const pointerSub = this.subscribePointerEvents(element, topLevelId);
+-        const textSub = this.subscribeTextEvents(element, topLevelId);
++        const textSub = this.subscribeTextEvents(inputElement, topLevelId, commit);
+         const dndSub = this.subscribeDropEvents(element, topLevelId);
+         const paneSub = this.subscribeKeyboardGeometryChange(element, topLevelId);
+
+@@ -348,14 +352,21 @@
+             textSub();
+             dndSub();
+             paneSub();
+-        };
+-    }
+-
+-    public static subscribeKeyEvents(element: HTMLInputElement, topLevelId: number) {
++            this.textInputCommits.delete(inputElement);
++        };
++    }
++
++    private static subscribeKeyEvents(element: HTMLInputElement, inputElement: HTMLInputElement, topLevelId: number, commit: TextInputCommit) {
+         // Key events go through the input queue and are flushed synchronously, so Avalonia's handled
+         // state is known before the browser applies the default action. Only handled keys suppress it;
+         // when the state isn't known (multithreaded runtime) the default is always suppressed.
+         const keyDownHandler = (args: KeyboardEvent) => {
++            if (args.target === inputElement) {
++                if (args.isComposing || commit.isComposing) {
++                    return;
++                }
++                commit.nextKey();
++            }
+             const handled = InputQueue.postKey(RecordType.KeyDown, topLevelId, args);
+             // A pending clipboard read needs the browser's paste action, which follows an unprevented keydown.
+             if (handled !== false && this.clipboardState !== ClipboardState.Pending) {
+@@ -365,6 +376,9 @@
+         element.addEventListener("keydown", keyDownHandler);
+
+         const keyUpHandler = (args: KeyboardEvent) => {
++            if (args.target === inputElement && (args.isComposing || commit.isComposing)) {
++                return;
++            }
+             const handled = InputQueue.postKey(RecordType.KeyUp, topLevelId, args);
+             if (handled !== false) {
+                 args.preventDefault();
+@@ -383,11 +397,10 @@
+         };
+     }
+
+-    public static subscribeTextEvents(
+-        element: HTMLInputElement,
+-        topLevelId: number) {
++    private static subscribeTextEvents(element: HTMLInputElement, topLevelId: number, commit: TextInputCommit) {
+         // Text events bypass the input queue; flushing first keeps them ordered after queued input.
+-        const compositionStartHandler = (args: CompositionEvent) => {
++        const compositionStartHandler = () => {
++            commit.start();
+             InputQueue.flush();
+             JsExports.InputHelper.OnCompositionStart(topLevelId);
+         };
+@@ -420,13 +433,44 @@
+         element.addEventListener("compositionupdate", compositionUpdateHandler);
+
+         const compositionEndHandler = (args: CompositionEvent) => {
++            if (commit.end(args.data)) {
++                InputQueue.flush();
++                JsExports.InputHelper.OnCompositionEnd(topLevelId, args.timeStamp, args.data);
++            }
++        };
++        element.addEventListener("compositionend", compositionEndHandler);
++
++        const inputHandler = (args: InputEvent) => {
++            if (!element.matches(":focus") || args.isComposing || args.inputType !== "insertText" || !args.data) {
++                return;
++            }
++            const endsComposition = commit.insert(args.data);
++            if (endsComposition === undefined) {
++                return;
++            }
++
+             InputQueue.flush();
+-            JsExports.InputHelper.OnCompositionEnd(topLevelId, args.timeStamp, args.data);
+-            args.preventDefault();
+-        };
+-        element.addEventListener("compositionend", compositionEndHandler);
++            if (endsComposition) {
++                JsExports.InputHelper.OnCompositionEnd(topLevelId, args.timeStamp, args.data);
++            } else {
++                JsExports.InputHelper.OnTextInput(topLevelId, args.timeStamp, args.data);
++            }
++        };
++        element.addEventListener("input", inputHandler);
++
++        const blurHandler = () => {
++            if (commit.isComposing) {
++                InputQueue.flush();
++                JsExports.InputHelper.OnCompositionEnd(topLevelId, 0, "");
++            }
++            commit.reset();
++        };
++        element.addEventListener("blur", blurHandler);
+
+         return () => {
++            element.removeEventListener("beforeinput", beforeInputHandler);
++            element.removeEventListener("input", inputHandler);
++            element.removeEventListener("blur", blurHandler);
+             element.removeEventListener("compositionstart", compositionStartHandler);
+             element.removeEventListener("compositionupdate", compositionUpdateHandler);
+             element.removeEventListener("compositionend", compositionEndHandler);
+@@ -543,6 +587,7 @@
+     }
+
+     public static clearInput(inputElement: HTMLInputElement) {
++        this.textInputCommits.get(inputElement)?.reset();
+         inputElement.value = "";
+     }
+
+diff --git a/src/Browser/Avalonia.Browser/webapp/modules/avalonia/textInputCommit.ts b/src/Browser/Avalonia.Browser/webapp/modules/avalonia/textInputCommit.ts
+new file mode 100644
+--- /dev/null
++++ b/src/Browser/Avalonia.Browser/webapp/modules/avalonia/textInputCommit.ts
+@@ -0,0 +1,53 @@
++// The browser can send both compositionend and a non-composing insertText for one commit.
++export class TextInputCommit {
++    private composing = false;
++    private pairedEnd: { text: string } | undefined;
++
++    public get isComposing(): boolean {
++        return this.composing;
++    }
++
++    public start(): void {
++        this.pairedEnd = undefined;
++        this.composing = true;
++    }
++
++    public end(text: string): boolean {
++        const forward = this.composing;
++        this.composing = false;
++        if (forward && text) {
++            const commit = this.pairedEnd = { text };
++            // An accompanying input event belongs to this browser edit, not a later independent insert.
++            setTimeout(() => {
++                if (this.pairedEnd === commit) {
++                    this.pairedEnd = undefined;
++                }
++            }, 0);
++        }
++        return forward;
++    }
++
++    public insert(text: string): boolean | undefined {
++        const duplicate = this.pairedEnd?.text === text;
++        this.pairedEnd = undefined;
++        if (duplicate) {
++            return undefined;
++        }
++
++        if (!this.isComposing) {
++            return false;
++        }
++
++        this.composing = false;
++        return true;
++    }
++
++    public nextKey(): void {
++        this.pairedEnd = undefined;
++    }
++
++    public reset(): void {
++        this.composing = false;
++        this.pairedEnd = undefined;
++    }
++}

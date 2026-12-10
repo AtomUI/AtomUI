@@ -11,7 +11,6 @@ using AvaloniaTextBox = Avalonia.Controls.TextBox;
 namespace AtomUI.Desktop.Controls;
 
 [PseudoClasses(":cell-active", ":input-target")]
-[global::System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
 internal class OtpLineEditCell : InputControlFrame
 {
     #region 公共属性定义
@@ -66,6 +65,7 @@ internal class OtpLineEditCell : InputControlFrame
     private const string InputTargetPseudoClass = ":input-target";
 
     internal AvaloniaTextBox? TextBoxPart => _textBox;
+    internal Visual? CaretVisual => _caret;
 
     /// <summary>
     /// Projects the owner's border brush onto this cell frame through the input-family

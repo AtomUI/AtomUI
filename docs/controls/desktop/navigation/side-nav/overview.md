@@ -185,7 +185,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 - 折叠时模板根部的 `SideNavCollapseFrame` 把绘制的导航收窄到 `SideNavToken.InlineCollapsedWidth`，靠起始边。拉伸的导航在原布局槽内收窄，槽本身不变；其他对齐方式的导航把收窄中的宽度作为期望宽度报告给布局，周围布局随之移动。
 - 宽度变化由 `CollapseMotion` / `ExpandMotion` 驱动：`SideNavCollapseFrame` 实现 `IMotionLayout`，动效的 `Collapse(Direction.Right)` / `Expand(Direction.Right)` 布局轨道收窄到图标栏宽度或恢复。动效关闭或为 `null` 时立即到位。控件从不设置自身 `Width` / `MinWidth`。
 - 各设计语言的默认值：AntDesign 宽度 `MotionDurationSlow`、`cubic-bezier(0.2, 0, 0, 1)`，子项列表随之收起与展开，展开时标题以 `MotionDurationSlow`、`MotionEaseInOut` 淡入；PrimeNG 宽度取 `StateTransitionDuration`（PrimeUIX `transition.duration`，Aura、Lara 为 0.2s，Nora 为 0）与 CSS `ease`，其余同 AntDesign；Shadcn 宽度 200 ms 线性，子项列表立即隐藏，标题不淡入（同 shadcn/ui Sidebar 的图标模式）。
-- 应用只需给 `SideNav` 一个普通容器并切换 `IsCollapsed`。不使用 `SplitView` 作为宿主：AtomUI 的 `SplitView` 标记为 `[UnsupportedOSPlatform("browser")]`，在 Browser 中没有主题与模板。
+- 应用给 `SideNav` 一个普通容器提供展开宽度，再切换 `IsCollapsed`。
 
 ```xml
 <Border Width="256" HorizontalAlignment="Left">

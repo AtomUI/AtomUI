@@ -44,11 +44,17 @@ ShowCase 生命周期由 `AtomUI.Toolkits.GalleryBase` 与 `AtomUIGalleryModule`
 Browser 启动通过 ReactiveUI Avalonia 集成使用与 Desktop 相同的路由登记入口：
 
 ```csharp
-AppBuilder.Configure<BrowserGalleryApplication>()
+await AppBuilder.Configure<BrowserGalleryApplication>()
     .UseReactiveUI(build =>
         build.ConfigureViewLocator(locator => AtomUIGalleryModule.RegisterViews(locator)))
     .StartBrowserAppAsync("out");
 ```
+
+`AtomUI.Native` 通过 NuGet 的 `buildTransitive` 资产为使用 Avalonia.Browser 12.2.1 的单线程浏览器应用登记 .NET
+JavaScript 初始化器。运行时在 managed `Main` 前加载该模块，Gallery 和下游应用沿用 `StartBrowserAppAsync`。
+`UseDesktopControls()` 的应用级生命周期持有原始键盘输入订阅。路由 `KeyDown` 仍收到原键符号，DOM 编辑器接管输入时
+才抑制 Avalonia 随后的字符合成。模块将 `insertText` 送到 Avalonia 现有提交入口，并合并同一次编辑中的
+`compositionend`。释放订阅时同步停用 JS 拦截。
 
 Browser 不缓存、预热或手工创建 ShowCase 页面，也不维护独立页面枚举和 `switch` 工厂。
 `AtomUIGalleryModule.RegisterViews` 复用私有固定路由元数据，仅向传入 locator 登记延迟工厂；完整配置仍由
@@ -98,26 +104,23 @@ Common generated resources 正常加载：
 
 ### 3.2 Desktop Controls
 
-`UseDesktopControls()` 先注册 Common 包，再按 `RuntimePlatform.Features.SupportsNativeWindow` 选择生成式注册参数：
-
-- Native：注册全部 Control descriptor 和共享主题资产。
-- Browser：按 exact identity 排除确认不支持的 Control，再由 manifest 自动排除引用这些 identity 的资产；被支持的
-  Control 继续使用同一份共享主题资产。
+`UseDesktopControls()` 注册 Desktop 包及其 Common 包依赖。注册生成器读取类型的 `UnsupportedOSPlatform` 标记，
+为控件描述符和引用这些类型的主题资产生成平台筛选。Desktop 和 Browser 使用同一份可用主题资产。
 
 当前 Browser 排除的 identity 是：
 
 ```text
 AdornerLayer
-OtpLineEdit
-OtpLineEditCell
-SplitView
-TreeViewFlyoutPresenter
 Window
 WindowTitleBar
 ```
 
 这是平台能力筛选，不是 Token 白名单。其余被选择 Control 仍拥有完整 identity、可选 Own Token 和全部可配置
 Global Token。
+
+`OtpLineEdit` 已通过 Avalonia.Browser 12.2.1 单线程宿主的 NuGet 消费验收。裁剪和 AOT 两种发布包均验证了
+数字输入和输入法提交去重。Chrome 中的 AOT 发布包还用 macOS 系统拼音验证了 `LineEdit` 和字符模式的
+`OtpLineEdit`，两处均只写入一次选中的汉字。
 
 Control 包不维护 Browser 专用主题替代资产。Button 家族必须通过 `ButtonTheme.axaml`、`DropdownButtonTheme.axaml` 和
 `IconButtonTheme.axaml` 本身支持 Native 与 Browser；不得通过 `Buttons/Themes/Browser/` 或 `BrowserButtonThemes.axaml`

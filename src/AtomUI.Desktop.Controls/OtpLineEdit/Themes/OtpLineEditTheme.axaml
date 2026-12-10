@@ -87,6 +87,7 @@
                         </ItemsControl>
                         <atom:InputClearIconButton
                             Name="PART_ClearButton"
+                            VerticalAlignment="Center"
                             Icon="{TemplateBinding ClearIcon}"
                             IsVisible="{TemplateBinding IsEffectiveShowClearButton}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />

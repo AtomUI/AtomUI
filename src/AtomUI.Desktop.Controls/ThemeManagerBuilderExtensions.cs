@@ -44,6 +44,10 @@ public static class ThemeManagerBuilderExtensions
         if (inputManager is not null)
         {
             AvaloniaLocator.CurrentMutable.BindToSelf(context.Own(new ToolTipService(inputManager)));
+            if (OperatingSystem.IsBrowser() && BrowserInputCompatibility.TrySubscribe(inputManager) is { } browserInput)
+            {
+                context.Own(browserInput);
+            }
             if (OperatingSystem.IsLinux() &&
                 WaylandPointerFocus.Subscribe(inputManager, AvaloniaLocator.Current.GetService<IWindowingPlatform>()) is { } pointerFocus)
             {

@@ -923,5 +923,14 @@
       ],
       "reason": "6.3.1 makes the Shadcn desktop theme package participate in control theme asset generation and transitive registration. This adds the standard targets and build tools without removing 6.3.0 entries. See docs/releases/6.3.1-api-changes.md."
     }
+  },
+  "6.3.4": {
+    "AtomUI.Native": {
+      "allowed": [
+        "buildTransitive/AtomUI.Native.targets",
+        "buildTransitive/AtomUI.Native.lib.module.js"
+      ],
+      "reason": "Register the single-threaded Avalonia.Browser input compatibility initializer in consuming WebAssembly apps without requiring host startup code."
+    }
   }
 }

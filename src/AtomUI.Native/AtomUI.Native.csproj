@@ -16,4 +16,11 @@
         <InternalsVisibleTo Include="AtomUI.Mobile.Controls"/>
     </ItemGroup>
 
+    <Target Name="AtomUIPackNativeBrowserAssets" BeforeTargets="_GetPackageFiles">
+        <ItemGroup>
+            <None Include="Browser/AtomUI.Native.targets" Pack="true" PackagePath="buildTransitive/AtomUI.Native.targets" />
+            <None Include="Browser/AtomUI.Native.lib.module.js" Pack="true" PackagePath="buildTransitive/AtomUI.Native.lib.module.js" />
+        </ItemGroup>
+    </Target>
+
 </Project>

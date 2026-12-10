@@ -1,0 +1,50 @@
+<Project>
+    <Target Name="AtomUIDefineBrowserInputInitializer"
+            AfterTargets="ResolveProjectStaticWebAssets"
+            DependsOnTargets="ResolveStaticWebAssetsConfiguration;ResolveReferences"
+            Condition="'$(UsingMicrosoftNETSdkStaticWebAssets)' == 'true' and
+                       '$(RuntimeIdentifier)' == 'browser-wasm' and
+                       '$(WasmEnableThreads)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+        <ItemGroup>
+            <_AtomUIBrowserNativeReference Include="@(ReferencePath)"
+                                          Condition="'%(ReferencePath.Filename)' == 'AtomUI.Native'" />
+            <_AtomUIBrowserAffectedBackend Include="@(RuntimeCopyLocalItems)"
+                                           Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Avalonia.Browser' and
+                                                      '%(RuntimeCopyLocalItems.NuGetPackageVersion)' == '12.2.1'" />
+            <_AtomUIBrowserInitializer Include="$(MSBuildThisFileDirectory)AtomUI.Native.lib.module.js"
+                                      Condition="'@(_AtomUIBrowserNativeReference)' != '' and
+                                                 '@(_AtomUIBrowserAffectedBackend)' != ''">
+                <RelativePath>AtomUI.Native.lib.module.js</RelativePath>
+            </_AtomUIBrowserInitializer>
+        </ItemGroup>
+
+        <!-- .NET imports this initializer before running managed Main. The official Avalonia asset remains the module it wraps. -->
+        <DefineStaticWebAssets Condition="'@(_AtomUIBrowserInitializer)' != ''"
+                               CandidateAssets="@(_AtomUIBrowserInitializer)"
+                               FingerprintCandidates="false"
+                               SourceId="$(PackageId)"
+                               SourceType="Computed"
+                               AssetKind="All"
+                               AssetRole="Primary"
+                               AssetTraitName="JSModule"
+                               AssetTraitValue="JSLibraryModule"
+                               CopyToOutputDirectory="PreserveNewest"
+                               CopyToPublishDirectory="PreserveNewest"
+                               ContentRoot="$(MSBuildThisFileDirectory)"
+                               BasePath="$(StaticWebAssetBasePath)">
+            <Output TaskParameter="Assets" ItemName="_AtomUIBrowserInitializerAsset" />
+        </DefineStaticWebAssets>
+
+        <DefineStaticWebAssetEndpoints Condition="'@(_AtomUIBrowserInitializerAsset)' != ''"
+                                       CandidateAssets="@(_AtomUIBrowserInitializerAsset)"
+                                       ExistingEndpoints="@(StaticWebAssetEndpoint)"
+                                       ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+            <Output TaskParameter="Endpoints" ItemName="_AtomUIBrowserInitializerEndpoint" />
+        </DefineStaticWebAssetEndpoints>
+
+        <ItemGroup>
+            <StaticWebAsset Include="@(_AtomUIBrowserInitializerAsset)" />
+            <StaticWebAssetEndpoint Include="@(_AtomUIBrowserInitializerEndpoint)" />
+        </ItemGroup>
+    </Target>
+</Project>

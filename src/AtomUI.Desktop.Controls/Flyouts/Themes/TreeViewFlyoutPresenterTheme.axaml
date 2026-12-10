@@ -4,6 +4,10 @@
               x:Class="AtomUI.Desktop.Controls.Themes.TreeViewFlyoutPresenterTheme"
               TargetType="atom:TreeViewFlyoutPresenter"
               x:ClassModifier="internal">
+    <ControlTheme.BasedOn>
+        <atom:TreeViewTheme TargetType="atom:TreeViewFlyoutPresenter" />
+    </ControlTheme.BasedOn>
+
     <Setter Property="Template">
         <ControlTemplate>
             <atom:ArrowDecoratedBox Name="{x:Static atom:AbstractArrowDecoratedBox.ArrowDecoratorPart}"

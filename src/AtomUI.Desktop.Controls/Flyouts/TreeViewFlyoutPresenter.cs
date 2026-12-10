@@ -13,7 +13,6 @@ namespace AtomUI.Desktop.Controls;
 /// queries <see cref="GetMaskCornerRadius" />, <see cref="GetMaskBounds" /> and <see cref="GetMaskBackground" />
 /// from that box.
 /// </summary>
-[global::System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
 public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvider
 {
     #region 公共属性定义

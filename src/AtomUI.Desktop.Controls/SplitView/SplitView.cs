@@ -12,7 +12,6 @@ using AvaloniaSplitView = Avalonia.Controls.SplitView;
 /// A split view that animates the pane between its open and closed position, with a separate duration for
 /// opening and for closing.
 /// </summary>
-[global::System.Runtime.Versioning.UnsupportedOSPlatform("browser")]
 public class SplitView : AvaloniaSplitView, IMotionAwareControl
 {
     #region 公共属性定义

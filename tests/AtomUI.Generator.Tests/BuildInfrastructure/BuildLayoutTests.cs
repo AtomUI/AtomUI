@@ -140,7 +140,12 @@ public sealed class BuildLayoutTests
         var repositoryTargets = XDocument.Load(GetRepoFile("build/AtomUI.Repository.targets"));
 
         GetImports("build/AtomUI.Repository.targets")
-            .ShouldBe(["$(MSBuildThisFileDirectory)AtomUI.Generator.targets"]);
+            .ShouldBe([
+                "$(MSBuildThisFileDirectory)AtomUI.Generator.targets",
+                "$(MSBuildThisFileDirectory)AtomUI.AvaloniaXamlIntegrity.targets"
+            ]);
+        // Repository-only guard: it registers its own task and imports no NuGet feature file.
+        GetImports("build/AtomUI.AvaloniaXamlIntegrity.targets").ShouldBeEmpty();
         GetTargetNames(repositoryTargets)
             .ShouldContain("AtomUIPrepareGeneratorConsumerPackageAssets");
     }

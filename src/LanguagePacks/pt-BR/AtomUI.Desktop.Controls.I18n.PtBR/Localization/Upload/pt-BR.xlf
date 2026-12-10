@@ -1,22 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
   <file id="AtomUI.Desktop.Controls.Localization.UploadLangResourceKind">
+    <unit id="Download">
+      <segment>
+        <source>Download file</source>
+        <target state="final">Baixar arquivo</target>
+      </segment>
+    </unit>
     <unit id="DragUploadHead">
       <segment>
         <source>Click or drag file to this area to upload</source>
         <target state="final">Clique ou arraste o arquivo para esta área para enviar</target>
       </segment>
     </unit>
-    <unit id="Pending">
+    <unit id="Preview">
       <segment>
-        <source>Pending...</source>
-        <target state="final">Pendente...</target>
+        <source>Preview file</source>
+        <target state="final">Visualizar arquivo</target>
+      </segment>
+    </unit>
+    <unit id="Queued">
+      <segment>
+        <source>Queued...</source>
+        <target state="final">Na fila...</target>
+      </segment>
+    </unit>
+    <unit id="Ready">
+      <segment>
+        <source>Waiting to upload</source>
+        <target state="final">Aguardando envio</target>
+      </segment>
+    </unit>
+    <unit id="Rejected">
+      <segment>
+        <source>Not accepted</source>
+        <target state="final">Não aceito</target>
+      </segment>
+    </unit>
+    <unit id="Remove">
+      <segment>
+        <source>Remove file</source>
+        <target state="final">Remover arquivo</target>
       </segment>
     </unit>
     <unit id="Retry">
       <segment>
         <source>Retry upload</source>
         <target state="final">Tentar enviar novamente</target>
+      </segment>
+    </unit>
+    <unit id="SourceReleased">
+      <segment>
+        <source>Select the file again to upload it.</source>
+        <target state="final">Selecione o arquivo novamente para enviá-lo.</target>
+      </segment>
+    </unit>
+    <unit id="UploadFailed">
+      <segment>
+        <source>Upload failed</source>
+        <target state="final">Falha no envio</target>
       </segment>
     </unit>
     <unit id="Uploading">

@@ -14,8 +14,13 @@
                     IsTabStop="False"
                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                     IsEnabled="{TemplateBinding IsEnabled}"
-                    Icon="{antdicons:AntDesignIconProvider DownOutlined}"
-                    VerticalAlignment="Center"/>
+                    VerticalAlignment="Center">
+                    <!-- The arrow keeps its own color in every status (antd Select colors only the prefix by status,
+                    the suffix arrow stays neutral), so skip-status keeps the input frame from tinting it. -->
+                    <atom:IconButton.Icon>
+                        <antdicons:DownOutlined Classes="skip-status" />
+                    </atom:IconButton.Icon>
+                </atom:IconButton>
             </ControlTemplate>
         </Setter>
 

@@ -3,6 +3,7 @@ import hashlib
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
@@ -35,7 +36,7 @@ def csharp_comments(source):
             yield match["comment"]
 
 
-def test_classes(source):
+def test_declarations(source):
     """Use actual containing class scopes, including partial/nested declarations.
 
     Discovery is deliberately independent of filenames and project namespaces.
@@ -55,17 +56,27 @@ def test_classes(source):
         opening = text.find("{", match.end())
         if opening in braces:
             scopes.append((opening, braces[opening], match.group(1).lstrip("@")))
-    result = set()
     for attribute in re.finditer(r"\[[^\[\]]*\]", text):
-        if not re.search(r"(?:^|,)\s*(?:[\w]+\.)*(?:Fact|Theory|AvaloniaFact|AvaloniaTheory)(?:Attribute)?\b", attribute.group()[1:-1]):
+        attributes = attribute.group()[1:-1]
+        fact = re.search(r"(?:^|,)\s*(?:\w+\.)*(?:Fact|Theory|AvaloniaFact|AvaloniaTheory)(?:Attribute)?\b", attributes)
+        if not fact:
             continue
         pos = attribute.start()
         containers = sorted(s for s in scopes if s[0] < pos < s[1])
         if not containers:
             continue
         ns = [m.group(1) for m in namespaces if m.start() < pos and (m.group(2) == ";" or pos < braces.get(m.end() - 1, -1))]
-        result.add((".".join(ns) + "." if ns else "") + "+".join(s[2] for s in containers))
-    return sorted(result)
+        class_name = (".".join(ns) + "." if ns else "") + "+".join(s[2] for s in containers)
+        # Recognize literal opt-in on the test attribute itself. Ambiguous syntax stays in the required set.
+        arguments = re.match(r"\s*\(([^()]*)\)", attributes[fact.end():])
+        method = None
+        if arguments and re.search(r"(?:^|,)\s*Explicit\s*=\s*true\s*(?:,|$)", arguments[1]):
+            method = re.compile(r"\s*(?:\[[^\[\]]*\]\s*)*[\w.@:<>,?\s]+?\s+(@?\w+)\s*\(").match(text, attribute.end())
+        yield class_name, method[1].lstrip("@") if method else None
+
+
+def test_classes(source):
+    return sorted({name for name, _ in test_declarations(source)})
 
 
 def symbols(source):
@@ -102,12 +113,20 @@ class Repository:
                             pass
                 self.projects[path] = {"path": path, "test": bool(test), "references": references}
         self.tests = {}
+        self.regular_test_classes = defaultdict(set)
+        self.explicit_test_methods = defaultdict(set)
         for path in self.files:
             project = self.owner(path)
             if path.endswith(".cs") and project and self.projects[project]["test"] and (self.root / path).is_file():
-                classes = test_classes(self.text(path))
+                classes = set()
+                for name, explicit_method in test_declarations(self.text(path)):
+                    classes.add(name)
+                    if explicit_method is None:
+                        self.regular_test_classes[project].add(name)
+                    else:
+                        self.explicit_test_methods[project, name].add(name + "." + explicit_method)
                 if classes:
-                    self.tests[path] = {"project": project, "classes": classes}
+                    self.tests[path] = {"project": project, "classes": sorted(classes)}
         if self.snapshot() != self.discovery_snapshot:
             raise ValueError("Repository changed during project/test discovery; retry with consistent inputs")
 

@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using Avalonia.Platform.Storage;
@@ -14,7 +13,29 @@ public class UploadViewModel : ReactiveObject, IRoutableViewModel
 
     public string? UrlPathSegment => ID.ToString();
 
-    public IFileUploadTransport UploadTransport { get; } = new UploadMockTransport();
+    public IUploadTransport UploadTransport { get; } = new UploadMockTransport();
+
+    /// <summary>
+    /// The transport of the examples that upload a file when they load. Its longer delays keep the file in the
+    /// uploading state long enough to be seen.
+    /// </summary>
+    public IUploadTransport SlowUploadTransport { get; } = new UploadMockTransport
+    {
+        MinChunkDelay = TimeSpan.FromMilliseconds(1000),
+        MaxChunkDelay = TimeSpan.FromMilliseconds(2000)
+    };
+
+    private IUploadAdmissionPolicy? _avatarAdmissionPolicy;
+
+    /// <summary>
+    /// The admission policy of the avatar example. The view replaces it when the language changes, because it carries
+    /// localized messages.
+    /// </summary>
+    public IUploadAdmissionPolicy? AvatarAdmissionPolicy
+    {
+        get => _avatarAdmissionPolicy;
+        set => this.RaiseAndSetIfChanged(ref _avatarAdmissionPolicy, value);
+    }
 
     public IReadOnlyList<FilePickerFileType> PngFileTypes { get; } =
     [
@@ -25,41 +46,74 @@ public class UploadViewModel : ReactiveObject, IRoutableViewModel
         }
     ];
 
-    private ObservableCollection<UploadFileItem>? _defaultFiles;
+    private IReadOnlyList<UploadFile>? _defaultFiles;
 
-    public ObservableCollection<UploadFileItem>? DefaultFiles
+    public IReadOnlyList<UploadFile>? DefaultFiles
     {
         get => _defaultFiles;
         set => this.RaiseAndSetIfChanged(ref _defaultFiles, value);
     }
 
-    private ObservableCollection<UploadFileItem>? _picturesWallFiles;
+    private IReadOnlyList<UploadFile>? _semanticOwnerFiles;
 
-    public ObservableCollection<UploadFileItem>? PicturesWallFiles
+    /// <summary>
+    /// Gets or sets the restored files shown by the upload in the semantic part preview.
+    /// </summary>
+    public IReadOnlyList<UploadFile>? SemanticOwnerFiles
+    {
+        get => _semanticOwnerFiles;
+        set => this.RaiseAndSetIfChanged(ref _semanticOwnerFiles, value);
+    }
+
+    private IReadOnlyList<UploadFile>? _semanticStyleFiles;
+
+    /// <summary>
+    /// Gets or sets the restored files shown by the upload of the semantic part styling example.
+    /// </summary>
+    public IReadOnlyList<UploadFile>? SemanticStyleFiles
+    {
+        get => _semanticStyleFiles;
+        set => this.RaiseAndSetIfChanged(ref _semanticStyleFiles, value);
+    }
+
+    private IReadOnlyList<UploadFile>? _semanticStyleFramedFiles;
+
+    /// <summary>
+    /// Gets or sets the restored files shown by the framed upload of the semantic part styling example.
+    /// </summary>
+    public IReadOnlyList<UploadFile>? SemanticStyleFramedFiles
+    {
+        get => _semanticStyleFramedFiles;
+        set => this.RaiseAndSetIfChanged(ref _semanticStyleFramedFiles, value);
+    }
+
+    private IReadOnlyList<UploadFile>? _picturesWallFiles;
+
+    public IReadOnlyList<UploadFile>? PicturesWallFiles
     {
         get => _picturesWallFiles;
         set => this.RaiseAndSetIfChanged(ref _picturesWallFiles, value);
     }
 
-    private ObservableCollection<UploadFileItem>? _pictureCircleFiles;
+    private IReadOnlyList<UploadFile>? _pictureCircleFiles;
 
-    public ObservableCollection<UploadFileItem>? PictureCircleFiles
+    public IReadOnlyList<UploadFile>? PictureCircleFiles
     {
         get => _pictureCircleFiles;
         set => this.RaiseAndSetIfChanged(ref _pictureCircleFiles, value);
     }
 
-    private ObservableCollection<UploadFileItem>? _pictureListStyleFiles;
+    private IReadOnlyList<UploadFile>? _pictureListStyleFiles;
 
-    public ObservableCollection<UploadFileItem>? PictureListStyleFiles
+    public IReadOnlyList<UploadFile>? PictureListStyleFiles
     {
         get => _pictureListStyleFiles;
         set => this.RaiseAndSetIfChanged(ref _pictureListStyleFiles, value);
     }
 
-    private ObservableCollection<UploadFileItem>? _scrollableUploadFiles;
+    private IReadOnlyList<UploadFile>? _scrollableUploadFiles;
 
-    public ObservableCollection<UploadFileItem>? ScrollableUploadFiles
+    public IReadOnlyList<UploadFile>? ScrollableUploadFiles
     {
         get => _scrollableUploadFiles;
         set => this.RaiseAndSetIfChanged(ref _scrollableUploadFiles, value);

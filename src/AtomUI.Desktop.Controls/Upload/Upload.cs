@@ -1,30 +1,33 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
-using System.Text.RegularExpressions;
 using System.Windows.Input;
 using AtomUI.Controls;
+using AtomUI.Desktop.Controls.Localization;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
-using Avalonia.Interactivity;
 using Avalonia.Metadata;
 using Avalonia.Platform.Storage;
-using Avalonia.VisualTree;
+using Avalonia.Threading;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A file upload control. It collects files through a trigger, for example a picker or a drop area, shows
-/// them in a list with their upload progress and uploads them through the
-/// <see cref="UploadTransport" />. Every step is reported by an event, and the control provides its files
-/// as the value of a form item.
+/// A file upload control. It collects files through a trigger, for example a picker or a drop area, shows them in a
+/// list and uploads them through the <see cref="UploadTransport" />. The control owns the list: applications read
+/// <see cref="Files" />, bind to the state of each <see cref="UploadFile" /> and change the list only through the
+/// methods and commands of the control. The control provides its files as the value of a form item.
 /// </summary>
+/// <remarks>
+/// Like every Avalonia control, the upload belongs to the UI thread; call its methods there. While the control is
+/// detached from the visual tree, uploads that are queued or running finish, every other file releases its content
+/// source at once, and new input is canceled.
+/// </remarks>
 public partial class Upload : ContentControl,
                               IMotionAwareControl,
                               IFormItemAware
@@ -34,11 +37,17 @@ public partial class Upload : ContentControl,
     /// <summary>
     /// Identifies the <see cref="Files" /> property.
     /// </summary>
-    public static readonly StyledProperty<IList<UploadFileItem>?> FilesProperty =
-        AvaloniaProperty.Register<Upload, IList<UploadFileItem>?>(
-            nameof(Files),
-            defaultBindingMode: BindingMode.TwoWay,
-            enableDataValidation: true);
+    public static readonly DirectProperty<Upload, IReadOnlyList<UploadFile>> FilesProperty =
+        AvaloniaProperty.RegisterDirect<Upload, IReadOnlyList<UploadFile>>(nameof(Files), o => o.Files);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultFiles" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Upload, IEnumerable<UploadFile>?> DefaultFilesProperty =
+        AvaloniaProperty.RegisterDirect<Upload, IEnumerable<UploadFile>?>(
+            nameof(DefaultFiles),
+            o => o.DefaultFiles,
+            (o, v) => o.DefaultFiles = v);
 
     /// <summary>
     /// Identifies the <see cref="AllowedFileTypes" /> property.
@@ -61,10 +70,10 @@ public partial class Upload : ContentControl,
         AvaloniaProperty.Register<Upload, IUploadAdmissionPolicy?>(nameof(AdmissionPolicy));
 
     /// <summary>
-    /// Identifies the <see cref="ExtraContext" /> property.
+    /// Identifies the <see cref="MaxFileSize" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ExtraContextProperty =
-        AvaloniaProperty.Register<Upload, object?>(nameof(ExtraContext));
+    public static readonly StyledProperty<long?> MaxFileSizeProperty =
+        AvaloniaProperty.Register<Upload, long?>(nameof(MaxFileSize), validate: value => value is null or >= 0);
 
     /// <summary>
     /// Identifies the <see cref="MaxCount" /> property.
@@ -73,10 +82,10 @@ public partial class Upload : ContentControl,
         AvaloniaProperty.Register<Upload, int>(nameof(MaxCount), int.MaxValue);
 
     /// <summary>
-    /// Identifies the <see cref="MaxConcurrentTasks" /> property.
+    /// Identifies the <see cref="MaxConcurrentUploads" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> MaxConcurrentTasksProperty =
-        AvaloniaProperty.Register<Upload, int>(nameof(MaxConcurrentTasks), 3);
+    public static readonly StyledProperty<int> MaxConcurrentUploadsProperty =
+        AvaloniaProperty.Register<Upload, int>(nameof(MaxConcurrentUploads), 3, validate: value => value >= 1);
 
     /// <summary>
     /// Identifies the <see cref="AutoUpload" /> property.
@@ -97,10 +106,10 @@ public partial class Upload : ContentControl,
         AvaloniaProperty.Register<Upload, bool>(nameof(IsMultipleEnabled));
 
     /// <summary>
-    /// Identifies the <see cref="IsShowUploadList" /> property.
+    /// Identifies the <see cref="IsListVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowUploadListProperty =
-        AvaloniaProperty.Register<Upload, bool>(nameof(IsShowUploadList), true);
+    public static readonly StyledProperty<bool> IsListVisibleProperty =
+        AvaloniaProperty.Register<Upload, bool>(nameof(IsListVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="ListMaxHeight" /> property.
@@ -119,16 +128,25 @@ public partial class Upload : ContentControl,
             ScrollBarVisibility.Disabled);
 
     /// <summary>
+    /// Identifies the <see cref="ItemTemplate" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
+        AvaloniaProperty.Register<Upload, IDataTemplate?>(nameof(ItemTemplate));
+
+    /// <summary>
+    /// Identifies the <see cref="ItemActions" /> property.
+    /// </summary>
+    public static readonly StyledProperty<UploadItemActions> ItemActionsProperty =
+        AvaloniaProperty.Register<Upload, UploadItemActions>(nameof(ItemActions), UploadItemActions.Default);
+
+    /// <summary>
     /// Identifies the <see cref="SuccessAutoRemoveDelay" /> property.
     /// </summary>
     public static readonly StyledProperty<TimeSpan?> SuccessAutoRemoveDelayProperty =
-        AvaloniaProperty.Register<Upload, TimeSpan?>(nameof(SuccessAutoRemoveDelay));
-
-    /// <summary>
-    /// Identifies the <see cref="PendingText" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string?> PendingTextProperty =
-        AvaloniaProperty.Register<Upload, string?>(nameof(PendingText));
+        AvaloniaProperty.Register<Upload, TimeSpan?>(
+            nameof(SuccessAutoRemoveDelay),
+            validate: value => value is null ||
+                               (value.Value >= TimeSpan.Zero && value.Value.TotalMilliseconds <= int.MaxValue));
 
     /// <summary>
     /// Identifies the <see cref="FileValueMode" /> property.
@@ -159,32 +177,62 @@ public partial class Upload : ContentControl,
     /// <summary>
     /// Identifies the <see cref="UploadTransport" /> property.
     /// </summary>
-    public static readonly DirectProperty<Upload, IFileUploadTransport?> UploadTransportProperty =
-        AvaloniaProperty.RegisterDirect<Upload, IFileUploadTransport?>(
+    public static readonly DirectProperty<Upload, IUploadTransport?> UploadTransportProperty =
+        AvaloniaProperty.RegisterDirect<Upload, IUploadTransport?>(
             nameof(UploadTransport),
             o => o.UploadTransport,
             (o, v) => o.UploadTransport = v);
 
     /// <summary>
-    /// Identifies the <see cref="IsTaskRunning" /> property.
+    /// Identifies the <see cref="IsUploading" /> property.
     /// </summary>
-    public static readonly DirectProperty<Upload, bool> IsTaskRunningProperty =
-        AvaloniaProperty.RegisterDirect<Upload, bool>(
-            nameof(IsTaskRunning),
-            o => o.IsTaskRunning,
-            (o, v) => o.IsTaskRunning = v);
+    public static readonly DirectProperty<Upload, bool> IsUploadingProperty =
+        AvaloniaProperty.RegisterDirect<Upload, bool>(nameof(IsUploading), o => o.IsUploading);
 
     /// <summary>
-    /// Gets or sets the list of the files that the control shows and uploads. The control adds an item for
-    /// each accepted file and removes it when the file is removed. A list that implements
-    /// <see cref="INotifyCollectionChanged" /> is kept in sync with the changes the app makes to it; a plain
-    /// list is read only when it is assigned. Assigning another list cancels the uploads of the files that are
-    /// then no longer listed. <see langword="null" /> switches back to the control's own list.
+    /// Gets the files of the control, in list order. The list is owned by the control and is read-only; it raises
+    /// <see cref="INotifyCollectionChanged.CollectionChanged" /> when files are added or removed.
     /// </summary>
-    public IList<UploadFileItem>? Files
+    public IReadOnlyList<UploadFile> Files => _filesView;
+
+    private IEnumerable<UploadFile>? _defaultFiles;
+
+    /// <summary>
+    /// Gets or sets files that replace the content of <see cref="Files" />, for example files restored with
+    /// <see cref="UploadFile.Restore" /> from saved data. The sequence is copied when it is assigned and not observed
+    /// afterwards; files that are no longer listed are removed as by <see cref="RemoveAsync" />, and
+    /// <see langword="null" /> empties the list. Assigning the same sequence again does nothing.
+    /// </summary>
+    /// <exception cref="ArgumentException">
+    /// The sequence contains <see langword="null" />, the same file twice, a file created on another thread, or a file
+    /// that is neither in this list nor a restored file that never belonged to an upload control. The list is then
+    /// unchanged.
+    /// </exception>
+    public IEnumerable<UploadFile>? DefaultFiles
     {
-        get => GetValue(FilesProperty);
-        set => SetValue(FilesProperty, value);
+        get => _defaultFiles;
+        set
+        {
+            VerifyAccess();
+            if (ReferenceEquals(_defaultFiles, value))
+            {
+                return;
+            }
+
+            // The list changes before the property notifies, so that a handler of the notification sees, and can only
+            // change, the replaced list.
+            var replacement = ValidateReplacement(value);
+            var oldValue    = _defaultFiles;
+            _defaultFiles = value;
+            try
+            {
+                ObserveInBackground(ApplyReplacement(replacement));
+            }
+            finally
+            {
+                RaisePropertyChanged(DefaultFilesProperty, oldValue, value);
+            }
+        }
     }
 
     /// <summary>
@@ -203,7 +251,7 @@ public partial class Upload : ContentControl,
     /// for under <see cref="MaxCount" />. <see cref="UploadCountOverflowBehavior.RejectExcess" />, the
     /// default, accepts the files that fit and rejects the rest;
     /// <see cref="UploadCountOverflowBehavior.RejectBatch" /> rejects the whole batch;
-    /// <see cref="UploadCountOverflowBehavior.ReplaceExisting" /> replaces the files in the list with the new
+    /// <see cref="UploadCountOverflowBehavior.ReplaceExisting" /> removes the files in the list and adds the new
     /// ones.
     /// </summary>
     public UploadCountOverflowBehavior CountOverflowBehavior
@@ -214,7 +262,7 @@ public partial class Upload : ContentControl,
 
     /// <summary>
     /// Gets or sets a policy that evaluates every incoming file before it is added to the list. It is called
-    /// once per file with the file and the batch and source the file came with.
+    /// once per file, off the UI thread, with the file and the batch and source the file came with.
     /// <see langword="null" /> runs no custom policy.
     /// </summary>
     public IUploadAdmissionPolicy? AdmissionPolicy
@@ -224,18 +272,18 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets a value the control copies to <see cref="UploadFileItem.UserData" /> of each item it
-    /// creates for an accepted file. It is read when the item is created, so a later change does not reach
-    /// existing items.
+    /// Gets or sets the largest size, in bytes, that an incoming file may have. A larger file is rejected with
+    /// <see cref="UploadRejectionReason.FileTooLarge" /> before <see cref="AdmissionPolicy" /> runs; a file of unknown
+    /// size is not limited. <see langword="null" />, the default, sets no limit; a negative value is refused.
     /// </summary>
-    public object? ExtraContext
+    public long? MaxFileSize
     {
-        get => GetValue(ExtraContextProperty);
-        set => SetValue(ExtraContextProperty, value);
+        get => GetValue(MaxFileSizeProperty);
+        set => SetValue(MaxFileSizeProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the largest number of files the list holds. A batch with more files than there is room
+    /// Gets or sets the largest number of files the list holds. Files rejected but kept in the list do not count. A batch with more files than there is room
     /// for is cut down or rejected as <see cref="CountOverflowBehavior" /> says. The default is
     /// <see cref="int.MaxValue" />, which sets no limit; a value of 0 or less accepts no file.
     /// </summary>
@@ -246,20 +294,21 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets how many uploads run at the same time; the other queued files wait for a free slot. The
-    /// default is 3. A change is passed to the upload queue.
+    /// Gets or sets how many uploads run at the same time; at least 1, and 3 by default. Other queued files wait
+    /// for a free slot. A change applies at once: raising it starts waiting files, lowering it does not interrupt
+    /// running uploads.
     /// </summary>
-    public int MaxConcurrentTasks
+    public int MaxConcurrentUploads
     {
-        get => GetValue(MaxConcurrentTasksProperty);
-        set => SetValue(MaxConcurrentTasksProperty, value);
+        get => GetValue(MaxConcurrentUploadsProperty);
+        set => SetValue(MaxConcurrentUploadsProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets whether an accepted file is queued for upload as soon as it was added to the list. While
-    /// it is <see langword="false" /> the control does not upload accepted files. The value is read for each
-    /// file after <see cref="UploadTaskAboutToScheduling" /> was raised, so files that were added while it was
-    /// <see langword="false" /> are not uploaded when it is turned on later.
+    /// Gets or sets whether an accepted file is queued for upload as soon as it is added. While it is
+    /// <see langword="false" />, or while there is no <see cref="UploadTransport" />, new files stay
+    /// <see cref="UploadFileStatus.Ready" /> until <see cref="UploadAsync(CancellationToken)" /> is called. Turning it
+    /// on later does not queue the files that are already in the list.
     /// </summary>
     public bool AutoUpload
     {
@@ -269,10 +318,6 @@ public partial class Upload : ContentControl,
 
     /// <summary>
     /// Gets or sets how the file list and its items are presented.
-    /// <see cref="UploadListType.Text" /> and <see cref="UploadListType.Picture" /> show the trigger content
-    /// and a list of rows; <see cref="UploadListType.PictureCard" /> and
-    /// <see cref="UploadListType.PictureCircle" /> show picture tiles, with the trigger content as the last
-    /// tile.
     /// </summary>
     public UploadListType ListType
     {
@@ -281,9 +326,11 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets whether several files can be taken at once. When it is <see langword="true" />, the
-    /// storage picker lets the user select several files or folders and a batch of several files is accepted;
-    /// otherwise such a batch is rejected.
+    /// Gets or sets whether several items can be taken at once. When it is <see langword="true" />, the storage
+    /// picker lets the user select several files or folders and every top-level item of a pick or a drop is taken.
+    /// When it is <see langword="false" />, only the first top-level item is taken and every further one is reported
+    /// as rejected with <see cref="UploadRejectionReason.MultipleSelectionNotAllowed" />; a folder taken this way
+    /// still contributes all of its files. <see cref="AddFilesAsync" /> is not limited by this property.
     /// </summary>
     public bool IsMultipleEnabled
     {
@@ -292,14 +339,13 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets whether the file list is shown. For the <c>Text</c> and <c>Picture</c> list types the whole
-    /// list is hidden; for <c>PictureCard</c> and <c>PictureCircle</c> the value is bound to the visibility of
-    /// the list items. The default is <see langword="true" />.
+    /// Gets or sets whether the file items are shown. The trigger content stays visible either way. The default is
+    /// <see langword="true" />.
     /// </summary>
-    public bool IsShowUploadList
+    public bool IsListVisible
     {
-        get => GetValue(IsShowUploadListProperty);
-        set => SetValue(IsShowUploadListProperty, value);
+        get => GetValue(IsListVisibleProperty);
+        set => SetValue(IsListVisibleProperty, value);
     }
 
     /// <summary>
@@ -325,9 +371,32 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets how long a file stays in the list after its upload succeeded; then the control removes it
-    /// through <see cref="RemoveFileAsync" />. It applies to a file at the moment its status becomes
-    /// <see cref="FileUploadStatus.Success" />. <see langword="null" />, the default, keeps successful files.
+    /// Gets or sets the template that builds the content of each list item; its data context is the
+    /// <see cref="UploadFile" />. The commands of the control, such as <see cref="RemoveCommand" />, can be bound from
+    /// it with the file as the parameter. <see langword="null" />, the default, uses the default template of the
+    /// theme.
+    /// </summary>
+    public IDataTemplate? ItemTemplate
+    {
+        get => GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the actions that the default item template offers. The default is
+    /// <see cref="UploadItemActions.Default" />.
+    /// </summary>
+    public UploadItemActions ItemActions
+    {
+        get => GetValue(ItemActionsProperty);
+        set => SetValue(ItemActionsProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets how long a file stays in the list after its upload succeeded; then the control removes it as
+    /// <see cref="RemoveAsync" /> does. The delay starts when the file becomes <see cref="UploadFileStatus.Succeeded" />.
+    /// <see langword="null" />, the default, keeps successful files. The delay must be zero or positive and at most
+    /// <see cref="int.MaxValue" /> milliseconds; other values are refused with an <see cref="ArgumentException" />.
     /// </summary>
     public TimeSpan? SuccessAutoRemoveDelay
     {
@@ -336,20 +405,10 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Gets or sets the text that an item shows while its file waits for its upload. The value is copied to
-    /// <see cref="UploadFileItem.PendingText" /> when the control creates the item for an accepted file.
-    /// </summary>
-    public string? PendingText
-    {
-        get => GetValue(PendingTextProperty);
-        set => SetValue(PendingTextProperty, value);
-    }
-
-    /// <summary>
     /// Gets or sets what a form reads as the value of the control, see <see cref="NotifyGetFormValue" />.
-    /// <see cref="UploadFileValueMode.AllFiles" /> returns every item of the list;
-    /// <see cref="UploadFileValueMode.SuccessfulFiles" />, the default, returns the items whose upload
-    /// succeeded; <see cref="UploadFileValueMode.Results" /> returns the results of those items.
+    /// <see cref="UploadFileValueMode.AllFiles" /> returns every file of the list;
+    /// <see cref="UploadFileValueMode.SuccessfulFiles" />, the default, returns the files whose upload
+    /// succeeded; <see cref="UploadFileValueMode.Results" /> returns the results of those files.
     /// </summary>
     public UploadFileValueMode FileValueMode
     {
@@ -359,9 +418,8 @@ public partial class Upload : ContentControl,
 
     /// <summary>
     /// Gets or sets the content of the trigger area, where the user starts adding files. Put an
-    /// <c>UploadTrigger</c> here to get the built-in picker button. For the
-    /// <see cref="UploadListType.PictureCard" /> and <see cref="UploadListType.PictureCircle" /> list types
-    /// it is appended as the last item of the tile list. <see langword="null" /> shows no trigger content.
+    /// <c>UploadTrigger</c> here to get the built-in picker button, or an <c>UploadDropZone</c> to accept dropped
+    /// files. <see langword="null" /> shows no trigger content.
     /// </summary>
     [DependsOn(nameof(TriggerContentTemplate))]
     public object? TriggerContent
@@ -379,34 +437,8 @@ public partial class Upload : ContentControl,
         set => SetValue(TriggerContentTemplateProperty, value);
     }
 
-    private IFileUploadTransport? _uploadTransport;
-
     /// <summary>
-    /// Gets or sets the transport that performs the uploads. The control hands it to its upload queue and
-    /// passes a change to the queue. The default is <see langword="null" />, in which case the queue does not
-    /// start the upload of a file.
-    /// </summary>
-    public IFileUploadTransport? UploadTransport
-    {
-        get => _uploadTransport;
-        set => SetAndRaise(UploadTransportProperty, ref _uploadTransport, value);
-    }
-
-    private bool _isTaskRunning;
-
-    /// <summary>
-    /// Gets or sets whether a file of the list is being uploaded. The control keeps the value in step with
-    /// the statuses of the items: it changes when the first upload starts and when the last one ends.
-    /// </summary>
-    public bool IsTaskRunning
-    {
-        get => _isTaskRunning;
-        set => SetAndRaise(IsTaskRunningProperty, ref _isTaskRunning, value);
-    }
-
-    /// <summary>
-    /// Gets or sets whether the control and the items of its file list play their motion. The theme forwards
-    /// the value to the list and to each item.
+    /// Gets or sets whether the control and the items of its file list play their motion.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -414,141 +446,211 @@ public partial class Upload : ContentControl,
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
+    private IUploadTransport? _uploadTransport;
+
+    /// <summary>
+    /// Gets or sets the transport that performs the uploads. A change applies to uploads that start afterwards; a
+    /// running upload keeps the transport it started with. Setting a transport does not queue the files that are
+    /// already in the list. The default is <see langword="null" />, in which case files stay
+    /// <see cref="UploadFileStatus.Ready" />.
+    /// </summary>
+    public IUploadTransport? UploadTransport
+    {
+        get => _uploadTransport;
+        set => SetAndRaise(UploadTransportProperty, ref _uploadTransport, value);
+    }
+
+    private bool _isUploading;
+
+    /// <summary>
+    /// Gets whether a file of the control is queued or uploading.
+    /// </summary>
+    public bool IsUploading
+    {
+        get => _isUploading;
+        private set => SetAndRaise(IsUploadingProperty, ref _isUploading, value);
+    }
+
     #endregion
 
     #region 公共事件定义
 
     /// <summary>
-    /// Raised on the UI thread after the control added an item for an accepted file to the list, and before
-    /// anything is decided about its upload. It is raised for every accepted file, also while
-    /// <see cref="AutoUpload" /> is <see langword="false" />.
+    /// Raised on the UI thread after the status of a file of the list changed. The file already has the new status
+    /// and the values that go with it.
     /// </summary>
-    public event EventHandler<UploadTaskCreatedEventArgs>? UploadTaskCreated;
+    public event EventHandler<UploadFileStatusChangedEventArgs>? FileStatusChanged;
+
     /// <summary>
-    /// Raised on the UI thread after <see cref="UploadTaskCreated" />, once for each accepted file and before
-    /// the control acts on the file. The handler chooses the outcome through
-    /// <see cref="UploadTaskAboutToSchedulingEventArgs.Result" />:
-    /// <see cref="UploadPredicateResult.Schedule" /> queues the file for upload, but only while
-    /// <see cref="AutoUpload" /> is <see langword="true" />; <see cref="UploadPredicateResult.Cancel" /> and
-    /// <see cref="UploadPredicateResult.CancelWithInTaskList" /> keep the file out of the queue and give its
-    /// item the status <see cref="FileUploadStatus.Failed" /> with the cancellation reason as the error message.
+    /// Raised on the UI thread after a file left the list, whatever the reason: <see cref="RemoveAsync" />,
+    /// <see cref="ClearAsync" />, a replacement through <see cref="DefaultFiles" />, a form or
+    /// <see cref="UploadCountOverflowBehavior.ReplaceExisting" />, or the automatic removal of a successful file.
     /// </summary>
-    public event EventHandler<UploadTaskAboutToSchedulingEventArgs>? UploadTaskAboutToScheduling;
+    public event EventHandler<UploadFileEventArgs>? FileRemoved;
+
     /// <summary>
-    /// Raised on the UI thread when the transport reports progress for a file. The item already has the status
-    /// <see cref="FileUploadStatus.Uploading" /> and the new progress value. Progress that arrives after the
-    /// item reached a final status is dropped without raising the event.
+    /// Raised on the UI thread when <see cref="PreviewCommand" /> runs for a file. When no handler sets
+    /// <see cref="UploadFileRequestEventArgs.Handled" /> and the file is an image with a
+    /// <see cref="UploadFile.PreviewUri" />, the control opens its built-in image preview. Without a handler, the
+    /// default item templates offer the preview action only for succeeded images the built-in preview can open; with
+    /// one, they offer it for every succeeded file.
     /// </summary>
-    public event EventHandler<UploadTaskProgressEventArgs>? UploadTaskProgress;
+    public event EventHandler<UploadFileRequestEventArgs>? PreviewRequested
+    {
+        add
+        {
+            _previewRequested          += value;
+            HasPreviewRequestedHandler =  _previewRequested is not null;
+        }
+        remove
+        {
+            _previewRequested          -= value;
+            HasPreviewRequestedHandler =  _previewRequested is not null;
+        }
+    }
+
     /// <summary>
-    /// Raised on the UI thread after the upload of a file succeeded. The item already has the status
-    /// <see cref="FileUploadStatus.Success" /> and its result; the auto-removal is scheduled afterwards.
+    /// Raised on the UI thread when <see cref="DownloadCommand" /> runs for a file. The control has no default
+    /// download behavior.
     /// </summary>
-    public event EventHandler<UploadTaskCompletedEventArgs>? UploadTaskCompleted;
-    /// <summary>
-    /// Raised on the UI thread after the upload of a file was canceled. The item already has the status
-    /// <see cref="FileUploadStatus.Cancelled" />, the result and its user-friendly message as the error text.
-    /// </summary>
-    public event EventHandler<UploadTaskCancelledEventArgs>? UploadTaskCancelled;
-    /// <summary>
-    /// Raised on the UI thread after the upload of a file failed. The item already has the status
-    /// <see cref="FileUploadStatus.Failed" />, the failed result, and its user-friendly message as the
-    /// error text.
-    /// </summary>
-    public event EventHandler<UploadTaskFailedEventArgs>? UploadTaskFailed;
-    /// <summary>
-    /// Raised after an item was taken out of the list by <see cref="RemoveFileAsync" />, which also covers the
-    /// auto-removal of successful files and the remove request of an item. It is not raised for items that
-    /// leave the list in another way, for example when <see cref="Files" /> is replaced or cleared.
-    /// </summary>
-    public event EventHandler<UploadTaskRemovedEventArgs>? UploadTaskRemoved;
+    public event EventHandler<UploadFileRequestEventArgs>? DownloadRequested;
+
     /// <summary>
     /// Raised on the UI thread after a batch of incoming files was processed, whatever source it came from.
     /// The arguments report the outcome of the batch, the accepted files and the rejected files.
     /// </summary>
-    public event EventHandler<UploadInputBatchCompletedEventArgs>? InputBatchCompleted;
-
-    #endregion
-
-    #region 公共回调函数定义
-
-    /// <summary>
-    /// Gets or sets a function that decides whether an accepted file is an image. It replaces the built-in
-    /// check of the file name's extension. The result is copied to <see cref="UploadFileItem.IsImageFile" />
-    /// when the control creates the item.
-    /// </summary>
-    public Func<UploadFileInfo, bool>? IsImageFilePredicate { get; set; }
+    public event EventHandler<UploadBatchCompletedEventArgs>? BatchCompleted;
 
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<Upload, IList<UploadFileItem>> EffectiveFilesProperty =
-        AvaloniaProperty.RegisterDirect<Upload, IList<UploadFileItem>>(
-            nameof(EffectiveFiles),
-            o => o.EffectiveFiles);
+    /// <summary>
+    /// Identifies the <see cref="HasPreviewRequestedHandler" /> property.
+    /// </summary>
+    internal static readonly DirectProperty<Upload, bool> HasPreviewRequestedHandlerProperty =
+        AvaloniaProperty.RegisterDirect<Upload, bool>(
+            nameof(HasPreviewRequestedHandler),
+            o => o.HasPreviewRequestedHandler);
 
-    internal static readonly DirectProperty<Upload, IList<object?>> EffectivePictureItemsProperty =
-        AvaloniaProperty.RegisterDirect<Upload, IList<object?>>(
-            nameof(EffectivePictureItems),
-            o => o.EffectivePictureItems);
+    private bool _hasPreviewRequestedHandler;
 
-    internal IList<UploadFileItem> EffectiveFiles
+    /// <summary>
+    /// Gets whether the application handles <see cref="PreviewRequested" />. The template passes it to the list,
+    /// whose default item templates then offer the preview action for every succeeded file.
+    /// </summary>
+    internal bool HasPreviewRequestedHandler
     {
-        get => _effectiveFiles;
-        private set => SetAndRaise(EffectiveFilesProperty, ref _effectiveFiles, value);
+        get => _hasPreviewRequestedHandler;
+        private set => SetAndRaise(HasPreviewRequestedHandlerProperty, ref _hasPreviewRequestedHandler, value);
     }
-
-    internal IList<object?> EffectivePictureItems => _effectivePictureItems;
 
     #endregion
 
-    internal ICommand RetryCommand => _retryCommand;
+    /// <summary>
+    /// Gets the command that uploads the <see cref="UploadFile" /> given as its parameter, as
+    /// <see cref="UploadAsync(UploadFile, CancellationToken)" /> does; for a failed or canceled file this is a retry.
+    /// It can execute while the file is in the list, can be uploaded and a transport is set.
+    /// </summary>
+    public ICommand UploadCommand => _uploadCommand;
 
-    private static readonly Regex ImageExtensionRegex =
-        new(@"\.(webp|svg|png|gif|jpg|jpeg|jfif|bmp|dpg|ico|heic|heif)$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    /// <summary>
+    /// Gets the command that removes the <see cref="UploadFile" /> given as its parameter, as
+    /// <see cref="RemoveAsync" /> does. It can execute while the file is in the list.
+    /// </summary>
+    public ICommand RemoveCommand => _removeCommand;
 
-    private readonly AvaloniaList<UploadFileItem> _ownedFiles = new();
-    private readonly AvaloniaList<object?> _effectivePictureItems = new();
-    private readonly UploadAppendContentItem _appendContentItem = new();
-    private readonly HashSet<UploadFileItem> _observedFileItems = new();
-    private readonly Dictionary<Guid, CancellationTokenSource> _successAutoRemoveDelays = new();
-    private readonly Dictionary<Guid, UploadFileInfo> _acceptedFileInfos = new();
-    private readonly UploadQueue _uploadQueue;
+    /// <summary>
+    /// Gets the command that raises <see cref="PreviewRequested" /> for the <see cref="UploadFile" /> given as its
+    /// parameter and, unless a handler handled the request, opens the built-in preview of an image file. It can
+    /// execute while the file is in the list.
+    /// </summary>
+    public ICommand PreviewCommand => _previewCommand;
+
+    /// <summary>
+    /// Gets the command that raises <see cref="DownloadRequested" /> for the <see cref="UploadFile" /> given as its
+    /// parameter. It can execute while the file is in the list.
+    /// </summary>
+    public ICommand DownloadCommand => _downloadCommand;
+
+    #region 公共回调函数定义
+
+    /// <summary>
+    /// Gets or sets a function that decides whether an added file is an image. It replaces the built-in check,
+    /// which looks at a content type that starts with <c>image/</c> and at the extension of the file name. It is
+    /// called on the UI thread when the control creates the <see cref="UploadFile" />; an exception fails the batch.
+    /// </summary>
+    public Func<UploadFileInfo, bool>? ImageFilePredicate { get; set; }
+
+    #endregion
+
+    // Files a control created with a content source. Once such a file left its list it cannot join a control again,
+    // because its source may be released; a restored file has no source and can. The table holds the files weakly,
+    // so it never keeps one alive.
+    private static readonly ConditionalWeakTable<UploadFile, object> s_sourcedFiles = new();
+    private static readonly object s_sourcedMarker = new();
+
+    private readonly AvaloniaList<UploadFile> _files = new();
+
+    // The members of _files, for constant-time membership checks; command CanExecute calls run once per bound button.
+    // Every change of _files goes through AddToList, RemoveFromList or ClearList, which keep both in step.
+    private readonly HashSet<UploadFile> _fileSet = new(ReferenceEqualityComparer.Instance);
+    private readonly ReadOnlyUploadFileList _filesView;
+    private readonly Dictionary<UploadFile, CancellationTokenSource> _successAutoRemoveDelays =
+        new(ReferenceEqualityComparer.Instance);
+    private readonly UploadScheduler _scheduler;
     private readonly UploadInputPipeline _inputPipeline;
-    private readonly UploadRetryCommand _retryCommand;
-    private IList<UploadFileItem> _effectiveFiles = null!;
-    private INotifyCollectionChanged? _attachedFileCollection;
+    private readonly UploadFileCommand _uploadCommand;
+    private readonly UploadFileCommand _removeCommand;
+    private readonly UploadFileCommand _previewCommand;
+    private readonly UploadFileCommand _downloadCommand;
+    private readonly WeakReference<Upload> _weakSelf;
     private EventHandler? _formValueChanged;
-    private ContentPresenter? _triggerPresenter;
-    private int _fileCleanupCount;
+    private List<UploadFileStatusChangedEventArgs>? _deferredStatusChanges;
 
-    internal static void RegisterTaskRemoveRequestEvent(RoutedEvent<TaskRemoveRequestEventArgs> requestEvent)
-    {
-        requestEvent.AddClassHandler<Upload>(
-            (upload, args) => upload.HandleTaskRemoveRequest(args));
-    }
+    // The dialog host of the built-in image preview, a part of the template. The control subscribes to its
+    // DialogClosed event while it is the current part and unsubscribes when the template is replaced.
+    private ImagePreviewer? _imagePreviewer;
+    private EventHandler<UploadFileRequestEventArgs>? _previewRequested;
+    private bool _isDetached;
 
+    // True while the control holds its files loosely: until it is first attached to the visual tree, and again once a
+    // detach is confirmed. A settled file then refers to the control only weakly and is not subscribed, so files the
+    // application holds cannot keep the control alive. A file the scheduler still works on stays subscribed until it
+    // settles, so that the control hears of every stage of its upload.
+    private bool _holdsFilesLoosely = true;
+
+    // Counts attach and detach transitions. A scheduled detach check acts only when no transition followed it.
+    private int _attachVersion;
+
+    /// <summary>
+    /// Creates an upload control with an empty list. Create it on the UI thread.
+    /// </summary>
     public Upload()
     {
-        _effectiveFiles = _ownedFiles;
-        _uploadQueue = new UploadQueue(this, UploadTransport, MaxConcurrentTasks);
-        _inputPipeline = new UploadInputPipeline(this);
-        _retryCommand = new UploadRetryCommand(this);
-        SyncAppendContentItem();
-        AttachFileCollection(EffectiveFiles);
-        SyncEffectivePictureItems();
+        _filesView = new ReadOnlyUploadFileList(_files, Dispatcher);
+        _weakSelf  = new WeakReference<Upload>(this);
+        _scheduler = new UploadScheduler(
+            new AvaloniaSynchronizationContext(Dispatcher, DispatcherPriority.Default),
+            Dispatcher.CheckAccess,
+            MaxConcurrentUploads);
+        _scheduler.HasWorkChanged += HandleSchedulerHasWorkChanged;
+        _inputPipeline   = new UploadInputPipeline(this);
+        _uploadCommand   = new UploadFileCommand(CanStartUpload, file => ObserveInBackground(UploadAsync(file)));
+        _removeCommand   = new UploadFileCommand(IsInList, file => ObserveInBackground(RemoveAsync(file)));
+        _previewCommand  = new UploadFileCommand(IsInList, RaisePreviewRequested);
+        _downloadCommand = new UploadFileCommand(IsInList, RaiseDownloadRequested);
     }
 
     /// <summary>
-    /// Runs files through the same admission, file type and count checks as files the user picked. An accepted
-    /// file is added to the list and <see cref="UploadTaskCreated" /> and
-    /// <see cref="UploadTaskAboutToScheduling" /> are raised for it. The returned task completes when the batch
-    /// has been processed; it does not wait for the uploads.
+    /// Runs files through the same admission, file type and count checks as files the user picked, and adds the
+    /// accepted ones to the list. An accepted file is queued for upload at once while <see cref="AutoUpload" /> is
+    /// <see langword="true" /> and a transport is set. The task completes when the batch has been processed and
+    /// <see cref="BatchCompleted" /> was raised; it does not wait for the uploads.
     /// </summary>
     /// <param name="files">
-    /// The files to add. The sequence is read once, before any file is processed.
+    /// The files to add. The sequence is read once, before any file is processed. The control does not dispose their
+    /// sources; the application keeps owning them.
     /// </param>
     /// <param name="cancellationToken">
     /// Stops the batch while its files are still being checked; files that were already added stay in the list.
@@ -556,142 +658,275 @@ public partial class Upload : ContentControl,
     /// <exception cref="ArgumentNullException">
     /// <paramref name="files" /> is <see langword="null" />.
     /// </exception>
-    public Task EnqueueFilesAsync(IEnumerable<UploadFileInfo> files, CancellationToken cancellationToken = default)
+    /// <exception cref="OperationCanceledException">
+    /// The batch was canceled, by <paramref name="cancellationToken" />, by <see cref="ClearAsync" /> or because the
+    /// control is or became detached from the visual tree.
+    /// </exception>
+    public Task AddFilesAsync(IEnumerable<UploadFileInfo> files, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(files);
+        VerifyAccess();
         var materializedFiles = files.ToArray();
         return _inputPipeline.ProcessFilesAsync(
-            UploadInputSource.Programmatic,
+            UploadSource.Programmatic,
             materializedFiles,
             cancellationToken);
     }
 
     /// <summary>
-    /// Cancels the upload of a file, stops its pending auto-removal and takes its item out of the list. The
-    /// task completes when the item is removed and <see cref="UploadTaskRemoved" /> has been raised. Nothing
-    /// happens when the list has no item with the given id.
-    /// </summary>
-    /// <param name="id">
-    /// The id of the item to remove, see <see cref="UploadFileItem.Id" />.
-    /// </param>
-    /// <param name="cancellationToken">
-    /// Cancels the wait for the upload's cancellation; the item then stays in the list.
-    /// </param>
-    public async Task RemoveFileAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        var files = EffectiveFiles;
-        var item = FindFile(id);
-        if (item is null)
-        {
-            return;
-        }
-
-        await _uploadQueue.CancelAsync(id, cancellationToken);
-        CancelSuccessAutoRemove(id);
-        RemoveFileCore(item, raiseRemovedEvent: true);
-    }
-
-    /// <summary>
-    /// Cancels every input batch and every upload that is still running, then empties the file list. The task
-    /// completes when the cancellations ended and the list was cleared on the UI thread.
+    /// Uploads every file of the list that is <see cref="UploadFileStatus.Ready" /> and can be uploaded. Nothing
+    /// happens without a <see cref="UploadTransport" />.
     /// </summary>
     /// <param name="cancellationToken">
-    /// Ends the reset as canceled while it is still cancelling; the list is then left as it is.
+    /// Cancels the uploads that this call queued.
     /// </param>
+    /// <returns>
+    /// A task that completes when every file this call queued is succeeded, failed or canceled, or left the list.
+    /// </returns>
     /// <exception cref="OperationCanceledException">
-    /// The method was canceled before the list was cleared.
+    /// <paramref name="cancellationToken" /> canceled the uploads of this call.
     /// </exception>
-    /// <exception cref="AggregateException">
-    /// Several cleanup steps failed. When one step failed, its own exception is thrown instead.
-    /// </exception>
-    public async Task ResetAsync(CancellationToken cancellationToken = default)
+    public Task UploadAsync(CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        await RunFileCleanupAsync(() => ResetFilesAsync(cancellationToken)).ConfigureAwait(false);
+        VerifyAccess();
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromCanceled(cancellationToken);
+        }
+
+        if (UploadTransport is null || _isDetached)
+        {
+            return Task.CompletedTask;
+        }
+
+        var files = _files.Where(file => file.CanUpload && file.Status == UploadFileStatus.Ready).ToArray();
+        return EnqueueAndWaitAsync(files, cancellationToken);
     }
 
     /// <summary>
-    /// Empties the file list by running <see cref="ResetAsync" /> without waiting for it. The method returns at
-    /// once; an error of the reset is written to the debug output and not thrown.
+    /// Uploads one file of the list that is <see cref="UploadFileStatus.Ready" />, or uploads a
+    /// <see cref="UploadFileStatus.Failed" /> or <see cref="UploadFileStatus.Cancelled" /> file again. The progress,
+    /// error and result of the previous attempt are cleared. Nothing happens when the file is not in the list, cannot
+    /// be uploaded, or no <see cref="UploadTransport" /> is set.
     /// </summary>
-    public void Reset()
+    /// <param name="file">
+    /// The file to upload.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Cancels the upload that this call queued.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the file is succeeded, failed or canceled, or left the list.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="file" /> is <see langword="null" />.
+    /// </exception>
+    /// <exception cref="OperationCanceledException">
+    /// <paramref name="cancellationToken" /> canceled the upload of this call.
+    /// </exception>
+    public Task UploadAsync(UploadFile file, CancellationToken cancellationToken = default)
     {
-        StartObservedLifecycleOperation(ResetAsync());
-    }
-
-    private void HandleTaskRemoveRequest(TaskRemoveRequestEventArgs args)
-    {
-        if (args.Handled)
+        ArgumentNullException.ThrowIfNull(file);
+        VerifyAccess();
+        if (cancellationToken.IsCancellationRequested)
         {
-            return;
+            return Task.FromCanceled(cancellationToken);
         }
 
-        args.Handled = true;
-        StartObservedLifecycleOperation(RemoveFileAsync(args.TaskId));
+        return CanStartUpload(file)
+            ? EnqueueAndWaitAsync([file], cancellationToken)
+            : Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Cancels the upload of a file of the list. A queued or uploading file becomes
+    /// <see cref="UploadFileStatus.Cancelled" /> at once and stays in the list; other files are left unchanged.
+    /// </summary>
+    /// <param name="file">
+    /// The file whose upload to cancel.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the transport call of the file has exited. It never faults.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="file" /> is <see langword="null" />.
+    /// </exception>
+    public Task CancelAsync(UploadFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        VerifyAccess();
+        return IsInList(file) ? _scheduler.CancelAsync(file) : Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Removes a file from the list. The file leaves <see cref="Files" /> and <see cref="FileRemoved" /> is raised
+    /// before the method returns; then its upload is canceled. Nothing happens when the file is not in the list.
+    /// </summary>
+    /// <param name="file">
+    /// The file to remove.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the transport call of the file has exited and its content source is released. A
+    /// transport that ignores the cancellation delays it, not the list. The task never faults.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="file" /> is <see langword="null" />.
+    /// </exception>
+    public Task RemoveAsync(UploadFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        VerifyAccess();
+        return RemoveFiles([file]);
+    }
+
+    /// <summary>
+    /// Cancels every input batch and removes every file. The list is empty and <see cref="FileRemoved" /> was raised
+    /// for each file before the method returns.
+    /// </summary>
+    /// <returns>
+    /// A task that completes when the canceled batches ended and every transport call of the removed files has exited
+    /// and their content sources are released. The task never faults.
+    /// </returns>
+    public Task ClearAsync()
+    {
+        VerifyAccess();
+        return ClearCore();
     }
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        var presenter = e.NameScope.Find<ContentPresenter>("PART_TriggerContent");
-        if (_triggerPresenter is { Child: { } child } previous &&
-            !ReferenceEquals(previous, presenter) && ReferenceEquals(child, TriggerContent))
+        // A replaced template needs no help to let the trigger go: ApplyTemplate clears the templated parent of the old
+        // template parts, so the old trigger presenter loses its content and drops the trigger before the new
+        // template, or the picture-wall panel, hosts it.
+        var imagePreviewer = e.NameScope.Find<ImagePreviewer>("PART_ImagePreviewer");
+        if (!ReferenceEquals(_imagePreviewer, imagePreviewer))
         {
-            // A presenter keeps its visual child after detaching, until it updates its content.
-            previous.SetCurrentValue(ContentPresenter.ContentProperty, null);
-            previous.UpdateChild();
-        }
+            if (_imagePreviewer is { } previousPreviewer)
+            {
+                previousPreviewer.DialogClosed -= HandleImagePreviewerDialogClosed;
+                previousPreviewer.ClearValue(AbstractImagePreviewer.ItemsSourceProperty);
+            }
 
-        _triggerPresenter = presenter;
-        SyncAppendContentItem();
+            _imagePreviewer = imagePreviewer;
+            if (imagePreviewer is not null)
+            {
+                imagePreviewer.DialogClosed += HandleImagePreviewerDialogClosed;
+            }
+        }
     }
 
     /// <summary>
-    /// Stops the work of the control when it is detached from the visual tree. After the base member ran, the
-    /// pending auto-removals are canceled, and every input batch and upload is canceled and every accepted
-    /// file source is released in the background. An override must call the base member, or uploads keep
-    /// running after the control is detached.
+    /// Cancels a pending detach check, so that moving the control to another parent releases nothing, subscribes to
+    /// the files the control held loosely while it was not attached, and resumes taking input after a completed detach.
+    /// Files whose sources were released while it was detached stay released. An override must call the base member.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // Input is taken again before the base member runs, so that anything it triggers can already add files.
+        _attachVersion++;
+        _isDetached        = false;
+        _holdsFilesLoosely = false;
+        foreach (var file in _files)
+        {
+            Hold(file);
+        }
+
+        _inputPipeline.Resume();
+        base.OnAttachedToVisualTree(e);
+        _uploadCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// Schedules a check at <see cref="DispatcherPriority.Background" />: a control that is attached again before then,
+    /// as when it moves to another parent, keeps everything. Until the check runs the control works as attached. A
+    /// control still detached at the check releases what it no longer needs. Running input batches are canceled and
+    /// new input is canceled until the control is attached again. Queued and uploading files finish their upload. A
+    /// ready file releases its content source and becomes <see cref="UploadFileStatus.Cancelled" /> with a message
+    /// that asks to select it again; every other file releases its content source and keeps its status. A file that
+    /// fails or is canceled while the control is detached releases its source at that moment. An override must call
+    /// the base member, or the sources are not released.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        CancelAllSuccessAutoRemove();
-        var task = RunFileCleanupAsync(HandleDetachedAsync);
-        if (!task.IsCompletedSuccessfully)
+        // The queued callback holds the control only until the dispatcher runs it, at the first idle.
+        var version = ++_attachVersion;
+        Dispatcher.Post(() => CompleteDetach(version), DispatcherPriority.Background);
+    }
+
+    // Runs the release of a detach, unless the control was attached again, or detached once more, since the check
+    // was scheduled; the latest transition decides.
+    private void CompleteDetach(int version)
+    {
+        if (version != _attachVersion || _isDetached)
         {
-            _ = ObserveUploadLifecycleTaskAsync(task);
+            return;
         }
+
+        _isDetached        = true;
+        _holdsFilesLoosely = true;
+        _inputPipeline.Suspend();
+
+        // Status events of the pass are raised after every file is handled, so that no handler of the application
+        // runs, and no upload starts, in the middle of the pass.
+        var errors  = new HandlerErrors();
+        var message = GetLocalizedText(UploadLangResourceKind.SourceReleased, "Select the file again to upload it.");
+        _deferredStatusChanges = [];
+        List<UploadFileStatusChangedEventArgs> deferred;
+        try
+        {
+            foreach (var file in _files.ToArray())
+            {
+                if (!IsInList(file))
+                {
+                    continue;
+                }
+
+                switch (file.Status)
+                {
+                    case UploadFileStatus.Queued or UploadFileStatus.Uploading:
+                        // The upload goes on; the status handler releases the file when it settles.
+                        continue;
+                    case UploadFileStatus.Ready:
+                        errors.Run(() => file.ReleaseForDetach(message));
+                        break;
+                    default:
+                        // A canceled attempt that is still running defers the release until its transport call exits.
+                        errors.Run(file.ReleaseSource);
+                        break;
+                }
+
+                LoosenOwnership(file);
+            }
+        }
+        finally
+        {
+            deferred               = _deferredStatusChanges;
+            _deferredStatusChanges = null;
+        }
+
+        RaiseStatusChanges(deferred, ref errors);
+        errors.Run(_uploadCommand.NotifyCanExecuteChanged);
+        errors.Report(Dispatcher);
     }
 
     /// <summary>
-    /// Applies property changes to the state of the control. A new <see cref="Files" /> list is attached and
-    /// the uploads of the files that left are canceled; a change of the trigger content, of its template or
-    /// of the content alignment refreshes the trigger presenter; a new <see cref="UploadTransport" /> or
-    /// <see cref="MaxConcurrentTasks" /> is passed to the upload queue. Call the base member first.
+    /// Applies property changes to the state of the control: a new <see cref="UploadTransport" /> or
+    /// <see cref="MaxConcurrentUploads" /> is passed to the scheduler. Call the base member first.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == FilesProperty)
+        if (change.Property == UploadTransportProperty)
         {
-            var typedChange = (AvaloniaPropertyChangedEventArgs<IList<UploadFileItem>?>)change;
-            HandleFilesChanged(typedChange.OldValue.Value, typedChange.NewValue.Value);
+            _scheduler.Transport = UploadTransport;
+            _uploadCommand.NotifyCanExecuteChanged();
         }
-        else if (change.Property == TriggerContentProperty ||
-                 change.Property == TriggerContentTemplateProperty ||
-                 change.Property == HorizontalContentAlignmentProperty ||
-                 change.Property == VerticalContentAlignmentProperty)
+        else if (change.Property == MaxConcurrentUploadsProperty)
         {
-            SyncAppendContentItem();
-        }
-        else if (change.Property == UploadTransportProperty)
-        {
-            StartObservedLifecycleOperation(ApplyUploadTransportAsync());
-        }
-        else if (change.Property == MaxConcurrentTasksProperty)
-        {
-            StartObservedLifecycleOperation(_uploadQueue.SetMaxConcurrentTasksAsync(MaxConcurrentTasks));
+            _scheduler.MaxConcurrency = MaxConcurrentUploads;
         }
     }
 
@@ -712,11 +947,12 @@ public partial class Upload : ContentControl,
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
 
     /// <summary>
-    /// Notifies the form item that holds the control that its value changed. The control calls it after the
-    /// file list changed. An override must call the base member, or the form is not notified.
+    /// Notifies the form item that holds the control that its value changed. The control calls it after the list
+    /// changed and after a file became or stopped being <see cref="UploadFileStatus.Succeeded" />. An override must
+    /// call the base member, or the form is not notified.
     /// </summary>
     /// <param name="value">
-    /// The new list. It is not used: the form reads the value through <see cref="NotifyGetFormValue" />.
+    /// The files of the control. The form reads the value through <see cref="NotifyGetFormValue" />.
     /// </param>
     protected virtual void NotifyFormValueChanged(object? value)
     {
@@ -724,62 +960,55 @@ public partial class Upload : ContentControl,
     }
 
     /// <summary>
-    /// Replaces the content of the file list with the given items when a form sets the value of the control.
-    /// The uploads of the replaced files are canceled and their file sources are released.
+    /// Replaces the content of the list when a form sets the value of the control. The list changes and the form is
+    /// notified before the method returns, also when the same sequence is passed again; the uploads of the files that
+    /// left are canceled and their sources released afterwards.
     /// </summary>
     /// <param name="value">
-    /// The items to show, as an <see cref="IEnumerable{UploadFileItem}" />; any other value, including
-    /// <see langword="null" />, empties the list. The items are copied into the current list, which itself is
-    /// not replaced.
+    /// The files to show, as an <see cref="IEnumerable{UploadFile}" />, under the same rules as
+    /// <see cref="DefaultFiles" />; any other value, including <see langword="null" />, empties the list.
     /// </param>
+    /// <exception cref="ArgumentException">
+    /// The files break the rules of <see cref="DefaultFiles" />; the list is unchanged.
+    /// </exception>
     protected virtual void NotifySetFormValue(object? value)
     {
-        var replacementItems = value is IEnumerable<UploadFileItem> items
-            ? items.ToArray()
-            : [];
-        ReplaceEffectiveFilesContents(replacementItems);
+        VerifyAccess();
+        var replacement = ValidateReplacement(value as IEnumerable<UploadFile>);
+        ObserveInBackground(ApplyReplacement(replacement));
     }
 
     /// <summary>
     /// Builds the value that a form reads from the control, selected by <see cref="FileValueMode" />.
     /// </summary>
     /// <returns>
-    /// A new array with every item of the list, with the items whose upload succeeded, or with the non-null
-    /// results of those items.
+    /// A new <see cref="UploadFile" /> array with every file of the list or with the files whose upload succeeded, or
+    /// a new <see cref="UploadResult" /> array with the results of those files.
     /// </returns>
     protected virtual object? NotifyGetFormValue()
     {
         return FileValueMode switch
         {
-            UploadFileValueMode.AllFiles => EffectiveFiles.ToArray(),
-            UploadFileValueMode.Results => EffectiveFiles
-                                           .Where(file => file.Status == FileUploadStatus.Success)
+            UploadFileValueMode.AllFiles => _files.ToArray(),
+            UploadFileValueMode.Results => _files
+                                           .Where(file => file.Status == UploadFileStatus.Succeeded)
                                            .Select(file => file.Result)
-                                           .Where(result => result is not null)
+                                           .OfType<UploadResult>()
                                            .ToArray(),
-            _ => EffectiveFiles
-                 .Where(file => file.Status == FileUploadStatus.Success)
+            _ => _files
+                 .Where(file => file.Status == UploadFileStatus.Succeeded)
                  .ToArray()
         };
     }
 
     /// <summary>
-    /// Empties the file list when a form clears the value of the control. On the UI thread the list is emptied
-    /// at once; from another thread the emptying is dispatched to the UI thread, and the method returns before
-    /// it ran.
+    /// Empties the list when a form clears the value of the control, as <see cref="ClearAsync" /> does. The list is
+    /// empty and the form is notified before the method returns; cancellation and release finish in the background.
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
-        if (Dispatcher.CheckAccess())
-        {
-            ReplaceEffectiveFilesContents([]);
-        }
-        else
-        {
-            StartObservedLifecycleOperation(
-                Dispatcher.InvokeAsync(
-                    () => ReplaceEffectiveFilesContents([])).GetTask());
-        }
+        VerifyAccess();
+        ObserveInBackground(ClearCore());
     }
 
     /// <summary>
@@ -795,923 +1024,784 @@ public partial class Upload : ContentControl,
 
     #endregion
 
-    internal void NotifyUploadProgress(FileUploadTask task, UploadFileItem item, UploadFileInfo fileInfo, double progress)
-    {
-        RunOnUiThread(() =>
-        {
-            if (IsTerminalUploadStatus(item.Status) || !_uploadQueue.IsCurrent(item.Id, task))
-            {
-                return;
-            }
-
-            item.Status   = FileUploadStatus.Uploading;
-            item.Progress = progress;
-            SetCurrentValue(IsTaskRunningProperty, true);
-            UploadTaskProgress?.Invoke(this, new UploadTaskProgressEventArgs(item.Id, fileInfo, progress));
-        });
-    }
-
-    internal void NotifyUploadCompleted(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
-    {
-        RunOnUiThread(() =>
-        {
-            item.Status = FileUploadStatus.Success;
-            item.Result = result;
-            UploadTaskCompleted?.Invoke(this, new UploadTaskCompletedEventArgs(item.Id, fileInfo, result));
-            ScheduleSuccessAutoRemove(item);
-            UpdateTaskRunning();
-        });
-    }
-
-    internal void NotifyUploadFailed(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
-    {
-        RunOnUiThread(() =>
-        {
-            item.ErrorMessage = result.UserFriendlyMessage;
-            item.Result       = result;
-            item.Status       = FileUploadStatus.Failed;
-            UploadTaskFailed?.Invoke(this, new UploadTaskFailedEventArgs(item.Id, fileInfo, result));
-            UpdateTaskRunning();
-        });
-    }
-
-    internal void NotifyUploadCancelled(UploadFileItem item, UploadFileInfo fileInfo, FileUploadResult result)
-    {
-        RunOnUiThread(() =>
-        {
-            item.Status       = FileUploadStatus.Cancelled;
-            item.ErrorMessage = result.UserFriendlyMessage;
-            item.Result       = result;
-            UploadTaskCancelled?.Invoke(this, new UploadTaskCancelledEventArgs(item.Id, fileInfo, result));
-            UpdateTaskRunning();
-        });
-    }
-
-    private IReadOnlyList<UploadFileInfo> CommitInputFiles(
-        IReadOnlyList<UploadFileInfo> files,
+    // Creates the files of an input batch on the UI thread and takes over their content sources from the batch:
+    // accepted files under the count rules, and files the admission policy rejected but kept in the list, which are
+    // rejected at once and release their source. The files are built before anything changes, so a throwing
+    // ImageFilePredicate leaves the list and the batch as they were and the batch releases every source. Returns the
+    // files the count rules rejected.
+    internal IReadOnlyList<UploadFileInfo> CommitAcceptedFiles(
+        IReadOnlyList<UploadCommitCandidate> candidates,
         UploadInputBatchOperation operation,
-        UploadInputPipelineOptions options)
+        UploadInputPipelineOptions options,
+        CancellationToken cancellationToken)
     {
-        ValidateInputFileOwnership(files, operation);
-        var (filesToCommit, rejectedFiles) = ApplyInputCountPolicy(
-            files,
-            options.CountOverflowBehavior,
-            options.MaxCount,
-            EffectiveFiles.Count);
-        foreach (var file in filesToCommit)
+        VerifyAccess();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_isDetached)
         {
-            CommitInputFile(file, operation);
-        }
-        return rejectedFiles;
-    }
-
-    private IReadOnlyList<UploadFileInfo> ReplaceInputFiles(
-        IReadOnlyList<UploadFileInfo> files,
-        UploadInputBatchOperation operation,
-        UploadInputPipelineOptions options)
-    {
-        ValidateInputFileOwnership(files, operation);
-        var (filesToCommit, rejectedFiles) = ApplyInputCountPolicy(
-            files,
-            UploadCountOverflowBehavior.ReplaceExisting,
-            options.MaxCount,
-            existingCount: 0);
-        if (filesToCommit.Count == 0)
-        {
-            return rejectedFiles;
+            throw new OperationCanceledException("The upload control is detached from the visual tree.");
         }
 
-        var entries = filesToCommit
-                      .Select(file => KeyValuePair.Create(CreateInputFileItem(file), file))
-                      .ToArray();
-        var previousItems = EffectiveFiles.ToArray();
-        KeyValuePair<Guid, UploadFileInfo>[]? removedFileInfos = null;
-        try
+        // Rejected files take no place under MaxCount; ReplaceExisting replaces them as well.
+        var replace        = options.CountOverflowBehavior == UploadCountOverflowBehavior.ReplaceExisting;
+        var existingCount  = replace ? 0 : _files.Count(file => file.Status != UploadFileStatus.Rejected);
+        var availableCount = Math.Max(0, Math.Max(0, options.MaxCount) - existingCount);
+        var rejectBatch = options.CountOverflowBehavior == UploadCountOverflowBehavior.RejectBatch &&
+                          candidates.Count(candidate => candidate.RejectedInListMessage is null) > availableCount;
+        var committed     = new List<UploadCommitCandidate>(candidates.Count);
+        var rejected      = new List<UploadFileInfo>();
+        var acceptedCount = 0;
+        foreach (var candidate in candidates)
         {
-            removedFileInfos = ReplaceEffectiveFilesCore(entries.Select(entry => entry.Key).ToArray());
-            foreach (var entry in entries)
+            if (candidate.RejectedInListMessage is not null)
             {
-                AcceptInputFile(entry.Key, entry.Value, operation);
+                committed.Add(candidate);
             }
-
-            NotifyFormValueChanged(EffectiveFiles);
-            foreach (var entry in entries)
+            else if (!rejectBatch && acceptedCount < availableCount)
             {
-                RaiseInputFileCommitted(entry.Key, entry.Value);
-            }
-        }
-        catch
-        {
-            AcceptRetainedInputFiles(entries, operation);
-            throw;
-        }
-        finally
-        {
-            removedFileInfos ??= TakeRemovedAcceptedFileInfos(previousItems);
-            StartUploadCancellationAndRelease(removedFileInfos);
-        }
-        return rejectedFiles;
-    }
-
-    private void CommitInputFile(UploadFileInfo file, UploadInputBatchOperation operation)
-    {
-        var files = EffectiveFiles;
-        var item = CreateInputFileItem(file);
-
-        AttachFileItem(item);
-        try
-        {
-            files.Add(item);
-        }
-        catch
-        {
-            if (files.Contains(item))
-            {
-                AcceptInputFile(item, file, operation);
+                committed.Add(candidate);
+                acceptedCount++;
             }
             else
             {
-                DetachFileItem(item);
+                rejected.Add(candidate.File);
             }
-            throw;
         }
 
-        AcceptInputFile(item, file, operation);
-        if (files is not INotifyCollectionChanged)
+        if (committed.Count == 0)
         {
-            InsertEffectivePictureItem(item, files.IndexOf(item));
+            return rejected;
         }
-        NotifyFormValueChanged(files);
-        RaiseInputFileCommitted(item, file);
-    }
 
-    private UploadFileItem CreateInputFileItem(UploadFileInfo file)
-    {
-        return new UploadFileItem
+        // Every lease here is owned by the batch: the pipeline rejects a lease it does not own before admission.
+        var created = new UploadFile[committed.Count];
+        for (var i = 0; i < committed.Count; i++)
         {
-            Name        = file.Name,
-            Path        = file.Path,
-            Size        = file.Size ?? 0,
-            PendingText = PendingText,
-            IsImageFile = IsImageFile(file),
-            UserData    = ExtraContext
-        };
-    }
-
-    private void AcceptInputFile(
-        UploadFileItem item,
-        UploadFileInfo file,
-        UploadInputBatchOperation operation)
-    {
-        _acceptedFileInfos[item.Id] = file;
-        if (file.Source is IUploadFileSourceLease)
-        {
-            operation.TransferFileSourceToUpload(file);
+            var info = committed[i].File;
+            created[i] = new UploadFile(info, IsImageFile(info));
         }
-        operation.Accept(file);
-    }
 
-    private void AcceptRetainedInputFiles(
-        IReadOnlyList<KeyValuePair<UploadFileItem, UploadFileInfo>> entries,
-        UploadInputBatchOperation operation)
-    {
-        foreach (var entry in entries)
+        // From here on nothing throws until every file owns its source and is in the list.
+        for (var i = 0; i < committed.Count; i++)
         {
-            if (EffectiveFiles.Contains(entry.Key) && !_acceptedFileInfos.ContainsKey(entry.Key.Id))
+            operation.HandOver(committed[i].File);
+            s_sourcedFiles.AddOrUpdate(created[i], s_sourcedMarker);
+            if (committed[i].RejectedInListMessage is { } message)
             {
-                AcceptInputFile(entry.Key, entry.Value, operation);
+                // Rejected before the control subscribes: the file enters the list already rejected and without its
+                // source.
+                created[i].MarkRejected(message);
+            }
+            else
+            {
+                operation.Accept(created[i]);
+            }
+
+            Adopt(created[i]);
+        }
+
+        var errors          = new HandlerErrors();
+        var replaceExisting = replace && acceptedCount > 0;
+        var leaving         = replaceExisting ? _files.ToArray() : [];
+        var exits           = new List<Task>(leaving.Length);
+        if (replaceExisting)
+        {
+            ClearList();
+            foreach (var file in leaving)
+            {
+                exits.Add(Retire(file, ref errors));
             }
         }
+
+        AddToList(created);
+        RaiseListChanged(leaving, ref errors);
+
+        if (AutoUpload && UploadTransport is not null)
+        {
+            foreach (var file in created)
+            {
+                if (file.Status == UploadFileStatus.Ready && IsInList(file))
+                {
+                    // Completes when the file settles; it never faults.
+                    ObserveInBackground(Enqueue(file));
+                }
+            }
+        }
+
+        ObserveInBackground(WhenAllExited(exits));
+
+        // The files are committed: a handler error does not fail the batch, it goes to the dispatcher.
+        errors.Report(Dispatcher);
+        return rejected;
     }
 
-    private void RaiseInputFileCommitted(UploadFileItem item, UploadFileInfo file)
+    internal Task RaiseBatchCompletedAsync(UploadBatchCompletedEventArgs args)
     {
-        UploadTaskCreated?.Invoke(this, new UploadTaskCreatedEventArgs(item.Id, file));
-
-        var aboutToSchedulingEvent = new UploadTaskAboutToSchedulingEventArgs(item.Id, file);
-        UploadTaskAboutToScheduling?.Invoke(this, aboutToSchedulingEvent);
-        if (aboutToSchedulingEvent.Result == UploadPredicateResult.Cancel)
-        {
-            item.Status       = FileUploadStatus.Failed;
-            item.ErrorMessage = aboutToSchedulingEvent.CancelReason;
-            return;
-        }
-
-        if (AutoUpload && aboutToSchedulingEvent.Result == UploadPredicateResult.Schedule)
-        {
-            _uploadQueue.TryEnqueue(item, file);
-        }
-        else if (aboutToSchedulingEvent.Result == UploadPredicateResult.CancelWithInTaskList)
-        {
-            item.Status       = FileUploadStatus.Failed;
-            item.ErrorMessage = aboutToSchedulingEvent.CancelReason;
-        }
+        return InvokeOnUiThreadAsync(() => BatchCompleted?.Invoke(this, args));
     }
 
-    private static void ValidateInputFileOwnership(
-        IReadOnlyList<UploadFileInfo> files,
-        UploadInputBatchOperation operation)
+    private Task ClearCore()
     {
-        var sourceLeases = new HashSet<IUploadFileSourceLease>(ReferenceEqualityComparer.Instance);
+        var inputs  = _inputPipeline.CancelAllAsync();
+        var removal = RemoveFiles(_files.ToArray());
+        return Task.WhenAll(inputs, removal);
+    }
+
+    // Takes files out of the list and starts their release, then raises the events. Every file is handled even when
+    // a handler throws; the handler exceptions go to the dispatcher afterwards, so the returned task never faults.
+    private Task RemoveFiles(IReadOnlyList<UploadFile> files)
+    {
+        var errors  = new HandlerErrors();
+        var removed = new List<UploadFile>(files.Count);
+        var exits   = new List<Task>(files.Count);
         foreach (var file in files)
         {
-            if (file.Source is not IUploadFileSourceLease lease)
+            var index = _files.IndexOf(file);
+            if (index < 0)
             {
                 continue;
             }
-            if (!operation.OwnsFileSource(file))
+
+            RemoveFromList(index);
+            removed.Add(file);
+            exits.Add(Retire(file, ref errors));
+        }
+
+        if (removed.Count == 0)
+        {
+            errors.Report(Dispatcher);
+            return Task.CompletedTask;
+        }
+
+        var exit = WhenAllExited(exits);
+        RaiseListChanged(removed, ref errors);
+        errors.Report(Dispatcher);
+        return exit;
+    }
+
+    // Validates a replacement of the list completely before anything changes.
+    private UploadFile[] ValidateReplacement(IEnumerable<UploadFile>? files)
+    {
+        var replacement = files?.ToArray() ?? [];
+        var seen        = new HashSet<UploadFile>(ReferenceEqualityComparer.Instance);
+        foreach (var file in replacement)
+        {
+            if (file is null)
             {
-                throw new InvalidOperationException("The input file source is not owned by this input batch.");
+                throw new ArgumentException("The files contain null.", nameof(files));
             }
-            if (!sourceLeases.Add(lease))
+
+            if (!seen.Add(file))
             {
-                throw new InvalidOperationException("An input file source cannot be committed more than once.");
+                throw new ArgumentException($"The file '{file.Name}' is given more than once.", nameof(files));
             }
-        }
-    }
 
-    private static (IReadOnlyList<UploadFileInfo> Accepted, IReadOnlyList<UploadFileInfo> Rejected)
-        ApplyInputCountPolicy(
-            IReadOnlyList<UploadFileInfo> files,
-            UploadCountOverflowBehavior overflowBehavior,
-            int maxCount,
-            int existingCount)
-    {
-        var availableCount = Math.Max(0, Math.Max(0, maxCount) - Math.Max(0, existingCount));
-        if (files.Count <= availableCount)
-        {
-            return (files, []);
-        }
-        if (overflowBehavior == UploadCountOverflowBehavior.RejectBatch)
-        {
-            return ([], files);
-        }
-        return (files.Take(availableCount).ToArray(), files.Skip(availableCount).ToArray());
-    }
-
-    private void HandleFilesChanged(IList<UploadFileItem>? oldFiles, IList<UploadFileItem>? newFiles)
-    {
-        CancelAllSuccessAutoRemove();
-        var previousFiles = oldFiles ?? _ownedFiles;
-        var nextFiles = newFiles ?? _ownedFiles;
-        var previousItems = previousFiles.ToArray();
-        try
-        {
-            DetachFileCollection(previousFiles);
-            EffectiveFiles = nextFiles;
-            AttachFileCollection(EffectiveFiles);
-            SyncEffectivePictureItems();
-            NotifyFormValueChanged(EffectiveFiles);
-        }
-        finally
-        {
-            var retainedIds = EffectiveFiles.Select(item => item.Id).ToHashSet();
-            var removedFileInfos = TakeAcceptedFileInfos(
-                previousItems.Where(item => !retainedIds.Contains(item.Id)));
-            StartUploadCancellationAndRelease(removedFileInfos);
-        }
-    }
-
-    private void AttachFileCollection(IList<UploadFileItem> files)
-    {
-        if (files is INotifyCollectionChanged notifyCollectionChanged)
-        {
-            _attachedFileCollection = notifyCollectionChanged;
-            notifyCollectionChanged.CollectionChanged += HandleFilesCollectionChanged;
-        }
-
-        foreach (var item in files)
-        {
-            AttachFileItem(item);
-        }
-    }
-
-    private void DetachFileCollection(IList<UploadFileItem> files)
-    {
-        if (_attachedFileCollection is not null)
-        {
-            _attachedFileCollection.CollectionChanged -= HandleFilesCollectionChanged;
-            _attachedFileCollection = null;
-        }
-
-        foreach (var item in files)
-        {
-            DetachFileItem(item);
-        }
-    }
-
-    private void HandleFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        var removedFileInfos = new List<KeyValuePair<Guid, UploadFileInfo>>();
-        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace &&
-            e.OldItems is not null)
-        {
-            foreach (var item in e.OldItems.OfType<UploadFileItem>())
+            if (!file.CheckAccess())
             {
-                DetachFileItem(item);
-                CancelSuccessAutoRemove(item.Id);
-                AddAcceptedFileInfo(item.Id, removedFileInfos);
+                throw new ArgumentException(
+                    $"The file '{file.Name}' was created on another thread than the upload control.",
+                    nameof(files));
+            }
+
+            if (IsInList(file))
+            {
+                continue;
+            }
+
+            if (IsOwnedElsewhere(file) || s_sourcedFiles.TryGetValue(file, out _))
+            {
+                throw new ArgumentException(
+                    $"The file '{file.Name}' belongs to another upload control, or it had a content source and left " +
+                    "its list. Only restored files that belong to no control, and files that are already in this " +
+                    "list, can be set.",
+                    nameof(files));
             }
         }
 
-        if (e.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace &&
-            e.NewItems is not null)
+        return replacement;
+    }
+
+    private Task ApplyReplacement(UploadFile[] replacement)
+    {
+        var kept    = new HashSet<UploadFile>(replacement, ReferenceEqualityComparer.Instance);
+        var leaving = _files.Where(file => !kept.Contains(file)).ToArray();
+        var errors  = new HandlerErrors();
+        var exits   = new List<Task>(leaving.Length);
+        foreach (var file in replacement)
         {
-            foreach (var item in e.NewItems.OfType<UploadFileItem>())
+            if (!IsInList(file))
             {
-                AttachFileItem(item);
+                Adopt(file);
             }
         }
 
-        if (e.Action == NotifyCollectionChangedAction.Reset)
+        ClearList();
+        AddToList(replacement);
+        foreach (var file in leaving)
         {
-            CancelAllSuccessAutoRemove();
-            var currentItems = new HashSet<UploadFileItem>(EffectiveFiles, ReferenceEqualityComparer.Instance);
-            foreach (var item in _observedFileItems.Where(item => !currentItems.Contains(item)).ToArray())
+            exits.Add(Retire(file, ref errors));
+        }
+
+        if (_isDetached)
+        {
+            foreach (var file in replacement)
             {
-                DetachFileItem(item);
-                AddAcceptedFileInfo(item.Id, removedFileInfos);
-            }
-            foreach (var item in EffectiveFiles)
-            {
-                AttachFileItem(item);
+                ReleaseWhileDetached(file, ref errors);
             }
         }
 
-        try
-        {
-            SyncEffectivePictureItems(e);
-            NotifyFormValueChanged(EffectiveFiles);
-        }
-        finally
-        {
-            StartUploadCancellationAndRelease(removedFileInfos);
-        }
+        var exit = WhenAllExited(exits);
+        RaiseListChanged(leaving, ref errors);
+        errors.Report(Dispatcher);
+        return exit;
     }
 
-    private void AttachFileItem(UploadFileItem item)
+    // Lets a file go that left the list: it no longer refers to the control, its auto-removal stops, a queued or
+    // uploading file is canceled, so that whoever still holds it does not see a stalled upload, and its source is
+    // released once its transport call has exited. The file is disowned first, so the control raises no status event
+    // for a file that already left.
+    private Task Retire(UploadFile file, ref HandlerErrors errors)
     {
-        if (_observedFileItems.Add(item))
-        {
-            item.PropertyChanged += HandleFileItemPropertyChanged;
-        }
+        Disown(file);
+        CancelSuccessAutoRemove(file);
+        var exit = _scheduler.CancelAsync(file);
+
+        // While an attempt runs the release is deferred until the scheduler ends the attempt.
+        errors.Run(file.ReleaseSource);
+        return exit;
     }
 
-    private void DetachFileItem(UploadFileItem item)
+    private void ReleaseWhileDetached(UploadFile file, ref HandlerErrors errors)
     {
-        if (_observedFileItems.Remove(item))
-        {
-            item.PropertyChanged -= HandleFileItemPropertyChanged;
-        }
-    }
-
-    private void HandleFileItemPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (sender is not UploadFileItem item || e.Property != UploadFileItem.StatusProperty)
+        if (file.Status is UploadFileStatus.Queued or UploadFileStatus.Uploading)
         {
             return;
         }
 
-        if (item.Status == FileUploadStatus.Success)
+        errors.Run(file.ReleaseSource);
+        LoosenOwnership(file);
+    }
+
+    // Makes a file that enters the list belong to the control, strongly or loosely as the control holds its files.
+    private void Adopt(UploadFile file)
+    {
+        if (_holdsFilesLoosely && !IsInFlight(file))
         {
-            ScheduleSuccessAutoRemove(item);
+            LoosenOwnership(file);
         }
         else
         {
-            CancelSuccessAutoRemove(item.Id);
-        }
-
-        UpdateTaskRunning();
-        if (item.Status == FileUploadStatus.Failed || e.GetOldValue<FileUploadStatus>() == FileUploadStatus.Failed)
-        {
-            _retryCommand.NotifyCanExecuteChanged();
+            Hold(file);
         }
     }
 
-    private UploadFileItem? FindFile(Guid id)
+    // Makes the control the strong owner of a file of the list and subscribes to it, unless it already is.
+    private void Hold(UploadFile file)
     {
-        return EffectiveFiles.FirstOrDefault(file => file.Id == id);
-    }
-
-    private bool CanRetry(UploadFileItem item)
-    {
-        return Volatile.Read(ref _fileCleanupCount) == 0 &&
-               this.IsAttachedToVisualTree() && UploadTransport is not null && _uploadQueue.HasTransport &&
-               item.Status == FileUploadStatus.Failed && item.Result is not null &&
-               ReferenceEquals(FindFile(item.Id), item) && _acceptedFileInfos.ContainsKey(item.Id);
-    }
-
-    private void Retry(UploadFileItem item)
-    {
-        if (!CanRetry(item) || !_uploadQueue.TryEnqueue(item, _acceptedFileInfos[item.Id]))
+        if (ReferenceEquals(file.Owner, this))
         {
             return;
         }
 
-        item.Progress     = 0;
-        item.ErrorMessage = null;
-        item.Result       = null;
-        item.Status       = FileUploadStatus.Pending;
+        file.Owner           =  this;
+        file.PropertyChanged += HandleFilePropertyChanged;
     }
 
-    private async Task ApplyUploadTransportAsync()
+    // Queues a file of the list. The control holds the file strongly while it is in flight; a file that did not get
+    // queued, or settled at once, is let go again while the control holds its files loosely.
+    private Task Enqueue(UploadFile file)
     {
-        await _uploadQueue.SetTransportAsync(UploadTransport).ConfigureAwait(false);
-        await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
+        Hold(file);
+        var completion = _scheduler.EnqueueAsync(file);
+        if (_holdsFilesLoosely && !IsInFlight(file))
+        {
+            LoosenOwnership(file);
+        }
+
+        return completion;
     }
 
-    private async Task ResetFilesAsync(CancellationToken cancellationToken)
+    // Whether the scheduler still works on a file: it is queued or uploading, or its canceled attempt has not exited.
+    private static bool IsInFlight(UploadFile file) =>
+        file.Status is UploadFileStatus.Queued or UploadFileStatus.Uploading ||
+        ((IUploadWorkItem)file).IsAttemptActive;
+
+    // Removes every reference from a file that left the list to the control.
+    private void Disown(UploadFile file)
     {
-        var cleanupExceptions = new List<Exception>();
-        try
+        if (ReferenceEquals(file.Owner, this))
         {
-            await _inputPipeline.CancelAllAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
+            file.PropertyChanged -= HandleFilePropertyChanged;
         }
 
-        try
-        {
-            await _uploadQueue.CancelAllAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
-
-        try
-        {
-            await InvokeOnUiThreadAsync(ClearEffectiveFilesAfterQueueCancellation).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
-
-        ThrowCleanupExceptions(cleanupExceptions);
+        file.Owner = null;
     }
 
-    private async Task RunFileCleanupAsync(Func<Task> cleanup)
+    // Lets a settled file stop referring to the control while it stays in the list, when the control holds its files
+    // loosely. A file that had a source is kept out of other controls by the sourced table; a restored file keeps a
+    // weak owner for that.
+    private void LoosenOwnership(UploadFile file)
     {
-        Interlocked.Increment(ref _fileCleanupCount);
-        try
+        Disown(file);
+        if (!s_sourcedFiles.TryGetValue(file, out _))
         {
-            await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
-            await cleanup().ConfigureAwait(false);
-        }
-        finally
-        {
-            Interlocked.Decrement(ref _fileCleanupCount);
-            await InvokeOnUiThreadAsync(_retryCommand.NotifyCanExecuteChanged).ConfigureAwait(false);
+            file.Owner = _weakSelf;
         }
     }
 
-    private void ClearEffectiveFilesAfterQueueCancellation()
+    private static bool IsOwnedElsewhere(UploadFile file) =>
+        file.Owner switch
+        {
+            null => false,
+            WeakReference<Upload> weakOwner => weakOwner.TryGetTarget(out _),
+            _ => true
+        };
+
+    private void RaiseListChanged(IReadOnlyList<UploadFile> removed, ref HandlerErrors errors)
     {
-        var previousItems = EffectiveFiles.ToArray();
-        KeyValuePair<Guid, UploadFileInfo>[]? removedFileInfos = null;
-        try
+        foreach (var file in removed)
         {
-            removedFileInfos = ReplaceEffectiveFilesCore([]);
-            NotifyFormValueChanged(EffectiveFiles);
+            errors.Run(() => FileRemoved?.Invoke(this, new UploadFileEventArgs(file)));
         }
-        finally
-        {
-            removedFileInfos ??= TakeRemovedAcceptedFileInfos(previousItems);
-            DisposeUploadFileInfos(removedFileInfos.Select(pair => pair.Value));
-        }
+
+        errors.Run(() => NotifyFormValueChanged(Files));
+        errors.Run(NotifyCommandsCanExecuteChanged);
     }
 
-    private void SyncAppendContentItem()
+    private void HandleFilePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        var appendContent = ListType is UploadListType.PictureCard or UploadListType.PictureCircle ? TriggerContent : null;
-        _appendContentItem.Content                    = appendContent;
-        _appendContentItem.ContentTemplate            = TriggerContentTemplate;
-        _appendContentItem.HorizontalContentAlignment = HorizontalContentAlignment;
-        _appendContentItem.VerticalContentAlignment   = VerticalContentAlignment;
-        _appendContentItem.IsVisible                  = appendContent is not null;
-        if (appendContent is null && _appendContentItem.Child is not null)
-        {
-            _appendContentItem.UpdateChild();
-        }
-    }
-
-    private void SyncEffectivePictureItems()
-    {
-        _effectivePictureItems.Clear();
-        foreach (var item in EffectiveFiles)
-        {
-            _effectivePictureItems.Add(item);
-        }
-        _effectivePictureItems.Add(_appendContentItem);
-    }
-
-    private void SyncEffectivePictureItems(NotifyCollectionChangedEventArgs e)
-    {
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                InsertEffectivePictureItems(e.NewItems, e.NewStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                RemoveEffectivePictureItems(e.OldItems);
-                break;
-            case NotifyCollectionChangedAction.Replace:
-                RemoveEffectivePictureItems(e.OldItems);
-                InsertEffectivePictureItems(e.NewItems, e.NewStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Move:
-                RemoveEffectivePictureItems(e.OldItems);
-                InsertEffectivePictureItems(e.NewItems, e.NewStartingIndex);
-                break;
-            default:
-                SyncEffectivePictureItems();
-                break;
-        }
-    }
-
-    private void InsertEffectivePictureItems(IList? items, int index)
-    {
-        if (items is null)
+        if (sender is not UploadFile file)
         {
             return;
         }
 
-        var insertIndex = index;
-        foreach (var item in items.OfType<UploadFileItem>())
+        if (e.Property == UploadFile.StatusProperty)
         {
-            if (insertIndex < 0)
+            HandleFileStatusChanged(file, e.GetOldValue<UploadFileStatus>(), e.GetNewValue<UploadFileStatus>());
+        }
+        else if (e.Property == UploadFile.CanUploadProperty)
+        {
+            _uploadCommand.NotifyCanExecuteChanged();
+
+            // A canceled attempt of a control that was never attached has exited: its file can be uploaded again and
+            // nothing keeps it in flight any longer. While the attempt runs CanUpload stays false, and every other
+            // change to true comes with a status the file is still in flight in or the status handler sees.
+            if (_holdsFilesLoosely && !_isDetached && file.CanUpload && !IsInFlight(file))
             {
-                insertIndex = EffectiveFiles.IndexOf(item);
+                LoosenOwnership(file);
             }
-            InsertEffectivePictureItem(item, insertIndex);
-            insertIndex++;
         }
     }
 
-    private void InsertEffectivePictureItem(UploadFileItem item, int index)
+    // The resource work comes first and runs no handler of the application, so a throwing handler cannot skip it.
+    private void HandleFileStatusChanged(UploadFile file, UploadFileStatus oldStatus, UploadFileStatus newStatus)
     {
-        if (_effectivePictureItems.Contains(item))
+        var errors = new HandlerErrors();
+        if (newStatus == UploadFileStatus.Succeeded)
+        {
+            ScheduleSuccessAutoRemove(file);
+        }
+        else if (oldStatus == UploadFileStatus.Succeeded)
+        {
+            CancelSuccessAutoRemove(file);
+        }
+
+        if (_isDetached)
+        {
+            ReleaseWhileDetached(file, ref errors);
+        }
+        else if (_holdsFilesLoosely && !IsInFlight(file))
+        {
+            LoosenOwnership(file);
+        }
+
+        errors.Run(UpdateIsUploading);
+        errors.Run(_uploadCommand.NotifyCanExecuteChanged);
+        var change = new UploadFileStatusChangedEventArgs(file, oldStatus, newStatus);
+        if (_deferredStatusChanges is { } deferred)
+        {
+            deferred.Add(change);
+        }
+        else
+        {
+            RaiseStatusChanges([change], ref errors);
+        }
+
+        // Rethrowing here would stop the other subscribers of the file, such as its list item, from hearing of the
+        // change; the errors go to the dispatcher instead.
+        errors.Report(Dispatcher);
+    }
+
+    private void RaiseStatusChanges(IReadOnlyList<UploadFileStatusChangedEventArgs> changes, ref HandlerErrors errors)
+    {
+        var formValueChanged = false;
+        foreach (var change in changes)
+        {
+            errors.Run(() => FileStatusChanged?.Invoke(this, change));
+            formValueChanged |= change.NewStatus == UploadFileStatus.Succeeded ||
+                                change.OldStatus == UploadFileStatus.Succeeded;
+        }
+
+        if (formValueChanged)
+        {
+            errors.Run(() => NotifyFormValueChanged(Files));
+        }
+    }
+
+    private void HandleSchedulerHasWorkChanged() => UpdateIsUploading();
+
+    private void UpdateIsUploading() => IsUploading = _scheduler.HasWork;
+
+    private Task EnqueueAndWaitAsync(UploadFile[] files, CancellationToken cancellationToken)
+    {
+        if (files.Length == 0)
+        {
+            return Task.CompletedTask;
+        }
+
+        var completions = new Task[files.Length];
+        for (var i = 0; i < files.Length; i++)
+        {
+            completions[i] = Enqueue(files[i]);
+        }
+
+        var completion = Task.WhenAll(completions);
+        return cancellationToken.CanBeCanceled
+            ? WaitForUploadsAsync(files, completions, completion, cancellationToken)
+            : completion;
+    }
+
+    // Cancels, when the token fires, only the attempts of this call that have not settled yet; a later attempt of the
+    // same file, such as a retry, belongs to another call and is left alone.
+    private async Task WaitForUploadsAsync(
+        UploadFile[] files,
+        Task[] completions,
+        Task completion,
+        CancellationToken cancellationToken)
+    {
+        var wasCanceled = false;
+        await using (cancellationToken.Register(() => Dispatcher.Post(() =>
+                     {
+                         for (var i = 0; i < files.Length; i++)
+                         {
+                             if (!completions[i].IsCompleted)
+                             {
+                                 wasCanceled = true;
+                                 ObserveInBackground(CancelAsync(files[i]));
+                             }
+                         }
+                     })))
+        {
+            await completion.ConfigureAwait(false);
+        }
+
+        if (wasCanceled)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+    }
+
+    private bool IsInList(UploadFile file) => _fileSet.Contains(file);
+
+    // The set changes before the list, so that a handler of the list notification, which may call back into the
+    // control, already sees the new membership. None of these throws: the only subscriber of the list is the read-only
+    // view, which calls every handler of the application on its own and sends its exceptions to the dispatcher.
+    private void AddToList(IReadOnlyList<UploadFile> files)
+    {
+        _fileSet.UnionWith(files);
+        _files.AddRange(files);
+    }
+
+    private void RemoveFromList(int index)
+    {
+        _fileSet.Remove(_files[index]);
+        _files.RemoveAt(index);
+    }
+
+    private void ClearList()
+    {
+        _fileSet.Clear();
+        _files.Clear();
+    }
+
+    private bool CanStartUpload(UploadFile file) =>
+        UploadTransport is not null &&
+        !_isDetached &&
+        file.CanUpload &&
+        file.Status is UploadFileStatus.Ready or UploadFileStatus.Failed or UploadFileStatus.Cancelled &&
+        IsInList(file);
+
+    private void RaisePreviewRequested(UploadFile file)
+    {
+        var args = new UploadFileRequestEventArgs(file);
+        _previewRequested?.Invoke(this, args);
+        if (!args.Handled)
+        {
+            OpenBuiltInPreview(file);
+        }
+    }
+
+    // Opens the built-in preview of an image file, unless the file left the list in a handler or the control has no top
+    // level. A preview that is already open shows the new image instead and comes to the front. The previewer holds the
+    // one image as its items while the dialog is open; a failed open releases them at once. The previewer closes its
+    // own dialog when it is detached, and DialogClosed releases the items then.
+    private void OpenBuiltInPreview(UploadFile file)
+    {
+        if (_imagePreviewer is not { } previewer ||
+            _isDetached ||
+            TopLevel.GetTopLevel(this) is null ||
+            !file.IsImage ||
+            !IsInList(file) ||
+            UploadThumbnail.ToImageSource(file.PreviewUri) is not { } source)
         {
             return;
         }
 
-        var appendIndex = EnsureAppendContentItem();
-        var insertIndex = Math.Clamp(index, 0, appendIndex);
-        _effectivePictureItems.Insert(insertIndex, item);
-    }
-
-    private void RemoveEffectivePictureItems(IList? items)
-    {
-        if (items is null)
+        var items = new[] { new ImagePreviewItem(source) { Title = file.Name } };
+        if (previewer.IsOpen)
         {
+            previewer.ItemsSource = items;
+            previewer.SetCurrentValue(AbstractImagePreviewer.CurrentIndexProperty, 0);
+            foreach (var root in previewer.GetCrossRoots())
+            {
+                if (root is Avalonia.Controls.Window window)
+                {
+                    window.Activate();
+                }
+            }
+
             return;
         }
 
-        foreach (var item in items.OfType<UploadFileItem>())
+        previewer.ItemsSource = items;
+        try
         {
-            RemoveEffectivePictureItem(item);
+            previewer.OpenDialog();
+        }
+        finally
+        {
+            if (!previewer.IsOpen)
+            {
+                previewer.ClearValue(AbstractImagePreviewer.ItemsSourceProperty);
+            }
         }
     }
 
-    private void RemoveEffectivePictureItem(UploadFileItem item)
+    private void HandleImagePreviewerDialogClosed(object? sender, EventArgs e)
     {
-        _effectivePictureItems.Remove(item);
-        EnsureAppendContentItem();
+        if (sender is ImagePreviewer previewer)
+        {
+            previewer.ClearValue(AbstractImagePreviewer.ItemsSourceProperty);
+        }
     }
 
-    private int EnsureAppendContentItem()
-    {
-        var appendIndex = _effectivePictureItems.IndexOf(_appendContentItem);
-        if (appendIndex >= 0)
-        {
-            return appendIndex;
-        }
+    private void RaiseDownloadRequested(UploadFile file) =>
+        DownloadRequested?.Invoke(this, new UploadFileRequestEventArgs(file));
 
-        _effectivePictureItems.Add(_appendContentItem);
-        return _effectivePictureItems.Count - 1;
+    // Only membership affects all four commands. A change of a file's status or upload capability, of the transport or
+    // of the attachment affects only the upload command, which notifies on its own.
+    private void NotifyCommandsCanExecuteChanged()
+    {
+        _uploadCommand.NotifyCanExecuteChanged();
+        _removeCommand.NotifyCanExecuteChanged();
+        _previewCommand.NotifyCanExecuteChanged();
+        _downloadCommand.NotifyCanExecuteChanged();
     }
 
     private bool IsImageFile(UploadFileInfo file)
     {
-        if (IsImageFilePredicate is not null)
+        if (ImageFilePredicate is { } predicate)
         {
-            return IsImageFilePredicate.Invoke(file);
+            return predicate(file);
         }
 
-        var extension = System.IO.Path.GetExtension(file.Name);
-        return !string.IsNullOrEmpty(extension) && ImageExtensionRegex.IsMatch(extension);
+        return file.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true ||
+               UploadFile.IsImageByName(file.Name);
     }
 
-    private UploadFileInfo CreateUploadFileInfo(UploadFileItem item)
+    private static Task WhenAllExited(List<Task> exits)
     {
-        if (_acceptedFileInfos.TryGetValue(item.Id, out var fileInfo))
+        return exits.Count switch
         {
-            return fileInfo;
-        }
-
-        return new UploadFileInfo(
-            string.IsNullOrWhiteSpace(item.Name) ? "unnamed" : item.Name,
-            DisplayOnlyUploadFileSource.Instance,
-            item.Path,
-            item.Size);
+            0 => Task.CompletedTask,
+            1 => exits[0],
+            _ => Task.WhenAll(exits)
+        };
     }
 
-    private void RemoveFileCore(UploadFileItem item, bool raiseRemovedEvent)
+    private static string GetLocalizedText(UploadLangResourceKind resourceKind, string fallback)
     {
-        var files = EffectiveFiles;
-        var fileInfo = CreateUploadFileInfo(item);
-        try
-        {
-            files.Remove(item);
-            if (files.Contains(item))
-            {
-                return;
-            }
-
-            if (files is not INotifyCollectionChanged)
-            {
-                DetachFileItem(item);
-                RemoveEffectivePictureItem(item);
-            }
-            NotifyFormValueChanged(files);
-            if (raiseRemovedEvent)
-            {
-                UploadTaskRemoved?.Invoke(this, new UploadTaskRemovedEventArgs(item.Id, fileInfo));
-            }
-        }
-        finally
-        {
-            if (!files.Contains(item))
-            {
-                DetachFileItem(item);
-                DisposeUploadFileInfo(TakeAcceptedFileInfo(item.Id));
-            }
-        }
+        var localizer = Application.Current is { } application
+            ? global::AtomUI.ApplicationExtensions.GetLocalizer(application)
+            : null;
+        var text = localizer?.Get(resourceKind);
+        return string.IsNullOrEmpty(text) ? fallback : text;
     }
 
-    private void ReleaseAcceptedFileInfo(Guid id)
+    // Watches a task of the upload that nobody awaits, so that a failure is written to the debug output instead of
+    // going unobserved; a cancellation is an expected outcome. The optional callback runs once the task has ended,
+    // whatever its outcome, on the thread that ended it.
+    internal static void ObserveInBackground(Task task, Action? ended = null)
     {
-        DisposeUploadFileInfo(TakeAcceptedFileInfo(id));
-    }
-
-    private UploadFileInfo? TakeAcceptedFileInfo(Guid id)
-    {
-        return _acceptedFileInfos.Remove(id, out var fileInfo) ? fileInfo : null;
-    }
-
-    private KeyValuePair<Guid, UploadFileInfo>[] TakeAcceptedFileInfos(IEnumerable<UploadFileItem> items)
-    {
-        var fileInfos = new List<KeyValuePair<Guid, UploadFileInfo>>();
-        foreach (var item in items)
-        {
-            AddAcceptedFileInfo(item.Id, fileInfos);
-        }
-        return fileInfos.ToArray();
-    }
-
-    private void AddAcceptedFileInfo(Guid id, ICollection<KeyValuePair<Guid, UploadFileInfo>> fileInfos)
-    {
-        var fileInfo = TakeAcceptedFileInfo(id);
-        if (fileInfo is not null)
-        {
-            fileInfos.Add(KeyValuePair.Create(id, fileInfo));
-        }
-    }
-
-    private void ReplaceEffectiveFilesContents(IReadOnlyList<UploadFileItem> replacementItems)
-    {
-        var previousItems = EffectiveFiles.ToArray();
-        KeyValuePair<Guid, UploadFileInfo>[]? removedFileInfos = null;
-        try
-        {
-            removedFileInfos = ReplaceEffectiveFilesCore(replacementItems);
-            NotifyFormValueChanged(EffectiveFiles);
-        }
-        finally
-        {
-            removedFileInfos ??= TakeRemovedAcceptedFileInfos(previousItems);
-            StartUploadCancellationAndRelease(removedFileInfos);
-        }
-    }
-
-    private KeyValuePair<Guid, UploadFileInfo>[] ReplaceEffectiveFilesCore(
-        IReadOnlyList<UploadFileItem> replacementItems)
-    {
-        CancelAllSuccessAutoRemove();
-        var files = EffectiveFiles;
-        var previousItems = files.ToArray();
-        DetachFileCollection(files);
-        try
-        {
-            files.Clear();
-            foreach (var item in replacementItems)
-            {
-                files.Add(item);
-            }
-        }
-        finally
-        {
-            AttachFileCollection(files);
-            SyncEffectivePictureItems();
-        }
-        return TakeRemovedAcceptedFileInfos(previousItems);
-    }
-
-    private KeyValuePair<Guid, UploadFileInfo>[] TakeRemovedAcceptedFileInfos(
-        IReadOnlyList<UploadFileItem> previousItems)
-    {
-        var retainedIds = EffectiveFiles.Select(item => item.Id).ToHashSet();
-        return TakeAcceptedFileInfos(previousItems.Where(item => !retainedIds.Contains(item.Id)));
-    }
-
-    private void StartUploadCancellationAndRelease(
-        IReadOnlyList<KeyValuePair<Guid, UploadFileInfo>> fileInfos)
-    {
-        if (fileInfos.Count == 0)
+        if (task.IsCompletedSuccessfully && ended is null)
         {
             return;
         }
 
-        StartObservedLifecycleOperation(CancelUploadsAndReleaseAsync(fileInfos));
+        task.ContinueWith(
+            static (completed, state) =>
+            {
+                if (completed.IsFaulted)
+                {
+                    Debug.WriteLine($"Upload background operation failed: {completed.Exception?.GetBaseException()}");
+                }
+
+                ((Action?)state)?.Invoke();
+            },
+            ended,
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
     }
 
-    private async Task CancelUploadsAndReleaseAsync(
-        IReadOnlyList<KeyValuePair<Guid, UploadFileInfo>> fileInfos)
+    // Collects the exceptions of application handlers, so that every step of an operation runs before they are
+    // reported.
+    private struct HandlerErrors
     {
-        foreach (var pair in fileInfos)
+        private List<Exception>? _exceptions;
+
+        public void Run(Action action)
         {
             try
             {
-                await _uploadQueue.CancelAsync(pair.Key).ConfigureAwait(false);
+                action();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Upload cancellation failed before source release: {ex.Message}");
+                (_exceptions ??= []).Add(ex);
+            }
+        }
+
+        // Rethrows each exception on the dispatcher, where it becomes an unhandled exception of the UI thread, after
+        // the control finished its own bookkeeping.
+        public readonly void Report(Dispatcher dispatcher)
+        {
+            if (_exceptions is null)
+            {
+                return;
+            }
+
+            foreach (var exception in _exceptions)
+            {
+                var info = ExceptionDispatchInfo.Capture(exception);
+                dispatcher.Post(info.Throw);
+            }
+        }
+    }
+
+    // The read-only view of the file list that Files returns. It forwards the change notifications of the list, so
+    // an ItemsControl can show it, and refuses every change. Each subscriber is called on its own: one that throws
+    // cannot keep the others, such as the list view, from hearing of a change; its exception goes to the dispatcher.
+    // Changes that subscribers make while a notification is delivered are not delivered one by one, because a
+    // subscriber that rereads the list, such as an ItemsControl on a reset, would already see the later state. After
+    // the current notification has reached every subscriber, they are folded into one reset.
+    private sealed class ReadOnlyUploadFileList : IReadOnlyList<UploadFile>, IList, INotifyCollectionChanged
+    {
+        private readonly AvaloniaList<UploadFile> _inner;
+        private readonly Dispatcher _dispatcher;
+        private static readonly NotifyCollectionChangedEventArgs s_reset = new(NotifyCollectionChangedAction.Reset);
+        private bool _isDelivering;
+        private bool _hasNestedChange;
+
+        public ReadOnlyUploadFileList(AvaloniaList<UploadFile> inner, Dispatcher dispatcher)
+        {
+            _inner                  =  inner;
+            _dispatcher             =  dispatcher;
+            inner.CollectionChanged += HandleInnerCollectionChanged;
+        }
+
+        public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+        private void HandleInnerCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_isDelivering)
+            {
+                _hasNestedChange = true;
+                return;
+            }
+
+            _isDelivering = true;
+            var errors = new HandlerErrors();
+            try
+            {
+                var next = e;
+                while (true)
+                {
+                    _hasNestedChange = false;
+                    if (CollectionChanged is { } handlers)
+                    {
+                        foreach (var handler in handlers.GetInvocationList())
+                        {
+                            errors.Run(() => ((NotifyCollectionChangedEventHandler)handler)(this, next));
+                        }
+                    }
+
+                    if (!_hasNestedChange)
+                    {
+                        break;
+                    }
+
+                    next = s_reset;
+                }
             }
             finally
             {
-                DisposeUploadFileInfo(pair.Value);
+                _isDelivering    = false;
+                _hasNestedChange = false;
             }
-        }
-    }
 
-    private static void DisposeUploadFileInfos(IEnumerable<UploadFileInfo> fileInfos)
-    {
-        foreach (var fileInfo in fileInfos)
-        {
-            DisposeUploadFileInfo(fileInfo);
-        }
-    }
-
-    private static void DisposeUploadFileInfo(UploadFileInfo? fileInfo)
-    {
-        if (fileInfo?.Source is IUploadFileSourceLease lease)
-        {
-            lease.Dispose();
-        }
-    }
-
-    private void StartObservedLifecycleOperation(Task task)
-    {
-        if (!task.IsCompletedSuccessfully)
-        {
-            _ = ObserveUploadLifecycleTaskAsync(task);
-        }
-    }
-
-    private async Task HandleDetachedAsync()
-    {
-        var cleanupExceptions = new List<Exception>();
-        try
-        {
-            await _inputPipeline.CancelAllAsync().ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
+            errors.Report(_dispatcher);
         }
 
-        try
+        public UploadFile this[int index] => _inner[index];
+
+        public int Count => _inner.Count;
+
+        bool IList.IsFixedSize => false;
+
+        bool IList.IsReadOnly => true;
+
+        bool ICollection.IsSynchronized => false;
+
+        object ICollection.SyncRoot => this;
+
+        object? IList.this[int index]
         {
-            await _uploadQueue.CancelAllAsync().ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
+            get => _inner[index];
+            set => throw ReadOnly();
         }
 
-        UploadFileInfo[]? detachedFileInfos = null;
-        try
-        {
-            await InvokeOnUiThreadAsync(() =>
-            {
-                detachedFileInfos = _acceptedFileInfos.Values.ToArray();
-                _acceptedFileInfos.Clear();
-            }).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            cleanupExceptions.Add(ex);
-        }
+        public IEnumerator<UploadFile> GetEnumerator() => _inner.GetEnumerator();
 
-        if (detachedFileInfos is not null)
-        {
-            DisposeUploadFileInfos(detachedFileInfos);
-        }
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        ThrowCleanupExceptions(cleanupExceptions);
-    }
+        bool IList.Contains(object? value) => value is UploadFile file && _inner.Contains(file);
 
-    private static void ThrowCleanupExceptions(IReadOnlyList<Exception> exceptions)
-    {
-        if (exceptions.Count == 1)
-        {
-            ExceptionDispatchInfo.Capture(exceptions[0]).Throw();
-        }
-        if (exceptions.Count > 1)
-        {
-            throw new AggregateException(exceptions);
-        }
-    }
+        int IList.IndexOf(object? value) => value is UploadFile file ? _inner.IndexOf(file) : -1;
 
-    private static async Task ObserveUploadLifecycleTaskAsync(Task task)
-    {
-        try
-        {
-            await task.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Upload lifecycle cleanup failed: {ex.Message}");
-        }
-    }
+        void ICollection.CopyTo(Array array, int index) => ((ICollection)_inner).CopyTo(array, index);
 
-    private void UpdateTaskRunning()
-    {
-        var isTaskRunning = EffectiveFiles.Any(file => file.Status == FileUploadStatus.Uploading);
-        if (IsTaskRunning != isTaskRunning)
-        {
-            SetCurrentValue(IsTaskRunningProperty, isTaskRunning);
-        }
-    }
+        int IList.Add(object? value) => throw ReadOnly();
 
-    private static bool IsTerminalUploadStatus(FileUploadStatus status)
-    {
-        return status is FileUploadStatus.Success or FileUploadStatus.Failed or FileUploadStatus.Cancelled;
-    }
+        void IList.Clear() => throw ReadOnly();
 
-    private void RunOnUiThread(Action action)
-    {
-        if (Dispatcher.CheckAccess())
-        {
-            action();
-        }
-        else
-        {
-            Dispatcher.InvokeAsync(action).GetTask().GetAwaiter().GetResult();
-        }
-    }
+        void IList.Insert(int index, object? value) => throw ReadOnly();
 
-    private sealed class UploadRetryCommand(Upload owner) : ICommand
-    {
-        public event EventHandler? CanExecuteChanged;
+        void IList.Remove(object? value) => throw ReadOnly();
 
-        public bool CanExecute(object? parameter) => parameter is UploadFileItem item && owner.CanRetry(item);
+        void IList.RemoveAt(int index) => throw ReadOnly();
 
-        public void Execute(object? parameter)
-        {
-            if (parameter is UploadFileItem item)
-            {
-                owner.Retry(item);
-            }
-        }
-
-        internal void NotifyCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private sealed class DisplayOnlyUploadFileSource : IUploadFileSource
-    {
-        internal static DisplayOnlyUploadFileSource Instance { get; } = new();
-
-        public ValueTask<Stream> OpenReadAsync(CancellationToken cancellationToken = default)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromException<Stream>(
-                new NotSupportedException("Display-only upload items do not provide file content."));
-        }
+        private static NotSupportedException ReadOnly() =>
+            new("The files of an upload control change only through the methods of the control.");
     }
 }

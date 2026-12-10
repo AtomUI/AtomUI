@@ -561,6 +561,11 @@ public partial class ComboBox : AvaloniaComboBox,
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<ComboBox>();
 
+    internal static readonly DirectProperty<ComboBox, InputControlStatus> EffectiveStatusProperty =
+        AvaloniaProperty.RegisterDirect<ComboBox, InputControlStatus>(
+            nameof(EffectiveStatus),
+            o => o.EffectiveStatus);
+
     internal static readonly DirectProperty<ComboBox, bool> IsFormFeedbackVisibleProperty =
         AvaloniaProperty.RegisterDirect<ComboBox, bool>(
             nameof(IsFormFeedbackVisible),
@@ -625,6 +630,19 @@ public partial class ComboBox : AvaloniaComboBox,
     {
         get => GetValue(FormStatusProperty);
         private set => SetCurrentValue(FormStatusProperty, value);
+    }
+
+    private InputControlStatus _effectiveStatus;
+
+    /// <summary>
+    /// The status the input frame shows, resolved from <see cref="Status" />, <see cref="FormStatus" /> and the data
+    /// validation errors by the same rule as the frame. The theme selects on it to color the selected item, so text
+    /// and frame cannot disagree.
+    /// </summary>
+    internal InputControlStatus EffectiveStatus
+    {
+        get => _effectiveStatus;
+        private set => SetAndRaise(EffectiveStatusProperty, ref _effectiveStatus, value);
     }
 
     private bool _isFormFeedbackVisible;
@@ -1538,9 +1556,8 @@ public partial class ComboBox : AvaloniaComboBox,
 
     private void UpdatePseudoClasses()
     {
-        var effectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
-        PseudoClasses.Set(StdPseudoClass.Warning,
-            effectiveStatus == InputControlStatus.Warning);
+        EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
+        PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
     }
 
     private void ConfigureMaxDropdownHeight()

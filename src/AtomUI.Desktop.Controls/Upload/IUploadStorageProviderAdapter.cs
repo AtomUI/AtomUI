@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Platform.Storage;
 
 namespace AtomUI.Desktop.Controls;
@@ -33,17 +34,56 @@ internal sealed class AvaloniaUploadStorageProviderAdapter : IUploadStorageProvi
         FilePickerOpenOptions options,
         CancellationToken cancellationToken)
     {
-        return await _storageProvider.OpenFilePickerAsync(options)
-                                     .WaitAsync(cancellationToken)
-                                     .ConfigureAwait(false);
+        return await WaitForPickerAsync(_storageProvider.OpenFilePickerAsync(options), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<IStorageFolder>> OpenFoldersAsync(
         FolderPickerOpenOptions options,
         CancellationToken cancellationToken)
     {
-        return await _storageProvider.OpenFolderPickerAsync(options)
-                                     .WaitAsync(cancellationToken)
-                                     .ConfigureAwait(false);
+        return await WaitForPickerAsync(_storageProvider.OpenFolderPickerAsync(options), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    // Waits for a picker until the token fires. A picker cannot be closed from here, so when the wait is canceled the
+    // items it returns later have no taker; they are disposed as soon as they arrive, exactly once.
+    private static async Task<IReadOnlyList<TItem>> WaitForPickerAsync<TItem>(
+        Task<IReadOnlyList<TItem>> picker,
+        CancellationToken cancellationToken)
+        where TItem : IStorageItem
+    {
+        try
+        {
+            return await picker.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            _ = picker.ContinueWith(
+                static completed =>
+                {
+                    if (!completed.IsCompletedSuccessfully)
+                    {
+                        _ = completed.Exception;
+                        return;
+                    }
+
+                    foreach (var item in completed.Result)
+                    {
+                        try
+                        {
+                            item.Dispose();
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine($"Upload picker item release failed: {ex.Message}");
+                        }
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+            throw;
+        }
     }
 }

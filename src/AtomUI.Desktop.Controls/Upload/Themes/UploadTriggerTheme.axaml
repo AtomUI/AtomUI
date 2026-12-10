@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
+    <atom:UploadThumbnailCornerRadiusConverter x:Key="UploadTriggerCornerRadiusConverter" />
     <ControlTheme x:Key="{x:Type atom:UploadTrigger}" TargetType="atom:UploadTrigger">
         <Setter Property="Template">
             <ControlTemplate>
@@ -50,6 +51,15 @@
             <Style Selector="^:pointerover">
                 <Setter Property="BorderBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
             </Style>
+        </Style>
+
+        <!-- A circle: half of the trigger's own size, from the converter the circle cards use too. -->
+        <Style Selector="^[ListType=PictureCircle]">
+            <Setter Property="CornerRadius">
+                <MultiBinding Converter="{StaticResource UploadTriggerCornerRadiusConverter}">
+                    <Binding Path="Bounds" RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </Setter>
         </Style>
 
         <Style Selector="^:disabled">

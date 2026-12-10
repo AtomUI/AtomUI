@@ -45,6 +45,8 @@
 
     <Import Project="$(MSBuildThisFileDirectory)AtomUI.Generator.targets" />
     <Import Project="$(MSBuildThisFileDirectory)../src/AtomUI.Native/Browser/AtomUI.Native.targets" />
+    <!-- Repository-only guard for Avalonia XAML compilation across incremental and concurrent builds. -->
+    <Import Project="$(MSBuildThisFileDirectory)AtomUI.AvaloniaXamlIntegrity.targets" />
 
     <ItemGroup>
         <ProjectReference Update="@(ProjectReference->WithMetadataValue('Filename', 'AtomUI.Toolchain'))">

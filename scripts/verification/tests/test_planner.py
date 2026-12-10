@@ -180,6 +180,29 @@ class PlannerTests(RepositoryCase):
         self.assertEqual(2, len(plan["tests"]))
         self.assertIn("Integration.Checks", self.selected(plan))
 
+    def test_explicit_measurements_are_filtered_without_dropping_required_partial_class_tests(self):
+        self.write("tests/UI.Tests/Button/ButtonTests.cs", """namespace Tests;
+        partial class ButtonTests { [Fact] public void Required() {} }
+        class OnlyExplicit { [Fact(Explicit = true)] public void Measure() {} }""")
+        self.write("tests/UI.Tests/Measurements.cs", """namespace Tests;
+        partial class ButtonTests {
+            [Xunit.TheoryAttribute(Explicit = true), InlineData(1)]
+            public void Measure(int value) {}
+            [Fact(Explicit = false)] public void RequiredToo() {}
+        }""")
+        plan = self.planner().plan(["tests/UI.Tests/Button/ButtonTests.cs"], scope="iterate")
+        self.assertEqual({"Tests.ButtonTests"}, self.selected(plan))
+        self.assertEqual(["Tests.ButtonTests.Measure", "Tests.OnlyExplicit.Measure"],
+                         plan["tests"][0]["excluded_methods"])
+        self.assertFalse(plan["gaps"])
+
+    def test_request_for_only_an_explicit_measurement_cannot_pass_as_zero_tests(self):
+        path = "tests/UI.Tests/Measurement.cs"
+        self.write(path, "class Measurement { [Fact(Explicit = true)] public void Run() {} }")
+        plan = self.planner().plan([path], scope="iterate")
+        self.assertFalse(plan["tests"])
+        self.assertTrue(plan["gaps"])
+
     def test_explicit_extra_tests_are_additive(self):
         plan = self.planner().plan(["src/Controls/Button/Button.cs"], extra_tests=["tests/Integration.Tests/**/*.cs"])
         self.assertEqual({"Tests.ButtonTests", "Integration.Checks"}, self.selected(plan))

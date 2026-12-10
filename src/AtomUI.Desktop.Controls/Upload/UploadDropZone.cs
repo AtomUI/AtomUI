@@ -270,8 +270,8 @@ public sealed class UploadDropZone : ContentControl
                 e.Handled = true;
                 SetDragState(UploadDragState.None);
                 StartDropOperation(owner.ProcessInputFailureAsync(
-                    UploadInputSource.DragDrop,
-                    UploadInputFailureReason.DataSnapshotFailed,
+                    UploadSource.DragDrop,
+                    UploadBatchFailureReason.DataSnapshotFailed,
                     ex));
                 return;
             }
@@ -287,7 +287,7 @@ public sealed class UploadDropZone : ContentControl
         }
 
         StartDropOperation(owner.ProcessStorageItemsAsync(
-            UploadInputSource.DragDrop,
+            UploadSource.DragDrop,
             storageItems,
             DirectoryDropMode,
             MaxDirectoryDepth,
@@ -305,17 +305,7 @@ public sealed class UploadDropZone : ContentControl
             return;
         }
 
-        var owner = this.FindAncestorOfType<Upload>();
-        if (owner is null)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        var task = SourceKind == UploadSourceKind.Directories
-            ? owner.SelectDirectoriesAsync()
-            : owner.SelectFilesAsync();
-        _ = ObserveSelectionOperationAsync(task);
+        Upload.OpenPickerOnClick(this, SourceKind, e);
     }
 
     private bool TryGetSessionOwner([NotNullWhen(true)] out Upload? owner)
@@ -351,45 +341,13 @@ public sealed class UploadDropZone : ContentControl
     {
         _activeDropOperationCount++;
         UpdateDropProcessingState();
-        _ = ObserveDropOperationAsync(operation);
+        Upload.ObserveInBackground(operation, () => Dispatcher.Post(EndDropOperation));
     }
 
-    private async Task ObserveDropOperationAsync(Task operation)
+    private void EndDropOperation()
     {
-        try
-        {
-            await operation.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Upload Drop processing failed: {ex.Message}");
-        }
-        finally
-        {
-            await Dispatcher.InvokeAsync(() =>
-            {
-                _activeDropOperationCount = Math.Max(0, _activeDropOperationCount - 1);
-                UpdateDropProcessingState();
-            });
-        }
-    }
-
-    private static async Task ObserveSelectionOperationAsync(Task operation)
-    {
-        try
-        {
-            await operation.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Upload picker processing failed: {ex.Message}");
-        }
+        _activeDropOperationCount = Math.Max(0, _activeDropOperationCount - 1);
+        UpdateDropProcessingState();
     }
 
     private void SetDragState(UploadDragState value)

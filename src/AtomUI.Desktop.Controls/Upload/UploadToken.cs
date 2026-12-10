@@ -6,7 +6,7 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// The design tokens of the upload control: the sizes, margins and paddings of the drop area, the trigger and
-/// the list items, and the color of the action icons in a text-list item.
+/// the list items, and the colors of the action icons, the hover background and the preview link in a text-list item.
 /// </summary>
 [ControlDesignToken]
 public sealed partial class UploadToken : AbstractControlDesignToken
@@ -38,6 +38,28 @@ public sealed partial class UploadToken : AbstractControlDesignToken
     public partial Thickness TextListItemPadding { get; set; }
 
     /// <summary>
+    /// Background of the file header of a text-list item while the pointer is over it. It is one fill step stronger
+    /// than the resting header fill (<c>ColorFillSecondary</c>), so that the hovered item stands out.
+    /// </summary>
+    public partial Color TextListItemHoverBg { get; set; }
+
+    /// <summary>
+    /// Color of the file name of a text-list item that can be previewed, where the name is a link. It is the link
+    /// color with its lightness adjusted only as far as needed to read at 4.5:1 on the resting and the hovered header.
+    /// </summary>
+    public partial Color TextListLinkColor { get; set; }
+
+    /// <summary>
+    /// Color of the previewable file name of a text-list item while the pointer is over the name.
+    /// </summary>
+    public partial Color TextListLinkHoverColor { get; set; }
+
+    /// <summary>
+    /// Color of the previewable file name of a text-list item while the name is pressed.
+    /// </summary>
+    public partial Color TextListLinkActiveColor { get; set; }
+
+    /// <summary>
     /// Height of the upload progress line in a text-list item.
     /// </summary>
     public partial double TextListProgressLineHeight { get; set; }
@@ -48,7 +70,7 @@ public sealed partial class UploadToken : AbstractControlDesignToken
     public partial Thickness TextListProgressPadding { get; set; }
     
     /// <summary>
-    /// Width and height of the file-type icon in an upload item.
+    /// Width and height of the file-type, ready-or-queued and uploading icons in a picture upload item.
     /// </summary>
     public partial double UploadThumbnailSize { get; set; }
     
@@ -73,7 +95,7 @@ public sealed partial class UploadToken : AbstractControlDesignToken
     public partial Thickness PictureListItemMargin { get; set; }
     
     /// <summary>
-    /// Size reserved for an image preview in a picture-list item.
+    /// Height of the content row of a picture-list item, and the size of the image thumbnail in it.
     /// </summary>
     public partial double PictureListPreviewerSize { get; set; }
     

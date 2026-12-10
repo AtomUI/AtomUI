@@ -76,10 +76,10 @@ public enum UploadCountOverflowBehavior
 
 /// <summary>
 /// Where a batch of incoming files came from. It is reported with the batch in
-/// <see cref="UploadInputBatchCompletedEventArgs.Source" /> and handed to the admission policy in
+/// <see cref="UploadBatchCompletedEventArgs.Source" /> and handed to the admission policy in
 /// <see cref="UploadAdmissionContext.Source" />.
 /// </summary>
-public enum UploadInputSource
+public enum UploadSource
 {
     /// <summary>
     /// The files were chosen in the file picker that the control opens.
@@ -101,9 +101,9 @@ public enum UploadInputSource
 
 /// <summary>
 /// How the processing of one batch of incoming files ended, as reported with
-/// <see cref="Upload.InputBatchCompleted" />. Rejected files alone do not make a batch fail.
+/// <see cref="Upload.BatchCompleted" />. Rejected files alone do not make a batch fail.
 /// </summary>
-public enum UploadInputBatchStatus
+public enum UploadBatchStatus
 {
     /// <summary>
     /// The batch was processed to its end without an exception. Individual files may still have been rejected.
@@ -115,17 +115,17 @@ public enum UploadInputBatchStatus
     Cancelled,
     /// <summary>
     /// The batch threw an exception while it was processed or while it was cleaned up.
-    /// <see cref="UploadInputFailureReason" /> then names the step that failed.
+    /// <see cref="UploadBatchFailureReason" /> then names the step that failed.
     /// </summary>
     Failed
 }
 
 /// <summary>
 /// Which step of a batch failed. It is reported with
-/// <see cref="UploadInputBatchCompletedEventArgs.FailureReason" /> only when the status is
-/// <see cref="UploadInputBatchStatus.Failed" />.
+/// <see cref="UploadBatchCompletedEventArgs.FailureReason" /> only when the status is
+/// <see cref="UploadBatchStatus.Failed" />.
 /// </summary>
-public enum UploadInputFailureReason
+public enum UploadBatchFailureReason
 {
     /// <summary>
     /// The data of a drop could not be read, so the drop ends as a failed batch without any file.
@@ -196,13 +196,18 @@ public enum UploadRejectionReason
     /// The item is a top-level storage item after the first of the batch while
     /// <see cref="Upload.IsMultipleEnabled" /> is <see langword="false" />. Only the first item is taken.
     /// </summary>
-    MultipleSelectionNotAllowed
+    MultipleSelectionNotAllowed,
+    /// <summary>
+    /// The file is larger than <see cref="Upload.MaxFileSize" />.
+    /// </summary>
+    FileTooLarge
 }
 
 /// <summary>
 /// Lets the application decide for each incoming file whether it may be added to an <see cref="Upload" />.
-/// Assign it to <see cref="Upload.AdmissionPolicy" />; the control then calls it once for every file that
-/// matched <see cref="Upload.AllowedFileTypes" />.
+/// Assign it to <see cref="Upload.AdmissionPolicy" />; the control then calls it once for every file that passed the
+/// built-in rules, <see cref="Upload.AllowedFileTypes" /> and <see cref="Upload.MaxFileSize" />, and before the count
+/// rules.
 /// </summary>
 public interface IUploadAdmissionPolicy
 {
@@ -218,7 +223,7 @@ public interface IUploadAdmissionPolicy
     /// as canceled.
     /// </param>
     /// <returns>
-    /// A decision that admits the file or rejects it with an optional code and message.
+    /// A decision that admits the file, rejects it, or rejects it and keeps it in the list to show the reason.
     /// </returns>
     /// <remarks>
     /// An exception other than <see cref="OperationCanceledException" />
@@ -244,12 +249,12 @@ public interface IUploadAdmissionPolicy
 /// </param>
 public sealed record UploadAdmissionContext(
     Guid BatchId,
-    UploadInputSource Source,
+    UploadSource Source,
     UploadFileInfo File);
 
 /// <summary>
-/// The answer of an <see cref="IUploadAdmissionPolicy" /> for one file, created with <see cref="Accept" /> or
-/// <see cref="Reject" />.
+/// The answer of an <see cref="IUploadAdmissionPolicy" /> for one file, created with <see cref="Accept" />,
+/// <see cref="Reject" /> or <see cref="RejectInList" />.
 /// </summary>
 public sealed class UploadAdmissionDecision
 {
@@ -259,19 +264,25 @@ public sealed class UploadAdmissionDecision
     /// </summary>
     public bool IsAccepted { get; }
     /// <summary>
-    /// The code given to <see cref="Reject" /> that identifies the reason of the rejection, or
-    /// <see langword="null" /> when none was given. It is passed on to the rejected item.
+    /// Whether a rejected file still enters the list, as an <see cref="UploadFileStatus.Rejected" /> file that shows
+    /// <see cref="Message" />. It is <see langword="true" /> only for a decision made with <see cref="RejectInList" />.
+    /// </summary>
+    public bool IsKeptInList { get; }
+    /// <summary>
+    /// The code that identifies the reason of the rejection, or <see langword="null" /> when none was given. It is
+    /// passed on to the rejected item.
     /// </summary>
     public string? RejectionCode { get; }
     /// <summary>
-    /// The text given to <see cref="Reject" /> that explains the rejection, or <see langword="null" /> when
-    /// none was given. It is passed on to the rejected item.
+    /// The text that explains the rejection, or <see langword="null" /> when none was given. It is passed on to the
+    /// rejected item, and for a file kept in the list it becomes the <see cref="UploadFile.ErrorMessage" />.
     /// </summary>
     public string? Message { get; }
 
-    private UploadAdmissionDecision(bool isAccepted, string? rejectionCode, string? message)
+    private UploadAdmissionDecision(bool isAccepted, bool isKeptInList, string? rejectionCode, string? message)
     {
         IsAccepted    = isAccepted;
+        IsKeptInList  = isKeptInList;
         RejectionCode = rejectionCode;
         Message       = message;
     }
@@ -282,10 +293,11 @@ public sealed class UploadAdmissionDecision
     /// <returns>
     /// The decision that admits the file.
     /// </returns>
-    public static UploadAdmissionDecision Accept() => new(true, null, null);
+    public static UploadAdmissionDecision Accept() => new(true, false, null, null);
 
     /// <summary>
-    /// Creates the decision that rejects the file.
+    /// Creates the decision that rejects the file: it does not enter the list and is reported as a rejected item of
+    /// the batch.
     /// </summary>
     /// <param name="rejectionCode">
     /// Code that identifies the reason; it is passed on to the rejected item.
@@ -299,12 +311,37 @@ public sealed class UploadAdmissionDecision
     public static UploadAdmissionDecision Reject(
         string? rejectionCode = null,
         string? message = null) =>
-        new(false, rejectionCode, message);
+        new(false, false, rejectionCode, message);
+
+    /// <summary>
+    /// Creates the decision that rejects the file but keeps it in the list: it enters as an
+    /// <see cref="UploadFileStatus.Rejected" /> file with <paramref name="message" /> as its error message, its content
+    /// source is released at once, it can be removed but not uploaded, and it takes no place under
+    /// <see cref="Upload.MaxCount" />. It is also reported as a rejected item of the batch.
+    /// </summary>
+    /// <param name="message">
+    /// Text that explains the rejection; the list shows it.
+    /// </param>
+    /// <param name="rejectionCode">
+    /// Code that identifies the reason; it is passed on to the rejected item.
+    /// </param>
+    /// <returns>
+    /// The decision that rejects the file and keeps it in the list.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="message" /> is <see langword="null" />.
+    /// </exception>
+    public static UploadAdmissionDecision RejectInList(string message, string? rejectionCode = null)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        return new UploadAdmissionDecision(false, true, rejectionCode, message);
+    }
 }
 
 /// <summary>
-/// One incoming file or folder that was not added to the list, with the reason why. The rejected items of a
-/// batch are reported with <see cref="Upload.InputBatchCompleted" />.
+/// One incoming file or folder that was rejected, with the reason why: it was not added to the list, or, when the
+/// admission policy kept it in the list, it was added as an <see cref="UploadFileStatus.Rejected" /> file. The
+/// rejected items of a batch are reported with <see cref="Upload.BatchCompleted" />.
 /// </summary>
 public sealed class UploadRejectedItem
 {
@@ -348,9 +385,9 @@ public sealed class UploadRejectedItem
 
 /// <summary>
 /// Carries the outcome of one processed batch of incoming files to the handlers of
-/// <see cref="Upload.InputBatchCompleted" />.
+/// <see cref="Upload.BatchCompleted" />.
 /// </summary>
-public sealed class UploadInputBatchCompletedEventArgs : EventArgs
+public sealed class UploadBatchCompletedEventArgs : EventArgs
 {
     /// <summary>
     /// Identifies the batch. The admission policy received the same value for each file of the batch.
@@ -359,37 +396,40 @@ public sealed class UploadInputBatchCompletedEventArgs : EventArgs
     /// <summary>
     /// Where the files of the batch came from.
     /// </summary>
-    public UploadInputSource Source { get; }
+    public UploadSource Source { get; }
     /// <summary>
     /// How the processing of the batch ended. <see cref="FailureReason" /> is set only when the status is
-    /// <see cref="UploadInputBatchStatus.Failed" />.
+    /// <see cref="UploadBatchStatus.Failed" />.
     /// </summary>
-    public UploadInputBatchStatus Status { get; }
+    public UploadBatchStatus Status { get; }
     /// <summary>
     /// Which step of the batch failed. It is set if and only if <see cref="Status" /> is
-    /// <see cref="UploadInputBatchStatus.Failed" />.
+    /// <see cref="UploadBatchStatus.Failed" />.
     /// </summary>
-    public UploadInputFailureReason? FailureReason { get; }
+    public UploadBatchFailureReason? FailureReason { get; }
     /// <summary>
-    /// The files of the batch that were added to the list before the batch ended.
+    /// The files of the batch that were accepted and added to the list before the batch ended. They are the entries
+    /// of <see cref="Upload.Files" />, so they can be passed to <see cref="Upload.UploadAsync(UploadFile, CancellationToken)" />.
+    /// Files rejected but kept in the list are reported in <see cref="RejectedItems" /> instead.
     /// </summary>
-    public IReadOnlyList<UploadFileInfo> AcceptedFiles { get; }
+    public IReadOnlyList<UploadFile> AcceptedFiles { get; }
     /// <summary>
-    /// The files and folders of the batch that were not added, each with the reason why.
+    /// The files and folders of the batch that were rejected, each with the reason why. A file that the admission
+    /// policy rejected but kept in the list is reported here too, and is also an entry of <see cref="Upload.Files" />.
     /// </summary>
     public IReadOnlyList<UploadRejectedItem> RejectedItems { get; }
 
-    internal UploadInputBatchCompletedEventArgs(
+    internal UploadBatchCompletedEventArgs(
         Guid batchId,
-        UploadInputSource source,
-        UploadInputBatchStatus status,
-        UploadInputFailureReason? failureReason,
-        IReadOnlyList<UploadFileInfo> acceptedFiles,
+        UploadSource source,
+        UploadBatchStatus status,
+        UploadBatchFailureReason? failureReason,
+        IReadOnlyList<UploadFile> acceptedFiles,
         IReadOnlyList<UploadRejectedItem> rejectedItems)
     {
         ArgumentNullException.ThrowIfNull(acceptedFiles);
         ArgumentNullException.ThrowIfNull(rejectedItems);
-        if ((status == UploadInputBatchStatus.Failed) != failureReason.HasValue)
+        if ((status == UploadBatchStatus.Failed) != failureReason.HasValue)
         {
             throw new ArgumentException("FailureReason must be set if and only if Status is Failed.");
         }

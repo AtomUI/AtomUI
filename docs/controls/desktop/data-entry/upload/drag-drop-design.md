@@ -4,7 +4,7 @@
 
 ## 1. 设计定位
 
-拖动上传是 Upload 的文件输入能力，不是独立的上传状态模型。`UploadDropZone` 负责把平台拖动会话转换为输入批次，`Upload` 负责统一执行目录展开、文件准入、数量决策、任务创建和文件状态维护。
+拖动上传是 Upload 的文件输入能力，不是独立的上传状态模型。`UploadDropZone` 负责把平台拖动会话转换为输入批次，`Upload` 负责统一执行目录展开、文件准入、数量决策、文件创建和文件状态维护。
 
 该设计覆盖以下输入与宿主：
 
@@ -13,19 +13,19 @@
 - 默认 `UploadDefaultDropArea` 和用户提供的自定义 `UploadDropZone.Content`。
 - 文件选择器、目录选择器和程序化输入共享的文件准入管线。
 
-网络协议、远端存储、业务附件模型和服务端校验仍由 `IFileUploadTransport` 与业务层负责。
+网络协议、远端存储、业务附件模型和服务端校验仍由 `IUploadTransport` 与业务层负责。
 
 ## 2. 设计原则
 
 拖动上传必须遵守以下不变量：
 
-1. `Upload` 是文件状态和上传任务的唯一 owner。
+1. `Upload` 是文件状态和上传的唯一 owner。
 2. `UploadDropZone` 是拖动事件、效果协商和 Drop 数据快照的唯一 owner。
 3. `UploadDefaultDropArea` 只负责默认视觉，不读取拖动数据，不创建输入批次。
 4. `DragEnter` 和 `DragOver` 只检查数据格式和可接受效果，不物化文件或枚举目录。
 5. `Drop` 期间只读取一次文件数据，并且不跨异步边界保留 `DragEventArgs` 或 `IDataTransfer`。
 6. AtomUI 只接受 `Copy` 语义，不返回 `Move`，也不移动或删除源文件。
-7. 文件选择、目录选择和拖动共享 `IsMultipleEnabled` 顶层输入策略；这些入口与程序化输入继续共享文件准入、最终数量和任务创建规则。
+7. 文件选择、目录选择和拖动共享 `IsMultipleEnabled` 顶层输入策略；这些入口与程序化输入继续共享文件准入、最终数量和文件创建规则。
 8. 单项拒绝不终止同一批次中的其他项目，取消和批次级失败不伪装成拒绝项。
 9. 每个 `IStorageItem`、文件内容源、Stream、取消源和异步批次都有唯一释放 owner。
 10. ownership transfer 必须验证来源 owner，失败时立即抛出，不能静默忽略。
@@ -40,10 +40,10 @@
 | --- | --- | --- |
 | drag session | `UploadDropZone` | 协商效果、维护悬停状态、取得 Drop 快照。 |
 | input batch | `Upload` | 串行执行目录展开、元数据读取、准入和数量提交。 |
-| file state | `Upload.Files` | 保存用户可观察的文件状态。 |
-| upload task | `UploadQueue` | 调度传输、取消和结果回写。 |
+| file state | `Upload.Files` | 保存用户可观察的文件状态；列表只读，由控件拥有。 |
+| upload | `UploadScheduler`（internal，由 `Upload` 持有） | 调度传输、取消和结果回写。 |
 | default drop visual | `UploadDefaultDropArea` | 渲染图标、标题、副标题、边框和动效。 |
-| storage item lease | input batch 或 accepted file item | 确保平台文件句柄在使用结束后释放一次。 |
+| storage item lease | input batch 或 `UploadFile` | 确保平台文件句柄在使用结束后释放一次。 |
 
 ### 3.2 UploadDropZone
 
@@ -96,10 +96,11 @@ API 语义：
 ```csharp
 public IReadOnlyList<FilePickerFileType>? AllowedFileTypes { get; set; }
 public UploadCountOverflowBehavior CountOverflowBehavior { get; set; }
+public long? MaxFileSize { get; set; }
 public IUploadAdmissionPolicy? AdmissionPolicy { get; set; }
 public bool IsMultipleEnabled { get; set; }
 
-public event EventHandler<UploadInputBatchCompletedEventArgs> InputBatchCompleted;
+public event EventHandler<UploadBatchCompletedEventArgs> BatchCompleted;
 ```
 
 ```csharp
@@ -115,13 +116,14 @@ public enum UploadCountOverflowBehavior
 - `CountOverflowBehavior` 默认为 `RejectExcess`。
 - 文件选择器直接接收同一组 `FilePickerFileType`；统一输入管线独立执行相同对象中的文件名 pattern 和 MIME 规则。
 - `Patterns` 按文件名匹配；MIME 只在 `UploadFileInfo.ContentType` 可用时参与匹配。`UploadFileInfo` 不提供可靠 UTI 元数据，因此 `AppleUniformTypeIdentifiers` 不参与管线准入。
-- `AdmissionPolicy` 在创建 `UploadFileItem` 前异步执行，用于业务准入；策略结果必须包含稳定的接受或拒绝决定。
+- `MaxFileSize` 在文件类型规则之后、`AdmissionPolicy` 之前执行；超出即以 `FileTooLarge` 拒绝，大小未知的文件不受限制。
+- `AdmissionPolicy` 在创建 `UploadFile` 前异步执行，用于业务准入；策略结果必须是 `Accept`、`Reject` 或 `RejectInList` 之一。
 - `AdmissionPolicy` 固定在非 UI 执行上下文调用，不能读取或修改 Avalonia 控件。
 - `IsMultipleEnabled` 默认为 `false`，统一控制文件 picker、目录 picker 和 Drop 的顶层 StorageItem 数量。
 - `IsMultipleEnabled=false` 时，Drop 只处理稳定快照中的第一个顶层项目，其余项目以 `MultipleSelectionNotAllowed` 拒绝；单个目录仍可按目录策略展开多个文件。
 - `IsMultipleEnabled=true` 时，picker 和 Drop 均允许多个顶层项目。
-- `EnqueueFilesAsync(IEnumerable<UploadFileInfo>)` 是显式程序化批量入口，不受 `IsMultipleEnabled` 限制。
-- `InputBatchCompleted` 在 UI 线程触发，每个批次恰好一次，并同时报告接受项、拒绝项和批次终态。
+- `AddFilesAsync(IEnumerable<UploadFileInfo>)` 是显式程序化批量入口，不受 `IsMultipleEnabled` 限制。
+- `BatchCompleted` 在 UI 线程触发，每个批次恰好一次，并同时报告接受项、拒绝项和批次终态。
 
 业务准入契约为：
 
@@ -135,12 +137,13 @@ public interface IUploadAdmissionPolicy
 
 public sealed record UploadAdmissionContext(
     Guid BatchId,
-    UploadInputSource Source,
+    UploadSource Source,
     UploadFileInfo File);
 
 public sealed class UploadAdmissionDecision
 {
     public bool IsAccepted { get; }
+    public bool IsKeptInList { get; }
     public string? RejectionCode { get; }
     public string? Message { get; }
 
@@ -150,14 +153,13 @@ public sealed class UploadAdmissionDecision
         string? rejectionCode = null,
         string? message = null);
 
-    private UploadAdmissionDecision(
-        bool isAccepted,
-        string? rejectionCode,
-        string? message);
+    public static UploadAdmissionDecision RejectInList(
+        string message,
+        string? rejectionCode = null);
 }
 ```
 
-策略只决定当前文件能否进入 Upload，不修改 `Files`、不创建任务，也不取得 StorageItem 或文件内容源的释放 ownership。策略可以读取文件元数据或通过 `Source.OpenReadAsync` 检查内容，但必须释放自己打开的 Stream，不得长期保存 Source。匹配取消令牌的 `OperationCanceledException` 取消整个批次；其他异常只拒绝当前文件并产生 `AdmissionPolicyFailed`。
+策略只决定当前文件能否进入 Upload，不修改 `Files`、不创建文件，也不取得 StorageItem 或文件内容源的释放 ownership。`RejectInList` 的文件以 `Rejected` 状态进入列表，内容源随即由该 `UploadFile` 释放。策略可以读取文件元数据或通过 `Source.OpenReadAsync` 检查内容，但必须释放自己打开的 Stream，不得长期保存 Source。匹配取消令牌的 `OperationCanceledException` 取消整个批次；其他异常只拒绝当前文件并产生 `AdmissionPolicyFailed`。
 
 ### 3.4 文件内容源
 
@@ -181,14 +183,14 @@ public sealed class UploadFileInfo
 }
 ```
 
-`IFileUploadTransport` 通过 `Source.OpenReadAsync` 读取内容。Transport 释放自己打开的 Stream，但不释放文件源或平台 StorageItem；文件源的底层 lease 由 `Upload` 管理。
+`IUploadTransport` 通过 `UploadRequest.Source.OpenReadAsync` 读取内容。Transport 释放自己打开的 Stream，但不释放文件源或平台 StorageItem；文件源的底层 lease 在批次期间由批次持有，提交后由对应的 `UploadFile` 持有并释放。
 
 ### 3.5 批次结果
 
 批次结果契约为：
 
 ```csharp
-public enum UploadInputSource
+public enum UploadSource
 {
     FilePicker,
     DirectoryPicker,
@@ -196,14 +198,14 @@ public enum UploadInputSource
     Programmatic
 }
 
-public enum UploadInputBatchStatus
+public enum UploadBatchStatus
 {
     Completed,
     Cancelled,
     Failed
 }
 
-public enum UploadInputFailureReason
+public enum UploadBatchFailureReason
 {
     DataSnapshotFailed,
     ProcessingFailed
@@ -222,7 +224,8 @@ public enum UploadRejectionReason
     AdmissionRejected,
     AdmissionPolicyFailed,
     CountLimitExceeded,
-    MultipleSelectionNotAllowed
+    MultipleSelectionNotAllowed,
+    FileTooLarge
 }
 
 public sealed class UploadRejectedItem
@@ -241,21 +244,21 @@ public sealed class UploadRejectedItem
         string? message = null);
 }
 
-public sealed class UploadInputBatchCompletedEventArgs : EventArgs
+public sealed class UploadBatchCompletedEventArgs : EventArgs
 {
     public Guid BatchId { get; }
-    public UploadInputSource Source { get; }
-    public UploadInputBatchStatus Status { get; }
-    public UploadInputFailureReason? FailureReason { get; }
-    public IReadOnlyList<UploadFileInfo> AcceptedFiles { get; }
+    public UploadSource Source { get; }
+    public UploadBatchStatus Status { get; }
+    public UploadBatchFailureReason? FailureReason { get; }
+    public IReadOnlyList<UploadFile> AcceptedFiles { get; }
     public IReadOnlyList<UploadRejectedItem> RejectedItems { get; }
 
-    internal UploadInputBatchCompletedEventArgs(
+    internal UploadBatchCompletedEventArgs(
         Guid batchId,
-        UploadInputSource source,
-        UploadInputBatchStatus status,
-        UploadInputFailureReason? failureReason,
-        IReadOnlyList<UploadFileInfo> acceptedFiles,
+        UploadSource source,
+        UploadBatchStatus status,
+        UploadBatchFailureReason? failureReason,
+        IReadOnlyList<UploadFile> acceptedFiles,
         IReadOnlyList<UploadRejectedItem> rejectedItems);
 }
 ```
@@ -268,9 +271,9 @@ public sealed class UploadInputBatchCompletedEventArgs : EventArgs
 | `Cancelled` | `null` | 取消在自然完成前终止批次。 |
 | `Failed` | 非空 | 数据快照、管线处理、UI commit 或资源清理发生批次级失败。 |
 
-`BatchId` 是批次稳定标识，`Source` 区分 `FilePicker`、`DirectoryPicker`、`DragDrop` 和 `Programmatic`。`AcceptedFiles` 只包含已经提交并把内部 source lease 转移给 `Upload` 的文件；`RejectedItems` 只包含项目级拒绝或项目级读取失败。结果集合是按候选顺序生成的只读快照。
+`BatchId` 是批次稳定标识，`Source` 区分 `FilePicker`、`DirectoryPicker`、`DragDrop` 和 `Programmatic`。`AcceptedFiles` 只包含已经进入 `Files` 并取得内容源的 `UploadFile`，可直接传给 `Upload.UploadAsync(file)`；`RejectedItems` 只包含项目级拒绝或项目级读取失败。以 `RejectInList` 进入列表的文件只出现在 `RejectedItems` 中，同时是 `Files` 的条目。结果集合是按候选顺序生成的只读快照。
 
-拒绝项不公开平台或策略抛出的原始 `Exception`。应用根据稳定的 `Reason` 决定行为；`RejectionCode` 和策略 `Message` 只来自策略显式返回的 `Reject` 决定。平台异常和策略异常只进入内部诊断。`UnsupportedDataFormat`、`Cancelled` 和 `InputFailed` 不属于拒绝原因；元数据和内容源创建失败统一为 `StorageReadFailed`。
+拒绝项不公开平台或策略抛出的原始 `Exception`。应用根据稳定的 `Reason` 决定行为；`RejectionCode` 只来自策略显式返回的 `Reject` 或 `RejectInList` 决定，`AdmissionRejected` 的 `Message` 是策略给出的文本，其他原因的 `Message` 是固定的诊断文本。平台异常和策略异常只进入内部诊断。`UnsupportedDataFormat`、`Cancelled` 和 `InputFailed` 不属于拒绝原因；元数据和内容源创建失败统一为 `StorageReadFailed`。
 
 终态优先级为：
 
@@ -302,7 +305,7 @@ public sealed class UploadInputBatchCompletedEventArgs : EventArgs
 | 平台 | 协商要求 | 数据取得 | 稳定保证 |
 | --- | --- | --- | --- |
 | Windows | 每次 Enter/Over 明确返回 `Copy` 或 `None` | Drop 时一次性取得 StorageItem | 不重复读取系统 DataObject。 |
-| macOS | Copy 语义保持一致 | Drop 时取得并持有文件句柄 | 文件访问能力保持到 accepted item 释放。 |
+| macOS | Copy 语义保持一致 | Drop 时取得并持有文件句柄 | 文件访问能力保持到 `UploadFile` 释放内容源。 |
 | Linux X11 | 每次 Enter/Over 都返回 XDND status 所需效果 | 只在 Drop 时读取 selection | 高频 DragOver 不触发同步数据物化。 |
 | Linux Wayland | 效果反馈给 compositor | Drop 时一次性物化 pipe-backed 数据 | 不跨 await 持有 DataTransfer，不假定本地路径。 |
 
@@ -312,17 +315,17 @@ public sealed class UploadInputBatchCompletedEventArgs : EventArgs
 
 | 边界 | 类型或文件 | 输入 | 输出 | 不负责 |
 | --- | --- | --- | --- | --- |
-| DropTarget / drag session | `UploadDropZone` | DragDrop routed events、数据格式、允许效果、位置和 owner 能力 | DragState、DragEffects、Handled 和同步 StorageItem 快照 | 目录枚举、元数据和任务状态。 |
+| DropTarget / drag session | `UploadDropZone` | DragDrop routed events、数据格式、允许效果、位置和 owner 能力 | DragState、DragEffects、Handled 和同步 StorageItem 快照 | 目录枚举、元数据和文件状态。 |
 | input coordinator | `UploadInputPipeline` | 文件选择、目录选择、Drop 或程序化批次 | accepted/rejected batch result | 网络上传。 |
 | storage enumeration | `UploadStorageItemEnumerator` | `IStorageItem`、`IsMultipleEnabled` 和目录策略 | 有序文件候选项与顶层多选拒绝 | 文件类型和最终文件数量决策。 |
 | input candidate | `UploadInputCandidate` | 批次已拥有的 `IStorageFile` | 非 owning 文件候选及元数据读取入口 | StorageItem 或 source lease 释放。 |
-| admission | `UploadFileAdmissionService` | 文件元数据、AllowedFileTypes、业务策略 | 接受或拒绝决定 | 数量策略和视觉状态。 |
+| admission | `UploadFileAdmissionService` | 文件元数据、AllowedFileTypes、MaxFileSize、业务策略 | 接受、拒绝或留在列表中的拒绝 | 数量策略和视觉状态。 |
 | storage source | `UploadStorageFileSource` | `IStorageFile` | 可重复请求的读取 Stream | 上传协议。 |
 | batch lifetime | `UploadInputBatchOperation` | 快照、取消令牌 | 批次终态、typed StorageItem/source ownership 和完整释放 | 控件渲染。 |
-| UI commit | `Upload` | 准入后的文件与 typed batch operation | `UploadFileItem`、accepted source ownership 和 queue task | 平台 DragDrop 数据。 |
+| UI commit | `Upload` | 准入后的候选文件与 typed batch operation | `UploadFile`、移交给 `UploadFile` 的内容源和自动排队 | 平台 DragDrop 数据。 |
 | default visual | `UploadDefaultDropArea` | 内容属性和主题资源 | 当前默认 DropArea 视觉 | DragDrop、文件读取和 owner 查找。 |
 
-这些职责属于稳定 ownership 边界。不得重新形成两个拖动数据 owner、让视觉控件持有上传任务，或用平台 adapter 层、事件总线和 service locator 复制已经由输入管线承担的职责。
+这些职责属于稳定 ownership 边界。不得重新形成两个拖动数据 owner、让视觉控件持有上传状态，或用平台 adapter 层、事件总线和 service locator 复制已经由输入管线承担的职责。
 
 ## 6. Template、组合与集成契约
 
@@ -377,7 +380,7 @@ Drop 处理必须保持同步边界：
 
 完成第 4 步后不得访问 `DragEventArgs`、`IDataTransfer` 或延迟的文件 enumerable。Linux portal、X11 selection 和 Wayland pipe-backed 数据都必须在 routed event 有效期内完成顶层快照，异步任务只能持有独立的 `IStorageItem[]`。
 
-`TryGetFiles()` 抛出异常时不创建虚构拒绝项。DropZone 恢复 `DragState=None`、返回 `DragDropEffects.None`，并通过 `InputBatchCompleted` 报告 `Failed/DataSnapshotFailed`；原始异常只由被观察的内部任务记录。数据格式不匹配属于协商失败，不启动输入批次。
+`TryGetFiles()` 抛出异常时不创建虚构拒绝项。DropZone 恢复 `DragState=None`、返回 `DragDropEffects.None`，并通过 `BatchCompleted` 报告 `Failed/DataSnapshotFailed`；原始异常只由被观察的内部任务记录。数据格式不匹配属于协商失败，不启动输入批次。
 
 顶层多选限制按去重后的快照顺序执行。`IsMultipleEnabled=false` 时，第一个项目无论最终被接受还是因目录策略、文件类型或业务策略被拒绝，都占用唯一顶层输入位置；后续项目不展开目录、不读取元数据，登记 `MultipleSelectionNotAllowed` 后立即通过批次 owner 释放。
 
@@ -412,9 +415,11 @@ internal sealed class UploadInputBatchOperation : IDisposable
     internal void AdoptStorageItem(IStorageItem item);
     internal void ReleaseStorageItem(IStorageItem item);
     internal UploadStorageFileSource PromoteStorageFile(IStorageFile file);
-    internal bool OwnsFileSource(UploadFileInfo file);
-    internal void TransferFileSourceToUpload(UploadFileInfo file);
-    internal void ReleaseFileSource(UploadFileInfo file);
+    internal bool OwnsSource(UploadFileInfo file);
+    internal void HandOver(UploadFileInfo file);
+    internal void Accept(UploadFile file);
+    internal void Reject(UploadRejectedItem rejection);
+    internal void Reject(UploadFileInfo file, UploadRejectedItem rejection);
 }
 ```
 
@@ -425,11 +430,13 @@ ownership 状态转换为：
 | 平台快照或枚举子项 | `AdoptStorageItem` | batch storage set | 重复 adopt 立即抛出；调用方释放尚未 adopt 的对象。 |
 | batch storage file | `PromoteStorageFile` | batch source set | 先验证 owner；source 构造失败时释放 storage file。 |
 | batch storage item | `ReleaseStorageItem` | disposed | 找不到 owner 时立即抛出。 |
-| batch source lease | `ReleaseFileSource` | disposed | 找不到 owner 时立即抛出。 |
-| batch source lease | `TransferFileSourceToUpload` | Upload accepted-source map | 找不到 owner 时立即抛出。 |
-| Upload accepted source | remove/reset/detach | queue cancellation 后 disposed | upload execution 退出前不得释放。 |
+| batch source lease | `Reject(file, …)` | disposed | 只释放本批次拥有的 lease；其他来源的内容源留给其 owner。 |
+| batch source lease | `HandOver` | 对应的 `UploadFile` | 只在 UI commit 中、为已创建的 `UploadFile` 调用；管线在准入前已拒绝不属于本批次的 lease。 |
+| `UploadFile` 持有的 lease | 进入 `Succeeded`/`Rejected`、移除、清空、替换、离开视觉树 | disposed | `UploadFile.ReleaseSource()` 恰好释放一次；上传尝试进行中时推迟到 transport 调用退出。 |
 
-同一对象不能同时存在于两个集合。`PromoteStorageFile` 必须以一个受保护的转换完成 storage owner 验证、storage set 移除、source 构造和 source set adopt。`Own(IDisposable)`、`Transfer(IDisposable)`、重复 `OwnFileSource` 和 `ownsFileSources` 参数全部移除。
+同一对象不能同时存在于两个集合。`PromoteStorageFile` 必须以一个受保护的转换完成 storage owner 验证、storage set 移除、source 构造和 source set adopt。不使用 `Own(IDisposable)`、`Transfer(IDisposable)` 或布尔 ownership 参数。
+
+输入描述中的内容源若是 lease，但不属于当前批次，或已被同一批次中前一个文件认领，管线在准入前以 `UnsupportedStorageItem` 拒绝它，保证 lease 只由其 owner 释放。应用通过 `AddFilesAsync` 提供的内容源不是 lease，控件不释放它们。
 
 批次释放必须逐项尝试全部剩余 StorageItem 和 source lease。单个 `Dispose` 异常不能截断后续释放；所有清理异常进入内部聚合，并在 owner set 清空后统一传播。公共批次结果不携带原始异常。
 
@@ -441,68 +448,54 @@ ownership 状态转换为：
 StorageFile lease
   -> metadata
   -> AllowedFileTypes
+  -> MaxFileSize
   -> AdmissionPolicy
   -> CountOverflowBehavior
-  -> UploadFileInfo/UploadFileItem
-  -> UploadQueue
+  -> UploadFile
+  -> UploadScheduler（AutoUpload 且有 transport）
 ```
 
-UI 线程快照不可变的 filename pattern、MIME 规则、AdmissionPolicy 引用、`IsMultipleEnabled`、数量策略和 MaxCount。StorageItem worker 先应用顶层输入限制，再展开目录和执行准入；程序化文件批次跳过顶层 StorageItem 限制。Worker 不读取调用方可变的规则集合；effective file count 不进入 worker snapshot，而是在 UI commit 紧邻集合变更时读取。准入成功后，文件 source lease 继续由批次持有，直到 UI commit；准入失败时由批次立即释放。
+UI 线程快照不可变的 filename pattern、MIME 规则、`MaxFileSize`、AdmissionPolicy 引用、`IsMultipleEnabled`、数量策略和 MaxCount。StorageItem worker 先应用顶层输入限制，再展开目录和执行准入；程序化文件批次跳过顶层 StorageItem 限制。Worker 不读取调用方可变的规则集合；当前文件数不进入 worker snapshot，而是在 UI commit 紧邻列表变更时读取。准入成功或 `RejectInList` 后，文件 source lease 继续由批次持有，直到 UI commit；其他准入拒绝由批次立即释放。
 
-`RejectBatch` 在提交任何文件项前完成批次级数量判断，避免部分修改；`RejectExcess` 按稳定候选顺序填满剩余容量；`ReplaceExisting` 按空 replacement target 计算容量。外部 `Files` 可能在异步处理期间变化，因此普通数量策略在 UI commit 前重新验证可用容量。
+数量规则只计算非 `Rejected` 文件，`RejectInList` 候选不占名额。`RejectBatch` 在提交任何文件前完成批次级数量判断，避免部分修改；`RejectExcess` 按稳定候选顺序填满剩余容量；`ReplaceExisting` 按空 replacement target 计算容量。`Files` 可能在异步处理期间因移除、替换或其他批次变化，因此数量策略在 UI commit 时按当时的列表计算。
 
 ### 7.6 UI commit 与 ReplaceExisting
 
 commit 使用 typed batch operation，不通过通用 callback 表达 ownership：
 
 ```csharp
-internal Task<IReadOnlyList<UploadFileInfo>> CommitInputFilesAsync(
-    IReadOnlyList<UploadFileInfo> files,
+internal Task<IReadOnlyList<UploadFileInfo>> CommitAcceptedFilesAsync(
+    IReadOnlyList<UploadCommitCandidate> files,
     UploadInputBatchOperation operation,
-    UploadInputPipelineOptions options);
-
-internal Task<IReadOnlyList<UploadFileInfo>> ReplaceInputFilesAsync(
-    IReadOnlyList<UploadFileInfo> files,
-    UploadInputBatchOperation operation,
-    UploadInputPipelineOptions options);
+    UploadInputPipelineOptions options,
+    CancellationToken cancellationToken);
 ```
 
-两个入口在变更集合前验证所有 lease-backed file 都由当前 batch operation 持有，并在同一个 UI callback 中应用当前容量。返回值只包含因 UI 时刻容量而拒绝的文件，由管线按候选顺序登记 `CountLimitExceeded` 并释放仍属 batch 的 lease。
+候选包含接受的文件和带消息的 `RejectInList` 文件。commit 在 UI 线程执行：控件已离开视觉树时抛出取消；按当前容量选出提交项；先为全部提交项创建 `UploadFile`，`ImageFilePredicate` 抛出异常时列表与批次都不变；然后逐个 `HandOver` 内容源、对 `RejectInList` 文件转为 `Rejected` 并释放内容源、对接受文件登记 `Accept`，再写入列表。返回值只包含因 UI 时刻容量而拒绝的文件，由管线按候选顺序登记 `CountLimitExceeded` 并释放仍属批次的 lease。
 
-`UploadFileItem` 加入 effective collection 且 accepted-file map 登记成功后，Upload 才调用 `TransferFileSourceToUpload`。只有完成 collection commit 与 ownership transfer 的文件进入 `AcceptedFiles`；commit 失败时尚未提交的 source 仍由批次释放，已完整提交的文件继续作为接受项报告。
+只有完成列表写入与内容源移交的接受文件进入 `AcceptedFiles`；commit 之前失败时尚未移交的 source 仍由批次释放。
 
-`ReplaceExisting` 不再先异步取消旧队列，再回到 UI 线程清空列表。UI commit 先准备新 item，捕获当前旧 item，在一次连贯的集合变更中替换内容、登记并转移新 source，然后把实际移除的旧 file info 交给统一的 cancel-and-release 流程。旧 source 在对应 queue operation 退出前保持有效，新 source 在 commit 成功前保持 batch-owned，因此中间不存在可被外部集合修改放大的空窗期。
+`ReplaceExisting` 在本批至少接受一个文件时，于同一次 UI commit 中移除全部旧文件（含 `Rejected` 文件）并写入新文件：旧文件的排队与进行中上传被取消（转为 `Cancelled`），内容源在对应 transport 调用退出后释放；新 source 在移交前保持 batch-owned，因此中间不存在空窗期。旧文件逐个触发 `FileRemoved`。
 
-布尔模式方法拆为两个具名生命周期入口：
-
-```csharp
-private void ReplaceEffectiveFilesContents(
-    IReadOnlyList<UploadFileItem> replacementItems);
-
-private void ClearEffectiveFilesAfterQueueCancellation();
-```
-
-普通 `Files`/Form replacement 使用第一条路径并为实际移除项安排 cancel-and-release。`ResetAsync` 已等待 queue cancel-all，随后使用第二条路径直接释放 detached source。`queueAlreadyCancelled` 参数和 `Action<UploadFileInfo>` ownership callback 不再存在。
+`DefaultFiles`、表单写入和 `ClearAsync` 使用同一套移除路径：先同步改变列表，再等待 transport 调用退出后释放内容源；`ClearAsync` 另外取消全部输入批次。
 
 ### 7.7 线程、取消和 Task 终态
 
-批次进入串行 gate 并取得 UI option snapshot 后，只建立一次显式 worker dispatch。目录枚举、元数据读取和 AdmissionPolicy 包含在同一个 worker 边界内，不为每个文件创建 `Task.Run`。数量计算、effective collection 修改、Upload 生命周期事件和 `InputBatchCompleted` 只在 UI 线程执行。
+批次进入串行 gate 并取得 UI option snapshot 后，只建立一次显式 worker dispatch。目录枚举、元数据读取和 AdmissionPolicy 包含在同一个 worker 边界内，不为每个文件创建 `Task.Run`。数量计算、列表修改、Upload 事件和 `BatchCompleted` 只在 UI 线程执行。
 
-一个 Upload 的输入批次串行执行，批次内候选顺序稳定。公共契约不额外承诺并发调用的 FIFO 顺序；数量和 replacement 结果由实际进入 gate 的批次决定。`CancelAllAsync` 关闭当前 generation，取消并等待所有已跟踪批次完成终态事件和资源释放；在 reset 边界结束后才允许新 generation 执行输入。
+一个 Upload 的输入批次串行执行，批次内候选顺序稳定。公共契约不额外承诺并发调用的 FIFO 顺序；数量和 replacement 结果由实际进入 gate 的批次决定。`CancelAllAsync`（由 `ClearAsync` 和离开视觉树触发）关闭当前取消代次，取消并等待所有已跟踪批次完成终态事件和资源释放；新批次属于新的代次，并在 gate 释放后执行。控件离开视觉树期间启动的批次一开始即处于取消状态，运行到结束只为释放资源并报告 `Cancelled`。
 
 | Acquire | Release |
 | --- | --- |
-| Drop StorageItem 快照 | 拒绝、取消，或转移给 accepted file item |
-| 目录枚举产生的子项 | 分支处理完成、拒绝、取消，或转移 |
-| accepted file source lease | 文件 remove、reset、collection replacement 或 Upload detach |
-| 批次 cancellation source | 批次完成、reset 或 detach |
+| Drop StorageItem 快照 | 拒绝、取消，或物化为 lease 后移交给 `UploadFile` |
+| 目录枚举产生的子项 | 分支处理完成、拒绝、取消，或物化 |
+| `UploadFile` 持有的 source lease | 进入 `Succeeded`/`Rejected`、移除、清空、替换或离开视觉树（进行中的上传在 transport 调用退出后） |
+| 批次 cancellation source | 批次完成 |
 | metadata/open Stream | 当前异步操作完成或异常 |
 
-外部集合 remove/reset、`Files` replacement 和 Form Set/Clear 会同步更新文件状态，但 accepted source lease 必须先移交给被观察的取消清理任务，并在对应 upload execution 退出后释放。`ResetAsync` 和 detach 取消等待中的输入批次，并通过同一 lease owner 释放尚未提交的资源。
+`BatchCompleted` 在清理完成后于 UI 线程恰好触发一次，并且从不在启动批次的调用内同步触发（批次先让出执行），即使批次一开始就处于取消状态，调用方也总是先拿到 Task。单项拒绝使输入 Task 正常完成；批次取消先触发 `Cancelled` 事件，再向等待方传播 `OperationCanceledException`；批次失败先触发 `Failed` 事件，再传播原始异常或包含清理异常的聚合异常。DropZone 观察 fire-and-forget Task，不能留下未观察异常。
 
-`InputBatchCompleted` 在清理完成后于 UI 线程恰好触发一次。单项拒绝使输入 Task 正常完成；批次取消先触发 `Cancelled` 事件，再向等待方传播 `OperationCanceledException`；批次失败先触发 `Failed` 事件，再传播原始异常或包含清理异常的聚合异常。DropZone 观察 fire-and-forget Task，不能留下未观察异常。
-
-用户事件、Form 通知或 collection change 观察者抛出的异常不得成为资源释放边界。实现必须先完成 pending/running cancellation、accepted-source ownership 移交和 lease 释放，再向等待方传播原异常；并发的 cancel-all、transport 替换和并发度变更必须串行化，不能留下已经离开 pending queue 但仍为 Pending 的任务。
+用户事件、Form 通知或 collection change 观察者抛出的异常不得成为资源释放边界。实现必须先完成调度器取消、内容源移交和 lease 释放，再向等待方传播原异常。调度器的取消、transport 替换和并发度变更都在 UI 线程上执行，不能留下已经离开队列但仍为 `Queued` 的文件。
 
 ## 8. 资源、性能与 AOT 边界
 
@@ -524,24 +517,23 @@ private void ClearEffectiveFilesAfterQueueCancellation();
 - `Upload.IsOpenFileDialogOnClick` 迁移为 `UploadDropZone.IsOpenFileDialogOnClick`。
 - `Upload.Accepts` 由 `Upload.AllowedFileTypes` 替代。
 - `UploadDefaultDropArea.FilesDropped` 和 `UploadFilesDroppedEventArgs` 不再作为第二条数据出口。
-- 输入结果统一通过 `Upload.InputBatchCompleted` 观察。
+- 输入结果统一通过 `Upload.BatchCompleted` 观察。
 - `Upload.IsMultipleEnabled` 统一约束 picker 与 Drop 的顶层 StorageItem 数量，不承担目录展开或最终文件容量职责。
-- `UploadTrigger`、`SelectFilesAsync`、`SelectDirectoriesAsync` 和程序化输入必须进入同一输入管线。
+- `UploadTrigger`、`SelectFilesAsync`、`SelectDirectoriesAsync` 和 `AddFilesAsync` 必须进入同一输入管线。
 
-### 9.2 批次 API 变更
+### 9.2 批次 API 边界
 
-输入结果使用新的稳定状态模型，不保留 obsolete alias 或 compatibility wrapper：
+输入结果使用以下稳定状态模型，不提供 obsolete alias 或 compatibility wrapper；变化历史见 [Upload Changelog](changelog.md)：
 
-| 旧契约 | 新契约 |
+| 情形 | 契约 |
 | --- | --- |
-| `UploadInputBatchCompletedEventArgs.IsCancelled` | `Status == UploadInputBatchStatus.Cancelled` |
-| `UploadRejectionReason.InputFailed` | `Status == Failed` 与 `FailureReason` |
-| `UploadRejectionReason.Cancelled` | `Status == Cancelled` |
-| `UploadRejectionReason.UnsupportedDataFormat` | 不创建批次，拖动协商返回 `None` |
-| `MetadataReadFailed` / `ContentSourceCreationFailed` | `StorageReadFailed` |
-| policy 异常形成 `AdmissionRejected` | `AdmissionPolicyFailed` |
-| `UploadRejectedItem.Exception` | 删除；原始异常只进入内部诊断 |
-| `new UploadAdmissionDecision(bool, string?, string?)` | `UploadAdmissionDecision.Accept()` 或 `.Reject(...)` |
+| 批次被取消 | `Status == UploadBatchStatus.Cancelled`，不产生拒绝项。 |
+| 批次级失败 | `Status == UploadBatchStatus.Failed`，`FailureReason` 为 `DataSnapshotFailed` 或 `ProcessingFailed`。 |
+| 数据格式不受支持 | 不创建批次，拖动协商返回 `None`。 |
+| 元数据读取或内容源创建失败 | `StorageReadFailed`。 |
+| 策略显式拒绝 / 策略抛出异常 | `AdmissionRejected` / `AdmissionPolicyFailed`。 |
+| 原始异常 | 不进入 `UploadRejectedItem`，只进入内部诊断。 |
+| 准入决定 | 只能由 `UploadAdmissionDecision.Accept()`、`Reject(...)` 或 `RejectInList(...)` 创建。 |
 
 ### 9.3 渲染兼容边界
 
@@ -563,12 +555,12 @@ private void ClearEffectiveFilesAfterQueueCancellation();
 | --- | --- |
 | 纯逻辑 | 状态转换、Copy/None 协商、目录深度/计数、数量溢出和拒绝原因确定。 |
 | headless 控件 | Enter/Over/Leave/Drop 路由、嵌套 DropZone、子元素切换、只读状态和 owner 失效。 |
-| Public API | batch status/failure 不变量、rejection enum、AdmissionDecision factory 和 raw Exception 移除。 |
+| Public API | batch status/failure 不变量、rejection enum、AdmissionDecision factory（含 `RejectInList`）和公共结果中没有原始异常。 |
 | 数据管线 | TryGetFiles 只调用一次，DragOver 不物化数据，文件/目录混合输入保持顺序；同步完成的 AdmissionPolicy 仍不在 UI 线程执行。 |
 | typed ownership | duplicate adopt、non-owner transfer、storage-to-source promotion、拒绝、取消、失败和 commit 路径都恰好释放或转移一次。 |
 | 异常聚合 | 单个 disposer 失败不截断其他释放，主异常与清理异常完整聚合，公共结果不包含原始异常。 |
-| 生命周期 | accepted/rejected/cancel/reset/detach 及用户回调异常路径中的 StorageItem、Stream、Task 和 CTS 恰好释放一次；scheduler 维护操作保持调用顺序和队列一致性。 |
-| replacement | `ReplaceExisting` 不提前释放旧 source，只取消实际移除项；Reset 不重复取消已经完成 cancel-all 的 queue generation。 |
+| 生命周期 | accepted/rejected/cancel/clear/detach 及用户回调异常路径中的 StorageItem、Stream、Task 和 CTS 恰好释放一次；调度器的取消保持队列一致性。 |
+| replacement | `ReplaceExisting` 不提前释放旧 source，只取消实际移除的文件，旧 source 在对应 transport 调用退出后释放。 |
 | 主题契约 | 两个 ControlTheme 的视觉树、selector、Token、Transitions、Measure 和 Bounds 不变。 |
 | Gallery | 拖动示例显式启用 `IsMultipleEnabled`，同时保持 DropZone/DropArea 组合、Light/Dark 和不同缩放下截图与基线一致。 |
 | 用户输入范围 | `IsMultipleEnabled=false` 时 picker 单选且 Drop 只处理第一个顶层项目；`true` 时两者均允许多个顶层项目；单目录展开和程序化批量输入不受该属性限制。 |

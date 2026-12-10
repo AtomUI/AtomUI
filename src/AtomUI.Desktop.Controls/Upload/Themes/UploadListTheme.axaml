@@ -4,9 +4,17 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:UploadList}" TargetType="atom:UploadList">
+        <ControlTheme.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.MergedDictionaries>
+                    <ResourceInclude Source="UploadListItemTheme.axaml" />
+                </ResourceDictionary.MergedDictionaries>
+            </ResourceDictionary>
+        </ControlTheme.Resources>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="Frame"
+                        Margin="{TemplateBinding EffectiveLeadingMargin}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}"
                         ClipToBounds="True">
@@ -26,5 +34,29 @@
                 <StackPanel Orientation="Vertical"/>
             </ItemsPanelTemplate>
         </Setter>
+
+        <!-- The container theme draws the default content of each list type. -->
+        <Setter Property="ItemContainerTheme" Value="{StaticResource UploadTextListItemTheme}" />
+        <Style Selector="^[ListType=Picture]">
+            <Setter Property="ItemContainerTheme" Value="{StaticResource UploadPictureListItemTheme}" />
+        </Style>
+        <!-- The picture wall wraps its cards and places the trigger after the last one, in the same flow. -->
+        <Style Selector="^[ListType=PictureCard], ^[ListType=PictureCircle]">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <atom:UploadPictureWrapPanel
+                        ItemSpacing="{atom:UploadTokenResource SpacingXS}"
+                        LineSpacing="{atom:UploadTokenResource SpacingXS}"
+                        TrailingContent="{CompiledBinding $parent[atom:UploadList].TrailingContent}"
+                        TrailingContentTemplate="{CompiledBinding $parent[atom:UploadList].TrailingContentTemplate}" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^[ListType=PictureCard]">
+            <Setter Property="ItemContainerTheme" Value="{StaticResource UploadPictureCardListItemTheme}" />
+        </Style>
+        <Style Selector="^[ListType=PictureCircle]">
+            <Setter Property="ItemContainerTheme" Value="{StaticResource UploadPictureCircleListItemTheme}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

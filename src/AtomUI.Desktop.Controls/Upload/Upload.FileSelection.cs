@@ -1,5 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -16,12 +19,25 @@ public partial class Upload
     /// <param name="cancellationToken">
     /// Passed to the picker and to the processing of the picked files.
     /// </param>
+    /// <exception cref="OperationCanceledException">
+    /// The picker or the processing was canceled, or the control is or became detached from the visual tree; the
+    /// input then ends as a canceled batch.
+    /// </exception>
     /// <remarks>
     /// The task completes when the input pipeline has processed the picked files; it does not wait for the
-    /// uploads to finish.
+    /// uploads to finish. Call it on the UI thread; the picked files are handed to the pipeline there.
     /// </remarks>
     public async Task SelectFilesAsync(CancellationToken cancellationToken = default)
     {
+        VerifyAccess();
+        if (_isDetached)
+        {
+            // Ends as a canceled batch, like any input while the control is detached.
+            await ProcessStorageItemsAsync(UploadSource.FilePicker, [], UploadDirectoryDropMode.Reject, 0, 1)
+                .ConfigureAwait(false);
+            return;
+        }
+
         var storageProvider = ResolveStorageProviderAdapter();
         if (storageProvider is null || !storageProvider.CanOpenFiles)
         {
@@ -32,10 +48,10 @@ public partial class Upload
         {
             AllowMultiple = IsMultipleEnabled,
             FileTypeFilter = AllowedFileTypes
-        }, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(true);
 
         await ProcessStorageItemsAsync(
-            UploadInputSource.FilePicker,
+            UploadSource.FilePicker,
             files.Cast<IStorageItem>().ToArray(),
             UploadDirectoryDropMode.Reject,
             0,
@@ -52,12 +68,29 @@ public partial class Upload
     /// <param name="cancellationToken">
     /// Passed to the picker and to the processing of the picked folders.
     /// </param>
+    /// <exception cref="OperationCanceledException">
+    /// The picker or the processing was canceled, or the control is or became detached from the visual tree; the
+    /// input then ends as a canceled batch.
+    /// </exception>
     /// <remarks>
     /// The task completes when the input pipeline has processed the picked folders; it does not wait for the
-    /// uploads to finish.
+    /// uploads to finish. Call it on the UI thread; the picked folders are handed to the pipeline there.
     /// </remarks>
     public async Task SelectDirectoriesAsync(CancellationToken cancellationToken = default)
     {
+        VerifyAccess();
+        if (_isDetached)
+        {
+            // Ends as a canceled batch, like any input while the control is detached.
+            await ProcessStorageItemsAsync(
+                UploadSource.DirectoryPicker,
+                [],
+                UploadDirectoryDropMode.TopLevelFiles,
+                0,
+                1).ConfigureAwait(false);
+            return;
+        }
+
         var storageProvider = ResolveStorageProviderAdapter();
         if (storageProvider is null || !storageProvider.CanOpenFolders)
         {
@@ -67,15 +100,32 @@ public partial class Upload
         var folders = await storageProvider.OpenFoldersAsync(new FolderPickerOpenOptions
         {
             AllowMultiple = IsMultipleEnabled
-        }, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(true);
 
         await ProcessStorageItemsAsync(
-            UploadInputSource.DirectoryPicker,
+            UploadSource.DirectoryPicker,
             folders.Cast<IStorageItem>().ToArray(),
             UploadDirectoryDropMode.TopLevelFiles,
             0,
             10_000,
             cancellationToken).ConfigureAwait(false);
+    }
+
+    // Opens the picker that a click on an UploadTrigger or an UploadDropZone asks for, on the nearest Upload above the
+    // clicked control, and marks the click handled. Nothing happens when no Upload is above it. The selection is not
+    // awaited; a failure is written to the debug output.
+    internal static void OpenPickerOnClick(Visual clicked, UploadSourceKind sourceKind, RoutedEventArgs e)
+    {
+        var owner = clicked.FindAncestorOfType<Upload>();
+        if (owner is null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ObserveInBackground(sourceKind == UploadSourceKind.Directories
+            ? owner.SelectDirectoriesAsync()
+            : owner.SelectFilesAsync());
     }
 
     private IUploadStorageProviderAdapter? ResolveStorageProviderAdapter()

@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.UploadShowCaseLangResourceKind">
     <unit id="AvatarDescription">
       <segment>
-        <source>Click to upload user's avatar, and validate size and format of picture with beforeUpload.</source>
+        <source>Click to upload the avatar of the user. An admission policy checks the format and size of the picture; a rejected file stays in the list with the reason.</source>
       </segment>
     </unit>
     <unit id="AvatarTitle">
@@ -21,9 +21,19 @@
         <source>Stable</source>
       </segment>
     </unit>
+    <unit id="CustomItemTemplateDescription">
+      <segment>
+        <source>ItemTemplate replaces the content of each list item, with the UploadFile as its data context. The actions bind to the RemoveCommand and UploadCommand of the upload control.</source>
+      </segment>
+    </unit>
+    <unit id="CustomItemTemplateTitle">
+      <segment>
+        <source>Custom item template</source>
+      </segment>
+    </unit>
     <unit id="DefaultFilesDescription">
       <segment>
-        <source>Bind Files to provide an initial observable upload file list.</source>
+        <source>Assign DefaultFiles with files restored by UploadFile.Restore to show files uploaded earlier. The file being uploaded is a real upload that a mock transport runs when the example loads.</source>
       </segment>
     </unit>
     <unit id="DefaultFilesTitle">
@@ -49,6 +59,16 @@
     <unit id="FileAndDirectoryTitle">
       <segment>
         <source>Files and directories</source>
+      </segment>
+    </unit>
+    <unit id="ManualUploadDescription">
+      <segment>
+        <source>Set AutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+      </segment>
+    </unit>
+    <unit id="ManualUploadTitle">
+      <segment>
+        <source>Upload manually</source>
       </segment>
     </unit>
     <unit id="MaxCountDescription">
@@ -79,6 +99,26 @@
     <unit id="P2ContentClickToUpload">
       <segment>
         <source>Click to Upload</source>
+      </segment>
+    </unit>
+    <unit id="P2ContentRemove">
+      <segment>
+        <source>Remove</source>
+      </segment>
+    </unit>
+    <unit id="P2ContentRetry">
+      <segment>
+        <source>Retry</source>
+      </segment>
+    </unit>
+    <unit id="P2ContentSelectFile">
+      <segment>
+        <source>Select File</source>
+      </segment>
+    </unit>
+    <unit id="P2ContentStartUpload">
+      <segment>
+        <source>Start Upload</source>
       </segment>
     </unit>
     <unit id="P2ContentUploadDirectory">
@@ -238,7 +278,7 @@
     </unit>
     <unit id="UploadPngOnlyDescription">
       <segment>
-        <source>beforeUpload only prevent upload behavior when return false or reject promise, the prevented file would still show in file list. Here is the example you can keep prevented files out of list by return UPLOAD.LIST_IGNORE.</source>
+        <source>AllowedFileTypes filters the file picker and rejects other files from every source. A rejected file does not enter the list; BatchCompleted reports it, and this example shows a message for it.</source>
       </segment>
     </unit>
     <unit id="UploadPngOnlyTitle">

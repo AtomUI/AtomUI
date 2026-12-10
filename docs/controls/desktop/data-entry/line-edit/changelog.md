@@ -1,5 +1,18 @@
 # LineEdit Changelog
 
+## 2026-12-10
+
+- Fixed
+  - LineEdit、TextArea（及其它基于 `AbstractTextInput` 的输入）新增内部属性 `EffectiveStatus`，按与输入框外框相同的规则（`InputControlState.ResolveEffectiveStatus`）合成 `Status`、表单校验状态 `FormStatus` 与数据校验错误。Borderless / Filled 的正文状态色改为选择 `EffectiveStatus`，不再分别匹配 `[Status=Error]`、`:error`、`:warning`，正文与外框不会再不一致。
+  - 修复前：`Status=Warning` 的输入同时有表单或数据校验错误时，外框为 error，正文却是 `ColorWarningText`（`:warning` 样式声明在后，覆盖了 `:error`）。
+  - TextArea：禁用时不再套用 error / warning 正文色，与 LineEdit 一致保持禁用文字色。此前禁用的 Borderless / Filled TextArea 在 error 或 warning 状态下正文仍为状态色。
+
+## 2026-12-09
+
+- Fixed
+  - Borderless / Filled 的 LineEdit 在 `Status=Error`（或数据校验 `:error`）时正文改用 `ColorErrorText`，`:warning` 时改用 `ColorWarningText`。此前主题的状态色样式写成 `/template/ ScrollViewer#PART_ScrollViewer`，按 Avalonia `ScrollViewer` 类型匹配，而模板中是 `atom:ScrollViewer`，选择器从未命中，正文一直是 `ColorText`。现改为 `atom|ScrollViewer`。
+  - 禁用时不套用状态色，正文保持输入框的禁用文字色。Outlined、占位文本、非错误状态不变。
+
 ## 2026-11-30
 
 - 显式 LeftAddOn 和 RightAddOn 分别保持在物理左边和右边。输入内的前后缀继续随阅读方向排列。

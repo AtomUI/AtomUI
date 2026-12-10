@@ -1177,6 +1177,12 @@
         <target state="translated">URL 至少需要 6 個字符！</target>
       </segment>
     </unit>
+    <unit id="P2MessageUploadIsRequired">
+      <segment>
+        <source>Please upload at least one file!</source>
+        <target state="translated">請至少上傳一個文件！</target>
+      </segment>
+    </unit>
     <unit id="P2PlaceholderTextIMSelect">
       <segment>
         <source>I'm Select</source>

@@ -241,34 +241,18 @@
                     Value="{atom:PopupTokenResource PopupCornerRadius}" />
         </Style>
 
-        <Style Selector="^[StyleVariant=Borderless]">
-            <Style Selector="^:error">
-                <Style Selector="^ /template/ ContentPresenter#SelectedContentPresenter">
-                    <Setter Property="Foreground"
-                            Value="{atom:ComboBoxTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:warning">
-                <Style Selector="^ /template/ ContentPresenter#SelectedContentPresenter">
-                    <Setter Property="Foreground"
-                            Value="{atom:ComboBoxTokenResource ColorWarningText}" />
-                </Style>
-            </Style>
+        <!-- Borderless and Filled color the selected item by EffectiveStatus, which resolves Status, the form validation
+        status and data validation errors by the same rule as the input frame, so text and frame always agree. A
+        disabled input keeps the disabled text color of the frame. -->
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error]:not(:disabled) /template/ ContentPresenter#SelectedContentPresenter,
+                         ^[StyleVariant=Borderless][EffectiveStatus=Error]:not(:disabled) /template/ ContentPresenter#SelectedContentPresenter">
+            <Setter Property="Foreground"
+                    Value="{atom:ComboBoxTokenResource ColorErrorText}" />
         </Style>
-
-        <Style Selector="^[StyleVariant=Filled]">
-            <Style Selector="^:error">
-                <Style Selector="^ /template/ ContentPresenter#SelectedContentPresenter">
-                    <Setter Property="Foreground"
-                            Value="{atom:ComboBoxTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:warning">
-                <Style Selector="^ /template/ ContentPresenter#SelectedContentPresenter">
-                    <Setter Property="Foreground"
-                            Value="{atom:ComboBoxTokenResource ColorWarningText}" />
-                </Style>
-            </Style>
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning]:not(:disabled) /template/ ContentPresenter#SelectedContentPresenter,
+                         ^[StyleVariant=Borderless][EffectiveStatus=Warning]:not(:disabled) /template/ ContentPresenter#SelectedContentPresenter">
+            <Setter Property="Foreground"
+                    Value="{atom:ComboBoxTokenResource ColorWarningText}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -2,6 +2,16 @@
 
 本文档记录 SearchEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它用于维护控件设计历史，不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-10
+
+- Fixed
+  - Borderless / Filled 正文状态色改为选择继承自 `AbstractTextInput` 的内部属性 `EffectiveStatus`（与外框同一规则合成 `Status`、表单校验状态与数据校验错误），正文与外框始终一致；见 LineEdit changelog。
+
+## 2026-12-09
+
+- Fixed
+  - Borderless / Filled 的 SearchEdit 在 `Status=Error`（或数据校验 `:error`）时正文改用 `ColorErrorText`，`:warning` 时改用 `ColorWarningText`。原因与 LineEdit 相同：状态色样式按 Avalonia `ScrollViewer` 类型匹配模板中的 `atom:ScrollViewer`，从未命中；现改为 `atom|ScrollViewer`。禁用时保持禁用文字色。
+
 ## 2026-11-30
 
 - 搜索按钮和外部附加项保持各自的物理边。窄宽度下，长文本的绘制和命中限制在输入区，搜索与清除按钮继续独立响应。

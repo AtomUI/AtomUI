@@ -1,22 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff version="2.1" srcLang="en-US" trgLang="zh-TW" xmlns="urn:oasis:names:tc:xliff:document:2.0">
   <file id="AtomUI.Desktop.Controls.Localization.UploadLangResourceKind">
+    <unit id="Download">
+      <segment>
+        <source>Download file</source>
+        <target state="translated">下載文件</target>
+      </segment>
+    </unit>
     <unit id="DragUploadHead">
       <segment>
         <source>Click or drag file to this area to upload</source>
         <target state="translated">點擊或拖動文件到此區域進行上傳</target>
       </segment>
     </unit>
-    <unit id="Pending">
+    <unit id="Preview">
       <segment>
-        <source>Pending...</source>
-        <target state="translated">等待調度...</target>
+        <source>Preview file</source>
+        <target state="translated">預覽文件</target>
+      </segment>
+    </unit>
+    <unit id="Queued">
+      <segment>
+        <source>Queued...</source>
+        <target state="translated">排隊中...</target>
+      </segment>
+    </unit>
+    <unit id="Ready">
+      <segment>
+        <source>Waiting to upload</source>
+        <target state="translated">待上傳</target>
+      </segment>
+    </unit>
+    <unit id="Rejected">
+      <segment>
+        <source>Not accepted</source>
+        <target state="translated">未被接受</target>
+      </segment>
+    </unit>
+    <unit id="Remove">
+      <segment>
+        <source>Remove file</source>
+        <target state="translated">刪除文件</target>
       </segment>
     </unit>
     <unit id="Retry">
       <segment>
         <source>Retry upload</source>
         <target state="translated">重試上傳</target>
+      </segment>
+    </unit>
+    <unit id="SourceReleased">
+      <segment>
+        <source>Select the file again to upload it.</source>
+        <target state="translated">需要重新選擇文件後才能上傳。</target>
+      </segment>
+    </unit>
+    <unit id="UploadFailed">
+      <segment>
+        <source>Upload failed</source>
+        <target state="translated">上傳失敗</target>
       </segment>
     </unit>
     <unit id="Uploading">

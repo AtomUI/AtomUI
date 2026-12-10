@@ -1,9 +1,16 @@
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Interactivity;
+using Avalonia.Logging;
+using Avalonia.Platform;
+using Avalonia.VisualTree;
+using UploadControl = AtomUI.Desktop.Controls.Upload;
 
 namespace AtomUIGallery.ShowCases.Upload;
 
@@ -11,7 +18,25 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
 {
     public const string LanguageId = nameof(UploadShowCase);
 
+    private static readonly Uri DemoImageUri = new("avares://AtomUIGallery/Assets/ImagePreviewerShowCase/1.png");
+
+    // Files that the examples upload by code when they load. Their results are not announced, so that opening the
+    // page does not pop up messages the user did not cause.
+    private static readonly object PreloadedFileMarker = new();
+
+    // Files the examples restore at start. A language change replaces only these, so that files the user added and
+    // their uploads are left alone.
+    private static readonly object RestoredFileMarker = new();
+
     private WindowMessageManager? _messageManager;
+
+    // The upload controls that show restored files, held weakly so that the page does not keep a discarded one alive.
+    private readonly ConditionalWeakTable<UploadControl, object> _restoredUploads = new();
+
+    // Upload controls whose preloaded files are being added, and those asked again meanwhile. An entry lives only for
+    // one add, so neither set keeps a control alive.
+    private readonly HashSet<UploadControl> _preloadingUploads = [];
+    private readonly HashSet<UploadControl> _preloadRequests = [];
 
     public UploadShowCase()
     {
@@ -21,12 +46,13 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         {
             if (DataContext is UploadViewModel viewModel)
             {
-                RefreshLocalizedFiles(viewModel);
+                RefreshLocalizedFiles(viewModel, keepAddedFiles: false);
 
                 var languageManager = GalleryLocalization.GetLanguageManager();
                 if (languageManager != null)
                 {
-                    EventHandler<LanguageChangedEventArgs> handler = (_, _) => RefreshLocalizedFiles(viewModel);
+                    EventHandler<LanguageChangedEventArgs> handler =
+                        (_, _) => RefreshLocalizedFiles(viewModel, keepAddedFiles: true);
                     languageManager.LanguageChanged += handler;
                     Disposable.Create(() => languageManager.LanguageChanged -= handler)
                               .DisposeWith(disposables);
@@ -34,11 +60,14 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
 
                 Disposable.Create(() =>
                 {
-                    viewModel.DefaultFiles          = null;
-                    viewModel.PicturesWallFiles     = null;
-                    viewModel.PictureCircleFiles    = null;
-                    viewModel.PictureListStyleFiles = null;
-                    viewModel.ScrollableUploadFiles = null;
+                    viewModel.DefaultFiles             = null;
+                    viewModel.SemanticOwnerFiles       = null;
+                    viewModel.SemanticStyleFiles       = null;
+                    viewModel.SemanticStyleFramedFiles = null;
+                    viewModel.PicturesWallFiles        = null;
+                    viewModel.PictureCircleFiles       = null;
+                    viewModel.PictureListStyleFiles    = null;
+                    viewModel.ScrollableUploadFiles    = null;
                 }).DisposeWith(disposables);
             }
         });
@@ -51,208 +80,385 @@ public partial class UploadShowCase : GalleryReactiveUserControl<UploadViewModel
         _messageManager = null;
     }
 
-    private void RefreshLocalizedFiles(UploadViewModel viewModel)
+    // A restored file can belong to one upload control only, so every control gets files of its own, created anew
+    // on every refresh. On a language change, the files an attached control holds besides its restored ones, such as
+    // files the user added and the file uploaded at load, are passed back with the new restored files: the control
+    // keeps a file that is already in its list untouched, so their uploads go on. The admission policy carries its
+    // messages, so it is created again with the new language.
+    private void RefreshLocalizedFiles(UploadViewModel viewModel, bool keepAddedFiles)
     {
-        InitDefaultFiles(viewModel);
-        InitPictureWallFiles(viewModel);
-        InitPictureCircleFiles(viewModel);
-        InitPictureListStyleFiles(viewModel);
-        InitScrollableFiles(viewModel);
+        viewModel.AvatarAdmissionPolicy = new UploadAvatarAdmissionPolicy(
+            UploadShowCaseLanguage.Get(
+                UploadShowCaseLangResourceKind.P2CancelJpgPngOnly,
+                "You can only upload JPG/PNG file!"),
+            UploadShowCaseLanguage.Get(
+                UploadShowCaseLangResourceKind.P2CancelImageSize,
+                "Image must be smaller than 2MB!"));
+        viewModel.DefaultFiles = MergeRestoredFiles("DefaultFileList", CreateDefaultFiles(), keepAddedFiles);
+        viewModel.SemanticOwnerFiles =
+            MergeRestoredFiles("UploadSemanticOwner", CreateSemanticFiles(), keepAddedFiles);
+        viewModel.SemanticStyleFiles =
+            MergeRestoredFiles("SemanticStyleUpload", CreateSemanticFiles(), keepAddedFiles);
+        viewModel.SemanticStyleFramedFiles =
+            MergeRestoredFiles("SemanticStyleFramedUpload", CreateSemanticFiles(), keepAddedFiles);
+        viewModel.PicturesWallFiles =
+            MergeRestoredFiles("PicturesWallUpload", CreatePictureWallFiles(), keepAddedFiles);
+        viewModel.PictureCircleFiles =
+            MergeRestoredFiles("PicturesCircleWallUpload", CreatePictureCircleFiles(), keepAddedFiles);
+        viewModel.PictureListStyleFiles =
+            MergeRestoredFiles("PictureListUpload", CreatePictureListStyleFiles(), keepAddedFiles);
+        viewModel.ScrollableUploadFiles =
+            MergeRestoredFiles("ScrollableUpload", CreateScrollableFiles(), keepAddedFiles);
     }
 
-    private void InitDefaultFiles(UploadViewModel viewModel)
+    private UploadFile[] MergeRestoredFiles(string uploadName, UploadFile[] restoredFiles, bool keepAddedFiles)
     {
-        viewModel.DefaultFiles =
+        if (!keepAddedFiles || FindAttachedRestoredUpload(uploadName) is not { } upload)
+        {
+            return restoredFiles;
+        }
+
+        return
         [
-            new UploadFileItem
+            ..restoredFiles,
+            ..upload.Files.Where(file => !ReferenceEquals(file.UserData, RestoredFileMarker))
+        ];
+    }
+
+    // Only an attached control counts: a detached one may be a discarded copy whose files must not reach another
+    // control.
+    private UploadControl? FindAttachedRestoredUpload(string uploadName)
+    {
+        foreach (var (upload, _) in _restoredUploads)
+        {
+            if (upload.Name == uploadName && upload.IsAttachedToVisualTree())
             {
-                Name        = "xxx.png",
-                IsImageFile = true,
-                Status      = FileUploadStatus.Uploading,
-                Progress    = 33
-            },
-            new UploadFileItem
-            {
-                Name        = "yyy.png",
-                IsImageFile = true,
-                Status      = FileUploadStatus.Success,
-                Progress    = 100
-            },
-            new UploadFileItem
-            {
-                Name         = "zzz.png",
-                IsImageFile  = true,
-                Status       = FileUploadStatus.Failed,
-                ErrorMessage = UploadShowCaseLanguage.Get(
+                return upload;
+            }
+        }
+
+        return null;
+    }
+
+    private void HandleRestoredUploadLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is UploadControl upload)
+        {
+            _restoredUploads.AddOrUpdate(upload, RestoredFileMarker);
+        }
+    }
+
+    private static UploadFile[] CreateDefaultFiles()
+    {
+        return
+        [
+            Restore("yyy.png"),
+            Restore(
+                "zzz.png",
+                status: UploadFileStatus.Failed,
+                errorMessage: UploadShowCaseLanguage.Get(
                     UploadShowCaseLangResourceKind.P2ErrorServer500,
-                    "Server Error 500")
-            },
+                    "Server Error 500"))
         ];
     }
 
-    private void InitPictureWallFiles(UploadViewModel uploadViewModel)
+    private static UploadFile[] CreateSemanticFiles()
     {
-        uploadViewModel.PicturesWallFiles =
+        return
         [
-            CreatePictureFile(FileUploadStatus.Success),
-            CreatePictureFile(FileUploadStatus.Success),
-            CreatePictureFile(FileUploadStatus.Success),
-            CreatePictureFile(FileUploadStatus.Success),
-            new UploadFileItem
-            {
-                Name        = "image.png",
-                IsImageFile = true,
-                Status      = FileUploadStatus.Uploading,
-                Progress    = 50
-            },
-            new UploadFileItem
-            {
-                Name         = "image.png",
-                IsImageFile  = true,
-                Status       = FileUploadStatus.Failed,
-                ErrorMessage = UploadShowCaseLanguage.Get(
+            Restore("xxx.png"),
+            Restore("yyy.png"),
+            Restore(
+                "zzz.png",
+                status: UploadFileStatus.Failed,
+                errorMessage: UploadShowCaseLanguage.Get(
+                    UploadShowCaseLangResourceKind.P2ErrorServer500,
+                    "Server Error 500"))
+        ];
+    }
+
+    private static UploadFile[] CreatePictureWallFiles()
+    {
+        return
+        [
+            CreatePictureFile(),
+            CreatePictureFile(),
+            CreatePictureFile(),
+            CreatePictureFile(),
+            Restore(
+                "image.png",
+                status: UploadFileStatus.Failed,
+                errorMessage: UploadShowCaseLanguage.Get(
                     UploadShowCaseLangResourceKind.P2ErrorUpload,
-                    "Upload error!")
-            },
+                    "Upload error!"))
         ];
     }
 
-    private void InitPictureCircleFiles(UploadViewModel uploadViewModel)
+    private static UploadFile[] CreatePictureCircleFiles()
     {
-        uploadViewModel.PictureCircleFiles =
+        return
         [
-            CreatePictureFile(FileUploadStatus.Success),
-            CreatePictureFile(FileUploadStatus.Success),
-            CreatePictureFile(FileUploadStatus.Success)
+            CreatePictureFile(),
+            CreatePictureFile(),
+            CreatePictureFile()
         ];
     }
 
-    private void InitPictureListStyleFiles(UploadViewModel uploadViewModel)
+    private static UploadFile[] CreatePictureListStyleFiles()
     {
-        uploadViewModel.PictureListStyleFiles =
+        return
         [
-            new UploadFileItem
-            {
-                Name        = "xxx.png",
-                IsImageFile = true,
-                Status      = FileUploadStatus.Uploading,
-                Progress    = 33
-            },
-            CreatePictureFile(FileUploadStatus.Success, "yyy.png"),
-            new UploadFileItem
-            {
-                Name         = "zzz.png",
-                IsImageFile  = true,
-                Status       = FileUploadStatus.Failed,
-                ErrorMessage = UploadShowCaseLanguage.Get(
+            CreatePictureFile("yyy.png"),
+            Restore(
+                "zzz.png",
+                status: UploadFileStatus.Failed,
+                errorMessage: UploadShowCaseLanguage.Get(
                     UploadShowCaseLangResourceKind.P2ErrorUpload,
-                    "Upload error!")
-            },
+                    "Upload error!"))
         ];
     }
 
-    private void InitScrollableFiles(UploadViewModel uploadViewModel)
+    private static UploadFile[] CreateScrollableFiles()
     {
-        uploadViewModel.ScrollableUploadFiles =
+        return
         [
-            CreateTextFile("design-spec.pdf", FileUploadStatus.Success),
-            CreateTextFile("avatar.png", FileUploadStatus.Success),
-            CreateTextFile("release-notes.md", FileUploadStatus.Uploading, 68),
-            CreateTextFile("large-video.mov", FileUploadStatus.Failed, errorMessage: UploadShowCaseLanguage.Get(
+            CreateTextFile("design-spec.pdf"),
+            CreateTextFile("avatar.png"),
+            CreateTextFile("large-video.mov", UploadFileStatus.Failed, UploadShowCaseLanguage.Get(
                 UploadShowCaseLangResourceKind.P2ErrorServer500,
                 "Server Error 500")),
-            CreateTextFile("contract.docx", FileUploadStatus.Success),
-            CreateTextFile("screenshot.jpg", FileUploadStatus.Success),
-            CreateTextFile("archive.zip", FileUploadStatus.Uploading, 41),
-            CreateTextFile("data.csv", FileUploadStatus.Success)
+            CreateTextFile("contract.docx"),
+            CreateTextFile("screenshot.jpg"),
+            CreateTextFile("data.csv")
         ];
     }
 
-    private static UploadFileItem CreatePictureFile(FileUploadStatus status, string name = "image.png")
+    private static UploadFile CreatePictureFile(string name = "image.png")
     {
-        return new UploadFileItem
-        {
-            Name        = name,
-            IsImageFile = true,
-            Status      = status,
-            Progress    = status == FileUploadStatus.Success ? 100 : 0,
-            Path        = new Uri("avares://AtomUIGallery/Assets/ImagePreviewerShowCase/1.png")
-        };
+        return Restore(name, DemoImageUri);
     }
 
-    private static UploadFileItem CreateTextFile(
+    private static UploadFile CreateTextFile(
         string name,
-        FileUploadStatus status,
-        double progress = 100,
+        UploadFileStatus status = UploadFileStatus.Succeeded,
         string? errorMessage = null)
     {
-        return new UploadFileItem
-        {
-            Name         = name,
-            Status       = status,
-            Progress     = progress,
-            Size         = 1024 * 128,
-            ErrorMessage = errorMessage
-        };
+        return Restore(name, size: 1024 * 128, status: status, errorMessage: errorMessage);
     }
 
-    private void HandleImageUploadAboutToScheduling(object? sender, UploadTaskAboutToSchedulingEventArgs e)
+    private static UploadFile Restore(
+        string name,
+        Uri? remoteUrl = null,
+        long? size = null,
+        UploadFileStatus status = UploadFileStatus.Succeeded,
+        string? errorMessage = null)
     {
-        var fileInfo          = e.UploadFileInfo;
-        var ext               = Path.GetExtension(fileInfo.Name);
-        var isAllowedFileType = ext.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                                ext.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                                ext.Equals(".png", StringComparison.OrdinalIgnoreCase);
-        if (!isAllowedFileType)
+        return UploadFile.Restore(name, remoteUrl, size, status, errorMessage, RestoredFileMarker);
+    }
+
+    // The examples that show a file being uploaded add it by code when they load, and add it again when their restored
+    // files are replaced without it, as on reactivation. The mock transport then uploads it for real.
+    private void HandlePreloadedUploadLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is UploadControl upload)
         {
-            e.Result       = UploadPredicateResult.CancelWithInTaskList;
-            e.CancelReason = UploadShowCaseLanguage.Get(
-                UploadShowCaseLangResourceKind.P2CancelJpgPngOnly,
-                "You can only upload JPG/PNG file!");
+            _restoredUploads.AddOrUpdate(upload, RestoredFileMarker);
+            upload.PropertyChanged -= HandlePreloadedUploadPropertyChanged;
+            upload.PropertyChanged += HandlePreloadedUploadPropertyChanged;
+            PreloadFiles(upload);
+        }
+    }
+
+    private void HandlePreloadedUploadUnloaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is UploadControl upload)
+        {
+            upload.PropertyChanged -= HandlePreloadedUploadPropertyChanged;
+        }
+    }
+
+    private void HandlePreloadedUploadPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (sender is UploadControl upload && e.Property == UploadControl.DefaultFilesProperty)
+        {
+            PreloadFiles(upload);
+        }
+    }
+
+    // An event-style entry point: it handles every exception itself, so that a failed demo never takes the app down.
+    private async void PreloadFiles(UploadControl upload)
+    {
+        if (!_preloadingUploads.Add(upload))
+        {
+            _preloadRequests.Add(upload);
             return;
         }
 
-        var isLt2M = fileInfo.Size is null or < 2 * 1024 * 1024;
-        if (!isLt2M)
+        upload.BatchCompleted += HandlePreloadBatchCompleted;
+        try
         {
-            e.Result       = UploadPredicateResult.CancelWithInTaskList;
-            e.CancelReason = UploadShowCaseLanguage.Get(
-                UploadShowCaseLangResourceKind.P2CancelImageSize,
-                "Image must be smaller than 2MB!");
+            do
+            {
+                _preloadRequests.Remove(upload);
+                var files = CreateMissingPreloadedFiles(upload);
+                if (files.Length == 0)
+                {
+                    break;
+                }
+
+                try
+                {
+                    await upload.AddFilesAsync(files);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The control left the visual tree or was cleared while the files were being added.
+                }
+
+                // A batch canceled after it added a file raises no accepted files, so the files are marked here too.
+                MarkPreloadedFiles(upload, files);
+            } while (_preloadRequests.Contains(upload));
+        }
+        catch (Exception exception)
+        {
+            Logger.TryGet(LogEventLevel.Warning, LogArea.Control)?.Log(
+                this,
+                "Could not add the demo files of {Upload}: {Error}",
+                upload.Name,
+                exception);
+        }
+        finally
+        {
+            upload.BatchCompleted -= HandlePreloadBatchCompleted;
+            _preloadingUploads.Remove(upload);
+            _preloadRequests.Remove(upload);
         }
     }
 
-    private void HandlePngUploadAboutToScheduling(object? sender, UploadTaskAboutToSchedulingEventArgs e)
+    private static void MarkPreloadedFiles(UploadControl upload, IEnumerable<UploadFileInfo> infos)
     {
-        var fileInfo = e.UploadFileInfo;
-        var ext      = Path.GetExtension(fileInfo.Name);
-        if (!ext.Equals(".png", StringComparison.OrdinalIgnoreCase))
+        foreach (var info in infos)
         {
-            e.Result       = UploadPredicateResult.Cancel;
-            e.CancelReason = UploadShowCaseLanguage.Get(
-                UploadShowCaseLangResourceKind.P2CancelPngOnly,
-                "You can only upload PNG file!");
+            var file = upload.Files.FirstOrDefault(file => file.UserData is null &&
+                                                           file.Name == info.Name &&
+                                                           file.LocalPath == info.Path &&
+                                                           file.Size == info.Size);
+            if (file is not null)
+            {
+                file.UserData = PreloadedFileMarker;
+            }
         }
     }
 
-    private void HandleUploadFailed(object? sender, UploadTaskFailedEventArgs e)
+    private static void HandlePreloadBatchCompleted(object? sender, UploadBatchCompletedEventArgs e)
     {
-        var errorMsg = e.Result.UserFriendlyMessage;
-        GetMessageManager()?.Show(new AtomUIMessage(
-            type: MessageType.Error,
-            content: $"{errorMsg}"
-        ));
+        if (e.Source != UploadSource.Programmatic)
+        {
+            return;
+        }
+
+        foreach (var file in e.AcceptedFiles)
+        {
+            file.UserData = PreloadedFileMarker;
+        }
     }
 
-    private void HandleUploadCompleted(object? sender, UploadTaskCompletedEventArgs e)
+    // Nothing is added before the restored files arrive, because assigning them replaces the whole list.
+    private static UploadFileInfo[] CreateMissingPreloadedFiles(UploadControl upload)
     {
-        GetMessageManager()?.Show(new AtomUIMessage(
-            type: MessageType.Success,
-            content: UploadShowCaseLanguage.Format(
-                UploadShowCaseLangResourceKind.P2UploadSuccessFormat,
-                "{0} uploaded successfully!",
-                e.UploadFileInfo.Name)
-        ));
+        if (!upload.IsAttachedToVisualTree() || upload.DefaultFiles is null)
+        {
+            return [];
+        }
+
+        string[] names = upload.Name switch
+        {
+            "DefaultFileList" => ["xxx.png"],
+            "PicturesWallUpload" => ["image.png"],
+            "PictureListUpload" => ["xxx.png"],
+            "ScrollableUpload" => ["release-notes.md", "archive.zip"],
+            _ => []
+        };
+        return names.Where(name => !upload.Files.Any(file => file.Name == name &&
+                                                             ReferenceEquals(file.UserData, PreloadedFileMarker)))
+                    .Select(CreateInMemoryFile)
+                    .ToArray();
+    }
+
+    private static UploadFileInfo CreateInMemoryFile(string name)
+    {
+        return name switch
+        {
+            "release-notes.md" => CreateInMemoryFile(name, 96 * 1024, "text/markdown"),
+            "archive.zip" => CreateInMemoryFile(name, 512 * 1024, "application/zip"),
+            _ => CreateInMemoryPicture(name)
+        };
+    }
+
+    private static UploadFileInfo CreateInMemoryPicture(string name)
+    {
+        using var stream = AssetLoader.Open(DemoImageUri);
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        var source = new InMemoryUploadFileSource(buffer.ToArray());
+        // The path only gives the thumbnail something to show; the content is sent from memory.
+        return new UploadFileInfo(name, source, DemoImageUri, source.Length, "image/png");
+    }
+
+    private static UploadFileInfo CreateInMemoryFile(string name, int size, string contentType)
+    {
+        var source = new InMemoryUploadFileSource(new byte[size]);
+        return new UploadFileInfo(name, source, size: source.Length, contentType: contentType);
+    }
+
+    private void HandleStartUploadClick(object? sender, RoutedEventArgs e)
+    {
+        // The button carries the upload it starts in Tag, bound by element name in the same template.
+        if (sender is Control { Tag: UploadControl upload })
+        {
+            _ = upload.UploadAsync();
+        }
+    }
+
+    private void HandlePngOnlyBatchCompleted(object? sender, UploadBatchCompletedEventArgs e)
+    {
+        if (e.RejectedItems.Any(item => item.Reason == UploadRejectionReason.FileTypeNotAllowed))
+        {
+            GetMessageManager()?.Show(new AtomUIMessage(
+                type: MessageType.Error,
+                content: UploadShowCaseLanguage.Get(
+                    UploadShowCaseLangResourceKind.P2CancelPngOnly,
+                    "You can only upload PNG file!")
+            ));
+        }
+    }
+
+    private void HandleFileStatusChanged(object? sender, UploadFileStatusChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.File.UserData, PreloadedFileMarker))
+        {
+            return;
+        }
+
+        if (e.NewStatus == UploadFileStatus.Failed)
+        {
+            GetMessageManager()?.Show(new AtomUIMessage(
+                type: MessageType.Error,
+                content: e.File.ErrorMessage ?? UploadShowCaseLanguage.Get(
+                    UploadShowCaseLangResourceKind.P2ErrorUpload,
+                    "Upload error!")
+            ));
+        }
+        else if (e.NewStatus == UploadFileStatus.Succeeded)
+        {
+            GetMessageManager()?.Show(new AtomUIMessage(
+                type: MessageType.Success,
+                content: UploadShowCaseLanguage.Format(
+                    UploadShowCaseLangResourceKind.P2UploadSuccessFormat,
+                    "{0} uploaded successfully!",
+                    e.File.Name)
+            ));
+        }
     }
 
     private WindowMessageManager? GetMessageManager()
@@ -289,63 +495,248 @@ internal static class UploadShowCaseLanguage
     }
 }
 
-public class UploadMockTransport : IFileUploadTransport
+/// <summary>
+/// Pretends to upload a file: reads its content chunk by chunk, waits a random delay before each chunk and reports the
+/// bytes read as sent, never more than the size of the file. About one upload in three fails with a server error after
+/// a few chunks, and content shorter than its announced size fails as a file error.
+/// </summary>
+public class UploadMockTransport : IUploadTransport
 {
-    public async Task<FileUploadResult> UploadAsync(
-        UploadFileInfo fileInfo,
-        object? context = null,
-        IProgress<FileUploadProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+    private const int ChunkSizeOfUnknownLength = 64 * 1024;
+
+    /// <summary>
+    /// The shortest delay before a chunk is sent.
+    /// </summary>
+    public TimeSpan MinChunkDelay { get; init; } = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>
+    /// The longest delay before a chunk is sent. Longer delays keep a file in the uploading state for longer.
+    /// </summary>
+    public TimeSpan MaxChunkDelay { get; init; } = TimeSpan.FromMilliseconds(1000);
+
+    /// <inheritdoc />
+    public async Task<UploadResult> UploadAsync(
+        UploadRequest request,
+        IProgress<UploadProgress> progress,
+        CancellationToken cancellationToken)
     {
-        var totalBytes  = fileInfo.Size ?? 0;
-        var bytesSent   = 0L;
-        var elapsedTime = TimeSpan.Zero;
-        try
+        var bytesSent     = 0L;
+        var isServerError = Random.Shared.Next(1, 10) % 3 == 0;
+        var cycle         = 0;
+        var buffer        = new byte[16 * 1024];
+        await using var stream = await request.Source.OpenReadAsync(cancellationToken);
+        var totalBytes = request.Size ?? (stream.CanSeek ? stream.Length - stream.Position : null);
+        while (totalBytes is null || bytesSent < totalBytes)
         {
-            var random        = Random.Shared.Next(1, 10);
-            var isServerError = random % 3 == 0;
-            var cycle         = 0;
-            while (!cancellationToken.IsCancellationRequested && bytesSent < totalBytes)
+            await Task.Delay(NextChunkDelay(), cancellationToken);
+            var chunkSize = NextChunkSize(totalBytes);
+            if (totalBytes is { } total)
             {
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    throw new OperationCanceledException();
-                }
-
-                var delay = TimeSpan.FromMilliseconds(Random.Shared.Next(300, 1000));
-                await Task.Delay(delay, cancellationToken);
-                elapsedTime += delay;
-                var minChunk = Math.Max(1, totalBytes / 20);
-                var maxChunk = Math.Max(minChunk + 1, totalBytes / 10 + 1);
-                bytesSent += Random.Shared.NextInt64(minChunk, maxChunk);
-                bytesSent = Math.Min(bytesSent, totalBytes);
-                var uploadProgress = new FileUploadProgress()
-                {
-                    TotalBytes = totalBytes,
-                    BytesSent  = bytesSent,
-                };
-                progress?.Report(uploadProgress);
-                if (isServerError && cycle > 2)
-                {
-                    return FileUploadResult.FailureResult(FileUploadErrorCode.ServerError, "Max number of elements reached for this resource!");
-                }
-
-                ++cycle;
+                chunkSize = Math.Min(chunkSize, total - bytesSent);
             }
 
-            return FileUploadResult.SuccessResult(
-                fileInfo.Path ?? new Uri($"file:///{Uri.EscapeDataString(fileInfo.Name)}"),
-                totalBytes,
-                elapsedTime,
-                "Success");
+            var chunkRead = await ReadChunkAsync(stream, buffer, chunkSize, cancellationToken);
+            if (chunkRead == 0)
+            {
+                if (totalBytes is null)
+                {
+                    break;
+                }
+
+                // The content is shorter than its announced size.
+                return UploadResult.Failure(UploadErrorKind.File);
+            }
+
+            bytesSent += chunkRead;
+            progress.Report(new UploadProgress(bytesSent, totalBytes));
+            if (isServerError && cycle > 2)
+            {
+                // No message: the upload control then shows its own localized failure text.
+                return UploadResult.Failure(UploadErrorKind.Server);
+            }
+
+            ++cycle;
         }
-        catch (OperationCanceledException)
+
+        return UploadResult.Success();
+    }
+
+    private TimeSpan NextChunkDelay()
+    {
+        var min = (long)MinChunkDelay.TotalMilliseconds;
+        var max = Math.Max(min + 1, (long)MaxChunkDelay.TotalMilliseconds);
+        return TimeSpan.FromMilliseconds(Random.Shared.NextInt64(min, max));
+    }
+
+    private static long NextChunkSize(long? totalBytes)
+    {
+        if (totalBytes is not { } total)
         {
-            throw;
+            return ChunkSizeOfUnknownLength;
         }
-        catch (Exception ex)
+
+        var minChunk = Math.Max(1, total / 20);
+        var maxChunk = Math.Max(minChunk + 1, total / 10 + 1);
+        return Random.Shared.NextInt64(minChunk, maxChunk);
+    }
+
+    private static async Task<long> ReadChunkAsync(
+        Stream stream,
+        byte[] buffer,
+        long chunkSize,
+        CancellationToken cancellationToken)
+    {
+        var chunkRead = 0L;
+        while (chunkRead < chunkSize)
         {
-            return FileUploadResult.FailureResult(FileUploadErrorCode.Unknown, "Upload failed: " + ex.Message);
+            var count = (int)Math.Min(buffer.Length, chunkSize - chunkRead);
+            var read  = await stream.ReadAsync(buffer.AsMemory(0, count), cancellationToken);
+            if (read == 0)
+            {
+                break;
+            }
+
+            chunkRead += read;
         }
+
+        return chunkRead;
+    }
+}
+
+/// <summary>
+/// The content of a file held in memory, so that an example can upload a file without asking the user for one. The
+/// application owns it; it holds no resource to release.
+/// </summary>
+public sealed class InMemoryUploadFileSource : IUploadFileSource
+{
+    private readonly byte[] _content;
+
+    /// <summary>
+    /// Creates a source that reads the given bytes. The array is not copied and must not change afterwards.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="content" /> is <see langword="null" />.
+    /// </exception>
+    public InMemoryUploadFileSource(byte[] content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        _content = content;
+    }
+
+    /// <summary>
+    /// The size of the content in bytes.
+    /// </summary>
+    public long Length => _content.Length;
+
+    /// <inheritdoc />
+    public ValueTask<Stream> OpenReadAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult<Stream>(new MemoryStream(_content, writable: false));
+    }
+}
+
+/// <summary>
+/// Admits only JPG and PNG images smaller than 2 MB. Other files stay in the list as rejected, with the reason.
+/// </summary>
+public sealed class UploadAvatarAdmissionPolicy : IUploadAdmissionPolicy
+{
+    private const long MaxImageSize = 2 * 1024 * 1024;
+
+    // The policy runs off the UI thread, so it receives its messages already localized.
+    private readonly string _fileTypeMessage;
+    private readonly string _fileSizeMessage;
+
+    /// <summary>
+    /// Creates the policy with the messages to show on a rejected file.
+    /// </summary>
+    /// <param name="fileTypeMessage">
+    /// Shown on a file that is not a JPG or PNG image.
+    /// </param>
+    /// <param name="fileSizeMessage">
+    /// Shown on an image of 2 MB or more.
+    /// </param>
+    public UploadAvatarAdmissionPolicy(string fileTypeMessage, string fileSizeMessage)
+    {
+        _fileTypeMessage = fileTypeMessage;
+        _fileSizeMessage = fileSizeMessage;
+    }
+
+    /// <inheritdoc />
+    public ValueTask<UploadAdmissionDecision> EvaluateAsync(
+        UploadAdmissionContext context,
+        CancellationToken cancellationToken = default)
+    {
+        var extension = Path.GetExtension(context.File.Name);
+        var isAllowedFileType = extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                                extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                extension.Equals(".png", StringComparison.OrdinalIgnoreCase);
+        if (!isAllowedFileType)
+        {
+            return ValueTask.FromResult(UploadAdmissionDecision.RejectInList(_fileTypeMessage));
+        }
+
+        if (context.File.Size is >= MaxImageSize)
+        {
+            return ValueTask.FromResult(UploadAdmissionDecision.RejectInList(_fileSizeMessage));
+        }
+
+        return ValueTask.FromResult(UploadAdmissionDecision.Accept());
+    }
+}
+
+/// <summary>
+/// Converters for the custom item template example.
+/// </summary>
+public static class UploadShowCaseConverters
+{
+    private static readonly string[] SizeUnits = ["B", "KB", "MB", "GB"];
+
+    /// <summary>
+    /// Formats a size in bytes for display, such as 128 KB; an unknown size becomes an empty text.
+    /// </summary>
+    public static readonly IValueConverter FileSize = new FuncValueConverter<long?, string>(FormatFileSize);
+
+    /// <summary>
+    /// Whether a file status is <see cref="UploadFileStatus.Uploading" />.
+    /// </summary>
+    public static readonly IValueConverter IsUploading =
+        new FuncValueConverter<UploadFileStatus, bool>(status => status == UploadFileStatus.Uploading);
+
+    /// <summary>
+    /// The text to show under a file that did not upload: its error message, or a general one when the transport gave
+    /// none. Takes the status and the error message of the file; other files get no text.
+    /// </summary>
+    public static readonly IMultiValueConverter FailureText = new FuncMultiValueConverter<object?, string?>(values =>
+    {
+        var list = values.ToList();
+        if (list is not [UploadFileStatus status, var message] ||
+            status is not (UploadFileStatus.Failed or UploadFileStatus.Cancelled or UploadFileStatus.Rejected))
+        {
+            return null;
+        }
+
+        return message as string is { Length: > 0 } text
+            ? text
+            : UploadShowCaseLanguage.Get(UploadShowCaseLangResourceKind.P2ErrorUpload, "Upload error!");
+    });
+
+    private static string FormatFileSize(long? size)
+    {
+        if (size is not { } bytes)
+        {
+            return string.Empty;
+        }
+
+        double value = bytes;
+        var    unit  = 0;
+        while (value >= 1024 && unit < SizeUnits.Length - 1)
+        {
+            value /= 1024;
+            ++unit;
+        }
+
+        var format = unit == 0 ? "0" : "0.#";
+        return $"{value.ToString(format, GalleryLocalization.GetFormattingCulture())} {SizeUnits[unit]}";
     }
 }

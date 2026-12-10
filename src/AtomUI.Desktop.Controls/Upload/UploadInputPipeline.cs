@@ -5,13 +5,17 @@ using Avalonia.Platform.Storage;
 
 namespace AtomUI.Desktop.Controls;
 
+// Runs the input batches of one Upload. Batches are started, tracked and canceled on the UI thread of the owner;
+// their processing runs on the thread pool and commits files through the owner on the UI thread.
 internal sealed class UploadInputPipeline
 {
     private readonly Upload _owner;
     private readonly SemaphoreSlim _arrivalGate = new(1, 1);
-    private readonly object _syncRoot = new();
     private readonly HashSet<Task> _activeOperations = [];
     private CancellationTokenSource _generationCancellation = new();
+
+    // Set while the owner is detached from the visual tree: every new batch starts canceled.
+    private bool _isSuspended;
 
     internal UploadInputPipeline(Upload owner)
     {
@@ -19,7 +23,7 @@ internal sealed class UploadInputPipeline
     }
 
     internal Task ProcessFilesAsync(
-        UploadInputSource source,
+        UploadSource source,
         IReadOnlyList<UploadFileInfo> files,
         CancellationToken cancellationToken = default)
     {
@@ -30,7 +34,7 @@ internal sealed class UploadInputPipeline
     }
 
     internal Task ProcessStorageItemsAsync(
-        UploadInputSource source,
+        UploadSource source,
         IReadOnlyList<IStorageItem> storageItems,
         UploadDirectoryDropMode directoryMode,
         int maxDirectoryDepth,
@@ -38,18 +42,46 @@ internal sealed class UploadInputPipeline
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(storageItems);
+        _owner.VerifyAccess();
 
-        var operation = new UploadInputBatchOperation(source);
+        // The whole list is checked before any item is adopted. The caller handed the items over, so a list with a
+        // null releases every item it has instead of leaving some adopted by a batch that never runs.
         var seenStorageItems = new HashSet<IStorageItem>(ReferenceEqualityComparer.Instance);
         var snapshot = new List<IStorageItem>(storageItems.Count);
+        var hasNull = false;
         foreach (var storageItem in storageItems)
         {
-            ArgumentNullException.ThrowIfNull(storageItem);
-            if (seenStorageItems.Add(storageItem))
+            if (storageItem is null)
             {
-                operation.AdoptStorageItem(storageItem);
+                hasNull = true;
+            }
+            else if (seenStorageItems.Add(storageItem))
+            {
                 snapshot.Add(storageItem);
             }
+        }
+
+        if (hasNull)
+        {
+            foreach (var storageItem in snapshot)
+            {
+                try
+                {
+                    storageItem.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Upload storage item release failed: {ex.Message}");
+                }
+            }
+
+            throw new ArgumentException("The storage items contain null.", nameof(storageItems));
+        }
+
+        var operation = new UploadInputBatchOperation(source);
+        foreach (var storageItem in snapshot)
+        {
+            operation.AdoptStorageItem(storageItem);
         }
 
         return TrackOperation(operation, async (batch, options, token) =>
@@ -112,56 +144,83 @@ internal sealed class UploadInputPipeline
     }
 
     internal Task ProcessFailureAsync(
-        UploadInputSource source,
-        UploadInputFailureReason failureReason,
+        UploadSource source,
+        UploadBatchFailureReason failureReason,
         Exception exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
         return TrackTerminalFailure(source, failureReason, exception);
     }
 
-    internal async Task CancelAllAsync(CancellationToken cancellationToken = default)
+    // Cancels every running batch. The task completes when they have ended, whatever their outcome; each batch
+    // reports its own outcome through its task and its completion event. It never faults.
+    internal Task CancelAllAsync()
     {
-        CancellationTokenSource oldGeneration;
-        Task[] activeOperations;
-        lock (_syncRoot)
-        {
-            oldGeneration = _generationCancellation;
-            _generationCancellation = new CancellationTokenSource();
-            activeOperations = _activeOperations.ToArray();
-        }
-
-        oldGeneration.Cancel();
+        _owner.VerifyAccess();
+        var oldGeneration = _generationCancellation;
+        _generationCancellation = new CancellationTokenSource();
+        var activeOperations = _activeOperations.ToArray();
         try
         {
-            await Task.WhenAll(activeOperations).WaitAsync(cancellationToken).ConfigureAwait(false);
+            oldGeneration.Cancel();
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (AggregateException ex)
         {
+            // A cancellation callback of a policy threw; the batches still end on their own.
+            Debug.WriteLine($"Upload input cancellation callback failed: {ex.Message}");
         }
-        finally
+
+        return WaitForOperationsAsync(oldGeneration, activeOperations);
+    }
+
+    // Cancels the running batches and makes every later batch start canceled, until Resume is called.
+    internal void Suspend()
+    {
+        _isSuspended = true;
+        Upload.ObserveInBackground(CancelAllAsync());
+    }
+
+    internal void Resume()
+    {
+        _owner.VerifyAccess();
+        _isSuspended = false;
+    }
+
+    private static async Task WaitForOperationsAsync(CancellationTokenSource generation, Task[] operations)
+    {
+        foreach (var operation in operations)
         {
-            oldGeneration.Dispose();
+            try
+            {
+                await operation.ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The batch reported its outcome to its own caller.
+            }
         }
+
+        generation.Dispose();
     }
 
     private Task TrackOperation(
         UploadInputBatchOperation operation,
         Func<UploadInputBatchOperation, UploadInputPipelineOptions, CancellationToken, Task> process,
         CancellationToken cancellationToken,
-        UploadInputFailureReason processingFailureReason = UploadInputFailureReason.ProcessingFailed)
+        UploadBatchFailureReason processingFailureReason = UploadBatchFailureReason.ProcessingFailed)
     {
-        CancellationTokenSource linkedCancellation;
-        Task operationTask;
-        lock (_syncRoot)
+        _owner.VerifyAccess();
+        var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+            _generationCancellation.Token,
+            cancellationToken);
+        if (_isSuspended)
         {
-            linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(
-                _generationCancellation.Token,
-                cancellationToken);
-            operationTask = ExecuteAsync(operation, process, linkedCancellation, processingFailureReason);
-            _activeOperations.Add(operationTask);
+            // The batch still runs to its end, so that it releases what it holds and reports a canceled batch.
+            linkedCancellation.Cancel();
         }
 
+        var operationTask = ExecuteAsync(operation, process, linkedCancellation, processingFailureReason);
+        _activeOperations.Add(operationTask);
         return ObserveOperationAsync(operationTask);
     }
 
@@ -169,13 +228,16 @@ internal sealed class UploadInputPipeline
         UploadInputBatchOperation operation,
         Func<UploadInputBatchOperation, UploadInputPipelineOptions, CancellationToken, Task> process,
         CancellationTokenSource linkedCancellation,
-        UploadInputFailureReason processingFailureReason)
+        UploadBatchFailureReason processingFailureReason)
     {
         var gateEntered = false;
         var wasCancelled = false;
         Exception? terminalException = null;
         try
         {
+            // The batch never runs inside the call that started it, so BatchCompleted is raised only after the caller
+            // has its task, even for a batch that starts canceled.
+            await Task.Yield();
             await _arrivalGate.WaitAsync(linkedCancellation.Token).ConfigureAwait(false);
             gateEntered = true;
             var options = await _owner.GetInputPipelineOptionsAsync().ConfigureAwait(false);
@@ -207,11 +269,11 @@ internal sealed class UploadInputPipeline
         }
 
         var status = cleanupException is not null || terminalException is not null && !wasCancelled
-            ? UploadInputBatchStatus.Failed
+            ? UploadBatchStatus.Failed
             : wasCancelled
-                ? UploadInputBatchStatus.Cancelled
-                : UploadInputBatchStatus.Completed;
-        UploadInputFailureReason? failureReason = status == UploadInputBatchStatus.Failed
+                ? UploadBatchStatus.Cancelled
+                : UploadBatchStatus.Completed;
+        UploadBatchFailureReason? failureReason = status == UploadBatchStatus.Failed
             ? processingFailureReason
             : null;
         operation.SetTerminalState(status, failureReason);
@@ -219,7 +281,7 @@ internal sealed class UploadInputPipeline
 
         try
         {
-            await _owner.RaiseInputBatchCompletedAsync(eventArgs).ConfigureAwait(false);
+            await _owner.RaiseBatchCompletedAsync(eventArgs).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -241,8 +303,8 @@ internal sealed class UploadInputPipeline
     }
 
     private Task TrackTerminalFailure(
-        UploadInputSource source,
-        UploadInputFailureReason failureReason,
+        UploadSource source,
+        UploadBatchFailureReason failureReason,
         Exception exception)
     {
         var operation = new UploadInputBatchOperation(source);
@@ -261,9 +323,13 @@ internal sealed class UploadInputPipeline
         }
         finally
         {
-            lock (_syncRoot)
+            if (_owner.Dispatcher.CheckAccess())
             {
                 _activeOperations.Remove(operationTask);
+            }
+            else
+            {
+                _owner.Dispatcher.Post(() => _activeOperations.Remove(operationTask));
             }
         }
     }
@@ -274,22 +340,46 @@ internal sealed class UploadInputPipeline
         UploadInputPipelineOptions options,
         CancellationToken cancellationToken)
     {
-        var admittedFiles = new List<UploadFileInfo>(files.Count);
+        var candidates = new List<UploadCommitCandidate>(files.Count);
+        var claimedLeases = new HashSet<IUploadFileSourceLease>(ReferenceEqualityComparer.Instance);
 
         foreach (var file in files)
         {
             cancellationToken.ThrowIfCancellationRequested();
             ArgumentNullException.ThrowIfNull(file);
+
+            // A lease belongs to the upload that created it. One that this batch does not own, or that an earlier file
+            // of this batch already claimed, comes from a description fed again and is refused before any other rule,
+            // so that only its owner ever releases it.
+            if (file.Source is IUploadFileSourceLease lease &&
+                (!operation.OwnsSource(file) || !claimedLeases.Add(lease)))
+            {
+                operation.Reject(new UploadRejectedItem(
+                    file.Name,
+                    file.Path,
+                    UploadRejectionReason.UnsupportedStorageItem,
+                    message: "The file source belongs to another upload."));
+                continue;
+            }
+
             var admission = await UploadFileAdmissionService.EvaluateAsync(
                 operation.BatchId,
                 operation.Source,
                 file,
                 options.AllowedFileTypes,
+                options.MaxFileSize,
                 options.AdmissionPolicy,
                 cancellationToken).ConfigureAwait(false);
             if (admission.IsAccepted)
             {
-                admittedFiles.Add(file);
+                candidates.Add(new UploadCommitCandidate(file, null));
+            }
+            else if (admission.IsKeptInList)
+            {
+                // Reported now; the batch keeps the source until the commit hands it to the rejected file, and
+                // releases it itself if the commit never happens.
+                operation.Reject(admission.Rejection!);
+                candidates.Add(new UploadCommitCandidate(file, admission.Rejection!.Message));
             }
             else
             {
@@ -297,22 +387,13 @@ internal sealed class UploadInputPipeline
             }
         }
 
-        if (admittedFiles.Count == 0)
+        if (candidates.Count == 0)
         {
             return;
         }
 
-        IReadOnlyList<UploadFileInfo> rejectedFiles;
-        if (options.CountOverflowBehavior == UploadCountOverflowBehavior.ReplaceExisting)
-        {
-            rejectedFiles = await _owner.ReplaceInputFilesAsync(admittedFiles, operation, options)
+        var rejectedFiles = await _owner.CommitAcceptedFilesAsync(candidates, operation, options, cancellationToken)
                                         .ConfigureAwait(false);
-        }
-        else
-        {
-            rejectedFiles = await _owner.CommitInputFilesAsync(admittedFiles, operation, options)
-                                        .ConfigureAwait(false);
-        }
 
         foreach (var file in rejectedFiles)
         {
@@ -359,7 +440,13 @@ internal sealed record UploadFileTypeRule(
 
 internal sealed record UploadInputPipelineOptions(
     IReadOnlyList<UploadFileTypeRule> AllowedFileTypes,
+    long? MaxFileSize,
     IUploadAdmissionPolicy? AdmissionPolicy,
     UploadCountOverflowBehavior CountOverflowBehavior,
     int MaxCount,
     bool IsMultipleEnabled);
+
+// A file that passed the admission and goes to the commit: accepted, or, with a message, rejected but kept in the list.
+internal sealed record UploadCommitCandidate(
+    UploadFileInfo File,
+    string? RejectedInListMessage);

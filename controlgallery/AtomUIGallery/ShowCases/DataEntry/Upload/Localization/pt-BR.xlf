@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.UploadShowCaseLangResourceKind">
     <unit id="AvatarDescription">
       <segment>
-        <source>Click to upload user's avatar, and validate size and format of picture with beforeUpload.</source>
-        <target state="translated">Clique para envio usuário's avatar, e validate tamanho e format de picture com beforeUpload.</target>
+        <source>Click to upload the avatar of the user. An admission policy checks the format and size of the picture; a rejected file stays in the list with the reason.</source>
+        <target state="translated">Clique para enviar o avatar do usuário. Uma política de admissão verifica o formato e o tamanho da imagem; um arquivo rejeitado permanece na lista com o motivo.</target>
       </segment>
     </unit>
     <unit id="AvatarTitle">
@@ -25,10 +25,22 @@
         <target state="translated">Estável</target>
       </segment>
     </unit>
+    <unit id="CustomItemTemplateDescription">
+      <segment>
+        <source>ItemTemplate replaces the content of each list item, with the UploadFile as its data context. The actions bind to the RemoveCommand and UploadCommand of the upload control.</source>
+        <target state="translated">ItemTemplate substitui o conteúdo de cada item da lista, com o UploadFile como contexto de dados. As ações se vinculam aos comandos RemoveCommand e UploadCommand do controle de envio.</target>
+      </segment>
+    </unit>
+    <unit id="CustomItemTemplateTitle">
+      <segment>
+        <source>Custom item template</source>
+        <target state="translated">Modelo de item personalizado</target>
+      </segment>
+    </unit>
     <unit id="DefaultFilesDescription">
       <segment>
-        <source>Bind Files to provide an initial observable upload file list.</source>
-        <target state="translated">Bind Arquivos para fornecer an initial observable envio arquivo lista.</target>
+        <source>Assign DefaultFiles with files restored by UploadFile.Restore to show files uploaded earlier. The file being uploaded is a real upload that a mock transport runs when the example loads.</source>
+        <target state="translated">Atribua a DefaultFiles arquivos restaurados com UploadFile.Restore para mostrar arquivos enviados anteriormente. O arquivo em envio é um envio real que um transporte simulado executa quando o exemplo é carregado.</target>
       </segment>
     </unit>
     <unit id="DefaultFilesTitle">
@@ -59,6 +71,18 @@
       <segment>
         <source>Files and directories</source>
         <target state="translated">Arquivos e directories</target>
+      </segment>
+    </unit>
+    <unit id="ManualUploadDescription">
+      <segment>
+        <source>Set AutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+        <target state="translated">Defina AutoUpload como False para que os arquivos selecionados aguardem na lista e chame UploadAsync() a partir de um botão para enviá-los. O botão fica desabilitado enquanto IsUploading for true.</target>
+      </segment>
+    </unit>
+    <unit id="ManualUploadTitle">
+      <segment>
+        <source>Upload manually</source>
+        <target state="translated">Envio manual</target>
       </segment>
     </unit>
     <unit id="MaxCountDescription">
@@ -95,6 +119,30 @@
       <segment>
         <source>Click to Upload</source>
         <target state="translated">Clique para Envio</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentRemove">
+      <segment>
+        <source>Remove</source>
+        <target state="translated">Remover</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentRetry">
+      <segment>
+        <source>Retry</source>
+        <target state="translated">Tentar novamente</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentSelectFile">
+      <segment>
+        <source>Select File</source>
+        <target state="translated">Selecionar arquivo</target>
+      </segment>
+    </unit>
+    <unit id="P2ContentStartUpload">
+      <segment>
+        <source>Start Upload</source>
+        <target state="translated">Iniciar envio</target>
       </segment>
     </unit>
     <unit id="P2ContentUploadDirectory">
@@ -285,8 +333,8 @@
     </unit>
     <unit id="UploadPngOnlyDescription">
       <segment>
-        <source>beforeUpload only prevent upload behavior when return false or reject promise, the prevented file would still show in file list. Here is the example you can keep prevented files out of list by return UPLOAD.LIST_IGNORE.</source>
-        <target state="translated">beforeUpload only prevent upload behavior when return false or reject promise, the prevented file would still show in file list. Here is the example you can keep prevented files out of list by return UPLOAD.LIST_IGNORE.</target>
+        <source>AllowedFileTypes filters the file picker and rejects other files from every source. A rejected file does not enter the list; BatchCompleted reports it, and this example shows a message for it.</source>
+        <target state="translated">AllowedFileTypes filtra o seletor de arquivos e rejeita outros arquivos de qualquer origem. Um arquivo rejeitado não entra na lista; BatchCompleted o informa, e este exemplo exibe uma mensagem.</target>
       </segment>
     </unit>
     <unit id="UploadPngOnlyTitle">

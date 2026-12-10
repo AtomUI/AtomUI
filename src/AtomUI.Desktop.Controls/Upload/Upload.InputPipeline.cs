@@ -6,7 +6,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class Upload
 {
     internal Task ProcessStorageItemsAsync(
-        UploadInputSource source,
+        UploadSource source,
         IReadOnlyList<IStorageItem> storageItems,
         UploadDirectoryDropMode directoryMode,
         int maxDirectoryDepth,
@@ -23,8 +23,8 @@ public partial class Upload
     }
 
     internal Task ProcessInputFailureAsync(
-        UploadInputSource source,
-        UploadInputFailureReason failureReason,
+        UploadSource source,
+        UploadBatchFailureReason failureReason,
         Exception exception)
     {
         return _inputPipeline.ProcessFailureAsync(source, failureReason, exception);
@@ -40,6 +40,7 @@ public partial class Upload
                 fileType.MimeTypes?.ToArray() ?? [])).ToArray() ?? [];
             options = new UploadInputPipelineOptions(
                 fileTypes,
+                MaxFileSize,
                 AdmissionPolicy,
                 CountOverflowBehavior,
                 MaxCount,
@@ -48,31 +49,17 @@ public partial class Upload
         return options!;
     }
 
-    internal async Task<IReadOnlyList<UploadFileInfo>> CommitInputFilesAsync(
-        IReadOnlyList<UploadFileInfo> files,
+    // Commits the admitted files of a batch on the UI thread; see CommitAcceptedFiles.
+    internal async Task<IReadOnlyList<UploadFileInfo>> CommitAcceptedFilesAsync(
+        IReadOnlyList<UploadCommitCandidate> files,
         UploadInputBatchOperation operation,
-        UploadInputPipelineOptions options)
+        UploadInputPipelineOptions options,
+        CancellationToken cancellationToken)
     {
         IReadOnlyList<UploadFileInfo>? rejectedFiles = null;
         await InvokeOnUiThreadAsync(() =>
-            rejectedFiles = CommitInputFiles(files, operation, options)).ConfigureAwait(false);
+            rejectedFiles = CommitAcceptedFiles(files, operation, options, cancellationToken)).ConfigureAwait(false);
         return rejectedFiles!;
-    }
-
-    internal async Task<IReadOnlyList<UploadFileInfo>> ReplaceInputFilesAsync(
-        IReadOnlyList<UploadFileInfo> files,
-        UploadInputBatchOperation operation,
-        UploadInputPipelineOptions options)
-    {
-        IReadOnlyList<UploadFileInfo>? rejectedFiles = null;
-        await InvokeOnUiThreadAsync(() =>
-            rejectedFiles = ReplaceInputFiles(files, operation, options)).ConfigureAwait(false);
-        return rejectedFiles!;
-    }
-
-    internal Task RaiseInputBatchCompletedAsync(UploadInputBatchCompletedEventArgs args)
-    {
-        return InvokeOnUiThreadAsync(() => InputBatchCompleted?.Invoke(this, args));
     }
 
     private Task InvokeOnUiThreadAsync(Action action)

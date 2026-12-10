@@ -78,7 +78,11 @@ Tailwind neutral 的 300、500、600、700、800 级，依次为 `#D4D4D4`、`#7
 ## 全局推导
 
 Map：先跑复制自 Ant 的计算器（默认，或暗色叠在默认上），背景与文字基色取 shadcn 的 `--background`/`--foreground`；
-再写入 shadcn 变量与风格几何；紧凑密度最后跑复制自 Ant 的紧凑计算器。Alias：复制自 Ant 的 Alias 公式，焦点环颜色与
+再写入 shadcn 变量与风格几何；紧凑密度最后跑复制自 Ant 的紧凑计算器。Map 之后，`ColorPrimaryText*`、`ColorLink*` 经
+`ColorContrast.FitForeground`（向黑或白混合，只改亮度）在 `ColorBgContainer` 上达 4.5∶1；`ColorErrorText`、
+`ColorWarningText` 同时在 `ColorBgContainer` 及合成在其上的 `ColorFillSecondary` 与各自浅染底（`ColorErrorBg`、
+`ColorWarningBg`）上达 4.5∶1（错误：浅色 `#FF4D4F` → `#CA3D3F`，暗色 `#DC4446` → `#E26465`；警告：浅色 `#FAAD14` →
+`#95670C`，暗色 `#D89614` 已达标不变），`ColorError`、`ColorWarning` 不变。Alias：复制自 Ant 的 Alias 公式，焦点环颜色与
 宽度写在其公式处（后面的输入框阴影读它们），其余 shadcn 变量写在公式之后。
 
 ## 颜色映射（Base Color → 全局 Token）
@@ -97,7 +101,7 @@ Map：先跑复制自 Ant 的计算器（默认，或暗色叠在默认上），
 | `--border` | `ColorBorder`、`ColorBorderSecondary`、`ColorSplit`（暗色为 `#1AFFFFFF`） |
 | `--input` | 输入族控件视图的 `ColorBorder`（暗色为 `#26FFFFFF`） |
 | `--ring` | 输入族聚焦边框（控件视图的 `ColorPrimary`、`ColorPrimaryHover`）、`ColorControlOutline`（按风格焦点环浓度） |
-| `--destructive` | `ColorError`（及其 Ant 派生） |
+| `--destructive` | `ColorError`（及其 Ant 派生）；`ColorErrorText` 仍取 Ant 错误色阶，再只调亮度至在 `--background`、`--secondary` 与 `ColorErrorBg` 上均达 4.5∶1 |
 | 无 | `ColorSuccess`、`ColorWarning`、`ColorInfo` 沿用 Ant 的计算（shadcn 不定义） |
 
 品牌派生：`ColorPrimaryHover/Active` = 主色 80% 合成（按下为位移而非变色）；`ColorPrimaryBg/BgHover/Border/BorderHover`

@@ -153,6 +153,20 @@ public sealed class PrimeNGLanguage : DesignLanguage<PrimeNGToken>
         }
         token.ColorLinkHover  = ColorContrast.FitForeground(token.ColorLinkHover, background);
         token.ColorLinkActive = ColorContrast.FitForeground(token.ColorLinkActive, background);
+        // Error and warning text sit on the container, on filled surfaces (ColorFillSecondary over it) and on
+        // their own tint (ColorErrorBg, ColorWarningBg, as in filled status inputs). Only their lightness moves, toward
+        // black or white, until they read at 4.5:1 on all three; ColorError and ColorWarning keep their stops.
+        token.ColorErrorText   = FitStatusText(token.ColorErrorText, token.ColorErrorBg);
+        token.ColorWarningText = FitStatusText(token.ColorWarningText, token.ColorWarningBg);
+        Color FitStatusText(Color text, Color tint)
+        {
+            foreach (var surface in (ReadOnlySpan<Color>)[ColorUtils.OnBackground(token.ColorFillSecondary, background),
+                         ColorUtils.OnBackground(tint, background), background])
+            {
+                text = ColorContrast.FitForeground(text, surface);
+            }
+            return text;
+        }
         AliasTokenRules.Apply(context.Variant, preset, context.Language, token);
         if (primary is not null)
         {

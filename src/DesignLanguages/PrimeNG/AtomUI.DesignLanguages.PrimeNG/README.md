@@ -94,6 +94,13 @@ through `GetStatusScale` and `GetFeedbackScale`. The desktop value package uses 
    appearance) gives every Map token a value; then the preset writes its colours from the seeds (`WriteColors`, with
    the noir rows for a noir seed), its `transition.duration` (Nora 0s) and its size ladder around `BorderRadius` and
    `ControlHeight`; for the compact density the compact size and height ladders run last.
+   Between Map and Alias the page-text roles are fitted to the container (`ColorContrast.FitForeground`, which mixes
+   the colour toward black or white, so only its lightness moves): `ColorPrimaryText*` and `ColorLink*` to 4.5:1 on
+   `ColorBgContainer`, and `ColorErrorText` / `ColorWarningText` to 4.5:1 on `ColorBgContainer`, on
+   `ColorFillSecondary` over it and on their own tint (`ColorErrorBg` / `ColorWarningBg`) over it. The text stops (E600
+   / E500 and S600 / S500 in the tables below) are darkened in light and lightened in dark, bound by the 200 and 700
+   fills, in all three presets: error `#DC2626` → `#CA2323` and `#EF4444` → `#F58D8D`, warning `#EA580C` → `#B44409`
+   and `#F97316` → `#FA8F44`. `ColorError` and `ColorWarning` keep their stops.
 2. **Alias.** The Ant Design alias formulas (copied), where the three tokens they write and read again
    (`LineWidthFocus`, `ControlOutlineWidth`, `ColorControlOutline`) take the preset's values in place so the input
    shadows follow them; then the preset's alias rules (focus, placeholder, disabled, contrast, highlight, field

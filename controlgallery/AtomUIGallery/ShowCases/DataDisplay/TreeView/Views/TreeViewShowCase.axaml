@@ -507,7 +507,9 @@
                            IsSelectOnRightClick="{Binding IsContextMenuSelectOnRightClick}"
                            ItemContextMenuRequest="HandleContextMenuTreeItemContextMenuRequest">
                 <atom:TreeView.Resources>
-                    <atom:MenuFlyout x:Key="TreeItemContextMenu" Placement="Pointer">
+                    <atom:MenuFlyout x:Key="TreeItemContextMenu"
+                                     Placement="Pointer"
+                                     IsMotionEnabled="{Binding #ContextMenuTree.IsMotionEnabled}">
                         <atom:MenuItem Header="{gallery:TreeViewShowCaseLangResource P2HeaderNewNode}" Click="HandleContextMenuNewNodeClick">
                             <atom:MenuItem.Icon>
                                 <antdicons:PlusOutlined />

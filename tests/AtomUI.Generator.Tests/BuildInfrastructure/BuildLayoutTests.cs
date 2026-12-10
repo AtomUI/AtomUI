@@ -142,6 +142,7 @@ public sealed class BuildLayoutTests
         GetImports("build/AtomUI.Repository.targets")
             .ShouldBe([
                 "$(MSBuildThisFileDirectory)AtomUI.Generator.targets",
+                "$(MSBuildThisFileDirectory)../src/AtomUI.Native/Browser/AtomUI.Native.targets",
                 "$(MSBuildThisFileDirectory)AtomUI.AvaloniaXamlIntegrity.targets"
             ]);
         // Repository-only guard: it registers its own task and imports no NuGet feature file.

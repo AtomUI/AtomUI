@@ -8,8 +8,8 @@ namespace AtomUI.Desktop.Controls;
 /// Computes the corner radius of a part of an upload picture card, the single place that rounds the picture
 /// forms. Given one value, the bounds of a control as a <see cref="Rect" />, it returns half of their smaller side,
 /// which turns a square control into a circle. Given three values, an outer <see cref="CornerRadius" /> and the
-/// padding and border thickness inside it as <see cref="Thickness" />, it returns the radius of the inner area, so
-/// that the inner corners follow the outer ones.
+/// inset of the inner area (a padding or margin) and the border thickness inside it as <see cref="Thickness" />, it
+/// returns the radius of the inner area, so that the inner corners follow the outer ones.
 /// </summary>
 internal sealed class UploadThumbnailCornerRadiusConverter : IMultiValueConverter
 {

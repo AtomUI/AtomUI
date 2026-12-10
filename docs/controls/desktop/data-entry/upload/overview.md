@@ -323,10 +323,10 @@ AttachmentUpload.DefaultFiles = saved.Select(item => UploadFile.Restore(item.Nam
 - 条目容器根据文件状态设置伪类 `:ready`、`:queued`、`:uploading`、`:succeeded`、`:failed`、`:cancelled`、`:rejected`，图片文件另有 `:image`，显示 `ItemTemplate` 时设置 `:custom-content`。默认条目内容只由这些伪类驱动状态视觉。
 - `ItemTemplate` 替换条目内容，数据上下文为 `UploadFile`；模板内用编译绑定读取文件，并以 `$parent[atom:Upload]` 绑定控件命令。`ItemActions` 只控制默认模板显示哪些动作：预览只对成功文件显示，并且要么应用订阅了 `PreviewRequested`，要么内置预览能打开该文件（图片且 `PreviewUri` 可作为图片源）；下载只对成功文件显示；重试只对 `CanUpload` 的失败或取消文件显示。四种列表使用同一规则。
 - 默认模板对失败、拒绝和取消的文件以提示显示 `ErrorMessage`；失败文件没有自己的消息时显示通用文案 `UploadFailed`；被拒绝的文件以 `Rejected` 文案标识。
-- 键盘访问：Text 条目行可获得焦点（无障碍名称为文件名），可预览时文件名链接也可获得焦点；悬停才出现的移除按钮在 `:focus-within` 时同样显示；图片墙卡片的动作遮罩在悬停或 `:focus-within` 时显示。
+- 键盘访问：Text 条目行可获得焦点（无障碍名称为文件名），焦点框贴合灰色行框及其圆角，可预览时文件名链接也可获得焦点；悬停才出现的移除按钮在 `:focus-within` 时同样显示；图片墙卡片的动作遮罩在悬停或 `:focus-within` 时显示。
 - 内置图片预览：模板中唯一隐藏的 `ImagePreviewer` 作为对话框宿主，`PreviewRequested` 未处理时显示该图片；预览已打开时替换为新图片；对话框关闭或打开失败后释放预览项。
 - 触发入口不作为文件项渲染。Text/Picture 的触发入口位于列表之外；PictureCard/PictureCircle 的触发入口由 `UploadPictureWrapPanel` 作为尾随元素放在最后一张可见卡片之后、同一换行流中，它由面板自己的 presenter 承载，不在面板 `Children` 中，不进入 `Files`，不获得 `semantic-item`。
-- 圆形圆角只在 `UploadThumbnailCornerRadiusConverter` 中计算：一个 `Bounds` 输入时返回较短边的一半（`PictureCircle` 的卡片、缩略图和触发入口）；外圆角加内边距与边框三个输入时返回内层圆角（卡片内容与缩略图贴合外框）。
+- 圆形圆角只在 `UploadThumbnailCornerRadiusConverter` 中计算：一个 `Bounds` 输入时返回较短边的一半（`PictureCircle` 的卡片、内容框和触发入口）；外圆角加内缩（内容框外边距）与边框三个输入时返回内层圆角（卡片内容贴合外框）。图片由内容框裁剪。`PictureCircle` 的文字与进度条按各自所在高度取边框内圆的弦宽（两侧各留 2 DIP），不受内容框裁剪。
 - 滚动区域只包裹列表，不包裹触发入口。
 - Token 只表达视觉变量，不承载上传状态或 Form 错误，见 [Upload Token 设计](token.md)。
 

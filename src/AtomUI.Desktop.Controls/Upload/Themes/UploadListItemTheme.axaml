@@ -30,6 +30,8 @@
     <ControlTheme x:Key="UploadTextListItemTheme"
                   TargetType="atom:UploadListItem"
                   BasedOn="{StaticResource {x:Type atom:UploadListItem}}">
+        <!-- The row content and the action buttons take the line height of the item text. -->
+        <Setter Property="RelativeLineHeight" Value="{atom:UploadTokenResource RelativeLineHeight}" />
         <!-- The row takes keyboard focus, so that its hover-only actions are reachable without a pointer. -->
         <Style Selector="^:not(:custom-content)">
             <Setter Property="Focusable" Value="True" />
@@ -40,12 +42,13 @@
                                 Orientation="Vertical"
                                 Spacing="{atom:UploadTokenResource SpacingXXS}">
                         <Border Name="UploadItemFrame"
+                                TemplatedControl.IsTemplateFocusTarget="True"
                                 Margin="{atom:UploadTokenResource TextListItemMargin}"
                                 CornerRadius="{atom:UploadTokenResource BorderRadiusSM}"
                                 Padding="{atom:UploadTokenResource TextListItemPadding}"
                                 Background="{atom:UploadTokenResource ColorFillSecondary}"
                                 Cursor="Hand">
-                            <DockPanel Height="{atom:UploadTokenResource FontHeight}" LastChildFill="True">
+                            <DockPanel Height="{TemplateBinding EffectiveLineHeight}" LastChildFill="True">
                                 <Panel DockPanel.Dock="Left">
                                     <antdicons:PaperClipOutlined Name="UploadItemNormalIcon" />
                                     <antdicons:LoadingOutlined Name="UploadItemLoadingIcon"
@@ -54,6 +57,7 @@
                                 </Panel>
                                 <atom:IconButton Name="UploadItemDownloadAction"
                                                  DockPanel.Dock="Right"
+                                                 Width="{TemplateBinding EffectiveLineHeight}"
                                                  IsVisible="{TemplateBinding ShowDownload}"
                                                  Icon="{antdicons:AntDesignIconProvider DownloadOutlined}"
                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -63,6 +67,7 @@
                                                  atom:ToolTip.Tip="{atom:UploadLangResource Download}" />
                                 <atom:IconButton Name="UploadItemRemoveAction"
                                                  DockPanel.Dock="Right"
+                                                 Width="{TemplateBinding EffectiveLineHeight}"
                                                  IsVisible="False"
                                                  Icon="{antdicons:AntDesignIconProvider DeleteOutlined}"
                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -72,6 +77,7 @@
                                                  atom:ToolTip.Tip="{atom:UploadLangResource Remove}" />
                                 <atom:IconButton Name="UploadItemRetryAction"
                                                  DockPanel.Dock="Right"
+                                                 Width="{TemplateBinding EffectiveLineHeight}"
                                                  IsVisible="{TemplateBinding ShowRetry}"
                                                  Icon="{antdicons:AntDesignIconProvider ReloadOutlined}"
                                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -117,7 +123,6 @@
         </Style>
         <Style Selector="^ /template/ atom|IconButton">
             <Setter Property="VerticalAlignment" Value="Stretch" />
-            <Setter Property="Width" Value="{atom:UploadTokenResource FontHeight}" />
             <Setter Property="IconBrush" Value="{atom:UploadTokenResource ActionsColor}" />
             <Setter Property="IconWidth" Value="{atom:UploadTokenResource IconSize}" />
             <Setter Property="IconHeight" Value="{atom:UploadTokenResource IconSize}" />
@@ -125,12 +130,18 @@
         <Style Selector="^ /template/ atom|IconButton:pointerover">
             <Setter Property="Background" Value="{atom:UploadTokenResource ControlItemBgHover}" />
         </Style>
+        <!-- On the row fill no secondary text color reaches 4.5:1 in every design language. -->
         <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextDescription}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorText}" />
         </Style>
         <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
             <Setter Property="GrooveBrush" Value="{atom:UploadTokenResource ColorFillSecondary}" />
             <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorPrimary}" />
+        </Style>
+
+        <!-- The name reads as plain text; it takes the link color only on a file that can be previewed. -->
+        <Style Selector="^[ShowPreview=False] /template/ atom|HyperLinkTextBlock#UploadItemFileName">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorText}" />
         </Style>
 
         <Style Selector="^:pointerover /template/ Border#UploadItemFrame">
@@ -315,7 +326,7 @@
             <Setter Property="Height" Value="{atom:UploadTokenResource UploadThumbnailSize}" />
         </Style>
         <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextDescription}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorTextSecondary}" />
         </Style>
 
         <!-- The name reads as plain text; it becomes the preview link only on a file that can be previewed. -->
@@ -398,7 +409,8 @@
     </ControlTheme>
 
     <!-- Default content of the PictureCard list: a square card whose content changes with the status, and a mask with
-         the actions that appears on hover or keyboard focus. -->
+         the actions that appears on hover or keyboard focus. The content frame clips the photo, and the mask frame the
+         mask, to the inner corners of the card. -->
     <ControlTheme x:Key="UploadPictureCardListItemTheme"
                   TargetType="atom:UploadListItem"
                   BasedOn="{StaticResource {x:Type atom:UploadListItem}}">
@@ -411,48 +423,57 @@
                                              Height="{atom:UploadTokenResource PictureCardSize}"
                                              Background="Transparent"
                                              BorderBrush="{atom:UploadTokenResource ColorBorder}"
-                                             BorderThickness="{atom:UploadTokenResource BorderThickness}"
-                                             Padding="{atom:UploadTokenResource PaddingXS}">
-                        <Border Name="UploadItemContentFrame" ClipToBounds="True">
-                            <Panel>
+                                             BorderThickness="{atom:UploadTokenResource BorderThickness}">
+                        <!-- The text layouts sit beside the content frame, not in it, so that the circle theme can
+                             widen them past its clip up to the frame; the mask draws over them. -->
+                        <Panel>
+                            <atom:UploadPictureStackPanel Name="UploadItemInfoLayout"
+                                                          IsVisible="False"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center">
+                                <atom:UploadThumbnail Name="UploadItemIcon"
+                                                      HorizontalAlignment="Center"
+                                                      IsImage="{CompiledBinding IsImage}"
+                                                      IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
+                                                      IconBrush="{atom:UploadTokenResource ColorPrimary}" />
+                                <TextBlock Name="UploadItemFileName"
+                                           HorizontalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{CompiledBinding Name}" />
+                            </atom:UploadPictureStackPanel>
+                            <atom:UploadPictureStackPanel Name="UploadItemStatusLayout"
+                                                          IsVisible="False"
+                                                          HorizontalAlignment="Stretch"
+                                                          VerticalAlignment="Center"
+                                                          Spacing="{atom:UploadTokenResource SpacingXXS}">
+                                <!-- Breaks only between words, in at most two lines; a word wider than the card
+                                     puts the text on one line that ends in an ellipsis. -->
+                                <atom:UploadStatusTextBlock Name="UploadItemStatusText"
+                                                            HorizontalAlignment="Center"
+                                                            TextAlignment="Center"
+                                                            TextWrapping="WrapWithOverflow"
+                                                            MaxLines="2"
+                                                            TextTrimming="CharacterEllipsis" />
+                                <atom:ProgressBar Name="UploadItemProgressBar"
+                                                  IsVisible="False"
+                                                  HorizontalAlignment="Stretch"
+                                                  SizeType="Small"
+                                                  Value="{CompiledBinding Progress}"
+                                                  IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
+                                                  IsProgressInfoVisible="False" />
+                            </atom:UploadPictureStackPanel>
+                            <Border Name="UploadItemContentFrame"
+                                    Margin="{atom:UploadTokenResource PaddingXS}"
+                                    ClipToBounds="True">
                                 <atom:UploadThumbnail Name="UploadItemThumbnail"
                                                       IsVisible="False"
                                                       IsImage="{CompiledBinding IsImage}"
                                                       IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
                                                       IconBrush="{atom:UploadTokenResource ColorPrimary}" />
-                                <StackPanel Name="UploadItemInfoLayout"
-                                            IsVisible="False"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                    <atom:UploadThumbnail Name="UploadItemIcon"
-                                                          HorizontalAlignment="Center"
-                                                          IsImage="{CompiledBinding IsImage}"
-                                                          IconSize="{atom:UploadTokenResource UploadThumbnailSize}"
-                                                          IconBrush="{atom:UploadTokenResource ColorPrimary}" />
-                                    <TextBlock Name="UploadItemFileName"
-                                               HorizontalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               Text="{CompiledBinding Name}" />
-                                </StackPanel>
-                                <StackPanel Name="UploadItemStatusLayout"
-                                            IsVisible="False"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Center"
-                                            Spacing="{atom:UploadTokenResource SpacingXXS}">
-                                    <TextBlock Name="UploadItemStatusText"
-                                               HorizontalAlignment="Center"
-                                               TextAlignment="Center"
-                                               TextWrapping="Wrap"
-                                               MaxLines="2"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <atom:ProgressBar Name="UploadItemProgressBar"
-                                                      IsVisible="False"
-                                                      HorizontalAlignment="Stretch"
-                                                      SizeType="Small"
-                                                      Value="{CompiledBinding Progress}"
-                                                      IsIndeterminate="{CompiledBinding IsProgressIndeterminate}"
-                                                      IsProgressInfoVisible="False" />
-                                </StackPanel>
+                            </Border>
+                            <!-- The mask has its own clip, so that the circle theme can let it cover the whole circle
+                                 inside the frame border while the content frame keeps clipping the photo. -->
+                            <Border Name="UploadItemMaskFrame" ClipToBounds="True">
                                 <Border Name="UploadItemMask"
                                         Opacity="0"
                                         Background="{atom:UploadTokenResource ColorBgMask}">
@@ -495,32 +516,30 @@
                                                          atom:ToolTip.Tip="{atom:UploadLangResource Remove}" />
                                     </StackPanel>
                                 </Border>
-                            </Panel>
-                        </Border>
+                            </Border>
+                        </Panel>
                     </atom:PixelAlignedBorder>
                 </ControlTemplate>
             </Setter>
         </Style>
 
         <!-- The corner radii are set by styles, so that the circle theme can replace them. Inside the card frame the
-             content follows the frame's corners less the padding and border. -->
+             content follows the frame's corners less its margin and the border. -->
         <Style Selector="^ /template/ atom|PixelAlignedBorder#UploadItemFrame">
             <Setter Property="CornerRadius" Value="{atom:UploadTokenResource BorderRadiusLG}" />
         </Style>
-        <Style Selector="^ /template/ Border#UploadItemContentFrame">
-            <Setter Property="CornerRadius">
-                <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
-                    <Binding Path="CornerRadius" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
-                    <Binding Path="Padding" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
-                    <Binding Path="BorderThickness" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
-                </MultiBinding>
-            </Setter>
+        <!-- In the card the text layouts and the mask take the same area as the content frame; the circle theme widens
+             them. -->
+        <Style Selector="^ /template/ atom|UploadPictureStackPanel,
+                         ^ /template/ Border#UploadItemMaskFrame">
+            <Setter Property="Margin" Value="{atom:UploadTokenResource PaddingXS}" />
         </Style>
-        <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+        <Style Selector="^ /template/ Border#UploadItemContentFrame,
+                         ^ /template/ Border#UploadItemMaskFrame">
             <Setter Property="CornerRadius">
                 <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
                     <Binding Path="CornerRadius" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
-                    <Binding Path="Padding" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
+                    <Binding Path="Margin" RelativeSource="{RelativeSource Self}" />
                     <Binding Path="BorderThickness" RelativeSource="{RelativeSource FindAncestor, AncestorType=atom:PixelAlignedBorder}" />
                 </MultiBinding>
             </Setter>
@@ -545,25 +564,25 @@
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Source" Value="{CompiledBinding PreviewUri, DataType=atom:UploadFile}" />
         </Style>
-        <Style Selector="^:succeeded:not(:image) /template/ StackPanel#UploadItemInfoLayout,
-                         ^:failed /template/ StackPanel#UploadItemInfoLayout,
-                         ^:cancelled /template/ StackPanel#UploadItemInfoLayout,
-                         ^:rejected /template/ StackPanel#UploadItemInfoLayout">
+        <Style Selector="^:succeeded:not(:image) /template/ atom|UploadPictureStackPanel#UploadItemInfoLayout,
+                         ^:failed /template/ atom|UploadPictureStackPanel#UploadItemInfoLayout,
+                         ^:cancelled /template/ atom|UploadPictureStackPanel#UploadItemInfoLayout,
+                         ^:rejected /template/ atom|UploadPictureStackPanel#UploadItemInfoLayout">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^:ready /template/ StackPanel#UploadItemStatusLayout,
-                         ^:queued /template/ StackPanel#UploadItemStatusLayout,
-                         ^:uploading /template/ StackPanel#UploadItemStatusLayout">
+        <Style Selector="^:ready /template/ atom|UploadPictureStackPanel#UploadItemStatusLayout,
+                         ^:queued /template/ atom|UploadPictureStackPanel#UploadItemStatusLayout,
+                         ^:uploading /template/ atom|UploadPictureStackPanel#UploadItemStatusLayout">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^:ready /template/ TextBlock#UploadItemStatusText">
+        <Style Selector="^:ready /template/ atom|UploadStatusTextBlock#UploadItemStatusText">
             <Setter Property="Text" Value="{atom:UploadLangResource Ready}" />
         </Style>
-        <Style Selector="^:queued /template/ TextBlock#UploadItemStatusText">
+        <Style Selector="^:queued /template/ atom|UploadStatusTextBlock#UploadItemStatusText">
             <Setter Property="Text" Value="{atom:UploadLangResource Queued}" />
         </Style>
         <Style Selector="^:uploading">
-            <Style Selector="^ /template/ TextBlock#UploadItemStatusText">
+            <Style Selector="^ /template/ atom|UploadStatusTextBlock#UploadItemStatusText">
                 <Setter Property="Text" Value="{atom:UploadLangResource Uploading}" />
             </Style>
             <Style Selector="^ /template/ atom|ProgressBar#UploadItemProgressBar">
@@ -604,7 +623,7 @@
     </ControlTheme>
 
     <!-- Default content of the PictureCircle list: the card content in a circle. The frame, the clip of its content and
-         the thumbnail each take half of their own size as their corner radius, from the same converter. -->
+         the mask each take half of their own size as their corner radius, from the same converter. -->
     <ControlTheme x:Key="UploadPictureCircleListItemTheme"
                   TargetType="atom:UploadListItem"
                   BasedOn="{StaticResource UploadPictureCardListItemTheme}">
@@ -622,7 +641,17 @@
                 </MultiBinding>
             </Setter>
         </Style>
-        <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
+        <!-- The file name, the status text and the progress bar may use the frame's padding: each takes the width of
+             the circle inside the frame border at its own height, so that text near the middle stays long and none
+             reaches the border. -->
+        <Style Selector="^ /template/ atom|UploadPictureStackPanel#UploadItemInfoLayout,
+                         ^ /template/ atom|UploadPictureStackPanel#UploadItemStatusLayout">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="FitsCircle" Value="True" />
+        </Style>
+        <!-- The mask covers the whole circle inside the frame border, the text included. -->
+        <Style Selector="^ /template/ Border#UploadItemMaskFrame">
+            <Setter Property="Margin" Value="0" />
             <Setter Property="CornerRadius">
                 <MultiBinding Converter="{StaticResource UploadPictureCornerRadiusConverter}">
                     <Binding Path="Bounds" RelativeSource="{RelativeSource Self}" />

@@ -38,6 +38,13 @@
   - Make Text rows and preview links focusable and show hover-only actions on `:focus-within`.
   - Show the localized `UploadFailed` text for a failed file without a message of its own.
   - Offer the preview action only for succeeded files that the built-in preview can open or when `PreviewRequested` has a handler; a second preview replaces the open image.
+  - Keep the base Text row height: the row content and the action buttons take `RelativeLineHeight` × the item font size (as the old `UploadTextListItemHeader`), not `FontHeight`; Lyra, Mira and Sera default rows are 35 DIP again instead of 38.
+  - Draw the keyboard focus outline around the grey Text row (`UploadItemFrame` is the template focus target), without the `TextListItemMargin` above it and with the row's corner radius.
+  - Show a Text-list file name in the link color only when it is the preview link; other names use `ColorText`, failed and rejected names the error color.
+  - Draw the `Ready` and `Queued` labels in `ColorText` on the Text row fill and in `ColorTextSecondary` in the Picture list, replacing `ColorTextDescription`, so that they reach 4.5:1 in every built-in design language.
+  - Break picture-wall status text only between words (internal `UploadStatusTextBlock`): it wraps to at most two lines, and a word wider than the card, or text that two lines cannot hold, shows on one line with an ellipsis ("Uploadin…", as before). Avalonia 12.2.1 `WrapWithOverflow` alone still breaks a trailing word inside the word.
+  - Lay out the picture-wall file name, status text and progress bar in an internal `UploadPictureStackPanel` beside the content frame instead of inside its clip. In PictureCircle each of them takes the chord of the circle inside the frame border at its own height, less 2 DIP, so labels near the middle stay long ("report.docx", "Uploading...", "Waiting to / upload") and none reaches the border. The hover mask has its own clip frame: in PictureCircle it covers the whole circle inside the border, labels and bar included; the circle frame, the photo and the PictureCard layout and hover are unchanged.
+  - Clip the PictureCard and PictureCircle photo once, by the content frame, as before; the thumbnail no longer adds a second rounded clip.
 - Token
   - Keep all 13 Upload tokens; all of them are referenced by the new themes.
 - Docs

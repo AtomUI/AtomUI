@@ -35,9 +35,14 @@ Token scope：
 
 - `Controls[Upload].Tokens` 覆盖 Text、Picture、图片墙条目与拖放区的有效全局 Token。`UploadTrigger`、`UploadDropZone`、`UploadDefaultDropArea` 为 Token owner 透明部件，过渡时长跟随 Upload。
 - 条目容器 `UploadListItem` 的默认内容主题按 `ListType` 选择，Token 只在这些主题中消费；`ItemTemplate` 替换内容后，自定义模板自行决定是否引用 Upload Token。
-- 条目状态视觉由容器伪类（`:ready`、`:queued`、`:uploading`、`:succeeded`、`:failed`、`:cancelled`、`:rejected`）在主题中选择全局颜色 Token（如 `ColorError`、`ColorPrimary`、`ColorTextDescription`），不展开为控件 Token。
+- 条目状态视觉由容器伪类（`:ready`、`:queued`、`:uploading`、`:succeeded`、`:failed`、`:cancelled`、`:rejected`）在主题中选择全局颜色 Token，不展开为控件 Token：
+  - 失败、拒绝与取消条目的文字、边框和图标用 `ColorError`。
+  - Text 列表的文件名只有作为预览链接时（`ShowPreview`）取链接色，否则用 `ColorText`。
+  - `Ready`/`Queued` 状态文字：Text 行底色（`ColorFillSecondary`）上用 `ColorText`，因为 `ColorTextSecondary`、`ColorTextTertiary`、`ColorTextDescription` 在 PrimeNG 与 Shadcn 的部分预设中低于 4.5∶1；Picture 列表与图片墙用 `ColorTextSecondary`。
+  - 进度与加载图标用 `ColorPrimary`。
+- Text 条目行内容高度与动作按钮宽度取全局 `RelativeLineHeight` × 条目字号（与基线相同），不再取 `FontHeight`。
 - 内嵌的 `ProgressBar`、`IconButton`、`HyperLinkTextBlock` 和 `AsyncImage` 保留自己的 Token identity；Upload 模板显式提供的进度颜色与厚度、动作图标颜色与尺寸由 Upload 决定。
-- `PictureCircle` 的圆形圆角由 `UploadThumbnailCornerRadiusConverter` 按控件尺寸计算，PictureCard 内容框的内层圆角由外框圆角（全局 `BorderRadiusLG`）减去内边距与边框得出，都不是 Token。
+- `PictureCircle` 的圆形圆角由 `UploadThumbnailCornerRadiusConverter` 按控件尺寸计算，PictureCard 内容框的内层圆角由外框圆角（全局 `BorderRadiusLG`）减去内容框外边距与边框得出，`PictureCircle` 文字区的宽度由 `UploadPictureStackPanel` 按圆在各段文字高度处的弦长计算，都不是 Token。
 - 图片墙的卡片间距与行距使用全局 `SpacingXS`（`UploadPictureWrapPanel.ItemSpacing`/`LineSpacing`），卡片遮罩使用全局 `ColorBgMask` 与 `ColorTextLightSolid`。
 - 根模板触发区与列表之间的间距、条目内部间距使用全局 `SpacingXS`/`SpacingXXS`，不新增控件 Token。
 

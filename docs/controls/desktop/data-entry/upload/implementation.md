@@ -46,6 +46,8 @@
 | `UploadList.cs`、`UploadListItem.cs`、`UploadListItemPseudoClass.cs` | internal 列表与唯一条目容器；列表把 `ItemActions`、`IsMotionEnabled`、`IsListVisible` 和“是否有预览处理器”作为普通值交给容器。 |
 | `UploadPictureWrapPanel.cs` | internal 图片墙条目面板：从左到右换行排列可见子元素，并把尾随内容（触发入口）放在最后一个可见子元素之后的同一换行流中。 |
 | `UploadThumbnailCornerRadiusConverter.cs` | internal 多值转换器，图片墙唯一的圆角计算点。 |
+| `UploadPictureStackPanel.cs` | internal 图片墙文字布局面板：竖直居中排列可见子元素；`FitsCircle` 时把每个子元素收窄到可用尺寸内切圆在其上下边缘处的弦宽减去 `CircleMargin`（默认 2 DIP），多遍测量直到稳定。 |
+| `UploadStatusTextBlock.cs` | internal 图片墙状态文字：只在词间换行（至多 `MaxLines` 行）；有单词宽于可用宽度或换行后仍被截断时改为单行省略。 |
 | `UploadThumbnail.cs` | internal 缩略图。 |
 | `UploadTrigger.cs`、`UploadDropZone.cs`、`UploadDropZonePseudoClass.cs`、`UploadDefaultDropArea.cs` | public 输入入口与默认拖放视觉。 |
 | `UploadItemActions.cs`、`UploadListType.cs`、`UploadSourceKind.cs`、`UploadFileValueMode.cs` | public 枚举。 |
@@ -206,7 +208,10 @@ Upload (UploadTheme.axaml，PictureCard / PictureCircle 图片墙模板)
 - `OnApplyTemplate` 只取得 `PART_ImagePreviewer`：旧预览宿主退订 `DialogClosed` 并清空预览项。触发入口无需额外处理，模板替换会清除旧模板部件的模板父级，旧 presenter 放开内容后新模板或图片墙面板再承载它。
 - `UploadList.PrepareContainerForItemOverride` 把 `IsMotionEnabled`、`IsVisible`（取自 `IsListVisible`）、`ItemActions`、预览处理器标志和文件交给容器；`ClearContainerForItemOverride` 清空这些值、文件和 `DataContext`，回收池中的容器不引用文件。这些值变化时 `UploadList` 推送给全部已实现容器，不建立绑定。
 - `UploadListItem` 只在“已准备文件且在视觉树中”时订阅 `UploadFile.PropertyChanged`，据此更新状态伪类、`HasErrorMessage` 与动作可见性。预览动作只对成功文件显示，且需要应用订阅了 `PreviewRequested`（`Upload` 在事件 add/remove 中维护 internal `HasPreviewRequestedHandler`，模板传给列表）或内置预览能打开该文件。
-- 图片墙圆角：`PictureCircle` 的卡片外框、内容框、缩略图和触发卡片都以 `Bounds` 调用 `UploadThumbnailCornerRadiusConverter` 取较短边的一半；PictureCard 的内容框与缩略图以外框圆角、内边距和边框厚度计算内层圆角。
+- 图片墙圆角：`PictureCircle` 的卡片外框、内容框和触发卡片都以 `Bounds` 调用 `UploadThumbnailCornerRadiusConverter` 取较短边的一半；PictureCard 的内容框以外框圆角、自身外边距和边框厚度计算内层圆角。图片只由内容框裁剪一次，缩略图自身不再圆角裁剪，与基线的单层裁剪一致。
+- 图片墙模板：外框不设内边距，两个文字布局 `UploadPictureStackPanel`（文件名区、状态区）、内容框（缩略图，带裁剪）和遮罩框 `UploadItemMaskFrame`（遮罩与动作按钮，带裁剪）依次叠放，遮罩绘制在文字之上；卡片主题给四者同样的 `PaddingXS` 外边距与内层圆角，卡片外观与悬停遮罩与基线一致。`PictureCircle` 主题去掉文字布局的外边距并设置 `FitsCircle`：可用尺寸即边框内的圆，每段文字和进度条按其离圆心较远的上下边缘取弦宽；遮罩框也去掉外边距并取自身尺寸一半的圆角，悬停时遮罩覆盖边框内的整个圆（含文字、进度条和图标），动作按钮居中；圆框与图片不变。
+- 图片墙状态文字使用 `UploadStatusTextBlock`：Avalonia 12.2.1 的 `TextWrapping.WrapWithOverflow` 在溢出的单词位于文本末尾时仍会在词内断开，因此该控件在有单词放不下或两行仍放不下时改为单行 `CharacterEllipsis`（如“Uploadin…”），否则按词间换行至多两行。
+- Text 条目行高：`UploadListItem.EffectiveLineHeight` = `RelativeLineHeight`（主题取全局 `RelativeLineHeight` Token）× 字号，与基线 `UploadTextListItemHeader` 相同；行内容高度与动作按钮宽度都取该值。键盘焦点框以行外框 `UploadItemFrame` 为 `IsTemplateFocusTarget`，不含行上方的 `TextListItemMargin`，并沿用行的圆角。
 - `UploadTrigger` 附着时以 C# 绑定跟随祖先 `Upload` 的 `ListType` 与 `IsMotionEnabled`（`UploadTriggerTheme.axaml` 的选择器依赖 `ListType`），脱离时解除；ControlTheme 无法表达这种跨 owner 生命周期。
 - `UploadTrigger` 与 `UploadDropZone` 每次需要时按视觉祖先查找 `Upload`，不缓存脱离后的 owner。
 

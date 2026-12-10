@@ -90,6 +90,41 @@ internal sealed class UploadListItem : ContentControl, IMotionAwareControl
         private set => SetAndRaise(HasErrorMessageProperty, ref _hasErrorMessage, value);
     }
 
+    /// <summary>
+    /// Identifies the <see cref="RelativeLineHeight" /> property.
+    /// </summary>
+    internal static readonly StyledProperty<double> RelativeLineHeightProperty =
+        AvaloniaProperty.Register<UploadListItem, double>(nameof(RelativeLineHeight));
+
+    /// <summary>
+    /// Identifies the <see cref="EffectiveLineHeight" /> property.
+    /// </summary>
+    internal static readonly DirectProperty<UploadListItem, double> EffectiveLineHeightProperty =
+        AvaloniaProperty.RegisterDirect<UploadListItem, double>(nameof(EffectiveLineHeight),
+            o => o.EffectiveLineHeight);
+
+    /// <summary>
+    /// Gets or sets the line height of the item text as a multiple of its font size. The Text list theme sets it from
+    /// the <c>RelativeLineHeight</c> token.
+    /// </summary>
+    internal double RelativeLineHeight
+    {
+        get => GetValue(RelativeLineHeightProperty);
+        set => SetValue(RelativeLineHeightProperty, value);
+    }
+
+    private double _effectiveLineHeight;
+
+    /// <summary>
+    /// Gets the line height of the item text: <see cref="RelativeLineHeight" /> times the font size. The Text list
+    /// theme gives its row content and the width of its action buttons this height.
+    /// </summary>
+    internal double EffectiveLineHeight
+    {
+        get => _effectiveLineHeight;
+        private set => SetAndRaise(EffectiveLineHeightProperty, ref _effectiveLineHeight, value);
+    }
+
     private bool _showPreview;
 
     /// <summary>
@@ -191,6 +226,11 @@ internal sealed class UploadListItem : ContentControl, IMotionAwareControl
         if (change.Property == ContentTemplateProperty)
         {
             PseudoClasses.Set(UploadListItemPseudoClass.CustomContent, ContentTemplate is not null);
+        }
+        else if (change.Property == RelativeLineHeightProperty ||
+                 change.Property == FontSizeProperty)
+        {
+            EffectiveLineHeight = RelativeLineHeight * FontSize;
         }
     }
 

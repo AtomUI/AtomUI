@@ -4,6 +4,25 @@
     xmlns:atom="https://atomui.net"
     >
     <ControlTheme x:Key="{x:Type atom:FormItem}" TargetType="atom:FormItem">
+        <Setter Property="SizeType" Value="{CompiledBinding $self.OwnerForm.SizeType}" />
+        <Setter Property="IsMotionEnabled" Value="{CompiledBinding $self.OwnerForm.IsMotionEnabled}" />
+        <Setter Property="ErrorMessageForeground" Value="{CompiledBinding $self.OwnerForm.ErrorMessageForeground}" />
+        <Setter Property="WarningMessageForeground" Value="{CompiledBinding $self.OwnerForm.WarningMessageForeground}" />
+        <Setter Property="IsShowColon" Value="{CompiledBinding $self.OwnerForm.IsShowColon}" />
+        <Setter Property="LabelWrapping" Value="{CompiledBinding $self.OwnerForm.LabelWrapping}" />
+        <Setter Property="StyleVariant" Value="{CompiledBinding $self.OwnerForm.StyleVariant}" />
+        <Setter Property="CustomRequireMark" Value="{CompiledBinding $self.OwnerForm.CustomRequireMark}" />
+        <Setter Property="CustomRequireMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomRequireMarkTemplate}" />
+        <Setter Property="CustomOptionalMark" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMark}" />
+        <Setter Property="CustomOptionalMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMarkTemplate}" />
+        <Setter Property="LabelColInfo" Value="{CompiledBinding $self.OwnerForm.LabelColInfo}" />
+        <Setter Property="WrapperColInfo" Value="{CompiledBinding $self.OwnerForm.WrapperColInfo}" />
+        <Setter Property="FeedbackTemplate" Value="{CompiledBinding $self.OwnerForm.FeedbackTemplate}" />
+        <Setter Property="IsShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsShowItemDeleteButton}" />
+        <Setter Property="IsEffectiveShowItemDeleteButton" Value="{CompiledBinding $self.OwnerForm.IsEffectiveShowItemDeleteButton}" />
+        <Setter Property="ItemDeleteButtonIconTemplate" Value="{CompiledBinding $self.OwnerForm.ItemDeleteButtonIcon}" />
+        <Setter Property="IsHideItemLabel" Value="{CompiledBinding $self.OwnerForm.IsHideItemLabel}" />
+        <Setter Property="LabelAlign" Value="{CompiledBinding $self.OwnerForm.LabelAlign}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel LastChildFill="True" Name="PART_RootLayout">
@@ -101,6 +120,11 @@
         </Setter>
 
         <Setter Property="ClipToBounds" Value="False" />
+
+        <!-- Release the content's visual parent when the presenter leaves the tree. -->
+        <Style Selector="^:detached /template/ ContentPresenter#ContentPresenter">
+            <Setter Property="Content" Value="{x:Null}" />
+        </Style>
 
         <Style Selector="^ /template/ TextBlock#PART_Colon">
             <Setter Property="Margin" Value="{atom:FormTokenResource LabelColonMargin}" />

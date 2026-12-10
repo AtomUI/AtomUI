@@ -40,16 +40,7 @@ public abstract class AbstractFormValidator : IFormValidator
     public async Task<FormValidateResult> ValidateAsync(string fieldName, object? value, CancellationToken cancellationToken)
     {
         var isValid = await ValidateCoreAsync(fieldName, value, cancellationToken);
-        if (isValid)
-        {
-            return await Task.FromResult(FormValidateResult.Success);
-        }
-
-        if (WarningOnly)
-        {
-            return await Task.FromResult(FormValidateResult.Warning);
-        }
-        return await Task.FromResult(FormValidateResult.Error);
+        return isValid ? FormValidateResult.Success : WarningOnly ? FormValidateResult.Warning : FormValidateResult.Error;
     }
 
     /// <summary>

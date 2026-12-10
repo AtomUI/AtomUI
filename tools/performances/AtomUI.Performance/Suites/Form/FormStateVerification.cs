@@ -154,35 +154,42 @@ internal static partial class Program
         {
             input.RaiseValueChanged();
             input.RaiseValueChanged();
-            Dispatcher.UIThread.RunJobs();
-            Expect(GetPrivateField(item, "AtomUI.Desktop.Controls.FormItem", "_validationDebounceDisposable") != null,
-                "Debounced FormItem validation should keep one pending timer before it fires.",
+            Expect(valueChangedCount == 2,
+                $"FormItem debounce test should receive both content changes, actual {valueChangedCount}.",
                 failures);
+            Expect(validator.CallCount == 0, "Debounced validation should wait for the timer.", failures);
+            RunFormDebounceInterval(failures);
+            Expect(validator.CallCount == 1, $"Two edits should run the validator once, actual {validator.CallCount}.", failures);
+            input.RaiseValueChanged();
         }
+        RunFormDebounceInterval(failures);
+        Expect(validator.CallCount == 1, $"Detaching should cancel pending validation, actual call count {validator.CallCount}.", failures);
+    }
 
-        Expect(valueChangedCount == 2,
-            $"FormItem debounce test should receive both content changes, actual {valueChangedCount}.",
-            failures);
-        Expect(GetPrivateField(item, "AtomUI.Desktop.Controls.FormItem", "_validationDebounceDisposable") == null,
-            "Detached FormItem should clear pending debounce timer disposable.",
-            failures);
-        Expect(GetPrivateField(item, "AtomUI.Desktop.Controls.FormItem", "_validationTokenSource") == null,
-            "Detached FormItem should clear validation token source.",
-            failures);
+    private static void RunFormDebounceInterval(ICollection<string> failures)
+    {
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var elapsed = false;
+        using var timer = DispatcherTimer.RunOnce(() =>
+        {
+            elapsed = true;
+            stop.Cancel();
+        }, TimeSpan.FromMilliseconds(160), DispatcherPriority.Background);
+        Dispatcher.UIThread.MainLoop(stop.Token);
+        Expect(elapsed, "The UI dispatcher should process timers past the debounce deadline.", failures);
     }
 
     private static void VerifyFormItemWindowSubscriptionLifecycle(ICollection<string> failures)
     {
-        var item = CreateProbeFormItem(new ProbeFormInput());
-        var form = CreateVerificationForm(item);
-        using (RealizeControl(form))
-        {
-            // Attach once so the subscription path runs.
-        }
-
-        Expect(GetPrivateField(item, "AtomUI.Desktop.Controls.FormItem", "_attachedWindow") == null,
-            "Detached FormItem should clear Window.MediaBreakPointChanged subscription state.",
-            failures);
+        var form = CreateVerificationForm(CreateProbeFormItem(new ProbeFormInput()));
+        var host = new DescriptionMediaBreakHost();
+        host.Children.Add(form);
+        using var realized = RealizeControl(host);
+        Expect(host.SubscriptionCount == 1, "An attached field should observe its media host once.", failures);
+        host.Children.Remove(form);
+        Expect(host.SubscriptionCount == 0, "A detached field should release the media host.", failures);
+        host.Children.Add(form);
+        Expect(host.SubscriptionCount == 1, "A reattached field should observe its current host once.", failures);
     }
 
     private static void VerifyFormItemDecoratorReplacementLifecycle(ICollection<string> failures)

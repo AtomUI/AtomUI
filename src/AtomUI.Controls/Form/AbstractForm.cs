@@ -15,6 +15,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract class AbstractForm : ItemsControl, IForm
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="RequiredMark" /> property.
     /// </summary>
@@ -45,6 +47,24 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// </summary>
     public static readonly StyledProperty<FormValidateTrigger> ValidateTriggerProperty =
         AvaloniaProperty.Register<AbstractForm, FormValidateTrigger>(nameof(ValidateTrigger), FormValidateTrigger.OnChanged);
+
+    /// <summary>
+    /// Identifies the <see cref="Values" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractForm, IFormValues?> ValuesProperty =
+        AvaloniaProperty.RegisterDirect<AbstractForm, IFormValues?>(nameof(Values), owner => owner.Values);
+
+    /// <summary>
+    /// Identifies the <see cref="InitialValues" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractForm, IFormValues?> InitialValuesProperty =
+        AvaloniaProperty.RegisterDirect<AbstractForm, IFormValues?>(nameof(InitialValues), owner => owner.InitialValues, (owner, value) => owner.InitialValues = value);
+
+    /// <summary>
+    /// Identifies the <see cref="IsFormValid" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractForm, bool?> IsFormValidProperty =
+        AvaloniaProperty.RegisterDirect<AbstractForm, bool?>(nameof(IsFormValid), owner => owner.IsFormValid);
 
     /// <summary>
     /// Gets or sets the mark shown on the label of an item. <see cref="FormRequiredMark.Default" /> adds an asterisk
@@ -110,39 +130,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         set => SetValue(ValidateTriggerProperty, value);
     }
 
-    /// <summary>
-    /// Identifies the <see cref="Values" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractForm, IFormValues?> ValuesProperty =
-        AvaloniaProperty.RegisterDirect<AbstractForm, IFormValues?>(nameof(Values), owner => owner.Values);
-
-    /// <summary>
-    /// Identifies the <see cref="InitialValues" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractForm, IFormValues?> InitialValuesProperty =
-        AvaloniaProperty.RegisterDirect<AbstractForm, IFormValues?>(nameof(InitialValues), owner => owner.InitialValues, (owner, value) => owner.InitialValues = value);
-
-    /// <summary>
-    /// Identifies the <see cref="IsFormValid" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractForm, bool?> IsFormValidProperty =
-        AvaloniaProperty.RegisterDirect<AbstractForm, bool?>(nameof(IsFormValid), owner => owner.IsFormValid);
-
     private IFormValues? _values = new FormValues();
-    private IFormValues? _initialValues;
-    private bool? _isFormValid;
-    private readonly HashSet<AbstractFormItem> _realizedItems = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<string, string[]> _externalErrors = new(StringComparer.Ordinal);
-    private readonly HashSet<AbstractFormItem> _initializedItems = new(ReferenceEqualityComparer.Instance);
-    private CancellationTokenSource? _validationTokenSource;
-    private CancellationTokenSource? _silentValidationTokenSource;
-    private int _guardDepth;
-    private long _validationVersion;
-
-    protected AbstractForm()
-    {
-        ItemsView.CollectionChanged += (_, _) => ReconcileItems();
-    }
 
     /// <summary>
     /// Gets the current values of the items keyed by field name. The property is replaced by a new snapshot whenever
@@ -150,6 +138,8 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// left out.
     /// </summary>
     public IFormValues? Values => _values;
+
+    private IFormValues? _initialValues;
 
     /// <summary>
     /// Gets or sets the values keyed by field name that <see cref="Reset" /> restores the items to. An item whose
@@ -164,8 +154,10 @@ public abstract class AbstractForm : ItemsControl, IForm
         set => SetAndRaise(InitialValuesProperty, ref _initialValues, value);
     }
 
+    private bool? _isFormValid;
+
     /// <summary>
-    /// Gets whether every item with <see cref="AbstractFormItem.IsValueItem" /> set to <see langword="true" /> has
+    /// Gets whether each participating value item with a validator or form-aware content has
     /// the validation status <see cref="FormValidateStatus.Success" /> or <see cref="FormValidateStatus.Warning" />.
     /// An item that is validating or was not validated yet makes the value <see langword="false" />.
     /// The value is <see langword="null" /> until the first validation state update, for example a finished
@@ -178,12 +170,17 @@ public abstract class AbstractForm : ItemsControl, IForm
         private set => SetAndRaise(IsFormValidProperty, ref _isFormValid, value);
     }
 
+    #endregion
+
+    #region 公共事件定义
+
     /// <summary>
     /// Occurs when a validation started by <see cref="Validate" />,
     /// <see cref="ValidateAsync(FormValidateOptions, CancellationToken)" /> or <see cref="Submit" /> begins, before
     /// any item is validated. A silent validation does not raise it.
     /// </summary>
     public event EventHandler<EventArgs>? AboutToValidate;
+
     /// <summary>
     /// Occurs after a validation that is not silent finished and the item states were updated.
     /// <see cref="ValidateAsync(FormValidateOptions, CancellationToken)" /> raises it only for an
@@ -192,6 +189,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// <see cref="Submit" /> raises it for both results and passes the values on success.
     /// </summary>
     public event EventHandler<FormValidatedEventArgs>? Validated;
+
     /// <summary>
     /// Occurs when <see cref="Submit" /> passes validation, after <see cref="NotifySubmit" /> was called. The event
     /// args carry the values that were validated. A failed validation raises <see cref="SubmitFailed" /> instead, and
@@ -199,22 +197,46 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// detaching the form raises neither.
     /// </summary>
     public event EventHandler<FormSubmittedEventArgs>? Submitted;
+
     /// <summary>
     /// Occurs when <see cref="Submit" /> fails validation, after the item states were updated and before the first
     /// error is revealed. The event args are the validation report with the result and the messages of every field.
     /// </summary>
     public event EventHandler<FormValidateReport>? SubmitFailed;
+
     /// <summary>
     /// Occurs when an item's content reports a new value, after <see cref="Values" /> was refreshed. The event args
     /// carry the item and its new value. It is raised for any change the content reports, including the writes of
-    /// <see cref="SetFormValues" />, and does not tell a user edit from a programmatic write.
+    /// <see cref="SetFormValues" />. Batch writes publish their final snapshot before delivering these events in order.
     /// </summary>
     public event EventHandler<FormItemValueChangedEventArgs>? ItemValueChanged;
+
     /// <summary>
     /// Occurs at the end of <see cref="Reset" />, after the items were restored, <see cref="NotifyReset" /> was called
     /// and <see cref="IsFormValid" /> was set to <see langword="false" />.
     /// </summary>
     public event EventHandler? ResetCompleted;
+
+    #endregion
+
+    private readonly HashSet<AbstractFormItem> _realizedItems = new(ReferenceEqualityComparer.Instance);
+
+    private readonly Dictionary<string, string[]> _externalErrors = new(StringComparer.Ordinal);
+
+    private readonly Dictionary<AbstractFormItem, bool> _attachedItems = new(ReferenceEqualityComparer.Instance);
+
+    private ValidationRun? _validation;
+
+    private ValidationRun? _silentValidation;
+
+    private List<(AbstractFormItem Item, object? Value)>? _pendingFieldEvents;
+
+    private int _guardDepth;
+
+    protected AbstractForm()
+    {
+        ItemsView.CollectionChanged += (_, _) => ReconcileItems();
+    }
 
     /// <summary>
     /// When overridden to return <see langword="true" />, a validation also covers the items that skip validation,
@@ -223,8 +245,6 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// block <see cref="Submit" />.
     /// </summary>
     protected virtual bool ShouldValidateHiddenItems => false;
-
-    internal bool IsWritingValues => _guardDepth > 0;
 
     /// <summary>
     /// Creates the form item that wraps an item which is not itself an <see cref="AbstractFormItem" />. It is called
@@ -265,7 +285,10 @@ public abstract class AbstractForm : ItemsControl, IForm
         base.PrepareContainerForItemOverride(container, item, index);
         if (container is AbstractFormItem field)
         {
-            _realizedItems.Add(field);
+            if (!ReferenceEquals(field, item))
+            {
+                _realizedItems.Add(field);
+            }
             AttachItem(field);
         }
     }
@@ -278,6 +301,7 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         base.ContainerForItemPreparedOverride(container, item, index);
         PublishValues();
+        OnFieldsChanged();
     }
 
     /// <summary>
@@ -299,11 +323,11 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         if (container is AbstractFormItem field)
         {
-            _realizedItems.Remove(field);
             DetachItem(field);
         }
         base.ClearContainerForItemOverride(container);
         PublishValues();
+        OnFieldsChanged();
     }
 
     /// <summary>
@@ -334,25 +358,6 @@ public abstract class AbstractForm : ItemsControl, IForm
     {
         CancelValidation();
         base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>
-    /// After the base class handled the change, copies the new value to every form item when
-    /// <see cref="RequiredMark" />, <see cref="FormLayout" />, <see cref="ValidateTrigger" /> or
-    /// <see cref="IsValidateFeedbackEnabled" /> changed. An override must call the base method, or the items keep the
-    /// old value.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == RequiredMarkProperty || change.Property == FormLayoutProperty ||
-            change.Property == ValidateTriggerProperty || change.Property == IsValidateFeedbackEnabledProperty)
-        {
-            foreach (var item in GetFormItems())
-            {
-                item.SynchronizeWithForm(this);
-            }
-        }
     }
 
     /// <summary>
@@ -422,65 +427,10 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// <see cref="FormValidateOptions.FieldNames" /> is <see langword="null" /> or contains its field name; an empty
     /// list selects no item.
     /// </remarks>
-    public async Task<FormValidateReport> ValidateAsync(FormValidateOptions options, CancellationToken cancellationToken = default)
+    public Task<FormValidateReport> ValidateAsync(FormValidateOptions options, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var report = await ValidateCoreAsync(options, cancellationToken);
-        if (!options.IsSilent && report.Result == FormValidateResult.Error)
-        {
-            Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, null, report.Messages.ToList()));
-        }
-        return report;
-    }
-
-    private async Task<FormValidateReport> ValidateCoreAsync(FormValidateOptions options, CancellationToken cancellationToken)
-    {
-        var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var previous = options.IsSilent ? _silentValidationTokenSource : _validationTokenSource;
-        if (options.IsSilent)
-        {
-            _silentValidationTokenSource = run;
-        }
-        else
-        {
-            _validationTokenSource = run;
-            _validationVersion++;
-        }
-        previous?.Cancel();
-        var token = run.Token;
-        try
-        {
-            token.ThrowIfCancellationRequested();
-            if (!options.IsSilent)
-            {
-                AboutToValidate?.Invoke(this, EventArgs.Empty);
-            }
-
-            var names = options.FieldNames is null ? null : new HashSet<string>(options.FieldNames, StringComparer.Ordinal);
-            var fields = GetFormItems().Where(item => item.CanValidate &&
-                (ShouldValidateHiddenItems || !item.IsSkipValidate()) &&
-                (names is null || names.Contains(item.FieldName ?? string.Empty))).ToArray();
-            var results = await Task.WhenAll(fields.Select(field => field.ValidateFieldAsync(options.IsSilent, token)));
-            token.ThrowIfCancellationRequested();
-            var report = new FormValidateReport(BuildValues(), results);
-            if (!options.IsSilent)
-            {
-                UpdateFormValidity();
-            }
-            return report;
-        }
-        finally
-        {
-            if (ReferenceEquals(run, _validationTokenSource))
-            {
-                _validationTokenSource = null;
-            }
-            if (ReferenceEquals(run, _silentValidationTokenSource))
-            {
-                _silentValidationTokenSource = null;
-            }
-            run.Dispose();
-        }
+        return RunValidationAsync(options, cancellationToken, submit: false);
     }
 
     /// <summary>
@@ -498,28 +448,7 @@ public abstract class AbstractForm : ItemsControl, IForm
         {
             try
             {
-                var expectedVersion = _validationVersion + 1;
-                var report = await ValidateAsync(new FormValidateOptions(), CancellationToken.None);
-                if (_validationVersion != expectedVersion)
-                {
-                    return;
-                }
-                if (report.Result == FormValidateResult.Success)
-                {
-                    var values = (FormValues)report.Values;
-                    Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, values, null));
-                    NotifySubmit(values);
-                    Submitted?.Invoke(this, new FormSubmittedEventArgs(values));
-                }
-                else
-                {
-                    SubmitFailed?.Invoke(this, report);
-                    if (IsScrollToFirstErrorEnabled && GetFormItems().FirstOrDefault(item =>
-                        item.ValidateResult == FormValidateResult.Error && item.IsVisible) is { } first)
-                    {
-                        RevealFirstError(first);
-                    }
-                }
+                await RunValidationAsync(new FormValidateOptions(), CancellationToken.None, submit: true);
             }
             catch (OperationCanceledException)
             {
@@ -556,7 +485,6 @@ public abstract class AbstractForm : ItemsControl, IForm
                 item.SetItemValue(value);
             }
         }
-        PublishValues();
     }
 
     /// <summary>
@@ -570,14 +498,16 @@ public abstract class AbstractForm : ItemsControl, IForm
     public void Reset()
     {
         CancelValidation();
-        using var write = BeginFormWrite();
-        _externalErrors.Clear();
-        foreach (var item in GetFormItems())
+        using (BeginFormWrite())
         {
-            var hasInitial = item.FieldName is { } name && InitialValues?.ContainsKey(name) == true;
-            item.ResetItemValue(hasInitial, hasInitial ? InitialValues![item.FieldName!] : null);
+            _externalErrors.Clear();
+            foreach (var item in GetFormItems())
+            {
+                var initial = default(object);
+                var hasInitial = item.FieldName is { } name && InitialValues?.TryGetValue(name, out initial) == true;
+                item.ResetItemValue(hasInitial, initial);
+            }
         }
-        PublishValues();
         NotifyReset();
         IsFormValid = false;
         ResetCompleted?.Invoke(this, EventArgs.Empty);
@@ -600,9 +530,8 @@ public abstract class AbstractForm : ItemsControl, IForm
     /// </summary>
     public void CancelValidation()
     {
-        _validationVersion++;
-        _validationTokenSource?.Cancel();
-        _silentValidationTokenSource?.Cancel();
+        _validation?.Cancellation.Cancel();
+        _silentValidation?.Cancellation.Cancel();
         foreach (var item in GetFormItems())
         {
             item.CancelValidation();
@@ -691,23 +620,45 @@ public abstract class AbstractForm : ItemsControl, IForm
         }
     }
 
+    #region 内部协作 API
+
+    internal bool IsWritingValues => _guardDepth > 0;
+
     internal void OnFieldIdentityChanged(AbstractFormItem item)
     {
         if (ReferenceEquals(item.OwnerForm, this))
         {
+            InvalidateFieldValidation(item);
             AttachItem(item);
             PublishValues();
+            OnFieldsChanged();
         }
     }
 
-    internal void OnFieldValueChanged(AbstractFormItem item, bool userChange)
+    internal void InvalidateFieldValidation(AbstractFormItem item)
     {
-        if (userChange && item.FieldName is { Length: > 0 } name)
+        _validation?.InvalidateField(item);
+        _silentValidation?.InvalidateField(item);
+    }
+
+    internal void OnFieldValueChanged(AbstractFormItem item, object? value, bool userChange)
+    {
+        if (userChange && item.FieldName is { Length: > 0 } name && _externalErrors.ContainsKey(name))
         {
             ClearFieldErrors(name);
         }
+        if (IsWritingValues)
+        {
+            (_pendingFieldEvents ??= []).Add((item, value));
+            return;
+        }
         PublishValues();
-        ItemValueChanged?.Invoke(this, new FormItemValueChangedEventArgs(item, item.GetItemValue()));
+        NotifyFieldValueChanged(item, value, userChange);
+    }
+
+    internal void NotifyFieldValueChanged(AbstractFormItem item, object? value, bool userChange)
+    {
+        ItemValueChanged?.Invoke(this, new FormItemValueChangedEventArgs(item, value));
         foreach (var other in GetFormItems())
         {
             if (!ReferenceEquals(item, other))
@@ -717,10 +668,116 @@ public abstract class AbstractForm : ItemsControl, IForm
         }
     }
 
+    internal virtual void OnFieldsChanged()
+    {
+        if (IsFormValid.HasValue)
+        {
+            UpdateFormValidity();
+        }
+    }
+
     internal void UpdateFormValidity()
     {
-        var fields = GetFormItems().Where(item => item.IsValueItem);
+        var fields = GetFormItems().Where(item => item.IsValueItem && item.CanValidate && (ShouldValidateHiddenItems || !item.IsSkipValidate()));
         IsFormValid = fields.All(item => item.ValidateStatus is FormValidateStatus.Success or FormValidateStatus.Warning);
+    }
+
+    internal void PublishValues()
+    {
+        if (!IsWritingValues)
+        {
+            SetAndRaise(ValuesProperty, ref _values, BuildValues());
+        }
+    }
+
+    internal IEnumerable<AbstractFormItem> GetFormItems()
+    {
+        for (var index = 0; index < ItemCount; index++)
+        {
+            if (ItemsView[index] is AbstractFormItem direct)
+            {
+                yield return direct;
+            }
+            else if (ContainerFromIndex(index) is AbstractFormItem item && _realizedItems.Contains(item))
+            {
+                yield return item;
+            }
+        }
+    }
+
+    #endregion
+
+    private async Task<FormValidateReport> RunValidationAsync(FormValidateOptions options, CancellationToken cancellationToken, bool submit)
+    {
+        using var run = new ValidationRun(options.FieldNames, ShouldValidateHiddenItems, cancellationToken);
+        var previous = options.IsSilent ? _silentValidation : _validation;
+        if (options.IsSilent)
+        {
+            _silentValidation = run;
+        }
+        else
+        {
+            _validation = run;
+        }
+        var token = run.Cancellation.Token;
+        try
+        {
+            previous?.Cancellation.Cancel();
+            token.ThrowIfCancellationRequested();
+            if (!options.IsSilent)
+            {
+                AboutToValidate?.Invoke(this, EventArgs.Empty);
+                token.ThrowIfCancellationRequested();
+            }
+
+            var fields = run.CaptureFields(GetFormItems());
+            var values = BuildValues();
+            var results = await Task.WhenAll(fields.Select(field => field.ValidateFieldAsync(options.IsSilent, token)));
+            token.ThrowIfCancellationRequested();
+            var report = new FormValidateReport(values, results);
+            if (options.IsSilent)
+            {
+                return report;
+            }
+
+            UpdateFormValidity();
+            token.ThrowIfCancellationRequested();
+            if (report.Result == FormValidateResult.Error)
+            {
+                Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, null, report.Messages.ToList()));
+                token.ThrowIfCancellationRequested();
+                if (submit)
+                {
+                    SubmitFailed?.Invoke(this, report);
+                    token.ThrowIfCancellationRequested();
+                    if (IsScrollToFirstErrorEnabled && fields.FirstOrDefault(item =>
+                            item.ValidateResult == FormValidateResult.Error && item.IsVisible) is { } first)
+                    {
+                        RevealFirstError(first);
+                    }
+                }
+            }
+            else if (submit)
+            {
+                Validated?.Invoke(this, new FormValidatedEventArgs(report.Result, values, null));
+                token.ThrowIfCancellationRequested();
+                NotifySubmit(values);
+                token.ThrowIfCancellationRequested();
+                Submitted?.Invoke(this, new FormSubmittedEventArgs(values));
+            }
+            return report;
+        }
+        finally
+        {
+            if (ReferenceEquals(run, _validation))
+            {
+                _validation = null;
+            }
+            if (ReferenceEquals(run, _silentValidation))
+            {
+                _silentValidation = null;
+            }
+        }
     }
 
     private FormValues BuildValues()
@@ -736,57 +793,54 @@ public abstract class AbstractForm : ItemsControl, IForm
         return snapshot;
     }
 
-    private void PublishValues() => SetAndRaise(ValuesProperty, ref _values, BuildValues());
-
-    private IEnumerable<AbstractFormItem> GetFormItems()
-    {
-        for (var index = 0; index < ItemCount; index++)
-        {
-            if (ItemsView[index] is AbstractFormItem direct)
-            {
-                yield return direct;
-            }
-            else if (ContainerFromIndex(index) is AbstractFormItem item && _realizedItems.Contains(item))
-            {
-                yield return item;
-            }
-        }
-    }
-
     private void ReconcileItems()
     {
-        foreach (var field in _initializedItems.Concat(_realizedItems).Distinct().ToArray())
+        // A collection notification arrives before the generator remaps shifted indexes.
+        // Declared fields follow ItemsView membership. Generated fields leave only on container clear.
+        var direct = ItemsView.OfType<AbstractFormItem>().ToHashSet(ReferenceEqualityComparer.Instance);
+        foreach (var field in _attachedItems.Keys.Where(field => !_realizedItems.Contains(field) && !direct.Contains(field)).ToArray())
         {
-            if (IndexFromContainer(field) < 0 && !Items.Contains(field))
+            DetachItem(field);
+        }
+        for (var index = 0; index < ItemCount; index++)
+        {
+            if (ItemsView[index] is AbstractFormItem field)
             {
-                _realizedItems.Remove(field);
-                DetachItem(field);
+                AttachItem(field);
             }
         }
-        foreach (var field in GetFormItems())
-        {
-            AttachItem(field);
-        }
         PublishValues();
+        OnFieldsChanged();
     }
 
     private void AttachItem(AbstractFormItem item)
     {
-        item.SetOwner(this);
-        item.SynchronizeWithForm(this);
-        if (item.Content is not null && item.FieldName is { Length: > 0 } field && _initializedItems.Add(item) &&
-            InitialValues?.TryGetValue(field, out var value) == true)
+        if (_attachedItems.TryAdd(item, false))
         {
-            using var write = BeginFormWrite();
-            item.SetItemValue(value);
+            item.SetOwner(this);
+            InvalidateFieldValidation(item);
         }
-        item.SetExternalErrors(item.FieldName is { Length: > 0 } name && _externalErrors.TryGetValue(name, out var errors)
-            ? errors : null);
+        if (_attachedItems.TryGetValue(item, out var initialized) && !initialized && item.Content is not null && !string.IsNullOrWhiteSpace(item.FieldName))
+        {
+            _attachedItems[item] = true;
+            if (InitialValues?.TryGetValue(item.FieldName, out var value) == true)
+            {
+                using var write = BeginFormWrite();
+                item.SetItemValue(value);
+            }
+        }
+        if (ReferenceEquals(item.OwnerForm, this))
+        {
+            item.SetExternalErrors(item.FieldName is { Length: > 0 } name && _externalErrors.TryGetValue(name, out var errors)
+                ? errors : null);
+        }
     }
 
     private void DetachItem(AbstractFormItem field)
     {
-        _initializedItems.Remove(field);
+        InvalidateFieldValidation(field);
+        _realizedItems.Remove(field);
+        _attachedItems.Remove(field);
         if (ReferenceEquals(field.OwnerForm, this))
         {
             field.SetOwner(null);
@@ -799,7 +853,51 @@ public abstract class AbstractForm : ItemsControl, IForm
         return new FormWrite(this);
     }
 
-    private void EndFormWrite() => _guardDepth--;
+    private void EndFormWrite()
+    {
+        if (--_guardDepth != 0)
+        {
+            return;
+        }
+        var events = _pendingFieldEvents;
+        _pendingFieldEvents = null;
+        PublishValues();
+        if (events is not null)
+        {
+            foreach (var (item, value) in events)
+            {
+                NotifyFieldValueChanged(item, value, userChange: false);
+            }
+        }
+    }
+
+    private sealed class ValidationRun(IReadOnlyList<string>? names, bool includeHidden, CancellationToken token) : IDisposable
+    {
+        private readonly HashSet<string>? _names = names?.ToHashSet(StringComparer.Ordinal);
+        private HashSet<AbstractFormItem>? _participants;
+
+        public CancellationTokenSource Cancellation { get; } = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        public AbstractFormItem[] CaptureFields(IEnumerable<AbstractFormItem> items)
+        {
+            var fields = items.Where(Includes).ToArray();
+            _participants = new HashSet<AbstractFormItem>(fields, ReferenceEqualityComparer.Instance);
+            return fields;
+        }
+
+        public void InvalidateField(AbstractFormItem item)
+        {
+            if (_participants is not null && (_participants.Contains(item) || Includes(item)))
+            {
+                Cancellation.Cancel();
+            }
+        }
+
+        private bool Includes(AbstractFormItem item) => item.CanValidate &&
+            (includeHidden || !item.IsSkipValidate()) && (_names is null || _names.Contains(item.FieldName ?? string.Empty));
+
+        public void Dispose() => Cancellation.Dispose();
+    }
 
     private readonly struct FormWrite(AbstractForm form) : IDisposable
     {

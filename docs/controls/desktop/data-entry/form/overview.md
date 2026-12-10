@@ -49,12 +49,12 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `IsMotionEnabled` | 传递给支持动效开关的子控件。 |
 | `ValidateTrigger` | 表单默认验证触发时机，默认 `OnChanged`，即字段值变化时触发验证。 |
 | `IsValidateFeedbackEnabled` | 是否创建并传递验证反馈控件。 |
-| `InitialValues` | 表单加载时按 `FieldName` 写入初始值。 |
-| `IsFormValid` | 基于表单项验证状态聚合的只读有效性状态。 |
+| `InitialValues` | 字段登记后按名称写入初始值，重置时重新读取。 |
+| `IsFormValid` | 按具名可校验值字段汇总，字段可以没有标签。 |
 | `Validate()` / `ValidateAsync()` | 手动验证当前可验证表单项。 |
 | `Submit()` | 验证成功后收集 `FormValues` 并触发提交。 |
-| `Reset()` | 清空表单项值、取消未完成验证并重置验证状态。 |
-| `SetFormValues()` | 按 `FieldName` 批量写入表单项值。 |
+| `Reset()` | 取消未完成校验、恢复初始值并发布最终快照。 |
+| `SetFormValues()` | 按 `FieldName` 批量写入，先发布完整值快照，再派发字段通知。 |
 | `DeleteFormItem()` | 删除指定表单项。 |
 
 事件契约：
@@ -66,6 +66,8 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 | `Submitted` | 提交成功后触发，携带收集到的 `FormValues`。 |
 | `ItemValueChanged` | 任一表单项值变化后触发，并通知其他表单项。 |
 | `ResetCompleted` | 重置流程完成后触发。 |
+
+普通校验与静默校验独立运行。提交只使用本次校验的值快照；参与字段改值、改名、更换内容、移出或表单卸载都会取消旧提交。回调中取消同样生效。`FormItemDecorator.Child` 可以清空；替换导致字段值变化时，Form 同步一次。
 
 ### 3.2 FormItem 契约
 
@@ -106,7 +108,7 @@ Form 的公共契约由 Form、FormItem、FormItemDecorator、FormValidateFeedba
 
 ### 3.4 按钮契约
 
-`SubmitButton` 和 `ResetButton` 继承 Button，通过冒泡路由事件与最近的 Form 协作。`SubmitButton.IsWatchValidateResult=true` 时会查找逻辑树或视觉树中的 Form，并根据 `Form.IsFormValid` 控制自身 `IsEnabled`。
+`SubmitButton` 和 `ResetButton` 继承 Button，通过冒泡路由事件与最近的 Form 协作。`SubmitButton.IsWatchValidateResult=true` 时会查找逻辑树或视觉树中的 Form，并根据 `Form.IsFormValid` 更新 `IsEffectivelyEnabled`。业务显式禁用按钮时，即使校验成功也保持禁用。
 
 ## 4. 行为与状态模型
 
@@ -152,8 +154,8 @@ Form config
 ```text
 Submit()
   → cancel previous form validation run
-  → ValidateAsync()
-  → if success, collect FormValues by FieldName
+  → capture current fields and their values
+  → validate the captured inputs
   → Validated(success, values)
   → Submitted(values)
 ```
@@ -161,12 +163,11 @@ Submit()
 ```text
 Reset()
   → cancel pending form validation
-  → mark IsResetting
-  → FormItem.ResetItemValue()
+  → begin batch write
+  → restore each field and publish the final snapshot
   → NotifyReset()
   → IsFormValid = false
   → ResetCompleted
-  → clear IsResetting on dispatcher
 ```
 
 ## 5. 视觉与主题模型

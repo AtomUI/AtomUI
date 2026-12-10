@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 using AtomUI.Theme;
 
 namespace AtomUI.Desktop.Controls;
@@ -33,8 +34,8 @@ public class FormItemDecorator : TemplatedControl,
     /// Identifies the <see cref="Child" /> property.
     /// </summary>
     public static readonly StyledProperty<Control?> ChildProperty =
-        AvaloniaProperty.Register<FormItemDecorator, Control?>(nameof(Child));
-    
+        AvaloniaProperty.Register<FormItemDecorator, Control?>(nameof(Child), validate: child => child is null or IFormItemAware);
+
     /// <summary>
     /// Identifies the <see cref="StyleVariant" /> property.
     /// </summary>
@@ -46,19 +47,19 @@ public class FormItemDecorator : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<InputControlStatus> StatusProperty =
         InputControlStatusProperty.StatusProperty.AddOwner<FormItemDecorator>();
-    
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<FormItemDecorator>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty = 
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<FormItemDecorator>();
-    
+
     /// <summary>
     /// Identifies the <see cref="Extra" /> property.
     /// </summary>
@@ -70,13 +71,13 @@ public class FormItemDecorator : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> ExtraTemplateProperty =
         AvaloniaProperty.Register<FormItemDecorator, IDataTemplate?>(nameof(ExtraTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
     public static readonly StyledProperty<double> ItemSpacingProperty =
         AvaloniaProperty.Register<FormItemDecorator, double>(nameof(ItemSpacing));
-    
+
     /// <summary>
     /// The input control that the decorator wraps and that holds the form value. It is the XAML content property.
     /// </summary>
@@ -89,7 +90,7 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(ChildProperty);
         set => SetValue(ChildProperty, value);
     }
-    
+
     /// <summary>
     /// The frame style that <see cref="Child" /> is drawn in. The value is relayed to the child when it implements
     /// <see cref="IInputControlStyleVariantAware" />. The default theme of the decorator does not vary with it.
@@ -122,7 +123,7 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Whether the motion of <see cref="Child" /> plays. The value is relayed to the child when it implements
     /// <see cref="IMotionAwareControl" />. The decorator itself has no motion.
@@ -132,7 +133,7 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// The content shown next to <see cref="Child" />, vertically centered. Nothing is shown while it is
     /// <see langword="null" />.
@@ -143,7 +144,7 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(ExtraProperty);
         set => SetValue(ExtraProperty, value);
     }
-    
+
     /// <summary>
     /// The template that builds the visual of <see cref="Extra" />.
     /// While it is <see langword="null" />, an <see cref="Extra" /> that is a control is shown as it is; any other
@@ -154,7 +155,7 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(ExtraTemplateProperty);
         set => SetValue(ExtraTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// The gap in DIPs between <see cref="Child" /> and the <see cref="Extra" /> content in the horizontal stack of
     /// the default theme. An unset value falls back to the <c>SpacingXS</c> token of the form.
@@ -164,13 +165,14 @@ public class FormItemDecorator : TemplatedControl,
         get => GetValue(ItemSpacingProperty);
         set => SetValue(ItemSpacingProperty, value);
     }
+
     #endregion
 
     #region 内部属性定义
 
     internal static readonly StyledProperty<FormValidateFeedback?> FormFeedbackProperty = 
         AvaloniaProperty.Register<FormItemDecorator, FormValidateFeedback?>(nameof(FormFeedback));
-    
+
     internal FormValidateFeedback? FormFeedback
     {
         get => GetValue(FormFeedbackProperty);
@@ -180,26 +182,65 @@ public class FormItemDecorator : TemplatedControl,
     #endregion
 
     private CompositeDisposable? _disposables;
+    private FormValidateStatus _validateStatus;
+
+    private EventHandler? _formValueChanged;
 
     static FormItemDecorator()
     {
         AffectsMeasure<FormItemDecorator>(ChildProperty, PaddingProperty);
         ChildProperty.Changed.AddClassHandler<FormItemDecorator>((decorator, e) => decorator.HandleChildChanged(e));
     }
-    
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        PseudoClasses.Set(":detached", false);
+        if (Child is { } child)
+        {
+            AttachChild(child);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        PseudoClasses.Set(":detached", true);
+        ReleaseChild(Child);
+        base.OnDetachedFromVisualTree(e);
+    }
+
     #region 实现 FormItem 接口
-    private EventHandler? _formValueChanged;
+
     event EventHandler? IFormItemAware.ValueChanged
     {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
+        add
+        {
+            if (_formValueChanged is null && Child is IFormItemAware child)
+            {
+                child.ValueChanged += HandleContentValueChanged;
+            }
+            _formValueChanged += value;
+        }
+        remove
+        {
+            _formValueChanged -= value;
+            if (_formValueChanged is null && Child is IFormItemAware child)
+            {
+                child.ValueChanged -= HandleContentValueChanged;
+            }
+        }
     }
 
     void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
 
     object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
+
     void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
+
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
+
     void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value) => NotifySetFeedBackControl(value);
 
     /// <summary>
@@ -266,6 +307,7 @@ public class FormItemDecorator : TemplatedControl,
     /// </remarks>
     protected virtual void NotifyValidateStatus(FormValidateStatus status)
     {
+        _validateStatus = status;
         if (Child is IFormItemAware formItemAware)
         {
             formItemAware.NotifyValidateStatus(status);
@@ -291,37 +333,49 @@ public class FormItemDecorator : TemplatedControl,
             formItemFeedbackAware.SetFeedbackControl(value);
         }
     }
+
     #endregion
 
     private void HandleChildChanged(AvaloniaPropertyChangedEventArgs e)
     {
+        if (e.OldValue is IFormItemAware oldChild && _formValueChanged is not null)
+        {
+            oldChild.ValueChanged -= HandleContentValueChanged;
+        }
         ReleaseChild(e.OldValue);
-        AttachChild(e.NewValue);
+        if (e.NewValue is Control child)
+        {
+            var aware = (IFormItemAware)child;
+            aware.NotifyValidateStatus(_validateStatus);
+            if (_formValueChanged is not null)
+            {
+                aware.ValueChanged += HandleContentValueChanged;
+            }
+            if (this.IsAttachedToVisualTree())
+            {
+                AttachChild(child);
+            }
+        }
+        if (_formValueChanged is not null &&
+            !Equals((e.OldValue as IFormItemAware)?.GetFormValue(), (e.NewValue as IFormItemAware)?.GetFormValue()))
+        {
+            _formValueChanged.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    private void AttachChild(object? child)
+    private void AttachChild(Control child)
     {
-        if (child is not IFormItemAware formItemAware)
-        {
-            throw new Exception("Child must implement IFormItemAware interface.");
-        }
-
         _disposables = new CompositeDisposable();
-        formItemAware.ValueChanged += HandleContentValueChanged;
-
         // Child is runtime user content outside the decorator's template. ControlTheme cannot reach interface-selected
         // child properties; the child-change lifecycle disposes the previous bindings.
-        if (child is Control childControl)
+        _disposables.Add(FormSizeTypeBindingHelper.RelaySizeType(this, SizeTypeProperty, child));
+        if (child is IMotionAwareControl)
         {
-            _disposables.Add(FormSizeTypeBindingHelper.RelaySizeType(this, SizeTypeProperty, childControl));
-            if (childControl is IMotionAwareControl)
-            {
-                _disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, childControl, IsMotionEnabledProperty));
-            }
-            if (childControl is IInputControlStyleVariantAware)
-            {
-                _disposables.Add(BindUtils.RelayBind(this, StyleVariantProperty, childControl, StyleVariantProperty));
-            }
+            _disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, child, IsMotionEnabledProperty));
+        }
+        if (child is IInputControlStyleVariantAware)
+        {
+            _disposables.Add(BindUtils.RelayBind(this, StyleVariantProperty, child, StyleVariantProperty));
         }
 
         if (child is IFormItemFeedbackAware feedbackAware)
@@ -335,10 +389,6 @@ public class FormItemDecorator : TemplatedControl,
         _disposables?.Dispose();
         _disposables = null;
 
-        if (child is IFormItemAware formItemAware)
-        {
-            formItemAware.ValueChanged -= HandleContentValueChanged;
-        }
         if (child is IFormItemFeedbackAware feedbackAware)
         {
             feedbackAware.SetFeedbackControl(null);

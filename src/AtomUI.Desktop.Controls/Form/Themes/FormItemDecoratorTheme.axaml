@@ -28,5 +28,8 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="ItemSpacing" Value="{atom:FormTokenResource SpacingXS}" />
         
+        <Style Selector="^:detached /template/ ContentPresenter#Content">
+            <Setter Property="Content" Value="{x:Null}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -129,42 +129,30 @@ public class SubmitButton : Button
         }
     }
 
+    /// <inheritdoc />
+    protected override bool IsEnabledCore =>
+        base.IsEnabledCore && (!IsWatchValidateResult || _ownerForm?.IsFormValid == true);
+
     private void ConfigureOwnerForm()
     {
-        if (!IsWatchValidateResult)
+        var owner = IsWatchValidateResult
+            ? this.FindLogicalAncestorOfType<Form>() ?? this.FindAncestorOfType<Form>()
+            : null;
+        if (!ReferenceEquals(_ownerForm, owner))
         {
             ReleaseOwnerForm();
-            return;
+            _ownerForm = owner;
+            _formValidSubscription = owner?.GetObservable(Form.IsFormValidProperty)
+                .Subscribe(_ => UpdateIsEffectivelyEnabled());
         }
-
-        var ownerForm = this.FindLogicalAncestorOfType<Form>() ?? this.FindAncestorOfType<Form>();
-        if (ReferenceEquals(_ownerForm, ownerForm))
-        {
-            ApplyFormValidState(ownerForm?.IsFormValid);
-            return;
-        }
-
-        ReleaseOwnerForm();
-        _ownerForm = ownerForm;
-        if (_ownerForm != null)
-        {
-            _formValidSubscription = _ownerForm.GetObservable(Form.IsFormValidProperty).Subscribe(ApplyFormValidState);
-            ApplyFormValidState(_ownerForm.IsFormValid);
-        }
+        UpdateIsEffectivelyEnabled();
     }
 
     private void ReleaseOwnerForm()
     {
         _formValidSubscription?.Dispose();
         _formValidSubscription = null;
-        _ownerForm             = null;
-    }
-
-    private void ApplyFormValidState(bool? isFormValid)
-    {
-        if (IsWatchValidateResult)
-        {
-            SetCurrentValue(IsEnabledProperty, isFormValid == true);
-        }
+        _ownerForm = null;
+        UpdateIsEffectivelyEnabled();
     }
 }

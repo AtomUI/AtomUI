@@ -19,7 +19,7 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 - `src/AtomUI.Controls/Form/FormValues.cs`、`FormValidateMessage.cs`、事件参数类型：表单值和验证事件数据结构。
 - `src/AtomUI.Controls/Form/AbstractForm.cs` 与 `AbstractFormItem.cs`：字段注册、值快照、提交与重置、校验与错误归属。Desktop 类型提供布局、响应式列宽与反馈模板。
 - `src/AtomUI.Desktop.Controls/Form/FormItem.cs`：字段级布局、模板接入、内容接入、Form 配置接收、反馈创建和响应式列宽。
-- `src/AtomUI.Desktop.Controls/Form/FormItem.Validation.cs`：FormItem 验证运行、debounce、取消、策略执行、结果应用和逐条消息 items 构建。
+- `src/AtomUI.Controls/Form/AbstractFormItem.Validation.cs`：按字段配置执行校验器，按声明顺序收集错误和警告。
 - `src/AtomUI.Desktop.Controls/Form/FormItemDecorator.cs`：组合输入控件的表单能力转发。
 - `src/AtomUI.Desktop.Controls/Form/FormItem.SemanticParts.cs`：FormItem Semantic Part 声明（`label`、`content`、`extra`、`help`）。
 - `src/AtomUI.Desktop.Controls/Form/FormSizeTypeBindingHelper.cs`：`CustomizableSizeType` 到新旧尺寸接口的转发规则。
@@ -29,11 +29,7 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 
 ## 3. 核心类职责
 
-`Form` 是表单容器和行为协调器。它创建或准备 `FormItem` 容器，将 Form 级配置以 style 优先级同步给表单项，处理 `SubmitButton`、`ResetButton`、`FormItem.ValueChangedEvent`、`FormItem.ValidateChangedEvent` 和 `FormItem.DeleteRequestEvent`，并在提交时收集 `FormValues`。
-
-`FormItem` 是字段级边界。它负责标签和内容布局、响应式列宽、内容控件值变化订阅、尺寸和输入样式转发、验证状态维护、帮助和错误消息展示、feedback 控件创建，以及动态删除请求。
-
-`FormItem.Validation.cs` 是 FormItem 的验证域。它集中持有验证取消源、debounce disposable、验证策略执行、结果聚合和消息 inlines 构建，避免验证生命周期散落在布局或模板逻辑中。
+`AbstractForm` 持有已登记字段、有序值快照、外部错误和整表校验请求。`AbstractFormItem` 观察输入值，管理字段校验、触发方式和错误状态。`Form` 创建桌面字段容器，处理提交、重置和删除按钮的路由事件。`FormItem` 管理标签布局、响应式列宽、帮助消息和反馈控件。
 
 `FormItemDecorator` 是组合控件适配器。它自身作为一个 `IFormItemAware` 暴露给 FormItem，并把表单值、清空、Form 扩展状态和 feedback 转发给内部 `Child`；error 仍以子控件 `DataValidationErrors` 为目标。
 
@@ -41,84 +37,19 @@ Form 的实现以 `ItemsControl` 为容器基础，`FormItem` 作为字段级容
 
 ## 4. 状态与数据流
 
-Form 配置同步流：
+声明项可以在模板应用前登记；生成容器在准备时登记。共享层以样式优先级绑定宿主的校验触发方式、反馈开关和布局，字段退出时解除绑定。桌面主题的展示属性绑定读取字段登记的 `OwnerForm`。字段移入另一个 Form 时，这些绑定切换到新宿主，字段上的局部值优先。
 
-```text
-Form properties
-  → PrepareContainerForItemOverride()
-  → binding relay for inherited style properties
-  → SyncConfigToItem()
-  → FormItem LabelAlign / Layout / ValidateTrigger / feedback option
-```
+用户输入先更新字段状态和值快照，再通知 Form 和其他字段。`SetFormValues`、`Reset` 在批量写入结束时发布一次完整快照，随后按输入控件的回报顺序派发 `ItemValueChanged`。文本输入可能稍后才通知已经写入的值；这类回报使用已有快照。紧随其后的不同值按新编辑处理。
 
-FormItem 内容接入流：
+提交开始时记录参与字段和当时的值。校验成功后，`Validated`、`NotifySubmit`、`Submitted` 使用这份快照。参与字段变更值、改名、更换内容、被移出或表单卸载时，旧请求取消。在用户回调返回时再次检查取消状态。
 
-```text
-FormItem.Content changed
-  → release old IFormItemAware.ValueChanged
-  → release old IFormItemFeedbackAware feedback
-  → attach new IFormItemAware.ValueChanged
-  → relay SizeType / Motion / StyleVariant
-  → create or replay FormValidateFeedback when enabled
-```
-
-值变化流：
-
-```text
-content IFormItemAware.ValueChanged
-  → FormItem.HandleContentValueChanged()
-  → if trigger OnChanged and not resetting, ValidateValueDefer()
-  → raise FormItem.ValueChangedEvent
-  → Form.HandleFormItemValueChanged()
-  → ItemValueChanged
-  → notify sibling FormItems
-```
-
-验证结果流：
-
-```text
-ValidateValueAsync / ValidateValueDefer
-  → BeginValidationRun()
-  → ExecuteValidatorsAsync()
-  → BuildValidationOutcome()
-  → ApplyValidationOutcome()
-  → write/merge Form-owned DataValidationErrors for error
-  → NotifyValidateStatus() → FormStatus for extended visual state
-  → FormItem.ValidateChangedEvent
-  → Form.IsFormValid aggregation
-```
-
-提交值收集流：
-
-```text
-Submit()
-  → ValidateAsync()
-  → CollectValues()
-  → FormValues.Add(FieldName, FormItem.GetItemValue())
-  → Validated(success, values)
-  → Submitted(values)
-```
-
-`InitialValues` 只在 Form 首次 loaded 后应用一次。Form 遍历当前 Items，按非空 `FieldName` 匹配字典键并调用 `FormItem.SetItemValue()`。
+初始值在字段具有名称和内容后按本次登记应用一次。之后修改 `InitialValues` 在下次重置时生效。
 
 ## 5. 生命周期与模板接入
 
-Form 生命周期：
+直接声明项按当前集合成员登记，数据项由已生成的容器参加。字段移出时释放宿主引用和配置订阅，即使字段从未显示或没有内容也走同一条解除路径。桌面 Form 依据当前值字段数和 `MinItemCount` 决定删除按钮是否显示。
 
-- 静态构造函数注册影响测量属性，并安装 Submit、Reset、ValueChanged、ValidateChanged 和 DeleteRequest 的 class handler。
-- 实例构造函数注册 `FormToken` resource scope，并监听 `LogicalChildren` 和 `Items` 集合变化。
-- `CreateContainerForItemOverride()` 创建默认 `FormItem` 并设置 `OwnerForm`。
-- `PrepareContainerForItemOverride()` 绑定 Form 级属性到 FormItem，并调用 `PrepareFormItem()` 扩展点。
-- `OnApplyTemplate()` 同步配置到当前 items，并配置表单根排列方向。
-- `OnLoaded()` 应用 `InitialValues`。
-
-FormItem 生命周期：
-
-- 构造函数注册 `FormToken` resource scope，并监听 `LayoutUpdated` 以更新标签和内容最大宽度。
-- `OnInitialized()` 在未设置 tooltip 图标时创建默认问号图标。
-- `OnApplyTemplate()` 获取 `PART_BodyLayout`、`PART_LabelLayout`、`PART_ContentLayout`，配置布局，并在启用 feedback 时把 feedback 传给内容控件。
-- `OnAttachedToVisualTree()` 查找 `MediaQueryHost`，订阅 break point 变化。
-- `OnDetachedFromVisualTree()` 释放 media break 订阅并取消未完成验证。
+FormItem 进入视觉树时接入内容外观、反馈和媒体断点，退出时解除订阅并取消校验。替换内容会清掉旧输入上的 Form 错误、反馈及缓存值。替换模板会释放旧消息控件、模板部件及其对字段的样式订阅。FormItem 初始化完成后才为已有 Tooltip 补默认图标，此时声明的自定义图标已经可用。之后按 Tooltip 变化创建或释放默认问号，换成自定义图标时释放旧默认图标。
 
 模板 part 维护要求：
 
@@ -165,8 +96,6 @@ ResetButton.OnClick()
 
 ```text
 ItemDeleteButton click
-  → FormItem.DeleteRequestEvent
-  → Form.HandleFormItemDelete()
   → DeleteFormItem()
 ```
 
@@ -174,8 +103,8 @@ ItemDeleteButton click
 
 ```text
 FormItem.OnLostFocus()
-  → if trigger OnBlur and owner not resetting
-  → ValidateValueDefer()
+  → if trigger OnBlur and focus has left the field scope
+  → validate immediately outside a programmatic write
 ```
 
 `SubmitButton.IsWatchValidateResult` 的 owner 查找同时支持逻辑树和视觉树。控件 attach 时配置 owner，detach 时释放 `IsFormValid` 订阅；关闭 watch 模式会释放 owner 并停止自动禁用。
@@ -211,16 +140,7 @@ Content occupies row 0 / column 0
 
 ### 7.2 验证运行与取消
 
-每次新验证都会调用 `BeginValidationRun()`：
-
-```text
-CancelPendingValidation()
-  → dispose debounce timer
-  → cancel and dispose old CancellationTokenSource
-create new CancellationTokenSource
-```
-
-异步验证完成后再次检查 cancellation token。被取消的旧结果不能写回 `DataValidationErrors`、`ValidateStatus`、消息集合或内容控件状态。
+普通和静默校验各自持有一份请求，新请求取代同通道的旧请求。字段输入、内容或身份变化会使依赖该字段的在途请求失效。普通校验更新可见状态；静默校验只返回报告。串行等待单个校验器、并行等待所有校验器时都响应取消，即使第三方任务继续运行也能结束 Form 的等待。
 
 ### 7.3 验证策略执行
 
@@ -232,7 +152,7 @@ create new CancellationTokenSource
 
 ### 7.4 结果应用、DataValidationErrors 和消息构建
 
-`ApplyValidationOutcome()` 是验证结果唯一写入点。它同时更新：
+字段在确认当前请求有效后提交结果，更新以下状态：
 
 - `ValidateErrorMessages`
 - `ValidateWarningMessages`
@@ -253,17 +173,7 @@ Form validator 产生的 error 必须写入内容控件的 `DataValidationErrors
 
 ### 7.5 Form 有效性聚合
 
-Form 通过 `FormItem.ValidateChangedEvent` 更新 `IsFormValid`。
-
-```text
-if changed item is Error
-  → IsFormValid = false
-else
-  → all value items must not be Error / Validating / Default
-  → IsFormValid = true only when all pass
-```
-
-Warning 不会直接把 Form 聚合为无效，但处于 `Default` 或 `Validating` 的 value item 仍会使 `IsFormValid=false`。
+具名、可校验的值字段参与汇总，标签用于显示。隐藏字段遵循表单的隐藏项校验策略。`Success` 和 `Warning` 满足有效性条件，`Default`、`Validating`、`Error` 会使表单无效。字段开始或结束校验以及字段移出时重新汇总。提交按钮开启监听后，把有效性叠加到实际启用状态，业务设置的 `IsEnabled` 仍然有效。
 
 ### 7.6 尺寸转发
 
@@ -289,7 +199,7 @@ Form 不依赖运行时反射扫描控件能力。控件协作通过显式接口
 - FormItem 内容变化时释放旧内容的 `ValueChanged` 订阅、feedback 引用和尺寸/style/motion relay binding。
 - FormItem detach 时释放 media breakpoint 订阅并取消验证。
 - FormItem feedback 变化或禁用 feedback 时释放旧 feedback 状态 relay binding。
-- Form 级验证运行通过 `_validationTokenSource` 取消旧提交或验证流程。
+- 整表请求和字段请求各自管理取消令牌，在完成路径中释放。
 - SubmitButton watch 模式在 logical/visual detach 时释放 Form `IsFormValid` 订阅。
 
 AOT 边界：
@@ -306,11 +216,11 @@ AOT 边界：
 - Form 继续作为 FormItem 的 owner 和配置传播者，FormItem 继续作为字段级值和验证 owner。
 - FormItem 的验证逻辑保持集中在验证职责域，不能重新散落到模板、布局或事件 handler 中。
 - 新验证、reset、detach 和新 submit 必须取消旧验证运行。
-- `IsResetting` 必须阻止 reset 期间的值变化触发验证，并在 dispatcher 队列中恢复。
-- `ApplyValidationOutcome()` 必须继续作为 Form-owned `DataValidationErrors`、扩展验证状态、消息、feedback 和事件的统一写入点。
+- 批量写入和重置只发布一次完整快照，输入控件的程序写入回报保留通知顺序。
+- 当前字段校验请求负责提交 Form-owned 错误、状态和消息。
 - `Warning` 和 `Error` 的聚合语义不能混淆。
 - FormItem 内容替换必须释放旧内容订阅和旧 feedback。
-- FormItemDecorator 的 `Child` 必须实现 `IFormItemAware`，并继续转发 feedback 和 validation status。
+- FormItemDecorator 接受空的 `Child`；非空子控件必须实现 `IFormItemAware`，并继续转发 feedback 和 validation status。
 - 尺寸转发必须继续兼容 `ICustomizableSizeTypeAware` 和旧 `ISizeTypeAware`。
 - C# relay binding 只用于运行时内容或 AXAML 无法表达的关系，新增 binding 必须有明确释放路径。
 - FormToken 不承载实例数据、验证结果、表单值、loading、提交状态或具体业务字段。

@@ -1,3 +1,5 @@
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using AtomUI.Desktop.Controls;
 using AtomUI.Input;
 using Avalonia;
@@ -7,7 +9,9 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Metadata;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -19,18 +23,7 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
 {
-    /// <summary>
-    /// Identifies the <see cref="ValidateChanged" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<FormItemValidateChangedEventArgs> ValidateChangedEvent =
-        RoutedEvent.Register<AbstractFormItem, FormItemValidateChangedEventArgs>(nameof(ValidateChanged), RoutingStrategies.Bubble | RoutingStrategies.Tunnel);
-
-    /// <summary>
-    /// Identifies the <c>ValueChanged</c> routed event, which bubbles up from the item each time the content control
-    /// reports a value change while the item belongs to a form.
-    /// </summary>
-    internal static readonly RoutedEvent<RoutedEventArgs> ValueChangedEvent =
-        RoutedEvent.Register<AbstractFormItem, RoutedEventArgs>("ValueChanged", RoutingStrategies.Bubble);
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="Dependencies" /> property.
@@ -181,6 +174,94 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// </summary>
     public static readonly StyledProperty<FormLayout> FormLayoutProperty =
         AvaloniaProperty.Register<AbstractFormItem, FormLayout>(nameof(FormLayout));
+
+    /// <summary>
+    /// Gets or sets the field names of the items whose user changes revalidate this item.
+    /// When such an item changes by user input and this item has been validated before, it validates at once,
+    /// regardless of <see cref="ValidateTrigger" /> and <see cref="ValidateDebounce" />.
+    /// When it is <see langword="null" /> or empty, the default, no item triggers this item.
+    /// </summary>
+    public IReadOnlyList<string>? Dependencies
+    {
+        get => GetValue(DependenciesProperty);
+        set => SetValue(DependenciesProperty, value);
+    }
+
+    private bool _isTouched;
+
+    /// <summary>
+    /// Gets whether the value of the item was changed by the user since the item was created or last reset by
+    /// <see cref="ResetItemValue()" />.
+    /// Values written through <see cref="SetItemValue" /> or by the owner form do not count.
+    /// The flag is tracked only while the item belongs to a form.
+    /// </summary>
+    public bool IsTouched => _isTouched;
+
+    private bool _isValidating;
+
+    /// <summary>
+    /// Gets whether a validation that will update the state of the item is running.
+    /// It is <see langword="true" /> from the moment the validators start until they finish or the validation is
+    /// canceled by <see cref="CancelValidation" />.
+    /// </summary>
+    public bool IsValidating => _isValidating;
+
+    private IList<string>? _validateErrorMessages;
+
+    /// <summary>
+    /// Gets the error messages currently reported for the item, or <see langword="null" /> when there are none.
+    /// They are read back from <see cref="Content" /> and include the failures of the last finished validation and
+    /// the errors set on the item from outside its own validation.
+    /// While there are entries the status is <see cref="FormValidateStatus.Error" />.
+    /// </summary>
+    public IList<string>? ValidateErrorMessages
+    {
+        get => _validateErrorMessages;
+        private set => SetAndRaise(ValidateErrorMessagesProperty, ref _validateErrorMessages, value);
+    }
+
+    private IList<string>? _validateWarningMessages;
+
+    /// <summary>
+    /// Gets the warning messages of the last finished validation, or <see langword="null" /> when there are none.
+    /// Warnings do not make the owner form invalid. <see cref="ResetItemValue()" /> clears them.
+    /// </summary>
+    public IList<string>? ValidateWarningMessages
+    {
+        get => _validateWarningMessages;
+        private set => SetAndRaise(ValidateWarningMessagesProperty, ref _validateWarningMessages, value);
+    }
+
+    private FormValidateStatus _validateStatus;
+
+    /// <summary>
+    /// Gets or sets the validation status of the item.
+    /// While a validation runs the status is <see cref="FormValidateStatus.Validating" />. Otherwise it is
+    /// <see cref="FormValidateStatus.Error" /> while <see cref="ValidateErrorMessages" /> has entries, or else the
+    /// status that the last finished validation produced. Before the first one and after a reset it is
+    /// <see cref="FormValidateStatus.Default" />.
+    /// The item assigns the status again whenever it refreshes its validation state, so a value set from outside
+    /// lasts only until the next refresh.
+    /// </summary>
+    public FormValidateStatus ValidateStatus
+    {
+        get => _validateStatus;
+        set => SetAndRaise(ValidateStatusProperty, ref _validateStatus, value);
+    }
+
+    private FormValidateResult _validateResult;
+
+    /// <summary>
+    /// Gets the validation result derived from <see cref="ValidateStatus" />.
+    /// <see cref="FormValidateResult.Error" /> and <see cref="FormValidateResult.Warning" /> follow the status.
+    /// Every other status, including <see cref="FormValidateStatus.Validating" />, is reported as
+    /// <see cref="FormValidateResult.Success" />.
+    /// </summary>
+    public FormValidateResult ValidateResult
+    {
+        get => _validateResult;
+        private set => SetAndRaise(ValidateResultProperty, ref _validateResult, value);
+    }
 
     /// <summary>
     /// Gets or sets extra content that the item shows in addition to the value control.
@@ -341,6 +422,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// When it is <see langword="null" />, the default, <see cref="GetItemValue" /> returns
     /// <see langword="null" /> and <see cref="SetItemValue" /> does nothing.
     /// </summary>
+    [Content]
     public Control? Content
     {
         get => GetValue(ContentProperty);
@@ -395,103 +477,15 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         set => SetValue(FormLayoutProperty, value);
     }
 
-    private FormValidateStatus _validateStatus;
-    private FormValidateStatus _settledStatus;
-    private FormValidateResult _validateResult;
-    private IList<string>? _validateErrorMessages;
-    private IList<string>? _validateWarningMessages;
-    private bool _isTouched;
-    private bool _isValidating;
-    private bool _isUpdatingErrors;
-    private bool _hasPendingErrorRefresh;
-    private bool _hasValidated;
-    private bool _observesContent;
-    private object? _lastValue;
-    private string[]? _externalErrors;
-    private string[]? _validationErrors;
-    private IDisposable? _validationDebounce;
-    private CancellationTokenSource? _validationRun;
-    private CancellationTokenSource? _silentValidationRun;
-    private long _guardedEpoch;
-    private bool _guardedWrite;
+    #endregion
 
-    internal AbstractForm? OwnerForm { get; set; }
-    internal bool CanValidate => Content is IFormItemAware || Validators is { Count: > 0 };
+    #region 公共事件定义
 
     /// <summary>
-    /// Gets or sets the validation status of the item.
-    /// While a validation runs the status is <see cref="FormValidateStatus.Validating" />. Otherwise it is
-    /// <see cref="FormValidateStatus.Error" /> while <see cref="ValidateErrorMessages" /> has entries, or else the
-    /// status that the last finished validation produced. Before the first one and after a reset it is
-    /// <see cref="FormValidateStatus.Default" />.
-    /// The item assigns the status again whenever it refreshes its validation state, so a value set from outside
-    /// lasts only until the next refresh.
+    /// Identifies the <see cref="ValidateChanged" /> routed event.
     /// </summary>
-    public FormValidateStatus ValidateStatus
-    {
-        get => _validateStatus;
-        set => SetAndRaise(ValidateStatusProperty, ref _validateStatus, value);
-    }
-
-    /// <summary>
-    /// Gets the validation result derived from <see cref="ValidateStatus" />.
-    /// <see cref="FormValidateResult.Error" /> and <see cref="FormValidateResult.Warning" /> follow the status.
-    /// Every other status, including <see cref="FormValidateStatus.Validating" />, is reported as
-    /// <see cref="FormValidateResult.Success" />.
-    /// </summary>
-    public FormValidateResult ValidateResult
-    {
-        get => _validateResult;
-        private set => SetAndRaise(ValidateResultProperty, ref _validateResult, value);
-    }
-
-    /// <summary>
-    /// Gets the error messages currently reported for the item, or <see langword="null" /> when there are none.
-    /// They are read back from <see cref="Content" /> and include the failures of the last finished validation and
-    /// the errors set on the item from outside its own validation.
-    /// While there are entries the status is <see cref="FormValidateStatus.Error" />.
-    /// </summary>
-    public IList<string>? ValidateErrorMessages
-    {
-        get => _validateErrorMessages;
-        private set => SetAndRaise(ValidateErrorMessagesProperty, ref _validateErrorMessages, value);
-    }
-
-    /// <summary>
-    /// Gets the warning messages of the last finished validation, or <see langword="null" /> when there are none.
-    /// Warnings do not make the owner form invalid. <see cref="ResetItemValue()" /> clears them.
-    /// </summary>
-    public IList<string>? ValidateWarningMessages
-    {
-        get => _validateWarningMessages;
-        private set => SetAndRaise(ValidateWarningMessagesProperty, ref _validateWarningMessages, value);
-    }
-
-    /// <summary>
-    /// Gets whether the value of the item was changed by the user since the item was created or last reset by
-    /// <see cref="ResetItemValue()" />.
-    /// Values written through <see cref="SetItemValue" /> or by the owner form do not count.
-    /// The flag is tracked only while the item belongs to a form.
-    /// </summary>
-    public bool IsTouched => _isTouched;
-    /// <summary>
-    /// Gets whether a validation that will update the state of the item is running.
-    /// It is <see langword="true" /> from the moment the validators start until they finish or the validation is
-    /// canceled by <see cref="CancelValidation" />.
-    /// </summary>
-    public bool IsValidating => _isValidating;
-
-    /// <summary>
-    /// Gets or sets the field names of the items whose user changes revalidate this item.
-    /// When such an item changes by user input and this item has been validated before, it validates at once,
-    /// regardless of <see cref="ValidateTrigger" /> and <see cref="ValidateDebounce" />.
-    /// When it is <see langword="null" /> or empty, the default, no item triggers this item.
-    /// </summary>
-    public IReadOnlyList<string>? Dependencies
-    {
-        get => GetValue(DependenciesProperty);
-        set => SetValue(DependenciesProperty, value);
-    }
+    public static readonly RoutedEvent<FormItemValidateChangedEventArgs> ValidateChangedEvent =
+        RoutedEvent.Register<AbstractFormItem, FormItemValidateChangedEventArgs>(nameof(ValidateChanged), RoutingStrategies.Bubble | RoutingStrategies.Tunnel);
 
     /// <summary>
     /// Occurs when a validation of the item has finished and updated the validation state of the item.
@@ -504,25 +498,45 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         remove => RemoveHandler(ValidateChangedEvent, value);
     }
 
+    #endregion
+
+    private FormValidateStatus _settledStatus;
+
+    private bool _isUpdatingErrors;
+
+    private bool _hasPendingErrorRefresh;
+
+    private bool _hasValidated;
+
+    private bool _observesContent;
+
+    private object? _lastValue;
+
+    private string[]? _externalErrors;
+
+    private string[]? _validationErrors;
+
+    private IDisposable? _validationDebounce;
+
+    private CancellationTokenSource? _validationRun;
+
+    private CancellationTokenSource? _silentValidationRun;
+
+    private int _writeDepth;
+
+    private bool _awaitingWriteNotification;
+
+    private CompositeDisposable? _ownerBindings;
+
     /// <summary>
     /// Gets whether the item is a field, which it is while <see cref="FieldName" /> is neither
     /// <see langword="null" /> nor blank.
     /// </summary>
     /// <remarks>
-    /// The result is copied into <see cref="IsValueItem" /> when the content, the field name or the label changes.
+    /// The result is copied into <see cref="IsValueItem" /> when the content or field name changes.
     /// An override should call the base getter to keep requiring a field name.
     /// </remarks>
     protected virtual bool IsField => !string.IsNullOrWhiteSpace(FieldName);
-
-    /// <summary>
-    /// Determines whether <c>AbstractForm</c> skips this item when it validates its items; <c>FormItem</c> in
-    /// AtomUI.Desktop.Controls overrides it.
-    /// </summary>
-    /// <remarks>
-    /// The form skips the item when this returns <see langword="true" /> and the form does not validate hidden
-    /// items. The base implementation returns <see langword="true" /> while the item is not visible.
-    /// </remarks>
-    internal virtual bool IsSkipValidate() => !IsVisible;
 
     /// <summary>
     /// Called when the owner form reports that the value of an item of the form changed.
@@ -583,7 +597,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             {
                 throw new InvalidOperationException($"Form item content must implement {nameof(IFormItemAware)}.");
             }
-            ObserveContent(content);
+            if (OwnerForm is not null || this.IsAttachedToVisualTree())
+            {
+                ObserveContent(content);
+            }
             if (IsSet(InitialValueProperty) && OwnerForm?.InitialValues?.ContainsKey(FieldName ?? string.Empty) != true)
             {
                 SetItemValue(InitialValue);
@@ -611,10 +628,16 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             NotifyContentAdded(change);
         }
-        else if (change.Property == FieldNameProperty || change.Property == LabelTextProperty)
+        else if (change.Property == FieldNameProperty)
         {
+            CancelValidation();
             SetCurrentValue(IsValueItemProperty, IsField);
             OwnerForm?.OnFieldIdentityChanged(this);
+        }
+        else if (change.Property == IsValueItemProperty || change.Property == IsVisibleProperty)
+        {
+            OwnerForm?.InvalidateFieldValidation(this);
+            OwnerForm?.OnFieldsChanged();
         }
     }
 
@@ -665,42 +688,10 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        if (OwnerForm is { IsWritingValues: false } && !_guardedWrite &&
+        if (OwnerForm is { IsWritingValues: false } && _writeDepth == 0 &&
             ValidateTrigger == FormValidateTrigger.OnBlur &&
             !IsKeyboardFocusWithin &&
             !LogicalFocusWithin.IsElementWithinScope(this, e.NewFocusedElement))
-        {
-            ScheduleValidation(TimeSpan.Zero);
-        }
-    }
-
-    internal void SetOwner(AbstractForm? owner)
-    {
-        if (ReferenceEquals(OwnerForm, owner))
-        {
-            return;
-        }
-        if (OwnerForm is not null)
-        {
-            CancelValidation();
-        }
-        OwnerForm = owner;
-    }
-
-    internal void SynchronizeWithForm(AbstractForm form)
-    {
-        SetValue(RequiredMarkProperty, form.RequiredMark, BindingPriority.Style);
-        SetValue(FormLayoutProperty, form.FormLayout, BindingPriority.Style);
-        SetValue(ValidateTriggerProperty, form.ValidateTrigger, BindingPriority.Style);
-        SetValue(IsValidateFeedbackEnabledProperty, form.IsValidateFeedbackEnabled, BindingPriority.Style);
-        var layout = form.FormLayout == FormLayout.Vertical ? FormItemLayout.Vertical : FormItemLayout.Horizontal;
-        SetValue(LayoutProperty, layout, BindingPriority.Style);
-    }
-
-    internal void NotifyOwnerFieldChanged(AbstractFormItem item, bool userChange)
-    {
-        NotifyFormItemChanged(item);
-        if (userChange && _hasValidated && item.FieldName is { } field && Dependencies?.Contains(field) == true)
         {
             ScheduleValidation(TimeSpan.Zero);
         }
@@ -724,8 +715,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     {
         if (Content is IFormItemAware content)
         {
-            BeginGuardedWrite();
-            content.SetFormValue(value);
+            WriteContentValue(content, value, clear: false);
         }
     }
 
@@ -740,24 +730,115 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     /// </remarks>
     public void ResetItemValue() => ResetItemValue(IsSet(InitialValueProperty), InitialValue);
 
-    internal void ResetItemValue(bool hasInitial, object? initial)
+    /// <summary>
+    /// Validates the current value of the item and updates the validation state with the outcome.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// Cancels the validation.
+    /// </param>
+    /// <returns>
+    /// A task that completes when the validators have finished.
+    /// </returns>
+    /// <remarks>
+    /// <see cref="ValidateChanged" /> is raised before the task completes. A validation that is already running is
+    /// canceled and its outcome is discarded. The outcome of this run is discarded as well when the token is
+    /// canceled or a newer validation starts; the validation state then stays as it is.
+    /// The method validates whatever <see cref="ValidateTrigger" /> is.
+    /// </remarks>
+    public async Task ValidateValueAsync(CancellationToken cancellationToken) =>
+        await ValidateFieldAsync(isSilent: false, cancellationToken);
+
+    /// <summary>
+    /// Cancels the validations of the item that are pending or running, including a pending debounce.
+    /// </summary>
+    /// <remarks>
+    /// A canceled validation leaves the validation state as it was and does not raise
+    /// <see cref="ValidateChanged" />. When a validation was running, <see cref="IsValidating" /> becomes
+    /// <see langword="false" /> and the status returns to the last settled one.
+    /// </remarks>
+    public void CancelValidation()
     {
-        CancelValidation();
-        BeginGuardedWrite();
-        if (Content is IFormItemAware content)
+        CancelRun(isSilent: false);
+        CancelRun(isSilent: true);
+    }
+
+    #region 内部协作 API
+
+    internal AbstractForm? OwnerForm { get; private set; }
+
+    internal bool CanValidate => Content is IFormItemAware || Validators is { Count: > 0 };
+
+    /// <summary>
+    /// Determines whether <c>AbstractForm</c> skips this item when it validates its items; <c>FormItem</c> in
+    /// AtomUI.Desktop.Controls overrides it.
+    /// </summary>
+    /// <remarks>
+    /// The form skips the item when this returns <see langword="true" /> and the form does not validate hidden
+    /// items. The base implementation returns <see langword="true" /> while the item is not visible.
+    /// </remarks>
+    internal virtual bool IsSkipValidate() => !IsVisible;
+
+    internal void SetOwner(AbstractForm? owner)
+    {
+        if (ReferenceEquals(OwnerForm, owner))
         {
-            if (hasInitial)
+            return;
+        }
+        if (OwnerForm is not null)
+        {
+            CancelValidation();
+        }
+        var oldOwner = OwnerForm;
+        OwnerForm = owner;
+        if (Content is { } content)
+        {
+            if (owner is null)
             {
-                content.SetFormValue(initial);
-            }
-            else if (IsSet(InitialValueProperty))
-            {
-                content.SetFormValue(InitialValue);
+                StopObservingContent(content);
             }
             else
             {
-                content.ClearFormValue();
+                ObserveContent(content);
             }
+        }
+        _ownerBindings?.Dispose();
+        _ownerBindings = null;
+        if (owner is not null)
+        {
+            // Form operations also include declared fields before there is a template or visual ancestor.
+            // Bind at style priority for the duration of registration so local field settings win.
+            _ownerBindings = new CompositeDisposable
+            {
+                Bind(RequiredMarkProperty, owner.GetObservable(AbstractForm.RequiredMarkProperty), BindingPriority.Style),
+                Bind(ValidateTriggerProperty, owner.GetObservable(AbstractForm.ValidateTriggerProperty), BindingPriority.Style),
+                Bind(IsValidateFeedbackEnabledProperty, owner.GetObservable(AbstractForm.IsValidateFeedbackEnabledProperty), BindingPriority.Style),
+                Bind(FormLayoutProperty, owner.GetObservable(AbstractForm.FormLayoutProperty), BindingPriority.Style),
+                Bind(LayoutProperty, this.GetObservable(FormLayoutProperty).Select(layout =>
+                    layout == FormLayout.Vertical ? FormItemLayout.Vertical : FormItemLayout.Horizontal), BindingPriority.Style)
+            };
+        }
+        OnOwnerChanged(oldOwner);
+    }
+
+    internal virtual void OnOwnerChanged(AbstractForm? oldOwner)
+    {
+    }
+
+    internal void NotifyOwnerFieldChanged(AbstractFormItem item, bool userChange)
+    {
+        NotifyFormItemChanged(item);
+        if (userChange && _hasValidated && item.FieldName is { } field && Dependencies?.Contains(field) == true)
+        {
+            ScheduleValidation(TimeSpan.Zero);
+        }
+    }
+
+    internal void ResetItemValue(bool hasInitial, object? initial)
+    {
+        CancelValidation();
+        if (Content is IFormItemAware content)
+        {
+            WriteContentValue(content, hasInitial ? initial : InitialValue, clear: !hasInitial && !IsSet(InitialValueProperty));
         }
         _hasValidated = false;
         SetAndRaise(IsTouchedProperty, ref _isTouched, false);
@@ -771,17 +852,69 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         RefreshEffectiveState();
     }
 
-    private void BeginGuardedWrite()
+    internal void SetExternalErrors(string[]? messages)
     {
-        _guardedWrite = true;
-        var version = ++_guardedEpoch;
-        Dispatcher.Post(() =>
+        if (ReferenceEquals(_externalErrors, messages))
         {
-            if (version == _guardedEpoch)
+            return;
+        }
+        _externalErrors = messages;
+        if (Content is { } target)
+        {
+            SetStoredErrors(target);
+        }
+        RefreshEffectiveState();
+    }
+
+    internal Task<FormFieldValidateResult> ValidateFieldAsync(bool isSilent, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var previous = isSilent ? _silentValidationRun : _validationRun;
+        var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        if (isSilent)
+        {
+            _silentValidationRun = run;
+        }
+        else
+        {
+            _validationDebounce?.Dispose();
+            _validationDebounce = null;
+            _validationRun = run;
+        }
+        return RunFieldAsync(run, previous, isSilent);
+    }
+
+    #endregion
+
+    private void WriteContentValue(IFormItemAware content, object? value, bool clear)
+    {
+        var before = content.GetFormValue();
+        ++_writeDepth;
+        try
+        {
+            if (clear)
             {
-                _guardedWrite = false;
+                content.ClearFormValue();
             }
-        }, Avalonia.Threading.DispatcherPriority.Background);
+            else
+            {
+                content.SetFormValue(value);
+            }
+        }
+        finally
+        {
+            --_writeDepth;
+            var current = content.GetFormValue();
+            if (_observesContent && ReferenceEquals(content, Content) && !Equals(before, current) && !Equals(_lastValue, current))
+            {
+                // Text input updates its value immediately but raises TextChanged on the dispatcher.
+                // Publish the write now and deliver the later notification without validating it as an edit.
+                _lastValue = current;
+                _awaitingWriteNotification = true;
+                OwnerForm?.InvalidateFieldValidation(this);
+                OwnerForm?.PublishValues();
+            }
+        }
     }
 
     private void ObserveContent(Control content)
@@ -802,6 +935,8 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
     private void StopObservingContent(Control content)
     {
         _observesContent = false;
+        _lastValue = null;
+        _awaitingWriteNotification = false;
         content.PropertyChanged -= HandleContentPropertyChanged;
         if (content is IFormItemAware aware)
         {
@@ -838,7 +973,19 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             return;
         }
 
-        var canValidate = !_guardedWrite && !owner.IsWritingValues;
+        var writeNotification = !changed && _awaitingWriteNotification && _writeDepth == 0;
+        _awaitingWriteNotification = false;
+        if (writeNotification)
+        {
+            owner.NotifyFieldValueChanged(this, value, userChange: false);
+            return;
+        }
+        owner.InvalidateFieldValidation(this);
+        if (changed)
+        {
+            CancelValidation();
+        }
+        var canValidate = _writeDepth == 0 && !owner.IsWritingValues;
         var userChange = changed && canValidate;
         if (userChange)
         {
@@ -848,22 +995,7 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         {
             ScheduleValidation(ValidateDebounce);
         }
-        owner.OnFieldValueChanged(this, userChange);
-        RaiseEvent(new RoutedEventArgs(ValueChangedEvent, this));
-    }
-
-    internal void SetExternalErrors(string[]? messages)
-    {
-        if (ReferenceEquals(_externalErrors, messages))
-        {
-            return;
-        }
-        _externalErrors = messages;
-        if (Content is { } target)
-        {
-            SetStoredErrors(target);
-        }
-        RefreshEffectiveState();
+        owner.OnFieldValueChanged(this, value, userChange);
     }
 
     private void SetStoredErrors(Control target)
@@ -907,70 +1039,25 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
             _validationDebounce = DispatcherTimer.RunOnce(() =>
             {
                 _validationDebounce = null;
-                Dispatcher.InvokeAsync(async () => await ValidateValueAsync(CancellationToken.None));
+                _ = ValidateAutomaticallyAsync();
             }, debounce);
         }
         else
         {
-            var tokenSource = new CancellationTokenSource();
-            _validationRun = tokenSource;
-            Dispatcher.InvokeAsync(async () =>
-            {
-                if (!ReferenceEquals(_validationRun, tokenSource))
-                {
-                    tokenSource.Dispose();
-                    return;
-                }
-                await RunFieldAsync(tokenSource, isSilent: false);
-            });
+            _ = ValidateAutomaticallyAsync();
         }
     }
 
-    /// <summary>
-    /// Validates the current value of the item and updates the validation state with the outcome.
-    /// </summary>
-    /// <param name="cancellationToken">
-    /// Cancels the validation.
-    /// </param>
-    /// <returns>
-    /// A task that completes when the validators have finished.
-    /// </returns>
-    /// <remarks>
-    /// <see cref="ValidateChanged" /> is raised before the task completes. A validation that is already running is
-    /// canceled and its outcome is discarded. The outcome of this run is discarded as well when the token is
-    /// canceled or a newer validation starts; the validation state then stays as it is.
-    /// The method validates whatever <see cref="ValidateTrigger" /> is.
-    /// </remarks>
-    public async Task ValidateValueAsync(CancellationToken cancellationToken) =>
-        await ValidateFieldAsync(isSilent: false, cancellationToken);
-
-    internal Task<FormFieldValidateResult> ValidateFieldAsync(bool isSilent, CancellationToken cancellationToken)
+    private async Task ValidateAutomaticallyAsync()
     {
-        CancelRun(isSilent);
-        var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        if (isSilent)
+        try
         {
-            _silentValidationRun = run;
+            await ValidateFieldAsync(isSilent: false, CancellationToken.None);
         }
-        else
+        catch (OperationCanceledException)
         {
-            _validationRun = run;
+            // Replacement, reset or detach can end an automatic run without a result.
         }
-        return RunFieldAsync(run, isSilent);
-    }
-
-    /// <summary>
-    /// Cancels the validations of the item that are pending or running, including a pending debounce.
-    /// </summary>
-    /// <remarks>
-    /// A canceled validation leaves the validation state as it was and does not raise
-    /// <see cref="ValidateChanged" />. When a validation was running, <see cref="IsValidating" /> becomes
-    /// <see langword="false" /> and the status returns to the last settled one.
-    /// </remarks>
-    public void CancelValidation()
-    {
-        CancelRun(isSilent: false);
-        CancelRun(isSilent: true);
     }
 
     private void CancelRun(bool isSilent)
@@ -987,30 +1074,29 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
         var regular = _validationRun;
         _validationRun = null;
         regular?.Cancel();
-        if (_isValidating)
+        if (_isValidating && _validationRun is null)
         {
             SetAndRaise(IsValidatingProperty, ref _isValidating, false);
             RefreshEffectiveState();
         }
     }
 
-    private async Task<FormFieldValidateResult> RunFieldAsync(CancellationTokenSource run, bool isSilent)
+    private async Task<FormFieldValidateResult> RunFieldAsync(CancellationTokenSource run, CancellationTokenSource? previous, bool isSilent)
     {
         var field = FieldName ?? string.Empty;
         var token = run.Token;
         try
         {
+            previous?.Cancel();
+            token.ThrowIfCancellationRequested();
             if (!isSilent)
             {
                 SetAndRaise(IsValidatingProperty, ref _isValidating, true);
-                ValidateStatus = FormValidateStatus.Validating;
+                RefreshEffectiveState();
             }
+            token.ThrowIfCancellationRequested();
             var (status, errors, warnings) = await ExecuteValidatorsAsync(GetItemValue(), token);
-            if (token.IsCancellationRequested || !ReferenceEquals(run, isSilent ? _silentValidationRun : _validationRun))
-            {
-                return SnapshotResult(field);
-            }
-
+            token.ThrowIfCancellationRequested();
             var errorList = errors?.ToArray() ?? [];
             var warningList = warnings?.ToArray() ?? [];
             if (isSilent)
@@ -1031,7 +1117,9 @@ public abstract partial class AbstractFormItem : TemplatedControl, IFormItem
                 SetStoredErrors(target);
             }
             RefreshEffectiveState();
+            token.ThrowIfCancellationRequested();
             RaiseEvent(new FormItemValidateChangedEventArgs(ValidateStatus) { RoutedEvent = ValidateChangedEvent, Source = this });
+            token.ThrowIfCancellationRequested();
             return SnapshotResult(field);
         }
         finally

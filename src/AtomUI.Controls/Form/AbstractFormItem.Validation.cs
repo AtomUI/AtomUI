@@ -3,140 +3,48 @@ namespace AtomUI.Controls;
 public abstract partial class AbstractFormItem
 {
     private async Task<(FormValidateStatus Status, IList<string>? ErrorMessages, IList<string>? WarningMessages)> ExecuteValidatorsAsync(
-        object? value,
-        CancellationToken cancellationToken)
+        object? value, CancellationToken cancellationToken)
     {
-        if (Validators is not { Count: > 0 })
+        if (Validators is not { Count: > 0 } rules)
         {
             return (FormValidateStatus.Success, null, null);
         }
 
-        if (ValidateStrategy == FormValidateStrategy.Parallel)
+        var validators = rules.ToArray();
+        var field = FieldName ?? string.Empty;
+        var strategy = ValidateStrategy;
+        FormValidateResult[]? parallelResults = null;
+        if (strategy == FormValidateStrategy.Parallel)
         {
-            return await ExecuteValidatorsInParallelAsync(value, cancellationToken);
+            var tasks = validators.Select(validator => validator.ValidateAsync(field, value, cancellationToken));
+            parallelResults = await Task.WhenAll(tasks).WaitAsync(cancellationToken);
         }
 
-        var stopWhenFirstFailed = ValidateStrategy == FormValidateStrategy.StopWhenFirstFailed;
-        return await ExecuteValidatorsSequentiallyAsync(value, stopWhenFirstFailed, cancellationToken);
-    }
-
-    private async Task<(FormValidateStatus Status, IList<string>? ErrorMessages, IList<string>? WarningMessages)> ExecuteValidatorsInParallelAsync(
-        object? value,
-        CancellationToken cancellationToken)
-    {
-        var validators = Validators!.ToArray();
-
-        var tasks           = new List<(Task<FormValidateResult> Task, IFormValidator Validator)>(validators.Length);
-        var validationTasks = new Task<FormValidateResult>[validators.Length];
-        var index           = 0;
-        foreach (var validator in validators)
+        List<string>? errors = null;
+        List<string>? warnings = null;
+        for (var i = 0; i < validators.Length; i++)
         {
-            var task = validator.ValidateAsync(FieldName ?? string.Empty, value, cancellationToken);
-            tasks.Add((task, validator));
-            validationTasks[index++] = task;
-        }
-
-        try
-        {
-            await Task.WhenAll(validationTasks);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            return (ValidateStatus, ValidateErrorMessages, ValidateWarningMessages);
-        }
-
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return (ValidateStatus, ValidateErrorMessages, ValidateWarningMessages);
-        }
-
-        var errorMessages   = new List<string>(validators.Length);
-        var warningMessages = new List<string>(validators.Length);
-        var hasError        = false;
-        var hasWarning      = false;
-        foreach (var (task, validator) in tasks)
-        {
-            var result = await task;
-            CollectValidatorResult(result, validator, errorMessages, warningMessages, ref hasError, ref hasWarning);
-        }
-
-        return BuildValidationOutcome(hasError, hasWarning, errorMessages, warningMessages);
-    }
-
-    private async Task<(FormValidateStatus Status, IList<string>? ErrorMessages, IList<string>? WarningMessages)> ExecuteValidatorsSequentiallyAsync(
-        object? value,
-        bool stopWhenFirstFailed,
-        CancellationToken cancellationToken)
-    {
-        var validators = Validators!.ToArray();
-
-        var errorMessages   = new List<string>(validators.Length);
-        var warningMessages = new List<string>(validators.Length);
-        var hasError        = false;
-        var hasWarning      = false;
-        foreach (var validator in validators)
-        {
-            FormValidateResult result;
-            try
+            cancellationToken.ThrowIfCancellationRequested();
+            var validator = validators[i];
+            var result = parallelResults is not null ? parallelResults[i]
+                : await validator.ValidateAsync(field, value, cancellationToken).WaitAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (result == FormValidateResult.Error)
             {
-                result = await validator.ValidateAsync(FieldName ?? string.Empty, value, cancellationToken);
+                (errors ??= []).Add(FormValidationMessages.Resolve(this, validator));
+                if (strategy == FormValidateStrategy.StopWhenFirstFailed)
+                {
+                    break;
+                }
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            else if (result == FormValidateResult.Warning)
             {
-                return (ValidateStatus, ValidateErrorMessages, ValidateWarningMessages);
-            }
-
-            if (cancellationToken.IsCancellationRequested)
-            {
-                return (ValidateStatus, ValidateErrorMessages, ValidateWarningMessages);
-            }
-
-            CollectValidatorResult(result, validator, errorMessages, warningMessages, ref hasError, ref hasWarning);
-            if (stopWhenFirstFailed && result == FormValidateResult.Error)
-            {
-                break;
+                (warnings ??= []).Add(FormValidationMessages.Resolve(this, validator));
             }
         }
 
-        return BuildValidationOutcome(hasError, hasWarning, errorMessages, warningMessages);
-    }
-
-    private void CollectValidatorResult(
-        FormValidateResult result,
-        IFormValidator validator,
-        IList<string> errorMessages,
-        IList<string> warningMessages,
-        ref bool hasError,
-        ref bool hasWarning)
-    {
-        if (result == FormValidateResult.Error)
-        {
-            hasError = true;
-            errorMessages.Add(FormValidationMessages.Resolve(this, validator));
-        }
-        else if (result == FormValidateResult.Warning)
-        {
-            hasWarning = true;
-            warningMessages.Add(FormValidationMessages.Resolve(this, validator));
-        }
-    }
-
-    private static (FormValidateStatus Status, IList<string>? ErrorMessages, IList<string>? WarningMessages) BuildValidationOutcome(
-        bool hasError,
-        bool hasWarning,
-        IList<string> errorMessages,
-        IList<string> warningMessages)
-    {
-        if (hasError)
-        {
-            return (FormValidateStatus.Error, errorMessages, hasWarning ? warningMessages : null);
-        }
-
-        if (hasWarning)
-        {
-            return (FormValidateStatus.Warning, null, warningMessages);
-        }
-
-        return (FormValidateStatus.Success, null, null);
+        var status = errors is not null ? FormValidateStatus.Error :
+            warnings is not null ? FormValidateStatus.Warning : FormValidateStatus.Success;
+        return (status, errors, warnings);
     }
 }

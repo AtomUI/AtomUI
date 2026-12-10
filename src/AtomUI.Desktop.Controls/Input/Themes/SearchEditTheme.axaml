@@ -153,45 +153,18 @@
             <themes:SearchButtonTheme TargetType="{x:Type atom:Button}" />
         </Setter>
 
-        <Style Selector="^[StyleVariant=Borderless]">
-            <Style Selector="^[Status=Error]">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:error">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:warning">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorWarningText}" />
-                </Style>
-            </Style>
+        <!-- Borderless and Filled color the input text by EffectiveStatus, which resolves Status, the form validation
+        status and data validation errors by the same rule as the input frame, so text and frame always agree. A
+        disabled input keeps the disabled text color of the frame. -->
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer,
+                         ^[StyleVariant=Borderless][EffectiveStatus=Error]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer">
+            <Setter Property="Foreground"
+                    Value="{atom:SearchEditTokenResource ColorErrorText}" />
         </Style>
-        <Style Selector="^[StyleVariant=Filled]">
-            <Style Selector="^[Status=Error]">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:error">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorErrorText}" />
-                </Style>
-            </Style>
-            <Style Selector="^:warning">
-                <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer">
-                    <Setter Property="Foreground"
-                            Value="{atom:SearchEditTokenResource ColorWarningText}" />
-                </Style>
-            </Style>
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer,
+                         ^[StyleVariant=Borderless][EffectiveStatus=Warning]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer">
+            <Setter Property="Foreground"
+                    Value="{atom:SearchEditTokenResource ColorWarningText}" />
         </Style>
 
     </ControlTheme>

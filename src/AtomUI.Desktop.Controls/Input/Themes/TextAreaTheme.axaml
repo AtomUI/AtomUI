@@ -152,45 +152,18 @@
         <Setter Property="Cursor" Value="Ibeam" />
     </Style>
 
-    <Style Selector="^[StyleVariant=Borderless]">
-        <Style Selector="^[Status=Error]">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorErrorText}" />
-            </Style>
-        </Style>
-        <Style Selector="^:error">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorErrorText}" />
-            </Style>
-        </Style>
-        <Style Selector="^:warning">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorWarningText}" />
-            </Style>
-        </Style>
+    <!-- Borderless and Filled color the input text by EffectiveStatus, which resolves Status, the form validation
+    status and data validation errors by the same rule as the input frame, so text and frame always agree. A
+    disabled input keeps the disabled text color of the frame. -->
+    <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error]:not(:disabled) /template/ Panel#ContentLayout,
+                     ^[StyleVariant=Borderless][EffectiveStatus=Error]:not(:disabled) /template/ Panel#ContentLayout">
+        <Setter Property="TemplatedControl.Foreground"
+                Value="{atom:OwnerTokenResource ColorErrorText}" />
     </Style>
-    <Style Selector="^[StyleVariant=Filled]">
-        <Style Selector="^[Status=Error]">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorErrorText}" />
-            </Style>
-        </Style>
-        <Style Selector="^:error">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorErrorText}" />
-            </Style>
-        </Style>
-        <Style Selector="^:warning">
-            <Style Selector="^ /template/ Panel#ContentLayout">
-                <Setter Property="TemplatedControl.Foreground"
-                        Value="{atom:OwnerTokenResource ColorWarningText}" />
-            </Style>
-        </Style>
+    <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning]:not(:disabled) /template/ Panel#ContentLayout,
+                     ^[StyleVariant=Borderless][EffectiveStatus=Warning]:not(:disabled) /template/ Panel#ContentLayout">
+        <Setter Property="TemplatedControl.Foreground"
+                Value="{atom:OwnerTokenResource ColorWarningText}" />
     </Style>
 
     <Style Selector="^[SizeType=Large]">

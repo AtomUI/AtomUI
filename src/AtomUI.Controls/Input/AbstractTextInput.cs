@@ -167,6 +167,11 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<AbstractTextInput>();
 
+    internal static readonly DirectProperty<AbstractTextInput, InputControlStatus> EffectiveStatusProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTextInput, InputControlStatus>(
+            nameof(EffectiveStatus),
+            o => o.EffectiveStatus);
+
     internal static readonly DirectProperty<AbstractTextInput, bool> IsFormFeedbackVisibleProperty =
         AvaloniaProperty.RegisterDirect<AbstractTextInput, bool>(
             nameof(IsFormFeedbackVisible),
@@ -212,6 +217,19 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     {
         get => GetValue(FormStatusProperty);
         private set => SetCurrentValue(FormStatusProperty, value);
+    }
+
+    private InputControlStatus _effectiveStatus;
+
+    /// <summary>
+    /// The status the input frame shows, resolved from <see cref="Status" />, <see cref="FormStatus" /> and the data
+    /// validation errors by the same rule as the frame. The themes select on it to color the text, so text and frame
+    /// cannot disagree.
+    /// </summary>
+    internal InputControlStatus EffectiveStatus
+    {
+        get => _effectiveStatus;
+        private set => SetAndRaise(EffectiveStatusProperty, ref _effectiveStatus, value);
     }
 
     private bool _isFormFeedbackVisible;
@@ -508,9 +526,8 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     private void UpdateWarningPseudoClass()
     {
-        var isWarning = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus) ==
-                        InputControlStatus.Warning;
-        PseudoClasses.Set(StdPseudoClass.Warning, isWarning);
+        EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
+        PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
     }
 
     private void HandleInputChanged(string? text)

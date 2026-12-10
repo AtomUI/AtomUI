@@ -2,6 +2,18 @@
 
 本文档记录 ComboBox 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-10
+
+- Fixed
+  - 新增内部属性 `EffectiveStatus`，按与外框相同的规则合成 `Status`、表单校验状态与数据校验错误。Borderless / Filled 的选中项状态色改为选择它，不再分别匹配 `[Status=Error]`、`:error`、`:warning`。修复前 `Status=Warning` 且有校验错误时外框为 error、选中项为 warning 色。
+  - 下拉箭头不再随状态着色，在 error / warning 下保持中性色，禁用时为禁用色，与 antd Select 一致（`select-input.ts` 中状态色 `affix-color` 只作用于前缀，后缀箭头固定为 `colorTextQuaternary`）。修复前箭头颜色取决于时机：显式 `Status=Error` 时外框给附加区图标着色发生在箭头图标创建之前，箭头保持中性；表单校验在布局之后改变状态，箭头被染成 `ColorError`。现在箭头图标标记 `skip-status`，外框不再给它着色。
+
+## 2026-12-09
+
+- Fixed
+  - Borderless / Filled 的 ComboBox 在 `Status=Error` 时选中项改用 `ColorErrorText`。此前样式只匹配 `:error`，而 ComboBox 不按 `Status` 设置该伪类（它只来自数据校验错误），`Status=Error` 时选中项一直是 `ColorText`。现同时匹配 `[Status=Error]` 与 `:error`。
+  - 禁用时不再套用 error / warning 状态色：此前禁用的 Borderless / Filled ComboBox 在 warning 状态下选中项仍为 `ColorWarningText`，现与外框一致使用禁用文字色。
+
 ## 2026-11-21
 
 - Theme

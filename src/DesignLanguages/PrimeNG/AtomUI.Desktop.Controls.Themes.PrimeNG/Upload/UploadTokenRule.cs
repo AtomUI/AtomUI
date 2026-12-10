@@ -1,6 +1,8 @@
 using AtomUI.DesignLanguages.PrimeNG;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using Avalonia;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
@@ -25,6 +27,20 @@ internal sealed class UploadTokenRule : IControlTokenRule<PrimeNGToken, UploadTo
         token.TextListItemMargin       = new Thickness(0, global.UniformlyMarginXS, 0, 0);
         token.TextListNamePadding = new Thickness(global.UniformlyPaddingXS, 0);
         token.TextListItemPadding = new Thickness(global.UniformlyPaddingXS, global.UniformlyPaddingXXS);
+        // The hovered header takes the next surface stop, ColorFill (light 300, dark 600) over the resting
+        // ColorFillSecondary (light 200, dark 700). The link and the error text on the header move only in lightness,
+        // as far as they must to read at 4.5:1 on both fills; the error text keeps that value in the Upload view of
+        // ColorErrorText, so it also holds on the hovered header.
+        token.TextListItemHoverBg = global.ColorFill;
+        var container = global.ColorBgContainer;
+        var restingHeader = ColorUtils.OnBackground(global.ColorFillSecondary, container);
+        var hoveredHeader = ColorUtils.OnBackground(token.TextListItemHoverBg, container);
+        Color OnHeaders(Color color) =>
+            ColorContrast.FitForeground(ColorContrast.FitForeground(color, hoveredHeader), restingHeader);
+        token.TextListLinkColor       = OnHeaders(global.ColorLink ?? global.ColorInfo);
+        token.TextListLinkHoverColor  = OnHeaders(global.ColorLinkHover);
+        token.TextListLinkActiveColor = OnHeaders(global.ColorLinkActive);
+        global.ColorErrorText         = OnHeaders(global.ColorErrorText);
 
         token.TextListProgressLineHeight = 2;
         token.TextListProgressPadding = new Thickness(

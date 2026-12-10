@@ -143,9 +143,19 @@
         <Style Selector="^[ShowPreview=False] /template/ atom|HyperLinkTextBlock#UploadItemFileName">
             <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorText}" />
         </Style>
+        <!-- The link colors of the text list read on the resting and the hovered header fill. -->
+        <Style Selector="^[ShowPreview=True] /template/ atom|HyperLinkTextBlock#UploadItemFileName:not(:disabled)">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource TextListLinkColor}" />
+        </Style>
+        <Style Selector="^[ShowPreview=True] /template/ atom|HyperLinkTextBlock#UploadItemFileName:not(:disabled):pointerover">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource TextListLinkHoverColor}" />
+        </Style>
+        <Style Selector="^[ShowPreview=True] /template/ atom|HyperLinkTextBlock#UploadItemFileName:not(:disabled):pressed">
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource TextListLinkActiveColor}" />
+        </Style>
 
         <Style Selector="^:pointerover /template/ Border#UploadItemFrame">
-            <Setter Property="Background" Value="{atom:UploadTokenResource ControlItemBgHover}" />
+            <Setter Property="Background" Value="{atom:UploadTokenResource TextListItemHoverBg}" />
         </Style>
         <Style Selector="^[ShowRemove=True]:pointerover /template/ atom|IconButton#UploadItemRemoveAction,
                          ^[ShowRemove=True]:focus-within /template/ atom|IconButton#UploadItemRemoveAction">
@@ -181,9 +191,10 @@
         <Style Selector="^:not(:custom-content):failed[HasErrorMessage=False]">
             <Setter Property="atom:ToolTip.Tip" Value="{atom:UploadLangResource UploadFailed}" />
         </Style>
+        <!-- Error text takes the text intent ColorErrorText; borders and icons keep ColorError. -->
         <Style Selector="^:failed, ^:rejected">
             <Style Selector="^ /template/ atom|HyperLinkTextBlock#UploadItemFileName">
-                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
             </Style>
             <Style Selector="^ /template/ atom|Icon">
                 <Setter Property="StrokeBrush" Value="{atom:UploadTokenResource ColorError}" />
@@ -199,7 +210,7 @@
         <Style Selector="^:rejected /template/ TextBlock#UploadItemStatusText">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Text" Value="{atom:UploadLangResource Rejected}" />
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
         </Style>
 
         <Style Selector="^[IsMotionEnabled=True] /template/ Border#UploadItemFrame">
@@ -380,7 +391,7 @@
         </Style>
 
         <Style Selector="^:not(:custom-content):failed, ^:not(:custom-content):cancelled, ^:not(:custom-content):rejected">
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
             <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ErrorMessage, DataType=atom:UploadFile}" />
             <Setter Property="atom:ToolTip.Placement" Value="Top" />
         </Style>
@@ -392,7 +403,7 @@
                 <Setter Property="BorderBrush" Value="{atom:UploadTokenResource ColorError}" />
             </Style>
             <Style Selector="^ /template/ atom|HyperLinkTextBlock#UploadItemFileName">
-                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+                <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
             </Style>
             <Style Selector="^ /template/ atom|UploadThumbnail#UploadItemThumbnail">
                 <Setter Property="IconBrush" Value="{atom:UploadTokenResource ColorError}" />
@@ -404,7 +415,7 @@
         <Style Selector="^:rejected /template/ TextBlock#UploadItemStatusText">
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Text" Value="{atom:UploadLangResource Rejected}" />
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
         </Style>
     </ControlTheme>
 
@@ -594,7 +605,7 @@
         </Style>
 
         <Style Selector="^:not(:custom-content):failed, ^:not(:custom-content):cancelled, ^:not(:custom-content):rejected">
-            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorError}" />
+            <Setter Property="Foreground" Value="{atom:UploadTokenResource ColorErrorText}" />
             <Setter Property="atom:ToolTip.Tip" Value="{CompiledBinding ErrorMessage, DataType=atom:UploadFile}" />
             <Setter Property="atom:ToolTip.Placement" Value="Top" />
         </Style>

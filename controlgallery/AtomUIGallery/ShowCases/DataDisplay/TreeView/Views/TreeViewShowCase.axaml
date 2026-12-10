@@ -501,7 +501,7 @@
                                    IsChecked="{Binding IsContextMenuSelectOnRightClick, Mode=TwoWay}"
                                    VerticalAlignment="Center"/>
             </StackPanel>
-            <atom:TreeView Name="ContextMenuTree"
+            <atom:TreeView x:Name="ContextMenuTree"
                            NodeHoverMode="Block"
                            IsDefaultExpandAll="True"
                            IsSelectOnRightClick="{Binding IsContextMenuSelectOnRightClick}"

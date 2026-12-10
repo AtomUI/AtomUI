@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Reactive.Disposables;
 using AtomUI.Desktop.Controls.Primitives;
 using AtomUI.Controls.Utils;
 using AtomUI.Generated.AtomUIDesktopControls;
@@ -267,7 +268,16 @@ public partial class Select : AbstractSelect
     public IList<ISelectOption>? SelectedOptions
     {
         get => _selectedOptions;
-        set => SetAndRaise(SelectedOptionsProperty, ref _selectedOptions, value);
+        set
+        {
+            VerifyAccess();
+            if (!ReferenceEquals(_selectedOptions, value))
+            {
+                var previous = _selectedOptions;
+                _selectedOptions = value;
+                RaisePropertyChanged(SelectedOptionsProperty, previous, value);
+            }
+        }
     }
 
     private ISelectOption? _selectedOption;
@@ -280,7 +290,16 @@ public partial class Select : AbstractSelect
     public ISelectOption? SelectedOption
     {
         get => _selectedOption;
-        set => SetAndRaise(SelectedOptionProperty, ref _selectedOption, value);
+        set
+        {
+            VerifyAccess();
+            if (!ReferenceEquals(_selectedOption, value))
+            {
+                var previous = _selectedOption;
+                _selectedOption = value;
+                RaisePropertyChanged(SelectedOptionProperty, previous, value);
+            }
+        }
     }
 
     /// <summary>
@@ -309,15 +328,34 @@ public partial class Select : AbstractSelect
     private object? _optionsAsyncLoadContext;
 
     /// <summary>
-    /// The value that tells <see cref="OptionsLoader" /> what to load. It is passed to
-    /// <see cref="ISelectOptionsAsyncLoader.LoadAsync" /> when a load starts and is carried by the
-    /// <see cref="OptionsLoading" /> and <see cref="OptionsLoaded" /> events. The default is
-    /// <see langword="null" />.
+    /// The context passed to the loader and reported by <see cref="OptionsLoaded" />. Changing the context
+    /// invalidates the current request and its cached result. The default is <see langword="null" />.
     /// </summary>
     public object? OptionsAsyncLoadContext
     {
         get => _optionsAsyncLoadContext;
         set => SetAndRaise(OptionsAsyncLoadContextProperty, ref _optionsAsyncLoadContext, value);
+    }
+
+    /// <summary>
+    /// The loader invoked on the first request to open the dropdown by pointer, keyboard or
+    /// <see cref="AbstractSelect.IsDropDownOpen" />. The dropdown stays closed until the current request
+    /// succeeds with at least one option. Successful loads are cached until the source, context or loader changes.
+    /// </summary>
+    public ISelectOptionsAsyncLoader? OptionsLoader
+    {
+        get => GetValue(OptionsLoaderProperty);
+        set => SetValue(OptionsLoaderProperty, value);
+    }
+
+    /// <summary>
+    /// The maximum wait for an options load. Expiry cancels the request token and is reported through
+    /// <see cref="OptionsLoaded" />. A nonpositive interval disables the timeout. The default is 10 seconds.
+    /// </summary>
+    public TimeSpan AsyncLoadTimeout
+    {
+        get => GetValue(AsyncLoadTimeoutProperty);
+        set => SetValue(AsyncLoadTimeoutProperty, value);
     }
 
     /// <summary>
@@ -341,44 +379,19 @@ public partial class Select : AbstractSelect
         get => GetValue(FilterValueSelectorProperty);
         set => SetValue(FilterValueSelectorProperty, value);
     }
-
-    /// <summary>
-    /// The loader that supplies the options asynchronously, or <see langword="null" /> to load nothing. A click
-    /// that requests the dropdown while no load has succeeded yet makes the select call
-    /// <see cref="ISelectOptionsAsyncLoader.LoadAsync" /> with <see cref="OptionsAsyncLoadContext" />, switch
-    /// <see cref="AbstractSelect.IsLoading" /> on and, on success, take the returned data as the
-    /// <see cref="OptionsSource" />. The dropdown then opens only when the data has at least one option.
-    /// </summary>
-    public ISelectOptionsAsyncLoader? OptionsLoader
-    {
-        get => GetValue(OptionsLoaderProperty);
-        set => SetValue(OptionsLoaderProperty, value);
-    }
-
-    /// <summary>
-    /// How long one options load may take. It is read when the load starts. When it elapses, the load is abandoned
-    /// and <see cref="OptionsLoaded" /> reports a timed out result. The default is 10 seconds.
-    /// </summary>
-    public TimeSpan AsyncLoadTimeout
-    {
-        get => GetValue(AsyncLoadTimeoutProperty);
-        set => SetValue(AsyncLoadTimeoutProperty, value);
-    }
     #endregion
 
     #region 公共事件定义
 
     /// <summary>
-    /// Raised when an options load starts without an <see cref="OptionsLoader" />; a load that a loader performs
-    /// does not raise it. Cancelling the event skips the <see cref="OptionsLoaded" /> event that ends the load.
+    /// Raised by <see cref="NotifyOptionsLoading" /> when a derived control signals the start of its own load.
+    /// For automatic loading through <see cref="OptionsLoader" />, observe <see cref="AbstractSelect.IsLoading" />.
     /// </summary>
     public event EventHandler<SelectOptionsLoadingEventArgs>? OptionsLoading;
     /// <summary>
-    /// Raised when an options load has finished. On success the loaded data has already become the
-    /// <see cref="OptionsSource" />, and the dropdown opens after the event when the data has at least one
-    /// option. When the loader threw or the <see cref="AsyncLoadTimeout" /> elapsed, the event carries a failed
-    /// result, the dropdown stays closed and the next click loads again. The result is <see langword="null" />
-    /// when no <see cref="OptionsLoader" /> was set.
+    /// Raised when the current request finishes. On success the options are already available through
+    /// <see cref="OptionsSource" />. On failure the dropdown stays closed and the next open request retries.
+    /// A superseded request completes silently.
     /// </summary>
     public event EventHandler<SelectOptionsLoadedEventArgs>? OptionsLoaded;
     /// <summary>
@@ -449,24 +462,21 @@ public partial class Select : AbstractSelect
 
     #endregion
 
-    private static readonly FuncTemplate<Panel?> DefaultPanel =
-        new(() => new VirtualizingStackPanel());
-
-    private readonly AvaloniaList<ISelectOption> _runtimeDynamicOptions = new()
-    {
-        ResetBehavior = ResetBehavior.Remove
-    };
+    private readonly List<ISelectOption> _runtimeDynamicOptions = [];
     private readonly AvaloniaList<ISelectOption> _effectiveOptions = new()
     {
         ResetBehavior = ResetBehavior.Remove
     };
     private SelectCandidateList? _candidateList;
+    private CompositeDisposable? _candidateBindings;
     private SelectFilterTextBox? _singleFilterInput;
     private SelectResultOptionsBox? _selectedOptionsBox;
     private IDisposable? _selectedOptionsBoxSearchInputSubscription;
     private INotifyCollectionChanged? _selectedOptionsCollectionChangedSource;
     private List<ISelectOption>? _selectedOptionsSnapshot;
-    private bool _ignoreSyncSelection;
+    private int _candidateUpdateDepth;
+    private int _sourceReplacementDepth;
+    private int _selectionRevision;
     private bool _candidateListActivated;
     private bool _syncingSingleFilterInputText;
     private ISelectOption? _addNewOption;
@@ -474,12 +484,12 @@ public partial class Select : AbstractSelect
     static Select()
     {
         FocusableProperty.OverrideDefaultValue<Select>(true);
+        IsDropDownOpenProperty.OverrideMetadata<Select>(new StyledPropertyMetadata<bool>(
+            coerce: static (owner, requested) => ((Select)owner).CoerceOpenRequest(requested)));
         SelectHandle.ClearRequestedEvent.AddClassHandler<Select>((select, args) => select.ClearValue());
         OptionsSourceProperty.Changed.AddClassHandler<Select>((select, e) => select.HandleOptionsSourcePropertyChanged(e));
         SelectFilterTextBox.TextChangedEvent.AddClassHandler<Select>((select, e) => select.HandleSearchInputTextChanged(e));
         SelectTag.ClosedEvent.AddClassHandler<Select>((select, args) => select.HandleTagCloseRequest(args));
-        SelectedOptionsProperty.Changed.AddClassHandler<Select>((select, args) => select.HandleSelectedOptionsChanged(args));
-        SelectedOptionProperty.Changed.AddClassHandler<Select>((select, args) => select.HandleSelectedOptionChanged(args));
         SelectResultOptionsBox.KeyDownEvent.AddClassHandler<Select>(
             (x, e) => x.HandleFilterInputKeyDown(e),
             RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
@@ -488,7 +498,6 @@ public partial class Select : AbstractSelect
     public Select()
     {
         Options.CollectionChanged += HandleOptionsCollectionChanged;
-        RebuildEffectiveOptions();
     }
 
     /// <summary>
@@ -530,6 +539,10 @@ public partial class Select : AbstractSelect
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (OptionsLoader is not null)
+        {
+            CoerceValue(IsDropDownOpenProperty);
+        }
         ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
         ConfigureSelectionValueState();
     }
@@ -558,7 +571,7 @@ public partial class Select : AbstractSelect
         ClearPopupContent();
         base.OnApplyTemplate(e);
 
-        _singleFilterInput = e.NameScope.Get<SelectFilterTextBox>("PART_SingleFilterInput");
+        _singleFilterInput = e.NameScope.Find<SelectFilterTextBox>("PART_SingleFilterInput");
         SetupSelectedOptionsBoxSearchInputSubscription(e);
         if (Popup != null)
         {
@@ -568,7 +581,6 @@ public partial class Select : AbstractSelect
 
         ConfigurePlaceholderVisible();
         ConfigureSelectionIsEmpty();
-        ConfigureSingleResultVisible();
         UpdatePseudoClasses();
         ConfigureSingleFilterTextBox();
         ConfigureEffectiveSearchEnabled();
@@ -606,30 +618,44 @@ public partial class Select : AbstractSelect
 
         if (_candidateList == null)
         {
-            _candidateList = new SelectCandidateList
+            var list = new SelectCandidateList
             {
                 Name            = "PART_CandidateList",
                 BorderThickness = new Thickness(0),
                 ItemsSource     = _effectiveOptions
             };
-            _candidateList.Classes.Add(SelectSemanticParts.PopupListClass);
-            _candidateList.SetTemplatedParent(this);
-            _candidateList[!ListView.IsShowEmptyIndicatorProperty]     = this[!IsShowEmptyIndicatorProperty];
-            _candidateList[!ListView.EmptyIndicatorProperty]          = this[!EmptyIndicatorProperty];
-            _candidateList[!ListView.EmptyIndicatorTemplateProperty]  = this[!EmptyIndicatorTemplateProperty];
-            _candidateList[!ListView.FilterProperty]                    = this[!FilterProperty];
-            _candidateList[!ListView.FilterValueProperty]               = this[!FilterValueProperty];
-            _candidateList[!ListView.FilterValueSelectorProperty]       = this[!FilterValueSelectorProperty];
-            _candidateList[!ListView.IsGroupEnabledProperty]            = this[!IsGroupEnabledProperty];
-            _candidateList[!ListView.GroupPropertySelectorProperty]     = this[!GroupPropertySelectorProperty];
-            _candidateList[!ListView.IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
-            _candidateList[!SelectCandidateList.IsHideSelectedOptionsProperty] = this[!IsHideSelectedOptionsProperty];
-            _candidateList[!SelectCandidateList.MaxCountProperty]       = this[!MaxCountProperty];
-            _candidateList[!ListView.AutoScrollToSelectedItemProperty]  = this[!AutoScrollToSelectedOptionsProperty];
-            _candidateList[!ItemsControl.ItemTemplateProperty]          = this[!OptionTemplateProperty];
-            ((ICandidateList)_candidateList).SelectionChanged += HandleCandidateListSelectionChanged;
-            _candidateList.Commit           += HandleCandidateListComplete;
-            _candidateList.Cancel           += HandleCandidateListCanceled;
+            list.Classes.Add(SelectSemanticParts.PopupListClass);
+            list.SetTemplatedParent(this);
+            // This list is created on first open, outside the ControlTemplate. Its host bindings end with
+            // this generation of the popup even when the Select itself remains attached.
+            var bindings = new CompositeDisposable();
+            try
+            {
+                bindings.Add(list.Bind(ListView.IsShowEmptyIndicatorProperty, this[!IsShowEmptyIndicatorProperty]));
+                bindings.Add(list.Bind(ListView.EmptyIndicatorProperty, this[!EmptyIndicatorProperty]));
+                bindings.Add(list.Bind(ListView.EmptyIndicatorTemplateProperty, this[!EmptyIndicatorTemplateProperty]));
+                bindings.Add(list.Bind(ListView.FilterProperty, this[!FilterProperty]));
+                bindings.Add(list.Bind(ListView.FilterValueProperty, this[!FilterValueProperty]));
+                bindings.Add(list.Bind(ListView.FilterValueSelectorProperty, this[!FilterValueSelectorProperty]));
+                bindings.Add(list.Bind(ListView.IsGroupEnabledProperty, this[!IsGroupEnabledProperty]));
+                bindings.Add(list.Bind(ListView.GroupPropertySelectorProperty, this[!GroupPropertySelectorProperty]));
+                bindings.Add(list.Bind(ListView.IsMotionEnabledProperty, this[!IsMotionEnabledProperty]));
+                bindings.Add(list.Bind(SelectCandidateList.IsHideSelectedOptionsProperty, this[!IsHideSelectedOptionsProperty]));
+                bindings.Add(list.Bind(SelectCandidateList.MaxCountProperty, this[!MaxCountProperty]));
+                bindings.Add(list.Bind(ListView.AutoScrollToSelectedItemProperty, this[!AutoScrollToSelectedOptionsProperty]));
+                bindings.Add(list.Bind(ItemsControl.ItemTemplateProperty, this[!OptionTemplateProperty]));
+            }
+            catch
+            {
+                bindings.Dispose();
+                list.SetTemplatedParent(null);
+                throw;
+            }
+            _candidateBindings = bindings;
+            _candidateList = list;
+            ((ICandidateList)list).SelectionChanged += HandleCandidateListSelectionChanged;
+            list.Commit += HandleCandidateListComplete;
+            list.Cancel += HandleCandidateListCanceled;
             ConfigureOptionsBoxSelectionMode();
             SyncSelectionToCandidateList();
         }
@@ -653,9 +679,26 @@ public partial class Select : AbstractSelect
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == TemplateProperty && change.OldValue is not null)
+        {
+            CancelPendingOptionsLoad();
+            ClearPopupContent();
+            _selectedOptionsBoxSearchInputSubscription?.Dispose();
+            _selectedOptionsBoxSearchInputSubscription = null;
+            _selectedOptionsBox = null;
+            _singleFilterInput = null;
+            ReleasePopupTemplateParts();
+            SubscriptionsOnOpen.Clear();
+            PopupHasOpened = false;
+        }
+        if (change.Property == OptionsLoaderProperty || change.Property == OptionsAsyncLoadContextProperty ||
+            (change.Property == OptionsSourceProperty && !IsCommittingOptions(change.NewValue)))
+        {
+            _asyncOptionsLoaded = false;
+            CancelPendingOptionsLoad();
+        }
         if (change.Property == IsDropDownOpenProperty)
         {
-            ConfigureSingleResultVisible();
             ConfigureSingleFilterTextBox();
         }
         else if (change.Property == IsPopupMatchSelectWidthProperty)
@@ -670,7 +713,12 @@ public partial class Select : AbstractSelect
         if (change.Property == SelectedOptionsProperty ||
             change.Property == SelectedOptionProperty)
         {
-            ConfigureSelectionValueState();
+            var multiple = change.Property == SelectedOptionsProperty;
+            if (multiple)
+            {
+                ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
+            }
+            CommitSelectionChange(change.OldValue, change.NewValue, multiple);
         }
         else if (change.Property == ModeProperty)
         {
@@ -679,13 +727,12 @@ public partial class Select : AbstractSelect
                 ClearRuntimeDynamicOptions();
             }
             ConfigureOptionsBoxSelectionMode();
-            ConfigureSingleResultVisible();
-            ConfigureSingleFilterTextBox();
+            ConfigureSelectionValueState();
+            SyncSelectionToCandidateList();
         }
         else if (change.Property == FilterValueProperty)
         {
             ConfigurePlaceholderVisible();
-            ConfigureSingleResultVisible();
             if (!IsDropDownOpen)
             {
                 ConfigureSingleFilterTextBox();
@@ -741,7 +788,7 @@ public partial class Select : AbstractSelect
             SetCurrentValue(IsDropDownOpenProperty, true);
             e.Handled = true;
         }
-        else if (IsDropDownOpen && e.Key == Key.Escape)
+        else if ((IsDropDownOpen || _optionsRequest is not null) && e.Key == Key.Escape)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
             e.Handled = true;
@@ -824,14 +871,7 @@ public partial class Select : AbstractSelect
 
                 if (!clickInTagCloseButton)
                 {
-                    if (!IsDropDownOpen)
-                    {
-                        HandleOpenDropRequest();
-                    }
-                    else
-                    {
-                        SetCurrentValue(IsDropDownOpenProperty, false);
-                    }
+                    SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
                 }
 
                 e.Handled = true;
@@ -868,20 +908,7 @@ public partial class Select : AbstractSelect
     protected override void PopupOpened(object? sender, EventArgs e)
     {
         _candidateListActivated = true;
-        if (_candidateList != null)
-        {
-            if (Mode == SelectMode.Single)
-            {
-                ((ICandidateList)_candidateList).SelectedItem = SelectedOption;
-            }
-            else
-            {
-                if (SelectedOptions != null && SelectedOptions.Count > 0)
-                {
-                    ((ICandidateList)_candidateList).SelectedItems = CopySelectedOptions(SelectedOptions);
-                }
-            }
-        }
+        SyncSelectionToCandidateList();
 
         if (Mode == SelectMode.Single && IsEffectiveFilterEnabled)
         {
@@ -891,9 +918,8 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Switches <see cref="AbstractSelect.IsLoading" /> on and raises <see cref="OptionsLoading" />. It runs
-    /// when an options load starts without an <see cref="OptionsLoader" />; a load that a loader performs does
-    /// not pass through it. Call the base method to raise the event.
+    /// Sets <see cref="AbstractSelect.IsLoading" /> and raises <see cref="OptionsLoading" /> for a load
+    /// started by a derived control. The caller can inspect the event arguments for cancellation.
     /// </summary>
     protected virtual void NotifyOptionsLoading(SelectOptionsLoadingEventArgs e)
     {
@@ -902,10 +928,8 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Switches <see cref="AbstractSelect.IsLoading" /> off and raises <see cref="OptionsLoaded" />; the caller
-    /// then opens or closes the dropdown. It runs when a load succeeded and when a load without a loader
-    /// completed. A failed or timed out load raises <see cref="OptionsLoaded" /> directly instead. Call the base
-    /// method to raise the event.
+    /// Ends the loading indication and raises <see cref="OptionsLoaded" /> with the current request's
+    /// outcome before the dropdown opens. Overrides should call the base method to raise the event.
     /// </summary>
     protected virtual void NotifyOptionsLoaded(SelectOptionsLoadedEventArgs e)
     {
@@ -964,54 +988,29 @@ public partial class Select : AbstractSelect
     }
     #endregion
 
-    private void HandleSelectedOptionsChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        ConfigureSelectedOptionsCollectionChangedSource(args.GetNewValue<IList<ISelectOption>?>());
-        NotifyFormValueChanged(args.NewValue);
-        SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(Mode, args.OldValue, args.NewValue));
-        if (_ignoreSyncSelection)
-        {
-            _ignoreSyncSelection = false;
-            return;
-        }
-        if (_candidateList != null)
-        {
-            ((ICandidateList)_candidateList).SelectedItems = CopySelectedOptions(SelectedOptions);
-        }
-    }
-
     private void ConfigureSelectedOptionsCollectionChangedSource(IList<ISelectOption>? selectedOptions)
     {
-        if (!this.IsAttachedToVisualTree())
+        var publisher = this.IsAttachedToVisualTree() ? selectedOptions as INotifyCollectionChanged : null;
+        if (ReferenceEquals(_selectedOptionsCollectionChangedSource, publisher))
         {
-            ReleaseSelectedOptionsCollectionChangedSource();
-            _selectedOptionsSnapshot = BuildSelectedOptionsList(selectedOptions);
             return;
         }
-
-        if (ReferenceEquals(_selectedOptionsCollectionChangedSource, selectedOptions))
-        {
-            _selectedOptionsSnapshot = BuildSelectedOptionsList(selectedOptions);
-            return;
-        }
-
         ReleaseSelectedOptionsCollectionChangedSource();
-
-        _selectedOptionsCollectionChangedSource = selectedOptions as INotifyCollectionChanged;
-        if (_selectedOptionsCollectionChangedSource != null)
+        if (publisher is not null)
         {
-            _selectedOptionsCollectionChangedSource.CollectionChanged += HandleSelectedOptionsCollectionChanged;
+            _selectedOptionsCollectionChangedSource = publisher;
+            _selectedOptionsSnapshot = selectedOptions!.ToList();
+            publisher.CollectionChanged += HandleSelectedOptionsCollectionChanged;
         }
-
-        _selectedOptionsSnapshot = BuildSelectedOptionsList(selectedOptions);
     }
 
     private void ReleaseSelectedOptionsCollectionChangedSource()
     {
-        if (_selectedOptionsCollectionChangedSource != null)
+        if (_selectedOptionsCollectionChangedSource is { } publisher)
         {
-            _selectedOptionsCollectionChangedSource.CollectionChanged -= HandleSelectedOptionsCollectionChanged;
+            publisher.CollectionChanged -= HandleSelectedOptionsCollectionChanged;
             _selectedOptionsCollectionChangedSource = null;
+            _selectedOptionsSnapshot = null;
         }
     }
 
@@ -1023,32 +1022,27 @@ public partial class Select : AbstractSelect
         }
 
         var oldSnapshot = _selectedOptionsSnapshot;
-        var newSnapshot = BuildSelectedOptionsList(SelectedOptions);
+        var newSnapshot = SelectedOptions?.ToList();
         _selectedOptionsSnapshot = newSnapshot;
-
-        NotifyFormValueChanged(SelectedOptions);
-        SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(Mode, oldSnapshot, newSnapshot));
-
-        ConfigureSelectionValueState();
-        if (_candidateList != null)
-        {
-            ((ICandidateList)_candidateList).SelectedItems = CopySelectedOptions(SelectedOptions);
-        }
+        CommitSelectionChange(oldSnapshot, newSnapshot, true);
     }
 
-    private void HandleSelectedOptionChanged(AvaloniaPropertyChangedEventArgs args)
+    private void CommitSelectionChange(object? oldValue, object? newValue, bool multiple)
     {
-        NotifyFormValueChanged(args.NewValue);
-        SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(Mode, args.OldValue, args.NewValue));
-        if (_ignoreSyncSelection)
+        var revision = ++_selectionRevision;
+        ConfigureSelectionValueState();
+        if (multiple == (Mode != SelectMode.Single))
         {
-            _ignoreSyncSelection = false;
-            return;
+            SyncSelectionToCandidateList();
+            if (revision != _selectionRevision)
+            {
+                return;
+            }
+            NotifyFormValueChanged(multiple ? SelectedOptions : SelectedOption);
         }
-
-        if (_candidateList != null)
+        if (revision == _selectionRevision)
         {
-            ((ICandidateList)_candidateList).SelectedItem = SelectedOption;
+            SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(Mode, oldValue, newValue));
         }
     }
 
@@ -1081,7 +1075,6 @@ public partial class Select : AbstractSelect
         }
 
         var lastIndex   = SelectedOptions.Count - 1;
-        var removedItem = SelectedOptions[lastIndex];
         var newSelection = new List<ISelectOption>(lastIndex);
         for (var i = 0; i < lastIndex; i++)
         {
@@ -1090,180 +1083,121 @@ public partial class Select : AbstractSelect
 
         SelectedOptions = newSelection;
 
-        if (Mode == SelectMode.Tags && removedItem.IsDynamicAdded)
-        {
-            RemoveRuntimeDynamicOption(removedItem);
-        }
-
         e.Handled = true;
         return true;
     }
 
     private void HandleFilterInputKeyDown(KeyEventArgs e)
     {
-        if (TryHandleDeleteKey(e))
-        {
-            return;
-        }
-    }
-
-    private void HandleOpenDropRequest()
-    {
-        // For now the options are loaded only once; a failed load does not change that state, so the
-        // next open request loads again.
-        if (OptionsLoader != null && !_asyncOptionsLoaded)
-        {
-            LoadOptionsAsync();
-        }
-        else
-        {
-            SetCurrentValue(IsDropDownOpenProperty, true);
-        }
+        TryHandleDeleteKey(e);
     }
 
     private void ClearPopupContent()
     {
-        if (_candidateList != null)
+        if (_candidateList is not { } list)
         {
-            _candidateList.ClearActiveCandidate();
-            ((ICandidateList)_candidateList).SelectionChanged -= HandleCandidateListSelectionChanged;
-            _candidateList.Commit           -= HandleCandidateListComplete;
-            _candidateList.Cancel           -= HandleCandidateListCanceled;
-            _candidateList.ItemsSource      =  null;
-            _candidateList.SetTemplatedParent(null);
+            return;
         }
-
-        // The popup frame is the Border declared statically in the Select ControlTheme (Popup.Child).
-        // Only the candidate list inside it is removed; the Border itself stays as the root of the popup.
-        if (Popup != null && Popup.Child is Border popupFrame && ReferenceEquals(popupFrame.Child, _candidateList))
-        {
-            popupFrame.Child = null;
-        }
-
-        _candidateList          = null;
+        var frame = Popup?.Child as Border;
+        var bindings = _candidateBindings;
+        _candidateList = null;
+        _candidateBindings = null;
         _candidateListActivated = false;
+        ((ICandidateList)list).SelectionChanged -= HandleCandidateListSelectionChanged;
+        list.Commit -= HandleCandidateListComplete;
+        list.Cancel -= HandleCandidateListCanceled;
+        list.ClearActiveCandidate();
+        bindings?.Dispose();
+        list.ItemsSource = null;
+        list.SetTemplatedParent(null);
+        if (frame is not null && ReferenceEquals(frame.Child, list))
+        {
+            frame.Child = null;
+        }
     }
 
     private void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
     {
-        if (_candidateList != null)
+        if (sender is not SelectCandidateList list || !ReferenceEquals(list, _candidateList))
         {
-            SetSelectionFromCandidateListWithoutSyncBack();
+            return;
         }
-        if (IsDropDownOpen)
+        if (Mode == SelectMode.Single)
+        {
+            SelectedOption = list.SelectedItem as ISelectOption;
+        }
+        else
+        {
+            SetSelectedOptionsIfChanged(list.SelectedItems.OfType<ISelectOption>().ToList());
+        }
+        SetCurrentValue(IsDropDownOpenProperty, false);
+    }
+
+    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
+    {
+        if (ReferenceEquals(sender, _candidateList))
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
         }
     }
 
-    private void SetSelectionFromCandidateListWithoutSyncBack()
-    {
-        RunWithoutSyncingCandidateSelection(() =>
-        {
-            if (Mode == SelectMode.Single)
-            {
-                SelectedOption = (ISelectOption?)_candidateList?.SelectedItem;
-            }
-            else
-            {
-                SelectedOptions = BuildSelectedOptionsList(_candidateList?.SelectedItems);
-            }
-        });
-    }
-
-    private void RunWithoutSyncingCandidateSelection(Action updateSelection)
-    {
-        _ignoreSyncSelection = true;
-        try
-        {
-            updateSelection();
-        }
-        finally
-        {
-            if (_ignoreSyncSelection)
-            {
-                _ignoreSyncSelection = false;
-            }
-        }
-    }
-
-    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
-    {
-        SetCurrentValue(IsDropDownOpenProperty, false);
-    }
-
     private void HandleCandidateListSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!_candidateListActivated)
+        if (!_candidateListActivated || _candidateUpdateDepth != 0 || Mode == SelectMode.Single ||
+            !ReferenceEquals(sender, _candidateList))
         {
             return;
         }
-        if (Mode != SelectMode.Single)
+
+        var removed = new HashSet<ISelectOption>(e.RemovedItems.OfType<ISelectOption>(), ReferenceEqualityComparer.Instance);
+        var next = SelectedOptions?.Where(option => !removed.Contains(option)).ToList() ?? [];
+        var present = new HashSet<ISelectOption>(next, ReferenceEqualityComparer.Instance);
+        foreach (var option in e.AddedItems.OfType<ISelectOption>())
         {
-            if ((SelectedOptions == null || SelectedOptions.Count == 0) && e.AddedItems.Count == 0)
+            if (present.Add(option))
             {
-                return;
+                next.Add(option);
             }
+        }
+        SetSelectedOptionsIfChanged(next);
+    }
 
-            if (SelectedOptions == null || SelectedOptions.Count == 0)
-            {
-                var addedSelectedSet = new HashSet<ISelectOption>(e.AddedItems.Count);
-                foreach (var item in e.AddedItems)
-                {
-                    if (item is ISelectOption selectOption)
-                    {
-                        addedSelectedSet.Add(selectOption);
-                    }
-                }
-
-                if (addedSelectedSet.Count > 0)
-                {
-                    SelectedOptions = CopySelectedOptions(addedSelectedSet);
-                }
-                return;
-            }
-
-            var currentSelectedSet = BuildSelectedOptionSet(SelectedOptions);
-            var newSelectedSet     = new HashSet<ISelectOption>(currentSelectedSet.Count + e.AddedItems.Count);
-            foreach (var item in currentSelectedSet)
-            {
-                newSelectedSet.Add(item);
-            }
-
-            foreach (var item in e.AddedItems)
-            {
-                if (item is ISelectOption selectOption)
-                {
-                    newSelectedSet.Add(selectOption);
-                }
-            }
-            foreach (var item in e.RemovedItems)
-            {
-                if (item is ISelectOption selectOption)
-                {
-                    newSelectedSet.Remove(selectOption);
-                }
-            }
-
-            if (!newSelectedSet.SetEquals(currentSelectedSet))
-            {
-                SelectedOptions = CopySelectedOptions(newSelectedSet);
-            }
+    private void SetSelectedOptionsIfChanged(List<ISelectOption> next)
+    {
+        if (SelectedOptions is { } current ? !current.SequenceEqual(next, ReferenceEqualityComparer.Instance) : next.Count > 0)
+        {
+            SelectedOptions = next;
         }
     }
 
     private void SyncSelectionToCandidateList()
     {
-        if (_candidateList != null)
+        if (_candidateList is not ICandidateList list || _candidateUpdateDepth != 0)
         {
-            if (Mode == SelectMode.Single)
+            return;
+        }
+
+        ++_candidateUpdateDepth;
+        try
+        {
+            int revision;
+            do
             {
-                ((ICandidateList)_candidateList).SelectedItem = SelectedOption;
+                revision = _selectionRevision;
+                if (Mode == SelectMode.Single)
+                {
+                    list.SelectedItem = SelectedOption;
+                }
+                else
+                {
+                    list.SelectedItems = SelectedOptions as IList ?? SelectedOptions?.ToList();
+                }
             }
-            else
-            {
-                ((ICandidateList)_candidateList).SelectedItems = CopySelectedOptions(SelectedOptions);
-            }
+            while (revision != _selectionRevision && ReferenceEquals(list, _candidateList));
+        }
+        finally
+        {
+            --_candidateUpdateDepth;
         }
     }
 
@@ -1295,17 +1229,11 @@ public partial class Select : AbstractSelect
         }
     }
 
-    private void ConfigureSingleResultVisible()
-    {
-        SetCurrentValue(IsSingleResultVisibleProperty, false);
-    }
-
     private void ConfigureSelectionValueState()
     {
         ConfigureSelectionIsEmpty();
         ConfigurePlaceholderVisible();
-        ConfigureSingleResultVisible();
-        SetCurrentValue(SelectedCountProperty, SelectedOptions?.Count ?? 0);
+        SetCurrentValue(SelectedCountProperty, Mode == SelectMode.Single ? (SelectedOption is null ? 0 : 1) : SelectedOptions?.Count ?? 0);
         CleanRuntimeDynamicOptions();
         ConfigureSingleFilterTextBox();
         _selectedOptionsBox?.RefreshSelectedOptions();
@@ -1412,7 +1340,7 @@ public partial class Select : AbstractSelect
             var filterValue = FilterValue?.ToString();
             if (_addNewOption != null)
             {
-                var isSelected     = SelectedOptions?.Contains(_addNewOption) == true;
+                var isSelected     = SelectedOptions?.Contains(_addNewOption, ReferenceEqualityComparer.Instance) == true;
                 var isCurrentInput = filterValue == _addNewOption.Header?.ToString();
                 if (!isSelected && !isCurrentInput)
                 {
@@ -1424,7 +1352,6 @@ public partial class Select : AbstractSelect
                 }
             }
             ConfigurePlaceholderVisible();
-            ConfigureSingleResultVisible();
 
             // Only allow "create from search text" in Tags mode.
             // For Single/Multiple, when data is empty (or filter results are empty),
@@ -1466,7 +1393,7 @@ public partial class Select : AbstractSelect
         {
             return;
         }
-        if (e.Source is SelectTag tag && tag.Item is  ISelectOption tagOption)
+        if (e.Source is SelectTag tag && tag.Item is ISelectOption tagOption)
         {
             if (SelectedOptions != null)
             {
@@ -1474,191 +1401,21 @@ public partial class Select : AbstractSelect
                 var removed         = false;
                 foreach (var selectedItem in SelectedOptions)
                 {
-                    if (!removed && EqualityComparer<ISelectOption>.Default.Equals(selectedItem, tagOption))
+                    if (!removed && ReferenceEquals(selectedItem, tagOption))
                     {
                         removed = true;
                         continue;
                     }
                     selectedOptions.Add(selectedItem);
                 }
-                SelectedOptions = selectedOptions;
-            }
-
-            if (Mode == SelectMode.Tags)
-            {
-                if (tag.Item is ISelectOption selectOption && selectOption.IsDynamicAdded)
+                if (removed)
                 {
-                    RemoveRuntimeDynamicOption(selectOption);
-                }
-            }
-        }
-        e.Handled = true;
-    }
-
-    private void HandleOptionsSourcePropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        var selectedOptionSnapshot  = Mode == SelectMode.Single ? BuildOptionSnapshot(SelectedOption) : null;
-        var selectedOptionSnapshots = Mode != SelectMode.Single ? BuildSelectedOptionSnapshots(SelectedOptions) : null;
-
-        if (!Options.IsReadOnly)
-        {
-            Options.Clear();
-        }
-        Options.SetItemsSource(change.GetNewValue<IEnumerable<ISelectOption>?>());
-
-        if (Mode == SelectMode.Single)
-        {
-            if (selectedOptionSnapshot != null &&
-                TryFindOptionByIdentity(selectedOptionSnapshot.Value.Identity, out var remappedOption))
-            {
-                SelectedOption = remappedOption;
-            }
-            else
-            {
-                SelectedOption = null;
-                ConfigureDefaultValues();
-            }
-        }
-        else if (selectedOptionSnapshots != null)
-        {
-            var remappedOptions = new List<ISelectOption>(selectedOptionSnapshots.Count);
-            foreach (var snapshot in selectedOptionSnapshots)
-            {
-                if (TryFindOptionByIdentity(snapshot.Identity, out var remappedOption))
-                {
-                    remappedOptions.Add(remappedOption);
-                    RemoveRuntimeDynamicOptionByIdentity(snapshot.Identity);
-                }
-                else if (Mode == SelectMode.Tags && snapshot.Option.IsDynamicAdded)
-                {
-                    remappedOptions.Add(snapshot.Option);
-                }
-            }
-
-            SelectedOptions = remappedOptions.Count > 0 ? remappedOptions : null;
-            ConfigureDefaultValues();
-        }
-        else
-        {
-            ConfigureDefaultValues();
-        }
-
-        RemoveRuntimeDynamicOptionsShadowedByUserOptions();
-        RebuildEffectiveOptions();
-    }
-
-    private void HandleOptionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        RemapSelectedRuntimeOptionsToUserOptions();
-        RemoveRuntimeDynamicOptionsShadowedByUserOptions();
-        RebuildEffectiveOptions();
-        SyncSelectionToCandidateList();
-    }
-
-    private static (string Identity, ISelectOption Option)? BuildOptionSnapshot(ISelectOption? option)
-    {
-        var identity = BuildOptionIdentity(option);
-        return identity == null || option == null ? null : (identity, option);
-    }
-
-    private static List<(string Identity, ISelectOption Option)>? BuildSelectedOptionSnapshots(ICollection<ISelectOption>? options)
-    {
-        if (options == null)
-        {
-            return null;
-        }
-
-        var snapshots = new List<(string Identity, ISelectOption Option)>(options.Count);
-        foreach (var option in options)
-        {
-            var identity = BuildOptionIdentity(option);
-            if (identity != null)
-            {
-                snapshots.Add((identity, option));
-            }
-        }
-        return snapshots;
-    }
-
-    private static string? BuildOptionIdentity(ISelectOption? option)
-    {
-        if (option == null)
-        {
-            return null;
-        }
-
-        var itemKey = option.ItemKey?.ToString();
-        if (!string.IsNullOrEmpty(itemKey))
-        {
-            return itemKey;
-        }
-        return option.Content?.ToString();
-    }
-
-    private bool TryFindOptionByIdentity(string identity, out ISelectOption option)
-    {
-        foreach (var item in Options)
-        {
-            if (item is ISelectOption currentOption &&
-                identity == BuildOptionIdentity(currentOption))
-            {
-                option = currentOption;
-                return true;
-            }
-        }
-
-        option = null!;
-        return false;
-    }
-
-    private void ConfigureDefaultValues()
-    {
-        if (Mode == SelectMode.Single)
-        {
-            if (SelectedOption == null)
-            {
-                if (DefaultValues?.Count > 0)
-                {
-                    var defaultValue = DefaultValues[0];
-                    foreach (var item in Options)
-                    {
-                        if (item is ISelectOption option)
-                        {
-                            if (OptionEqualByValue(defaultValue, option))
-                            {
-                                SelectedOption = option;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        else
-        {
-            if (SelectedOptions == null || SelectedOptions.Count == 0)
-            {
-                if (DefaultValues?.Count > 0)
-                {
-                    var selectedOptions = new List<ISelectOption>(DefaultValues.Count);
-                    foreach (var defaultValue in DefaultValues)
-                    {
-                        foreach (var item in Options)
-                        {
-                            if (item is ISelectOption option)
-                            {
-                                if (OptionEqualByValue(defaultValue, option))
-                                {
-                                    selectedOptions.Add(option);
-                                }
-                            }
-                        }
-                    }
-
                     SelectedOptions = selectedOptions;
                 }
             }
+
         }
+        e.Handled = true;
     }
 
     private void ConfigureEffectiveSearchEnabled()
@@ -1673,233 +1430,4 @@ public partial class Select : AbstractSelect
         }
     }
 
-    private void CleanRuntimeDynamicOptions()
-    {
-        if (Mode != SelectMode.Tags)
-        {
-            ClearRuntimeDynamicOptions();
-            return;
-        }
-
-        HashSet<ISelectOption>? selected = null;
-        if (SelectedOptions is { Count: > 0 })
-        {
-            selected = new HashSet<ISelectOption>(SelectedOptions.Count);
-            foreach (var opt in SelectedOptions)
-            {
-                selected.Add(opt);
-            }
-        }
-
-        var removed = false;
-        for (var i = _runtimeDynamicOptions.Count - 1; i >= 0; i--)
-        {
-            var option = _runtimeDynamicOptions[i];
-            if (selected?.Contains(option) != true)
-            {
-                _runtimeDynamicOptions.RemoveAt(i);
-                removed = true;
-                if (ReferenceEquals(_addNewOption, option))
-                {
-                    _addNewOption = null;
-                }
-            }
-        }
-
-        if (removed)
-        {
-            RebuildEffectiveOptions();
-        }
-    }
-
-    private void AddRuntimeDynamicOption(ISelectOption option)
-    {
-        if (_runtimeDynamicOptions.Contains(option))
-        {
-            return;
-        }
-
-        _runtimeDynamicOptions.Add(option);
-        RebuildEffectiveOptions();
-    }
-
-    private void RemoveRuntimeDynamicOption(ISelectOption option)
-    {
-        var index = _runtimeDynamicOptions.IndexOf(option);
-        if (index >= 0)
-        {
-            _runtimeDynamicOptions.RemoveAt(index);
-            RebuildEffectiveOptions();
-        }
-
-        if (ReferenceEquals(_addNewOption, option))
-        {
-            _addNewOption = null;
-        }
-    }
-
-    private void ClearRuntimeDynamicOptions()
-    {
-        if (_runtimeDynamicOptions.Count == 0)
-        {
-            return;
-        }
-
-        _runtimeDynamicOptions.Clear();
-        _addNewOption = null;
-        RebuildEffectiveOptions();
-    }
-
-    private void RemoveRuntimeDynamicOptionByIdentity(string identity)
-    {
-        for (var i = _runtimeDynamicOptions.Count - 1; i >= 0; i--)
-        {
-            var option = _runtimeDynamicOptions[i];
-            if (identity == BuildOptionIdentity(option))
-            {
-                _runtimeDynamicOptions.RemoveAt(i);
-                if (ReferenceEquals(_addNewOption, option))
-                {
-                    _addNewOption = null;
-                }
-            }
-        }
-    }
-
-    private void RemoveRuntimeDynamicOptionsShadowedByUserOptions()
-    {
-        for (var i = _runtimeDynamicOptions.Count - 1; i >= 0; i--)
-        {
-            var option   = _runtimeDynamicOptions[i];
-            var identity = BuildOptionIdentity(option);
-            if (identity != null && TryFindOptionByIdentity(identity, out _))
-            {
-                _runtimeDynamicOptions.RemoveAt(i);
-                if (ReferenceEquals(_addNewOption, option))
-                {
-                    _addNewOption = null;
-                }
-            }
-        }
-    }
-
-    private void RemapSelectedRuntimeOptionsToUserOptions()
-    {
-        if (Mode != SelectMode.Tags || SelectedOptions is not { Count: > 0 })
-        {
-            return;
-        }
-
-        var changed         = false;
-        var remappedOptions = new List<ISelectOption>(SelectedOptions.Count);
-        foreach (var option in SelectedOptions)
-        {
-            var identity = BuildOptionIdentity(option);
-            if (option.IsDynamicAdded &&
-                identity != null &&
-                TryFindOptionByIdentity(identity, out var userOption))
-            {
-                remappedOptions.Add(userOption);
-                changed = true;
-                RemoveRuntimeDynamicOptionByIdentity(identity);
-            }
-            else
-            {
-                remappedOptions.Add(option);
-            }
-        }
-
-        if (changed)
-        {
-            SelectedOptions = remappedOptions;
-        }
-    }
-
-    private void RebuildEffectiveOptions()
-    {
-        var candidateList = _candidateList;
-        if (candidateList != null)
-        {
-            candidateList.ClearActiveCandidate();
-            ((ICandidateList)candidateList).SelectionChanged -= HandleCandidateListSelectionChanged;
-        }
-
-        try
-        {
-            _effectiveOptions.Clear();
-            foreach (var item in Options)
-            {
-                if (item is ISelectOption option)
-                {
-                    _effectiveOptions.Add(option);
-                }
-            }
-
-            foreach (var option in _runtimeDynamicOptions)
-            {
-                var identity = BuildOptionIdentity(option);
-                if (identity == null || !TryFindOptionByIdentity(identity, out _))
-                {
-                    _effectiveOptions.Add(option);
-                }
-            }
-        }
-        finally
-        {
-            if (candidateList != null)
-            {
-                ((ICandidateList)candidateList).SelectionChanged += HandleCandidateListSelectionChanged;
-            }
-        }
-    }
-
-    private static List<ISelectOption>? BuildSelectedOptionsList(IEnumerable? source)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
-        var selectedOptions = source switch
-        {
-            ICollection collection => new List<ISelectOption>(collection.Count),
-            IReadOnlyCollection<ISelectOption> collection => new List<ISelectOption>(collection.Count),
-            _ => new List<ISelectOption>()
-        };
-        foreach (var item in source)
-        {
-            selectedOptions.Add((ISelectOption)item!);
-        }
-        return selectedOptions;
-    }
-
-    private static List<ISelectOption>? CopySelectedOptions(ICollection<ISelectOption>? source)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
-        var selectedOptions = new List<ISelectOption>(source.Count);
-        foreach (var option in source)
-        {
-            selectedOptions.Add(option);
-        }
-        return selectedOptions;
-    }
-
-    private static HashSet<ISelectOption> BuildSelectedOptionSet(ICollection<ISelectOption>? source)
-    {
-        var selectedOptions = source == null
-            ? new HashSet<ISelectOption>()
-            : new HashSet<ISelectOption>(source.Count);
-        if (source != null)
-        {
-            foreach (var option in source)
-            {
-                selectedOptions.Add(option);
-            }
-        }
-        return selectedOptions;
-    }
 }

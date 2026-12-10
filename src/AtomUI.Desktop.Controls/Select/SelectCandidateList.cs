@@ -16,65 +16,6 @@ namespace AtomUI.Desktop.Controls;
 
 internal class SelectCandidateList : ListView, ICandidateList
 {
-    private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new CandidateVirtualizingStackPanel());
-
-    private ScrollViewer? _scrollViewer;
-
-    private event EventHandler<SelectionChangedEventArgs>? CandidateSelectionChanged;
-
-    event EventHandler<SelectionChangedEventArgs>? ICandidateList.SelectionChanged
-    {
-        add => CandidateSelectionChanged += value;
-        remove => CandidateSelectionChanged -= value;
-    }
-
-    object? ICandidateList.SelectedItem
-    {
-        get => SelectedItem;
-        set => SetCandidateSelection(value, null);
-    }
-
-    IList? ICandidateList.SelectedItems
-    {
-        get => SelectedItems.ToList();
-        set => SetCandidateSelection(null, value);
-    }
-
-    private void SetCandidateSelection(object? item, IList? items)
-    {
-        using var batch = BeginSelectionBatchUpdate();
-        Selection.Clear();
-        if (items is not null)
-        {
-            var remaining = items.Cast<object?>().ToList();
-            foreach (var sourceIndex in EnumerateSourceIndexes())
-            {
-                if (!TryGetSourceItem(sourceIndex, out var sourceItem))
-                {
-                    continue;
-                }
-
-                var matchIndex = remaining.FindIndex(candidate => ReferenceEquals(candidate, sourceItem));
-                if (matchIndex >= 0)
-                {
-                    Selection.Select(sourceIndex);
-                    remaining.RemoveAt(matchIndex);
-                }
-            }
-        }
-        else if (item is not null)
-        {
-            foreach (var sourceIndex in EnumerateSourceIndexes())
-            {
-                if (TryGetSourceItem(sourceIndex, out var sourceItem) && ReferenceEquals(sourceItem, item))
-                {
-                    Selection.Select(sourceIndex);
-                    break;
-                }
-            }
-        }
-    }
-
     #region 公共属性定义
 
     public static readonly DirectProperty<SelectCandidateList, object?> CandidateSelectedItemProperty =
@@ -96,6 +37,15 @@ internal class SelectCandidateList : ListView, ICandidateList
             nameof(IsHideSelectedOptions),
             o => o.IsHideSelectedOptions,
             (o, v) => o.IsHideSelectedOptions = v);
+
+    public static readonly StyledProperty<int> MaxCountProperty =
+        Select.MaxCountProperty.AddOwner<SelectCandidateList>();
+
+    public static readonly DirectProperty<SelectCandidateList, bool> HasAnyVisibleItemProperty =
+        AvaloniaProperty.RegisterDirect<SelectCandidateList, bool>(
+            nameof(HasAnyVisibleItem),
+            o => o.HasAnyVisibleItem,
+            (o, v) => o.HasAnyVisibleItem = v);
 
     private object? _candidateSelectedItem;
 
@@ -141,18 +91,24 @@ internal class SelectCandidateList : ListView, ICandidateList
         set => SetAndRaise(IsHideSelectedOptionsProperty, ref _isHideSelectedOptions, value);
     }
 
-    public static readonly StyledProperty<int> MaxCountProperty =
-        Select.MaxCountProperty.AddOwner<SelectCandidateList>();
-
     public int MaxCount
     {
         get => GetValue(MaxCountProperty);
         set => SetValue(MaxCountProperty, value);
     }
 
+    private bool _hasAnyVisibleItem = true;
+
+    public bool HasAnyVisibleItem
+    {
+        get => _hasAnyVisibleItem;
+        set => SetAndRaise(HasAnyVisibleItemProperty, ref _hasAnyVisibleItem, value);
+    }
+
     #endregion
 
     #region 公共事件定义
+
     public static readonly RoutedEvent<RoutedEventArgs> CommitEvent =
         RoutedEvent.Register<SelectCandidateList, RoutedEventArgs>(nameof(Commit),
             RoutingStrategies.Bubble);
@@ -172,24 +128,14 @@ internal class SelectCandidateList : ListView, ICandidateList
         add => AddHandler(CancelEvent, value);
         remove => RemoveHandler(CancelEvent, value);
     }
+
     #endregion
 
-    #region 内部属性定义
+    private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new CandidateVirtualizingStackPanel());
 
-    public static readonly DirectProperty<SelectCandidateList, bool> HasAnyVisibleItemProperty =
-        AvaloniaProperty.RegisterDirect<SelectCandidateList, bool>(
-            nameof(HasAnyVisibleItem),
-            o => o.HasAnyVisibleItem,
-            (o, v) => o.HasAnyVisibleItem = v);
+    private ScrollViewer? _scrollViewer;
 
-    private bool _hasAnyVisibleItem = true;
-
-    public bool HasAnyVisibleItem
-    {
-        get => _hasAnyVisibleItem;
-        set => SetAndRaise(HasAnyVisibleItemProperty, ref _hasAnyVisibleItem, value);
-    }
-    #endregion
+    private event EventHandler<SelectionChangedEventArgs>? CandidateSelectionChanged;
 
     static SelectCandidateList()
     {
@@ -202,22 +148,6 @@ internal class SelectCandidateList : ListView, ICandidateList
     protected override void NotifyFilterContextChanged()
     {
         ClearActiveCandidate();
-    }
-
-    private void HandleSelectionChanged(ListViewSelectionChangedEventArgs args)
-    {
-        if (!IsSingleMode())
-        {
-            ConfigureOptionsForMaxCount();
-            ConfigureHasAnyVisibleItem();
-        }
-
-        CandidateSelectionChanged?.Invoke(
-            this,
-            new SelectionChangedEventArgs(
-                Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent,
-                args.DeselectedItems.ToArray(),
-                args.SelectedItems.ToArray()));
     }
 
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
@@ -239,14 +169,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         listItem.SetCurrentValue(
             SelectCandidateListItem.IsCandidateSelectedProperty,
             IsCandidateForViewIndex(index, item));
-    }
-
-    private void ResetScrollViewer()
-    {
-        if (_scrollViewer != null)
-        {
-            _scrollViewer.Offset = new Vector(0, 0);
-        }
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -293,20 +215,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         }
     }
 
-    private void HandleSingleModeCommit()
-    {
-        NotifyCommit();
-        ClearState();
-    }
-
-    private void HandleMultiModeCommit()
-    {
-        if (CandidateSelectedItem != null)
-        {
-            ToggleVisibleItemSelection();
-        }
-    }
-
     protected virtual void NotifyCommit()
     {
         if (CandidateSelectedIndex >= 0)
@@ -320,34 +228,12 @@ internal class SelectCandidateList : ListView, ICandidateList
         });
     }
 
-    private void HandleCancel()
-    {
-        NotifyCancel();
-        if (IsSingleMode())
-        {
-            ClearState();
-        }
-    }
-
     protected virtual void NotifyCancel()
     {
         RaiseEvent(new RoutedEventArgs(CancelEvent)
         {
             Source = this,
         });
-    }
-
-    private void HandleSelectItemChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.NewValue == null)
-        {
-            ResetScrollViewer();
-        }
-    }
-
-    private void ClearState()
-    {
-        Selection.Clear();
     }
 
     protected virtual void SelectPreviousCandidateItem()
@@ -378,60 +264,12 @@ internal class SelectCandidateList : ListView, ICandidateList
         TrySetCandidateItemSelected(sourceIndex);
     }
 
-    private int FindNextEnabledIndex(int startSourceIndex, int delta)
-    {
-        var visibleCandidates = EnumerateCurrentViewSourceIndexes()
-                                .Select(sourceIndex =>
-                                {
-                                    var hasViewIndex = TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex);
-                                    return (SourceIndex: sourceIndex, ViewIndex: hasViewIndex ? viewIndex : -1);
-                                })
-                                .Where(candidate => candidate.ViewIndex >= 0)
-                                .ToArray();
-        if (visibleCandidates.Length == 0)
-        {
-            return -1;
-        }
-
-        var currentCandidateIndex = startSourceIndex >= 0
-            ? Array.FindIndex(visibleCandidates, candidate => candidate.SourceIndex == startSourceIndex)
-            : -1;
-        if (currentCandidateIndex == -1 && delta < 0)
-        {
-            currentCandidateIndex = visibleCandidates.Length;
-        }
-
-        for (var step = 0; step < visibleCandidates.Length; step++)
-        {
-            var candidateIndex = currentCandidateIndex + delta * (step + 1);
-            candidateIndex %= visibleCandidates.Length;
-            if (candidateIndex < 0)
-            {
-                candidateIndex += visibleCandidates.Length;
-            }
-
-            var (sourceIndex, viewIndex) = visibleCandidates[candidateIndex];
-            if (TryGetSourceItem(sourceIndex, out var candidateItem) &&
-                IsCandidateAvailable(sourceIndex, candidateItem, ContainerFromIndex(viewIndex) as SelectCandidateListItem))
-            {
-                return sourceIndex;
-            }
-        }
-
-        return -1;
-    }
-
     protected internal override void NotifyItemClicked(ListViewItem item)
     {
         if (IsSingleMode() && !item.IsGroupItem)
         {
             NotifyCommit();
         }
-    }
-
-    private bool IsSingleMode()
-    {
-        return (SelectionMode & SelectionMode.Multiple) != SelectionMode.Multiple;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -472,87 +310,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         {
             ConfigureEmptyIndicator();
         }
-    }
-
-    private void ConfigureOptionsForMaxCount()
-    {
-        if (SelectedItems.Count >= MaxCount)
-        {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                var item      = Items[i];
-                var container = ContainerFromIndex(i);
-                if (!SelectedItems.Contains(item))
-                {
-                    SetContainerEnabledIfChanged(container, false);
-                }
-                else
-                {
-                    SetContainerEnabledIfChanged(container, true);
-                }
-            }
-        }
-        else
-        {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                var item      = Items[i];
-                var container = ContainerFromIndex(i);
-                if (item is ISelectOption selectOption)
-                {
-                    SetContainerEnabledIfChanged(container, selectOption.IsEnabled);
-                }
-            }
-        }
-    }
-
-    private static void SetContainerEnabledIfChanged(Control? container, bool isEnabled)
-    {
-        if (container is not null && container.IsEnabled != isEnabled)
-        {
-            container.SetCurrentValue(IsEnabledProperty, isEnabled);
-        }
-    }
-
-    private void ClearActiveCandidateIfUnavailable()
-    {
-        if (CandidateSelectedIndex < 0 ||
-            !TryGetViewIndexFromSourceIndex(CandidateSelectedIndex, out var viewIndex) ||
-            !TryGetSourceItem(CandidateSelectedIndex, out var candidateItem) ||
-            !ReferenceEquals(candidateItem, CandidateSelectedItem) ||
-            !IsCandidateAvailable(CandidateSelectedIndex, candidateItem, ContainerFromIndex(viewIndex) as SelectCandidateListItem))
-        {
-            if (CandidateSelectedIndex >= 0 || CandidateSelectedItem is not null)
-            {
-                ClearActiveCandidate();
-            }
-        }
-    }
-
-    private void ConfigureHasAnyVisibleItem()
-    {
-        if (!IsHideSelectedOptions)
-        {
-            return;
-        }
-
-        var selectedItems = SelectedItems;
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var item = Items[i];
-            if (item is IGroupListItemData groupListItemData && groupListItemData.IsGroupItem)
-            {
-                continue;
-            }
-
-            if (!selectedItems.Contains(item))
-            {
-                HasAnyVisibleItem = true;
-                return;
-            }
-        }
-
-        HasAnyVisibleItem = false;
     }
 
     public bool TrySetCandidateItemSelected(object item)
@@ -601,6 +358,402 @@ internal class SelectCandidateList : ListView, ICandidateList
         return true;
     }
 
+    protected internal override bool UpdateSelectionFromPointerEvent(Control source, PointerEventArgs e)
+    {
+        if (!IsSelectable)
+        {
+            return false;
+        }
+
+        if (GetContainerFromEventSource(source) is SelectCandidateListItem listItem &&
+            TrySetCandidateFromContainer(listItem, out var sourceIndex))
+        {
+            if (IsSingleMode())
+            {
+                SelectedIndex = sourceIndex;
+            }
+            else
+            {
+                ToggleVisibleItemSelection();
+            }
+        }
+        return true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (e.Pointer.Type == PointerType.Mouse &&
+            GetContainerFromEventSource(e.Source) is SelectCandidateListItem listItem)
+        {
+            TrySetCandidateFromContainer(listItem, out _);
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        ClearActiveCandidate();
+    }
+
+    protected override void ConfigureEmptyIndicator()
+    {
+        if (!IsHideSelectedOptions)
+        {
+            SetCurrentValue(IsEffectiveEmptyVisibleProperty, IsShowEmptyIndicator && IsEmptyDataSource);
+        }
+        else
+        {
+            SetCurrentValue(IsEffectiveEmptyVisibleProperty, IsShowEmptyIndicator && (IsEmptyDataSource || !HasAnyVisibleItem));
+        }
+        SetCurrentValue(IsDefaultEmptyIndicatorVisibleProperty,
+            IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if (IsHideSelectedOptions)
+        {
+            var hasAnyVisibleItem = false;
+            foreach (var child in LogicalChildren)
+            {
+                if (child is Control control && control.IsVisible)
+                {
+                    hasAnyVisibleItem = true;
+                }
+            }
+            HasAnyVisibleItem = hasAnyVisibleItem;
+        }
+
+        return base.ArrangeOverride(finalSize);
+    }
+
+    #region 虚拟化上下文管理
+
+    protected override void NotifyClearContainerForVirtualizingContext(ListViewItem item)
+    {
+        base.NotifyClearContainerForVirtualizingContext(item);
+        if (item is SelectCandidateListItem listItem)
+        {
+            listItem.ClearValue(SelectCandidateListItem.IsCandidateSelectedProperty);
+        }
+    }
+
+    protected override void NotifyRestoreDefaultContext(ListViewItem item, IListItemData itemData)
+    {
+        base.NotifyRestoreDefaultContext(item, itemData);
+        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
+        {
+            SetCandidateProjectionIfChanged(
+                listItem,
+                CandidateSelectedIndex != -1 &&
+                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
+                ReferenceEquals(itemData, CandidateSelectedItem));
+        }
+    }
+
+    protected override void NotifyRestoreVirtualizingContext(ListViewItem item, IDictionary<object, object?> context)
+    {
+        base.NotifyRestoreVirtualizingContext(item, context);
+        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
+        {
+            SetCandidateProjectionIfChanged(
+                listItem,
+                CandidateSelectedIndex != -1 &&
+                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
+                ReferenceEquals(item.Content, CandidateSelectedItem));
+        }
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void ClearActiveCandidateIfUnavailable()
+    {
+        if (CandidateSelectedIndex < 0 ||
+            !TryGetViewIndexFromSourceIndex(CandidateSelectedIndex, out var viewIndex) ||
+            !TryGetSourceItem(CandidateSelectedIndex, out var candidateItem) ||
+            !ReferenceEquals(candidateItem, CandidateSelectedItem) ||
+            !IsCandidateAvailable(CandidateSelectedIndex, candidateItem, ContainerFromIndex(viewIndex) as SelectCandidateListItem))
+        {
+            if (CandidateSelectedIndex >= 0 || CandidateSelectedItem is not null)
+            {
+                ClearActiveCandidate();
+            }
+        }
+    }
+
+    internal void ClearActiveCandidate()
+    {
+        if (CandidateSelectedIndex == -1 && CandidateSelectedItem is null)
+        {
+            return;
+        }
+
+        ClearCandidateProjection(CandidateSelectedIndex, CandidateSelectedItem);
+        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, -1);
+        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, null);
+    }
+
+    internal void NotifyCandidateContainerAvailabilityChanged(SelectCandidateListItem listItem)
+    {
+        if (!listItem.IsCandidateSelected)
+        {
+            return;
+        }
+
+        var sourceIndex = SelectionIndexFromContainer(listItem);
+        if (sourceIndex < 0 || !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
+            !TryGetSourceItem(sourceIndex, out var candidateItem) ||
+            !IsCandidateAvailable(sourceIndex, candidateItem, listItem))
+        {
+            ClearActiveCandidate();
+        }
+    }
+
+    #endregion
+
+    #region 实现 ICandidateList 接口
+
+    event EventHandler<SelectionChangedEventArgs>? ICandidateList.SelectionChanged
+    {
+        add => CandidateSelectionChanged += value;
+        remove => CandidateSelectionChanged -= value;
+    }
+
+    object? ICandidateList.SelectedItem
+    {
+        get => SelectedItem;
+        set => SetCandidateSelection(value, null);
+    }
+
+    IList? ICandidateList.SelectedItems
+    {
+        get => SelectedItems.ToList();
+        set => SetCandidateSelection(null, value);
+    }
+
+    #endregion
+
+    private void SetCandidateSelection(object? item, IList? items)
+    {
+        using var batch = BeginSelectionBatchUpdate();
+        Selection.Clear();
+        if (items is { Count: > 0 })
+        {
+            var remaining = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
+            foreach (var selected in items)
+            {
+                if (selected is not null)
+                {
+                    remaining[selected] = remaining.GetValueOrDefault(selected) + 1;
+                }
+            }
+            foreach (var sourceIndex in EnumerateSourceIndexes())
+            {
+                if (!TryGetSourceItem(sourceIndex, out var sourceItem))
+                {
+                    continue;
+                }
+
+                if (sourceItem is not null && remaining.TryGetValue(sourceItem, out var count))
+                {
+                    Selection.Select(sourceIndex);
+                    if (count == 1)
+                    {
+                        remaining.Remove(sourceItem);
+                        if (remaining.Count == 0)
+                        {
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        remaining[sourceItem] = count - 1;
+                    }
+                }
+            }
+        }
+        else if (item is not null)
+        {
+            foreach (var sourceIndex in EnumerateSourceIndexes())
+            {
+                if (TryGetSourceItem(sourceIndex, out var sourceItem) && ReferenceEquals(sourceItem, item))
+                {
+                    Selection.Select(sourceIndex);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void HandleSelectionChanged(ListViewSelectionChangedEventArgs args)
+    {
+        if (!IsSingleMode())
+        {
+            ConfigureOptionsForMaxCount();
+            ConfigureHasAnyVisibleItem();
+        }
+
+        CandidateSelectionChanged?.Invoke(
+            this,
+            new SelectionChangedEventArgs(
+                Avalonia.Controls.Primitives.SelectingItemsControl.SelectionChangedEvent,
+                args.DeselectedItems.ToArray(),
+                args.SelectedItems.ToArray()));
+    }
+
+    private void ResetScrollViewer()
+    {
+        if (_scrollViewer != null)
+        {
+            _scrollViewer.Offset = new Vector(0, 0);
+        }
+    }
+
+    private void HandleSingleModeCommit()
+    {
+        NotifyCommit();
+        ClearState();
+    }
+
+    private void HandleMultiModeCommit()
+    {
+        if (CandidateSelectedItem != null)
+        {
+            ToggleVisibleItemSelection();
+        }
+    }
+
+    private void HandleCancel()
+    {
+        NotifyCancel();
+        if (IsSingleMode())
+        {
+            ClearState();
+        }
+    }
+
+    private void HandleSelectItemChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.NewValue == null)
+        {
+            ResetScrollViewer();
+        }
+    }
+
+    private void ClearState()
+    {
+        Selection.Clear();
+    }
+
+    private int FindNextEnabledIndex(int startSourceIndex, int delta)
+    {
+        var visibleCandidates = EnumerateCurrentViewSourceIndexes()
+                                .Select(sourceIndex =>
+                                {
+                                    var hasViewIndex = TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex);
+                                    return (SourceIndex: sourceIndex, ViewIndex: hasViewIndex ? viewIndex : -1);
+                                })
+                                .Where(candidate => candidate.ViewIndex >= 0)
+                                .ToArray();
+        if (visibleCandidates.Length == 0)
+        {
+            return -1;
+        }
+
+        var currentCandidateIndex = startSourceIndex >= 0
+            ? Array.FindIndex(visibleCandidates, candidate => candidate.SourceIndex == startSourceIndex)
+            : -1;
+        if (currentCandidateIndex == -1 && delta < 0)
+        {
+            currentCandidateIndex = visibleCandidates.Length;
+        }
+
+        for (var step = 0; step < visibleCandidates.Length; step++)
+        {
+            var candidateIndex = currentCandidateIndex + delta * (step + 1);
+            candidateIndex %= visibleCandidates.Length;
+            if (candidateIndex < 0)
+            {
+                candidateIndex += visibleCandidates.Length;
+            }
+
+            var (sourceIndex, viewIndex) = visibleCandidates[candidateIndex];
+            if (TryGetSourceItem(sourceIndex, out var candidateItem) &&
+                IsCandidateAvailable(sourceIndex, candidateItem, ContainerFromIndex(viewIndex) as SelectCandidateListItem))
+            {
+                return sourceIndex;
+            }
+        }
+
+        return -1;
+    }
+
+    private bool IsSingleMode()
+    {
+        return (SelectionMode & SelectionMode.Multiple) != SelectionMode.Multiple;
+    }
+
+    private void ConfigureOptionsForMaxCount()
+    {
+        if (SelectedItems.Count >= MaxCount)
+        {
+            for (var i = 0; i < ItemCount; i++)
+            {
+                var container = ContainerFromIndex(i);
+                var selected = TryGetSourceIndexFromViewIndex(i, out var sourceIndex) && Selection.IsSelected(sourceIndex);
+                SetContainerEnabledIfChanged(container, selected);
+            }
+        }
+        else
+        {
+            for (var i = 0; i < ItemCount; i++)
+            {
+                var item      = Items[i];
+                var container = ContainerFromIndex(i);
+                if (item is ISelectOption selectOption)
+                {
+                    SetContainerEnabledIfChanged(container, selectOption.IsEnabled);
+                }
+            }
+        }
+    }
+
+    private static void SetContainerEnabledIfChanged(Control? container, bool isEnabled)
+    {
+        if (container is not null && container.IsEnabled != isEnabled)
+        {
+            container.SetCurrentValue(IsEnabledProperty, isEnabled);
+        }
+    }
+
+    private void ConfigureHasAnyVisibleItem()
+    {
+        if (!IsHideSelectedOptions)
+        {
+            return;
+        }
+
+        for (var i = 0; i < ItemCount; i++)
+        {
+            var item = Items[i];
+            if (item is IGroupListItemData groupListItemData && groupListItemData.IsGroupItem)
+            {
+                continue;
+            }
+
+            if (TryGetSourceIndexFromViewIndex(i, out var sourceIndex) && !Selection.IsSelected(sourceIndex))
+            {
+                HasAnyVisibleItem = true;
+                return;
+            }
+        }
+
+        HasAnyVisibleItem = false;
+    }
+
     private bool TrySetCandidateFromContainer(SelectCandidateListItem listItem, out int sourceIndex)
     {
         sourceIndex = SelectionIndexFromContainer(listItem);
@@ -638,18 +791,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         }
 
         return true;
-    }
-
-    internal void ClearActiveCandidate()
-    {
-        if (CandidateSelectedIndex == -1 && CandidateSelectedItem is null)
-        {
-            return;
-        }
-
-        ClearCandidateProjection(CandidateSelectedIndex, CandidateSelectedItem);
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, -1);
-        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, null);
     }
 
     private void ClearCandidateProjection(int sourceIndex, object? candidateItem)
@@ -712,54 +853,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         }
     }
 
-    internal void NotifyCandidateContainerAvailabilityChanged(SelectCandidateListItem listItem)
-    {
-        if (!listItem.IsCandidateSelected)
-        {
-            return;
-        }
-
-        var sourceIndex = SelectionIndexFromContainer(listItem);
-        if (sourceIndex < 0 || !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
-            !TryGetSourceItem(sourceIndex, out var candidateItem) ||
-            !IsCandidateAvailable(sourceIndex, candidateItem, listItem))
-        {
-            ClearActiveCandidate();
-        }
-    }
-
-    protected internal override bool UpdateSelectionFromPointerEvent(Control source, PointerEventArgs e)
-    {
-        if (!IsSelectable)
-        {
-            return false;
-        }
-
-        if (GetContainerFromEventSource(source) is SelectCandidateListItem listItem &&
-            TrySetCandidateFromContainer(listItem, out var sourceIndex))
-        {
-            if (IsSingleMode())
-            {
-                SelectedIndex = sourceIndex;
-            }
-            else
-            {
-                ToggleVisibleItemSelection();
-            }
-        }
-        return true;
-    }
-
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        if (e.Pointer.Type == PointerType.Mouse &&
-            GetContainerFromEventSource(e.Source) is SelectCandidateListItem listItem)
-        {
-            TrySetCandidateFromContainer(listItem, out _);
-        }
-    }
-
     private void ToggleVisibleItemSelection()
     {
         var sourceIndex = CandidateSelectedIndex;
@@ -777,79 +870,4 @@ internal class SelectCandidateList : ListView, ICandidateList
             Selection.Select(sourceIndex);
         }
     }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        ClearActiveCandidate();
-    }
-
-    protected override void ConfigureEmptyIndicator()
-    {
-        if (!IsHideSelectedOptions)
-        {
-            SetCurrentValue(IsEffectiveEmptyVisibleProperty, IsShowEmptyIndicator && IsEmptyDataSource);
-        }
-        else
-        {
-            SetCurrentValue(IsEffectiveEmptyVisibleProperty, IsShowEmptyIndicator && (IsEmptyDataSource || !HasAnyVisibleItem));
-        }
-        SetCurrentValue(IsDefaultEmptyIndicatorVisibleProperty,
-            IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null);
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        if (IsHideSelectedOptions)
-        {
-            var hasAnyVisibleItem = false;
-            foreach (var child in LogicalChildren)
-            {
-                if (child is Control control && control.IsVisible)
-                {
-                    hasAnyVisibleItem = true;
-                }
-            }
-            HasAnyVisibleItem = hasAnyVisibleItem;
-        }
-
-        return base.ArrangeOverride(finalSize);
-    }
-
-    #region 虚拟化上下文管理
-    protected override void NotifyClearContainerForVirtualizingContext(ListViewItem item)
-    {
-        base.NotifyClearContainerForVirtualizingContext(item);
-        if (item is SelectCandidateListItem listItem)
-        {
-            listItem.ClearValue(SelectCandidateListItem.IsCandidateSelectedProperty);
-        }
-    }
-
-    protected override void NotifyRestoreDefaultContext(ListViewItem item, IListItemData itemData)
-    {
-        base.NotifyRestoreDefaultContext(item, itemData);
-        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
-        {
-            SetCandidateProjectionIfChanged(
-                listItem,
-                CandidateSelectedIndex != -1 &&
-                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
-                ReferenceEquals(itemData, CandidateSelectedItem));
-        }
-    }
-
-    protected override void NotifyRestoreVirtualizingContext(ListViewItem item, IDictionary<object, object?> context)
-    {
-        base.NotifyRestoreVirtualizingContext(item, context);
-        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
-        {
-            SetCandidateProjectionIfChanged(
-                listItem,
-                CandidateSelectedIndex != -1 &&
-                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
-                ReferenceEquals(item.Content, CandidateSelectedItem));
-        }
-    }
-    #endregion
 }

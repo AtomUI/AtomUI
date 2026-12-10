@@ -1,120 +1,163 @@
 using AtomUI.Controls;
-using AtomUI.Controls.AsyncLoad;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 public partial class Select
 {
-    private readonly AsyncSearchLoadCoordinator<object?, SelectOptionsLoadResult> _asyncLoadCoordinator = new();
-    private long _optionsLoadRequestId;
-    private bool _asyncOptionsLoaded;
-
-    private void LoadOptionsAsync()
+    private sealed class OptionsRequest(ISelectOptionsAsyncLoader loader, object? context) : IDisposable
     {
-        if (TryLoadOptionsAsync(OptionsAsyncLoadContext))
-        {
-            return;
-        }
-        var loadingEventArgs = new SelectOptionsLoadingEventArgs(OptionsAsyncLoadContext);
-        NotifyOptionsLoading(loadingEventArgs);
-        if (!loadingEventArgs.Cancel)
-        {
-            OptionsLoadComplete(OptionsAsyncLoadContext);
-        }
+        public ISelectOptionsAsyncLoader Loader { get; } = loader;
+        public object? Context { get; } = context;
+        public CancellationTokenSource Cancellation { get; } = new();
+        public SelectOptionsLoadResult? Result { get; set; }
+
+        public void Dispose() => Cancellation.Dispose();
     }
 
-    private bool TryLoadOptionsAsync(object? context)
+    private OptionsRequest? _optionsRequest;
+    private bool _asyncOptionsLoaded;
+
+    private bool CoerceOpenRequest(bool requested)
     {
-        var loader = OptionsLoader;
-        if (loader == null)
+        if (!requested)
+        {
+            InvalidateOptionsRequest();
+            return false;
+        }
+        if (OptionsLoader is not { } loader)
+        {
+            return true;
+        }
+        if (!this.IsAttachedToVisualTree())
         {
             return false;
         }
-
-        var requestId = Interlocked.Increment(ref _optionsLoadRequestId);
-        _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
-        _ = LoadOptionAsync(context, loader, requestId);
-        return true;
+        if (_asyncOptionsLoaded)
+        {
+            return Options.Count > 0;
+        }
+        if (_optionsRequest is null)
+        {
+            var request = new OptionsRequest(loader, OptionsAsyncLoadContext);
+            _optionsRequest = request;
+            // Coercion retains the requested true value. Invoke user code after the property system has
+            // stored it; only a successful current request may make the popup effectively open.
+            Dispatcher.Post(() => _ = LoadOptionsAsync(request));
+        }
+        return false;
     }
 
-    private async Task LoadOptionAsync(object? context, ISelectOptionsAsyncLoader loader, long requestId)
-    {
-        IsLoading = true;
-
-        var outcome = await _asyncLoadCoordinator.LoadAsync(
-            context,
-            (ctx, token) => loader.LoadAsync(ctx, token));
-
-        if (outcome.IsSkipped)
-        {
-            return;
-        }
-
-        await Dispatcher.InvokeAsync(() => CompleteAsyncOptionsLoad(context, loader, requestId, outcome));
-    }
-
-    private void CompleteAsyncOptionsLoad(
-        object? context,
-        ISelectOptionsAsyncLoader loader,
-        long requestId,
-        AsyncLoadOutcome<SelectOptionsLoadResult> outcome)
-    {
-        if (Interlocked.Read(ref _optionsLoadRequestId) != requestId ||
-            !ReferenceEquals(OptionsLoader, loader))
-        {
-            return;
-        }
-
-        if (outcome.IsSuccess && outcome.Result != null)
-        {
-            var result = outcome.Result;
-            SetCurrentValue(OptionsSourceProperty, result.Data);
-            OptionsLoadComplete(context, result);
-            _asyncOptionsLoaded = true;
-            IsLoading = false;
-            return;
-        }
-
-        var statusCode = outcome.Status switch
-        {
-            AsyncLoadStatus.TimedOut  => RpcStatusCode.Timeout,
-            AsyncLoadStatus.Cancelled => RpcStatusCode.Cancelled,
-            _                         => RpcStatusCode.Unknown
-        };
-
-        IsLoading = false;
-        OptionsLoaded?.Invoke(this, new SelectOptionsLoadedEventArgs(context, new SelectOptionsLoadResult()
-        {
-            UserFriendlyMessage = outcome.Error?.Message,
-            StatusCode          = statusCode
-        }));
-    }
+    private bool IsCommittingOptions(object? source) =>
+        _optionsRequest?.Result is { IsSuccess: true } result && ReferenceEquals(result.Data, source);
 
     private void CancelPendingOptionsLoad()
     {
-        Interlocked.Increment(ref _optionsLoadRequestId);
-        _asyncLoadCoordinator.Cancel();
-        IsLoading = false;
+        if (_optionsRequest is not null)
+        {
+            SetCurrentValue(IsDropDownOpenProperty, false);
+        }
     }
 
-    private void OptionsLoadComplete(object? context, SelectOptionsLoadResult? loadResult = null)
+    private void InvalidateOptionsRequest()
     {
-        // Fire the Populated event containing the read-only view data.
-        var optionsLoaded = new SelectOptionsLoadedEventArgs(context, loadResult);
-        NotifyOptionsLoaded(optionsLoaded);
+        if (_optionsRequest is { } request)
+        {
+            _optionsRequest = null;
+            try
+            {
+                IsLoading = false;
+            }
+            finally
+            {
+                request.Cancellation.Cancel();
+            }
+        }
+    }
 
-        bool isDropDownOpen = loadResult?.Data?.Count > 0;
-        if (isDropDownOpen != IsDropDownOpen)
+    private async Task LoadOptionsAsync(OptionsRequest request)
+    {
+        using (request)
         {
-            SetDropDownOpenWithoutPropertyHandling(isDropDownOpen);
+            if (!ReferenceEquals(_optionsRequest, request))
+            {
+                return;
+            }
+            var token = request.Cancellation.Token;
+            SelectOptionsLoadResult result;
+            try
+            {
+                if (AsyncLoadTimeout > TimeSpan.Zero)
+                {
+                    request.Cancellation.CancelAfter(AsyncLoadTimeout);
+                }
+                IsLoading = true;
+                token.ThrowIfCancellationRequested();
+                result = await request.Loader.LoadAsync(request.Context, token).WaitAsync(token).ConfigureAwait(false)
+                         ?? new SelectOptionsLoadResult { StatusCode = RpcStatusCode.Unknown };
+                token.ThrowIfCancellationRequested();
+            }
+            catch (OperationCanceledException)
+            {
+                result = new SelectOptionsLoadResult
+                {
+                    StatusCode = token.IsCancellationRequested ? RpcStatusCode.Timeout : RpcStatusCode.Cancelled
+                };
+            }
+            catch (Exception error)
+            {
+                result = new SelectOptionsLoadResult { StatusCode = RpcStatusCode.Unknown, UserFriendlyMessage = error.Message };
+            }
+
+            await Dispatcher.InvokeAsync(() => CompleteOptionsRequest(request, result));
         }
-        if (IsDropDownOpen)
+    }
+
+    private void CompleteOptionsRequest(OptionsRequest request, SelectOptionsLoadResult result)
+    {
+        if (!ReferenceEquals(_optionsRequest, request))
         {
-            OpeningDropDown(false);
+            return;
         }
-        else
+        try
         {
-            ClosingDropDown(true);
+            if (result.IsSuccess)
+            {
+                request.Result = result;
+                SetCurrentValue(OptionsSourceProperty, result.Data);
+                if (!ReferenceEquals(_optionsRequest, request))
+                {
+                    return;
+                }
+            }
+
+            IsLoading = false;
+            if (ReferenceEquals(_optionsRequest, request))
+            {
+                NotifyOptionsLoaded(new SelectOptionsLoadedEventArgs(request.Context, result));
+            }
+            if (!ReferenceEquals(_optionsRequest, request))
+            {
+                return;
+            }
+
+            _asyncOptionsLoaded = result.IsSuccess;
+            _optionsRequest = null;
+            if (result.IsSuccess && result.Data is { Count: > 0 })
+            {
+                CoerceValue(IsDropDownOpenProperty);
+            }
+            else
+            {
+                SetCurrentValue(IsDropDownOpenProperty, false);
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(_optionsRequest, request))
+            {
+                CancelPendingOptionsLoad();
+            }
         }
     }
 }

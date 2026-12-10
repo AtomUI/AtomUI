@@ -89,7 +89,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `OptionsAsyncLoadContext` | `object?` | 传给异步 loader 的上下文。 |
 | `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
 | `IsLoading` | `bool` | 异步加载或 loading 状态，只读公开。 |
-| `OptionsLoading` / `OptionsLoaded` | event | 开始加载和加载完成通知。 |
+| `OptionsLoading` / `OptionsLoaded` | event | 前者供派生控件发起自定义加载时使用；内置 loader 通过 IsLoading 表示进行中，通过 OptionsLoaded 报告当前请求的结果。 |
 | `DropDownOpening` / `DropDownClosing` | event | 弹层打开/关闭前通知，可取消。 |
 | `DropDownOpened` / `DropDownClosed` | event | 弹层打开/关闭后通知。 |
 
@@ -140,7 +140,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `PART_ContentRightAddOnPresenter` | `ContentPresenter` | 用户内部右侧内容承载。 |
 | `PART_SelectHandle` | `SelectHandle` | 展开、loading、清除和 Form feedback 图标入口。 |
 | `PART_Popup` | `Popup` | 候选弹层宿主。 |
-| `PopupFrame` | `Border` | 懒创建的候选弹层外壳。 |
+| `PopupFrame` | `Border` | 由模板创建的候选弹层外壳。 |
 | `PART_CandidateList` | `SelectCandidateList` | 懒创建的候选项列表、键盘导航和提交/取消。 |
 
 Select 的稳定伪类包括 `:dropdownopen`；输入表面通过 `InputControlFrame` 统一表达 `StyleVariant`、`EffectiveStatus`、`:pressed`、`:disabled` 和 CompactSpace，选择专用伪类只表达 popup、候选和结果状态。
@@ -230,7 +230,7 @@ Select 的默认视觉由 Select 专属主题、`InputControlFrame` / AddOnDecor
 
 选中结果的完整内容提示复用 `OverflowTip` attached behavior。模板只在单选文本和多选 tag 上声明 `IsShowOverflowTip` / `OverflowTipDelay` / `OverflowTipPlacement`，实际 tooltip 只在文本视觉宽度不足时写入 `ToolTip.Tip`，且不会覆盖用户手动设置的 tooltip。
 
-候选弹层内容采用懒创建模型。`PART_Popup` 属于模板稳定 part；`PopupFrame` 和 `PART_CandidateList` 在打开前由 C# 创建并设置 `TemplatedParent`，关闭或重新套用模板时释放引用和事件订阅。
+模板应用后，`PART_Popup` 已包含空的 `PopupFrame`。首次实际打开时创建 `PART_CandidateList` 并放入框内。普通关闭后复用该列表，重套模板或卸载时释放列表及其绑定。
 
 ### 弹层动效契约
 
@@ -303,7 +303,9 @@ Select 必须保持三层选项模型：
 
 ### 8.3 异步加载模型
 
-打开下拉时，如果存在 `OptionsLoader` 且当前实例还没有成功加载过候选，Select 调用 loader。成功结果写入 `OptionsSource` 并刷新弹层；超时、取消和未知错误通过 `OptionsLoaded` 返回状态码。
+鼠标、键盘和程序设置 `IsDropDownOpen=true` 都请求打开同一个下拉框。配置 loader 后，首次请求加载期间弹层保持关闭，重复请求共用这次加载。成功数据先写入 `OptionsSource`，再触发 `OptionsLoaded`；数据非空才打开。成功的空结果也会缓存。当前请求失败或超时时保留原数据，报告一次结果，下次打开可以重试。
+
+替换选项源、loader 或加载上下文会使成功缓存失效。加载中发生这些替换、请求关闭、重套模板或卸载时，Select 取消当前请求，忽略迟到的结果。
 
 ### 8.4 Custom SizeType 模型
 

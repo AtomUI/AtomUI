@@ -25,7 +25,7 @@ public class SelectOptionsLoadResult
     /// </summary>
     public string? UserFriendlyMessage { get; init; }
     /// <summary>
-    /// The loaded options. Once a load finishes with a result, the select takes them as its
+    /// The loaded options. When the current load succeeds, the select takes them as its
     /// <see cref="Select.OptionsSource" /> and opens the dropdown only when the list has at least one item.
     /// </summary>
     public IReadOnlyList<ISelectOption>? Data { get; init; }

@@ -3,10 +3,8 @@ using System.ComponentModel;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Data for the <see cref="Select.OptionsLoading" /> event. The select raises the event with the
-/// <see cref="Select.OptionsAsyncLoadContext" /> when an options load starts without an
-/// <see cref="Select.OptionsLoader" />. Cancelling the event skips the <see cref="Select.OptionsLoaded" />
-/// event that ends the load.
+/// Context and cancellation request for a load started by a derived <see cref="Select" /> through
+/// <see cref="Select.NotifyOptionsLoading" />.
 /// </summary>
 public class SelectOptionsLoadingEventArgs : CancelEventArgs
 {

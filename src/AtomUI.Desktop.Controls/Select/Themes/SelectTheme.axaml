@@ -206,9 +206,6 @@
         </Style>
 
         <Style Selector="^[Mode=Single]">
-            <Style Selector="^ /template/ atom|SelectCandidateList#PART_CandidateList">
-                <Setter Property="IsShowSelectedIndicator" Value="False" />
-            </Style>
             <Style Selector="^ /template/ atom|SelectFilterTextBox#PART_SingleFilterInput">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
@@ -229,10 +226,6 @@
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
             </Style>
-            <Style Selector="^ /template/ atom|SelectCandidateList#PART_CandidateList">
-                <Setter Property="IsShowSelectedIndicator" Value="True" />
-                <Setter Property="SelectionMode" Value="Multiple" />
-            </Style>
         </Style>
 
         <Style Selector="^[Mode=Tags]">
@@ -243,10 +236,6 @@
                 <Style Selector="^ /template/ atom|SelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
-            </Style>
-            <Style Selector="^ /template/ atom|SelectCandidateList#PART_CandidateList">
-                <Setter Property="IsShowSelectedIndicator" Value="True" />
-                <Setter Property="SelectionMode" Value="Multiple" />
             </Style>
         </Style>
 

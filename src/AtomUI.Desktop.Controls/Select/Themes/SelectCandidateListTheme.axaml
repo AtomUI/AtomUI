@@ -8,6 +8,11 @@
             <atom:ListViewTheme TargetType="atom:SelectCandidateList" />
         </ControlTheme.BasedOn>
 
+        <Setter Property="IsShowSelectedIndicator" Value="False" />
+        <Style Selector="^[SelectionMode=Multiple]">
+            <Setter Property="IsShowSelectedIndicator" Value="True" />
+        </Style>
+
         <Setter Property="ItemTemplate">
             <DataTemplate x:DataType="atom:ISelectOption">
                 <atom:TextBlock Text="{Binding Header}" />

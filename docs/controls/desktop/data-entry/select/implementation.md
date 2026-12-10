@@ -15,7 +15,8 @@ Tags 模式的动态选项必须作为 Select 自身运行时状态维护。用�
 主要源码：
 
 - `src/AtomUI.Desktop.Controls/Select/AbstractSelect.cs`：输入壳体、弹层状态、公共输入属性、Form / CompactSpace / Motion 接口和 popup 生命周期。
-- `src/AtomUI.Desktop.Controls/Select/Select.cs`：public Select API、protected 扩展 hook、用户选项源同步、有效候选选项同步、选择同步、过滤输入、Tags 动态选项、键盘和指针处理。
+- `src/AtomUI.Desktop.Controls/Select/Select.cs`：public Select API、protected 扩展 hook、弹层列表生命周期、选择与 Form 同步、过滤输入、键盘和指针处理。
+- `src/AtomUI.Desktop.Controls/Select/Select.Options.cs`：映射换源后的选择，增量维护用户选项和 Tags 动态选项组成的候选集合。
 - `src/AtomUI.Desktop.Controls/Select/Select.SemanticParts.cs`：Select 的 13 个 Semantic Part 声明（见 [Select Semantic Part 契约](semantic-part.md)）。
 - `src/AtomUI.Desktop.Controls/Select/Select.AsyncOptionsLoad.cs`：异步候选加载和私有加载完成流程。
 - `src/AtomUI.Desktop.Controls/Select/SelectOption.cs`：`ISelectOption` 和默认 `SelectOption`。
@@ -75,10 +76,10 @@ OptionsSource changed
 ```text
 CandidateList.Commit / SelectionChanged
   → SelectedOption or SelectedOptions
-  → NotifyFormValueChanged
-  → SelectionChanged event
+  → update SelectedCount / placeholder / result visibility
   → sync CandidateList.SelectedItem / SelectedItems
-  → update SelectedCount / placeholder / result visible state
+  → notify Form for the active mode
+  → raise SelectionChanged
 ```
 
 候选交互流：
@@ -103,7 +104,7 @@ SelectFilterTextBox.TextChanged
   → FilterValue = trimmed text or null
   → CandidateList filters by Filter + FilterValue + FilterValueSelector
   → Tags mode may create runtime dynamic option
-  → rebuild effective options
+  → update the dynamic tail of the effective options
   → Dispatcher.Post(SyncSelectionToCandidateList)
 ```
 
@@ -135,23 +136,13 @@ FeedbackControl
 - 获取新的 `PART_Popup` 和 `PART_InputControlFrame`（具体类型为 `SelectAddOnDecoratedBox`）。
 - 订阅新 popup 的 opened / closed。
 
-`Select.OnApplyTemplate()` 在基类接入前调用 `ClearPopupContent()`，确保旧候选列表、popup frame 和事件订阅被释放。基类接入后，Select 获取 `PART_SingleFilterInput`，设置 `Popup.OverlayInputPassThroughElement`，并重新配置 placeholder、选择空状态、单选结果、伪类、过滤输入、有效搜索状态和 `SelectHandle` 输入状态 binding。
+`Select.OnApplyTemplate()` 在基类接入前调用 `ClearPopupContent()`，确保旧候选列表及其绑定和事件订阅被释放。基类接入后，Select 获取 `PART_SingleFilterInput`，设置 `Popup.OverlayInputPassThroughElement`，并重新配置 placeholder、选择空状态、单选结果、伪类、过滤输入和有效搜索状态。
 
 单选结果和多选 tag 的溢出提示不创建独立 popup 或 timer。模板和动态 tag 只声明 `OverflowTip` attached properties，实际展示延迟与位置继续由 `ToolTip.ShowDelay` 和 `ToolTip.Placement` 处理；禁用 `IsShowOverflowTip` 或文本不再溢出时只清理由 `OverflowTip` 自己写入的 tooltip。
 
-候选弹层内容是懒创建：
+模板应用后，`PART_Popup.Child` 已经是空的 `PopupFrame`。`EnsurePopupContent()` 在首次实际打开时创建候选列表、投射宿主属性并订阅选择事件，然后将列表挂到 `PopupFrame.Child`。普通关闭复用这个列表。
 
-```text
-OpenDropDown()
-  → EnsurePopupContent()
-  → create PopupFrame if null
-  → create SelectCandidateList if null
-  → bind candidate list to Select properties
-  → subscribe SelectionChanged / Commit / Cancel
-  → Popup.Child = PopupFrame
-```
-
-`ClearPopupContent()` 必须解除 `_candidateList.SelectionChanged`、`Commit`、`Cancel`，清空 `ItemsSource`，移除 `TemplatedParent`，断开 `PopupFrame.Child` 和 `Popup.Child`，并清空 `_candidateListActivated`。
+替换或清空模板、控件卸载时，`ClearPopupContent()` 先使旧列表失效，再解除选择、提交、取消事件和宿主属性绑定，清空列表的 `ItemsSource`、`TemplatedParent` 和外壳的 `Child`。多选勾选指示由候选列表自己的主题依据 `SelectionMode` 设置。
 
 空候选状态由 `EnsurePopupContent()` 中的绑定驱动：`AbstractSelect.IsShowEmptyIndicator`、`EmptyIndicator` 和 `EmptyIndicatorTemplate` 绑定到候选列表的对应 `ListView` 属性。`SelectCandidateList.ConfigureEmptyIndicator()` 覆写必须同时维护 `IsEffectiveEmptyVisible` 与 `IsDefaultEmptyIndicatorVisible`：未提供自定义 `EmptyIndicator` / `EmptyIndicatorTemplate` 时显示主题内置的默认 `Empty`（`PresetImage=Simple`，对应 Ant Design 的 No data）；`EmptyIndicatorPadding` 不在此处接线，由 `ListViewTheme` 按尺寸提供默认值。
 
@@ -218,7 +209,9 @@ option.ItemKey?.ToString()
   else option.Content?.ToString()
 ```
 
-用户选项源更新并重建有效候选选项后，控件按 identity 查找新 `ISelectOption` 实例，尽量保留用户选择。找不到匹配项时，单选回到清空选择或默认值映射；多选和 Tags 模式需要额外保留仍然有效的已选运行时动态选项。
+整体换源优先保留仍在源中的同一实例，其次按 identity 映射到新源的第一个匹配项。Tags 保留未匹配的已选动态项。没有保留下来的选择时应用默认值。映射前后实例和顺序一致时保留原选择集合。
+
+同一选项集合的增删、替换和移动按变更范围更新有效候选。删除操作只从选择中剔除已经离开用户源的实例。这个检查由 Select 执行，弹层打开、关闭和尚未创建列表时具有相同行为。
 
 ### 7.3 用户选项源、运行时动态选项和有效候选选项
 
@@ -269,16 +262,9 @@ Select 根模板中的稳定 template part 关系优先由 AXAML 表达。右侧
 - `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `ContentRightAddOn`、`ContentRightAddOnTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
 - `SelectHandle` 通过 compiled ancestor binding 接收 Form feedback、loading 图标、展开图标、过滤状态、启用状态、motion、loading、clear、选择为空和下拉打开状态。
 
-`SetupSelectHandleInputStateBindings()` 只保留 frame layout part 到 `SelectHandle` 的 hover / pressed sibling 状态转发。这个关系的 source 是同一模板中的 sibling part，不是 templated parent，无法用 `TemplateBinding` 或 selector 在不改变模板契约的前提下表达；它只转发交互状态，不改变 `InputControlFrame` 对 variant、effective status、error、warning 或 disabled 的唯一 ownership。该 binding 在每次重新应用模板前释放旧 `CompositeDisposable`，生命周期与模板 part 获取路径一致。
+### 7.7 选择投射与回调重入
 
-### 7.7 内部抑制状态
-
-Select 有两个内部抑制状态：
-
-- `IgnorePropertyChange` 用于内部恢复 `IsDropDownOpen` 时跳过一次 property changed 分发。
-- `_ignoreSyncSelection` 用于候选列表提交时跳过一次 public selection 到候选列表的回写。
-
-这两个状态必须通过成对 helper 进入和退出。即使目标属性没有发生实际变化，helper 也必须恢复抑制状态，避免下一次外部属性变化被误吞。
+将选择或源变更投射到候选列表时，Select 暂停列表向宿主回写。用户选中或关闭标签时，按选项实例核对变化并保留原选择顺序。有效变化只向 Form 通知一次。回调中再次修改选择时，用选择的修订号识别最新值，并将它投射到当前列表。
 
 ## 8. 资源、性能与 AOT 边界
 
@@ -288,11 +274,10 @@ Select 不依赖运行时反射发现模板结构。模板协作通过固定 tem
 
 - `SubscriptionsOnOpen` 只在 popup 打开期间持有可见性订阅，popup 关闭时清空。
 - `_deactivationSubscription` 在 attach 时创建，detach 时释放。
-- `_selectHandleInputStateBindings` 每次模板接入前释放旧绑定，仅持有 frame layout part → SelectHandle 的 hover / pressed sibling 状态转发，不承载输入表面状态归一。
 - `_candidateList` 的事件订阅和 `ItemsSource` 必须在 `ClearPopupContent()` 中释放。
 - active candidate 在 popup 关闭、popup 内容释放、detach、过滤上下文变化和候选失效时清除；容器回收只清理本地投影。
 - `SelectHandle` 订阅 `FormFeedback.ValidateStatus` 时必须在 feedback 变化和 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
-- 异步加载通过 `AsyncSearchLoadCoordinator` 处理超时、取消和跳过旧结果。
+- 每个异步打开请求持有独立的取消令牌。控件等待可取消的任务；换源、关闭、重套模板或卸载后立即结束等待。回到 UI 线程提交时，在写入数据和发送通知后都再次核对当前请求，防止用户回调中的新状态被覆盖。
 
 AOT 边界：
 
@@ -320,7 +305,6 @@ AOT 边界：
 - `CandidateSelectedIndex`、`CandidateSelectedItem` 和已准备容器的 `IsCandidateSelected` 必须指向同一候选。
 - `:pointerover` 只能产生鼠标候选迁移请求，不能独立决定 Select 候选背景或 `Enter` 提交目标。
 - active candidate 迁移不能提前修改 public selection，selected 视觉必须继续覆盖候选 active 视觉。
-- 选择同步中的 `_ignoreSyncSelection` 只用于防止候选列表和 public selection 相互递归，必须通过成对 helper 恢复，不能吞掉外部选择变化。
 - `IgnorePropertyChange` 只用于内部恢复下拉开关状态，必须通过成对 helper 恢复，不能影响下一次外部 `IsDropDownOpen` 变化。
 - `Tags` 动态选项只在 `Tags` 模式创建和清理，生命周期由 Select 内部运行时动态选项集合拥有。
 - 单选过滤输入在弹层关闭时显示已选项文本，弹层打开且可过滤时清空为搜索输入。

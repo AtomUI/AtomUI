@@ -1,9 +1,8 @@
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Data for the <see cref="Select.OptionsLoaded" /> event. The select raises the event when an options load
-/// finished: after the loaded options became its <see cref="Select.OptionsSource" />, or with a failed result
-/// when the loader threw or timed out. The dropdown opens or closes after the event.
+/// The current request's context and outcome. A successful result is published to
+/// <see cref="Select.OptionsSource" /> before <see cref="Select.OptionsLoaded" /> is raised.
 /// </summary>
 public class SelectOptionsLoadedEventArgs
 {
@@ -12,7 +11,7 @@ public class SelectOptionsLoadedEventArgs
     /// </summary>
     public object? Context { get; }
     /// <summary>
-    /// The outcome of the load, or <see langword="null" /> when no <see cref="Select.OptionsLoader" /> was set.
+    /// The outcome of the load, or <see langword="null" /> for a custom notification without a result.
     /// </summary>
     public SelectOptionsLoadResult? Result { get; }
 
@@ -23,7 +22,7 @@ public class SelectOptionsLoadedEventArgs
     /// The <see cref="Select.OptionsAsyncLoadContext" /> of the load.
     /// </param>
     /// <param name="result">
-    /// The outcome of the load, or <see langword="null" /> when no <see cref="Select.OptionsLoader" /> was set.
+    /// The outcome of the load, or <see langword="null" /> for a custom notification without a result.
     /// </param>
     public SelectOptionsLoadedEventArgs(object? context, SelectOptionsLoadResult? result)
     {

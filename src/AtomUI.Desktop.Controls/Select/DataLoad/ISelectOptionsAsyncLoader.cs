@@ -13,13 +13,11 @@ public interface ISelectOptionsAsyncLoader
     /// The <see cref="Select.OptionsAsyncLoadContext" /> of the select, which tells the loader what to request.
     /// </param>
     /// <param name="token">
-    /// Canceled when the select abandons the load, which it does when it is detached from the visual tree.
+    /// Canceled on timeout, a close request, template replacement, detach, or a change of source, loader or context.
     /// </param>
     /// <returns>
-    /// The outcome of the load. When the task completes with a result, the select takes
-    /// <see cref="SelectOptionsLoadResult.Data" /> as its <see cref="Select.OptionsSource" /> and reports the
-    /// result through <see cref="Select.OptionsLoaded" />. When the task throws or the timeout elapses, the select
-    /// reports a failed result instead.
+    /// The outcome of this request. Only a current successful result updates <see cref="Select.OptionsSource" />.
+    /// The select reports the current outcome through <see cref="Select.OptionsLoaded" />.
     /// </returns>
     Task<SelectOptionsLoadResult> LoadAsync(object? context, CancellationToken token);
 }

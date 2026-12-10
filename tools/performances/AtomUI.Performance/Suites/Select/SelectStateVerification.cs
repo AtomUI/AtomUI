@@ -84,9 +84,6 @@ internal static partial class Program
         Expect(FindVisualByTypeName(select, "SelectHandle") != null,
             "Closed default Select should still show a lightweight SelectHandle.",
             failures);
-        Expect(GetPopupFrame(select) == null,
-            "Closed default Select should keep Popup child empty before first open.",
-            failures);
     }
 
     private static void VerifySelectPopupLifecycle(ICollection<string> failures)
@@ -96,19 +93,29 @@ internal static partial class Program
             OptionsSource = CreateSelectOptions()
         };
         SelectCandidateList? firstCandidateList;
-        using (var realized = RealizeControl(select))
+        var window = new AtomUI.Desktop.Controls.Window { Content = select, Width = 360, Height = 250 };
+        using (new RealizedScenario(window, [select]))
         {
-            MaterializeLazyPopupContentForTest(select);
-            RefreshLayout(realized.Window);
-            firstCandidateList = GetPopupContent<SelectCandidateList>(select);
-            Expect(firstCandidateList != null,
-                "Materializing Select popup should lazily create SelectCandidateList.",
+            window.Show();
+            RefreshLayout(window);
+            var frame = GetPopupFrame(select);
+            Expect(frame is { Name: "PopupFrame", Child: null },
+                "Before first open, Select should have an empty PopupFrame.",
                 failures);
 
-            MaterializeLazyPopupContentForTest(select);
-            RefreshLayout(realized.Window);
+            select.IsDropDownOpen = true;
+            RefreshLayout(window);
+            firstCandidateList = GetPopupContent<SelectCandidateList>(select);
+            Expect(firstCandidateList != null && ReferenceEquals(frame, GetPopupFrame(select)),
+                "First open should create SelectCandidateList in the existing PopupFrame.",
+                failures);
+
+            select.IsDropDownOpen = false;
+            RefreshLayout(window);
+            select.IsDropDownOpen = true;
+            RefreshLayout(window);
             Expect(ReferenceEquals(firstCandidateList, GetPopupContent<SelectCandidateList>(select)),
-                "Second Select popup materialization should reuse the first SelectCandidateList.",
+                "Reopening Select should reuse the first SelectCandidateList.",
                 failures);
         }
 

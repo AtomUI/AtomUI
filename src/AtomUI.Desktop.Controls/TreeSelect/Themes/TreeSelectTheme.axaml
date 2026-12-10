@@ -86,6 +86,8 @@
                                     ContentTemplate="{CompiledBinding $parent[atom:TreeSelect].ContentRightAddOnTemplate}" />
                                 <atom:SelectHandle
                                     Name="PART_SelectHandle"
+                                    IsInputHover="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].IsInnerBoxHover}"
+                                    IsInputPressed="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].IsInnerBoxPressed}"
                                     Classes.semantic-scope-handle="True"
                                     FormFeedback="{CompiledBinding $parent[atom:TreeSelect].FormFeedback}"
                                     LoadingIcon="{CompiledBinding $parent[atom:TreeSelect].SuffixLoadingIcon}"

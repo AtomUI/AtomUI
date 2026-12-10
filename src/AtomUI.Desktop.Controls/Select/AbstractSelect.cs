@@ -1045,14 +1045,7 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         base.OnApplyTemplate(e);
         ConfigureMaxDropdownHeight();
-        if (Popup != null)
-        {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding = null;
-            Popup.Opened -= PopupOpened;
-            Popup.Closed -= PopupClosed;
-            Popup.OverlayInputPassThroughElement = null;
-        }
+        ReleasePopupTemplateParts();
 
         Popup = e.NameScope.Find<Popup>("PART_Popup");
         _addOnDecoratedBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
@@ -1076,6 +1069,23 @@ public abstract class AbstractSelect : TemplatedControl,
         {
             OpeningDropDown(false);
         }
+    }
+
+    /// <summary>
+    /// Releases the bindings and handlers of the retiring template, including when its replacement is empty.
+    /// </summary>
+    private protected void ReleasePopupTemplateParts()
+    {
+        if (Popup != null)
+        {
+            _popupPinnedOpenBinding?.Dispose();
+            _popupPinnedOpenBinding = null;
+            Popup.Opened -= PopupOpened;
+            Popup.Closed -= PopupClosed;
+            Popup.OverlayInputPassThroughElement = null;
+        }
+        Popup = null;
+        _addOnDecoratedBox = null;
     }
 
     /// <summary>

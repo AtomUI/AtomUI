@@ -15,6 +15,11 @@ namespace AtomUI.Collections;
 /// </remarks>
 public class ItemCollection : IList, INotifyCollectionChanged
 {
+    /// <summary>
+    /// The current backing list. Its identity changes on source replacement and stays stable for incremental edits.
+    /// </summary>
+    internal IList Source => _source;
+
     private Mode _mode;
     private IList _source;
     private readonly TargetWeakEventSubscriber<ItemCollection, NotifyCollectionChangedEventArgs> _sourceSubscriber;
@@ -263,7 +268,11 @@ public class ItemCollection : IList, INotifyCollectionChanged
         }
     }
 
-    private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    /// <summary>
+    /// Forwards an incremental edit from the backing list. Derived views can bracket delivery to distinguish
+    /// data-driven container changes from input.
+    /// </summary>
+    internal virtual void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         CollectionChanged?.Invoke(this, e);
     }

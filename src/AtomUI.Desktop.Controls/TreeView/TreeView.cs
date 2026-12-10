@@ -1350,8 +1350,7 @@ public partial class TreeView : AvaloniaTreeView,
     {
         // Cancellation callbacks can start another expansion synchronously through a row still in the tree.
         _isTreeDataControllerAttached = false;
-        _treeDataController.ClearRootSource();
-        CancelPendingNodeLoads();
+        DisconnectNodeSource();
         FinishDrag();
         ClearInitialNodeReplay();
         base.OnDetachedFromVisualTree(e);
@@ -1431,6 +1430,31 @@ public partial class TreeView : AvaloniaTreeView,
         }
     }
 
+    #region 内部协作 API
+
+    /// <summary>
+    /// Invalidates the current source before cancellation callbacks or an owning control's source-change
+    /// observers can start or complete a load against the retiring data.
+    /// </summary>
+    internal void DisconnectNodeSource()
+    {
+        _treeDataController.ClearRootSource();
+        CancelPendingNodeLoads();
+    }
+
+    internal static int IndexOfReference(IList items, object? item)
+    {
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (ReferenceEquals(items[i], item))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     internal ITreeItemNode? ResolveTreeItemNode(TreeViewItem treeViewItem)
     {
         return TreeItemFromContainer(treeViewItem) as ITreeItemNode ??
@@ -1443,6 +1467,8 @@ public partial class TreeView : AvaloniaTreeView,
         return item is ITreeItemNode node &&
                _treeDataController.IsMovingNode(node);
     }
+
+    #endregion
 
     private void HandleTreeItemExpanded(RoutedEventArgs args)
     {
@@ -1674,6 +1700,20 @@ public partial class TreeView : AvaloniaTreeView,
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isSnapPointsUpdated")]
     private static extern ref bool IsSnapPointsUpdated(ScrollContentPresenter presenter);
 
+    private TreeViewItem? FindRealizedNodeContainer(ITreeItemNode node)
+    {
+        // ContainerFromItem uses collection equality and can return a row for a different node.
+        foreach (var container in GetRealizedTreeContainers())
+        {
+            if (container is TreeViewItem row && row.Parent is ItemsControl parent &&
+                ReferenceEquals(parent.ItemFromContainer(row), node))
+            {
+                return row;
+            }
+        }
+        return null;
+    }
+
     private void UpdateSwitcherIcons(AvaloniaProperty iconProperty, IIconTemplate? template)
     {
         foreach (var container in GetRealizedContainers())
@@ -1716,6 +1756,7 @@ public partial class TreeView : AvaloniaTreeView,
             HasTreeItemDataLoader = DataLoader != null;
         }
         else if (change.Property == FilterProperty ||
+                 change.Property == FilterValueSelectorProperty ||
                  change.Property == FilterStrategyProperty ||
                  change.Property == ItemsSourceProperty ||
                  change.Property == FilterValueProperty)

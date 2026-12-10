@@ -417,7 +417,10 @@ public partial class TreeView
         return paths;
     }
 
-    private static TreeNodePath? BuildNodeIdentityPath(ITreeItemNode? node)
+    /// <summary>
+    /// Builds the data path used by the tree and its selection host to remap a node after source replacement.
+    /// </summary>
+    internal static TreeNodePath? BuildNodeIdentityPath(ITreeItemNode? node)
     {
         if (node == null)
         {

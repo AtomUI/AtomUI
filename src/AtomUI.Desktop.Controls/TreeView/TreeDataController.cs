@@ -63,7 +63,8 @@ internal sealed class TreeDataController
                 return false;
             }
             // A plain list can change without telling the index. Validate its membership before accepting a load.
-            if (siblings is not INotifyCollectionChanged && siblings is IEnumerable items &&
+            var source = siblings is AtomUI.Collections.ItemCollection view ? view.Source : siblings;
+            if (source is not INotifyCollectionChanged && source is IEnumerable items &&
                 !items.Cast<object?>().Any(item => ReferenceEquals(item, current)))
             {
                 _nodeIndex.RefreshMembership();

@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using Avalonia;
-using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -59,26 +58,11 @@ public partial class TreeView
 
     #endregion
 
-    private TreeViewItem? FindNodeLoadContainer(ITreeItemNode node)
-    {
-        // The request belongs to a data reference. ContainerFromItem uses collection equality and can
-        // resolve a different row when two distinct nodes compare equal.
-        foreach (var container in GetRealizedTreeContainers())
-        {
-            if (container is TreeViewItem row && row.Parent is ItemsControl parent &&
-                ReferenceEquals(parent.ItemFromContainer(row), node))
-            {
-                return row;
-            }
-        }
-        return null;
-    }
-
     // Keep the realized container out of the async state machine. It may be discarded while the loader
     // is still running for its data node.
     private void ProjectCurrentNodeLoadState(ITreeItemNode node)
     {
-        if (FindNodeLoadContainer(node) is { } container)
+        if (FindRealizedNodeContainer(node) is { } container)
         {
             ProjectNodeLoadState(node, container);
         }
@@ -198,7 +182,7 @@ public partial class TreeView
             if (result.IsSuccess)
             {
                 node.IsExpanded = true;
-                if (OwnsNodeLoad(node, request) && FindNodeLoadContainer(node) is { } container)
+                if (OwnsNodeLoad(node, request) && FindRealizedNodeContainer(node) is { } container)
                 {
                     container.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
                 }
@@ -213,12 +197,12 @@ public partial class TreeView
         {
             _loadedNodes.AddOrUpdate(node, LoadedMarker);
         }
-        var target = FindNodeLoadContainer(node);
+        var target = FindRealizedNodeContainer(node);
         target?.SetNodeLoadState(false, result.IsSuccess);
         if (OwnsNodeLoad(node, request))
         {
             _pendingNodeLoads.Remove(node);
-            TreeItemLoaded?.Invoke(this, new TreeViewItemLoadedEventArgs(node, FindNodeLoadContainer(node), result));
+            TreeItemLoaded?.Invoke(this, new TreeViewItemLoadedEventArgs(node, FindRealizedNodeContainer(node), result));
         }
     }
 }

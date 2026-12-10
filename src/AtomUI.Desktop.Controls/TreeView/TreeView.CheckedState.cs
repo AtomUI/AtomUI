@@ -17,6 +17,15 @@ public partial class TreeView
     // depend on Equals/GetHashCode.
     private readonly HashSet<object> _checkedItemSet = new(ReferenceEqualityComparer.Instance);
 
+    private int _checkedItemsRevision;
+
+    #region 内部协作 API
+
+    // Hosts projecting the whole list can read it once after a checkbox cascade or a structural removal.
+    internal event EventHandler? CheckedItemsSyncCompleted;
+
+    #endregion
+
     // A plain IList assigned to CheckedItems changes without notification; the mirror is then re-read from it at
     // each entry point.
     private bool IsCheckedItemsTracked => _checkedItems is null or INotifyCollectionChanged;
@@ -443,7 +452,12 @@ public partial class TreeView
 
     private TreeViewItem? ResolveRealizedContainer(object item)
     {
-        return item as TreeViewItem ?? TreeContainerFromItem(item) as TreeViewItem;
+        return item switch
+        {
+            TreeViewItem container => container,
+            ITreeItemNode node => FindRealizedNodeContainer(node),
+            _ => TreeContainerFromItem(item) as TreeViewItem
+        };
     }
 
     /// <summary>
@@ -496,7 +510,7 @@ public partial class TreeView
 
     internal void AddCheckedItemCore(object item)
     {
-        var isChecked = IsCheckedItemsTracked ? _checkedItemSet.Contains(item) : CheckedItems.Contains(item);
+        var isChecked = IsCheckedItemsTracked ? _checkedItemSet.Contains(item) : IndexOfReference(CheckedItems, item) >= 0;
         if (!isChecked)
         {
             CheckedItems.Add(item);
@@ -510,7 +524,11 @@ public partial class TreeView
         {
             return;
         }
-        CheckedItems.Remove(item);
+        var index = IndexOfReference(CheckedItems, item);
+        if (index >= 0)
+        {
+            CheckedItems.RemoveAt(index);
+        }
     }
 
     private void RefreshUntrackedCheckedItemSet()
@@ -807,6 +825,7 @@ public partial class TreeView
         RecordExplicitCheckedUpdateDuringReplay(false);
         if (!IsItemsSourceReplayPending && (added?.Count > 0 || removed?.Count > 0))
         {
+            _checkedItemsRevision++;
             CheckedItemsChanged?.Invoke(this, new TreeViewCheckedItemsChangedEventArgs(
                 removed ?? Empty,
                 added ?? Empty));
@@ -941,17 +960,23 @@ public partial class TreeView
     {
         private readonly TreeView _treeView;
         private readonly bool _wasSyncing;
+        private readonly int _startRevision;
 
         public CheckedItemsSyncScope(TreeView treeView)
         {
             _treeView                    = treeView;
             _wasSyncing                  = treeView.SyncingCheckedItems;
+            _startRevision               = treeView._checkedItemsRevision;
             treeView.SyncingCheckedItems = true;
         }
 
         public void Dispose()
         {
             _treeView.SyncingCheckedItems = _wasSyncing;
+            if (!_wasSyncing && _startRevision != _treeView._checkedItemsRevision && !_treeView.IsItemsSourceReplayPending)
+            {
+                _treeView.CheckedItemsSyncCompleted?.Invoke(_treeView, EventArgs.Empty);
+            }
         }
     }
 

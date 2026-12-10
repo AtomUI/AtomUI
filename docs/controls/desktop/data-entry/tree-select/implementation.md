@@ -37,44 +37,14 @@ TreeSelect 的实现以 `AbstractSelect` 为选择与弹层基类，输入表面
 
 ## 4. 状态与数据流
 
-初始化流：
+候选树通过 `TreeSelectNodeCollection` 读取宿主当前的根列表。根列表、子行的子项列表以及候选树的选择集合按节点引用执行 `IndexOf`、`Contains` 和移除，确保值相等的对象各自对应正确的行。可观察列表的增删、移动和重置直接通知候选树；仅可枚举的数据源在赋值时物化一次。首次打开才创建候选树。
 
 ```text
-TreeSelect()
-  → RegisterTokenResourceScope(TreeSelectToken)
-  → Items.CollectionChanged += HandleItemsChanged
-OnInitialized()
-  → if Filter == null, use contains filter
-  → ConfigureMaxSelectReached()
+ItemsSource replaced → capture selection paths → install the new root list
+                     → resolve paths to new node instances → reconcile popup state
 ```
 
-数据源流：
-
-```text
-ItemsSource changed
-  → remember current selected node path
-  → Items.SetItemsSource(new source)
-  → remap selected node by ItemKey or Value path
-  → clear selection when path cannot be resolved
-```
-
-选择同步流：
-
-```text
-TreeSelectTreeView.SelectionChanged / CheckedItemsChanged
-  → SelectedItem or SelectedItems
-  → NotifyFormValueChanged
-  → SelectedCount / placeholder / max count / effective items
-  → sync back to TreeView when public selection changes
-
-SelectedItems ObservableCollection.CollectionChanged
-  → NotifyFormValueChanged
-  → refresh placeholder / SelectedCount / EffectiveSelectedItems
-  → sync TreeView.SelectedItems or TreeView.CheckedItems
-  → refresh max count state
-```
-
-TreeSelect 比较 owner 与 popup 的选择集合时按节点实例引用判等。`ItemKey` / `Value` 用于换源重映射；重映射后即使新旧节点的值相等，Form 值也必须持有新数据源的节点实例。
+单选由 `SelectedItem` 持有，多选和勾选由 `SelectedItems` 持有。公开值变化后刷新计数、标签和当前候选树，再通知 Form。外部赋值保留传入集合的引用。弹层提交多选结果时按节点引用比较成员，实际变化才发布新的列表。
 
 过滤流：
 
@@ -109,21 +79,9 @@ FeedbackControl
 
 `AbstractSelect.OnApplyTemplate()` 负责稳定 popup part 接入、弹层最大高度计算、popup opened / closed 订阅和输入壳体基础 part 获取。
 
-`TreeSelect.OnApplyTemplate()` 在基类接入前调用 `ClearPopupContent()`，确保旧 `TreeSelectTreeView`、popup frame 和事件订阅被释放。基类接入后，TreeSelect 获取 `PART_SingleFilterInput`，设置 `Popup.OverlayInputPassThroughElement`，并重新配置选择空状态、伪类、过滤输入、placeholder、单选结果、右侧 handle sibling 状态 binding 和已打开 popup 内容。
+替换或移除模板时，TreeSelect 释放旧候选树、弹层部件和打开期间的订阅。即使新模板为空，也会完成释放。新模板提供 `PART_SingleFilterInput` 和用于弹层输入穿透的装饰盒；`PopupFrame` 是模板中的静态 Border。
 
-候选弹层内容是懒创建：
-
-```text
-OpenDropDown()
-  → EnsurePopupContent()
-  → create PopupFrame if null
-  → create TreeSelectTreeView if null
-  → bind tree view to TreeSelect properties
-  → subscribe SelectionChanged / CheckedItemsChanged
-  → Popup.Child = PopupFrame
-```
-
-`ClearPopupContent()` 必须解除 `_treeView.SelectionChanged` 和 `_treeView.CheckedItemsChanged`，清空 `ItemsSource`，移除 `TemplatedParent`，断开 `PopupFrame.Child` 和 `Popup.Child`，并清空 `_treeView` / `_popupFrame`。
+`EnsurePopupContent()` 首次打开时创建 `TreeSelectTreeView`，设置当前根列表和 `TemplatedParent`，绑定宿主属性并监听选择与勾选提交，然后将树放入 `PopupFrame.Child`。普通关闭后保留这棵树。重套模板和控件卸载时，`ClearPopupContent()` 释放该代绑定和事件订阅，清除树的数据源、模板父级以及框体中的树引用。
 
 ## 6. 交互与事件处理
 
@@ -163,8 +121,8 @@ tag 关闭路径：
 ```text
 SelectTag.Closed
   → locate ITreeItemNode from tag.Item
-  → remove node and descendants from copied SelectedItems
-  → assign SelectedItems copy
+  → exclude node and descendants by reference
+  → publish remaining SelectedItems in order
 ```
 
 ## 7. 内部算法与关键流程
@@ -172,17 +130,14 @@ SelectTag.Closed
 ### 7.1 节点路径重映射
 
 `ItemsSource` 替换前，TreeSelect 将当前选择转换为 `TreeNodePath`。路径每一段优先使用节点 `ItemKey`，没有 `ItemKey` 时使用 `Value`。新数据源写入 `Items` 后，控件沿路径逐层查找新节点实例，并把选择映射到新实例。
-弹层 TreeView 在自身换源事务结束后只发布最终选择与勾选差异；TreeSelect 完成选择重映射后，把 owner 的最终选择和勾选状态交给尚未结束的 TreeView 回放事务，避免逐项同步时的中间状态覆盖完整选择。TreeSelect 因此不会把容器重建时的临时移除和选回写入 public selection 或重复触发 Form 值变更。
+宿主在根集合发出换源通知前断开旧树的数据索引并取消旧请求。重映射后的节点引用和顺序全部相同时，宿主保留选中集合及其 Form 值。弹层 TreeView 在自身换源事务结束后只发布最终选择与勾选差异；TreeSelect 完成选择重映射后，把 owner 的最终选择和勾选状态交给尚未结束的 TreeView 回放事务，避免逐项同步时的中间状态覆盖完整选择。TreeSelect 因此不会把容器重建时的临时移除和选回写入 public selection 或重复触发 Form 值变更。
 弹层关闭并脱离视觉树后，其 TreeView selection / checked 事件不再作为输入处理。TreeSelect 保留自己拥有的选择，并在弹层重新打开时同步到候选树，避免隐藏树换源覆盖 Form 值。
 
-### 7.2 选择同步抑制
+### 7.2 选择提交与结构删除
 
-TreeSelect 有两个内部同步状态：
+宿主将公开选择投射到当前树，普通多选与 checkbox 共用按引用计算的成员差异。投射期间树的中间事件不回写宿主；投射中收到的新赋值在当前操作返回后按最新选择执行。用户勾选一个父节点时，TreeSelect 在 TreeView 的整次级联完成后读取勾选集合。
 
-- `_needSkipSyncSelection`：TreeView 事件正在写入 public selection 时，避免 public selection 再回写 TreeView。
-- `_needSkipCollectionChangedEvent`：多选 selection 回写 TreeView.SelectedItems 时，避免集合事件再次写回 public selection。
-
-这两个状态只用于确定性的同步闭环，必须通过 `try/finally` 成对进入和退出。维护时不能把它们扩展成通用“忽略下一次事件”的补丁开关。
+当宿主挂载且有选择时，仅观察根集合及已选节点所在的祖先分支。宿主和已实现的行复用同一可观察分支视图。移除、替换或重置的集合通知派发结束后，宿主一次核对最终选择，将已离开数据树的节点从公开选择与标签中移除，并保留节点自身的 `IsChecked`。容器回收或更换子项视图时，宿主等当前变更结束后核对节点归属，保留仍在数据树中的选择。分支清理也覆盖尚未打开和已经关闭的弹层。选择、来源或挂载状态变化时更新订阅。
 
 ### 7.3 勾选展示集合
 
@@ -210,7 +165,7 @@ TreeSelect 根模板中的稳定 template part 关系优先由 AXAML 表达：
 - `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `ContentRightAddOn`、`ContentRightAddOnTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
 - `SelectHandle` 通过 compiled ancestor binding 接收 Form feedback、loading 图标、展开图标、过滤状态、启用状态、motion、loading、clear、选择为空和下拉打开状态。
 
-`SetupSelectHandleInputStateBindings()` 只保留 frame layout part 到 `SelectHandle` 的 hover / pressed sibling 状态转发。这个关系的 source 是同一模板中的 sibling part，不是 templated parent，无法用 `TemplateBinding` 或 ancestor binding 在不改变模板契约的前提下表达；它只转发交互状态，不改变 `InputControlFrame` 对 variant、effective status、error、warning 或 disabled 的唯一 ownership。该 binding 在每次重新应用模板前释放旧 `CompositeDisposable`，生命周期与模板 part 获取路径一致。
+`SelectHandle` 的悬停与按下状态通过编译祖先绑定读取 `TreeSelectAddOnDecoratedBox` 的输入区状态。绑定随模板部件的生命周期更新。
 
 ## 8. 资源、性能与 AOT 边界
 
@@ -218,10 +173,8 @@ TreeSelect 不依赖运行时反射发现模板结构。模板协作通过固定
 
 资源和生命周期边界：
 
-- `_selectHandleInputStateBindings` 每次模板接入前释放旧绑定，仅持有 frame layout part → SelectHandle 的 hover / pressed sibling 状态转发，不承载输入表面状态归一。
-- `_treeView` 的事件订阅和 `ItemsSource` 必须在 `ClearPopupContent()` 中释放。
-- 懒创建的 `PopupFrame` 和 `TreeSelectTreeView` 必须设置 `TemplatedParent`，并在清理时置空。
-- `Items.CollectionChanged` 是控件实例持有自身集合的订阅，生命周期与控件实例一致。
+- 候选树在运行时创建，宿主保存并在释放该树时统一处置其属性绑定。选择回调只接收当前可交互的树。
+- 挂载期间选择所在分支的集合订阅和绑定型父节点的 `Children` 属性订阅由宿主成对建立、释放。
 - `_selectedItemsCollectionChangedSource` 只订阅当前 `SelectedItems` 中实现 `INotifyCollectionChanged` 的集合；`SelectedItems` 替换、控件 detach 时必须释放旧订阅。
 - TreeView 异步加载由 TreeView 家族处理，TreeSelect 不直接持有异步任务状态。
 

@@ -673,19 +673,6 @@ public partial class TreeView : ICustomKeyboardNavigation
         }
     }
 
-    private static int IndexOfReference(List<object> items, object item)
-    {
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (ReferenceEquals(items[i], item))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
     private TreeViewItem? GetNextNavigableItem(TreeViewItem treeViewItem)
     {
         if (treeViewItem.IsExpanded && GetNavigableChild(treeViewItem, first: true) is { } child)

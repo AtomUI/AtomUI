@@ -69,7 +69,7 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 | API | 类型 | 语义 |
 | --- | --- | --- |
 | `Filter` | `IValueFilter?` | 树节点过滤器；为空时初始化为 contains 过滤。 |
-| `FilterValueSelector` | `DefaultFilterValueSelector?` | 从节点中提取过滤文本。 |
+| `FilterValueSelector` | `DefaultFilterValueSelector?` | 从候选行提取匹配值，更换选择器时重新应用当前过滤词。 |
 | `FilterStrategy` | `TreeFilterStrategy` | 过滤后的高亮、加粗、展开路径和隐藏不匹配策略。 |
 | `FilterHighlightForeground` | `IBrush?` | 过滤命中高亮前景色。 |
 | `AutoScrollToSelectedItem` | `bool` | 候选树打开或同步时滚动到选中节点。 |
@@ -91,7 +91,7 @@ TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、
 | `PART_ContentRightAddOnPresenter` | `ContentPresenter` | 用户内部右侧内容承载。 |
 | `PART_SelectHandle` | `SelectHandle` | 展开、loading、清除和 Form feedback 图标入口。 |
 | `PART_Popup` | `Popup` | 候选弹层宿主。 |
-| `PopupFrame` | `Border` | 懒创建的候选弹层外壳。 |
+| `PopupFrame` | `Border` | 模板内的候选弹层外壳，首次打开时装入候选树。 |
 | `PART_TreeView` | `TreeSelectTreeView` | 懒创建的树候选控件。 |
 
 ### 打开与关闭动效配置
@@ -125,6 +125,9 @@ Form value + MaxCount state
 - `IsTreeCheckable=true` 使用 checkbox 作为节点切换入口，TreeView selection 不再作为主要选择入口。
 - `ShowCheckedStrategy` 只影响多选 tag 展示集合，不改变 `SelectedItems` 的真实值。
 - `SelectedItems` 是用户拥有的受控集合。集合引用替换和 `ObservableCollection` 等 `INotifyCollectionChanged` 原地 `Add`、`Remove`、`Reset` 都必须刷新 tag、`SelectedCount`、Form value changed、候选树 selection / checked items 和最大选择数状态。
+- 外部一次赋值保留传入的集合引用，Form 读取提交后的完整选择。用户关闭标签时按节点引用移除该节点及后代。
+- 在同一可观察根集合中追加兄弟节点时，已发起的节点加载继续执行。真正换源时按节点路径重映射选择，旧请求失效。
+- 子树离开数据源时，公开选择、标签和计数同步移除对应节点，节点自身保留 `IsChecked`。普通关闭保留已提交状态，在途加载随弹层树卸载作废。
 - 弹层 TreeView 因 `ItemsSource` 换源而清理、回放选中或勾选状态时，TreeSelect 只响应最终变化，不把中间状态重复上报给 Form；已关闭的弹层树不作为选择或勾选输入来源。
 
 过滤行为：

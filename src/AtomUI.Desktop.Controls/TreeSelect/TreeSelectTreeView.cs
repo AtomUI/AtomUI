@@ -20,9 +20,17 @@ internal class TreeSelectTreeView : TreeView
         set => SetAndRaise(IsMaxSelectReachedProperty, ref _isMaxSelectReached, value);
     }
     
+    private readonly TreeSelectBranchViews _branchViews;
+
+    internal TreeSelectTreeView(TreeSelectBranchViews branchViews)
+    {
+        _branchViews = branchViews;
+        SelectedItems = new TreeSelectNodeCollection();
+    }
+
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        return new TreeViewSelectTreeViewItem();
+        return new TreeViewSelectTreeViewItem(_branchViews);
     }
 
     protected override bool NeedsContainerOverride(

@@ -3,6 +3,13 @@
 本文档记录 TreeSelect 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-10
+
+- 修复重套模板后旧弹层树仍被宿主绑定保留的问题。普通关闭后继续复用同一棵树。
+- 同一根集合的增删直接传给候选树。追加兄弟节点保留在途请求，替换数据源继续按路径恢复选择。
+- 选择、标签和 Form 按节点引用同步。批量赋值保留原集合，删除子树时同步清理宿主选择并保留节点自身勾选值。
+- `FilterValueSelector` 参与实际过滤，在弹层打开时更换选择器也会更新结果。
+
 ## 2026-11-21
 
 - Token：`AbstractSelectInputToken` 新增 Own Token `InputFontSizeSM`（小号选择框字体，默认 `FontSize`，与 antd 一致），TreeSelect 的 Small 字号改读它。Ant Design / Shadcn 渲染不变；PrimeNG 取 `FontSizeSM`（PrimeUIX `form.field.sm.font.size`，12px），Small 占位文字和选中值与 Small LineEdit 同字号。

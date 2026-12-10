@@ -4,7 +4,6 @@ using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using AtomUI.Controls.Utils;
-using AtomUI.Data;
 using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Reflection;
 using Avalonia;
@@ -362,8 +361,8 @@ public partial class TreeSelect : AbstractSelect
     }
 
     /// <summary>
-    /// Not read by the current implementation: the value is stored and its changes are raised, but the control does
-    /// not pass it on to the drop-down tree, so it has no effect on filtering.
+    /// Extracts the value to match from each candidate <see cref="TreeViewItem" />. Changing the selector
+    /// reapplies the current filter. The default selector uses the header text.
     /// </summary>
     public DefaultFilterValueSelector? FilterValueSelector
     {
@@ -410,7 +409,16 @@ public partial class TreeSelect : AbstractSelect
     public ITreeItemNode? SelectedItem
     {
         get => _selectedItem;
-        set => SetAndRaise(SelectedItemProperty, ref _selectedItem, value);
+        set
+        {
+            VerifyAccess();
+            if (!ReferenceEquals(_selectedItem, value))
+            {
+                var previous = _selectedItem;
+                _selectedItem = value;
+                RaisePropertyChanged(SelectedItemProperty, previous, value);
+            }
+        }
     }
 
     private IList<ITreeItemNode>? _selectedItems;
@@ -426,7 +434,16 @@ public partial class TreeSelect : AbstractSelect
     public IList<ITreeItemNode>? SelectedItems
     {
         get => _selectedItems;
-        set => SetAndRaise(SelectedItemsProperty, ref _selectedItems, value);
+        set
+        {
+            VerifyAccess();
+            if (!ReferenceEquals(_selectedItems, value))
+            {
+                var previous = _selectedItems;
+                _selectedItems = value;
+                RaisePropertyChanged(SelectedItemsProperty, previous, value);
+            }
+        }
     }
 
     /// <summary>
@@ -436,8 +453,8 @@ public partial class TreeSelect : AbstractSelect
     public ItemsSourceView ItemsView => ItemsSourceView.GetOrCreate(_items);
 
     /// <summary>
-    /// The root nodes of the drop-down tree. Nodes declared as XAML content are collected here, and the collection
-    /// assigned to <see cref="ItemsSource" /> is merged into it while one is assigned.
+    /// The root nodes of the drop-down tree. This collection holds directly declared nodes, or exposes the
+    /// entries of <see cref="ItemsSource" /> while a source is assigned.
     /// </summary>
     [Content]
     public ItemCollection Items => _items;
@@ -526,10 +543,22 @@ public partial class TreeSelect : AbstractSelect
 
     private SelectFilterTextBox? _singleFilterInput;
     private TreeView? _treeView;
-    private CompositeDisposable? _selectHandleInputStateBindings;
+    private TreeSelectNodeCollection? _rootView;
+    private CompositeDisposable? _popupBindings;
     private INotifyCollectionChanged? _selectedItemsCollectionChangedSource;
-    private bool _needSkipSyncSelection;
-    private bool _needSkipCollectionChangedEvent;
+    private SelectionProjection _selectionProjection;
+    private int _selectionRevision;
+    private readonly TreeSelectBranchViews _branchViews = new();
+    private readonly HashSet<TreeSelectNodeCollection> _selectionBranches = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<BindableTreeItemNode> _selectionParents = new(ReferenceEqualityComparer.Instance);
+
+    private enum SelectionProjection
+    {
+        Idle,
+        Applying,
+        Requested
+    }
+
     private bool _syncingSingleFilterInputText;
     private readonly ItemCollection _items = new();
 
@@ -548,15 +577,6 @@ public partial class TreeSelect : AbstractSelect
         SelectTag.ClosedEvent.AddClassHandler<TreeSelect>((view, e) => view.HandleTagCloseRequest(e));
         ConfigureKeyboardNavigation();
         ItemsSourceProperty.Changed.AddClassHandler<TreeSelect>((view, args) => view.HandleItemsSourceChanged(args));
-        SelectedItemProperty.Changed.AddClassHandler<TreeSelect>((view, args) =>
-            view.HandleSelectedItemChanged(args));
-        SelectedItemsProperty.Changed.AddClassHandler<TreeSelect>((view, args) =>
-            view.HandleSelectedItemsChanged(args));
-    }
-
-    public TreeSelect()
-    {
-        Items.CollectionChanged += HandleItemsChanged;
     }
 
     /// <summary>
@@ -593,7 +613,7 @@ public partial class TreeSelect : AbstractSelect
     {
         base.OnAttachedToVisualTree(e);
         ConfigureSelectedItemsCollectionChangedSource(SelectedItems);
-        ConfigureSelectedItemsValueState();
+        RefreshSelectionState();
     }
 
     /// <summary>
@@ -613,6 +633,8 @@ public partial class TreeSelect : AbstractSelect
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ReleaseSelectedItemsCollectionChangedSource();
+        ReleaseSelectionBranches();
+        ReleaseRootView();
         ClearPopupContent();
         base.OnDetachedFromVisualTree(e);
     }
@@ -644,13 +666,21 @@ public partial class TreeSelect : AbstractSelect
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsDropDownOpenProperty)
+        if (change.Property == TemplateProperty)
         {
-            ConfigureSingleResultVisible();
+            // An empty replacement has no template root and therefore no subsequent OnApplyTemplate callback.
+            ClearPopupContent();
+            _singleFilterInput = null;
+            ReleasePopupTemplateParts();
+            SubscriptionsOnOpen.Clear();
+            PopupHasOpened = false;
+        }
+        else if (change.Property == IsDropDownOpenProperty)
+        {
             ConfigureSingleFilterTextBox();
         }
-        if (change.Property == StyleVariantProperty ||
-            change.Property == StatusProperty)
+        else if (change.Property == StyleVariantProperty ||
+                 change.Property == StatusProperty)
         {
             UpdatePseudoClasses();
         }
@@ -659,32 +689,26 @@ public partial class TreeSelect : AbstractSelect
         {
             ConfigurePopupMinWith(DesiredSize.Width);
         }
-        else if (change.Property == SelectedItemsProperty ||
-                 change.Property == SelectedItemProperty)
+        else if (change.Property == SelectedItemsProperty || change.Property == SelectedItemProperty)
         {
-            ConfigurePlaceholderVisible();
-            ConfigureSingleResultVisible();
-            ConfigureSelectionIsEmpty();
-            if (IsMultiple)
+            ConfigureSelectedItemsCollectionChangedSource(SelectedItems);
+            if (change.Property == (IsMultiple ? (AvaloniaProperty)SelectedItemsProperty : SelectedItemProperty))
             {
-                SetCurrentValue(SelectedCountProperty, SelectedItems?.Count ?? 0);
+                CommitSelectionValue();
             }
             else
             {
-                SetCurrentValue(SelectedCountProperty, SelectedItem != null ? 1 : 0);
+                RefreshSelectionState();
             }
-            ConfigureSingleFilterTextBox();
         }
         else if (change.Property == IsMultipleProperty)
         {
             ConfigureTreeSelectionMode();
-            ConfigureSingleResultVisible();
-            ConfigureSingleFilterTextBox();
+            RefreshSelectionState();
         }
         else if (change.Property == FilterValueProperty)
         {
             ConfigurePlaceholderVisible();
-            ConfigureSingleResultVisible();
             if (!IsDropDownOpen)
             {
                 ConfigureSingleFilterTextBox();
@@ -701,28 +725,14 @@ public partial class TreeSelect : AbstractSelect
         else if (change.Property == IsTreeCheckableProperty)
         {
             SetCurrentValue(IsMultipleProperty, true);
-            HandleIsCheckableChanged();
+            ConfigureTreeSelectionMode();
+            RefreshSelectionState();
         }
-
-        if (change.Property == SelectedItemsProperty)
-        {
-            SyncSelectedItemsToTreeView();
-        }
-        else if (change.Property == SelectedItemProperty)
-        {
-            SyncSelectedItemToTreeView();
-        }
-
-        if (change.Property == IsMultipleProperty ||
-            change.Property == MaxCountProperty ||
-            change.Property == EffectiveSelectedItemsProperty ||
-            change.Property == IsTreeCheckableProperty)
+        else if (change.Property == MaxCountProperty)
         {
             ConfigureMaxSelectReached();
         }
-
-        if (change.Property == SelectedItemsProperty ||
-            change.Property == ShowCheckedStrategyProperty)
+        else if (change.Property == ShowCheckedStrategyProperty)
         {
             BuildEffectiveSelectedItems();
         }
@@ -730,9 +740,8 @@ public partial class TreeSelect : AbstractSelect
 
     /// <summary>
     /// Discards the tree view of the previous template, calls the base method, then finds the filter text box and
-    /// the box that receives the pointer input passed through the drop-down's overlay, brings the selection box in
-    /// line with the current state, relays the hover and pressed state of that box to the select handle, and creates
-    /// the content of the drop-down when it is open.
+    /// the box that receives pointer input through the overlay. Restores the selection box and creates the
+    /// content of the drop-down when it is open.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -750,9 +759,6 @@ public partial class TreeSelect : AbstractSelect
         UpdatePseudoClasses();
         ConfigureSingleFilterTextBox();
         ConfigurePlaceholderVisible();
-        ConfigureSingleResultVisible();
-        UpdatePseudoClasses();
-        SetupSelectHandleInputStateBindings(e);
         if (IsDropDownOpen)
         {
             EnsurePopupContent();
@@ -774,42 +780,56 @@ public partial class TreeSelect : AbstractSelect
 
         if (_treeView == null)
         {
-            var treeView = new TreeSelectTreeView
+            var treeView = new TreeSelectTreeView(_branchViews)
             {
                 Name                = "PART_TreeView",
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment   = VerticalAlignment.Stretch,
                 NodeHoverMode       = TreeItemHoverMode.Block,
-                ItemsSource         = BuildItemsSourceList(Items),
+                ItemsSource         = GetRootView(),
                 // Focus stays in TreeSelect; keys are forwarded and only Enter / Space commit.
                 Focusable                      = false,
                 IsKeyboardMoveSelectionEnabled = false
             };
             treeView.Classes.Add(TreeSelectSemanticParts.PopupListClass);
             treeView.SetTemplatedParent(this);
-            treeView[!SelectingItemsControl.AutoScrollToSelectedItemProperty] = this[!AutoScrollToSelectedItemProperty];
-            treeView[!TreeView.ToggleTypeProperty]                            = this[!TreeViewToggleTypeProperty];
-            treeView[!TreeView.IsDefaultExpandAllProperty]                    = this[!IsDefaultExpandAllProperty];
-            treeView[!TreeView.FilterValueProperty]                           = this[!FilterValueProperty];
-            treeView[!TreeView.FilterProperty]                                = this[!FilterProperty];
-            treeView[!TreeView.FilterStrategyProperty]                        = this[!FilterStrategyProperty];
-            treeView[!ItemsControl.ItemTemplateProperty]                      = this[!ItemTemplateProperty];
-            treeView[!TreeView.DataLoaderProperty]                            = this[!DataLoaderProperty];
-            treeView[!TreeView.FilterHighlightForegroundProperty]             = this[!FilterHighlightForegroundProperty];
-            treeView[!AvaloniaTreeView.SelectionModeProperty]                 = this[!TreeViewSelectionModeProperty];
-            treeView[!TreeView.IsSelectableProperty]                          = this[!IsTreeViewSelectableProperty];
-            treeView[!TreeView.IsCheckStrictlyProperty]                       = this[!IsTreeCheckStrictlyProperty];
-            treeView[!TreeView.IsShowIconProperty]                            = this[!IsShowIconProperty];
-            treeView[!TreeView.IsShowLeafIconProperty]                        = this[!IsShowLeafIconProperty];
-            treeView[!TreeView.IsShowLineProperty]                            = this[!IsShowLineProperty];
-            treeView[!TreeView.IsShowEmptyIndicatorProperty]                  = this[!IsShowEmptyIndicatorProperty];
-            treeView[!TreeView.IsSwitcherRotationProperty]                    = this[!IsSwitcherRotationProperty];
-            treeView[!TreeSelectTreeView.IsMaxSelectReachedProperty]          = this[!IsMaxSelectReachedProperty];
+            // The lazily created popup tree can be retired while its owner stays alive. Its local bindings must
+            // also work with a custom popup template and end with this specific tree.
+            var bindings = new CompositeDisposable();
+            try
+            {
+                bindings.Add(treeView.Bind(SelectingItemsControl.AutoScrollToSelectedItemProperty, this[!AutoScrollToSelectedItemProperty]));
+                bindings.Add(treeView.Bind(TreeView.ToggleTypeProperty, this[!TreeViewToggleTypeProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsDefaultExpandAllProperty, this[!IsDefaultExpandAllProperty]));
+                bindings.Add(treeView.Bind(TreeView.FilterValueProperty, this[!FilterValueProperty]));
+                bindings.Add(treeView.Bind(TreeView.FilterProperty, this[!FilterProperty]));
+                bindings.Add(treeView.Bind(TreeView.FilterValueSelectorProperty, this[!FilterValueSelectorProperty]));
+                bindings.Add(treeView.Bind(TreeView.FilterStrategyProperty, this[!FilterStrategyProperty]));
+                bindings.Add(treeView.Bind(ItemsControl.ItemTemplateProperty, this[!ItemTemplateProperty]));
+                bindings.Add(treeView.Bind(TreeView.DataLoaderProperty, this[!DataLoaderProperty]));
+                bindings.Add(treeView.Bind(TreeView.FilterHighlightForegroundProperty, this[!FilterHighlightForegroundProperty]));
+                bindings.Add(treeView.Bind(AvaloniaTreeView.SelectionModeProperty, this[!TreeViewSelectionModeProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsSelectableProperty, this[!IsTreeViewSelectableProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsCheckStrictlyProperty, this[!IsTreeCheckStrictlyProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsShowIconProperty, this[!IsShowIconProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsShowLeafIconProperty, this[!IsShowLeafIconProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsShowLineProperty, this[!IsShowLineProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsShowEmptyIndicatorProperty, this[!IsShowEmptyIndicatorProperty]));
+                bindings.Add(treeView.Bind(TreeView.IsSwitcherRotationProperty, this[!IsSwitcherRotationProperty]));
+                bindings.Add(treeView.Bind(TreeSelectTreeView.IsMaxSelectReachedProperty, this[!IsMaxSelectReachedProperty]));
+            }
+            catch
+            {
+                bindings.Dispose();
+                treeView.SetTemplatedParent(null);
+                throw;
+            }
+            _popupBindings = bindings;
             treeView.SelectionChanged    += HandleTreeViewSelectionChanged;
             treeView.CheckedItemsChanged += HandleTreeViewItemsCheckedChanged;
+            treeView.CheckedItemsSyncCompleted += HandleTreeViewItemsCheckedChanged;
             _treeView = treeView;
-            SyncSelectedItemToTreeView();
-            SyncSelectedItemsToTreeView();
+            ProjectSelectionToTree();
         }
 
         // The popup frame is a static Border in the TreeSelectTheme template (Popup.Child). It is taken from
@@ -836,19 +856,16 @@ public partial class TreeSelect : AbstractSelect
     }
 
     /// <summary>
-    /// Calls the base method, then, in single selection, passes <see cref="SelectedItem" /> to the drop-down tree and
-    /// moves the focus to the filter text box when filtering is enabled.
+    /// Projects the current selection into the opened tree. In single selection, focus moves to the filter
+    /// input when filtering is enabled.
     /// </summary>
     protected override void PopupOpened(object? sender, EventArgs e)
     {
         base.PopupOpened(sender, e);
-        if (!IsMultiple)
+        ProjectSelectionToTree();
+        if (!IsMultiple && IsFilterEnabled)
         {
-            SyncSelectedItemToTreeView();
-            if (IsFilterEnabled)
-            {
-                _singleFilterInput?.Focus();
-            }
+            _singleFilterInput?.Focus();
         }
     }
 
@@ -982,61 +999,59 @@ public partial class TreeSelect : AbstractSelect
 
     private void HandleItemsSourceChanged(AvaloniaPropertyChangedEventArgs args)
     {
-        var selectedItemPath  = !IsMultiple ? BuildNodeIdentityPath(SelectedItem) : null;
-        var selectedItemPaths = IsMultiple ? BuildSelectedNodeIdentityPaths(SelectedItems) : null;
-
-        _items.SetItemsSource(args.GetNewValue<IEnumerable<ITreeItemNode>?>());
-
-        if (!IsMultiple)
+        var source = args.GetNewValue<IEnumerable<ITreeItemNode>?>();
+        var revision = _selectionRevision;
+        var multiple = IsMultiple;
+        _treeView?.DisconnectNodeSource();
+        if (!ReferenceEquals(ItemsSource, source))
         {
-            if (selectedItemPath != null &&
-                TryParseNodePath(selectedItemPath, out var selectedItems) &&
-                selectedItems.Count > 0)
-            {
-                SelectedItem = selectedItems[^1];
-            }
-            else
-            {
-                SelectedItem = null;
-            }
+            return;
         }
-        else if (selectedItemPaths != null)
+        var selectedItemPath = multiple ? null : TreeView.BuildNodeIdentityPath(SelectedItem);
+        var selectedItemPaths = multiple ? BuildSelectedNodeIdentityPaths(SelectedItems) : null;
+
+        ReleaseSelectionBranches();
+        ReleaseRootView();
+        _items.SetItemsSource(source);
+        if (!ReferenceEquals(ItemsSource, source))
+        {
+            return;
+        }
+        if (_treeView is { } tree)
+        {
+            tree.ItemsSource = GetRootView();
+        }
+
+        // A source or selection observer may install a newer value synchronously during the swap.
+        if (!ReferenceEquals(ItemsSource, source))
+        {
+            return;
+        }
+        if (revision == _selectionRevision && !multiple && !IsMultiple)
+        {
+            SelectedItem = selectedItemPath is null ? null : FindNodeByPath(selectedItemPath);
+        }
+        else if (revision == _selectionRevision && multiple && IsMultiple && selectedItemPaths is not null)
         {
             var remappedItems = new List<ITreeItemNode>(selectedItemPaths.Count);
             foreach (var path in selectedItemPaths)
             {
-                if (TryParseNodePath(path, out var selectedItems) &&
-                    selectedItems.Count > 0)
+                if (FindNodeByPath(path) is { } node)
                 {
-                    remappedItems.Add(selectedItems[^1]);
+                    remappedItems.Add(node);
                 }
             }
-
-            SelectedItems = remappedItems.Count > 0 ? remappedItems : null;
+            if (SelectedItems is { } current && !current.SequenceEqual(remappedItems, ReferenceEqualityComparer.Instance))
+            {
+                SelectedItems = remappedItems.Count > 0 ? remappedItems : null;
+            }
         }
 
         // The popup tree may still be replaying its source. Its owner selection is authoritative
         // after the remap, even if checked items were synchronized one node at a time.
+        ProjectSelectionToTree();
+        ObserveSelectionBranches();
         _treeView?.CaptureOwnerSelectionForItemsSourceReplay();
-    }
-
-    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
-    {
-        if (_treeView != null)
-        {
-            _treeView.ItemsSource = BuildItemsSourceList(Items);
-        }
-    }
-
-    private void HandleSelectedItemChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        NotifyFormValueChanged(args.NewValue);
-    }
-
-    private void HandleSelectedItemsChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        ConfigureSelectedItemsCollectionChangedSource(args.GetNewValue<IList<ITreeItemNode>?>());
-        NotifyFormValueChanged(args.NewValue);
     }
 
     private void ConfigureSelectedItemsCollectionChangedSource(IList<ITreeItemNode>? selectedItems)
@@ -1077,14 +1092,29 @@ public partial class TreeSelect : AbstractSelect
             return;
         }
 
-        NotifyFormValueChanged(SelectedItems);
-        ConfigureSelectedItemsValueState();
+        if (IsMultiple)
+        {
+            CommitSelectionValue();
+        }
+        else
+        {
+            RefreshSelectionState();
+        }
     }
 
-    private void ConfigureSelectedItemsValueState()
+    private void CommitSelectionValue()
+    {
+        var revision = ++_selectionRevision;
+        RefreshSelectionState();
+        if (revision == _selectionRevision)
+        {
+            NotifyFormValueChanged(IsMultiple ? SelectedItems : SelectedItem);
+        }
+    }
+
+    private void RefreshSelectionState()
     {
         ConfigurePlaceholderVisible();
-        ConfigureSingleResultVisible();
         ConfigureSelectionIsEmpty();
         if (IsMultiple)
         {
@@ -1095,9 +1125,173 @@ public partial class TreeSelect : AbstractSelect
             SetCurrentValue(SelectedCountProperty, SelectedItem != null ? 1 : 0);
         }
         ConfigureSingleFilterTextBox();
-        SyncSelectedItemsToTreeView();
+        ObserveSelectionBranches();
+        ProjectSelectionToTree();
         BuildEffectiveSelectedItems();
         ConfigureMaxSelectReached();
+    }
+
+    private TreeSelectNodeCollection GetRootView()
+    {
+        if (_rootView is null || !ReferenceEquals(_rootView.Nodes, _items.Source))
+        {
+            ReleaseRootView();
+            _rootView = new TreeSelectNodeCollection(_items.Source);
+            _rootView.RemovalCompleted += HandleRemovalCompleted;
+        }
+        return _rootView;
+    }
+
+    private void ReleaseRootView()
+    {
+        if (_rootView is { } view)
+        {
+            view.RemovalCompleted -= HandleRemovalCompleted;
+            _rootView = null;
+        }
+    }
+
+    private void HandleRemovalCompleted(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        if (sender is not TreeSelectNodeCollection view ||
+            (!ReferenceEquals(view, _rootView) && !_selectionBranches.Contains(view)))
+        {
+            return;
+        }
+
+        ReconcileSelectionAfterRemoval(change.OldItems);
+    }
+
+    private void ReconcileSelectionAfterRemoval(IEnumerable? oldItems)
+    {
+        var revision = _selectionRevision;
+        PruneRemovedSelection(oldItems);
+        if (revision == _selectionRevision)
+        {
+            // A reset can discard the popup's selection even when every selected data reference survived.
+            ProjectSelectionToTree();
+        }
+    }
+
+    private void ObserveSelectionBranches()
+    {
+        ReleaseSelectionBranches();
+        if (!this.IsAttachedToVisualTree() ||
+            (IsMultiple ? SelectedItems is not { Count: > 0 } : SelectedItem is null))
+        {
+            return;
+        }
+
+        GetRootView();
+        var ancestors = new HashSet<ITreeItemNode>(ReferenceEqualityComparer.Instance);
+        void ObserveAncestors(ITreeItemNode node)
+        {
+            for (var parent = node.ParentNode as ITreeItemNode; parent is not null && ancestors.Add(parent);
+                 parent = parent.ParentNode as ITreeItemNode)
+            {
+                ObserveSelectionBranch(parent.Children);
+                if (parent is BindableTreeItemNode bindable && _selectionParents.Add(bindable))
+                {
+                    bindable.PropertyChanged += HandleSelectionParentChanged;
+                }
+            }
+        }
+
+        if (IsMultiple)
+        {
+            foreach (var node in SelectedItems!)
+            {
+                ObserveAncestors(node);
+            }
+        }
+        else
+        {
+            ObserveAncestors(SelectedItem!);
+        }
+    }
+
+    private void ObserveSelectionBranch(IEnumerable branch)
+    {
+        if (branch is INotifyCollectionChanged)
+        {
+            var view = _branchViews.Get(branch);
+            if (_selectionBranches.Add(view))
+            {
+                view.RemovalCompleted += HandleRemovalCompleted;
+            }
+        }
+    }
+
+    private void ReleaseSelectionBranches()
+    {
+        foreach (var branch in _selectionBranches)
+        {
+            branch.RemovalCompleted -= HandleRemovalCompleted;
+        }
+        _selectionBranches.Clear();
+        foreach (var node in _selectionParents)
+        {
+            node.PropertyChanged -= HandleSelectionParentChanged;
+        }
+        _selectionParents.Clear();
+    }
+
+    private void HandleSelectionParentChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == BindableTreeItemNode.ChildrenProperty && sender is BindableTreeItemNode parent &&
+            _selectionParents.Contains(parent) && ReferenceEquals(parent.Children, change.NewValue))
+        {
+            PruneRemovedSelection(change.GetOldValue<IList<ITreeItemNode>>());
+            ObserveSelectionBranches();
+        }
+    }
+
+    private void PruneRemovedSelection(IEnumerable? oldItems)
+    {
+        var removed = oldItems is null ? null : CollectSubtreeNodes(oldItems.OfType<ITreeItemNode>());
+        bool HasLeft(ITreeItemNode node) => (removed is null || removed.Contains(node)) && !IsInCurrentTree(node);
+        if (IsMultiple && SelectedItems is { } selected)
+        {
+            var kept = selected.Where(node => !HasLeft(node)).ToList();
+            if (kept.Count != selected.Count)
+            {
+                SelectedItems = kept;
+            }
+        }
+        else if (!IsMultiple && SelectedItem is { } item && HasLeft(item))
+        {
+            SelectedItem = null;
+        }
+    }
+
+    private static HashSet<ITreeItemNode> CollectSubtreeNodes(IEnumerable<ITreeItemNode> roots)
+    {
+        var nodes = new HashSet<ITreeItemNode>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<ITreeItemNode>(roots);
+        while (pending.TryPop(out var node))
+        {
+            if (nodes.Add(node))
+            {
+                foreach (var child in node.Children)
+                {
+                    pending.Push(child);
+                }
+            }
+        }
+        return nodes;
+    }
+
+    private bool IsInCurrentTree(ITreeItemNode node)
+    {
+        while (node.ParentNode is ITreeItemNode parent)
+        {
+            if (!parent.Children.Contains(node, ReferenceEqualityComparer.Instance))
+            {
+                return false;
+            }
+            node = parent;
+        }
+        return TreeView.IndexOfReference(_items.Source, node) >= 0;
     }
 
     private void HandleClearRequest()
@@ -1114,139 +1308,67 @@ public partial class TreeSelect : AbstractSelect
             string.IsNullOrEmpty(FilterValue?.ToString()));
     }
 
-    private void ConfigureSingleResultVisible()
-    {
-        SetCurrentValue(IsSingleResultVisibleProperty, false);
-    }
-
     private void ClearPopupContent()
     {
-        if (_treeView != null)
-        {
-            _treeView.SelectionChanged    -= HandleTreeViewSelectionChanged;
-            _treeView.CheckedItemsChanged -= HandleTreeViewItemsCheckedChanged;
-            _treeView.ItemsSource         =  null;
-            _treeView.SetTemplatedParent(null);
-        }
-
-        // The popup frame is a static Border in the TreeSelectTheme template (Popup.Child). Only the tree view
-        // inside it is removed; the Border itself stays as the root of the popup layer.
-        if (Popup != null && Popup.Child is Border popupFrame && ReferenceEquals(popupFrame.Child, _treeView))
-        {
-            popupFrame.Child = null;
-        }
-
-        _treeView = null;
-    }
-
-    private void SetupSelectHandleInputStateBindings(TemplateAppliedEventArgs e)
-    {
-        _selectHandleInputStateBindings?.Dispose();
-        _selectHandleInputStateBindings = null;
-
-        var handle   = e.NameScope.Find<SelectHandle>("PART_SelectHandle");
-        var addOnBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        if (handle == null || addOnBox == null)
+        if (_treeView is not { } tree)
         {
             return;
         }
 
-        _selectHandleInputStateBindings = new CompositeDisposable();
-        _selectHandleInputStateBindings.Add(BindUtils.RelayBind(addOnBox,
-            AddOnDecoratedBox.IsInnerBoxHoverProperty, handle, SelectHandle.IsInputHoverProperty));
-        _selectHandleInputStateBindings.Add(BindUtils.RelayBind(addOnBox,
-            AddOnDecoratedBox.IsInnerBoxPressedProperty, handle, SelectHandle.IsInputPressedProperty));
+        var frame = Popup?.Child as Border;
+        var bindings = _popupBindings;
+        _treeView = null;
+        _popupBindings = null;
+        tree.SelectionChanged -= HandleTreeViewSelectionChanged;
+        tree.CheckedItemsChanged -= HandleTreeViewItemsCheckedChanged;
+        tree.CheckedItemsSyncCompleted -= HandleTreeViewItemsCheckedChanged;
+        bindings?.Dispose();
+        tree.ItemsSource = null;
+        tree.SetTemplatedParent(null);
+        if (frame is not null && ReferenceEquals(frame.Child, tree))
+        {
+            frame.Child = null;
+        }
     }
 
     private void HandleTreeViewSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        // The detached popup tree is a projection, not an input source. Its source reset must not
-        // overwrite the selection owned by TreeSelect before the popup is opened again.
-        if (_treeView == null || !_treeView.IsLoaded || _needSkipCollectionChangedEvent)
+        if (IsTreeCheckable || sender is not TreeView tree || !AcceptsPopupSelection(tree))
         {
             return;
         }
-
-        var needSync = false;
 
         if (IsMultiple)
         {
-            if (_selectedItems == null || _selectedItems?.Count != _treeView.SelectedItems.Count)
-            {
-                needSync = true;
-            }
-            else
-            {
-                var currentSet  = BuildTreeNodeSet(_selectedItems);
-                var treeViewSet = BuildTreeNodeSet(_treeView.SelectedItems);
-                if (!currentSet.SetEquals(treeViewSet))
-                {
-                    needSync = true;
-                }
-            }
-
-            if (needSync)
-            {
-                try
-                {
-                    _needSkipSyncSelection = true;
-                    SelectedItems          = BuildTreeNodeList(_treeView.SelectedItems);
-                }
-                finally
-                {
-                    _needSkipSyncSelection = false;
-                }
-            }
+            CommitPopupSelection(tree.SelectedItems);
         }
         else
         {
-            try
-            {
-                _needSkipSyncSelection = true;
-                SelectedItem           = _treeView.SelectedItem as ITreeItemNode;
-            }
-            finally
-            {
-                _needSkipSyncSelection = false;
-            }
+            SelectedItem = tree.SelectedItem as ITreeItemNode;
         }
     }
 
-    private void HandleTreeViewItemsCheckedChanged(object? sender, TreeViewCheckedItemsChangedEventArgs e)
+    private void HandleTreeViewItemsCheckedChanged(object? sender, EventArgs e)
     {
-        if (_treeView == null || !_treeView.IsLoaded)
+        if (IsTreeCheckable && sender is TreeView { SyncingCheckedItems: false } tree && AcceptsPopupSelection(tree))
+        {
+            CommitPopupSelection(tree.CheckedItems);
+        }
+    }
+
+    private bool AcceptsPopupSelection(TreeView tree) =>
+        tree.IsLoaded && ReferenceEquals(_treeView, tree) && _selectionProjection == SelectionProjection.Idle &&
+        _rootView is not { IsRemovingItems: true } && !_selectionBranches.Any(branch => branch.IsRemovingItems) &&
+        !_branchViews.DeferRowSelection(ReconcileSelectionAfterRemoval);
+
+    private void CommitPopupSelection(IList items)
+    {
+        if (SelectedItems is { } current && current.Count == items.Count &&
+            new HashSet<ITreeItemNode>(current, ReferenceEqualityComparer.Instance).SetEquals(items.Cast<ITreeItemNode>()))
         {
             return;
         }
-
-        var needSync = false;
-
-        if (_selectedItems == null || _selectedItems?.Count != _treeView.CheckedItems.Count)
-        {
-            needSync = true;
-        }
-        else
-        {
-            var currentSet  = BuildTreeNodeSet(_selectedItems);
-            var treeViewSet = BuildTreeNodeSet(_treeView.CheckedItems);
-            if (!currentSet.SetEquals(treeViewSet))
-            {
-                needSync = true;
-            }
-        }
-
-        if (needSync)
-        {
-            try
-            {
-                _needSkipSyncSelection = true;
-                SelectedItems          = BuildTreeNodeList(_treeView.CheckedItems);
-            }
-            finally
-            {
-                _needSkipSyncSelection = false;
-            }
-        }
+        SelectedItems = items.Cast<ITreeItemNode>().ToList();
     }
 
     private void ConfigureSelectionIsEmpty()
@@ -1348,7 +1470,6 @@ public partial class TreeSelect : AbstractSelect
                 FilterValue = string.IsNullOrEmpty(searchText) ? null : searchText;
             }
             ConfigurePlaceholderVisible();
-            ConfigureSingleResultVisible();
         }
 
         e.Handled = true;
@@ -1390,156 +1511,124 @@ public partial class TreeSelect : AbstractSelect
         }
     }
 
-    private void HandleIsCheckableChanged()
-    {
-        ConfigureTreeSelectionMode();
-        if (_treeView != null)
-        {
-            try
-            {
-                _needSkipSyncSelection = true;
-                _treeView.SelectedItem = null;
-                _treeView.SelectedItems.Clear();
-                _treeView.CheckedItems.Clear();
-            }
-            finally
-            {
-                _needSkipSyncSelection = false;
-            }
-        }
-    }
-
     private void HandleTagCloseRequest(RoutedEventArgs e)
     {
         if (!IsMultiple)
         {
             return;
         }
-        if (e.Source is SelectTag tag && tag.Item is ITreeItemNode treeItemNode)
+        if (e.Source is SelectTag { Item: ITreeItemNode node } && SelectedItems is { } selected)
         {
-            if (SelectedItems != null)
-            {
-                var selectedItems = new List<ITreeItemNode>(SelectedItems.Count);
-                foreach (var item in SelectedItems)
-                {
-                    selectedItems.Add(item);
-                }
-                RemoveItemRecursive(selectedItems, treeItemNode);
-                SelectedItems = selectedItems;
-            }
+            var removed = CollectSubtreeNodes(new[] { node });
+            SelectedItems = selected.Where(item => !removed.Contains(item)).ToList();
         }
         e.Handled = true;
     }
 
-    private void RemoveItemRecursive(List<ITreeItemNode> items, ITreeItemNode item)
+    private void ProjectSelectionToTree()
     {
-        foreach (var child in item.Children)
+        if (_treeView is null)
         {
-            RemoveItemRecursive(items, child);
+            return;
         }
-        items.Remove(item);
-    }
-
-    private void SyncSelectedItemToTreeView()
-    {
-        if (!_needSkipSyncSelection)
+        if (_selectionProjection != SelectionProjection.Idle)
         {
-            if (_treeView != null)
-            {
-                _treeView.SelectedItem = SelectedItem;
-            }
+            _selectionProjection = SelectionProjection.Requested;
+            return;
         }
-    }
 
-    private void SyncSelectedItemsToTreeView()
-    {
-        if (!_needSkipSyncSelection)
+        // Popup events raised by a projection are intermediate. An owner edit made in a synchronous callback
+        // gets its own pass once the current projection unwinds.
+        try
         {
-            if (_treeView != null)
+            do
             {
-                if (SelectedItems != null)
+                _selectionProjection = SelectionProjection.Applying;
+                if (_treeView is { } tree)
                 {
-                    if (!IsTreeCheckable)
+                    if (!IsTreeCheckable && tree.CheckedItems.Count > 0)
                     {
-                        _needSkipCollectionChangedEvent = true;
-                        try
-                        {
-                            foreach (var item in SelectedItems)
-                            {
-                                item.IsSelected = true;
-                            }
-                            if (_treeView.SelectedItems.Count == 0)
-                            {
-                                foreach (var item in SelectedItems)
-                                {
-                                    _treeView.SelectedItems.Add(item);
-                                }
-                            }
-                            else
-                            {
-                                var treeViewItems = BuildTreeNodeList(_treeView.SelectedItems);
-                                var treeViewSet   = BuildTreeNodeSet(treeViewItems);
-                                var currentSet    = BuildTreeNodeSet(SelectedItems);
-
-                                foreach (var item in treeViewItems)
-                                {
-                                    if (!currentSet.Contains(item))
-                                    {
-                                        _treeView.SelectedItems.Remove(item);
-                                    }
-                                }
-
-                                foreach (var item in SelectedItems)
-                                {
-                                    if (!treeViewSet.Contains(item))
-                                    {
-                                        _treeView.SelectedItems.Add(item);
-                                    }
-                                }
-                            }
-                        }
-                        finally
-                        {
-                            _needSkipCollectionChangedEvent = false;
-                        }
+                        tree.CheckedItems.Clear();
                     }
-                    else
+                    if (IsMultiple)
                     {
-                        if (_treeView.CheckedItems.Count == 0)
-                        {
-                            foreach (var item in SelectedItems)
-                            {
-                                _treeView.CheckedItems.Add(item);
-                            }
-                        }
-                        else
-                        {
-                            var treeViewItems = BuildTreeNodeList(_treeView.CheckedItems);
-                            var treeViewSet   = BuildTreeNodeSet(treeViewItems);
-                            var currentSet    = BuildTreeNodeSet(SelectedItems);
-                            foreach (var item in treeViewItems)
-                            {
-                                if (!currentSet.Contains(item))
-                                {
-                                    _treeView.CheckedItems.Remove(item);
-                                }
-                            }
+                        ProjectMultipleSelection(tree);
+                    }
+                    else if (!ReferenceEquals(tree.SelectedItem, SelectedItem) || tree.SelectedItems.Count > 1)
+                    {
+                        tree.SelectedItem = SelectedItem;
+                    }
+                }
+            }
+            while (_selectionProjection == SelectionProjection.Requested);
+        }
+        finally
+        {
+            _selectionProjection = SelectionProjection.Idle;
+        }
+    }
 
-                            foreach (var item in SelectedItems)
-                            {
-                                if (!treeViewSet.Contains(item))
-                                {
-                                    _treeView.CheckedItems.Add(item);
-                                }
-                            }
-                        }
+    private void ProjectMultipleSelection(TreeView tree)
+    {
+        var checkable = IsTreeCheckable;
+        var target = checkable ? tree.CheckedItems : tree.SelectedItems;
+        var selected = SelectedItems;
+        if (selected is null || (!checkable && selected.Count == 0))
+        {
+            if (target.Count > 0)
+            {
+                target.Clear();
+            }
+            return;
+        }
+
+        var desired = new HashSet<ITreeItemNode>(selected, ReferenceEqualityComparer.Instance);
+        // Remove from the end. A cascade can also remove other entries, so recheck the index before use.
+        var previous = target.Cast<ITreeItemNode>().ToArray();
+        for (var i = previous.Length - 1; i >= 0; --i)
+        {
+            var node = previous[i];
+            if (desired.Contains(node))
+            {
+                continue;
+            }
+            var index = i < target.Count && ReferenceEquals(target[i], node) ? i : TreeView.IndexOfReference(target, node);
+            if (index >= 0)
+            {
+                if (checkable && !IsInCurrentTree(node))
+                {
+                    // Removing data retires checked membership without unchecking the application-owned node.
+                    using (tree.BeginCheckedItemsSync())
+                    {
+                        target.RemoveAt(index);
                     }
                 }
                 else
                 {
-                    _treeView.SelectedItems.Clear();
-                    _treeView.CheckedItems.Clear();
+                    target.RemoveAt(index);
                 }
+            }
+        }
+        if (selected.Count == 0 || _selectionProjection == SelectionProjection.Requested)
+        {
+            return;
+        }
+        var present = checkable ? null :
+            new HashSet<ITreeItemNode>(target.Cast<ITreeItemNode>(), ReferenceEqualityComparer.Instance);
+        foreach (var node in selected.ToArray())
+        {
+            if (present is null)
+            {
+                // An earlier addition can already have checked this node through a cascade.
+                tree.AddCheckedItemCore(node);
+            }
+            else if (present.Add(node))
+            {
+                target.Add(node);
+            }
+            if (_selectionProjection == SelectionProjection.Requested)
+            {
+                break;
             }
         }
     }
@@ -1550,7 +1639,7 @@ public partial class TreeSelect : AbstractSelect
         {
             if (SelectedItems.Count == 0 || ShowCheckedStrategy == TreeSelectCheckedStrategy.All)
             {
-                EffectiveSelectedItems = BuildTreeNodeList(SelectedItems);
+                EffectiveSelectedItems = new List<ITreeItemNode>(SelectedItems);
             }
             else
             {
@@ -1558,7 +1647,7 @@ public partial class TreeSelect : AbstractSelect
                 var showCheckedStrategy    = ShowCheckedStrategy;
                 if ((showCheckedStrategy & TreeSelectCheckedStrategy.ShowParent) == TreeSelectCheckedStrategy.ShowParent)
                 {
-                    var selectedSet          = BuildTreeNodeSet(SelectedItems);
+                    var selectedSet          = new HashSet<ITreeItemNode>(SelectedItems, ReferenceEqualityComparer.Instance);
                     var fullySelectedParents = new HashSet<ITreeItemNode>(SelectedItems.Count,
                         ReferenceEqualityComparer.Instance);
                     foreach (var node in SelectedItems)
@@ -1595,62 +1684,6 @@ public partial class TreeSelect : AbstractSelect
         }
     }
 
-    private static List<object?> BuildItemsSourceList(IEnumerable source)
-    {
-        var items = source switch
-        {
-            ICollection collection => new List<object?>(collection.Count),
-            IReadOnlyCollection<object?> collection => new List<object?>(collection.Count),
-            _ => new List<object?>()
-        };
-        foreach (var item in source)
-        {
-            items.Add(item);
-        }
-        return items;
-    }
-
-    private static List<ITreeItemNode> BuildTreeNodeList(IEnumerable source)
-    {
-        var items = source switch
-        {
-            ICollection collection => new List<ITreeItemNode>(collection.Count),
-            IReadOnlyCollection<ITreeItemNode> collection => new List<ITreeItemNode>(collection.Count),
-            _ => new List<ITreeItemNode>()
-        };
-        foreach (var item in source)
-        {
-            items.Add((ITreeItemNode)item!);
-        }
-        return items;
-    }
-
-    private static HashSet<ITreeItemNode> BuildTreeNodeSet(IEnumerable source)
-    {
-        var items = source switch
-        {
-            ICollection collection => new HashSet<ITreeItemNode>(collection.Count, ReferenceEqualityComparer.Instance),
-            IReadOnlyCollection<ITreeItemNode> collection =>
-                new HashSet<ITreeItemNode>(collection.Count, ReferenceEqualityComparer.Instance),
-            _ => new HashSet<ITreeItemNode>(ReferenceEqualityComparer.Instance)
-        };
-        foreach (var item in source)
-        {
-            items.Add((ITreeItemNode)item!);
-        }
-        return items;
-    }
-
-    private static HashSet<ITreeItemNode> BuildTreeNodeSet(ICollection<ITreeItemNode> source)
-    {
-        var items = new HashSet<ITreeItemNode>(source.Count, ReferenceEqualityComparer.Instance);
-        foreach (var item in source)
-        {
-            items.Add(item);
-        }
-        return items;
-    }
-
     private static List<TreeNodePath>? BuildSelectedNodeIdentityPaths(ICollection<ITreeItemNode>? nodes)
     {
         if (nodes == null)
@@ -1661,7 +1694,7 @@ public partial class TreeSelect : AbstractSelect
         var paths = new List<TreeNodePath>(nodes.Count);
         foreach (var node in nodes)
         {
-            var path = BuildNodeIdentityPath(node);
+            var path = TreeView.BuildNodeIdentityPath(node);
             if (path != null)
             {
                 paths.Add(path);
@@ -1670,74 +1703,28 @@ public partial class TreeSelect : AbstractSelect
         return paths;
     }
 
-    private static TreeNodePath? BuildNodeIdentityPath(ITreeItemNode? node)
+    private ITreeItemNode? FindNodeByPath(TreeNodePath path)
     {
-        if (node == null)
+        IEnumerable siblings = Items;
+        ITreeItemNode? match = null;
+        foreach (var segment in path.Segments)
         {
-            return null;
-        }
-
-        var depth    = CountNodePathDepth(node);
-        var segments = new string[depth];
-        var current  = node;
-        for (var i = segments.Length - 1; current != null; i--)
-        {
-            var segment = current.ItemKey?.ToString() ?? current.Value?.ToString();
-            if (string.IsNullOrEmpty(segment))
+            match = null;
+            foreach (ITreeItemNode node in siblings)
             {
-                return null;
-            }
-
-            segments[i] = segment;
-            current     = current.ParentNode as ITreeItemNode;
-        }
-
-        return new TreeNodePath(segments);
-    }
-
-    private bool TryParseNodePath(TreeNodePath path, out IList<ITreeItemNode> pathNodes)
-    {
-        var segments     = path.Segments;
-        var isPathValid  = true;
-        var currentItems = BuildTreeNodeList(Items);
-        var nodes        = new List<ITreeItemNode>(segments.Count);
-        for (var i = 0; i < segments.Count; i++)
-        {
-            var segment = segments[i];
-            var found   = false;
-            foreach (var currentItem in currentItems)
-            {
-                if (segment == currentItem.ItemKey || segment == currentItem.Value?.ToString())
+                if (segment == node.ItemKey || segment == node.Value?.ToString())
                 {
-                    nodes.Add(currentItem);
-                    currentItems = BuildTreeNodeList(currentItem.Children);
-                    found        = true;
+                    match = node;
                     break;
                 }
             }
-
-            if (!found)
+            if (match is null)
             {
-                isPathValid = false;
-                break;
+                return null;
             }
+            siblings = match.Children;
         }
-
-        pathNodes = nodes;
-        return isPathValid;
-    }
-
-    private static int CountNodePathDepth(ITreeItemNode node)
-    {
-        var count   = 0;
-        var current = node;
-        while (current != null)
-        {
-            count++;
-            current = current.ParentNode as ITreeItemNode;
-        }
-
-        return count;
+        return match;
     }
 
     private static bool AreAllChildrenSelected(

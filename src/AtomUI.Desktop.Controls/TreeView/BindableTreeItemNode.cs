@@ -266,7 +266,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
     }
 
     private IList<ITreeItemNode> _children = new AvaloniaList<ITreeItemNode>();
-    private readonly List<ITreeItemNode> _attachedChildren = [];
+    private readonly HashSet<ITreeItemNode> _attachedChildren = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// The child nodes. Assigning a list makes this node the parent of its nodes and removes this node as the
@@ -324,9 +324,13 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
             return;
         }
 
-        DetachChildren(_children);
-        SetAndRaise(ChildrenProperty, ref _children, children);
-        AttachChildren(_children);
+        VerifyAccess();
+        var previous = _children;
+        DetachChildren(previous);
+        _children = children;
+        AttachChildren(children);
+        // Selection observers resolve paths during notification, including children shared by both lists.
+        RaisePropertyChanged(ChildrenProperty, previous, children);
     }
 
     private void AttachChildren(IList<ITreeItemNode> children)
@@ -355,10 +359,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
     private void AttachChild(ITreeItemNode child)
     {
         child.UpdateParentNode(this);
-        if (!_attachedChildren.Contains(child))
-        {
-            _attachedChildren.Add(child);
-        }
+        _attachedChildren.Add(child);
     }
 
     private void DetachChild(ITreeItemNode child)
@@ -373,11 +374,11 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
 
     private void DetachAttachedChildren()
     {
-        for (var i = 0; i < _attachedChildren.Count; i++)
+        foreach (var child in _attachedChildren)
         {
-            if (ReferenceEquals(_attachedChildren[i].ParentNode, this))
+            if (ReferenceEquals(child.ParentNode, this))
             {
-                _attachedChildren[i].UpdateParentNode(null);
+                child.UpdateParentNode(null);
             }
         }
 

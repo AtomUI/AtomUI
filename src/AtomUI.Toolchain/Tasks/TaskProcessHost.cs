@@ -51,6 +51,7 @@ internal static class TaskProcessHost
             nameof(VerifyTypeMapReceiptTask) => new VerifyTypeMapReceiptTask(),
             nameof(ResolveRegistrationToolsTask) => new ResolveRegistrationToolsTask(),
             nameof(GenerateThemeAssetWrappersTask) => new GenerateThemeAssetWrappersTask(),
+            nameof(VerifyAvaloniaXamlCompilationTask) => new VerifyAvaloniaXamlCompilationTask(),
             nameof(GenerateCompiledThemeInputTask) => new GenerateCompiledThemeInputTask(),
             nameof(ConvertThemeDefinitionsTask) => new ConvertThemeDefinitionsTask(),
             nameof(ExportLanguageTemplatesTask) => new ExportLanguageTemplatesTask(),

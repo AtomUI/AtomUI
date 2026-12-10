@@ -1,0 +1,163 @@
+<Project>
+    <!-- These targets guard Avalonia XAML compilation in repository builds. Keeping the targets and task
+         registration in a separate file lets the integrity verifier import them into its temporary projects.
+         NuGet packages omit this file.
+
+         Avalonia runs CompileAvaloniaXaml only through TargetsTriggeredByCompilation, so only the build whose Csc call
+         rewrote the intermediate assembly compiles its XAML, and no Inputs/Outputs record that it did. A build that stops
+         in between (a failed or cancelled XAML compile, for example because a concurrent build in the shared .artifacts
+         tree deleted a reference) leaves an assembly without compiled XAML that is newer than every CoreCompile input, so
+         later builds would skip CoreCompile and ship it. VerifyAvaloniaXamlCompilationTask decides from content only:
+         the module version id recorded after the last completed XAML compilation, and the CompiledAvaloniaXaml types that
+         only the XAML compiler emits. File times are never compared. -->
+    <UsingTask TaskName="AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+        <Task><Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)AtomUI.Build.Tasks.Process.cs" /></Task>
+    </UsingTask>
+
+    <PropertyGroup>
+        <_AtomUIAvaloniaXamlIntegrity Condition="'$(AvaloniaBuildTasksLocation)' != '' and
+                                                  '$(DesignTimeBuild)' != 'true' and
+                                                  '$(EnableAvaloniaXamlCompilation)' != 'false' and
+                                                  '$(_AvaloniaSkipXamlCompilation)' != 'true'">true</_AtomUIAvaloniaXamlIntegrity>
+    </PropertyGroup>
+
+    <!-- Resolved once per build. A gate checks only when the project has XAML for the compiler, so a project without
+         XAML launches no worker, and only when the toolchain task assembly exists; a project built before the toolchain
+         keeps Avalonia's own behaviour for that build and is checked, and compiled once more, by the next one. -->
+    <Target Name="_AtomUIResolveAvaloniaXamlIntegrity">
+        <ItemGroup>
+            <_AtomUIAvaloniaXamlSource Include="@(AvaloniaXaml);@(AvaloniaResource)"
+                                       Condition="'%(Extension)' == '.axaml' or '%(Extension)' == '.xaml' or '%(Extension)' == '.paml'" />
+        </ItemGroup>
+        <PropertyGroup>
+            <_AtomUIAvaloniaXamlAssembly>@(IntermediateAssembly->'%(FullPath)')</_AtomUIAvaloniaXamlAssembly>
+            <_AtomUIAvaloniaXamlStamp>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'Avalonia', 'atomui-xaml-compiled.stamp'))</_AtomUIAvaloniaXamlStamp>
+            <_AtomUIAvaloniaXamlCheck>false</_AtomUIAvaloniaXamlCheck>
+            <_AtomUIAvaloniaXamlCheck Condition="'@(_AtomUIAvaloniaXamlSource)' != '' and Exists('$(AtomUIBuildTasksAssembly)')">true</_AtomUIAvaloniaXamlCheck>
+        </PropertyGroup>
+        <ItemGroup>
+            <_AtomUIAvaloniaXamlSource Remove="@(_AtomUIAvaloniaXamlSource)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- Self-heal: an unverified assembly declares an output that never exists, so CoreCompile runs and Avalonia's own
+         hook compiles the XAML, whatever the file times are. The stamp is a FileWrite of every build, including one that
+         does not check, so IncrementalClean keeps it across builds that do not compile. -->
+    <Target Name="AtomUIRecompileUnverifiedAvaloniaXaml"
+            BeforeTargets="CoreCompile"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <PropertyGroup>
+            <_AtomUIAvaloniaXamlVerified>true</_AtomUIAvaloniaXamlVerified>
+        </PropertyGroup>
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlAssembly)')"
+                                                              AssemblyFile="$(_AtomUIAvaloniaXamlAssembly)"
+                                                              StampFile="$(_AtomUIAvaloniaXamlStamp)">
+            <Output TaskParameter="Verified" PropertyName="_AtomUIAvaloniaXamlVerified" />
+            <Output TaskParameter="Reason" PropertyName="_AtomUIAvaloniaXamlReason" />
+        </AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask>
+        <Message Importance="high"
+                 Condition="'$(_AtomUIAvaloniaXamlVerified)' != 'true'"
+                 Text="$(MSBuildProjectName): '$(_AtomUIAvaloniaXamlAssembly)' is not a completed Avalonia XAML compilation ($(_AtomUIAvaloniaXamlReason)); compiling it again." />
+        <ItemGroup>
+            <CustomAdditionalCompileOutputs Include="$([System.IO.Path]::GetDirectoryName('$(_AtomUIAvaloniaXamlStamp)'))/atomui-xaml-recompile.never-exists"
+                                            Condition="'$(_AtomUIAvaloniaXamlVerified)' != 'true'" />
+            <FileWrites Include="$(_AtomUIAvaloniaXamlStamp)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- Records only an assembly that has the compiled XAML and reads the same twice; otherwise nothing is written and
+         the next build compiles again. -->
+    <Target Name="AtomUIRecordAvaloniaXamlCompilation"
+            AfterTargets="CompileAvaloniaXaml"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true'"
+                                                              AssemblyFile="$(_AtomUIAvaloniaXamlAssembly)"
+                                                              StampFile="$(_AtomUIAvaloniaXamlStamp)"
+                                                              Record="true" />
+        <ItemGroup>
+            <FileWrites Include="$(_AtomUIAvaloniaXamlStamp)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- Loud guards around the copy. The check before the copy runs ahead of Avalonia's
+         AvaloniaDeleteRefAssemblyBeforeOutputCopy, so its failure leaves the reference assembly in place. Another build's
+         Csc can still rewrite the intermediate assembly between that check and the Copy task, so the copied file itself
+         is checked for the compiled XAML afterwards and deleted when it has none. -->
+    <Target Name="AtomUIVerifyAvaloniaXamlCompilation"
+            BeforeTargets="AvaloniaDeleteRefAssemblyBeforeOutputCopy;CopyFilesToOutputDirectory"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlAssembly)')"
+                                                              AssemblyFile="$(_AtomUIAvaloniaXamlAssembly)"
+                                                              StampFile="$(_AtomUIAvaloniaXamlStamp)">
+            <Output TaskParameter="Verified" PropertyName="_AtomUIAvaloniaXamlCopyVerified" />
+            <Output TaskParameter="Reason" PropertyName="_AtomUIAvaloniaXamlCopyReason" />
+        </AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask>
+        <Error Code="ATOMUIBUILD001"
+               Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlAssembly)') and '$(_AtomUIAvaloniaXamlCopyVerified)' != 'true'"
+               Text="'$(_AtomUIAvaloniaXamlAssembly)' is not a completed Avalonia XAML compilation ($(_AtomUIAvaloniaXamlCopyReason)); another build in the same output tree probably rewrote it. It was not copied; build the project again." />
+    </Target>
+
+    <Target Name="AtomUIVerifyCopiedAvaloniaXamlCompilation"
+            AfterTargets="CopyFilesToOutputDirectory"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(TargetPath)')"
+                                                              AssemblyFile="$(TargetPath)"
+                                                              MarkersOnly="true">
+            <Output TaskParameter="Verified" PropertyName="_AtomUIAvaloniaXamlCopiedVerified" />
+            <Output TaskParameter="Reason" PropertyName="_AtomUIAvaloniaXamlCopiedReason" />
+        </AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask>
+        <Delete Files="$(TargetPath)"
+                Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(TargetPath)') and '$(_AtomUIAvaloniaXamlCopiedVerified)' != 'true'" />
+        <Error Code="ATOMUIBUILD001"
+               Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and '$(_AtomUIAvaloniaXamlCopiedVerified)' == 'false'"
+               Text="'$(TargetPath)' has no compiled Avalonia XAML ($(_AtomUIAvaloniaXamlCopiedReason)); another build rewrote the intermediate assembly while it was copied. The copy was deleted; build the project again." />
+    </Target>
+
+    <!-- Publish reads the intermediate assembly without CopyFilesToOutputDirectory, for example with no-build, and
+         NativeAOT compiles it after ComputeResolvedFilesToPublishList; the managed copy in the publish directory is
+         checked again after the publish copy. -->
+    <Target Name="AtomUIVerifyAvaloniaXamlCompilationForPublish"
+            BeforeTargets="ComputeResolvedFilesToPublishList"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlAssembly)')"
+                                                              AssemblyFile="$(_AtomUIAvaloniaXamlAssembly)"
+                                                              StampFile="$(_AtomUIAvaloniaXamlStamp)">
+            <Output TaskParameter="Verified" PropertyName="_AtomUIAvaloniaXamlPublishVerified" />
+            <Output TaskParameter="Reason" PropertyName="_AtomUIAvaloniaXamlPublishReason" />
+        </AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask>
+        <Error Code="ATOMUIBUILD001"
+               Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlAssembly)') and '$(_AtomUIAvaloniaXamlPublishVerified)' != 'true'"
+               Text="'$(_AtomUIAvaloniaXamlAssembly)' is not a completed Avalonia XAML compilation ($(_AtomUIAvaloniaXamlPublishReason)); it is not published. Build the project without --no-build." />
+    </Target>
+
+    <Target Name="AtomUIVerifyPublishedAvaloniaXamlCompilation"
+            AfterTargets="CopyFilesToPublishDirectory"
+            DependsOnTargets="_AtomUIResolveAvaloniaXamlIntegrity"
+            Condition="'$(_AtomUIAvaloniaXamlIntegrity)' == 'true' and '@(AvaloniaResource)@(AvaloniaXaml)' != ''">
+        <PropertyGroup>
+            <_AtomUIAvaloniaXamlPublished>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(PublishDir)', '$(TargetFileName)'))</_AtomUIAvaloniaXamlPublished>
+        </PropertyGroup>
+        <AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask TaskAssembly="$(AtomUIBuildTasksAssembly)" DotNetPath="$(DOTNET_HOST_PATH)"
+                                                              Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlPublished)')"
+                                                              AssemblyFile="$(_AtomUIAvaloniaXamlPublished)"
+                                                              MarkersOnly="true">
+            <Output TaskParameter="Verified" PropertyName="_AtomUIAvaloniaXamlPublishedVerified" />
+            <Output TaskParameter="Reason" PropertyName="_AtomUIAvaloniaXamlPublishedReason" />
+        </AtomUI.Build.Tasks.VerifyAvaloniaXamlCompilationTask>
+        <Delete Files="$(_AtomUIAvaloniaXamlPublished)"
+                Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and Exists('$(_AtomUIAvaloniaXamlPublished)') and '$(_AtomUIAvaloniaXamlPublishedVerified)' != 'true'" />
+        <Error Code="ATOMUIBUILD001"
+               Condition="'$(_AtomUIAvaloniaXamlCheck)' == 'true' and '$(_AtomUIAvaloniaXamlPublishedVerified)' == 'false'"
+               Text="'$(_AtomUIAvaloniaXamlPublished)' has no compiled Avalonia XAML ($(_AtomUIAvaloniaXamlPublishedReason)); another build rewrote the intermediate assembly while it was published. The copy was deleted; publish again." />
+    </Target>
+</Project>

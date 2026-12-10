@@ -112,6 +112,9 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 不存在失败、跳过或未执行结果。默认不把跳过的测试折算为通过。新增平台 skip 必须明确调整验证范围或提供对应
 平台证据，不能通过忽略返回码解决。
 
+常规模块计划在生成 VSTest 过滤器时排除测试属性显式声明 `Explicit = true` 的测量方法，报告列出方法名。
+同一测试类中的普通方法仍需要通过。仅选中显式测量时，使用[性能工具中的专项命令](../../../tools/performances/README.md#设计语言编译与切换)实际执行。
+
 普通文档可以得到不运行 .NET 测试的计划；被测试或生成器消费的文档先按输入关系选择验证。
 每次收尾仍执行 `git diff --check`，并保留原始 UX/手动验证要求。
 
@@ -129,6 +132,12 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 按现有专项流程提供独立证据。工具拒绝未注册命令，不提供临时绕过。注册 verifier 的策略修改本身也需评审和验证。
 随后再次执行同一 `run`，已通过的单测可以复用，当前输入下通过的专项证据附在报告中；失败或输入改变后的旧证据
 不能满足义务。CI 需要专项检查时，同样在 `run` 前调用对应 `check`，使用已经验证的发布/平台脚本。
+
+`avalonia-xaml-integrity` 是已注册完整 verifier 的义务：修改 `build/AtomUI.AvaloniaXamlIntegrity.targets`、其校验任务、
+任务协议与宿主、Avalonia 版本或验证脚本后，在构建出 toolchain 的工作树上执行
+`python3 scripts/verification/test.py check --id avalonia-xaml-integrity -- python3 scripts/verification/avalonia-xaml-integrity/verify.py`。
+脚本只在系统临时目录中构建一次性项目，覆盖连续增量构建、中断、并发删除引用、检查前与检查和复制之间的改写、未来时间
+输出和 `publish --no-build`；toolchain 任务程序集旧于其源码时脚本拒绝运行，背景见[Avalonia XAML 编译增量完整性案例](../case-studies/2026-12-09-avalonia-xaml-incremental-integrity.md)。
 
 工具不提供 `--ignore-obligations` 或仅凭文字声明生成成功 receipt 的开关。NativeAOT publish 也不等于 UI 行为验证；
 hover、滚动、裁剪、资源释放等仍保留原始复现条件和交互/生命周期检查。

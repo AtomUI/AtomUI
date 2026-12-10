@@ -94,11 +94,14 @@ def write_solution(path, repo, projects):
     ET.ElementTree(solution).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def write_settings(path, classes):
+def write_settings(path, classes, excluded_methods=()):
     root = ET.Element("RunSettings")
     config = ET.SubElement(root, "RunConfiguration")
     # Settings avoid OS command-line limits when several hundred classes are selected.
-    ET.SubElement(config, "TestCaseFilter").text = "|".join("FullyQualifiedName~" + name + "." for name in classes)
+    selection = "|".join("FullyQualifiedName~" + name + "." for name in classes)
+    if excluded_methods:
+        selection = "(" + selection + ")&" + "&".join("FullyQualifiedName!=" + name for name in excluded_methods)
+    ET.SubElement(config, "TestCaseFilter").text = selection
     ET.SubElement(config, "MaxCpuCount").text = "1"
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
@@ -218,7 +221,7 @@ def run_verification(repo, plan, output, dotnet=None, reuse=True, configuration=
                 for index, job in enumerate(plan["tests"]):
                     directory = temporary / ("results-" + str(index))
                     settings = temporary / ("tests-" + str(index) + ".runsettings")
-                    write_settings(settings, job["classes"])
+                    write_settings(settings, job["classes"], job.get("excluded_methods", ()))
                     command = dotnet + ["test", str(repo.root / job["project"]), "--configuration", configuration, "--framework", framework, "--no-build", "--no-restore", "--nologo", "--settings", str(settings), "--logger", "trx", "--results-directory", str(directory), "-m:1", "-nr:false"]
                     duration = execute(command, repo.root, temporary / ("tests-" + str(index) + ".log"), timeout, announce)
                     evidence = read_trx(directory, job["classes"])

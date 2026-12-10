@@ -1328,6 +1328,38 @@ namespace AtomUI.Build.Tasks
         [Output] public ITaskItem[] ConvertedFiles { get; set; } = Array.Empty<ITaskItem>();
     }
     /// <summary>
+    /// Decides from the assembly's content whether an intermediate assembly is the output of a completed Avalonia XAML
+    /// compilation, or records that the compilation just completed.
+    /// </summary>
+    public sealed class VerifyAvaloniaXamlCompilationTask : IsolatedBuildTask
+    {
+        /// <summary>
+        /// The intermediate assembly to inspect, or with <see cref="MarkersOnly" /> any copy of it.
+        /// </summary>
+        [Required] public string AssemblyFile { get; set; } = string.Empty;
+        /// <summary>
+        /// The stamp that holds the module version id of the last assembly whose XAML compilation completed. It is
+        /// ignored with <see cref="MarkersOnly" />.
+        /// </summary>
+        public string StampFile { get; set; } = string.Empty;
+        /// <summary>
+        /// Checks only for the compiled XAML types, for a copy of the intermediate assembly.
+        /// </summary>
+        public bool MarkersOnly { get; set; }
+        /// <summary>
+        /// Writes the stamp for an assembly whose XAML compilation just completed instead of comparing with it.
+        /// </summary>
+        public bool Record { get; set; }
+        /// <summary>
+        /// Whether the assembly is verified, or, with <see cref="Record" />, whether the stamp was written.
+        /// </summary>
+        [Output] public bool Verified { get; set; }
+        /// <summary>
+        /// Why the assembly is not verified; empty when it is.
+        /// </summary>
+        [Output] public string Reason { get; set; } = string.Empty;
+    }
+    /// <summary>
     /// Generates a <c>ResourceDictionary</c> wrapper, with an internal code-behind class, for each theme asset of an
     /// assembly and writes the code-behind classes to one C# file.
     /// </summary>

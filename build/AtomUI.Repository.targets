@@ -44,6 +44,8 @@
     </ItemGroup>
 
     <Import Project="$(MSBuildThisFileDirectory)AtomUI.Generator.targets" />
+    <!-- Repository-only guard for Avalonia XAML compilation across incremental and concurrent builds. -->
+    <Import Project="$(MSBuildThisFileDirectory)AtomUI.AvaloniaXamlIntegrity.targets" />
 
     <ItemGroup>
         <ProjectReference Update="@(ProjectReference->WithMetadataValue('Filename', 'AtomUI.Toolchain'))">

@@ -298,9 +298,22 @@ class Planner:
             job["classes"].update(test["classes"])
             job["files"].append(path)
             job["reasons"].update(reasons)
-        for job in jobs.values():
-            job["classes"] = sorted(job["classes"])
+        for project, job in list(jobs.items()):
+            # Partial class declarations may live in different selected and unselected files.
+            regular = job["classes"] & self.repo.regular_test_classes[project]
+            excluded = sorted(method for name in job["classes"]
+                              for method in self.repo.explicit_test_methods.get((project, name), ()))
+            if excluded:
+                warnings.append("Explicit-only tests outside the regression run: " + ", ".join(excluded))
+                job["excluded_methods"] = excluded
+            if not regular:
+                builds.add(project)
+                del jobs[project]
+                continue
+            job["classes"] = sorted(regular)
             job["reasons"] = sorted(job["reasons"])
+        if selected and not jobs:
+            gaps.append("Only explicit tests were selected; run them with the xUnit explicit runner")
         staged = set(self.repo.git("diff", "--cached", "--name-only", "-z").split("\0")) - {""}
         unstaged = set(self.repo.git("diff", "--name-only", "-z").split("\0")) - {""}
         return {"version": 1, "scope": scope, "source_fingerprint": self.source_fingerprint, "validates": "working-tree", "staged_differs_from_worktree": sorted(staged & unstaged), "requested_tests": extra_tests or [], "changes": changes, "tests": sorted(jobs.values(), key=lambda j: j["project"]), "builds": sorted(builds | set(jobs)), "tooling": tooling, "gaps": sorted(set(gaps)), "warnings": sorted(set(warnings)), "obligations": sorted(obligations.values(), key=lambda o: o["id"]), "ignored": ignored, "affected_groups": sorted(visited), "inventory": {"projects": sum(p["test"] for p in self.repo.projects.values()), "test_files": len(self.repo.tests)}}

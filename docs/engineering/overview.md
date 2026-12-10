@@ -48,3 +48,4 @@
 
 - [Avalonia DynamicResource 内存泄露案例](case-studies/avalonia-dynamic-resource-memory-leak-case-study.md)
 - [Semantic Part Popup 首次打开生命周期竞态案例](case-studies/semantic-part-popup-first-open-lifecycle-case-study.md)
+- [Avalonia XAML 编译增量完整性案例](case-studies/2026-12-09-avalonia-xaml-incremental-integrity.md)

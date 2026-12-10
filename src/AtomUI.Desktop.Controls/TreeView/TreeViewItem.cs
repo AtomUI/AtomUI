@@ -534,9 +534,10 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     private TreeViewItemDecoration? _decoration;
     internal TreeViewItemHeader? HeaderForDecoration => _header;
     internal bool AreChildrenVisibleForDecoration => _childrenViewport?.IsVisible == true;
-    internal bool AsyncLoaded;
+    internal bool AsyncLoaded { get; private set; }
     private FilterContextBackup? _filterContextBackup;
     private CompositeDisposable? _treeItemNodeBindingDisposables;
+    private CompositeDisposable? _containerBindings;
     // Plain ITreeItemNode data has no change notification, so the container writes its interactive state
     // back to it. A virtualizing panel prepares recycled containers from the node data again, which then
     // carries the latest state; BindableTreeItemNode gets the same through its two-way sync.
@@ -598,6 +599,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             _stateWriteBackTreeItemNode = treeItemData;
         }
 
+        treeView.ProjectNodeLoadState(treeItemData, this);
         treeView.ReconcilePreparedCheckedState(this, treeItemData);
     }
 
@@ -632,6 +634,10 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
 
     internal void ClearPreparedTreeItemNodeData()
     {
+        if (_stateWriteBackTreeItemNode is not null || _treeItemNodeBindingDisposables is not null)
+        {
+            SetNodeLoadState(false, false);
+        }
         ClearTreeItemNodeBindingDisposables();
         // Only template-bound BindableTreeItemNode containers may drop ItemsSource here: the
         // resulting ItemsView reset synchronizes removed children out of TreeView.CheckedItems
@@ -658,11 +664,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         {
             case NotifyCollectionChangedAction.Remove:
             case NotifyCollectionChangedAction.Replace:
-                var oldItems = e.OldItems!;
-                for (var i = 0; i < oldItems.Count; i++)
-                {
-                    OwnerTreeView.RemoveCheckedItemOfRemovedNode(oldItems[i]);
-                }
+                OwnerTreeView.HandleRemovedContainerItems(ItemsSource ?? Items, e);
                 break;
             case NotifyCollectionChangedAction.Reset:
                 OwnerTreeView.RemoveDetachedCheckedItems();
@@ -695,8 +697,8 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
 
     /// <summary>
     /// Calls the base method inside a container lifecycle scope, so that the children it binds are not treated as
-    /// nodes removed from the data tree. A container whose header is a <see cref="BindableTreeItemNode" /> and
-    /// has no node bindings yet is then prepared again while a <see cref="TreeView" /> is a logical ancestor.
+    /// nodes removed from the data tree. Reattached rows restore their node state, including the load state
+    /// held by the tree. Bindable nodes also reconnect their children binding.
     /// </summary>
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
@@ -712,9 +714,11 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         // guarantee: during container teardown a container can still be visually attached while
         // its logical chain is already cut.
         var treeView = this.GetLogicalAncestors().OfType<TreeView>().FirstOrDefault();
-        if (_treeItemNodeBindingDisposables is null &&
-            Header is BindableTreeItemNode bindableTreeItemNode &&
-            treeView is not null)
+        if (treeView is null)
+        {
+            return;
+        }
+        if (_treeItemNodeBindingDisposables is null && Header is BindableTreeItemNode bindableTreeItemNode)
         {
             using (BeginContainerLifecycle())
             {
@@ -722,6 +726,11 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             }
             var resourceHost = this.GetLogicalAncestors().OfType<TreeViewItem>().FirstOrDefault() as IResourceHost ?? treeView;
             PrepareTreeItemNodeData(bindableTreeItemNode, resourceHost);
+        }
+        else if (_stateWriteBackTreeItemNode is null && Parent is ItemsControl parent &&
+                 parent.ItemFromContainer(this) is ITreeItemNode node and not (Visual or BindableTreeItemNode))
+        {
+            PrepareTreeItemNodeData(node, treeView);
         }
     }
 
@@ -750,6 +759,19 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
     /// </exception>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        // Recycle realized rows while the retiring virtualizing panel still has its generator and scroll
+        // anchor provider. Detaching the whole panel clears its visuals but skips per-row recycling.
+        if ((change.Property == ItemsPanelProperty || change.Property == TemplateProperty) &&
+            Presenter?.Panel is Avalonia.Controls.VirtualizingStackPanel)
+        {
+            RefreshContainers();
+        }
+
+        if (change.Property == ParentProperty && change.NewValue is null)
+        {
+            ReleaseContainerBindings();
+        }
+
         if (change.Property == ItemsSourceProperty)
         {
             // ItemsControl answers the swap with a Reset of Items from inside base.OnPropertyChanged.
@@ -1145,20 +1167,20 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             
             if (ItemTemplate != null)
             {
-                treeViewItem[!HeaderTemplateProperty] = this[!ItemTemplateProperty];
+                treeViewItem.BindContainerProperty(HeaderTemplateProperty, this[!ItemTemplateProperty]);
             }
-            treeViewItem[!FilterStrategyProperty]           = this[!FilterStrategyProperty];
-            treeViewItem[!IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
-            treeViewItem[!NodeHoverModeProperty]             = this[!NodeHoverModeProperty];
-            treeViewItem[!IsShowLineProperty]                = this[!IsShowLineProperty];
-            treeViewItem[!IsShowIconProperty]                = this[!IsShowIconProperty];
-            treeViewItem[!IsShowLeafIconProperty]            = this[!IsShowLeafIconProperty];
-            treeViewItem[!IsSwitcherRotationProperty]        = this[!IsSwitcherRotationProperty];
-            treeViewItem[!ToggleTypeProperty]                = this[!ToggleTypeProperty];
-            treeViewItem[!IsSelectableProperty]              = this[!IsSelectableProperty];
-            treeViewItem[!FilterHighlightForegroundProperty] = this[!FilterHighlightForegroundProperty];
-            treeViewItem[!HasTreeItemDataLoaderProperty]     = this[!HasTreeItemDataLoaderProperty];
-            treeViewItem[!IsAutoExpandParentProperty]        = this[!IsAutoExpandParentProperty];
+            treeViewItem.BindContainerProperty(FilterStrategyProperty, this[!FilterStrategyProperty]);
+            treeViewItem.BindContainerProperty(IsMotionEnabledProperty, this[!IsMotionEnabledProperty]);
+            treeViewItem.BindContainerProperty(NodeHoverModeProperty, this[!NodeHoverModeProperty]);
+            treeViewItem.BindContainerProperty(IsShowLineProperty, this[!IsShowLineProperty]);
+            treeViewItem.BindContainerProperty(IsShowIconProperty, this[!IsShowIconProperty]);
+            treeViewItem.BindContainerProperty(IsShowLeafIconProperty, this[!IsShowLeafIconProperty]);
+            treeViewItem.BindContainerProperty(IsSwitcherRotationProperty, this[!IsSwitcherRotationProperty]);
+            treeViewItem.BindContainerProperty(ToggleTypeProperty, this[!ToggleTypeProperty]);
+            treeViewItem.BindContainerProperty(IsSelectableProperty, this[!IsSelectableProperty]);
+            treeViewItem.BindContainerProperty(FilterHighlightForegroundProperty, this[!FilterHighlightForegroundProperty]);
+            treeViewItem.BindContainerProperty(HasTreeItemDataLoaderProperty, this[!HasTreeItemDataLoaderProperty]);
+            treeViewItem.BindContainerProperty(IsAutoExpandParentProperty, this[!IsAutoExpandParentProperty]);
             
             PrepareTreeViewItem(treeViewItem, item, index);
             OwnerTreeView?.NotifyTreeViewItemPrepared(treeViewItem, item);
@@ -1192,6 +1214,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
             {
                 var shouldReleaseTreeDataTemplateBinding = treeViewItem.Header is BindableTreeItemNode;
                 treeViewItem.ClearPreparedTreeItemNodeData();
+                treeViewItem.ReleaseContainerBindings();
                 base.ClearContainerForItemOverride(container);
                 if (shouldReleaseTreeDataTemplateBinding)
                 {
@@ -1328,6 +1351,37 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
         }
     }
 
+    #region 内部协作 API
+
+    // The preparing ItemsControl supplies these values even for user-supplied rows and custom templates.
+    // A TemplateBinding would use the template owner and could not follow the current container owner.
+    internal void BindContainerProperty(AvaloniaProperty property, Avalonia.Data.BindingBase source)
+    {
+        (_containerBindings ??= new CompositeDisposable()).Add(Bind(property, source));
+    }
+
+    internal void ReleaseContainerBindings()
+    {
+        var bindings = _containerBindings;
+        _containerBindings = null;
+        bindings?.Dispose();
+    }
+
+    internal void SetNodeLoadState(bool loading, bool loaded)
+    {
+        if (AsyncLoaded != loaded)
+        {
+            AsyncLoaded = loaded;
+            ConfigureIsLeaf();
+        }
+        if (IsLoading != loading)
+        {
+            SetCurrentValue(IsLoadingProperty, loading);
+        }
+    }
+
+    #endregion
+
     private void ConfigureIsLeaf()
     {
         if (HasTreeItemDataLoader)
@@ -1349,7 +1403,7 @@ public partial class TreeViewItem : AvaloniaTreeItem, IRadioButton, ITreeItemNod
 
     internal void CreateFilterContextBackup()
     {
-        _filterContextBackup = new FilterContextBackup()
+        _filterContextBackup ??= new FilterContextBackup()
         {
             IsVisible = IsVisible,
         };

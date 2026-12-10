@@ -84,12 +84,12 @@ public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
     public object? Value { get; set; }
     string? ISelectTagTextProvider.TagText => Header?.ToString();
     
-    private readonly AvaloniaList<ITreeItemNode> _children = [];
+    private readonly AvaloniaList<ITreeItemNode> _children = new() { ResetBehavior = ResetBehavior.Remove };
     
     /// <summary>
     /// The child nodes. A list assigned to the property is copied into the list of the node, so later changes to
     /// the assigned list are not seen. A node added to <see cref="Children" /> gets this node as parent; a node
-    /// removed from it loses its parent even when another node has become its parent in the meantime.
+    /// removed from it loses this parent unless it has already moved to another parent.
     /// </summary>
     [Content]
     public IList<ITreeItemNode> Children
@@ -120,35 +120,25 @@ public record TreeItemNode : ITreeItemNode, ISelectTagTextProvider
     
     private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (e.Action == NotifyCollectionChangedAction.Add)
+        if (e.Action == NotifyCollectionChangedAction.Move)
         {
-            if (e.NewItems != null)
+            return;
+        }
+
+        if (e.OldItems is { } removed)
+        {
+            foreach (ITreeItemNode child in removed)
             {
-                for (var i = 0; i < e.NewItems.Count; i++)
+                if (ReferenceEquals(child.ParentNode, this))
                 {
-                    if (e.NewItems[i] is ITreeItemNode treeNode)
-                    {
-                        treeNode.UpdateParentNode(this);
-                    }
+                    child.UpdateParentNode(null);
                 }
             }
         }
-        else if (e.Action == NotifyCollectionChangedAction.Remove)
+
+        if (e.NewItems is { } added)
         {
-            if (e.OldItems != null)
-            {
-                for (var i = 0; i < e.OldItems.Count; i++)
-                {
-                    if (e.OldItems[i] is ITreeItemNode treeNode)
-                    {
-                        treeNode.UpdateParentNode(null);
-                    }
-                }
-            }
-        }
-        else if (e.Action == NotifyCollectionChangedAction.Reset)
-        {
-            foreach (var child in Children)
+            foreach (ITreeItemNode child in added)
             {
                 child.UpdateParentNode(this);
             }

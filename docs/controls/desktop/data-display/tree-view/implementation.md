@@ -27,8 +27,7 @@ TreeView 内部实现较多，按功能拆分 partial 文件。拆分边界服�
 - `src/AtomUI.Desktop.Controls/TreeView/TreeView.SelectionState.cs`：节点选择镜像，让 `ITreeItemNode.IsSelected` 跟随 `SelectedItems`（含未实现的节点），订阅随视觉树 attach / detach。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeView.KeyboardNavigation.cs`：键盘活动项、可导航节点遍历（逐项按容器、范围选择按节点数据）、按键分派、提交策略、活动项视觉可见性、Tab 导航钩子、宿主转发入口 `HandleKeyDown` / `ClearKeyboardActiveItem` 和宿主开关 `IsKeyboardMoveSelectionEnabled`。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeView.DragAndDrop.cs`：拖拽命中测试、drag preview、drop indicator、drop 操作和拖拽事件。
-- `src/AtomUI.Desktop.Controls/TreeView/TreeView.DataController.cs`：内部数据控制器、drop request / result、root / children 集合移动和 parent node 同步。
-- `src/AtomUI.Desktop.Controls/TreeView/TreeView.NodeIndex.cs`：节点索引、节点父级、所在集合、兄弟索引和 collection changed 增量维护。
+- `src/AtomUI.Desktop.Controls/TreeView/TreeDataController.cs`：节点与所属集合的引用索引、集合变化订阅，以及移动和加载追加操作。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeViewItem.cs`：节点容器、展开收起与统一展开请求入口、line 渲染、check/radio 状态、`:keyboard-active` 呈现、drag bounds 和数据节点承载。
 - `src/AtomUI.Desktop.Controls/TreeView/TreeViewItemHeader.cs`：header 视觉状态、pointer 状态、switcher mode、filter highlight runs 和 template part 订阅。
 - `src/AtomUI.Desktop.Controls/TreeView/NodeSwitcherButton.cs`：switcher 当前图标选择、默认图标和 rotation 动效；点击时调用 `TreeViewItem` 的展开请求入口。
@@ -55,7 +54,7 @@ TreeView 的键盘导航部分（`TreeView.KeyboardNavigation.cs`）持有唯一
 
 `TreeDataController` 是 TreeView 结构修改的唯一内部入口。它把拖拽、异步加载和可变节点集合操作归一到数据层，负责校验移动合法性、选择权威集合、计算插入索引、执行 remove / insert 和同步 parent node。
 
-`TreeNodeIndex` 是 TreeView 内部的轻量节点索引。它记录节点所属父级、兄弟集合和索引，用于 drop 时快速定位 source / target 上下文。索引随 root 数据源、节点 `Children` 和异步加载结果增量更新，不参与每帧拖拽命中渲染。
+`TreeNodeIndex` 是 TreeView 内部的轻量节点索引。它按引用记录节点所属集合，实际拖放时才查找源节点的位置。索引随 root 数据源、节点 `Children` 和异步加载结果增量更新，不参与每帧拖拽命中渲染。
 
 `TreeItemNode` 是轻量数据驱动节点模型，维护 `Children` 与 `ParentNode` 的一致性。它不继承 `AvaloniaObject`，不承载 `DynamicResource` 或 Avalonia binding target 语义。
 
@@ -172,7 +171,7 @@ ITreeItemNodeLoader.LoadAsync
       ↓
 append result.Data to ITreeItemNode.Children
       ↓
-TreeItemLoaded + expand target node
+expand node and update current container → TreeItemLoaded
 ```
 
 键盘导航流：
@@ -382,7 +381,7 @@ ItemsSource 变化时，TreeView 在 Avalonia 清理旧容器之前捕获选中�
 
 ### 7.4 过滤和高亮
 
-过滤采用后序遍历。先计算子节点是否命中，再处理当前节点，从而支持“当前未命中但后代命中时保留路径”的场景。
+过滤采用后序遍历，每个分支返回自己的命中总数。当前节点据子树计数设置可见性与展开状态。遍历结束后一次发布总计数。属性通知期间收到的新请求在当前遍历退出后使用最新过滤词执行。
 
 首次进入过滤模式时，TreeViewItem 保存 filter context backup。清除过滤时递归恢复可见性、展开状态、高亮文本和 match 状态。
 
@@ -390,9 +389,9 @@ ItemsSource 变化时，TreeView 在 Avalonia 清理旧容器之前捕获选中�
 
 ### 7.5 异步加载
 
-`AsyncExpandLoadCoordinator` 以节点引用作为 key 合并同一节点的并发加载请求，并应用 `AsyncLoadTimeout`。加载成功后，返回的子节点会更新 parent node，再加入目标节点 `Children`。
+TreeView 按节点引用管理在途请求和已加载状态。容器准备时读取节点的加载状态，回收时清除该投影。普通节点和绑定型节点重新挂载时都从树恢复加载状态。请求和当前行按节点引用匹配。成功标记随当前数据源生效，弱键允许已移出的节点回收。失败和超时均允许重试。
 
-detached 时必须调用 `CancelAll`，避免已离开视觉树的 TreeView 继续处理加载结果。
+数据源替换、节点移出或控件卸载时，先作废请求身份，再取消等待。仍然有效的完成结果在 UI 线程提交。含子项的成功结果会追加子项并展开节点，随后发布 `TreeItemLoaded`。行未实现时仍能提交数据，事件携带节点和可空的当前容器。
 
 ### 7.6 拖拽和 drop
 
@@ -406,7 +405,7 @@ drop indicator 根据目标 header 上半区、中间区域和下半区决定插
 
 结构修改由 `TreeDataController` 执行：
 
-- 从 `TreeNodeIndex` 读取 source 节点所在父级、兄弟集合和原始索引。
+- 从 `TreeNodeIndex` 取得源节点的兄弟集合，在执行移动时查找位置。
 - 根据 drop position 解析目标父级、目标兄弟集合和目标插入索引。
 - 拒绝把节点移动到自身或自身后代。
 - 拒绝不可变 root 集合或不可变 `Children` 集合，不通过捕获异常隐藏能力不支持。
@@ -416,6 +415,8 @@ drop indicator 根据目标 header 上半区、中间区域和下半区决定插
 - 事件投射发生在数据结构移动成功之后；移动失败不派发 drop 完成事件。
 
 拖拽结构重排不应触发删除式状态清理。`SelectedItem`、`SelectedItems`、`CheckedItems` 和展开状态以节点身份为准；只有节点不再属于当前 TreeView 数据树时，状态集合才清理该节点。
+
+`CheckedItems` 与 `BindableTreeItemNode.Children` 使用弱集合事件订阅，更换集合时释放旧订阅。
 
 ### 7.7 绑定型节点同步
 
@@ -439,7 +440,7 @@ drop indicator 根据目标 header 上半区、中间区域和下半区决定插
 
 - 准备（`TreeView.PrepareContainerForItemOverride`，Avalonia `TreeViewItem` 会把嵌套容器的准备转发到这里）、清理（`TreeView` / `TreeViewItem.ClearContainerForItemOverride`、`ClearPreparedTreeItemNodeData`）与逻辑树 attach / detach 在 `BeginContainerLifecycle` 作用域内执行（结构体作用域，滚动时不分配）。这些路径替换或清空容器的 `ItemsSource`，不代表节点离开数据树。
 - `ItemsSource` 变化时，Avalonia 在 `ItemsControl.OnPropertyChanged` 内把旧子项作为移除或 `Reset` 发出；`TreeViewItem` 在此期间忽略 `Items` 变化，由变化本身判断：生命周期内忽略；生命周期外表示节点的子集合被替换（如给 `BindableTreeItemNode.Children` 赋新集合），旧集合中不在新集合里的节点连同子树离开 `CheckedItems`。
-- 子集合自身的移除 / 替换只把该项移出 `CheckedItems`（拖拽移动中的节点保留），不改写其节点数据；子集合 `Reset` 时移除从根已不可达的勾选项（逐层检查 `ParentNode.Children` 是否仍包含该节点），无节点模型的数据无法判断，保留。
+- 移除或替换子树时，索引报告实际离开的数据节点，包括尚未生成容器的后代。树从 `CheckedItems` 移除这些节点，保留节点自己的 `IsChecked`。树内拖拽移动保留勾选；子集合 `Reset` 时移除从根已不可达的勾选项（逐层检查 `ParentNode.Children` 是否仍包含该节点），无节点模型的数据无法判断，保留。
 - 根集合 `Reset`（含换源）在同步作用域内清空 `CheckedItems`，不把变化投射到已离开的旧数据；运行期状态由 ItemsSource 回放恢复。
 
 ### 7.8 键盘活动项维护
@@ -474,7 +475,9 @@ TreeView / TreeViewItem 对绑定型节点的 attach/release 是资源生命周�
 - drop 阶段通过 `TreeNodeIndex` 读取节点上下文，避免按节点引用全树扫描。
 - `TreeNodeIndex` 只在 root 数据源替换、节点集合增删移和异步加载结果进入时增量维护。
 - 移动的主要成本限制在源 / 目标兄弟集合的 remove / insert；不能引入与整棵树节点数线性相关的 drop 热路径。
-- 索引订阅必须随 root source 替换、节点移除、TreeView detach 和节点 collection 替换释放，避免保留旧节点树。
+- 索引随数据源、节点和子集合的生命周期退订。通知派发期间发生换源或卸载时，旧发布者已经排入调用链的通知也要失效。对于无变化通知的列表，请求校验发现节点已经离开时，索引按当前数据源重建并释放旧订阅。
+
+虚拟化堆栈面板按布局登记可见行的滚动锚点。替换整块面板或控件模板前，树和子树通过旧面板的生成器回收行，同时释放原来的逻辑子项、行属性绑定和滚动锚点。滚动呈现器在下一次测量时切换到新面板的滚动吸附点提供者，释放旧面板及其回收池。
 
 异步加载必须支持取消、超时和 detach 清理。加载结果回到 UI 线程后才能修改节点集合和容器状态。
 

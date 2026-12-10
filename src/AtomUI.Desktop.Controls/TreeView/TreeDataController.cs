@@ -19,6 +19,7 @@ internal sealed class TreeDataController
     public TreeDataController(TreeView owner)
     {
         _owner = owner;
+        _nodeIndex.NodesRemoved += owner.HandleIndexedNodesRemoved;
     }
 
     public void SetRootSource(IEnumerable? rootSource)
@@ -33,8 +34,50 @@ internal sealed class TreeDataController
 
     public bool IsMovingNode(ITreeItemNode node)
     {
-        return _movingNodes.Contains(node);
+        if (_movingNodes.Count == 0)
+        {
+            return false;
+        }
+        for (var current = node; current is not null; current = current.ParentNode as ITreeItemNode)
+        {
+            if (_movingNodes.Contains(current))
+            {
+                return true;
+            }
+        }
+        return false;
     }
+
+    public bool HasCurrentRoot => ReferenceEquals(_nodeIndex.RootSource, _owner.ItemsSource ?? _owner.Items);
+
+    public bool Contains(ITreeItemNode node)
+    {
+        if (!HasCurrentRoot)
+        {
+            return false;
+        }
+        for (var current = node; current is not null; current = current.ParentNode as ITreeItemNode)
+        {
+            if (!_nodeIndex.TryGetCollection(current, out var siblings))
+            {
+                return false;
+            }
+            // A plain list can change without telling the index. Validate its membership before accepting a load.
+            if (siblings is not INotifyCollectionChanged && siblings is IEnumerable items &&
+                !items.Cast<object?>().Any(item => ReferenceEquals(item, current)))
+            {
+                _nodeIndex.RefreshMembership();
+                return _nodeIndex.TryGetCollection(node, out _);
+            }
+            if (ReferenceEquals(siblings, _nodeIndex.RootSource))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool Observes(object? collection) => _nodeIndex.Observes(collection);
 
     public bool TryMove(TreeViewItem sourceContainer, DropTargetInfo targetInfo, out TreeDropOperationResult result)
     {
@@ -42,8 +85,8 @@ internal sealed class TreeDataController
 
         var sourceNode = _owner.ResolveTreeItemNode(sourceContainer);
         if (sourceNode is null ||
-            !_nodeIndex.TryGetContext(sourceNode, out var sourceContext) ||
-            !MutableTreeNodeCollection.TryCreate(sourceContext.Collection, out var sourceCollection) ||
+            !_nodeIndex.TryGetCollection(sourceNode, out var siblings) ||
+            !MutableTreeNodeCollection.TryCreate(siblings, out var sourceCollection) ||
             !sourceCollection.CanWrite)
         {
             return false;
@@ -55,7 +98,7 @@ internal sealed class TreeDataController
         }
 
         if (!targetCollection.CanWrite ||
-            targetParentNode is not null && _nodeIndex.IsSelfOrDescendantOf(targetParentNode, sourceNode))
+            targetParentNode is not null && TreeNodeIndex.IsSelfOrDescendantOf(targetParentNode, sourceNode))
         {
             return false;
         }
@@ -82,13 +125,16 @@ internal sealed class TreeDataController
         using (BeginMove(sourceNode))
         {
             sourceCollection.RemoveAt(sourceIndex);
+            if (sourceCollection.Identity is not INotifyCollectionChanged)
+            {
+                _nodeIndex.DetachNode(sourceNode);
+            }
             targetCollection.Insert(targetIndex, sourceNode);
             sourceNode.UpdateParentNode(targetParentNode);
-            _nodeIndex.SyncMovedNode(
-                sourceNode,
-                sourceCollection.Identity,
-                targetCollection.Identity,
-                targetParentNode);
+            if (targetCollection.Identity is not INotifyCollectionChanged)
+            {
+                _nodeIndex.AttachNode(sourceNode, targetCollection.Identity);
+            }
             RestoreMovedNodeState(sourceNode, moveState);
         }
 
@@ -96,7 +142,7 @@ internal sealed class TreeDataController
         return true;
     }
 
-    public bool TryAppendChildren(ITreeItemNode parentNode, IReadOnlyList<ITreeItemNode> children)
+    public bool TryAppendChildren(ITreeItemNode parentNode, IReadOnlyList<ITreeItemNode> children, Func<bool> isCurrent)
     {
         if (children.Count == 0 ||
             !MutableTreeNodeCollection.TryCreate(parentNode.Children, out var collection) ||
@@ -108,10 +154,25 @@ internal sealed class TreeDataController
         for (var i = 0; i < children.Count; i++)
         {
             collection.Insert(collection.Count, children[i]);
-            children[i].UpdateParentNode(parentNode);
+            // Insert can synchronously replace the source, remove the parent or swap its children collection.
+            if (!isCurrent() || !ReferenceEquals(collection.Identity, parentNode.Children))
+            {
+                return false;
+            }
+            if (!ReferenceEquals(children[i].ParentNode, parentNode))
+            {
+                children[i].UpdateParentNode(parentNode);
+                if (!isCurrent() || !ReferenceEquals(collection.Identity, parentNode.Children))
+                {
+                    return false;
+                }
+            }
+            if (collection.Identity is not INotifyCollectionChanged)
+            {
+                _nodeIndex.AttachNode(children[i], collection.Identity);
+            }
         }
 
-        _nodeIndex.SyncCollection(collection.Identity, parentNode);
         return true;
     }
 
@@ -248,7 +309,15 @@ internal readonly struct MutableTreeNodeCollection
 
     public int IndexOf(ITreeItemNode node)
     {
-        return _genericList?.IndexOf(node) ?? _list?.IndexOf(node) ?? -1;
+        for (var i = 0; i < Count; i++)
+        {
+            var item = _genericList is null ? _list![i] : _genericList[i];
+            if (ReferenceEquals(item, node))
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void RemoveAt(int index)
@@ -274,339 +343,182 @@ internal readonly struct MutableTreeNodeCollection
     }
 }
 
-internal readonly record struct TreeNodeIndexContext(
-    ITreeItemNode Node,
-    ITreeItemNode? ParentNode,
-    object Collection,
-    int Index);
-
 internal sealed class TreeNodeIndex
 {
-    private readonly Dictionary<ITreeItemNode, TreeNodeIndexContext> _contexts =
-        new(ReferenceEqualityComparer<ITreeItemNode>.Instance);
-
-    private readonly Dictionary<object, CollectionSubscription> _collectionSubscriptions =
-        new(ReferenceEqualityComparer<object>.Instance);
-
-    private readonly HashSet<BindableTreeItemNode> _bindableNodes =
-        new(ReferenceEqualityComparer<BindableTreeItemNode>.Instance);
+    private readonly Dictionary<ITreeItemNode, object> _collections = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<INotifyCollectionChanged> _subscriptions = new(ReferenceEqualityComparer.Instance);
 
     public IEnumerable? RootSource { get; private set; }
+    public event Action<IEnumerable<ITreeItemNode>>? NodesRemoved;
 
-    public void SetRootSource(IEnumerable? rootSource)
+    public void SetRootSource(IEnumerable? source)
     {
         Clear();
-        RootSource = rootSource;
-        if (RootSource is not null)
+        RootSource = source;
+        if (source is not null)
         {
-            AttachCollection(RootSource, null);
+            AttachCollection(source);
         }
     }
 
-    public bool TryGetContext(ITreeItemNode node, out TreeNodeIndexContext context)
-    {
-        return _contexts.TryGetValue(node, out context);
-    }
+    public bool Observes(object? collection) =>
+        collection is INotifyCollectionChanged source && _subscriptions.Contains(source);
 
-    public bool IsSelfOrDescendantOf(ITreeItemNode candidate, ITreeItemNode ancestor)
+    public bool TryGetCollection(ITreeItemNode node, out object? siblings) =>
+        _collections.TryGetValue(node, out siblings);
+
+    public static bool IsSelfOrDescendantOf(ITreeItemNode candidate, ITreeItemNode ancestor)
     {
-        var current = candidate;
-        while (current is not null)
+        for (var current = candidate; current is not null; current = current.ParentNode as ITreeItemNode)
         {
             if (ReferenceEquals(current, ancestor))
             {
                 return true;
             }
-
-            current = current.ParentNode as ITreeItemNode;
         }
-
         return false;
-    }
-
-    public void SyncMovedNode(
-        ITreeItemNode node,
-        object sourceCollection,
-        object targetCollection,
-        ITreeItemNode? targetParentNode)
-    {
-        DetachNode(node);
-        var targetIndex = IndexOf(targetCollection, node);
-        if (targetIndex >= 0)
-        {
-            AttachNode(node, targetParentNode, targetCollection, targetIndex);
-        }
-        UpdateCollectionIndexes(sourceCollection, 0);
-        if (!ReferenceEquals(sourceCollection, targetCollection))
-        {
-            UpdateCollectionIndexes(targetCollection, 0);
-        }
-    }
-
-    public void SyncCollection(object collection, ITreeItemNode? parentNode)
-    {
-        AttachCollection(collection, parentNode);
-        UpdateCollectionIndexes(collection, 0);
     }
 
     public void Clear()
     {
-        foreach (var subscription in _collectionSubscriptions.Values.ToArray())
+        foreach (var source in _subscriptions)
         {
-            subscription.Dispose();
+            source.CollectionChanged -= HandleCollectionChanged;
         }
-        _collectionSubscriptions.Clear();
-
-        foreach (var node in _bindableNodes.ToArray())
+        foreach (var node in _collections.Keys.OfType<BindableTreeItemNode>())
         {
             node.PropertyChanged -= HandleBindableNodePropertyChanged;
         }
-        _bindableNodes.Clear();
-        _contexts.Clear();
+        _subscriptions.Clear();
+        _collections.Clear();
         RootSource = null;
     }
 
-    private void AttachCollection(object collection, ITreeItemNode? parentNode)
+    private void AttachCollection(IEnumerable items)
     {
-        if (collection is not IEnumerable items)
+        if (items is INotifyCollectionChanged observable && _subscriptions.Add(observable))
         {
-            return;
+            observable.CollectionChanged += HandleCollectionChanged;
         }
-
-        if (collection is INotifyCollectionChanged notifyCollectionChanged &&
-            !_collectionSubscriptions.ContainsKey(collection))
-        {
-            var subscription = new CollectionSubscription(this, collection, parentNode, notifyCollectionChanged);
-            _collectionSubscriptions.Add(collection, subscription);
-        }
-
-        AttachItems(items, parentNode, collection);
-    }
-
-    private void AttachItems(IEnumerable items, ITreeItemNode? parentNode, object collection)
-    {
-        var index = 0;
         foreach (var item in items)
         {
             if (item is ITreeItemNode node)
             {
-                AttachNode(node, parentNode, collection, index);
+                AttachNode(node, items);
             }
-            index++;
         }
     }
 
-    private void AttachNode(ITreeItemNode node, ITreeItemNode? parentNode, object collection, int index)
+    public void AttachNode(ITreeItemNode node, object collection)
     {
-        _contexts[node] = new TreeNodeIndexContext(node, parentNode, collection, index);
-        AttachBindableNode(node);
-        AttachCollection(node.Children, node);
-    }
-
-    private void DetachCollection(object collection)
-    {
-        if (_collectionSubscriptions.Remove(collection, out var subscription))
+        if (!_collections.TryAdd(node, collection))
         {
-            subscription.Dispose();
+            _collections[node] = collection;
+            return;
         }
+        if (node is BindableTreeItemNode bindable)
+        {
+            bindable.PropertyChanged += HandleBindableNodePropertyChanged;
+        }
+        AttachCollection(node.Children);
+    }
 
-        if (collection is not IEnumerable items)
+    private void DetachCollection(IEnumerable items, List<ITreeItemNode>? removed)
+    {
+        if (items is INotifyCollectionChanged observable && _subscriptions.Remove(observable))
+        {
+            observable.CollectionChanged -= HandleCollectionChanged;
+        }
+        foreach (var item in items)
+        {
+            if (item is ITreeItemNode node)
+            {
+                DetachNode(node, removed);
+            }
+        }
+    }
+
+    public void DetachNode(ITreeItemNode node, List<ITreeItemNode>? removed = null)
+    {
+        if (!_collections.Remove(node))
         {
             return;
         }
-
-        foreach (var item in items.OfType<ITreeItemNode>().ToArray())
+        if (node is BindableTreeItemNode bindable)
         {
-            DetachNode(item);
+            bindable.PropertyChanged -= HandleBindableNodePropertyChanged;
         }
-    }
-
-    private void DetachNode(ITreeItemNode node)
-    {
-        if (!_contexts.Remove(node))
-        {
-            return;
-        }
-
-        DetachBindableNode(node);
-        DetachCollection(node.Children);
-    }
-
-    private void AttachBindableNode(ITreeItemNode node)
-    {
-        if (node is not BindableTreeItemNode bindableNode ||
-            !_bindableNodes.Add(bindableNode))
-        {
-            return;
-        }
-
-        bindableNode.PropertyChanged += HandleBindableNodePropertyChanged;
-    }
-
-    private void DetachBindableNode(ITreeItemNode node)
-    {
-        if (node is not BindableTreeItemNode bindableNode ||
-            !_bindableNodes.Remove(bindableNode))
-        {
-            return;
-        }
-
-        bindableNode.PropertyChanged -= HandleBindableNodePropertyChanged;
+        removed?.Add(node);
+        DetachCollection(node.Children, removed);
     }
 
     private void HandleBindableNodePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (sender is not BindableTreeItemNode node ||
-            e.Property != BindableTreeItemNode.ChildrenProperty ||
-            !_contexts.TryGetValue(node, out _))
+        if (sender is BindableTreeItemNode node && e.Property == BindableTreeItemNode.ChildrenProperty &&
+            _collections.ContainsKey(node) && ReferenceEquals(node.Children, e.NewValue))
+        {
+            var removed = new List<ITreeItemNode>();
+            if (e.GetOldValue<IList<ITreeItemNode>>() is { } oldChildren)
+            {
+                DetachCollection(oldChildren, removed);
+            }
+            AttachCollection(node.Children);
+            NotifyRemoved(removed);
+        }
+    }
+
+    private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        // An earlier subscriber can detach the tree or replace its source during this same dispatch.
+        // Unsubscribing cannot retract a callback already in the publisher's invocation list.
+        if (sender is null || !Observes(sender) || e.Action == NotifyCollectionChangedAction.Move)
         {
             return;
         }
-
-        var oldChildren = e.GetOldValue<IList<ITreeItemNode>>();
-        if (oldChildren is not null)
+        if (e.Action == NotifyCollectionChangedAction.Reset)
         {
-            DetachCollection(oldChildren);
-        }
-
-        AttachCollection(node.Children, node);
-    }
-
-    private void HandleCollectionChanged(CollectionSubscription subscription, NotifyCollectionChangedEventArgs e)
-    {
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                AttachNewItems(subscription, e.NewItems, e.NewStartingIndex);
-                UpdateCollectionIndexes(subscription.Collection, e.NewStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                DetachOldItems(e.OldItems);
-                UpdateCollectionIndexes(subscription.Collection, e.OldStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Replace:
-                DetachOldItems(e.OldItems);
-                AttachNewItems(subscription, e.NewItems, e.NewStartingIndex);
-                UpdateCollectionIndexes(subscription.Collection, e.NewStartingIndex);
-                break;
-            case NotifyCollectionChangedAction.Move:
-                UpdateCollectionIndexes(subscription.Collection, Math.Min(e.OldStartingIndex, e.NewStartingIndex));
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                SetRootSource(RootSource);
-                break;
-        }
-    }
-
-    private void AttachNewItems(CollectionSubscription subscription, IList? items, int startIndex)
-    {
-        if (items is null)
-        {
+            RefreshMembership();
             return;
         }
 
-        var index = Math.Max(startIndex, 0);
-        for (var i = 0; i < items.Count; i++)
+        List<ITreeItemNode>? removed = null;
+        if (e.OldItems is { } oldItems)
         {
-            if (items[i] is ITreeItemNode node)
+            removed = new List<ITreeItemNode>(oldItems.Count);
+            foreach (var item in oldItems)
             {
-                AttachNode(node, subscription.ParentNode, subscription.Collection, index + i);
+                if (item is ITreeItemNode node && _collections.TryGetValue(node, out var siblings) &&
+                    ReferenceEquals(siblings, sender))
+                {
+                    DetachNode(node, removed);
+                }
             }
         }
-    }
-
-    private void DetachOldItems(IList? items)
-    {
-        if (items is null)
+        if (e.NewItems is { } newItems)
         {
-            return;
-        }
-
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (items[i] is ITreeItemNode node)
+            foreach (var item in newItems)
             {
-                DetachNode(node);
+                if (item is ITreeItemNode node)
+                {
+                    AttachNode(node, sender);
+                }
             }
         }
-    }
-
-    private void UpdateCollectionIndexes(object collection, int startIndex)
-    {
-        if (collection is not IEnumerable items)
+        if (removed is not null)
         {
-            return;
-        }
-
-        var index = 0;
-        var start = Math.Max(startIndex, 0);
-        foreach (var item in items)
-        {
-            if (index >= start &&
-                item is ITreeItemNode node &&
-                _contexts.TryGetValue(node, out var context))
-            {
-                _contexts[node] = context with { Index = index };
-            }
-            index++;
+            NotifyRemoved(removed);
         }
     }
 
-    private static int IndexOf(object collection, ITreeItemNode node)
+    public void RefreshMembership()
     {
-        return collection switch
-        {
-            IList<ITreeItemNode> list => list.IndexOf(node),
-            IList list               => list.IndexOf(node),
-            IEnumerable items        => IndexOf(items, node),
-            _                        => -1
-        };
+        var previous = _collections.Keys.ToArray();
+        SetRootSource(RootSource);
+        NotifyRemoved(previous);
     }
 
-    private static int IndexOf(IEnumerable items, ITreeItemNode node)
+    private void NotifyRemoved(IEnumerable<ITreeItemNode> candidates)
     {
-        var index = 0;
-        foreach (var item in items)
-        {
-            if (ReferenceEquals(item, node))
-            {
-                return index;
-            }
-            index++;
-        }
-
-        return -1;
-    }
-
-    private sealed class CollectionSubscription : IDisposable
-    {
-        private readonly TreeNodeIndex _owner;
-        private readonly INotifyCollectionChanged _collectionChanged;
-
-        public object Collection { get; }
-        public ITreeItemNode? ParentNode { get; }
-
-        public CollectionSubscription(
-            TreeNodeIndex owner,
-            object collection,
-            ITreeItemNode? parentNode,
-            INotifyCollectionChanged collectionChanged)
-        {
-            _owner             = owner;
-            Collection         = collection;
-            ParentNode         = parentNode;
-            _collectionChanged = collectionChanged;
-            _collectionChanged.CollectionChanged += HandleCollectionChanged;
-        }
-
-        public void Dispose()
-        {
-            _collectionChanged.CollectionChanged -= HandleCollectionChanged;
-        }
-
-        private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-        {
-            _owner.HandleCollectionChanged(this, e);
-        }
+        NodesRemoved?.Invoke(candidates.Where(node => !_collections.ContainsKey(node)));
     }
 }

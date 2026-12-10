@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Metadata;
+using Avalonia.Utilities;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -294,8 +295,11 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
 
     IEnumerable<ITreeItemNode> ITreeNode<ITreeItemNode>.Children => Children;
 
+    private readonly TargetWeakEventSubscriber<BindableTreeItemNode, NotifyCollectionChangedEventArgs> _childrenSubscriber;
+
     public BindableTreeItemNode()
     {
+        _childrenSubscriber = new(this, static (node, _, _, args) => node.HandleChildrenCollectionChanged(args));
         AttachChildren(Children);
     }
 
@@ -329,7 +333,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
     {
         if (children is INotifyCollectionChanged notifyCollectionChanged)
         {
-            notifyCollectionChanged.CollectionChanged += HandleChildrenCollectionChanged;
+            WeakEvents.CollectionChanged.Subscribe(notifyCollectionChanged, _childrenSubscriber);
         }
 
         for (var i = 0; i < children.Count; i++)
@@ -342,7 +346,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
     {
         if (children is INotifyCollectionChanged notifyCollectionChanged)
         {
-            notifyCollectionChanged.CollectionChanged -= HandleChildrenCollectionChanged;
+            WeakEvents.CollectionChanged.Unsubscribe(notifyCollectionChanged, _childrenSubscriber);
         }
 
         DetachAttachedChildren();
@@ -380,7 +384,7 @@ public partial class BindableTreeItemNode : AvaloniaObject, ITreeItemNode, ISele
         _attachedChildren.Clear();
     }
 
-    private void HandleChildrenCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void HandleChildrenCollectionChanged(NotifyCollectionChangedEventArgs e)
     {
         if (e.OldItems != null)
         {

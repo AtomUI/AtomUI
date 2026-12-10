@@ -21,7 +21,14 @@ public partial class TreeView
 
     internal ISet<TreeViewItem> SelectedItemsClosure = new HashSet<TreeViewItem>();
 
-    private HashSet<TreeViewItem>? _descendantsMatchCache;
+    private enum FilterPassState
+    {
+        Idle,
+        Applying,
+        Requested
+    }
+
+    private FilterPassState _filterPassState;
 
     private static void ConfigureFilter()
     {
@@ -82,67 +89,115 @@ public partial class TreeView
     
     /// <summary>
     /// Applies the filter (<c>Filter</c>) with the current <c>FilterValue</c> to the nodes and updates
-    /// <see cref="FilterResultCount" />. Nodes are collapsed first; unless <see cref="FilterStrategy" /> includes
-    /// <see cref="TreeFilterStrategy.ExpandPath" />, the nodes that were expanded before are expanded again. The call
+    /// <see cref="FilterResultCount" /> after the traversal. The previous expansion is restored unless
+    /// <see cref="FilterStrategy" /> includes <see cref="TreeFilterStrategy.ExpandPath" />. The call
     /// clears the filter instead when no filter or no filter value is set, when the value is blank, or when the
     /// control is not loaded yet.
     /// </summary>
     public void FilterTreeNode()
     {
-        if (Filter != null && FilterValue != null && IsLoaded)
+        if (_filterPassState != FilterPassState.Idle)
         {
-            if (FilterValue is string strFilterValue && string.IsNullOrWhiteSpace(strFilterValue))
-            {
-                using (BeginTurnOffMotion())
-                {
-                    ClearFilter();
-                    return;
-                }
-            }
-
-            var originIsFilterMode = IsFilterMode;
-            IsFilterMode      = true;
-            FilterResultCount = 0;
-            HashSet<TreeViewItem>? originExpandedItems = null;
-            var filterStrategy = FilterStrategy;
-            var shouldExpandPath =
-                (filterStrategy & TreeFilterStrategy.ExpandPath) == TreeFilterStrategy.ExpandPath;
-            if (!shouldExpandPath)
-            {
-                originExpandedItems = new HashSet<TreeViewItem>();
-                for (int i = 0; i < ItemCount; i++)
-                {
-                    if (ContainerFromIndex(i) is TreeViewItem item)
-                    {
-                        CollectExpandedItems(item, originExpandedItems);
-                    }
-                }
-            }
-
-            ExpandAll(false);
-            using var state = BeginTurnOffMotion();
-            if (!shouldExpandPath && originExpandedItems != null)
-            {
-                RestoreItemExpandedStates(originExpandedItems);
-            }
-
-            var needBackup = !originIsFilterMode;
-            _descendantsMatchCache = new HashSet<TreeViewItem>();
-
-            for (var i = 0; i < ItemCount; i++)
-            {
-                if (GetFilterRootItem(i) is TreeViewItem treeViewItem)
-                {
-                    FilterItem(treeViewItem, needBackup);
-                }
-            }
-
-            _descendantsMatchCache = null;
-            ConfigureEmptyIndicator();
+            _filterPassState = FilterPassState.Requested;
+            return;
         }
-        else
+
+        // Property observers can change the query while rows or the count are being published.
+        // Finish the current traversal before applying the latest query to the same containers.
+        try
+        {
+            do
+            {
+                _filterPassState = FilterPassState.Applying;
+                ApplyFilter();
+            }
+            while (_filterPassState == FilterPassState.Requested);
+        }
+        finally
+        {
+            _filterPassState = FilterPassState.Idle;
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        var value = FilterValue;
+        if (Filter is not { } filter || value is null || !IsLoaded)
         {
             ClearFilter();
+            return;
+        }
+        using var motion = BeginTurnOffMotion();
+        if (value is string text && string.IsNullOrWhiteSpace(text))
+        {
+            ClearFilter();
+            return;
+        }
+
+        var strategy = FilterStrategy;
+        var selector = FilterValueSelector ?? DefaultTreeFilterValueSelector;
+        var highlight = (strategy & (TreeFilterStrategy.HighlightedMatch | TreeFilterStrategy.HighlightedWhole)) != 0
+            ? value.ToString()
+            : null;
+        IsFilterMode = true;
+        HashSet<TreeViewItem>? expanded = null;
+        if ((strategy & TreeFilterStrategy.ExpandPath) == 0)
+        {
+            expanded = new HashSet<TreeViewItem>();
+            for (var i = 0; i < ItemCount; i++)
+            {
+                if (GetFilterRootItem(i) is { } item)
+                {
+                    CollectExpandedItems(item, expanded);
+                }
+            }
+        }
+
+        ExpandAll(false);
+        if (expanded is not null)
+        {
+            RestoreItemExpandedStates(expanded);
+        }
+
+        int FilterItem(TreeViewItem item)
+        {
+            var descendantMatches = 0;
+            for (var i = 0; i < item.ItemCount; i++)
+            {
+                if (GetFilterChildItem(item, i) is { } child)
+                {
+                    descendantMatches += FilterItem(child);
+                }
+            }
+
+            item.CreateFilterContextBackup();
+            item.IsFilterMode = true;
+            var matches = filter.Filter(selector(item), value);
+            item.IsFilterMatch = matches;
+            item.FilterHighlightWords = matches ? highlight : null;
+            var subtreeMatches = descendantMatches + (matches ? 1 : 0);
+            if ((strategy & TreeFilterStrategy.HideUnMatched) != 0)
+            {
+                item.SetCurrentValue(IsVisibleProperty, subtreeMatches > 0);
+            }
+            if ((strategy & TreeFilterStrategy.ExpandPath) != 0 && (descendantMatches > 0 || !matches))
+            {
+                item.SetCurrentValue(TreeViewItem.IsExpandedProperty, descendantMatches > 0);
+            }
+            return subtreeMatches;
+        }
+
+        var count = 0;
+        for (var i = 0; i < ItemCount; i++)
+        {
+            if (GetFilterRootItem(i) is { } item)
+            {
+                count += FilterItem(item);
+            }
+        }
+        if (_filterPassState == FilterPassState.Applying)
+        {
+            FilterResultCount = count;
         }
     }
 
@@ -156,96 +211,6 @@ public partial class TreeView
     {
         return treeViewItem.ContainerFromIndex(index) as TreeViewItem ??
                treeViewItem.Items[index] as TreeViewItem;
-    }
-
-    private void FilterItem(TreeViewItem treeViewItem, bool needBackup)
-    {
-        if (Filter == null)
-        {
-            return;
-        }
-
-        var anyDescendantMatched = false;
-        for (var i = 0; i < treeViewItem.ItemCount; i++)
-        {
-            if (GetFilterChildItem(treeViewItem, i) is TreeViewItem childTreeViewItem)
-            {
-                FilterItem(childTreeViewItem, needBackup);
-                if (_descendantsMatchCache!.Contains(childTreeViewItem))
-                {
-                    anyDescendantMatched = true;
-                }
-            }
-        }
-
-        if (needBackup)
-        {
-            treeViewItem.CreateFilterContextBackup();
-        }
-
-        treeViewItem.IsFilterMode = true;
-        var selector     = FilterValueSelector ?? DefaultTreeFilterValueSelector;
-        var filterResult = Filter.Filter(selector(treeViewItem), FilterValue);
-        treeViewItem.IsFilterMatch = filterResult;
-        var filterStrategy = FilterStrategy;
-        if (filterResult)
-        {
-            ++FilterResultCount;
-            if ((filterStrategy & TreeFilterStrategy.HighlightedMatch) == TreeFilterStrategy.HighlightedMatch ||
-                (filterStrategy & TreeFilterStrategy.HighlightedWhole) == TreeFilterStrategy.HighlightedWhole)
-            {
-                treeViewItem.FilterHighlightWords = FilterValue?.ToString();
-            }
-        }
-
-        if (filterResult || anyDescendantMatched)
-        {
-            _descendantsMatchCache!.Add(treeViewItem);
-        }
-
-        if ((filterStrategy & TreeFilterStrategy.HideUnMatched) == TreeFilterStrategy.HideUnMatched)
-        {
-            if (treeViewItem.IsFilterMatch)
-            {
-                var current = treeViewItem.Parent;
-                while (current != null)
-                {
-                    if (current is TreeViewItem item)
-                    {
-                        item.SetCurrentValue(TreeViewItem.IsVisibleProperty, true);
-                    }
-                    current = current.Parent;
-                }
-                treeViewItem.SetCurrentValue(TreeViewItem.IsVisibleProperty, true);
-            }
-            else if (!anyDescendantMatched)
-            {
-                treeViewItem.SetCurrentValue(TreeViewItem.IsVisibleProperty, false);
-            }
-        }
-
-        if ((filterStrategy & TreeFilterStrategy.ExpandPath) == TreeFilterStrategy.ExpandPath)
-        {
-            SetupExpandForFilter(treeViewItem, anyDescendantMatched);
-        }
-    }
-
-    private void SetupExpandForFilter(TreeViewItem treeViewItem, bool hasDescendantMatch)
-    {
-        if (hasDescendantMatch || treeViewItem.IsFilterMatch)
-        {
-            var current = treeViewItem.Parent;
-            while (current is TreeViewItem item)
-            {
-                item.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
-                current = item.Parent;
-            }
-        }
-
-        if (!hasDescendantMatch && !treeViewItem.IsFilterMatch)
-        {
-            treeViewItem.SetCurrentValue(TreeViewItem.IsExpandedProperty, false);
-        }
     }
 
     private void ClearFilter()

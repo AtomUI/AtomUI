@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using AtomUI.Controls.Utils;
@@ -10,11 +11,13 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -600,8 +603,8 @@ public partial class TreeView : AvaloniaTreeView,
     /// Loads the children of a node on demand when the node is expanded. It requires
     /// <see cref="ItemsControl.ItemsSource" /> to be set: a load that starts without an items source throws an
     /// <see cref="InvalidOperationException" />. Only nodes whose item implements <see cref="ITreeItemNode" />
-    /// are loaded. <see cref="TreeItemLoaded" /> reports the result of a load; on success the children are
-    /// appended and the node is expanded. A load can take up to <see cref="AsyncLoadTimeout" />.
+    /// are loaded. <see cref="TreeItemLoaded" /> reports current requests after successful children and
+    /// expansion have been committed. A load can take up to <see cref="AsyncLoadTimeout" />.
     /// </summary>
     public ITreeItemNodeLoader? DataLoader
     {
@@ -765,9 +768,8 @@ public partial class TreeView : AvaloniaTreeView,
     /// </summary>
     public event EventHandler<TreeViewCheckedItemsChangedEventArgs>? CheckedItemsChanged;
     /// <summary>
-    /// Raised after <see cref="DataLoader" /> finished loading the children of a node, with the result of the
-    /// load, whether it succeeded, timed out, was canceled or failed. It is raised before successful children
-    /// are appended and the node is expanded.
+    /// Reports the outcome of a current node request. Successful children and expansion are committed before
+    /// notification. Removing the node, replacing the source or detaching the tree invalidates pending requests.
     /// </summary>
     public event EventHandler<TreeViewItemLoadedEventArgs>? TreeItemLoaded;
     /// <summary>
@@ -1001,11 +1003,7 @@ public partial class TreeView : AvaloniaTreeView,
         {
             case NotifyCollectionChangedAction.Remove:
             case NotifyCollectionChangedAction.Replace:
-                var oldItems = e.OldItems!;
-                for (var i = 0; i < oldItems.Count; i++)
-                {
-                    RemoveCheckedItemOfRemovedNode(oldItems[i]);
-                }
+                HandleRemovedContainerItems(ItemsSource ?? Items, e);
                 break;
             case NotifyCollectionChangedAction.Reset:
                 ClearCheckedItemsOfResetRoots();
@@ -1199,6 +1197,7 @@ public partial class TreeView : AvaloniaTreeView,
         base.ContainerForItemPreparedOverride(container, item, index);
         if (container is TreeViewItem treeViewItem)
         {
+            treeViewItem.ReleaseContainerBindings();
             treeViewItem.Classes.Add(TreeViewSemanticParts.ItemClass);
             treeViewItem.OwnerTreeView = this;
             
@@ -1209,7 +1208,7 @@ public partial class TreeView : AvaloniaTreeView,
             
             if (ItemTemplate != null)
             {
-                treeViewItem[!TreeViewItem.HeaderTemplateProperty] = this[!ItemTemplateProperty];
+                treeViewItem.BindContainerProperty(TreeViewItem.HeaderTemplateProperty, this[!ItemTemplateProperty]);
             }
             
             SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherExpandIconProperty, SwitcherExpandIcon);
@@ -1218,18 +1217,18 @@ public partial class TreeView : AvaloniaTreeView,
             SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherLoadingIconProperty, SwitcherLoadingIcon);
             SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherLeafIconProperty, SwitcherLeafIcon);
             
-            treeViewItem[!TreeViewItem.FilterStrategyProperty]           = this[!FilterStrategyProperty];
-            treeViewItem[!TreeViewItem.IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
-            treeViewItem[!TreeViewItem.NodeHoverModeProperty]             = this[!NodeHoverModeProperty];
-            treeViewItem[!TreeViewItem.IsShowLineProperty]                = this[!IsShowLineProperty];
-            treeViewItem[!TreeViewItem.IsShowIconProperty]                = this[!IsShowIconProperty];
-            treeViewItem[!TreeViewItem.IsShowLeafIconProperty]            = this[!IsShowLeafIconProperty];
-            treeViewItem[!TreeViewItem.IsSwitcherRotationProperty]        = this[!IsSwitcherRotationProperty];
-            treeViewItem[!TreeViewItem.ToggleTypeProperty]                = this[!ToggleTypeProperty];
-            treeViewItem[!TreeViewItem.IsSelectableProperty]              = this[!IsSelectableProperty];
-            treeViewItem[!TreeViewItem.FilterHighlightForegroundProperty] = this[!FilterHighlightForegroundProperty];
-            treeViewItem[!TreeViewItem.HasTreeItemDataLoaderProperty]     = this[!HasTreeItemDataLoaderProperty];
-            treeViewItem[!TreeViewItem.IsAutoExpandParentProperty]        = this[!IsAutoExpandParentProperty];
+            treeViewItem.BindContainerProperty(TreeViewItem.FilterStrategyProperty, this[!FilterStrategyProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsMotionEnabledProperty, this[!IsMotionEnabledProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.NodeHoverModeProperty, this[!NodeHoverModeProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsShowLineProperty, this[!IsShowLineProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsShowIconProperty, this[!IsShowIconProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsShowLeafIconProperty, this[!IsShowLeafIconProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsSwitcherRotationProperty, this[!IsSwitcherRotationProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.ToggleTypeProperty, this[!ToggleTypeProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsSelectableProperty, this[!IsSelectableProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.FilterHighlightForegroundProperty, this[!FilterHighlightForegroundProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.HasTreeItemDataLoaderProperty, this[!HasTreeItemDataLoaderProperty]);
+            treeViewItem.BindContainerProperty(TreeViewItem.IsAutoExpandParentProperty, this[!IsAutoExpandParentProperty]);
             
             PrepareTreeViewItem(treeViewItem, item, index);
             NotifyTreeViewItemPrepared(treeViewItem, item);
@@ -1303,6 +1302,7 @@ public partial class TreeView : AvaloniaTreeView,
             {
                 var shouldReleaseTreeDataTemplateBinding = treeViewItem.Header is BindableTreeItemNode;
                 treeViewItem.ClearPreparedTreeItemNodeData();
+                treeViewItem.ReleaseContainerBindings();
                 base.ClearContainerForItemOverride(container);
                 if (shouldReleaseTreeDataTemplateBinding)
                 {
@@ -1327,7 +1327,7 @@ public partial class TreeView : AvaloniaTreeView,
     {
         base.OnAttachedToVisualTree(e);
         _isTreeDataControllerAttached = true;
-        _treeDataController.SetRootSource(ItemsSource);
+        _treeDataController.SetRootSource(ItemsSource ?? Items);
         AttachInteraction();
         if (InteractionHandler is null)
         {
@@ -1343,12 +1343,15 @@ public partial class TreeView : AvaloniaTreeView,
     }
     
     /// <summary>
-    /// Ends a drag in progress and cancels the pending node state replays, calls the base method, and then
-    /// detaches the interaction handler, stops observing the selected items, cancels every pending asynchronous
-    /// node load and disconnects the tree from its data controller.
+    /// Disconnects the data source and invalidates pending loads before canceling them. Ends the drag and
+    /// pending state replays, detaches the interaction handler and stops observing selected items.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        // Cancellation callbacks can start another expansion synchronously through a row still in the tree.
+        _isTreeDataControllerAttached = false;
+        _treeDataController.ClearRootSource();
+        CancelPendingNodeLoads();
         FinishDrag();
         ClearInitialNodeReplay();
         base.OnDetachedFromVisualTree(e);
@@ -1361,11 +1364,6 @@ public partial class TreeView : AvaloniaTreeView,
         }
         DetachInteraction();
         StopObservingSelectedItems();
-        
-        // Cancel every pending asynchronous node load.
-        _asyncLoadCoordinator.CancelAll();
-        _treeDataController.ClearRootSource();
-        _isTreeDataControllerAttached = false;
     }
 
     /// <summary>
@@ -1385,10 +1383,30 @@ public partial class TreeView : AvaloniaTreeView,
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        // Recycle realized rows while the retiring virtualizing panel still has its generator and scroll
+        // anchor provider. Detaching the whole panel clears its visuals but skips per-row recycling.
+        if ((change.Property == ItemsPanelProperty || change.Property == TemplateProperty) &&
+            Presenter?.Panel is Avalonia.Controls.VirtualizingStackPanel)
+        {
+            RefreshContainers();
+        }
+
+        if (change.Property == ItemsPanelProperty && Presenter is { } itemsPresenter &&
+            itemsPresenter.FindAncestorOfType<ScrollContentPresenter>() is { } scrollPresenter &&
+            ReferenceEquals(scrollPresenter.Content, itemsPresenter))
+        {
+            // The scrolling presenter survives the panel swap. Its next measure must resolve the new
+            // snap provider and unsubscribe the old panel, whose recycling pool still owns its rows.
+            IsSnapPointsUpdated(scrollPresenter) = false;
+            scrollPresenter.InvalidateMeasure();
+        }
+
         var isItemsSourceChange = change.Property == ItemsSourceProperty;
         var replayRevision = isItemsSourceChange ? BeginItemsSourceReplay() : 0;
         if (isItemsSourceChange)
         {
+            _loadedNodes.Clear();
+            CancelPendingNodeLoads();
             _itemsSourceReplayInternalDepth++;
         }
         try
@@ -1424,86 +1442,6 @@ public partial class TreeView : AvaloniaTreeView,
     {
         return item is ITreeItemNode node &&
                _treeDataController.IsMovingNode(node);
-    }
-
-    /// <summary>
-    /// Applies the current <see cref="SwitcherRotationIcon" /> to the realized top-level node containers. Nodes
-    /// further down receive it when their containers are prepared.
-    /// </summary>
-    protected void HandleSwitcherRotationIconChanged()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is TreeViewItem treeViewItem)
-            {
-                SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherRotationIconProperty, SwitcherRotationIcon);
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Applies the current <see cref="SwitcherExpandIcon" /> to the realized top-level node containers. Nodes
-    /// further down receive it when their containers are prepared.
-    /// </summary>
-    protected void HandleSwitcherExpandIconChanged()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is TreeViewItem treeViewItem)
-            {
-                SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherExpandIconProperty, SwitcherExpandIcon);
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Applies the current <see cref="SwitcherCollapseIcon" /> to the realized top-level node containers. Nodes
-    /// further down receive it when their containers are prepared.
-    /// </summary>
-    protected void HandleSwitcherCollapseIconChanged()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is TreeViewItem treeViewItem)
-            {
-                SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherCollapseIconProperty, SwitcherCollapseIcon);
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Applies the current <see cref="SwitcherLoadingIcon" /> to the realized top-level node containers. Nodes
-    /// further down receive it when their containers are prepared.
-    /// </summary>
-    protected void HandleSwitcherLoadingIconChanged()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is TreeViewItem treeViewItem)
-            {
-                SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherLoadingIconProperty, SwitcherLoadingIcon);
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Applies the current <see cref="SwitcherLeafIcon" /> to the realized top-level node containers. Nodes
-    /// further down receive it when their containers are prepared.
-    /// </summary>
-    protected void HandleSwitcherLeafIconChanged()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is TreeViewItem treeViewItem)
-            {
-                SetTreeViewItemIcon(treeViewItem, TreeViewItem.SwitcherLeafIconProperty, SwitcherLeafIcon);
-            }
-        }
     }
 
     private void HandleTreeItemExpanded(RoutedEventArgs args)
@@ -1731,6 +1669,22 @@ public partial class TreeView : AvaloniaTreeView,
     }
     #endregion
 
+    // Avalonia caches the panel inside ItemsPresenter after the first measure. It exposes snap alignments
+    // but no public invalidation for a panel replacement. The fixed accessor is also resolved by NativeAOT.
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isSnapPointsUpdated")]
+    private static extern ref bool IsSnapPointsUpdated(ScrollContentPresenter presenter);
+
+    private void UpdateSwitcherIcons(AvaloniaProperty iconProperty, IIconTemplate? template)
+    {
+        foreach (var container in GetRealizedContainers())
+        {
+            if (container is TreeViewItem item)
+            {
+                SetTreeViewItemIcon(item, iconProperty, template);
+            }
+        }
+    }
+
     private void HandlePropertyChangedCore(AvaloniaPropertyChangedEventArgs change, int replayRevision)
     {
         if (change.Property == DefaultSelectedPathsProperty)
@@ -1739,23 +1693,23 @@ public partial class TreeView : AvaloniaTreeView,
         }
         else if (change.Property == SwitcherRotationIconProperty)
         {
-            HandleSwitcherRotationIconChanged();
+            UpdateSwitcherIcons(TreeViewItem.SwitcherRotationIconProperty, SwitcherRotationIcon);
         }
         else if (change.Property == SwitcherExpandIconProperty)
         {
-            HandleSwitcherExpandIconChanged();
+            UpdateSwitcherIcons(TreeViewItem.SwitcherExpandIconProperty, SwitcherExpandIcon);
         }
         else if (change.Property == SwitcherCollapseIconProperty)
         {
-            HandleSwitcherCollapseIconChanged();
+            UpdateSwitcherIcons(TreeViewItem.SwitcherCollapseIconProperty, SwitcherCollapseIcon);
         }
         else if (change.Property == SwitcherLoadingIconProperty)
         {
-            HandleSwitcherLoadingIconChanged();
+            UpdateSwitcherIcons(TreeViewItem.SwitcherLoadingIconProperty, SwitcherLoadingIcon);
         }
         else if (change.Property == SwitcherLeafIconProperty)
         {
-            HandleSwitcherLeafIconChanged();
+            UpdateSwitcherIcons(TreeViewItem.SwitcherLeafIconProperty, SwitcherLeafIcon);
         }
         else if (change.Property == DataLoaderProperty)
         {
@@ -1791,7 +1745,7 @@ public partial class TreeView : AvaloniaTreeView,
         {
             if (_isTreeDataControllerAttached)
             {
-                _treeDataController.SetRootSource(ItemsSource);
+                _treeDataController.SetRootSource(ItemsSource ?? Items);
             }
             Dispatcher.Post(() => CompleteItemsSourceReplay(replayRevision));
         }

@@ -29,8 +29,7 @@ internal class TreeViewSelectTreeViewItem : TreeViewItem
     protected override void PrepareTreeViewItem(TreeViewItem treeViewItem, object? item, int index)
     {
         base.PrepareTreeViewItem(treeViewItem, item, index);
-        treeViewItem[!TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty] =
-            this[!TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty];
+        treeViewItem.BindContainerProperty(TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty, this[!TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty]);
     }
     
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)

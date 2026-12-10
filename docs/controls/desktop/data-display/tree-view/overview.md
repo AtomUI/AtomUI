@@ -68,7 +68,7 @@ TreeView 核心 API：
 | `DefaultSelectedPaths` / `DefaultCheckedPaths` / `DefaultExpandedPaths` | 初始选择、勾选和展开路径入口。 |
 | `DataLoader` / `AsyncLoadTimeout` | 异步加载子节点入口和超时时间。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` / `FilterStrategy` | 过滤、高亮、展开路径和隐藏未命中节点入口。 |
-| `FilterResultCount` | 当前过滤命中数量。 |
+| `FilterResultCount` | 最近一次完成的过滤命中数。每轮过滤结束后更新。 |
 | `EmptyIndicator` / `EmptyIndicatorTemplate` / `IsShowEmptyIndicator` / `EmptyIndicatorPadding` | 空状态展示入口。 |
 | `IsMotionEnabled` / `OpenMotion` / `CloseMotion` | 展开收起动效入口，OpenMotion/CloseMotion 接收 AbstractMotion 定义；未设置时取设计语言的 `InlineExpand` / `InlineCollapse` 槽位（与 Collapse、Expander 相同），设为 `null` 时立即到位。 |
 
@@ -104,7 +104,7 @@ TreeViewItem 节点 API：
 | 事件 | 语义 |
 | --- | --- |
 | `CheckedItemsChanged` | `CheckedItems` 增删变化。 |
-| `TreeItemLoaded` | 异步节点加载完成。 |
+| `TreeItemLoaded` | 当前节点请求完成。成功时已提交子节点和展开状态，失败时可重试。 |
 | `ItemDragStarted` / `ItemDragCompleted` | 节点拖拽开始和结束。 |
 | `ItemDragEnter` / `ItemDragLeave` / `ItemDragOver` | 拖拽目标变化。 |
 | `ItemDropped` | 节点完成 drop 操作。 |
@@ -203,7 +203,7 @@ TreeView 的状态模型由节点状态、选择状态、勾选状态、展开�
 
 - `Filter`、`FilterValue` 和 `FilterValueSelector` 共同决定节点是否命中。
 - `FilterStrategy` 控制高亮 match、整行高亮、加粗、展开命中路径和隐藏未命中节点。
-- `FilterResultCount` 表示命中节点数量。
+- `FilterResultCount` 在整轮遍历结束后更新。通知处理器可以更改过滤词，最终可见性和高亮按最新过滤词计算。
 - 过滤模式下空状态依据 `FilterResultCount` 判断。
 
 拖拽行为：
@@ -221,7 +221,9 @@ TreeView 的状态模型由节点状态、选择状态、勾选状态、展开�
 - `DataLoader` 只在 `ItemsSource` 数据驱动场景下使用。
 - 未加载节点点击 switcher 或按键盘展开键时触发加载。
 - 加载中节点显示 loading switcher icon。
-- 加载成功后把返回子节点写入目标节点 `Children`，并展开目标节点。
+- 同一节点的在途请求只执行一次。成功且结果含子节点时，先追加到 `Children` 并展开节点，再触发 `TreeItemLoaded`。空结果将节点标记为已加载。
+- 事件参数的 `Node` 是请求的数据节点，`Target` 是当前容器。该行被回收时，`Target` 可以为空。当前请求失败或超时后，可再次展开重试。
+- 换源、移出节点或卸载树会使在途请求失效。迟到结果不写入数据，也不触发完成事件。
 
 键盘行为：
 
@@ -349,6 +351,8 @@ TreeView 在首帧前应用可解析的默认展开、选中和勾选状态，�
 
 TreeView 同时支持 checkbox 和 radio。checkbox 可以按 `IsCheckStrictly` 选择级联或严格模式；radio 使用 `GroupName` 和 radio group manager 保持同组互斥。
 
+从树中移除子树时，已移出的后代一并离开 `CheckedItems`，节点自身保留 `IsChecked`。树内移动保留勾选集合成员。
+
 ### 8.4 过滤模型
 
 过滤模型由 `FilterStrategy` 组合控制：高亮命中片段、整行高亮、加粗、展开路径、隐藏未命中。过滤不是数据源查询，只作用于已实现的 TreeViewItem 容器。
@@ -364,7 +368,7 @@ TreeView 同时支持 checkbox 和 radio。checkbox 可以按 `IsCheckStrictly` 
 - UI 命中层使用 `TreeViewItem` header bounds、层级关系和 viewport 可见性计算拖拽发起节点、drag-over 节点和 drop indicator。
 - 数据结构层使用内部数据控制器把 drop 结果转换为节点移动请求，统一处理插入到 root、兄弟前后和目标节点内部。
 - 数据控制器只修改权威集合：root `ItemsSource` 对应的可变集合，或目标 `ITreeItemNode.Children`。手写 `TreeViewItem` 子树只作为静态 / 少量直接子元素模型，不作为数据驱动拖拽的权威路径。
-- TreeView 维护轻量节点索引，记录节点、父节点、所在集合和兄弟索引。索引在 root 数据源变化、节点 `Children` 变化和异步加载结果进入时增量更新，drop 时不全树扫描。
+- TreeView 维护轻量节点索引，按节点引用记录所在集合，拖放时在源集合中确定兄弟序号。索引在 root 数据源变化、节点 `Children` 变化和异步加载结果进入时增量更新，drop 时不全树扫描。
 - 同集合移动按 source index 和 target index 统一修正插入位置；跨集合移动先从源集合移除，再插入目标集合，并同步 parent node。
 - 节点移动保留节点身份，因此选中、勾选和展开状态不得按删除清理。只有节点真正离开整棵树时，状态集合才进行边界清理。
 - drop 事件语义应以数据节点、源父级、目标父级、插入位置和 drop position 为核心，容器只作为可观察 UI 上下文。

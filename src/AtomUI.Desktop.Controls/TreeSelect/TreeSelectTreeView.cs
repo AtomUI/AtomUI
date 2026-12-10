@@ -51,6 +51,6 @@ internal class TreeSelectTreeView : TreeView
     protected override void PrepareTreeViewItem(TreeViewItem treeViewItem, object? item, int index)
     {
         base.PrepareTreeViewItem(treeViewItem, item, index);
-        treeViewItem[!TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty] = this[!IsMaxSelectReachedProperty];
+        treeViewItem.BindContainerProperty(TreeViewSelectTreeViewItem.IsMaxSelectReachedProperty, this[!IsMaxSelectReachedProperty]);
     }
 }

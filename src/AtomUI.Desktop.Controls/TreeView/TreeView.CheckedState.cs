@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Specialized;
 using AtomUI.Controls;
 using Avalonia.Controls;
+using Avalonia.Utilities;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -525,16 +526,33 @@ public partial class TreeView
     /// A node left the data tree: drop it from CheckedItems without touching its data, which the caller may
     /// still own or insert elsewhere.
     /// </summary>
-    internal void RemoveCheckedItemOfRemovedNode(object? item)
+    internal void HandleIndexedNodesRemoved(IEnumerable<ITreeItemNode> nodes)
     {
         RefreshUntrackedCheckedItemSet();
-        if (item != null && !ShouldPreserveRemovedTreeItem(item) && _checkedItemSet.Contains(item))
+        using (BeginCheckedItemsSync())
         {
-            using (BeginCheckedItemsSync())
+            foreach (var node in nodes)
             {
-                RemoveCheckedItemCore(item);
+                if (!ShouldPreserveRemovedTreeItem(node))
+                {
+                    ForgetNodeLoad(node);
+                    if (_checkedItemSet.Contains(node))
+                    {
+                        RemoveCheckedItemCore(node);
+                    }
+                }
             }
         }
+    }
+
+    internal void HandleRemovedContainerItems(IEnumerable collection, NotifyCollectionChangedEventArgs change)
+    {
+        // The index sees model removals even below unrealized rows. Container-only items still use the view.
+        if (_treeDataController.Observes(collection) && change.OldItems!.Cast<object?>().All(item => item is ITreeItemNode and not TreeViewItem))
+        {
+            return;
+        }
+        RemoveCheckedItemsOfReplacedChildren(change.OldItems!, change.NewItems);
     }
 
     /// <summary>
@@ -567,7 +585,7 @@ public partial class TreeView
             {
                 removed.Add(item);
             }
-            if (item is ITreeItemNode node and not TreeViewItem)
+            if (item is ITreeItemNode node)
             {
                 foreach (var child in node.Children)
                 {
@@ -683,11 +701,15 @@ public partial class TreeView
         }
     }
 
+    private TargetWeakEventSubscriber<TreeView, NotifyCollectionChangedEventArgs>? _checkedItemsSubscriber;
+
     private void SubscribeToCheckedItems()
     {
         if (_checkedItems is INotifyCollectionChanged incc)
         {
-            incc.CollectionChanged += HandleCheckedItemsCollectionChanged;
+            _checkedItemsSubscriber ??= new(this, static (tree, sender, _, args) =>
+                tree.HandleCheckedItemsCollectionChanged(sender, args));
+            WeakEvents.CollectionChanged.Subscribe(incc, _checkedItemsSubscriber);
         }
 
         HandleCheckedItemsCollectionChanged(
@@ -697,9 +719,9 @@ public partial class TreeView
 
     private void UnsubscribeFromCheckedItems()
     {
-        if (_checkedItems is INotifyCollectionChanged incc)
+        if (_checkedItems is INotifyCollectionChanged incc && _checkedItemsSubscriber is not null)
         {
-            incc.CollectionChanged -= HandleCheckedItemsCollectionChanged;
+            WeakEvents.CollectionChanged.Unsubscribe(incc, _checkedItemsSubscriber);
         }
     }
 

@@ -416,7 +416,6 @@ public partial class TreeView
     {
         if (_currentDragOver is null ||
             _beingDraggedTreeItem is null ||
-            _beingDraggedTreeItem is null ||
             _currentDragOver == _beingDraggedTreeItem ||
             _dropTargetNode == _beingDraggedTreeItem)
         {

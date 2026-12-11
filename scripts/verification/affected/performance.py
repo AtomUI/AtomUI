@@ -72,6 +72,10 @@ def compare_rounds(profile, rounds):
     count = profile["count"]
     if not names or len(names) != len(set(names)) or count <= 0 or profile["rounds"] <= 0:
         raise ValueError("Invalid measurement profile")
+    order = profile.get("scenarioOrder")
+    expected = set(names if order is None else order)
+    if not expected.issuperset(names) or (order is not None and len(order) != len(expected)):
+        raise ValueError("Invalid suite scenario order")
     if len(rounds) != profile["rounds"]:
         raise ValueError("Incomplete measurement rounds")
     samples = {name: {"baseline": [], "candidate": []} for name in names}
@@ -90,10 +94,14 @@ def compare_rounds(profile, rounds):
             if not isinstance(run["runtime"], str) or not run["runtime"]:
                 raise ValueError("Missing runtime version")
             runtimes.add(run["runtime"])
+            # Input warms and measures the entire suite. Verify the surrounding scenarios
+            # before selecting the rows that have an allocation gate.
+            if order is not None and [row["name"] for row in run["scenarios"]] != order:
+                raise ValueError(f"Wrong scenario sequence in round {number} ({side})")
             seen = set()
             for row in run["scenarios"]:
                 name = row["name"]
-                if name not in samples or name in seen:
+                if name not in expected or name in seen:
                     raise ValueError(f"Unexpected or duplicate scenario {name} in round {number} ({side})")
                 if type(row["count"]) is not int or row["count"] != count:
                     raise ValueError(f"Wrong instance count for {name} ({side})")
@@ -111,9 +119,10 @@ def compare_rounds(profile, rounds):
                     for field in transfer_failures(profile, row, side):
                         failures[name].append(f"round {number} {side}: {field}")
                 seen.add(name)
-                samples[name][side].append(allocated)
-            if seen != set(names):
-                raise ValueError(f"Missing scenarios in round {number} ({side}): " + ", ".join(sorted(set(names) - seen)))
+                if name in samples:
+                    samples[name][side].append(allocated)
+            if seen != expected:
+                raise ValueError(f"Missing scenarios in round {number} ({side}): " + ", ".join(sorted(expected - seen)))
     if len(runtimes) != 1:
         raise ValueError("Baseline and candidate must use one runtime version across all rounds")
     comparison = {}

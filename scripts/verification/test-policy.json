@@ -776,6 +776,46 @@
       }
     },
     {
+      "id": "performance-lineedit",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs",
+        "scripts/verification/performance/verify_lineedit.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Run the complete input suite in its original order. Each of the six LineEdit allocation medians must stay within its own pinned baseline.",
+      "verifier": ["python3", "scripts/verification/performance/verify_lineedit.py"],
+      "measurement": {
+        "baseline": "ee66e18d46b86e53838e80d357351194f5f96a70",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "input",
+        "control": "LineEdit",
+        "stateControl": "Input",
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"], "references": ["AtomUI.Controls"]}
+        ],
+        "count": 12,
+        "rounds": 3,
+        "scenarios": [
+          "LineEdit.Default", "LineEdit.AllowClear", "LineEdit.Reveal", "LineEdit.Count",
+          "LineEdit.InnerLeftRight", "LineEdit.OuterAddOns"
+        ],
+        "scenarioOrder": [
+          "TextBox.Default", "TextBox.AllowClear.Empty", "TextBox.AllowClear.Text",
+          "TextBox.Reveal", "TextBox.Count", "TextBox.InnerRight",
+          "LineEdit.Default", "LineEdit.AllowClear", "LineEdit.Reveal", "LineEdit.Count",
+          "LineEdit.InnerLeftRight", "LineEdit.OuterAddOns",
+          "SearchEdit.Default", "SearchEdit.TextButton", "SearchEdit.Primary", "SearchEdit.Loading",
+          "SearchEdit.AllowClear", "SearchEdit.InnerRight", "SearchEdit.LeftAddOn",
+          "TextArea.Default", "TextArea.Lines4", "TextArea.AutoSize", "TextArea.Count",
+          "TextArea.Resizable", "TextArea.AllowClear", "TextArea.Status", "Input.GalleryShape"
+        ]
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**"
@@ -783,7 +823,9 @@
       "exclude_changes": [
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
-        "tools/performances/AtomUI.Performance/Suites/ListView/**"
+        "tools/performances/AtomUI.Performance/Suites/ListView/**",
+        "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs"
       ],
       "description": "Run the changed performance scenario with a comparable baseline; unit tests do not establish performance."
     },

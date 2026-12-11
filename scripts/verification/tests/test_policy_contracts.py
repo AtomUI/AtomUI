@@ -31,7 +31,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer", "performance-listview"}),
+                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -40,11 +40,29 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance-form", "performance-transfer", "performance-listview"}
+        common = {"performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),
                                 ([suite, "tools/performances/AtomUI.Performance/Program.cs"], {"performance-listview", "performance"})):
+            with self.subTest(paths=paths):
+                plan = self.planner.plan(paths, scope="iterate")
+                self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
+                self.assertEqual([], plan["gaps"])
+
+    def test_lineedit_evidence_only_covers_the_registered_input_files(self):
+        root = "tools/performances/AtomUI.Performance/"
+        scenarios = root + "Suites/Input/InputScenarios.cs"
+        states = root + "Suites/Input/InputStateVerification.cs"
+        for paths, expected in (
+            ([scenarios], {"performance-lineedit"}),
+            ([states], {"performance-lineedit"}),
+            (["scripts/verification/performance/verify_lineedit.py"], {"performance-lineedit"}),
+            ([states, root + "Suites/Form/FormScenarios.cs"], {"performance-lineedit", "performance-form"}),
+            ([states, root + "Program.cs"], {"performance-lineedit", "performance"}),
+            ([scenarios, root + "Suites/Select/SelectStateVerification.cs"], {"performance-lineedit", "performance"}),
+            ([root + "Suites/Input/Other.cs"], {"performance"}),
+        ):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
                 self.assertEqual(expected, {o["id"] for o in plan["obligations"]})

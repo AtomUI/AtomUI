@@ -27,7 +27,6 @@ def file_list(data):
 
 
 def baseline_imports(temp, baseline, products):
-    # Import the normal repository build first. Override only changed control compiler and AXAML inputs;
     # Link preserves the logical resource path of historical AXAML stored outside the checkout.
     try:
         resolved = git("rev-parse", "--verify", baseline + "^{commit}").decode().strip()
@@ -44,6 +43,7 @@ def baseline_imports(temp, baseline, products):
 
     targets = ET.Element("Project")
     ET.SubElement(targets, "Import", Project=str(ROOT / "Directory.Build.targets"))
+    languages = {}
     for product in products:
         name = product["project"]
         project_dir = Path("src") / name
@@ -52,26 +52,56 @@ def baseline_imports(temp, baseline, products):
         changed.update(file_list(git("ls-files", "--others", "--exclude-standard", "-z", "--", *scopes)))
         originals = set(file_list(git("ls-tree", "-r", "--name-only", "-z", baseline, "--", *scopes)))
         condition = f"'$(MSBuildProjectName)' == '{name}'"
-        if product.get("references"):
-            # Inspect the actual C# compiler inputs, including transitive project reference assemblies.
-            target = ET.SubElement(targets, "Target", Name="RecordPerformanceBaselineReferences_" + name.replace(".", "_"),
-                                   BeforeTargets="CoreCompile", Condition=condition)
-            ET.SubElement(target, "WriteLinesToFile", File=str(temp / f"{name}.references"),
-                          Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')", Overwrite="true")
         inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
+        catalogs = {}
         for path in sorted(changed):
+            relative = Path(path).relative_to(project_dir).as_posix()
+            original = temp / "inputs" / path if path in originals else None
+            if original is not None:
+                original.parent.mkdir(parents=True, exist_ok=True)
+                original.write_bytes(git("show", baseline + ":" + path))
+            if path.endswith(".xlf"):
+                # Supply historical catalogs before the localization targets propagate their
+                # metadata to Roslyn. Remove the originals from both lists after the normal glob.
+                ET.SubElement(inputs, "AtomUILanguage", Remove=str(ROOT / path))
+                ET.SubElement(inputs, "AdditionalFiles", Remove=str(ROOT / path))
+                catalogs[ROOT / path] = original
+                continue
             item = {".cs": "Compile", ".axaml": "AvaloniaXaml"}.get(Path(path).suffix)
             if item is None:
                 raise ValueError("Unmapped baseline input: " + path)
-            relative = Path(path).relative_to(project_dir).as_posix()
             ET.SubElement(inputs, item, Remove=relative)
-            if path in originals:
-                original = temp / "inputs" / path
-                original.parent.mkdir(parents=True, exist_ok=True)
-                original.write_bytes(git("show", baseline + ":" + path))
+            if original is not None:
                 ET.SubElement(inputs, item, Include=str(original), Link=relative)
+        if catalogs:
+            languages[name] = catalogs
+            items = ET.SubElement(props, "ItemGroup", Condition=condition)
+            for current, historical in catalogs.items():
+                if historical is not None:
+                    ET.SubElement(items, "AtomUILanguage", Include=str(historical),
+                                  AtomUILanguagePackagePath=current.relative_to(ROOT / project_dir).as_posix())
+        if product.get("references") or catalogs:
+            target = ET.SubElement(targets, "Target", Name="RecordPerformanceBaselineInputs_" + name.replace(".", "_"),
+                                   BeforeTargets="CoreCompile", Condition=condition)
+            if product.get("references"):
+                ET.SubElement(target, "WriteLinesToFile", File=str(temp / f"{name}.references"),
+                              Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')", Overwrite="true")
+            if catalogs:
+                for item in ("AtomUILanguage", "AdditionalFiles"):
+                    ET.SubElement(target, "WriteLinesToFile", File=str(temp / f"{name}.{item}"),
+                                  Lines=f"@({item}->'%(FullPath)')", Overwrite="true")
     for name, xml in (("base.props", props), ("base.targets", targets)):
         ET.ElementTree(xml).write(temp / name, encoding="utf-8", xml_declaration=True)
+    return languages
+
+
+def verify_baseline_languages(temp, name, replacements):
+    for item in ("AtomUILanguage", "AdditionalFiles"):
+        actual = [Path(line).resolve() for line in (temp / f"{name}.{item}").read_text().splitlines()]
+        for current, historical in replacements.items():
+            if current.resolve() in actual or (historical is not None and
+                                               (not historical.is_file() or actual.count(historical.resolve()) != 1)):
+                raise ValueError(f"{name} contains incorrect baseline {item} for {current}")
 
 
 def verify_baseline_references(temp, project, config, framework):
@@ -88,11 +118,11 @@ def verify_baseline_references(temp, project, config, framework):
 
 def measure(profile, temp):
     suite = profile["suite"]
-    control = profile["control"]
+    state_control = profile.get("stateControl", profile["control"])
     projects = profile["products"]
     config, framework = profile["configuration"], profile["framework"]
     build = ["--configuration", config, "--framework", framework, "--nologo", "--verbosity", "minimal", "-m:1", "-nr:false"]
-    baseline_imports(temp, profile["baseline"], projects)
+    languages = baseline_imports(temp, profile["baseline"], projects)
     info = subprocess.check_output(["dotnet", "--info"], cwd=ROOT, text=True)
     subprocess.run(["dotnet", "build", PROJECT, *build], cwd=ROOT, check=True)
     candidate = ROOT / ".artifacts/bin" / config / framework
@@ -114,6 +144,8 @@ def measure(profile, temp):
         built_products[dll] = hashlib.sha256((baseline / dll).read_bytes()).hexdigest()
         if project.get("references"):
             verify_baseline_references(temp, project, config, framework)
+        if name in languages:
+            verify_baseline_languages(temp, name, languages[name])
 
     baseline_assets = runtime_hashes(baseline)
     if any(baseline_assets.get(dll) != digest for dll, digest in built_products.items()):
@@ -121,8 +153,8 @@ def measure(profile, temp):
     if baseline_assets.keys() != assets.keys() or any(baseline_assets[n] != assets[n] for n in assets.keys() - products):
         raise ValueError("Benchmark host or runtime dependencies differ between the two sides")
     state = subprocess.check_output(["dotnet", str(candidate / (BENCHMARK + ".dll")), f"--verify-{suite}-states"], cwd=ROOT, text=True)
-    if f"{control} state verification passed." not in state.splitlines():
-        raise ValueError(f"Candidate {control} state verification produced no passing evidence")
+    if f"{state_control} state verification passed." not in state.splitlines():
+        raise ValueError(f"Candidate {state_control} state verification produced no passing evidence")
 
     rounds = []
     for number in range(1, profile["rounds"] + 1):

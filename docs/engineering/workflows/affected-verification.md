@@ -141,7 +141,7 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 
 ### Form 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer 和 ListView 的专项见下文。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
+`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
 
 在仓库根目录依次运行：
 
@@ -158,7 +158,7 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发 Form、Transfer 和 ListView。共享测量宿主和其他 suite 的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发 Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py
@@ -190,6 +190,29 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 两侧使用同一 Debug/net10.0 宿主，每侧运行三轮独立进程，每轮交替先后顺序。每个场景预热 5 份，实测 12 份。九个场景覆盖默认列表、选中指示、禁用行、空列表、分组、过滤、排序、2,000 行分页和 Gallery 组合。每项候选总分配字节的中位数都须小于或等于该项基线；耗时和每根视觉节点数随原始轮次记录。回执的失效与复测遵循上文 Form 的规则。
 
 ListView 专项向两侧宿主传入 `--listview-fixed-frames`。虚拟 UI 调度器、Avalonia 动画钟和合成器时钟一起推进。窗口显示后以及显式布局后各请求一个合成批次，每次推进两个 17 ms 间隔，并检查该批次已完成渲染。窗口关闭后在计数区间外再完成清理批次，避免上一个窗口的工作进入下一次采样。耗时仍用真实秒表。回执记录帧协议、已渲染批次数、宿主面板的测量和排列次数及尺寸，只有各轮两侧完成相同工作量才比较分配。Form 和 Transfer 继续使用各自原有采样方式。
+
+### LineEdit 性能专项
+
+`Suites/Input/InputScenarios.cs`、`Suites/Input/InputStateVerification.cs` 和 `verify_lineedit.py` 触发 `performance-lineedit`。Input 目录中的其他文件和共享宿主仍触发通用 `performance`。
+
+```bash
+python3 scripts/verification/test.py check --id performance-lineedit -- python3 scripts/verification/performance/verify_lineedit.py
+python3 scripts/verification/test.py run --scope iterate \
+  --path src/AtomUI.Controls/Input \
+  --path src/AtomUI.Desktop.Controls/Input \
+  --path src/AtomUI.Desktop.Controls/Tooltip/OverflowTip.cs \
+  --path tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs
+```
+
+基线固定为 `ee66e18d46b86e53838e80d357351194f5f96a70`。先还原 Controls 的 Input 和 Localization/Common，核对
+`AtomUILanguage` 与编译器 `AdditionalFiles` 中的历史 XLIFF，再还原 Desktop 的 Input 和 `Tooltip/OverflowTip.cs`，
+核对 Desktop 的编译引用指向基线 Controls。候选必须通过 `--verify-input-states`。
+
+两侧使用同一 Debug/net10.0 宿主执行 `--suite input --count 12`。每个进程按原顺序预热全部 27 项（每项 5 份），
+再按相同顺序实测全部 27 项（每项 12 份）。共三轮，每轮交替先后顺序。回执保留双方的完整结果并校验场景顺序。
+只对第 7 至 12 项 `LineEdit.Default`、`AllowClear`、`Reveal`、`Count`、`InnerLeftRight`、`OuterAddOns`
+逐项比较三轮总分配字节中位数。每项均不得高于基线。耗时、视觉节点和其他 21 项的分配仅供诊断。
+重测开始即撤销旧回执。失败、中断或回执失效时，定向验证保持 `pending`，重新通过专项和定向验证后返回 `iteration-passed`。
 
 工具不提供 `--ignore-obligations` 或仅凭文字声明生成成功 receipt 的开关。NativeAOT publish 也不等于 UI 行为验证；
 hover、滚动、裁剪、资源释放等仍保留原始复现条件和交互/生命周期检查。

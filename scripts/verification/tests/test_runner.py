@@ -10,6 +10,7 @@ from pathlib import Path
 
 from test_planner import RepositoryCase
 from test_form_performance import form_profile, samples
+from test_lineedit_performance import input_samples, lineedit_profile
 from test_listview_performance import listview_profile, listview_samples
 from test_transfer_performance import transfer_profile, transfer_samples
 
@@ -180,7 +181,8 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                 "rounds": rounds, "comparison": compare_rounds(profile, rounds)}
         payload = self.root / f".artifacts/{suite}-output.json"
         payload.write_text(json.dumps(data))
-        check = {"id": f"performance-{suite}", "measurement": profile, "verifier": [sys.executable, f"{suite}_verifier.py"]}
+        check = {"id": "performance-" + profile["control"].lower(), "measurement": profile,
+                 "verifier": [sys.executable, f"{suite}_verifier.py"]}
         return check, payload, data
 
     def test_form_receipt_reuse_and_invalidation(self):
@@ -314,7 +316,34 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
     def test_listview_receipt_requires_current_products_and_complete_paired_evidence(self):
         profile = listview_profile()
         products = ["AtomUI.Controls.Shared.dll", "AtomUI.Desktop.Controls.dll"]
-        check, path, data = self.measurement_fixture(profile, listview_samples(profile), products)
+        self.assert_paired_receipt(profile, listview_samples(profile), products)
+
+    def test_lineedit_receipt_requires_current_products_and_complete_paired_evidence(self):
+        profile = lineedit_profile()
+        products = ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]
+        self.assert_paired_receipt(profile, input_samples(profile), products)
+
+    def test_interrupted_lineedit_rerun_revokes_only_its_own_receipt(self):
+        profile = lineedit_profile()
+        check, _, _ = self.measurement_fixture(profile, input_samples(profile),
+                                               ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"])
+        self.assertEqual("performance-lineedit", check["id"])
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        manifest = self.report_dir / "specialist.json"
+        self.report_dir.mkdir(exist_ok=True)
+        other = {"performance-form": {"status": "passed"}}
+        manifest.write_text(json.dumps(other))
+        args = (planner.repo, check, check["verifier"], self.report_dir)
+        self.assertEqual("passed", run_specialist_check(*args)["status"])
+        with patch("affected.runner.execute", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            run_specialist_check(*args)
+        self.assertEqual(other, json.loads(manifest.read_text()))
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def assert_paired_receipt(self, profile, rounds, products):
+        check, path, data = self.measurement_fixture(profile, rounds, products)
         planner = self.planner()
         plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
         plan["obligations"] = [check]
@@ -322,6 +351,7 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         def record():
             return run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"]
 
+        self.assertEqual("pending", self.run_plan(plan)["status"])
         self.assertEqual("passed", record())
         self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
         for artifact in [*products, "AtomUI.Performance.dll"]:
@@ -347,12 +377,13 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                 if defect == "baseline":
                     bad["profile"]["baseline"] = transfer_profile()["baseline"]
                 elif defect == "historical hash":
-                    bad["baselineProducts"]["AtomUI.Controls.Shared.dll"] = ""
+                    bad["baselineProducts"][products[0]] = ""
                 elif defect == "product list":
                     bad["baselineProducts"] = list(bad["baselineProducts"])
                 elif defect == "regression":
                     for pair in bad["rounds"]:
-                        pair["candidate"]["scenarios"][0]["allocatedBytes"] += 1
+                        rows = pair["candidate"]["scenarios"]
+                        next(row for row in rows if row["name"] == profile["scenarios"][0])["allocatedBytes"] += 1
                 elif defect == "round":
                     bad["rounds"].pop()
                 elif defect == "scenario":
@@ -367,6 +398,12 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         path.unlink()  # The registered fixture verifier exits unsuccessfully before producing any report.
         self.assertEqual("failed", record())
         self.assertEqual("pending", self.run_plan(plan)["status"])
+        path.write_text(json.dumps(data))
+        self.assertEqual("passed", record())
+        self.write("src/Controls/Button/Button.cs", "class Button { int revision; }")
+        revised = self.planner().plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        revised["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(revised)["status"])
 
     def test_failed_specialist_command_cannot_satisfy_obligation(self):
         self.assertIsNotNone(run_specialist_check, "Specialist command evidence is not implemented")

@@ -1,26 +1,55 @@
 namespace AtomUI.Controls.Data;
 
-internal sealed class ListCollectionViewNode
+/// <summary>
+/// A row in the current page, representing either a source occurrence or a generated group header.
+/// </summary>
+public sealed class ListCollectionViewNode
 {
+    /// <summary>
+    /// The source occurrence, or null for a header.
+    /// </summary>
     public ListCollectionEntry? Entry { get; }
-    public GroupListItemData? GroupHeader => _item as GroupListItemData;
-    public bool IsGroupHeader => GroupHeader is { IsGroupItem: true };
-    public object? Item => Entry is not null ? Entry.Item : _item;
 
-    private readonly object? _item;
+    /// <summary>
+    /// Presentation data for a group header, or null for a business row.
+    /// </summary>
+    public GroupListItemData? GroupHeader { get; }
 
-    private ListCollectionViewNode(ListCollectionEntry? entry, object? item)
+    /// <summary>
+    /// Whether this row is a non-selectable header.
+    /// </summary>
+    public bool IsGroupHeader => GroupHeader is not null;
+
+    /// <summary>
+    /// The value exposed by the list indexer at this position.
+    /// </summary>
+    public object? Item => Entry is not null ? Entry.Item : GroupHeader;
+
+    private ListCollectionViewNode(ListCollectionEntry? entry, GroupListItemData? header)
     {
         Entry = entry;
-        _item = item;
+        GroupHeader = header;
     }
 
-    public static ListCollectionViewNode ForEntry(ListCollectionEntry entry)
-        => new(entry, null);
+    /// <summary>
+    /// Wraps one data occurrence for display.
+    /// </summary>
+    /// <param name="entry">
+    /// The source slot for the row.
+    /// </param>
+    /// <returns>
+    /// A selectable row when the underlying item is enabled.
+    /// </returns>
+    public static ListCollectionViewNode ForEntry(ListCollectionEntry entry) => new(entry, null);
 
-    public static ListCollectionViewNode ForUntrackedItem(object? item)
-        => new(null, item);
-
-    public static ListCollectionViewNode ForGroupHeader(GroupListItemData header)
-        => new(null, header);
+    /// <summary>
+    /// Creates a heading without a source identity.
+    /// </summary>
+    /// <param name="header">
+    /// The data used by the heading template.
+    /// </param>
+    /// <returns>
+    /// A non-selectable row.
+    /// </returns>
+    public static ListCollectionViewNode ForGroupHeader(GroupListItemData header) => new(null, header);
 }

@@ -51,4 +51,12 @@ public interface IListGroupDescription
 /// The group descriptions of a list collection view, one per nesting level: the first entry divides the records
 /// into top-level groups, the next entry divides those groups, and so on.
 /// </summary>
-public class GroupDescriptionList : AvaloniaList<IListGroupDescription> {}
+public sealed class GroupDescriptionList : ListDescriptionCollection<IListGroupDescription>
+{
+    /// <summary>
+    /// Creates an independent rule collection.
+    /// </summary>
+    public GroupDescriptionList() { }
+
+    internal GroupDescriptionList(ListCollectionView owner) => Attach(owner);
+}

@@ -15,11 +15,10 @@ ListView 的实现目标是在 Avalonia `ItemsControl` 基础上增加 AtomUI �
 - `src/AtomUI.Desktop.Controls/ListView/ListView.cs`：public API、事件、ItemsSource 归一、collection view 订阅、分组、过滤、排序、容器生成、分割线同步、空状态、操作态和点击派发。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Selecting.cs`：选择模型接入、source entry / view node 映射、SelectedIndex / SelectedIndexes / SelectedItem / SelectedItems / SelectedValue、键盘导航、文本搜索和容器 selected 状态同步。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Pagination.cs`：PageIndex / PageSize、分页器接入、分页器属性同步和 page change 请求。
-- `src/AtomUI.Desktop.Controls/ListView/ListView.Grouping.cs`：组键对应的收起状态、当前页可见行投影及条目索引映射。
+- `src/AtomUI.Desktop.Controls/ListView/ListView.Grouping.cs`：完整分组路径对应的收起状态、当前页可见行投影及条目索引映射。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Virtualizing.cs`：根据当前行准备容器和回收时的本地值清理。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewItem.cs`：条目容器、selected attached property、点击 routed event、pointer selection、组标题状态、selected indicator、分割线状态和 motion 生命周期。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewSelectionModel.cs`：ListView canonical selection model，持有 selected EntryIds、anchor 和 active entry，并发布 source-index 与 item 投影。
-- `src/AtomUI.Desktop.Controls/ListView/ListDefaultFilter.cs`：把 collection view `FilterDescriptions` 聚合成 `Func<object, bool>`。
 - `src/AtomUI.Desktop.Controls/ListView/ListPaginationVisibility.cs`：分页器可见性枚举。
 - `src/AtomUI.Desktop.Controls/ListView/ListPseudoClass.cs`：`:empty` 和 `:singleitem` 伪类常量。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewToken.cs`：ListView 专属 Token 定义。
@@ -57,54 +56,17 @@ ConfigureGroupPresentation / SyncViewState
 Attach shared view subscription and restore selection by key
 ```
 
-过滤、排序、分组流：
+集合视图从源记录到可见行依次经过五层。
 
-```text
-Filter / FilterValue / FilterValueSelector
-      ↓
-ListFilterDescription
-      ↓
-IListCollectionView.FilterDescriptions
-      ↓
-ListDefaultFilter
-      ↓
-ListCollectionView.Refresh
+| 层 | 数据和职责 |
+| --- | --- |
+| 源条目 | `ListCollectionEntryStore` 为每次出现分配 EntryId，维护源位置和反向索引。 |
+| 有序条目 | 组合过滤规则，对通过的条目稳定排序。普通视图直接复用源顺序。 |
+| 分组成员 | `ListCollectionViewGroupRoot` 按组路径保存成员，同一个 EntryId 可以属于多个组。 |
+| 当前页 | `Projection` 切分成员序列，添加本页需要的组头，维护页内行与源条目的映射。 |
+| 可见行 | 每个 ListView 根据自己的折叠路径生成可见行，虚拟化面板按需准备容器。 |
 
-SortDescriptions
-      ↓
-IListCollectionView.SortDescriptions
-
-IsGroupEnabled / GroupPropertySelector
-      ↓
-ListGroupDescription
-      ↓
-IListCollectionView.GroupDescriptions
-      ↓
-ListCollectionViewGroupRoot
-      ↓
-GroupListItemData(Content = groupKey.ToString(), IsGroupItem = true)
-```
-
-分组视图流：
-
-```text
-Source item
-      ↓
-GroupPropertySelector(item)
-      ↓
-group key
-      ↓
-ListCollectionViewGroupRoot.AddToSubgroups
-      ↓
-new group?
-  yes: create ListCollectionViewGroupInternal
-       insert GroupListItemData before first leaf item
-  no : append / insert leaf item into existing group
-      ↓
-_group.GetLeafEnumerator
-      ↓
-ListView current view enumeration
-```
+`ListCollectionView.Source.cs` 管理订阅和源变更，`ListCollectionView.Editing.cs` 管理草稿和通过视图发起的编辑。`ListCollectionView.Notifications.cs` 在发布通知前统一提交计数、页码和映射。配置可以嵌套延迟刷新，最外层结束时只发布最终视图。规则求值失败时保留上一次成功的投影与源索引，调用方修正规则后可通过 `Refresh()` 恢复。源集合本身的修改可能已经完成。
 
 容器生成流：
 
@@ -206,7 +168,7 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 - 监听 `TotalItemCountProperty`，触发 `ItemCountChanged`。
 - 监听 `ItemsSourceProperty`，进入 collection view 归一流程。
 
-`Items.CollectionChanged` 清理虚拟化恢复上下文并刷新空状态和分割线。Add、Replace 只校验新条目，Reset 校验当前集合。
+`Items.CollectionChanged` 刷新空状态和分割线。Add、Replace 只校验新条目，Reset 校验当前集合。
 
 `HandleItemsSourcePropertyChanged` 切换数据视图并同步当前页、总数和选择。普通集合的包装视图由使用它的列表共同管理。`ViewSubscription` 对每个视图只注册一组事件，弱引用各列表；替换数据源时移除当前列表，最后一个使用者离开时暂停自建视图的源订阅，再次接入时按当前源执行 Reset。共享视图的每个列表独立完成选择恢复，同一通知中的其他列表收到变化后，调用方才会收到恢复错误。外部视图保留自己的配置，只有在列表显式指定相应值时才写入。
 
@@ -336,7 +298,7 @@ pagination interaction：
 
 ### 7.1 Collection view 桥接
 
-普通 `IEnumerable` 包装为 `ListCollectionView`；已有 `IListCollectionView` 直接作为数据视图。AtomUI 视图还提供内部 entry 接口，供选择模型按源槽位标识条目。`SetPresentationItemsSource` 将数据视图或折叠分组后的可见行集合交给 `ItemsControl`。
+已有 `IListCollectionView` 直接作为数据视图，实现 `IListCollectionViewFactory` 的可枚举源通过 `CreateView()` 提供视图。其余源由内置视图包装。外部视图可以通过 `IListCollectionEntryView` 向选择模型提供源槽位与页面行的映射。`SetPresentationItemsSource` 将数据视图或折叠分组后的可见行集合交给 `ItemsControl`。
 
 此路径要求维护者严格区分：
 
@@ -350,52 +312,19 @@ pagination interaction：
 
 ListView 显式设置过滤条件时，`ConfigureFilterDescription` 重建 collection view 的 `FilterDescriptions`。当 `FilterValue` 和 `Filter` 同时存在时，创建 `ListFilterDescription`，并把 `FilterValueSelector` 或 `IListItemData.Content` 默认 selector 作为过滤值入口。
 
-`ListDefaultFilter` 将多个 `FilterDescriptions` 做 AND 聚合。它通过 `WeakReference<IListCollectionView>` 持有 view，避免 filter callback 成为强引用链。
+共享视图统一执行过滤。同一 `ListFilterDescription` 的条件按 OR 匹配，多条描述按 AND 组合，同时要求自定义谓词通过。清空描述后仍保留外部设置的谓词。对条件集合的修改会触发重新计算。内置视图通过弱引用关联规则集合和数据源，最后一个列表离开后暂停自建视图的源订阅。显式释放视图时解除规则、条件和源订阅。
 
 ### 7.3 分组视图
 
-分组开启时，`ConfigureGroupInfo` 向 collection view 写入 `ListGroupDescription`。默认 selector 从 `IGroupHeader.Group` 读取 group key，用户可通过 `GroupPropertySelector` 覆盖。
+`GroupPropertySelector` 默认读取 `IGroupHeader.Group`。外部视图可以配置多层 `GroupDescriptions` 或通过 `GroupBySelector` 选择子组规则。每层对业务记录求键，集合键产生多份成员，空键跳过对应路径。显式组保留声明顺序和空组。默认键使用哈希索引，自定义规则通过 `KeysMatch` 匹配。
 
-ListView public API 当前只创建一个 `ListGroupDescription`，因此 ListView 契约是单层分组。`IListCollectionView.GroupDescriptions` 本身是列表，属于 shared collection view 能力；除非 ListView 显式增加 public API，否则不应把多层分组写进 ListView 控件契约。
+分页按成员顺序切片。每个非空分组片段只在页内生成一次 `GroupListItemData`，标题既不参加下一层规则求值，也不占分页名额。若 A 归属 G1 和 G2、B 只归属 G2，每页两条成员，则第一页展示 G1 的 A 和 G2 的 A，第二页展示 G2 的 B。选择按源槽位去重。
 
-`ListCollectionViewGroupRoot.AddToSubgroups` 负责生成分组结构：
-
-1. 使用当前层级的 `IListGroupDescription.GroupKeyFromItem` 取得 group key。
-2. 如果 group key 命中已有 subgroup，则把数据项加入该 subgroup。
-3. 如果 group key 是新 key，则创建 `ListCollectionViewGroupInternal`。
-4. 新 subgroup 创建后，先插入一个 `GroupListItemData`，其 `Content` 为 `key.ToString()`，`IsGroupItem=true`。
-5. 再把原始数据项加入同一 subgroup。
-
-`_group.GetLeafEnumerator` 会把组标题项和真实数据项一起展平成当前 view 枚举结果。ListView 因此不需要单独维护组标题集合；组标题与普通项走同一容器生成路径。
-
-分页先从完整分组树的数据叶节点截取当前页，再为本页出现的组生成标题。标题不占用 `PageSize`，分页总量取过滤后的数据量。换页时同步重建条目映射，包括同一对象引用在源集合中出现多次的情况。
-
-展开功能启用时，ListView 使用原组键记住用户收起的组。只读呈现集合从当前页的集合视图投影可见项，并保留视图索引和 entry ID 映射。单次展开或收起发送一个区间更新，组标题按钮保留焦点。组标题沿用 `groupHeader` Semantic Part，并由默认模板显示可随方向切换的箭头。排序、筛选、分页和选择继续由原数据视图与选择模型处理。
-
-容器准备时，如果 item 实现 `IGroupListItemData` 且 `IsGroupItem=true`，ListView 使用 `GroupItemTemplate`；否则使用 `ItemTemplate`。组标题通过 `ListViewItem.IsGroupItem` 进入主题 selector，并在 pointer selection 入口被排除。
-
-分组与分页组合时，collection view 使用两段式准备：
-
-```text
-PrepareTemporaryGroups
-  build grouping for full filtered / sorted internal list
-      ↓
-PrepareGroupsForCurrentPage
-  rebuild exposed _group from current page items
-```
-
-分组视图缓存完整的分组顺序，并为当前页建立显示节点到源条目的映射。翻页直接取该页范围，保留跨页选择顺序。普通单层分组复用行的组键，多个成员关系或需要保留页内首条原始键的自定义比较按页取键。默认分组按键查找子组，自定义比较仍调用 `KeysMatch`。未排序的分组列表在源末尾追加时只对新增记录执行过滤和建组。分组分页下的 `AddNew` 在页尾为草稿保留一个业务行位置。草稿独立于各组的折叠区间，提交或取消时再更新页内组头和条目。
-
-显示树通过分组规则专用的弱事件监听描述变化，后台线程的通知在 UI 线程处理。翻页和刷新时保留仍在使用的根规则订阅，多个视图共享规则时只挂接一个属性变化处理器，最后一个视图移除规则时解除挂接。行的 `Padding` 样式直接观察只读的 Avalonia 属性 `ItemPadding`。容器准备时从所属列表取值，列表内距变化时只更新已实现的行；本地内距覆盖和组头样式保持各自的优先级。用于分页的临时树只保存分组数据，替换后可释放。每个 ListView 独立记录折叠键和本页的组区间。切换一个连续组时只增删该组的数据行，向虚拟化面板发送一次带下标的通知；同键分散在多个区间时统一刷新显示映射。
-
-维护分组路径时必须注意：
-
-- `GroupPropertySelector` 返回 `null` 时，当前分组算法不会自动创建默认 group；需要兜底分组时 selector 应返回明确 key。
-- `GroupListItemData` 是 collection view 生成的展示项，不应写回用户 source collection。
-- `TotalItemCount` 按过滤后的业务数据行计数，分页器使用同一总数。组标题只参与当前页的展示。
-- 分组节点没有 EntryId 和 source index；pointer、keyboard、range、select-all 和其他选择入口必须统一跳过组标题。
-- 组标题的前景和内距由组标题样式直接绑定到所属 ListView。
-- 组头和业务行有独立的容器回收键。`IsGroupItem` 在准备时按当前节点设置，回收时清除。
+- `SourceCount` 统计源槽位，`FilteredCount` 统计通过过滤的记录，`TotalItemCount` 统计分页成员，`Count` 统计包含组头的当前页行。
+- `AddNew` 为未提交记录分配身份并预留页尾业务行，折叠末组后草稿仍可见。提交后根据过滤、排序和分组规则重新定位，取消时按原始槽位删除。
+- 翻页复用有序条目和成员关系，改变页大小后即使导航被取消也按新容量计算当前页。普通追加复用已有条目，排序插入按比较器和源位置二分定位。
+- 按完整路径记录每个列表的折叠状态。折叠父组后重新展开，原先已折叠的子组继续保持收起。同名子组可分别控制。
+- 分组规则通过独立弱事件接收变化，在 UI 线程发布通知。组头与业务行使用独立容器回收键，内距和启用状态按当前记录与主题重新应用。
 
 ### 7.4 排序视图
 
@@ -409,7 +338,7 @@ ListCollectionView 维护 source-index、EntryId 和 view-index 三个域：
 source index -> source entry
 EntryId -> source index
 view index -> item node / group header node
-EntryId -> current view index
+EntryId -> first current-page index / all membership indexes
 ```
 
 排序、过滤、分组和分页只重建 view node 顺序以及 `EntryId -> view index` 映射。公开选择索引始终由 `EntryId -> source index` 计算，不使用 `PageIndex * PageSize` 推测源位置，也不把 view item 传给 `IndexOf` 反查。
@@ -464,7 +393,7 @@ ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part
 
 默认 ItemsPanel 是 `VirtualizingStackPanel`。容器回收路径必须保持本地值对称清理，避免 selected、disabled、group item 和 content 状态泄漏到新数据项。
 
-`ListCollectionView` 在排序、过滤、分页或分组启用时维护本地数组。维护过滤路径时应避免无活跃过滤条件时引入不必要的 collection view 本地数组刷新。
+`ListCollectionView` 在首次载入时单次读取源。对无通知的数据源，外部修改后显式调用 `Refresh()`。检测到槽位变化时重建身份并由列表按唯一非空业务键恢复选择。
 
 选择映射使用 source entries、`EntryId -> source index` 和 `EntryId -> view index` 索引表。容器准备、选中查询和选择到容器的映射不得执行基于 item equality 的线性 `IndexOf`。完整 Refresh 允许 O(n) 重建索引表；增量变化更新受影响区间并在同一 refresh transaction 中发布。
 
@@ -490,7 +419,7 @@ ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part
 - `IsGroupEnabled` 切换后只刷新 view projection，并保持组标题项没有 EntryId 且不进入业务选择结果。
 - `GroupPropertySelector` 必须返回稳定 group key；需要兜底分组时由 selector 返回明确 key，不依赖 collection view 自动处理 `null`。
 - `GroupListItemData` 是展示层合成项，不得写回用户源集合或被当作业务数据模型扩展点。
-- 分组与分页组合时必须保持 `PrepareTemporaryGroups` 和 `PrepareGroupsForCurrentPage` 的顺序，不得只对当前页局部数据直接推断全局分组顺序。
+- 分页从全局成员序列切片，组头只在切片后生成。修改相同成员的多个显示位置时按 EntryId 统一同步选择。
 - `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或 virtualizing clear 路径中对称清理。
 - EntryId 映射必须同时覆盖 selection change、container prepared、container index changed、auto scroll 和 selected indicator 同步。
 - Add、Remove、Move 和 Replace 必须按 collection change index 更新 entries，不按 item equality 定位变化目标。

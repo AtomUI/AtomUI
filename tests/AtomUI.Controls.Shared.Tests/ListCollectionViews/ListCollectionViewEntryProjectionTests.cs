@@ -249,6 +249,105 @@ public class ListCollectionViewEntryProjectionTests
         rule.Removes.ShouldBe(1);
     }
 
+    /// <summary>
+    /// Verifies that the page unit is one group membership and that range selection still sees each slot once.
+    /// </summary>
+    [Fact]
+    public void Membership_Paging_Emits_Each_Path_Once_Without_Regrouping()
+    {
+        var first = new object();
+        var second = new object();
+        var calls = 0;
+        using var view = new ListCollectionView(new[] { first, second });
+        view.GroupDescriptions.Add(new ListGroupDescription(item =>
+        {
+            calls++;
+            return ReferenceEquals(item, first) ? new[] { "A", "B" } : new[] { "B" };
+        }));
+        view.PageSize = 2;
+        calls = 0;
+        view.TotalItemCount.ShouldBe(3);
+        view.FilteredCount.ShouldBe(2);
+        view.PageCount.ShouldBe(2);
+        view.LogicalEntries.Count.ShouldBe(2);
+        view.GetViewIndexes(view.LogicalEntries[0].Id).ShouldBe([1, 3]);
+        view.MoveToNextPage().ShouldBeTrue();
+        view.Count.ShouldBe(2);
+        view.GetItemAt(0).ShouldBeOfType<GroupListItemData>().Content.ShouldBe("B");
+        view.GetItemAt(1).ShouldBeSameAs(second);
+        calls.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// A view edit must target the visible occurrence even when a hidden record compares equal to it.
+    /// </summary>
+    [Fact]
+    public void Filtered_RemoveAt_And_Draft_Cancellation_Keep_Equal_Source_Slots()
+    {
+        var hidden = new EqualRecord();
+        var visible = new EqualRecord();
+        var source = new ObservableCollection<EqualRecord> { hidden, visible };
+        using var view = new ListCollectionView(source) { Filter = x => ReferenceEquals(x, visible) };
+        view.RemoveAt(0);
+        source.Single().ShouldBeSameAs(hidden);
+        view.Count.ShouldBe(0);
+        var draft = view.AddNew();
+        view.GetItemAt(0).ShouldBeSameAs(draft);
+        view.CancelNew();
+        source.Single().ShouldBeSameAs(hidden);
+        view.SourceCount.ShouldBe(1);
+        view.Count.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// A failed callback leaves the last committed rows and identity map readable until recovery.
+    /// </summary>
+    [Fact]
+    public void Failed_Filter_Does_Not_Publish_A_Partial_Source_Change()
+    {
+        var source = new ObservableCollection<int> { 1, 2, 3 };
+        using var view = new ListCollectionView(source);
+        var fail = false;
+        view.Filter = _ => fail ? throw new InvalidOperationException() : true;
+        var id = view.LogicalEntries[1].Id;
+        fail = true;
+        Should.Throw<InvalidOperationException>(() => source.RemoveAt(0));
+        view.NeedsRefresh.ShouldBeTrue();
+        view.GetItemAt(0).ShouldBe(1);
+        view.TryGetSourceIndex(id, out var before).ShouldBeTrue();
+        before.ShouldBe(1);
+        fail = false;
+        view.Refresh();
+        view.GetItemAt(0).ShouldBe(2);
+        view.TryGetSourceIndex(id, out var after).ShouldBeTrue();
+        after.ShouldBe(0);
+    }
+
+    /// <summary>
+    /// A combined rule, size and page change exposes only the final page when the outer deferral closes.
+    /// </summary>
+    [Fact]
+    public void Deferred_Projection_Publishes_Only_The_Final_Slice()
+    {
+        using var view = new ListCollectionView(Enumerable.Range(0, 10).ToArray()) { PageSize = 3 };
+        view.MoveToPage(2);
+        var pages = new List<int[]>();
+        view.CollectionChanged += (_, _) => pages.Add(view.Cast<int>().ToArray());
+        using (view.DeferRefresh())
+        {
+            view.Filter = item => (int)item % 2 == 0;
+            using (view.DeferRefresh())
+            {
+                view.PageSize = 2;
+                view.MoveToPage(1);
+            }
+            pages.ShouldBeEmpty();
+        }
+        pages.Single().ShouldBe([4, 6]);
+    }
+
+    private sealed record EqualRecord;
+
     private sealed class CountingGroupDescription() : ListGroupDescription(item => item as string)
     {
         public int Adds { get; private set; }

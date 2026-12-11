@@ -1,5 +1,5 @@
+using System.Collections.ObjectModel;
 using AtomUI.Controls.Utils;
-using Avalonia.Collections;
 
 namespace AtomUI.Controls.Data;
 
@@ -10,7 +10,7 @@ namespace AtomUI.Controls.Data;
 public class ListFilterDescription : IListFilterDescription
 {
     /// <inheritdoc />
-    public DefaultFilterValueSelector? FilterPropertySelector { get; set; }
+    public DefaultFilterValueSelector? FilterPropertySelector { get; init; }
 
     /// <summary>
     /// The matching rule that compares a record value with a filter condition when <see cref="Filter" /> is
@@ -21,54 +21,43 @@ public class ListFilterDescription : IListFilterDescription
     public ValueFilterMode FallbackFilterMode { get; init; } = ValueFilterMode.Contains;
     
     /// <inheritdoc />
-    public List<object> FilterConditions { get; set; } = new ();
-    
+    public ObservableCollection<object> FilterConditions { get; init; } = [];
+
     /// <inheritdoc />
-    public Func<object, object, bool>? Filter { get; set; }
-    
+    public Func<object, object, bool>? Filter { get; init; }
+
     private IValueFilter? _fallbackFilter;
     
     /// <summary>
-    /// Returns whether the record passes the filter. The value to compare is what <see cref="FilterPropertySelector" />
-    /// returns for the record, or the record itself when the selector is <see langword="null" />. A
-    /// <see langword="null" /> value is not compared, so it does not pass. When <see cref="FilterConditions" /> is
-    /// empty, no record passes. Otherwise the value is compared with the first entry of
-    /// <see cref="FilterConditions" />, by <see cref="Filter" /> or, when that is <see langword="null" />, by the
-    /// filter built from <see cref="FallbackFilterMode" />, and the result is returned; the other entries are not
-    /// used. The predicate that reads the filter descriptions of the view calls this for each record.
+    /// Matches any condition against the extracted value. Empty conditions and null values do not match.
     /// </summary>
     /// <param name="record">
-    /// The record of the list to test.
+    /// The source record.
     /// </param>
     /// <returns>
-    /// <see langword="true" /> when the value matches the first entry; otherwise <see langword="false" />.
+    /// True when at least one condition succeeds.
     /// </returns>
     public virtual bool FilterBy(object record)
     {
-        foreach (var filterValue in FilterConditions)
+        if (FilterConditions.Count == 0)
         {
-            object? value = record;
-            if (FilterPropertySelector != null)
+            return false;
+        }
+        var value = FilterPropertySelector is null ? record : FilterPropertySelector(record);
+        if (value is null)
+        {
+            return false;
+        }
+        foreach (var condition in FilterConditions)
+        {
+            if (Filter is not null ? Filter(value, condition) : GetFallbackFilter()?.Filter(value, condition) == true)
             {
-                value = FilterPropertySelector(record);
-            }
-            // A null value is not compared with any condition.
-            if (value != null)
-            {
-                if (Filter != null)
-                {
-                    return Filter(value, filterValue);
-                }
-                var fallbackFilter = GetFallbackFilter();
-                if (fallbackFilter != null)
-                {
-                    return fallbackFilter.Filter(value, filterValue);
-                }
+                return true;
             }
         }
         return false;
     }
-    
+
     private IValueFilter? GetFallbackFilter()
     {
         _fallbackFilter ??= ValueFilterFactory.BuildFilter(FallbackFilterMode);
@@ -77,7 +66,14 @@ public class ListFilterDescription : IListFilterDescription
 }
 
 /// <summary>
-/// The filter descriptions of a list collection view. The view does not evaluate them; the predicate that
-/// <c>ListView</c> installs by default accepts a record only when every description in the list accepts it.
+/// The view requires all descriptions to match, in addition to its custom predicate.
 /// </summary>
-public class FilterDescriptionList : AvaloniaList<IListFilterDescription> {}
+public sealed class FilterDescriptionList : ListDescriptionCollection<IListFilterDescription>
+{
+    /// <summary>
+    /// Creates an independent rule collection.
+    /// </summary>
+    public FilterDescriptionList() { }
+
+    internal FilterDescriptionList(ListCollectionView owner) => Attach(owner);
+}

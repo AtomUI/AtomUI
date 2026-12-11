@@ -15,9 +15,8 @@ public interface IListSortDescription
     /// </summary>
     ListSortDirection Direction { get; }
     /// <summary>
-    /// Compares two records for this level in the order of <see cref="Direction" />: a negative value puts the first
-    /// record first. The view also compares two records directly with it, outside <see cref="OrderBy" /> and
-    /// <see cref="ThenBy" />.
+    /// Compares two records in the order of <see cref="Direction" />. The view uses the same comparison
+    /// rules for full sorts and incremental insertions, breaking ties by source position.
     /// </summary>
     IComparer<object> Comparer { get; }
     /// <summary>
@@ -25,8 +24,7 @@ public interface IListSortDescription
     /// </summary>
     bool HasPropertyPath { get; }
     /// <summary>
-    /// Orders an unsorted sequence of records by this level. The view calls it for the first sort description, and
-    /// <see cref="ThenBy" /> for the following ones.
+    /// Orders a sequence by this level. Call <see cref="ThenBy" /> to apply further levels.
     /// </summary>
     /// <param name="seq">
     /// The records to order.

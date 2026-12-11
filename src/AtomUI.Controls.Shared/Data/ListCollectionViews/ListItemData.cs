@@ -29,4 +29,6 @@ public class GroupListItemData : ListItemData, IGroupListItemData
     public bool IsGroupItem { get; set; }
 
     internal object? GroupKey { get; init; }
+    internal ListGroupPath? Path { get; init; }
+    internal int EndIndex { get; set; }
 }

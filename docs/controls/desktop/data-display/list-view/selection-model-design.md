@@ -132,10 +132,11 @@ collection view 维护：
 sourceEntries                 source index -> entry
 entryIdToSourceIndex          EntryId -> source index
 viewNodes                     view index -> item node / group header node
-entryIdToViewIndex            EntryId -> 当前可见 view index
+entryIdToViewIndex            EntryId -> 当前页首次出现位置
+GetViewIndexes                EntryId -> 当页全部成员位置
 ```
 
-这些查询通过 `AtomUI.Controls.Shared` 中的 internal entry view bridge 暴露给 `AtomUI.Desktop.Controls`。bridge 至少提供 source index 到 entry、view index 到 node、EntryId 到 source index，以及 EntryId 到当前 view index 的查询；它不暴露 EntryId 生成器，也不允许 ListView 修改 projection 所有权。
+这些查询由 `IListCollectionEntryView` 提供给 `AtomUI.Desktop.Controls` 及外部视图实现。bridge 至少提供 source index 到 entry、view index 到 node、EntryId 到 source index，以及 EntryId 到当前 view index 的查询；它不暴露 EntryId 生成器，也不允许 ListView 修改 projection 所有权。
 
 容器到选择状态的映射为：
 
@@ -150,8 +151,9 @@ container index
 
 ```text
 EntryId
-    -> current view index
-    -> prepared container
+    -> current page membership indexes
+    -> visible indexes after folding
+    -> prepared containers
 ```
 
 标识映射路径不得调用 `IList.IndexOf(item)`、`IListCollectionView.IndexOf(item)` 或基于 `Equals` 的枚举查找。若 `IListCollectionView` 为一般集合查询保留 `IndexOf(object?)`，该方法不属于选择映射契约，ListView 内部不得依赖它解析 source entry。

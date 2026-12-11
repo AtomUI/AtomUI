@@ -1,654 +1,191 @@
 using System.Collections;
-using System.Collections.Specialized;
-using System.Diagnostics;
-using System.Globalization;
 using System.ComponentModel;
-using Avalonia.Threading;
-using Avalonia.Utilities;
+using System.Globalization;
 
 namespace AtomUI.Controls.Data;
 
-internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, INotifyCollectionChanged
+// The grouping index owns only business memberships. A page is a slice through their
+// depth-first order. Slicing never reruns selectors or expands a multi-key record again.
+internal sealed class ListCollectionViewGroupRoot
 {
-    /// <summary>
-    /// The name of the root group. Unlike the other groups it is not created from a group key.
-    /// </summary>
-    private const string RootName = "Root";
+    internal readonly ListCollectionViewGroupInternal Root = new("Root", null);
+    internal readonly List<ListGroupMembership> Members = [];
+    internal readonly List<ListCollectionEntry> Logical = [];
+    internal readonly HashSet<INotifyPropertyChanged> Rules = new(ReferenceEqualityComparer.Instance);
+    internal int Depth { get; private set; }
 
-    /// <summary>
-    /// The key that <see cref="GetGroupKey" /> returns when a group has no group description. An item with this key
-    /// belongs to the group itself and not to a subgroup.
-    /// </summary>
-    private static readonly object UseAsItemDirectly = new object();
+    private readonly GroupDescriptionList _descriptions;
+    private readonly Func<ListCollectionViewGroup, int, IListGroupDescription?>? _selector;
+    private readonly CultureInfo _culture;
+    private readonly bool _inGroupOrder;
+    private readonly Dictionary<long, object?>? _keys;
 
-    // A grouping rule can be shared by several views and outlive any one of them. Observe its changes
-    // weakly in the grouping subsystem, without adding rule objects to the INPC table used by row bindings.
-    private static readonly WeakEvent<INotifyPropertyChanged, PropertyChangedEventArgs> RuleChanged =
-        WeakEvent.Register<INotifyPropertyChanged, PropertyChangedEventArgs>((rule, notify) =>
+    internal ListCollectionViewGroupRoot(GroupDescriptionList descriptions,
+        Func<ListCollectionViewGroup, int, IListGroupDescription?>? selector, CultureInfo culture,
+        bool inGroupOrder, IReadOnlyList<ListCollectionEntry> ordered, ListCollectionEntry? draft,
+        ListCollectionViewGroupRoot? previous, bool tailAppend)
+    {
+        _descriptions = descriptions;
+        Depth = descriptions.Count;
+        _selector = selector;
+        _culture = culture;
+        _inGroupOrder = inGroupOrder;
+        if (descriptions.Count == 1 && selector is null)
         {
-            var subscribed = true;
-            void Changed(object? sender, PropertyChangedEventArgs args)
+            _keys = new(ordered.Count);
+        }
+
+        if (tailAppend && previous?._keys is not null && _keys is not null)
+        {
+            AppendToExistingGroups(previous, ordered);
+        }
+        else
+        {
+            Initialize(Root, 0);
+            foreach (var entry in ordered)
             {
-                if (Dispatcher.UIThread.CheckAccess())
+                if (entry.Id != draft?.Id)
                 {
-                    notify(rule, args);
+                    AddRecord(entry, previous);
                 }
-                else
+            }
+        }
+
+        var seen = new HashSet<long>();
+        Flatten(Root, seen);
+        if (draft is not null)
+        {
+            Logical.Add(draft);
+        }
+    }
+
+    private void AddRecord(ListCollectionEntry entry, ListCollectionViewGroupRoot? previous)
+    {
+        if (previous?._keys?.TryGetValue(entry.Id, out var key) != true)
+        {
+            key = Root.Rule!.GroupKeyFromItem(entry.Item!, 0, _culture);
+            if (key is ICollection keys)
+            {
+                key = keys.Cast<object?>().ToArray();
+            }
+        }
+        _keys?.Add(entry.Id, key);
+        Add(Root, entry, key);
+    }
+
+    private void AppendToExistingGroups(ListCollectionViewGroupRoot previous, IReadOnlyList<ListCollectionEntry> ordered)
+    {
+        Root.Rule = previous.Root.Rule;
+        Rules.UnionWith(previous.Rules);
+        foreach (var pair in previous._keys!)
+        {
+            _keys!.Add(pair.Key, pair.Value);
+        }
+        // Copy the existing leaf order directly. Re-running a custom KeysMatch over all existing
+        // records would turn a single append into an entire regroup.
+        foreach (ListCollectionViewGroupInternal leaf in previous.Root.Items)
+        {
+            var group = new ListCollectionViewGroupInternal(leaf.Key, leaf.Path) { IsBottomLevel = true };
+            if (leaf.Members is not null)
+            {
+                foreach (var member in leaf.Members)
                 {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        if (subscribed)
-                        {
-                            notify(rule, args);
-                        }
-                    });
+                    group.AddMember(member.Entry, member.Key);
                 }
             }
-
-            rule.PropertyChanged += Changed;
-            return () =>
-            {
-                subscribed = false;
-                rule.PropertyChanged -= Changed;
-            };
-        });
-
-    private HashSet<INotifyPropertyChanged>? _observedDescriptions;
-    private WeakEventSubscriber<PropertyChangedEventArgs>? _descriptionListener;
-
-    /// <summary>
-    /// Private accessor for an ObservableCollection containing group descriptions
-    /// </summary>
-    private readonly GroupDescriptionList _groupBy = new ();
-
-    /// <summary>
-    /// Indicates whether the list of items (after applying the sort and filters, if any) 
-    /// is already in the correct order for grouping.
-    /// </summary>
-    private bool _isDataInGroupOrder;
-
-    /// <summary>
-    /// The view that owns this root group. <see cref="Culture" /> returns its culture.
-    /// </summary>
-    private readonly IListCollectionView _view;
-    private readonly bool _includeHeaders;
-    internal bool CanReusePageKeys { get; private set; }
-
-    /// <summary>
-    /// Raised by <see cref="HandleCollectionChanged" /> after an item has been added to or removed from the group
-    /// tree, to notify listeners that the grouped view has changed.
-    /// </summary>
-    public event NotifyCollectionChangedEventHandler? CollectionChanged;
-
-    /// <summary>
-    /// Raised once when a description used by the displayed tree changes, including a description shared
-    /// by several levels. A paging tree used only to order records has no listeners.
-    /// </summary>
-    internal event EventHandler? GroupDescriptionChanged;
-
-    /// <summary>
-    /// Initializes a new instance of the ListCollectionViewGroupRoot class.
-    /// </summary>
-    /// <param name="view">
-    /// CollectionView that contains this grouping
-    /// </param>
-    /// <param name="isDataInGroupOrder">
-    /// True if items are already in correct order for grouping
-    /// </param>
-    /// <param name="includeHeaders">
-    /// Whether the groups produce heading items. The full tree used to pick a page contains only data rows.
-    /// </param>
-    internal ListCollectionViewGroupRoot(IListCollectionView view, bool isDataInGroupOrder, bool includeHeaders = true)
-        : base(RootName, null)
-    {
-        _view               = view;
-        _isDataInGroupOrder = isDataInGroupOrder;
-        _includeHeaders    = includeHeaders;
-    }
-
-    /// <summary>
-    /// Gets the description of grouping, indexed by level.
-    /// </summary>
-    public virtual GroupDescriptionList GroupDescriptions => _groupBy;
-
-    /// <summary>
-    /// The comparer that finds the position of a new subgroup or of an item that belongs to a group itself, while
-    /// the groups are not being loaded. When it is <see langword="null" />, the subgroup or the item is not added.
-    /// </summary>
-    internal IComparer? ActiveComparer { get; set; }
-
-    /// <summary>
-    /// Gets the culture of the owning view. It is passed to the group descriptions when they compute a group key.
-    /// </summary>
-    internal CultureInfo Culture
-    {
-        get
+            Root.AddGroup(group);
+        }
+        for (var index = previous._keys.Count; index < ordered.Count; index++)
         {
-            Debug.Assert(_view != null, "this._view should have been set from the constructor");
-            return _view.Culture;
+            AddRecord(ordered[index], null);
         }
     }
 
-    /// <summary>
-    /// Whether the items of the view are already in group order. When <see langword="true" />, the search for the
-    /// subgroup of an item starts at the subgroup that matched last instead of the first one.
-    /// </summary>
-    internal bool IsDataInGroupOrder
+    private void Initialize(ListCollectionViewGroupInternal group, int level)
     {
-        get => _isDataInGroupOrder;
-        set => _isDataInGroupOrder = value;
-    }
-
-    /// <summary>
-    /// Assigns the root group its group description and creates a subgroup for each explicit group key, level by
-    /// level. Items are not added here.
-    /// </summary>
-    internal void Initialize()
-    {
-        if (_observedDescriptions is { Count: > 0 } observed)
+        var rule = level == 0 ? _descriptions[0] : _selector?.Invoke(group, level);
+        if (rule is null && level < _descriptions.Count)
         {
-            // The root rule is always used. Descendant rules may disappear when a page or subtree changes.
-            var rootRule = GetGroupDescription(this, 0) as INotifyPropertyChanged;
-            var keepRoot = rootRule is not null && observed.Remove(rootRule);
-            foreach (var rule in observed)
-            {
-                RuleChanged.Unsubscribe(rule, _descriptionListener!);
-            }
-            observed.Clear();
-            if (keepRoot)
-            {
-                observed.Add(rootRule!);
-            }
+            rule = _descriptions[level];
         }
-        CanReusePageKeys = true;
-        InitializeGroup(this, 0, null);
-    }
-
-    /// <summary>
-    /// Inserts specified item into the collection
-    /// </summary>
-    /// <param name="index">
-    /// Index to insert into
-    /// </param>
-    /// <param name="item">
-    /// Item to insert
-    /// </param>
-    /// <param name="loading">
-    /// <see langword="true" /> while the groups are being loaded, which suppresses the
-    /// <see cref="CollectionChanged" /> event.
-    /// </param>
-    internal void InsertSpecialItem(int index, object item, bool loading)
-    {
-        ChangeCounts(item, +1);
-        ProtectedItems.Insert(index, item);
-
-        if (!loading)
+        group.Rule = rule;
+        group.IsBottomLevel = rule is null;
+        if (rule is null)
         {
-            int globalIndex = LeafIndexFromItem(item, index);
-            HandleCollectionChanged(
-                new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, globalIndex));
-        }
-    }
-
-    /// <summary>
-    /// Notify listeners that this View has changed
-    /// </summary>
-    /// <param name="args">
-    /// The NotifyCollectionChangedEventArgs to be passed to the EventHandler
-    /// </param>
-    /// <remarks>
-    /// CollectionViews (and sub-classes) should take their filter/sort/grouping
-    /// into account before calling this method to forward CollectionChanged events.
-    /// </remarks>
-    public void HandleCollectionChanged(NotifyCollectionChangedEventArgs args)
-    {
-        Debug.Assert(args != null, "Arguments passed in should not be null");
-        CollectionChanged?.Invoke(this, args);
-    }
-
-    /// <summary>
-    /// Remove specified item from subgroups
-    /// </summary>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> if the item was not in at least one of the subgroups it was supposed to be in;
-    /// otherwise <see langword="false" />.
-    /// </returns>
-    internal bool RemoveFromSubgroups(object item)
-    {
-        return RemoveFromSubgroups(item, this, 0);
-    }
-
-    /// <summary>
-    /// Remove specified item from subgroups using an exhaustive search
-    /// </summary>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    internal void RemoveItemFromSubgroupsByExhaustiveSearch(object item)
-    {
-        RemoveItemFromSubgroupsByExhaustiveSearch(this, item);
-    }
-
-    /// <summary>
-    /// Removes specified item from the collection
-    /// </summary>
-    /// <param name="index">
-    /// Index to remove from
-    /// </param>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    /// <param name="loading">
-    /// <see langword="true" /> while the groups are being loaded, which suppresses the
-    /// <see cref="CollectionChanged" /> event.
-    /// </param>
-    internal void RemoveSpecialItem(int index, object item, bool loading)
-    {
-        Debug.Assert(Object.Equals(item, ProtectedItems[index]), "RemoveSpecialItem finds inconsistent data");
-        int globalIndex = -1;
-
-        if (!loading)
-        {
-            globalIndex = LeafIndexFromItem(item, index);
-        }
-
-        ChangeCounts(item, -1);
-        ProtectedItems.RemoveAt(index);
-
-        if (!loading)
-        {
-            HandleCollectionChanged(
-                new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, item, globalIndex));
-        }
-    }
-
-    /// <summary>
-    /// Adds specified item to subgroups
-    /// </summary>
-    /// <param name="item">
-    /// Item to add
-    /// </param>
-    /// <param name="loading">
-    /// <see langword="true" /> while the groups are being loaded: items and new subgroups are appended at the end
-    /// and <see cref="CollectionChanged" /> is not raised.
-    /// </param>
-    internal void AddToSubgroups(object item, bool loading)
-    {
-        AddToSubgroups(item, this, 0, loading);
-    }
-
-    /// <summary>
-    /// Add an item to the subGroup with the given name, creating that subGroup when the group has none with this
-    /// name yet.
-    /// </summary>
-    /// <param name="item">
-    /// Item to add
-    /// </param>
-    /// <param name="group">
-    /// Group to add item to
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping.
-    /// </param>
-    /// <param name="key">
-    /// Name of subGroup to add to
-    /// </param>
-    /// <param name="loading">
-    /// <see langword="true" /> while the groups are being loaded: items and new subgroups are appended at the end
-    /// and <see cref="CollectionChanged" /> is not raised.
-    /// </param>
-    private void AddToSubgroup(object item, ListCollectionViewGroupInternal group, int level, object key, bool loading)
-    {
-        if (group.FindSubgroup(key, IsDataInGroupOrder) is { } existing)
-        {
-            // A custom comparison can merge distinct display keys. Each page must use the key of
-            // its own first matching row for the header.
-            if (!_includeHeaders && !ReferenceEquals(key, existing.Key) &&
-                !(key is string text && existing.Key is string existingText && text == existingText))
-            {
-                CanReusePageKeys = false;
-            }
-            AddToSubgroups(item, existing, level + 1, loading);
             return;
         }
-
-        var subGroup = new ListCollectionViewGroupInternal(key, group);
-        InitializeGroup(subGroup, level + 1, item);
-
-        if (loading)
+        if (rule is INotifyPropertyChanged observable)
         {
-            group.Add(subGroup);
-            group.LastIndex = group.Items.Count - 1;
+            Rules.Add(observable);
+        }
+        Depth = Math.Max(Depth, level + 1);
+        foreach (var key in rule.GroupKeys)
+        {
+            CreateChild(group, key);
+        }
+    }
+
+    private ListCollectionViewGroupInternal CreateChild(ListCollectionViewGroupInternal parent, object key)
+    {
+        var path = new ListGroupPath(parent.Path, key, parent.Rule!);
+        var group = new ListCollectionViewGroupInternal(key, path);
+        Initialize(group, path.Depth);
+        parent.AddGroup(group);
+        return group;
+    }
+
+    private void Add(ListCollectionViewGroupInternal parent, ListCollectionEntry entry, object? key)
+    {
+        if (key is ICollection keys)
+        {
+            foreach (var value in keys)
+            {
+                if (value is not null)
+                {
+                    AddToGroup(parent, entry, value);
+                }
+            }
+        }
+        else if (key is not null)
+        {
+            AddToGroup(parent, entry, key);
+        }
+    }
+
+    private void AddToGroup(ListCollectionViewGroupInternal parent, ListCollectionEntry entry, object key)
+    {
+        var child = parent.FindGroup(key, _inGroupOrder) ?? CreateChild(parent, key);
+        if (child.Rule is { } rule)
+        {
+            Add(child, entry, rule.GroupKeyFromItem(entry.Item!, child.Path!.Depth, _culture));
         }
         else
         {
-            // using insert will find the correct sort index to
-            // place the subGroup, and will default to the last
-            // position if no ActiveComparer is specified
-            if (ActiveComparer != null)
-            {
-                group.Insert(subGroup, item, ActiveComparer);
-            }
+            child.AddMember(entry, key);
         }
-
-        if (_includeHeaders)
-        {
-            var groupItemData = new GroupListItemData
-            {
-                Content     = key.ToString(),
-                GroupKey    = key,
-                IsGroupItem = true
-            };
-            AddToSubgroups(groupItemData, subGroup, level + 1, loading);
-        }
-        AddToSubgroups(item, subGroup, level + 1, loading);
     }
 
-    /// <summary>
-    /// Add an item to the desired subGroup(s) of the given group
-    /// </summary>
-    /// <param name="item">
-    /// Item to add
-    /// </param>
-    /// <param name="group">
-    /// Group to add item to
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <param name="loading">
-    /// <see langword="true" /> while the groups are being loaded: items and new subgroups are appended at the end
-    /// and <see cref="CollectionChanged" /> is not raised.
-    /// </param>
-    private void AddToSubgroups(object item, ListCollectionViewGroupInternal group, int level, bool loading)
+    private void Flatten(ListCollectionViewGroupInternal group, HashSet<long> seen)
     {
-        object? key = GetGroupKey(item, group.GroupBy, level);
-
-        if (key == UseAsItemDirectly)
+        group.Start = Members.Count;
+        if (group.Members is { } records)
         {
-            // the item belongs to the group itself (not to any subgroups)
-            if (loading)
+            foreach (var member in records)
             {
-                group.Add(item);
-            }
-            else
-            {
-                if (ActiveComparer != null)
+                Members.Add(member);
+                if (seen.Add(member.Entry.Id))
                 {
-                    int localIndex = group.Insert(item, item, ActiveComparer);
-                    int index      = group.LeafIndexFromItem(item, localIndex);
-                    HandleCollectionChanged(
-                        new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, index));
+                    Logical.Add(member.Entry);
                 }
             }
         }
-        else if (key is ICollection keyList)
+        else if (!group.IsBottomLevel)
         {
-            CanReusePageKeys = false;
-            // the item belongs to multiple subgroups
-            foreach (object o in keyList)
+            foreach (ListCollectionViewGroupInternal child in group.Items)
             {
-                AddToSubgroup(item, group, level, o, loading);
+                Flatten(child, seen);
             }
         }
-        else
-        {
-            if (key != null)
-            {
-                // the item belongs to one subGroup
-                AddToSubgroup(item, group, level, key, loading);
-            }
-        }
+        group.ItemCount = Members.Count - group.Start;
     }
-
-    internal void AddPageItem(object item, object groupKey)
-    {
-        AddToSubgroup(item, this, 0, groupKey, loading: true);
-    }
-
-    public virtual Func<ListCollectionViewGroup, int, IListGroupDescription>? GroupBySelector { get; set; }
-
-    /// <summary>
-    /// Returns the description of how to divide the given group into subgroups. <see cref="GroupBySelector" /> is
-    /// asked first, but not for the root group; when it gives <see langword="null" />, the description of
-    /// <see cref="GroupDescriptions" /> at the given level is returned.
-    /// </summary>
-    /// <param name="group">
-    /// CollectionViewGroup to get group description from
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <returns>
-    /// GroupDescription of how to divide the given group, or <see langword="null" /> when neither gives one.
-    /// </returns>
-    private IListGroupDescription? GetGroupDescription(ListCollectionViewGroup group, int level)
-    {
-        IListGroupDescription?   result      = null;
-        ListCollectionViewGroup? targetGroup = group;
-        if (targetGroup == this)
-        {
-            targetGroup = null;
-        }
-
-        if (result == null && GroupBySelector != null && targetGroup != null)
-        {
-            result = GroupBySelector?.Invoke(targetGroup, level);
-        }
-
-        if (result == null && level < GroupDescriptions.Count)
-        {
-            result = GroupDescriptions[level];
-        }
-
-        return result;
-    }
-
-    /// <summary>
-    /// Get the group name(s) for the given item
-    /// </summary>
-    /// <param name="item">
-    /// Item to get group name for
-    /// </param>
-    /// <param name="groupDescription">
-    /// GroupDescription for the group
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <returns>
-    /// Group names for the specified item, or <see cref="UseAsItemDirectly" /> when there is no description, which
-    /// means that the item belongs to the group itself.
-    /// </returns>
-    private object? GetGroupKey(object item, IListGroupDescription? groupDescription, int level)
-    {
-        if (groupDescription != null)
-        {
-            return groupDescription.GroupKeyFromItem(item, level, Culture);
-        }
-        return UseAsItemDirectly;
-    }
-
-    /// <summary>
-    /// Sets the group description of the given group and creates a subgroup for each explicit group key of that
-    /// description, recursively.
-    /// </summary>
-    /// <param name="group">
-    /// Group to initialize
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <param name="seedItem">
-    /// Only passed on to the recursive calls; nothing compares with it.
-    /// </param>
-    private void InitializeGroup(ListCollectionViewGroupInternal group, int level, object? seedItem)
-    {
-        // set the group description for dividing the group into subgroups
-        IListGroupDescription? groupDescription = GetGroupDescription(group, level);
-        group.GroupBy = groupDescription;
-        if (GroupDescriptionChanged is not null && groupDescription is INotifyPropertyChanged observable)
-        {
-            _observedDescriptions ??= new(ReferenceEqualityComparer.Instance);
-            if (_observedDescriptions.Add(observable))
-            {
-                if (_descriptionListener is null)
-                {
-                    _descriptionListener = new WeakEventSubscriber<PropertyChangedEventArgs>();
-                    _descriptionListener.Event += (_, _, _) => GroupDescriptionChanged?.Invoke(this, EventArgs.Empty);
-                }
-                RuleChanged.Subscribe(observable, _descriptionListener);
-            }
-        }
-
-
-        // create subgroups for each of the explicit names
-        var keys = groupDescription?.GroupKeys;
-        if (keys != null)
-        {
-            for (int k = 0, n = keys.Count; k < n; ++k)
-            {
-                var subGroup = new ListCollectionViewGroupInternal(keys[k], group);
-                InitializeGroup(subGroup, level + 1, seedItem);
-                group.Add(subGroup);
-            }
-        }
-
-        group.LastIndex = 0;
-    }
-
-    /// <summary>
-    /// Remove an item from the direct children of a group.
-    /// </summary>
-    /// <param name="group">
-    /// Group to remove item from
-    /// </param>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    /// <returns>
-    /// True if item could not be removed
-    /// </returns>
-    private bool RemoveFromGroupDirectly(ListCollectionViewGroupInternal group, object item)
-    {
-        int leafIndex = group.Remove(item, true);
-        if (leafIndex >= 0)
-        {
-            HandleCollectionChanged(
-                new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, item, leafIndex));
-            return false;
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// Remove an item from the subGroup with the given name.
-    /// </summary>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    /// <param name="group">
-    /// Group to remove item from
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <param name="key">
-    /// Name of the subGroup to remove the item from
-    /// </param>
-    /// <returns>
-    /// Return true if the item was not in one of the subgroups it was supposed to be.
-    /// </returns>
-    private bool RemoveFromSubgroup(object item, ListCollectionViewGroupInternal group, int level, object key)
-    {
-        var subgroup = group.FindSubgroup(key, false);
-        return subgroup is null || RemoveFromSubgroups(item, subgroup, level + 1);
-    }
-
-    /// <summary>
-    /// Remove an item from the desired subGroup(s) of the given group.
-    /// </summary>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    /// <param name="group">
-    /// Group to remove item from
-    /// </param>
-    /// <param name="level">
-    /// The level of grouping
-    /// </param>
-    /// <returns>
-    /// Return true if the item was not in one of the subgroups it was supposed to be.
-    /// </returns>
-    private bool RemoveFromSubgroups(object item, ListCollectionViewGroupInternal group, int level)
-    {
-        bool   itemIsMissing = false;
-        object? key           = GetGroupKey(item, group.GroupBy, level);
-
-        if (key == UseAsItemDirectly)
-        {
-            // the item belongs to the group itself (not to any subgroups)
-            itemIsMissing = RemoveFromGroupDirectly(group, item);
-        }
-        else if (key is ICollection keyList)
-        {
-            // the item belongs to multiple subgroups
-            foreach (object o in keyList)
-            {
-                if (RemoveFromSubgroup(item, group, level, o))
-                {
-                    itemIsMissing = true;
-                }
-            }
-        }
-        else
-        {
-            if (key != null)
-            {
-                // the item belongs to one subGroup
-                if (RemoveFromSubgroup(item, group, level, key))
-                {
-                    itemIsMissing = true;
-                }
-            }
-        }
-
-        return itemIsMissing;
-    }
-
-    /// <summary>
-    /// The item did not appear in one or more of the subgroups it
-    /// was supposed to.  This can happen if the item's properties
-    /// change so that the group names we used to insert it are
-    /// different from the names used to remove it. If this happens,
-    /// remove the item the hard way.
-    /// </summary>
-    /// <param name="group">
-    /// Group to remove item from
-    /// </param>
-    /// <param name="item">
-    /// Item to remove
-    /// </param>
-    private void RemoveItemFromSubgroupsByExhaustiveSearch(ListCollectionViewGroupInternal group, object item)
-    {
-        // try to remove the item from the direct children 
-        // this function only returns true if it failed to remove from group directly
-        // in which case we will step through and search exhaustively
-        if (RemoveFromGroupDirectly(group, item))
-        {
-            // if that didn't work, recurse into each subGroup
-            // (loop runs backwards in case an entire group is deleted)
-            for (int k = group.Items.Count - 1; k >= 0; --k)
-            {
-                if (group.Items[k] is ListCollectionViewGroupInternal subGroup)
-                {
-                    RemoveItemFromSubgroupsByExhaustiveSearch(subGroup, item);
-                }
-            }
-        }
-    }
-
 }

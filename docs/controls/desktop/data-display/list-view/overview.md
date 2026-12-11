@@ -54,7 +54,7 @@ ListView 的公共契约由数据视图 API、选择 API、分页 API、视觉 A
 | `SortDescriptions` | 排序描述集合，交给 `IListCollectionView.SortDescriptions` 执行。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` | 过滤谓词、过滤条件和值选择器。 |
 | `IsFiltering` | 当前是否存在有效过滤描述。 |
-| `TotalItemCount` | 当前视图总数据量，用于空状态、伪类和分页同步。 |
+| `TotalItemCount` | 跨页业务成员总数。多组归属分别计数，组头不占名额，折叠不改变总数。 |
 
 分组 API：
 
@@ -300,7 +300,7 @@ ListView 的数据视图能力由 `IListCollectionView` 承担。ListView 负责
 
 该模型只改变当前视图展示和选择索引来源，不改变原始数据集合本身。分组数据项必须提供稳定 group key；当前实现不会为 `null` group key 自动创建默认分组。需要“未分组”或“其他”类别时，应由数据层或 `GroupPropertySelector` 返回明确 key。
 
-分组、排序、过滤和分页的组合顺序由 collection view 维护：过滤和排序先决定候选集合与顺序，分组在该结果上生成 group 结构；分页开启时，当前页只暴露该页范围内需要展示的组标题和数据项。
+过滤和排序决定候选记录与顺序，分组为记录生成一条或多条成员关系。分页从这些成员中截取当前页，再添加所需组头。组键为空的记录保留在源数据和过滤结果里，不占分页名额。选中同一条记录的任意成员，会同步该记录在其他组的选中状态。
 
 分组模式下，维护者必须区分三类对象：
 

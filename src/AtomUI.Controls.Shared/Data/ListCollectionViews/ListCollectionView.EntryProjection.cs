@@ -1,22 +1,13 @@
-using System.Collections;
 using System.Collections.Specialized;
-using System.Runtime.CompilerServices;
+using System.ComponentModel;
 
 namespace AtomUI.Controls.Data;
 
-internal partial class ListCollectionView : IListCollectionEntryView
+internal sealed partial class ListCollectionView
 {
-    private readonly ListCollectionEntryStore _entryStore = new();
-    private readonly List<ListCollectionEntry> _logicalEntries = [];
-    private readonly List<ListCollectionViewNode> _viewNodes = [];
-    private readonly Dictionary<long, int> _viewIndexByEntryId = [];
-
-    // A page cuts through the ordered occurrences, while selection ranges visit each source entry once.
-    private List<(object Item, ListCollectionEntry? Entry, object? GroupKey)>? _groupedLeaves;
-    private int _groupedLeavesVersion;
-
-    int IListCollectionEntryView.SourceEntryCount => _entryStore.Entries.Count;
-    IReadOnlyList<ListCollectionEntry> IListCollectionEntryView.LogicalEntries => _logicalEntries;
+    int IListCollectionEntryView.SourceEntryCount => SourceCount;
+    IReadOnlyList<ListCollectionEntry> IListCollectionEntryView.LogicalEntries => _projection.Logical;
+    internal IReadOnlyList<ListCollectionEntry> LogicalEntries => _projection.Logical;
 
     bool IListCollectionEntryView.TryGetSourceEntry(int sourceIndex, out ListCollectionEntry? entry)
         => TryGetSourceEntry(sourceIndex, out entry);
@@ -48,383 +39,210 @@ internal partial class ListCollectionView : IListCollectionEntryView
         remove => ProjectionCommitted -= value;
     }
 
-    private void InitializeEntryProjection()
-    {
-        _entryStore.Reset(_sourceCollection);
-        _logicalEntries.Clear();
-        _viewNodes.Clear();
-        _viewIndexByEntryId.Clear();
-    }
-
-    private void RebuildUngroupedProjection()
-    {
-        RebuildEntryProjection();
-    }
-
-    private void RebuildEntryProjection()
-    {
-        _viewNodes.Clear();
-        _viewIndexByEntryId.Clear();
-
-        if (!IsGrouping)
-        {
-            _groupedLeaves = null;
-            _logicalEntries.Clear();
-            var visibleEntries = GetFilteredSortedEntries();
-            _logicalEntries.AddRange(visibleEntries);
-            var offset = (int)Math.Min((long)Math.Max(0, PageIndex) * PageSize, visibleEntries.Count);
-            var countOnPage = PageSize == 0 ? visibleEntries.Count : Math.Min(PageSize, visibleEntries.Count - offset);
-            for (var index = 0; index < countOnPage; index++)
-            {
-                var entry = visibleEntries[offset + index];
-                _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
-                _viewIndexByEntryId[entry.Id] = index;
-            }
-            return;
-        }
-
-        var occurrences = new EntryOccurrences();
-        if (PageSize > 0)
-        {
-            var (start, end) = GetGroupedPageBounds();
-            for (var index = start; index < end; index++)
-            {
-                var (item, entry, _) = _groupedLeaves![index];
-                if (entry is not null)
-                {
-                    occurrences.Add(item, entry);
-                }
-            }
-        }
-        else
-        {
-            _logicalEntries.Clear();
-            AddSourceOccurrences(occurrences);
-        }
-
-        var leaves = _group.GetLeafEnumerator();
-        while (leaves.MoveNext())
-        {
-            var item = leaves.Current;
-            if (item is GroupListItemData { IsGroupItem: true } header)
-            {
-                _viewNodes.Add(ListCollectionViewNode.ForGroupHeader(header));
-            }
-            else if ((occurrences.Next(item) ?? (ReferenceEquals(GroupedDraftEntry?.Item, item) ? GroupedDraftEntry : null)) is { } entry)
-            {
-                if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count) && PageSize == 0)
-                {
-                    _logicalEntries.Add(entry);
-                }
-                _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
-            }
-            else
-            {
-                _viewNodes.Add(ListCollectionViewNode.ForUntrackedItem(item));
-            }
-        }
-    }
-
-    private void AddSourceOccurrences(EntryOccurrences occurrences)
-    {
-        foreach (var entry in _entryStore.Entries)
-        {
-            if (entry.Item is { } item)
-            {
-                occurrences.Add(item, entry);
-            }
-        }
-    }
-
-    private (int Start, int End) GetGroupedPageBounds()
-    {
-        EnsureGroupedLeaves();
-        var count = Math.Min(InternalCount, _groupedLeaves!.Count);
-        var start = (int)Math.Min((long)Math.Max(0, PageIndex) * PageSize, count);
-        return (start, PageIndex < 0 ? start : start + Math.Min(PageSize, count - start));
-    }
-
-    private void EnsureGroupedLeaves()
-    {
-        if (_groupedLeaves is not null && _groupedLeavesVersion == _temporaryGroup.Version)
-        {
-            return;
-        }
-
-        var occurrences = new EntryOccurrences();
-        AddSourceOccurrences(occurrences);
-        var seen = new HashSet<long>();
-        var leaves = new List<(object, ListCollectionEntry?, object?)>(_temporaryGroup.ItemCount);
-        _logicalEntries.Clear();
-        void AddLeaf(object item, object? key)
-        {
-            var entry = occurrences.Next(item);
-            if (entry is not null && seen.Add(entry.Id))
-            {
-                _logicalEntries.Add(entry);
-            }
-            leaves.Add((item, entry, key));
-        }
-
-        if (_temporaryGroup.GroupDescriptions.Count == 1 && _temporaryGroup.CanReusePageKeys)
-        {
-            foreach (var child in _temporaryGroup.Items)
-            {
-                if (child is ListCollectionViewGroupInternal group)
-                {
-                    foreach (var item in group.Items)
-                    {
-                        AddLeaf(item, group.Key);
-                    }
-                }
-                else
-                {
-                    AddLeaf(child, null);
-                }
-            }
-        }
-        else
-        {
-            var iterator = _temporaryGroup.GetLeafEnumerator();
-            while (iterator.MoveNext())
-            {
-                AddLeaf(iterator.Current!, null);
-            }
-        }
-        _groupedLeaves = leaves;
-        _groupedLeavesVersion = _temporaryGroup.Version;
-    }
-
-    private IReadOnlyList<ListCollectionEntry> GetFilteredSortedEntries()
-    {
-        var entries = _entryStore.Entries;
-        if (Filter is not null)
-        {
-            entries = entries.Where(entry => entry.Item is not null && PassesFilter(entry.Item)).ToList();
-        }
-
-        if (!CheckFlag(CollectionViewFlags.IsDataSorted) && SortDescriptions.Count > 0)
-        {
-            var itemType = ItemType;
-            if (itemType is not null)
-            {
-                IEnumerable<ListCollectionEntry> sequence = entries;
-                IOrderedEnumerable<ListCollectionEntry>? ordered = null;
-                foreach (var sort in SortDescriptions)
-                {
-                    (sort as ListSortDescription)?.Initialize(itemType, _dataMemberAccessorDescriptor);
-                    ordered = ordered is null
-                        ? sequence.OrderBy(entry => (object)entry.Item!, sort.Comparer)
-                        : ordered.ThenBy(entry => (object)entry.Item!, sort.Comparer);
-                    sequence = ordered;
-                }
-
-                entries = sequence.ToList();
-            }
-        }
-
-        return entries;
-    }
-
-    // Most items occur once. Only repeated references (or equal value types) need a rotating queue
-    // to map the next group membership back to the corresponding source slot.
-    private sealed class EntryOccurrences
-    {
-        private readonly Dictionary<object, (ListCollectionEntry First, Queue<ListCollectionEntry>? Repeated)> _items =
-            new(OccurrenceComparer.Instance);
-
-        internal void Add(object item, ListCollectionEntry entry)
-        {
-            if (_items.TryAdd(item, (entry, null)))
-            {
-                return;
-            }
-            var (first, repeated) = _items[item];
-            if (repeated is null)
-            {
-                repeated = new();
-                repeated.Enqueue(first);
-                _items[item] = (first, repeated);
-            }
-            repeated.Enqueue(entry);
-        }
-
-        internal ListCollectionEntry? Next(object? item)
-        {
-            if (item is null || !_items.TryGetValue(item, out var occurrence))
-            {
-                return null;
-            }
-            if (occurrence.Repeated is not { } repeated)
-            {
-                return occurrence.First;
-            }
-            var entry = repeated.Dequeue();
-            repeated.Enqueue(entry);
-            return entry;
-        }
-    }
-
-    private sealed class OccurrenceComparer : IEqualityComparer<object>
-    {
-        internal static OccurrenceComparer Instance { get; } = new();
-
-        bool IEqualityComparer<object>.Equals(object? left, object? right)
-            => ReferenceEquals(left, right) || (left is ValueType && left.Equals(right));
-
-        public int GetHashCode(object value)
-            => value is ValueType ? value.GetHashCode() : RuntimeHelpers.GetHashCode(value);
-    }
-
     internal bool TryGetSourceEntry(int sourceIndex, out ListCollectionEntry? entry)
-        => _entryStore.TryGetEntry(sourceIndex, out entry);
+        => _store.TryGetEntry(sourceIndex, out entry);
+
+    internal bool TryGetSourceIndex(long entryId, out int sourceIndex)
+        => _store.TryGetSourceIndex(entryId, out sourceIndex);
 
     internal bool TryGetViewNode(int viewIndex, out ListCollectionViewNode? node)
     {
-        if ((uint)viewIndex < (uint)_viewNodes.Count)
+        if ((uint)viewIndex < (uint)_projection.Count)
         {
-            node = _viewNodes[viewIndex];
+            node = _projection.NodeAt(viewIndex);
             return true;
         }
-
         node = null;
         return false;
     }
 
-    internal bool TryGetSourceIndex(long entryId, out int sourceIndex)
-        => _entryStore.TryGetSourceIndex(entryId, out sourceIndex);
-
     internal bool TryGetViewIndex(long entryId, out int viewIndex)
-        => _viewIndexByEntryId.TryGetValue(entryId, out viewIndex);
-
-    internal IReadOnlyList<ListCollectionEntry> LogicalEntries => _logicalEntries;
-
-    internal event EventHandler<ListCollectionEntryChangeEventArgs>? EntryChangePrepared;
-    internal event EventHandler? EntryChangeCommitted;
-    internal event EventHandler? ProjectionCommitted;
-
-    private bool TryProcessEntryCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
-        if (Filter is not null || SortDescriptions.Count > 0 || GroupDescriptions.Count > 0 || PageSize > 0 || IsGrouping)
+        if (_projection.IsSourceOrder && _store.TryGetSourceIndex(entryId, out var index))
+        {
+            viewIndex = index - _projection.Offset;
+            if ((uint)viewIndex < (uint)_projection.Count)
+            {
+                return true;
+            }
+        }
+        else if (_projection.Indexes?.TryGetValue(entryId, out viewIndex) == true)
+        {
+            return true;
+        }
+        viewIndex = -1;
+        return false;
+    }
+
+    public IEnumerable<int> GetViewIndexes(long entryId)
+    {
+        if (TryGetViewIndex(entryId, out var first))
+        {
+            yield return first;
+            if (_projection.OtherIndexes?.TryGetValue(entryId, out var others) == true)
+            {
+                foreach (var index in others)
+                {
+                    yield return index;
+                }
+            }
+        }
+    }
+
+    private bool Matches(object? item)
+    {
+        if (_filter is not null && !_filter(item!))
         {
             return false;
         }
-
-        ListCollectionEntryChangeSet change;
-        switch (args.Action)
+        if (_filters is not null)
         {
-            case NotifyCollectionChangedAction.Add:
-                if (args.NewItems is null || args.NewStartingIndex < 0)
-                {
-                    throw new InvalidOperationException("An indexed Add notification is required.");
-                }
-
-                change = _entryStore.Add(args.NewStartingIndex, args.NewItems);
-                InsertInternalRange(args.NewStartingIndex, args.NewItems);
-                break;
-            case NotifyCollectionChangedAction.Remove:
-                if (args.OldItems is null || args.OldStartingIndex < 0)
-                {
-                    throw new InvalidOperationException("An indexed Remove notification is required.");
-                }
-
-                change = _entryStore.Remove(args.OldStartingIndex, args.OldItems.Count);
-                RemoveInternalRange(args.OldStartingIndex, args.OldItems.Count);
-                break;
-            case NotifyCollectionChangedAction.Move:
-                if (args.OldItems is null || args.OldStartingIndex < 0 || args.NewStartingIndex < 0)
-                {
-                    throw new InvalidOperationException("An indexed Move notification is required.");
-                }
-
-                change = _entryStore.Move(args.OldStartingIndex, args.NewStartingIndex, args.OldItems.Count);
-                var movedItems = GetInternalRange(args.OldStartingIndex, args.OldItems.Count);
-                RemoveInternalRange(args.OldStartingIndex, args.OldItems.Count);
-                InsertInternalRange(args.NewStartingIndex, movedItems);
-                break;
-            case NotifyCollectionChangedAction.Replace:
-                if (args.OldItems is null || args.NewItems is null || args.OldStartingIndex < 0)
-                {
-                    throw new InvalidOperationException("An indexed Replace notification is required.");
-                }
-
-                change = _entryStore.Replace(args.OldStartingIndex, args.OldItems, args.NewItems);
-                RemoveInternalRange(args.OldStartingIndex, args.OldItems.Count);
-                InsertInternalRange(args.OldStartingIndex, args.NewItems);
-                break;
-            case NotifyCollectionChangedAction.Reset:
-                change = _entryStore.Reset(_sourceCollection);
-                RebuildEntryProjection();
-                EntryChangePrepared?.Invoke(this, new ListCollectionEntryChangeEventArgs(change));
-                try
-                {
-                    RefreshInternal();
-                }
-                finally
-                {
-                    EntryChangeCommitted?.Invoke(this, EventArgs.Empty);
-                }
-
-                return true;
-            default:
-                throw new InvalidOperationException($"Unsupported collection change action: {args.Action}.");
-        }
-
-        RebuildUngroupedProjection();
-        EntryChangePrepared?.Invoke(this, new ListCollectionEntryChangeEventArgs(change));
-        try
-        {
-            NotifyCollectionChangedEventArgs publicChange = args.Action switch
+            foreach (var filter in _filters)
             {
-                NotifyCollectionChangedAction.Add => new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Add, args.NewItems, args.NewStartingIndex),
-                NotifyCollectionChangedAction.Remove => new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Remove, args.OldItems, args.OldStartingIndex),
-                NotifyCollectionChangedAction.Move => new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Move, args.NewItems ?? args.OldItems, args.NewStartingIndex, args.OldStartingIndex),
-                NotifyCollectionChangedAction.Replace => new NotifyCollectionChangedEventArgs(
-                    NotifyCollectionChangedAction.Replace, args.NewItems!, args.OldItems!, args.OldStartingIndex),
-                _ => throw new InvalidOperationException(),
-            };
-            HandleCollectionChanged(publicChange);
-            if (args.Action == NotifyCollectionChangedAction.Replace &&
-                args.OldItems!.Count != args.NewItems!.Count)
-            {
-                NotifyPropertyChanged(nameof(ItemCount));
+                if (item is null || !filter.FilterBy(item))
+                {
+                    return false;
+                }
             }
         }
-        finally
-        {
-            EntryChangeCommitted?.Invoke(this, EventArgs.Empty);
-        }
-
         return true;
     }
 
-    private List<object?> GetInternalRange(int index, int count)
+    private bool HasTransforms => _filter is not null || _filters is { Count: > 0 } ||
+                                  (!_preSorted && _sorts is { Count: > 0 });
+
+    private IReadOnlyList<ListCollectionEntry> BuildOrder(ListCollectionEntryStore store,
+        ListCollectionEntryChangeSet? change, ListCollectionEntry? draft, bool incremental)
     {
-        var result = new List<object?>(count);
-        for (var offset = 0; offset < count; offset++)
+        if (!HasTransforms && draft is null)
         {
-            result.Add(_internalList[index + offset]);
+            return store.Entries;
         }
 
+        var sorted = !_preSorted && _sorts is { Count: > 0 } && store.Entries.Count != 0;
+        var comparer = sorted ? new EntryComparer(_sorts!, ItemType(store), _descriptor, store) : null;
+        if (incremental && change is { Action: NotifyCollectionChangedAction.Add or
+            NotifyCollectionChangedAction.Move or NotifyCollectionChangedAction.Replace })
+        {
+            return UpdateOrder(store, change, comparer);
+        }
+
+        var ordered = new List<ListCollectionEntry>(store.Entries.Count);
+        foreach (var entry in store.Entries)
+        {
+            if (entry.Id != draft?.Id && Matches(entry.Item))
+            {
+                ordered.Add(entry);
+            }
+        }
+        if (comparer is not null)
+        {
+            ordered.Sort(comparer);
+        }
+        if (draft is not null)
+        {
+            ordered.Add(draft);
+        }
+        return ordered;
+    }
+
+    private IReadOnlyList<ListCollectionEntry> UpdateOrder(ListCollectionEntryStore store,
+        ListCollectionEntryChangeSet change, EntryComparer? comparer)
+    {
+        var result = new List<ListCollectionEntry>(_projection.Ordered.Count + change.NewEntries.Count);
+        if (change.OldEntries.Count == 0)
+        {
+            result.AddRange(_projection.Ordered);
+        }
+        else
+        {
+            var removed = change.OldEntries.Select(x => x.Id).ToHashSet();
+            foreach (var current in _projection.Ordered)
+            {
+                if (!removed.Contains(current.Id))
+                {
+                    result.Add(current);
+                }
+            }
+        }
+        foreach (var entry in change.NewEntries)
+        {
+            if (!Matches(entry.Item))
+            {
+                continue;
+            }
+            int index;
+            if (comparer is not null)
+            {
+                index = ~result.BinarySearch(entry, comparer);
+            }
+            else if (change.NewStartingIndex + change.NewEntries.Count == store.Entries.Count)
+            {
+                index = result.Count;
+            }
+            else
+            {
+                index = SourceOrderPosition(store, result, entry);
+            }
+            result.Insert(index, entry);
+        }
         return result;
     }
 
-    private void RemoveInternalRange(int index, int count)
+    private static int SourceOrderPosition(ListCollectionEntryStore store, List<ListCollectionEntry> ordered,
+                                           ListCollectionEntry entry)
     {
-        for (var offset = count - 1; offset >= 0; offset--)
+        store.TryGetSourceIndex(entry.Id, out var target);
+        var low = 0;
+        var high = ordered.Count;
+        while (low < high)
         {
-            _internalList.RemoveAt(index + offset);
+            var mid = low + (high - low) / 2;
+            store.TryGetSourceIndex(ordered[mid].Id, out var position);
+            if (position < target)
+            {
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid;
+            }
         }
+        return low;
     }
 
-    private void InsertInternalRange(int index, IList items)
+    // Equal sort keys use source order in both the full sort and binary insertion. A bound
+    // path accessor belongs to this view, even when its description is shared by several views.
+    private sealed class EntryComparer : IComparer<ListCollectionEntry>
     {
-        for (var offset = 0; offset < items.Count; offset++)
+        private readonly IComparer<object>[] _levels;
+        private readonly ListCollectionEntryStore _store;
+
+        internal EntryComparer(SortDescriptionList sorts, Type? type, IDataMemberAccessorDescriptor? descriptor,
+                               ListCollectionEntryStore store)
         {
-            _internalList.Insert(index + offset, items[offset]);
+            _store = store;
+            _levels = new IComparer<object>[sorts.Count];
+            for (var i = 0; i < sorts.Count; i++)
+            {
+                _levels[i] = type is not null && sorts[i] is ListSortDescription sort
+                    ? sort.Bind(type, descriptor) : sorts[i].Comparer;
+            }
+        }
+
+        public int Compare(ListCollectionEntry? x, ListCollectionEntry? y)
+        {
+            foreach (var level in _levels)
+            {
+                var order = level.Compare(x!.Item, y!.Item);
+                if (order != 0)
+                {
+                    return order;
+                }
+            }
+            _store.TryGetSourceIndex(x!.Id, out var left);
+            _store.TryGetSourceIndex(y!.Id, out var right);
+            return left.CompareTo(right);
         }
     }
 }

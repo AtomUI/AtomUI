@@ -8,9 +8,63 @@ namespace AtomUI.Controls.Data;
 /// </summary>
 internal sealed class ListCollectionEntryStore
 {
-    private readonly List<ListCollectionEntry> _entries = [];
-    private readonly Dictionary<long, int> _sourceIndexById = [];
+    private readonly List<ListCollectionEntry> _entries;
+    private readonly Dictionary<long, int> _sourceIndexById;
     private long _nextId;
+
+    internal ListCollectionEntryStore(int capacity = 0)
+    {
+        _entries = new List<ListCollectionEntry>(capacity);
+        _sourceIndexById = new Dictionary<long, int>(capacity);
+    }
+
+    private ListCollectionEntryStore(ListCollectionEntryStore previous)
+    {
+        _entries = new List<ListCollectionEntry>(previous._entries);
+        _sourceIndexById = new Dictionary<long, int>(previous._sourceIndexById);
+        _nextId = previous._nextId;
+    }
+
+    // Rule callbacks can throw. An unpublished store shares immutable slots with the committed view.
+    internal ListCollectionEntryStore Fork() => new(this);
+
+    internal static ListCollectionEntryStore Read(IEnumerable source, long lastId = 0)
+    {
+        var store = new ListCollectionEntryStore((source as ICollection)?.Count ?? 0) { _nextId = lastId };
+        foreach (var item in source)
+        {
+            var entry = new ListCollectionEntry(++store._nextId, item);
+            store._sourceIndexById.Add(entry.Id, store._entries.Count);
+            store._entries.Add(entry);
+        }
+        return store;
+    }
+
+    internal ListCollectionEntryStore Reload(IEnumerable source) => Read(source, _nextId);
+
+    internal bool SameSlots(ListCollectionEntryStore other)
+    {
+        if (_entries.Count != other._entries.Count)
+        {
+            return false;
+        }
+        for (var i = 0; i < _entries.Count; i++)
+        {
+            var before = _entries[i].Item;
+            var after = other._entries[i].Item;
+            if (!ReferenceEquals(before, after) && !(before is ValueType && before.Equals(after)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    internal ListCollectionEntryChangeSet DescribeReset(ListCollectionEntryStore previous, bool startsNewLifecycle)
+    {
+        return new ListCollectionEntryChangeSet(NotifyCollectionChangedAction.Reset, -1, -1,
+            previous.Snapshot(0, previous._entries.Count), _entries.ToArray(), startsNewLifecycle);
+    }
 
     public IReadOnlyList<ListCollectionEntry> Entries => _entries;
 
@@ -81,7 +135,7 @@ internal sealed class ListCollectionEntryStore
             .ToArray();
         _entries.RemoveRange(oldStartingIndex, count);
         _entries.InsertRange(newStartingIndex, moved);
-        ReindexFrom(Math.Min(oldStartingIndex, newStartingIndex));
+        ReindexFrom(Math.Min(oldStartingIndex, newStartingIndex), Math.Max(oldStartingIndex, newStartingIndex) + count);
 
         return new ListCollectionEntryChangeSet(
             NotifyCollectionChangedAction.Move,
@@ -107,8 +161,8 @@ internal sealed class ListCollectionEntryStore
             var newEntries = new List<ListCollectionEntry>(newItems.Count);
             for (var offset = 0; offset < newItems.Count; offset++)
             {
-                var entry = _entries[startingIndex + offset];
-                entry.Item = newItems[offset];
+                var entry = new ListCollectionEntry(_entries[startingIndex + offset].Id, newItems[offset]);
+                _entries[startingIndex + offset] = entry;
                 newEntries.Add(entry);
             }
 
@@ -143,24 +197,14 @@ internal sealed class ListCollectionEntryStore
     public ListCollectionEntryChangeSet Reset(IEnumerable source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        var items = source.Cast<object?>().ToArray();
-        var oldEntries = _entries
-            .Select(static entry => new ListCollectionEntrySnapshot(entry.Id, entry.Item))
-            .ToArray();
-
+        var replacement = Reload(source);
+        var change = replacement.DescribeReset(this, true);
         _entries.Clear();
+        _entries.AddRange(replacement._entries);
+        _nextId = replacement._nextId;
         _sourceIndexById.Clear();
-        var newEntries = CreateEntries(items);
-        _entries.AddRange(newEntries);
         ReindexFrom(0);
-
-        return new ListCollectionEntryChangeSet(
-            NotifyCollectionChangedAction.Reset,
-            -1,
-            -1,
-            oldEntries,
-            newEntries,
-            startsNewLifecycle: true);
+        return change;
     }
 
     public ListCollectionEntryChangeSet Reset(params object?[] source)
@@ -205,9 +249,10 @@ internal sealed class ListCollectionEntryStore
         }
     }
 
-    private void ReindexFrom(int sourceIndex)
+    private void ReindexFrom(int sourceIndex, int? end = null)
     {
-        for (var index = Math.Max(0, sourceIndex); index < _entries.Count; index++)
+        var limit = end ?? _entries.Count;
+        for (var index = sourceIndex; index < limit; index++)
         {
             _sourceIndexById[_entries[index].Id] = index;
         }

@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using AtomUI.Utils;
-using Avalonia.Collections;
 
 namespace AtomUI.Controls.Data;
 
@@ -36,9 +35,7 @@ public abstract class ListSortDescription : IListSortDescription
     public abstract IComparer<object> Comparer { get; }
 
     /// <summary>
-    /// Orders an unsorted sequence of records by this level, in the order of <see cref="Direction" />. The view calls
-    /// it for the first sort description only. The default implementation orders the records with
-    /// <see cref="Comparer" />.
+    /// Orders a sequence by this level using <see cref="Comparer" /> by default.
     /// </summary>
     /// <param name="seq">
     /// The records to order.
@@ -52,9 +49,7 @@ public abstract class ListSortDescription : IListSortDescription
     }
 
     /// <summary>
-    /// Adds this level to a sequence that the levels before it have already ordered: records that compare equal under
-    /// those levels are ordered by this level, in the order of <see cref="Direction" />. The view calls it for every
-    /// sort description after the first. The default implementation orders the records with <see cref="Comparer" />.
+    /// Orders records that compare equal under preceding levels, using <see cref="Comparer" /> by default.
     /// </summary>
     /// <param name="seq">
     /// The sequence ordered by the preceding sort levels.
@@ -99,6 +94,11 @@ public abstract class ListSortDescription : IListSortDescription
                                      IDataMemberAccessorDescriptor? dataMemberAccessorDescriptor,
                                      bool isDynamicCodeSupported)
     {
+    }
+
+    internal virtual IComparer<object> Bind(Type itemType, IDataMemberAccessorDescriptor? descriptor)
+    {
+        return Comparer;
     }
 
     private interface IPropertyPathAccessor
@@ -345,12 +345,9 @@ public abstract class ListSortDescription : IListSortDescription
         {
             _propertyPath             = inner._propertyPath;
             _direction                = direction;
-            _propertyType             = inner._propertyType;
             _cultureSensitiveComparer = inner._cultureSensitiveComparer;
             _explicitComparer         = inner._explicitComparer;
-            _activeComparer           = inner._activeComparer;
-            _activeComparerTyped      = inner._activeComparerTyped;
-            _propertyAccessor         = inner._propertyAccessor;
+            _activeComparer           = _explicitComparer;
 
             _comparer = new Lazy<IComparer<object>>(() => Comparer<object>.Create(Compare));
         }
@@ -508,7 +505,7 @@ public abstract class ListSortDescription : IListSortDescription
 
             if (Direction == ListSortDirection.Descending)
             {
-                return -result;
+                return -Math.Sign(result);
             }
             return result;
         }
@@ -546,6 +543,13 @@ public abstract class ListSortDescription : IListSortDescription
                 return seq.ThenByDescending(GetValue, InternalComparer);
             }
             return seq.ThenBy(GetValue, InternalComparer);
+        }
+
+        internal override IComparer<object> Bind(Type itemType, IDataMemberAccessorDescriptor? descriptor)
+        {
+            var bound = new ListPathSortDescription(this, _direction);
+            bound.Initialize(itemType, descriptor);
+            return bound.Comparer;
         }
 
         public override ListSortDescription SwitchSortDirection()
@@ -603,7 +607,7 @@ public class ListComparerSortDescription : ListSortDescription
 
         if (Direction == ListSortDirection.Descending)
         {
-            return -result;
+            return -Math.Sign(result);
         }
 
         return result;
@@ -624,4 +628,12 @@ public class ListComparerSortDescription : ListSortDescription
 /// The sort levels of a collection view in the order in which the view applies them: the first entry orders the
 /// records, and each following entry orders the records that the entries before it left equal.
 /// </summary>
-public class SortDescriptionList : AvaloniaList<IListSortDescription> {}
+public sealed class SortDescriptionList : ListDescriptionCollection<IListSortDescription>
+{
+    /// <summary>
+    /// Creates an independent rule collection.
+    /// </summary>
+    public SortDescriptionList() { }
+
+    internal SortDescriptionList(ListCollectionView owner) => Attach(owner);
+}

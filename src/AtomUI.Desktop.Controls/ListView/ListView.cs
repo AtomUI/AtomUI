@@ -448,7 +448,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     private int _totalItemCount;
     /// <summary>
-    /// Gets the number of items the collection view holds, counted over all pages.
+    /// Gets the number of pageable memberships across all pages, excluding group headers.
     /// A change raises <see cref="ItemCountChanged" /> and updates the <c>:empty</c> and <c>:singleitem</c>
     /// pseudo-classes of the list.
     /// </summary>
@@ -680,6 +680,16 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
         IsSelectableProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleIsSelectableChanged(args));
         TotalItemCountProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleItemCountChanged());
+        // Materialize deferred enumerables through the view before ItemsControl can enumerate them
+        // independently. A notification source and all selected rows then share the same occurrences.
+        ItemsSourceProperty.OverrideMetadata<ListView>(new StyledPropertyMetadata<IEnumerable?>(coerce: static (_, source) =>
+            source switch
+            {
+                IListCollectionView view => view,
+                IListCollectionViewFactory factory => factory.CreateView(),
+                not null and not IList => new ListCollectionView(source) { IsListOwned = true },
+                _ => source
+            }));
         ItemsSourceProperty.Changed.AddClassHandler<ListView>((list, e) => list.HandleItemsSourcePropertyChanged(e));
     }
 
@@ -717,7 +727,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             if (!ownsView && view is ListCollectionView reusable)
             {
-                ownsView = reusable.TryResumeSourceTracking();
+                ownsView = reusable.TryResumeSourceTracking() || reusable.IsListOwned;
             }
             if (IsSet(SortDescriptionsProperty))
             {
@@ -1368,11 +1378,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
                     FilterConditions       = [FilterValue],
                     Filter                 = Filter.Filter
                 });
-                EnsureDefaultFilterCallback(_collectionView);
-            }
-            else
-            {
-                ClearDefaultFilterCallback(_collectionView);
             }
         }
         IsFiltering = _collectionView?.Filter is not null;
@@ -1399,19 +1404,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
             {
                 _collectionView.SortDescriptions.AddRange(SortDescriptions);
             }
-        }
-    }
-
-    private static void EnsureDefaultFilterCallback(IListCollectionView view)
-    {
-        view.Filter ??= new ListDefaultFilter(view);
-    }
-
-    private static void ClearDefaultFilterCallback(IListCollectionView view)
-    {
-        if (view.Filter?.Target is ListDefaultFilter)
-        {
-            view.Filter = null;
         }
     }
 }

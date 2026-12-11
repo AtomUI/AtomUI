@@ -1,11 +1,10 @@
+using System.Collections.ObjectModel;
 using AtomUI.Controls.Utils;
 
 namespace AtomUI.Controls.Data;
 
 /// <summary>
-/// One filter that decides whether a list collection view shows a record. The view only records its filters in
-/// <see cref="IListCollectionView.FilterDescriptions" /> and leaves them to a predicate that calls
-/// <see cref="FilterBy" /> for each record.
+/// One filter rule. A record must satisfy every rule and the view's custom predicate.
 /// </summary>
 public interface IListFilterDescription
 {
@@ -17,7 +16,7 @@ public interface IListFilterDescription
     /// <summary>
     /// The values a record is matched against, in the order they are evaluated.
     /// </summary>
-    List<object> FilterConditions { get; }
+    ObservableCollection<object> FilterConditions { get; }
     /// <summary>
     /// Returns whether the record passes this filter. The value to compare comes from
     /// <see cref="FilterPropertySelector" /> and is matched with <see cref="FilterConditions" />.

@@ -111,7 +111,11 @@ public partial class ListView
 
         private void PropertyChanged(object? sender, PropertyChangedEventArgs args)
         {
-            if (args.PropertyName == nameof(IListCollectionView.PageSize))
+            if (args.PropertyName == nameof(IListCollectionView.TotalItemCount))
+            {
+                Notify(args, static (owner, _) => owner.SyncViewState());
+            }
+            else if (args.PropertyName == nameof(IListCollectionView.PageSize))
             {
                 Notify(args, static (owner, _) => owner.SyncPaginationState());
             }

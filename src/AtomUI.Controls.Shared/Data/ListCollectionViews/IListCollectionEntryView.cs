@@ -1,26 +1,99 @@
 namespace AtomUI.Controls.Data;
 
 /// <summary>
-/// Entry-level view of a <c>ListCollectionView</c>, used by the ListView selection model in AtomUI.Desktop.Controls.
+/// Identity and selection bridge for views that support repeated records and grouped memberships.
 /// </summary>
-/// <remarks>
-/// <c>ListCollectionView</c> implements the interface explicitly. It translates between the index in the source
-/// collection, the index in the projected view and the stable entry id, so that the selection can follow an entry.
-/// <c>EntryChangePrepared</c> is raised once a source change has been recorded in the entry store and before the view
-/// handles the public collection change; <c>EntryChangeCommitted</c> is raised after that handling, also when it threw.
-/// <c>ProjectionCommitted</c> is raised when the view has committed a new projection of its entries.
-/// </remarks>
-internal interface IListCollectionEntryView
+public interface IListCollectionEntryView
 {
+    /// <summary>
+    /// Number of source slots, including filtered and off-page entries.
+    /// </summary>
     int SourceEntryCount { get; }
+
+    /// <summary>
+    /// Selection order across all pages, with each source id included once at its first membership.
+    /// </summary>
     IReadOnlyList<ListCollectionEntry> LogicalEntries { get; }
 
+    /// <summary>
+    /// Resolves a zero-based source slot.
+    /// </summary>
+    /// <param name="sourceIndex">
+    /// Source position.
+    /// </param>
+    /// <param name="entry">
+    /// Entry for this slot, or null.
+    /// </param>
+    /// <returns>
+    /// True when the source slot exists.
+    /// </returns>
     bool TryGetSourceEntry(int sourceIndex, out ListCollectionEntry? entry);
+
+    /// <summary>
+    /// Resolves a current-page position, including headers.
+    /// </summary>
+    /// <param name="viewIndex">
+    /// Page position before any list-local folding.
+    /// </param>
+    /// <param name="node">
+    /// Matching row, or null.
+    /// </param>
+    /// <returns>
+    /// True for a valid position.
+    /// </returns>
     bool TryGetViewNode(int viewIndex, out ListCollectionViewNode? node);
+
+    /// <summary>
+    /// Resolves a stable identity back to its current source position.
+    /// </summary>
+    /// <param name="entryId">
+    /// Identity to find.
+    /// </param>
+    /// <param name="sourceIndex">
+    /// Source index when found.
+    /// </param>
+    /// <returns>
+    /// True when the occurrence still exists.
+    /// </returns>
     bool TryGetSourceIndex(long entryId, out int sourceIndex);
+
+    /// <summary>
+    /// Finds the first membership of a source occurrence on the current page.
+    /// </summary>
+    /// <param name="entryId">
+    /// Identity to find.
+    /// </param>
+    /// <param name="viewIndex">
+    /// Page index of the row, or -1.
+    /// </param>
+    /// <returns>
+    /// True when a membership is present on this page.
+    /// </returns>
     bool TryGetViewIndex(long entryId, out int viewIndex);
 
+    /// <summary>
+    /// Finds every position belonging to an entry on the current page.
+    /// </summary>
+    /// <param name="entryId">
+    /// Identity to find.
+    /// </param>
+    /// <returns>
+    /// Zero-based positions in ascending order.
+    /// </returns>
+    IEnumerable<int> GetViewIndexes(long entryId);
+
+    /// <summary>
+    /// Raised after the new mapping is installed, before collection notifications.
+    /// </summary>
     event EventHandler<ListCollectionEntryChangeEventArgs>? EntryChangePrepared;
+
+    /// <summary>
+    /// Completes the source transaction even if a public notification handler failed.
+    /// </summary>
     event EventHandler? EntryChangeCommitted;
+
+    /// <summary>
+    /// Reports a completed view projection, including a projection-only change.
+    /// </summary>
     event EventHandler? ProjectionCommitted;
 }

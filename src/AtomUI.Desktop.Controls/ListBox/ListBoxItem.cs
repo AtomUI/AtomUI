@@ -21,7 +21,7 @@ using AvaloniaListBoxItem = Avalonia.Controls.ListBoxItem;
 // Token-owner transparent item container: the item theme reads the hosting list's Tokens (ListBox, or the host of a derived
 // list such as the Cascader filter list), so Controls[ListBox] also reaches the items and their transitions.
 [TokenOwnerTransparent]
-public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAware, ITransitionInitializationOwner
+public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
 {
     #region 公共事件定义
 
@@ -34,10 +34,8 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
             RoutingStrategies.Bubble);
     
     /// <summary>
-    /// Raised when the item is pressed with the left button, on press rather than on release. The event bubbles.
-    /// It is raised only when the press reached the item unhandled and the item is hosted by a <see cref="ListBox" />.
-    /// The selection of a mouse press is already updated at that moment; the selection of a touch or pen press follows
-    /// on release.
+    /// Raised on a left mouse press or on release of a touch or pen-tip tap inside the row. Dragging
+    /// past the platform tap tolerance or losing capture cancels the tap. The event bubbles.
     /// </summary>
     public event EventHandler<RoutedEventArgs>? Clicked
     {
@@ -67,6 +65,18 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
         ListBox.ItemSelectedIndicatorColorProperty.AddOwner<ListBoxItem>();
 
+    internal IBrush? ThemeItemHoverBg
+    {
+        get => GetValue(ThemeItemHoverBgProperty);
+        set => SetValue(ThemeItemHoverBgProperty, value);
+    }
+
+    internal IBrush? ThemeItemSelectedBg
+    {
+        get => GetValue(ThemeItemSelectedBgProperty);
+        set => SetValue(ThemeItemSelectedBgProperty, value);
+    }
+
     internal IBrush? ItemSelectedIndicatorColor
     {
         get => GetValue(ItemSelectedIndicatorColorProperty);
@@ -76,20 +86,16 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ListBoxItem>();
     
-    internal static readonly DirectProperty<ListBoxItem, bool> IsShowSelectedIndicatorProperty =
-        AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsShowSelectedIndicator),
-            o => o.IsShowSelectedIndicator,
-            (o, v) => o.IsShowSelectedIndicator = v);
+    internal static readonly StyledProperty<bool> IsShowSelectedIndicatorProperty =
+        ListBox.IsShowSelectedIndicatorProperty.AddOwner<ListBoxItem>();
     
     internal static readonly DirectProperty<ListBoxItem, bool> IsSelectedIndicatorVisibleProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsSelectedIndicatorVisible),
             o => o.IsSelectedIndicatorVisible,
             (o, v) => o.IsSelectedIndicatorVisible = v);
     
-    internal static readonly DirectProperty<ListBoxItem, IconTemplate?> SelectedIndicatorProperty =
-        AvaloniaProperty.RegisterDirect<ListBoxItem, IconTemplate?>(nameof(SelectedIndicator),
-            o => o.SelectedIndicator,
-            (o, v) => o.SelectedIndicator = v);
+    internal static readonly StyledProperty<IconTemplate?> SelectedIndicatorProperty =
+        ListBox.SelectedIndicatorProperty.AddOwner<ListBoxItem>();
     
     internal static readonly DirectProperty<ListBoxItem, bool> IsFilteringProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, bool>(nameof(IsFiltering),
@@ -101,11 +107,8 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
             o => o.FilterValue,
             (o, v) => o.FilterValue = v);
     
-    internal static readonly DirectProperty<ListBoxItem, TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
-        AvaloniaProperty.RegisterDirect<ListBoxItem, TextBlockHighlightStrategy>(
-            nameof(FilterHighlightStrategy),
-            o => o.FilterHighlightStrategy,
-            (o, v) => o.FilterHighlightStrategy = v);
+    internal static readonly StyledProperty<TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
+        ListBox.FilterHighlightStrategyProperty.AddOwner<ListBoxItem>();
     
     internal static readonly DirectProperty<ListBoxItem, string?> FilterHighlightWordsProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, string?>(
@@ -175,12 +178,10 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
         set => SetValue(IsMotionEnabledProperty, value);
     }
     
-    private bool _isShowSelectedIndicator;
-
     internal bool IsShowSelectedIndicator
     {
-        get => _isShowSelectedIndicator;
-        set => SetAndRaise(IsShowSelectedIndicatorProperty, ref _isShowSelectedIndicator, value);
+        get => GetValue(IsShowSelectedIndicatorProperty);
+        set => SetValue(IsShowSelectedIndicatorProperty, value);
     }
     
     private bool _isSelectedIndicatorVisible;
@@ -191,12 +192,10 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
         set => SetAndRaise(IsSelectedIndicatorVisibleProperty, ref _isSelectedIndicatorVisible, value);
     }
     
-    private IconTemplate? _selectedIndicator;
-
     internal IconTemplate? SelectedIndicator
     {
-        get => _selectedIndicator;
-        set => SetAndRaise(SelectedIndicatorProperty, ref _selectedIndicator, value);
+        get => GetValue(SelectedIndicatorProperty);
+        set => SetValue(SelectedIndicatorProperty, value);
     }
     
     private bool _isFiltering;
@@ -215,8 +214,6 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
         set => SetAndRaise(FilterValueProperty, ref _filterValue, value);
     }
     
-    private TextBlockHighlightStrategy _filterHighlightStrategy = TextBlockHighlightStrategy.All;
-    
     /// <summary>
     /// How the filter words are rendered in the text of the item while the list filters, as a combination of the
     /// <see cref="TextBlockHighlightStrategy" /> values. <see cref="TextBlockHighlightStrategy.HighlightedMatch" />
@@ -230,8 +227,8 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     /// </summary>
     public TextBlockHighlightStrategy FilterHighlightStrategy
     {
-        get => _filterHighlightStrategy;
-        set => SetAndRaise(FilterHighlightStrategyProperty, ref _filterHighlightStrategy, value);
+        get => GetValue(FilterHighlightStrategyProperty);
+        set => SetValue(FilterHighlightStrategyProperty, value);
     }
     
     private string? _filterHighlightWords;
@@ -286,8 +283,36 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     }
     #endregion
     
-    private static readonly Point s_invalidPoint = new(double.NaN, double.NaN);
-    private Point _pointerDownPoint = s_invalidPoint;
+    internal bool IsSuppliedContainer { get; set; }
+    internal bool? SelectionAtRetirement { get; set; }
+    private bool _hiddenByFilter;
+    private IPointer? _tapPointer;
+    private Rect _tapBounds;
+
+    static ListBoxItem()
+    {
+        IsVisibleProperty.OverrideMetadata<ListBoxItem>(new StyledPropertyMetadata<bool>(
+            coerce: static (row, visible) => visible && !((ListBoxItem)row)._hiddenByFilter));
+    }
+
+    internal void SetFilterState(bool active, object? query, bool hidden)
+    {
+        if (_hiddenByFilter != hidden)
+        {
+            _hiddenByFilter = hidden;
+            CoerceValue(IsVisibleProperty);
+        }
+        IsFiltering = active;
+        FilterValue = query;
+    }
+
+    internal virtual void ResetRowState()
+    {
+        _tapPointer = null;
+        _transitionInitialization.Reset();
+        SetFilterState(false, null, false);
+        IsSplitLineVisible = false;
+    }
 
     private readonly TransitionInitializationSession _transitionInitialization;
 
@@ -324,6 +349,7 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _tapPointer = null;
         _transitionInitialization.Reset();
         base.OnDetachedFromVisualTree(e);
     }
@@ -349,6 +375,11 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ParentProperty && change.OldValue is ListBox)
+        {
+            // Application-supplied rows can leave without a generated-container clear callback.
+            ResetRowState();
+        }
         if (change.Property == IsSelectedProperty ||
             change.Property == IsShowSelectedIndicatorProperty)
         {
@@ -356,14 +387,7 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
         }
         else if (change.Property == ContentProperty)
         {
-            if (Content is IListItemData listBoxItemData)
-            {
-                ContentText = listBoxItemData.Content as string;
-            }
-            else if (Content is string strContent)
-            {
-                ContentText = strContent;
-            }
+            ContentText = Content is IListItemData data ? data.Content?.ToString() : Content?.ToString();
         }
         else if (change.Property == FilterValueProperty)
         {
@@ -390,63 +414,57 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
     }
 
 
-
-
-
-    /// <summary>
-    /// Lets the owning <see cref="ListBox" /> update its selection, then raises <see cref="Clicked" /> for a left button
-    /// press. A mouse press, or the right button of a pen, selects at once; a touch, or the left button of a pen, only
-    /// records the press point and selects on release, so that it does not interfere with scrolling gestures. Nothing
-    /// happens when the press is already handled or the item is not hosted by a <see cref="ListBox" />. The base method
-    /// is not called.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        _pointerDownPoint = s_invalidPoint;
-
-        if (e.Handled)
+        _tapPointer = null;
+        if (e.Handled || ItemsControl.ItemsControlFromItemContainer(this) is not ListBox owner)
         {
             return;
         }
 
-        if (!e.Handled && ItemsControl.ItemsControlFromItemContainer(this) is ListBox owner)
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.PointerUpdateKind is not (PointerUpdateKind.LeftButtonPressed or PointerUpdateKind.RightButtonPressed))
         {
-            var p = e.GetCurrentPoint(this);
-
-            if (p.Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonPressed or 
-                PointerUpdateKind.RightButtonPressed)
-            {
-                if (p.Pointer.Type == PointerType.Mouse || (p.Pointer.Type == PointerType.Pen && p.Properties.IsRightButtonPressed))
-                {
-                    // If the pressed point comes from a mouse or right-click pen, perform the selection immediately.
-                    // In case of pen, only right-click is accepted, as left click (a tip touch) is used for scrolling. 
-                    e.Handled = owner.UpdateSelectionFromPointerEvent(this, e);
-                }
-                else
-                {
-                    // Otherwise perform the selection when the pointer is released as to not
-                    // interfere with gestures.
-                    _pointerDownPoint = p.Position;
-
-                    // Ideally the press would be marked handled here, but that would prevent the scroll gesture
-                    // recognizer from working, so it is left unhandled.
-                }
-            }
-
-            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        }
+        if (e.Pointer.Type == PointerType.Mouse || point.Properties.IsRightButtonPressed)
+        {
+            e.Handled = owner.UpdateSelectionFromPointerEvent(this, e);
+            if (point.Properties.IsLeftButtonPressed)
             {
                 RaiseEvent(new RoutedEventArgs(ClickedEvent, this));
             }
         }
+        else
+        {
+            _tapPointer = e.Pointer;
+            var tolerance = this.GetPlatformSettings()?.GetTapSize(e.Pointer.Type) ?? new Size(4, 4);
+            _tapBounds = new Rect(e.GetPosition(null), new Size()).Inflate(new Thickness(tolerance.Width, tolerance.Height));
+        }
     }
 
-    /// <summary>
-    /// Requests the context menu when the right button is released on the item itself, and completes the selection of a
-    /// touch or left pen press recorded by <see cref="OnPointerPressed" /> when the pointer is released unhandled within
-    /// the tap tolerance inside the item. The list then updates its selection and the release is marked handled; for
-    /// touch and pen the release is also raised on the list, which lets the list commit the selection. The base method
-    /// is not called.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (e.Pointer == _tapPointer && !_tapBounds.ContainsExclusive(e.GetPosition(null)))
+        {
+            _tapPointer = null;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        if (e.Pointer == _tapPointer)
+        {
+            _tapPointer = null;
+        }
+        base.OnPointerCaptureLost(e);
+    }
+
+    /// <inheritdoc />
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         if (e.Source == this && !e.Handled && e.InitialPressMouseButton == MouseButton.Right)
@@ -455,42 +473,23 @@ public class ListBoxItem : AvaloniaListBoxItem, IListItemVirtualizingContextAwar
             RaiseEvent(args);
             e.Handled = args.Handled;
         }
-        if (!e.Handled && !double.IsNaN(_pointerDownPoint.X) &&
-            e.InitialPressMouseButton is MouseButton.Left or MouseButton.Right)
+        if (e.Pointer != _tapPointer)
         {
-            var point    = e.GetCurrentPoint(this);
-            var settings = (e.Source as Visual)?.GetPlatformSettings();
-            var tapSize  = settings?.GetTapSize(point.Pointer.Type) ?? new Size(4, 4);
-            var tapRect = new Rect(_pointerDownPoint, new Size())
-                .Inflate(new Thickness(tapSize.Width, tapSize.Height));
-
-            if (new Rect(Bounds.Size).ContainsExclusive(point.Position) &&
-                tapRect.ContainsExclusive(point.Position) &&
-                ItemsControl.ItemsControlFromItemContainer(this) is ListBox owner)
+            return;
+        }
+        _tapPointer = null;
+        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left && IsEffectivelyEnabled && IsEffectivelyVisible &&
+            _tapBounds.ContainsExclusive(e.GetPosition(null)) && new Rect(Bounds.Size).ContainsExclusive(e.GetPosition(this)) &&
+            ItemsControl.ItemsControlFromItemContainer(this) is ListBox owner)
+        {
+            var selected = owner.UpdateSelectionFromPointerEvent(this, e);
+            RaiseEvent(new RoutedEventArgs(ClickedEvent, this));
+            if (selected)
             {
-                if (owner.UpdateSelectionFromPointerEvent(this, e))
-                {
-                    // As we only update selection from touch/pen on pointer release, we need to raise
-                    // the pointer event on the owner to trigger a commit.
-                    if (e.Pointer.Type != PointerType.Mouse)
-                    {
-                        var sourceBackup = e.Source;
-                        owner.RaiseEvent(e);
-                        e.Source = sourceBackup;
-                    }
-                    e.Handled = true;
-                }
+                e.Handled = true;
             }
         }
-
-        _pointerDownPoint = s_invalidPoint;
     }
-    #region 实现 IListItemVirtualizingContextAware 接口
-
-    int IListItemVirtualizingContextAware.VirtualIndex { get; set; } = -1;
-    bool IListItemVirtualizingContextAware.VirtualContextOperating { get; set; }
-
-    #endregion
 
     #region 实现 ITransitionInitializationOwner 接口
 

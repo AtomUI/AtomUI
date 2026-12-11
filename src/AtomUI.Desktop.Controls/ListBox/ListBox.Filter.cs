@@ -1,0 +1,193 @@
+using System.Collections.Specialized;
+using AtomUI.Controls.Data;
+using Avalonia.VisualTree;
+
+namespace AtomUI.Desktop.Controls;
+
+public partial class ListBox
+{
+    private enum FilterPass { Idle, Evaluating, Restart }
+
+    private List<bool>? _matches;
+    private FilterPass _filterPass;
+
+    private bool HidesUnmatched => (FilterHighlightStrategy & TextBlockHighlightStrategy.HideUnMatched) != 0;
+
+    private void UpdateFilter(NotifyCollectionChangedEventArgs? change = null)
+    {
+        if (_filterPass != FilterPass.Idle)
+        {
+            _filterPass = FilterPass.Restart;
+            return;
+        }
+
+        var publishedCount = _filterResultCount;
+        var publishedActive = _isFiltering;
+        try
+        {
+            do
+            {
+                _filterPass = FilterPass.Evaluating;
+                if (!this.IsAttachedToVisualTree() || Filter is not { } filter || FilterValue is not { } query)
+                {
+                    _matches = null;
+                    PublishFilter(false, 0, ref publishedActive, ref publishedCount);
+                    continue;
+                }
+
+                var selector = FilterValueSelector;
+                bool Matches(object? item)
+                {
+                    if (item is null)
+                    {
+                        return false;
+                    }
+                    var content = item is ListBoxItem row ? row.Content : item;
+                    var value = selector is not null ? selector(content)
+                        : content is IListItemData data ? data.Content?.ToString() : content;
+                    return filter.Filter(value, query);
+                }
+
+                var count = FilterResultCount;
+                if (_matches is null || change is null || !TryUpdateMatches(change, Matches, ref count))
+                {
+                    var matches = new List<bool>(ItemCount);
+                    count = 0;
+                    for (var i = 0; i < ItemCount && _filterPass == FilterPass.Evaluating; i++)
+                    {
+                        var match = Matches(Items[i]);
+                        matches.Add(match);
+                        if (match)
+                        {
+                            count++;
+                        }
+                    }
+                    if (_filterPass == FilterPass.Evaluating)
+                    {
+                        _matches = matches;
+                    }
+                }
+                if (_filterPass == FilterPass.Evaluating)
+                {
+                    PublishFilter(true, count, ref publishedActive, ref publishedCount);
+                }
+                // A selector or observer can change the query or source synchronously. The next pass
+                // needs all slots of the new source, regardless of the original collection notification.
+                change = null;
+            }
+            while (_filterPass == FilterPass.Restart);
+        }
+        finally
+        {
+            _filterPass = FilterPass.Idle;
+        }
+    }
+
+    private bool TryUpdateMatches(NotifyCollectionChangedEventArgs change, Func<object?, bool> matches, ref int count)
+    {
+        var results = _matches!;
+        var removed = change.OldItems?.Count ?? 0;
+        var added = change.NewItems?.Count ?? 0;
+        var oldIndex = change.OldStartingIndex;
+        var newIndex = change.NewStartingIndex;
+        if (change.Action == NotifyCollectionChangedAction.Reset ||
+            results.Count - removed + added != ItemCount ||
+            (removed > 0 && (oldIndex < 0 || oldIndex > results.Count - removed)) ||
+            (added > 0 && (newIndex < 0 || newIndex > results.Count - removed)))
+        {
+            return false;
+        }
+
+        if (change.Action == NotifyCollectionChangedAction.Move)
+        {
+            var moved = results.GetRange(oldIndex, removed);
+            results.RemoveRange(oldIndex, removed);
+            results.InsertRange(newIndex, moved);
+            return true;
+        }
+
+        // Evaluate user callbacks before changing the committed slot map. Reentrant changes restart with
+        // a full pass; a failing selector cannot leave half a replacement in the cache.
+        var inserted = added == 0 ? Array.Empty<bool>() : new bool[added];
+        for (var i = 0; i < added; i++)
+        {
+            inserted[i] = matches(change.NewItems![i]);
+            if (_filterPass == FilterPass.Restart)
+            {
+                return true;
+            }
+            if (inserted[i])
+            {
+                count++;
+            }
+        }
+        for (var i = 0; i < removed; i++)
+        {
+            if (results[oldIndex + i])
+            {
+                count--;
+            }
+        }
+        if (removed > 0)
+        {
+            results.RemoveRange(oldIndex, removed);
+        }
+        if (added > 0)
+        {
+            results.InsertRange(newIndex, inserted);
+        }
+        return true;
+    }
+
+    private void PublishFilter(bool active, int count, ref bool publishedActive, ref int publishedCount)
+    {
+        var oldActive = _isFiltering;
+        _filterResultCount = count;
+        _isFiltering = active;
+        if (active || oldActive)
+        {
+            RefreshFilterPresentation();
+        }
+        else
+        {
+            ConfigureEmptyIndicator();
+        }
+        if (_filterPass != FilterPass.Restart && publishedActive != active)
+        {
+            var previous = publishedActive;
+            publishedActive = active;
+            RaisePropertyChanged(IsFilteringProperty, previous, active);
+        }
+        if (_filterPass != FilterPass.Restart && publishedCount != count)
+        {
+            var previous = publishedCount;
+            publishedCount = count;
+            RaisePropertyChanged(FilterResultCountProperty, previous, count);
+        }
+    }
+
+    private void RefreshFilterPresentation()
+    {
+        ConfigureEmptyIndicator();
+        foreach (var child in GetRealizedContainers())
+        {
+            if (child is ListBoxItem row)
+            {
+                ApplyCurrentFilterState(row, IndexFromContainer(row));
+                if (_filterPass == FilterPass.Restart)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    private void ApplyCurrentFilterState(ListBoxItem row, int index)
+    {
+        var active = _matches is not null && (uint)index < (uint)_matches.Count;
+        row.SetFilterState(active, active ? FilterValue : null, active && HidesUnmatched && !_matches![index]);
+    }
+
+    private bool IsItemHiddenByFilter(int index) =>
+        HidesUnmatched && _matches is not null && (uint)index < (uint)_matches.Count && !_matches[index];
+}

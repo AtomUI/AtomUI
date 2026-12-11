@@ -52,6 +52,19 @@
     </Setter>
     
     <Style Selector="^:is(atom|ListBoxItem)">
+        <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:ListBox].SizeType}" />
+        <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsMotionEnabled}" />
+        <Style Selector="^[IsFiltering=True]">
+            <Setter Property="FilterHighlightStrategy" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightStrategy}" />
+            <Setter Property="FilterHighlightForeground" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightForeground}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="IsShowSelectedIndicator" Value="{CompiledBinding $parent[atom:ListBox].IsShowSelectedIndicator}" />
+        </Style>
+        <Style Selector="^[IsSelectedIndicatorVisible=True]">
+            <Setter Property="SelectedIndicator" Value="{CompiledBinding $parent[atom:ListBox].SelectedIndicator}" />
+            <Setter Property="ItemSelectedIndicatorColor" Value="{CompiledBinding $parent[atom:ListBox].ItemSelectedIndicatorColor}" />
+        </Style>
         <Setter Property="Margin" Value="{atom:ListBoxTokenResource ItemMargin}" />
         <Setter Property="Foreground" Value="{atom:ListBoxTokenResource ItemColor}" />
         <Setter Property="Background" Value="{atom:ListBoxTokenResource ItemBgColor}" />
@@ -61,11 +74,15 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
 
         <Style Selector="^:pointerover:not(:disabled)">
+            <Setter Property="ItemHoverBg" Value="{CompiledBinding $parent[atom:ListBox].ItemHoverBg}" />
+            <Setter Property="ThemeItemHoverBg" Value="{CompiledBinding $parent[atom:ListBox].ThemeItemHoverBg}" />
             <Setter Property="Foreground" Value="{x:Static atom:ListBoxItemTheme.HoverForeground}" />
-            <Setter Property="Background" Value="{Binding ItemHoverBg, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ItemHoverBg}" />
         </Style>
 
         <Style Selector="^:selected:not(:disabled)">
+            <Setter Property="ItemSelectedBg" Value="{CompiledBinding $parent[atom:ListBox].ItemSelectedBg}" />
+            <Setter Property="ThemeItemSelectedBg" Value="{CompiledBinding $parent[atom:ListBox].ThemeItemSelectedBg}" />
             <Setter Property="Foreground" Value="{x:Static atom:ListBoxItemTheme.SelectedForeground}" />
             <Setter Property="Background" Value="{CompiledBinding $self.ItemSelectedBg}" />
         </Style>

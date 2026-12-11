@@ -12,6 +12,30 @@ namespace AtomUI.Desktop.Controls.Primitives;
 [TokenOwnerTransparent]
 public class CandidateListItem : ListBoxItem
 {
+    private bool _blockedByList;
+
+    static CandidateListItem()
+    {
+        IsEnabledProperty.OverrideMetadata<CandidateListItem>(new StyledPropertyMetadata<bool>(
+            coerce: static (row, enabled) => enabled && !((CandidateListItem)row)._blockedByList));
+    }
+
+    internal void SetBlockedByList(bool blocked)
+    {
+        if (_blockedByList != blocked)
+        {
+            _blockedByList = blocked;
+            CoerceValue(IsEnabledProperty);
+        }
+    }
+
+    internal override void ResetRowState()
+    {
+        base.ResetRowState();
+        SetBlockedByList(false);
+        SetCurrentValue(IsCandidateSelectedProperty, false);
+    }
+
     #region 公共属性定义
 
     /// <summary>
@@ -44,31 +68,6 @@ public class CandidateListItem : ListBoxItem
         CandidateList.ItemColorProperty.AddOwner<CandidateListItem>();
     internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
         CandidateList.ItemSelectedColorProperty.AddOwner<CandidateListItem>();
-
-    internal static readonly StyledProperty<Thickness> ItemMarginProperty =
-        CandidateList.ItemMarginProperty.AddOwner<CandidateListItem>();
-    internal static readonly StyledProperty<CornerRadius> ItemCornerRadiusProperty =
-        CandidateList.ItemCornerRadiusProperty.AddOwner<CandidateListItem>();
-    internal static readonly StyledProperty<double> ItemMinHeightProperty =
-        CandidateList.ItemMinHeightProperty.AddOwner<CandidateListItem>();
-
-    internal double ItemMinHeight
-    {
-        get => GetValue(ItemMinHeightProperty);
-        set => SetValue(ItemMinHeightProperty, value);
-    }
-
-    internal Thickness ItemMargin
-    {
-        get => GetValue(ItemMarginProperty);
-        set => SetValue(ItemMarginProperty, value);
-    }
-
-    internal CornerRadius ItemCornerRadius
-    {
-        get => GetValue(ItemCornerRadiusProperty);
-        set => SetValue(ItemCornerRadiusProperty, value);
-    }
 
     internal IBrush? ItemColor
     {

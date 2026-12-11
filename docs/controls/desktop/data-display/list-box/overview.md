@@ -14,7 +14,7 @@
 
 ListBox 是桌面端数据展示类轻量列表选择控件，用于展示一组纵向排列的简单选项、候选项、搜索结果或可点击条目。它以 Avalonia `ListBox` 为基础，扩展 AtomUI 的尺寸、选中指示器、空状态、文本过滤高亮、Token 和 CandidateList 复用能力。
 
-ListBox 的职责是管理列表容器生成、单选或多选、键盘导航、条目点击、空状态展示、文本过滤展示和虚拟化容器状态回放。它不负责分组、排序、分页、复杂数据视图刷新、远程搜索请求、树形层级、表格列模型或业务命令编排；这些场景应使用 `ListView`、TreeView、DataGrid 或组合控件。
+ListBox 的职责是管理列表容器生成、单选或多选、键盘导航、条目点击、空状态展示、文本过滤展示和虚拟化容器准备与释放。它不负责分组、排序、分页、复杂数据视图刷新、远程搜索请求、树形层级、表格列模型或业务命令编排；这些场景应使用 `ListView`、TreeView、DataGrid 或组合控件。
 
 ListBox 支持两种条目提供方式：
 
@@ -105,27 +105,27 @@ ListBox 的状态模型由选择状态、交互状态、过滤状态、空状态
 
 选择行为：
 
-- `IsSelectable=false` 时，ListBox 不响应 pointer 或 keyboard 选择更新，并清空 `SelectedIndex`、`SelectedItem` 和 `SelectedItems`。
+- `IsSelectable=false` 时，ListBox 不响应 pointer 或 keyboard 选择更新，并通过选择模型清空现有选择；可写的外部 `SelectedItems` 集合保留身份。
 - `SelectionMode` 继承 Avalonia `ListBox` 语义，单选使用 `SelectedItem`，多选使用 `SelectedItems`。
-- 键盘移动焦点与提交选择的规则见 §8.4：单选时选择跟随焦点条目；多选时方向键只移动焦点，Space / Enter 切换，`Shift` 做范围选择，平台 select-all 手势选择全部。
+- 键盘移动焦点与提交选择的规则见 §8.4：单选时选择跟随焦点条目；多选时方向键只移动焦点，Space / Enter 切换，`Shift` 做范围选择，平台 select-all 手势选中可见且启用的条目，保留已选的隐藏项。
 - `IsShowSelectedIndicator=true` 时，选中容器右侧显示 `SelectedIndicator`。
 
 点击行为：
 
-- `ListBoxItem.Clicked` 是 routed event，ListBox 通过 class handler 收敛到 `ItemClicked`。
+- 鼠标左键在按下时触发 `ListBoxItem.Clicked`；触摸与笔尖在行内有效轻点释放时触发。拖动超出平台容差、捕获丢失或行回收会取消轻点。ListBox 通过 class handler 派发 `ItemClicked`。
 - 派生控件可重写 `NotifyListBoxItemClicked` 承接点击行为，例如 CandidateList 在单选场景中提交候选项。
 
 过滤行为：
 
 - `Filter`、`FilterValue` 和 `FilterValueSelector` 共同决定条目是否命中。
 - `IsFiltering=true` 时条目进入过滤展示状态，并通过 `FilterHighlightStrategy` 决定高亮和隐藏未命中项。
-- `FilterResultCount` 表示命中数量；过滤模式下空状态依据 `FilterResultCount == 0` 判断。
+- `FilterResultCount` 表示命中数量；启用 `HideUnMatched` 且零命中时显示过滤空态。仅高亮模式保持非空列表可见。
 - 过滤展示主要面向文本内容。复杂自定义 `ItemTemplate` 需要维护者明确处理过滤态展示入口，避免过滤态绕过用户模板。
 
 空状态行为：
 
 - `ItemCount == 0` 时显示空状态。
-- `IsFiltering && FilterResultCount == 0` 时显示过滤空状态。
+- 隐藏未命中项时，`IsFiltering && FilterResultCount == 0` 显示过滤空态。
 - `IsShowEmptyIndicator=false` 时不显示空状态内容。
 
 动效行为：
@@ -212,7 +212,7 @@ ListBox 不实现 ListView 的分组、排序、分页和 collection view 管理
 
 ListBox 的过滤模型面向简单文本列表和候选项列表。`FilterValueSelector` 优先从 item 数据中提取过滤值；未提供 selector 时，`IListItemData.Content` 和字符串内容是默认文本来源。
 
-`FilterHighlightStrategy` 控制过滤文本展示策略。使用隐藏未命中项策略时，维护者必须保持原可见性恢复能力，并确保过滤清除后不留下本地 `IsVisible` 状态。
+`FilterHighlightStrategy` 控制过滤文本展示策略。使用隐藏未命中项策略时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
 
 ### 8.2 选中指示器模型
 
@@ -244,10 +244,10 @@ CandidateList 不使用 §8.4 的焦点模型：键盘焦点留在宿主输入�
 | 按键 | 单选（`IsSelectable=true`） | 多选（`SelectionMode` 含 `Multiple`） | `IsSelectable=false` |
 | --- | --- | --- | --- |
 | `↑` / `↓`（水平面板为 `←` / `→`）、`Home` / `End` | 焦点移到相邻 / 首个 / 末个可导航条目，选择跟随，每次按键只移动一项。 | 只移动焦点，不改变选择。 | 只移动焦点。 |
-| `Shift` + 方向键 | 同无修饰键。 | 焦点移动，并从选择锚点到新焦点条目做范围选择。 | 只移动焦点。 |
+| `Shift` + 方向键 | 同无修饰键。 | 焦点移动，并从选择锚点到新焦点条目做范围选择，跳过隐藏项与禁用项。 | 只移动焦点。 |
 | Ctrl / Cmd + 方向键 | 只移动焦点，不改变选择。 | 只移动焦点。 | 只移动焦点。 |
 | `Space` / `Enter`（焦点在条目自身） | 选中焦点条目；已选中时不处理并继续冒泡；Ctrl / Cmd 组合取消选中。 | 切换焦点条目的选中状态；`Shift` 组合做范围选择。 | 不处理。 |
-| 平台 select-all 手势 | 不处理。 | 选择全部。 | 不处理。 |
+| 平台 select-all 手势 | 不处理。 | 选择可见且启用的项。 | 不处理。 |
 
 规则：
 

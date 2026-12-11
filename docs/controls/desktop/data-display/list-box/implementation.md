@@ -12,18 +12,18 @@ ListBox 的实现目标是在 Avalonia `ListBox` 基类上增加 AtomUI 的视�
 
 主要源码：
 
-- `src/AtomUI.Desktop.Controls/ListBox/ListBox.cs`：public API、事件、容器生成、分割线同步、空状态、过滤、选择拦截、键盘导航和虚拟化上下文管理。
+- `src/AtomUI.Desktop.Controls/ListBox/ListBox.cs`：public API、事件、容器生成、分割线同步、空状态、过滤、选择拦截、键盘导航和容器释放。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxItem.cs`：条目容器、点击 routed event、选中指示器状态、过滤文本展示状态、分割线状态、pointer selection 协同和动效启停。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxItemClickedEventArgs.cs`：`ItemClicked` 事件参数。
 - `src/AtomUI.Desktop.Controls/ListBox/ListBoxToken.cs`：ListBox 专属 Token 定义。
 - `src/AtomUI.Desktop.Controls/ListBox/Themes/ListBoxTheme.axaml`：root 模板、ScrollViewer、ItemsPresenter、EmptyIndicator、默认 ItemTemplate、root 圆角内容裁剪和 root 样式。
 - `src/AtomUI.Desktop.Controls/ListBox/Themes/ListBoxItemTheme.axaml`：条目模板、选中指示器、普通内容、过滤高亮文本、分割线和条目状态样式。
 - `src/AtomUI.Desktop.Controls/Primitives/CandidateList/CandidateList.cs`：基于 ListBox 的候选项列表扩展。
-- `src/AtomUI.Controls.Shared/IListVirtualizingContextAware.cs`：虚拟化上下文保存、恢复和清理接口。
+- `src/AtomUI.Desktop.Controls/ListBox/ListBox.Filter.cs`：按源位置维护匹配结果，提交过滤状态和已实现行的展示。
 
 ## 3. 核心类职责
 
-`ListBox` 是列表根控件，负责注册 token scope、创建 `ListBoxItem` 容器、绑定 root 状态到 item 状态、处理空状态、过滤条目、阻止不可选择状态下的 selection 更新、派发 `ItemClicked` 和保存虚拟化容器上下文。
+`ListBox` 是列表根控件，负责注册 token scope、创建 `ListBoxItem` 容器、绑定 root 状态到 item 状态、处理空状态、过滤条目、阻止不可选择状态下的 selection 更新、派发 `ItemClicked` 和释放退休容器。
 
 `ListBoxItem` 是条目容器，继承 Avalonia `ListBoxItem`。它负责承载内容、选中状态、pointer 输入、点击 routed event、选中指示器可见性、过滤文本展示输入和条目动效。
 
@@ -43,15 +43,11 @@ ListBox.CreateContainerForItemOverride
 ListBoxItem
       ↓
 PrepareContainerForItemOverride
-  ContentTemplate <- ItemTemplate
-  SizeType <- ListBox.SizeType
-  IsMotionEnabled <- ListBox.IsMotionEnabled
-  SelectedIndicator <- ListBox.SelectedIndicator
-  ItemHoverBg / ItemSelectedBg
-  IsShowSelectedIndicator
-  FilterHighlightStrategy / FilterHighlightForeground
-  IsSplitLineVisible（按视图位置计算）
-  virtual index / restored context
+  生成容器读取当前内容、模板和数据启用状态
+  调用方提供的容器保留自身内容和模板
+  已实现行同步分割线、过滤状态和候选位置
+      ↓
+条目 ControlTheme 按尺寸、选中、悬停与过滤状态读取所属列表的外观属性
 ```
 
 分割线状态流：
@@ -90,11 +86,11 @@ IsSelectedIndicatorVisible = IsShowSelectedIndicator && IsSelected
 过滤状态流：
 
 ```text
-Filter / FilterValue / FilterValueSelector / FilterHighlightStrategy
+Filter / FilterValue / FilterValueSelector / Items.CollectionChanged
       ↓
-ListBox.FilterItems
+ListBox.UpdateFilter
       ↓
-SelectFilterValue(item)
+FilterValueSelector 或默认文本取值
       ↓
 IValueFilter.Filter(value, FilterValue)
       ↓
@@ -126,17 +122,15 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 - `IsSelectableProperty.Changed` 在关闭可选状态时清空选择。
 - `ItemCountProperty.Changed` 触发 `ItemCountChanged`。
 
-`ListBox` 实例构造注册 `ListBoxToken` scope，并监听 `Items.CollectionChanged`。集合变化时清空虚拟化恢复上下文，刷新空状态，并重新执行过滤。
+`Items.CollectionChanged` 驱动匹配表的增量更新和当前可见容器的分割线刷新。进入视觉树时先计算现有过滤条件，再进行首次布局；重新挂载时按当前数据重算。默认过滤器为 Contains。
 
-`OnInitialized` 设置默认 `Filter`，刷新空状态和 `IsFiltering`。`OnLoaded` 在已有 `FilterValue` 时执行过滤。
-
-`PrepareContainerForItemOverride` 是 root 状态同步到 item 的核心入口。它使用 Avalonia `[!]` direct binding 将同生命周期状态绑定到容器，并在虚拟化场景下设置 `VirtualIndex`、恢复缓存上下文和临时关闭 motion，避免回收容器出现初始化动画。它还按容器当前视图位置计算 `IsSplitLineVisible`，最后一项抑制与 `IsBorderless` 例外见 7.6。
+`PrepareContainerForItemOverride` 处理当前槽位的数据启用态、分割线和过滤状态。外观由条目主题从逻辑祖先获取；选中标记、悬停配色和过滤高亮只在对应状态取值。退休模板失去模板父级时结束旧 ItemsPresenter 和 ScrollViewer 的注册。
 
 root 模板的 `Frame`（`PixelAlignedBorder`）开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.6。
 
-`ClearContainerForItemOverride` 是容器回收清理入口。它保存需要跨回收恢复的上下文，清理容器本地值，再交给基类释放容器。新增容器级状态时必须同时补齐 save、restore、clear 三个路径。
+`ClearContainerForItemOverride` 重置行的过滤、输入和动效状态。数据生成的容器还清理内容与启用值。直接提供的行以自身作为不可池化的容器，离开视口时脱离面板，重新实现时使用原实例并与当前选择模型同步。
 
 `ListBoxItem.OnInitialized` 初始化选中指示器状态；初始过渡由共享初始化会话管理，见下节。
 
@@ -157,7 +151,7 @@ AtomUI 对应审计与映射：
   ListView 的同一决策一并批准：外框与分割线统一 `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、
   root `Frame` 开启 `ClipContentToCornerRadius` 内容裁剪、最后一项分割线由 root 外框下边缘闭合（`IsBorderless` 时
   保留）。marker `.semantic-item`
-  在 `CreateContainerForItemOverride` 创建路径用生成常量一次性添加，`PrepareContainerForItemOverride` 幂等补齐
+  在 `PrepareContainerForItemOverride` 中用生成常量幂等设置
   （覆盖用户直接提供容器与 `CandidateListItem` 派生容器的路径，与 Collapse `.semantic-scope-item` 的建立纪律一致；
   ListBoxItem 只有一种身份，不存在切换）。Part 声明 `RuntimeCreated=true`，SelectorRoute 为 `> .semantic-item`
   （容器逻辑父级是 ListBox owner，沿逻辑树一步直达），`ContractType` 为公开 `ListBoxItem`，`Cardinality` 为
@@ -178,11 +172,11 @@ pointer selection：
 
 - 鼠标左键和右键按下时立即通过 owner ListBox 更新 selection。
 - 触摸和笔输入延迟到 release，避免按下阶段阻断滚动手势。
-- touch / pen release 成功更新 selection 后，ListBoxItem 会将事件重新 raise 到 owner，以便上层完成 commit 类行为。
+- 触摸或笔尖释放时核对同一指针、平台 tap 容差和行边界。拖出容差、丢失捕获或回收均取消待提交轻点。
 
 click event：
 
-- 左键 pressed 时，ListBoxItem raise `ClickedEvent`。
+- 鼠标左键按下或有效轻点释放时，ListBoxItem 派发一次 `ClickedEvent`。
 - ListBox 通过 class handler 接收后调用 `NotifyListBoxItemClicked`，再触发 public `ItemClicked`。
 - CandidateList 通过重写 `NotifyListBoxItemClicked` 在单选模式提交候选项。
 
@@ -226,35 +220,17 @@ context request：
 
 ### 7.3 过滤上下文
 
-隐藏未命中项时，ListBox 使用 `_filterContext` 备份进入过滤前的容器 `IsVisible`。清除过滤时按备份恢复可见性，并清理 item 的 `IsFiltering` 和 `FilterValue`。
+匹配表只保存每个源位置的布尔结果。Add、Replace 计算新条目，Remove 扣除原结果，Move 移动已有结果，Reset、换源及查询变化重新计算。筛选回调引发重入时放弃过期计算，从当前数据重新开始。改变展示策略只更新已实现行和空态。
 
-维护此路径时必须保证：
+行通过可见性约束叠加未命中状态，保留应用设置的可见性和绑定。非空列表在仅高亮模式下即使零命中也继续展示。切换过滤不会修改现有业务选择。
 
-- 筛选清除后不会遗留本地 `IsVisible`。
-- 容器回收时不会把旧 filter 状态带到新 item。
-- `FilterResultCount` 与空状态能表达完整数据结果，而不是只表达当前 viewport 中已实现容器。
+### 7.4 容器回收
 
-### 7.4 虚拟化上下文
-
-ListBox 实现 `IListVirtualizingContextAware`，用 `_virtualRestoreContext` 保存被回收容器的上下文。默认保存 `IsEnabled`，派生控件可以重写 `NotifySaveVirtualizingContext`、`NotifyRestoreVirtualizingContext` 和 `NotifyClearContainerForVirtualizingContext` 扩展上下文。
-
-上下文保存以 `VirtualIndex` 为 key。`PrepareContainerForItemOverride` 会在相同 index 的容器重新实现时恢复上下文并移除缓存。
+数据项再次实现时从当前数据读取启用状态。调用方提供的行保留内容、模板与属性绑定。在离屏期间模型选择发生变化时，用当前源槽位更新原行；调用方在离屏期间主动改变的行选择仍可作为输入。
 
 ### 7.5 CandidateList 扩展点
 
-CandidateList 使用 ListBox 的 container pipeline，但替换容器类型为 `CandidateListItem`，并覆盖：
-
-- `CreateContainerForItemOverride`
-- `NeedsContainerOverride`
-- `ConfigureEmptyIndicator`
-- `PrepareContainerForItemOverride`
-- `NotifyClearContainerForVirtualizingContext`
-
-这些扩展点要求 ListBox 的基础 prepare / clear 顺序稳定，避免候选项临时高亮、disabled 状态和 selection 状态在虚拟化回收时串扰。
-
-候选高亮是 `CandidateSelectedIndex` 的投射：CandidateList 在 ListBox 基础 prepare 全部完成之后，按本次准备的 `index` 设置容器的 `IsCandidateSelected`，对任何数据项类型生效。不能在 `NotifyRestoreDefaultContext` 里用 `IListItemVirtualizingContextAware.VirtualIndex` 判断：ListBox 在该回调之后才写入新的 `VirtualIndex`，回收容器此时仍带着上一个位置；该回调也只对 `IListItemData` 项执行。
-
-候选可用性统一由 `IsCandidateAvailable` 判定：数据项启用、多选未达 `MaxCount` 上限（已选项除外）、容器已实现时还要求容器启用且可见；键盘导航、指针迁移、`CandidateSelectedItem` / `CandidateSelectedIndex` 写入都经过它。数据项启用默认只认 `IListItemData.IsEnabled`；数据项不是 `IListItemData` 的宿主（Mentions）设置 internal `ItemEnabledResolver`，此时该判定同时决定可用性和容器 `IsEnabled`，并在基础 prepare 之后按本次数据项重新写入容器 `IsEnabled`，覆盖 ListBox 按 `VirtualIndex` 恢复的旧值（过滤后同一 index 可能是另一项）。未设置 resolver 时（AutoComplete、Select）行为不变。
+活动候选按源槽位跟踪。插入和删除其他项会调整索引，Move 跟随原出现位置，活动槽位的 Remove、Replace、Reset 或换源会清除候选。回收行按新索引重新准备候选高亮。键盘与指针共用可用性判定，Mentions 的 `ItemEnabledResolver` 和多选 `MaxCount` 限制同时作用于已实现行与候选导航。
 
 ### 7.6 条目分割线与圆角内容裁剪
 
@@ -301,15 +277,15 @@ ListBox 不通过反射访问模板内部结构。模板接入依赖稳定 part 
 
 内部重构必须保持以下不变量：
 
-- `ListBox.cs` 保留 public API、事件、容器生命周期和虚拟化上下文入口。
+- `ListBox.cs` 保留 public API、事件、容器生命周期和选择入口。
 - `ListBoxItem.cs` 保持容器角色，不承载业务数据源请求、排序、分页或跨列表全局状态。
-- `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或 `NotifyClearContainerForVirtualizingContext` 对称清理。
+- `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或条目离开列表的路径 对称清理。
 - `FilterValueSelector` 是复杂数据项的过滤值入口，不应在 ListBox 内部硬编码业务数据类型。
 - `FilterHighlightStrategy` 只控制过滤展示，不改变 selection model。
 - 选中指示器可见性只能由 `IsShowSelectedIndicator && IsSelected` 推导。
 - `ItemClicked` 派发顺序必须允许 CandidateList 在 public event 前执行 `NotifyListBoxItemClicked`。
 - `IsBorderless` 只影响边框厚度，不改变 root padding、corner radius 或 scroll behavior。
-- Semantic Part 边界：`ListBox` 只发布 `root` / `item` 两个 Part；`item` 的 marker 在容器创建与 prepare 路径一次性
+- Semantic Part 边界：`ListBox` 只发布 `root` / `item` 两个 Part；`item` 的 marker 在 prepare 路径
   幂等建立、不随状态切换，静态模板不增删 marker，默认主题不消费 `.semantic-*` selector；selection、filter 高亮与
   empty 不属于 Part。
 - 分割线状态机：`IsSplitLineVisible` 只由 ListBox 按容器视图位置与 `IsBorderless` 计算，容器不得自行决定；集合变化

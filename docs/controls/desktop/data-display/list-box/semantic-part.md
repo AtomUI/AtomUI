@@ -84,7 +84,7 @@ root 不表示模板中的 `PixelAlignedBorder#Frame`、`PART_ScrollViewer`、`E
 ### 2.2 item
 
 `item` 表示一个数据条目容器，每个 `ListBoxItem` 恰好一个 marker，cardinality 为 `Multiple`。marker `.semantic-item`
-在 `ListBoxItem` 创建路径一次性添加，prepare 幂等补齐；虚拟化回收、过滤与选择状态切换不增删 marker。
+在 `ListBoxItem` 的 prepare 路径幂等设置；虚拟化回收、过滤与选择状态切换不增删 marker。
 
 它负责：
 

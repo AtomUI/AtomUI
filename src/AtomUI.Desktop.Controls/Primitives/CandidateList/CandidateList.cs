@@ -1,9 +1,8 @@
+using System.Collections.Specialized;
 using AtomUI.Controls.Data;
-using AtomUI.Desktop.Controls.Themes;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -273,7 +272,6 @@ public class CandidateList : ListBox, ICandidateList
     
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new CandidateVirtualizingStackPanel());
 
-    private ScrollViewer? _scrollViewer;
 
     static CandidateList()
     {
@@ -283,6 +281,52 @@ public class CandidateList : ListBox, ICandidateList
         ItemsPanelProperty.OverrideDefaultValue<CandidateList>(DefaultPanel);
     }
     
+    /// <summary>
+    /// Tracks the active source slot across indexed collection changes.
+    /// </summary>
+    public CandidateList()
+    {
+        Items.CollectionChanged += HandleCandidateItemsChanged;
+    }
+
+    private void HandleCandidateItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        var index = CandidateSelectedIndex;
+        if (index < 0)
+        {
+            return;
+        }
+        var removed = e.OldItems?.Count ?? 0;
+        var added = e.NewItems?.Count ?? 0;
+        var wasRemoved = removed > 0 && index >= e.OldStartingIndex && index < e.OldStartingIndex + removed;
+        if (e.Action == NotifyCollectionChangedAction.Reset || (wasRemoved && e.Action != NotifyCollectionChangedAction.Move))
+        {
+            ClearActiveCandidate();
+            return;
+        }
+        if (wasRemoved)
+        {
+            index = e.NewStartingIndex + index - e.OldStartingIndex;
+        }
+        else
+        {
+            if (removed > 0 && index >= e.OldStartingIndex + removed)
+            {
+                index -= removed;
+            }
+            if (added > 0 && index >= e.NewStartingIndex)
+            {
+                index += added;
+            }
+        }
+        if ((uint)index >= (uint)ItemCount)
+        {
+            ClearActiveCandidate();
+            return;
+        }
+        SetActiveCandidate(index, Items[index], ContainerFromIndex(index) as CandidateListItem);
+    }
+
     private void HandleSelectionChanged()
     {
         if (!IsSingleMode())
@@ -293,44 +337,21 @@ public class CandidateList : ListBox, ICandidateList
     
     private void ConfigureOptionsForMaxCount()
     {
-        if (SelectedItems?.Count >= MaxCount)
+        foreach (var child in GetRealizedContainers())
         {
-            for (var i = 0; i < ItemCount; i++)
+            if (child is CandidateListItem row)
             {
-                var item      = Items[i];
-                var container = ContainerFromIndex(i);
-                if (!SelectedItems.Contains(item))
-                {
-                    SetContainerEnabledIfChanged(container, false);
-                }
-                else
-                {
-                    SetContainerEnabledIfChanged(container, true);
-                }
-            }
-        }
-        else
-        {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                var item      = Items[i];
-                var container = ContainerFromIndex(i);
-                if (ItemEnabledResolver is not null || item is IListItemData)
-                {
-                    SetContainerEnabledIfChanged(container, IsItemDataEnabled(item));
-                }
+                ApplyCandidateAvailability(row, ItemFromContainer(row), IndexFromContainer(row));
             }
         }
     }
 
-    private static void SetContainerEnabledIfChanged(Control? container, bool isEnabled)
+    private void ApplyCandidateAvailability(CandidateListItem row, object? item, int index)
     {
-        if (container is not null && container.IsEnabled != isEnabled)
-        {
-            container.SetCurrentValue(IsEnabledProperty, isEnabled);
-        }
+        row.SetBlockedByList(!IsItemDataEnabled(item) ||
+            (!IsSingleMode() && Selection.Count >= MaxCount && !Selection.IsSelected(index)));
     }
-    
+
     /// <summary>
     /// Makes <paramref name="item" /> the active candidate when it is in the list and available as a candidate.
     /// </summary>
@@ -347,6 +368,13 @@ public class CandidateList : ListBox, ICandidateList
 
     private bool TrySetCandidateItemSelectedCore(object item)
     {
+        for (var i = 0; i < ItemCount; i++)
+        {
+            if (ReferenceEquals(Items[i], item))
+            {
+                return TrySetCandidateItemSelectedCore(i);
+            }
+        }
         var index = Items.IndexOf(item);
         if (index == -1)
         {
@@ -380,7 +408,7 @@ public class CandidateList : ListBox, ICandidateList
 
         var candidateItem = Items[index];
         var candidateContainer = ContainerFromIndex(index) as CandidateListItem;
-        if (!IsCandidateAvailable(candidateItem, candidateContainer))
+        if (!IsUserSelectableIndex(index))
         {
             return false;
         }
@@ -422,12 +450,13 @@ public class CandidateList : ListBox, ICandidateList
     private bool TrySetCandidateFromContainer(CandidateListItem listItem)
     {
         var index = IndexFromContainer(listItem);
-        if (index < 0 || index >= ItemCount || !IsCandidateAvailable(Items[index], listItem))
+        if (index < 0 || index >= ItemCount || !IsUserSelectableIndex(index))
         {
             return false;
         }
 
-        return SetActiveCandidate(index, Items[index], listItem);
+        SetActiveCandidate(index, Items[index], listItem);
+        return true;
     }
 
     private bool SetActiveCandidate(int index, object? candidateItem, CandidateListItem? candidateContainer)
@@ -442,14 +471,23 @@ public class CandidateList : ListBox, ICandidateList
             return false;
         }
 
-        ClearCandidateItemSelection(CandidateSelectedIndex);
-        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, candidateItem);
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, index);
+        var oldItem = _candidateSelectedItem;
+        var oldIndex = _candidateSelectedIndex;
+        _candidateSelectedItem = candidateItem;
+        _candidateSelectedIndex = index;
+        ClearCandidateItemSelection(oldIndex);
         if (candidateContainer is not null)
         {
             SetCandidateItemSelectedIfChanged(candidateContainer, true);
         }
-
+        if (!ReferenceEquals(oldItem, candidateItem))
+        {
+            RaisePropertyChanged(CandidateSelectedItemProperty, oldItem, candidateItem);
+        }
+        if (oldIndex != index)
+        {
+            RaisePropertyChanged(CandidateSelectedIndexProperty, oldIndex, index);
+        }
         return true;
     }
 
@@ -463,66 +501,31 @@ public class CandidateList : ListBox, ICandidateList
         return item is not IListItemData { IsEnabled: false };
     }
 
-    private bool IsCandidateAvailable(object? item, CandidateListItem? container)
-    {
-        if (!IsItemDataEnabled(item))
-        {
-            return false;
-        }
-
-        if (!IsSingleMode() && SelectedItems?.Count >= MaxCount && SelectedItems.Contains(item) == false)
-        {
-            return false;
-        }
-
-        return container is null || container.IsEnabled && container.IsVisible;
-    }
+    /// <inheritdoc />
+    private protected override bool IsUserSelectableIndex(int index) =>
+        base.IsUserSelectableIndex(index) && IsItemDataEnabled(Items[index]) &&
+        (IsSingleMode() || Selection.Count < MaxCount || Selection.IsSelected(index));
 
     private void ClearActiveCandidateIfUnavailable()
     {
         if (CandidateSelectedIndex < 0 ||
             CandidateSelectedIndex >= ItemCount ||
-            !IsCandidateAvailable(Items[CandidateSelectedIndex], ContainerFromIndex(CandidateSelectedIndex) as CandidateListItem))
+            !IsUserSelectableIndex(CandidateSelectedIndex))
         {
             ClearActiveCandidate();
         }
     }
 
-    private void ClearActiveCandidate()
-    {
-        if (CandidateSelectedIndex == -1 && CandidateSelectedItem is null)
-        {
-            return;
-        }
+    private void ClearActiveCandidate() => SetActiveCandidate(-1, null, null);
 
-        ClearCandidateItemSelection(CandidateSelectedIndex);
-        if (CandidateSelectedItem is not null && ContainerFromItem(CandidateSelectedItem) is CandidateListItem itemContainer)
-        {
-            SetCandidateItemSelectedIfChanged(itemContainer, false);
-        }
-
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, -1);
-        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, null);
-    }
-    
     private void ResetScrollViewer()
     {
-        if (_scrollViewer != null)
+        if (Scroll is { } viewer)
         {
-            _scrollViewer.Offset = new Vector(0, 0);
+            viewer.Offset = new Vector(0, 0);
         }
     }
 
-    /// <summary>
-    /// Calls the base implementation, then finds the scroll viewer of the template, which is scrolled back to
-    /// the top when <c>SelectedItem</c> is cleared. Call the base method from an override to keep that reset.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _scrollViewer = e.NameScope.Find<ScrollViewer>(ListViewThemeConstants.ScrollViewerPart);
-    }
-    
     /// <summary>
     /// Handles the navigation keys of the list and sets <c>Handled</c> for each of them. Enter commits the active
     /// candidate in single selection and toggles its selection in multiple selection. Up and Down move the active
@@ -576,26 +579,20 @@ public class CandidateList : ListBox, ICandidateList
     
     private void HandleMultiModeCommit()
     {
-        if (CandidateSelectedItem != null)
+        var index = CandidateSelectedIndex;
+        if (IsUserSelectableIndex(index))
         {
-            if (ContainerFromItem(CandidateSelectedItem) is CandidateListItem listItem)
+            if (Selection.IsSelected(index))
             {
-                var index = IndexFromContainer(listItem);
-                if (index != -1)
-                {
-                    if (listItem.IsSelected)
-                    {
-                        Selection.Deselect(index);
-                    }
-                    else
-                    {
-                        Selection.Select(index);
-                    }
-                }
+                Selection.Deselect(index);
+            }
+            else
+            {
+                Selection.Select(index);
             }
         }
     }
-    
+
     /// <summary>
     /// Moves the active candidate to the previous available item, wrapping around to the last item, and clears the
     /// active candidate when no item is available. With no active candidate, the search starts before the selected
@@ -653,12 +650,9 @@ public class CandidateList : ListBox, ICandidateList
     /// </summary>
     protected virtual void NotifyCommit()
     {
-        if (CandidateSelectedItem != null)
+        if (IsUserSelectableIndex(CandidateSelectedIndex))
         {
-            if (!Equals(SelectedItem, CandidateSelectedItem))
-            {
-                SetCurrentValue(SelectedItemProperty, CandidateSelectedItem);
-            }
+            SetCurrentValue(SelectedIndexProperty, CandidateSelectedIndex);
         }
         RaiseEvent(new RoutedEventArgs(CommitEvent)
         {
@@ -696,20 +690,9 @@ public class CandidateList : ListBox, ICandidateList
 
     private void ClearState()
     {
-        if (SelectedItems is not null)
-        {
-            SelectedItems = null;
-        }
-        if (SelectedItem is not null)
-        {
-            SelectedItem = null;
-        }
-        if (SelectedIndex != -1)
-        {
-            SelectedIndex = -1;
-        }
+        Selection.Clear();
     }
-    
+
     /// <summary>
     /// Handles a click on a candidate row in single selection: the row becomes the active candidate when it is
     /// available as one, and <see cref="Commit" /> is raised. In multiple selection this does nothing. The base
@@ -717,12 +700,8 @@ public class CandidateList : ListBox, ICandidateList
     /// </summary>
     protected override void NotifyListBoxItemClicked(ListBoxItem item)
     {
-        if (IsSingleMode())
+        if (IsSingleMode() && item is CandidateListItem row && TrySetCandidateFromContainer(row))
         {
-            if (item is CandidateListItem candidateListItem)
-            {
-                TrySetCandidateFromContainer(candidateListItem);
-            }
             NotifyCommit();
         }
     }
@@ -744,43 +723,18 @@ public class CandidateList : ListBox, ICandidateList
     
     private int FindNextEnabledIndex(int startIndex, int delta)
     {
-        var index     = startIndex;
-        var findCycle = false;
-        while (true)
+        var index = startIndex;
+        for (var visited = 0; visited < ItemCount; visited++)
         {
-            index += delta;
-            if (index >= ItemCount)
-            {
-                index = 0;
-                if (!findCycle)
-                {
-                    findCycle = true;
-                }
-                else
-                {
-                    return -1;
-                }
-            }
-            else if (index < 0)
-            {
-                index = ItemCount - 1;
-                if (!findCycle)
-                {
-                    findCycle = true;
-                }
-                else
-                {
-                    return -1;
-                }
-            }
-
-            if (IsCandidateAvailable(Items[index], ContainerFromIndex(index) as CandidateListItem))
+            index = (index + delta + ItemCount) % ItemCount;
+            if (IsUserSelectableIndex(index))
             {
                 return index;
             }
         }
+        return -1;
     }
-    
+
     private bool IsSingleMode()
     {
         return (SelectionMode & SelectionMode.Multiple) != SelectionMode.Multiple;
@@ -790,7 +744,7 @@ public class CandidateList : ListBox, ICandidateList
     /// Calls the base implementation, then keeps the list in step with the changed property. A change of
     /// <see cref="MaxCount" /> or <c>SelectedItems</c> updates which rows are enabled for the selection limit and
     /// clears the active candidate when it is no longer available. A change of <c>SelectedItems</c> also
-    /// updates the empty indicator. A change of <c>ItemsSource</c>, <c>ItemCount</c>, <c>FilterValue</c> or
+    /// updates the empty indicator. A change of <c>ItemsSource</c>, <c>FilterValue</c> or
     /// <c>Filter</c> clears the active candidate as well. Call the base method from an override.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -803,11 +757,11 @@ public class CandidateList : ListBox, ICandidateList
             ClearActiveCandidateIfUnavailable();
         }
 
-        if (change.Property == SelectedItemsProperty)
+        if (change.Property == FilterValueSelectorProperty || change.Property == FilterHighlightStrategyProperty)
         {
-            ConfigureEmptyIndicator();
+            ClearActiveCandidateIfUnavailable();
         }
-        if (change.Property == ItemsSourceProperty || change.Property == ItemCountProperty ||
+        if (change.Property == ItemsSourceProperty ||
             change.Property == FilterValueProperty ||
             change.Property == FilterProperty)
         {
@@ -822,50 +776,16 @@ public class CandidateList : ListBox, ICandidateList
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        var listItem = new CandidateListItem();
-        listItem.Classes.Add(PopupListItemClass);
-        NotifyContainerForItemCreated(listItem, item);
+        var listItem = item as CandidateListItem ?? new CandidateListItem();
+        listItem.Classes.Set(PopupListItemClass, true);
         return listItem;
     }
     
-    /// <summary>
-    /// Reports whether an item needs a <see cref="CandidateListItem" /> container: it does unless the item already
-    /// is one, in which case it serves as its own container. The base implementation is not called.
-    /// </summary>
-    /// <param name="item">
-    /// The item to check.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item in the list.
-    /// </param>
-    /// <param name="recycleKey">
-    /// The key the list recycles containers by when a container is needed, or <see langword="null" /> when the
-    /// item is its own container.
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> when a container must be created for the item; otherwise <see langword="false" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        return NeedsContainer<CandidateListItem>(item, out recycleKey);
-    }
-    
-    /// <summary>
-    /// Recomputes <c>IsEffectiveEmptyVisible</c> and <c>IsDefaultEmptyIndicatorVisible</c>. The empty indicator is
-    /// effectively visible only when <c>IsShowEmptyIndicator</c> is set and the list has no items, or a filter is
-    /// active and matches nothing. The default indicator is used only while neither <c>EmptyIndicator</c> nor
-    /// <c>EmptyIndicatorTemplate</c> is set. The base implementation is not called.
-    /// </summary>
-    protected override void ConfigureEmptyIndicator()
-    {
-        var isEffectiveEmptyVisible = IsShowEmptyIndicator &&
-                                      (ItemCount == 0 || (IsFiltering && FilterResultCount == 0));
-        if (IsEffectiveEmptyVisible != isEffectiveEmptyVisible)
-        {
-            SetCurrentValue(IsEffectiveEmptyVisibleProperty, isEffectiveEmptyVisible);
-        }
-        SetCurrentValue(IsDefaultEmptyIndicatorVisibleProperty,
-            IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null);
+        NeedsContainer<CandidateListItem>(item, out recycleKey);
+        return true;
     }
     
     /// <summary>
@@ -880,51 +800,17 @@ public class CandidateList : ListBox, ICandidateList
 
     #region 虚拟化上下文管理
 
-    // The active candidate is an index. A virtualizing panel prepares recycled containers for other indexes, so
-    // every prepared container takes its highlight from the index it is prepared for, whatever the item type.
     /// <summary>
-    /// Calls the base implementation, then prepares a container for the item at <c>index</c>. When
-    /// <see cref="ItemEnabledResolver" /> is set, the item data decides the container's <c>IsEnabled</c>. A
-    /// <see cref="CandidateListItem" /> also receives the list's item colors, margin, corner radius and minimum
-    /// height through bindings, and is highlighted only when <c>index</c> is the index of the active candidate.
-    /// Call the base method first from an override: the <c>IsEnabled</c> step corrects what the base method restored.
+    /// Applies the current availability and candidate highlight to a newly prepared slot.
+    /// Overrides must call the base implementation first.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (ItemEnabledResolver is not null)
+        if (container is CandidateListItem row)
         {
-            // The base restores IsEnabled saved by index for IListItemData; resolver-backed items are not
-            // IListItemData and the saved index may now hold another item (filtering), so the item data decides.
-            SetContainerEnabledIfChanged(container, IsCandidateAvailable(item, null));
-        }
-
-        if (container is CandidateListItem candidateListItem)
-        {
-            candidateListItem[!CandidateListItem.ItemColorProperty]         = this[!ItemColorProperty];
-            candidateListItem[!CandidateListItem.ItemSelectedColorProperty] = this[!ItemSelectedColorProperty];
-            candidateListItem[!CandidateListItem.ItemMarginProperty]        = this[!ItemMarginProperty];
-            candidateListItem[!CandidateListItem.ItemCornerRadiusProperty]  = this[!ItemCornerRadiusProperty];
-            candidateListItem[!CandidateListItem.ItemMinHeightProperty]     = this[!ItemMinHeightProperty];
-            SetCandidateItemSelectedIfChanged(candidateListItem,
-                CandidateSelectedIndex >= 0 && index == CandidateSelectedIndex);
-        }
-    }
-
-    /// <summary>
-    /// Calls the base implementation, then clears the locally set <c>IsCandidateSelected</c> value of a
-    /// <see cref="CandidateListItem" />: the highlight belongs to the index the container was prepared for, and a
-    /// cleared container no longer stands for that index. Call the base method from an override.
-    /// </summary>
-    protected override void NotifyClearContainerForVirtualizingContext(ListBoxItem item)
-    {
-        base.NotifyClearContainerForVirtualizingContext(item);
-        if (item is CandidateListItem listItem)
-        {
-            if (listItem.IsSet(CandidateListItem.IsCandidateSelectedProperty))
-            {
-                listItem.ClearValue(CandidateListItem.IsCandidateSelectedProperty);
-            }
+            ApplyCandidateAvailability(row, item, index);
+            SetCandidateItemSelectedIfChanged(row, index == CandidateSelectedIndex);
         }
     }
     #endregion

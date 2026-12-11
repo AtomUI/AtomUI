@@ -3,6 +3,13 @@
 本文档记录 ListBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## Unreleased
+
+- 修复直接提供的条目与旧列表通过属性绑定互相保留的问题。生成行重新实现时读取当前数据；直接提供的行保留内容、模板及可见性绑定。
+- 过滤改为按槽位增量计算，重入时提交最新查询。仅高亮零命中时保留列表，隐藏策略尊重业务可见性。
+- 用户批量选择跳过隐藏、禁用项。关闭选择保留外部选中集合，活动候选随 Move 调整、在 Remove 或 Replace 时清除。触摸或笔尖在有效轻点释放时提交。
+- `ListBox` / `ListBoxItem` 移除旧虚拟化上下文接口及按索引回放的扩展方法。派生列表可用 `PrepareListBoxItem` 处理当前数据，在容器清理路径释放临时状态。
+
 ## 2026-11-21
 
 - Token：`ListBoxToken` 新增 `ItemSelectedIndicatorColor`（默认 `ColorPrimary`），经 `ListBox` 传给条目；候选列表

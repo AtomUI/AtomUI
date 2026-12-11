@@ -1,13 +1,16 @@
 using AtomUI.Animations;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Controls.Utils;
-using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Utils;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Selection;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -26,8 +29,7 @@ using AvaloniaListBox = Avalonia.Controls.ListBox;
 /// </summary>
 public partial class ListBox : AvaloniaListBox,
                        ICustomizableSizeTypeAware,
-                       IMotionAwareControl,
-                       IListVirtualizingContextAware
+                       IMotionAwareControl
 {
     #region 公共属性定义
     /// <summary>
@@ -132,7 +134,7 @@ public partial class ListBox : AvaloniaListBox,
     /// Identifies the <see cref="Filter" /> property.
     /// </summary>
     public static readonly StyledProperty<IValueFilter?> FilterProperty =
-        AvaloniaProperty.Register<ListBox, IValueFilter?>(nameof(Filter));
+        AvaloniaProperty.Register<ListBox, IValueFilter?>(nameof(Filter), ValueFilterFactory.BuildFilter(ValueFilterMode.Contains));
 
     /// <summary>
     /// Identifies the <see cref="FilterValue" /> property.
@@ -293,8 +295,7 @@ public partial class ListBox : AvaloniaListBox,
     }
     
     /// <summary>
-    /// Gets or sets whether an indicator replaces the list when no row is visible, i.e. the list is empty
-    /// or the filter matches nothing. When <see langword="false" />, no indicator is shown. The default is
+    /// Gets or sets whether an indicator replaces an empty list or a list whose filter hides every row. When <see langword="false" />, no indicator is shown. The default is
     /// <see langword="true" />.
     /// </summary>
     public bool IsShowEmptyIndicator
@@ -306,9 +307,8 @@ public partial class ListBox : AvaloniaListBox,
     /// <summary>
     /// Gets or sets the rule that decides whether an item matches <see cref="FilterValue" />. It receives
     /// the value picked by <see cref="FilterValueSelector" /> and the filter value, and returns whether
-    /// the item matches. When no filter is set at initialization, a
-    /// <see cref="ValueFilterMode.Contains" /> filter is set instead; clearing the property afterwards ends
-    /// filtering.
+    /// the item matches. The default is a <see cref="ValueFilterMode.Contains" /> filter. Setting
+    /// the property to null ends filtering.
     /// </summary>
     public IValueFilter? Filter
     {
@@ -354,24 +354,16 @@ public partial class ListBox : AvaloniaListBox,
     /// <summary>
     /// Gets the number of items that match the current filter, or <c>0</c> when filtering is not active.
     /// </summary>
-    public int FilterResultCount
-    {
-        get => _filterResultCount;
-        private set => SetAndRaise(FilterResultCountProperty, ref _filterResultCount, value);
-    }
+    public int FilterResultCount => _filterResultCount;
     
     private bool _isFiltering;
     
     /// <summary>
     /// Gets whether the items are currently filtered, which is the case while both <see cref="Filter" />
-    /// and <see cref="FilterValue" /> are set. While <see langword="true" />, each row shows the emphasized
+    /// and <see cref="FilterValue" /> are set and the filter has been applied. While <see langword="true" />, each row shows the emphasized
     /// text of its item instead of its content.
     /// </summary>
-    public bool IsFiltering
-    {
-        get => _isFiltering;
-        private set => SetAndRaise(IsFilteringProperty, ref _isFiltering, value);
-    }
+    public bool IsFiltering => _isFiltering;
 
     /// <summary>
     /// Gets or sets the foreground of the matched text of an item while filtering is active. The value is
@@ -452,10 +444,6 @@ public partial class ListBox : AvaloniaListBox,
 
     #endregion
     
-    private protected readonly Dictionary<object, bool> _filterContext = new();
-    private protected readonly Dictionary<int, bool> _filterResults = new();
-    private protected readonly Dictionary<object, IDictionary<object, object?>> _virtualRestoreContext = new();
-
     static ListBox()
     {
         ListBoxItem.ClickedEvent.AddClassHandler<ListBox>((list, args) => list.HandleListBoxItemClicked(args));
@@ -463,64 +451,83 @@ public partial class ListBox : AvaloniaListBox,
         ItemCountProperty.Changed.AddClassHandler<ListBox>((list, args) => list.HandleItemCountChanged());
     }
     
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.OldValue is not null)
+        {
+            ObserveRetiringPart(Presenter);
+            if (!ReferenceEquals(Presenter, Scroll))
+            {
+                ObserveRetiringPart(Scroll as Control);
+            }
+        }
+        base.OnTemplateChanged(change);
+    }
+
+    private void ObserveRetiringPart(Control? part)
+    {
+        if (part is not null && ReferenceEquals(part.TemplatedParent, this))
+        {
+            part.PropertyChanged -= RetiringPartChanged;
+            part.PropertyChanged += RetiringPartChanged;
+        }
+    }
+
+    private void RetiringPartChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == TemplatedParentProperty && ReferenceEquals(change.OldValue, this) && sender is Control part)
+        {
+            part.PropertyChanged -= RetiringPartChanged;
+            // A replacement template may omit either part. Avalonia registers new parts but exposes
+            // no public way to retire the reference after its template parent is removed.
+            if (ReferenceEquals(Presenter, part))
+            {
+                SetRegisteredPresenter(this, null);
+            }
+            if (ReferenceEquals(Scroll, part))
+            {
+                SetRegisteredScroll(this, null);
+            }
+        }
+    }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Presenter")]
+    private static extern void SetRegisteredPresenter(ItemsControl list, ItemsPresenter? presenter);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Scroll")]
+    private static extern void SetRegisteredScroll(AvaloniaListBox list, IScrollable? scroll);
+
     public ListBox()
     {
         Items.CollectionChanged += HandleItemCollectionChanged;
     }
 
-    /// <summary>
-    /// Calls the base method, sets a <see cref="ValueFilterMode.Contains" /> filter on <see cref="Filter" />
-    /// when no filter is set, and updates the empty indicator flags and <see cref="IsFiltering" />. An
-    /// override calls the base method to get the default filter.
-    /// </summary>
-    protected override void OnInitialized()
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnInitialized();
-        if (Filter == null)
-        {
-            SetCurrentValue(FilterProperty, ValueFilterFactory.BuildFilter(ValueFilterMode.Contains));
-        }
-
-        ConfigureEmptyIndicator();
-        ConfigureIsFiltering();
+        base.OnAttachedToVisualTree(e);
+        UpdateFilter();
     }
 
-    /// <summary>
-    /// Calls the base method and applies the filter to the items when both <see cref="Filter" /> and
-    /// <see cref="FilterValue" /> are set; the filter is not applied before the list is loaded. An override
-    /// calls the base method so that the filter runs.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        if (Filter != null && FilterValue != null)
-        {
-            FilterItems();
-        }
-    }
-    
     private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        _virtualRestoreContext.Clear();
-        ConfigureEmptyIndicator();
+        UpdateFilter(e);
         RefreshContainerSplitLines();
-        FilterItems();
     }
 
     /// <summary>
     /// Calls the base method and keeps the list in step with the change. Changes of the item source, the
     /// filter state and result, and the empty indicator settings update the empty indicator flags;
     /// changes of <c>BorderThickness</c> and <see cref="IsBorderless" /> update the effective border
-    /// thickness and the split lines; changes of <see cref="Filter" />, <see cref="FilterValue" />,
-    /// <see cref="FilterValueSelector" /> and <see cref="FilterHighlightStrategy" /> update the filter
-    /// state and run the filter again. An override calls the base method to keep these updates.
+    /// thickness and the split lines. Changes of <see cref="Filter" />, <see cref="FilterValue" /> or
+    /// <see cref="FilterValueSelector" /> recompute matches. A change of <see cref="FilterHighlightStrategy" />
+    /// updates their presentation. An override calls the base method to keep these updates.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ItemsSourceProperty ||
-            change.Property == IsFilteringProperty ||
-            change.Property == FilterResultCountProperty ||
             change.Property == IsShowEmptyIndicatorProperty ||
             change.Property == EmptyIndicatorProperty ||
             change.Property == EmptyIndicatorTemplateProperty)
@@ -535,157 +542,70 @@ public partial class ListBox : AvaloniaListBox,
         }
         else if (change.Property == FilterValueProperty ||
                  change.Property == FilterProperty ||
-                 change.Property == FilterValueSelectorProperty ||
-                 change.Property == FilterHighlightStrategyProperty)
+                 change.Property == FilterValueSelectorProperty)
         {
-            ConfigureIsFiltering();
-            FilterItems();
+            UpdateFilter();
+        }
+        else if (change.Property == FilterHighlightStrategyProperty)
+        {
+            RefreshFilterPresentation();
         }
     }
 
     private void HandleIsSelectableChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.NewValue is bool && (bool)e.NewValue == false)
+        if (e.NewValue is false)
         {
-            SetCurrentValue(SelectedIndexProperty, -1);
-            SetCurrentValue(SelectedItemProperty, null);
-            SetCurrentValue(SelectedItemsProperty, null);
-        }
-    }
-    
-    private void ConfigureIsFiltering()
-    {
-        IsFiltering = Filter != null && FilterValue != null;
-    }
-    
-    /// <summary>
-    /// Creates a <see cref="ListBoxItem" /> for an item and reports it through
-    /// <see cref="NotifyContainerForItemCreated" />. The semantic part marker class is added only when the
-    /// runtime type is exactly <see cref="ListBox" />, because a derived list has its own marker. A derived
-    /// list that creates another container type calls <see cref="NotifyContainerForItemCreated" /> itself.
-    /// </summary>
-    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
-    {
-        var listBoxItem = new ListBoxItem();
-        if (GetType() == typeof(ListBox))
-        {
-            listBoxItem.Classes.Add(ListBoxSemanticParts.ItemClass);
-        }
-        NotifyContainerForItemCreated(listBoxItem, item);
-        return listBoxItem;
-    }
-    
-    /// <summary>
-    /// Called for each container the list creates, before the container is prepared for its item. When the
-    /// item is an <see cref="IListItemData" /> and not a visual, the base method applies the default state
-    /// of the item to the container through <see cref="NotifyRestoreDefaultContext" />; for other items it
-    /// does nothing. An override calls the base method to keep that restore.
-    /// </summary>
-    protected virtual void NotifyContainerForItemCreated(Control container, object? item)
-    {
-        if (container is ListBoxItem listBoxItem && item != null && item is not Visual)
-        {
-            if (item is IListItemData itemData)
-            {
-                NotifyRestoreDefaultContext(listBoxItem, itemData);
-            }
+            Selection.Clear();
         }
     }
 
-    /// <summary>
-    /// Determines whether an item needs a container that the list creates for it.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the item is neither a <see cref="ListBoxItem" /> nor another visual;
-    /// then <c>recycleKey</c> is <see langword="null" />. Otherwise the item is its own container and is
-    /// returned as the <c>recycleKey</c>.
-    /// </returns>
+    /// <inheritdoc />
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
+    {
+        return item as ListBoxItem ?? new ListBoxItem();
+    }
+
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        return NeedsContainer<ListBoxItem>(item, out recycleKey);
+        // Request prepare/clear for supplied rows too. A null recycle key keeps their identity and
+        // makes the virtualizer detach them instead of assigning their application-owned IsVisible.
+        NeedsContainer<ListBoxItem>(item, out recycleKey);
+        return true;
     }
-    
-    /// <summary>
-    /// Calls the base method and prepares a <see cref="ListBoxItem" /> for an item: sets whether its split
-    /// line shows, binds the row settings of the list to it, binds or clears its content template, calls
-    /// <see cref="PrepareListBoxItem" />, then applies the default state of the item and a context saved
-    /// for the index, and applies the current filter result. Motion is switched off on the row until this
-    /// is done, so that the row does not animate into its restored state.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <c>container</c> is not a <see cref="ListBoxItem" />.
-    /// </exception>
+
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is ListBoxItem listBoxItem)
+        if (container is ListBoxItem row)
         {
             if (GetType() == typeof(ListBox))
             {
-                listBoxItem.Classes.Add(ListBoxSemanticParts.ItemClass);
+                row.Classes.Set(ListBoxSemanticParts.ItemClass, true);
             }
-
-            listBoxItem.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
-            if (ItemTemplate != null)
+            row.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
+            row.IsSuppliedContainer = ReferenceEquals(row, item);
+            if (row.IsSuppliedContainer && row.SelectionAtRetirement == row.IsSelected)
             {
-                listBoxItem[!ListBoxItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
+                // A model change while this row was offscreen takes precedence over the retired projection.
+                // A row explicitly changed in the meantime still supplies its own selection to Avalonia.
+                row.SetCurrentValue(IsSelectedProperty, Selection.IsSelected(index));
             }
-            else
+            row.SelectionAtRetirement = null;
+            if (!row.IsSuppliedContainer && item is IListItemData data)
             {
-                listBoxItem.ClearValue(ListBoxItem.ContentTemplateProperty);
+                row.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
             }
-            listBoxItem[!ListBoxItem.SizeTypeProperty]                  = this[!SizeTypeProperty];
-            listBoxItem[!ListBoxItem.IsMotionEnabledProperty]           = this[!IsMotionEnabledProperty];
-            listBoxItem[!ListBoxItem.SelectedIndicatorProperty]         = this[!SelectedIndicatorProperty];
-            listBoxItem[!ListBoxItem.ItemHoverBgProperty]               = this[!ItemHoverBgProperty];
-            listBoxItem[!ListBoxItem.ThemeItemHoverBgProperty]          = this[!ThemeItemHoverBgProperty];
-            listBoxItem[!ListBoxItem.ItemSelectedBgProperty]            = this[!ItemSelectedBgProperty];
-            listBoxItem[!ListBoxItem.ThemeItemSelectedBgProperty]       = this[!ThemeItemSelectedBgProperty];
-            listBoxItem[!ListBoxItem.ItemSelectedIndicatorColorProperty] = this[!ItemSelectedIndicatorColorProperty];
-            listBoxItem[!ListBoxItem.IsShowSelectedIndicatorProperty]   = this[!IsShowSelectedIndicatorProperty];
-            listBoxItem[!ListBoxItem.FilterHighlightStrategyProperty]   = this[!FilterHighlightStrategyProperty];
-            listBoxItem[!ListBoxItem.FilterHighlightForegroundProperty] = this[!FilterHighlightForegroundProperty];
-           
-            PrepareListBoxItem(listBoxItem, item, index);
-
-            var originMotionEnabled = false;
-            try
-            {
-                originMotionEnabled = listBoxItem.IsMotionEnabled;
-                listBoxItem.SetCurrentValue(IsMotionEnabledProperty, false);
-                if (item is IListItemData itemData)
-                {
-                    NotifyRestoreDefaultContext(listBoxItem, itemData);
-                }
-
-                if (this is IListVirtualizingContextAware listVirtualizingContextAwareControl &&
-                    listBoxItem is IListItemVirtualizingContextAware virtualListItem)
-                {
-                    virtualListItem.VirtualIndex = index;
-                    if (_virtualRestoreContext.TryGetValue(index, out var context))
-                    {
-                        listVirtualizingContextAwareControl.RestoreVirtualizingContext(listBoxItem, context);
-                        _virtualRestoreContext.Remove(index);
-                    }
-                }
-
-                ApplyCurrentFilterState(listBoxItem, index);
-            }
-            finally
-            {
-                listBoxItem.SetCurrentValue(IsMotionEnabledProperty, originMotionEnabled);
-            }
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type ListBoxItem.");
+            PrepareListBoxItem(row, item, index);
+            ApplyCurrentFilterState(row, index);
         }
     }
-    
+
     /// <summary>
     /// Called from <see cref="PrepareContainerForItemOverride" /> after the row settings of the list are
-    /// bound to the row and before the default state of the item, a saved context and the filter result
-    /// are applied. The base method does nothing.
+    /// applied to the row and before the current filter result is applied. The base method does nothing.
     /// </summary>
     protected virtual void PrepareListBoxItem(ListBoxItem listBoxItem, object? item, int index)
     {
@@ -699,7 +619,7 @@ public partial class ListBox : AvaloniaListBox,
     /// </summary>
     protected virtual void ConfigureEmptyIndicator()
     {
-        IsEffectiveEmptyVisible        = IsShowEmptyIndicator && (ItemCount == 0 || (IsFiltering && FilterResultCount == 0));
+        IsEffectiveEmptyVisible        = IsShowEmptyIndicator && (ItemCount == 0 || (IsFiltering && HidesUnmatched && FilterResultCount == 0));
         IsDefaultEmptyIndicatorVisible = IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null;
     }
     
@@ -720,33 +640,17 @@ public partial class ListBox : AvaloniaListBox,
         return IsBorderless || !isLastItem;
     }
 
-    private bool IsLastItem(Control container)
-    {
-        return IndexFromContainer(container) == ItemCount - 1;
-    }
-
     private void RefreshContainerSplitLines()
     {
-        var presenter = this.GetVisualDescendants().OfType<ItemsPresenter>().FirstOrDefault();
-        if (presenter?.Panel is null)
+        foreach (var child in GetRealizedContainers())
         {
-            return;
-        }
-
-        // Realized containers only; unrealized ones receive the correct value when
-        // they are prepared. A container's item is its Content for generated
-        // containers and the container itself for directly supplied containers.
-        foreach (var child in presenter.Panel.Children)
-        {
-            if (child is not ListBoxItem listBoxItem)
+            if (child is ListBoxItem row)
             {
-                continue;
+                row.IsSplitLineVisible = ShouldShowSplitLine(IndexFromContainer(row) == ItemCount - 1);
             }
-
-            listBoxItem.IsSplitLineVisible = ShouldShowSplitLine(IsLastItem(listBoxItem));
         }
     }
-    
+
     /// <summary>
     /// Updates the selection from an input event on a row and returns whether the event is to be treated
     /// as handled. The selection is left as it is and <see langword="false" /> is returned when the list
@@ -762,6 +666,16 @@ public partial class ListBox : AvaloniaListBox,
         {
             return false;
         }
+        if (!eventArgs.Handled && SelectionMode.HasAllFlags(SelectionMode.Multiple) &&
+            eventArgs is PointerEventArgs pointer && !pointer.GetCurrentPoint(container).Properties.IsRightButtonPressed &&
+            ItemSelectionEventTriggers.HasRangeSelectionModifier(container, pointer) && ShouldTriggerSelection(container, pointer) &&
+            IndexFromContainer(container) is >= 0 and var index && IsUserSelectableIndex(index))
+        {
+            SelectUserRange(index, ItemSelectionEventTriggers.HasToggleSelectionModifier(container, pointer));
+            container.PerformFeedback(FeedbackAction.Click);
+            eventArgs.Handled = true;
+            return true;
+        }
         return base.UpdateSelectionFromEvent(container, eventArgs);
     }
 
@@ -775,160 +689,6 @@ public partial class ListBox : AvaloniaListBox,
         return UpdateSelectionFromEvent(source, e);
     }
 
-    /// <summary>
-    /// Returns whether the content of a row matches the current <see cref="Filter" /> and
-    /// <see cref="FilterValue" />. The list itself evaluates its data items directly and does not call
-    /// this method.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the content matches, <see langword="false" /> when it does not or no
-    /// filter is set.
-    /// </returns>
-    protected bool FilterItem(ListBoxItem item)
-    {
-        return FilterDataItem(item.Content);
-    }
-
-    private bool FilterDataItem(object? item)
-    {
-        if (Filter == null)
-        {
-            return false;
-        }
-        var value = SelectFilterValue(item);
-        return Filter.Filter(value, FilterValue);
-    }
-
-    private object? SelectFilterValue(object? item)
-    {
-        var content = item is ListBoxItem listBoxItem ? listBoxItem.Content : item;
-        var selector = FilterValueSelector;
-        if (selector != null)
-        {
-            return selector(content);
-        }
-        if (content is IListItemData listItemData)
-        {
-            return listItemData.Content?.ToString();
-        }
-        if (content is string header)
-        {
-            return header;
-        }
-        return content;
-    }
-
-    private void FilterItems()
-    {
-        if (Filter != null && FilterValue != null && IsLoaded)
-        {
-            _filterResults.Clear();
-            var count = 0;
-            for (var index = 0; index < Items.Count; ++index)
-            {
-                var item = Items[index];
-                if (item != null)
-                {
-                    var filterResult = FilterDataItem(item);
-                    _filterResults[index] = filterResult;
-                    if (filterResult)
-                    {
-                        ++count;
-                    }
-                }
-            }
-            FilterResultCount = count;
-            IsFiltering       = true;
-            ApplyFilterResultsToRealizedContainers();
-        }
-        else
-        {
-            ClearFilter();
-        }
-    }
-
-    private void ClearFilter()
-    {
-        for (var index = 0; index < Items.Count; ++index)
-        {
-            if (ContainerFromIndex(index) is ListBoxItem listBoxItem)
-            {
-                ClearFilterState(listBoxItem);
-            }
-        }
-        FilterResultCount = 0;
-        IsFiltering       = false;
-        _filterContext.Clear();
-        _filterResults.Clear();
-    }
-
-    private void ApplyFilterResultsToRealizedContainers()
-    {
-        for (var index = 0; index < Items.Count; ++index)
-        {
-            if (_filterResults.TryGetValue(index, out var filterResult) &&
-                ContainerFromIndex(index) is ListBoxItem listBoxItem)
-            {
-                ApplyFilterState(listBoxItem, filterResult);
-            }
-        }
-    }
-
-    private void ApplyCurrentFilterState(ListBoxItem listBoxItem, int index)
-    {
-        if (Filter != null &&
-            FilterValue != null &&
-            IsLoaded &&
-            _filterResults.TryGetValue(index, out var filterResult))
-        {
-            ApplyFilterState(listBoxItem, filterResult);
-        }
-        else
-        {
-            ClearFilterState(listBoxItem);
-        }
-    }
-
-    private void ApplyFilterState(ListBoxItem listBoxItem, bool filterResult)
-    {
-        if (IsHideUnmatchedFilterEnabled())
-        {
-            if (!_filterContext.ContainsKey(listBoxItem))
-            {
-                _filterContext[listBoxItem] = listBoxItem.IsVisible;
-            }
-            listBoxItem.SetCurrentValue(ListBoxItem.IsVisibleProperty, filterResult);
-        }
-        else
-        {
-            RestoreFilterVisibility(listBoxItem);
-        }
-
-        listBoxItem.IsFiltering = true;
-        listBoxItem.FilterValue = FilterValue;
-    }
-
-    private void ClearFilterState(ListBoxItem listBoxItem)
-    {
-        RestoreFilterVisibility(listBoxItem);
-        listBoxItem.IsFiltering = false;
-        listBoxItem.FilterValue = null;
-    }
-
-    private void RestoreFilterVisibility(ListBoxItem listBoxItem)
-    {
-        if (_filterContext.TryGetValue(listBoxItem, out var value))
-        {
-            listBoxItem.SetCurrentValue(ListBoxItem.IsVisibleProperty, value);
-            _filterContext.Remove(listBoxItem);
-        }
-    }
-
-    private bool IsHideUnmatchedFilterEnabled()
-    {
-        return (FilterHighlightStrategy & TextBlockHighlightStrategy.HideUnMatched) == TextBlockHighlightStrategy.HideUnMatched;
-    }
-    
     private void HandleListBoxItemClicked(RoutedEventArgs args)
     {
         if (args.Source is ListBoxItem item)
@@ -972,7 +732,8 @@ public partial class ListBox : AvaloniaListBox,
             // Avalonia would select all even when the list is not selectable.
             if (IsSelectable)
             {
-                Selection.SelectAll();
+                using var batch = Selection.BatchUpdate();
+                SelectEligibleItems(0, ItemCount - 1);
                 e.Handled = true;
             }
             return;
@@ -1033,7 +794,7 @@ public partial class ListBox : AvaloniaListBox,
             else if (e.KeyModifiers.HasAllFlags(KeyModifiers.Shift))
             {
                 // Multiple selection: plain arrows only browse; Shift selects the range from the anchor.
-                UpdateSelection(index, rangeModifier: true);
+                SelectUserRange(index, additive: false);
             }
         }
 
@@ -1063,10 +824,65 @@ public partial class ListBox : AvaloniaListBox,
 
         // Multiple: toggle the focused item (Shift: select the range from the anchor). Single: select it,
         // Ctrl / Cmd toggles it off.
-        UpdateSelection(index,
-            rangeModifier: e.KeyModifiers.HasAllFlags(KeyModifiers.Shift),
-            toggleModifier: multiple || command);
+        if (!IsUserSelectableIndex(index))
+        {
+            return false;
+        }
+        if (multiple && e.KeyModifiers.HasAllFlags(KeyModifiers.Shift))
+        {
+            SelectUserRange(index, additive: command);
+        }
+        else
+        {
+            UpdateSelection(index, toggleModifier: multiple || command);
+        }
         return true;
+    }
+
+    /// <summary>
+    /// Reports whether user selection may include the source slot, including an unrealized slot.
+    /// Derived lists can impose additional data or selection-limit restrictions.
+    /// </summary>
+    private protected virtual bool IsUserSelectableIndex(int index)
+    {
+        if ((uint)index >= (uint)ItemCount || IsItemHiddenByFilter(index) ||
+            Items[index] is IListItemData { IsEnabled: false })
+        {
+            return false;
+        }
+        var row = Items[index] as Control ?? ContainerFromIndex(index);
+        return row is null || (row.IsEffectivelyEnabled && row.IsVisible);
+    }
+
+    private void SelectUserRange(int index, bool additive)
+    {
+        var anchor = Selection.AnchorIndex >= 0 ? Selection.AnchorIndex : index;
+        var start = Math.Min(anchor, index);
+        var end = Math.Max(anchor, index);
+        using var batch = Selection.BatchUpdate();
+        if (!additive)
+        {
+            foreach (var selected in Selection.SelectedIndexes.ToArray())
+            {
+                if ((selected < start || selected > end) && IsUserSelectableIndex(selected))
+                {
+                    Selection.Deselect(selected);
+                }
+            }
+        }
+        SelectEligibleItems(start, end);
+        Selection.AnchorIndex = anchor;
+    }
+
+    private void SelectEligibleItems(int start, int end)
+    {
+        for (var i = start; i <= end; i++)
+        {
+            if (IsUserSelectableIndex(i))
+            {
+                Selection.Select(i);
+            }
+        }
     }
 
     private static bool MatchesAnyGesture(IEnumerable<KeyGesture> gestures, KeyEventArgs e)
@@ -1080,143 +896,25 @@ public partial class ListBox : AvaloniaListBox,
         }
         return false;
     }
-    
+
     private void HandleItemCountChanged()
     {
         ItemCountChanged?.Invoke(this, new ItemCountChangedEventArgs(ItemCount));
     }
 
-    #region 虚拟化上下文管理
-    /// <summary>
-    /// Prepares a row container for recycling: resets its transition initialization, saves its
-    /// virtualizing context under its virtual index for the container that is later prepared for that
-    /// position, clears the values the list set on it, and calls the base method. Motion is switched off
-    /// on the container meanwhile, so that these changes do not animate. The method is sealed.
-    /// </summary>
-    protected sealed override void ClearContainerForItemOverride(Control element)
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control element)
     {
-        if (element is ITransitionInitializationOwner owner)
+        if (element is ListBoxItem row)
         {
-            owner.TransitionInitialization.Reset();
-        }
-
-        var originMotionEnabled = false; 
-        try
-        {
-            if (element is IMotionAwareControl motionAwareControl)
+            row.ResetRowState();
+            if (row.IsSuppliedContainer)
             {
-                originMotionEnabled = motionAwareControl.IsMotionEnabled;
-                element.SetCurrentValue(IsMotionEnabledProperty, false);
+                row.SelectionAtRetirement = row.IsSelected;
+                return;
             }
-        
-            if (this is IListVirtualizingContextAware list && element is IListItemVirtualizingContextAware listItem)
-            {
-                var context = new Dictionary<object, object?>(1);
-                list.SaveVirtualizingContext(element, context);
-                _virtualRestoreContext[listItem.VirtualIndex] = context;
-                list.ClearContainerValues(element);
-            }
-
-            base.ClearContainerForItemOverride(element);
+            row.ClearValue(IsEnabledProperty);
         }
-        finally
-        {
-            if (element is IMotionAwareControl)
-            {
-                element.SetCurrentValue(IsMotionEnabledProperty, originMotionEnabled);
-            }
-        }
+        base.ClearContainerForItemOverride(element);
     }
-    
-    /// <summary>
-    /// Applies the default state of a data item to a row container: the data object becomes the content
-    /// of the container and its enabled state becomes the enabled state of the container. It is called
-    /// when a container is created or prepared for an <see cref="IListItemData" />. An override calls the
-    /// base method to keep both values.
-    /// </summary>
-    protected virtual void NotifyRestoreDefaultContext(ListBoxItem item, IListItemData itemData)
-    {
-        item.SetCurrentValue(ListBoxItem.ContentProperty, itemData);
-        item.SetCurrentValue(ListBoxItem.IsEnabledProperty, itemData.IsEnabled);
-    }
-
-    /// <summary>
-    /// Clears the state a recycled row container keeps from its previous item: the filter visibility
-    /// that was saved for it, the content, content template, enabled state and visibility set on the
-    /// container, and its filter state. It is called when the container is recycled. An override calls
-    /// the base method to keep this reset.
-    /// </summary>
-    protected virtual void NotifyClearContainerForVirtualizingContext(ListBoxItem item)
-    {
-        _filterContext.Remove(item);
-        item.ClearValue(ListBoxItem.ContentProperty);
-        item.ClearValue(ListBoxItem.ContentTemplateProperty);
-        item.ClearValue(ListBoxItem.IsEnabledProperty);
-        item.ClearValue(ListBoxItem.IsVisibleProperty);
-        item.IsFiltering          = false;
-        item.FilterValue          = null;
-        item.FilterHighlightWords = null;
-    }
-    
-    /// <summary>
-    /// Stores in <c>context</c> what a recycled row container must restore when it is prepared again for
-    /// the same position; the base method stores the enabled state of the container. It is called when
-    /// the container is recycled. An override calls the base method first and adds its own entries.
-    /// </summary>
-    protected virtual void NotifySaveVirtualizingContext(ListBoxItem item, IDictionary<object, object?> context)
-    {
-        context.Add(ListBoxItem.IsEnabledProperty, item.IsEnabled);
-    }
-
-    /// <summary>
-    /// Applies a context saved by <see cref="NotifySaveVirtualizingContext" /> to the row container that
-    /// is prepared again for the position the context was saved for; the base method restores the enabled
-    /// state. It runs after the default state of the item was applied, so the saved values win. An
-    /// override calls the base method.
-    /// </summary>
-    protected virtual void NotifyRestoreVirtualizingContext(ListBoxItem item, IDictionary<object, object?> context)
-    {
-        {
-            if (context.TryGetValue(ListBoxItem.IsEnabledProperty, out var value))
-            {
-                if (value is bool isEnabled)
-                {
-                    item.SetCurrentValue(ListBoxItem.IsEnabledProperty, isEnabled);
-                }
-            }
-        }
-    }
-
-    void IListVirtualizingContextAware.SaveVirtualizingContext(Control item, IDictionary<object, object?> context)
-    {
-        if (item is ListBoxItem listBoxItem)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(listBoxItem, listItem => NotifySaveVirtualizingContext(listItem, context));
-        }
-    }
-
-    void IListVirtualizingContextAware.RestoreVirtualizingContext(Control item, IDictionary<object, object?> context)
-    {
-        if (item is ListBoxItem listBoxItem)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(listBoxItem, listItem => NotifyRestoreVirtualizingContext(listItem, context));
-        }
-    }
-
-    void IListVirtualizingContextAware.RestoreDefaultContext(Control item, object defaultContext)
-    {
-        if (item is ListBoxItem listBoxItem && defaultContext is IListItemData listBoxItemData)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(listBoxItem, listItem => NotifyRestoreDefaultContext(listItem, listBoxItemData));
-        }
-    }
-
-    void IListVirtualizingContextAware.ClearContainerValues(Control item)
-    {
-        if (item is ListBoxItem listBoxItem)
-        {
-            ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure(listBoxItem, NotifyClearContainerForVirtualizingContext);
-        }
-    }
-    #endregion
 }

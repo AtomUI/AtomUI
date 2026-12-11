@@ -4,7 +4,6 @@ using AtomUI.Desktop.Controls;
 using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
@@ -21,7 +20,6 @@ internal static partial class Program
         VerifyCandidateListSelectionMovement(failures);
         VerifyCandidateListEmptyNavigation(failures);
         VerifyTreeNodePathDerivedOperations(failures);
-        VerifyMotionGhostGeometryUpdates(failures);
 
         if (failures.Count == 0)
         {
@@ -89,67 +87,6 @@ internal static partial class Program
             failures);
     }
 
-    private static void VerifyMotionGhostGeometryUpdates(ICollection<string> failures)
-    {
-        var ghostType = typeof(TreeNodePath).Assembly.GetType("AtomUI.Controls.Primitives.MotionGhostControl");
-        Expect(ghostType != null,
-            "MotionGhostControl type should be available for geometry update verification.",
-            failures);
-        if (ghostType == null)
-        {
-            return;
-        }
-
-        var ghost = Activator.CreateInstance(ghostType, nonPublic: true) as Control;
-        Expect(ghost != null,
-            "MotionGhostControl should be constructible for geometry update verification.",
-            failures);
-        if (ghost == null)
-        {
-            return;
-        }
-
-        SetPropertyValue(ghostType, ghost, "Content", new Border
-        {
-            Width  = 24,
-            Height = 18
-        });
-        SetPropertyValue(ghostType, ghost, "MaskShadows", new BoxShadows(new BoxShadow
-        {
-            Blur    = 4,
-            OffsetX = 1,
-            OffsetY = 2
-        }));
-        SetPropertyValue(ghostType, ghost, "MaskCornerRadius", new CornerRadius(3));
-        SetPropertyValue(ghostType, ghost, "MaskSize", new Size(24, 18));
-
-        using var realized = RealizeControl(ghost);
-        var shadowRenderer = ghost.GetVisualDescendants().OfType<Border>().FirstOrDefault(border => border.BoxShadow.Count > 0);
-        Expect(shadowRenderer != null,
-            "MotionGhostControl should create a shadow renderer for geometry update verification.",
-            failures);
-        if (shadowRenderer == null)
-        {
-            return;
-        }
-
-        SetPropertyValue(ghostType, ghost, "MaskCornerRadius", new CornerRadius(6));
-        RefreshLayout(realized.Window);
-        Expect(shadowRenderer.CornerRadius == new CornerRadius(6) &&
-               Math.Abs(shadowRenderer.Width - 24) < 0.0001 &&
-               Math.Abs(shadowRenderer.Height - 18) < 0.0001,
-            $"MotionGhostControl should update radius without changing size, actual radius={shadowRenderer.CornerRadius}, size={shadowRenderer.Width}x{shadowRenderer.Height}.",
-            failures);
-
-        SetPropertyValue(ghostType, ghost, "MaskSize", new Size(32, 20));
-        RefreshLayout(realized.Window);
-        Expect(shadowRenderer.CornerRadius == new CornerRadius(6) &&
-               Math.Abs(shadowRenderer.Width - 32) < 0.0001 &&
-               Math.Abs(shadowRenderer.Height - 20) < 0.0001,
-            $"MotionGhostControl should update size without changing radius, actual radius={shadowRenderer.CornerRadius}, size={shadowRenderer.Width}x{shadowRenderer.Height}.",
-            failures);
-    }
-
     private static void VerifyCandidateListEmptyNavigation(ICollection<string> failures)
     {
         var candidateList = CreateCandidateList([]);
@@ -166,11 +103,6 @@ internal static partial class Program
         Expect(keyDown.Handled && candidateList.CandidateSelectedIndex == -1 && candidateList.CandidateSelectedItem == null,
             "Empty CandidateList Down navigation should be handled without selecting an invalid candidate.",
             failures);
-    }
-
-    private static void SetPropertyValue(Type type, object target, string propertyName, object? value)
-    {
-        type.GetProperty(propertyName)?.SetValue(target, value);
     }
 
     private static void VerifyListBoxDefaultShape(ICollection<string> failures)

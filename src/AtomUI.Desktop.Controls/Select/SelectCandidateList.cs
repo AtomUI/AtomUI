@@ -439,32 +439,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         }
     }
 
-    protected override void NotifyRestoreDefaultContext(ListViewItem item, IListItemData itemData)
-    {
-        base.NotifyRestoreDefaultContext(item, itemData);
-        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
-        {
-            SetCandidateProjectionIfChanged(
-                listItem,
-                CandidateSelectedIndex != -1 &&
-                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
-                ReferenceEquals(itemData, CandidateSelectedItem));
-        }
-    }
-
-    protected override void NotifyRestoreVirtualizingContext(ListViewItem item, IDictionary<object, object?> context)
-    {
-        base.NotifyRestoreVirtualizingContext(item, context);
-        if (item is SelectCandidateListItem listItem && item is IListItemVirtualizingContextAware virtualListItem)
-        {
-            SetCandidateProjectionIfChanged(
-                listItem,
-                CandidateSelectedIndex != -1 &&
-                virtualListItem.VirtualIndex == GlobalIndexLocalIndex(CandidateSelectedIndex) &&
-                ReferenceEquals(item.Content, CandidateSelectedItem));
-        }
-    }
-
     #endregion
 
     #region 内部协作 API

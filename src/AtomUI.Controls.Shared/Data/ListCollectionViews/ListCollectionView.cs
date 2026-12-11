@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
+using System.Reactive.Disposables;
 using AtomUI.Utils;
 using Avalonia.Collections;
 
@@ -56,22 +57,13 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             EnsureCollectionInSync();
             VerifyRefreshNotDeferred();
 
-            // if we have paging
-            if (PageSize > 0 && PageIndex > -1)
-            {
-                if (IsGrouping && !_isUsingTemporaryGroup)
-                {
-                    return _group.ItemCount;
-                }
-                return Math.Max(0, Math.Min(PageSize, InternalCount - (_pageSize * PageIndex)));
-            }
             if (IsGrouping)
             {
-                if (_isUsingTemporaryGroup)
-                {
-                    return _temporaryGroup.ItemCount;
-                }
                 return _group.ItemCount;
+            }
+            if (PageSize > 0 && PageIndex >= 0)
+            {
+                return Math.Max(0, Math.Min(PageSize, InternalCount - (_pageSize * PageIndex)));
             }
             return InternalCount;
         }
@@ -176,7 +168,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                 return null;
             }
 
-            return RootGroup.Items;
+            return _group.Items;
         }
     }
 
@@ -273,40 +265,23 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
                 if (_pageSize == 0)
                 {
-                    // update the groups for the current page
-                    //***************************************
                     PrepareGroups();
-
-                    // if we are not paging
                     MoveToPage(-1);
                 }
-                else if (_pageIndex != 0)
+                else
                 {
-                    if (!CheckFlag(CollectionViewFlags.IsMoveToPageDeferred))
+                    if (IsGrouping && _temporaryGroup.GroupBy is null)
                     {
-                        // if the temporaryGroup was not created yet and is out of sync
-                        // then create it so that we can use it as a reference while paging.
-                        if (IsGrouping && _temporaryGroup.ItemCount != InternalList.Count)
-                        {
-                            PrepareTemporaryGroups();
-                        }
-
-                        MoveToFirstPage();
-                    }
-                }
-                else if (IsGrouping)
-                {
-                    // if the temporaryGroup was not created yet and is out of sync
-                    // then create it so that we can use it as a reference while paging.
-                    if (_temporaryGroup.ItemCount != InternalList.Count)
-                    {
-                        // update the groups that get created for the
-                        // entire collection as well as the current page
                         PrepareTemporaryGroups();
                     }
-
-                    // update the groups for the current page
-                    PrepareGroupsForCurrentPage();
+                    if (_pageIndex == 0 && IsGrouping)
+                    {
+                        PrepareGroupsForCurrentPage();
+                    }
+                    else if (_pageIndex != 0 && !CheckFlag(CollectionViewFlags.IsMoveToPageDeferred))
+                    {
+                        MoveToFirstPage();
+                    }
                 }
 
                 // if the count has changed
@@ -425,6 +400,9 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
     #region 内部属性定义
 
+    // The draft has a source identity but remains outside the displayed groups until commit.
+    internal ListCollectionEntry? GroupedDraftEntry { get; private set; }
+
     private Type? _itemType;
 
     private Type? ItemType
@@ -524,10 +502,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     // that is done.
     private int PageCount => _pageSize > 0 ? Math.Max(1, (int)Math.Ceiling((double)ItemCount / _pageSize)) : 0;
 
-    /// <summary>
-    /// Gets the root of the Group that we expose to the user
-    /// </summary>
-    private ListCollectionViewGroupRoot RootGroup => _isUsingTemporaryGroup ? _temporaryGroup : _group;
 
     /// <summary>
     /// Gets the SourceCollection as an IList
@@ -609,12 +583,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     /// collection may not have gone through the PrepareGroups function.
     /// </summary>
     private bool _isGrouping;
-    
-    /// <summary>
-    /// Private accessor for indicating whether we want to point to the temporary grouping data for calculations
-    /// </summary>
-    private bool _isUsingTemporaryGroup;
-    
+
     /// <summary>
     /// ConstructorInfo obtained from reflection for generating new items
     /// </summary>
@@ -945,6 +914,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         
         Debug.Assert(newItem != null);
 
+        var sourceIndex = -1;
         try
         {
             // temporarily disable the CollectionChanged event
@@ -954,7 +924,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
             if (SourceList != null)
             {
-                SourceList.Add(newItem);
+                sourceIndex = SourceList.Add(newItem);
             }
         }
         finally
@@ -965,6 +935,19 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // Modify our _trackingEnumerator so that it shows that our collection is "up to date" 
         // and will not refresh for now.
         _trackingEnumerator = _sourceCollection.GetEnumerator();
+
+        using var edit = IsGrouping && sourceIndex >= 0 ? TrackGroupedDraft(sourceIndex, newItem) : null;
+
+        if (IsGrouping && PageSize > 0)
+        {
+            // A draft occupies the final business slot of the current page. Rebuild its headers together
+            // with its rows because removing the last member of a group can also remove that header.
+            CurrentAddItem = newItem;
+            RefreshInternal();
+            NotifyPropertyChanged(nameof(ItemCount));
+            (newItem as IEditableObject)?.BeginEdit();
+            return newItem;
+        }
 
         int addIndex;
         int removeIndex = -1;
@@ -990,11 +973,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         if (removeIndex > -1)
         {
             object? removeItem = GetItemAt(removeIndex);
-            if (IsGrouping && removeItem != null)
-            {
-                _group.RemoveFromSubgroups(removeItem);
-            }
-
             HandleCollectionChanged(
                 new NotifyCollectionChangedEventArgs(
                     NotifyCollectionChangedAction.Remove,
@@ -1003,16 +981,14 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         }
 
         // add the new item to the internal list
-        _internalList.Insert(ConvertToInternalIndex(addIndex), newItem);
+        // The display index includes group headers. A new grouped record is appended to the business
+        // rows until CommitNew applies its grouping and sort order.
+        _internalList.Insert(IsGrouping ? _internalList.Count : ConvertToInternalIndex(addIndex), newItem);
         NotifyPropertyChanged(nameof(ItemCount));
 
         if (IsGrouping)
         {
             _group.InsertSpecialItem(_group.Items.Count, newItem, false);
-            if (PageSize > 0)
-            {
-                _temporaryGroup.InsertSpecialItem(_temporaryGroup.Items.Count, newItem, false);
-            }
         }
 
         // fire collection changed.
@@ -1052,6 +1028,8 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // get index of item before it is removed
         int index = IndexOf(CurrentAddItem);
 
+        var draftIndex = GroupedDraftEntry is { } draft && _entryStore.TryGetSourceIndex(draft.Id, out var slot) ? slot : -1;
+
         // remove the new item from the underlying collection
         try
         {
@@ -1060,9 +1038,13 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             // doesn't get applied yet
             SetFlag(CollectionViewFlags.ShouldProcessCollectionChanged, false);
 
-            if (SourceList != null)
+            if (draftIndex >= 0)
             {
-                SourceList.Remove(CurrentAddItem);
+                SourceList!.RemoveAt(draftIndex);
+            }
+            else
+            {
+                SourceList?.Remove(CurrentAddItem);
             }
         }
         finally
@@ -1074,11 +1056,19 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // and will not refresh for now.
         _trackingEnumerator = _sourceCollection.GetEnumerator();
 
+        using var edit = draftIndex >= 0 ? TrackGroupedDraft(draftIndex, null) : null;
+
         // fire the correct events
         if (CurrentAddItem != null)
         {
             object? newItem = EndAddNew(true);
             Debug.Assert(newItem != null);
+            if (IsGrouping && PageSize > 0)
+            {
+                RefreshInternal();
+                NotifyPropertyChanged(nameof(ItemCount));
+                return;
+            }
             int addIndex = -1;
 
             // Adjust index based on where it should be displayed in view.
@@ -1095,10 +1085,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             if (IsGrouping)
             {
                 _group.RemoveSpecialItem(_group.Items.Count - 1, newItem, false);
-                if (PageSize > 0)
-                {
-                    _temporaryGroup.RemoveSpecialItem(_temporaryGroup.Items.Count - 1, newItem, false);
-                }
             }
 
             NotifyPropertyChanged(nameof(ItemCount));
@@ -1113,21 +1099,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             // if we need to add an item into the view due to paging
             if (addIndex > -1)
             {
-                int     internalIndex = ConvertToInternalIndex(addIndex);
-                object? addItem       = null;
-                if (IsGrouping)
-                {
-                    addItem = _temporaryGroup.LeafAt(internalIndex);
-                    if (addItem != null)
-                    {
-                        _group.AddToSubgroups(addItem, loading: false);
-                    }
-                }
-                else
-                {
-                    addItem = InternalItemAt(internalIndex);
-                }
-
+                var addItem = InternalItemAt(ConvertToInternalIndex(addIndex));
                 if (addItem != null)
                 {
                     HandleCollectionChanged(
@@ -1140,6 +1112,16 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         }
     }
     
+    // Draft operations suppress the source event while the item is temporarily outside its group.
+    // Track the source slot separately so selection follows the draft through commit or cancellation.
+    private IDisposable TrackGroupedDraft(int sourceIndex, object? item)
+    {
+        var change = item is null ? _entryStore.Remove(sourceIndex, 1) : _entryStore.Add(sourceIndex, new[] { item });
+        GroupedDraftEntry = item is null ? null : change.NewEntries[0];
+        EntryChangePrepared?.Invoke(this, new ListCollectionEntryChangeEventArgs(change));
+        return Disposable.Create(() => EntryChangeCommitted?.Invoke(this, EventArgs.Empty));
+    }
+
     /// <summary>
     /// Common functionality used by CommitNew, CancelNew, and when the
     /// new item is removed by Remove or Refresh.
@@ -1154,6 +1136,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     {
         object? newItem = CurrentAddItem;
 
+        GroupedDraftEntry = null;
         CurrentAddItem = null; // leave "adding-new" mode
 
         if (newItem is IEditableObject ieo)
@@ -1196,6 +1179,12 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // and will not refresh for now.
         _trackingEnumerator = _sourceCollection.GetEnumerator();
 
+        if (IsGrouping && PageSize > 0)
+        {
+            RefreshInternal();
+            return;
+        }
+
         if (UsesLocalArray)
         {
             // first remove the item from the array so that we can insert into the correct position
@@ -1206,10 +1195,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             if (IsGrouping)
             {
                 _group.RemoveSpecialItem(_group.Items.Count - 1, newItem, false);
-                if (PageSize > 0)
-                {
-                    _temporaryGroup.RemoveSpecialItem(_temporaryGroup.Items.Count - 1, newItem, false);
-                }
             }
             
             // raise the remove event so we can next insert it into the correct place
@@ -1225,68 +1210,21 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             // next process adding it into the correct location
             ProcessInsertToCollection(newItem, internalIndex);
 
-            int pageStartIndex     = PageIndex * PageSize;
-            int nextPageStartIndex = pageStartIndex + PageSize;
-
             if (IsGrouping)
             {
-                int leafIndex = -1;
-                if (passedFilter && PageSize > 0)
+                if (passedFilter)
                 {
-                    _temporaryGroup.AddToSubgroups(newItem, false /*loading*/);
-                    leafIndex = _temporaryGroup.LeafIndexOf(newItem);
-                }
-
-                // if we are not paging, we should just be able to add the item.
-                // otherwise, we need to validate that it is within the current page.
-                if (passedFilter && (PageSize == 0 ||
-                                     (pageStartIndex <= leafIndex && nextPageStartIndex > leafIndex)))
-                {
-                    _group.AddToSubgroups(newItem, false /*loading*/);
-                    int addIndex = IndexOf(newItem);
-
-                    HandleCollectionChanged(
-                        new NotifyCollectionChangedEventArgs(
-                            NotifyCollectionChangedAction.Add,
-                            newItem,
-                            addIndex));
-                }
-                else
-                {
-                    if (PageSize > 0)
+                    _group.AddToSubgroups(newItem, loading: false);
+                    var index = IndexOf(newItem);
+                    if (index >= 0)
                     {
-                        int addIndex = -1;
-                        if (passedFilter && leafIndex < pageStartIndex)
-                        {
-                            // if the item was added to an earlier page, then we need to bring
-                            // in the item that would have been pushed down to this page
-                            addIndex = pageStartIndex;
-                        }
-                        else if (!OnLastLocalPage)
-                        {
-                            // if the item was added to a later page, then we need to bring in the
-                            // first item from the next page
-                            addIndex = nextPageStartIndex - 1;
-                        }
-
-                        object? addItem = _temporaryGroup.LeafAt(addIndex);
-                        if (addItem != null)
-                        {
-                            _group.AddToSubgroups(addItem, false /*loading*/);
-                            addIndex = IndexOf(addItem);
-                            
-                            HandleCollectionChanged(
-                                new NotifyCollectionChangedEventArgs(
-                                    NotifyCollectionChangedAction.Add,
-                                    addItem,
-                                    addIndex));
-                        }
+                        HandleCollectionChanged(new NotifyCollectionChangedEventArgs(
+                            NotifyCollectionChangedAction.Add, newItem, index));
                     }
                 }
             }
             else
             {
-                // if we are still within the view
                 int addIndex = IndexOf(newItem);
                 if (addIndex >= 0)
                 {
@@ -1373,7 +1311,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     
         if (IsGrouping)
         {
-            return RootGroup.GetLeafEnumerator();
+            return _group.GetLeafEnumerator();
         }
 
         // if we are paging
@@ -1437,7 +1375,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
         if (IsGrouping)
         {
-            return RootGroup.LeafAt(_isUsingTemporaryGroup ? ConvertToInternalIndex(index) : index);
+            return _group.LeafAt(index);
         }
 
         if (IsAddingNew && UsesLocalArray && index == Count - 1)
@@ -1466,7 +1404,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
         if (IsGrouping)
         {
-            return RootGroup?.LeafIndexOf(item) ?? -1;
+            return _group.LeafIndexOf(item);
         }
 
         if (IsAddingNew && Equals(item, CurrentAddItem) && UsesLocalArray)
@@ -1712,6 +1650,22 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
         VerifyRefreshNotDeferred();
 
+        if (IsGrouping)
+        {
+            // Group headers have no source slot. Equal rows and repeated references have distinct slots.
+            if (TryGetViewNode(index, out var node) && node?.Entry is { } entry && TryGetSourceIndex(entry.Id, out var sourceIndex))
+            {
+                SourceList!.RemoveAt(sourceIndex);
+                if (SourceList is not INotifyCollectionChanged)
+                {
+                    _trackingEnumerator = _sourceCollection.GetEnumerator();
+                    ProcessCollectionChanged(new NotifyCollectionChangedEventArgs(
+                        NotifyCollectionChangedAction.Remove, entry.Item, sourceIndex));
+                }
+            }
+            return;
+        }
+
         // convert the index from "view-relative" to "list-relative"
         object? item = GetItemAt(index);
 
@@ -1745,17 +1699,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // remove the item from the internal list
         _internalList.Remove(item);
 
-        if (IsGrouping && item != null)
-        {
-            if (PageSize > 0)
-            {
-                _temporaryGroup.RemoveFromSubgroups(item);
-            }
-
-            _group.RemoveFromSubgroups(item);
-        }
-        
-        // fire remove notification
         HandleCollectionChanged(
             new NotifyCollectionChangedEventArgs(
                 NotifyCollectionChangedAction.Remove,
@@ -1776,16 +1719,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // that needs to replace the one we removed on this page.
         if (replaceItem)
         {
-            // we first need to add the item into the current group
-            if (IsGrouping)
-            {
-                object? newItem = _temporaryGroup.LeafAt((PageSize * (PageIndex + 1)) - 1);
-                if (newItem != null)
-                {
-                    _group.AddToSubgroups(newItem, loading: false);
-                }
-            }
-
             // fire the add notification
             HandleCollectionChanged(
                 new NotifyCollectionChangedEventArgs(
@@ -2130,6 +2063,13 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             throw new ArgumentNullException(nameof(args));
         }
 
+        // Draft edits can update the displayed group tree directly. Refresh row identities before
+        // the list observes their indexed notifications.
+        if (IsGrouping && args.Action != NotifyCollectionChangedAction.Reset)
+        {
+            RebuildEntryProjection();
+        }
+
         unchecked
         {
             // invalidate enumerators because of a change
@@ -2274,6 +2214,11 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // we should only use this method if we aren't paging
         Debug.Assert(PageSize == 0, "Unexpected PageSize != 0");
         
+        _groupedLeaves = null;
+        _temporaryGroup.Clear();
+        _temporaryGroup.GroupDescriptions.Clear();
+        _temporaryGroup.GroupBy = null;
+        _temporaryGroup.ActiveComparer = null;
         _group.Clear();
         _group.Initialize();
 
@@ -2288,7 +2233,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             for (int num = 0, count = _internalList.Count; num < count; ++num)
             {
                 object? item = _internalList[num];
-                if (item != null && (!IsAddingNew || !object.Equals(CurrentAddItem, item)))
+                if (item != null && (!IsAddingNew || !ReferenceEquals(CurrentAddItem, item)))
                 {
                     _group.AddToSubgroups(item, loading: true);
                 }
@@ -2322,6 +2267,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     private void PrepareTemporaryGroups()
     {
         Debug.Assert(_group != null);
+        _groupedLeaves = null;
         _temporaryGroup = new ListCollectionViewGroupRoot(this, CheckFlag(CollectionViewFlags.IsDataInGroupOrder), includeHeaders: false);
 
         foreach (var gd in _group.GroupDescriptions)
@@ -2340,7 +2286,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
             for (int num = 0, count = _internalList.Count; num < count; ++num)
             {
                 object? item = _internalList[num];
-                if (item != null && (!IsAddingNew || !object.Equals(CurrentAddItem, item)))
+                if (item != null && (!IsAddingNew || !ReferenceEquals(CurrentAddItem, item)))
                 {
                     _temporaryGroup.AddToSubgroups(item, loading: true);
                 }
@@ -2370,9 +2316,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         _group.Clear();
         _group.Initialize();
 
-        // set to indicate that we will be pulling data from the temporary group data
-        _isUsingTemporaryGroup = true;
-
         // since we are getting our data from the temporary group, it should
         // already be in group order
         _group.IsDataInGroupOrder = true;
@@ -2380,10 +2323,23 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
 
         if (GroupDescriptions.Count > 0)
         {
-            for (int num = 0, count = Count; num < count; ++num)
+            var (start, end) = GetGroupedPageBounds();
+            if (IsAddingNew && end - start == PageSize)
             {
-                object? item = GetItemAt(num);
-                if (item != null && (!IsAddingNew || !object.Equals(CurrentAddItem, item)))
+                end--;
+            }
+            for (var index = start; index < end; index++)
+            {
+                var (item, _, key) = _groupedLeaves![index];
+                if (IsAddingNew && ReferenceEquals(CurrentAddItem, item))
+                {
+                    continue;
+                }
+                if (key is not null)
+                {
+                    _group.AddPageItem(item, key);
+                }
+                else
                 {
                     _group.AddToSubgroups(item, loading: true);
                 }
@@ -2394,9 +2350,6 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                 _group.InsertSpecialItem(_group.Items.Count, CurrentAddItem, true);
             }
         }
-
-        // set flag to indicate that we do not need to access the temporary data any longer
-        _isUsingTemporaryGroup = false;
 
         // now we set the value to false, so that subsequent adds will insert
         // into the correct groups.
@@ -2425,18 +2378,27 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         // filter the collection's array into the local array
         var localList = CreateLocalList(enumerable);
 
+        var draft = GroupDescriptions.Count > 0 ? CurrentAddItem : null;
+        var hasDraft = false;
         foreach (object item in enumerable)
         {
-            if (Filter == null || PassesFilter(item))
+            if (draft is not null && ReferenceEquals(item, draft))
+            {
+                hasDraft = true;
+            }
+            else if (Filter == null || PassesFilter(item))
             {
                 localList.Add(item);
             }
         }
 
-        // sort the local array
         if (!CheckFlag(CollectionViewFlags.IsDataSorted) && SortDescriptions.Count > 0)
         {
             localList = SortList(localList);
+        }
+        if (hasDraft)
+        {
+            localList.Add(draft!);
         }
 
         return localList;
@@ -2613,15 +2575,44 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         EntryChangePrepared?.Invoke(this, new ListCollectionEntryChangeEventArgs(entryChange));
         try
         {
-            // RefreshOverride rebuilds the internal value view and the EntryId projection
-            // before publishing the reset notification.
-            RefreshInternal();
+            if (IsGrouping && !IsAddingNew && args.Action == NotifyCollectionChangedAction.Add &&
+                args.NewStartingIndex == _entryStore.Entries.Count - args.NewItems!.Count && SortDescriptions.Count == 0)
+            {
+                AppendGroupedItems(args.NewItems);
+            }
+            else
+            {
+                RefreshInternal();
+            }
         }
         finally
         {
             EntryChangeCommitted?.Invoke(this, EventArgs.Empty);
         }
         return;
+    }
+
+    private void AppendGroupedItems(IList items)
+    {
+        var root = PageSize > 0 ? _temporaryGroup : _group;
+        foreach (var item in items)
+        {
+            if (Filter is null || PassesFilter(item!))
+            {
+                _internalList.Add(item);
+                if (item is not null)
+                {
+                    root.AddToSubgroups(item, loading: true);
+                }
+            }
+        }
+        if (PageSize > 0)
+        {
+            PrepareGroupsForCurrentPage();
+        }
+        RebuildEntryProjection();
+        HandleCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        ProjectionCommitted?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -2866,6 +2857,10 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
         else
         {
             CopySourceToInternalList();
+            if (_group.GroupBy is not null)
+            {
+                PrepareGroups();
+            }
         }
 
         // check if PageIndex is still valid after filter/sort

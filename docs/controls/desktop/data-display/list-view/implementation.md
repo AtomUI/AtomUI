@@ -16,7 +16,7 @@ ListView 的实现目标是在 Avalonia `ItemsControl` 基础上增加 AtomUI �
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Selecting.cs`：选择模型接入、source entry / view node 映射、SelectedIndex / SelectedIndexes / SelectedItem / SelectedItems / SelectedValue、键盘导航、文本搜索和容器 selected 状态同步。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Pagination.cs`：PageIndex / PageSize、分页器接入、分页器属性同步和 page change 请求。
 - `src/AtomUI.Desktop.Controls/ListView/ListView.Grouping.cs`：组键对应的收起状态、当前页可见行投影及条目索引映射。
-- `src/AtomUI.Desktop.Controls/ListView/ListView.Virtualizing.cs`：容器回收时的上下文保存、恢复和本地值清理。
+- `src/AtomUI.Desktop.Controls/ListView/ListView.Virtualizing.cs`：根据当前行准备容器和回收时的本地值清理。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewItem.cs`：条目容器、selected attached property、点击 routed event、pointer selection、组标题状态、selected indicator、分割线状态和 motion 生命周期。
 - `src/AtomUI.Desktop.Controls/ListView/ListViewSelectionModel.cs`：ListView canonical selection model，持有 selected EntryIds、anchor 和 active entry，并发布 source-index 与 item 投影。
 - `src/AtomUI.Desktop.Controls/ListView/ListDefaultFilter.cs`：把 collection view `FilterDescriptions` 聚合成 `Func<object, bool>`。
@@ -101,7 +101,7 @@ new group?
        insert GroupListItemData before first leaf item
   no : append / insert leaf item into existing group
       ↓
-RootGroup.GetLeafEnumerator
+_group.GetLeafEnumerator
       ↓
 ListView current view enumeration
 ```
@@ -119,7 +119,6 @@ PrepareContainerForItemOverride
   IsShowSelectedIndicator / ItemClickMode
   IsSplitLineVisible（按视图位置计算）
   Restore IListItemData default context
-  Restore virtualizing context by VirtualIndex
       ↓
 ContainerForItemPreparedOverride
   sync container IsSelected from Selection
@@ -220,13 +219,13 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 
 `OnApplyTemplate` 接入模板后初始化默认 `EmptyIndicator`，刷新伪类、空状态和分页器可见性。默认空状态是 `Empty` simple preset。
 
-`PrepareContainerForItemOverride` 是 root 状态同步到 item 的核心入口。它先确保 selection model 已创建，再根据 item 类型选择 `ItemTemplate` 或 `GroupItemTemplate`，使用 Avalonia `[!]` binding 将同生命周期状态绑定到 `ListViewItem`，然后恢复默认数据上下文和虚拟化上下文。它还按容器当前视图位置计算 `IsSplitLineVisible`，最后一项抑制与 `BottomPagination` / `IsBorderless` 例外见 7.8。
+`PrepareContainerForItemOverride` 是 root 状态同步到 item 的核心入口。它先确保 selection model 已创建，再根据 item 类型选择 `ItemTemplate` 或 `GroupItemTemplate`，使用 Avalonia `[!]` binding 将同生命周期状态绑定到 `ListViewItem`，然后从当前行读取内容和启用状态。它还按容器当前视图位置计算 `IsSplitLineVisible`，最后一项抑制与 `BottomPagination` / `IsBorderless` 例外见 7.8。
 
 root 模板的 `Frame`（`PixelAlignedBorder`）开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.8。
 
-`ClearContainerForItemOverride` 是容器回收清理入口。它临时关闭 motion 和容器 selected 同步，保存 `IsEnabled`、`IsGroupItem` 等虚拟化上下文，清理容器本地值，再调用基类释放容器。新增容器级状态时必须同步补齐 save、restore、clear 三条路径。
+`ClearContainerForItemOverride` 是容器回收清理入口。它临时关闭 motion 和容器 selected 同步，清理容器的内容、模板、启用状态、组头标志、选择和条目标识，再调用基类释放容器。
 
 ### 5.1 Semantic Part 处置
 
@@ -367,7 +366,7 @@ ListView public API 当前只创建一个 `ListGroupDescription`，因此 ListVi
 4. 新 subgroup 创建后，先插入一个 `GroupListItemData`，其 `Content` 为 `key.ToString()`，`IsGroupItem=true`。
 5. 再把原始数据项加入同一 subgroup。
 
-`RootGroup.GetLeafEnumerator` 会把组标题项和真实数据项一起展平成当前 view 枚举结果。ListView 因此不需要单独维护组标题集合；组标题与普通项走同一容器生成路径。
+`_group.GetLeafEnumerator` 会把组标题项和真实数据项一起展平成当前 view 枚举结果。ListView 因此不需要单独维护组标题集合；组标题与普通项走同一容器生成路径。
 
 分页先从完整分组树的数据叶节点截取当前页，再为本页出现的组生成标题。标题不占用 `PageSize`，分页总量取过滤后的数据量。换页时同步重建条目映射，包括同一对象引用在源集合中出现多次的情况。
 
@@ -385,7 +384,9 @@ PrepareGroupsForCurrentPage
   rebuild exposed _group from current page items
 ```
 
-这保证分页后的枚举只包含当前页范围内需要展示的组标题和数据项，同时保留完整结果的分组顺序信息。
+分组视图缓存完整的分组顺序，并为当前页建立显示节点到源条目的映射。翻页直接取该页范围，保留跨页选择顺序。普通单层分组复用行的组键，多个成员关系或需要保留页内首条原始键的自定义比较按页取键。默认分组按键查找子组，自定义比较仍调用 `KeysMatch`。未排序的分组列表在源末尾追加时只对新增记录执行过滤和建组。分组分页下的 `AddNew` 在页尾为草稿保留一个业务行位置。草稿独立于各组的折叠区间，提交或取消时再更新页内组头和条目。
+
+显示树对使用中的分组描述各建立一次弱订阅。用于分页的临时树只保存分组数据，替换后可释放。每个 ListView 独立记录折叠键和本页的组区间。切换一个连续组时只增删该组的数据行，向虚拟化面板发送一次带下标的通知；同键分散在多个区间时统一刷新显示映射。
 
 维护分组路径时必须注意：
 
@@ -394,7 +395,7 @@ PrepareGroupsForCurrentPage
 - `TotalItemCount` 按过滤后的业务数据行计数，分页器使用同一总数。组标题只参与当前页的展示。
 - 分组节点没有 EntryId 和 source index；pointer、keyboard、range、select-all 和其他选择入口必须统一跳过组标题。
 - 组标题的前景和内距由组标题样式直接绑定到所属 ListView。
-- 虚拟化上下文必须保存和清理 `IsGroupItem`，避免普通项被回收容器误显示成组标题，或组标题误使用普通项模板。
+- 组头和业务行有独立的容器回收键。`IsGroupItem` 在准备时按当前节点设置，回收时清除。
 
 ### 7.4 排序视图
 
@@ -421,14 +422,9 @@ EntryId -> current view index
 
 选择模型保存按源索引排序的只读快照，活动项和选中集合读取复用该快照。集合变化提交后才比较前后快照并发布属性与业务事件。清空选择时同步清理值绑定求值器的数据上下文。
 
-### 7.7 虚拟化上下文
+### 7.7 虚拟化容器
 
-`IListVirtualizingContextAware` 以容器 `VirtualIndex` 保存上下文。当前默认保存：
-
-- `ListViewItem.IsEnabled`
-- `ListViewItem.IsGroupItem`
-
-恢复时通过 `ListVirtualizingContextAwareUtils.ExecuteWithinContextClosure` 标记上下文操作，避免恢复过程触发错误的本地状态传播。清理时移除 `Content`、`ContentTemplate`、`IsEnabled` 和 `IsGroupItem` 本地值。
+`VirtualizingStackPanel` 只实现视口附近的行。折叠和翻页都可能让同一显示下标对应另一条业务记录。容器准备时从当前行读取 `IsEnabled`，从当前节点读取组头身份，按 `EntryId` 同步选择。回收时清理行数据和选择，列表不为滚出视口的下标保留状态字典。普通 Select 的候选指示在准备容器时按当前候选和源条目计算。
 
 ### 7.8 条目分割线与圆角内容裁剪
 

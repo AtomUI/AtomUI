@@ -21,6 +21,8 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
     /// Used for detecting stale enumerators
     /// </summary>
     private int _version;
+    private Dictionary<object, ListCollectionViewGroupInternal>? _subgroupsByKey;
+    internal int Version => _version;
 
     public ListCollectionViewGroupInternal(object key, ListCollectionViewGroupInternal? parent)
         : base(key)
@@ -39,17 +41,7 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
         {
             bool oldIsBottomLevel = IsBottomLevel;
 
-            if (_groupBy != null)
-            {
-                ((INotifyPropertyChanged)_groupBy).PropertyChanged -= OnGroupByChanged;
-            }
-
             _groupBy = value;
-
-            if (_groupBy != null)
-            {
-                ((INotifyPropertyChanged)_groupBy).PropertyChanged += OnGroupByChanged;
-            }
 
             if (oldIsBottomLevel != IsBottomLevel)
             {
@@ -58,22 +50,39 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
         }
     }
 
-    private void OnGroupByChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        OnGroupByChanged();
-    }
-
-    protected virtual void OnGroupByChanged()
-    {
-        _parentGroup?.OnGroupByChanged();
-    }
-
     /// <summary>
     /// Index in <see cref="ListCollectionViewGroup.Items" /> of the subgroup that was last matched or appended while
     /// adding an item. While the data is in group order, <see cref="ListCollectionViewGroupRoot" /> starts the search
     /// for the subgroup of the next item at this index.
     /// </summary>
     internal int LastIndex { get; set; }
+
+    internal ListCollectionViewGroupInternal? FindSubgroup(object key, bool inGroupOrder)
+    {
+        if (_subgroupsByKey is not null)
+        {
+            return _subgroupsByKey.GetValueOrDefault(key);
+        }
+        for (var index = inGroupOrder ? LastIndex : 0; index < Items.Count; index++)
+        {
+            if (Items[index] is ListCollectionViewGroupInternal child && GroupBy!.KeysMatch(child.Key, key))
+            {
+                LastIndex = index;
+                return child;
+            }
+        }
+        return null;
+    }
+
+    private void IndexSubgroup(object item)
+    {
+        // Custom KeysMatch has no hash contract. Explicit groups can contain duplicate keys.
+        if (item is ListCollectionViewGroupInternal child && GroupBy?.GetType() == typeof(ListGroupDescription) &&
+            GroupBy.GroupKeys.Count == 0)
+        {
+            (_subgroupsByKey ??= new()).Add(child.Key, child);
+        }
+    }
 
     /// <summary>
     /// Gets the first item (leaf) added to this group, or <see cref="AvaloniaProperty.UnsetValue" />
@@ -124,6 +133,7 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
     internal void Add(object item)
     {
         ChangeCounts(item, 1);
+        IndexSubgroup(item);
         ProtectedItems.Add(item);
     }
 
@@ -132,6 +142,8 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
     /// </summary>
     internal void Clear()
     {
+        _subgroupsByKey = null;
+        ++_version;
         ProtectedItems.Clear();
         FullCount          = 1;
         ProtectedItemCount = 0;
@@ -244,6 +256,7 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
 
         // now insert the item
         ChangeCounts(item, +1);
+        IndexSubgroup(item);
         ProtectedItems.Insert(index, item);
 
         return index;
@@ -400,6 +413,10 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
             }
 
             ChangeCounts(item, -1);
+            if (item is ListCollectionViewGroupInternal child)
+            {
+                _subgroupsByKey?.Remove(child.Key);
+            }
             ProtectedItems.RemoveAt(localIndex);
         }
 
@@ -450,6 +467,7 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
              group != null;
              group = group._parentGroup)
         {
+            ++group._version;
             group.FullCount += delta;
             if (changeLeafCount)
             {
@@ -460,12 +478,6 @@ internal class ListCollectionViewGroupInternal : ListCollectionViewGroup
                     RemoveEmptyGroup(group);
                 }
             }
-        }
-
-        unchecked
-        {
-            // this invalidates enumerators
-            ++_version;
         }
     }
 

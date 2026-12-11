@@ -199,7 +199,7 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 动效行为：
 
 - ListViewItem 初始化阶段禁用 transitions，loaded 后启用，避免容器首次准备时出现非预期动画。
-- 虚拟化容器保存、恢复和清理期间会临时关闭 motion，避免回收状态产生过渡。
+- 虚拟化容器准备和清理期间会临时关闭 motion，避免回收状态产生过渡。
 
 ## 5. 视觉与主题模型
 
@@ -274,7 +274,7 @@ ListView 与 ListBox 有相似条目视觉语义，但职责不同。ListBox 是
 - `PaginationVisibility` 只表达分页器可见性，不改变分页数据和分页器 motion 状态语义。
 - `PART_ScrollViewer`、`ItemsPresenter`、`EmptyIndicator`、分页 presenter、`SelectedIndicator` 和 `ContentPresenter` 的职责不得被无兼容说明地改变。
 - 选中指示器、空状态和操作态节点应留在 AXAML 静态模板中，通过状态属性控制，不作为普通性能优化迁移到 C# 动态创建。
-- 虚拟化容器回收时，容器本地值必须对称保存、恢复和清理，避免 disabled、group item、selected indicator 或 content 状态串扰。
+- 虚拟化容器回收时清理本地值。再次准备时根据当前行及其选择状态设置容器，使折叠、滚动和翻页后仍能正确显示禁用项、组头和选中项。
 - `ListView` 的 `root` / `item` / `groupHeader` Semantic Part 对齐上游 Listy 的 Semantic DOM：marker 放置、ContractType、
   cardinality 与根表面投影属于主题兼容契约，状态切换、容器复用/回收与模板重应用不得增删 marker；`item` 与
   `groupHeader` 的 marker 分别在 `ListViewItem` 与专用 `GroupHeaderItem` 容器构造时一次性建立，不随

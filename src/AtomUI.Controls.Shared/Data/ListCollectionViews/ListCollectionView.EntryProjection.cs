@@ -11,6 +11,10 @@ internal partial class ListCollectionView : IListCollectionEntryView
     private readonly List<ListCollectionViewNode> _viewNodes = [];
     private readonly Dictionary<long, int> _viewIndexByEntryId = [];
 
+    // A page cuts through the ordered occurrences, while selection ranges visit each source entry once.
+    private List<(object Item, ListCollectionEntry? Entry, object? GroupKey)>? _groupedLeaves;
+    private int _groupedLeavesVersion;
+
     int IListCollectionEntryView.SourceEntryCount => _entryStore.Entries.Count;
     IReadOnlyList<ListCollectionEntry> IListCollectionEntryView.LogicalEntries => _logicalEntries;
 
@@ -59,13 +63,14 @@ internal partial class ListCollectionView : IListCollectionEntryView
 
     private void RebuildEntryProjection()
     {
-        var visibleEntries = GetFilteredSortedEntries();
-        _logicalEntries.Clear();
         _viewNodes.Clear();
         _viewIndexByEntryId.Clear();
 
         if (!IsGrouping)
         {
+            _groupedLeaves = null;
+            _logicalEntries.Clear();
+            var visibleEntries = GetFilteredSortedEntries();
             _logicalEntries.AddRange(visibleEntries);
             var offset = (int)Math.Min((long)Math.Max(0, PageIndex) * PageSize, visibleEntries.Count);
             var countOnPage = PageSize == 0 ? visibleEntries.Count : Math.Min(PageSize, visibleEntries.Count - offset);
@@ -78,63 +83,116 @@ internal partial class ListCollectionView : IListCollectionEntryView
             return;
         }
 
-        var occurrences = new Dictionary<object, Queue<ListCollectionEntry>>(OccurrenceComparer.Instance);
-        foreach (var entry in visibleEntries)
-        {
-            if (entry.Item is null)
-            {
-                continue;
-            }
-            AddOccurrence(occurrences, entry.Item, entry);
-        }
-
+        var occurrences = new EntryOccurrences();
         if (PageSize > 0)
         {
-            // The selection range spans the ordered leaves of every page. Containers only need the
-            // occurrences belonging to this page, including repeated references in distinct source slots.
-            var pageStart = (long)Math.Max(0, PageIndex) * PageSize;
-            var pageOccurrences = new Dictionary<object, Queue<ListCollectionEntry>>(OccurrenceComparer.Instance);
-            var seen = new HashSet<long>();
-            var leaves = _temporaryGroup.GetLeafEnumerator();
-            for (var index = 0; leaves.MoveNext(); index++)
+            var (start, end) = GetGroupedPageBounds();
+            for (var index = start; index < end; index++)
             {
-                if (leaves.Current is { } item && TakeOccurrence(item, occurrences) is { } entry)
+                var (item, entry, _) = _groupedLeaves![index];
+                if (entry is not null)
                 {
-                    if (seen.Add(entry.Id))
-                    {
-                        _logicalEntries.Add(entry);
-                    }
-                    if (index >= pageStart && index < pageStart + PageSize)
-                    {
-                        AddOccurrence(pageOccurrences, item, entry);
-                    }
+                    occurrences.Add(item, entry);
                 }
             }
-            occurrences = pageOccurrences;
+        }
+        else
+        {
+            _logicalEntries.Clear();
+            AddSourceOccurrences(occurrences);
         }
 
-        var count = Count;
-        for (var index = 0; index < count; index++)
+        var leaves = _group.GetLeafEnumerator();
+        while (leaves.MoveNext())
         {
-            var item = GetItemAt(index);
-            if (item is GroupListItemData groupHeader && groupHeader.IsGroupItem)
+            var item = leaves.Current;
+            if (item is GroupListItemData { IsGroupItem: true } header)
             {
-                _viewNodes.Add(ListCollectionViewNode.ForGroupHeader(groupHeader));
-                continue;
+                _viewNodes.Add(ListCollectionViewNode.ForGroupHeader(header));
             }
-
-            var entry = TakeOccurrence(item, occurrences);
-            if (entry is null)
+            else if ((occurrences.Next(item) ?? (ReferenceEquals(GroupedDraftEntry?.Item, item) ? GroupedDraftEntry : null)) is { } entry)
             {
-                continue;
+                if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count) && PageSize == 0)
+                {
+                    _logicalEntries.Add(entry);
+                }
+                _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
             }
+            else
+            {
+                _viewNodes.Add(ListCollectionViewNode.ForUntrackedItem(item));
+            }
+        }
+    }
 
-            if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count) && PageSize == 0)
+    private void AddSourceOccurrences(EntryOccurrences occurrences)
+    {
+        foreach (var entry in _entryStore.Entries)
+        {
+            if (entry.Item is { } item)
+            {
+                occurrences.Add(item, entry);
+            }
+        }
+    }
+
+    private (int Start, int End) GetGroupedPageBounds()
+    {
+        EnsureGroupedLeaves();
+        var count = Math.Min(InternalCount, _groupedLeaves!.Count);
+        var start = (int)Math.Min((long)Math.Max(0, PageIndex) * PageSize, count);
+        return (start, PageIndex < 0 ? start : start + Math.Min(PageSize, count - start));
+    }
+
+    private void EnsureGroupedLeaves()
+    {
+        if (_groupedLeaves is not null && _groupedLeavesVersion == _temporaryGroup.Version)
+        {
+            return;
+        }
+
+        var occurrences = new EntryOccurrences();
+        AddSourceOccurrences(occurrences);
+        var seen = new HashSet<long>();
+        var leaves = new List<(object, ListCollectionEntry?, object?)>(_temporaryGroup.ItemCount);
+        _logicalEntries.Clear();
+        void AddLeaf(object item, object? key)
+        {
+            var entry = occurrences.Next(item);
+            if (entry is not null && seen.Add(entry.Id))
             {
                 _logicalEntries.Add(entry);
             }
-            _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
+            leaves.Add((item, entry, key));
         }
+
+        if (_temporaryGroup.GroupDescriptions.Count == 1 && _temporaryGroup.CanReusePageKeys)
+        {
+            foreach (var child in _temporaryGroup.Items)
+            {
+                if (child is ListCollectionViewGroupInternal group)
+                {
+                    foreach (var item in group.Items)
+                    {
+                        AddLeaf(item, group.Key);
+                    }
+                }
+                else
+                {
+                    AddLeaf(child, null);
+                }
+            }
+        }
+        else
+        {
+            var iterator = _temporaryGroup.GetLeafEnumerator();
+            while (iterator.MoveNext())
+            {
+                AddLeaf(iterator.Current!, null);
+            }
+        }
+        _groupedLeaves = leaves;
+        _groupedLeavesVersion = _temporaryGroup.Version;
     }
 
     private IReadOnlyList<ListCollectionEntry> GetFilteredSortedEntries()
@@ -168,29 +226,43 @@ internal partial class ListCollectionView : IListCollectionEntryView
         return entries;
     }
 
-    private static void AddOccurrence(Dictionary<object, Queue<ListCollectionEntry>> occurrences, object item,
-                                      ListCollectionEntry entry)
+    // Most items occur once. Only repeated references (or equal value types) need a rotating queue
+    // to map the next group membership back to the corresponding source slot.
+    private sealed class EntryOccurrences
     {
-        if (!occurrences.TryGetValue(item, out var queue))
-        {
-            queue = new Queue<ListCollectionEntry>();
-            occurrences.Add(item, queue);
-        }
-        queue.Enqueue(entry);
-    }
+        private readonly Dictionary<object, (ListCollectionEntry First, Queue<ListCollectionEntry>? Repeated)> _items =
+            new(OccurrenceComparer.Instance);
 
-    private static ListCollectionEntry? TakeOccurrence(
-        object? item, Dictionary<object, Queue<ListCollectionEntry>> occurrences)
-    {
-        if (item is null || !occurrences.TryGetValue(item, out var queue))
+        internal void Add(object item, ListCollectionEntry entry)
         {
-            return null;
+            if (_items.TryAdd(item, (entry, null)))
+            {
+                return;
+            }
+            var (first, repeated) = _items[item];
+            if (repeated is null)
+            {
+                repeated = new();
+                repeated.Enqueue(first);
+                _items[item] = (first, repeated);
+            }
+            repeated.Enqueue(entry);
         }
 
-        var entry = queue.Dequeue();
-        // A record may appear again in a different group. Each group sees its source occurrences in order.
-        queue.Enqueue(entry);
-        return entry;
+        internal ListCollectionEntry? Next(object? item)
+        {
+            if (item is null || !_items.TryGetValue(item, out var occurrence))
+            {
+                return null;
+            }
+            if (occurrence.Repeated is not { } repeated)
+            {
+                return occurrence.First;
+            }
+            var entry = repeated.Dequeue();
+            repeated.Enqueue(entry);
+            return entry;
+        }
     }
 
     private sealed class OccurrenceComparer : IEqualityComparer<object>

@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Globalization;
+using System.ComponentModel;
+using Avalonia.Utilities;
 
 namespace AtomUI.Controls.Data;
 
@@ -18,11 +20,8 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </summary>
     private static readonly object UseAsItemDirectly = new object();
 
-    /// <summary>
-    /// The instance of <see cref="TopLevelGroupDescription" /> that <see cref="Initialize" /> creates on its first
-    /// call. Nothing reads it.
-    /// </summary>
-    private static IListGroupDescription? s_topLevelGroupDescription;
+    private HashSet<INotifyPropertyChanged>? _observedDescriptions;
+    private WeakEventSubscriber<PropertyChangedEventArgs>? _descriptionListener;
 
     /// <summary>
     /// Private accessor for an ObservableCollection containing group descriptions
@@ -40,6 +39,7 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </summary>
     private readonly IListCollectionView _view;
     private readonly bool _includeHeaders;
+    internal bool CanReusePageKeys { get; private set; }
 
     /// <summary>
     /// Raised by <see cref="HandleCollectionChanged" /> after an item has been added to or removed from the group
@@ -48,9 +48,8 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
     /// <summary>
-    /// Raised after a group description that is assigned to a group of this tree reports a changed property. The
-    /// report reaches the root group through <see cref="OnGroupByChanged" />, which every group passes on to its
-    /// parent. Replacing a description or changing the <see cref="GroupDescriptions" /> list does not raise it.
+    /// Raised once when a description used by the displayed tree changes, including a description shared
+    /// by several levels. A paging tree used only to order records has no listeners.
     /// </summary>
     internal event EventHandler? GroupDescriptionChanged;
 
@@ -113,11 +112,15 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </summary>
     internal void Initialize()
     {
-        if (s_topLevelGroupDescription == null)
+        if (_observedDescriptions is not null)
         {
-            s_topLevelGroupDescription = new TopLevelGroupDescription();
+            foreach (var description in _observedDescriptions)
+            {
+                WeakEvents.ThreadSafePropertyChanged.Unsubscribe(description, _descriptionListener!);
+            }
+            _observedDescriptions.Clear();
         }
-
+        CanReusePageKeys = true;
         InitializeGroup(this, 0, null);
     }
 
@@ -161,14 +164,6 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     {
         Debug.Assert(args != null, "Arguments passed in should not be null");
         CollectionChanged?.Invoke(this, args);
-    }
-
-    /// <summary>
-    /// Notify host that a group description has changed somewhere in the tree
-    /// </summary>
-    protected override void OnGroupByChanged()
-    {
-        GroupDescriptionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -267,34 +262,26 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </param>
     private void AddToSubgroup(object item, ListCollectionViewGroupInternal group, int level, object key, bool loading)
     {
-        ListCollectionViewGroupInternal? subGroup;
-        int                                 index = (_isDataInGroupOrder) ? group.LastIndex : 0;
-
-        // find the desired subGroup
-        for (int n = group.Items.Count; index < n; ++index)
+        if (group.FindSubgroup(key, IsDataInGroupOrder) is { } existing)
         {
-            subGroup = group.Items[index] as ListCollectionViewGroupInternal;
-            if (subGroup == null)
+            // A custom comparison can merge distinct display keys. Each page must use the key of
+            // its own first matching row for the header.
+            if (!_includeHeaders && !ReferenceEquals(key, existing.Key) &&
+                !(key is string text && existing.Key is string existingText && text == existingText))
             {
-                continue; // skip children that are not groups
+                CanReusePageKeys = false;
             }
-
-            if (group.GroupBy != null && group.GroupBy.KeysMatch(subGroup.Key, key))
-            {
-                group.LastIndex = index;
-                AddToSubgroups(item, subGroup, level + 1, loading);
-                return;
-            }
+            AddToSubgroups(item, existing, level + 1, loading);
+            return;
         }
 
-        // the item didn't match any subgroups.  Create a new subGroup and add the item.
-        subGroup = new ListCollectionViewGroupInternal(key, group);
+        var subGroup = new ListCollectionViewGroupInternal(key, group);
         InitializeGroup(subGroup, level + 1, item);
 
         if (loading)
         {
             group.Add(subGroup);
-            group.LastIndex = index;
+            group.LastIndex = group.Items.Count - 1;
         }
         else
         {
@@ -360,6 +347,7 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
         }
         else if (key is ICollection keyList)
         {
+            CanReusePageKeys = false;
             // the item belongs to multiple subgroups
             foreach (object o in keyList)
             {
@@ -374,6 +362,11 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
                 AddToSubgroup(item, group, level, key, loading);
             }
         }
+    }
+
+    internal void AddPageItem(object item, object groupKey)
+    {
+        AddToSubgroup(item, this, 0, groupKey, loading: true);
     }
 
     public virtual Func<ListCollectionViewGroup, int, IListGroupDescription>? GroupBySelector { get; set; }
@@ -457,6 +450,20 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
         // set the group description for dividing the group into subgroups
         IListGroupDescription? groupDescription = GetGroupDescription(group, level);
         group.GroupBy = groupDescription;
+        if (GroupDescriptionChanged is not null && groupDescription is INotifyPropertyChanged observable)
+        {
+            _observedDescriptions ??= new(ReferenceEqualityComparer.Instance);
+            if (_observedDescriptions.Add(observable))
+            {
+                if (_descriptionListener is null)
+                {
+                    _descriptionListener = new WeakEventSubscriber<PropertyChangedEventArgs>();
+                    _descriptionListener.Event += (_, _, _) => GroupDescriptionChanged?.Invoke(this, EventArgs.Empty);
+                }
+                WeakEvents.ThreadSafePropertyChanged.Subscribe(observable, _descriptionListener);
+            }
+        }
+
 
         // create subgroups for each of the explicit names
         var keys = groupDescription?.GroupKeys;
@@ -517,31 +524,8 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </returns>
     private bool RemoveFromSubgroup(object item, ListCollectionViewGroupInternal group, int level, object key)
     {
-        bool                                itemIsMissing = false;
-        ListCollectionViewGroupInternal? subGroup;
-
-        // find the desired subGroup
-        for (int index = 0, n = group.Items.Count; index < n; ++index)
-        {
-            subGroup = group.Items[index] as ListCollectionViewGroupInternal;
-            if (subGroup == null)
-            {
-                continue; // skip children that are not groups
-            }
-
-            if (group.GroupBy != null && group.GroupBy.KeysMatch(subGroup.Key, key))
-            {
-                if (RemoveFromSubgroups(item, subGroup, level + 1))
-                {
-                    itemIsMissing = true;
-                }
-
-                return itemIsMissing;
-            }
-        }
-
-        // the item didn't match any subgroups.  It should have.
-        return true;
+        var subgroup = group.FindSubgroup(key, false);
+        return subgroup is null || RemoveFromSubgroups(item, subgroup, level + 1);
     }
 
     /// <summary>
@@ -627,39 +611,4 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
         }
     }
 
-    /// <summary>
-    /// A group description whose <see cref="GroupKeyFromItem" /> should never be called and returns
-    /// <see langword="null" />. <c>Initialize</c> creates it once and keeps it in
-    /// <c>s_topLevelGroupDescription</c>.
-    /// </summary>
-    private class TopLevelGroupDescription : AbstractListGroupDescription
-    {
-        /// <summary>
-        /// Initializes a new instance of the TopLevelGroupDescription class.
-        /// </summary>
-        public TopLevelGroupDescription()
-        {
-        }
-
-        /// <summary>
-        /// We have to implement this abstract method, but it should never be called
-        /// </summary>
-        /// <param name="item">
-        /// Item to get group name from
-        /// </param>
-        /// <param name="level">
-        /// The level of grouping
-        /// </param>
-        /// <param name="culture">
-        /// Culture used for sorting
-        /// </param>
-        /// <returns>
-        /// We do not return a value here
-        /// </returns>
-        public override object? GroupKeyFromItem(object item, int level, CultureInfo? culture)
-        {
-            Debug.Assert(true, "We have to implement this abstract method, but it should never be called");
-            return null;
-        }
-    }
 }

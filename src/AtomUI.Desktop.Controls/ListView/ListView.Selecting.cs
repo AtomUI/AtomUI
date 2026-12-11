@@ -481,8 +481,8 @@ public partial class ListView
     {
         if (_entryView?.TryGetSourceEntry(sourceIndex, out var entry) == true)
         {
-            var found = _groupPresentation is { } presentation
-                ? presentation.IndexByEntryId.TryGetValue(entry!.Id, out viewIndex)
+            var found = _groupPresentation is { } presentation && _collectionView is ListCollectionView view
+                ? presentation.TryGetVisibleIndex(view, entry!.Id, out viewIndex)
                 : _entryView.TryGetViewIndex(entry!.Id, out viewIndex);
             if (found)
             {

@@ -20,7 +20,6 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [TokenOwnerTransparent]
 public class ListViewItem : ContentControl,
-                            IListItemVirtualizingContextAware,
                             ISelectable, ITransitionInitializationOwner
 {
     #region 公共属性定义
@@ -566,12 +565,7 @@ public class ListViewItem : ContentControl,
 
         _pointerDownPoint = s_invalidPoint;
     }
-    #region 实现 IListItemVirtualizingContextAware 接口
 
-    int IListItemVirtualizingContextAware.VirtualIndex { get; set; } = -1;
-    bool IListItemVirtualizingContextAware.VirtualContextOperating { get; set; }
-
-    #endregion
 
     #region 实现 ITransitionInitializationOwner 接口
 

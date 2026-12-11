@@ -10,13 +10,13 @@ public partial class ListView
 {
     private HashSet<object>? _collapsedGroupKeys;
     private GroupPresentation? _groupPresentation;
-    private List<int> _presentationViewIndexes = [];
 
     #region 内部协作接口
 
     internal void ToggleGroup(GroupHeaderItem header)
     {
-        if (_collapsedGroupKeys is not { } collapsed ||
+        if (_collectionView is not ListCollectionView view || _groupPresentation is not { } presentation ||
+            _collapsedGroupKeys is not { } collapsed ||
             header.DataContext is not GroupListItemData { GroupKey: { } key, IsGroupItem: true })
         {
             return;
@@ -27,7 +27,10 @@ public partial class ListView
             collapsed.Remove(key);
         }
         header.IsGroupExpanded = !collapsed.Contains(key);
-        RefreshGroupPresentation();
+        if (!presentation.ApplyGroup(view, key, header.IsGroupExpanded))
+        {
+            presentation.Rebuild(view, collapsed);
+        }
         UpdateContainerSelection();
     }
 
@@ -46,7 +49,7 @@ public partial class ListView
             ClearGroupPresentation();
         }
 
-        var source = (IEnumerable?)_groupPresentation?.View ?? _collectionView;
+        var source = (IEnumerable?)_groupPresentation ?? _collectionView;
         if (!ReferenceEquals(ItemsSource, source))
         {
             SetPresentationItemsSource(source);
@@ -57,7 +60,6 @@ public partial class ListView
     {
         _collapsedGroupKeys = null;
         _groupPresentation = null;
-        _presentationViewIndexes = [];
     }
 
     private void RefreshGroupPresentation()
@@ -68,33 +70,7 @@ public partial class ListView
             return;
         }
 
-        var count = view.Count;
-        var indexes = new List<int>(count);
-        var items = new List<object?>(count);
-        presentation.IndexByEntryId.Clear();
-        var showGroupItems = true;
-        for (var index = 0; index < count; index++)
-        {
-            var item = view.GetItemAt(index);
-            if (item is GroupListItemData { IsGroupItem: true } group)
-            {
-                showGroupItems = group.GroupKey is null || !collapsed.Contains(group.GroupKey);
-            }
-            else if (!showGroupItems)
-            {
-                continue;
-            }
-
-            if (view.TryGetViewNode(index, out var node) && node?.Entry is { } entry)
-            {
-                presentation.IndexByEntryId.TryAdd(entry.Id, items.Count);
-            }
-            indexes.Add(index);
-            items.Add(item);
-        }
-
-        _presentationViewIndexes = indexes;
-        presentation.Apply(items);
+        presentation.Rebuild(view, collapsed);
     }
 
     private void PrepareGroupHeader(GroupHeaderItem header, GroupListItemData? item)
@@ -107,13 +83,13 @@ public partial class ListView
     private bool TryGetPresentationNode(int index, out ListCollectionViewNode? node)
     {
         node = null;
-        if (_groupPresentation is not null)
+        if (_groupPresentation is { } presentation)
         {
-            if ((uint)index >= (uint)_presentationViewIndexes.Count)
+            if ((uint)index >= (uint)presentation.ViewIndexes.Count)
             {
                 return false;
             }
-            index = _presentationViewIndexes[index];
+            index = presentation.ViewIndexes[index];
         }
 
         return _entryView?.TryGetViewNode(index, out node) == true;
@@ -121,20 +97,141 @@ public partial class ListView
 
     /// <summary>
     /// Publishes the current page's visible rows while the collection view remains the data and selection owner.
-    /// A single group expansion or collapse sends one indexed notification and leaves the header container in place.
+    /// Toggling a contiguous group sends one indexed notification and leaves its header container in place.
     /// </summary>
-    private sealed class GroupPresentation : ObservableCollection<object?>
+    private sealed class GroupPresentation : ReadOnlyCollection<object?>, INotifyCollectionChanged, INotifyPropertyChanged
     {
-        internal GroupPresentation()
+        private readonly List<object?> _rows;
+
+        internal GroupPresentation() : this([]) { }
+
+        private GroupPresentation(List<object?> rows) : base(rows)
         {
-            View = new ReadOnlyObservableCollection<object?>(this);
+            _rows = rows;
         }
 
-        internal ReadOnlyObservableCollection<object?> View { get; }
+        public event NotifyCollectionChangedEventHandler? CollectionChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        internal Dictionary<long, int> IndexByEntryId { get; } = new();
+        internal List<int> ViewIndexes { get; } = [];
+        private readonly Dictionary<object, (int Start, int Count)> _ranges = [];
+        private readonly Dictionary<long, List<int>> _otherOccurrences = [];
 
-        internal void Apply(List<object?> values)
+        internal bool TryGetVisibleIndex(ListCollectionView view, long entryId, out int index)
+        {
+            if (view.TryGetViewIndex(entryId, out var first))
+            {
+                index = ViewIndexes.BinarySearch(first);
+                if (index >= 0)
+                {
+                    return true;
+                }
+                if (_otherOccurrences.TryGetValue(entryId, out var others))
+                {
+                    foreach (var occurrence in others)
+                    {
+                        index = ViewIndexes.BinarySearch(occurrence);
+                        if (index >= 0)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            index = -1;
+            return false;
+        }
+
+        internal void Rebuild(ListCollectionView view, HashSet<object> collapsed)
+        {
+            _ranges.Clear();
+            _otherOccurrences.Clear();
+            ViewIndexes.Clear();
+            var count = view.Count;
+            var values = new List<object?>(count);
+            var visible = true;
+            object? key = null;
+            var start = 0;
+            for (var index = 0; index < count; index++)
+            {
+                view.TryGetViewNode(index, out var node);
+                var item = node?.Item ?? view.GetItemAt(index);
+                if (item is GroupListItemData { IsGroupItem: true } header)
+                {
+                    RecordRange(key, start, index);
+                    key = header.GroupKey;
+                    start = index + 1;
+                    visible = key is null || !collapsed.Contains(key);
+                }
+                else if (node?.Entry is { } draft && ReferenceEquals(draft, view.GroupedDraftEntry))
+                {
+                    RecordRange(key, start, index);
+                    key = null;
+                    visible = true;
+                }
+                else if (node?.Entry is { } entry && view.TryGetViewIndex(entry.Id, out var first) && first != index)
+                {
+                    if (!_otherOccurrences.TryGetValue(entry.Id, out var others))
+                    {
+                        _otherOccurrences.Add(entry.Id, others = []);
+                    }
+                    others.Add(index);
+                }
+                if (visible || item is GroupListItemData { IsGroupItem: true })
+                {
+                    ViewIndexes.Add(index);
+                    values.Add(item);
+                }
+            }
+            RecordRange(key, start, count);
+            Apply(values);
+        }
+
+        private void RecordRange(object? key, int start, int end)
+        {
+            if (key is not null && !_ranges.TryAdd(key, (start, end - start)))
+            {
+                // Equal keys can occur under different parents. Publish all disjoint intervals together.
+                _ranges[key] = (0, -1);
+            }
+        }
+
+        internal bool ApplyGroup(ListCollectionView view, object key, bool expanded)
+        {
+            if (!_ranges.TryGetValue(key, out var range) || range.Count < 0)
+            {
+                return false;
+            }
+            if (range.Count == 0)
+            {
+                return true;
+            }
+            var index = ViewIndexes.BinarySearch(range.Start - 1) + 1;
+            var changed = new object?[range.Count];
+            if (expanded)
+            {
+                var indexes = new int[range.Count];
+                for (var offset = 0; offset < range.Count; offset++)
+                {
+                    indexes[offset] = range.Start + offset;
+                    view.TryGetViewNode(indexes[offset], out var node);
+                    changed[offset] = node?.Item ?? view.GetItemAt(indexes[offset]);
+                }
+                ViewIndexes.InsertRange(index, indexes);
+                _rows.InsertRange(index, changed);
+            }
+            else
+            {
+                _rows.CopyTo(index, changed, 0, range.Count);
+                ViewIndexes.RemoveRange(index, range.Count);
+                _rows.RemoveRange(index, range.Count);
+            }
+            PublishChange(new NotifyCollectionChangedEventArgs(
+                expanded ? NotifyCollectionChangedAction.Add : NotifyCollectionChangedAction.Remove, changed, index), true);
+            return true;
+        }
+
+        private void Apply(List<object?> values)
         {
             var before = Count;
             var after = values.Count;
@@ -166,20 +263,22 @@ public partial class ListView
             else if (added == 0)
             {
                 change = new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove,
-                    Items.Skip(prefix).Take(removed).ToArray(), prefix);
+                    _rows.GetRange(prefix, removed), prefix);
             }
 
-            Items.Clear();
-            foreach (var value in values)
+            _rows.Clear();
+            _rows.AddRange(values);
+            PublishChange(change, before != after);
+        }
+
+        private void PublishChange(NotifyCollectionChangedEventArgs change, bool countChanged)
+        {
+            if (countChanged)
             {
-                Items.Add(value);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Count)));
             }
-            if (before != after)
-            {
-                OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
-            }
-            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
-            OnCollectionChanged(change);
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+            CollectionChanged?.Invoke(this, change);
         }
     }
 }

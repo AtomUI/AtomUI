@@ -796,7 +796,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        _virtualRestoreContext.Clear();
         ConfigureEmptyIndicator();
         RefreshContainerSplitLines();
         IEnumerable? changed = e.Action switch
@@ -886,8 +885,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     /// <summary>
     /// Creates the container for an item: a <c>GroupHeaderItem</c> for a group header entry and a
-    /// <see cref="ListViewItem" /> otherwise, each marked with its semantic part class, and announces it
-    /// through <see cref="NotifyContainerForItemCreated" />.
+    /// <see cref="ListViewItem" /> otherwise, each marked with its semantic part class.
     /// </summary>
     /// <param name="item">
     /// The item or group header entry to create a container for.
@@ -977,7 +975,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     /// <summary>
     /// Prepares an item container for its item: it creates the selection model, lets the base member prepare
     /// the container, sets the split-line visibility, binds the content template, forwards the item properties
-    /// and theme of the list to the container, and restores the item's default and virtualizing contexts.
+    /// and theme of the list to the container, and applies the current row data.
     /// </summary>
     /// <param name="container">
     /// The container to prepare. It must be a <see cref="ListViewItem" />.
@@ -1049,16 +1047,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
                 if (item is IListItemData itemData)
                 {
                     NotifyRestoreDefaultContext(listItem, itemData);
-                }
-
-                if (this is IListVirtualizingContextAware listVirtualizingContextAwareControl &&
-                    listItem is IListItemVirtualizingContextAware virtualListItem)
-                {
-                    virtualListItem.VirtualIndex = index;
-                    if (_virtualRestoreContext.Remove(index, out var context))
-                    {
-                        listVirtualizingContextAwareControl.RestoreVirtualizingContext(listItem, context);
-                    }
                 }
             }
             finally

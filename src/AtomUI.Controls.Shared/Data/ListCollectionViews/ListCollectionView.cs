@@ -671,6 +671,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     /// unsubscription via <see cref="Dispose" />.
     /// </summary>
     private WeakCollectionChangedForwarder? _collectionChangedForwarder;
+    private bool _sourceTrackingSuspended;
 
     /// <summary>
     /// Private accessor for the Grouping data on the entire collection
@@ -777,6 +778,49 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
     {
         _collectionChangedForwarder?.Dispose();
         _collectionChangedForwarder = null;
+    }
+
+    /// <summary>
+    /// Releases the source subscription when the last list leaves a list-owned view.
+    /// </summary>
+    internal void SuspendSourceTracking()
+    {
+        Dispose();
+        _sourceTrackingSuspended = true;
+    }
+
+    /// <summary>
+    /// Reconnects a previously suspended view and rebuilds its entries from the current source.
+    /// </summary>
+    /// <returns>
+    /// True when tracking was resumed and the acquiring list takes responsibility for suspending it again.
+    /// </returns>
+    internal bool TryResumeSourceTracking()
+    {
+        if (!_sourceTrackingSuspended)
+        {
+            return false;
+        }
+
+        _sourceTrackingSuspended = false;
+        try
+        {
+            if (_sourceCollection is INotifyCollectionChanged source)
+            {
+                _collectionChangedForwarder = new WeakCollectionChangedForwarder(this, source);
+            }
+            else
+            {
+                _trackingEnumerator = _sourceCollection.GetEnumerator();
+            }
+            ProcessCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            return true;
+        }
+        catch
+        {
+            SuspendSourceTracking();
+            throw;
+        }
     }
 
     /// <summary>

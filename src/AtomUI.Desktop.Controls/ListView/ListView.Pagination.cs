@@ -1,9 +1,9 @@
-using System.ComponentModel;
 using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Data;
 using Avalonia;
+using Avalonia.Data;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -14,10 +14,9 @@ public partial class ListView
     /// <summary>
     /// Identifies the <see cref="PageIndex" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> PageIndexProperty =
-        AvaloniaProperty.Register<ListView, int>(
-            nameof(PageIndex), AbstractPagination.DefaultCurrentPage);
-    
+    public static readonly DirectProperty<ListView, int> PageIndexProperty =
+        AvaloniaProperty.RegisterDirect<ListView, int>(nameof(PageIndex), list => list.PageIndex, unsetValue: -1);
+
     /// <summary>
     /// Identifies the <see cref="PageSize" /> property.
     /// </summary>
@@ -26,24 +25,10 @@ public partial class ListView
             nameof(PageSize), 0);
     
     /// <summary>
-    /// Zero-based index of the page shown by the data view, as reported by the last page change of the view.
+    /// Gets the zero-based page index, or -1 when the view has no current page.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The list updates this value when the data view reports a page change. Until the first report it holds
-    /// the default <see cref="AbstractPagination.DefaultCurrentPage" />, which is a one-based pager page number.
-    /// </para>
-    /// <para>
-    /// Assigning a value is not applied to the data view. Change pages through the pagers, whose page number
-    /// is one-based.
-    /// </para>
-    /// </remarks>
-    public int PageIndex
-    {
-        get => GetValue(PageIndexProperty);
-        set => SetValue(PageIndexProperty, value);
-    }
-    
+    public int PageIndex => _pageIndex;
+
     /// <summary>
     /// Number of items per page. The default is <c>0</c>, which turns paging off; a value greater than zero
     /// turns paging on and is handed to both pagers as well.
@@ -62,85 +47,51 @@ public partial class ListView
     
     #endregion
     
-    private AbstractPagination? _topPagination;
-    private AbstractPagination? _bottomPagination;
-    
+    private int _pageIndex = -1;
+    private IDisposable? _viewPageSize;
+    private bool _syncingPagination;
     private CompositeDisposable? _topPaginationDisposables;
     private CompositeDisposable? _bottomPaginationDisposables;
 
     private void HandlePropertyChangedForPagination(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == PageSizeProperty)
+        if (change.Property == PageSizeProperty && !_syncingPagination && _collectionView is { } view)
         {
-            if (_collectionView != null)
-            {
-                _collectionView.PageSize = PageSize;
-                SyncPaginationState();
-            }
+            view.PageSize = PageSize;
+            SyncPaginationState();
         }
         else if (change.Property == TopPaginationProperty)
         {
-            HandleTopPaginationChanged(change);
+            ReplacePagination(change, TopPaginationAlignProperty, ref _topPaginationDisposables);
         }
         else if (change.Property == BottomPaginationProperty)
         {
-            HandleBottomPaginationChanged(change);
+            ReplacePagination(change, BottomPaginationAlignProperty, ref _bottomPaginationDisposables);
         }
         else if (change.Property == PaginationVisibilityProperty)
         {
             HandlePaginationVisibility();
         }
     }
-    
-    private void HandleTopPaginationChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        if (args.OldValue is AbstractPagination oldPagination)
-        {
-            oldPagination.CurrentPageChanged -= HandlePageChangeRequest;
-            _topPaginationDisposables?.Dispose();
-            _topPaginationDisposables = null;
-            if (ReferenceEquals(_topPagination, oldPagination))
-            {
-                _topPagination = null;
-            }
-        }
 
-        if (args.NewValue is AbstractPagination newPagination)
-        {
-            newPagination.CurrentPageChanged += HandlePageChangeRequest;
-            _topPaginationDisposables        =  new CompositeDisposable();
-            _topPaginationDisposables.Add(BindUtils.RelayBind(this, TopPaginationAlignProperty, newPagination, AbstractPagination.AlignProperty));
-            _topPaginationDisposables.Add(BindUtils.RelayBind(this, IsHideOnSinglePageProperty, newPagination, AbstractPagination.IsHideOnSinglePageProperty));
-            _topPaginationDisposables.Add(BindUtils.RelayBind(this, IsEnabledProperty, newPagination, AbstractPagination.IsEnabledProperty));
-            _topPaginationDisposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, newPagination, AbstractPagination.IsMotionEnabledProperty));
-            _topPagination = newPagination;
-            SyncPaginationState();
-            HandlePaginationVisibility();
-        }
-    }
-    
-    private void HandleBottomPaginationChanged(AvaloniaPropertyChangedEventArgs args)
+    private void ReplacePagination(AvaloniaPropertyChangedEventArgs change, StyledProperty<PaginationAlign> align,
+                                   ref CompositeDisposable? bindings)
     {
-        if (args.OldValue is AbstractPagination oldPagination)
+        if (change.OldValue is AbstractPagination previous)
         {
-            oldPagination.CurrentPageChanged -= HandlePageChangeRequest;
-            _bottomPaginationDisposables?.Dispose();
-            _bottomPaginationDisposables = null;
-            if (ReferenceEquals(_bottomPagination, oldPagination))
-            {
-                _bottomPagination = null;
-            }
+            previous.CurrentPageChanged -= HandlePageChangeRequest;
+            bindings?.Dispose();
+            bindings = null;
         }
-
-        if (args.NewValue is AbstractPagination newPagination)
+        if (change.NewValue is AbstractPagination pager)
         {
-            newPagination.CurrentPageChanged += HandlePageChangeRequest;
-            _bottomPaginationDisposables     =  new CompositeDisposable();
-            _bottomPaginationDisposables.Add(BindUtils.RelayBind(this, BottomPaginationAlignProperty, newPagination, AbstractPagination.AlignProperty));
-            _bottomPaginationDisposables.Add(BindUtils.RelayBind(this, IsHideOnSinglePageProperty, newPagination, AbstractPagination.IsHideOnSinglePageProperty));
-            _bottomPaginationDisposables.Add(BindUtils.RelayBind(this, IsEnabledProperty, newPagination, AbstractPagination.IsEnabledProperty));
-            _bottomPaginationDisposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, newPagination, AbstractPagination.IsMotionEnabledProperty));
-            _bottomPagination = newPagination;
+            // These pagers are supplied by the caller and can also be used outside the list template.
+            bindings = new CompositeDisposable(
+                BindUtils.RelayBind(this, align, pager, AbstractPagination.AlignProperty),
+                BindUtils.RelayBind(this, IsHideOnSinglePageProperty, pager, AbstractPagination.IsHideOnSinglePageProperty),
+                BindUtils.RelayBind(this, IsEnabledProperty, pager, AbstractPagination.IsEnabledProperty),
+                BindUtils.RelayBind(this, IsMotionEnabledProperty, pager, AbstractPagination.IsMotionEnabledProperty));
+            pager.CurrentPageChanged += HandlePageChangeRequest;
             SyncPaginationState();
             HandlePaginationVisibility();
         }
@@ -148,92 +99,73 @@ public partial class ListView
 
     private void HandlePaginationVisibility()
     {
-        if (PaginationVisibility == ListPaginationVisibility.None)
-        {
-            _topPagination?.IsVisible    = false;
-            _bottomPagination?.IsVisible = false;
-        }
-        else if (PaginationVisibility == ListPaginationVisibility.Both)
-        {
-            _topPagination?.IsVisible    = true;
-            _bottomPagination?.IsVisible = true;
-        }
-        else if (PaginationVisibility == ListPaginationVisibility.Top)
-        {
-            _topPagination?.IsVisible    = true;
-            _bottomPagination?.IsVisible = false;
-        }
-        else
-        {
-            _topPagination?.IsVisible    = false;
-            _bottomPagination?.IsVisible = true;
-        }
+        TopPagination?.IsVisible = PaginationVisibility is ListPaginationVisibility.Top or ListPaginationVisibility.Both;
+        BottomPagination?.IsVisible = PaginationVisibility is ListPaginationVisibility.Bottom or ListPaginationVisibility.Both;
     }
-    
+
     private void HandlePageChangeRequest(object? sender, PageChangedEventArgs args)
     {
-        if (_collectionView != null)
+        if (!_syncingPagination)
         {
-            _collectionView.MoveToPage(args.PageIndex - 1);
+            _collectionView?.MoveToPage(args.PageIndex - 1);
         }
     }
 
-    private void HandleCollectionPropertyChanged(object? sender, PropertyChangedEventArgs change)
+    private void ClearViewPageSize()
     {
-        if (sender is IListCollectionView listCollectionView)
+        _syncingPagination = true;
+        try
         {
-            if (change.PropertyName == nameof(ListCollectionView.PageSize))
-            {
-                SetCurrentValue(PageSizeProperty, listCollectionView.PageSize);
-                SyncPaginationState();
-            }
+            _viewPageSize?.Dispose();
+            _viewPageSize = null;
         }
-    }
-    
-    private void HandlePageChanging(object? sender, PageChangingEventArgs args)
-    {
-    }
-
-    private void HandlePageChanged(object? sender, EventArgs args)
-    {
-        if (_collectionView != null)
+        finally
         {
-            SetCurrentValue(PageIndexProperty, _collectionView.PageIndex);
-            SyncPaginationState();
-        }
-    }
-    
-    private void ReConfigurePagination()
-    {
-        if (_collectionView != null)
-        {
-            _collectionView.PageSize = PageSize;
-            SyncPaginationState();
+            _syncingPagination = false;
         }
     }
 
     private void SyncPaginationState()
     {
-        if (_collectionView == null)
+        if (_syncingPagination)
         {
             return;
         }
-
-        SyncPaginationState(_topPagination);
-        SyncPaginationState(_bottomPagination);
+        _syncingPagination = true;
+        try
+        {
+            if (_collectionView is { } view && PageSize != view.PageSize)
+            {
+                _viewPageSize?.Dispose();
+                _viewPageSize = null;
+                if (IsSet(PageSizeProperty))
+                {
+                    SetCurrentValue(PageSizeProperty, view.PageSize);
+                }
+                else
+                {
+                    // The borrowed view supplies a default only for the lifetime of this source.
+                    _viewPageSize = SetValue(PageSizeProperty, view.PageSize, BindingPriority.Style);
+                }
+            }
+            var index = _collectionView is { TotalItemCount: > 0 } current ? current.PageIndex : -1;
+            SetAndRaise(PageIndexProperty, ref _pageIndex, index);
+            SyncPager(TopPagination);
+            SyncPager(BottomPagination);
+        }
+        finally
+        {
+            _syncingPagination = false;
+        }
     }
 
-    private void SyncPaginationState(AbstractPagination? pagination)
+    private void SyncPager(AbstractPagination? pager)
     {
-        if (pagination == null || _collectionView == null)
+        if (pager is not null)
         {
-            return;
+            pager.Total = _collectionView?.TotalItemCount ?? 0;
+            pager.PageSize = PageSize;
+            pager.CurrentPage = PageIndex < 0 ? AbstractPagination.DefaultCurrentPage : PageIndex + 1;
         }
-
-        pagination.Total       = _collectionView.TotalItemCount;
-        pagination.PageSize    = PageSize;
-        pagination.CurrentPage = _collectionView.PageIndex < 0
-            ? AbstractPagination.DefaultCurrentPage
-            : _collectionView.PageIndex + 1;
     }
 }

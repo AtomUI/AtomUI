@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using Avalonia.Controls;
 
@@ -12,14 +12,9 @@ internal sealed class ListViewSelectionModel : IListViewSelection
     private long? _activeEntryId;
     private SelectionMode _mode = SelectionMode.Single;
     private int _batchDepth;
+    private ListViewSelectionSnapshot _snapshot = ListViewSelectionSnapshot.Empty;
     private ListViewSelectionSnapshot? _batchOldState;
-    private bool _batchChanged;
-    private ListViewSelectionChange? _pendingEntryChange;
-
-    public ListViewSelectionModel(IListCollectionEntryView? view = null)
-    {
-        _view = view;
-    }
+    private ListCollectionEntryChangeSet? _entryChange;
 
     public SelectionMode Mode
     {
@@ -27,18 +22,20 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         set => _mode = value;
     }
 
-    public int AnchorIndex => ResolveSourceIndex(_anchorEntryId);
-    public int SelectedIndex => ResolveSourceIndex(_activeEntryId);
-    public IReadOnlyList<int> SelectedIndexes => BuildSnapshot().SelectedIndexes;
-    public object? SelectedItem => BuildSnapshot().SelectedItem;
-    public IReadOnlyList<object?> SelectedItems => BuildSnapshot().SelectedItems;
+    public int AnchorIndex => _snapshot.AnchorIndex;
+    public int SelectedIndex => _snapshot.SelectedIndex;
+    public IReadOnlyList<int> SelectedIndexes => _snapshot.SelectedIndexes;
+    public object? SelectedItem => _snapshot.SelectedItem;
+    public IReadOnlyList<object?> SelectedItems => _snapshot.SelectedItems;
 
-    internal IReadOnlyCollection<long> SelectedEntryIds => new ReadOnlyCollection<long>(_selectedEntryIds.ToArray());
+    internal bool ContainsEntry(long entryId) => _selectedEntryIds.Contains(entryId);
 
-    internal void AttachView(IListCollectionEntryView? view)
+    internal void AttachView(IListCollectionEntryView? view, ListItemKeySelector? selector)
     {
+        var oldView = _view;
         _view = view;
-        RemoveStaleEntries();
+        _entryChange = null;
+        RestoreSelection(SourceEntries(oldView), selector);
     }
 
     public bool IsSelected(int sourceIndex)
@@ -55,10 +52,17 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         {
             if (HasAllFlags(_mode, SelectionMode.Toggle) && HasAllFlags(_mode, SelectionMode.Multiple))
             {
-                if (!_selectedEntryIds.Remove(entry.Id))
+                if (_selectedEntryIds.Remove(entry.Id))
                 {
-                    _selectedEntryIds.Add(entry.Id);
+                    if (_activeEntryId == entry.Id)
+                    {
+                        _activeEntryId = null;
+                    }
+                    _anchorEntryId = entry.Id;
+                    ApplyAlwaysSelectedFallback();
+                    return;
                 }
+                _selectedEntryIds.Add(entry.Id);
             }
             else
             {
@@ -147,6 +151,11 @@ internal sealed class ListViewSelectionModel : IListViewSelection
             return;
         }
 
+        SetRange(anchorId.Value, anchorIndex, targetIndex, preserveExisting);
+    }
+
+    private void SetRange(long anchorId, int anchorIndex, int targetIndex, bool preserveExisting)
+    {
         Mutate(() =>
         {
             if (!preserveExisting)
@@ -154,299 +163,253 @@ internal sealed class ListViewSelectionModel : IListViewSelection
                 _selectedEntryIds.Clear();
             }
 
-            var start = Math.Min(anchorIndex, targetIndex);
-            var end = Math.Max(anchorIndex, targetIndex);
-            for (var index = start; index <= end; index++)
+            _anchorEntryId = anchorId;
+            _activeEntryId = null;
+            var step = anchorIndex <= targetIndex ? 1 : -1;
+            for (var index = anchorIndex; ; index += step)
             {
-                var entry = _view.LogicalEntries[index];
+                var entry = _view!.LogicalEntries[index];
                 if (IsEnabled(entry.Item))
                 {
                     _selectedEntryIds.Add(entry.Id);
+                    _activeEntryId = entry.Id;
+                }
+                if (index == targetIndex)
+                {
+                    break;
                 }
             }
-
-            _activeEntryId = entryId;
+            ApplyAlwaysSelectedFallback();
         });
     }
 
     internal IDisposable BeginSelectionBatchUpdate() => new BatchScope(this);
 
-    public void BeginBatchUpdate() => _batchDepth++;
-
-    public void EndBatchUpdate()
-    {
-        if (_batchDepth == 0)
-        {
-            return;
-        }
-
-        _batchDepth--;
-        if (_batchDepth == 0 && _batchChanged && _batchOldState is not null)
-        {
-            var oldState = _batchOldState;
-            _batchOldState = null;
-            _batchChanged = false;
-            Publish(BuildChange(oldState, BuildSnapshot()));
-        }
-    }
-
     public void SelectRange(int start, int end)
     {
-        if (!TryGetEntry(start, out var startEntry) || !TryGetEntry(end, out var endEntry))
+        if (TryGetEntry(start, out var first) && TryGetEntry(end, out var last) &&
+            TryGetLogicalIndex(first!.Id, out var anchorIndex) && TryGetLogicalIndex(last!.Id, out var targetIndex))
+        {
+            SetRange(first.Id, anchorIndex, targetIndex, preserveExisting: false);
+        }
+    }
+
+    internal bool HasPendingEntryChange => _entryChange is not null;
+
+    internal void PrepareEntryChange(ListCollectionEntryChangeSet change)
+    {
+        _entryChange = change;
+    }
+
+    internal void CommitEntryChange(ListItemKeySelector? selector)
+    {
+        var change = _entryChange;
+        _entryChange = null;
+        if (change is null)
         {
             return;
         }
 
-        SelectRangeToEntry(endEntry!.Id, preserveExisting: false);
-        _anchorEntryId = startEntry!.Id;
-    }
-
-    public void DeselectRange(int start, int end)
-    {
-        if (_view is null)
+        if (change.StartsNewLifecycle)
         {
-            return;
+            RestoreSelection(change.OldEntries.Select(entry => (entry.Id, entry.Item)), selector);
         }
-
-        var first = Math.Min(start, end);
-        var last = Math.Max(start, end);
-        using var batch = BeginSelectionBatchUpdate();
-        for (var index = first; index <= last; index++)
+        else
         {
-            Deselect(index);
+            RemoveStaleEntries();
+            ApplyAlwaysSelectedFallback();
+            CommitSelection();
         }
     }
 
-    internal void OnEntryChangePrepared(ListCollectionEntryChangeSet changeSet)
+    private static IEnumerable<(long Id, object? Item)> SourceEntries(IListCollectionEntryView? view)
     {
-        var oldState = BuildSnapshot(changeSet);
-        foreach (var oldEntry in changeSet.OldEntries)
+        if (view is not null)
         {
-            if (changeSet.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove ||
-                (changeSet.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace &&
-                 changeSet.NewEntries.All(entry => entry.Id != oldEntry.Id)))
+            for (var i = 0; i < view.SourceEntryCount; i++)
             {
-                _selectedEntryIds.Remove(oldEntry.Id);
-                if (_anchorEntryId == oldEntry.Id)
+                if (view.TryGetSourceEntry(i, out var entry))
                 {
-                    _anchorEntryId = null;
-                }
-
-                if (_activeEntryId == oldEntry.Id)
-                {
-                    _activeEntryId = null;
+                    yield return (entry!.Id, entry.Item);
                 }
             }
         }
-
-        ApplyAlwaysSelectedFallback();
-
-        var newState = BuildSnapshot();
-        if (SnapshotsEqual(oldState, newState))
-        {
-            _pendingEntryChange = null;
-            return;
-        }
-
-        var change = BuildChange(oldState, newState);
-        if (_batchDepth > 0)
-        {
-            _batchOldState ??= oldState;
-            _batchChanged = true;
-            return;
-        }
-
-        _pendingEntryChange = change;
     }
 
-    internal void OnEntryChangeCommitted()
+    private void RestoreSelection(IEnumerable<(long Id, object? Item)> oldEntries, ListItemKeySelector? selector)
     {
-        if (_batchDepth > 0 || _pendingEntryChange is not { } change)
+        Dictionary<long, long>? restored = null;
+        try
         {
-            return;
+            if (_view is not null && (_selectedEntryIds.Count > 0 || _anchorEntryId.HasValue || _activeEntryId.HasValue))
+            {
+                restored = MatchKeys(oldEntries, selector);
+            }
+        }
+        finally
+        {
+            var selected = _snapshot.EntryIds;
+            _selectedEntryIds.Clear();
+            if (restored is not null)
+            {
+                foreach (var id in selected)
+                {
+                    if (restored.TryGetValue(id, out var replacement))
+                    {
+                        _selectedEntryIds.Add(replacement);
+                    }
+                }
+            }
+            _anchorEntryId = Remap(_anchorEntryId, restored);
+            _activeEntryId = Remap(_activeEntryId, restored);
+            ApplyAlwaysSelectedFallback();
+            CommitSelection(restored, newLifecycle: true);
+        }
+    }
+
+    private Dictionary<long, long> MatchKeys(IEnumerable<(long Id, object? Item)> oldEntries, ListItemKeySelector? selector)
+    {
+        EntityKey? Key(object? item) => selector is null ? (item as IListItemData)?.ItemKey : selector(item);
+        var keys = new Dictionary<EntityKey, long>();
+        var seen = new HashSet<EntityKey>();
+        var duplicates = new HashSet<EntityKey>();
+        foreach (var (id, item) in oldEntries)
+        {
+            if (Key(item) is not { Value.Length: > 0 } key)
+            {
+                continue;
+            }
+            if (!seen.Add(key))
+            {
+                duplicates.Add(key);
+            }
+            if (_selectedEntryIds.Contains(id) || id == _activeEntryId || id == _anchorEntryId)
+            {
+                keys[key] = id;
+            }
+        }
+        foreach (var key in duplicates)
+        {
+            if (keys.ContainsKey(key))
+            {
+                throw new InvalidOperationException($"Duplicate selection key '{key}' in the old source.");
+            }
         }
 
-        _pendingEntryChange = null;
-        Publish(change);
+        seen.Clear();
+        var result = new Dictionary<long, long>();
+        foreach (var (id, item) in SourceEntries(_view))
+        {
+            if (Key(item) is { Value.Length: > 0 } key && keys.TryGetValue(key, out var oldId))
+            {
+                if (!seen.Add(key))
+                {
+                    throw new InvalidOperationException($"Duplicate selection key '{key}' in the new source.");
+                }
+                if (IsEnabled(item))
+                {
+                    result.Add(oldId, id);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static long? Remap(long? id, Dictionary<long, long>? restored)
+    {
+        return id is { } oldId && restored is not null && restored.TryGetValue(oldId, out var mapped)
+            ? mapped : null;
     }
 
     internal event EventHandler<ListViewSelectionChange>? Changed;
 
     private void Mutate(Action action)
     {
-        var oldState = BuildSnapshot();
         action();
-        var newState = BuildSnapshot();
-        if (SnapshotsEqual(oldState, newState))
+        CommitSelection();
+    }
+
+    private void CommitSelection(Dictionary<long, long>? restored = null, bool newLifecycle = false)
+    {
+        var previous = _snapshot;
+        _snapshot = BuildSnapshot();
+        if (_batchDepth == 0)
+        {
+            Publish(previous, restored, newLifecycle);
+        }
+    }
+
+    private void Publish(ListViewSelectionSnapshot previous, Dictionary<long, long>? restored = null, bool newLifecycle = false)
+    {
+        var current = _snapshot;
+        if (ReferenceEquals(previous, current))
         {
             return;
         }
-
-        var change = BuildChange(oldState, newState);
-        if (_batchDepth > 0)
+        if (!newLifecycle && previous.EntryIds.SequenceEqual(current.EntryIds) &&
+            previous.SelectedIndexes.SequenceEqual(current.SelectedIndexes) &&
+            previous.SelectedItems.SequenceEqual(current.SelectedItems, ReferenceEqualityComparer.Instance) &&
+            previous.SelectedIndex == current.SelectedIndex && previous.AnchorIndex == current.AnchorIndex &&
+            ReferenceEquals(previous.SelectedItem, current.SelectedItem))
         {
-            _batchOldState ??= oldState;
-            _batchChanged = true;
             return;
         }
-
-        Publish(change);
-    }
-
-    private void Publish(ListViewSelectionChange change)
-    {
-        Changed?.Invoke(this, change);
-    }
-
-    private ListViewSelectionChange BuildChange(ListViewSelectionSnapshot oldState, ListViewSelectionSnapshot newState)
-    {
-        var oldIds = oldState.EntryIds.ToHashSet();
-        var newIds = newState.EntryIds.ToHashSet();
-        var deselected = oldState.SelectedIndexes
-            .Where((_, index) => !newIds.Contains(oldState.EntryIds[index]))
-            .ToArray();
-        var deselectedItems = oldState.SelectedItems
-            .Where((_, index) => !newIds.Contains(oldState.EntryIds[index]))
-            .ToArray();
-        var selected = newState.SelectedIndexes
-            .Where((_, index) => !oldIds.Contains(newState.EntryIds[index]))
-            .ToArray();
-        var selectedItems = newState.SelectedItems
-            .Where((_, index) => !oldIds.Contains(newState.EntryIds[index]))
-            .ToArray();
-
-        return new ListViewSelectionChange(
-            oldState,
-            newState,
-            deselected,
-            deselectedItems,
-            selected,
-            selectedItems,
-            deselected.Length != 0 || selected.Length != 0);
-    }
-
-    private ListViewSelectionSnapshot BuildSnapshot(ListCollectionEntryChangeSet? previousChange = null)
-    {
-        var selected = _selectedEntryIds
-            .Select(id => TryResolveSelectedEntry(id, previousChange, out var selectedEntry)
-                ? selectedEntry
-                : default)
-            .Where(value => value.Id != 0)
-            .OrderBy(value => value.Index)
-            .ToArray();
-        var indexes = selected.Select(value => value.Index).ToArray();
-        var items = selected.Select(value => value.Item).ToArray();
-        var activeIndex = ResolveEntryIndex(_activeEntryId, previousChange, out var activeItem);
-        var anchorIndex = ResolveEntryIndex(_anchorEntryId, previousChange, out _);
-
-        return new ListViewSelectionSnapshot(
-            selected.Select(value => value.Id).ToArray(),
-            activeIndex,
-            anchorIndex,
-            indexes,
-            activeItem,
-            items);
-    }
-
-    private bool TryResolveSelectedEntry(
-        long entryId,
-        ListCollectionEntryChangeSet? previousChange,
-        out (long Id, int Index, object? Item) selectedEntry)
-    {
-        if (_view?.TryGetSourceIndex(entryId, out var sourceIndex) == true &&
-            _view.TryGetSourceEntry(sourceIndex, out var entry))
+        var oldIndexes = new List<int>();
+        var oldItems = new List<object?>();
+        var retained = new HashSet<long>();
+        for (var i = 0; i < previous.EntryIds.Count; i++)
         {
-            var item = entry!.Item;
-            var index = sourceIndex;
-            if (previousChange is not null &&
-                TryGetChangedEntry(previousChange, entryId, out var oldIndex, out var oldItem))
+            var oldId = previous.EntryIds[i];
+            var id = newLifecycle ? Remap(oldId, restored) : oldId;
+            if (id.HasValue && _selectedEntryIds.Contains(id.Value) &&
+                _view!.TryGetSourceIndex(id.Value, out var index) && TryGetEntry(index, out var entry) &&
+                ReferenceEquals(entry!.Item, previous.SelectedItems[i]))
             {
-                if (previousChange.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move)
-                {
-                    index = oldIndex;
-                }
-                else if (previousChange.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
-                {
-                    item = oldItem;
-                }
+                retained.Add(id.Value);
             }
-
-            selectedEntry = (entryId, index, item);
-            return true;
+            else
+            {
+                oldIndexes.Add(previous.SelectedIndexes[i]);
+                oldItems.Add(previous.SelectedItems[i]);
+            }
         }
 
-        if (previousChange is not null && TryGetChangedEntry(previousChange, entryId, out var removedIndex, out var removedItem))
+        var addedIndexes = new List<int>();
+        var addedItems = new List<object?>();
+        for (var i = 0; i < current.EntryIds.Count; i++)
         {
-            selectedEntry = (entryId, removedIndex, removedItem);
-            return true;
+            if (!retained.Contains(current.EntryIds[i]))
+            {
+                addedIndexes.Add(current.SelectedIndexes[i]);
+                addedItems.Add(current.SelectedItems[i]);
+            }
         }
-
-        selectedEntry = default;
-        return false;
+        Changed?.Invoke(this, new ListViewSelectionChange(previous, current, oldIndexes, oldItems,
+            addedIndexes, addedItems, oldIndexes.Count > 0 || addedIndexes.Count > 0));
     }
 
-    private int ResolveEntryIndex(long? entryId, ListCollectionEntryChangeSet? previousChange, out object? item)
+    private ListViewSelectionSnapshot BuildSnapshot()
     {
-        item = null;
-        if (entryId is null)
+        if (_selectedEntryIds.Count == 0 && !_anchorEntryId.HasValue && !_activeEntryId.HasValue)
         {
-            return -1;
+            return ListViewSelectionSnapshot.Empty;
         }
 
-        var id = entryId.Value;
-
-        if (_view?.TryGetSourceIndex(id, out var sourceIndex) == true &&
-            _view.TryGetSourceEntry(sourceIndex, out var entry))
+        var indexes = _selectedEntryIds.Select(id => ResolveSourceIndex(id)).Order().ToArray();
+        var ids = new long[indexes.Length];
+        var items = new object?[indexes.Length];
+        for (var i = 0; i < indexes.Length; i++)
         {
-            item = entry!.Item;
-            if (previousChange is not null && TryGetChangedEntry(previousChange, id, out var oldIndex, out var oldItem))
+            if (TryGetEntry(indexes[i], out var entry))
             {
-                if (previousChange.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move)
-                {
-                    sourceIndex = oldIndex;
-                }
-                else if (previousChange.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
-                {
-                    item = oldItem;
-                }
+                ids[i] = entry!.Id;
+                items[i] = entry.Item;
             }
-
-            return sourceIndex;
         }
-
-        if (previousChange is not null && TryGetChangedEntry(previousChange, id, out var removedIndex, out var removedItem))
-        {
-            item = removedItem;
-            return removedIndex;
-        }
-
-        return -1;
-    }
-
-    private static bool TryGetChangedEntry(
-        ListCollectionEntryChangeSet changeSet,
-        long entryId,
-        out int sourceIndex,
-        out object? item)
-    {
-        for (var offset = 0; offset < changeSet.OldEntries.Count; offset++)
-        {
-            var oldEntry = changeSet.OldEntries[offset];
-            if (oldEntry.Id != entryId)
-            {
-                continue;
-            }
-
-            sourceIndex = changeSet.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset
-                ? offset
-                : changeSet.OldStartingIndex + offset;
-            item = oldEntry.Item;
-            return sourceIndex >= 0;
-        }
-
-        sourceIndex = -1;
-        item = null;
-        return false;
+        var active = ResolveSourceIndex(_activeEntryId);
+        TryGetEntry(active, out var activeEntry);
+        return new ListViewSelectionSnapshot(ids, active, ResolveSourceIndex(_anchorEntryId),
+            Array.AsReadOnly(indexes), activeEntry?.Item, Array.AsReadOnly(items));
     }
 
     private int ResolveSourceIndex(long? entryId)
@@ -516,11 +479,6 @@ internal sealed class ListViewSelectionModel : IListViewSelection
     private static bool HasAllFlags(SelectionMode value, SelectionMode flags)
         => (value & flags) == flags;
 
-    private static bool SnapshotsEqual(ListViewSelectionSnapshot oldState, ListViewSelectionSnapshot newState)
-        => oldState.EntryIds.SequenceEqual(newState.EntryIds) &&
-           oldState.SelectedIndex == newState.SelectedIndex &&
-           oldState.AnchorIndex == newState.AnchorIndex;
-
     private sealed class BatchScope : IDisposable
     {
         private ListViewSelectionModel? _owner;
@@ -528,7 +486,10 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         public BatchScope(ListViewSelectionModel owner)
         {
             _owner = owner;
-            owner._batchDepth++;
+            if (owner._batchDepth++ == 0)
+            {
+                owner._batchOldState = owner._snapshot;
+            }
         }
 
         public void Dispose()
@@ -539,12 +500,10 @@ internal sealed class ListViewSelectionModel : IListViewSelection
             }
 
             _owner = null;
-            if (--owner._batchDepth == 0 && owner._batchChanged && owner._batchOldState is not null)
+            if (--owner._batchDepth == 0 && owner._batchOldState is { } oldState)
             {
-                var oldState = owner._batchOldState;
                 owner._batchOldState = null;
-                owner._batchChanged = false;
-                owner.Publish(owner.BuildChange(oldState, owner.BuildSnapshot()));
+                owner.Publish(oldState);
             }
         }
     }
@@ -552,6 +511,8 @@ internal sealed class ListViewSelectionModel : IListViewSelection
 
 internal sealed class ListViewSelectionSnapshot
 {
+    internal static readonly ListViewSelectionSnapshot Empty = new([], -1, -1, [], null, []);
+
     public IReadOnlyList<long> EntryIds { get; }
     public int SelectedIndex { get; }
     public int AnchorIndex { get; }

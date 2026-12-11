@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Controls.Utils;
@@ -176,7 +175,8 @@ public partial class ListView
     /// The default is <see langword="null" />, which sets no selector.
     /// </summary>
     /// <remarks>
-    /// The list does not read this property at present, so setting it has no effect on the selection.
+    /// Reset and source replacement restore selected entries with unique, nonempty keys. Without a selector
+    /// the list uses the item key supplied by <see cref="IListItemData" />.
     /// </remarks>
     public ListItemKeySelector? ItemKeySelector
     {
@@ -275,18 +275,12 @@ public partial class ListView
 
     private readonly ListViewSelectionModel _selection = new();
     private IListCollectionEntryView? _entryView;
-    private bool _entryEventsAttached;
     private bool _ignoreContainerSelectionChanged;
     private bool _hasScrolledToSelectedItem;
     private object? _selectedValue;
+    private bool _refreshSelectedValueOnCommit;
     private BindingEvaluator<object?>? _selectedValueBindingEvaluator;
     private string _textSearchTerm = string.Empty;
-    private int _lastSelectedIndex = -1;
-    private IReadOnlyList<int> _lastSelectedIndexes = Array.Empty<int>();
-    private object? _lastSelectedItem;
-    private IReadOnlyList<object?> _lastSelectedItems = Array.Empty<object?>();
-    private object? _lastSelectedValue;
-
     static bool HasAllFlags(SelectionMode value, SelectionMode flags) => (value & flags) == flags;
 
     /// <summary>
@@ -310,39 +304,6 @@ public partial class ListView
     {
         base.OnAttachedToVisualTree(e);
         AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
-    }
-
-    internal void AttachSelectionView()
-    {
-        var view = _collectionView as IListCollectionEntryView;
-        if (!ReferenceEquals(_entryView, view))
-        {
-            if (_entryView is not null && _entryEventsAttached)
-            {
-                _entryView.EntryChangePrepared -= OnEntryChangePrepared;
-                _entryView.EntryChangeCommitted -= OnEntryChangeCommitted;
-                _entryView.ProjectionCommitted -= OnProjectionCommitted;
-            }
-
-            _entryView = view;
-            _selection.AttachView(view);
-            if (_entryView is not null)
-            {
-                _entryView.EntryChangePrepared += OnEntryChangePrepared;
-                _entryView.EntryChangeCommitted += OnEntryChangeCommitted;
-                _entryView.ProjectionCommitted += OnProjectionCommitted;
-                _entryEventsAttached = true;
-            }
-        }
-
-        _selection.Mode = SelectionMode;
-        UpdateContainerSelection();
-    }
-
-    private ListViewSelectionModel GetOrCreateSelectionModel()
-    {
-        AttachSelectionView();
-        return _selection;
     }
 
     /// <summary>
@@ -411,7 +372,7 @@ public partial class ListView
         {
             listItem.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
         }
-        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.SelectedEntryIds.Contains(selectedItem.EntryId.Value));
+        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.ContainsEntry(selectedItem.EntryId.Value));
         // Group headers have no source index; with no anchor (-1) they must not become the Tab target.
         if (_selection.AnchorIndex >= 0 && _selection.AnchorIndex == SourceIndexFromViewIndex(index))
         {
@@ -431,7 +392,7 @@ public partial class ListView
         {
             listItem.IsSplitLineVisible = ShouldShowSplitLine(newIndex == ItemCount - 1);
         }
-        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.SelectedEntryIds.Contains(selectedItem.EntryId.Value));
+        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.ContainsEntry(selectedItem.EntryId.Value));
     }
 
     private void SetContainerEntry(Control container, int viewIndex)
@@ -818,111 +779,62 @@ public partial class ListView
         }
     }
 
-    internal void HandleItemsViewCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (AlwaysSelected && SelectedIndex < 0)
-        {
-            var first = EnumerateCurrentViewSourceIndexes().FirstOrDefault(-1);
-            if (first >= 0)
-            {
-                _selection.Select(first);
-            }
-        }
-    }
-
-    private void OnEntryChangePrepared(object? sender, ListCollectionEntryChangeEventArgs e)
-    {
-        _selection.OnEntryChangePrepared(e.ChangeSet);
-    }
-
-    private void OnEntryChangeCommitted(object? sender, EventArgs e)
-    {
-        _selection.OnEntryChangeCommitted();
-        UpdateContainerSelection();
-        UpdateSelectedValueFromItem();
-        RaiseSelectionProjectionChanges();
-    }
-
-    private void OnProjectionCommitted(object? sender, EventArgs e)
-    {
-        UpdateContainerSelection();
-        UpdateSelectedValueFromItem();
-        RaiseSelectionProjectionChanges();
-    }
-
     private void HandleSelectionChange(ListViewSelectionChange change)
     {
-        UpdateSelectedValueFromItem();
+        var previous = change.OldState;
+        var current = change.NewState;
         UpdateContainerSelection();
-        RaiseSelectionProjectionChanges(change);
-        if (!change.HasBusinessSelectionChange)
+        UpdateSelectedValueFromItem();
+        if (previous.SelectedIndex != current.SelectedIndex)
         {
-            return;
+            RaisePropertyChanged(SelectedIndexProperty, previous.SelectedIndex, current.SelectedIndex);
         }
-
-        RaiseEvent(new ListViewSelectionChangedEventArgs(
-            SelectionChangedEvent,
-            change.DeselectedIndexes,
-            change.DeselectedItems,
-            change.SelectedIndexes,
-            change.SelectedItems));
+        if (!previous.SelectedIndexes.SequenceEqual(current.SelectedIndexes))
+        {
+            RaisePropertyChanged(SelectedIndexesProperty, previous.SelectedIndexes, current.SelectedIndexes);
+        }
+        if (!ReferenceEquals(previous.SelectedItem, current.SelectedItem))
+        {
+            RaisePropertyChanged(SelectedItemProperty, previous.SelectedItem, current.SelectedItem);
+        }
+        if (!previous.SelectedItems.SequenceEqual(current.SelectedItems, ReferenceEqualityComparer.Instance))
+        {
+            RaisePropertyChanged(SelectedItemsProperty, previous.SelectedItems, current.SelectedItems);
+        }
+        if (change.HasBusinessSelectionChange)
+        {
+            RaiseEvent(new ListViewSelectionChangedEventArgs(SelectionChangedEvent, change.DeselectedIndexes,
+                change.DeselectedItems, change.SelectedIndexes, change.SelectedItems));
+        }
     }
 
-    private void RaiseSelectionProjectionChanges(ListViewSelectionChange? change = null)
+    private void UpdateSelectedValueFromItem(bool refreshBinding = false)
     {
-        var selectedIndex  = SelectedIndex;
-        var selectedIndexes = SelectedIndexes;
-        var selectedItem   = SelectedItem;
-        var selectedItems  = SelectedItems;
-        var selectedValue  = _selectedValue;
-
-        if (_lastSelectedIndex != selectedIndex)
-        {
-            RaisePropertyChanged(SelectedIndexProperty, _lastSelectedIndex, selectedIndex);
-        }
-
-        if (!_lastSelectedIndexes.SequenceEqual(selectedIndexes))
-        {
-            RaisePropertyChanged(SelectedIndexesProperty, _lastSelectedIndexes, selectedIndexes);
-        }
-
-        if (!ReferenceEquals(_lastSelectedItem, selectedItem))
-        {
-            RaisePropertyChanged(SelectedItemProperty, _lastSelectedItem, selectedItem);
-        }
-
-        if (!_lastSelectedItems.SequenceEqual(selectedItems, ReferenceEqualityComparer.Instance))
-        {
-            RaisePropertyChanged(SelectedItemsProperty, _lastSelectedItems, selectedItems);
-        }
-
-        if (!Equals(_lastSelectedValue, selectedValue))
-        {
-            RaisePropertyChanged(SelectedValueProperty, _lastSelectedValue, selectedValue);
-        }
-
-        _lastSelectedIndex   = selectedIndex;
-        _lastSelectedIndexes = selectedIndexes;
-        _lastSelectedItem    = selectedItem;
-        _lastSelectedItems   = selectedItems;
-        _lastSelectedValue   = selectedValue;
-    }
-
-    private void UpdateSelectedValueFromItem()
-    {
+        refreshBinding |= _refreshSelectedValueOnCommit;
+        _refreshSelectedValueOnCommit = false;
         var item = SelectedItem;
         object? value = item;
-        if (item is not null && SelectedValueBinding is not null)
+        if (item is not null && SelectedValueBinding is { } binding)
         {
-            _selectedValueBindingEvaluator ??= BindingEvaluator<object?>.TryCreate(SelectedValueBinding);
-            _selectedValueBindingEvaluator!.UpdateBinding(SelectedValueBinding);
+            _selectedValueBindingEvaluator ??= BindingEvaluator<object?>.TryCreate(binding);
+            _selectedValueBindingEvaluator.UpdateBinding(binding);
+            if (refreshBinding || !ReferenceEquals(_selectedValueBindingEvaluator.DataContext, item))
+            {
+                // Equal records can occupy distinct source slots and produce different bound values.
+                _selectedValueBindingEvaluator.ClearDataContext();
+            }
             value = _selectedValueBindingEvaluator.Evaluate(item);
         }
-
-        if (!ReferenceEquals(_selectedValue, value))
+        else if (_selectedValueBindingEvaluator is not null)
         {
-            var old = _selectedValue;
-            _selectedValue = value;
+            _selectedValueBindingEvaluator.Dispose();
+            _selectedValueBindingEvaluator = null;
+        }
+
+        var old = _selectedValue;
+        _selectedValue = value;
+        if (SelectedValueBinding is null ? !ReferenceEquals(old, value) : !Equals(old, value))
+        {
             RaisePropertyChanged(SelectedValueProperty, old, value);
         }
     }
@@ -949,9 +861,6 @@ public partial class ListView
         _hasScrolledToSelectedItem = false;
         AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
     }
-
-    internal void BeginUpdating() { }
-    internal void EndUpdating() { AttachSelectionView(); }
 
     /// <summary>
     /// Handles typed text as an item search when <see cref="IsTextSearchEnabled" /> is set.
@@ -991,20 +900,4 @@ public partial class ListView
         return -1;
     }
 
-    /// <summary>
-    /// Calls the base implementation. The selection bookkeeping of this part runs in
-    /// <see cref="OnDataContextEndUpdate" /> after the update.
-    /// </summary>
-    protected override void OnDataContextBeginUpdate() { base.OnDataContextBeginUpdate(); BeginUpdating(); }
-    /// <summary>
-    /// Calls the base implementation, then binds the selection model to the current collection view again and
-    /// refreshes the selected state of the item containers.
-    /// </summary>
-    protected override void OnDataContextEndUpdate() { base.OnDataContextEndUpdate(); EndUpdating(); }
-
-    /// <inheritdoc />
-    protected override void UpdateDataValidation(AvaloniaProperty property, BindingValueType state, Exception? error)
-    {
-        base.UpdateDataValidation(property, state, error);
-    }
 }

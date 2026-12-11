@@ -159,24 +159,6 @@ public class ListViewItem : ContentControl,
         set => SetValue(ItemMarginProperty, value);
     }
 
-    internal static readonly StyledProperty<IBrush?> GroupHeaderColorProperty =
-        AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(GroupHeaderColor));
-
-    internal IBrush? GroupHeaderColor
-    {
-        get => GetValue(GroupHeaderColorProperty);
-        set => SetValue(GroupHeaderColorProperty, value);
-    }
-
-    internal static readonly StyledProperty<Thickness> GroupHeaderPaddingProperty =
-        AvaloniaProperty.Register<ListViewItem, Thickness>(nameof(GroupHeaderPadding));
-
-    internal Thickness GroupHeaderPadding
-    {
-        get => GetValue(GroupHeaderPaddingProperty);
-        set => SetValue(GroupHeaderPaddingProperty, value);
-    }
-
     internal static readonly StyledProperty<Thickness> SelectedIndicatorMarginProperty =
         AvaloniaProperty.Register<ListViewItem, Thickness>(nameof(SelectedIndicatorMargin));
 

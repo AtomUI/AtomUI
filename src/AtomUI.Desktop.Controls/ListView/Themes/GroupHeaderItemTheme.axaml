@@ -14,7 +14,7 @@
         <Style Selector="^[IsGroupItem=True]">
             <Setter Property="Background" Value="{atom:OwnerTokenResource ColorFillAlter}" />
             <Setter Property="FontWeight" Value="{atom:OwnerTokenResource FontWeightStrong}" />
-            <Setter Property="Padding" Value="{CompiledBinding $self.GroupHeaderPadding}" />
+            <Setter Property="Padding" Value="{CompiledBinding $parent[atom:ListView].GroupHeaderPadding}" />
         </Style>
 
         <Style Selector="^[IsExpandable=True]">

@@ -46,20 +46,15 @@ ItemsSource 归一流：
 ```text
 ItemsSource changed
       ↓
-newItemsSource implements internal entry view bridge ?
-  yes: use entry-capable IListCollectionView
-  no : newItemsSource is IListCollectionView ?
-         yes: wrap its SourceCollection with AtomUI ListCollectionView
-         no : wrap newItemsSource with AtomUI ListCollectionView
+Release this list's previous view subscription
       ↓
-subscribe PropertyChanged / CollectionChanged / PageChanging / PageChanged
+Use supplied IListCollectionView or wrap enumerable in ListCollectionView
       ↓
-SetValueNoCallback(ItemsSourceProperty, collectionView)
+Apply explicitly configured descriptions and page size
       ↓
-ConfigureFilterDescription
-ConfigureSortDescriptions
-ConfigureGroupInfo
-ReConfigurePagination
+ConfigureGroupPresentation / SyncViewState
+      ↓
+Attach shared view subscription and restore selection by key
 ```
 
 过滤、排序、分组流：
@@ -212,16 +207,14 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 - 监听 `TotalItemCountProperty`，触发 `ItemCountChanged`。
 - 监听 `ItemsSourceProperty`，进入 collection view 归一流程。
 
-`ListView` 实例构造注册 `ListViewToken` scope，监听 `ItemsView` source changed、当前 items collection changed 和 `Items.CollectionChanged`。集合变化会清理虚拟化恢复上下文、刷新空状态，并校验直接 `Items` 的数据项语义。
+`Items.CollectionChanged` 清理虚拟化恢复上下文并刷新空状态和分割线。Add、Replace 只校验新条目，Reset 校验当前集合。
 
-`HandleItemsSourcePropertyChanged` 是数据视图生命周期核心。它只直接接入具备 internal entry bridge 的 collection view；普通自定义 `IListCollectionView` 从 `SourceCollection` 重新包装。view 替换时解除旧 view 的 `PropertyChanged`、`CollectionChanged`、`PageChanging` 和 `PageChanged` 订阅，仅释放 ListView 自建 view。新 view 接入后设置 `IsEmptyDataSource`、`TotalItemCount`、过滤 callback、排序描述、过滤描述、分组描述和分页状态。
-
-`OnInitialized` 设置默认 `GroupPropertySelector`，刷新空状态和过滤态，并确保 collection view entry projection 与 selection model 已接入。
+`HandleItemsSourcePropertyChanged` 切换数据视图并同步当前页、总数和选择。普通集合的包装视图由使用它的列表共同管理。`ViewSubscription` 对每个视图只注册一组事件，弱引用各列表；替换数据源时移除当前列表，最后一个使用者离开时暂停自建视图的源订阅，再次接入时按当前源执行 Reset。共享视图的每个列表独立完成选择恢复，同一通知中的其他列表收到变化后，调用方才会收到恢复错误。外部视图保留自己的配置，只有在列表显式指定相应值时才写入。
 
 分组相关生命周期集中在 collection view 配置阶段：
 
 - `ConfigureGroupInfo` 根据 `IsGroupEnabled` 和 `GroupPropertySelector` 写入或清理 `GroupDescriptions`。
-- `ReConfigureGroupInfo` 在 `GroupPropertySelector` 变化时清空旧分组描述，再按当前配置重建。
+- 默认分组选择器读取 `IGroupHeader.Group`。启用分组后，改变 `GroupPropertySelector` 会替换现有分组描述。
 - `IsGroupEnabled` 变化后，ListView 使用 `_collectionView.DeferRefresh()` 合并分组重建，并刷新 view-node 映射。
 - 分组只改变 view projection。selection model 始终以业务 source entries 为选择范围，组标题节点不进入该范围。
 
@@ -337,14 +330,14 @@ text search：
 pagination interaction：
 
 - 分页器 `CurrentPageChanged` 只请求 collection view 移动页。
-- collection view `PageChanged` 回写 `PageIndex`。
+- 换源、集合变化和 `PageChanged` 都同步只读 `PageIndex` 及两个分页器。清空源后总数为 0，列表索引为 -1，分页器回到第 1 页。
 - 分页器替换时必须解除旧分页器事件和 relay binding。
 
 ## 7. 内部算法与关键流程
 
 ### 7.1 Collection view 桥接
 
-ListView 接收 `ItemsSource` 后，只直接使用实现 internal entry view bridge 的 `IListCollectionView`，并且不拥有其生命周期。普通自定义 `IListCollectionView` 使用其 `SourceCollection` 创建 AtomUI `ListCollectionView`；其他 `IEnumerable` 直接包装，并在替换时释放自建 view。随后通过 `SetValueNoCallback` 把归一后的 view 写回 `ItemsSourceProperty`，避免重复进入 property changed handler。
+普通 `IEnumerable` 包装为 `ListCollectionView`；已有 `IListCollectionView` 直接作为数据视图。AtomUI 视图还提供内部 entry 接口，供选择模型按源槽位标识条目。`SetPresentationItemsSource` 将数据视图或折叠分组后的可见行集合交给 `ItemsControl`。
 
 此路径要求维护者严格区分：
 
@@ -356,7 +349,7 @@ ListView 接收 `ItemsSource` 后，只直接使用实现 internal entry view br
 
 ### 7.2 FilterDescriptions 聚合
 
-ListView 使用 `ConfigureFilterDescription` 清空并重建 collection view 的 `FilterDescriptions`。当 `FilterValue` 和 `Filter` 同时存在时，创建 `ListFilterDescription`，并把 `FilterValueSelector` 或 `IListItemData.Content` 默认 selector 作为过滤值入口。
+ListView 显式设置过滤条件时，`ConfigureFilterDescription` 重建 collection view 的 `FilterDescriptions`。当 `FilterValue` 和 `Filter` 同时存在时，创建 `ListFilterDescription`，并把 `FilterValueSelector` 或 `IListItemData.Content` 默认 selector 作为过滤值入口。
 
 `ListDefaultFilter` 将多个 `FilterDescriptions` 做 AND 聚合。它通过 `WeakReference<IListCollectionView>` 持有 view，避免 filter callback 成为强引用链。
 
@@ -398,8 +391,9 @@ PrepareGroupsForCurrentPage
 
 - `GroupPropertySelector` 返回 `null` 时，当前分组算法不会自动创建默认 group；需要兜底分组时 selector 应返回明确 key。
 - `GroupListItemData` 是 collection view 生成的展示项，不应写回用户 source collection。
-- `TotalItemCount` 在分组态基于当前 view `Count`，可能包含组标题展示项；空状态和分页同步必须按当前实现语义处理。
+- `TotalItemCount` 按过滤后的业务数据行计数，分页器使用同一总数。组标题只参与当前页的展示。
 - 分组节点没有 EntryId 和 source index；pointer、keyboard、range、select-all 和其他选择入口必须统一跳过组标题。
+- 组标题的前景和内距由组标题样式直接绑定到所属 ListView。
 - 虚拟化上下文必须保存和清理 `IsGroupItem`，避免普通项被回收容器误显示成组标题，或组标题误使用普通项模板。
 
 ### 7.4 排序视图
@@ -425,7 +419,7 @@ EntryId -> current view index
 
 `SelectedValueBinding` 使用 `BindingEvaluator<object?>` 复用 evaluator。主选中 entry 变化或被 Replace 时，ListView 根据对应 item 计算 `SelectedValue`。`SelectedValue` 是只读投影，不按 value 遍历 items 反向选择条目。
 
-`BeginInit` / `EndInit` 和 DataContext update 期间，ListView 使用选择事务延迟应用 source-index 输入与公开投影通知，避免 Items 和 selection 更新顺序暴露中间状态。
+选择模型保存按源索引排序的只读快照，活动项和选中集合读取复用该快照。集合变化提交后才比较前后快照并发布属性与业务事件。清空选择时同步清理值绑定求值器的数据上下文。
 
 ### 7.7 虚拟化上下文
 
@@ -541,7 +535,7 @@ git diff --check
 
 验证重点：
 
-- ItemsSource 包装、替换、entry-capable view 直连、普通 `IListCollectionView` 重新归一和各自生命周期。
+- ItemsSource 包装、替换、已有视图直连、外部配置保留和各自生命周期。
 - 默认列表、空列表、操作态、分组、过滤、排序和分页显示。
 - selected indicator 生命周期：选中、取消选中、切换选中项和虚拟化回收。
 - selection 生命周期：重复 item、单选、多选、AlwaysSelected、`IsSelectable=false`、SelectedValue、Reset key 恢复、分页和分组。

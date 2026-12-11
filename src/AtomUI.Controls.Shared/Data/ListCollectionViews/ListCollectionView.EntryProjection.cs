@@ -59,26 +59,24 @@ internal partial class ListCollectionView : IListCollectionEntryView
 
     private void RebuildEntryProjection()
     {
-        var visibleEntries = BuildVisibleEntries();
+        var visibleEntries = GetFilteredSortedEntries();
+        _logicalEntries.Clear();
+        _viewNodes.Clear();
+        _viewIndexByEntryId.Clear();
 
         if (!IsGrouping)
         {
-            _logicalEntries.Clear();
             _logicalEntries.AddRange(visibleEntries);
-            _viewNodes.Clear();
-            _viewIndexByEntryId.Clear();
-            for (var index = 0; index < visibleEntries.Count; index++)
+            var offset = (int)Math.Min((long)Math.Max(0, PageIndex) * PageSize, visibleEntries.Count);
+            var countOnPage = PageSize == 0 ? visibleEntries.Count : Math.Min(PageSize, visibleEntries.Count - offset);
+            for (var index = 0; index < countOnPage; index++)
             {
-                var entry = visibleEntries[index];
+                var entry = visibleEntries[offset + index];
                 _viewNodes.Add(ListCollectionViewNode.ForEntry(entry));
                 _viewIndexByEntryId[entry.Id] = index;
             }
             return;
         }
-
-        _logicalEntries.Clear();
-        _viewNodes.Clear();
-        _viewIndexByEntryId.Clear();
 
         var occurrences = new Dictionary<object, Queue<ListCollectionEntry>>(OccurrenceComparer.Instance);
         foreach (var entry in visibleEntries)
@@ -87,23 +85,32 @@ internal partial class ListCollectionView : IListCollectionEntryView
             {
                 continue;
             }
-            if (!occurrences.TryGetValue(entry.Item, out var queue))
-            {
-                queue = new Queue<ListCollectionEntry>();
-                occurrences.Add(entry.Item, queue);
-            }
-            queue.Enqueue(entry);
+            AddOccurrence(occurrences, entry.Item, entry);
         }
 
         if (PageSize > 0)
         {
-            // Consume preceding leaves in grouped order so repeated references keep the correct source occurrence.
-            var beforePage = Math.Min(Math.Max(0, PageIndex) * PageSize, _temporaryGroup.ItemCount);
+            // The selection range spans the ordered leaves of every page. Containers only need the
+            // occurrences belonging to this page, including repeated references in distinct source slots.
+            var pageStart = (long)Math.Max(0, PageIndex) * PageSize;
+            var pageOccurrences = new Dictionary<object, Queue<ListCollectionEntry>>(OccurrenceComparer.Instance);
+            var seen = new HashSet<long>();
             var leaves = _temporaryGroup.GetLeafEnumerator();
-            for (var index = 0; index < beforePage && leaves.MoveNext(); index++)
+            for (var index = 0; leaves.MoveNext(); index++)
             {
-                TakeOccurrence(leaves.Current, occurrences);
+                if (leaves.Current is { } item && TakeOccurrence(item, occurrences) is { } entry)
+                {
+                    if (seen.Add(entry.Id))
+                    {
+                        _logicalEntries.Add(entry);
+                    }
+                    if (index >= pageStart && index < pageStart + PageSize)
+                    {
+                        AddOccurrence(pageOccurrences, item, entry);
+                    }
+                }
             }
+            occurrences = pageOccurrences;
         }
 
         var count = Count;
@@ -122,7 +129,7 @@ internal partial class ListCollectionView : IListCollectionEntryView
                 continue;
             }
 
-            if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count))
+            if (_viewIndexByEntryId.TryAdd(entry.Id, _viewNodes.Count) && PageSize == 0)
             {
                 _logicalEntries.Add(entry);
             }
@@ -130,11 +137,13 @@ internal partial class ListCollectionView : IListCollectionEntryView
         }
     }
 
-    private List<ListCollectionEntry> BuildVisibleEntries()
+    private IReadOnlyList<ListCollectionEntry> GetFilteredSortedEntries()
     {
-        var entries = _entryStore.Entries
-            .Where(entry => Filter is null || (entry.Item is not null && PassesFilter(entry.Item)))
-            .ToList();
+        var entries = _entryStore.Entries;
+        if (Filter is not null)
+        {
+            entries = entries.Where(entry => entry.Item is not null && PassesFilter(entry.Item)).ToList();
+        }
 
         if (!CheckFlag(CollectionViewFlags.IsDataSorted) && SortDescriptions.Count > 0)
         {
@@ -156,15 +165,18 @@ internal partial class ListCollectionView : IListCollectionEntryView
             }
         }
 
-        if (PageSize > 0 && !IsGrouping)
-        {
-            entries = entries
-                .Skip(Math.Max(0, PageIndex) * PageSize)
-                .Take(PageSize)
-                .ToList();
-        }
-
         return entries;
+    }
+
+    private static void AddOccurrence(Dictionary<object, Queue<ListCollectionEntry>> occurrences, object item,
+                                      ListCollectionEntry entry)
+    {
+        if (!occurrences.TryGetValue(item, out var queue))
+        {
+            queue = new Queue<ListCollectionEntry>();
+            occurrences.Add(item, queue);
+        }
+        queue.Enqueue(entry);
     }
 
     private static ListCollectionEntry? TakeOccurrence(

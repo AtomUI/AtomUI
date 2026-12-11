@@ -24,9 +24,9 @@ namespace AtomUI.Desktop.Controls;
 /// grouping, filtering, sorting and paging.
 /// </summary>
 /// <remarks>
-/// An <see cref="IListCollectionView" /> set as the item source is used as it is. Any other enumerable is
-/// wrapped in a collection view that the list owns and disposes when it is replaced. Every item must
-/// implement <c>IListItemData</c>.
+/// An <see cref="IListCollectionView" /> supplied as the source keeps its configuration unless the list
+/// explicitly configures it. Other enumerables are wrapped in a view that tracks the source while any
+/// list uses it and refreshes from the source when reused. Items must implement <see cref="IListItemData" />.
 /// </remarks>
 public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotionAwareControl
 {
@@ -121,7 +121,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     /// </summary>
     public static readonly StyledProperty<DefaultFilterValueSelector?> GroupPropertySelectorProperty =
         AvaloniaProperty.Register<ListView, DefaultFilterValueSelector?>(
-            nameof(GroupPropertySelector));
+            nameof(GroupPropertySelector), static item => (item as IGroupHeader)?.Group);
     
     /// <summary>
     /// Identifies the <see cref="SortDescriptions" /> property.
@@ -394,8 +394,8 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     /// <summary>
     /// Gets or sets the sort descriptions that order the items, applied in list order.
-    /// <see langword="null" /> leaves the items unsorted. The entries are copied when this property or the
-    /// item source changes; edits to the assigned list take effect only then.
+    /// An existing view keeps its sort order when this property is unset. Explicit descriptions replace
+    /// the view's sort order when this property or the source changes.
     /// </summary>
     public IList<IListSortDescription>? SortDescriptions
     {
@@ -670,12 +670,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         new(() => new VirtualizingStackPanel());
 
     private IListCollectionView? _collectionView;
-    /// <summary>
-    /// Indicates whether _collectionView was created by ListView (and should be disposed by it).
-    /// </summary>
-    private bool _ownsCollectionView;
-    private IListCollectionView? _defaultFilterOwner;
-    private Func<object, bool>? _defaultFilterCallback;
+    private ViewSubscription? _viewSubscription;
     
     static ListView()
     {
@@ -695,88 +690,61 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     
     public ListView()
     {
-        // Selecting setup. Subscribing to item source changes currently works only through reflection, which
-        // AddSourceChangedEvent does internally; the handler re-attaches the selection view when the source of
-        // the item collection is replaced.
-        ((ItemCollection)ItemsView).AddSourceChangedEvent(OnItemsViewSourceChanged);
         _selection.Changed += (_, change) => HandleSelectionChange(change);
-        var items = Items;
-        items.CollectionChanged += HandleItemsViewCollectionChanged;
         Items.CollectionChanged += HandleItemCollectionChanged;
     }
 
-    private void OnItemsViewSourceChanged(object? sender, EventArgs e)
-    {
-        AttachSelectionView();
-    }
-    
     private void HandleItemsSourcePropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (!_areHandlersSuspended)
+        if (_areHandlersSuspended)
         {
-            var                  oldCollectionView = _collectionView;
-            var                  newItemsSource    = (IEnumerable?)change.NewValue;
-            IListCollectionView? newCollectionView = null;
-            bool                 ownsNew           = false;
-            if (newItemsSource is IListCollectionView)
-            {
-                newCollectionView  = (IListCollectionView)newItemsSource;
-            }
-            else
-            {
-                if (newItemsSource != null)
-                {
-                    newCollectionView = new ListCollectionView(newItemsSource);
-                    ownsNew           = true;
-                }
-            }
-            if (oldCollectionView != null)
-            {
-                if (ReferenceEquals(oldCollectionView, newCollectionView))
-                {
-                    ConfigureGroupPresentation();
-                    return;
-                }
-                oldCollectionView.PropertyChanged   -= HandleCollectionPropertyChanged;
-                oldCollectionView.CollectionChanged -= HandleCollectionViewChanged;
-                oldCollectionView.PageChanging      -= HandlePageChanging;
-                oldCollectionView.PageChanged       -= HandlePageChanged;
-                ClearDefaultFilterCallback(oldCollectionView);
-                // Dispose only if we created this view (not user-provided)
-                if (_ownsCollectionView && oldCollectionView is ListCollectionView ownedView)
-                {
-                    ownedView.Dispose();
-                }
-            }
-            if (newCollectionView != null)
-            {
-                newCollectionView.PropertyChanged   += HandleCollectionPropertyChanged;
-                newCollectionView.CollectionChanged += HandleCollectionViewChanged;
-                newCollectionView.PageChanging      += HandlePageChanging;
-                newCollectionView.PageChanged       += HandlePageChanged;
-                IsEmptyDataSource                   =  newCollectionView.IsEmpty;
-                TotalItemCount                      =  newCollectionView.TotalItemCount;
-            }
-            else
-            {
-                IsEmptyDataSource = true;
-            }
-
-            _collectionView     = newCollectionView;
-            _ownsCollectionView = ownsNew;
-            ClearGroupPresentation();
-            SetPresentationItemsSource(newCollectionView);
-            ConfigureFilterDescription();
-            ConfigureSortDescriptions();
-            ConfigureGroupInfo();
-            ReConfigurePagination();
-            ConfigureGroupPresentation();
-            AttachSelectionView();
-            InvalidateMeasure();
-            UpdatePseudoClasses();
+            return;
         }
+        var source = (IEnumerable?)change.NewValue;
+        if (ReferenceEquals(source, _collectionView) && source is not null)
+        {
+            ConfigureGroupPresentation();
+            return;
+        }
+
+        _viewSubscription?.Detach(this);
+        _viewSubscription = null;
+        ClearViewPageSize();
+        var ownsView = source is not null and not IListCollectionView;
+        _collectionView = ownsView ? new ListCollectionView(source!) : (IListCollectionView?)source;
+        ClearGroupPresentation();
+        if (_collectionView is { } view)
+        {
+            if (!ownsView && view is ListCollectionView reusable)
+            {
+                ownsView = reusable.TryResumeSourceTracking();
+            }
+            if (IsSet(SortDescriptionsProperty))
+            {
+                ConfigureSortDescriptions();
+            }
+            if (IsSet(IsGroupEnabledProperty) || IsGroupEnabled)
+            {
+                ConfigureGroupInfo();
+            }
+            if (IsSet(PageSizeProperty))
+            {
+                view.PageSize = PageSize;
+            }
+        }
+        ConfigureFilterDescription(onSourceChange: true);
+        _entryView = _collectionView as IListCollectionEntryView;
+        ConfigureGroupPresentation();
+        SyncViewState();
+        if (_collectionView is not null)
+        {
+            _viewSubscription = ViewSubscription.Attach(this, _collectionView, ownsView);
+        }
+        _selection.Mode = SelectionMode;
+        _selection.AttachView(_entryView, ItemKeySelector);
+        UpdateContainerSelection();
     }
-    
+
     private void SetPresentationItemsSource(IEnumerable? source)
     {
         _areHandlersSuspended = true;
@@ -790,73 +758,58 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         }
     }
 
-    private void HandleCollectionViewChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    private void HandleCollectionViewChanged()
     {
-        if (sender is IListCollectionView view)
-        {
-            RefreshGroupPresentation();
-            IsEmptyDataSource = view.IsEmpty;
-            TotalItemCount    = view.TotalItemCount;
-            SyncPaginationState();
-        }
+        RefreshGroupPresentation();
+        SyncViewState();
     }
-    
+
+    private void SyncViewState()
+    {
+        TotalItemCount = _collectionView?.TotalItemCount ?? 0;
+        IsEmptyDataSource = _collectionView?.IsEmpty ?? true;
+        IsFiltering = _collectionView?.Filter is not null;
+        ConfigureEmptyIndicator();
+        SyncPaginationState();
+    }
+
     private void ConfigureGroupInfo()
     {
-        if (_collectionView is { } collectionView)
+        if (_collectionView is { } view)
         {
-            if (IsGroupEnabled)
+            using (view.DeferRefresh())
             {
-                if (GroupPropertySelector != null)
+                view.GroupDescriptions.Clear();
+                if (IsGroupEnabled && GroupPropertySelector is { } selector)
                 {
-                    collectionView.GroupDescriptions.Add(new ListGroupDescription(GroupPropertySelector));
+                    view.GroupDescriptions.Add(new ListGroupDescription(selector));
                 }
-            }
-            else
-            {
-                collectionView.GroupDescriptions.Clear();
             }
         }
     }
-    
+
     private void UpdatePseudoClasses()
     {
         PseudoClasses.Set(ListPseudoClass.Empty, TotalItemCount == 0);
         PseudoClasses.Set(ListPseudoClass.SingleItem, TotalItemCount == 1);
     }
     
-    /// <summary>
-    /// Supplies the default group selector when none is set, then refreshes the empty indicator, the
-    /// filtering state and the selection view. The base member is called first.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (GroupPropertySelector == null)
-        {
-            SetCurrentValue(GroupPropertySelectorProperty, GroupSelector);
-        }
-        ConfigureEmptyIndicator();
-        ConfigureIsFiltering();
-        AttachSelectionView();
-    }
-    
-    private object? GroupSelector(object? item)
-    {
-        if (item is IGroupHeader groupHeader)
-        {
-            return groupHeader.Group;
-        }
-
-        return null;
-    }
-
     private void HandleItemCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         _virtualRestoreContext.Clear();
         ConfigureEmptyIndicator();
         RefreshContainerSplitLines();
-        foreach (var item in Items)
+        IEnumerable? changed = e.Action switch
+        {
+            NotifyCollectionChangedAction.Reset => Items,
+            NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace => e.NewItems,
+            _ => null
+        };
+        if (changed is null)
+        {
+            return;
+        }
+        foreach (var item in changed)
         {
             if (item is not IListItemData)
             {
@@ -899,33 +852,24 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
                  change.Property == FilterProperty ||
                  change.Property == FilterValueSelectorProperty)
         {
-            ConfigureIsFiltering();
             ConfigureFilterDescription();
         }
         else if (change.Property == SortDescriptionsProperty)
         {
             ConfigureSortDescriptions();
         }
-        else if (change.Property == IsGroupEnabledProperty)
+        else if (change.Property == IsGroupEnabledProperty || change.Property == GroupPropertySelectorProperty)
         {
-            if (_collectionView != null)
+            _collapsedGroupKeys?.Clear();
+            if (change.Property == IsGroupEnabledProperty || IsGroupEnabled)
             {
-                using (_collectionView.DeferRefresh())
-                {
-                    ConfigureGroupInfo();
-                }
-                ConfigureGroupPresentation();
-                AttachSelectionView();
+                ConfigureGroupInfo();
             }
+            ConfigureGroupPresentation();
         }
         else if (change.Property == IsGroupExpansionEnabledProperty)
         {
             ConfigureGroupPresentation();
-        }
-        else if (change.Property == GroupPropertySelectorProperty)
-        {
-            _collapsedGroupKeys?.Clear();
-            ReConfigureGroupInfo();
         }
 
         HandlePropertyChangedForSelecting(change);
@@ -938,11 +882,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             Selection.Clear();
         }
-    }
-    
-    private void ConfigureIsFiltering()
-    {
-        IsFiltering = Filter != null && FilterValue != null;
     }
     
     /// <summary>
@@ -1054,12 +993,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     /// </exception>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
-        // Ensure that the selection model is created at this point so that accessing it in 
-        // ContainerForItemPreparedOverride doesn't cause it to be initialized (which can
-        // make containers become deselected when they're synced with the empty selection
-        // mode).
-        GetOrCreateSelectionModel();
-        
         base.PrepareContainerForItemOverride(container, item, index);
         if (container is ListViewItem listItem)
         {
@@ -1122,10 +1055,9 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
                     listItem is IListItemVirtualizingContextAware virtualListItem)
                 {
                     virtualListItem.VirtualIndex = index;
-                    if (_virtualRestoreContext.TryGetValue(index, out var context))
+                    if (_virtualRestoreContext.Remove(index, out var context))
                     {
                         listVirtualizingContextAwareControl.RestoreVirtualizingContext(listItem, context);
-                        _virtualRestoreContext.Remove(index);
                     }
                 }
             }
@@ -1410,18 +1342,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         ItemCountChanged?.Invoke(this, new ItemCountChangedEventArgs(TotalItemCount));
     }
     
-    private void ReConfigureGroupInfo()
-    {
-        if (_collectionView != null)
-        {
-            using (_collectionView.DeferRefresh())
-            {
-                _collectionView.GroupDescriptions.Clear();
-                ConfigureGroupInfo();
-            }
-        }
-    }
-    
     /// <summary>
     /// Lets the selection part react to the applied template, then updates the pseudo-classes, the empty
     /// indicator and the pager visibility. The base member is called first.
@@ -1435,10 +1355,11 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         HandlePaginationVisibility();
     }
 
-    private void ConfigureFilterDescription()
+    private void ConfigureFilterDescription(bool onSourceChange = false)
     {
-        if (_collectionView != null)
+        if (_collectionView != null && (!onSourceChange || IsSet(FilterProperty) || IsSet(FilterValueProperty)))
         {
+            using var refresh = _collectionView.DeferRefresh();
             _collectionView.FilterDescriptions.Clear();
             if (FilterValue != null && Filter != null)
             {
@@ -1454,8 +1375,8 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
             {
                 ClearDefaultFilterCallback(_collectionView);
             }
-            IsFiltering = _collectionView.FilterDescriptions.Count > 0;
         }
+        IsFiltering = _collectionView?.Filter is not null;
 
         NotifyFilterContextChanged();
         FilterContextChanged?.Invoke(this, EventArgs.Empty);
@@ -1473,6 +1394,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         if (_collectionView != null)
         {
+            using var refresh = _collectionView.DeferRefresh();
             _collectionView.SortDescriptions.Clear();
             if (SortDescriptions != null)
             {
@@ -1481,34 +1403,16 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         }
     }
 
-    private void EnsureDefaultFilterCallback(IListCollectionView collectionView)
+    private static void EnsureDefaultFilterCallback(IListCollectionView view)
     {
-        if (ReferenceEquals(_defaultFilterOwner, collectionView) &&
-            ReferenceEquals(collectionView.Filter, _defaultFilterCallback))
-        {
-            return;
-        }
-
-        if (collectionView.Filter == null)
-        {
-            _defaultFilterOwner    = collectionView;
-            _defaultFilterCallback = new ListDefaultFilter(collectionView);
-            collectionView.Filter  = _defaultFilterCallback;
-        }
+        view.Filter ??= new ListDefaultFilter(view);
     }
 
-    private void ClearDefaultFilterCallback(IListCollectionView collectionView)
+    private static void ClearDefaultFilterCallback(IListCollectionView view)
     {
-        if (ReferenceEquals(_defaultFilterOwner, collectionView) &&
-            ReferenceEquals(collectionView.Filter, _defaultFilterCallback))
+        if (view.Filter?.Target is ListDefaultFilter)
         {
-            collectionView.Filter = null;
-        }
-
-        if (ReferenceEquals(_defaultFilterOwner, collectionView))
-        {
-            _defaultFilterOwner    = null;
-            _defaultFilterCallback = null;
+            view.Filter = null;
         }
     }
 }

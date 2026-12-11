@@ -61,6 +61,37 @@ public class ListCollectionViewEntryProjectionTests
         view.GetItemAt(0).ShouldBeSameAs(repeated);
     }
 
+    /// <summary>
+    /// Verifies that reusing a suspended view includes edits made in its absence and delivers subsequent
+    /// indexed changes exactly once, even after a second suspend and resume cycle.
+    /// </summary>
+    [Fact]
+    public void Resuming_Source_Tracking_Reconciles_Missed_Changes_And_Subscribes_Once()
+    {
+        var source = new ObservableCollection<object?> { "first" };
+        var view = new ListCollectionView(source);
+        var entries = view.ShouldBeAssignableTo<IListCollectionEntryView>();
+        var changes = new List<NotifyCollectionChangedAction>();
+        entries.EntryChangePrepared += (_, e) => changes.Add(e.ChangeSet.Action);
+
+        for (var cycle = 0; cycle < 2; cycle++)
+        {
+            changes.Clear();
+            view.SuspendSourceTracking();
+            source.Clear();
+            source.Add("replacement");
+            changes.ShouldBeEmpty();
+
+            view.TryResumeSourceTracking().ShouldBeTrue();
+            view.TryResumeSourceTracking().ShouldBeFalse();
+            source.Add("added");
+            changes.ShouldBe([NotifyCollectionChangedAction.Reset, NotifyCollectionChangedAction.Add]);
+            entries.SourceEntryCount.ShouldBe(2);
+            view.GetItemAt(0).ShouldBe("replacement");
+            view.GetItemAt(1).ShouldBe("added");
+        }
+    }
+
     [Fact]
     public void Malformed_Indexed_Notification_Is_Rejected()
     {
@@ -95,6 +126,13 @@ public class ListCollectionViewEntryProjectionTests
         secondRepeatedNode!.Entry!.Id.ShouldBe(firstEntry!.Id);
         bridge.TryGetSourceIndex(secondRepeatedNode.Entry.Id, out var secondRepeatedSourceIndex).ShouldBeTrue();
         secondRepeatedSourceIndex.ShouldBe(0);
+
+        view.PageSize = 1;
+        view.MoveToPage(1).ShouldBeTrue();
+        bridge.LogicalEntries.ShouldBe([repeatedEntry, secondRepeatedEntry, firstEntry]);
+        bridge.TryGetViewNode(0, out var pageNode).ShouldBeTrue();
+        pageNode!.Entry.ShouldBeSameAs(secondRepeatedEntry);
+        bridge.TryGetViewIndex(firstEntry.Id, out _).ShouldBeFalse();
     }
 
     [Fact]
@@ -149,6 +187,7 @@ public class ListCollectionViewEntryProjectionTests
         secondPageLeaf!.Entry!.Item.ShouldBeSameAs(first);
         bridge.TryGetSourceIndex(secondPageLeaf.Entry.Id, out var repeatedSourceIndex).ShouldBeTrue();
         repeatedSourceIndex.ShouldBe(2);
+        bridge.LogicalEntries.ShouldBe([firstLeaf.Entry, secondPageLeaf.Entry, secondLeaf.Entry]);
 
         view.MoveToPage(2).ShouldBeTrue();
         bridge.TryGetViewNode(1, out var lastPageLeaf).ShouldBeTrue();

@@ -93,7 +93,7 @@
         </Style>
 
         <Style Selector="^[IsGroupItem=True]">
-            <Setter Property="Foreground" Value="{CompiledBinding $self.GroupHeaderColor}" />
+            <Setter Property="Foreground" Value="{CompiledBinding $parent[atom:ListView].GroupHeaderColor}" />
             <Setter Property="Background" Value="{CompiledBinding $self.ItemBgColor}" />
 
             <Style Selector="^[SizeType=Large]">

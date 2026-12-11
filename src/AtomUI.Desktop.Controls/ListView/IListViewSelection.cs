@@ -78,9 +78,10 @@ public interface IListViewSelection
     /// </remarks>
     void Deselect(int sourceIndex);
     /// <summary>
-    /// Replaces the selection with the enabled items that lie, in display order, between the anchor and the item
+    /// Replaces the selection with the enabled items that lie, in display order, between the item
+    /// at <paramref name="startSourceIndex" /> and the item
     /// at <paramref name="endSourceIndex" />. The item at <paramref name="startSourceIndex" /> becomes the anchor
-    /// and the item at <paramref name="endSourceIndex" /> becomes the active item.
+    /// and the last enabled item toward <paramref name="endSourceIndex" /> becomes active.
     /// </summary>
     /// <param name="startSourceIndex">
     /// Source index of the item that becomes the anchor.
@@ -90,8 +91,7 @@ public interface IListViewSelection
     /// </param>
     /// <remarks>
     /// <para>
-    /// Both ends are included. When there is no anchor, only the item at <paramref name="endSourceIndex" /> is
-    /// selected.
+    /// Both ends are included. The explicit start replaces any previous anchor.
     /// </para>
     /// <para>
     /// The call does nothing when either index is invalid.

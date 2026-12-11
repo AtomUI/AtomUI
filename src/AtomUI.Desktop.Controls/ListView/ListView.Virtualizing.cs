@@ -8,7 +8,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class ListView : IListVirtualizingContextAware
 {
     #region 虚拟化上下文管理
-    private protected readonly Dictionary<object, IDictionary<object, object?>> _virtualRestoreContext = new();
+    private readonly Dictionary<int, IDictionary<object, object?>> _virtualRestoreContext = new();
 
     /// <summary>
     /// Prepares an item container for reuse after the items control detached it from its item.

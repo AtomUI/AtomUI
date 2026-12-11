@@ -88,7 +88,7 @@ ListView public 分组模型是单层分组模型。`IsGroupEnabled=true` 时，
 
 | API | 语义 |
 | --- | --- |
-| `PageIndex` | 当前页索引，内部与 `IListCollectionView.PageIndex` 同步。 |
+| `PageIndex` | 只读，从 0 起算。无当前页时为 `-1`；分页器显示的页码从 1 起算。 |
 | `PageSize` | 每页的数据行数量，`0` 表示不分页。分组标题另行呈现。 |
 | `TopPagination` / `BottomPagination` | 可注入的顶部和底部分页器。 |
 | `PaginationVisibility` | 分页器显示位置：`None`、`Top`、`Bottom`、`Both`。 |
@@ -145,8 +145,8 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 
 数据视图状态：
 
-- `ItemsSource` 设置后归一为具备 entry bridge 的 `IListCollectionView`，ListView 监听其 `CollectionChanged`、`PropertyChanged`、`PageChanging` 和 `PageChanged`。不具备 entry bridge 的自定义 view 从其 `SourceCollection` 重新归一。
-- `SortDescriptions`、`Filter` / `FilterValue` / `FilterValueSelector`、`IsGroupEnabled` / `GroupPropertySelector` 分别写入 collection view 的排序、过滤和分组描述。
+- 普通集合由 ListView 包装。传入已有 `IListCollectionView` 时直接使用该视图，保留其过滤、排序、分组和页大小；ListView 上显式设置的相应配置写入该视图，共享它的其他列表也会看到变化。
+- 临时离树期间，列表仍跟随视图变化。换源时解除该列表的订阅。多个列表共享同一包装视图时，最后一个列表离开该源后释放包装视图与原始集合的订阅。再次接入此前保留的包装视图时，先从当前源重建条目，再继续跟随增量变化。
 - `TotalItemCount` 和 `IsEmptyDataSource` 来自 collection view，用于伪类、空状态和分页器同步。
 
 选择行为：
@@ -156,7 +156,8 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 - `ListViewSelectionModel` 持有 selected EntryIds、anchor 和 active entry；`SelectedIndex(es)`、`SelectedItem(s)`、`SelectedValue` 和容器 `IsSelected` 都是同一状态的投影。
 - 公开选择索引始终表达原始数据源的 source index。排序、过滤、分组和分页通过 entry projection 映射容器，不通过 item `IndexOf` 反查源位置。
 - 组标题是没有 EntryId 和 source index 的视图合成节点，所有选择入口均跳过组标题。
-- Reset 或 ItemsSource 替换只通过唯一、非空 item key 恢复选择；没有稳定 key 的选择清除。
+- `SelectRange(start, end)` 用本次传入的两个源索引确定闭区间，按过滤、排序和分组后的逻辑顺序跳过禁用项和组标题。Shift 范围选择沿用已有锚点。
+- Reset 和换源时，优先调用 `ItemKeySelector`，未设置时读取 `IListItemData.ItemKey`。只有在新旧源中都唯一且匹配的非空键可恢复选择；待恢复的键重复会抛出 `InvalidOperationException`。
 - `SelectionMode.AlwaysSelected` 在存在数据且丢失选择时恢复到首项。
 - 完整选择、集合变化和恢复语义见 [ListView 选择模型设计](selection-model-design.md)。
 
@@ -345,7 +346,7 @@ ListView 的差异：
 | 分层 | 验证要求 |
 | --- | --- |
 | Public API | 检查 ListView / ListViewItem 属性、事件、默认值、选择模型和分页 API 符合当前契约。 |
-| 数据状态 | 覆盖 ItemsSource 包装、entry-capable view 直连、普通 `IListCollectionView` 重新归一、排序、过滤、分组、分页和 `TotalItemCount`。 |
+| 数据状态 | 覆盖 ItemsSource 包装、外部视图配置与共享订阅、排序、过滤、分组、分页和 `TotalItemCount`。 |
 | 分组状态 | 覆盖默认 group selector、自定义 group selector、空 group key、组标题模板、组标题 pointer 不可选、排序 / 过滤 / 分页组合和虚拟化回收。 |
 | 选择状态 | 覆盖重复 item、source-index 投影、selectable、AlwaysSelected、多选、Reset key 恢复、视图组合、SelectedValue 和 text search。 |
 | AXAML | 检查 root、pagination、Spin、ScrollViewer、EmptyIndicator、item 和 group item 在 light / dark 和三种 SizeType 下显示稳定，外框 / 分割线 / 圆角内容裁剪规则一致。 |

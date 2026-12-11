@@ -10,7 +10,7 @@ public partial class ListView
 {
     private HashSet<object>? _collapsedGroupKeys;
     private GroupPresentation? _groupPresentation;
-    private int[] _presentationViewIndexes = [];
+    private List<int> _presentationViewIndexes = [];
 
     #region 内部协作接口
 
@@ -28,7 +28,7 @@ public partial class ListView
         }
         header.IsGroupExpanded = !collapsed.Contains(key);
         RefreshGroupPresentation();
-        OnProjectionCommitted(this, EventArgs.Empty);
+        UpdateContainerSelection();
     }
 
     #endregion
@@ -93,7 +93,7 @@ public partial class ListView
             items.Add(item);
         }
 
-        _presentationViewIndexes = indexes.ToArray();
+        _presentationViewIndexes = indexes;
         presentation.Apply(items);
     }
 
@@ -109,7 +109,7 @@ public partial class ListView
         node = null;
         if (_groupPresentation is not null)
         {
-            if ((uint)index >= (uint)_presentationViewIndexes.Length)
+            if ((uint)index >= (uint)_presentationViewIndexes.Count)
             {
                 return false;
             }

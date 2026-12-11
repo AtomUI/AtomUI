@@ -148,8 +148,6 @@ public partial class ListView
         item[!ListViewItem.ItemBgColorProperty]             = list[!ItemBgColorProperty];
         item[!ListViewItem.ItemPaddingProperty]             = list[!ItemPaddingProperty];
         item[!ListViewItem.ItemMarginProperty]              = list[!ItemMarginProperty];
-        item[!ListViewItem.GroupHeaderColorProperty]        = list[!GroupHeaderColorProperty];
-        item[!ListViewItem.GroupHeaderPaddingProperty]      = list[!GroupHeaderPaddingProperty];
         item[!ListViewItem.SelectedIndicatorMarginProperty] = list[!SelectedIndicatorMarginProperty];
     }
 }

@@ -1,15 +1,19 @@
 using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// The container of one node in a <see cref="TransferTreeView" />, also for the child nodes of that node.
 /// </summary>
+[PseudoClasses(":search-hidden")]
 [TokenOwnerTransparent]
 public class TransferTreeViewItem : TreeViewItem
 {
+    internal void SetSearchHidden(bool hidden) => PseudoClasses.Set(":search-hidden", hidden);
+
     #region 公共属性定义
 
     /// <summary>

@@ -694,7 +694,9 @@
       "id": "performance-form",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Form/**",
-        "scripts/verification/performance/verify_form.py"
+        "scripts/verification/performance/verify_form.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
       ],
       "description": "Measure all eight Form scenarios against the pinned baseline. Each allocation median must stay within its own baseline.",
       "verifier": ["python3", "scripts/verification/performance/verify_form.py"],
@@ -712,11 +714,38 @@
       }
     },
     {
+      "id": "performance-transfer",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Transfer/**",
+        "scripts/verification/performance/verify_transfer.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Measure moving eight of 128 Transfer rows against the pinned baseline. Each candidate click must enumerate and notify once, report the final selection, and preserve the allocation median.",
+      "verifier": ["python3", "scripts/verification/performance/verify_transfer.py"],
+      "measurement": {
+        "baseline": "c1876ca8bf2dfd283bf49417e5ebad9e2eda3454",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "transfer",
+        "count": 1,
+        "rounds": 3,
+        "scenarios": ["Transfer.Move8Of128"],
+        "rows": 128,
+        "move": 8,
+        "baselineCounts": {"sourceEnumerations": 16, "notifications": 8},
+        "candidateCounts": {"sourceEnumerations": 1, "notifications": 1}
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**"
       ],
-      "exclude_changes": ["tools/performances/AtomUI.Performance/Suites/Form/**"],
+      "exclude_changes": [
+        "tools/performances/AtomUI.Performance/Suites/Form/**",
+        "tools/performances/AtomUI.Performance/Suites/Transfer/**"
+      ],
       "description": "Run the changed performance scenario with a comparable baseline; unit tests do not establish performance."
     },
     {

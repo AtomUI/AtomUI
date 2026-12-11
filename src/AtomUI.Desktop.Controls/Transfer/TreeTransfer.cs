@@ -1,7 +1,9 @@
+using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using Avalonia;
 using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -21,8 +23,7 @@ public partial class TreeTransfer : AbstractTransfer
     /// <summary>
     /// The tree view that lists the source items. The default is <see langword="null" />; when the value is still
     /// <see langword="null" /> after the control template is applied, a new <see cref="TransferTreeView" /> is created
-    /// for it. The view masks the items whose keys are in <see cref="AbstractTransfer.TargetKeys" />; the mask is
-    /// applied when the view is set and when the source panel is rebuilt.
+    /// for it. Keys in <see cref="AbstractTransfer.TargetKeys" /> are masked on the source side.
     /// </summary>
     public ITransferTreeView? SourceView
     {
@@ -32,7 +33,7 @@ public partial class TreeTransfer : AbstractTransfer
     #endregion
 
     /// <summary>
-    /// Calls the base implementation, applies the current mask to the source view and creates a new
+    /// Calls the base implementation and creates a new
     /// <see cref="TransferTreeView" /> when <see cref="SourceView" /> is still <see langword="null" />.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -42,111 +43,146 @@ public partial class TreeTransfer : AbstractTransfer
         {
             SetCurrentValue(SourceViewProperty, new TransferTreeView());
         }
-        SyncSourceViewMask();
     }
 
-    /// <summary>
-    /// Calls the base implementation and applies the current mask to the source view whenever
-    /// <see cref="SourceView" /> changes.
-    /// </summary>
+    private readonly HashSet<INotifyCollectionChanged> _childCollections = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<BindableTreeItemNode> _observedNodes = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<ITreeItemNode, ListItemData> _targetRows = new(ReferenceEqualityComparer.Instance);
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == SourceViewProperty)
         {
-            SyncSourceViewMask();
-        }
-    }
-
-    /// <summary>
-    /// Rebuilds the item source of the panels that <paramref name="changeType" /> names. The source view lists
-    /// <c>ItemsSource</c> and masks the items whose keys are in <see cref="AbstractTransfer.TargetKeys" />. The target
-    /// panel lists the nodes whose keys are in <see cref="AbstractTransfer.TargetKeys" /> and that pass the target
-    /// filter. When the item source of a panel changed, the transfer raises
-    /// <see cref="AbstractTransfer.SelectionChanged" />.
-    /// </summary>
-    /// <param name="changeType">
-    /// The panels to rebuild: the source, the target or both.
-    /// </param>
-    protected override void ConfigurePanelItemsSourceForFilter(FilterChangeType changeType)
-    {
-        var               sourcePanelSourceChanged = false;
-        var               targetPanelSourceChanged = false;
-        IList<EntityKey>? sourceItemKeys           = null;
-        IList<EntityKey>? targetItemKeys           = null;
-        var               targetKeySet             = BuildTargetKeySet(TargetKeys);
-        var               sourceChanged            = (changeType & FilterChangeType.Source) == FilterChangeType.Source;
-        var               targetChanged            = (changeType & FilterChangeType.Target) == FilterChangeType.Target;
-        if (sourceChanged)
-        {
-            var sourcePanelSource = ItemsSource;
-            sourcePanelSourceChanged = SourceViewSource != sourcePanelSource;
-            SourceViewSource         = sourcePanelSource;
-            sourceItemKeys           = BuildItemKeyList(sourcePanelSource);
-            SourceView?.SetMaskedItems(TargetKeys);
-        }
-
-        if (targetChanged)
-        {
-            IReadOnlyList<IListItemData> targetPanelSource = targetKeySet == null || ItemsSource == null
-                ? Array.Empty<IListItemData>()
-                : CalculateTargetItemsSource(ItemsSource, targetKeySet);
-            targetPanelSourceChanged = TargetViewSource != targetPanelSource;
-            TargetViewSource         = targetPanelSource;
-            targetItemKeys           = BuildItemKeyList(targetPanelSource);
-        }
-
-        if (sourcePanelSourceChanged || targetPanelSourceChanged)
-        {
-            NotifySelectionChanged(sourceItemKeys, targetItemKeys);
-        }
-    }
-
-    private List<IListItemData> CalculateTargetItemsSource(IEnumerable<IItemKey>? itemNodes, ISet<EntityKey> targetKeySet)
-    {
-        var results = new List<IListItemData>(targetKeySet.Count);
-        CollectTargetItemsSource(itemNodes, targetKeySet, results);
-        return results;
-    }
-
-    private void CollectTargetItemsSource(
-        IEnumerable<IItemKey>? itemNodes,
-        ISet<EntityKey> targetKeySet,
-        IList<IListItemData> results)
-    {
-        if (itemNodes != null)
-        {
-            foreach (var itemNode in itemNodes)
+            if (change.OldValue is ITransferTreeView retired)
             {
-                var node = (ITreeItemNode)itemNode;
-                if (targetKeySet.Contains(node.ItemKey ?? default))
+                retired.SetSearchResult(null);
+                retired.SetMaskedItems(null);
+            }
+            RefreshPanels();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        UpdateObservers([], []);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    private protected override void RebuildPanels(ISet<EntityKey> targetKeys)
+    {
+        var childCollections = new HashSet<INotifyCollectionChanged>(ReferenceEqualityComparer.Instance);
+        var nodes = new HashSet<BindableTreeItemNode>(ReferenceEqualityComparer.Instance);
+        var rows = new Dictionary<ITreeItemNode, ListItemData>(ReferenceEqualityComparer.Instance);
+        List<IItemKey> roots = [];
+        List<IItemKey> target = [];
+        var paths = IsFilterEnabled && !string.IsNullOrEmpty(SourceFilterValue)
+            ? new Dictionary<ITreeItemNode, bool>(ReferenceEqualityComparer.Instance) : null;
+
+        bool Visit(ITreeItemNode node)
+        {
+            var children = node.Children;
+            if (children is INotifyCollectionChanged collection)
+            {
+                childCollections.Add(collection);
+            }
+            if (node is BindableTreeItemNode bindable)
+            {
+                nodes.Add(bindable);
+            }
+
+            var onTarget = node.ItemKey is { } key && targetKeys.Contains(key);
+            if (onTarget)
+            {
+                if (!_targetRows.TryGetValue(node, out var row) || !ReferenceEquals(row.Content, node.Header) ||
+                    row.ItemKey != node.ItemKey || row.IsEnabled != node.IsEnabled)
                 {
-                    var item = new ListItemData
-                    {
-                        ItemKey = node.ItemKey ?? default,
-                        Content = node.Header
-                    };
-                    if (IsTargetFilterMatched(item))
-                    {
-                        results.Add(item);
-                    }
+                    row = new ListItemData { ItemKey = node.ItemKey, Content = node.Header, IsEnabled = node.IsEnabled };
                 }
-                CollectTargetItemsSource(node.Children, targetKeySet, results);
+                rows[node] = row;
+                var visible = MatchesFilter(row, TargetFilterValue);
+                TrackKey(node.ItemKey, node.IsEnabled, true, visible);
+                if (visible)
+                {
+                    target.Add(row);
+                }
+            }
+            var hasMatchingChild = false;
+            foreach (var child in children)
+            {
+                hasMatchingChild |= Visit(child);
+            }
+            var show = paths is null || hasMatchingChild || MatchesFilter(node, SourceFilterValue);
+            if (show && paths is not null)
+            {
+                paths[node] = hasMatchingChild;
+            }
+            if (!onTarget)
+            {
+                TrackKey(node.ItemKey, node.IsEnabled && node.IsIndicatorEnabled, false, show);
+            }
+            return show;
+        }
+
+        if (ItemsSource is not null)
+        {
+            foreach (var item in ItemsSource)
+            {
+                roots.Add(item);
+                Visit((ITreeItemNode)item);
+            }
+        }
+        _targetRows = rows;
+        if (this.IsAttachedToVisualTree())
+        {
+            UpdateObservers(childCollections, nodes);
+        }
+        SetPanelItems(SourceViewSourceProperty, roots);
+        SetPanelItems(TargetViewSourceProperty, target);
+        SourceView?.SetMaskedItems(TargetKeys);
+        SourceView?.SetSearchResult(paths);
+    }
+
+    private void UpdateObservers(HashSet<INotifyCollectionChanged> collections, HashSet<BindableTreeItemNode> nodes)
+    {
+        foreach (var old in _childCollections.Where(old => !collections.Contains(old)).ToArray())
+        {
+            old.CollectionChanged -= ChildrenChanged;
+            _childCollections.Remove(old);
+        }
+        foreach (var current in collections)
+        {
+            if (_childCollections.Add(current))
+            {
+                current.CollectionChanged += ChildrenChanged;
+            }
+        }
+        foreach (var old in _observedNodes.Where(old => !nodes.Contains(old)).ToArray())
+        {
+            old.PropertyChanged -= NodeChanged;
+            _observedNodes.Remove(old);
+        }
+        foreach (var current in nodes)
+        {
+            if (_observedNodes.Add(current))
+            {
+                current.PropertyChanged += NodeChanged;
             }
         }
     }
 
-    private bool IsTargetFilterMatched(IListItemData item)
-    {
-        return !IsFilterEnabled ||
-               string.IsNullOrEmpty(TargetFilterValue) ||
-               (Filter?.Filter(FilterValueSelector != null ? FilterValueSelector(item) : item,
-                   TargetFilterValue) ?? false);
-    }
+    private void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs args) => RefreshPanels();
 
-    private void SyncSourceViewMask()
+    private void NodeChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
     {
-        SourceView?.SetMaskedItems(TargetKeys);
+        if (args.Property == BindableTreeItemNode.ChildrenProperty || args.Property == BindableTreeItemNode.HeaderProperty ||
+            args.Property == BindableTreeItemNode.ItemKeyProperty || args.Property == BindableTreeItemNode.IsEnabledProperty ||
+            args.Property == BindableTreeItemNode.IsIndicatorEnabledProperty)
+        {
+            RefreshPanels();
+        }
     }
-    
 }

@@ -1,6 +1,7 @@
-using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Data;
+using AtomUI.Reflection;
+using Avalonia.VisualTree;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -86,6 +87,15 @@ internal class TransferItemDecorator : TemplatedControl,
     public static readonly StyledProperty<bool> IsOneWayProperty =
         AbstractTransfer.IsOneWayProperty.AddOwner<TransferItemDecorator>();
     
+    internal static readonly StyledProperty<string?> FilterTextProperty =
+        AvaloniaProperty.Register<TransferItemDecorator, string?>(nameof(FilterText));
+
+    internal string? FilterText
+    {
+        get => GetValue(FilterTextProperty);
+        set => SetValue(FilterTextProperty, value);
+    }
+
     public static readonly StyledProperty<string?> FilterPlaceholderTextProperty =
         AvaloniaProperty.Register<TransferItemDecorator, string?>(nameof(FilterPlaceholderText));
     
@@ -220,13 +230,13 @@ internal class TransferItemDecorator : TemplatedControl,
         set => SetValue(ItemTemplateProperty, value);
     }
     
-    public IList<EntityKey>? SelectedKeys => (_transferView as ITransferView)?.SelectedKeys;
+    internal ITransferView? View => _transferView as ITransferView;
     
     #endregion
 
     #region 公共事件定义
 
-    public event EventHandler<TransferViewCreatedEventArgs>? TransferViewCreated;
+    internal event EventHandler? ViewChanged;
 
     #endregion
 
@@ -396,7 +406,7 @@ internal class TransferItemDecorator : TemplatedControl,
     
     private ContentPresenter? _contentPresenter;
     private Control? _transferView;
-    private CompositeDisposable? _disposables;
+    private IDisposable? _motionBinding;
     private bool _ignoreIsAllPropertyChanged;
 
     static TransferItemDecorator()
@@ -438,27 +448,16 @@ internal class TransferItemDecorator : TemplatedControl,
                 transferView.SetSelectionsIcon(selectionsIcon);
             }
         }
-        else if (change.Property == IsAllSelectedProperty)
+        else if (change.Property == IsAllSelectedProperty && !_ignoreIsAllPropertyChanged && View is { } view)
         {
-            if (_ignoreIsAllPropertyChanged)
+            if (IsAllSelected == true)
             {
-                _ignoreIsAllPropertyChanged = false;
+                view.SelectAll();
             }
-            else
+            else if (IsAllSelected == false)
             {
-                if (_transferView is ITransferView transferView)
-                {
-                    if (IsAllSelected == true)
-                    {
-                        transferView.SelectAll();
-                    }
-                    else if (IsAllSelected == false)
-                    {
-                        transferView.DeselectAll();
-                    }
-                }
+                view.DeselectAll();
             }
-            
         }
         if (change.Property == ViewTypeProperty ||
             change.Property == IsOneWayProperty)
@@ -488,7 +487,6 @@ internal class TransferItemDecorator : TemplatedControl,
             {
                 transferView.SetPaginationEnabled(IsPaginationEnabled);
                 transferView.SetPageSize(PageSize);
-                transferView.SetItemsSource(ItemsSource);
             }
         }
 
@@ -507,31 +505,34 @@ internal class TransferItemDecorator : TemplatedControl,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        if (_contentPresenter != null)
-        {
-            _contentPresenter.PropertyChanged -= HandleContentPresenterPropertyChanged;
-        }
-
+        ReleasePresenter();
         _contentPresenter = e.NameScope.Find<ContentPresenter>("ContentPresenter");
-        if (_contentPresenter != null)
+        if (_contentPresenter is not null)
         {
             _contentPresenter.PropertyChanged += HandleContentPresenterPropertyChanged;
+            SetTransferView(_contentPresenter.Child);
         }
     }
 
-    public void NotifyAboutToTransfer(TransferDirection transferDirection)
+    internal void ReleasePresenter()
     {
-        if (_transferView is ITransferView transferView)
+        if (_contentPresenter is { } presenter)
         {
-            transferView.NotifyAboutToTransfer(transferDirection);
-        }
-    }
-
-    public void NotifyTransferCompleted(TransferDirection transferDirection)
-    {
-        if (_transferView is ITransferView transferView)
-        {
-            transferView.NotifyTransferCompleted(transferDirection);
+            var borders = _transferView?.GetSelfAndVisualDescendants().OfType<Border>().ToArray();
+            presenter.PropertyChanged -= HandleContentPresenterPropertyChanged;
+            _contentPresenter = null;
+            SetTransferView(null);
+            // A caller-owned view must also leave the retired presenter's logical and visual trees.
+            presenter.Content = null;
+            presenter.UpdateChild();
+            // A reusable panel can retain its former compositor ancestors through detached border caches.
+            if (borders is not null)
+            {
+                foreach (var border in borders)
+                {
+                    border.ReleaseDetachedCompositionCache();
+                }
+            }
         }
     }
 
@@ -539,11 +540,28 @@ internal class TransferItemDecorator : TemplatedControl,
     {
         if (e.Property == ContentPresenter.ChildProperty)
         {
-            ValidateTransferViewContent(e.NewValue);
-            DetachTransferView();
-            _transferView = e.NewValue as Control;
-            AttachTransferView(_transferView);
+            SetTransferView(e.NewValue as Control);
         }
+    }
+
+    private void SetTransferView(Control? next)
+    {
+        if (ReferenceEquals(_transferView, next))
+        {
+            return;
+        }
+        ValidateTransferViewContent(next);
+        if (View is { } previous)
+        {
+            _transferView = null;
+            ViewChanged?.Invoke(this, EventArgs.Empty);
+            previous.ItemCountChanged -= HandleItemsCountChanged;
+            _motionBinding?.Dispose();
+            _motionBinding = null;
+            previous.SetItemsSource(null);
+        }
+        _transferView = next;
+        AttachTransferView(next);
     }
 
     private static void ValidateTransferViewContent(object? content)
@@ -552,19 +570,6 @@ internal class TransferItemDecorator : TemplatedControl,
         {
             throw new Exception("Transfer panel must implement ITransferItem.");
         }
-    }
-
-    private void DetachTransferView()
-    {
-        if (_transferView is ITransferView transferView)
-        {
-            transferView.SetItemsSource(null);
-            transferView.ItemCountChanged      -= HandleItemsCountChanged;
-            transferView.SelectionCountChanged -= HandleSelectionCountChanged;
-        }
-
-        _disposables?.Dispose();
-        _disposables = null;
     }
 
     private void AttachTransferView(Control? transferControl)
@@ -582,7 +587,6 @@ internal class TransferItemDecorator : TemplatedControl,
 
     private void ConfigureTransferView(ITransferView transferView, Control transferControl)
     {
-        _disposables = new CompositeDisposable(2);
         transferView.ItemCountChanged += HandleItemsCountChanged;
         if (transferView.IsSupportPagination)
         {
@@ -593,9 +597,7 @@ internal class TransferItemDecorator : TemplatedControl,
         transferView.SetItemsSource(ItemsSource);
         transferView.SetSelectionsIcon(SelectionsIconTemplate?.Build());
         transferView.NotifyIsOneWay(IsOneWay);
-        transferView.SelectionCountChanged += HandleSelectionCountChanged;
         transferView.ViewType              =  ViewType;
-        TransferViewCreated?.Invoke(this, new TransferViewCreatedEventArgs(transferView));
         ConfigureTransferViewSelectionMode();
         if (transferView.IsSupportItemTemplate)
         {
@@ -604,7 +606,8 @@ internal class TransferItemDecorator : TemplatedControl,
 
         // ControlTheme cannot name an arbitrary runtime ITransferView supplied through Content; it can live outside
         // the template tree. Release this relay with the rest of the current view subscriptions when Content changes.
-        _disposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, transferControl, IsMotionEnabledProperty));
+        _motionBinding = BindUtils.RelayBind(this, IsMotionEnabledProperty, transferControl, IsMotionEnabledProperty);
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void HandleItemsCountChanged(object? sender, ItemCountChangedEventArgs args)
@@ -613,26 +616,19 @@ internal class TransferItemDecorator : TemplatedControl,
         SetCurrentValue(IsItemsSourceEmptyProperty, args.ItemCount == 0);
     }
 
-    private void HandleSelectionCountChanged(object? sender, SelectionCountChangedEventArgs args)
+    internal void SetSelectionCounts(int checkedCount, int visibleCheckedCount, int selectableCount)
     {
-        var selectedCount = args.Count;
-        SetCurrentValue(SelectedCountProperty, selectedCount);
-        SetCurrentValue(HasSelectedProperty, selectedCount > 0);
-        var oldIsAllSelected = IsAllSelected;
-        if (ItemCount > 0 && selectedCount == ItemCount)
+        SelectedCount = checkedCount;
+        HasSelected = checkedCount > 0;
+        bool? all = visibleCheckedCount == 0 ? false : visibleCheckedCount == selectableCount ? true : null;
+        _ignoreIsAllPropertyChanged = true;
+        try
         {
-            _ignoreIsAllPropertyChanged = oldIsAllSelected != true;
-            SetCurrentValue(IsAllSelectedProperty, true);
+            IsAllSelected = all;
         }
-        else if (selectedCount != 0)
+        finally
         {
-            _ignoreIsAllPropertyChanged = oldIsAllSelected != null;
-            SetCurrentValue(IsAllSelectedProperty, null);
-        }
-        else
-        {
-            _ignoreIsAllPropertyChanged = oldIsAllSelected != false;
-            SetCurrentValue(IsAllSelectedProperty, false);
+            _ignoreIsAllPropertyChanged = false;
         }
     }
 

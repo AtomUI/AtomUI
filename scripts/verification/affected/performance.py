@@ -7,7 +7,8 @@ from statistics import median
 
 from .evidence import fingerprint
 
-FORM_PRODUCTS = ("AtomUI.Controls", "AtomUI.Desktop.Controls")
+PRODUCTS = {"form": ("AtomUI.Controls", "AtomUI.Desktop.Controls"),
+            "transfer": ("AtomUI.Desktop.Controls",)}
 BENCHMARK = "AtomUI.Performance"
 
 
@@ -41,6 +42,22 @@ def runtime_hashes(directory):
     return hashes
 
 
+def transfer_failures(profile, row, side):
+    """Validate the two observable panel projections and the callback captured inside the click."""
+    moved = [str(i) for i in range(profile["move"])]
+    remaining = [str(i) for i in range(profile["move"], profile["rows"])]
+    expected = dict(profile[side + "Counts"], initialSelectedKeys=moved, targetRows=moved, sourceRows=remaining,
+                    targetKeys=moved, selectedKeys=[], targetCollectionRetained=True)
+    if side == "candidate":
+        expected.update(sourceSelectedCount=0, targetSelectedCount=0, eventSourceSelectedCount=0,
+                        eventTargetSelectedCount=0, eventPublicSelectedCount=0, eventTargetsFinal=True)
+    for counter in ("sourceEnumerations", "notifications"):
+        if type(row[counter]) is not int or row[counter] < 0:
+            raise ValueError("Invalid Transfer counter: " + counter)
+    # Python considers False == 0. Counts, flags and lists must retain their JSON types.
+    return [key for key, value in expected.items() if type(row[key]) is not type(value) or row[key] != value]
+
+
 def compare_rounds(profile, rounds):
     """Compare exact total bytes at equal counts; rounding per-instance values is only for display."""
     names = profile["scenarios"]
@@ -50,9 +67,10 @@ def compare_rounds(profile, rounds):
     if len(rounds) != profile["rounds"]:
         raise ValueError("Incomplete measurement rounds")
     samples = {name: {"baseline": [], "candidate": []} for name in names}
+    failures = {name: [] for name in names}
     runtimes = set()
     for number, pair in enumerate(rounds, 1):
-        if pair["round"] != number:
+        if type(pair["round"]) is not int or pair["round"] != number:
             raise ValueError("Missing or repeated round " + str(number))
         for side in ("baseline", "candidate"):
             run = pair[side]
@@ -74,6 +92,9 @@ def compare_rounds(profile, rounds):
                     raise ValueError(f"Invalid allocated bytes for {name} ({side})")
                 if type(ticks) is not int or ticks < 0 or type(nodes) not in (float, int) or not math.isfinite(nodes) or nodes < 0:
                     raise ValueError(f"Invalid diagnostic metrics for {name} ({side})")
+                if profile["suite"] == "transfer":
+                    for field in transfer_failures(profile, row, side):
+                        failures[name].append(f"round {number} {side}: {field}")
                 seen.add(name)
                 samples[name][side].append(allocated)
             if seen != set(names):
@@ -86,14 +107,16 @@ def compare_rounds(profile, rounds):
         candidate = median(sides["candidate"])
         comparison[name] = {"baselineMedianBytes": baseline, "candidateMedianBytes": candidate,
                             "deltaBytesPerInstance": (candidate - baseline) / count,
-                            "passed": candidate <= baseline}
+                            "passed": candidate <= baseline and not failures[name]}
+        if failures[name]:
+            comparison[name]["failedChecks"] = failures[name]
     return comparison
 
 
 def validate_measurement(profile, data):
     if data["profile"] != profile or data["stateVerified"] is not True:
         raise ValueError("Measurement profile or state verification does not match the obligation")
-    products = {name + ".dll" for name in FORM_PRODUCTS}
+    products = {name + ".dll" for name in PRODUCTS[profile["suite"]]}
     if (not data["sdk"] or not data["toolchain"] or set(data["baselineProducts"]) != products or
             not products.union({BENCHMARK + ".dll"}).issubset(data["candidateArtifacts"])):
         raise ValueError("Missing toolchain, host or product identities in measurement")

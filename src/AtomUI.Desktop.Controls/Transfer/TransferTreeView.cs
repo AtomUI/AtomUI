@@ -111,7 +111,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     public event EventHandler<TransferItemsRemovedEventArgs>? ItemsRemoved;
 #pragma warning restore CS0067
     /// <summary>
-    /// Raised after <see cref="SelectedKeys" /> changed, before the checked nodes are made to follow it. Also raised
+    /// Raised after <see cref="SelectedKeys" /> and the checked nodes have been synchronized. Also raised
     /// when the current collection raises <c>CollectionChanged</c>.
     /// </summary>
     public event EventHandler? SelectedKeyChanged;
@@ -142,6 +142,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     public TransferTreeView()
     {
         CheckedItemsChanged += HandleCheckedItemsChanged;
+        CheckedItemsSyncCompleted += HandleCheckedItemsChanged;
     }
 
     /// <summary>
@@ -155,7 +156,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         if (change.Property == MaskKeysProperty ||
             change.Property == ItemsSourceProperty)
         {
-            MaskNodes();
+            RefreshRealizedRows(this);
             HandleItemCountChanged();
         }
 
@@ -183,7 +184,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
             _isApplyingSelectedKeysToCheckedItems = wasApplyingSelectedKeysToCheckedItems;
         }
         _isVisualTreeAttached = true;
-        ConfigureSelectedKeysCollectionChangedSource(SelectedKeys);
+        ObserveSelectedKeys(SelectedKeys);
         HandleSelectedKeysChanged();
     }
 
@@ -194,7 +195,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _isVisualTreeAttached = false;
-        ReleaseSelectedKeysCollectionChangedSource();
+        ObserveSelectedKeys(null);
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -240,46 +241,32 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     }
 
     /// <summary>
-    /// Decides whether a realized node container takes part in a check that is applied recursively to a subtree:
-    /// <see langword="false" /> for a masked <see cref="TransferTreeViewItem" />, <see langword="true" /> for any
-    /// other container.
+    /// Includes unmasked nodes on the visible search paths when checking a subtree.
     /// </summary>
     protected override bool RecursiveCheckNodePredicate(TreeViewItem treeViewItem)
     {
-        if (treeViewItem is TransferTreeViewItem transferTreeViewItem)
-        {
-            return !transferTreeViewItem.IsMasked;
-        }
-        return true;
+        return treeViewItem is not TransferTreeViewItem { IsMasked: true } &&
+               (_searchPaths is null || TreeItemFromContainer(treeViewItem) is ITreeItemNode node && _searchPaths.ContainsKey(node));
     }
 
     /// <summary>
-    /// Decides whether a realized node container takes part in an uncheck that is applied recursively to a subtree:
-    /// <see langword="false" /> for a masked <see cref="TransferTreeViewItem" />, <see langword="true" /> for any
-    /// other container.
+    /// Includes unmasked nodes on the visible search paths when unchecking a subtree.
     /// </summary>
     protected override bool RecursiveUnCheckNodePredicate(TreeViewItem treeViewItem)
     {
-        if (treeViewItem is TransferTreeViewItem transferTreeViewItem)
-        {
-            return !transferTreeViewItem.IsMasked;
-        }
-        return true;
+        return treeViewItem is not TransferTreeViewItem { IsMasked: true } &&
+               (_searchPaths is null || TreeItemFromContainer(treeViewItem) is ITreeItemNode node && _searchPaths.ContainsKey(node));
     }
 
     /// <summary>
-    /// Decides whether a node whose container is not realized takes part in a check that is applied recursively to a
-    /// subtree: <see langword="false" /> for an item whose key is in <c>MaskKeys</c> (see
-    /// <see cref="IsMaskedItem" />), <see langword="true" /> for any other item.
+    /// Includes unmasked nodes on the visible search paths when checking a subtree.
     /// </summary>
-    private protected override bool RecursiveCheckNodeDataPredicate(object item) => !IsMaskedItem(item);
+    private protected override bool RecursiveCheckNodeDataPredicate(object item) => CanToggleNode(item);
 
     /// <summary>
-    /// Decides whether a node whose container is not realized takes part in an uncheck that is applied recursively to
-    /// a subtree: <see langword="false" /> for an item whose key is in <c>MaskKeys</c> (see
-    /// <see cref="IsMaskedItem" />), <see langword="true" /> for any other item.
+    /// Includes unmasked nodes on the visible search paths when unchecking a subtree.
     /// </summary>
-    private protected override bool RecursiveUnCheckNodeDataPredicate(object item) => !IsMaskedItem(item);
+    private protected override bool RecursiveUnCheckNodeDataPredicate(object item) => CanToggleNode(item);
 
     // Goes by the root data rather than the realized root containers, which a virtualizing panel limits.
     /// <summary>
@@ -289,6 +276,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     /// </summary>
     public new void SelectAll()
     {
+        using var batch = BeginCheckedItemsSync();
         foreach (var item in Items)
         {
             if (item != null)
@@ -303,6 +291,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     /// </summary>
     public void DeselectAll()
     {
+        using var batch = BeginCheckedItemsSync();
         foreach (var item in Items)
         {
             if (item != null)
@@ -319,36 +308,13 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         SetCurrentValue(ItemsSourceProperty, itemsSource);
     }
 
-    void ITransferView.NotifyAboutToTransfer(TransferDirection transferDirection)
-    {
-    }
-
-    void ITransferView.NotifyTransferCompleted(TransferDirection transferDirection)
-    {
-    }
-
     void ITransferView.SetSelectionEnabled(bool enabled)
-    {
-    }
-
-    void ITransferView.SetPageSize(int pageSize)
     {
     }
 
     void ITransferView.SetItemTemplate(IDataTemplate? itemTemplate)
     {
-        if (itemTemplate is ITreeDataTemplate treeDataTemplate)
-        {
-            SetCurrentValue(ItemTemplateProperty, treeDataTemplate);
-        }
-        else
-        {
-            SetCurrentValue(ItemTemplateProperty, itemTemplate);
-        }
-    }
-
-    void ITransferView.NotifySelectAction(TransferSelectAction selectAction)
-    {
+        SetCurrentValue(ItemTemplateProperty, itemTemplate);
     }
 
     #endregion
@@ -357,7 +323,10 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
 
     void ITransferTreeView.SetMaskedItems(IList<EntityKey>? maskedItems)
     {
-        SetCurrentValue(MaskKeysProperty, BuildEntityKeySet(maskedItems));
+        if (!TransferKeys.Equivalent(MaskKeys, maskedItems))
+        {
+            SetCurrentValue(MaskKeysProperty, maskedItems is { Count: > 0 } ? maskedItems.ToHashSet() : null);
+        }
     }
 
     #endregion
@@ -371,9 +340,54 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
 
     #endregion
 
+    private IReadOnlyDictionary<ITreeItemNode, bool>? _searchPaths;
+    private readonly Dictionary<ITreeItemNode, bool> _expansionBeforeSearch = new(ReferenceEqualityComparer.Instance);
+
+    void ITransferTreeView.SetSearchResult(IReadOnlyDictionary<ITreeItemNode, bool>? paths)
+    {
+        var previous = _searchPaths;
+        _searchPaths = paths;
+        foreach (var (node, original) in _expansionBeforeSearch.ToArray())
+        {
+            var expand = false;
+            var visible = paths?.TryGetValue(node, out expand) == true;
+            if (!visible || (!expand && previous?.GetValueOrDefault(node) == true))
+            {
+                node.IsExpanded = original;
+                if (TreeContainerFromItem(node) is TransferTreeViewItem item)
+                {
+                    item.SetCurrentValue(TreeViewItem.IsExpandedProperty, original);
+                }
+            }
+            if (!visible)
+            {
+                _expansionBeforeSearch.Remove(node);
+            }
+        }
+        if (paths is not null)
+        {
+            // Capture the data state before expanding ancestors or realizing their descendants.
+            foreach (var node in paths.Keys)
+            {
+                _expansionBeforeSearch.TryAdd(node, node.IsExpanded);
+            }
+        }
+        RefreshRealizedRows(this);
+        HandleItemCountChanged();
+    }
+
     internal void PrepareTransferTreeViewItem(TransferTreeViewItem treeViewItem, object? item)
     {
         treeViewItem.IsMasked = IsMaskedItem(item);
+        if (item is ITreeItemNode node)
+        {
+            var expand = false;
+            treeViewItem.SetSearchHidden(_searchPaths is not null && !_searchPaths.TryGetValue(node, out expand));
+            if (expand && !treeViewItem.IsExpanded)
+            {
+                treeViewItem.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
+            }
+        }
     }
 
     private void HandleItemCountChanged()
@@ -389,40 +403,44 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
 
     private void HandleSelectedKeysChanged()
     {
-        ConfigureSelectedKeysCollectionChangedSource(SelectedKeys);
-        SelectedKeyChanged?.Invoke(this, EventArgs.Empty);
-        if (_isApplyingCheckedItemsToSelectedKeys)
+        ObserveSelectedKeys(SelectedKeys);
+        if (!_isApplyingCheckedItemsToSelectedKeys)
         {
-            return;
-        }
-        var checkedItems = BuildCheckedItemsList(ItemsSource, SelectedKeys);
-        _isApplyingSelectedKeysToCheckedItems = true;
-        try
-        {
-            CheckedItems.Clear();
-            if (checkedItems != null)
+            var desired = BuildCheckedItemsList(ItemsSource, SelectedKeys) ?? [];
+            var pending = new HashSet<object>(desired, ReferenceEqualityComparer.Instance);
+            _isApplyingSelectedKeysToCheckedItems = true;
+            try
             {
-                foreach (var item in checkedItems)
+                foreach (var old in CheckedItems.Cast<object>().ToArray())
                 {
-                    CheckedItems.Add(item);
+                    if (!pending.Remove(old))
+                    {
+                        CheckedItems.Remove(old);
+                    }
+                }
+                foreach (var item in desired)
+                {
+                    if (pending.Contains(item))
+                    {
+                        CheckedItems.Add(item);
+                    }
                 }
             }
+            finally
+            {
+                _isApplyingSelectedKeysToCheckedItems = false;
+            }
         }
-        finally
-        {
-            _isApplyingSelectedKeysToCheckedItems = false;
-        }
+        SelectedKeyChanged?.Invoke(this, EventArgs.Empty);
         SelectionCountChanged?.Invoke(this, new SelectionCountChangedEventArgs(SelectedKeys?.Count ?? 0));
     }
-    
+
     private void HandleCheckedItemsChanged(object? sender, EventArgs e)
     {
-        if (_isApplyingSelectedKeysToCheckedItems)
+        if (!_isApplyingSelectedKeysToCheckedItems && !SyncingCheckedItems)
         {
-            return;
+            ConfigureSelectedKeys();
         }
-
-        ConfigureSelectedKeys();
     }
 
     private void ConfigureSelectedKeys()
@@ -432,7 +450,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         {
             if (CheckedItems.Count == 0)
             {
-                if (!AreKeyCollectionsEquivalent(SelectedKeys, null))
+                if (!TransferKeys.Equivalent(SelectedKeys, null))
                 {
                     SetCurrentValue(SelectedKeysProperty, null);
                 }
@@ -451,7 +469,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
                         }
                     }
                 }
-                if (!AreKeyCollectionsEquivalent(SelectedKeys, selectedKeys))
+                if (!TransferKeys.Equivalent(SelectedKeys, selectedKeys))
                 {
                     SetCurrentValue(SelectedKeysProperty, selectedKeys);
                 }
@@ -461,38 +479,11 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         {
             _isApplyingCheckedItemsToSelectedKeys = false;
         }
-        SelectionCountChanged?.Invoke(this, new SelectionCountChangedEventArgs(SelectedKeys?.Count ?? 0));
     }
 
-    private void ConfigureSelectedKeysCollectionChangedSource(IList<EntityKey>? selectedKeys)
+    private void ObserveSelectedKeys(IList<EntityKey>? keys)
     {
-        if (!_isVisualTreeAttached)
-        {
-            ReleaseSelectedKeysCollectionChangedSource();
-            return;
-        }
-
-        if (ReferenceEquals(_selectedKeysCollectionChangedSource, selectedKeys))
-        {
-            return;
-        }
-
-        ReleaseSelectedKeysCollectionChangedSource();
-
-        _selectedKeysCollectionChangedSource = selectedKeys as INotifyCollectionChanged;
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged += HandleSelectedKeysCollectionChanged;
-        }
-    }
-
-    private void ReleaseSelectedKeysCollectionChangedSource()
-    {
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged -= HandleSelectedKeysCollectionChanged;
-            _selectedKeysCollectionChangedSource = null;
-        }
+        TransferKeys.Observe(ref _selectedKeysCollectionChangedSource, _isVisualTreeAttached ? keys : null, HandleSelectedKeysCollectionChanged);
     }
 
     private void HandleSelectedKeysCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -508,7 +499,7 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
     private int CalculateAllNodesCount(ITreeItemNode treeNode)
     {
         var count = 0;
-        if (MaskKeys == null || MaskKeys?.Contains(treeNode.ItemKey ?? default) == false)
+        if (!IsMaskedItem(treeNode) && (_searchPaths is null || _searchPaths.ContainsKey(treeNode)))
         {
             count += 1;
         }
@@ -519,25 +510,15 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         return count;
     }
 
-    private void MaskNodes()
+    private void RefreshRealizedRows(ItemsControl parent)
     {
-        foreach (var item in Items)
+        foreach (var container in parent.GetRealizedContainers())
         {
-            var node = (ITreeItemNode)item!;
-            MaskNodeRecursively(node);
-        }
-    }
-
-    private void MaskNodeRecursively(ITreeItemNode item)
-    {
-        var container = TreeContainerFromItem(item);
-        if (container is TransferTreeViewItem treeItem)
-        {
-            PrepareTransferTreeViewItem(treeItem, item);
-        }
-        foreach (var child in item.Children)
-        {
-            MaskNodeRecursively(child);
+            if (container is TransferTreeViewItem row)
+            {
+                PrepareTransferTreeViewItem(row, parent.ItemFromContainer(row));
+                RefreshRealizedRows(row);
+            }
         }
     }
 
@@ -560,21 +541,6 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         }
     }
 
-    private static List<ITreeItemNode> BuildTreeNodeList(IEnumerable source)
-    {
-        var nodes = source switch
-        {
-            ICollection collection => new List<ITreeItemNode>(collection.Count),
-            IReadOnlyCollection<ITreeItemNode> collection => new List<ITreeItemNode>(collection.Count),
-            _ => new List<ITreeItemNode>()
-        };
-        foreach (var item in source)
-        {
-            nodes.Add((ITreeItemNode)item!);
-        }
-        return nodes;
-    }
-
     private static List<ITreeItemNode>? BuildCheckedItemsList(
         IEnumerable? source,
         ICollection<EntityKey>? selectedKeys)
@@ -589,11 +555,14 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
             return new List<ITreeItemNode>(0);
         }
 
-        var selectedKeySet = BuildEntityKeySet(selectedKeys);
+        var selectedKeySet = selectedKeys.ToHashSet();
         var checkedItems   = new List<ITreeItemNode>(selectedKeys.Count);
         CollectCheckedItems(source, selectedKeySet!, checkedItems);
         return checkedItems;
     }
+
+    private bool CanToggleNode(object item) =>
+        !IsMaskedItem(item) && (_searchPaths is null || item is ITreeItemNode node && _searchPaths.ContainsKey(node));
 
     private bool IsMaskedItem(object? item)
     {
@@ -618,47 +587,4 @@ public partial class TransferTreeView : TreeView, ITransferTreeView, ITransferDe
         }
     }
 
-    private static HashSet<EntityKey>? BuildEntityKeySet(ICollection<EntityKey>? keys)
-    {
-        if (keys == null)
-        {
-            return null;
-        }
-
-        var keySet = new HashSet<EntityKey>(keys.Count);
-        foreach (var key in keys)
-        {
-            keySet.Add(key);
-        }
-        return keySet;
-    }
-
-    private static bool AreKeyCollectionsEquivalent(ICollection<EntityKey>? currentKeys, ICollection<EntityKey>? nextKeys)
-    {
-        if (currentKeys == null || currentKeys.Count == 0)
-        {
-            return nextKeys == null || nextKeys.Count == 0;
-        }
-
-        if (nextKeys == null || currentKeys.Count != nextKeys.Count)
-        {
-            return false;
-        }
-
-        var currentKeySet = new HashSet<EntityKey>(currentKeys.Count);
-        foreach (var key in currentKeys)
-        {
-            currentKeySet.Add(key);
-        }
-
-        foreach (var key in nextKeys)
-        {
-            if (!currentKeySet.Contains(key))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }

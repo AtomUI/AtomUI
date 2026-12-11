@@ -1,9 +1,9 @@
-using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Controls.Utils;
 using AtomUI.Data;
 using AtomUI.Icons.AntDesign;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -24,31 +24,11 @@ namespace AtomUI.Desktop.Controls;
 /// removing keys from <see cref="TargetKeys" />. <see cref="ListTransfer" /> and
 /// <see cref="TreeTransfer" /> provide the panel views and the themes with the operation buttons.
 /// </summary>
-public abstract class AbstractTransfer: TemplatedControl,
+public abstract partial class AbstractTransfer: TemplatedControl,
                                         IMotionAwareControl,
                                         IInputControlStatusAware,
                                         ICustomizableSizeTypeAware
 {
-    /// <summary>
-    /// Names the panels whose item source <see cref="ConfigurePanelItemsSourceForFilter" /> rebuilds.
-    /// </summary>
-    [Flags]
-    protected enum FilterChangeType
-    {
-        /// <summary>
-        /// Rebuilds the item source of the source panel only.
-        /// </summary>
-        Source = 0x01,
-        /// <summary>
-        /// Rebuilds the item source of the target panel only.
-        /// </summary>
-        Target = 0x02,
-        /// <summary>
-        /// Rebuilds the item sources of the source and the target panel.
-        /// </summary>
-        Both = Source | Target
-    }
-
     #region 公共属性定义
     
     /// <summary>
@@ -130,18 +110,6 @@ public abstract class AbstractTransfer: TemplatedControl,
         AvaloniaProperty.Register<AbstractTransfer, PathIcon?>(nameof(ToTargetTransferIcon));
     
     /// <summary>
-    /// Identifies the <see cref="IsShowSearch" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsShowSearchProperty =
-        AvaloniaProperty.Register<AbstractTransfer, bool>(nameof(IsShowSearch));
-    
-    /// <summary>
-    /// Identifies the <see cref="IsShowSelectAll" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsShowSelectAllProperty =
-        AvaloniaProperty.Register<AbstractTransfer, bool>(nameof(IsShowSelectAll));
-    
-    /// <summary>
     /// Identifies the <see cref="SourceTitle" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> SourceTitleProperty =
@@ -197,7 +165,7 @@ public abstract class AbstractTransfer: TemplatedControl,
     /// Identifies the <see cref="Filter" /> property.
     /// </summary>
     public static readonly StyledProperty<IValueFilter?> FilterProperty =
-        AvaloniaProperty.Register<AbstractTransfer, IValueFilter?>(nameof(Filter));
+        AvaloniaProperty.Register<AbstractTransfer, IValueFilter?>(nameof(Filter), ValueFilterFactory.BuildFilter(ValueFilterMode.Contains));
     
     /// <summary>
     /// Identifies the <see cref="FilterValueSelector" /> property.
@@ -381,26 +349,6 @@ public abstract class AbstractTransfer: TemplatedControl,
     }
     
     /// <summary>
-    /// Controls nothing: the control and its themes do not read this value, so setting it has no
-    /// effect. To show the search box of the panels, set <see cref="IsFilterEnabled" />.
-    /// </summary>
-    public bool IsShowSearch
-    {
-        get => GetValue(IsShowSearchProperty);
-        set => SetValue(IsShowSearchProperty, value);
-    }
-    
-    /// <summary>
-    /// Controls nothing: the control and its themes do not read this value, so setting it has no
-    /// effect.
-    /// </summary>
-    public bool IsShowSelectAll
-    {
-        get => GetValue(IsShowSelectAllProperty);
-        set => SetValue(IsShowSelectAllProperty, value);
-    }
-    
-    /// <summary>
     /// Title shown in the header of the source panel, aligned to its right edge. The default is
     /// <see langword="null" />.
     /// </summary>
@@ -491,12 +439,8 @@ public abstract class AbstractTransfer: TemplatedControl,
     }
     
     /// <summary>
-    /// Predicate that decides whether an item matches the filter text of a panel. It receives the value
-    /// selected by <see cref="FilterValueSelector" />, or the item itself when the selector is
-    /// <see langword="null" />, and the filter text; the item is listed when it returns
-    /// <see langword="true" />. The predicate is used only while <see cref="IsFilterEnabled" /> is
-    /// <see langword="true" /> and the filter text is not empty. When filtering is enabled and no filter
-    /// is set at initialization, a <see cref="ValueFilterMode.Contains" /> filter is installed.
+    /// Matches the value supplied by <see cref="FilterValueSelector" /> against a panel's query.
+    /// The default is a contains filter, including when filtering is enabled after initialization.
     /// </summary>
     public IValueFilter? Filter
     {
@@ -505,8 +449,8 @@ public abstract class AbstractTransfer: TemplatedControl,
     }
     
     /// <summary>
-    /// Selects the value that <see cref="Filter" /> tests for an item. When it is
-    /// <see langword="null" />, the item itself is passed to the filter.
+    /// Selects the value tested by <see cref="Filter" />. By default the list uses row content and the tree
+    /// uses the node header.
     /// </summary>
     public DefaultFilterValueSelector? FilterValueSelector
     {
@@ -572,13 +516,8 @@ public abstract class AbstractTransfer: TemplatedControl,
 
     #region 公共事件定义
     /// <summary>
-    /// Raised after a rebuild of the panel items changed the items listed in at least one panel, which
-    /// happens when the filter text, <see cref="ItemsSource" />, a filter setting or
-    /// <see cref="TargetKeys" /> changes. The event is not raised for a change of the checked items.
-    /// <see cref="TransferSelectionChangedEventArgs.SourceSelectedKeys" /> and
-    /// <see cref="TransferSelectionChangedEventArgs.TargetSelectedKeys" /> carry the keys of the items
-    /// listed in the rebuilt panels; the list of a panel that was not rebuilt in that pass is
-    /// <see langword="null" />.
+    /// Raised once after the effective checked keys of either panel change. Both lists in the event
+    /// describe the final selection, including checked items hidden by a filter or another page.
     /// </summary>
     public event EventHandler<TransferSelectionChangedEventArgs>? SelectionChanged;
     #endregion
@@ -590,16 +529,6 @@ public abstract class AbstractTransfer: TemplatedControl,
     
     internal static readonly StyledProperty<IEnumerable<IItemKey>?> TargetViewSourceProperty =
         AvaloniaProperty.Register<AbstractTransfer, IEnumerable<IItemKey>?>(nameof(TargetViewSource));
-    
-    internal static readonly DirectProperty<AbstractTransfer, bool> IsToTargetButtonEnabledProperty =
-        AvaloniaProperty.RegisterDirect<AbstractTransfer, bool>(nameof(IsToTargetButtonEnabled),
-            o => o.IsToTargetButtonEnabled,
-            (o, v) => o.IsToTargetButtonEnabled = v);
-    
-    internal static readonly DirectProperty<AbstractTransfer, bool> IsToSourceButtonEnabledProperty =
-        AvaloniaProperty.RegisterDirect<AbstractTransfer, bool>(nameof(IsToSourceButtonEnabled),
-            o => o.IsToSourceButtonEnabled,
-            (o, v) => o.IsToSourceButtonEnabled = v);
     
     internal static readonly DirectProperty<AbstractTransfer, string?> SourceFilterValueProperty =
         AvaloniaProperty.RegisterDirect<AbstractTransfer, string?>(nameof(SourceFilterValue),
@@ -629,20 +558,6 @@ public abstract class AbstractTransfer: TemplatedControl,
         set => SetValue(TargetViewSourceProperty, value);
     }
     
-    private bool _toTargetButtonEnabled;
-    internal bool IsToTargetButtonEnabled
-    {
-        get => _toTargetButtonEnabled;
-        set => SetAndRaise(IsToTargetButtonEnabledProperty, ref _toTargetButtonEnabled, value);
-    }
-    
-    private bool _toSourceButtonEnabled;
-    internal bool IsToSourceButtonEnabled
-    {
-        get => _toSourceButtonEnabled;
-        set => SetAndRaise(IsToSourceButtonEnabledProperty, ref _toSourceButtonEnabled, value);
-    }
-
     private string? _sourceFilterValue;
     internal string? SourceFilterValue
     {
@@ -699,25 +614,32 @@ public abstract class AbstractTransfer: TemplatedControl,
     {
         IconButton.ClickEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleTransferRequest(args));
         SelectActionRequestEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleSelectActionRequest(args));
-        LineEdit.TextChangedEvent.AddClassHandler<AbstractTransfer>((transfer, args) => transfer.HandleTransferFilterChanged(args));
     }
     
-    public AbstractTransfer()
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
-    }
-
-    /// <summary>
-    /// Installs a <see cref="ValueFilterMode.Contains" /> filter when filtering is enabled and
-    /// <see cref="Filter" /> is <see langword="null" />. Overrides must call the base method to keep
-    /// this default.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (IsFilterEnabled && Filter == null)
+        if (change.OldValue is not null)
         {
-            SetCurrentValue(FilterProperty, ValueFilterFactory.BuildFilter(ValueFilterMode.Contains));
+            ReleasePinnedOpenDropdown();
+            ReleaseDecorator(_sourceViewDecorator);
+            ReleaseDecorator(_targetViewDecorator);
+            _sourceViewDecorator = null;
+            _targetViewDecorator = null;
+            _rootLayout = null;
+            foreach (var part in this.GetVisualDescendants().OfType<Control>()
+                         .Where(part => ReferenceEquals(part.TemplatedParent, this)).ToArray())
+            {
+                // The public icon can be reused by the next template. Unparent it from the retired button.
+                if (part is Button button && button.Icon is { } icon && ReferenceEquals(icon.TemplatedParent, button))
+                {
+                    button.Icon = null;
+                    icon.SetTemplatedParent(null);
+                }
+                part.ReleaseTemplatedParentTheme();
+            }
         }
+        base.OnTemplateChanged(change);
     }
 
     /// <summary>
@@ -740,38 +662,14 @@ public abstract class AbstractTransfer: TemplatedControl,
             SetCurrentValue(ToTargetTransferIconProperty, new RightOutlined());
         }
 
-        if (_sourceViewDecorator != null)
-        {
-            _sourceViewDecorator.TransferViewCreated -= HandleTransferViewCreated;
-        }
-        if (_targetViewDecorator != null)
-        {
-            _targetViewDecorator.TransferViewCreated -= HandleTransferViewCreated;
-        }
-
-        if (_targetView != null)
-        {
-            _targetView.ItemsRemoved -= HandleItemRemoved;
-            _targetView.SelectedKeyChanged -= HandleTransferViewSelectedKeysChanged;
-        }
-        if (_sourceView != null)
-        {
-            _sourceView.SelectedKeyChanged -= HandleTransferViewSelectedKeysChanged;
-        }
-        _sourceView = null;
-        _targetView = null;
+        ReleaseDecorator(_sourceViewDecorator);
+        ReleaseDecorator(_targetViewDecorator);
         _sourceViewDecorator = e.NameScope.Find<TransferItemDecorator>("SourceDecoratorView");
         _targetViewDecorator = e.NameScope.Find<TransferItemDecorator>("TargetDecoratorView");
-        _rootLayout          = e.NameScope.Find<Grid>("RootLayout");
+        _rootLayout = e.NameScope.Find<Grid>("RootLayout");
         ConfigureRootLayout();
-        if (_sourceViewDecorator != null)
-        {
-            _sourceViewDecorator.TransferViewCreated += HandleTransferViewCreated;
-        }
-        if (_targetViewDecorator != null)
-        {
-            _targetViewDecorator.TransferViewCreated += HandleTransferViewCreated;
-        }
+        AttachDecorator(_sourceViewDecorator);
+        AttachDecorator(_targetViewDecorator);
 
         if (_isVisualTreeAttached && IsPopupPinnedOpen)
         {
@@ -788,10 +686,10 @@ public abstract class AbstractTransfer: TemplatedControl,
     {
         base.OnAttachedToVisualTree(e);
         _isVisualTreeAttached = true;
-        ConfigureSelectedKeysCollectionChangedSource(SelectedKeys);
-        ConfigureTargetKeysCollectionChangedSource(TargetKeys);
-        ConfigurePanelItemsSourceForFilter(FilterChangeType.Both);
-        ApplySelectedKeysToTransferViews();
+        ObserveSelectedKeys(SelectedKeys);
+        ObserveTargetKeys(TargetKeys);
+        ObserveItemsSource();
+        RequestUpdate(UpdateKind.Panels);
         if (IsPopupPinnedOpen)
         {
             QueuePinnedOpenDropdownRegistration();
@@ -807,8 +705,9 @@ public abstract class AbstractTransfer: TemplatedControl,
     {
         _isVisualTreeAttached = false;
         ReleasePinnedOpenDropdown();
-        ReleaseSelectedKeysCollectionChangedSource();
-        ReleaseTargetKeysCollectionChangedSource();
+        ObserveSelectedKeys(null);
+        ObserveTargetKeys(null);
+        ReleaseItemsSource();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -823,31 +722,26 @@ public abstract class AbstractTransfer: TemplatedControl,
     {
         base.OnPropertyChanged(change);
  
-        if (change.Property == SourceFilterValueProperty)
+        if (change.Property == ItemsSourceProperty)
         {
-            ConfigurePanelItemsSourceForFilter(FilterChangeType.Source);
+            ObserveItemsSource();
+            RequestUpdate(UpdateKind.Panels);
         }
-        else if (change.Property == TargetFilterValueProperty)
+        else if (change.Property == SourceFilterValueProperty || change.Property == TargetFilterValueProperty ||
+                 change.Property == FilterValueSelectorProperty || change.Property == FilterProperty ||
+                 change.Property == IsFilterEnabledProperty)
         {
-            ConfigurePanelItemsSourceForFilter(FilterChangeType.Target);
-        }
-        else if (change.Property == FilterValueSelectorProperty ||
-                 change.Property == FilterProperty ||
-                 change.Property == IsFilterEnabledProperty ||
-                 change.Property == ItemsSourceProperty)
-        {
-            ConfigurePanelItemsSourceForFilter(FilterChangeType.Both);
-            ApplySelectedKeysToTransferViews();
+            RequestUpdate(UpdateKind.Panels);
         }
         else if (change.Property == SelectedKeysProperty)
         {
-            ConfigureSelectedKeysCollectionChangedSource(change.GetNewValue<IList<EntityKey>?>());
-            ApplySelectedKeysToTransferViews();
+            ObserveSelectedKeys(SelectedKeys);
+            RequestUpdate(UpdateKind.Selection);
         }
         else if (change.Property == TargetKeysProperty)
         {
-            ConfigureTargetKeysCollectionChangedSource(change.GetNewValue<IList<EntityKey>?>());
-            HandleTargetKeysChanged();
+            ObserveTargetKeys(TargetKeys);
+            RequestUpdate(UpdateKind.Panels);
         }
         else if (change.Property == IsStretchViewProperty)
         {
@@ -927,282 +821,16 @@ public abstract class AbstractTransfer: TemplatedControl,
     }
 
     /// <summary>
-    /// Builds the items of the panels selected by <paramref name="changeType" /> and assigns them to
-    /// the panels, updating the item collection of a panel in place when it already has one. It raises
-    /// <see cref="SelectionChanged" /> when the items of at least one panel changed. The method is
-    /// called when the control is attached and whenever the filter text, <see cref="ItemsSource" />, a
-    /// filter setting or <see cref="TargetKeys" /> changes. An override that does not call the base
-    /// method must update the panels itself.
-    /// </summary>
-    /// <param name="changeType">
-    /// The panels whose items are built.
-    /// </param>
-    protected virtual void ConfigurePanelItemsSourceForFilter(FilterChangeType changeType)
-    {
-        var               sourcePanelSourceChanged = false;
-        var               targetPanelSourceChanged = false;
-        IList<EntityKey>? sourceItemKeys           = null;
-        IList<EntityKey>? targetItemKeys           = null;
-        var               targetKeySet             = BuildTargetKeySet(TargetKeys);
-        var               sourceChanged            = (changeType & FilterChangeType.Source) == FilterChangeType.Source;
-        var               targetChanged            = (changeType & FilterChangeType.Target) == FilterChangeType.Target;
-        if (sourceChanged)
-        {
-            var sourcePanelSource = BuildSourcePanelSource(targetKeySet);
-            sourcePanelSourceChanged = SetPanelItemsSource(SourceViewSourceProperty, SourceViewSource, sourcePanelSource);
-            sourceItemKeys           = BuildItemKeyList(sourcePanelSource);
-        }
-
-        if (targetChanged)
-        {
-            var targetPanelSource = BuildTargetPanelSource(targetKeySet);
-            targetPanelSourceChanged = SetPanelItemsSource(TargetViewSourceProperty, TargetViewSource, targetPanelSource);
-            targetItemKeys           = BuildItemKeyList(targetPanelSource);
-        }
-
-        if (sourcePanelSourceChanged || targetPanelSourceChanged)
-        {
-            NotifySelectionChanged(sourceItemKeys, targetItemKeys);
-        }
-    }
-
-    /// <summary>
-    /// Builds the items of the source panel: the items of <see cref="ItemsSource" /> whose key is not
-    /// in <paramref name="targetKeySet" /> and that match the filter text of the source panel.
-    /// </summary>
-    /// <param name="targetKeySet">
-    /// The keys of the items in the target panel, or <see langword="null" /> when it has none.
-    /// </param>
-    /// <returns>
-    /// A new list with the matching items in the order of <see cref="ItemsSource" />, or
-    /// <see langword="null" /> when <see cref="ItemsSource" /> is <see langword="null" />.
-    /// </returns>
-    protected IReadOnlyList<IItemKey>? BuildSourcePanelSource(ISet<EntityKey>? targetKeySet)
-    {
-        if (ItemsSource == null)
-        {
-            return null;
-        }
-
-        var source = ItemsSource;
-        var items = source switch
-        {
-            ICollection<IItemKey> collection => new List<IItemKey>(collection.Count),
-            IReadOnlyCollection<IItemKey> collection => new List<IItemKey>(collection.Count),
-            _ => new List<IItemKey>()
-        };
-        foreach (var item in source)
-        {
-            if ((targetKeySet?.Contains(item.ItemKey ?? default) ?? false) ||
-                !IsFilterMatched(item, SourceFilterValue))
-            {
-                continue;
-            }
-
-            items.Add(item);
-        }
-        return items;
-    }
-
-    /// <summary>
-    /// Builds the items of the target panel: the items of <see cref="ItemsSource" /> whose key is in
-    /// <paramref name="targetKeySet" /> and that match the filter text of the target panel.
-    /// </summary>
-    /// <param name="targetKeySet">
-    /// The keys of the items in the target panel, or <see langword="null" /> when it has none.
-    /// </param>
-    /// <returns>
-    /// A new list with the matching items in the order of <see cref="ItemsSource" />, or
-    /// <see langword="null" /> when <see cref="ItemsSource" /> is <see langword="null" />.
-    /// </returns>
-    protected IReadOnlyList<IItemKey>? BuildTargetPanelSource(ISet<EntityKey>? targetKeySet)
-    {
-        if (ItemsSource == null)
-        {
-            return null;
-        }
-
-        if (targetKeySet == null)
-        {
-            return Array.Empty<IItemKey>();
-        }
-
-        var items = new List<IItemKey>(targetKeySet.Count);
-        foreach (var item in ItemsSource)
-        {
-            if (!targetKeySet.Contains(item.ItemKey ?? default) ||
-                !IsFilterMatched(item, TargetFilterValue))
-            {
-                continue;
-            }
-
-            items.Add(item);
-        }
-        return items;
-    }
-
-    /// <summary>
-    /// Raises <see cref="SelectionChanged" /> with the given key lists.
-    /// </summary>
-    /// <param name="sourceItemKeys">
-    /// The keys of the items listed in the source panel, or <see langword="null" /> when it was not
-    /// rebuilt.
-    /// </param>
-    /// <param name="targetItemKeys">
-    /// The keys of the items listed in the target panel, or <see langword="null" /> when it was not
-    /// rebuilt.
-    /// </param>
-    protected void NotifySelectionChanged(IList<EntityKey>? sourceItemKeys, IList<EntityKey>? targetItemKeys)
-    {
-        SelectionChanged?.Invoke(this, new TransferSelectionChangedEventArgs(sourceItemKeys, targetItemKeys));
-    }
-
-    /// <summary>
-    /// Moves the items checked in a panel by changing <see cref="TargetKeys" />: for
-    /// <see cref="TransferDirection.ToTarget" /> the keys checked in the source panel are added, for
-    /// <see cref="TransferDirection.ToSource" /> the keys checked in the target panel are removed. Both
-    /// panels are notified before and after the change. The method is called when a
-    /// <see cref="Button" /> inside the control is clicked while its <c>Tag</c> is a
-    /// <see cref="TransferDirection" />. An override must call the base method or change
-    /// <see cref="TargetKeys" /> itself.
+    /// Moves all eligible checked keys on the sending side, including keys hidden by a filter or page.
+    /// The receiving side keeps its existing selection.
     /// </summary>
     /// <param name="transferDirection">
-    /// The direction in which the checked items are moved.
+    /// The direction of the move.
     /// </param>
     protected virtual void TransferItems(TransferDirection transferDirection)
     {
-        _sourceViewDecorator?.NotifyAboutToTransfer(transferDirection);
-        _targetViewDecorator?.NotifyAboutToTransfer(transferDirection);
-        if (transferDirection == TransferDirection.ToTarget)
-        {
-            var keys = _sourceViewDecorator?.SelectedKeys;
-            AddTargetKeys(keys);
-        }
-        else
-        {
-            var keys = _targetViewDecorator?.SelectedKeys;
-            RemoveTargetKeys(keys);
-        }
-        _sourceViewDecorator?.NotifyTransferCompleted(transferDirection);
-        _targetViewDecorator?.NotifyTransferCompleted(transferDirection);
-    }
-
-    /// <summary>
-    /// Builds a hash set from a list of keys.
-    /// </summary>
-    /// <param name="keys">
-    /// The keys to copy.
-    /// </param>
-    /// <returns>
-    /// A new set with the keys, or <see langword="null" /> when <paramref name="keys" /> is
-    /// <see langword="null" /> or empty.
-    /// </returns>
-    protected static HashSet<EntityKey>? BuildTargetKeySet(ICollection<EntityKey>? keys)
-    {
-        if (keys == null || keys.Count == 0)
-        {
-            return null;
-        }
-
-        var keySet = new HashSet<EntityKey>(keys.Count);
-        foreach (var key in keys)
-        {
-            keySet.Add(key);
-        }
-        return keySet;
-    }
-
-    /// <summary>
-    /// Copies the keys of a collection into a new list.
-    /// </summary>
-    /// <param name="keys">
-    /// The keys to copy.
-    /// </param>
-    /// <returns>
-    /// A new list with the keys in the order of <paramref name="keys" />.
-    /// </returns>
-    protected static List<EntityKey> BuildEntityKeyList(ICollection<EntityKey> keys)
-    {
-        var keyList = new List<EntityKey>(keys.Count);
-        foreach (var key in keys)
-        {
-            keyList.Add(key);
-        }
-        return keyList;
-    }
-
-    /// <summary>
-    /// Collects the keys of a sequence of items.
-    /// </summary>
-    /// <param name="items">
-    /// The items to read the keys from.
-    /// </param>
-    /// <returns>
-    /// A new list with the key of each item in the order of <paramref name="items" />, or
-    /// <see langword="null" /> when <paramref name="items" /> is <see langword="null" />.
-    /// </returns>
-    protected static List<EntityKey>? BuildItemKeyList(IEnumerable<IItemKey>? items)
-    {
-        if (items == null)
-        {
-            return null;
-        }
-
-        var keyList = items switch
-        {
-            ICollection<IItemKey> collection => new List<EntityKey>(collection.Count),
-            IReadOnlyCollection<IItemKey> collection => new List<EntityKey>(collection.Count),
-            _ => new List<EntityKey>()
-        };
-        foreach (var item in items)
-        {
-            keyList.Add(item.ItemKey ?? default);
-        }
-        return keyList;
-    }
-
-    private bool IsFilterMatched(IItemKey item, string? filterValue)
-    {
-        return !IsFilterEnabled ||
-               string.IsNullOrEmpty(filterValue) ||
-               (Filter?.Filter(FilterValueSelector != null ? FilterValueSelector(item) : item,
-                   filterValue) ?? false);
-    }
-
-    private void HandleTransferViewCreated(object? sender, TransferViewCreatedEventArgs args)
-    {
-        if (args.TransferView.ViewType == TransferViewType.Source)
-        {
-            if (_sourceView != null)
-            {
-                _sourceView.SelectedKeyChanged -= HandleTransferViewSelectedKeysChanged;
-            }
-            _sourceView = args.TransferView;
-            _sourceView.SelectedKeyChanged += HandleTransferViewSelectedKeysChanged;
-        }
-        else
-        {
-            if (_targetView != null)
-            {
-                _targetView.ItemsRemoved -= HandleItemRemoved;
-                _targetView.SelectedKeyChanged -= HandleTransferViewSelectedKeysChanged;
-            }
-            _targetView              =  args.TransferView;
-            _targetView.ItemsRemoved += HandleItemRemoved;
-            _targetView.SelectedKeyChanged += HandleTransferViewSelectedKeysChanged;
-        }
-
-        ApplySelectedKeysToTransferViews();
-    }
-
-    private void HandleItemRemoved(object? sender, TransferItemsRemovedEventArgs args)
-    {
-        _sourceViewDecorator?.NotifyAboutToTransfer(TransferDirection.ToSource);
-        if (args.Items != null)
-        {
-            RemoveTargetKeys(BuildItemKeyList(args.Items));
-        }
-        _sourceViewDecorator?.NotifyTransferCompleted(TransferDirection.ToSource);
+        var keys = transferDirection == TransferDirection.ToTarget ? _sourceSelection : _targetSelection;
+        MoveKeys(transferDirection, keys);
     }
 
     private void HandleTransferRequest(RoutedEventArgs args)
@@ -1218,29 +846,7 @@ public abstract class AbstractTransfer: TemplatedControl,
     {
         if (args.Action == TransferSelectAction.RemoveAll)
         {
-            _sourceViewDecorator?.NotifyAboutToTransfer(TransferDirection.ToSource);
-            ClearTargetKeys();
-            _sourceViewDecorator?.NotifyTransferCompleted(TransferDirection.ToSource);
-        }
-    }
-
-    private void HandleTransferFilterChanged(TextChangedEventArgs args)
-    {
-        if (!IsFilterEnabled)
-        {
-            return;
-        }
-        if (args.Source is LineEdit filterInput && filterInput.Tag is TransferViewType viewType)
-        {
-            if (viewType == TransferViewType.Source)
-            {
-                SourceFilterValue = filterInput.Text;
-            }
-
-            if (viewType == TransferViewType.Target)
-            {
-                TargetFilterValue = filterInput.Text;
-            }
+            MoveKeys(TransferDirection.ToSource, _eligibleKeys.Where(_targetKeySet.Contains).ToArray());
         }
     }
 
@@ -1264,35 +870,9 @@ public abstract class AbstractTransfer: TemplatedControl,
         }
     }
 
-    private void ConfigureSelectedKeysCollectionChangedSource(IList<EntityKey>? selectedKeys)
+    private void ObserveSelectedKeys(IList<EntityKey>? keys)
     {
-        if (!_isVisualTreeAttached)
-        {
-            ReleaseSelectedKeysCollectionChangedSource();
-            return;
-        }
-
-        if (ReferenceEquals(_selectedKeysCollectionChangedSource, selectedKeys))
-        {
-            return;
-        }
-
-        ReleaseSelectedKeysCollectionChangedSource();
-
-        _selectedKeysCollectionChangedSource = selectedKeys as INotifyCollectionChanged;
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged += HandleSelectedKeysCollectionChanged;
-        }
-    }
-
-    private void ReleaseSelectedKeysCollectionChangedSource()
-    {
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged -= HandleSelectedKeysCollectionChanged;
-            _selectedKeysCollectionChangedSource = null;
-        }
+        TransferKeys.Observe(ref _selectedKeysCollectionChangedSource, _isVisualTreeAttached ? keys : null, HandleSelectedKeysCollectionChanged);
     }
 
     private void HandleSelectedKeysCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -1302,38 +882,12 @@ public abstract class AbstractTransfer: TemplatedControl,
             return;
         }
 
-        ApplySelectedKeysToTransferViews();
+        RequestUpdate(UpdateKind.Selection);
     }
 
-    private void ConfigureTargetKeysCollectionChangedSource(IList<EntityKey>? targetKeys)
+    private void ObserveTargetKeys(IList<EntityKey>? keys)
     {
-        if (!_isVisualTreeAttached)
-        {
-            ReleaseTargetKeysCollectionChangedSource();
-            return;
-        }
-
-        if (ReferenceEquals(_targetKeysCollectionChangedSource, targetKeys))
-        {
-            return;
-        }
-
-        ReleaseTargetKeysCollectionChangedSource();
-
-        _targetKeysCollectionChangedSource = targetKeys as INotifyCollectionChanged;
-        if (_targetKeysCollectionChangedSource != null)
-        {
-            _targetKeysCollectionChangedSource.CollectionChanged += HandleTargetKeysCollectionChanged;
-        }
-    }
-
-    private void ReleaseTargetKeysCollectionChangedSource()
-    {
-        if (_targetKeysCollectionChangedSource != null)
-        {
-            _targetKeysCollectionChangedSource.CollectionChanged -= HandleTargetKeysCollectionChanged;
-            _targetKeysCollectionChangedSource = null;
-        }
+        TransferKeys.Observe(ref _targetKeysCollectionChangedSource, _isVisualTreeAttached ? keys : null, HandleTargetKeysCollectionChanged);
     }
 
     private void HandleTargetKeysCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -1343,368 +897,7 @@ public abstract class AbstractTransfer: TemplatedControl,
             return;
         }
 
-        HandleTargetKeysChanged();
+        RequestUpdate(UpdateKind.Panels);
     }
 
-    private void HandleTargetKeysChanged()
-    {
-        ConfigurePanelItemsSourceForFilter(FilterChangeType.Both);
-        ApplySelectedKeysToTransferViews();
-    }
-
-    private void HandleTransferViewSelectedKeysChanged(object? sender, EventArgs args)
-    {
-        UpdateSelectedKeysFromTransferViews();
-    }
-
-    private void ApplySelectedKeysToTransferViews()
-    {
-        var sourceSelectedKeys = new List<EntityKey>();
-        var targetSelectedKeys = new List<EntityKey>();
-        var targetKeySet       = BuildTargetKeySet(TargetKeys);
-        if (SelectedKeys != null)
-        {
-            foreach (var key in SelectedKeys)
-            {
-                if (targetKeySet?.Contains(key) == true)
-                {
-                    targetSelectedKeys.Add(key);
-                }
-                else
-                {
-                    sourceSelectedKeys.Add(key);
-                }
-            }
-        }
-
-        SetTransferViewSelectedKeys(_sourceView, sourceSelectedKeys);
-        SetTransferViewSelectedKeys(_targetView, targetSelectedKeys);
-    }
-
-    private static void SetTransferViewSelectedKeys(ITransferView? transferView, IList<EntityKey> selectedKeys)
-    {
-        if (transferView == null)
-        {
-            return;
-        }
-
-        if (AreKeyCollectionsEquivalent(transferView.SelectedKeys, selectedKeys))
-        {
-            return;
-        }
-
-        transferView.SelectedKeys = selectedKeys.Count == 0 ? null : BuildEntityKeyList(selectedKeys);
-    }
-
-    private void UpdateSelectedKeysFromTransferViews()
-    {
-        var selectedKeys = new List<EntityKey>();
-        AddDistinctKeys(selectedKeys, _sourceView?.SelectedKeys);
-        AddDistinctKeys(selectedKeys, _targetView?.SelectedKeys);
-        SetOrUpdateSelectedKeys(selectedKeys);
-    }
-
-    private void SetOrUpdateSelectedKeys(IList<EntityKey> selectedKeys)
-    {
-        if (AreKeyCollectionsEquivalent(SelectedKeys, selectedKeys))
-        {
-            return;
-        }
-
-        if (TryUpdateExistingKeyList(SelectedKeys, selectedKeys, out var changed))
-        {
-            if (changed && SelectedKeys is not INotifyCollectionChanged)
-            {
-                ApplySelectedKeysToTransferViews();
-            }
-            return;
-        }
-
-        SetCurrentValue(SelectedKeysProperty, selectedKeys.Count == 0 ? null : BuildEntityKeyList(selectedKeys));
-    }
-
-    private void AddTargetKeys(ICollection<EntityKey>? keys)
-    {
-        if (keys == null || keys.Count == 0)
-        {
-            return;
-        }
-
-        if (CanUpdateExistingKeyList(TargetKeys))
-        {
-            var changed = false;
-            foreach (var key in keys)
-            {
-                if (!TargetKeys!.Contains(key))
-                {
-                    TargetKeys.Add(key);
-                    changed = true;
-                }
-            }
-
-            if (changed && TargetKeys is not INotifyCollectionChanged)
-            {
-                HandleTargetKeysChanged();
-            }
-            return;
-        }
-
-        var currentSet = BuildMutableTargetKeySet();
-        foreach (var key in keys)
-        {
-            currentSet.Add(key);
-        }
-        SetCurrentValue(TargetKeysProperty, BuildEntityKeyList(currentSet));
-    }
-
-    private void RemoveTargetKeys(ICollection<EntityKey>? keys)
-    {
-        if (keys == null || keys.Count == 0)
-        {
-            return;
-        }
-
-        if (CanUpdateExistingKeyList(TargetKeys))
-        {
-            var changed = false;
-            foreach (var key in keys)
-            {
-                changed |= TargetKeys!.Remove(key);
-            }
-
-            if (changed && TargetKeys is not INotifyCollectionChanged)
-            {
-                HandleTargetKeysChanged();
-            }
-            return;
-        }
-
-        var currentSet = BuildMutableTargetKeySet();
-        foreach (var key in keys)
-        {
-            currentSet.Remove(key);
-        }
-        SetCurrentValue(TargetKeysProperty, BuildEntityKeyList(currentSet));
-    }
-
-    private void ClearTargetKeys()
-    {
-        if (TargetKeys == null || TargetKeys.Count == 0)
-        {
-            return;
-        }
-
-        if (CanUpdateExistingKeyList(TargetKeys))
-        {
-            TargetKeys.Clear();
-            if (TargetKeys is not INotifyCollectionChanged)
-            {
-                HandleTargetKeysChanged();
-            }
-            return;
-        }
-
-        SetCurrentValue(TargetKeysProperty, null);
-    }
-
-    private HashSet<EntityKey> BuildMutableTargetKeySet()
-    {
-        var currentSet = new HashSet<EntityKey>(TargetKeys?.Count ?? 0);
-        if (TargetKeys != null)
-        {
-            foreach (var targetKey in TargetKeys)
-            {
-                currentSet.Add(targetKey);
-            }
-        }
-
-        return currentSet;
-    }
-
-    private static bool TryUpdateExistingKeyList(
-        IList<EntityKey>? currentKeys,
-        ICollection<EntityKey> nextKeys,
-        out bool changed)
-    {
-        changed = false;
-        if (currentKeys == null || !CanUpdateExistingKeyList(currentKeys))
-        {
-            return false;
-        }
-
-        var nextKeySet = new HashSet<EntityKey>(nextKeys);
-        for (var i = currentKeys.Count - 1; i >= 0; i--)
-        {
-            if (!nextKeySet.Contains(currentKeys[i]))
-            {
-                currentKeys.RemoveAt(i);
-                changed = true;
-            }
-        }
-
-        var currentKeySet = new HashSet<EntityKey>(currentKeys);
-        foreach (var key in nextKeys)
-        {
-            if (currentKeySet.Add(key))
-            {
-                currentKeys.Add(key);
-                changed = true;
-            }
-        }
-        return true;
-    }
-
-    private static bool CanUpdateExistingKeyList(IList<EntityKey>? keys)
-    {
-        return keys != null &&
-               !keys.IsReadOnly &&
-               keys is not System.Collections.IList { IsFixedSize: true };
-    }
-
-    private static bool AreKeyCollectionsEquivalent(ICollection<EntityKey>? currentKeys, ICollection<EntityKey>? nextKeys)
-    {
-        if (currentKeys == null || currentKeys.Count == 0)
-        {
-            return nextKeys == null || nextKeys.Count == 0;
-        }
-
-        if (nextKeys == null || currentKeys.Count != nextKeys.Count)
-        {
-            return false;
-        }
-
-        var currentKeySet = new HashSet<EntityKey>(currentKeys.Count);
-        foreach (var key in currentKeys)
-        {
-            currentKeySet.Add(key);
-        }
-
-        foreach (var key in nextKeys)
-        {
-            if (!currentKeySet.Contains(key))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private bool SetPanelItemsSource(
-        StyledProperty<IEnumerable<IItemKey>?> property,
-        IEnumerable<IItemKey>? currentSource,
-        IEnumerable<IItemKey>? nextSource)
-    {
-        if (AreItemSequencesEquivalent(currentSource, nextSource))
-        {
-            return false;
-        }
-
-        if (nextSource == null)
-        {
-            SetValue(property, null);
-            return true;
-        }
-
-        if (currentSource is ObservableCollection<IItemKey> currentItems)
-        {
-            SynchronizePanelItems(currentItems, nextSource);
-            return true;
-        }
-
-        SetValue(property, new ObservableCollection<IItemKey>(nextSource));
-        return true;
-    }
-
-    private static void SynchronizePanelItems(
-        ObservableCollection<IItemKey> currentItems,
-        IEnumerable<IItemKey> nextItems)
-    {
-        var targetIndex = 0;
-        foreach (var nextItem in nextItems)
-        {
-            var currentIndex = IndexOfPanelItem(currentItems, nextItem, targetIndex);
-            if (currentIndex == targetIndex)
-            {
-                targetIndex++;
-                continue;
-            }
-
-            if (currentIndex > targetIndex)
-            {
-                currentItems.Move(currentIndex, targetIndex);
-            }
-            else
-            {
-                currentItems.Insert(targetIndex, nextItem);
-            }
-
-            targetIndex++;
-        }
-
-        while (currentItems.Count > targetIndex)
-        {
-            currentItems.RemoveAt(currentItems.Count - 1);
-        }
-    }
-
-    private static int IndexOfPanelItem(IList<IItemKey> items, IItemKey item, int startIndex)
-    {
-        for (var i = startIndex; i < items.Count; i++)
-        {
-            if (EqualityComparer<IItemKey>.Default.Equals(items[i], item))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    private static bool AreItemSequencesEquivalent(IEnumerable<IItemKey>? currentItems, IEnumerable<IItemKey>? nextItems)
-    {
-        if (ReferenceEquals(currentItems, nextItems))
-        {
-            return true;
-        }
-
-        if (currentItems == null || nextItems == null)
-        {
-            return currentItems == null && nextItems == null;
-        }
-
-        using var currentEnumerator = currentItems.GetEnumerator();
-        using var nextEnumerator    = nextItems.GetEnumerator();
-        while (true)
-        {
-            var currentHasValue = currentEnumerator.MoveNext();
-            var nextHasValue    = nextEnumerator.MoveNext();
-            if (!currentHasValue || !nextHasValue)
-            {
-                return currentHasValue == nextHasValue;
-            }
-
-            if (!EqualityComparer<IItemKey>.Default.Equals(currentEnumerator.Current, nextEnumerator.Current))
-            {
-                return false;
-            }
-        }
-    }
-
-    private static void AddDistinctKeys(ICollection<EntityKey> target, ICollection<EntityKey>? keys)
-    {
-        if (keys == null || keys.Count == 0)
-        {
-            return;
-        }
-
-        var targetKeySet = new HashSet<EntityKey>(target);
-        foreach (var key in keys)
-        {
-            if (targetKeySet.Add(key))
-            {
-                target.Add(key);
-            }
-        }
-    }
 }

@@ -2,6 +2,12 @@
 
 本文档记录 Transfer 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## Unreleased
+
+- `SelectionChanged` 发布两侧最终勾选键。隐藏勾选参与普通移动，当前页操作保留跨页勾选。
+- 源集合和树子集合的变化实时更新面板；树搜索显示匹配项和祖先，并在结束后恢复展开状态。
+- 清空面板或重套模板时释放旧视图、装饰器及其订阅。移除无效的 `IsShowSearch`、`IsShowSelectAll` 和旧的视图创建事件参数类型；搜索由 `IsFilterEnabled` 控制。自定义 `ITransferTreeView` 实现 `SetSearchResult` 以应用节点可见性和路径展开状态。
+
 ## 2026-11-21
 
 - PrimeNG：列表项上下各 1px 外边距（行间 2px 间隙，Aura `list.gap`，AtomUI 在三个预设中统一使用），相邻的选中项不再连成一整块。

@@ -15,4 +15,13 @@ public interface ITransferTreeView : ITransferView
     /// The keys of the items to mask, or <see langword="null" /> to mask none.
     /// </param>
     void SetMaskedItems(IList<EntityKey>? maskedItems);
+
+    /// <summary>
+    /// Shows the matching nodes and their ancestors. A true value identifies a path that must be
+    /// expanded to reveal descendants. Passing null restores the unfiltered tree.
+    /// </summary>
+    /// <param name="paths">
+    /// Visible nodes keyed by instance, or null to end the search.
+    /// </param>
+    void SetSearchResult(IReadOnlyDictionary<ITreeItemNode, bool>? paths);
 }

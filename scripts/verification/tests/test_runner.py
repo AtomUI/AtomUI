@@ -1,4 +1,5 @@
 """Exercise real orchestration with a process fixture at the dotnet boundary."""
+import copy
 import json
 import os
 import sys
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from test_planner import RepositoryCase
 from test_form_performance import form_profile, samples
+from test_transfer_performance import transfer_profile, transfer_samples
 
 try:
     from affected.evidence import read_trx, output_fingerprint
@@ -145,18 +147,25 @@ class RunnerTests(RepositoryCase):
         self.assertEqual("pending", self.run_plan(plan)["status"])
 
     def form_measurement_fixture(self):
+        profile = form_profile()
+        return self.measurement_fixture(profile, samples(profile), ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"])
+
+    def transfer_measurement_fixture(self):
+        profile = transfer_profile()
+        return self.measurement_fixture(profile, transfer_samples(profile), ["AtomUI.Desktop.Controls.dll"])
+
+    def measurement_fixture(self, profile, rounds, products):
         from affected.evidence import fingerprint
         from affected.performance import compare_rounds, runtime_hashes
 
-        profile = form_profile()
-        rounds = samples(profile)
+        suite = profile["suite"]
         # Only the external process boundary is a fixture. The runner still executes, checks
         # and re-reads the report, and matches against real files in its build output.
-        self.write("form_verifier.py", """import os, pathlib, shutil
-shutil.copyfile(".artifacts/form-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
+        self.write(f"{suite}_verifier.py", f"""import os, shutil
+shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
 """)
         bin_dir = self.root / ".artifacts/bin/Debug/net10.0"
-        dlls = ["AtomUI.Performance.dll", "AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]
+        dlls = ["AtomUI.Performance.dll", *products]
         for name in dlls:
             self.write(str((bin_dir / name).relative_to(self.root)), name)
         deps = {"runtimeTarget": {"name": "target"}, "targets": {"target": {
@@ -168,9 +177,9 @@ shutil.copyfile(".artifacts/form-output.json", os.environ["ATOMUI_MEASUREMENT_RE
                 "toolchain": fingerprint("SDK 10.0.300 test boundary\n"),
                 "candidateArtifacts": artifacts, "baselineProducts": {n: artifacts[n] for n in dlls[1:]},
                 "rounds": rounds, "comparison": compare_rounds(profile, rounds)}
-        payload = self.root / ".artifacts/form-output.json"
+        payload = self.root / f".artifacts/{suite}-output.json"
         payload.write_text(json.dumps(data))
-        check = {"id": "performance-form", "measurement": profile, "verifier": [sys.executable, "form_verifier.py"]}
+        check = {"id": f"performance-{suite}", "measurement": profile, "verifier": [sys.executable, f"{suite}_verifier.py"]}
         return check, payload, data
 
     def test_form_receipt_reuse_and_invalidation(self):
@@ -209,7 +218,6 @@ shutil.copyfile(".artifacts/form-output.json", os.environ["ATOMUI_MEASUREMENT_RE
         self.assertEqual("pending", self.run_plan(plan)["status"])
 
     def test_partial_and_regressed_measurements_replace_old_success_with_failure(self):
-        import copy
         check, path, valid = self.form_measurement_fixture()
         planner = self.planner()
         plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
@@ -234,6 +242,73 @@ shutil.copyfile(".artifacts/form-output.json", os.environ["ATOMUI_MEASUREMENT_RE
                 result = run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)
                 self.assertEqual("failed", result["status"])
                 self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def test_transfer_failed_remeasurement_revokes_passing_receipt(self):
+        check, path, valid = self.transfer_measurement_fixture()
+        repo = self.planner().repo
+        plan = self.planner().plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        for defect in ("enumerations", "notifications", "allocation", "move", "event", "missing scenario",
+                       "missing round", "wrong baseline", "wrong product", "state check"):
+            with self.subTest(defect=defect):
+                path.write_text(json.dumps(valid))
+                self.assertEqual("passed", run_specialist_check(repo, check, check["verifier"], self.report_dir)["status"])
+                self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+                bad = copy.deepcopy(valid)
+                row = bad["rounds"][1]["candidate"]["scenarios"][0]
+                if defect == "enumerations":
+                    row["sourceEnumerations"] = 2
+                elif defect == "notifications":
+                    row["notifications"] = 2
+                elif defect == "allocation":
+                    for pair in bad["rounds"][:2]:
+                        pair["candidate"]["scenarios"][0]["allocatedBytes"] = 7776353
+                elif defect == "move":
+                    row["targetKeys"] = []
+                elif defect == "event":
+                    row["eventSourceSelectedCount"] = 1
+                elif defect == "missing scenario":
+                    bad["rounds"][0]["baseline"]["scenarios"].clear()
+                elif defect == "missing round":
+                    bad["rounds"].pop()
+                elif defect == "wrong baseline":
+                    bad["profile"]["baseline"] = form_profile()["baseline"]
+                elif defect == "wrong product":
+                    bad["baselineProducts"].clear()
+                else:
+                    bad["stateVerified"] = False
+                # The old passing comparison is deliberately retained: validation must recompute it.
+                path.write_text(json.dumps(bad))
+                self.assertEqual("failed", run_specialist_check(repo, check, check["verifier"], self.report_dir)["status"])
+                self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def test_transfer_receipt_is_bound_to_inputs_and_artifacts(self):
+        check, _, _ = self.transfer_measurement_fixture()
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        self.assertEqual("passed", run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"])
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        with patch.dict(os.environ, DOTNET_TieredCompilation="different"):
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+        for name in ("AtomUI.Performance.dll", "AtomUI.Desktop.Controls.dll"):
+            binary = self.root / ".artifacts/bin/Debug/net10.0" / name
+            original = binary.read_bytes()
+            binary.write_bytes(b"replaced")
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+            binary.write_bytes(original)
+        manifest = self.report_dir / "specialist.json"
+        evidence = manifest.read_text()
+        corrupt = json.loads(evidence)
+        corrupt[check["id"]]["measurement"]["rounds"][0]["candidate"]["scenarios"][0]["notifications"] = 0
+        manifest.write_text(json.dumps(corrupt))
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        manifest.write_text(evidence)
+        self.write("src/Controls/Button/Button.cs", "class Button { int revision; }")
+        revised = self.planner().plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        revised["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(revised)["status"])
 
     def test_failed_specialist_command_cannot_satisfy_obligation(self):
         self.assertIsNotNone(run_specialist_check, "Specialist command evidence is not implemented")

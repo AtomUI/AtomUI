@@ -8,6 +8,10 @@
             <atom:TreeViewItemTheme TargetType="atom:TransferTreeViewItem" />
         </ControlTheme.BasedOn>
 
+        <Style Selector="^:search-hidden">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:TransferTreeViewItem">
                 <StackPanel Orientation="Vertical">

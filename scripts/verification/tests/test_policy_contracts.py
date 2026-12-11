@@ -24,6 +24,20 @@ class RealPolicyContracts(unittest.TestCase):
             self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
             self.assertEqual([], plan["gaps"])
 
+    def test_transfer_performance_is_scoped_to_its_own_measurement(self):
+        transfer = "tools/performances/AtomUI.Performance/Suites/Transfer/TransferMoveMeasurement.cs"
+        form = "tools/performances/AtomUI.Performance/Suites/Form/FormScenarios.cs"
+        host = "tools/performances/AtomUI.Performance/Program.cs"
+        for paths, expected in (([transfer], {"performance-transfer"}),
+                                (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
+                                ([form, transfer], {"performance-form", "performance-transfer"}),
+                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer"}),
+                                ([transfer, host], {"performance", "performance-transfer"})):
+            with self.subTest(paths=paths):
+                plan = self.planner.plan(paths, scope="iterate")
+                self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
+                self.assertEqual([], plan["gaps"])
+
     def test_all_current_production_roots_and_test_projects_have_selection_owners(self):
         self.assertEqual([], self.planner.audit()["errors"])
 

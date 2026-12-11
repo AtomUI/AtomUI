@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls;
@@ -128,29 +129,41 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(view);
-        var defaultPagination = view.BottomPagination;
-        Expect(defaultPagination is SimplePagination,
-            "TransferListView should create a default SimplePagination on template application.",
-            failures);
-
-        view.BottomPagination = null;
-        RefreshLayout(realized.Window);
-
-        Expect(view.BottomPagination == null,
-            "Clearing BottomPagination should keep the public property null.",
-            failures);
-        Expect(GetPrivateField(view, "AtomUI.Desktop.Controls.ListView", "_bottomPagination") == null,
-            "Clearing BottomPagination should also clear ListView's cached pagination reference.",
-            failures);
-        Expect(defaultPagination?.GetVisualParent() == null,
-            "Cleared Transfer SimplePagination should not keep a visual parent.",
-            failures);
+        var removed = RemoveTransferPager(view, realized.Window, failures);
+        Expect(IsCollected(removed), "Cleared Transfer pagination should be collectible while the view is alive.", failures);
 
         view.ItemsSource = CreateTransferListItems(30);
         RefreshLayout(realized.Window);
         Expect(view.BottomPagination == null,
             "Reconfiguring items after BottomPagination is cleared should not resurrect a stale pagination.",
             failures);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RemoveTransferPager(TransferListView view, Avalonia.Controls.Window window,
+                                                    ICollection<string> failures)
+    {
+        var defaultPagination = view.BottomPagination;
+        Expect(defaultPagination is SimplePagination,
+            "TransferListView should create a default SimplePagination on template application.",
+            failures);
+
+        view.BottomPagination = null;
+        RefreshLayout(window);
+
+        Expect(view.BottomPagination == null,
+            "Clearing BottomPagination should keep the public property null.",
+            failures);
+        if (defaultPagination is not null)
+        {
+            defaultPagination.CurrentPage = 2;
+            Expect(view.PageIndex == 0, "A removed pager should no longer change the view's page.", failures);
+        }
+        Expect(defaultPagination?.GetVisualParent() == null,
+            "Cleared Transfer SimplePagination should not keep a visual parent.",
+            failures);
+
+        return new WeakReference(defaultPagination);
     }
 
     private static List<TransferListView> GetTransferListViews(Control root)

@@ -70,7 +70,7 @@ public interface ITransferView
     /// </summary>
     event EventHandler<SelectionCountChangedEventArgs>? SelectionCountChanged;
     /// <summary>
-    /// Raised after <see cref="SelectedKeys" /> changed and before the checked items are made to follow it,
+    /// Raised after <see cref="SelectedKeys" /> and the checked items of this panel have been synchronized,
     /// also when the collection assigned to the value raises <c>CollectionChanged</c>. The owning transfer
     /// reads the value here.
     /// </summary>
@@ -89,27 +89,25 @@ public interface ITransferView
     void DeselectAll();
     /// <summary>
     /// Tells the view that the owning transfer is about to move checked items between the panels. Both
-    /// views receive it before a transfer of the items checked in a panel; only the view of the source
-    /// panel receives it before items are taken out of the target panel through <see cref="ItemsRemoved" />.
+    /// views receive it before checked items are transferred or target items are removed through <see cref="ItemsRemoved" />.
     /// <see cref="NotifyTransferCompleted" /> follows once the owning transfer has changed its target keys.
-    /// The list view saves its selected keys and its page here.
+    /// The list view saves its current page here.
     /// </summary>
     /// <param name="transferDirection">
     /// The direction of the move: <see cref="TransferDirection.ToTarget" /> moves the items checked in the
     /// source panel to the target panel, <see cref="TransferDirection.ToSource" /> moves the items checked
     /// in the target panel back to the source panel.
     /// </param>
-    void NotifyAboutToTransfer(TransferDirection transferDirection);
+    void NotifyAboutToTransfer(TransferDirection transferDirection) { }
     /// <summary>
     /// Tells the view that the move announced by <see cref="NotifyAboutToTransfer" /> is over: the owning
     /// transfer has changed its target keys. It is called on the views that received the announcement. The
-    /// list view keeps the selection of the receiving panel, clears the selection of the sending panel and,
-    /// when paging is on, goes back to the page it was on.
+    /// list view restores its previous page if available, or the last remaining page.
     /// </summary>
     /// <param name="transferDirection">
     /// The direction of the finished move, the value given to <see cref="NotifyAboutToTransfer" />.
     /// </param>
-    void NotifyTransferCompleted(TransferDirection transferDirection);
+    void NotifyTransferCompleted(TransferDirection transferDirection) { }
     /// <summary>
     /// Applies an action chosen in the select menu of the panel to the items of the view. The item decorator
     /// of the panel forwards every action of the menu. It handles
@@ -118,7 +116,7 @@ public interface ITransferView
     /// the actions on the current page: the list view selects or toggles the rows of the current page, or
     /// reports them through <see cref="ItemsRemoved" />. A view ignores an action it does not handle.
     /// </summary>
-    void NotifySelectAction(TransferSelectAction selectAction);
+    void NotifySelectAction(TransferSelectAction selectAction) { }
     /// <summary>
     /// Tells the view whether the owning transfer moves items from the source panel to the target panel
     /// only. The item decorator of the panel calls it when the view is attached and when the setting
@@ -138,9 +136,8 @@ public interface ITransferView
     /// </summary>
     public void SetSelectionsIcon(PathIcon? icon) {}
     /// <summary>
-    /// Replaces the items of the view with the items of the panel. The item decorator of the panel calls it
-    /// when the view is attached, whenever its items source changes and again when the pagination setting
-    /// or the page size changes; it passes <see langword="null" /> when the view is detached. The list view
+    /// Replaces the items of the view with the items of the panel. The item decorator calls it when the view
+    /// is attached and when its source changes. It passes <see langword="null" /> when the view is detached. The list view
     /// drops the selected keys that a new source does not contain.
     /// </summary>
     void SetItemsSource(IEnumerable? itemsSource);
@@ -163,7 +160,7 @@ public interface ITransferView
     /// <see cref="SetPaginationEnabled" />, only while <see cref="IsSupportPagination" /> is
     /// <see langword="true" />; a view that does not page its items ignores it.
     /// </summary>
-    void SetPageSize(int pageSize);
+    void SetPageSize(int pageSize) { }
 }
 
 internal interface ITransferDecoratorProvider

@@ -59,11 +59,15 @@ Public API / ItemsSource / Command / Event
   -> renderer / popup / adorner / Gallery observable behavior
 ```
 
+双侧投影和勾选同步由 `AbstractTransfer.State.cs` 维护。一次移动先按键更新外部集合，再用一遍源枚举生成两侧数据，恢复页码后发布最终勾选。外部可写集合保留自身的逐项变更通知。列表按源索引回放勾选；树按节点实例跟踪搜索路径和子集合，搜索不会改写业务节点的 Children。
+
+更换面板时，装饰器先通知根控件解绑旧视图，再清空旧视图的数据。退休模板释放属性选择器订阅、按钮图标的模板父级，以及可复用面板中已脱离视觉树的边框合成缓存。暂时离树时解除源、子集合和键集合订阅，重新挂载时按当前数据重建。
+
 源码中的状态入口按以下语义维护：
 
 - 内容与数据：`Content`、`ContentTemplate`、`FilterPlaceholderText`、`FilterValueSelector`、`FooterTemplate`、`ItemTemplate`、`SelectionsIcon`、`SelectionsIconTemplate`、`SourceTitle`、`SourceTitleTemplate` 等 22 项。
 - 选择与集合：`TargetKeys`、`SelectedKeys`、`Filter`、`IsAllSelected`、`IsFilterEnabled`、`PageSize`。
-- 交互与状态：`IsMasked`、`IsMotionEnabled`、`IsOneWay`、`IsPaginationEnabled`、`IsShowSearch`、`IsShowSelectAll`、`IsShowSelectAllCheckbox`、`IsShowSelectDropdownMenu`、`IsStretchView`、`Status`。
+- 交互与状态：`IsMasked`、`IsMotionEnabled`、`IsOneWay`、`IsPaginationEnabled`、`IsShowSelectAllCheckbox`、`IsShowSelectDropdownMenu`、`IsStretchView`、`Status`。
 - 视觉与布局：`ListHeight`、`ListWidth`、`SizeType`。
 - 其他稳定入口：`Footer`、`TargetView`、`TargetViewFooter`、`ViewType`。
 

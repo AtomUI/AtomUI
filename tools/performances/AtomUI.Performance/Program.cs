@@ -423,6 +423,11 @@ internal static partial class Program
             return verified ? 0 : 1;
         }
 
+        if (string.Equals(options.Suite, "transfer", StringComparison.OrdinalIgnoreCase))
+        {
+            return RunTransferMoveMeasurement(options);
+        }
+
         var scenarios = CreateScenarios(options.Suite);
         foreach (var scenario in scenarios)
         {

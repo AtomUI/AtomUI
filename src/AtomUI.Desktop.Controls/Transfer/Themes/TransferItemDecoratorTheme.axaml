@@ -82,6 +82,7 @@
                             <atom:LineEdit HorizontalAlignment="Stretch"
                                            DockPanel.Dock="Top"
                                            Name="FilterInput"
+                                           Text="{TemplateBinding FilterText, Mode=TwoWay}"
                                            IsVisible="{TemplateBinding IsFilterEnabled}"
                                            PlaceholderText="{TemplateBinding FilterPlaceholderText}"
                                            Tag="{TemplateBinding ViewType}"

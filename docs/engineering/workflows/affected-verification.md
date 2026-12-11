@@ -141,7 +141,7 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 
 ### Form 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。其他性能工具继续触发通用 `performance`。一次计划同时涉及 Form 和其他场景时，两项义务分别保留。
+`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer 的专项见下节。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
 
 在仓库根目录依次运行：
 
@@ -155,6 +155,26 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 测量工具通过 `--json <文件>` 输出每个场景的原始分配字节、实例数、耗时和每份视觉节点数。对相同实例数逐场景比较三轮总字节的中位数，任一候选中位数高于基线即失败。报告中的 `deltaBytesPerInstance` 是中位数差除以实例数。耗时和视觉节点仅供诊断。缺场景、缺轮次或比较条件不一致同样导致 `check` 失败。
 
 `.artifacts/verification/specialist.json` 的 `performance-form` 条目保存测量规则、基线 SHA、源码与工具链指纹、程序集哈希、原始轮次及逐项差额。终端的单次调用编号从测量进程的环境和指纹中一并移除；构建及运行环境仍参与匹配。注册命令成功并且证据仍匹配时，原定向 `run` 返回 `iteration-passed`。测量失败或回执失效时，`run` 保留 `pending` 并列出重测命令。其他配置不能复用 Debug 的测量结果。
+
+### Transfer 性能专项
+
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。两项专项共用的配对构建脚本与回执比较器变更会同时触发 Form 和 Transfer。共享测量宿主和其他 suite 的变动仍触发通用 `performance`。
+
+```bash
+python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Desktop.Controls/Transfer --path tools/performances/AtomUI.Performance/Suites/Transfer
+```
+
+基线固定为 `c1876ca8bf2dfd283bf49417e5ebad9e2eda3454`。两侧使用同一份 Debug/net10.0 宿主和依赖，只为基线重编译 `AtomUI.Desktop.Controls/Transfer` 的历史 C#、AXAML。候选须通过 `--verify-transfer-states`。每轮每侧使用独立进程，先在单独控件上预热一次，再在 720 × 450 的 Headless 窗口里预选 128 行中的键 0–7，触发一次模板右移按钮。计数和分配只覆盖这次点击的同步路径。
+
+| 判定项 | 基线 | 候选 |
+| --- | --- | --- |
+| 每轮原始源枚举、根选择事件次数 | 16、8 | 1、1 |
+| 点击结果 | 左侧键 8–127，右侧及目标集合为 0–7，公开勾选为空，目标集合身份保留 | 同基线，并检查两侧实际勾选均已清空 |
+| 回调时刻 | 记录旧版本的事件语义 | 两侧事件勾选及公开勾选均为空，目标集合已包含最终的八个键 |
+| 点击分配 | 三轮字节数中位数 | 不高于同次实测基线中位数 |
+
+`specialist.json` 保存三轮的双方原始数据。耗时和视觉节点供诊断。缺场景、缺轮次、错误基线或任一轮行为不符均不能取得通过回执。原定向 run 只在测试通过且当前输入、工具链与产物仍匹配回执时返回 `iteration-passed`。
 
 工具不提供 `--ignore-obligations` 或仅凭文字声明生成成功 receipt 的开关。NativeAOT publish 也不等于 UI 行为验证；
 hover、滚动、裁剪、资源释放等仍保留原始复现条件和交互/生命周期检查。

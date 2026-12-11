@@ -107,7 +107,7 @@ public partial class TransferListView : ListView, ITransferView
     /// </summary>
     public event EventHandler<TransferItemsRemovedEventArgs>? ItemsRemoved;
     /// <summary>
-    /// Raised after <see cref="SelectedKeys" /> changed, before the rows are made to follow it. Also raised
+    /// Raised after <see cref="SelectedKeys" /> and the row selection have been synchronized. Also raised
     /// when the current collection raises <c>CollectionChanged</c>.
     /// </summary>
     public event EventHandler? SelectedKeyChanged;
@@ -121,8 +121,7 @@ public partial class TransferListView : ListView, ITransferView
     
     private bool _isApplyingSelectionToSelectedKeys;
     private bool _isApplyingSelectedKeysToSelection;
-    private IList<EntityKey>? _selectedKeysBackup;
-    private int _currentPageSizeBackup;
+    private int _pageBeforeTransfer = -1;
     private INotifyCollectionChanged? _selectedKeysCollectionChangedSource;
     private bool _isVisualTreeAttached;
     
@@ -169,7 +168,7 @@ public partial class TransferListView : ListView, ITransferView
             _isApplyingSelectedKeysToSelection = wasApplyingSelectedKeysToSelection;
         }
         _isVisualTreeAttached = true;
-        ConfigureSelectedKeysCollectionChangedSource(SelectedKeys);
+        ObserveSelectedKeys(SelectedKeys);
         HandleSelectedKeysChanged();
     }
 
@@ -180,7 +179,7 @@ public partial class TransferListView : ListView, ITransferView
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _isVisualTreeAttached = false;
-        ReleaseSelectedKeysCollectionChangedSource();
+        ObserveSelectedKeys(null);
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -240,17 +239,20 @@ public partial class TransferListView : ListView, ITransferView
     public void SelectAll() => Selection.SelectAll();
 
     /// <summary>
-    /// Replaces the bottom pagination with a new small <see cref="SimplePagination" /> whose <c>IsReadOnly</c> is
+    /// Supplies a small <see cref="SimplePagination" /> when the pager property is unset. Its <c>IsReadOnly</c> is
     /// <see langword="false" />. The base member is called first.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        SetCurrentValue(BottomPaginationProperty, new SimplePagination()
+        if (!IsSet(BottomPaginationProperty))
         {
-            IsReadOnly = false,
-            SizeType = CustomizableSizeType.Small
-        });
+            SetCurrentValue(BottomPaginationProperty, new SimplePagination
+            {
+                IsReadOnly = false,
+                SizeType = CustomizableSizeType.Small
+            });
+        }
     }
 
     /// <summary>
@@ -263,31 +265,23 @@ public partial class TransferListView : ListView, ITransferView
     /// </summary>
     public void NotifySelectAction(TransferSelectAction selectAction)
     {
-        if (selectAction == TransferSelectAction.SelectCurrentPage)
+        if (selectAction is TransferSelectAction.SelectCurrentPage or TransferSelectAction.InvertSelectCurrentPage)
         {
-            if (IsPaginationEnabled)
-            {
-                var startIndex = GlobalIndex(0);
-                var endIndex = GlobalIndex(ItemCount - 1);
-                Selection.SelectRange(startIndex, endIndex);
-            }
-            else
-            {
-                Selection.SelectAll();
-            }
-        }
-        else if (selectAction == TransferSelectAction.InvertSelectCurrentPage)
-        {
+            using var batch = BeginSelectionBatchUpdate();
             for (var i = 0; i < ItemCount; i++)
             {
-                var globalIndex = GlobalIndex(i);
-                if (Selection.IsSelected(globalIndex))
+                var index = GlobalIndex(i);
+                if (!TryGetSourceItem(index, out var item) || item is not IListItemData { IsEnabled: true })
                 {
-                    Selection.Deselect(globalIndex);
+                    continue;
                 }
-                else
+                if (!Selection.IsSelected(index))
                 {
-                    Selection.Select(globalIndex);
+                    Selection.Select(index);
+                }
+                else if (selectAction == TransferSelectAction.InvertSelectCurrentPage)
+                {
+                    Selection.Deselect(index);
                 }
             }
         }
@@ -316,43 +310,16 @@ public partial class TransferListView : ListView, ITransferView
     
     void ITransferView.NotifyAboutToTransfer(TransferDirection transferDirection)
     {
-        _selectedKeysBackup    = SelectedKeys;
-        if (IsPaginationEnabled && BottomPagination != null)
-        {
-            if (ItemsSource is IListCollectionView listCollectionView)
-            {
-                _currentPageSizeBackup = listCollectionView.PageIndex;
-            }
-        }
+        _pageBeforeTransfer = PageIndex;
     }
-    
+
     void ITransferView.NotifyTransferCompleted(TransferDirection transferDirection)
     {
-        if (ViewType == TransferViewType.Source && transferDirection == TransferDirection.ToSource)
+        if (_pageBeforeTransfer >= 0 && ItemsSource is IListCollectionView { PageSize: > 0, TotalItemCount: > 0 } view)
         {
-            SetCurrentValue(SelectedKeysProperty, _selectedKeysBackup);
+            view.MoveToPage(Math.Min(_pageBeforeTransfer, (view.TotalItemCount - 1) / view.PageSize));
         }
-        else if (ViewType == TransferViewType.Target && transferDirection == TransferDirection.ToTarget)
-        {
-            SetCurrentValue(SelectedKeysProperty, _selectedKeysBackup);
-        }
-        else
-        {
-            SetCurrentValue(SelectedKeysProperty, null);
-        }
-        
-        if (IsPaginationEnabled && BottomPagination != null)
-        {
-            if (ItemsSource is IListCollectionView listCollectionView)
-            {
-                var pageCount    = listCollectionView.TotalItemCount / listCollectionView.PageSize;
-                var newPageCount = _currentPageSizeBackup <= pageCount ? _currentPageSizeBackup : pageCount;
-                listCollectionView.MoveToPage(newPageCount);
-            }
-        }
-        
-        _selectedKeysBackup    = null;
-        _currentPageSizeBackup = 0;
+        _pageBeforeTransfer = -1;
     }
 
     void ITransferView.SetSelectionEnabled(bool enabled)
@@ -378,7 +345,7 @@ public partial class TransferListView : ListView, ITransferView
             var newSelectedKeys = new List<EntityKey>(SelectedKeys.Count);
             if (SelectedKeys.Count > 0 && ItemsSource != null)
             {
-                var allItems = BuildItemKeySet(ItemsSource);
+                var allItems = BuildItemKeySet(ItemsSource is IListCollectionView view ? view.SourceCollection : ItemsSource);
                 foreach (var selectedKey in SelectedKeys)
                 {
                     if (allItems.Contains(selectedKey))
@@ -387,7 +354,7 @@ public partial class TransferListView : ListView, ITransferView
                     }
                 }
             }
-            if (!AreKeyCollectionsEquivalent(SelectedKeys, newSelectedKeys))
+            if (!TransferKeys.Equivalent(SelectedKeys, newSelectedKeys))
             {
                 SetCurrentValue(SelectedKeysProperty, newSelectedKeys);
             }
@@ -406,7 +373,7 @@ public partial class TransferListView : ListView, ITransferView
         {
             if (e.SelectedItems.Count == 0 && Selection.SelectedItems.Count == 0)
             {
-                if (!AreKeyCollectionsEquivalent(SelectedKeys, null))
+                if (!TransferKeys.Equivalent(SelectedKeys, null))
                 {
                     SetCurrentValue(SelectedKeysProperty, null);
                 }
@@ -422,7 +389,7 @@ public partial class TransferListView : ListView, ITransferView
                         selectedKeys.Add(listItemData.ItemKey ?? default);
                     }
                 }
-                if (!AreKeyCollectionsEquivalent(SelectedKeys, selectedKeys))
+                if (!TransferKeys.Equivalent(SelectedKeys, selectedKeys))
                 {
                     SetCurrentValue(SelectedKeysProperty, selectedKeys);
                 }
@@ -436,81 +403,39 @@ public partial class TransferListView : ListView, ITransferView
 
     private void HandleSelectedKeysChanged()
     {
-        ConfigureSelectedKeysCollectionChangedSource(SelectedKeys);
-        SelectedKeyChanged?.Invoke(this, EventArgs.Empty);
-        SelectionCountChanged?.Invoke(this, new SelectionCountChangedEventArgs(SelectedKeys?.Count ?? 0));
-        if (_isApplyingSelectionToSelectedKeys)
+        ObserveSelectedKeys(SelectedKeys);
+        if (!_isApplyingSelectionToSelectedKeys)
         {
-            return;
-        }
-        var selectedItems = BuildSelectedItemsList(ItemsSource, SelectedKeys);
-        _isApplyingSelectedKeysToSelection = true;
-        try
-        {
-            ApplySelectedItemsToSelection(selectedItems);
-        }
-        finally
-        {
-            _isApplyingSelectedKeysToSelection = false;
-        }
-    }
-
-    private void ApplySelectedItemsToSelection(IEnumerable? selectedItems)
-    {
-        var selectedKeys = selectedItems is null
-            ? null
-            : BuildItemKeySet(selectedItems);
-
-        var currentKeys = BuildItemKeySet(Selection.SelectedItems);
-        if (currentKeys.SetEquals(selectedKeys ?? []))
-        {
-            return;
-        }
-
-        Selection.Clear();
-        if (selectedKeys is null || selectedKeys.Count == 0)
-        {
-            return;
-        }
-
-        for (var sourceIndex = 0; TryGetSourceItem(sourceIndex, out var item); sourceIndex++)
-        {
-            if (item is IItemKey itemKey && selectedKeys.Contains(itemKey.ItemKey))
+            var keys = SelectedKeys?.ToHashSet() ?? [];
+            _isApplyingSelectedKeysToSelection = true;
+            try
             {
-                Selection.Select(sourceIndex);
+                using var batch = BeginSelectionBatchUpdate();
+                for (var i = 0; TryGetSourceItem(i, out var item); i++)
+                {
+                    var wanted = item is IListItemData { IsEnabled: true, ItemKey: { } key } && keys.Contains(key);
+                    if (wanted && !Selection.IsSelected(i))
+                    {
+                        Selection.Select(i);
+                    }
+                    else if (!wanted && Selection.IsSelected(i))
+                    {
+                        Selection.Deselect(i);
+                    }
+                }
+            }
+            finally
+            {
+                _isApplyingSelectedKeysToSelection = false;
             }
         }
+        SelectedKeyChanged?.Invoke(this, EventArgs.Empty);
+        SelectionCountChanged?.Invoke(this, new SelectionCountChangedEventArgs(SelectedKeys?.Count ?? 0));
     }
 
-    private void ConfigureSelectedKeysCollectionChangedSource(IList<EntityKey>? selectedKeys)
+    private void ObserveSelectedKeys(IList<EntityKey>? keys)
     {
-        if (!_isVisualTreeAttached)
-        {
-            ReleaseSelectedKeysCollectionChangedSource();
-            return;
-        }
-
-        if (ReferenceEquals(_selectedKeysCollectionChangedSource, selectedKeys))
-        {
-            return;
-        }
-
-        ReleaseSelectedKeysCollectionChangedSource();
-
-        _selectedKeysCollectionChangedSource = selectedKeys as INotifyCollectionChanged;
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged += HandleSelectedKeysCollectionChanged;
-        }
-    }
-
-    private void ReleaseSelectedKeysCollectionChangedSource()
-    {
-        if (_selectedKeysCollectionChangedSource != null)
-        {
-            _selectedKeysCollectionChangedSource.CollectionChanged -= HandleSelectedKeysCollectionChanged;
-            _selectedKeysCollectionChangedSource = null;
-        }
+        TransferKeys.Observe(ref _selectedKeysCollectionChangedSource, _isVisualTreeAttached ? keys : null, HandleSelectedKeysCollectionChanged);
     }
 
     private void HandleSelectedKeysCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -566,75 +491,6 @@ public partial class TransferListView : ListView, ITransferView
             keySet.Add(((IItemKey)item!).ItemKey);
         }
         return keySet;
-    }
-
-    private static List<IItemKey>? BuildSelectedItemsList(IEnumerable? source, ICollection<EntityKey>? selectedKeys)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
-        if (selectedKeys == null || selectedKeys.Count == 0)
-        {
-            return new List<IItemKey>(0);
-        }
-
-        var selectedKeySet = BuildEntityKeySet(selectedKeys);
-        var selectedItems  = new List<IItemKey>(selectedKeys.Count);
-        foreach (var item in source)
-        {
-            var itemKey = (IItemKey)item!;
-            if (selectedKeySet!.Contains(itemKey.ItemKey ?? default))
-            {
-                selectedItems.Add(itemKey);
-            }
-        }
-        return selectedItems;
-    }
-
-    private static HashSet<EntityKey>? BuildEntityKeySet(ICollection<EntityKey>? keys)
-    {
-        if (keys == null || keys.Count == 0)
-        {
-            return null;
-        }
-
-        var keySet = new HashSet<EntityKey>(keys.Count);
-        foreach (var key in keys)
-        {
-            keySet.Add(key);
-        }
-        return keySet;
-    }
-
-    private static bool AreKeyCollectionsEquivalent(ICollection<EntityKey>? currentKeys, ICollection<EntityKey>? nextKeys)
-    {
-        if (currentKeys == null || currentKeys.Count == 0)
-        {
-            return nextKeys == null || nextKeys.Count == 0;
-        }
-
-        if (nextKeys == null || currentKeys.Count != nextKeys.Count)
-        {
-            return false;
-        }
-
-        var currentKeySet = new HashSet<EntityKey>(currentKeys.Count);
-        foreach (var key in currentKeys)
-        {
-            currentKeySet.Add(key);
-        }
-
-        foreach (var key in nextKeys)
-        {
-            if (!currentKeySet.Contains(key))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static List<IItemKey> BuildItemsList(IEnumerable source)

@@ -4,7 +4,7 @@
 
 ## 2026-12-09
 
-发布版本：`<VERSION>`（占位，由发布流程按 `build/Versions.props` 的 `AtomUIVersion` 填写；本次为破坏性变更）。
+发布版本为 `6.3.5`，包含破坏性变更。
 
 - Breaking Changes
   - API: Redesign Upload around a control-owned file list. `Upload.Files` becomes a read-only `IReadOnlyList<UploadFile>`; applications fill the list through `DefaultFiles`, the input methods or a form, and change it only through `UploadAsync`, `CancelAsync`, `RemoveAsync`, `ClearAsync` and the item commands. No forwarding type, alias or `[Obsolete]` member is kept; migrate with the table below.

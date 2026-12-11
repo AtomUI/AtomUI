@@ -4,6 +4,30 @@ All notable changes to AtomUI are documented in this file.
 
 `AtomUI` follows Semantic Versioning 2.0.0.
 
+## 6.3.5
+
+`2026-12-12`
+
+- Breaking Changes
+  - Migrate Upload to the control-owned file list, admission policy and transport API. [Migration guide](docs/releases/6.3.5-api-changes.md#upload)
+  - Read completed tree loads through the node and handle recycled containers. Wait for the current options request before accessing the Select popup. [Migration guide](docs/releases/6.3.5-api-changes.md#trees-and-selectors)
+  - Request page changes through the view or pager. Update custom collection views, group and filter descriptions and page totals. [Migration guide](docs/releases/6.3.5-api-changes.md#listview-and-collection-views)
+  - Move custom ListView and ListBox row state to container preparation and cleanup. [Migration guide](docs/releases/6.3.5-api-changes.md#recycled-rows)
+  - Update Transfer search settings and custom tree views. Selection events report the final checked keys on both sides. [Migration guide](docs/releases/6.3.5-api-changes.md#transfer)
+  - Rebuild Form integrations and check text limits on data loaded into inputs. [Migration guide](docs/releases/6.3.5-api-changes.md#form-and-text-input)
+  - Republish Browser assets and regenerate registration data and compiled themes. [Migration guide](docs/releases/6.3.5-api-changes.md#browser-and-generated-assets)
+- Upload
+  - Restore previously uploaded files, reject files before scheduling, report byte progress and retry or cancel individual uploads. Keyboard users can reach preview and file actions in text rows.
+- Lists, trees and selection
+  - Preserve row identity when groups collapse, pages change or a full page receives a draft. Shared views retain their settings, and recycled rows no longer carry stale state.
+  - Discard late tree and selector loads after a source change. Transfer keeps matches and their ancestors visible and restores expansion after search.
+- Forms and input
+  - Publish a single value snapshot per batch and discard stale validation results. Fix caret position and character counts after paste. Masked input no longer supplies its text to automatic overflow tips.
+  - Release retired template parts and event handlers. Improve error and warning text contrast on input, ComboBox and Upload surfaces.
+- Layout, Browser and builds
+  - Keep Space separators and CompactSpace layout in sync with content and orientation changes. Restore Browser IME input and OTP composition, and enable SplitView and tree flyouts in the browser.
+  - Check incremental AXAML compilation before copying or publishing assemblies from the repository.
+
 ## 6.3.4
 
 `2026-12-09`

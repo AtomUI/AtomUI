@@ -6,6 +6,30 @@ AtomUI 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.3.5
+
+`2026-12-12`
+
+- Breaking Changes
+  - Upload 改由控件管理文件列表，请迁移文件准入策略和传输接口。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#upload)
+  - 从节点读取树加载结果，并处理容器已回收的情况。访问 Select 弹层前请等待当前选项请求完成。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#树与选择器)
+  - 通过视图或分页器请求翻页。更新自定义集合视图、分组和过滤描述以及总数计算。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#listview-与集合视图)
+  - 将 ListView 和 ListBox 自定义行状态移到容器准备和清理阶段。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#行回收)
+  - 更新 Transfer 搜索设置和自定义树视图。选择事件报告两侧最终勾选键。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#transfer)
+  - 重新构建 Form 集成代码，并检查输入框回填数据的长度上限。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#表单与文本输入)
+  - 重新发布浏览器资源，重新生成登记数据并编译主题。[迁移指南](docs/releases/6.3.5-api-changes.zh-CN.md#浏览器与生成产物)
+- 上传
+  - 支持回填已上传文件、调度前拒绝文件、按字节报告进度及逐项重试或取消。键盘可以访问文本行中的预览和文件操作。
+- 列表、树与选择
+  - 分组折叠、翻页和满页新增草稿时保持行身份。共享视图保留已有配置，回收行不再沿用旧状态。
+  - 换源后丢弃树和选择器的过期加载结果。Transfer 树搜索保留匹配项及其祖先，清除搜索后恢复展开状态。
+- 表单与输入
+  - 每次批量操作只发布一次值快照，过期校验结果不再回写。修复粘贴后的光标和计数偏差。密码输入框不再把原文交给自动溢出提示。
+  - 释放旧模板部件和事件订阅。改善输入框、ComboBox 和 Upload 的错误色及警告色对比度。
+- 布局、浏览器与构建
+  - Space 分隔符和 CompactSpace 布局跟随内容及方向变化。恢复浏览器输入法和验证码组合输入，支持在浏览器中使用 SplitView 和树弹层。
+  - 仓库增量构建在复制或发布程序集前核验 AXAML 编译结果。
+
 ## 6.3.4
 
 `2026-12-09`

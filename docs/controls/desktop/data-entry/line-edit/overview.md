@@ -72,7 +72,7 @@ LineEdit 的设计语言来自可编辑文本表面和输入辅助内容的组�
 
 ## 3. API 与契约模型
 
-LineEdit 家族的公共 API 由 Avalonia 文本编辑 API 与 AtomUI 输入扩展 API 组成。Avalonia API 的文本编辑、选择、滚动、密码、换行、只读和数据校验语义必须保持兼容；AtomUI 扩展只负责外观、辅助内容和集成能力。
+LineEdit 家族的公共 API 由 Avalonia 文本编辑 API 与 AtomUI 输入扩展 API 组成。AtomUI 统一处理长度、编辑结果、输入法和表单通知，选择、滚动和撤销记录沿用 Avalonia 的编辑机制。
 
 基础文本 API：
 
@@ -82,7 +82,12 @@ LineEdit 家族的公共 API 由 Avalonia 文本编辑 API 与 AtomUI 输入扩�
 | `PlaceholderText` | 空文本状态下的占位提示。 |
 | `IsReadOnly` | 文本可见但禁止编辑。 |
 | `PasswordChar` / `RevealPassword` | 密码输入和 reveal 状态。 |
-| `MaxLength` | 文本最大长度，字数统计显示依赖该值。 |
+| `MaxLength` | 按 `TextLengthMode` 限制文本长度。0 表示不限长。缩小上限后立即校正已有文本，组合输入期间延至预编辑结束。 |
+| `EffectiveMaxLength` | 样式、绑定或本地值决定的有效上限，只读。 |
+| `TextLengthMode` | 默认 `Utf16` 按 UTF-16 单元计数，截断时保留完整代理对。`TextElement` 按字素簇计数。 |
+| `IsComposing` | 是否有尚未提交的预编辑文本。 |
+| `EnterPressed` | 输入框自身收到回车时触发。组合输入时不触发，处理该事件可以阻止默认回车行为。 |
+| `Cleared` | `Clear()` 实际清除文本或取消预编辑时触发，重复清空不再次触发。 |
 | `SelectionStart` / `SelectionEnd` / `CaretIndex` | 文本选择和光标位置。 |
 
 AtomUI 输入扩展 API：
@@ -91,10 +96,11 @@ AtomUI 输入扩展 API：
 | --- | --- | --- |
 | `SizeType` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入尺寸密度，类型为 `CustomizableSizeType`。 |
 | `IsCustomFontSize` | `TextBox`、`LineEdit`、`SearchEdit` | 为 `true` 时不由 SizeType 样式覆盖 `FontSize`。 |
-| `IsAllowClear` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否允许展示清除按钮。 |
-| `ClearIcon` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 清除按钮图标。 |
+| `IsAllowClear` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否创建清除按钮。启用后，文本为空时仅隐藏按钮。 |
+| `IsClearButtonOnlyWhenFocused` | 输入家族 | 开启后仅在焦点位于输入框内且允许清除时显示按钮。 |
+| `ClearIcon` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 清除按钮图标。设为 `null` 恢复按钮默认图标。 |
 | `IsEnableRevealButton` | `TextBox`、`LineEdit`、`SearchEdit` | 是否展示密码 reveal 按钮。 |
-| `IsShowCount` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否展示字数统计。 |
+| `IsShowCount` | `TextBox`、`LineEdit`、`TextArea` | 是否展示字数统计。 |
 | `IsMotionEnabled` | 全家族 | 是否启用内部按钮动效。 |
 | `StyleVariant` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入表面样式，由 `AbstractTextInput` 统一归一并传递给 `InputControlFrame`。 |
 | `Status` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 仍以 `DataValidationErrors` 为唯一真源。 |
@@ -121,7 +127,7 @@ SearchEdit 专项 API：
 | `SearchButtonText` | 搜索按钮文字。 |
 | `IsOperating` | 搜索进行中状态；显示按钮 loading 并阻止重复搜索请求。 |
 | `IsSearchOnEnterEnabled` | 是否允许 Enter 键触发搜索请求，默认启用。 |
-| `SearchRequested` | 按钮或 Enter 键触发的搜索请求路由事件。 |
+| `SearchRequested` | 当前搜索按钮或本输入框内成对的 Enter 按下与释放触发。失焦、重套模板和进入组合输入会取消待处理的回车。 |
 
 TextArea 专项 API：
 
@@ -144,7 +150,7 @@ TextArea 专项 API：
 | `PART_RevealButton` | `RevealButton` | `TextBox`、`LineEdit`、`SearchEdit` | 切换密码 reveal。 |
 | `FormFeedBack` / `PART_FormFeedBack` | `ContentPresenter` | `LineEdit`、`TextBox`、`TextArea` | Form feedback 内容承载。 |
 | `InnerRightContentPresenter` / `PART_InnerRightContentPresenter` | `ContentPresenter` | `LineEdit`、`SearchEdit`、`TextArea` | 内部右侧内容承载。 |
-| `TextCountIndicator` | `TextBlock` | 全家族 | 字数统计显示。 |
+| `TextCountIndicator` | `TextBlock` | `TextBox`、`LineEdit`、`TextArea` | 字数统计显示。 |
 | `PART_ResizeHandle` | `ResizeHandle` | `TextAreaTheme` | TextArea 高度拖拽入口。 |
 
 ## 4. 行为与状态模型
@@ -185,7 +191,7 @@ Form reset 只清理 Form 自己写入的状态；`Status=Error` 不写入 nativ
 
 `Disabled` 表示不可交互，文本使用 disabled 文本色，内部按钮不可作为操作入口。`IsReadOnly` 保持文本可见和可选中，但不允许编辑或清除。
 
-清除按钮有效状态：
+清除按钮的基础条件如下。开启 `IsClearButtonOnlyWhenFocused` 后还要求 `IsKeyboardFocusWithin`。
 
 ```text
 TextBox / LineEdit / SearchEdit:
@@ -202,7 +208,11 @@ IsEffectiveShowClearButton =
   && !string.IsNullOrEmpty(Text)
 ```
 
-Form 集成以 `Text` 作为表单值。错误校验状态以 Avalonia `DataValidationErrors` 为真源，Form validator 产生的 error 应写入同一 native validation 通道；`IFormItemAware.NotifyValidateStatus` 只负责同步 `Warning`、`Success`、`Validating` 等 Form 扩展状态和 feedback 可见性。feedback 内容通过 `IFormItemFeedbackAware` 进入模板中的 feedback presenter。
+程序设置 `Text` 或绑定传入新值时按完整新值截断。键入、粘贴和设置 `SelectedText` 仅使用选区替换后剩余的长度，保留选区外的前后文。双向绑定回写最终值，单向绑定只约束输入框的值。设置上限使用 `MaxLength`，观察上限使用只读的 `EffectiveMaxLength`。Avalonia 基类读取的是原生 UTF-16 截断值，固定为 0。
+
+密码模式禁用 `OverflowTip` 对输入原文的自动提取，业务显式设置的提示仍由业务控制。密码按钮使用与当前动作对应的本地化名称，并保持单行编辑器的 Tab 顺序。
+
+Form 集成以 `Text` 作为表单值。同一调度轮内的连续修改只报告最终变化。预编辑期间和内嵌输入控件的文本变化不触发外层报告。错误校验状态以 Avalonia `DataValidationErrors` 为真源，Form validator 产生的 error 应写入同一 native validation 通道；`IFormItemAware.NotifyValidateStatus` 只负责同步 `Warning`、`Success`、`Validating` 等 Form 扩展状态和 feedback 可见性。feedback 内容通过 `IFormItemFeedbackAware` 进入模板中的 feedback presenter。
 
 CompactSpace 只影响相邻输入框之间的有效圆角和边框折叠，不改变文本编辑语义。
 
@@ -277,7 +287,7 @@ TextArea 支持固定行数、自动高度和拖拽 resize。固定行数模式�
 ### 8.4 Semantic Part
 
 `LineEdit` 公开 `root`、`prefix`、`input`、`suffix`、`clear`、`count` 六个职责区域。所有 Part 均为 `Single`；prefix、
-suffix、clear、count 的内容或可见性变化不增删 marker。完整 selector route、`ContractType`、尺寸矩阵和定制边界见
+suffix 在同一模板内保持稳定。clear、count 随各自功能开关创建和释放。完整 selector route、`ContractType`、尺寸矩阵和定制边界见
 [LineEdit Semantic Part 契约](semantic-part.md)。
 
 `LineEdit`、`SearchEdit` 与 `TextArea` 各自注册独立 descriptor：`SearchEdit` 额外提供 `button` Part，

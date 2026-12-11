@@ -62,5 +62,13 @@ public enum CommonLangResourceKind
     /// <summary>
     /// The label that marks a form field whose value must be entered.
     /// </summary>
-    Required
+    Required,
+    /// <summary>
+    /// The accessible name of the action that reveals a masked password.
+    /// </summary>
+    ShowPassword,
+    /// <summary>
+    /// The accessible name of the action that masks a visible password.
+    /// </summary>
+    HidePassword
 }

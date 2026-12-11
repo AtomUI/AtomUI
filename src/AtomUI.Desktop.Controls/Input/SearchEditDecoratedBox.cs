@@ -50,7 +50,6 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
     #endregion
     
     private Button? _searchButton;
-    internal SearchEdit? OwningSearchEdit { get; set; }
 
     protected override void NotifyAddOnBorderInfoCalculated()
     {
@@ -77,6 +76,9 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
 
     private void HandleSearchButtonClick(object? sender, RoutedEventArgs e)
     {
-        OwningSearchEdit?.RaiseSearchRequested(SearchTriggerSource.Button);
+        if (TemplatedParent is SearchEdit owner && ReferenceEquals(owner.DecoratedBox, this))
+        {
+            owner.RaiseSearchRequested(SearchTriggerSource.Button);
+        }
     }
 }

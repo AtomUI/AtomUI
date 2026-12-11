@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:icons="using:AtomUI.Icons.AntDesign"
     xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:SearchEdit}" TargetType="atom:SearchEdit">
@@ -57,17 +58,20 @@
                                         Name="PART_ClearButton"
                                         Classes.semantic-clear="True"
                                         VerticalAlignment="Center"
-                                        Icon="{Binding $parent[atom:SearchEdit].ClearIcon}"
+                                        Icon="{Binding $parent[atom:SearchEdit].ClearIcon, TargetNullValue={icons:AntDesignIconProvider Kind=CloseCircleFilled}}"
                                         IsVisible="{Binding $parent[atom:SearchEdit].IsEffectiveShowClearButton}"
                                         IsMotionEnabled="{Binding $parent[atom:SearchEdit].IsMotionEnabled}" />
                                 </DataTemplate>
                             </atom:InputAccessoryPanel.ClearButtonTemplate>
-                            <atom:RevealButton
-                                Name="PART_RevealButton"
-                                VerticalAlignment="Center"
-                                IsChecked="{Binding $parent[atom:SearchEdit].RevealPassword, Mode=TwoWay}"
-                                IsVisible="{Binding $parent[atom:SearchEdit].IsEnableRevealButton}"
-                                IsMotionEnabled="{Binding $parent[atom:SearchEdit].IsMotionEnabled}" />
+                            <atom:InputAccessoryPanel.RevealButtonTemplate>
+                                <DataTemplate>
+                                    <atom:RevealButton
+                                        Name="PART_RevealButton"
+                                        VerticalAlignment="Center"
+                                        IsChecked="{Binding $parent[atom:SearchEdit].RevealPassword, Mode=TwoWay}"
+                                        IsMotionEnabled="{Binding $parent[atom:SearchEdit].IsMotionEnabled}" />
+                                </DataTemplate>
+                            </atom:InputAccessoryPanel.RevealButtonTemplate>
                             <atom:AddOnContentPresenter
                                 Name="InnerRightContentPresenter"
                                 VerticalAlignment="Stretch"
@@ -81,6 +85,7 @@
 
                     <atom:ScrollViewer
                         Name="PART_ScrollViewer"
+                        atom:InputTextViewport.TextStatus="{TemplateBinding TextStatus}"
                         Cursor="Ibeam"
                         AllowAutoHide="{TemplateBinding ScrollViewer.AllowAutoHide}"
                         HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
@@ -98,24 +103,27 @@
                                 TextAlignment="{TemplateBinding TextAlignment}"
                                 TextWrapping="{TemplateBinding TextWrapping}"
                                 IsVisible="{TemplateBinding IsPlaceholderTextVisible}" />
-                            <TextPresenter
-                                Name="PART_TextPresenter"
-                                Classes.semantic-input="True"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
-                                CaretBrush="{TemplateBinding CaretBrush}"
-                                CaretIndex="{TemplateBinding CaretIndex}"
-                                LineHeight="{TemplateBinding LineHeight}"
-                                PasswordChar="{TemplateBinding PasswordChar}"
-                                RevealPassword="{TemplateBinding RevealPassword}"
-                                SelectionBrush="{TemplateBinding SelectionBrush}"
-                                SelectionStart="{TemplateBinding SelectionStart}"
-                                SelectionEnd="{TemplateBinding SelectionEnd}"
-                                SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                Text="{TemplateBinding Text, Mode=TwoWay}"
-                                TextAlignment="{TemplateBinding TextAlignment}"
-                                TextWrapping="{TemplateBinding TextWrapping}" />
+                            <!-- The selection canvas releases its viewport listeners through its owning layer. -->
+                            <VisualLayerManager EnableTextSelectorLayer="True" EnableAdornerLayer="False">
+                                <TextPresenter
+                                    Name="PART_TextPresenter"
+                                    Classes.semantic-input="True"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                    CaretBrush="{TemplateBinding CaretBrush}"
+                                    CaretIndex="{TemplateBinding CaretIndex}"
+                                    LineHeight="{TemplateBinding LineHeight}"
+                                    PasswordChar="{TemplateBinding PasswordChar}"
+                                    RevealPassword="{TemplateBinding RevealPassword}"
+                                    SelectionBrush="{TemplateBinding SelectionBrush}"
+                                    SelectionStart="{TemplateBinding SelectionStart}"
+                                    SelectionEnd="{TemplateBinding SelectionEnd}"
+                                    SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                    Text="{TemplateBinding Text}"
+                                    TextAlignment="{TemplateBinding TextAlignment}"
+                                    TextWrapping="{TemplateBinding TextWrapping}" />
+                            </VisualLayerManager>
                         </Panel>
                     </atom:ScrollViewer>
                 </atom:SearchEditDecoratedBox>
@@ -153,19 +161,19 @@
             <themes:SearchButtonTheme TargetType="{x:Type atom:Button}" />
         </Setter>
 
-        <!-- Borderless and Filled color the input text by EffectiveStatus, which resolves Status, the form validation
-        status and data validation errors by the same rule as the input frame, so text and frame always agree. A
-        disabled input keeps the disabled text color of the frame. -->
-        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer,
-                         ^[StyleVariant=Borderless][EffectiveStatus=Error]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer">
-            <Setter Property="Foreground"
-                    Value="{atom:SearchEditTokenResource ColorErrorText}" />
+        <!-- Keep the variant selectors on the input. A selector observing the host from an old
+             template part keeps that part subscribed after template replacement. -->
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Error], ^[StyleVariant=Borderless][EffectiveStatus=Error]">
+            <Setter Property="TextStatus" Value="Error" />
         </Style>
-        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer,
-                         ^[StyleVariant=Borderless][EffectiveStatus=Warning]:not(:disabled) /template/ atom|ScrollViewer#PART_ScrollViewer">
-            <Setter Property="Foreground"
-                    Value="{atom:SearchEditTokenResource ColorWarningText}" />
+        <Style Selector="^[StyleVariant=Filled][EffectiveStatus=Warning], ^[StyleVariant=Borderless][EffectiveStatus=Warning]">
+            <Setter Property="TextStatus" Value="Warning" />
         </Style>
-
+        <Style Selector="^ /template/ atom|ScrollViewer#PART_ScrollViewer[(atom|InputTextViewport.TextStatus)=Error]:not(:disabled)">
+            <Setter Property="Foreground" Value="{atom:SearchEditTokenResource ColorErrorText}" />
+        </Style>
+        <Style Selector="^ /template/ atom|ScrollViewer#PART_ScrollViewer[(atom|InputTextViewport.TextStatus)=Warning]:not(:disabled)">
+            <Setter Property="Foreground" Value="{atom:SearchEditTokenResource ColorWarningText}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -1,5 +1,5 @@
-using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -25,6 +25,12 @@ public enum TextLengthMode
 
 public abstract partial class AbstractTextInput
 {
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveMaxLength" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractTextInput, int> EffectiveMaxLengthProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTextInput, int>(nameof(EffectiveMaxLength), input => input.EffectiveMaxLength);
+
     /// <summary>
     /// Identifies the <see cref="AbstractTextInput.TextLengthMode" /> property.
     /// </summary>
@@ -55,13 +61,30 @@ public abstract partial class AbstractTextInput
     public static readonly RoutedEvent<RoutedEventArgs> ClearedEvent =
         RoutedEvent.Register<AbstractTextInput, RoutedEventArgs>(nameof(Cleared), RoutingStrategies.Bubble);
 
-    private IDisposable? _nativeLengthOverride;
-    private bool _isComposing;
-    private bool _suppressSearchForEnter;
-    private bool _isResettingComposition;
-    private string? _coercionEchoInput;
-    private string? _coercionEchoOutput;
-    private bool _isCoercionEchoCleanupQueued;
+    /// <summary>
+    /// The limit in the selected length unit. Zero allows text of any length.
+    /// </summary>
+    /// <remarks>
+    /// Set the inherited <see cref="TextBox.MaxLengthProperty" /> to supply a limit. Its native
+    /// UTF-16 clipping value stays at zero. Observe <see cref="EffectiveMaxLength" /> for changes.
+    /// </remarks>
+    public new int MaxLength
+    {
+        get => EffectiveMaxLength;
+        set => base.MaxLength = value;
+    }
+
+    private int _effectiveMaxLength;
+
+    /// <summary>
+    /// The limit supplied by the winning MaxLength setter or binding, before native UTF-16 clipping.
+    /// Bind to this property when reading the input's limit.
+    /// </summary>
+    public int EffectiveMaxLength
+    {
+        get => _effectiveMaxLength;
+        private set => SetAndRaise(EffectiveMaxLengthProperty, ref _effectiveMaxLength, value);
+    }
 
     /// <summary>
     /// Selects the unit in which <see cref="MaxLength" /> and the counter of <see cref="IsShowCount" /> are measured:
@@ -72,19 +95,6 @@ public abstract partial class AbstractTextInput
     {
         get => GetValue(TextLengthModeProperty);
         set => SetValue(TextLengthModeProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the length limit in the current <see cref="TextLengthMode" />. A value of 0 removes the limit.
-    /// </summary>
-    public new int MaxLength
-    {
-        get => _nativeLengthOverride is not null ? GetBaseValue(MaxLengthProperty).GetValueOrDefault() : base.MaxLength;
-        set
-        {
-            base.MaxLength = value;
-            ApplyTextElementLimit();
-        }
     }
 
     /// <summary>
@@ -125,82 +135,93 @@ public abstract partial class AbstractTextInput
         remove => RemoveHandler(ClearedEvent, value);
     }
 
+    private bool _isComposing;
+    private bool _isResettingComposition;
+    private BindingExpressionBase? _pendingSourceUpdate;
+    private string? _nativeProposal;
+    private int _acceptedCaret;
+    private int _proposedCaret;
+    private bool _awaitingNativeCaret;
+
+    static AbstractTextInput()
+    {
+        // TextBox clips UTF-16 before it calls CoerceText. Resolve every limit through the one
+        // inherited property, then apply the budget in the editor, including for native paste.
+        MaxLengthProperty.OverrideMetadata<AbstractTextInput>(
+            new StyledPropertyMetadata<int>(coerce: static (owner, limit) =>
+            {
+                ((AbstractTextInput)owner).EffectiveMaxLength = Math.Max(0, limit);
+                return 0;
+            }));
+
+        var coerceCaret = CaretIndexProperty.GetMetadata(typeof(TextBox)).CoerceValue!;
+        CaretIndexProperty.OverrideMetadata<AbstractTextInput>(
+            new StyledPropertyMetadata<int>(coerce: (owner, index) =>
+            {
+                var input = (AbstractTextInput)owner;
+                if (input._awaitingNativeCaret && index == input._proposedCaret)
+                {
+                    input._awaitingNativeCaret = false;
+                    input._nativeProposal = null;
+                    index = input._acceptedCaret;
+                    if (input.CaretIndex == index)
+                    {
+                        input._textPresenter?.MoveCaretToTextPosition(index);
+                    }
+                }
+                return coerceCaret(owner, index);
+            }));
+    }
+
     /// <summary>
-    /// Resets the active input method, clears the text and raises <see cref="Cleared" />.
+    /// Cancels pre-edit and clears the current value. An already empty input raises no event.
     /// </summary>
     public new void Clear()
     {
+        if (!IsComposing && string.IsNullOrEmpty(Text))
+        {
+            return;
+        }
         ResetComposition();
         base.Clear();
         RaiseEvent(new RoutedEventArgs(ClearedEvent, this));
     }
 
     /// <summary>
-    /// Measures a text in the unit selected by <see cref="TextLengthMode" />.
-    /// </summary>
-    /// <param name="text">
-    /// The text to measure; <see langword="null" /> counts as empty.
-    /// </param>
-    /// <returns>
-    /// The length of the text.
-    /// </returns>
-    protected int GetTextLength(string? text) => TextLengthMode == TextLengthMode.TextElement
-        ? new StringInfo(text ?? string.Empty).LengthInTextElements
-        : text?.Length ?? 0;
-
-    /// <summary>
-    /// Called when the Enter key was pressed and the <see cref="EnterPressed" /> event was not handled. It runs
-    /// before the text box base class processes the key; setting <c>Handled</c> on <paramref name="args" /> keeps the
-    /// key from the base class.
+    /// Handles an Enter press after the input's own EnterPressed handlers have declined it.
     /// </summary>
     /// <param name="args">
-    /// The key event of the Enter key.
+    /// The key event before the text box processes it.
     /// </param>
     protected virtual void OnEnterPressedUnhandled(KeyEventArgs args)
     {
     }
 
-    /// <summary>
-    /// Whether the Enter key press that is being processed must not start a search: an input method composition is in
-    /// progress, or the <see cref="EnterPressed" /> event was handled. Search inputs read it when the key is released.
-    /// </summary>
-    protected bool ShouldSuppressSearchForEnter => _suppressSearchForEnter || IsComposing;
-
-    /// <summary>
-    /// Raises <see cref="EnterPressed" /> for an Enter key that is not handled yet and no composition is in progress,
-    /// and passes every key that is still unhandled to the base class. An override must call the base method,
-    /// otherwise no key reaches the text box.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (e.Handled || !ReferenceEquals(e.Source, this))
         {
-            _suppressSearchForEnter = IsComposing;
-            if (!e.Handled && !IsComposing)
-            {
-                var args = new RoutedEventArgs(EnterPressedEvent, this);
-                RaiseEvent(args);
-                if (!args.Handled)
-                {
-                    OnEnterPressedUnhandled(e);
-                }
-
-                e.Handled |= args.Handled;
-                _suppressSearchForEnter = e.Handled;
-            }
+            return;
         }
-
+        if (!IsComposing && e.Key == Key.Enter)
+        {
+            var args = new RoutedEventArgs(EnterPressedEvent, this);
+            RaiseEvent(args);
+            if (args.Handled)
+            {
+                e.Handled = true;
+                return;
+            }
+            OnEnterPressedUnhandled(e);
+        }
         if (!e.Handled)
         {
             base.OnKeyDown(e);
         }
     }
 
-    /// <summary>
-    /// Cuts the text of an unhandled input event down to what fits under <see cref="MaxLength" /> when the length is
-    /// measured in text elements, and passes the event to the base class. While a composition is being reset, the
-    /// event is marked handled instead. An override must call the base method, otherwise typed text is not inserted.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnTextInput(TextInputEventArgs e)
     {
         if (_isResettingComposition)
@@ -209,30 +230,19 @@ public abstract partial class AbstractTextInput
             return;
         }
 
-        if (!e.Handled && TextLengthMode == TextLengthMode.TextElement && MaxLength > 0 && e.Text is { } text)
+        if (!e.Handled && !IsComposing && MaxLength > 0 && e.Text is { Length: > 0 } text)
         {
-            var permitted = LimitInsertion(text, MaxLength);
-            if (permitted != text)
+            var (start, end) = ReplacementRange();
+            var limit = InsertionLength(Text ?? string.Empty, start, end, text);
+            if (limit < text.Length)
             {
-                e.Text = permitted;
+                e.Text = text[..limit];
             }
         }
-
         base.OnTextInput(e);
     }
 
-    /// <summary>
-    /// Adjusts the text that is about to be stored. While an input method shows pre-edit text, the committed text is
-    /// kept when the proposed value would drop the selection. When the length is measured in text elements and
-    /// <see cref="MaxLength" /> is set, a value that is too long is cut down, keeping the text before and after the
-    /// insertion. The base method is called with the adjusted value.
-    /// </summary>
-    /// <param name="value">
-    /// The proposed text.
-    /// </param>
-    /// <returns>
-    /// The text to store.
-    /// </returns>
+    /// <inheritdoc />
     protected override string? CoerceText(string? value)
     {
         if (!_isResettingComposition && !string.IsNullOrEmpty(_textPresenter?.PreeditText) &&
@@ -241,80 +251,91 @@ public abstract partial class AbstractTextInput
             return committed;
         }
 
-        if (!IsComposing && TextLengthMode == TextLengthMode.TextElement && MaxLength > 0 && value is not null)
+        if (!IsComposing && value is not null && MaxLength > 0 && value.Length > MaxLength)
         {
-            if (value == _coercionEchoInput && Text == _coercionEchoOutput)
+            if (ReferenceEquals(value, _nativeProposal))
             {
-                return _coercionEchoOutput;
+                return Text;
             }
 
-            var limited = LimitProposedText(value, MaxLength);
-            if (limited != value)
+            var length = LimitedLength(value);
+            if (length == value.Length)
             {
-                TrackCoercionEcho(value, limited);
-                return base.CoerceText(limited);
+                return base.CoerceText(value);
             }
+            if (TryLimitEdit(value, out var accepted))
+            {
+                return base.CoerceText(accepted);
+            }
+            // An unchanged effective value raises no property change, including the initial binding read.
+            if (BindingOperations.GetBindingExpressionBase(this, TextProperty) is { } binding)
+            {
+                if (_pendingSourceUpdate is null)
+                {
+                    Dispatcher.UIThread.Post(UpdateLimitedSource);
+                }
+                _pendingSourceUpdate = binding;
+            }
+            value = value[..length];
         }
-
         return base.CoerceText(value);
     }
 
-    private void TrackCoercionEcho(string proposed, string accepted)
+    private bool TryLimitEdit(string proposal, out string accepted)
     {
-        // TextBox's two-way presenter can echo the original edit after Text accepted its truncated form.
-        _coercionEchoInput = proposed;
-        _coercionEchoOutput = accepted;
-        if (_isCoercionEchoCleanupQueued)
+        accepted = proposal;
+        var text = Text ?? string.Empty;
+        var (start, end) = ReplacementRange();
+        var prefix = text.AsSpan(0, start);
+        var suffix = text.AsSpan(end);
+        var size = proposal.Length - prefix.Length - suffix.Length;
+        if (size <= 0 || !proposal.AsSpan().StartsWith(prefix) || !proposal.AsSpan().EndsWith(suffix) ||
+            !TextBoxEdit.IsEdit(this))
         {
-            return;
+            return false;
         }
-        _isCoercionEchoCleanupQueued = true;
-        Dispatcher.UIThread.Post(ClearCoercionEcho);
+
+        var inserted = proposal.AsSpan(start, size);
+        var length = InsertionLength(text, start, end, inserted);
+        if (length < size)
+        {
+            accepted = length == 0 ? text : string.Concat(prefix, inserted[..length], suffix);
+            _acceptedCaret = start + length;
+            // TextBox writes the untrimmed proposal and its caret after CoerceText returns.
+            // Correct both during the same edit, before the next key or undo snapshot.
+            _proposedCaret = start + size;
+            _nativeProposal = proposal;
+            _awaitingNativeCaret = _textPresenter is null;
+        }
+        return true;
     }
 
-    private void ClearCoercionEcho()
+    private void UpdateLimitedSource()
     {
-        _coercionEchoInput = _coercionEchoOutput = null;
-        _isCoercionEchoCleanupQueued = false;
-    }
-
-    private void ApplyTextElementLimit()
-    {
-        if (!IsComposing && TextLengthMode == TextLengthMode.TextElement && MaxLength > 0 && Text is { } value)
+        var binding = _pendingSourceUpdate;
+        _pendingSourceUpdate = null;
+        if (binding is not null && ReferenceEquals(binding, BindingOperations.GetBindingExpressionBase(this, TextProperty)))
         {
-            var limited = Truncate(value, MaxLength);
-            if (limited != value)
-            {
-                SetCurrentValue(TextProperty, limited);
-            }
+            binding.UpdateSource();
         }
-        HandleInputChanged(Text);
-    }
-
-    private void UpdateTextLengthMode()
-    {
-        if (TextLengthMode == TextLengthMode.TextElement)
-        {
-            // Avalonia's native insertion truncates UTF-16 before passing text to CoerceText. Use an
-            // animated-priority override to keep its truncation off while preserving the consumer's base limit.
-            _nativeLengthOverride ??= SetValue(MaxLengthProperty, 0, BindingPriority.Animation);
-            ApplyTextElementLimit();
-        }
-        else
-        {
-            var previous = _nativeLengthOverride;
-            _nativeLengthOverride = null;
-            previous?.Dispose();
-        }
-
-        HandleInputChanged(Text);
     }
 
     private void UpdatePreeditState()
     {
-        SetAndRaise(IsComposingProperty, ref _isComposing, !string.IsNullOrEmpty(_textPresenter?.PreeditText));
-        AtomUI.Theme.ThemeCompositionProtection.Track(this, _isComposing);
+        var composing = !string.IsNullOrEmpty(_textPresenter?.PreeditText);
+        if (composing == _isComposing)
+        {
+            return;
+        }
+
+        SetAndRaise(IsComposingProperty, ref _isComposing, composing);
+        AtomUI.Theme.ThemeCompositionProtection.Track(this, composing);
         ConfigurePlaceholderTextVisibility();
+        if (!composing && !_isResettingComposition)
+        {
+            ApplyLengthLimit();
+            QueueFormNotification();
+        }
     }
 
     private void ResetComposition()
@@ -340,83 +361,10 @@ public abstract partial class AbstractTextInput
         }
     }
 
-    private string LimitInsertion(string insertion, int maximum)
-    {
-        var current = Text ?? string.Empty;
-        var (start, end) = GetReplacementRange();
-        return LimitInsertion(current.AsSpan(0, start), insertion, current.AsSpan(end), maximum);
-    }
-
-    private string LimitProposedText(string value, int maximum)
-    {
-        if (GetTextLength(value) <= maximum)
-        {
-            return value;
-        }
-
-        if (Text is { } committed)
-        {
-            // Native paste and SelectedText call the same private insertion path without a TextInput event.
-            // Detect its proposed value here so truncating the insertion does not discard the existing suffix.
-            var (start, end) = GetReplacementRange();
-            var prefix = committed.AsSpan(0, start);
-            var suffix = committed.AsSpan(end);
-            if (value.Length >= prefix.Length + suffix.Length && value.AsSpan().StartsWith(prefix, StringComparison.Ordinal) &&
-                value.AsSpan().EndsWith(suffix, StringComparison.Ordinal))
-            {
-                var insertion = value.Substring(prefix.Length, value.Length - prefix.Length - suffix.Length);
-                return string.Concat(prefix, LimitInsertion(prefix, insertion, suffix, maximum), suffix);
-            }
-        }
-
-        return Truncate(value, maximum);
-    }
-
-    private (int Start, int End) GetReplacementRange()
-    {
-        var start = Math.Min(SelectionStart, SelectionEnd);
-        var end = Math.Max(SelectionStart, SelectionEnd);
-        return start == end ? (CaretIndex, CaretIndex) : (start, end);
-    }
-
-    private string LimitInsertion(ReadOnlySpan<char> leading, string insertion, ReadOnlySpan<char> following, int maximum)
-    {
-        if (GetTextLength(string.Concat(leading, insertion, following)) <= maximum)
-        {
-            return insertion;
-        }
-
-        var starts = StringInfo.ParseCombiningCharacters(insertion);
-        // A prefix having more clusters than the whole budget can only fit if its edges merge into
-        // the surrounding graphemes; allow those two positions before testing actual combined text.
-        var lastCandidate = Math.Min(starts.Length - 1, maximum <= int.MaxValue - 2 ? maximum + 2 : maximum);
-        for (var index = lastCandidate; index > 0; index--)
-        {
-            var prefix = insertion.AsSpan(0, starts[index]);
-            if (GetTextLength(string.Concat(leading, prefix, following)) <= maximum)
-            {
-                return insertion[..starts[index]];
-            }
-        }
-
-        return string.Empty;
-    }
-
     private string TextWithoutSelection(string text)
     {
         var start = Math.Min(SelectionStart, SelectionEnd);
         var end = Math.Max(SelectionStart, SelectionEnd);
         return start >= 0 && end <= text.Length ? text.Remove(start, end - start) : text;
-    }
-
-    private static string Truncate(string text, int maximum)
-    {
-        var offset = 0;
-        while (offset < text.Length && maximum > 0)
-        {
-            offset += StringInfo.GetNextTextElementLength(text.AsSpan(offset));
-            maximum--;
-        }
-        return offset == text.Length ? text : text[..offset];
     }
 }

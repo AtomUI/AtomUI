@@ -10,7 +10,8 @@ LineEdit 家族的实现以 Avalonia `TextBox` 为文本编辑内核，AtomUI �
 
 主要源码：
 
-- `src/AtomUI.Desktop.Controls/Input/AbstractTextInput.cs`：文本输入逻辑基类，统一 `StyleVariant`、`Status`、`SizeType`、清除、reveal、字数统计、Form、native validation、CompactSpace 和 viewport metrics。
+- `src/AtomUI.Controls/Input/AbstractTextInput.cs` 管理输入状态、模板订阅和 Form。相邻的 `.Editing.cs` 和 `.Length.cs` 分别处理编辑入口、组合输入与长度计算。
+- `src/AtomUI.Desktop.Controls/Input/AbstractTextInput.cs` 管理桌面尺寸、外观、CompactSpace、清除后的焦点及文本视口。
 - `src/AtomUI.Desktop.Controls/Primitives/InputControlFrame.cs`：internal 输入表面组合控件，统一边框、背景、圆角、shadow、交互状态、有效状态和 CompactSpace 视觉。
 - `src/AtomUI.Desktop.Controls/Input/TextBox.cs`：AtomUI 基础 TextBox，继承 `AbstractTextInput`，提供基础文本编辑模板。
 - `src/AtomUI.Desktop.Controls/Input/LineEdit.cs`：标准单行输入框，继承 `AbstractTextInput`，提供外部 AddOn、内部右侧内容绑定和单行布局。
@@ -50,9 +51,9 @@ User input / Form.SetValue
       ↓
 Text
       ↓
-TextChanged class handler
+TextProperty change
       ↓
-CountText + Form ValueChanged
+CountText (immediate) + Form ValueChanged (coalesced)
 ```
 
 清除按钮流：
@@ -71,7 +72,7 @@ Form 与有效状态流：
 
 ```text
 Form.SetValue(object?) → Text
-TextChanged            → IFormItemAware.ValueChanged
+Own Text change        → IFormItemAware.ValueChanged
 Form.GetValue()        → Text
 Form.ClearValue()      → Text = null
 DataValidationErrors   → InputControlFrame
@@ -105,11 +106,11 @@ OverflowTip and other internal consumers
 
 ## 5. 生命周期与模板接入
 
-`AtomUI.Controls.AbstractTextInput` 负责编辑、计数、组合输入与表单反馈。Desktop 同名子类在未设置 `ClearIcon` 时保留默认 `CloseCircleFilled`，并接入 Desktop frame 与 viewport 度量。控件 token scope 和主题 asset 由 generator 显式注册；TextBox、LineEdit、TextArea 的专属 Token 只表达各自文本布局或尺寸差异。
+`AtomUI.Controls.AbstractTextInput` 负责编辑、计数、组合输入与表单反馈。默认 `CloseCircleFilled` 由清除按钮模板提供，Desktop 基类接入 frame 与按需启用的视口度量。控件 token scope 和主题 asset 由 generator 显式注册；TextBox、LineEdit、TextArea 的专属 Token 只表达各自文本布局或尺寸差异。
 
 `OnApplyTemplate` 规则：
 
-- 主题仅在`IsAllowClear` 或 `IsShowCount` 首次启用时创建对应子节点。节点保持原语义部件路由，在当前模板有效期间复用。重套模板时解除旧清除按钮订阅。
+- 附件面板按开关和表单反馈对象创建对应节点。关闭功能时移除节点并解除模板父级。清空文本仅改变清除按钮的可见性。旧按钮释放时解除对调用方图标的模板所有权。
 - frame 负责初始 transitions 抑制、边框厚度和 CompactSpace 状态计算；共有状态经模板绑定回放到 frame。
 - 表面状态画刷：frame 的六个主题变量由一个 `OwnerTokenSet` 供值。
   - **创建：** 样式第一次读变量时才创建这个 set，并按当前 `StyleVariant` 和 `EffectiveStatus` 指定每个变量的 Token；之后这两个属性变化时重新指定。读取时变量一定已配置，不依赖挂树顺序。
@@ -126,9 +127,10 @@ OverflowTip and other internal consumers
 - `TextArea` 获取 `TextAreaDecoratedBox` 后设置 `Owner`，获取 `ResizeHandle` 后设置 `Owner`。
 - `TextBox` / `TextArea` 每次套用模板时先释放旧文本 viewport source 订阅，再由当前模板中的 scroll viewer 和 text presenter 发布新的有效宽度；旧 part 后续变化不得再影响控件度量。
 - `TextAreaDecoratedBox` 只在自己的 `OnApplyTemplate` 中获取 `PART_ScrollViewer`，再通过直接 owner 协作把 source 交给 `TextArea`。`TextArea` 和外部 behavior 都不得进入 decorated box 的模板查找该 part。
-- 模板 part 的 click、preedit 和 viewport 订阅随当前模板实例存续，只在重新套用模板前释放；logical detach 不销毁仍然有效的模板连接。
+- 附件面板从逻辑树移除时解绑 click 并解除动态部件对输入框的模板父级引用，重新挂载时恢复。预编辑和视口订阅在旧 presenter 失去模板父级时解除。同一轮内恢复原模板且未拆树时保留连接。
+- 编辑区域的 `VisualLayerManager` 为选区提供独立的 `TextSelectorLayer`，使宿主没有选择层时 Avalonia 也能在失焦和拆树时解除旧选区对祖先视口的监听。清空模板时，交给原生输入法客户端的空 presenter 不启动光标计时器。
 - Form feedback 属于外部对象订阅：在 `FormFeedback` 变化时替换，在 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
-- LineEdit Semantic marker 全部由静态 AXAML 模板创建；模板重套用会创建新模板节点，但单个已应用模板内的 marker 不因内容、状态或可见性变化增删。
+- LineEdit 的 clear 和 count 由 AXAML DataTemplate 创建，在附件面板中保持原有选择器路径。正文状态色通过 TextStatus 传给当前滚动区，状态选择器只观察自己所在的控件。
 
 模板 part 属于主题契约。需要调整内部视觉时，应优先在 AXAML 中维护静态模板和 selector，不把 clear/reveal/search/resize 视觉搬到 C# 动态创建。
 
@@ -136,7 +138,7 @@ OverflowTip and other internal consumers
 
 清除按钮点击进入 `NotifyClearButtonClicked()`，默认调用 `Clear()`。派生控件可以重写 hook，但必须保持 `Text`、Form value 和字数统计同步。
 
-密码 reveal 通过 `RevealButton.IsChecked` 与 `RevealPassword` 双向绑定完成。`IsEnableRevealButton` 只控制按钮可见性，不改变 `PasswordChar` 自身语义。
+密码 reveal 通过 `RevealButton.IsChecked` 与 `RevealPassword` 双向绑定完成。`IsEnableRevealButton` 控制按钮的创建与移除，不改变 `PasswordChar` 自身语义。
 
 SearchEdit 搜索请求流程：
 
@@ -146,7 +148,7 @@ Search button click
   → SearchEdit.RaiseSearchRequested(Button)
   → if !IsOperating raise SearchRequested
 
-Enter KeyUp when enabled and unhandled
+Own unhandled Enter KeyDown → matching KeyUp while focused
   → mark handled
   → SearchEdit.RaiseSearchRequested(EnterKey)
   → if !IsOperating raise SearchRequested
@@ -166,7 +168,9 @@ Pointer released→ NotifyResizeCompleted()
 
 ### 7.1 字数统计
 
-`IsShowCount=true` 时，输入变化更新 `CountText`，格式为 `当前长度 / MaxLength`。`MaxLength` 来自 Avalonia `TextBox`，当业务需要无限长度时仍应评估显示文案是否合理。
+`IsShowCount=true` 时，输入变化更新 `CountText`，格式为 `当前长度 / MaxLength`。上限只使用 Avalonia 的 `TextBox.MaxLengthProperty` 接收样式、绑定和本地值。属性系统按优先级选取值后，输入框把它发布为只读的 `EffectiveMaxLength`，供计数和编辑共同使用。原生截断值保持 0，避免 `TextBox` 在 `CoerceText` 前切断代理对或组合字符。清除本地值时恢复较低优先级的上限。
+
+键入先按剩余长度截取。粘贴与 `SelectedText` 走 Avalonia 的原生编辑入口，超限时按编辑来源区分局部插入与整体赋值。字素模式仅复核两端可能与相邻字素合并的候选。编辑层将录入结果单向传给 `TextPresenter`，在同一编辑内校正原生回放的文本和光标，保留撤销记录。
 
 ### 7.2 CompactSpace 边框厚度
 
@@ -191,7 +195,7 @@ TextArea resize 以控件当前 `Bounds.Height` 为起点。拖拽时高度被�
 
 ### 7.6 文本 viewport 宽度
 
-文本是否在输入表面内可见，必须以 scroll viewer 的 viewport 为起点，不能使用会随文本内容扩展的 `TextPresenter.Bounds.Width`，也不能由消费方使用 `GetVisualDescendants()` 查找 `PART_TextPresenter`。
+开启 `OverflowTip` 时订阅视口变化，关闭或更换模板时解除订阅。密码模式禁止从 `Text` 自动生成提示。文本是否在输入表面内可见，必须以 scroll viewer 的 viewport 为起点，不能使用会随文本内容扩展的 `TextPresenter.Bounds.Width`，也不能由消费方使用 `GetVisualDescendants()` 查找 `PART_TextPresenter`。
 
 当前模板的有效宽度按以下语义计算：
 
@@ -247,6 +251,7 @@ LineEdit 家族不依赖运行时反射发现模板结构。固定 control-to-te
 AOT 边界：
 
 - Token 类型通过 generator 显式注册。
+- `TextBoxEdit` 只在超限且新值符合当前选区替换形态时读取 Avalonia `TextBox` 的固定字段 `_textMutationKind`，区分原生编辑和外部赋值。升级 Avalonia 时须复测粘贴、选区替换、程序赋值和撤销重做。
 - LineEdit Semantic descriptor 与强类型 Style 通过 generator 静态生成，运行时不反射 `SemanticPartAttribute`，也不扫描模板发现 marker。
 - API 与 Token 契约由控件文档、源码 public surface、Token 类型或生成数据维护，不依赖运行时反射扫描。
 - 文档中描述的 template part 名称应与 AXAML 和 C# 查找代码保持一致。
@@ -255,7 +260,7 @@ AOT 边界：
 
 内部重构必须保持以下不变量：
 
-- `TextChanged` 继续驱动字数统计和 Form value changed。
+- 监听本控件的 `TextProperty` 更新计数并合并 Form 通知，忽略后代冒泡的文本事件。
 - 清除按钮可见性不在 AXAML 与 C# 中形成相互冲突的状态源。
 - TextBox 外框宽度由父布局和 `Width` / `MinWidth` / `MaxWidth` 契约决定，不能随 placeholder 或当前文本的测量宽度伸缩。
 - `IsCustomFontSize=true` 不能被 SizeType 字体样式覆盖。
@@ -267,7 +272,7 @@ AOT 边界：
 - TextPresenter margin 是输入模板视觉契约；文本有效宽度由输入控件在模板所有权边界内统一计算并发布，不在业务控件或消费 behavior 中加入隐藏补偿。
 - 输入控件不得向内部消费方暴露 `TextPresenter` / `ScrollViewer` 实例；模板结构变化只能影响输入控件自己的度量实现。
 - `.semantic-scope-input-frame`、`.semantic-scope-prefix`、`.semantic-scope-suffix` 只能服务 LineEdit 的显式 route，不得提升为公开 Part 或默认主题 selector。
-- clear、count、prefix、suffix 的可见性和内容变化不得增删 marker；五个 selector Part 在内置 LineEdit 模板中均保持 `Single`。
+- clear 和 count 启用时各有一个 marker，关闭时移除。prefix 和 suffix 保持稳定。
 - 四个输入主题（LineEdit / TextBox / SearchEdit / TextArea）不得在 owner 层恢复 `Background` / `BorderBrush` 默认值，模板不得把这两个属性直接 `TemplateBinding` 到 frame 的 `Background` / `BorderBrush`；owner 属性值只经 `HostBackground` / `HostBorderBrush` 进入 frame，是判定“是否定制”的唯一输入。`EmbeddedTextBox` 这类需要压制 chrome 的内嵌派生在自身 ControlTheme 中显式设置 owner 值，经同一投射成为 frame 表面值。
 - root `Background` / `BorderBrush` 投射不得改变共享状态机：未定制路径 frame 无 host 伪类，rest / hover / pressed / focus / disabled 保持原有视觉；定制路径冻结该属性槽的交互态变色，置空后必须完整恢复状态机。
 - 输入控件主题不得再为 hover / focus 在 `/template/` 选择器上重复设置 frame 的表面颜色：frame 以 `OwnerTokenResource` 读取宿主的有效值，`Controls[X]` 覆盖直接生效；宿主主题上的模板选择器样式会压过 frame 自身样式（含根表面投射）。

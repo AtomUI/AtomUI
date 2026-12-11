@@ -1,4 +1,3 @@
-using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -6,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 
 namespace AtomUI.Controls;
 
@@ -93,7 +93,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     }
 
     /// <summary>
-    /// <see langword="true" /> shows a counter with the length of the text and <see cref="TextBox.MaxLength" />,
+    /// <see langword="true" /> shows a counter with the length of the text and <see cref="EffectiveMaxLength" />,
     /// separated by a slash. The length is measured in the unit selected by <see cref="TextLengthMode" />.
     /// </summary>
     public bool IsShowCount
@@ -104,8 +104,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     /// <summary>
     /// Icon of the clear button. While <see cref="IsAllowClear" /> is <see langword="true" />, a
-    /// <see langword="null" /> value is replaced with the default icon (<c>CloseCircleFilled</c>) when the control is
-    /// initialized or when <see cref="IsAllowClear" /> changes to <see langword="true" />.
+    /// <see langword="null" /> value lets the button supply its own default icon.
     /// </summary>
     public PathIcon? ClearIcon
     {
@@ -275,90 +274,47 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     private AvaloniaButton? _clearButton;
     private TextPresenter? _textPresenter;
-    private IDisposable? _preeditTextSubscription;
     private IDisposable? _feedbackStatusSubscription;
     private EventHandler? _formValueChanged;
+    private string? _lastFormValue;
+    private bool _formNotificationQueued;
 
-    static AbstractTextInput()
-    {
-        TextChangedEvent.AddClassHandler<AbstractTextInput>((input, _) => input.HandleTextChanged());
-    }
-
-    protected AbstractTextInput()
-    {
-    }
-
-    /// <summary>
-    /// Creates the default clear icon when <see cref="IsAllowClear" /> is <see langword="true" /> and
-    /// <see cref="ClearIcon" /> is <see langword="null" />. An override must call the base method to get the default
-    /// icon.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (TextLengthMode == TextLengthMode.TextElement)
-        {
-            UpdateTextLengthMode();
-        }
-        if (IsAllowClear && ClearIcon is null)
-        {
-            SetCurrentValue(ClearIconProperty, new CloseCircleFilled());
-        }
-    }
-
-    /// <summary>
-    /// Updates the state that depends on other properties: the visibility of the clear button and of the placeholder,
-    /// the text length limit, the counter text and the warning pseudo-class. An override must call the base method,
-    /// otherwise these states stop following their sources.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == AcceptsReturnProperty ||
-            change.Property == IsReadOnlyProperty ||
-            change.Property == TextProperty ||
-            change.Property == IsAllowClearProperty ||
-            change.Property == IsClearButtonOnlyWhenFocusedProperty ||
-            change.Property == IsKeyboardFocusWithinProperty)
+        var property = change.Property;
+        if (property == TextProperty)
         {
             ConfigureEffectiveShowClearButton();
             ConfigurePlaceholderTextVisibility();
+            UpdateCount();
+            QueueFormNotification();
         }
-        else if (change.Property == TextLengthModeProperty)
+        else if (property == AcceptsReturnProperty || property == IsReadOnlyProperty ||
+                 property == IsAllowClearProperty || property == IsClearButtonOnlyWhenFocusedProperty ||
+                 property == IsKeyboardFocusWithinProperty)
         {
-            UpdateTextLengthMode();
+            ConfigureEffectiveShowClearButton();
         }
-        else if (change.Property == IsShowCountProperty || change.Property == MaxLengthProperty)
+        else if (property == TextLengthModeProperty || property == EffectiveMaxLengthProperty)
         {
-            HandleInputChanged(Text);
+            ApplyLengthLimit();
         }
-        else if (change.Property == FormFeedbackProperty)
+        else if (property == IsShowCountProperty)
+        {
+            UpdateCount();
+        }
+        else if (property == FormFeedbackProperty)
         {
             ConfigureFormFeedbackSubscription();
         }
-        if (change.Property == IsAllowClearProperty && IsInitialized && IsAllowClear && ClearIcon is null)
-        {
-            SetCurrentValue(ClearIconProperty, new CloseCircleFilled());
-        }
-
-        if (change.Property == StatusProperty ||
-            change.Property == FormStatusProperty ||
-            change.Property == DataValidationErrors.HasErrorsProperty ||
-            change.Property == DataValidationErrors.ErrorsProperty)
+        else if (property == StatusProperty || property == FormStatusProperty ||
+                 property == DataValidationErrors.HasErrorsProperty || property == DataValidationErrors.ErrorsProperty)
         {
             UpdateWarningPseudoClass();
         }
-    }
-
-    /// <summary>
-    /// Releases the parts of the previous template, that is, the clear button subscription and the subscription to
-    /// pre-edit changes, before the new template is applied. An override must call the base method.
-    /// </summary>
-    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        ReleaseTemplateResources();
-        base.OnTemplateChanged(change);
     }
 
     /// <summary>
@@ -373,15 +329,11 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         {
             SetClearButton(clearButton);
         }
-        _preeditTextSubscription?.Dispose();
-
-        _textPresenter = e.NameScope.Find<TextPresenter>("PART_TextPresenter");
-        _preeditTextSubscription = _textPresenter?.GetObservable(TextPresenter.PreeditTextProperty)
-            .Subscribe(_ => UpdatePreeditState());
-
+        _textPresenter = e.NameScope.Get<TextPresenter>("PART_TextPresenter");
+        _textPresenter.PropertyChanged += OnPresenterPropertyChanged;
+        UpdatePreeditState();
         ConfigureEffectiveShowClearButton();
         ConfigurePlaceholderTextVisibility();
-        HandleInputChanged(Text);
         UpdateWarningPseudoClass();
     }
 
@@ -401,9 +353,19 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     /// </summary>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
+        _nativeProposal = null;
+        _awaitingNativeCaret = false;
         base.OnDetachedFromLogicalTree(e);
         _feedbackStatusSubscription?.Dispose();
         _feedbackStatusSubscription = null;
+    }
+
+    internal void UnsetClearButton(AvaloniaButton button)
+    {
+        if (ReferenceEquals(button, _clearButton))
+        {
+            SetClearButton(null);
+        }
     }
 
     internal void SetClearButton(AvaloniaButton? button)
@@ -499,8 +461,22 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     event EventHandler? IFormItemAware.ValueChanged
     {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
+        add
+        {
+            if (_formValueChanged is null)
+            {
+                _lastFormValue = Text;
+            }
+            _formValueChanged += value;
+        }
+        remove
+        {
+            _formValueChanged -= value;
+            if (_formValueChanged is null)
+            {
+                _lastFormValue = null;
+            }
+        }
     }
 
     void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value?.ToString());
@@ -515,12 +491,52 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     #endregion
 
-    private void HandleTextChanged()
+    private void QueueFormNotification()
     {
-        HandleInputChanged(Text);
-        if (!IsComposing)
+        if (_formValueChanged is null || IsComposing || _formNotificationQueued || Text == _lastFormValue)
         {
-            _formValueChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        _formNotificationQueued = true;
+        Dispatcher.UIThread.Post(NotifyFormValueChanged);
+    }
+
+    private void NotifyFormValueChanged()
+    {
+        _formNotificationQueued = false;
+        if (_formValueChanged is not null && !IsComposing && Text != _lastFormValue)
+        {
+            _lastFormValue = Text;
+            _formValueChanged.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void OnPresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == TemplatedParentProperty && e.NewValue is null)
+        {
+            // The property can switch back to the same template before layout. Only a removed
+            // presenter proves that Avalonia actually discarded the current visual tree.
+            ReleaseTemplateResources();
+            if (Template is null)
+            {
+                // TextBox requires a presenter and only disconnects its old IME client and
+                // scroll viewer in OnApplyTemplate, which Avalonia skips for an empty template.
+                var scope = new NameScope();
+                scope.Register("PART_TextPresenter", new TextPresenter { CaretBlinkInterval = TimeSpan.Zero });
+                base.OnApplyTemplate(new TemplateAppliedEventArgs(scope));
+            }
+        }
+        else if (e.Property == TextPresenter.PreeditTextProperty)
+        {
+            UpdatePreeditState();
+        }
+        else if (e.Property == TextPresenter.TextProperty && _nativeProposal is not null &&
+                 ReferenceEquals(e.NewValue, _nativeProposal) && _textPresenter is not null)
+        {
+            _textPresenter.SetCurrentValue(TextPresenter.TextProperty, Text);
+            // The built-in selection reset also coerces the caret before it writes the proposed text.
+            _awaitingNativeCaret = true;
         }
     }
 
@@ -530,12 +546,9 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
     }
 
-    private void HandleInputChanged(string? text)
+    private void UpdateCount()
     {
-        if (IsShowCount)
-        {
-            SetCurrentValue(CountTextProperty, $"{GetTextLength(text)} / {MaxLength}");
-        }
+        CountText = IsShowCount ? $"{GetTextLength(Text)} / {MaxLength}" : null;
     }
 
     private void ConfigureEffectiveShowClearButton()
@@ -570,6 +583,10 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     private void HandleClearButtonClicked(object? sender, RoutedEventArgs args)
     {
+        if (!IsEffectivelyEnabled || !IsEffectiveShowClearButton)
+        {
+            return;
+        }
         // Where the clear button is a tab stop (TextArea, Mentions), focus returns to the input, as in Ant Design;
         // the button hides once the text is gone.
         var focusReturnMethod = GetClearButtonFocusReturnMethod(sender as AvaloniaButton);
@@ -580,13 +597,17 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         }
     }
 
-    private void ReleaseTemplateResources()
+    internal virtual void ReleaseTemplateResources()
     {
         SetClearButton(null);
-        _preeditTextSubscription?.Dispose();
-        _preeditTextSubscription = null;
-        _textPresenter = null;
-        UpdatePreeditState();
+        _nativeProposal = null;
+        _awaitingNativeCaret = false;
+        if (_textPresenter is not null)
+        {
+            _textPresenter.PropertyChanged -= OnPresenterPropertyChanged;
+            _textPresenter = null;
+            UpdatePreeditState();
+        }
     }
 
 }

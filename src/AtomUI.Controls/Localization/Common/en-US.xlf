@@ -26,6 +26,11 @@
         <source>Edit</source>
       </segment>
     </unit>
+    <unit id="HidePassword">
+      <segment>
+        <source>Hide password</source>
+      </segment>
+    </unit>
     <unit id="Loading">
       <segment>
         <source>Loading</source>
@@ -59,6 +64,11 @@
     <unit id="Save">
       <segment>
         <source>Save</source>
+      </segment>
+    </unit>
+    <unit id="ShowPassword">
+      <segment>
+        <source>Show password</source>
       </segment>
     </unit>
     <unit id="Submit">

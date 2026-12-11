@@ -31,6 +31,12 @@
         <target state="translated">编辑</target>
       </segment>
     </unit>
+    <unit id="HidePassword">
+      <segment>
+        <source>Hide password</source>
+        <target state="translated">隐藏密码</target>
+      </segment>
+    </unit>
     <unit id="Loading">
       <segment>
         <source>Loading</source>
@@ -71,6 +77,12 @@
       <segment>
         <source>Save</source>
         <target state="translated">保存</target>
+      </segment>
+    </unit>
+    <unit id="ShowPassword">
+      <segment>
+        <source>Show password</source>
+        <target state="translated">显示密码</target>
       </segment>
     </unit>
     <unit id="Submit">

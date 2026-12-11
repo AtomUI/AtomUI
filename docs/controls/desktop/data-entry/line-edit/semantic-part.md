@@ -132,7 +132,7 @@ clear 与 count 仍拥有各自更窄的 Part。reveal、Form feedback 和用户
 | 相关 Token | clear 按钮主题与 SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
-`clear` 节点始终存在，`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Padding`、`Cursor` 和
+`IsAllowClear=true` 时创建 `clear`，关闭功能时移除。启用期间，`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Padding`、`Cursor` 和
 Button 级交互属性；清除命令仍必须进入 `NotifyClearButtonClicked()` / `Clear()` 的统一行为，不通过样式替换文本状态源。
 
 ### 1.6 `count`
@@ -155,7 +155,7 @@ Button 级交互属性；清除命令仍必须进入 `NotifyClearButtonClicked()
 | 相关 Token | `ColorTextPlaceholder`、字体与行高资源 |
 | 稳定性 | stable since 6.2.0 |
 
-`count` 节点始终存在，`IsShowCount=false` 只切换可见性。它适合定制 `Foreground`、`FontSize`、`FontWeight`、`Opacity`、
+`IsShowCount=true` 时创建 `count`，关闭后移除。它适合定制 `Foreground`、`FontSize`、`FontWeight`、`Opacity`、
 `Margin` 和对齐；计数格式和刷新时机由 `AbstractTextInput` 维护，不属于 Semantic Style。
 
 ### 1.7 `SearchEdit`
@@ -253,18 +253,15 @@ route、`ContractType` 与 LineEdit 同名 Part 一致（`TextArea*` Style 前�
 
 ## 3. 状态与数量语义
 
-六个 Part 均为 `Single`。prefix、suffix、clear、count 使用静态模板节点，状态变化只切换内容、可见性或有效视觉值，不增删
-marker，也不改变对象身份。
+六个 Part 均为 `Single`。prefix、input、suffix 在同一模板内保持稳定。面板使用主题中的 DataTemplate 创建 clear 和 count，每个启用的功能最多对应一个节点。
 
-| 场景 | root | prefix | input | suffix | clear | count | 说明 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 默认空输入 | 1 | 1 | 1 | 1 | 1（隐藏） | 1（按配置） | 静态节点均已实例化。 |
-| 有文本且 `IsAllowClear=true` | 1 | 1 | 1 | 1 | 1（可见） | 1 | clear 只改变可见性。 |
-| `InnerLeftContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | prefix presenter 保持存在。 |
-| `InnerRightContent=null` | 1 | 1 | 1 | 1 | 1 | 1 | suffix 保持存在。 |
-| `IsShowCount=false` | 1 | 1 | 1 | 1 | 1 | 1（隐藏） | count marker 不变。 |
-| disabled / read-only | 1 | 1 | 1 | 1 | 1 | 1 | 只改变交互和有效视觉。 |
-| Error / Warning / focus / hover | 1 | 1 | 1 | 1 | 1 | 1 | 状态由 owner/frame 投影，marker 不变。 |
+| 场景 | root | prefix | input | suffix | clear | count |
+| --- | --- | --- | --- | --- | --- | --- |
+| 默认空输入 | 1 | 1 | 1 | 1 | 0 | 0 |
+| 仅启用清除，有可编辑文本 | 1 | 1 | 1 | 1 | 1（可见） | 0 |
+| 仅启用清除，文本清空 | 1 | 1 | 1 | 1 | 1（隐藏） | 0 |
+| 仅启用计数 | 1 | 1 | 1 | 1 | 0 | 1 |
+| 同时启用清除和计数 | 1 | 1 | 1 | 1 | 1 | 1 |
 
 ## 4. 尺寸基线
 
@@ -307,9 +304,9 @@ marker，均属于公共主题契约变更。
   `SearchEdit` 注册 `root`、`prefix`、`input`、`suffix`、`clear`、`button`；`TextArea` 注册
   `root`、`textarea`、`clear`、`count`；`OtpLineEdit` 注册 `root`、`cellList`、`cell`、`separator`
   （`cell`、`separator` 为 `Multiple` + RuntimeCreated），字段值与 `otp-line-edit/overview.md` 一致。
-- LineEdit 模板的五个公开 marker 与三个内部 route scope 静态存在，prefix 使用 `AddOnContentPresenter` 保持 template-only 语义，root 不声明 `.semantic-root`。
+- LineEdit 模板声明五个公开 marker 与三个内部 route scope，prefix 使用 `AddOnContentPresenter` 保持 template-only 语义，root 不声明 `.semantic-root`。
 - 生成的 `LineEdit*Style` 可以编译并跨 LineEdit / AddOnDecoratedBox 两层模板命中最低 public `ContractType`。
-- clear、count、prefix、suffix 在内容、可见性、read-only、disabled、status 与 focus 变化时保持对象身份和 `Single` 数量。
+- 功能开关不变时，内容、只读、禁用、校验和焦点变化保持节点身份。重新启用附件时，专用 Style 应命中新节点。
 - Large / Middle / Small × Outlined / Filled / Borderless / Underlined 尺寸矩阵保持本文基线。
 - prefix 同时支持 `InnerLeftContent`、`InnerLeftContentTemplate` 和 template-only 输入，不丢失内容。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。

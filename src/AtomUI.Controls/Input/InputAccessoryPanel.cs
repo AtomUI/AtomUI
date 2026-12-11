@@ -6,84 +6,108 @@ using Avalonia.LogicalTree;
 
 namespace AtomUI.Controls;
 
-// Factories in the owner template create optional direct children while retaining semantic-part routes.
+// Keep optional parts as direct children so the owner's semantic selectors also match after a toggle.
 internal sealed class InputAccessoryPanel : StackPanel
 {
-    public static readonly StyledProperty<IDataTemplate?> ClearButtonTemplateProperty =
-        AvaloniaProperty.Register<InputAccessoryPanel, IDataTemplate?>(nameof(ClearButtonTemplate));
-
-    public static readonly StyledProperty<IDataTemplate?> CountTemplateProperty =
-        AvaloniaProperty.Register<InputAccessoryPanel, IDataTemplate?>(nameof(CountTemplate));
+    public IDataTemplate? ClearButtonTemplate { get; set; }
+    public IDataTemplate? RevealButtonTemplate { get; set; }
+    public IDataTemplate? FeedbackTemplate { get; set; }
+    public IDataTemplate? CountTemplate { get; set; }
 
     private AbstractTextInput? _input;
-    private Button? _clearButton;
+    private Control? _clearButton;
+    private Control? _revealButton;
+    private Control? _feedback;
     private Control? _count;
-
-    public IDataTemplate? ClearButtonTemplate
-    {
-        get => GetValue(ClearButtonTemplateProperty);
-        set => SetValue(ClearButtonTemplateProperty, value);
-    }
-
-    public IDataTemplate? CountTemplate
-    {
-        get => GetValue(CountTemplateProperty);
-        set => SetValue(CountTemplateProperty, value);
-    }
 
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
         base.OnAttachedToLogicalTree(e);
-        if ((TemplatedParent as AbstractTextInput ?? this.GetLogicalAncestors().OfType<AbstractTextInput>().FirstOrDefault()) is { } input)
+        if ((TemplatedParent as AbstractTextInput ?? this.FindLogicalAncestorOfType<AbstractTextInput>()) is { } input)
         {
             _input = input;
-            _input.PropertyChanged += OnInputPropertyChanged;
-            SyncAccessories();
+            input.PropertyChanged += OnInputPropertyChanged;
+            SyncAccessories(input);
         }
     }
 
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
-        if (_input is not null)
+        if (_input is { } input)
         {
-            _input.PropertyChanged -= OnInputPropertyChanged;
+            input.PropertyChanged -= OnInputPropertyChanged;
             _input = null;
+            if (_clearButton is Button button)
+            {
+                input.UnsetClearButton(button);
+            }
+
+            // Parts built by a data template are outside Avalonia's template teardown walk.
+            _clearButton?.SetTemplatedParent(null);
+            _revealButton?.SetTemplatedParent(null);
+            _feedback?.SetTemplatedParent(null);
+            _count?.SetTemplatedParent(null);
         }
         base.OnDetachedFromLogicalTree(e);
     }
 
     private void OnInputPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == AbstractTextInput.IsAllowClearProperty || e.Property == AbstractTextInput.IsShowCountProperty)
+        if (_input is { } input && (e.Property == AbstractTextInput.IsAllowClearProperty ||
+                                     e.Property == AbstractTextInput.IsEnableRevealButtonProperty ||
+                                     e.Property == AbstractTextInput.FormFeedbackProperty ||
+                                     e.Property == AbstractTextInput.IsShowCountProperty))
         {
-            SyncAccessories();
+            SyncAccessories(input);
         }
     }
 
-    private void SyncAccessories()
+    private void SyncAccessories(AbstractTextInput input)
     {
-        if (_input is not { } input)
+        if (!input.IsAllowClear && _clearButton is Button previous)
         {
+            input.UnsetClearButton(previous);
+        }
+
+        var index = 0;
+        UpdatePart(ref _clearButton, input.IsAllowClear, ClearButtonTemplate, input, ref index);
+        if (_clearButton is Button button)
+        {
+            input.SetClearButton(button);
+        }
+        UpdatePart(ref _revealButton, input.IsEnableRevealButton, RevealButtonTemplate, input, ref index);
+        UpdatePart(ref _feedback, input.FormFeedback is not null, FeedbackTemplate, input, ref index);
+        index = Children.Count;
+        UpdatePart(ref _count, input.IsShowCount, CountTemplate, input, ref index);
+    }
+
+    private void UpdatePart(ref Control? part, bool enabled, IDataTemplate? template, AbstractTextInput input, ref int index)
+    {
+        if (!enabled)
+        {
+            if (part is not null)
+            {
+                Children.Remove(part);
+                part.SetTemplatedParent(null);
+                part = null;
+            }
             return;
         }
 
-        if (_clearButton is null && input.IsAllowClear && ClearButtonTemplate?.Build(input) is Button button)
+        if (part is null)
         {
-            _clearButton = button;
-            button.SetTemplatedParent(input);
-            Children.Insert(0, button);
+            if (template?.Build(input) is not { } child)
+            {
+                return;
+            }
+            part = child;
+            child.SetTemplatedParent(input);
+            Children.Insert(index, child);
         }
-
-        if (_clearButton is not null)
+        else if (!ReferenceEquals(part.TemplatedParent, input))
         {
-            input.SetClearButton(_clearButton);
+            part.SetTemplatedParent(input);
         }
-
-        if (_count is null && input.IsShowCount && CountTemplate?.Build(input) is { } count)
-        {
-            _count = count;
-            count.SetTemplatedParent(input);
-            Children.Add(count);
-        }
+        index++;
     }
 }

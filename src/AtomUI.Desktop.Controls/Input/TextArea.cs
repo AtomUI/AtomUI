@@ -142,13 +142,6 @@ public partial class TextArea : AbstractTextInput
     protected override bool AllowsClearForMultilineInput => true;
 
     /// <summary>
-    /// Returns <see cref="InnerRightContentTemplateProperty" />, the property that carries
-    /// <see cref="InnerRightContentTemplate" />, where the base class returns <see langword="null" />.
-    /// </summary>
-    protected override AvaloniaProperty? InnerRightContentTemplatePropertyForBinding =>
-        InnerRightContentTemplateProperty;
-
-    /// <summary>
     /// Called when the control template is applied. After the base implementation it makes this text area the owner
     /// of the decorated box and the resize grip of the new template, and releases the previous ones.
     /// </summary>

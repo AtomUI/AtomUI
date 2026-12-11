@@ -9,6 +9,11 @@
             <themes:ToggleIconButtonTheme TargetType="{x:Type atom:RevealButton}" />
         </ControlTheme.BasedOn>
         
+        <Setter Property="AutomationProperties.Name" Value="{atom:CommonLangResource ShowPassword}" />
+        <Style Selector="^:checked">
+            <Setter Property="AutomationProperties.Name" Value="{atom:CommonLangResource HidePassword}" />
+        </Style>
+
         <Setter Property="IconWidth"
                 Value="{atom:OwnerTokenResource IconSize}" />
         <Setter Property="IconHeight"

@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:icons="using:AtomUI.Icons.AntDesign"
     x:ClassModifier="internal"
     x:Class="AtomUI.Desktop.Controls.Themes.TextAreaTheme" TargetType="atom:TextArea">
     <ControlTheme.Resources>
@@ -69,18 +70,22 @@
                                             Name="PART_ClearButton"
                                             Classes.semantic-clear="True"
                                             VerticalAlignment="Center"
-                                            Icon="{Binding $parent[atom:TextArea].ClearIcon}"
+                                            Icon="{Binding $parent[atom:TextArea].ClearIcon, TargetNullValue={icons:AntDesignIconProvider Kind=CloseCircleFilled}}"
                                             IsVisible="{Binding $parent[atom:TextArea].IsEffectiveShowClearButton}"
                                             IsMotionEnabled="{Binding $parent[atom:TextArea].IsMotionEnabled}" />
                                     </DataTemplate>
                                 </atom:InputAccessoryPanel.ClearButtonTemplate>
-                                <ContentPresenter
-                                    Name="PART_FormFeedBack"
-                                    VerticalAlignment="Stretch"
-                                    VerticalContentAlignment="Center"
-                                    HorizontalAlignment="Right"
-                                    Content="{Binding $parent[atom:TextArea].FormFeedback}"
-                                    IsVisible="{Binding $parent[atom:TextArea].IsFormFeedbackVisible}" />
+                                <atom:InputAccessoryPanel.FeedbackTemplate>
+                                    <DataTemplate>
+                                        <ContentPresenter
+                                            Name="PART_FormFeedBack"
+                                            VerticalAlignment="Stretch"
+                                            VerticalContentAlignment="Center"
+                                            HorizontalAlignment="Right"
+                                            Content="{Binding $parent[atom:TextArea].FormFeedback}"
+                                            IsVisible="{Binding $parent[atom:TextArea].IsFormFeedbackVisible}" />
+                                    </DataTemplate>
+                                </atom:InputAccessoryPanel.FeedbackTemplate>
                                 <atom:AddOnContentPresenter
                                     Name="PART_InnerRightContentPresenter"
                                     VerticalAlignment="Center"
@@ -104,25 +109,28 @@
                                 TextAlignment="{TemplateBinding TextAlignment}"
                                 TextWrapping="{TemplateBinding TextWrapping}"
                                 IsVisible="{TemplateBinding IsPlaceholderTextVisible}" />
-                            <TextPresenter
-                                Name="PART_TextPresenter"
-                                Classes.semantic-textarea="True"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
-                                CaretBrush="{TemplateBinding CaretBrush}"
-                                CaretIndex="{TemplateBinding CaretIndex}"
-                                LineHeight="{TemplateBinding LineHeight}"
-                                PasswordChar="{TemplateBinding PasswordChar}"
-                                RevealPassword="{TemplateBinding RevealPassword}"
-                                SelectionBrush="{TemplateBinding SelectionBrush}"
-                                SelectionStart="{TemplateBinding SelectionStart}"
-                                SelectionEnd="{TemplateBinding SelectionEnd}"
-                                SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                Text="{TemplateBinding Text, Mode=TwoWay}"
-                                TextAlignment="{TemplateBinding TextAlignment}"
-                                TextWrapping="{TemplateBinding TextWrapping}"
-                                Focusable="False" />
+                            <!-- The selection canvas releases its viewport listeners through its owning layer. -->
+                            <VisualLayerManager EnableTextSelectorLayer="True" EnableAdornerLayer="False">
+                                <TextPresenter
+                                    Name="PART_TextPresenter"
+                                    Classes.semantic-textarea="True"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                    CaretBrush="{TemplateBinding CaretBrush}"
+                                    CaretIndex="{TemplateBinding CaretIndex}"
+                                    LineHeight="{TemplateBinding LineHeight}"
+                                    PasswordChar="{TemplateBinding PasswordChar}"
+                                    RevealPassword="{TemplateBinding RevealPassword}"
+                                    SelectionBrush="{TemplateBinding SelectionBrush}"
+                                    SelectionStart="{TemplateBinding SelectionStart}"
+                                    SelectionEnd="{TemplateBinding SelectionEnd}"
+                                    SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                    Text="{TemplateBinding Text}"
+                                    TextAlignment="{TemplateBinding TextAlignment}"
+                                    TextWrapping="{TemplateBinding TextWrapping}"
+                                    Focusable="False" />
+                            </VisualLayerManager>
                         </Panel>
                     </atom:TextAreaDecoratedBox>
                     <atom:ResizeHandle Name="PART_ResizeHandle"

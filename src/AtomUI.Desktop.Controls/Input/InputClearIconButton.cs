@@ -1,4 +1,5 @@
 using AtomUI.Icons.AntDesign;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -26,12 +27,28 @@ internal class InputClearIconButton : IconButton
             if (change.OldValue is PathIcon oldIcon)
             {
                 oldIcon.Classes.Remove("skip-status");
+                ReleaseIcon(oldIcon);
             }
 
             if (change.NewValue is PathIcon newIcon)
             {
                 newIcon.Classes.Add("skip-status");
             }
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        ReleaseIcon(Icon);
+    }
+
+    private void ReleaseIcon(PathIcon? icon)
+    {
+        // A caller can reuse the icon across templates. The old button must not remain its template owner.
+        if (icon is not null && ReferenceEquals(icon.TemplatedParent, this))
+        {
+            icon.SetTemplatedParent(null);
         }
     }
 

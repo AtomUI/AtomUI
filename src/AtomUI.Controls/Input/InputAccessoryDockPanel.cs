@@ -27,10 +27,9 @@ internal sealed class InputAccessoryDockPanel : DockPanel
         if ((TemplatedParent as AbstractTextInput ?? this.GetLogicalAncestors().OfType<AbstractTextInput>().FirstOrDefault()) is { } input)
         {
             _input = input;
-            if (!EnsureCount())
-            {
-                input.PropertyChanged += OnInputPropertyChanged;
-            }
+            input.PropertyChanged += OnInputPropertyChanged;
+            _count?.SetTemplatedParent(input);
+            SyncCount(input);
         }
     }
 
@@ -40,27 +39,32 @@ internal sealed class InputAccessoryDockPanel : DockPanel
         {
             _input.PropertyChanged -= OnInputPropertyChanged;
             _input = null;
+            _count?.SetTemplatedParent(null);
         }
         base.OnDetachedFromLogicalTree(e);
     }
 
     private void OnInputPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == AbstractTextInput.IsShowCountProperty && EnsureCount() && _input is not null)
+        if (e.Property == AbstractTextInput.IsShowCountProperty && _input is { } input)
         {
-            _input.PropertyChanged -= OnInputPropertyChanged;
+            SyncCount(input);
         }
     }
 
-    private bool EnsureCount()
+    private void SyncCount(AbstractTextInput input)
     {
-        if (_count is null && _input is { IsShowCount: true } input && CountTemplate?.Build(input) is { } count)
+        if (input.IsShowCount && _count is null && CountTemplate?.Build(input) is { } count)
         {
             _count = count;
             count.SetTemplatedParent(input);
             Children.Insert(0, count);
         }
-
-        return _count is not null;
+        else if (!input.IsShowCount && _count is not null)
+        {
+            Children.Remove(_count);
+            _count.SetTemplatedParent(null);
+            _count = null;
+        }
     }
 }

@@ -31,6 +31,12 @@
         <target state="final">Editar</target>
       </segment>
     </unit>
+    <unit id="HidePassword">
+      <segment>
+        <source>Hide password</source>
+        <target state="final">Ocultar senha</target>
+      </segment>
+    </unit>
     <unit id="Loading">
       <segment>
         <source>Loading</source>
@@ -71,6 +77,12 @@
       <segment>
         <source>Save</source>
         <target state="final">Salvar</target>
+      </segment>
+    </unit>
+    <unit id="ShowPassword">
+      <segment>
+        <source>Show password</source>
+        <target state="final">Mostrar senha</target>
       </segment>
     </unit>
     <unit id="Submit">

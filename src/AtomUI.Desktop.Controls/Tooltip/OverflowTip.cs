@@ -253,6 +253,11 @@ public sealed class OverflowTip : AvaloniaObject
             return;
         }
 
+        if (control is AbstractTextInput input)
+        {
+            input.UpdateViewportTracking();
+        }
+
         if (args.NewValue.Value)
         {
             GetOrCreateState(control).Update();
@@ -323,12 +328,14 @@ public sealed class OverflowTip : AvaloniaObject
                 _owner.DetachedFromVisualTree -= HandleDetachedFromVisualTree;
             }));
 
+            // The other observables publish immediately and can install our first tip.
+            _subscriptions.Add(_owner.GetObservable(ToolTip.TipProperty).Subscribe(HandleToolTipChanged));
+            _subscriptions.Add(_owner.GetObservable(Visual.IsVisibleProperty).Subscribe(_ => Update()));
             _subscriptions.Add(_owner.GetObservable(Visual.BoundsProperty).Subscribe(_ => Update()));
             _subscriptions.Add(_owner.GetObservable(TextElement.FontSizeProperty).Subscribe(_ => Update()));
             _subscriptions.Add(_owner.GetObservable(TextElement.FontFamilyProperty).Subscribe(_ => Update()));
             _subscriptions.Add(_owner.GetObservable(TextElement.FontStyleProperty).Subscribe(_ => Update()));
             _subscriptions.Add(_owner.GetObservable(TextElement.FontWeightProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(ToolTip.TipProperty).Subscribe(HandleToolTipChanged));
             SubscribeTargetTextChanges();
         }
 
@@ -371,6 +378,7 @@ public sealed class OverflowTip : AvaloniaObject
             }
             else if (_owner is AvaloniaTextBox textBox)
             {
+                _subscriptions.Add(textBox.GetObservable(AvaloniaTextBox.PasswordCharProperty).Subscribe(_ => Update()));
                 _subscriptions.Add(textBox.GetObservable(AvaloniaTextBox.TextProperty).Subscribe(_ => Update()));
                 _subscriptions.Add(textBox.GetObservable(TextViewportMetrics.ViewportWidthProperty)
                                           .Subscribe(_ => Update()));
@@ -506,7 +514,7 @@ public sealed class OverflowTip : AvaloniaObject
             return _owner switch
             {
                 AvaloniaTextBlock textBlock => textBlock.Text,
-                AvaloniaTextBox textBox     => textBox.Text,
+                AvaloniaTextBox textBox when textBox.PasswordChar == default => textBox.Text,
                 ContentPresenter presenter  => presenter.Content?.ToString(),
                 _                           => null
             };

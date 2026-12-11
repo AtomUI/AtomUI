@@ -1,7 +1,5 @@
-﻿using AtomUI.Icons.AntDesign;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
@@ -144,40 +142,8 @@ public partial class SearchEdit : LineEdit
 
     #endregion
     
-    /// <summary>
-    /// Calls the base implementation, which already applies the same default, then sets
-    /// <see cref="AbstractTextInput.ClearIcon" /> to a <see cref="CloseCircleFilled" /> icon when it is still
-    /// <see langword="null" />. A value that is already set is kept.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (ClearIcon == null)
-        {
-            SetCurrentValue(ClearIconProperty, new CloseCircleFilled());
-        }
-    }
+    private bool _enterPending;
 
-    /// <summary>
-    /// Calls the base implementation, then makes this control the owner of the search box of the template, so that a
-    /// click on its search button raises <see cref="SearchRequested" /> here. An override must call the base
-    /// implementation.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        var decoratedBox = e.NameScope.Find<SearchEditDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        if (decoratedBox != null)
-        {
-            decoratedBox.OwningSearchEdit = this;
-        }
-    }
-
-    /// <summary>
-    /// Raises <see cref="SearchRequested" /> with the current text as the query. It is called by the inner search box
-    /// when its search button is clicked, and by <c>OnKeyUp</c> for the Enter key. The request is dropped while
-    /// <see cref="IsOperating" /> is <see langword="true" />.
-    /// </summary>
     internal void RaiseSearchRequested(SearchTriggerSource trigger)
     {
         if (IsOperating)
@@ -192,28 +158,47 @@ public partial class SearchEdit : LineEdit
             trigger));
     }
 
-    /// <summary>
-    /// Calls the base implementation, then raises <see cref="SearchRequested" /> for the Enter key when
-    /// <see cref="IsSearchOnEnterEnabled" /> is <see langword="true" />, the key release is not already handled and
-    /// <c>ShouldSuppressSearchForEnter</c> is <see langword="false" />, that is no input method composition is in
-    /// progress and the <c>EnterPressed</c> event was not handled. The key release is then marked as handled, also
-    /// when <see cref="IsOperating" /> is <see langword="true" /> and no event is raised.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _enterPending = false;
+        }
+        base.OnKeyDown(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnEnterPressedUnhandled(KeyEventArgs args)
+    {
+        _enterPending = IsFocused && IsSearchOnEnterEnabled && !IsOperating;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (_enterPending && (change.Property == IsFocusedProperty || change.Property == IsComposingProperty ||
+            change.Property == IsOperatingProperty || change.Property == IsSearchOnEnterEnabledProperty ||
+            change.Property == TemplateProperty))
+        {
+            _enterPending = false;
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
-
-        if (!IsSearchOnEnterEnabled)
+        if (e.Key != Key.Enter || !_enterPending)
         {
             return;
         }
-        
-        if (e is not { Key: Key.Enter, Handled: false } || ShouldSuppressSearchForEnter)
+        _enterPending = false;
+        if (!e.Handled && ReferenceEquals(e.Source, this) && IsFocused && !IsComposing && IsSearchOnEnterEnabled)
         {
-            return;
+            e.Handled = true;
+            RaiseSearchRequested(SearchTriggerSource.EnterKey);
         }
-
-        e.Handled = true;
-        RaiseSearchRequested(SearchTriggerSource.EnterKey);
     }
 }

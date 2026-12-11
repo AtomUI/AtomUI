@@ -38,7 +38,7 @@ internal static partial class Program
         return false;
     }
 
-    private static DesignToken DeriveAntDesign(ThemeAppearance appearance)
+    private static DesignToken DeriveAntDesign(ThemeAppearance appearance, out Color palettePrimary)
     {
         var language = new AntDesignLanguage();
         var variant  = new DesignVariant(AntDesignLanguage.DefaultStyle, appearance, DesignDensity.Default, DesignIdiom.Desktop);
@@ -46,6 +46,9 @@ internal static partial class Program
         var seeds    = new AntDesignToken();
         language.DefineSeeds(variant, token, seeds);
         language.DeriveLanguage(variant, token, seeds);
+        // Selection uses the palette swatch. DeriveGlobal subsequently fits solid primary
+        // surfaces for contrast, which can change ColorPrimary without changing selection.
+        palettePrimary = token.ColorPrimary;
         language.DeriveGlobal(new TokenEvaluationContext<AntDesignToken>(variant, seeds), token);
         return token;
     }
@@ -53,16 +56,16 @@ internal static partial class Program
     private static void VerifyInputSelectionTokenMapping(ICollection<string> failures)
     {
         // The Ant Design derivation of the light and dark variants, in the order ThemeCompiler runs it.
-        var defaultToken = DeriveAntDesign(ThemeAppearance.Light);
+        var defaultToken = DeriveAntDesign(ThemeAppearance.Light, out var palettePrimary);
 
-        Expect(defaultToken.SelectionBackground == defaultToken.ColorPrimary,
-            $"Default SelectionBackground should use ColorPrimary ({defaultToken.ColorPrimary}), actual {defaultToken.SelectionBackground}.",
+        Expect(defaultToken.SelectionBackground == palettePrimary,
+            $"Default SelectionBackground should use the primary palette swatch ({palettePrimary}), actual {defaultToken.SelectionBackground}.",
             failures);
         Expect(defaultToken.SelectionForeground == defaultToken.ColorWhite,
             $"Default SelectionForeground should use ColorWhite ({defaultToken.ColorWhite}), actual {defaultToken.SelectionForeground}.",
             failures);
 
-        var darkToken = DeriveAntDesign(ThemeAppearance.Dark);
+        var darkToken = DeriveAntDesign(ThemeAppearance.Dark, out _);
 
         Expect(darkToken.SelectionBackground == darkToken.ColorPrimary,
             $"Dark SelectionBackground should use ColorPrimary ({darkToken.ColorPrimary}), actual {darkToken.SelectionBackground}.",
@@ -75,22 +78,22 @@ internal static partial class Program
         {
             Width = 260,
             Text  = "selection"
-        }, defaultToken.ColorPrimary, Colors.White, "TextBox", failures);
+        }, defaultToken.SelectionBackground, Colors.White, "TextBox", failures);
         VerifyInputSelectionBrushes(new LineEdit
         {
             Width = 260,
             Text  = "selection"
-        }, defaultToken.ColorPrimary, Colors.White, "LineEdit", failures);
+        }, defaultToken.SelectionBackground, Colors.White, "LineEdit", failures);
         VerifyInputSelectionBrushes(new SearchEdit
         {
             Width = 260,
             Text  = "selection"
-        }, defaultToken.ColorPrimary, Colors.White, "SearchEdit", failures);
+        }, defaultToken.SelectionBackground, Colors.White, "SearchEdit", failures);
         VerifyInputSelectionBrushes(new TextArea
         {
             Width = 260,
             Text  = "selection"
-        }, defaultToken.ColorPrimary, Colors.White, "TextArea", failures);
+        }, defaultToken.SelectionBackground, Colors.White, "TextArea", failures);
         VerifyTextPresenterSelectionForeground(failures);
     }
 
@@ -227,12 +230,21 @@ internal static partial class Program
         clearButton?.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent, clearButton));
         RefreshLayout(realized.Window);
         Expect(string.IsNullOrEmpty(textBox.Text), "TextBox clear button should clear Text.", failures);
+        Expect(clearButton is { IsVisible: false } && clearButton.GetVisualParent() != null,
+            "Clearing the text should hide the reusable clear button.", failures);
+
+        textBox.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "secret");
+        RefreshLayout(realized.Window);
+        Expect(clearButton is { IsVisible: true } &&
+               ReferenceEquals(clearButton, FindVisualByName<InputClearIconButton>(textBox, "PART_ClearButton")),
+            "Typing again should reuse the same clear button.", failures);
+        textBox.SetCurrentValue(AtomTextBox.IsAllowClearProperty, false);
+        RefreshLayout(realized.Window);
         Expect(FindVisualByName<InputClearIconButton>(textBox, "PART_ClearButton") == null,
-            "TextBox should remove PART_ClearButton after text is cleared.", failures);
+            "Disabling clear should remove PART_ClearButton.", failures);
         Expect(clearButton?.GetVisualParent() == null,
             "Removed TextBox clear button should not keep a visual parent.", failures);
 
-        textBox.SetCurrentValue(Avalonia.Controls.TextBox.TextProperty, "secret");
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.PasswordCharProperty, '*');
         textBox.SetCurrentValue(AtomTextBox.IsEnableRevealButtonProperty, true);
         RefreshLayout(realized.Window);
@@ -274,24 +286,28 @@ internal static partial class Program
         var leftContent = new Avalonia.Controls.TextBlock { Text = "left" };
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.InnerLeftContentProperty, leftContent);
         RefreshLayout(realized.Window);
-        var leftPresenter = FindVisualByName<ContentPresenter>(textBox, "PART_LeftAddOn");
-        Expect(ReferenceEquals(leftPresenter?.Content, leftContent),
+        var leftPresenter = FindVisualByName<ContentPresenter>(textBox, "InnerLeftContentPresenter");
+        Expect(leftPresenter is { IsVisible: true } && ReferenceEquals(leftPresenter.Content, leftContent),
             "TextBox left addon presenter should hold InnerLeftContent.", failures);
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.InnerLeftContentProperty, null);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<ContentPresenter>(textBox, "PART_LeftAddOn") == null,
-            "TextBox should remove left addon presenter after clearing InnerLeftContent.", failures);
+            "Clearing InnerLeftContent should not leave a separate add-on presenter.", failures);
+        Expect(leftPresenter is { Content: null, IsVisible: false } && leftPresenter.GetVisualParent() != null,
+            "TextBox should clear and hide its inner left presenter.", failures);
 
         var rightContent = new Avalonia.Controls.TextBlock { Text = "right" };
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, rightContent);
         RefreshLayout(realized.Window);
-        var rightPresenter = FindVisualByName<ContentPresenter>(textBox, "PART_RightAddOn");
-        Expect(ReferenceEquals(rightPresenter?.Content, rightContent),
+        var rightPresenter = FindVisualByName<ContentPresenter>(textBox, "InnerRightContentPresenter");
+        Expect(rightPresenter is { IsVisible: true } && ReferenceEquals(rightPresenter.Content, rightContent),
             "TextBox right addon presenter should hold InnerRightContent.", failures);
         textBox.SetCurrentValue(Avalonia.Controls.TextBox.InnerRightContentProperty, null);
         RefreshLayout(realized.Window);
         Expect(FindVisualByName<ContentPresenter>(textBox, "PART_RightAddOn") == null,
-            "TextBox should remove right addon presenter after clearing InnerRightContent.", failures);
+            "Clearing InnerRightContent should not leave a separate add-on presenter.", failures);
+        Expect(rightPresenter is { Content: null, IsVisible: false } && rightPresenter.GetVisualParent() != null,
+            "TextBox should clear and hide its inner right presenter.", failures);
     }
 
     private static void VerifyTextAreaRuntimeSlots(ICollection<string> failures)
@@ -303,8 +319,9 @@ internal static partial class Program
         };
         using var realized = RealizeControl(textArea);
 
-        Expect(FindVisualByName<ResizeHandle>(textArea, "PART_ResizeHandle") == null,
-            "TextArea default should not create PART_ResizeHandle.", failures);
+        var initialHandle = FindVisualByName<ResizeHandle>(textArea, "PART_ResizeHandle");
+        Expect(initialHandle is { IsVisible: false },
+            "The TextArea template should initially hide its resize handle.", failures);
         Expect(FindVisualByName<Avalonia.Controls.TextBlock>(textArea, "TextCountIndicator") == null,
             "TextArea default should not create TextCountIndicator.", failures);
 
@@ -312,12 +329,12 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         var resizeHandle = FindVisualByName<ResizeHandle>(textArea, "PART_ResizeHandle");
         Expect(resizeHandle != null, "TextArea should create PART_ResizeHandle when IsResizable is true.", failures);
+        Expect(resizeHandle is { IsVisible: true } && ReferenceEquals(initialHandle, resizeHandle),
+            "TextArea should show its own resize handle when IsResizable is true.", failures);
         textArea.SetCurrentValue(TextArea.IsResizableProperty, false);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<ResizeHandle>(textArea, "PART_ResizeHandle") == null,
-            "TextArea should remove PART_ResizeHandle when IsResizable is false.", failures);
-        Expect(resizeHandle?.GetVisualParent() == null,
-            "Removed TextArea resize handle should not keep a visual parent.", failures);
+        Expect(resizeHandle is { IsVisible: false } && resizeHandle.GetVisualParent() != null,
+            "TextArea should hide the same handle when resizing is disabled.", failures);
 
         textArea.SetCurrentValue(Avalonia.Controls.TextBox.MaxLengthProperty, 20);
         textArea.SetCurrentValue(TextArea.IsShowCountProperty, true);
@@ -371,7 +388,7 @@ internal static partial class Program
         var leftAddOn = new Avalonia.Controls.TextBlock { Text = "https://" };
         searchEdit.SetCurrentValue(LineEdit.LeftAddOnProperty, leftAddOn);
         RefreshLayout(realized.Window);
-        var leftPresenter = FindVisualByName<ContentPresenter>(searchEdit, "PART_LeftAddOn");
+        var leftPresenter = FindVisualByName<ContentPresenter>(searchEdit, "PART_LeftAddOnPresenter");
         Expect(ReferenceEquals(leftPresenter?.Content, leftAddOn),
             "SearchEdit left addon presenter should hold LeftAddOn.", failures);
         searchEdit.SetCurrentValue(LineEdit.LeftAddOnProperty, null);

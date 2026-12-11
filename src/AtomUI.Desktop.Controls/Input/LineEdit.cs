@@ -117,19 +117,25 @@ public partial class LineEdit : AbstractTextInput
 
     #endregion
 
-    #region 内部协作 API
+    #region 内部属性定义
 
-    /// <summary>
-    /// The decorated box of the applied template, or <see langword="null" /> until the template provides one.
-    /// </summary>
-    internal AddOnDecoratedBox? DecoratedBox => _addOnDecoratedBox;
+    internal static readonly StyledProperty<InputControlStatus> TextStatusProperty =
+        InputTextViewport.TextStatusProperty.AddOwner<LineEdit>();
+
+    internal InputControlStatus TextStatus
+    {
+        get => GetValue(TextStatusProperty);
+        set => SetValue(TextStatusProperty, value);
+    }
 
     #endregion
 
-    private AddOnDecoratedBox? _addOnDecoratedBox;
+    internal AddOnDecoratedBox? DecoratedBox { get; private set; }
 
-    public LineEdit()
+    internal override void ReleaseTemplateResources()
     {
+        DecoratedBox = null;
+        base.ReleaseTemplateResources();
     }
 
     /// <summary>
@@ -140,15 +146,8 @@ public partial class LineEdit : AbstractTextInput
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _addOnDecoratedBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
+        DecoratedBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
     }
-
-    /// <summary>
-    /// Overrides the base hook that exposes the styled property of the add-on template after the text: returns
-    /// <see cref="InnerRightContentTemplateProperty" /> instead of <see langword="null" />.
-    /// </summary>
-    protected override AvaloniaProperty? InnerRightContentTemplatePropertyForBinding =>
-        InnerRightContentTemplateProperty;
 
     /// <summary>
     /// Returns the border width reported to a compact space: the left width of the inner border of the template's
@@ -159,12 +158,22 @@ public partial class LineEdit : AbstractTextInput
     protected override double GetBorderThicknessForCompactSpace()
     {
         if (!IsUsedInCompactSpace ||
-            _addOnDecoratedBox is null ||
-            _addOnDecoratedBox.StyleVariant != InputControlStyleVariant.Outlined)
+            DecoratedBox is null ||
+            DecoratedBox.StyleVariant != InputControlStyleVariant.Outlined)
         {
             return 0.0;
         }
 
-        return _addOnDecoratedBox.InnerBoxBorderThickness.Left;
+        return DecoratedBox.InnerBoxBorderThickness.Left;
     }
+}
+
+internal sealed class InputTextViewport
+{
+    public static readonly AttachedProperty<InputControlStatus> TextStatusProperty =
+        AvaloniaProperty.RegisterAttached<InputTextViewport, ScrollViewer, InputControlStatus>("TextStatus");
+
+    public static InputControlStatus GetTextStatus(ScrollViewer viewer) => viewer.GetValue(TextStatusProperty);
+
+    public static void SetTextStatus(ScrollViewer viewer, InputControlStatus value) => viewer.SetValue(TextStatusProperty, value);
 }

@@ -4,6 +4,7 @@
 <ControlTheme xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
+              xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
               x:ClassModifier="internal"
               x:Class="AtomUI.Desktop.Controls.Themes.ListViewItemTheme"
               TargetType="atom:ListViewItem">
@@ -70,7 +71,7 @@
         </Style>
 
         <Style Selector="^[SizeType=Large], ^[SizeType=Middle], ^[SizeType=Small], ^[SizeType=Custom]">
-            <Setter Property="Padding" Value="{CompiledBinding $self.ItemPadding}" />
+            <Setter Property="Padding" Value="{CompiledBinding $self.(themes:ListViewItemTheme.ItemPadding)}" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">

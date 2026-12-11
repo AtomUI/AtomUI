@@ -1,6 +1,7 @@
 namespace AtomUI.Performance;
 
 internal sealed record PerfOptions(
+    bool FixedListViewFrames,
     int Count,
     string Suite,
     string? MarkdownOutputPath,
@@ -92,6 +93,7 @@ internal sealed record PerfOptions(
         var suite                  = "addon";
         string? markdownOutput     = null;
         string? jsonOutput         = null;
+        var fixedListViewFrames = false;
         var measureColorPickerInteractions = false;
         var measureSwitchInteractions = false;
         var measureSelectInteractions = false;
@@ -180,6 +182,9 @@ internal sealed record PerfOptions(
                 case "--count" when i + 1 < args.Length && int.TryParse(args[i + 1], out var parsedCount):
                     count = parsedCount;
                     i++;
+                    break;
+                case "--listview-fixed-frames":
+                    fixedListViewFrames = true;
                     break;
                 case "--json" when i + 1 < args.Length:
                     jsonOutput = args[++i];
@@ -436,6 +441,7 @@ internal sealed record PerfOptions(
         }
 
         return new PerfOptions(
+            fixedListViewFrames,
             Math.Max(1, count),
             suite,
             markdownOutput,

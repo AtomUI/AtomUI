@@ -17,7 +17,17 @@ internal static partial class Program
     public static int Main(string[] args)
     {
         var options = PerfOptions.Parse(args);
+        if (options.FixedListViewFrames)
+        {
+            if (options.Suite != "listview")
+            {
+                throw new ArgumentException("Fixed ListView frames require --suite listview");
+            }
+            _listViewClock = new ListViewFrameClock();
+            Avalonia.Threading.Dispatcher.InitializeUIThreadDispatcher(_listViewClock);
+        }
         SetupAvalonia();
+        _listViewClock?.BindHeadlessClocks();
 
         AddOnDecoratedBoxPerfProbe.IsEnabled = true;
         if (options.MeasureColorPickerInteractions)
@@ -467,6 +477,10 @@ internal static partial class Program
         writer.WriteNumber("version", 1);
         writer.WriteString("suite", options.Suite);
         writer.WriteString("runtime", Environment.Version.ToString());
+        if (options.FixedListViewFrames)
+        {
+            writer.WriteString("frameProtocol", ListViewFrameClock.Protocol);
+        }
         writer.WriteStartArray("scenarios");
         foreach (var result in results)
         {
@@ -476,6 +490,14 @@ internal static partial class Program
             writer.WriteNumber("allocatedBytes", result.AllocatedBytes);
             writer.WriteNumber("elapsedTicks", result.Elapsed.Ticks);
             writer.WriteNumber("visualNodesPerRoot", result.TreeStats.VisualPerRoot);
+            if (result.ListViewWorkload is { } work)
+            {
+                writer.WriteNumber("renderedBatches", work.RenderedBatches);
+                writer.WriteNumber("measurePasses", work.MeasurePasses);
+                writer.WriteNumber("arrangePasses", work.ArrangePasses);
+                writer.WriteNumber("panelWidth", work.PanelSize.Width);
+                writer.WriteNumber("panelHeight", work.PanelSize.Height);
+            }
             writer.WriteEndObject();
         }
         writer.WriteEndArray();

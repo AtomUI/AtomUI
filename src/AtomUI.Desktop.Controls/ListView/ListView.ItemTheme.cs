@@ -146,7 +146,9 @@ public partial class ListView
         item[!ListViewItem.ItemSelectedIndicatorColorProperty] = list[!ItemSelectedIndicatorColorProperty];
         item[!ListViewItem.ItemDisabledColorProperty]       = list[!ItemDisabledColorProperty];
         item[!ListViewItem.ItemBgColorProperty]             = list[!ItemBgColorProperty];
-        item[!ListViewItem.ItemPaddingProperty]             = list[!ItemPaddingProperty];
+        // Padding is supplied once per list size or token change. Binding each row to its ancestor
+        // requires a separate ancestor tracker per container.
+        item.ItemPadding = list.ItemPadding;
         item[!ListViewItem.ItemMarginProperty]              = list[!ItemMarginProperty];
         item[!ListViewItem.SelectedIndicatorMarginProperty] = list[!SelectedIndicatorMarginProperty];
     }

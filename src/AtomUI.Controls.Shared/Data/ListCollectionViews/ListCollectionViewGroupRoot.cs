@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Globalization;
 using System.ComponentModel;
+using Avalonia.Threading;
 using Avalonia.Utilities;
 
 namespace AtomUI.Controls.Data;
@@ -19,6 +20,38 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// belongs to the group itself and not to a subgroup.
     /// </summary>
     private static readonly object UseAsItemDirectly = new object();
+
+    // A grouping rule can be shared by several views and outlive any one of them. Observe its changes
+    // weakly in the grouping subsystem, without adding rule objects to the INPC table used by row bindings.
+    private static readonly WeakEvent<INotifyPropertyChanged, PropertyChangedEventArgs> RuleChanged =
+        WeakEvent.Register<INotifyPropertyChanged, PropertyChangedEventArgs>((rule, notify) =>
+        {
+            var subscribed = true;
+            void Changed(object? sender, PropertyChangedEventArgs args)
+            {
+                if (Dispatcher.UIThread.CheckAccess())
+                {
+                    notify(rule, args);
+                }
+                else
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (subscribed)
+                        {
+                            notify(rule, args);
+                        }
+                    });
+                }
+            }
+
+            rule.PropertyChanged += Changed;
+            return () =>
+            {
+                subscribed = false;
+                rule.PropertyChanged -= Changed;
+            };
+        });
 
     private HashSet<INotifyPropertyChanged>? _observedDescriptions;
     private WeakEventSubscriber<PropertyChangedEventArgs>? _descriptionListener;
@@ -112,13 +145,20 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
     /// </summary>
     internal void Initialize()
     {
-        if (_observedDescriptions is not null)
+        if (_observedDescriptions is { Count: > 0 } observed)
         {
-            foreach (var description in _observedDescriptions)
+            // The root rule is always used. Descendant rules may disappear when a page or subtree changes.
+            var rootRule = GetGroupDescription(this, 0) as INotifyPropertyChanged;
+            var keepRoot = rootRule is not null && observed.Remove(rootRule);
+            foreach (var rule in observed)
             {
-                WeakEvents.ThreadSafePropertyChanged.Unsubscribe(description, _descriptionListener!);
+                RuleChanged.Unsubscribe(rule, _descriptionListener!);
             }
-            _observedDescriptions.Clear();
+            observed.Clear();
+            if (keepRoot)
+            {
+                observed.Add(rootRule!);
+            }
         }
         CanReusePageKeys = true;
         InitializeGroup(this, 0, null);
@@ -460,7 +500,7 @@ internal class ListCollectionViewGroupRoot : ListCollectionViewGroupInternal, IN
                     _descriptionListener = new WeakEventSubscriber<PropertyChangedEventArgs>();
                     _descriptionListener.Event += (_, _, _) => GroupDescriptionChanged?.Invoke(this, EventArgs.Empty);
                 }
-                WeakEvents.ThreadSafePropertyChanged.Subscribe(observable, _descriptionListener);
+                RuleChanged.Subscribe(observable, _descriptionListener);
             }
         }
 

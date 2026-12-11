@@ -10,6 +10,7 @@ from pathlib import Path
 
 from test_planner import RepositoryCase
 from test_form_performance import form_profile, samples
+from test_listview_performance import listview_profile, listview_samples
 from test_transfer_performance import transfer_profile, transfer_samples
 
 try:
@@ -309,6 +310,63 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         revised = self.planner().plan(["src/Controls/Button/Button.cs"], scope="iterate")
         revised["obligations"] = [check]
         self.assertEqual("pending", self.run_plan(revised)["status"])
+
+    def test_listview_receipt_requires_current_products_and_complete_paired_evidence(self):
+        profile = listview_profile()
+        products = ["AtomUI.Controls.Shared.dll", "AtomUI.Desktop.Controls.dll"]
+        check, path, data = self.measurement_fixture(profile, listview_samples(profile), products)
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+
+        def record():
+            return run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"]
+
+        self.assertEqual("passed", record())
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        for artifact in [*products, "AtomUI.Performance.dll"]:
+            dll = self.root / ".artifacts/bin/Debug/net10.0" / artifact
+            original = dll.read_bytes()
+            dll.write_bytes(b"changed")
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+            dll.write_bytes(original)
+        with patch.dict(os.environ, DOTNET_TieredCompilation="different"):
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+        manifest = self.report_dir / "specialist.json"
+        original = manifest.read_text()
+        receipts = json.loads(original)
+        receipts[check["id"]]["measurement"]["rounds"][0]["baseline"]["scenarios"].pop()
+        manifest.write_text(json.dumps(receipts))
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        manifest.write_text(original)
+        for defect in ("baseline", "historical hash", "product list", "regression", "round", "scenario", "state"):
+            with self.subTest(defect=defect):
+                path.write_text(json.dumps(data))
+                self.assertEqual("passed", record())
+                bad = copy.deepcopy(data)
+                if defect == "baseline":
+                    bad["profile"]["baseline"] = transfer_profile()["baseline"]
+                elif defect == "historical hash":
+                    bad["baselineProducts"]["AtomUI.Controls.Shared.dll"] = ""
+                elif defect == "product list":
+                    bad["baselineProducts"] = list(bad["baselineProducts"])
+                elif defect == "regression":
+                    for pair in bad["rounds"]:
+                        pair["candidate"]["scenarios"][0]["allocatedBytes"] += 1
+                elif defect == "round":
+                    bad["rounds"].pop()
+                elif defect == "scenario":
+                    bad["rounds"][0]["baseline"]["scenarios"].pop()
+                else:
+                    bad["stateVerified"] = False
+                path.write_text(json.dumps(bad))
+                self.assertEqual("failed", record())
+                self.assertEqual("pending", self.run_plan(plan)["status"])
+        path.write_text(json.dumps(data))
+        self.assertEqual("passed", record())
+        path.unlink()  # The registered fixture verifier exits unsuccessfully before producing any report.
+        self.assertEqual("failed", record())
+        self.assertEqual("pending", self.run_plan(plan)["status"])
 
     def test_failed_specialist_command_cannot_satisfy_obligation(self):
         self.assertIsNotNone(run_specialist_check, "Specialist command evidence is not implemented")

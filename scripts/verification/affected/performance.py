@@ -2,13 +2,12 @@
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from statistics import median
 
 from .evidence import fingerprint
 
-PRODUCTS = {"form": ("AtomUI.Controls", "AtomUI.Desktop.Controls"),
-            "transfer": ("AtomUI.Desktop.Controls",)}
 BENCHMARK = "AtomUI.Performance"
 
 
@@ -58,6 +57,15 @@ def transfer_failures(profile, row, side):
     return [key for key, value in expected.items() if type(row[key]) is not type(value) or row[key] != value]
 
 
+def listview_workload(profile, row):
+    counts = (row["renderedBatches"], row["measurePasses"], row["arrangePasses"])
+    size = (row["panelWidth"], row["panelHeight"])
+    if (any(type(value) is not int or value <= 0 for value in counts) or counts[0] != profile["renderedBatches"] or
+            any(type(value) not in (float, int) or not math.isfinite(value) or value <= 0 for value in size)):
+        raise ValueError(f"Invalid ListView frame or layout workload for {row['name']}")
+    return counts + size
+
+
 def compare_rounds(profile, rounds):
     """Compare exact total bytes at equal counts; rounding per-instance values is only for display."""
     names = profile["scenarios"]
@@ -69,6 +77,7 @@ def compare_rounds(profile, rounds):
     samples = {name: {"baseline": [], "candidate": []} for name in names}
     failures = {name: [] for name in names}
     runtimes = set()
+    workloads = {}
     for number, pair in enumerate(rounds, 1):
         if type(pair["round"]) is not int or pair["round"] != number:
             raise ValueError("Missing or repeated round " + str(number))
@@ -76,6 +85,8 @@ def compare_rounds(profile, rounds):
             run = pair[side]
             if run["version"] != 1 or run["suite"] != profile["suite"]:
                 raise ValueError(f"Wrong measurement format or suite in round {number} ({side})")
+            if profile["suite"] == "listview" and run.get("frameProtocol") != profile["frameProtocol"]:
+                raise ValueError("Wrong ListView frame protocol")
             if not isinstance(run["runtime"], str) or not run["runtime"]:
                 raise ValueError("Missing runtime version")
             runtimes.add(run["runtime"])
@@ -92,6 +103,10 @@ def compare_rounds(profile, rounds):
                     raise ValueError(f"Invalid allocated bytes for {name} ({side})")
                 if type(ticks) is not int or ticks < 0 or type(nodes) not in (float, int) or not math.isfinite(nodes) or nodes < 0:
                     raise ValueError(f"Invalid diagnostic metrics for {name} ({side})")
+                if profile["suite"] == "listview":
+                    work = listview_workload(profile, row)
+                    if workloads.setdefault(name, work) != work:
+                        raise ValueError(f"Unequal ListView workload for {name} in round {number} ({side})")
                 if profile["suite"] == "transfer":
                     for field in transfer_failures(profile, row, side):
                         failures[name].append(f"round {number} {side}: {field}")
@@ -116,10 +131,14 @@ def compare_rounds(profile, rounds):
 def validate_measurement(profile, data):
     if data["profile"] != profile or data["stateVerified"] is not True:
         raise ValueError("Measurement profile or state verification does not match the obligation")
-    products = {name + ".dll" for name in PRODUCTS[profile["suite"]]}
-    if (not data["sdk"] or not data["toolchain"] or set(data["baselineProducts"]) != products or
+    products = {product["project"] + ".dll" for product in profile["products"]}
+    if (not data["sdk"] or not data["toolchain"] or not isinstance(data["baselineProducts"], dict) or
+            data["baselineProducts"].keys() != products or not isinstance(data["candidateArtifacts"], dict) or
             not products.union({BENCHMARK + ".dll"}).issubset(data["candidateArtifacts"])):
         raise ValueError("Missing toolchain, host or product identities in measurement")
+    for dll, digest in data["baselineProducts"].items():
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"Invalid historical product SHA-256 for {dll}")
     comparison = compare_rounds(profile, data["rounds"])
     if comparison != data["comparison"] or not all(row["passed"] for row in comparison.values()):
         raise ValueError("Raw measurements do not support a passing comparison")

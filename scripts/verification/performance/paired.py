@@ -1,4 +1,5 @@
 """Build historical control sources against current dependencies and measure both with the same host."""
+import hashlib
 import json
 import os
 import shutil
@@ -12,7 +13,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/verification"))
 from affected.evidence import fingerprint, write_json
-from affected.performance import BENCHMARK, PRODUCTS, compare_rounds, runtime_hashes
+from affected.performance import BENCHMARK, compare_rounds, runtime_hashes
 
 PROJECT = "tools/performances/AtomUI.Performance/AtomUI.Performance.csproj"
 
@@ -25,7 +26,7 @@ def file_list(data):
     return [os.fsdecode(item) for item in data.split(b"\0") if item]
 
 
-def baseline_imports(temp, baseline, control, projects):
+def baseline_imports(temp, baseline, products):
     # Import the normal repository build first. Override only changed control compiler and AXAML inputs;
     # Link preserves the logical resource path of historical AXAML stored outside the checkout.
     try:
@@ -36,20 +37,28 @@ def baseline_imports(temp, baseline, control, projects):
         raise ValueError("The performance baseline must be a full commit SHA")
     props = ET.Element("Project")
     ET.SubElement(props, "Import", Project=str(ROOT / "Directory.Build.props"))
-    condition = " Or ".join(f"'$(MSBuildProjectName)' == '{name}'" for name in projects)
+    condition = " Or ".join(f"'$(MSBuildProjectName)' == '{p['project']}'" for p in products)
     group = ET.SubElement(props, "PropertyGroup", Condition=condition)
     ET.SubElement(group, "OutputPath").text = str(temp / "bin")
     ET.SubElement(group, "IntermediateOutputPath").text = str(temp / "obj/$(MSBuildProjectName)/$(Configuration)") + "/"
 
     targets = ET.Element("Project")
     ET.SubElement(targets, "Import", Project=str(ROOT / "Directory.Build.targets"))
-    for product in projects:
-        project_dir = Path("src") / product
-        scope = (project_dir / control).as_posix()
-        changed = set(file_list(git("diff", "--no-renames", "--name-only", "-z", baseline, "--", scope)))
-        changed.update(file_list(git("ls-files", "--others", "--exclude-standard", "-z", "--", scope)))
-        originals = set(file_list(git("ls-tree", "-r", "--name-only", "-z", baseline, "--", scope)))
-        inputs = ET.SubElement(targets, "ItemGroup", Condition=f"'$(MSBuildProjectName)' == '{product}'")
+    for product in products:
+        name = product["project"]
+        project_dir = Path("src") / name
+        scopes = [(project_dir / path).as_posix() for path in product["inputs"]]
+        changed = set(file_list(git("diff", "--no-renames", "--name-only", "-z", baseline, "--", *scopes)))
+        changed.update(file_list(git("ls-files", "--others", "--exclude-standard", "-z", "--", *scopes)))
+        originals = set(file_list(git("ls-tree", "-r", "--name-only", "-z", baseline, "--", *scopes)))
+        condition = f"'$(MSBuildProjectName)' == '{name}'"
+        if product.get("references"):
+            # Inspect the actual C# compiler inputs, including transitive project reference assemblies.
+            target = ET.SubElement(targets, "Target", Name="RecordPerformanceBaselineReferences_" + name.replace(".", "_"),
+                                   BeforeTargets="CoreCompile", Condition=condition)
+            ET.SubElement(target, "WriteLinesToFile", File=str(temp / f"{name}.references"),
+                          Lines="@(ReferencePathWithRefAssemblies->'%(FullPath)')", Overwrite="true")
+        inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
         for path in sorted(changed):
             item = {".cs": "Compile", ".axaml": "AvaloniaXaml"}.get(Path(path).suffix)
             if item is None:
@@ -65,30 +74,50 @@ def baseline_imports(temp, baseline, control, projects):
         ET.ElementTree(xml).write(temp / name, encoding="utf-8", xml_declaration=True)
 
 
+def verify_baseline_references(temp, project, config, framework):
+    name = project["project"]
+    actual = [Path(line).resolve() for line in (temp / f"{name}.references").read_text().splitlines()]
+    for dependency in project["references"]:
+        dll = dependency + ".dll"
+        matches = [path for path in actual if path.name == dll]
+        root = temp.resolve()
+        expected = (root / "bin" / framework / dll, root / "obj" / dependency / config / framework / "ref" / dll)
+        if len(matches) != 1 or matches[0] not in expected or not matches[0].is_file():
+            raise ValueError(f"{name} did not compile against baseline {dll}: {matches}")
+
+
 def measure(profile, temp):
     suite = profile["suite"]
-    control = suite.capitalize()
-    projects = PRODUCTS[suite]
+    control = profile["control"]
+    projects = profile["products"]
     config, framework = profile["configuration"], profile["framework"]
     build = ["--configuration", config, "--framework", framework, "--nologo", "--verbosity", "minimal", "-m:1", "-nr:false"]
-    baseline_imports(temp, profile["baseline"], control, projects)
+    baseline_imports(temp, profile["baseline"], projects)
     info = subprocess.check_output(["dotnet", "--info"], cwd=ROOT, text=True)
     subprocess.run(["dotnet", "build", PROJECT, *build], cwd=ROOT, check=True)
     candidate = ROOT / ".artifacts/bin" / config / framework
     assets = runtime_hashes(candidate)
     baseline = temp / "bin" / framework
-    products = {name + ".dll" for name in projects}
+    products = {project["project"] + ".dll" for project in projects}
     # Leave baseline products absent until the historical sources have actually been built.
     for name in assets.keys() - products:
         dest = baseline / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(candidate / name, dest)
-    for name in projects:
+    built_products = {}
+    for project in projects:
+        name = project["project"]
         subprocess.run(["dotnet", "build", f"src/{name}/{name}.csproj", *build, "--no-restore",
                         "-p:BuildProjectReferences=false", f"-p:DirectoryBuildPropsPath={temp / 'base.props'}",
                         f"-p:DirectoryBuildTargetsPath={temp / 'base.targets'}"], cwd=ROOT, check=True)
+        dll = name + ".dll"
+        built_products[dll] = hashlib.sha256((baseline / dll).read_bytes()).hexdigest()
+        if project.get("references"):
+            verify_baseline_references(temp, project, config, framework)
 
     baseline_assets = runtime_hashes(baseline)
+    if any(baseline_assets.get(dll) != digest for dll, digest in built_products.items()):
+        raise ValueError("A later baseline build replaced an earlier historical product")
     if baseline_assets.keys() != assets.keys() or any(baseline_assets[n] != assets[n] for n in assets.keys() - products):
         raise ValueError("Benchmark host or runtime dependencies differ between the two sides")
     state = subprocess.check_output(["dotnet", str(candidate / (BENCHMARK + ".dll")), f"--verify-{suite}-states"], cwd=ROOT, text=True)
@@ -101,8 +130,11 @@ def measure(profile, temp):
         order = [("baseline", baseline), ("candidate", candidate)]
         for side, directory in (order if number % 2 else reversed(order)):
             path = temp / f"round-{number}-{side}.json"
-            subprocess.run(["dotnet", str(directory / (BENCHMARK + ".dll")), "--suite", profile["suite"], "--count", str(profile["count"]),
-                            "--json", str(path)], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
+            args = ["dotnet", str(directory / (BENCHMARK + ".dll")), "--suite", suite,
+                    "--count", str(profile["count"]), "--json", str(path)]
+            if suite == "listview":
+                args.append("--listview-fixed-frames")
+            subprocess.run(args, cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
             pair[side] = json.loads(path.read_text())
         rounds.append(pair)
     if runtime_hashes(candidate) != assets or runtime_hashes(baseline) != baseline_assets:
@@ -112,7 +144,7 @@ def measure(profile, temp):
     comparison = compare_rounds(profile, rounds)
     return {"profile": profile, "toolchain": fingerprint(info), "sdk": subprocess.check_output(
                 ["dotnet", "--version"], cwd=ROOT, text=True).strip(),
-            "candidateArtifacts": assets, "baselineProducts": {n: baseline_assets[n] for n in sorted(products)},
+            "candidateArtifacts": assets, "baselineProducts": built_products,
             "stateVerified": True, "rounds": rounds, "comparison": comparison}
 
 
@@ -136,4 +168,4 @@ def run(suite):
     try:
         sys.exit(main(suite))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-        sys.exit(f"{suite.capitalize()} performance verification failed: {error}")
+        sys.exit(f"{suite} performance verification failed: {error}")

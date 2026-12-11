@@ -705,6 +705,11 @@
         "configuration": "Debug",
         "framework": "net10.0",
         "suite": "form",
+        "control": "Form",
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Form"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Form"], "references": ["AtomUI.Controls"]}
+        ],
         "count": 6,
         "rounds": 3,
         "scenarios": [
@@ -728,6 +733,8 @@
         "configuration": "Debug",
         "framework": "net10.0",
         "suite": "transfer",
+        "control": "Transfer",
+        "products": [{"project": "AtomUI.Desktop.Controls", "inputs": ["Transfer"]}],
         "count": 1,
         "rounds": 3,
         "scenarios": ["Transfer.Move8Of128"],
@@ -738,13 +745,45 @@
       }
     },
     {
+      "id": "performance-listview",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/ListView/**",
+        "scripts/verification/performance/verify_listview.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Measure all nine ListView scenarios against the pinned baseline. Each allocation median must stay within its own baseline.",
+      "verifier": ["python3", "scripts/verification/performance/verify_listview.py"],
+      "measurement": {
+        "baseline": "19631e65bfdd13ba114b902cb3cd7d000cd56885",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "listview",
+        "control": "ListView",
+        "frameProtocol": "headless-fixed-v1",
+        "renderedBatches": 2,
+        "products": [
+          {"project": "AtomUI.Controls.Shared", "inputs": ["Data/ListCollectionViews", "IListVirtualizingContextAware.cs"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["ListView", "Select/SelectCandidateList.cs"], "references": ["AtomUI.Controls.Shared"]}
+        ],
+        "count": 12,
+        "rounds": 3,
+        "scenarios": [
+          "ListView.Default.Items20", "ListView.SelectedIndicator.Items20", "ListView.Disabled.Items20",
+          "ListView.Empty", "ListView.Grouped.Items20", "ListView.FilterActive.Items20",
+          "ListView.SortActive.Items20", "ListView.Pagination.Items2000", "ListView.GalleryListViewShape"
+        ]
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**"
       ],
       "exclude_changes": [
         "tools/performances/AtomUI.Performance/Suites/Form/**",
-        "tools/performances/AtomUI.Performance/Suites/Transfer/**"
+        "tools/performances/AtomUI.Performance/Suites/Transfer/**",
+        "tools/performances/AtomUI.Performance/Suites/ListView/**"
       ],
       "description": "Run the changed performance scenario with a comparable baseline; unit tests do not establish performance."
     },

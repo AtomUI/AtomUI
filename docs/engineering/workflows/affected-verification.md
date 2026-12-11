@@ -141,7 +141,7 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 
 ### Form 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer 的专项见下节。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
+`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer 和 ListView 的专项见下文。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
 
 在仓库根目录依次运行：
 
@@ -158,7 +158,7 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。两项专项共用的配对构建脚本与回执比较器变更会同时触发 Form 和 Transfer。共享测量宿主和其他 suite 的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发 Form、Transfer 和 ListView。共享测量宿主和其他 suite 的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py
@@ -175,6 +175,21 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Deskt
 | 点击分配 | 三轮字节数中位数 | 不高于同次实测基线中位数 |
 
 `specialist.json` 保存三轮的双方原始数据。耗时和视觉节点供诊断。缺场景、缺轮次、错误基线或任一轮行为不符均不能取得通过回执。原定向 run 只在测试通过且当前输入、工具链与产物仍匹配回执时返回 `iteration-passed`。
+
+### ListView 性能专项
+
+`tools/performances/AtomUI.Performance/Suites/ListView/**` 和 `verify_listview.py` 触发 `performance-listview`。混合修改其他性能 suite 或测量宿主时，CLI 还会保留相应的专项或通用 performance 义务。
+
+```bash
+python3 scripts/verification/test.py check --id performance-listview -- python3 scripts/verification/performance/verify_listview.py
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Controls.Shared/Data/ListCollectionViews --path src/AtomUI.Desktop.Controls/ListView --path tools/performances/AtomUI.Performance/Suites/ListView
+```
+
+基线固定为 `19631e65bfdd13ba114b902cb3cd7d000cd56885`。配对构建先还原 Shared 中的集合视图和虚拟化接口，再还原 Desktop 中的 ListView 和 `SelectCandidateList.cs`。构建时核对 Desktop 编译器实际引用的 Shared 路径，并核对测量目录中的两个历史程序集哈希。候选须通过 `--verify-listview-states`。
+
+两侧使用同一 Debug/net10.0 宿主，每侧运行三轮独立进程，每轮交替先后顺序。每个场景预热 5 份，实测 12 份。九个场景覆盖默认列表、选中指示、禁用行、空列表、分组、过滤、排序、2,000 行分页和 Gallery 组合。每项候选总分配字节的中位数都须小于或等于该项基线；耗时和每根视觉节点数随原始轮次记录。回执的失效与复测遵循上文 Form 的规则。
+
+ListView 专项向两侧宿主传入 `--listview-fixed-frames`。虚拟 UI 调度器、Avalonia 动画钟和合成器时钟一起推进。窗口显示后以及显式布局后各请求一个合成批次，每次推进两个 17 ms 间隔，并检查该批次已完成渲染。窗口关闭后在计数区间外再完成清理批次，避免上一个窗口的工作进入下一次采样。耗时仍用真实秒表。回执记录帧协议、已渲染批次数、宿主面板的测量和排列次数及尺寸，只有各轮两侧完成相同工作量才比较分配。Form 和 Transfer 继续使用各自原有采样方式。
 
 工具不提供 `--ignore-obligations` 或仅凭文字声明生成成功 receipt 的开关。NativeAOT publish 也不等于 UI 行为验证；
 hover、滚动、裁剪、资源释放等仍保留原始复现条件和交互/生命周期检查。

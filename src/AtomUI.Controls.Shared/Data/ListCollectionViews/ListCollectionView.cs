@@ -263,10 +263,11 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                 _pageSize = value;
                 NotifyPropertyChanged(nameof(PageSize));
 
+                var pageMoved = false;
                 if (_pageSize == 0)
                 {
                     PrepareGroups();
-                    MoveToPage(-1);
+                    pageMoved = MoveToPage(-1);
                 }
                 else
                 {
@@ -280,7 +281,7 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                     }
                     else if (_pageIndex != 0 && !CheckFlag(CollectionViewFlags.IsMoveToPageDeferred))
                     {
-                        MoveToFirstPage();
+                        pageMoved = MoveToFirstPage();
                     }
                 }
 
@@ -290,8 +291,12 @@ internal partial class ListCollectionView : IListCollectionView, IList, INotifyP
                     NotifyPropertyChanged(nameof(Count));
                 }
 
-                // send a notification that our collection has been updated
-                RebuildEntryProjection();
+                // A completed move has already published the new projection to PageChanged listeners.
+                // A cancelled, deferred or unnecessary move still needs the new page-size slice.
+                if (!pageMoved)
+                {
+                    RebuildEntryProjection();
+                }
                 HandleCollectionChanged(
                     new NotifyCollectionChangedEventArgs(
                         NotifyCollectionChangedAction.Reset));

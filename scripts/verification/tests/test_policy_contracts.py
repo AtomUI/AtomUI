@@ -31,8 +31,20 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer"}),
+                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer", "performance-listview"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
+            with self.subTest(paths=paths):
+                plan = self.planner.plan(paths, scope="iterate")
+                self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
+                self.assertEqual([], plan["gaps"])
+
+    def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
+        suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
+        common = {"performance-form", "performance-transfer", "performance-listview"}
+        for paths, expected in (([suite], {"performance-listview"}),
+                                (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
+                                (["scripts/verification/affected/performance.py"], common),
+                                ([suite, "tools/performances/AtomUI.Performance/Program.cs"], {"performance-listview", "performance"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
                 self.assertEqual(expected, {o["id"] for o in plan["obligations"]})

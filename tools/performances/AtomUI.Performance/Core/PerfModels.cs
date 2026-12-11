@@ -19,14 +19,18 @@ internal sealed record PerfResult(
     TreeStats TreeStats,
     AddOnDecoratedBoxPerfSnapshot ProbeSnapshot)
 {
+    public ListViewFrameWorkload? ListViewWorkload { get; init; }
     public double MillisecondsPerItem => Elapsed.TotalMilliseconds / Count;
     public double KilobytesPerItem    => AllocatedBytes / 1024.0 / Count;
 }
 
 internal sealed class RealizedScenario : IDisposable
 {
-    public RealizedScenario(Avalonia.Controls.Window window, IReadOnlyList<Control> rootControls)
+    private readonly ListViewFrameClock? _clock;
+
+    public RealizedScenario(Avalonia.Controls.Window window, IReadOnlyList<Control> rootControls, ListViewFrameClock? clock = null)
     {
+        _clock = clock;
         Window       = window;
         RootControls = rootControls;
     }
@@ -38,6 +42,7 @@ internal sealed class RealizedScenario : IDisposable
     {
         Window.Close();
         Dispatcher.UIThread.RunJobs();
+        _clock?.FinishBatch();
     }
 }
 

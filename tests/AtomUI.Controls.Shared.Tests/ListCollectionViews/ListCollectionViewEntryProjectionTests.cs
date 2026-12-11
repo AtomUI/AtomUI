@@ -3,6 +3,7 @@ using Shouldly;
 using Xunit;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using PropertyChangedEventHandler = System.ComponentModel.PropertyChangedEventHandler;
 
 namespace AtomUI.Controls.Shared.Tests.ListCollectionViews;
 
@@ -192,6 +193,80 @@ public class ListCollectionViewEntryProjectionTests
         view.MoveToPage(2).ShouldBeTrue();
         bridge.TryGetViewNode(1, out var lastPageLeaf).ShouldBeTrue();
         lastPageLeaf!.Entry!.Item.ShouldBeSameAs(second);
+    }
+
+    /// <summary>
+    /// Changing page size rebuilds the entry projection once, including when a page move is cancelled.
+    /// </summary>
+    [Fact]
+    public void Page_Size_Changes_Project_Entries_Once_And_Preserve_A_Cancelled_Move()
+    {
+        var rows = new ObservableCollection<int>(Enumerable.Range(0, 2000));
+        var view = new ListCollectionView(rows);
+        var calls = 0;
+        view.Filter = _ =>
+        {
+            calls++;
+            return true;
+        };
+
+        calls = 0;
+        view.PageSize = 100;
+        calls.ShouldBe(rows.Count);
+        view.MoveToPage(1).ShouldBeTrue();
+
+        view.PageChanging += (_, e) => e.Cancel = true;
+        calls = 0;
+        view.PageSize = 20;
+        calls.ShouldBe(rows.Count);
+        view.PageIndex.ShouldBe(1);
+        view.Count.ShouldBe(20);
+        view.TryGetViewNode(0, out var first).ShouldBeTrue();
+        first!.Item.ShouldBe(20);
+    }
+
+    /// <summary>
+    /// Sharing or refreshing a view must preserve the root rule handler until its last observer detaches.
+    /// </summary>
+    [Fact]
+    public void Group_Rule_Subscription_Survives_Refresh_And_Ends_When_The_Last_View_Removes_It()
+    {
+        var rule = new CountingGroupDescription();
+        var rows = new[] { "a", "b", "c" };
+        var first = new ListCollectionView(rows) { PageSize = 1 };
+        first.GroupDescriptions.Add(rule);
+        first.MoveToPage(1).ShouldBeTrue();
+        first.Refresh();
+        rule.Adds.ShouldBe(1);
+        rule.Removes.ShouldBe(0);
+
+        var second = new ListCollectionView(rows);
+        second.GroupDescriptions.Add(rule);
+        first.GroupDescriptions.Clear();
+        rule.Adds.ShouldBe(1);
+        rule.Removes.ShouldBe(0);
+        second.GroupDescriptions.Clear();
+        rule.Removes.ShouldBe(1);
+    }
+
+    private sealed class CountingGroupDescription() : ListGroupDescription(item => item as string)
+    {
+        public int Adds { get; private set; }
+        public int Removes { get; private set; }
+
+        protected override event PropertyChangedEventHandler? PropertyChanged
+        {
+            add
+            {
+                Adds++;
+                base.PropertyChanged += value;
+            }
+            remove
+            {
+                Removes++;
+                base.PropertyChanged -= value;
+            }
+        }
     }
 
     private sealed class ThrowingEqualityRow

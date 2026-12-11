@@ -45,7 +45,7 @@ class TransferComparisonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             for ref, error in (("0" * 40, "unavailable"), ("HEAD", "full commit SHA")):
                 with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, error):
-                    baseline_imports(Path(directory), ref, "Transfer", ("AtomUI.Desktop.Controls",))
+                    baseline_imports(Path(directory), ref, self.profile["products"])
 
     def test_equal_allocation_median_passes_and_one_byte_above_fails(self):
         self.assertEqual("c1876ca8bf2dfd283bf49417e5ebad9e2eda3454", self.profile["baseline"])

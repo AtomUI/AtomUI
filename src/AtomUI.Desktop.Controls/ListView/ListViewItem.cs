@@ -140,13 +140,15 @@ public class ListViewItem : ContentControl,
         set => SetValue(ItemBgColorProperty, value);
     }
 
-    internal static readonly StyledProperty<Thickness> ItemPaddingProperty =
-        AvaloniaProperty.Register<ListViewItem, Thickness>(nameof(ItemPadding));
+    internal static readonly DirectProperty<ListViewItem, Thickness> ItemPaddingProperty =
+        AvaloniaProperty.RegisterDirect<ListViewItem, Thickness>(nameof(ItemPadding), item => item.ItemPadding);
+
+    private Thickness _itemPadding;
 
     internal Thickness ItemPadding
     {
-        get => GetValue(ItemPaddingProperty);
-        set => SetValue(ItemPaddingProperty, value);
+        get => _itemPadding;
+        set => SetAndRaise(ItemPaddingProperty, ref _itemPadding, value);
     }
 
     internal static readonly StyledProperty<Thickness> ItemMarginProperty =

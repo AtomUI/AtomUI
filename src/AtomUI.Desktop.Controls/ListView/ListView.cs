@@ -837,6 +837,17 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             ConfigureEmptyIndicator();
         }
+        else if (change.Property == ItemPaddingProperty && ItemsPanelRoot is not null)
+        {
+            var padding = ItemPadding;
+            foreach (var container in GetRealizedContainers())
+            {
+                if (container is ListViewItem row)
+                {
+                    row.ItemPadding = padding;
+                }
+            }
+        }
         else if (change.Property == BorderThicknessProperty ||
                  change.Property == IsBorderlessProperty)
         {

@@ -7,6 +7,7 @@ namespace AtomUI.Performance;
 
 internal static partial class Program
 {
+    private static ListViewFrameClock? _listViewClock;
     private static readonly Size MeasureSize = new(1280, 4096);
     private static readonly Rect ArrangeRect = new(0, 0, 1280, 4096);
 
@@ -43,16 +44,17 @@ internal static partial class Program
                 stopwatch.Elapsed,
                 allocatedBytes,
                 treeStats,
-                probeSnapshot);
+                probeSnapshot)
+            {
+                ListViewWorkload = (realized.Window.Content as ListViewWorkPanel)?.Workload
+            };
         }
 
         private static RealizedScenario RealizeScenario(PerfScenario scenario, int count)
         {
             var rootControls = new List<Control>(count);
-            var panel        = new StackPanel
-            {
-                Spacing = 8
-            };
+            var panel = _listViewClock is null ? new StackPanel() : new ListViewWorkPanel();
+            panel.Spacing = 8;
 
             for (var i = 0; i < count; i++)
             {
@@ -70,13 +72,26 @@ internal static partial class Program
             };
 
             window.Show();
-            Dispatcher.UIThread.RunJobs();
+            PumpFrame(panel);
             window.Measure(MeasureSize);
             window.Arrange(ArrangeRect);
             window.UpdateLayout();
-            Dispatcher.UIThread.RunJobs();
+            PumpFrame(panel);
 
-            return new RealizedScenario(window, rootControls);
+            return new RealizedScenario(window, rootControls, _listViewClock);
+        }
+
+        private static void PumpFrame(StackPanel panel)
+        {
+            if (_listViewClock is not null && panel is ListViewWorkPanel measured)
+            {
+                _listViewClock.FinishBatch();
+                measured.RenderedBatches++;
+            }
+            else
+            {
+                Dispatcher.UIThread.RunJobs();
+            }
         }
 
         private static RealizedScenario RealizeControl(Control control)

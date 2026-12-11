@@ -4,9 +4,11 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from test_planner import RepositoryCase
+from test_form_performance import form_profile, samples
 
 try:
     from affected.evidence import read_trx, output_fingerprint
@@ -27,6 +29,7 @@ with (state/"calls").open("a") as f: f.write(args[0]+"\n")
 if args[0]=="build":
  out=state/"bin"/"Debug"/"net10.0";out.mkdir(parents=True,exist_ok=True)
  (out/"UI.Tests.dll").write_text("fresh assembly")
+ if mode=="replace-benchmark": (out/"AtomUI.Performance.dll").write_bytes(b"rebuilt different benchmark")
  if mode=="build-fails": sys.exit(1)
 elif args[0]=="test":
  if mode=="test-fails": sys.exit(1)
@@ -140,6 +143,97 @@ class RunnerTests(RepositoryCase):
         plan = self.planner().plan(["src/Controls/Button/Button.cs"])
         plan["obligations"] = [check]
         self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def form_measurement_fixture(self):
+        from affected.evidence import fingerprint
+        from affected.performance import compare_rounds, runtime_hashes
+
+        profile = form_profile()
+        rounds = samples(profile)
+        # Only the external process boundary is a fixture. The runner still executes, checks
+        # and re-reads the report, and matches against real files in its build output.
+        self.write("form_verifier.py", """import os, pathlib, shutil
+shutil.copyfile(".artifacts/form-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
+""")
+        bin_dir = self.root / ".artifacts/bin/Debug/net10.0"
+        dlls = ["AtomUI.Performance.dll", "AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]
+        for name in dlls:
+            self.write(str((bin_dir / name).relative_to(self.root)), name)
+        deps = {"runtimeTarget": {"name": "target"}, "targets": {"target": {
+            "fixture": {"runtime": {name: {} for name in dlls}}}}}
+        (bin_dir / "AtomUI.Performance.deps.json").write_text(json.dumps(deps))
+        (bin_dir / "AtomUI.Performance.runtimeconfig.json").write_text("{}")
+        artifacts = runtime_hashes(bin_dir)
+        data = {"profile": profile, "stateVerified": True, "sdk": "10.0.300",
+                "toolchain": fingerprint("SDK 10.0.300 test boundary\n"),
+                "candidateArtifacts": artifacts, "baselineProducts": {n: artifacts[n] for n in dlls[1:]},
+                "rounds": rounds, "comparison": compare_rounds(profile, rounds)}
+        payload = self.root / ".artifacts/form-output.json"
+        payload.write_text(json.dumps(data))
+        check = {"id": "performance-form", "measurement": profile, "verifier": [sys.executable, "form_verifier.py"]}
+        return check, payload, data
+
+    def test_form_receipt_reuse_and_invalidation(self):
+        check, _, _ = self.form_measurement_fixture()
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        with patch.dict(os.environ, CODEX_TOOL_CALL_ID="first-invocation"):
+            receipt = run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)
+        self.assertEqual("passed", receipt["status"], receipt.get("error"))
+        with patch.dict(os.environ, CODEX_TOOL_CALL_ID="next-invocation"):
+            self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        with patch.dict(os.environ, DOTNET_TieredCompilation="different"):
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+        changed_rule = dict(check, measurement=dict(check["measurement"], baseline="0" * 40))
+        self.assertEqual("pending", self.run_plan(dict(plan, obligations=[changed_rule]))["status"])
+
+        binary = self.root / ".artifacts/bin/Debug/net10.0/AtomUI.Performance.dll"
+        original = binary.read_bytes()
+        binary.write_bytes(b"different benchmark host")
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        binary.write_bytes(original)
+        self.write("src/Controls/Button/Button.cs", "class Button { int edits; }")
+        changed_plan = self.planner().plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        changed_plan["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(changed_plan)["status"])
+
+    def test_run_rechecks_measured_products_after_its_build(self):
+        check, _, _ = self.form_measurement_fixture()
+        self.write("behavior", "replace-benchmark")
+        planner = self.planner()
+        self.assertEqual("passed", run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"])
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def test_partial_and_regressed_measurements_replace_old_success_with_failure(self):
+        import copy
+        check, path, valid = self.form_measurement_fixture()
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        for condition in ("missing round", "missing scenario", "regression", "wrong baseline", "failed state"):
+            with self.subTest(condition=condition):
+                path.write_text(json.dumps(valid))
+                self.assertEqual("passed", run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"])
+                bad = copy.deepcopy(valid)
+                if condition == "missing round":
+                    bad["rounds"].pop()
+                elif condition == "missing scenario":
+                    bad["rounds"][0]["baseline"]["scenarios"].pop()
+                elif condition == "regression":
+                    for pair in bad["rounds"]:
+                        pair["candidate"]["scenarios"][3]["allocatedBytes"] += 1
+                elif condition == "wrong baseline":
+                    bad["profile"]["baseline"] = "0" * 40
+                else:
+                    bad["stateVerified"] = False
+                path.write_text(json.dumps(bad))
+                result = run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)
+                self.assertEqual("failed", result["status"])
+                self.assertEqual("pending", self.run_plan(plan)["status"])
 
     def test_failed_specialist_command_cannot_satisfy_obligation(self):
         self.assertIsNotNone(run_specialist_check, "Specialist command evidence is not implemented")

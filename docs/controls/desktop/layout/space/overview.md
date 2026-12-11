@@ -43,13 +43,13 @@ Space 的公共契约由 public/protected 类型成员、Avalonia 属性、事�
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
 | 内容与数据 | `CompactSpaceItemPosition`、`Content`、`ContentTemplate`、`ItemHeight`、`ItemSpacing`、`ItemWidth`、`ItemsAlignment`、`IsWrap`、`Justify`、`SplitTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `PositionIndex` | 维护选择、展开、过滤、分页、分组或集合状态。 |
+| 集合与导航 | `Children`、`SplitTemplate` | 业务子项按集合顺序导航；分隔控件和紧凑组末尾的 Filler 不作为导航目标。 |
 | 交互与状态 | `IsUsedInCompactSpace`、`Status` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
 | 视觉与布局 | `Background`、`BorderBrush`、`BorderDashArray`、`BorderDashOffset`、`BorderThickness`、`CompactSpaceOrientation`、`CornerRadius`、`LineSpacing`、`Orientation`、`Padding`、`SizeType`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 
 当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
 
-主要公开类型与枚举：
+控件、协作类型与枚举：
 
 - 类型：`CompactSpace`、`CompactSpaceAddOn`、`CompactSpaceAwareControlProperty`、`CompactSpaceFiller`、`CompactSpaceItem`、`InvalidSpaceFillerUsageException`、`Space`。
 - 枚举：`CompactSpaceUnitType`；`SpaceItemsAlignment`、`SpaceJustify` 位于 `AtomUI.Controls` 命名空间（与 `Space` 同属 XAML 命名空间 `https://atomui.net`）。
@@ -141,7 +141,9 @@ Space 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证�
 
 ### 8.1 集合与数据同步模型
 
-Space 的集合状态必须能处理 source replace、reset、clear 和 container recycle。业务数据对象不应反向持有视觉对象，虚拟化或懒创建路径必须在容器回收时清理旧状态。
+`Children` 支持插入、移除、替换、移动与清空。有分隔模板时，每两个相邻业务子项之间有一个分隔控件，独立隐藏子项与换行沿用同一套布局规则。替换或清空模板只更新间隙；脱离视觉树时设置的模板也立即生效。
+
+`CompactSpaceFiller` 最多一个，位于末尾并直接占用 Grid 槽。普通子项在组内接收尺寸、方向与首中末位置，移出后解除与组的关联。方向切换会重建当前轴的轨道并清理另一轴，单项组同时具有首项与末项位置。
 
 ### 8.2 视觉选项模型
 

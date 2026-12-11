@@ -1,16 +1,12 @@
 using System.Collections.Specialized;
-using System.Diagnostics;
-using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Commons;
 using AtomUI.Controls.Utils;
-using AtomUI.Data;
-using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Generated.AtomUIDesktopControls;
+using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -81,11 +77,9 @@ public partial class Space : AbstractSpace,
         AvaloniaProperty.Register<Space, double>(nameof(BorderDashOffset));
 
     /// <summary>
-    /// Size preset that selects the gap between items and between lines. <c>Small</c>, <c>Middle</c> and
-    /// <c>Large</c> bind <see cref="AbstractSpace.ItemSpacing" /> and <see cref="AbstractSpace.LineSpacing" />
-    /// to the matching gap token; <c>Custom</c> applies no preset but keeps them bound to the small gap token,
-    /// so set both properties directly to get other gaps. The bindings have template priority: a value set
-    /// directly on the control wins, a style setter does not. The default is <c>Small</c>.
+    /// The preset gap for both axes. Small, Middle and Large take precedence over template bindings.
+    /// In Custom mode each axis can use its own binding and falls back to the small token at style
+    /// priority. Local values override all presets. The default is Small.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -178,9 +172,24 @@ public partial class Space : AbstractSpace,
 
     #endregion
 
-    private CompositeDisposable? _spacingBindings;
-    private OwnerTokenPropertyBindings? _spacingTokens;
-    private readonly HashSet<Control> _semanticItemMarkerOwners = new();
+    #region 内部属性定义
+
+    internal static readonly DirectProperty<Space, double> TokenSpacingProperty =
+        AvaloniaProperty.RegisterDirect<Space, double>(nameof(TokenSpacing), space => space.TokenSpacing);
+
+    private double _tokenSpacing;
+    internal double TokenSpacing
+    {
+        get => _tokenSpacing;
+        private set => SetAndRaise(TokenSpacingProperty, ref _tokenSpacing, value);
+    }
+
+    #endregion
+
+    private OwnerTokenSet? _spacingToken;
+    private ITemplate<Control>? _projectedSplitTemplate;
+    // Only caller-supplied markers survive removal. Ordinary items need no ownership entry.
+    private HashSet<Control>? _preexistingItemMarkers;
     private BorderRenderHelper? _borderRenderHelper;
 
     static Space()
@@ -197,90 +206,73 @@ public partial class Space : AbstractSpace,
         CustomizableSizeTypeControlProperty.SizeTypeProperty.OverrideDefaultValue<Space>(CustomizableSizeType.Small);
     }
 
-    /// <summary>
-    /// Called when the control is attached to a visual tree. Calls the base implementation first, then binds
-    /// <see cref="AbstractSpace.ItemSpacing" /> and <see cref="AbstractSpace.LineSpacing" /> to the token of the
-    /// current <see cref="SizeType" /> and, when <see cref="SplitTemplate" /> is set, rebuilds the logical and
-    /// visual children with separators. An override must call the base implementation to keep both steps.
-    /// </summary>
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(Space);
+
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        UpdateSpacingTokenBindings();
-
-        if (SplitTemplate != null)
+        _spacingToken = new OwnerTokenSet(this, 1, (_, _, value) => TokenSpacing = value is double gap ? gap : 0);
+        try
         {
-            HandleSplitTemplateChanged();
+            SelectSpacingToken();
+        }
+        catch
+        {
+            _spacingToken.Dispose();
+            _spacingToken = null;
+            throw;
         }
     }
 
-    /// <summary>
-    /// Called when the control is detached from a visual tree. Calls the base implementation first, then disposes
-    /// the gap token bindings and their token resources; the next attach creates them again. An override must
-    /// call the base implementation to release them.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _spacingToken?.Dispose();
+        _spacingToken = null;
+        TokenSpacing = 0;
         base.OnDetachedFromVisualTree(e);
-        _spacingBindings?.Dispose();
-        _spacingBindings = null;
-        _spacingTokens?.Dispose();
-        _spacingTokens = null;
     }
 
     /// <summary>
-    /// Calls the base implementation first, then rebinds the gaps to the token of the new <see cref="SizeType" />
-    /// when that property changes, and rebuilds the logical and visual children when
-    /// <see cref="SplitTemplate" /> changes while the control is attached to a visual tree.
-    /// An override must call the base implementation to keep both reactions.
+    /// Updates the active spacing token and projects template changes into the child trees,
+    /// including when the control is detached.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == SizeTypeProperty)
         {
-            UpdateSpacingTokenBindings();
+            SelectSpacingToken();
         }
-        else if (this.IsAttachedToVisualTree())
+        else if (change.Property == SplitTemplateProperty)
         {
-            if (change.Property == SplitTemplateProperty)
-            {
-                HandleSplitTemplateChanged();
-            }
+            ChangeSeparators(SplitTemplate);
         }
     }
 
-
     /// <summary>
-    /// Keeps the item marker class <see cref="SpaceSemanticParts.ItemClass" /> in step with the change of
-    /// <see cref="AbstractSpace.Children" />. While <see cref="SplitTemplate" /> is <see langword="null" /> it
-    /// then calls the base implementation. Otherwise it rebuilds the logical and visual children with separators
-    /// instead of calling the base implementation, which also lets a
-    /// <see cref="NotifyCollectionChangedAction.Reset" /> change rebuild the children instead of throwing.
+    /// Projects business children and their semantic markers. With a split template, children occupy the
+    /// even slots and each interior gap owns one separator, including gaps adjacent to hidden children.
     /// </summary>
-    /// <param name="sender">
-    /// The <see cref="AbstractSpace.Children" /> list that changed.
-    /// </param>
-    /// <param name="e">
-    /// The collection change.
-    /// </param>
-    /// <exception cref="NotSupportedException">
-    /// Thrown by the base implementation when <paramref name="e" /> describes a
-    /// <see cref="NotifyCollectionChangedAction.Reset" /> change and <see cref="SplitTemplate" /> is
-    /// <see langword="null" />.
-    /// </exception>
     protected override void HandleChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         ConfigureSemanticItemMarkers(e);
-
-        if (SplitTemplate == null)
+        if (_projectedSplitTemplate is not { } template || e.Action == NotifyCollectionChangedAction.Reset)
         {
             base.HandleChildrenChanged(sender, e);
+            if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                _projectedSplitTemplate = null;
+            }
+            if (!ReferenceEquals(_projectedSplitTemplate, SplitTemplate))
+            {
+                ChangeSeparators(SplitTemplate);
+            }
+            return;
         }
-        else
-        {
-            HandleSplitTemplateChanged();
-        }
+        ApplySeparatedChange(e, template);
     }
 
     /// <summary>
@@ -303,6 +295,11 @@ public partial class Space : AbstractSpace,
     /// </summary>
     public sealed override void Render(DrawingContext context)
     {
+        if (Background is null && BorderBrush is null)
+        {
+            _borderRenderHelper = null;
+            return;
+        }
         var borderRenderHelper = _borderRenderHelper ??= new BorderRenderHelper();
         borderRenderHelper.Render(
             context,
@@ -317,67 +314,122 @@ public partial class Space : AbstractSpace,
     }
 
 
-    private void UpdateSpacingTokenBindings()
+    private void SelectSpacingToken()
     {
-        _spacingBindings?.Dispose();
-        _spacingBindings = null;
-        if (!this.IsAttachedToVisualTree())
+        if (_spacingToken is not { } token)
         {
             return;
         }
-
-        var tokenKind = SizeType switch
+        var kind = SizeType switch
         {
-            CustomizableSizeType.Small  => SpaceTokenKind.GapSmallSize,
             CustomizableSizeType.Middle => SpaceTokenKind.GapMiddleSize,
-            CustomizableSizeType.Large  => SpaceTokenKind.GapLargeSize,
-            _                           => SpaceTokenKind.GapSmallSize
+            CustomizableSizeType.Large => SpaceTokenKind.GapLargeSize,
+            _ => SpaceTokenKind.GapSmallSize
         };
-        // The active key follows SizeType while both public spacing properties keep their own Template binding.
-        var tokens = _spacingTokens ??= new OwnerTokenPropertyBindings(this, 1, BindingPriority.Template);
-        var bindings = new CompositeDisposable(2);
-        try
+        // The resource identity depends on the runtime control type. Both theme setters share this
+        // one owner-qualified read, including updates from a local resource dictionary.
+        token.SetResourceKey(0, ControlTokenResourceKey.Own(GetType(), kind));
+        TokenSpacing = token.GetValue(0) is double gap ? gap : 0;
+    }
+
+    private void ApplySeparatedChange(NotifyCollectionChangedEventArgs e, ITemplate<Control> template)
+    {
+        switch (e.Action)
         {
-            var spacing = tokens.Observe(0, ControlTokenResourceKey.Own(GetType(), tokenKind));
-            bindings.Add(Bind(ItemSpacingProperty, spacing, BindingPriority.Template));
-            bindings.Add(Bind(LineSpacingProperty, spacing, BindingPriority.Template));
-            _spacingBindings = bindings;
-        }
-        catch
-        {
-            bindings.Dispose();
-            tokens.Dispose();
-            _spacingTokens = null;
-            throw;
+            case NotifyCollectionChangedAction.Add:
+                var append = e.NewStartingIndex + e.NewItems!.Count == Children.Count;
+                var slot = append ? VisualChildren.Count : 2 * e.NewStartingIndex;
+                foreach (Control child in e.NewItems)
+                {
+                    if (append && slot > 0)
+                    {
+                        InsertLayoutChild(slot++, CreateSemanticSeparator(template));
+                    }
+                    InsertLayoutChild(slot++, child);
+                    if (!append)
+                    {
+                        InsertLayoutChild(slot++, CreateSemanticSeparator(template));
+                    }
+                }
+                break;
+
+            case NotifyCollectionChangedAction.Remove:
+                var first = 2 * e.OldStartingIndex;
+                if (Children.Count == 0)
+                {
+                    RemoveLayoutRange(0, VisualChildren.Count);
+                }
+                else
+                {
+                    // A suffix owns its preceding gap. Every other removed range owns its following gap.
+                    RemoveLayoutRange(e.OldStartingIndex == Children.Count ? first - 1 : first, 2 * e.OldItems!.Count);
+                }
+                break;
+
+            case NotifyCollectionChangedAction.Replace:
+                for (var i = 0; i < e.NewItems!.Count; i++)
+                {
+                    ReplaceLayoutChild(2 * (e.NewStartingIndex + i), (Control)e.NewItems[i]!);
+                }
+                break;
+
+            case NotifyCollectionChangedAction.Move:
+                MoveSeparatedRange(e.OldStartingIndex, e.NewStartingIndex, e.OldItems!.Count);
+                break;
         }
     }
 
-    private void HandleSplitTemplateChanged()
+    private void ChangeSeparators(ITemplate<Control>? current)
     {
-        LogicalChildren.Clear();
-        VisualChildren.Clear();
-        for (var i = 0; i < Children.Count; ++i)
+        var previous = _projectedSplitTemplate;
+        if (ReferenceEquals(previous, current))
         {
-            var child = Children[i];
-            EnsureSemanticItemMarker(child);
-            if (!IsItemsHost)
+            return;
+        }
+        if (current is null)
+        {
+            for (var i = VisualChildren.Count - 2; i > 0; i -= 2)
             {
-                LogicalChildren.Add(child);
+                RemoveLayoutRange(i, 1);
             }
-            VisualChildren.Add(child);
-            if (SplitTemplate != null)
+        }
+        else
+        {
+            for (var i = 1; i < Children.Count; i++)
             {
-                if (i != Children.Count - 1)
+                var separator = CreateSemanticSeparator(current);
+                if (previous is null)
                 {
-                    var split = CreateSemanticSeparator();
-                    if (!IsItemsHost)
-                    {
-                        LogicalChildren.Add(split);
-                    }
-                    VisualChildren.Add(split);
+                    InsertLayoutChild(2 * i - 1, separator);
+                }
+                else
+                {
+                    ReplaceLayoutChild(2 * i - 1, separator);
                 }
             }
         }
+        _projectedSplitTemplate = current;
+        InvalidateMeasure();
+    }
+
+    private void MoveSeparatedRange(int oldIndex, int newIndex, int count)
+    {
+        if (count == 0 || oldIndex == newIndex)
+        {
+            return;
+        }
+        // MoveRange reports the forward destination in pre-removal coordinates. Move the children
+        // with their interior separators, then place the single boundary separator between the two blocks.
+        var width = 2 * count - 1;
+        var from = 2 * oldIndex;
+        var to = 2 * (newIndex > oldIndex ? newIndex - count + 1 : newIndex);
+        var forward = to > from;
+        if (from == to)
+        {
+            return;
+        }
+        MoveLayoutRange(from, width, forward ? to + width - 1 : to);
+        MoveLayoutRange(forward ? from : from + width - 1, 1, forward ? to - 1 : to + width);
     }
 
     private void ConfigureSemanticItemMarkers(NotifyCollectionChangedEventArgs e)
@@ -423,16 +475,17 @@ public partial class Space : AbstractSpace,
     {
         if (child.Classes.Contains(SpaceSemanticParts.ItemClass))
         {
-            return;
+            (_preexistingItemMarkers ??= new(ReferenceEqualityComparer.Instance)).Add(child);
         }
-
-        child.Classes.Add(SpaceSemanticParts.ItemClass);
-        _semanticItemMarkerOwners.Add(child);
+        else
+        {
+            child.Classes.Add(SpaceSemanticParts.ItemClass);
+        }
     }
 
     private void ReleaseSemanticItemMarker(Control child)
     {
-        if (_semanticItemMarkerOwners.Remove(child))
+        if (_preexistingItemMarkers?.Remove(child) != true)
         {
             child.Classes.Remove(SpaceSemanticParts.ItemClass);
         }
@@ -440,24 +493,42 @@ public partial class Space : AbstractSpace,
 
     private void ReleaseStaleSemanticItemMarkers()
     {
-        foreach (var child in _semanticItemMarkerOwners.ToArray())
+        // Reset has no old items. The outgoing layout still contains the business children.
+        var stride = _projectedSplitTemplate is null ? 1 : 2;
+        for (var i = 0; i < VisualChildren.Count; i += stride)
         {
-            if (!Children.Contains(child))
-            {
-                ReleaseSemanticItemMarker(child);
-            }
+            ReleaseSemanticItemMarker((Control)VisualChildren[i]);
+        }
+        foreach (var child in Children)
+        {
+            EnsureSemanticItemMarker(child);
         }
     }
 
-    private Control CreateSemanticSeparator()
+    private Control CreateSemanticSeparator(ITemplate<Control> template)
     {
-        Debug.Assert(SplitTemplate != null);
-        var separator = SplitTemplate.Build();
-        if (!separator.Classes.Contains(SpaceSemanticParts.SeparatorClass))
+        try
         {
-            separator.Classes.Add(SpaceSemanticParts.SeparatorClass);
+            var separator = template.Build();
+            if (separator is null || separator.Parent is not null || separator.GetVisualParent() is not null ||
+                (separator.Classes.Contains(SpaceSemanticParts.ItemClass) && Children.Contains(separator)))
+            {
+                throw new InvalidOperationException("SplitTemplate must build a distinct, unparented separator.");
+            }
+            if (!separator.Classes.Contains(SpaceSemanticParts.SeparatorClass))
+            {
+                separator.Classes.Add(SpaceSemanticParts.SeparatorClass);
+            }
+            return separator;
         }
-
-        return separator;
+        catch
+        {
+            // Children already contains the caller's change. Retire a partial projection before
+            // propagating the factory error, so the next edit or template can operate on a valid tree.
+            _projectedSplitTemplate = null;
+            base.HandleChildrenChanged(Children, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+            InvalidateMeasure();
+            throw;
+        }
     }
 }

@@ -1,271 +1,193 @@
-using System.Reactive.Disposables;
-using AtomUI.Data;
+using System.Collections.Specialized;
+using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class CompactSpaceItem : Decorator, ICompactSpaceAware
+internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
 {
-    internal static readonly StyledProperty<SpaceItemPosition?> CompactSpaceItemPositionProperty = 
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<SpaceItemPosition?> CompactSpaceItemPositionProperty =
         CompactSpaceAwareControlProperty.CompactSpaceItemPositionProperty.AddOwner<CompactSpaceItem>();
-    
-    internal static readonly StyledProperty<Orientation> CompactSpaceOrientationProperty = 
+    internal static readonly StyledProperty<Orientation> CompactSpaceOrientationProperty =
         CompactSpaceAwareControlProperty.CompactSpaceOrientationProperty.AddOwner<CompactSpaceItem>();
-    
-    internal static readonly StyledProperty<bool> IsUsedInCompactSpaceProperty = 
+    internal static readonly StyledProperty<bool> IsUsedInCompactSpaceProperty =
         CompactSpaceAwareControlProperty.IsUsedInCompactSpaceProperty.AddOwner<CompactSpaceItem>();
-    
-    public static readonly StyledProperty<int> PositionIndexProperty = 
-        AvaloniaProperty.Register<CompactSpaceItem, int>(nameof(PositionIndex));
-    
-    internal SpaceItemPosition? CompactSpaceItemPosition
-    {
-        get => GetValue(CompactSpaceItemPositionProperty);
-        set => SetValue(CompactSpaceItemPositionProperty, value);
-    }
-    
-    internal Orientation CompactSpaceOrientation
-    {
-        get => GetValue(CompactSpaceOrientationProperty);
-        set => SetValue(CompactSpaceOrientationProperty, value);
-    }
-    
-    internal bool IsUsedInCompactSpace
-    {
-        get => GetValue(IsUsedInCompactSpaceProperty);
-        set => SetValue(IsUsedInCompactSpaceProperty, value);
-    }
-    
-    internal int PositionIndex
-    {
-        get => GetValue(PositionIndexProperty);
-        set => SetValue(PositionIndexProperty, value);
-    }
-    
-    private CompositeDisposable? _disposables;
+
+    internal SpaceItemPosition? CompactSpaceItemPosition => GetValue(CompactSpaceItemPositionProperty);
+    internal Orientation CompactSpaceOrientation => GetValue(CompactSpaceOrientationProperty);
+    internal bool IsUsedInCompactSpace => GetValue(IsUsedInCompactSpaceProperty);
+
+    #endregion
+
+    private IDisposable? _sizeBinding;
+    private IDisposable? _horizontalStretch;
+    private IDisposable? _verticalStretch;
+    private int _index = -1;
+    private CompactSpaceSize _size;
 
     static CompactSpaceItem()
     {
-        AffectsMeasure<CompactSpaceItem>(CompactSpaceItemPositionProperty, CompactSpaceOrientationProperty, IsUsedInCompactSpaceProperty);
         ClipToBoundsProperty.OverrideDefaultValue<CompactSpaceItem>(false);
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == ChildProperty)
+        base.OnAttachedToVisualTree(e);
+        if (Child is { } target)
         {
-            if (change.OldValue != null)
-            {
-                _disposables?.Dispose();
-                _disposables = null;
-            }
-
-            if (change.NewValue != null && change.NewValue is ICompactSpaceAware && Child != null)
-            {
-                _disposables = new CompositeDisposable();
-                _disposables.Add(BindUtils.RelayBind(this, CompactSpaceItemPositionProperty, Child, CompactSpaceItemPositionProperty));
-                _disposables.Add(BindUtils.RelayBind(this, CompactSpaceOrientationProperty, Child, CompactSpaceOrientationProperty));
-                _disposables.Add(BindUtils.RelayBind(this, IsUsedInCompactSpaceProperty, Child, IsUsedInCompactSpaceProperty));
-            }
-        }
-        if (change.Property == ChildProperty ||
-            change.Property == CompactSpace.ItemSizeProperty ||
-            change.Property == CompactSpaceOrientationProperty ||
-            change.Property == IsUsedInCompactSpaceProperty ||
-            change.Property == CompactSpaceItemPositionProperty)
-        {
-            ConfigureItemSize(CompactSpace.GetItemSize(this), IsUsedInCompactSpace, CompactSpaceOrientation);
+            target.Classes.CollectionChanged += HandleChildClassesChanged;
         }
     }
-    
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (Child is { } target)
+        {
+            target.Classes.CollectionChanged -= HandleChildClassesChanged;
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        var position = CompactSpaceItemPosition;
-
-        if (position == null ||
-            position == SpaceItemPosition.First)
+        if (_index <= 0 || CompactSpaceItemPosition is not { } position ||
+            CompactSpace.HasPositionFlag(position, SpaceItemPosition.First) || Child is not ICompactSpaceAware aware)
         {
-            ClearOffsetTransform();
+            if (RenderTransform is not null)
+            {
+                RenderTransform = null;
+            }
             return size;
         }
 
-        var itemPosition = position.Value;
-        if (CompactSpace.HasPositionFlag(itemPosition, SpaceItemPosition.First) &&
-            CompactSpace.HasPositionFlag(itemPosition, SpaceItemPosition.Last))
+        var thickness = BorderUtils.BuildRenderScaleAwareThickness(Child, aware.GetBorderThickness());
+        var offset = -thickness * _index;
+        var x = CompactSpaceOrientation == Orientation.Horizontal ? offset : 0;
+        var y = CompactSpaceOrientation == Orientation.Vertical ? offset : 0;
+        if (RenderTransform is TranslateTransform transform)
         {
-            ClearOffsetTransform();
-            return size;
-        }
-        var borderThickness = GetRenderScaleAwareBorderThickness((this as ICompactSpaceAware).GetBorderThickness());
-        var delta           = borderThickness * PositionIndex;
-        if (CompactSpaceOrientation == Orientation.Horizontal)
-        {
-            SetOffsetTransform(-delta, 0);
+            if (transform.X != x || transform.Y != y)
+            {
+                transform.X = x;
+                transform.Y = y;
+            }
         }
         else
         {
-            SetOffsetTransform(0, -delta);
+            RenderTransform = new TranslateTransform(x, y);
         }
         return size;
     }
 
-    #region 实现 ICompactSpaceAware 接口
+    #region 内部协作 API
 
-    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
+    internal void AttachChild(CompactSpace owner, Control child)
     {
-        var isUsedInCompactSpace = position != null;
-        if (IsUsedInCompactSpace != isUsedInCompactSpace)
+        Child = child;
+        // The group creates this wrapper for runtime content outside its ControlTemplate.
+        // These projections end when the child leaves its slot; local child settings retain priority.
+        _horizontalStretch = child.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Stretch, BindingPriority.Template);
+        _verticalStretch = child.SetValue(VerticalAlignmentProperty, VerticalAlignment.Stretch, BindingPriority.Template);
+        if (child is ICustomizableSizeTypeAware)
         {
-            IsUsedInCompactSpace = isUsedInCompactSpace;
-        }
-
-        if (CompactSpaceItemPosition != position)
-        {
-            CompactSpaceItemPosition = position;
+            _sizeBinding = child.Bind(CompactSpace.SizeTypeProperty, owner.GetObservable(CompactSpace.SizeTypeProperty), BindingPriority.Template);
         }
     }
 
-    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
+    internal void Configure(int index, SpaceItemPosition position, Orientation orientation, CompactSpaceSize size)
     {
-        if (CompactSpaceOrientation != orientation)
+        if (Child is not ICompactSpaceAware aware)
         {
-            CompactSpaceOrientation = orientation;
+            return;
+        }
+        var axisChanged = _index < 0 || orientation != CompactSpaceOrientation;
+        if (axisChanged || _size != size)
+        {
+            _size = size;
+            Width = orientation == Orientation.Horizontal && size.IsAbsolute ? size.Value : double.NaN;
+            Height = orientation == Orientation.Vertical && size.IsAbsolute ? size.Value : double.NaN;
+            HorizontalAlignment = orientation == Orientation.Horizontal && size.IsAbsolute ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            VerticalAlignment = orientation == Orientation.Vertical && size.IsAbsolute ? VerticalAlignment.Top : VerticalAlignment.Stretch;
+        }
+        if (axisChanged)
+        {
+            SetCurrentValue(CompactSpaceOrientationProperty, orientation);
+            aware.NotifyOrientationChange(orientation);
+        }
+        SetPosition(position);
+        if (_index != index || axisChanged)
+        {
+            _index = index;
+            InvalidateMeasure();
         }
     }
 
-    bool ICompactSpaceAware.IsAlwaysActiveZIndex()
+    internal void ReleaseChild()
     {
-        if (Child is ICompactSpaceAware compactSpaceAware)
+        if (Child is not { } child)
         {
-            return compactSpaceAware.IsAlwaysActiveZIndex();
+            return;
         }
-
-        return false;
-    }
-
-    bool ICompactSpaceAware.IgnoreZIndexChange()
-    {
-        if (Child is ICompactSpaceAware compactSpaceAware)
-        {
-            return compactSpaceAware.IgnoreZIndexChange();
-        }
-
-        return false;
-    }
-
-    double ICompactSpaceAware.GetBorderThickness()
-    {
-        if (Child is ICompactSpaceAware compactSpaceAware)
-        {
-            return compactSpaceAware.GetBorderThickness();
-        }
-
-        return 0.0;
+        child.Classes.CollectionChanged -= HandleChildClassesChanged;
+        _sizeBinding?.Dispose();
+        _horizontalStretch?.Dispose();
+        _verticalStretch?.Dispose();
+        _sizeBinding = _horizontalStretch = _verticalStretch = null;
+        SetPosition(null);
+        Child = null;
     }
 
     #endregion
 
-    private void SetOffsetTransform(double x, double y)
+    #region 实现 ICompactSpaceAware 接口
+
+    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position) => SetPosition(position);
+
+    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
     {
-        if (RenderTransform is TranslateTransform transform)
+        if (orientation != CompactSpaceOrientation)
         {
-            if (Math.Abs(transform.X - x) < 0.001 &&
-                Math.Abs(transform.Y - y) < 0.001)
-            {
-                return;
-            }
-
-            transform.X = x;
-            transform.Y = y;
-            return;
-        }
-
-        RenderTransform = new TranslateTransform(x, y);
-    }
-
-    private void ClearOffsetTransform()
-    {
-        if (RenderTransform != null)
-        {
-            RenderTransform = null;
+            SetCurrentValue(CompactSpaceOrientationProperty, orientation);
+            (Child as ICompactSpaceAware)?.NotifyOrientationChange(orientation);
+            InvalidateMeasure();
         }
     }
 
-    private double GetRenderScaleAwareBorderThickness(double borderThickness)
-    {
-        if (Child is Layoutable child)
-        {
-            return BorderUtils.BuildRenderScaleAwareThickness(child, borderThickness);
-        }
+    bool ICompactSpaceAware.IsAlwaysActiveZIndex() => Child is ICompactSpaceAware aware && aware.IsAlwaysActiveZIndex();
 
-        return BorderUtils.BuildRenderScaleAwareThickness(this, borderThickness);
+    bool ICompactSpaceAware.IgnoreZIndexChange() => Child is ICompactSpaceAware aware && aware.IgnoreZIndexChange();
+
+    double ICompactSpaceAware.GetBorderThickness() => Child is ICompactSpaceAware aware ? aware.GetBorderThickness() : 0;
+
+    #endregion
+
+    private void SetPosition(SpaceItemPosition? position)
+    {
+        if (CompactSpaceItemPosition != position)
+        {
+            SetCurrentValue(IsUsedInCompactSpaceProperty, position is not null);
+            SetCurrentValue(CompactSpaceItemPositionProperty, position);
+            (Child as ICompactSpaceAware)?.NotifyPositionChange(position);
+            InvalidateMeasure();
+        }
     }
-    
-    private void ConfigureItemSize(CompactSpaceSize size, bool isUsedInCompactSpace, Orientation compactSpaceOrientation) 
-    {
-        if (!isUsedInCompactSpace)
-        {
-            ClearValue(HorizontalAlignmentProperty);
-            ClearValue(VerticalAlignmentProperty);
-        }
-        else
-        {
-            if (compactSpaceOrientation == Orientation.Horizontal)
-            {
-                SetCurrentValue(VerticalAlignmentProperty, VerticalAlignment.Stretch);
-                if (size.IsStar)
-                {
-                    ClearValue(WidthProperty);
-                    SetCurrentValue(HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
-                }
-                else if (size.IsAbsolute)
-                {
-                    SetCurrentValue(HorizontalAlignmentProperty, HorizontalAlignment.Left);
-                    SetCurrentValue(WidthProperty, size.Value);
-                }
-                else
-                {
-                    ClearValue(WidthProperty);
-                    ClearValue(HorizontalAlignmentProperty);
-                }
 
-                if (Child != null)
-                {
-                    Child.SetCurrentValue(HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
-                    Child.SetCurrentValue(VerticalAlignmentProperty, VerticalAlignment.Stretch);
-                }
-            }
-            else
-            {
-                SetCurrentValue(HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
-                if (size.IsStar)
-                {
-                    ClearValue(HeightProperty);
-                    SetCurrentValue(VerticalAlignmentProperty, VerticalAlignment.Stretch);
-                }
-                else if (size.IsAbsolute)
-                {
-                    SetCurrentValue(VerticalAlignmentProperty, VerticalAlignment.Top);
-                    SetCurrentValue(HeightProperty, size.Value);
-                }
-                else
-                {
-                    ClearValue(HeightProperty);
-                    ClearValue(VerticalAlignmentProperty);
-                }
-                
-                if (Child != null)
-                {
-                    Child.SetCurrentValue(HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
-                    Child.SetCurrentValue(VerticalAlignmentProperty, VerticalAlignment.Stretch);
-                }
-            }
+    private void HandleChildClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (Child?.Classes.Contains(StdPseudoClass.FocusWithIn) == true)
+        {
+            ZIndex = CompactSpace.ACTIVE_ZINDEX;
         }
     }
 }

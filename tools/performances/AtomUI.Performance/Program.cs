@@ -1,6 +1,7 @@
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Desktop.Controls.Themes.AntDesign;
 using System.Text;
+using System.Text.Json;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -432,6 +433,10 @@ internal static partial class Program
             .Select(scenario => MeasureScenario(scenario, options.Count))
             .ToList();
 
+        if (options.JsonOutputPath is { } jsonPath)
+        {
+            WriteMeasurementJson(jsonPath, options, results);
+        }
         Console.WriteLine(RenderTable(results));
 
         if (!string.IsNullOrWhiteSpace(options.MarkdownOutputPath))
@@ -445,6 +450,31 @@ internal static partial class Program
         }
 
         return 0;
+    }
+
+    private static void WriteMeasurementJson(string path, PerfOptions options, IReadOnlyList<PerfResult> results)
+    {
+        var fullPath = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        using var stream = File.Create(fullPath);
+        using var writer = new Utf8JsonWriter(stream);
+        writer.WriteStartObject();
+        writer.WriteNumber("version", 1);
+        writer.WriteString("suite", options.Suite);
+        writer.WriteString("runtime", Environment.Version.ToString());
+        writer.WriteStartArray("scenarios");
+        foreach (var result in results)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("name", result.Name);
+            writer.WriteNumber("count", result.Count);
+            writer.WriteNumber("allocatedBytes", result.AllocatedBytes);
+            writer.WriteNumber("elapsedTicks", result.Elapsed.Ticks);
+            writer.WriteNumber("visualNodesPerRoot", result.TreeStats.VisualPerRoot);
+            writer.WriteEndObject();
+        }
+        writer.WriteEndArray();
+        writer.WriteEndObject();
     }
 
     private static void SetupAvalonia()

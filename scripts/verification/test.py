@@ -116,7 +116,7 @@ def main(argv=None):
         candidates = [o for o in policy["obligations"] if o["id"] == args.id]
         if not candidates:
             raise ValueError("Unknown specialist check ID: " + args.id)
-        check = {k: v for k, v in candidates[0].items() if k != "changes"}
+        check = {k: v for k, v in candidates[0].items() if k not in ("changes", "exclude_changes")}
         print(check["description"], file=sys.stderr)
         argv = args.argv[1:] if args.argv and args.argv[0] == "--" else args.argv
         result = run_specialist_check(repository, check, argv, output, timeout=args.timeout,
@@ -158,6 +158,10 @@ def main(argv=None):
         print("Verification: " + report["status"] + " (" + str(report["timings"]["total"]) + "s)")
         for error in report["errors"]:
             print(error, file=sys.stderr)
+        for check in report.get("remaining_obligations", []):
+            if check.get("verifier"):
+                command = ["python3", "scripts/verification/test.py", "check", "--id", check["id"], "--"] + check["verifier"]
+                print("Verify: " + subprocess.list2cmdline(command))
         print("Report: " + str(output / "latest.json"))
     return 0 if report["status"] in ("passed", "reused", "iteration-passed", "tests-passed", "no-changes") else 2 if report["status"] in ("blocked", "pending") else 1
 

@@ -15,6 +15,15 @@ class RealPolicyContracts(unittest.TestCase):
         cls.root = Path(__file__).resolve().parents[3]
         cls.planner = Planner(Repository(cls.root), json.loads((cls.root / "scripts/verification/test-policy.json").read_text()))
 
+    def test_form_measurement_does_not_cover_other_performance_inputs(self):
+        form = "tools/performances/AtomUI.Performance/Suites/Form/FormStateVerification.cs"
+        select = "tools/performances/AtomUI.Performance/Suites/Select/SelectStateVerification.cs"
+        for paths, expected in (([form], {"performance-form"}), ([select], {"performance"}),
+                                ([form, select], {"performance", "performance-form"})):
+            plan = self.planner.plan(paths, scope="iterate")
+            self.assertEqual(expected, {o["id"] for o in plan["obligations"]})
+            self.assertEqual([], plan["gaps"])
+
     def test_all_current_production_roots_and_test_projects_have_selection_owners(self):
         self.assertEqual([], self.planner.audit()["errors"])
 

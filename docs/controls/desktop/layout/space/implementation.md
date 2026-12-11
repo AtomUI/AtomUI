@@ -24,6 +24,7 @@
 - `src/AtomUI.Desktop.Controls/Space/SpaceToken.cs`
 - `src/AtomUI.Desktop.Controls/Space/Themes/CompactSpaceAddOnTheme.axaml`
 - `src/AtomUI.Desktop.Controls/Space/Themes/CompactSpaceTheme.axaml`
+- `src/AtomUI.Desktop.Controls/Space/Themes/SpaceTheme.axaml`
 
 职责边界：
 
@@ -35,14 +36,10 @@
 
 ## 3. 核心类职责
 
-- `CompactSpace`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CompactSpaceAddOn`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CompactSpaceAwareControlProperty`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CompactSpaceFiller`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CompactSpaceItem`：集合项、节点或容器类型，承载单项状态和模板协作。
-- `InvalidSpaceFillerUsageException`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `Space`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `SpaceToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
+- `AbstractSpace` 持有业务集合、索引通知、主轴导航和行布局。`Space` 管理分隔模板、子项标记、视图内边距和边框绘制。
+- `CompactSpace` 管理模板 Grid 与槽位。普通控件经 `CompactSpaceItem` 加入紧凑组；`CompactSpaceFiller` 直接占据末尾轨道。
+- `ICompactSpaceAware` 接收组内位置和方向。`CompactSpaceItem` 根据索引和边框厚度更新重叠偏移，组尺寸和拉伸投影随槽位释放。
+- `SpaceTheme` 将控件解析的间距值投射到两个公开属性。`CompactSpaceAddOn` 的间距、颜色和边框由独立的 AddOn Token 与主题定义。
 
 核心协作规则：
 
@@ -66,7 +63,7 @@ Public API / ItemsSource / Command / Event
 源码中的状态入口按以下语义维护：
 
 - 内容与数据：`CompactSpaceItemPosition`、`Content`、`ContentTemplate`、`ItemHeight`、`ItemSpacing`、`ItemWidth`、`ItemsAlignment`。
-- 选择与集合：`PositionIndex`。
+- 集合和导航使用业务子项顺序。键盘方向与主轴不一致时返回空，主轴首尾按调用方的 `wrap` 参数决定是否回绕。
 - 交互与状态：`IsUsedInCompactSpace`、`Status`。
 - 视觉与布局：`CompactSpaceOrientation`、`LineSpacing`、`Orientation`、`SizeType`、`StyleVariant`。
 
@@ -84,7 +81,7 @@ Public API / ItemsSource / Command / Event
 - 构造阶段只注册必要状态，不依赖 template part。
 - 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
 - 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- 运行时 semantic marker（`item` / `separator`）随 attach 与 `SplitTemplate` 变化重建，释放时只清理 `Space` 自己持有的 marker ownership，不触碰应用侧自行添加的 class。
+- `item` 标记随业务子项加入与移出维护，保留调用方原有的 class。`separator` 标在模板生成的直接子控件上。模板切换只替换间隙，重新挂载沿用当前投影。
 - DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
 - Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
 
@@ -105,16 +102,13 @@ Space 的交互事件应从输入源收敛到控件级语义事件：
 
 ## 7. 内部算法与关键流程
 
-维护者需要重点关注以下流程：
+普通 Space 在有分隔符时以偶数槽放置业务子项，奇数槽放置分隔控件。区间移动保留子项和区间内部的分隔符，再把边界间隙移到新位置。索引提供器只报告业务集合的变化。若分隔模板构建失败，异常传给调用方，同时恢复完整的业务子树以便后续编辑。
 
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 状态变化时避免创建不必要的视觉对象、订阅或动画对象。
+CompactSpace 按集合下标创建、复用和释放 Grid 槽。Filler 直接占槽；其余槽由 `CompactSpaceItem` 承载。包装通过 `ICompactSpaceAware` 向子项传递方向和位置。尺寸绑定与对齐设置由包装持有并在槽释放时解除，解绑后旧宿主无法继续更新已移出的子项。重套或清空模板时一并释放旧 Grid 的子槽。Avalonia 复用同一模板视觉树时，紧凑组从现有部件恢复槽。
+
 - 行布局：基类逐个处理可见子元素（隐藏子元素不占位、不产生间距）；`IsWrap` 为 `true`（默认）时超出主轴长度的元素换到新行，为 `false` 时全部在同一行、超出部分溢出。行高取行内最大值，`ItemsAlignment` 在本行内对齐，纵向偏移从本行起点开始计算。`Justify` 对每行独立分配剩余主轴空间 `R = max(0, 行主轴长度 − 元素长度之和 − (n − 1) × ItemSpacing)`：`Start` 无变化，`End` 首元素前留 `R`，`Center` 留 `R / 2`，`Between` 在相邻元素间各加 `R / (n − 1)`（`n = 1` 时等同 `Start`），`Around` 首元素前留 `R / (2n)`、相邻间各加 `R / n`，`Evenly` 首元素前与相邻间各留 `R / (n + 1)`。分配不改变元素尺寸；`R` 为 0（填满或溢出）时没有任何移动。测量与排列不分配集合。
 - Root frame 布局与绘制：`Padding + BorderThickness` 构成 frame inset，基类通过 `GetLayoutInset()`（`Space` 返回 `Padding + BorderThickness`）取得 inset，`MeasureOverride` 用 inset 收缩测量约束并外扩 desired size，`ArrangeOverride` 用 inset 收缩排布区域，`Render` 通过 `BorderRenderHelper` 绘制背景、边框、圆角与虚线。
-- Runtime semantic marker：`item` / `separator` 标记由 `Space` 以 ownership set 维护，attach 与 `SplitTemplate` 变化时重建，移除子项时只清理 Space 自己添加的标记。
+- 测量与排列共用分行规则。排列使用本行已累计的可见项数计算剩余空间，分隔控件作为独立布局元素参与测量。
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
 

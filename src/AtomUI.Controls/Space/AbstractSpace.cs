@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Collections;
@@ -153,9 +152,8 @@ public abstract class AbstractSpace : Control,
     }
 
     /// <summary>
-    /// The items this control lays out, in layout order. It is the XAML content property. Changing the list
-    /// updates the layout, but clearing it throws <see cref="NotSupportedException" />, so remove the items one
-    /// by one. Invisible children take no space.
+    /// The items in layout and navigation order. Collection changes update the child trees, including
+    /// range moves and clearing the list. Invisible children take no space.
     /// </summary>
     [Content]
     public AvaloniaList<Control> Children { get; } = new();
@@ -184,84 +182,91 @@ public abstract class AbstractSpace : Control,
 
     protected AbstractSpace()
     {
-        Children.CollectionChanged += HandleChildrenChanged;
+        Children.CollectionChanged += (sender, change) =>
+        {
+            try
+            {
+                HandleChildrenChanged(sender, change);
+            }
+            finally
+            {
+                // AvaloniaList has already committed the change when a projection reports an error.
+                InvalidateMeasure();
+                _childIndexChanged?.Invoke(this, ChildIndexChangedEventArgs.ChildIndexesReset);
+            }
+        };
     }
 
     /// <summary>
-    /// Mirrors a change of <see cref="Children" /> into the visual children and, unless
-    /// <see cref="IsItemsHost" /> is <c>true</c>, into the logical children. It then reports
-    /// <c>ChildIndexesReset</c> to <see cref="IChildIndexProvider.ChildIndexChanged" /> subscribers and
-    /// invalidates the measure. The <see cref="Children" /> list calls it for every Add, Move, Remove or Replace
-    /// change. An override must call the base implementation unless it rebuilds both child collections itself.
+    /// Mirrors changes of the business children into the layout trees. Derived controls can project
+    /// additional visuals. The collection listener publishes the index change after projection completes.
     /// </summary>
-    /// <param name="sender">
-    /// The <see cref="Children" /> list that changed.
-    /// </param>
-    /// <param name="e">
-    /// The collection change. A <see cref="NotifyCollectionChangedAction.Reset" /> change is not supported.
-    /// </param>
-    /// <exception cref="NotSupportedException">
-    /// Thrown when <paramref name="e" /> describes a <see cref="NotifyCollectionChangedAction.Reset" /> change.
-    /// </exception>
     protected virtual void HandleChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         switch (e.Action)
         {
             case NotifyCollectionChangedAction.Add:
-                if (!IsItemsHost)
+                for (var i = 0; i < e.NewItems!.Count; i++)
                 {
-                    ControlCollectionChangedUtils.InsertLogicalControls(LogicalChildren, e.NewStartingIndex, e.NewItems!);
+                    InsertLayoutChild(e.NewStartingIndex + i, (Control)e.NewItems[i]!);
                 }
-                ControlCollectionChangedUtils.InsertVisuals(VisualChildren, e.NewStartingIndex, e.NewItems!);
                 break;
-
             case NotifyCollectionChangedAction.Move:
-                if (!IsItemsHost)
-                {
-                    LogicalChildren.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
-                }
-                VisualChildren.MoveRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
+                MoveLayoutRange(e.OldStartingIndex, e.OldItems!.Count, e.NewStartingIndex);
                 break;
-
             case NotifyCollectionChangedAction.Remove:
-                if (!IsItemsHost)
-                {
-                    LogicalChildren.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
-                }
-                VisualChildren.RemoveRange(e.OldStartingIndex, e.OldItems!.Count);
+                RemoveLayoutRange(e.OldStartingIndex, e.OldItems!.Count);
                 break;
-
             case NotifyCollectionChangedAction.Replace:
-                for (var i = 0; i < e.OldItems!.Count; ++i)
+                for (var i = 0; i < e.NewItems!.Count; i++)
                 {
-                    var index = i + e.OldStartingIndex;
-                    var child = (Control)e.NewItems![i]!;
-                    if (!IsItemsHost)
-                    {
-                        LogicalChildren[index] = child;
-                    }
-                    VisualChildren[index] = child;
+                    ReplaceLayoutChild(e.NewStartingIndex + i, (Control)e.NewItems[i]!);
                 }
                 break;
-
             case NotifyCollectionChangedAction.Reset:
-                throw new NotSupportedException();
+                RemoveLayoutRange(0, VisualChildren.Count);
+                for (var i = 0; i < Children.Count; i++)
+                {
+                    InsertLayoutChild(i, Children[i]);
+                }
+                break;
         }
-        _childIndexChanged?.Invoke(this, ChildIndexChangedEventArgs.ChildIndexesReset);
-        InvalidateMeasureOnChildrenChanged();
     }
 
-    /// <summary>
-    /// Invalidates the measure after <see cref="HandleChildrenChanged" /> mirrored a change of
-    /// <see cref="Children" /> into the child collections and reported <c>ChildIndexesReset</c> to the
-    /// subscribers of <see cref="IChildIndexProvider.ChildIndexChanged" />.
-    /// </summary>
-    /// <remarks>
-    /// An override that does not call the base member must invalidate the measure itself.
-    /// </remarks>
-    private protected virtual void InvalidateMeasureOnChildrenChanged()
+    private protected void InsertLayoutChild(int index, Control child)
     {
-        InvalidateMeasure();
+        if (!IsItemsHost)
+        {
+            LogicalChildren.Insert(index, child);
+        }
+        VisualChildren.Insert(index, child);
+    }
+
+    private protected void ReplaceLayoutChild(int index, Control child)
+    {
+        if (!IsItemsHost)
+        {
+            LogicalChildren[index] = child;
+        }
+        VisualChildren[index] = child;
+    }
+
+    private protected void RemoveLayoutRange(int index, int count)
+    {
+        if (!IsItemsHost)
+        {
+            LogicalChildren.RemoveRange(index, count);
+        }
+        VisualChildren.RemoveRange(index, count);
+    }
+
+    private protected void MoveLayoutRange(int from, int count, int to)
+    {
+        if (!IsItemsHost)
+        {
+            LogicalChildren.MoveRange(from, count, to);
+        }
+        VisualChildren.MoveRange(from, count, to);
     }
 
     /// <summary>
@@ -286,256 +291,13 @@ public abstract class AbstractSpace : Control,
     /// expanded to the available size; it exceeds <paramref name="constraint" /> when <see cref="IsWrap" /> is
     /// <c>false</c> and the items do not fit, or when a single item is longer than a line.
     /// </returns>
-    protected override Size MeasureOverride(Size constraint)
-    {
-        double itemWidth     = ItemWidth;
-        double itemHeight    = ItemHeight;
-        double itemSpacing   = ItemSpacing;
-        double lineSpacing   = LineSpacing;
-        bool   isWrap        = IsWrap;
-        var    orientation   = Orientation;
-        var    children      = VisualChildren;
-        var    frameInset    = GetLayoutInset();
-        var    layoutConstraint = new Size(
-            Math.Max(0, constraint.Width - frameInset.Left - frameInset.Right),
-            Math.Max(0, constraint.Height - frameInset.Top - frameInset.Bottom));
-        var    curLineSize   = new UVSize(orientation);
-        var    panelSize     = new UVSize(orientation);
-        var    uvConstraint  = new UVSize(orientation, layoutConstraint.Width, layoutConstraint.Height);
-        bool   itemWidthSet  = !double.IsNaN(itemWidth);
-        bool   itemHeightSet = !double.IsNaN(itemHeight);
-        bool   itemExists    = false;
-        bool   lineExists    = false;
+    protected override Size MeasureOverride(Size constraint) => LayoutLines(constraint, arrange: false);
 
-        var childConstraint = new Size(
-            itemWidthSet ? itemWidth : layoutConstraint.Width,
-            itemHeightSet ? itemHeight : layoutConstraint.Height);
-
-        for (int i = 0, count = children.Count; i < count; ++i)
-        {
-            var child = children[i] as Control;
-            Debug.Assert(child != null);
-            // A fixed item size, when set, replaces the available size in the child constraint.
-            child.Measure(childConstraint);
-
-            if (!child.IsVisible)
-            {
-                continue;
-            }
-
-            // This is the size of the child in UV space
-            UVSize childSize = new UVSize(orientation,
-                itemWidthSet ? itemWidth : child.DesiredSize.Width,
-                itemHeightSet ? itemHeight : child.DesiredSize.Height);
-
-            var nextSpacing = itemExists ? itemSpacing : 0;
-            // Only a line that already holds an item can be broken: an oversized first item starts the first line
-            // instead of leaving an empty line (and its line spacing) above it.
-            if (isWrap && itemExists && MathUtils.GreaterThan(curLineSize.U + childSize.U + nextSpacing, uvConstraint.U)) // Need to switch to another line
-            {
-                panelSize.U =  Math.Max(curLineSize.U, panelSize.U);
-                panelSize.V += curLineSize.V + (lineExists ? lineSpacing : 0);
-                curLineSize =  childSize;
-
-                itemExists = true;
-                lineExists = true;
-            }
-            else // Continue to accumulate a line
-            {
-                curLineSize.U += childSize.U + nextSpacing;
-                curLineSize.V =  Math.Max(childSize.V, curLineSize.V);
-
-                itemExists = true;
-            }
-        }
-
-        // The last line size, if any should be added
-        panelSize.U =  Math.Max(curLineSize.U, panelSize.U);
-        panelSize.V += curLineSize.V + (lineExists ? lineSpacing : 0);
-
-        // Go from UV space to W/H space
-        return new Size(panelSize.Width, panelSize.Height).Inflate(frameInset);
-    }
-
-    /// <summary>
-    /// Breaks the children into lines the way the measure pass does, but against <paramref name="finalSize" />,
-    /// and places every line: <see cref="Justify" /> distributes the main-axis space left in the line and
-    /// <see cref="ItemsAlignment" /> positions each item across the line. Invisible children are skipped.
-    /// </summary>
-    /// <param name="finalSize">
-    /// The size assigned to this control. The layout inset is deducted from it, and the lines are placed inside
-    /// what remains.
-    /// </param>
-    /// <returns>
-    /// Always <paramref name="finalSize" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        double itemWidth     = ItemWidth;
-        double itemHeight    = ItemHeight;
-        double itemSpacing   = ItemSpacing;
-        double lineSpacing   = LineSpacing;
-        bool   isWrap        = IsWrap;
-        var    justify       = Justify;
-        var    itemsAlign    = ItemsAlignment;
-        var    orientation   = Orientation;
-        bool   isHorizontal  = orientation == Orientation.Horizontal;
-        var    children      = VisualChildren;
-        var    frameInset    = GetLayoutInset();
-        var    layoutSize    = finalSize.Deflate(frameInset);
-        int    firstInLine   = 0;
-        double accumulatedV  = 0;
-        double itemU         = isHorizontal ? itemWidth : itemHeight;
-        double itemV         = isHorizontal ? itemHeight : itemWidth;
-        var    curLineSize   = new UVSize(orientation);
-        var    uvFinalSize   = new UVSize(orientation, layoutSize.Width, layoutSize.Height);
-        bool   itemWidthSet  = !double.IsNaN(itemWidth);
-        bool   itemHeightSet = !double.IsNaN(itemHeight);
-        bool   itemExists    = false;
-        bool   lineExists    = false;
-
-        for (int i = 0; i < children.Count; ++i)
-        {
-            var child = children[i] as Control;
-            Debug.Assert(child != null);
-            if (!child.IsVisible)
-            {
-                continue;
-            }
-            var childSize = new UVSize(orientation,
-                itemWidthSet ? itemWidth : child.DesiredSize.Width,
-                itemHeightSet ? itemHeight : child.DesiredSize.Height);
-
-            var nextSpacing = itemExists ? itemSpacing : 0;
-            if (isWrap && itemExists && MathUtils.GreaterThan(curLineSize.U + childSize.U + nextSpacing, uvFinalSize.U)) // Need to switch to another line
-            {
-                accumulatedV += lineExists ? lineSpacing : 0; // add spacing to arrange line first
-                ArrangeLine(curLineSize.U, curLineSize.V, firstInLine, i);
-                accumulatedV += curLineSize.V; // add the height of the line just arranged
-                curLineSize  =  childSize;
-
-                firstInLine = i;
-
-                itemExists = true;
-                lineExists = true;
-            }
-            else // Continue to accumulate a line
-            {
-                curLineSize.U += childSize.U + nextSpacing;
-                curLineSize.V =  Math.Max(childSize.V, curLineSize.V);
-
-                itemExists = true;
-            }
-        }
-
-        // Arrange the last line, if any
-        if (firstInLine < children.Count)
-        {
-            accumulatedV += lineExists ? lineSpacing : 0; // add spacing to arrange line first
-            ArrangeLine(curLineSize.U, curLineSize.V, firstInLine, children.Count);
-        }
-
+        LayoutLines(finalSize, arrange: true);
         return finalSize;
-
-        void ArrangeLine(double lineU, double lineV, int start, int end)
-        {
-            bool   useItemU = isHorizontal ? itemWidthSet : itemHeightSet;
-            bool   useItemV = isHorizontal ? itemHeightSet : itemWidthSet;
-
-            // Distribute the remaining main-axis space of this line; it never resizes items.
-            int visibleCount = 0;
-            for (int i = start; i < end; ++i)
-            {
-                if (children[i] is Control { IsVisible: true })
-                {
-                    ++visibleCount;
-                }
-            }
-            double remaining = Math.Max(0, uvFinalSize.U - lineU);
-            double leadSpace = 0;
-            double extraGap  = 0;
-            if (visibleCount > 0 && remaining > 0)
-            {
-                switch (justify)
-                {
-                    case SpaceJustify.End:
-                        leadSpace = remaining;
-                        break;
-                    case SpaceJustify.Center:
-                        leadSpace = remaining / 2;
-                        break;
-                    case SpaceJustify.Between:
-                        if (visibleCount > 1)
-                        {
-                            extraGap = remaining / (visibleCount - 1);
-                        }
-                        break;
-                    case SpaceJustify.Around:
-                        leadSpace = remaining / (2 * visibleCount);
-                        extraGap  = remaining / visibleCount;
-                        break;
-                    case SpaceJustify.Evenly:
-                        leadSpace = remaining / (visibleCount + 1);
-                        extraGap  = leadSpace;
-                        break;
-                }
-            }
-
-            double v     = accumulatedV;
-            double u     = leadSpace;
-            bool   first = true;
-            for (int i = start; i < end; ++i)
-            {
-                var    newChild    = children[i] as Control;
-                Debug.Assert(newChild != null);
-                if (!newChild.IsVisible)
-                {
-                    continue;
-                }
-                double layoutSlotV = GetChildV(i);
-                double layoutSlotU = GetChildU(i);
-                if (!first)
-                {
-                    u += itemSpacing + extraGap;
-                }
-                switch (itemsAlign)
-                {
-                    case SpaceItemsAlignment.Start:
-                        v = accumulatedV;
-                        break;
-                    case SpaceItemsAlignment.Center:
-                        v = accumulatedV + (lineV - layoutSlotV) / 2;
-                        break;
-                    case SpaceItemsAlignment.End:
-                        v = accumulatedV + lineV - layoutSlotV;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(ItemsAlignment), itemsAlign, null);
-                }
-                newChild.Arrange(isHorizontal ? new(u + frameInset.Left, v + frameInset.Top, layoutSlotU, layoutSlotV)
-                                              : new(v + frameInset.Left, u + frameInset.Top, layoutSlotV, layoutSlotU));
-                u += layoutSlotU;
-                first = false;
-            }
-
-            return;
-
-            double GetChildU(int i)
-            {
-                var c = children[i] as Control;
-                Debug.Assert(c != null);
-                return useItemU ? itemU :
-                    isHorizontal ? c.DesiredSize.Width : c.DesiredSize.Height;
-            }
-
-            double GetChildV(int i)
-            {
-                var c = children[i] as Control;
-                Debug.Assert(c != null);
-                return useItemV ? itemV :
-                    isHorizontal ? c.DesiredSize.Height : c.DesiredSize.Width;
-            }
-        }
     }
 
     #region 实现 IChildIndexProvider 接口
@@ -546,7 +308,6 @@ public abstract class AbstractSpace : Control,
         {
             if (_childIndexChanged is null)
             {
-                Children.PropertyChanged -= HandleChildrenPropertyChanged;
                 Children.PropertyChanged += HandleChildrenPropertyChanged;
             }
             _childIndexChanged += value;
@@ -577,103 +338,149 @@ public abstract class AbstractSpace : Control,
 
     #region 实现 INavigableContainer 接口
 
-    IInputElement? INavigableContainer.GetControl(NavigationDirection direction, IInputElement? from, bool wrap)
-    {
-        var  orientation = Orientation;
-        var  children    = Children;
-        bool horiz       = orientation == Orientation.Horizontal;
-        int  index       = from is not null ? Children.IndexOf((Control)from) : -1;
+    IInputElement? INavigableContainer.GetControl(NavigationDirection direction, IInputElement? from, bool wrap) =>
+        GetNavigationTarget(Children, Children.Count, Orientation, direction, from, wrap);
 
+    #endregion
+
+    #region 内部协作 API
+
+    internal static Control? GetNavigationTarget(AvaloniaList<Control> children, int count, Orientation orientation,
+                                                NavigationDirection direction, IInputElement? from, bool wrap)
+    {
+        if (count == 0)
+        {
+            return null;
+        }
+        var horizontal = orientation == Orientation.Horizontal;
+        var current = from is Control child ? children.IndexOf(child) : -1;
         switch (direction)
         {
             case NavigationDirection.First:
-                index = 0;
-                break;
+                return children[0];
             case NavigationDirection.Last:
-                index = children.Count - 1;
-                break;
+                return children[count - 1];
             case NavigationDirection.Next:
-                ++index;
-                break;
+            case NavigationDirection.Right when horizontal:
+            case NavigationDirection.Down when !horizontal:
+                return current + 1 < count ? children[current + 1] : wrap ? children[0] : null;
             case NavigationDirection.Previous:
-                --index;
-                break;
-            case NavigationDirection.Left:
-                index = horiz ? index - 1 : -1;
-                break;
-            case NavigationDirection.Right:
-                index = horiz ? index + 1 : -1;
-                break;
-            case NavigationDirection.Up:
-                index = horiz ? -1 : index - 1;
-                break;
-            case NavigationDirection.Down:
-                index = horiz ? -1 : index + 1;
-                break;
+            case NavigationDirection.Left when horizontal:
+            case NavigationDirection.Up when !horizontal:
+                return current > 0 ? children[current - 1] : wrap ? children[count - 1] : null;
+            default:
+                return null;
         }
-
-        if (index >= 0 && index < children.Count)
-        {
-            return children[index];
-        }
-        return null;
     }
 
     #endregion
+
+    private Size LayoutLines(Size availableSize, bool arrange)
+    {
+        var horizontal = Orientation == Orientation.Horizontal;
+        var inset = GetLayoutInset();
+        var inner = availableSize.Deflate(inset);
+        var limit = horizontal ? inner.Width : inner.Height;
+        var width = ItemWidth;
+        var height = ItemHeight;
+        var fixedWidth = !double.IsNaN(width);
+        var fixedHeight = !double.IsNaN(height);
+        var constraint = new Size(fixedWidth ? width : inner.Width, fixedHeight ? height : inner.Height);
+        var gap = ItemSpacing;
+        var lineGap = LineSpacing;
+        var wrap = IsWrap;
+        var justify = Justify;
+        var alignment = ItemsAlignment;
+        var children = VisualChildren;
+        var start = 0;
+        var count = 0;
+        double lineU = 0, lineV = 0, maxU = 0, offsetV = 0;
+
+        for (var i = 0; i < children.Count; i++)
+        {
+            var child = (Control)children[i];
+            if (!arrange)
+            {
+                child.Measure(constraint);
+            }
+            if (!child.IsVisible)
+            {
+                continue;
+            }
+
+            var slot = GetSlot(child);
+            if (wrap && count > 0 && MathUtils.GreaterThan(lineU + gap + slot.U, limit))
+            {
+                FinishLine(i);
+                offsetV += lineV + lineGap;
+                start = i;
+                count = 0;
+                lineU = lineV = 0;
+            }
+            lineU += slot.U + (count == 0 ? 0 : gap);
+            lineV = Math.Max(lineV, slot.V);
+            count++;
+        }
+        if (count > 0)
+        {
+            FinishLine(children.Count);
+            offsetV += lineV;
+        }
+        return (horizontal ? new Size(maxU, offsetV) : new Size(offsetV, maxU)).Inflate(inset);
+
+        (double U, double V) GetSlot(Control child)
+        {
+            var w = fixedWidth ? width : child.DesiredSize.Width;
+            var h = fixedHeight ? height : child.DesiredSize.Height;
+            return horizontal ? (w, h) : (h, w);
+        }
+
+        void FinishLine(int end)
+        {
+            maxU = Math.Max(maxU, lineU);
+            if (!arrange)
+            {
+                return;
+            }
+
+            var remaining = Math.Max(0, limit - lineU);
+            var (u, extraGap) = justify switch
+            {
+                SpaceJustify.End => (remaining, 0d),
+                SpaceJustify.Center => (remaining / 2, 0d),
+                SpaceJustify.Between when count > 1 => (0d, remaining / (count - 1)),
+                SpaceJustify.Around => (remaining / (2 * count), remaining / count),
+                SpaceJustify.Evenly => (remaining / (count + 1), remaining / (count + 1)),
+                _ => (0d, 0d)
+            };
+            for (var i = start; i < end; i++)
+            {
+                var child = (Control)children[i];
+                if (!child.IsVisible)
+                {
+                    continue;
+                }
+                var slot = GetSlot(child);
+                var v = offsetV + (alignment switch
+                {
+                    SpaceItemsAlignment.Start => 0,
+                    SpaceItemsAlignment.Center => (lineV - slot.V) / 2,
+                    SpaceItemsAlignment.End => lineV - slot.V,
+                    _ => throw new ArgumentOutOfRangeException(nameof(ItemsAlignment))
+                });
+                child.Arrange(horizontal
+                    ? new Rect(inset.Left + u, inset.Top + v, slot.U, slot.V)
+                    : new Rect(inset.Left + v, inset.Top + u, slot.V, slot.U));
+                u += slot.U + gap + extraGap;
+            }
+        }
+    }
 
     private void HandleChildrenPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(Children.Count) || e.PropertyName is null)
         {
             _childIndexChanged?.Invoke(this, ChildIndexChangedEventArgs.TotalCountChanged);
-        }
-    }
-
-    private struct UVSize
-    {
-        internal UVSize(Orientation orientation, double width, double height)
-        {
-            U            = V = 0d;
-            _orientation = orientation;
-            Width        = width;
-            Height       = height;
-        }
-
-        internal UVSize(Orientation orientation)
-        {
-            U            = V = 0d;
-            _orientation = orientation;
-        }
-
-        internal double U;
-        internal double V;
-        private Orientation _orientation;
-
-        internal double Width
-        {
-            get => _orientation == Orientation.Horizontal ? U : V;
-            set { if (_orientation == Orientation.Horizontal)
-                {
-                    U = value;
-                }
-                else
-                {
-                    V = value;
-                }
-            }
-        }
-        internal double Height
-        {
-            get => _orientation == Orientation.Horizontal ? V : U;
-            set { if (_orientation == Orientation.Horizontal)
-                {
-                    V = value;
-                }
-                else
-                {
-                    U = value;
-                }
-            }
         }
     }
 }

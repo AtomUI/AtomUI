@@ -151,8 +151,9 @@ class Planner:
                     choose(rule.get("tests", []), rule["id"] + ": " + path)
                     handled = True
             for obligation in self.policy.get("obligations", []):
-                if any(matches(path, g) for g in obligation["changes"]):
-                    obligations[obligation["id"]] = {k: v for k, v in obligation.items() if k != "changes"}
+                if (any(matches(path, g) for g in obligation["changes"]) and
+                        not any(matches(path, g) for g in obligation.get("exclude_changes", []))):
+                    obligations[obligation["id"]] = {k: v for k, v in obligation.items() if k not in ("changes", "exclude_changes")}
             if any(matches(path, g) for g in self.policy.get("tooling", [])):
                 tooling = handled = True
             owner = self.repo.owner(path)

@@ -139,6 +139,23 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 脚本只在系统临时目录中构建一次性项目，覆盖连续增量构建、中断、并发删除引用、检查前与检查和复制之间的改写、未来时间
 输出和 `publish --no-build`；toolchain 任务程序集旧于其源码时脚本拒绝运行，背景见[Avalonia XAML 编译增量完整性案例](../case-studies/2026-12-09-avalonia-xaml-incremental-integrity.md)。
 
+### Form 性能专项
+
+`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。其他性能工具继续触发通用 `performance`。一次计划同时涉及 Form 和其他场景时，两项义务分别保留。
+
+在仓库根目录依次运行：
+
+```bash
+python3 scripts/verification/test.py check --id performance-form -- python3 scripts/verification/performance/verify_form.py
+python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Controls/Form --path src/AtomUI.Desktop.Controls/Form --path tools/performances/AtomUI.Performance/Suites/Form
+```
+
+策略固定原始基线 `8027c9e0f9c1f3acb8f33df6675310abd74686fc`、Debug/net10.0、8 个场景及每个场景 6 份实例。需能在本地 Git 对象库读取该提交。verifier 在当前工作区构建候选，再在临时目录编译基线提交的 Form C# 与 AXAML；其余源码、测量工具和运行依赖与候选一致。每侧各跑三轮独立进程，交替测量顺序，并运行候选的 `--verify-form-states`。
+
+测量工具通过 `--json <文件>` 输出每个场景的原始分配字节、实例数、耗时和每份视觉节点数。对相同实例数逐场景比较三轮总字节的中位数，任一候选中位数高于基线即失败。报告中的 `deltaBytesPerInstance` 是中位数差除以实例数。耗时和视觉节点仅供诊断。缺场景、缺轮次或比较条件不一致同样导致 `check` 失败。
+
+`.artifacts/verification/specialist.json` 的 `performance-form` 条目保存测量规则、基线 SHA、源码与工具链指纹、程序集哈希、原始轮次及逐项差额。终端的单次调用编号从测量进程的环境和指纹中一并移除；构建及运行环境仍参与匹配。注册命令成功并且证据仍匹配时，原定向 `run` 返回 `iteration-passed`。测量失败或回执失效时，`run` 保留 `pending` 并列出重测命令。其他配置不能复用 Debug 的测量结果。
+
 工具不提供 `--ignore-obligations` 或仅凭文字声明生成成功 receipt 的开关。NativeAOT publish 也不等于 UI 行为验证；
 hover、滚动、裁剪、资源释放等仍保留原始复现条件和交互/生命周期检查。
 

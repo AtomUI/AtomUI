@@ -1,4 +1,5 @@
 """Serialized build/test execution, short-lived raw evidence, exact-input receipts."""
+import hashlib
 import json
 import os
 import platform
@@ -12,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .evidence import fingerprint, output_fingerprint, output_manifest, read_trx, write_json
+from .performance import measurement_matches, validate_measurement
 
 
 class RunLock:
@@ -47,13 +49,13 @@ class RunLock:
         self.stream.close()
 
 
-def execute(command, cwd, log, timeout, announce):
+def execute(command, cwd, log, timeout, announce, env=None):
     """No shell; keep output on disk temporarily, surface progress and failure tail."""
     announce("Running: " + subprocess.list2cmdline([str(c) for c in command]))
     start = time.monotonic()
     with Path(log).open("w+") as stream:
         process = subprocess.Popen(command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT,
-                                   start_new_session=os.name != "nt")
+                                   start_new_session=os.name != "nt", env=env)
         try:
             while True:
                 try:
@@ -106,8 +108,19 @@ def write_settings(path, classes, excluded_methods=()):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def specialist_context(repo):
-    return fingerprint({"source": repo.snapshot(), "environment": dict(os.environ), "python": sys.version, "platform": platform.platform()})
+def specialist_environment(check):
+    env = dict(os.environ)
+    if check.get("measurement"):
+        # Invocation metadata varies between two CLI calls, even in the same terminal.
+        # Strip it from the measured process too, so it cannot affect the benchmark.
+        env.pop("CODEX_TOOL_CALL_ID", None)
+        env.pop("ATOMUI_MEASUREMENT_REPORT", None)
+    return env
+
+
+def specialist_context(repo, check, source=None):
+    return fingerprint({"source": source or repo.snapshot(), "environment": specialist_environment(check),
+                        "python": sys.version, "platform": platform.platform()})
 
 
 def run_specialist_check(repo, check, command, output, timeout=3600, announce=None):
@@ -123,39 +136,63 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
     output = Path(output)
     announce = announce or (lambda message: None)
     with RunLock(output):
-        context = specialist_context(repo)
+        source = repo.snapshot()
+        context = specialist_context(repo, check, source)
         result = {"check": check, "context": context, "command": command, "status": "failed", "time_utc": datetime.now(timezone.utc).isoformat()}
-        with tempfile.TemporaryDirectory(prefix="atomui-specialist-") as temporary:
-            try:
-                log = Path(temporary) / "check.log"
-                result["seconds"] = execute(command, repo.root, log, timeout, announce)
-                if specialist_context(repo) != context:
-                    raise ValueError("Inputs changed during specialist verification")
-                import hashlib
-                result["log_sha256"] = hashlib.sha256(log.read_bytes()).hexdigest()
-                result["status"] = "passed"
-            except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
-                result["error"] = str(error)
         path = output / "specialist.json"
         try:
-            evidence = json.loads(path.read_text()) if path.exists() else {}
+            evidence = json.loads(path.read_text())
         except (OSError, ValueError):
             evidence = {}
+        if check.get("measurement"):
+            # An interrupted replacement must not leave the previous measurement marked as current.
+            evidence.pop(check["id"], None)
+            write_json(path, evidence)
+            result["source_fingerprint"] = source
+        with tempfile.TemporaryDirectory(prefix="atomui-specialist-") as temporary:
+            log = Path(temporary) / "check.log"
+            measured = Path(temporary) / "measurement.json"
+            env = dict(specialist_environment(check), ATOMUI_MEASUREMENT_REPORT=str(measured)) if check.get("measurement") else None
+            try:
+                result["seconds"] = execute(command, repo.root, log, timeout, announce, env)
+                if specialist_context(repo, check) != context:
+                    raise ValueError("Inputs changed during specialist verification")
+                if check.get("measurement"):
+                    data = json.loads(measured.read_text())
+                    validate_measurement(check["measurement"], data)
+                    result["measurement"] = data
+                    result["measurement_sha256"] = fingerprint(data)
+                result["log_sha256"] = hashlib.sha256(log.read_bytes()).hexdigest()
+                result["status"] = "passed"
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
+                result["error"] = str(error)
+                if measured.is_file():
+                    try:
+                        result["measurement"] = json.loads(measured.read_text())
+                    except (OSError, ValueError):
+                        pass
         evidence[check["id"]] = result
         write_json(path, evidence)
         return result
 
 
-def matching_specialist_checks(repo, plan, output):
+def matching_specialist_checks(repo, plan, output, configuration, framework, info):
     if not plan["obligations"]:
         return []
     try:
         evidence = json.loads((output / "specialist.json").read_text())
     except (OSError, ValueError):
         return []
-    context = specialist_context(repo)
-    return [evidence[o["id"]] for o in plan["obligations"] if evidence.get(o["id"], {}).get("status") == "passed"
-            and evidence[o["id"]].get("context") == context and evidence[o["id"]].get("check") == o]
+    source = repo.snapshot()
+    results = []
+    for check in plan["obligations"]:
+        receipt = evidence.get(check["id"], {})
+        if receipt.get("status") != "passed" or receipt.get("check") != check or receipt.get("context") != specialist_context(repo, check, source):
+            continue
+        if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration, framework, info):
+            continue
+        results.append(receipt)
+    return results
 
 
 def run_verification(repo, plan, output, dotnet=None, reuse=True, configuration="Debug", framework="net10.0", timeout=1800, announce=None, tests_only=False, preparation_seconds=0):
@@ -183,11 +220,17 @@ def run_verification(repo, plan, output, dotnet=None, reuse=True, configuration=
             key = fingerprint(identity)
             receipt_path = output / "receipt.json"
             report["input_fingerprint"] = key
-            report["specialist_results"] = matching_specialist_checks(repo, plan, output)
-            satisfied = {r["check"]["id"] for r in report["specialist_results"]}
-            report["remaining_obligations"] = [o for o in plan["obligations"] if o["id"] not in satisfied]
+            def match_obligations():
+                report["specialist_results"] = matching_specialist_checks(repo, plan, output, configuration, framework, info)
+                satisfied = {r["check"]["id"] for r in report["specialist_results"]}
+                report["remaining_obligations"] = [o for o in plan["obligations"] if o["id"] not in satisfied]
+
+            match_obligations()
 
             def completion(reused=False):
+                # The build may have replaced measured binaries after the initial receipt check.
+                if not reused and any(o.get("measurement") for o in plan["obligations"]):
+                    match_obligations()
                 if tests_only:
                     return "tests-passed"
                 if report["remaining_obligations"]:

@@ -17,7 +17,7 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
 
 `root` 不声明 `.semantic-root` marker，也不生成独立 Style type。`item` 和 `separator` 都是运行时创建的语义标记：
 `item` 挂在 `Space.Children` 的每个直接子项上，`separator` 挂在由 `SplitTemplate` 构建并插入相邻子项之间的
-分隔控件上。`separator` 的数量始终等于 `Children.Count - 1`，当 `SplitTemplate` 为空时不创建任何分隔项。
+分隔控件上。`separator` 的数量始终等于 `max(0, Children.Count - 1)`，当 `SplitTemplate` 为空时不创建任何分隔项。
 
 `Space` 没有独立的 `SpaceTheme.axaml`，因此内置主题不依赖静态 `.semantic-*` marker；语义契约完全由 runtime marker
 与生成的 `Style` 类型表达。
@@ -72,7 +72,7 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
   `ItemSpacing`、`LineSpacing`、`SizeType` 这些布局状态解耦。
 - `separator` marker 位于 `SplitTemplate` 生成的分隔控件上，只负责表达“此处是分隔项”这一稳定职责。
 - `SplitTemplate` 只是 separator 的来源，不改变 root/item 语义，也不引入额外包装层。
-- `SplitTemplate` 在 children 已存在后设置时，会在 attach 后重建同一组 item / separator marker。
+- 已有子项上设置或替换 `SplitTemplate` 会立即更新间隙中的分隔控件。移除模板保留业务子项、子项顺序和原有语义标记。
 - 语义 contract 不要求 `Space` 使用 `ControlTheme` 或静态 template part；它只要求 marker、descriptor 和生成 style 一致。
 
 ## 5. 验证不变量

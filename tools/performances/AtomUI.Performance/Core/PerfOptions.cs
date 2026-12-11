@@ -4,6 +4,7 @@ internal sealed record PerfOptions(
     int Count,
     string Suite,
     string? MarkdownOutputPath,
+    string? JsonOutputPath,
     bool MeasureColorPickerInteractions,
     bool MeasureSwitchInteractions,
     bool MeasureSelectInteractions,
@@ -90,6 +91,7 @@ internal sealed record PerfOptions(
         var count                  = Program.DefaultCount;
         var suite                  = "addon";
         string? markdownOutput     = null;
+        string? jsonOutput         = null;
         var measureColorPickerInteractions = false;
         var measureSwitchInteractions = false;
         var measureSelectInteractions = false;
@@ -178,6 +180,9 @@ internal sealed record PerfOptions(
                 case "--count" when i + 1 < args.Length && int.TryParse(args[i + 1], out var parsedCount):
                     count = parsedCount;
                     i++;
+                    break;
+                case "--json" when i + 1 < args.Length:
+                    jsonOutput = args[++i];
                     break;
                 case "--markdown" when i + 1 < args.Length:
                     markdownOutput = args[i + 1];
@@ -434,6 +439,7 @@ internal sealed record PerfOptions(
             Math.Max(1, count),
             suite,
             markdownOutput,
+            jsonOutput,
             measureColorPickerInteractions,
             measureSwitchInteractions,
             measureSelectInteractions,

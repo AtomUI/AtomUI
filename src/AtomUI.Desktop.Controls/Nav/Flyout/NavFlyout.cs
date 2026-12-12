@@ -132,19 +132,19 @@ internal sealed class NavFlyout : MenuFlyout
 
     protected override Control CreatePresenter()
     {
-        // Releases the relay bindings and the click subscription of a previous presenter.
+        // Releases the connections to a previous presenter.
         _presenterBindingDisposables?.Dispose();
-        _presenterBindingDisposables = new CompositeDisposable(10);
+        _presenterBindingDisposables = new CompositeDisposable(12);
 
         _navPresenter = new NavFlyoutPresenter
         {
             MenuFlyout   = this,
-            ItemsSource  = Items,
             NavSelection = _selection
         };
         Presenter = _navPresenter;
 
         _navPresenter.MenuItemClicked += HandleMenuItemClicked;
+        _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(_navPresenter, Items));
         // Mirrors the relay bindings of MenuFlyout.CreatePresenter, which always creates a plain MenuFlyoutPresenter.
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, ItemTemplateProperty, _navPresenter, MenuFlyoutPresenter.ItemTemplateProperty));

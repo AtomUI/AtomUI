@@ -21,6 +21,7 @@ All notable changes to AtomUI are documented in this file.
 - Lists, trees and selection
   - Preserve row identity when groups collapse, pages change or a full page receives a draft. Shared views retain their settings, and recycled rows no longer carry stale state.
   - Discard late tree and selector loads after a source change. Transfer keeps matches and their ancestors visible and restores expansion after search.
+  - Refresh menu, tree and navigation flyouts when their item source changes after the presenter is created.
 - Forms and input
   - Publish a single value snapshot per batch and discard stale validation results. Fix caret position and character counts after paste. Masked input no longer supplies its text to automatic overflow tips.
   - Release retired template parts and event handlers. Improve error and warning text contrast on input, ComboBox and Upload surfaces.

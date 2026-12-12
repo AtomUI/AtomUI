@@ -99,7 +99,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
     /// <summary>
     /// The items shown in the menu. They can be added in XAML content or through the collection itself, and are
-    /// passed to the presenter as its items source. While <see cref="ItemsSource" /> is set, the collection shows
+    /// the source of items for the presenter. While <see cref="ItemsSource" /> is set, the collection shows
     /// that source instead and is read-only.
     /// </summary>
     [Content]
@@ -166,16 +166,16 @@ public class MenuFlyout : Flyout, IScrollAwareControl
     #region 控件 API
 
     /// <summary>
-    /// Creates the <see cref="MenuFlyoutPresenter" /> that the popup hosts, with <see cref="Items" /> as its items
-    /// source, forwards the presenter's <c>MenuItemClicked</c> event to <see cref="MenuItemClicked" />, and relays
+    /// Creates the <see cref="MenuFlyoutPresenter" /> that the popup hosts, connects it to <see cref="Items" />,
+    /// forwards the presenter's <c>MenuItemClicked</c> event to <see cref="MenuItemClicked" />, and relays
     /// the item template, the item container theme, the effective arrow visibility, the motion switch,
     /// <see cref="IsScrollEnabled" />, the overlay popup switch, the arrow position and the pinned-open state to it
-    /// one-way. The relay bindings and the event subscription of a previous presenter are disposed first.
+    /// one-way. The connections to a previous presenter are released first.
     /// </summary>
     protected override Control CreatePresenter()
     {
         _presenterBindingDisposables?.Dispose();
-        _presenterBindingDisposables = new CompositeDisposable(7);
+        _presenterBindingDisposables = new CompositeDisposable(9);
 
         if (Presenter != null)
         {
@@ -184,11 +184,11 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
         Presenter = new MenuFlyoutPresenter
         {
-            MenuFlyout  = this,
-            ItemsSource = Items
+            MenuFlyout = this
         };
 
         Presenter.MenuItemClicked += HandleMenuItemClicked;
+        _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(Presenter, Items));
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, ItemTemplateProperty, Presenter, MenuFlyoutPresenter.ItemTemplateProperty));
         _presenterBindingDisposables.Add(

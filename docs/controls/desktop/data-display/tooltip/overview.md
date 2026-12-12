@@ -2,7 +2,7 @@
 
 本文档定义 `Tooltip` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [Tooltip 桌面版实现原理](implementation.md)，语义结构契约见 [Tooltip Semantic Part 契约](semantic-part.md)，Tooltip Token 的专项设计见 [Tooltip Token 设计](token.md)，设计和契约变化记录见 [Tooltip Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `ToolTip`，其 internal `IsPopupPinnedOpen` 只供测试和内部诊断使用；设置为 true 时保持 tooltip open state 并 relay 到 manually created Popup，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+内部预览可使用[弹层钉住契约](../../other/popup/popup-pinned-open-design.md)。钉住时拦截普通关闭请求，卸载和宿主失效仍释放弹层。
 
 ## 1. 控件定位
 
@@ -18,128 +18,88 @@ Tooltip 是 AtomUI 桌面控件体系中的工具提示控件，用于在目标�
 
 Tooltip 不负责复杂弹层、菜单或模态对话框。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
 
-主要源码入口：
-
-- `src/AtomUI.Desktop.Controls/Tooltip`
+控件源码位于 `src/AtomUI.Desktop.Controls/Tooltip`。
 
 ## 2. 设计语言
 
-Tooltip 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | Tooltip 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Tooltip 是 AtomUI 桌面控件体系中的工具提示控件，用于在目标元素附近展示短文本或轻量说明。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | 继承 ToolTip 的 `Content` 与目标控件 tooltip 绑定。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | motion。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Tooltip Token + ControlTheme。 |
+提示靠近触发控件，箭头标示锚点。正文在主题最大宽度内换行，背景、文字对比度、阴影和箭头几何由当前设计语言决定。
+悬停和手动打开共用同一套呈现，提示出现时保留原有输入焦点。
 
 ## 3. API 与契约模型
 
-Tooltip 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
-
-核心 public surface 按语义分组维护：
+把 `ToolTip.Tip` 设在宿主 `Control` 上即可启用悬停提示。普通内容由框架包装，显式 `ToolTip` 实例可自行设置内容模板、背景和动效。
 
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
-| 内容与数据 | `Content` | 继承 ToolTip 的轻量说明内容入口。 |
-| 交互与状态 | `IsMotionEnabled` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
+| 内容与数据 | `Content` | 接收文本、控件或由内容模板展示的数据。 |
+| 交互与状态 | `IsMotionEnabled` | 控制入场和离场动画，独立于悬停延迟。 |
 | 宿主内容与呈现 | `Tip`、`TipHostWidth`、`PresetColor`、`Color`、`IsArrowVisible` | 以附加属性配置在任意目标 `Control` 上，目标控件是这些值的 owner。 |
 | 宿主文本布局 | `TextWrapping`、`TextTrimming` | 附加属性；控制 Tip 文本在最大宽度约束内的换行与截断行为，默认 `Wrap` / `None`。 |
 | 宿主定位与时机 | `Placement`、`HorizontalOffset`、`VerticalOffset`、`MarginToAnchor`、`IsPointAtCenter`、`ShowDelay`、`BetweenShowDelay` | 附加属性；控制弹层相对宿主的定位与悬停出现时机。 |
 | 打开状态与服务开关 | `IsOpen`、`IsCustomShowAndHide`、`ServiceEnabled`、`ShowOnDisabled`、`IsUseOverlayHost` | `IsOpen` 是声明式期望打开状态（见第 4.1 节），赋值时序不影响最终物理状态。 |
 
-公开路由事件（Direct 路由，挂接在目标控件上）：
+两个公开事件都使用直接路由，挂接在目标控件上。
 
 | 事件 | 语义 |
 | --- | --- |
 | `ToolTipOpening` | 打开前引发，可取消；否决时把 `IsOpen` 回写为 `false`。 |
-| `ToolTipClosing` | 关闭前引发。 |
+| `ToolTipClosing` | 宿主请求关闭、移除或替换提示实例、卸载宿主时，在开始关闭已打开的提示前通知一次，不可取消。 |
 
-主要公开类型与枚举：
+通过 `AddToolTipOpeningHandler` 和 `AddToolTipClosingHandler` 在宿主上订阅，使用对应的 `Remove` 方法解除。
+首次打开和仅更新普通内容时不会触发关闭事件。
 
-- 类型：`ToolTip`、`ToolTipPseudoClass`。
-- 枚举：无。
-
-稳定 template part：
+内置模板提供以下稳定部件。
 
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
 | `PART_ArrowDecorator` | `ArrowDecoratedBox` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
 | `PART_ContentPresenter` | `ContentPresenter` | 展示用户内容、文本、图标或模板化数据。 |
 
-控件专属或内部伪类包括 `Open=:open`、`ToolTipPseudoClass.Open`。这些伪类属于主题 selector 可观察契约，不能在未同步主题和 Gallery 的情况下重命名或删除。
+`ToolTipPseudoClass.Open` 对应 `:open`，从弹层打开到实际关闭期间有效。
 
 ### 打开与关闭动效配置
 
-ToolTip 实例公开 OpenMotion/CloseMotion；字符串 Tip 创建的实例由主题提供默认。OverflowTip 复用实际 ToolTip，不重复注册，也不新增宿主 Motion 附加属性。
+`OpenMotion` 和 `CloseMotion` 设在提示实例上。普通内容和溢出提示都使用主题提供的动效。
 
-配置类型均为 `AbstractMotion?`，通过 AddOwner 复用 Popup 的现有属性注册，不启用逻辑树自动继承。未配置时采用本组件主题默认；显式 `null` 禁用对应方向，ClearValue 恢复主题默认，Style/绑定/本地值遵循正常优先级。
+两者类型均为 `AbstractMotion?`，不沿逻辑树继承。设置 `null` 禁用对应方向的动效，`ClearValue` 恢复样式或主题默认值。
 
 配置归属、继承边界与内存门禁见[共享弹层契约](../../../../architecture/systems/motion/popup-motion.md)；设计与源码/Gallery 的符合程度由[验证状态](../../../../architecture/systems/motion/verification.md#弹层组件动效接入状态)单独维护。
 
 ## 4. 行为与状态模型
 
-Tooltip 的状态流按以下路径收敛：
+悬停服务沿命中位置的视觉祖先查找最近的有效提示宿主。指针移入提示本身时保持打开，移到无提示区域、按下鼠标键或离开窗口时结束显示。
+`ShowDelay` 默认 400 毫秒，零表示立即显示，不接受负值。直接切换宿主或在上次关闭后 `BetweenShowDelay` 毫秒内进入新宿主时跳过等待，默认窗口为 100 毫秒。负的 `BetweenShowDelay` 关闭这项行为。
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- motion 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+- `ShowOnDisabled` 默认关闭，启用后允许禁用控件显示提示。它与 `ServiceEnabled` 均可从容器继承。
+- `ServiceEnabled=False` 停止悬停跟踪和待显示计时。切换为 `IsCustomShowAndHide=True` 时控制权交还调用方，当前开关值保留。
+- `IsUseOverlayHost` 在打开时选择同窗覆盖层。普通弹层使用独立输入根时，跨根移动仍可保持提示。
 
 ### 4.1 打开状态调和模型
 
-`IsOpen` 附加属性表达期望打开状态，不是赋值瞬间执行的命令。期望打开的完整条件是：`IsOpen` 为 `true`、`Tip` 内容就绪、宿主控件已挂入 visual tree。物理弹层的开关由唯一调和流程在这些输入变化时统一兑现，赋值时序不影响最终结果：
+`IsOpen` 保存宿主的打开请求。只有请求为真、`Tip` 有内容且宿主已挂载时才显示，三者可以按任意顺序就绪。
 
-- 满足期望条件且弹层未打开：先引发可取消的 `ToolTipOpening`；被取消时把 `IsOpen` 回写为 `false`，否则打开弹层。
-- `IsOpen` 转为 `false` 且弹层已打开：关闭弹层并引发 `ToolTipClosing`。
-- 宿主控件从 visual tree 卸载：物理关闭弹层但保留 `IsOpen`，重新挂入后由调和流程自动重开。
-- `Tip` 未就绪不重置 `IsOpen`；内容就绪后调和流程自动完成打开。
-- 弹层被外部原因关闭时，`IsOpen` 回写为 `false`，期望状态与实际状态保持一致。
+- 显示前引发 `ToolTipOpening`，取消时回写 `IsOpen=False`。
+- 关闭已显示的提示时，先触发 `ToolTipClosing`，再进入离场动画。
+- 清空内容或卸载宿主会关闭弹层并保留请求。内容恢复或重新挂载时自动重开。
+- 弹层在外部关闭时回写 `IsOpen=False`。
 
-悬停打开由 `ToolTipService` 驱动同一个 `IsOpen` 属性；编程式声明与悬停交互共享同一状态 owner 和调和出口，不存在第二套开关路径。
+`ToolTipService` 通过 `SetCurrentValue` 更新宿主的 `IsOpen`，保留绑定。打开事件处理器可撤回请求、清空内容或替换提示，事件返回后按最新值处理。
+普通内容变更复用当前实例。换用显式实例或从实例改为普通内容时，旧实例先退出，原有内容和绑定保持不变。
+同一实例同时只能在一个宿主上显示，转移到另一宿主时结束先前的打开请求。
 
 ## 5. 视觉与主题模型
 
-Tooltip 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `ToolTipTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-Tooltip 使用 `ToolTipToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 motion 运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+`ToolTipTheme.axaml` 用 `ToolTipToken` 提供气泡的最小高度、最大宽度、内边距、圆角、文字、颜色和阴影。
+`TipHostWidth` 的默认值为 `NaN`，表示按内容选择宽度。定位默认为 `Top`，箭头默认可见，切换为 `Center` 或 `Pointer` 时隐藏。
+位置翻转后，箭头跟随实际边缘。自定义背景和文本模板遵循控件本地值与样式的优先级。
 
 ## 6. 控件家族或集成关系
 
-Tooltip 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `ToolTip`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ToolTipPseudoClass`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ToolTipToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+- Slider 通过 `TipHostWidth` 稳定拖动过程中的文字宽度，拖动期间可接管提示开关。
+- SideNav 折叠项可以直接提供 `ToolTip` 实例，配置优先级见第 8.2 节。
+- `OverflowTip.IsEnabled` 让文本控件仅在文字超宽时显示完整内容。默认延迟为 1200 毫秒，位置为 `TopEdgeAlignedLeft`。
+  应用的提示优先，清除后重新判断溢出。控件本地设置的延迟、定位和偏移优先于溢出提示的默认值。禁用或不再溢出时撤销临时设置。
+  密码框不会自动取密码正文作为提示。
 
 ## 7. 兼容性不变量
 
@@ -169,13 +129,15 @@ ToolTip、OverflowTip 和菜单折叠提示遵循 Tooltip：ZoomBig、MotionDura
 `Tip` 附加属性接受任意内容；当内容本身是 `ToolTip` 实例时，调和流程直接使用该实例作为弹层内容控件，实例成为完整定制面：
 
 - 实例自身显式设置（`IsSet`）的呈现类附加属性优先于宿主的值；未设置的回落到宿主。参与实例级覆盖的属性：`Placement`、`HorizontalOffset`、`VerticalOffset`、`MarginToAnchor`、`IsPointAtCenter`、`IsArrowVisible`、`PresetColor`、`Color`、`TipHostWidth`、`TextWrapping`、`TextTrimming`。
-- 实例的实例属性（如 `Background`、`ContentTemplate`、`IsMotionEnabled`）按普通控件语义直接生效。
-- 生命周期类附加属性（`ShowDelay`、`BetweenShowDelay`、`ServiceEnabled`、`ShowOnDisabled`、`IsUseOverlayHost`）不参与覆盖，始终归宿主与悬停服务。
-- 实例级取值来源在弹层打开时确定；打开期间对实例属性的修改经活绑定生效，但"是否覆盖宿主"的归属判定不随打开状态切换。
+- 实例属性（如 `Background`、`ContentTemplate`、`IsMotionEnabled`）按普通控件语义直接生效。
+- 生命周期类附加属性（`ShowDelay`、`BetweenShowDelay`、`ServiceEnabled`、`ShowOnDisabled`、`IsCustomShowAndHide`、`IsUseOverlayHost`）不参与覆盖，始终归宿主与悬停服务。
+- 打开期间，实例或宿主的有效属性发生变化时重新确定来源。清除实例覆盖后回落到宿主。两端都未设置 `MarginToAnchor` 时使用当前主题值。
 
-宿主够不到的场景（如 SideNav 折叠图标栏项的内部 header，节点 `Tooltip` 可以直接是一个 `ToolTip` 实例）通过该模型获得完整 tooltip 定制能力，宿主侧不需要新增任何配置语言。
+对于 SideNav 折叠项这类由控件内部创建宿主的场景，可直接在节点的 `Tooltip` 上提供定制实例。
 
 ### 8.3 颜色模型
+
+预设色优先于自定义色。`ToolTip.SetPresetColor(host, null)` 可取消预设色并使用自定义色或主题背景。
 
 `PresetColor` 与 `Color` 给出的气泡颜色按设计语言的 `SolidLabel` 规则求出底色与文字颜色：默认可沿色阶微调底色，让文字达到
 4.5∶1；宿主或其容器设置 `atom:ColorFit.Mode="Preserve"` 时按原色绘制，只选择可读文字，打开期间修改也立即生效。显式设置的

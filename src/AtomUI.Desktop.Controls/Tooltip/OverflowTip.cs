@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
+using Avalonia.Data;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -23,7 +24,7 @@ using AvaloniaTextBox = Avalonia.Controls.TextBox;
 /// </remarks>
 public sealed class OverflowTip : AvaloniaObject
 {
-    #region 附加属性定义
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the IsEnabled attached property, which switches the overflow tip of an element on or off.
@@ -52,22 +53,19 @@ public sealed class OverflowTip : AvaloniaObject
     /// Identifies the ShowDelay attached property, which sets how long to wait before the overflow tip appears.
     /// </summary>
     /// <remarks>
-    /// Set it on the watched element, in milliseconds; the default is 1200. The value is written to
-    /// <c>ToolTip.ShowDelay</c> of the element whenever the tip is applied here, so it replaces a delay set on the
-    /// element through <c>ToolTip</c> directly.
+    /// A nonnegative delay in milliseconds. The default is 1200. A local
+    /// <c>ToolTip.ShowDelay</c> on the element takes precedence.
     /// </remarks>
     public static readonly AttachedProperty<int> ShowDelayProperty =
-        AvaloniaProperty.RegisterAttached<OverflowTip, Control, int>("ShowDelay", 1200);
+        AvaloniaProperty.RegisterAttached<OverflowTip, Control, int>("ShowDelay", 1200, validate: static delay => delay >= 0);
 
     /// <summary>
     /// Identifies the Placement attached property, which sets where the overflow tip appears.
     /// </summary>
     /// <remarks>
     /// Set it on the watched element. The default is
-    /// <see cref="Avalonia.Controls.PlacementMode.TopEdgeAlignedLeft" />. The value is written to
-    /// <c>ToolTip.Placement</c> of the element whenever the tip is applied here, so it replaces a placement set on
-    /// the element through <c>ToolTip</c> directly. The horizontal and vertical offsets of the tool tip are written
-    /// at the same time to align the tip with <see cref="PlacementTargetProperty" />.
+    /// <see cref="Avalonia.Controls.PlacementMode.TopEdgeAlignedLeft" />. The placement applies only
+    /// while the text overflows. A local <c>ToolTip.Placement</c> takes precedence.
     /// </remarks>
     public static readonly AttachedProperty<PlacementMode> PlacementProperty =
         AvaloniaProperty.RegisterAttached<OverflowTip, Control, PlacementMode>("Placement", PlacementMode.TopEdgeAlignedLeft);
@@ -79,9 +77,7 @@ public sealed class OverflowTip : AvaloniaObject
     /// Set it on the watched element; the default is <see langword="null" />. While it names another control, the tip
     /// is shifted so that it aligns with that control instead of the watched element. Use this when the watched
     /// element is only a part of a larger control. <see langword="null" /> or the watched element itself leaves the
-    /// tip aligned with the watched element. The shift is written to <c>ToolTip.HorizontalOffset</c> and
-    /// <c>ToolTip.VerticalOffset</c> of the element whenever the tip is applied here, so it replaces offsets set on
-    /// the element through <c>ToolTip</c> directly.
+    /// tip aligned with the watched element. Local tooltip offsets take precedence over the calculated shift.
     /// </remarks>
     public static readonly AttachedProperty<Control?> PlacementTargetProperty =
         AvaloniaProperty.RegisterAttached<OverflowTip, Control, Control?>("PlacementTarget");
@@ -236,10 +232,6 @@ public sealed class OverflowTip : AvaloniaObject
     static OverflowTip()
     {
         IsEnabledProperty.Changed.Subscribe(HandleIsEnabledChanged);
-        TextProperty.Changed.Subscribe(HandleOverflowTipPropertyChanged);
-        ShowDelayProperty.Changed.Subscribe(HandleOverflowTipPropertyChanged);
-        PlacementProperty.Changed.Subscribe(HandleOverflowTipPropertyChanged);
-        PlacementTargetProperty.Changed.Subscribe(HandleOverflowTipPropertyChanged);
     }
 
     private OverflowTip()
@@ -260,50 +252,15 @@ public sealed class OverflowTip : AvaloniaObject
 
         if (args.NewValue.Value)
         {
-            GetOrCreateState(control).Update();
+            var state = new OverflowTipState(control);
+            control.SetValue(StateProperty, state);
+            state.Update();
         }
-        else
+        else if (control.GetValue(StateProperty) is { } state)
         {
-            ReleaseState(control);
+            control.ClearValue(StateProperty);
+            state.Dispose();
         }
-    }
-
-    private static void HandleOverflowTipPropertyChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        if (args.Sender is Control control)
-        {
-            GetState(control)?.Update();
-        }
-    }
-
-    private static OverflowTipState GetOrCreateState(Control control)
-    {
-        var state = GetState(control);
-        if (state is not null)
-        {
-            return state;
-        }
-
-        state = new OverflowTipState(control);
-        control.SetValue(StateProperty, state);
-        return state;
-    }
-
-    private static OverflowTipState? GetState(Control control)
-    {
-        return control.GetValue(StateProperty);
-    }
-
-    private static void ReleaseState(Control control)
-    {
-        var state = GetState(control);
-        if (state is null)
-        {
-            return;
-        }
-
-        state.Dispose();
-        control.ClearValue(StateProperty);
     }
 
     private sealed class OverflowTipState : IDisposable
@@ -311,145 +268,110 @@ public sealed class OverflowTip : AvaloniaObject
         private const double OverflowEpsilon = 0.5;
 
         private readonly Control _owner;
-        private readonly CompositeDisposable _subscriptions = new();
-
-        private bool _isApplyingTip;
-        private bool _ownsTip;
+        private CompositeDisposable? _values;
+        private (string Text, int Delay, PlacementMode Placement, Point Offset)? _applied;
 
         public OverflowTipState(Control owner)
         {
             _owner = owner;
-
-            _owner.AttachedToVisualTree += HandleAttachedToVisualTree;
-            _owner.DetachedFromVisualTree += HandleDetachedFromVisualTree;
-            _subscriptions.Add(Disposable.Create(() =>
+            owner.AttachedToVisualTree += HandleAttachedToVisualTree;
+            owner.DetachedFromVisualTree += HandleDetachedFromVisualTree;
+            if (owner.IsAttachedToVisualTree())
             {
-                _owner.AttachedToVisualTree -= HandleAttachedToVisualTree;
-                _owner.DetachedFromVisualTree -= HandleDetachedFromVisualTree;
-            }));
-
-            // The other observables publish immediately and can install our first tip.
-            _subscriptions.Add(_owner.GetObservable(ToolTip.TipProperty).Subscribe(HandleToolTipChanged));
-            _subscriptions.Add(_owner.GetObservable(Visual.IsVisibleProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(Visual.BoundsProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(TextElement.FontSizeProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(TextElement.FontFamilyProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(TextElement.FontStyleProperty).Subscribe(_ => Update()));
-            _subscriptions.Add(_owner.GetObservable(TextElement.FontWeightProperty).Subscribe(_ => Update()));
-            SubscribeTargetTextChanges();
+                owner.PropertyChanged += HandlePropertyChanged;
+            }
         }
 
         public void Dispose()
         {
+            _owner.AttachedToVisualTree -= HandleAttachedToVisualTree;
+            _owner.DetachedFromVisualTree -= HandleDetachedFromVisualTree;
+            _owner.PropertyChanged -= HandlePropertyChanged;
             ClearOwnedTip();
-            _subscriptions.Dispose();
         }
 
         public void Update()
         {
-            if (!GetIsEnabled(_owner) || !_owner.IsAttachedToVisualTree() || !_owner.IsVisible)
+            if (!_owner.IsAttachedToVisualTree() || !_owner.IsVisible ||
+                ToolTip.GetTip(_owner) is { } tip && !ReferenceEquals(tip, _applied?.Text))
             {
                 ClearOwnedTip();
                 return;
             }
 
             var text = ResolveText();
-            if (string.IsNullOrEmpty(text) || HasUserTip())
+            if (string.IsNullOrEmpty(text) || !IsTextOverflowing(text))
             {
                 ClearOwnedTip();
                 return;
             }
 
-            if (IsTextOverflowing(text))
+            var delay = GetShowDelay(_owner);
+            var placement = GetPlacement(_owner);
+            var offset = CalculatePlacementOffset();
+            if (_applied == (text, delay, placement, offset))
             {
-                ApplyOwnedTip(text);
+                return;
             }
-            else
-            {
-                ClearOwnedTip();
-            }
-        }
 
-        private void SubscribeTargetTextChanges()
-        {
-            if (_owner is AvaloniaTextBlock textBlock)
-            {
-                _subscriptions.Add(textBlock.GetObservable(AvaloniaTextBlock.TextProperty).Subscribe(_ => Update()));
-            }
-            else if (_owner is AvaloniaTextBox textBox)
-            {
-                _subscriptions.Add(textBox.GetObservable(AvaloniaTextBox.PasswordCharProperty).Subscribe(_ => Update()));
-                _subscriptions.Add(textBox.GetObservable(AvaloniaTextBox.TextProperty).Subscribe(_ => Update()));
-                _subscriptions.Add(textBox.GetObservable(TextViewportMetrics.ViewportWidthProperty)
-                                          .Subscribe(_ => Update()));
-            }
-            else if (_owner is ContentPresenter contentPresenter)
-            {
-                _subscriptions.Add(contentPresenter.GetObservable(ContentPresenter.ContentProperty).Subscribe(_ => Update()));
-            }
+            // Install the replacement before retiring the old values so a text edit never
+            // publishes an intermediate null tip. Local values and bindings keep priority.
+            var previous = _values;
+            _applied = (text, delay, placement, offset);
+            _values = new CompositeDisposable([
+                _owner.SetValue(ToolTip.ShowDelayProperty, delay, BindingPriority.Style)!,
+                _owner.SetValue(ToolTip.PlacementProperty, placement, BindingPriority.Style)!,
+                _owner.SetValue(ToolTip.HorizontalOffsetProperty, offset.X, BindingPriority.Style)!,
+                _owner.SetValue(ToolTip.VerticalOffsetProperty, offset.Y, BindingPriority.Style)!,
+                _owner.SetValue(ToolTip.TipProperty, text, BindingPriority.Style)!
+            ]);
+            previous?.Dispose();
         }
 
         private void HandleAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
+            _owner.PropertyChanged += HandlePropertyChanged;
             Update();
         }
 
         private void HandleDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
         {
+            _owner.PropertyChanged -= HandlePropertyChanged;
             ClearOwnedTip();
         }
 
-        private void HandleToolTipChanged(object? value)
+        private void HandlePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (_isApplyingTip)
+            var property = e.Property;
+            if (property == ToolTip.TipProperty)
             {
+                if (e.NewValue is null || !ReferenceEquals(e.NewValue, _applied?.Text))
+                {
+                    Update();
+                }
                 return;
             }
 
-            _ownsTip = false;
-        }
-
-        private bool HasUserTip()
-        {
-            return ToolTip.GetTip(_owner) is not null && !_ownsTip;
-        }
-
-        private void ApplyOwnedTip(string text)
-        {
-            _isApplyingTip = true;
-            try
+            if (property == Visual.IsVisibleProperty || property == Visual.BoundsProperty ||
+                property == TextElement.FontSizeProperty || property == TextElement.FontFamilyProperty ||
+                property == TextElement.FontStyleProperty || property == TextElement.FontWeightProperty ||
+                property == TextProperty || property == ShowDelayProperty ||
+                property == PlacementProperty || property == PlacementTargetProperty ||
+                property == AvaloniaTextBlock.TextProperty || property == AvaloniaTextBlock.PaddingProperty ||
+                property == AvaloniaTextBox.TextProperty || property == AvaloniaTextBox.PaddingProperty ||
+                property == AvaloniaTextBox.PasswordCharProperty || property == TextViewportMetrics.ViewportWidthProperty ||
+                property == ContentPresenter.ContentProperty)
             {
-                ToolTip.SetTip(_owner, text);
-                ToolTip.SetShowDelay(_owner, GetShowDelay(_owner));
-                ToolTip.SetPlacement(_owner, GetPlacement(_owner));
-                var placementOffset = CalculatePlacementOffset();
-                ToolTip.SetHorizontalOffset(_owner, placementOffset.X);
-                ToolTip.SetVerticalOffset(_owner, placementOffset.Y);
-                _ownsTip = true;
-            }
-            finally
-            {
-                _isApplyingTip = false;
+                Update();
             }
         }
 
         private void ClearOwnedTip()
         {
-            if (!_ownsTip)
-            {
-                return;
-            }
-
-            _isApplyingTip = true;
-            try
-            {
-                ToolTip.SetTip(_owner, null);
-                _ownsTip = false;
-            }
-            finally
-            {
-                _isApplyingTip = false;
-            }
+            var values = _values;
+            _values = null;
+            _applied = null;
+            values?.Dispose();
         }
 
         private Point CalculatePlacementOffset()

@@ -11,14 +11,18 @@
             <ControlTemplate>
                 <atom:ArrowDecoratedBox Name="{x:Static atom:ArrowDecoratedBox.ArrowDecoratorPart}"
                                         Classes.semantic-scope-arrow-decorated-box="True"
+                                        IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
+                                        ArrowPosition="{TemplateBinding ArrowPosition}"
                                         Background="{TemplateBinding Background}">
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}"
                         HorizontalAlignment="Center"
-                        TextBlock.TextAlignment="Center"
-                        TextBlock.TextWrapping="Wrap"/>
+                        Width="{TemplateBinding EffectiveTipHostWidth}"
+                        TextWrapping="{TemplateBinding EffectiveTextWrapping}"
+                        TextTrimming="{TemplateBinding EffectiveTextTrimming}"
+                        TextBlock.TextAlignment="Center" />
                 </atom:ArrowDecoratedBox>
             </ControlTemplate>
         </Setter>

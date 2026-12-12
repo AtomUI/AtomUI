@@ -1,23 +1,18 @@
-using AtomUI.Desktop.Controls.DesignTokens;
-using AtomUI.Media;
-using System.Diagnostics;
-using System.Reactive.Disposables;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Media;
 using AtomUI.Theme;
 using AtomUI.Theme.Derivation;
 using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -64,8 +59,8 @@ public partial class ToolTip : ContentControl,
 
     /// <summary>
     /// Identifies the TipHostWidth attached property: the width of the tooltip's content area, in
-    /// device-independent pixels. NaN lets the content choose its width. The value is applied to the
-    /// content presenter when the tooltip opens; the Slider sets it on its thumbs.
+    /// device-independent pixels. NaN lets the content choose its width. The value follows the instance or host while
+    /// the tooltip is open. The Slider sets it on its thumbs.
     /// </summary>
     public static readonly AttachedProperty<double> TipHostWidthProperty =
         AvaloniaProperty.RegisterAttached<ToolTip, Control, double>("TipHostWidth", double.NaN);
@@ -150,10 +145,11 @@ public partial class ToolTip : ContentControl,
 
     /// <summary>
     /// Identifies the ShowDelay attached property: the time in milliseconds that the pointer rests on the
-    /// host before the tooltip service opens its tooltip; 0 opens it at once.
+    /// host before the tooltip service opens its tooltip. The default is 400. Zero opens it immediately.
+    /// Negative delays are invalid.
     /// </summary>
     public static readonly AttachedProperty<int> ShowDelayProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, int>("ShowDelay", 400);
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, int>("ShowDelay", 400, validate: static delay => delay >= 0);
 
     /// <summary>
     /// Identifies the BetweenShowDelay attached property: the time window in milliseconds after a tooltip
@@ -271,11 +267,9 @@ public partial class ToolTip : ContentControl,
         RoutedEvent.Register<ToolTip, CancelRoutedEventArgs>("ToolTipOpening", RoutingStrategies.Direct);
 
     /// <summary>
-    /// Raised on the host element before its tooltip closes. That happens whenever the tooltip is closed
-    /// while the host's <see cref="IsOpenProperty" /> is still true, as when the tip is cleared, the host
-    /// leaves the visual tree or the tooltip is about to reopen; a close that follows IsOpen changing to
-    /// false raises no event. The event carries plain <see cref="RoutedEventArgs" />, so the close cannot
-    /// be canceled.
+    /// Raised once on the host when its tooltip starts closing, including a change of
+    /// <see cref="IsOpenProperty" /> to false, replacement or removal of the tip, and host detachment.
+    /// This notification cannot be canceled.
     /// </summary>
     public static readonly RoutedEvent ToolTipClosingEvent =
         RoutedEvent.Register<ToolTip, RoutedEventArgs>("ToolTipClosing", RoutingStrategies.Direct);
@@ -283,7 +277,6 @@ public partial class ToolTip : ContentControl,
     #endregion
 
     #region 内部属性定义
-
 
     internal static readonly AttachedProperty<ToolTip?> ToolTipProperty =
         AvaloniaProperty.RegisterAttached<ToolTip, Control, ToolTip?>("ToolTip");
@@ -293,9 +286,6 @@ public partial class ToolTip : ContentControl,
 
     internal static readonly StyledProperty<TimeSpan> MotionDurationProperty =
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<ToolTip>();
-
-    internal static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Flyout.ShouldUseOverlayPopupProperty.AddOwner<ToolTip>();
 
     /// <summary>
     /// The effective tooltip background: the ControlTheme gives it the ToolTipBackground Token and projects
@@ -320,8 +310,27 @@ public partial class ToolTip : ContentControl,
     internal static readonly StyledProperty<double> ThemeMarginToAnchorProperty =
         AvaloniaProperty.Register<ToolTip, double>(nameof(ThemeMarginToAnchor), 4);
 
-    private static readonly AttachedProperty<EventHandler<VisualTreeAttachmentEventArgs>?> PendingAttachHandlerProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, EventHandler<VisualTreeAttachmentEventArgs>?>("PendingAttachHandler");
+    /// <summary>
+    /// The text color the content is drawn with: <see cref="ColorForeground" />, or a label fitted to a
+    /// <c>Background</c> the application supplies.
+    /// </summary>
+    internal static readonly StyledProperty<IBrush?> LabelForegroundProperty =
+        AvaloniaProperty.Register<ToolTip, IBrush?>(nameof(LabelForeground));
+
+    internal static readonly DirectProperty<ToolTip, double> EffectiveTipHostWidthProperty =
+        AvaloniaProperty.RegisterDirect<ToolTip, double>(nameof(EffectiveTipHostWidth), tip => tip.EffectiveTipHostWidth);
+
+    internal static readonly DirectProperty<ToolTip, TextWrapping> EffectiveTextWrappingProperty =
+        AvaloniaProperty.RegisterDirect<ToolTip, TextWrapping>(nameof(EffectiveTextWrapping), tip => tip.EffectiveTextWrapping);
+
+    internal static readonly DirectProperty<ToolTip, TextTrimming> EffectiveTextTrimmingProperty =
+        AvaloniaProperty.RegisterDirect<ToolTip, TextTrimming>(nameof(EffectiveTextTrimming), tip => tip.EffectiveTextTrimming);
+
+    internal static readonly DirectProperty<ToolTip, bool> IsArrowVisibleEffectiveProperty =
+        AvaloniaProperty.RegisterDirect<ToolTip, bool>(nameof(IsArrowVisibleEffective), tip => tip.IsArrowVisibleEffective);
+
+    internal static readonly DirectProperty<ToolTip, ArrowPosition> ArrowPositionProperty =
+        AvaloniaProperty.RegisterDirect<ToolTip, ArrowPosition>(nameof(ArrowPosition), tip => tip.ArrowPosition);
 
     internal TimeSpan MotionDuration
     {
@@ -333,19 +342,6 @@ public partial class ToolTip : ContentControl,
     {
         get => GetValue(ColorBackgroundProperty);
         set => SetValue(ColorBackgroundProperty, value);
-    }
-
-    /// <summary>
-    /// The text color the content is drawn with: <see cref="ColorForeground" />, or a label fitted to a
-    /// <c>Background</c> the application supplies.
-    /// </summary>
-    internal static readonly StyledProperty<IBrush?> LabelForegroundProperty =
-        AvaloniaProperty.Register<ToolTip, IBrush?>(nameof(LabelForeground));
-
-    internal IBrush? LabelForeground
-    {
-        get => GetValue(LabelForegroundProperty);
-        set => SetValue(LabelForegroundProperty, value);
     }
 
     internal IBrush? ColorForeground
@@ -360,42 +356,78 @@ public partial class ToolTip : ContentControl,
         set => SetValue(ThemeMarginToAnchorProperty, value);
     }
 
-    internal bool ShouldUseOverlayPopup
+    internal IBrush? LabelForeground
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(LabelForegroundProperty);
+        set => SetValue(LabelForegroundProperty, value);
+    }
+
+    private double _effectiveTipHostWidth = double.NaN;
+
+    internal double EffectiveTipHostWidth
+    {
+        get => _effectiveTipHostWidth;
+        private set => SetAndRaise(EffectiveTipHostWidthProperty, ref _effectiveTipHostWidth, value);
+    }
+
+    private TextWrapping _effectiveTextWrapping = TextWrapping.Wrap;
+
+    internal TextWrapping EffectiveTextWrapping
+    {
+        get => _effectiveTextWrapping;
+        private set => SetAndRaise(EffectiveTextWrappingProperty, ref _effectiveTextWrapping, value);
+    }
+
+    private TextTrimming _effectiveTextTrimming = TextTrimming.None;
+
+    internal TextTrimming EffectiveTextTrimming
+    {
+        get => _effectiveTextTrimming;
+        private set => SetAndRaise(EffectiveTextTrimmingProperty, ref _effectiveTextTrimming, value);
+    }
+
+    private bool _isArrowVisibleEffective = true;
+
+    internal bool IsArrowVisibleEffective
+    {
+        get => _isArrowVisibleEffective;
+        private set => SetAndRaise(IsArrowVisibleEffectiveProperty, ref _isArrowVisibleEffective, value);
+    }
+
+    private ArrowPosition _arrowPosition = ArrowPosition.Bottom;
+
+    internal ArrowPosition ArrowPosition
+    {
+        get => _arrowPosition;
+        private set => SetAndRaise(ArrowPositionProperty, ref _arrowPosition, value);
     }
 
     internal Control? AdornedControl { get; private set; }
 
     #endregion
 
-    #region 内部事件定义
+    #region 内部协作 API
 
-    internal event EventHandler? Closed;
+    internal static bool GetIsPopupPinnedOpen(Control element)
+    {
+        return element.GetValue(IsPopupPinnedOpenProperty);
+    }
+
+    internal static void SetIsPopupPinnedOpen(Control element, bool value)
+    {
+        element.SetCurrentValue(IsPopupPinnedOpenProperty, value);
+    }
 
     #endregion
 
-    #region 运行时字段
+    // A handler can change Tip or IsOpen on this host while a transition is being announced.
+    // The outer transition reads both inputs again when the routed event returns.
+    private static readonly AttachedProperty<RoutedEvent?> TransitionProperty =
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, RoutedEvent?>("Transition");
 
     private Popup? _popup;
-
-    private CompositeDisposable? _subscriptions;
-
     private ArrowDecoratedBox? _arrowDecoratedBox;
-
-    private ContentPresenter? _contentPresenter;
-
-
     private InstanceSurfaceTracker? _colorTracker;
-
-    // The preset / custom color requested by the host (or the tip instance) of the current opening.
-    private PresetColorType? _requestedPresetColor;
-
-    private Color? _requestedColor;
-    private WeakReference<Control>? _colorFitHost;
-
-    #endregion
 
     #region 构造函数
 
@@ -404,10 +436,6 @@ public partial class ToolTip : ContentControl,
         IsOpenProperty.Changed.Subscribe(IsOpenChanged);
         TipProperty.Changed.Subscribe(TipChanged);
         IsPopupPinnedOpenProperty.Changed.Subscribe(IsPopupPinnedOpenChanged);
-        // ColorFit.Mode is inherited: a change on a container reaches every host inside it.
-        AtomUI.Controls.ColorFit.ModeProperty.Changed.Subscribe(HostColorFitChanged);
-        PresetColorProperty.Changed.Subscribe(RequestedColorChanged);
-        ColorProperty.Changed.Subscribe(RequestedColorChanged);
     }
 
     #endregion
@@ -496,9 +524,9 @@ public partial class ToolTip : ContentControl,
     /// The element that carries the value.
     /// </param>
     /// <param name="color">
-    /// The preset color of the tooltip background. It takes precedence over <see cref="ColorProperty" />.
+    /// The preset color, or <see langword="null" /> to use the custom color or theme background.
     /// </param>
-    public static void SetPresetColor(Control element, PresetColorType color)
+    public static void SetPresetColor(Control element, PresetColorType? color)
     {
         element.SetValue(PresetColorProperty, color);
     }
@@ -1027,9 +1055,6 @@ public partial class ToolTip : ContentControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        // A requested color is fitted to the snapshot: re-resolve it whenever the theme publishes, and once against the
-        // context of this attach. Without a requested color the theme colors apply and nothing is tracked.
-        UpdateColorBackground();
         UpdateColorTracking();
     }
 
@@ -1045,29 +1070,26 @@ public partial class ToolTip : ContentControl,
     }
 
     /// <summary>
-    /// Looks up the template parts: the arrow decorator (<c>PART_ArrowDecorator</c>) and the content presenter
-    /// (<c>PART_ContentPresenter</c>). Either is left null when the template lacks it; without the arrow
-    /// decorator the tooltip reports no arrow to the popup.
+    /// Looks up the arrow decorator used for popup geometry. A template without it reports no arrow.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _arrowDecoratedBox = e.NameScope.Find<ArrowDecoratedBox>(ArrowDecoratedBox.ArrowDecoratorPart);
-        _contentPresenter  = e.NameScope.Find<ContentPresenter>("PART_ContentPresenter");
     }
 
-    #endregion
-
-    #region 内部协作 API
-
-    internal static bool GetIsPopupPinnedOpen(Control element)
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        return element.GetValue(IsPopupPinnedOpenProperty);
-    }
-
-    internal static void SetIsPopupPinnedOpen(Control element, bool value)
-    {
-        element.SetCurrentValue(IsPopupPinnedOpenProperty, value);
+        base.OnPropertyChanged(change);
+        if (change.Property == TemplateProperty)
+        {
+            _arrowDecoratedBox = null;
+        }
+        else if (AdornedControl is { } host)
+        {
+            UpdatePresentation(host, change.Property);
+        }
     }
 
     #endregion
@@ -1133,378 +1155,333 @@ public partial class ToolTip : ContentControl,
 
     private static void IsOpenChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        var control = (Control)e.Sender;
-        ReconcileOpenState(control);
-    }
-
-    // The colors of an open tooltip follow a change of its host's ColorFit.Mode at once, as the controls do.
-    private static void HostColorFitChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Sender is Control host && host.GetValue(ToolTipProperty) is { } toolTip &&
-            toolTip._colorFitHost?.TryGetTarget(out var current) == true && ReferenceEquals(current, host))
+        var host = (Control)e.Sender;
+        if (GetIsOpen(host))
         {
-            toolTip.UpdateColorBackground();
+            host.AttachedToVisualTree += HostAttached;
+            host.DetachedFromVisualTree += HostDetached;
         }
+        else
+        {
+            host.AttachedToVisualTree -= HostAttached;
+            host.DetachedFromVisualTree -= HostDetached;
+        }
+        ReconcileOpenState(host);
     }
 
-    // A preset or custom color changed on the tooltip or on the host it shows for is applied at once, as on the
-    // controls; the tooltip's own value keeps precedence over the host's.
-    private static void RequestedColorChanged(AvaloniaPropertyChangedEventArgs e)
+    private static void HostAttached(object? sender, VisualTreeAttachmentEventArgs e)
     {
-        var toolTip = e.Sender as ToolTip ?? (e.Sender as Control)?.GetValue(ToolTipProperty);
-        if (toolTip?._colorFitHost?.TryGetTarget(out var host) == true &&
-            (ReferenceEquals(e.Sender, toolTip) || ReferenceEquals(e.Sender, host)))
+        ReconcileOpenState((Control)sender!);
+    }
+
+    private static void HostDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        // PresentationSource is still set inside the detach notification.
+        var host = (Control)sender!;
+        if (host.GetValue(ToolTipProperty) is { } tip && tip.AdornedControl == host)
         {
-            toolTip.SetToolTipColor(host);
+            tip.CloseForLifecycle(host);
         }
     }
 
     private static void TipChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        ReconcileOpenState((Control)e.Sender);
+        var host = (Control)e.Sender;
+        if (host.GetValue(ToolTipProperty) is { } current)
+        {
+            if (e.OldValue is not ToolTip && e.NewValue is not null and not ToolTip)
+            {
+                // Only the generated wrapper owns its Content. A supplied instance can have its own binding.
+                current.Content = e.NewValue;
+            }
+            else
+            {
+                host.ClearValue(ToolTipProperty);
+                if (current.AdornedControl == host)
+                {
+                    current.CloseForLifecycle(host);
+                }
+            }
+        }
+        if (GetIsOpen(host))
+        {
+            ReconcileOpenState(host);
+        }
     }
 
     private static void IsPopupPinnedOpenChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        var control = (Control)e.Sender;
-        if (e.GetNewValue<bool>())
+        var host = (Control)e.Sender;
+        if (GetIsPopupPinnedOpen(host))
         {
-            if (!GetIsOpen(control))
+            host.SetCurrentValue(IsOpenProperty, true);
+        }
+        else if (GetIsOpen(host))
+        {
+            // Unpinning releases the constraint without replaying a close attempted while pinned.
+            host.SetCurrentValue(IsOpenProperty, host.GetValue(ToolTipProperty)?._popup?.IsOpen == true);
+        }
+    }
+
+    private static bool CoerceIsOpen(AvaloniaObject sender, bool value) =>
+        value || sender is Control control && GetIsPopupPinnedOpen(control);
+
+    private static void RaiseTransition(Control host, RoutedEventArgs args)
+    {
+        host.SetValue(TransitionProperty, args.RoutedEvent);
+        try
+        {
+            host.RaiseEvent(args);
+        }
+        finally
+        {
+            host.ClearValue(TransitionProperty);
+        }
+    }
+
+    private static void ReconcileOpenState(Control host)
+    {
+        if (host.GetValue(TransitionProperty) is not null)
+        {
+            return;
+        }
+
+        var current = host.GetValue(ToolTipProperty);
+        if (!GetIsOpen(host))
+        {
+            if (current?.AdornedControl == host && current._popup is { IsOpen: true, IsPlayingCloseMotion: false } popup)
             {
-                control.SetCurrentValue(IsOpenProperty, true);
+                RaiseTransition(host, new RoutedEventArgs(ToolTipClosingEvent));
+                if (GetIsOpen(host))
+                {
+                    ReconcileOpenState(host);
+                }
+                else if (current.AdornedControl == host)
+                {
+                    popup.IsOpen = false;
+                }
+            }
+            return;
+        }
+
+        if (!host.IsAttachedToVisualTree() || GetTip(host) is null ||
+            (current?.AdornedControl == host && current._popup is { IsOpen: true, IsPlayingCloseMotion: false }))
+        {
+            return;
+        }
+
+        var args = new CancelRoutedEventArgs(ToolTipOpeningEvent);
+        RaiseTransition(host, args);
+        if (args.Cancel)
+        {
+            host.SetCurrentValue(IsOpenProperty, false);
+            return;
+        }
+        if (!GetIsOpen(host) || !host.IsAttachedToVisualTree() || GetTip(host) is not { } content)
+        {
+            return;
+        }
+
+        var tip = host.GetValue(ToolTipProperty);
+        if (tip is null)
+        {
+            tip = content as ToolTip ?? new ToolTip { Content = content };
+            host.SetValue(ToolTipProperty, tip);
+        }
+        if (tip.AdornedControl is { } previous && previous != host)
+        {
+            // A tooltip is a visual and can only belong to one popup host at a time.
+            if (GetIsPopupPinnedOpen(previous))
+            {
+                host.SetCurrentValue(IsOpenProperty, false);
+                return;
+            }
+            previous.SetCurrentValue(IsOpenProperty, false);
+            if (tip.AdornedControl == previous)
+            {
+                tip.CloseForLifecycle(previous);
+            }
+            if (!GetIsOpen(host) || !host.IsAttachedToVisualTree() || host.GetValue(ToolTipProperty) != tip)
+            {
                 return;
             }
         }
-        else if (GetIsOpen(control))
+        tip.Open(host);
+    }
+
+    private void Open(Control host)
+    {
+        if (AdornedControl == host && _popup is { IsPlayingCloseMotion: true })
         {
-            var toolTip = control.GetValue(ToolTipProperty);
-            control.SetCurrentValue(IsOpenProperty, toolTip?._popup?.IsOpen == true);
+            _popup.CancelCloseAnimation();
             return;
         }
 
-        ReconcileOpenState(control);
-    }
-
-    private static bool CoerceIsOpen(AvaloniaObject sender, bool value)
-    {
-        return !value && sender is Control control && GetIsPopupPinnedOpen(control)
-            ? true
-            : value;
-    }
-
-    /// <summary>
-    /// Converges the popup of the host to the requested state. <see cref="IsOpenProperty" /> is the requested
-    /// state: the tooltip is meant to be open when it is true, the tip is ready and the host is attached to the
-    /// visual tree. Every input that affects the open state (a change of IsOpen or Tip, the host attaching)
-    /// goes through this method, and no second path may open or close the popup directly. The method must
-    /// stay idempotent.
-    /// </summary>
-    private static void ReconcileOpenState(Control control)
-    {
-        var toolTip          = control.GetValue(ToolTipProperty);
-        var isPhysicallyOpen = toolTip?._popup?.IsOpen == true;
-        var isAttached       = control.IsAttachedToVisualTree();
-        var wantOpen         = GetIsOpen(control) && GetTip(control) is not null && isAttached;
-
-        if (!GetIsOpen(control) || wantOpen)
+        _popup ??= CreatePopup();
+        AdornedControl = host;
+        host.PropertyChanged += HostPropertyChanged;
+        try
         {
-            ClearPendingAttachHandler(control);
+            _popup.PlacementTarget = host;
+            _popup.SetPopupParent(host);
+            UpdatePresentation(host);
+            _popup.IsOpen = true;
         }
-        else if (!isAttached)
+        catch
         {
-            // Open is requested but the host is not attached to the visual tree yet: subscribe once and reconcile
-            // again after it attaches.
-            EnsurePendingAttachHandler(control);
-        }
-
-        if (wantOpen == isPhysicallyOpen)
-        {
-            return;
-        }
-
-        if (wantOpen)
-        {
-            var args = new CancelRoutedEventArgs(ToolTipOpeningEvent);
-            control.RaiseEvent(args);
-            if (args.Cancel)
-            {
-                control.SetCurrentValue(IsOpenProperty, false);
-                return;
-            }
-
-            var tip = GetTip(control)!;
-            if (toolTip == null || (tip != toolTip && tip != toolTip.Content))
-            {
-                toolTip?.Close();
-                toolTip = tip as ToolTip ?? new ToolTip() { Content = tip };
-                control.SetValue(ToolTipProperty, toolTip);
-            }
-
-            toolTip.AdornedControl = control;
-            toolTip.Open(control);
-        }
-        else if (toolTip is not null)
-        {
-            // Only the popup closes here. IsOpen stays true (the tip is not ready or the host was detached), so the
-            // requested state is kept and the reconciliation reopens the tooltip once the conditions hold.
-            if (GetIsPopupPinnedOpen(control))
-            {
-                toolTip.CloseForLifecycle();
-            }
-            else
-            {
-                toolTip.Close();
-            }
+            ReleaseHost();
+            throw;
         }
     }
 
-    private static void EnsurePendingAttachHandler(Control control)
+    private Popup CreatePopup()
     {
-        if (control.GetValue(PendingAttachHandlerProperty) is not null)
+        var popup = new Popup
         {
-            return;
-        }
-
-        EventHandler<VisualTreeAttachmentEventArgs> handler = (s, _) =>
-        {
-            if (s is Control attachedControl)
-            {
-                ClearPendingAttachHandler(attachedControl);
-                ReconcileOpenState(attachedControl);
-            }
+            Child = this,
+            TakesFocusFromNativeControl = false,
+            WindowManagerAddShadowHint = false
         };
-        control.SetValue(PendingAttachHandlerProperty, handler);
-        control.AttachedToVisualTree += handler;
+
+        // This popup lives outside the template and shares the tooltip's lifetime. Its motion and
+        // shadow sources never switch when the host changes.
+        popup[!Popup.OpenMotionProperty] = this[!OpenMotionProperty];
+        popup[!Popup.CloseMotionProperty] = this[!CloseMotionProperty];
+        popup[!Popup.MotionDurationProperty] = this[!MotionDurationProperty];
+        popup[!Popup.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
+        popup[!Popup.PopupRootShadowProperty] = this[!ToolTipShadowsProperty];
+        popup[!Popup.OverlayHostShadowProperty] = this[!ToolTipShadowsProperty];
+        popup.Opened += HandlePopupOpened;
+        popup.Closed += HandlePopupClosed;
+        popup.PositionFlipped += HandlePositionFlipped;
+        return popup;
     }
 
-    private static void ClearPendingAttachHandler(Control control)
+    private void CloseForLifecycle(Control host)
     {
-        var handler = control.GetValue(PendingAttachHandlerProperty);
-        if (handler is not null)
+        if (_popup is { IsOpen: true, IsPlayingCloseMotion: false } && host.GetValue(TransitionProperty) is null)
         {
-            control.AttachedToVisualTree -= handler;
-            control.ClearValue(PendingAttachHandlerProperty);
+            RaiseTransition(host, new RoutedEventArgs(ToolTipClosingEvent));
         }
-    }
-
-    private void Open(Control control)
-    {
-        Close();
-        ApplyTemplate();
-
-        if (_popup is null)
+        if (AdornedControl == host)
         {
-            // This cross-root Popup is created at runtime, outside ToolTip's
-            // ControlTheme; its pure default projection shares the popup lifetime.
-            _popup = new Popup();
-            _popup.Child = this;
-            _popup.TakesFocusFromNativeControl = false;
-            _popup.WindowManagerAddShadowHint = false;
-
-            _popup.Opened                       += HandlePopupOpened;
-            _popup.Closed                       += HandlePopupClosed;
-            _popup.PositionFlipped              += HandlePositionFlipped;
-        }
-
-        _subscriptions = new CompositeDisposable([
-            Bind(ShouldUseOverlayPopupProperty, control.GetBindingObservable(IsUseOverlayHostProperty)),
-            _popup.Bind(Popup.ShouldUseOverlayLayerProperty, this.GetObservable(ShouldUseOverlayPopupProperty)),
-            _popup.Bind(Popup.OpenMotionProperty, this.GetObservable(OpenMotionProperty)),
-            _popup.Bind(Popup.CloseMotionProperty, this.GetObservable(CloseMotionProperty)),
-            _popup.Bind(Popup.MotionDurationProperty, this.GetObservable(MotionDurationProperty)),
-            _popup.Bind(Popup.IsMotionEnabledProperty, this.GetObservable(IsMotionEnabledProperty)),
-            // Cross-root relay of the tooltip's own shadow tokens (see ToolTipShadowsProperty).
-            _popup.Bind(Popup.PopupRootShadowProperty, this.GetObservable(ToolTipShadowsProperty)),
-            _popup.Bind(Popup.OverlayHostShadowProperty, this.GetObservable(ToolTipShadowsProperty)),
-            _popup.Bind(Popup.HorizontalOffsetProperty, ResolveValueSource(control, HorizontalOffsetProperty).GetBindingObservable(HorizontalOffsetProperty)),
-            _popup.Bind(Popup.VerticalOffsetProperty, ResolveValueSource(control, VerticalOffsetProperty).GetBindingObservable(VerticalOffsetProperty)),
-            _popup.Bind(Popup.RequestedPlacementProperty, ResolveValueSource(control, PlacementProperty).GetBindingObservable(PlacementProperty, v => (PlacementMode?)v)),
-            _popup.Bind(Popup.MarginToAnchorProperty, ResolveMarginToAnchor(control)),
-            _popup.Bind(Popup.IsPointAtCenterProperty, ResolveValueSource(control, IsPointAtCenterProperty).GetBindingObservable(IsPointAtCenterProperty)),
-            _popup.Bind(Popup.IsPopupPinnedOpenProperty, control.GetBindingObservable(IsPopupPinnedOpenProperty)),
-        ]);
-
-        _popup.PlacementTarget = control;
-        _popup.SetPopupParent(control);
-
-        if (_arrowDecoratedBox is not null)
-        {
-            SetupArrowDecoratedBox(control);
-        }
-        else
-        {
-            TemplateApplied += DeferSetupArrowDecoratedBox;
-        }
-
-        _popup.IsOpen = true;
-    }
-
-    /// <summary>
-    /// Picks the source of a presentation attached property. When the tip is a <see cref="ToolTip" /> instance,
-    /// a value set on the instance itself wins over the host, and one left unset falls back to the host. That
-    /// makes the instance a complete customization surface without a second configuration language on the host.
-    /// </summary>
-    private AvaloniaObject ResolveValueSource(Control host, AvaloniaProperty property)
-    {
-        return IsSet(property) ? this : host;
-    }
-
-    /// <summary>
-    /// The gap to the anchor: an explicit value on this tooltip, then one on the host, then the theme's token.
-    /// </summary>
-    private IObservable<double> ResolveMarginToAnchor(Control host)
-    {
-        if (IsSet(MarginToAnchorProperty))
-        {
-            return this.GetObservable(MarginToAnchorProperty);
-        }
-
-        return host.IsSet(MarginToAnchorProperty)
-            ? host.GetObservable(MarginToAnchorProperty)
-            : this.GetObservable(ThemeMarginToAnchorProperty);
-    }
-
-    private T GetToolTipValue<T>(Control host, AttachedProperty<T> property)
-    {
-        return IsSet(property) ? GetValue(property) : host.GetValue(property);
-    }
-
-    private void Close()
-    {
-        if (AdornedControl is { } adornedControl
-            && GetIsOpen(adornedControl))
-        {
-            var args = new RoutedEventArgs(ToolTipClosingEvent);
-            adornedControl.RaiseEvent(args);
-        }
-
-        if (_popup != null)
-        {
-            _popup.IsOpen = false;
-        }
-        else
-        {
-            _subscriptions?.Dispose();
-        }
-    }
-
-    private void CloseForLifecycle()
-    {
-        if (_popup != null)
-        {
-            _popup.CloseForLifecycle();
-        }
-        else
-        {
-            _subscriptions?.Dispose();
-        }
-    }
-
-    private void HandlePopupClosed(object? sender, EventArgs e)
-    {
-        if (AdornedControl is { } adornedControl
-            && GetIsOpen(adornedControl))
-        {
-            // Closed can fire synchronously while the host is detached from the visual tree. The host's
-            // PresentationSource is still set then, so a detach cannot be told apart reliably at this point.
-            // Defer the convergence of the requested state until the detach or attach pass has ended, and
-            // judge by the real attachment state then.
-            Dispatcher.UIThread.Post(() => ConvergeIsOpenAfterPopupClosed(adornedControl), DispatcherPriority.Background);
-        }
-
-        UpdatePseudoClasses(false);
-        Closed?.Invoke(this, EventArgs.Empty);
-        if (sender is Popup popup)
-        {
-            popup.SetPopupParent(null);
-            popup.PlacementTarget = null;
-            _subscriptions?.Dispose();
-            _subscriptions = null;
-        }
-    }
-
-    private void ConvergeIsOpenAfterPopupClosed(Control adornedControl)
-    {
-        if (!GetIsOpen(adornedControl) || _popup?.IsOpen == true)
-        {
-            // The requested state was already converged by the reconciliation, or the popup has reopened.
-            return;
-        }
-
-        if (adornedControl.IsAttachedToVisualTree())
-        {
-            // The popup closed for a reason other than a detached host: write the requested state back as closed.
-            adornedControl.SetCurrentValue(IsOpenProperty, false);
-        }
-        else
-        {
-            // A lifecycle close caused by the host being detached: keep the requested IsOpen state. The reconciliation
-            // reopens the tooltip once the host is attached again.
-            EnsurePendingAttachHandler(adornedControl);
-        }
-    }
-
-    private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
-    {
-        if (sender is Popup popup && popup.PlacementTarget != null)
-        {
-            SetupArrowPosition(GetToolTipValue(popup.PlacementTarget, PlacementProperty), args.HorizontalFlipped, args.VerticalFlipped);
+            host.PropertyChanged -= HostPropertyChanged;
+            AdornedControl = null;
+            _popup!.CloseForLifecycle();
         }
     }
 
     private void HandlePopupOpened(object? sender, EventArgs e)
     {
-        UpdatePseudoClasses(true);
+        PseudoClasses.Set(ToolTipPseudoClass.Open, true);
     }
 
-    private void UpdatePseudoClasses(bool newValue)
+    private void HandlePopupClosed(object? sender, EventArgs e)
     {
-        PseudoClasses.Set(ToolTipPseudoClass.Open, newValue);
-    }
-
-    private void DeferSetupArrowDecoratedBox(object? sender, TemplateAppliedEventArgs args)
-    {
-        if (_arrowDecoratedBox is null)
+        var host = AdornedControl;
+        ReleaseHost();
+        if (host is not null && GetIsOpen(host) && host.GetValue(ToolTipProperty) == this)
         {
-            // The template applied this time still has no arrow part: stay subscribed and finish the arrow
-            // setup after a later template application.
-            // later template application.
-            return;
+            host.SetCurrentValue(IsOpenProperty, false);
         }
-        TemplateApplied -= DeferSetupArrowDecoratedBox;
-        Debug.Assert(_popup != null && _popup.PlacementTarget != null);
-        SetupArrowDecoratedBox(_popup.PlacementTarget);
     }
 
-    private void SetupArrowDecoratedBox(Control control)
+    private void ReleaseHost()
     {
-        if (_arrowDecoratedBox is not null)
+        if (AdornedControl is { } host)
         {
-            SetToolTipColor(control);
-            if (_contentPresenter != null)
-            {
-                _contentPresenter.Width = GetToolTipValue(control, TipHostWidthProperty);
-                _subscriptions?.Add(_contentPresenter.Bind(ContentPresenter.TextWrappingProperty,
-                    ResolveValueSource(control, TextWrappingProperty).GetBindingObservable(TextWrappingProperty)));
-                _subscriptions?.Add(_contentPresenter.Bind(ContentPresenter.TextTrimmingProperty,
-                    ResolveValueSource(control, TextTrimmingProperty).GetBindingObservable(TextTrimmingProperty)));
-            }
+            host.PropertyChanged -= HostPropertyChanged;
+            AdornedControl = null;
+        }
+        PseudoClasses.Set(ToolTipPseudoClass.Open, false);
+        _popup!.IsPopupPinnedOpen = false;
+        _popup.SetPopupParent(null);
+        _popup.PlacementTarget = null;
+        // A cached border visual can retain the old overlay's positioning request and its target.
+        _popup.ReleaseDetachedContentCompositionCaches();
+    }
 
-            _arrowDecoratedBox.Bind(ArrowDecoratedBox.IsArrowVisibleProperty,
-                ResolveValueSource(control, IsArrowVisibleProperty).GetBindingObservable(IsArrowVisibleProperty, flag =>
-                {
-                    // Some placements do not allow the arrow pointer to be shown.
-                    if (flag && _popup is not null)
-                    {
-                        return PopupUtils.CanEnabledArrow(GetToolTipValue(control, PlacementProperty));
-                    }
+    private void HostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (sender is Control host && host == AdornedControl)
+        {
+            UpdatePresentation(host, e.Property);
+        }
+    }
 
-                    return flag;
-                }));
-            if (_popup is not null)
-            {
-                SetupArrowPosition(GetToolTipValue(control, PlacementProperty), false, false);
-            }
+    private T GetToolTipValue<T>(Control host, AttachedProperty<T> property) =>
+        IsSet(property) ? GetValue(property) : host.GetValue(property);
+
+    // Only the open tooltip knows the cross-root host. Resolve the source on each effective change
+    // so that clearing an instance override immediately restores the current host or token value.
+    private void UpdatePresentation(Control host, AvaloniaProperty? property = null)
+    {
+        var popup = _popup!;
+        if (property is null || property == PlacementProperty || property == IsArrowVisibleProperty)
+        {
+            var placement = GetToolTipValue(host, PlacementProperty);
+            IsArrowVisibleEffective = GetToolTipValue(host, IsArrowVisibleProperty) &&
+                                      PopupUtils.CanEnabledArrow(placement);
+            popup.RequestedPlacement = placement;
+            UpdateArrowPosition(placement, popup);
+        }
+        if (property is null || property == TipHostWidthProperty)
+        {
+            EffectiveTipHostWidth = GetToolTipValue(host, TipHostWidthProperty);
+        }
+        if (property is null || property == TextWrappingProperty)
+        {
+            EffectiveTextWrapping = GetToolTipValue(host, TextWrappingProperty);
+        }
+        if (property is null || property == TextTrimmingProperty)
+        {
+            EffectiveTextTrimming = GetToolTipValue(host, TextTrimmingProperty);
+        }
+        if (property is null || property == HorizontalOffsetProperty)
+        {
+            popup.HorizontalOffset = GetToolTipValue(host, HorizontalOffsetProperty);
+        }
+        if (property is null || property == VerticalOffsetProperty)
+        {
+            popup.VerticalOffset = GetToolTipValue(host, VerticalOffsetProperty);
+        }
+        if (property is null || property == IsPointAtCenterProperty)
+        {
+            popup.IsPointAtCenter = GetToolTipValue(host, IsPointAtCenterProperty);
+        }
+        if (property is null || property == MarginToAnchorProperty || property == ThemeMarginToAnchorProperty)
+        {
+            popup.MarginToAnchor = IsSet(MarginToAnchorProperty) || host.IsSet(MarginToAnchorProperty)
+                ? GetToolTipValue(host, MarginToAnchorProperty)
+                : ThemeMarginToAnchor;
+        }
+        if (property is null || property == IsUseOverlayHostProperty)
+        {
+            popup.ShouldUseOverlayLayer = GetIsUseOverlayHost(host);
+        }
+        if (property is null || property == IsPopupPinnedOpenProperty)
+        {
+            popup.IsPopupPinnedOpen = GetIsPopupPinnedOpen(host);
+        }
+        if (property == ColorProperty || property == PresetColorProperty || property == AtomUI.Controls.ColorFit.ModeProperty)
+        {
+            UpdateColorTracking();
+        }
+    }
+
+    private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
+    {
+        if (sender is Popup { RequestedPlacement: { } placement } popup)
+        {
+            UpdateArrowPosition(placement, popup);
+        }
+    }
+
+    private void UpdateArrowPosition(PlacementMode placement, Popup popup)
+    {
+        if (PopupUtils.CalculateArrowPosition(placement, null, null) is { } position)
+        {
+            ArrowPosition = ArrowPositionUtils.FlipArrowPosition(position, popup.IsHorizontalFlipped, popup.IsVerticalFlipped);
         }
     }
 
@@ -1521,36 +1498,39 @@ public partial class ToolTip : ContentControl,
         return _arrowDecoratedBox;
     }
 
-    private void SetupArrowPosition(PlacementMode placement, bool isHorizontalFlipped, bool isVerticalFlipped, PopupAnchor? anchor = null, PopupGravity? gravity = null)
-    {
-        var arrowPosition = PopupUtils.CalculateArrowPosition(placement, anchor, gravity);
-        if (_arrowDecoratedBox is not null && arrowPosition is not null)
-        {
-            _arrowDecoratedBox.ArrowPosition = ArrowPositionUtils.FlipArrowPosition(arrowPosition.Value, isHorizontalFlipped, isVerticalFlipped);
-        }
-    }
-
-    private void SetToolTipColor(Control control)
-    {
-        // The preset color takes precedence over the custom color.
-        _requestedPresetColor = GetToolTipValue(control, PresetColorProperty);
-        _requestedColor       = GetToolTipValue(control, ColorProperty);
-        _colorFitHost         = new WeakReference<Control>(control);
-        UpdateColorBackground();
-        UpdateColorTracking();
-    }
-
     private void UpdateColorTracking()
     {
-        _colorTracker ??= new InstanceSurfaceTracker(this, UpdateColorBackground);
-        _colorTracker.Track(this.IsAttachedToVisualTree() && (_requestedPresetColor is not null || _requestedColor is not null));
+        if (AdornedControl is not { } host || !this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+        if (GetToolTipValue(host, PresetColorProperty) is not null || GetToolTipValue(host, ColorProperty) is not null)
+        {
+            _colorTracker ??= new InstanceSurfaceTracker(this, UpdateColorBackground);
+            if (!_colorTracker.IsTracking)
+            {
+                // Track resolves the current snapshot once on subscription.
+                _colorTracker.Track(true);
+                return;
+            }
+        }
+        else
+        {
+            _colorTracker?.Dispose();
+        }
+        UpdateColorBackground();
     }
 
     private void UpdateColorBackground()
     {
-        InstanceColor? requested = _requestedPresetColor is { } presetColorType
+        if (AdornedControl is not { } host)
+        {
+            return;
+        }
+
+        InstanceColor? requested = GetToolTipValue(host, PresetColorProperty) is { } presetColorType
             ? InstanceColor.FromPreset(PresetPrimaryColor.GetColor(presetColorType))
-            : _requestedColor is { } color
+            : GetToolTipValue(host, ColorProperty) is { } color
                 ? InstanceColor.FromValue(color)
                 : null;
         if (requested is not { } instanceColor)
@@ -1561,13 +1541,10 @@ public partial class ToolTip : ContentControl,
             return;
         }
 
-        // A preset is step 6 of its scale in the snapshot (antd genPresetColor darkColor), a custom color is taken as
-        // named; both may move along their scale so that the light label reads, by the rule of the language.
-        // The label starts from ToolTipColor, kept as given when it is set explicitly.
+        // The design language fits the label to the fill, preserving an explicit ToolTipColor.
         var preferred = SurfaceInks.ReadPreferred(ToolTipTokenKind.ToolTipColor, null, this);
         // ColorFit.Mode is read from the host the tooltip belongs to, whose tree the popup is not part of.
-        if (InstanceSurface.TryResolveSolidLabel(this, instanceColor, preferred, out var paint,
-                _colorFitHost?.TryGetTarget(out var host) == true ? host : null))
+        if (InstanceSurface.TryResolveSolidLabel(this, instanceColor, preferred, out var paint, host))
         {
             SetPaint(ColorBackgroundProperty, paint.Rest);
             SetPaint(ColorForegroundProperty, paint.Foreground);

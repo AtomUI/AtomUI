@@ -1,4 +1,4 @@
-using System.Reactive.Disposables;
+using System.Diagnostics;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -10,346 +10,259 @@ using Avalonia.VisualTree;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Shows and hides tooltips as the pointer moves over controls that carry an attached <c>ToolTip.Tip</c> value.
-/// It opens the tooltip after the host's <c>ToolTip.ShowDelay</c> and closes it when the pointer leaves the host,
-/// a pointer button is pressed or the pointer leaves the window. Hosts whose <c>ToolTip.ServiceEnabled</c> is
-/// <see langword="false" /> and hosts that set <c>ToolTip.IsCustomShowAndHide</c> are skipped.
+/// Tracks the nearest eligible tooltip host under the pointer. Pointer presses, leaving the window,
+/// or moving outside the host and its tooltip end the hover. Hosts with manual visibility manage
+/// their own open state.
 /// </summary>
 public sealed class ToolTipService : IDisposable
 {
-    private readonly IDisposable _subscriptions;
-
+    private readonly IDisposable _subscription;
     private Control? _tipControl;
-    private long _lastTipCloseTime;
     private DispatcherTimer? _timer;
-    private ulong _lastTipEventTime;
-    private ulong _lastWindowEventTime;
+    private long? _lastTipCloseTime;
+    private ulong? _lastTipEventTime;
+    private ulong? _lastWindowEventTime;
 
     /// <summary>
-    /// Starts handling pointer input at once: subscribes to the raw events of <paramref name="inputManager" /> and to
-    /// changes of <c>ToolTip.ServiceEnabled</c> and <c>ToolTip.Tip</c> until <see cref="Dispose" /> is called.
+    /// Starts handling raw pointer input from <paramref name="inputManager" />.
     /// </summary>
     public ToolTipService(IInputManager inputManager)
     {
-        _subscriptions = new CompositeDisposable([
-            inputManager.Process.Subscribe(InputManager_OnProcess),
-            ToolTip.ServiceEnabledProperty.Changed.Subscribe(ServiceEnabledChanged),
-            ToolTip.TipProperty.Changed.Subscribe(TipChanged)]);
+        _subscription = inputManager.Process.Subscribe(HandleInput);
     }
 
     /// <summary>
-    /// Stops the pending show timer, drops the current tooltip host and disposes the input and property
-    /// subscriptions, after which the service no longer reacts to pointer input. A tooltip that is open is left open.
+    /// Stops tracking the current host and cancels any pending show. An open tooltip stays open.
     /// </summary>
     public void Dispose()
     {
-        StopTimer();
-        if (_tipControl?.GetValue(ToolTip.ToolTipProperty) is { } tooltip)
-        {
-            tooltip.Closed -= ToolTipClosed;
-            tooltip.PointerExited -= ToolTipPointerExited;
-        }
+        _subscription.Dispose();
         SetTipControl(null);
-        _subscriptions.Dispose();
-    }
-
-    private void InputManager_OnProcess(RawInputEventArgs e)
-    {
-        if (e is RawPointerEventArgs pointerEvent)
+        if (_timer is not null)
         {
-            var ownerRoot = GetInputRoot(_tipControl);
-            var tipRoot = GetInputRoot(_tipControl?.GetValue(ToolTip.ToolTipProperty));
-            // A routed pointer event can synchronously close its window before Process runs.
-            // Compare input-root identities without requiring the event root's visual to survive.
-            var isOwnerEvent = ownerRoot is not null && e.Root == ownerRoot;
-            var isTooltipEvent = tipRoot is not null && tipRoot != ownerRoot && e.Root == tipRoot;
-            if (isTooltipEvent)
-            {
-                _lastTipEventTime = pointerEvent.Timestamp;
-            }
-            else if (isOwnerEvent)
-            {
-                _lastWindowEventTime = pointerEvent.Timestamp;
-            }
-
-            switch (pointerEvent.Type)
-            {
-                case RawPointerEventType.Move:
-                    Update(pointerEvent.Root, pointerEvent.GetInputHitTestResult().element as Visual);
-                    break;
-                case RawPointerEventType.LeaveWindow
-                    when (isOwnerEvent &&
-                          _lastTipEventTime != e.Timestamp) ||
-                         (isTooltipEvent && _lastWindowEventTime != e.Timestamp):
-                    ClearTip();
-                    SetTipControl(null);
-                    break;
-                case RawPointerEventType.LeftButtonDown:
-                case RawPointerEventType.RightButtonDown:
-                case RawPointerEventType.MiddleButtonDown:
-                case RawPointerEventType.XButton1Down:
-                case RawPointerEventType.XButton2Down:
-                    if (_tipControl is not null && ToolTip.GetIsCustomShowAndHide(_tipControl))
-                    {
-                        break;
-                    }
-                    ClearTip();
-                    break;
-            }
-
-            void ClearTip()
-            {
-                StopTimer();
-                _tipControl?.ClearValue(ToolTip.IsOpenProperty);
-            }
+            _timer.Tick -= HandleShowTimerTick;
+            _timer = null;
         }
     }
 
     /// <summary>
-    /// Makes the tooltip host under the pointer the current host. That is the nearest <c>Control</c> among
-    /// <paramref name="candidateToolTipHost" /> and its visual parents that carries a <c>ToolTip.Tip</c> and is
-    /// enabled or sets <c>ToolTip.ShowOnDisabled</c>. A change of host closes the previous host's tooltip when
-    /// it is open and shows the new host's tooltip at once when one closed with this call or within
-    /// <c>ToolTip.BetweenShowDelay</c> milliseconds, otherwise after <c>ToolTip.ShowDelay</c>; a tooltip that is
-    /// already open stays as it is. Nothing changes while the pointer is over the current tooltip, or when the
-    /// walk meets a control that clears <c>ToolTip.ServiceEnabled</c> or sets <c>ToolTip.IsCustomShowAndHide</c>.
+    /// Selects a host from the hit visual and its ancestors in <paramref name="root" />.
+    /// A disabled service or manual host ends the previous hover. Moving over the current
+    /// tooltip keeps it open. A hit from another root or a detached subtree is discarded.
     /// </summary>
     /// <param name="root">
-    /// The input root of the pointer event. When this is the input root of a current tooltip that is shown in a
-    /// different root than its host, the call returns at once. A host found under another root counts as no host.
+    /// The input root reporting the hit.
     /// </param>
     /// <param name="candidateToolTipHost">
-    /// The visual under the pointer; the host is looked up on it and on its visual parents. Pass
-    /// <see langword="null" /> when nothing was hit: that selects no host and closes the current host's tooltip.
+    /// The hit visual, or <see langword="null" /> when nothing was hit.
     /// </param>
     public void Update(IInputRoot root, Visual? candidateToolTipHost)
     {
-        var currentToolTip = _tipControl?.GetValue(ToolTip.ToolTipProperty);
-        var tipRoot = GetInputRoot(currentToolTip);
-
-        // Overlay tips share the owner root; their hits are recognized by the ancestor walk below.
-        if (tipRoot is not null && tipRoot != GetInputRoot(_tipControl) && root == tipRoot)
+        var current = _tipControl?.GetValue(ToolTip.ToolTipProperty);
+        if (current is not null && GetInputRoot(current) == root && GetInputRoot(_tipControl) != root)
         {
             return;
         }
 
-        while (candidateToolTipHost != null)
+        Control? next = null;
+        for (var visual = candidateToolTipHost; visual is not null; visual = visual.GetVisualParent())
         {
-            if (candidateToolTipHost == currentToolTip)
+            // Overlay tips share the owner's root, so only the tooltip subtree keeps the hover alive.
+            if (visual == current)
             {
                 return;
             }
-
-            if (candidateToolTipHost is Control control)
+            if (visual is not Control control)
             {
-                if (!ToolTip.GetServiceEnabled(control) || ToolTip.GetIsCustomShowAndHide(control))
-                {
-                    return;
-                }
-
-                if (ToolTip.GetTip(control) != null &&
-                    (control.IsEffectivelyEnabled || ToolTip.GetShowOnDisabled(control)))
-                {
-                    break;
-                }
+                continue;
             }
-
-            candidateToolTipHost = candidateToolTipHost?.GetVisualParent();
+            if (!ToolTip.GetServiceEnabled(control) || ToolTip.GetIsCustomShowAndHide(control))
+            {
+                break;
+            }
+            if (ToolTip.GetTip(control) is not null && CanShow(control))
+            {
+                if (GetInputRoot(control) == root)
+                {
+                    next = control;
+                }
+                break;
+            }
         }
 
-        var newControl = candidateToolTipHost as Control;
-        if (newControl is not null && GetInputRoot(newControl) != root)
-        {
-            // Hit-test results can outlive a synchronous detach during routed input dispatch.
-            newControl = null;
-        }
-
-        if (newControl == _tipControl)
+        if (next == _tipControl)
         {
             return;
         }
 
-        var oldControl = _tipControl;
-        SetTipControl(newControl);
-        HandleTipControlChanged(oldControl, newControl);
+        var switching = _tipControl is { } previous && ToolTip.GetIsOpen(previous);
+        Dismiss();
+        if (next is null || GetInputRoot(next) != root)
+        {
+            return;
+        }
+
+        SetTipControl(next);
+        if (ToolTip.GetIsOpen(next))
+        {
+            return;
+        }
+
+        var between = ToolTip.GetBetweenShowDelay(next);
+        var delay = ToolTip.GetShowDelay(next);
+        var justClosed = _lastTipCloseTime is { } closed &&
+                         Stopwatch.GetElapsedTime(closed) <= TimeSpan.FromMilliseconds(between);
+        if (delay == 0 || (between >= 0 && (switching || justClosed)))
+        {
+            Open(next);
+            return;
+        }
+
+        if (_timer is null)
+        {
+            _timer = new DispatcherTimer();
+            _timer.Tick += HandleShowTimerTick;
+        }
+        _timer.Interval = TimeSpan.FromMilliseconds(delay);
+        _timer.Start();
+    }
+
+    private void HandleInput(RawInputEventArgs e)
+    {
+        if (e is not RawPointerEventArgs pointer)
+        {
+            return;
+        }
+
+        // Routed input can synchronously destroy a window. Its root identity is still safe to compare.
+        var ownerRoot = GetInputRoot(_tipControl);
+        var tipRoot = GetInputRoot(_tipControl?.GetValue(ToolTip.ToolTipProperty));
+        var isOwnerEvent = ownerRoot is not null && e.Root == ownerRoot;
+        var isTooltipEvent = tipRoot is not null && tipRoot != ownerRoot && e.Root == tipRoot;
+        if (isTooltipEvent)
+        {
+            _lastTipEventTime = pointer.Timestamp;
+        }
+        else if (isOwnerEvent)
+        {
+            _lastWindowEventTime = pointer.Timestamp;
+        }
+
+        switch (pointer.Type)
+        {
+            case RawPointerEventType.Move:
+                Update(pointer.Root, pointer.GetInputHitTestResult().element as Visual);
+                break;
+            case RawPointerEventType.LeaveWindow
+                when isOwnerEvent && _lastTipEventTime != e.Timestamp ||
+                     isTooltipEvent && _lastWindowEventTime != e.Timestamp:
+                Dismiss();
+                break;
+            case RawPointerEventType.LeftButtonDown:
+            case RawPointerEventType.RightButtonDown:
+            case RawPointerEventType.MiddleButtonDown:
+            case RawPointerEventType.XButton1Down:
+            case RawPointerEventType.XButton2Down:
+                _timer?.Stop();
+                CloseCurrent();
+                break;
+        }
     }
 
     private static IInputRoot? GetInputRoot(Visual? visual) =>
         visual?.GetPresentationSource() as IInputRoot;
 
+    private static bool CanShow(Control host) =>
+        host.IsEffectivelyVisible && (host.IsEffectivelyEnabled || ToolTip.GetShowOnDisabled(host));
+
     private void SetTipControl(Control? control)
     {
-        if (_tipControl is not null)
+        _timer?.Stop();
+        if (_tipControl is { } old)
         {
-            _tipControl.DetachedFromVisualTree -= HandleTipControlDetached;
+            old.DetachedFromVisualTree -= HandleHostDetached;
+            old.PropertyChanged -= HandleHostPropertyChanged;
         }
         _tipControl = control;
-        if (_tipControl is not null)
+        _lastTipEventTime = null;
+        _lastWindowEventTime = null;
+        if (control is not null)
         {
-            _tipControl.DetachedFromVisualTree += HandleTipControlDetached;
+            control.DetachedFromVisualTree += HandleHostDetached;
+            control.PropertyChanged += HandleHostPropertyChanged;
         }
     }
 
-    private void HandleTipControlDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    private void HandleHostDetached(object? sender, VisualTreeAttachmentEventArgs e)
     {
         if (sender == _tipControl)
         {
-            StopTimer();
-            if (_tipControl?.GetValue(ToolTip.ToolTipProperty) is { } tooltip)
-            {
-                // Popup teardown raises PointerExited before Closed; this is a lifecycle exit,
-                // not a user request to clear the owner's desired open state.
-                tooltip.PointerExited -= ToolTipPointerExited;
-            }
-            // ToolTip reconciliation owns lifecycle closure and preserves the desired IsOpen state.
+            // ToolTip owns lifecycle closure and the request to reopen on attachment.
             SetTipControl(null);
         }
     }
 
-    private void ServiceEnabledChanged(AvaloniaPropertyChangedEventArgs<bool> args)
+    private void HandleHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (args.Sender == _tipControl && !ToolTip.GetServiceEnabled(_tipControl))
+        if (_tipControl is not { } host || sender != host)
         {
-            StopTimer();
+            return;
         }
-    }
-
-    private void TipChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        var control = (Control)e.Sender;
-
-        if (ToolTip.GetIsOpen(control) && e.NewValue != e.OldValue && e.NewValue is not ToolTip)
+        if (e.Property == ToolTip.IsOpenProperty)
         {
-            if (e.NewValue is null)
+            _timer?.Stop();
+            if (!ToolTip.GetIsOpen(host))
             {
-                Close(control);
-            }
-            else
-            {
-                if (control.GetValue(ToolTip.ToolTipProperty) is { } tip)
-                {
-                    tip.Content = e.NewValue;
-                }
+                _lastTipCloseTime = Stopwatch.GetTimestamp();
             }
         }
-    }
-
-    private void HandleTipControlChanged(Control? oldValue, Control? newValue)
-    {
-        StopTimer();
-
-        var closedPreviousTip = false;
-
-        if (oldValue != null && ToolTip.GetIsOpen(oldValue))
+        else if (e.Property == ToolTip.IsCustomShowAndHideProperty && ToolTip.GetIsCustomShowAndHide(host))
         {
-            Close(oldValue);
-            closedPreviousTip = true;
+            SetTipControl(null);
         }
-
-        if (newValue != null && newValue == _tipControl && !ToolTip.GetIsOpen(newValue))
+        else if (e.Property == ToolTip.ServiceEnabledProperty || e.Property == InputElement.IsEffectivelyEnabledProperty ||
+                 e.Property == Visual.IsVisibleProperty || e.Property == ToolTip.ShowOnDisabledProperty)
         {
-            var betweenShowDelay = ToolTip.GetBetweenShowDelay(newValue);
-
-            int showDelay;
-
-            if (betweenShowDelay >= 0 &&
-                (closedPreviousTip ||
-                 (DateTime.UtcNow.Ticks - _lastTipCloseTime) <=
-                 betweenShowDelay * TimeSpan.TicksPerMillisecond))
+            if (!ToolTip.GetServiceEnabled(host) || !CanShow(host))
             {
-                showDelay = 0;
-            }
-            else
-            {
-                showDelay = ToolTip.GetShowDelay(newValue);
-            }
-
-            if (showDelay == 0)
-            {
-                Open(newValue);
-            }
-            else
-            {
-                StartShowTimer(showDelay, newValue);
+                Dismiss();
             }
         }
-    }
-
-    private void ToolTipClosed(object? sender, EventArgs e)
-    {
-        _lastTipCloseTime = DateTime.UtcNow.Ticks;
-        if (sender is ToolTip toolTip)
+        else if (e.Property == ToolTip.TipProperty && ToolTip.GetTip(host) is null && _timer?.IsEnabled == true)
         {
-            toolTip.Closed -= ToolTipClosed;
-            toolTip.PointerExited -= ToolTipPointerExited;
+            SetTipControl(null);
         }
-    }
-
-    private void ToolTipPointerExited(object? sender, PointerEventArgs e)
-    {
-        if (sender is ToolTip { AdornedControl: { } control } && control != _tipControl)
-        {
-            Close(control);
-        }
-    }
-
-    private void StartShowTimer(int showDelay, Control control)
-    {
-        if (_timer == null)
-        {
-            _timer = new DispatcherTimer();
-            _timer.Tick += HandleShowTimerTick;
-        }
-        _timer.Stop();
-        _timer.Tag = control;
-        _timer.Interval = TimeSpan.FromMilliseconds(showDelay);
-        _timer.Start();
     }
 
     private void HandleShowTimerTick(object? sender, EventArgs e)
     {
-        if (_timer is null)
-        {
-            return;
-        }
-        _timer.Stop();
-        if (_timer.Tag is Control pendingControl)
-        {
-            Open(pendingControl);
-        }
-    }
-
-    private void Open(Control control)
-    {
-        StopTimer();
-
-        if (control.IsAttachedToVisualTree())
-        {
-            ToolTip.SetIsOpen(control, true);
-
-            if (control == _tipControl && ToolTip.GetIsOpen(control) &&
-                control.GetValue(ToolTip.ToolTipProperty) is { } tooltip)
-            {
-                tooltip.Closed += ToolTipClosed;
-                tooltip.PointerExited += ToolTipPointerExited;
-            }
-        }
-    }
-
-    private void Close(Control control)
-    {
-        if (!ToolTip.GetIsCustomShowAndHide(control))
-        {
-            ToolTip.SetIsOpen(control, false);
-        }
-    }
-
-    private void StopTimer()
-    {
         _timer?.Stop();
-        if (_timer != null)
+        if (_tipControl is { } host)
         {
-            _timer.Tag = null;
+            Open(host);
+        }
+    }
+
+    private static void Open(Control host)
+    {
+        if (host.IsAttachedToVisualTree() && CanShow(host) && ToolTip.GetServiceEnabled(host) &&
+            !ToolTip.GetIsCustomShowAndHide(host) && ToolTip.GetTip(host) is not null)
+        {
+            host.SetCurrentValue(ToolTip.IsOpenProperty, true);
+        }
+    }
+
+    private void Dismiss()
+    {
+        CloseCurrent();
+        SetTipControl(null);
+    }
+
+    private void CloseCurrent()
+    {
+        if (_tipControl is { } host && !ToolTip.GetIsCustomShowAndHide(host) && ToolTip.GetIsOpen(host))
+        {
+            host.SetCurrentValue(ToolTip.IsOpenProperty, false);
         }
     }
 }

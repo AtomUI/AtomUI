@@ -2,17 +2,16 @@
 
 本文档描述 Tooltip 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [Tooltip 桌面版架构设计](overview.md)，变化记录见 [Tooltip Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [Tooltip Token 设计](token.md)。
 
-Popup 接入边界：`ToolTip` 负责业务状态和内容准备，manually created Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 Tooltip 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+宿主保存打开意图和内容。`ToolTip` 实例管理呈现和物理弹层，`ToolTipService` 处理悬停输入。
+内部预览遵循[弹层钉住契约](../../other/popup/popup-pinned-open-design.md)。
 
 ## 2. 源码文件结构
 
 主要源码文件：
 
-- `src/AtomUI.Desktop.Controls/Tooltip/Themes/ToolTipTheme.axaml`
+- `src/AtomUI.Desktop.Controls/Tooltip/Themes/ToolTipTheme.axaml` 和 `ToolTipThemeBindings.cs`
 - `src/AtomUI.Desktop.Controls/Tooltip/ToolTip.cs`
 - `src/AtomUI.Desktop.Controls/Tooltip/ToolTip.SemanticParts.cs`
 - `src/AtomUI.Desktop.Controls/Tooltip/ToolTipPseudoClass.cs`
@@ -20,13 +19,6 @@ Popup 接入边界：`ToolTip` 负责业务状态和内容准备，manually crea
 - `src/AtomUI.Desktop.Controls/Tooltip/OverflowTip.cs`
 - `src/AtomUI.Desktop.Controls/Tooltip/ToolTipService.cs`
 - `src/AtomUI.Desktop.Controls/Primitives/ArrowDecoratedBox/Themes/ArrowDecoratedBoxTheme.axaml`（共享 `container`/`arrow` marker 宿主）
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
 
 ## 3. 核心类职责
 
@@ -36,95 +28,37 @@ Popup 接入边界：`ToolTip` 负责业务状态和内容准备，manually crea
 - `ToolTipService`：全局悬停服务，订阅 `InputManager` 原始指针事件识别 tooltip 宿主与出现时机，只写 `ToolTip.IsOpen` 附加属性，不直接持有或开关 popup。服务属于包入口的明确初始化逻辑，其存在由实际静态调用决定，不依赖目录裁剪归属；注册遵循 [TypeMap 架构](../../../../architecture/foundations/aot-and-trimming.md)。
 - `OverflowTip`：附加到文本展示节点的共享溢出提示 behavior，只管理自己写入的 tooltip，并在文本实际超出可见宽度时启用提示。
 
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
-
-悬停服务按输入根节点身份识别宿主窗口和原生 Tooltip 窗口。原始输入进入服务前，控件事件可能已同步关闭窗口，
-因此事件根节点仍存在不代表其 `RootVisual` 仍存在。Overlay Tooltip 与宿主共享输入根，服务通过命中元素的祖先链
-识别 Tooltip 内部移动，不能把同窗全部输入都当作 Tooltip 窗口输入。
-
 ## 4. 状态与数据流
 
-Tooltip 的状态流遵循下面路径：
+宿主的 `IsOpen`、`Tip` 和挂载状态共同决定是否显示。只有三者就绪才派发 `ToolTipOpening`。
+事件在宿主上同步执行，期间可以重新赋值。宿主记录正在分发的事件，返回后重新读取请求、内容和挂载状态，避免嵌套打开。
+否决时回写关闭，撤回请求或清空内容时不创建弹层。
+
+普通内容使用宿主缓存的包装实例，连续更新只替换其 `Content`。显式实例保留自己的内容所有权。切换两种形态、替换显式实例或清空内容时，
+先解除旧缓存和物理宿主的关联。普通关闭允许播放离场动画，离场中同一宿主重新打开时由 `Popup.CancelCloseAnimation` 恢复原弹层。
+跨宿主转移必须先退出旧宿主，旧宿主已钉住时拒绝转移。
+
+## 5. 组合结构模型
 
 ```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
+Control (ToolTip.Tip, ToolTip.IsOpen)
+  └─ Popup (PlacementTarget)
+      └─ ToolTip
+          └─ ArrowDecoratedBox#PART_ArrowDecorator
+              ├─ ArrowIndicator#PART_ArrowIndicator
+              └─ Border#PART_ContentDecorator
+                  └─ ContentPresenter#PART_ContentPresenter
 ```
 
-源码中的状态入口按以下语义维护：
+图中表示角色关系，省略共享箭头框的布局层和中间呈现器。
 
-- 内容与数据：继承 ToolTip 的 `Content` 与目标控件 tooltip 绑定。
-- 交互与状态：`IsMotionEnabled`。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
-
-打开状态按声明式调和模型流动：
-
-```text
-IsOpen / Tip / 宿主 attach-detach 变化
-  -> ReconcileOpenState（唯一物理开关入口，幂等）
-  -> ToolTipOpening（可取消，否决时回写 IsOpen=false）
-  -> freestanding Popup.IsOpen
-  -> :open 伪类 / Opened / Closed
-  -> 弹层外部关闭时回写 IsOpen=false
-```
-
-调和维护要求：
-
-- popup 的物理开关只能由调和入口改变；`ToolTipService`、`OverflowTip` 和其他调用方只写 `IsOpen`，由调和兑现物理状态。
-- 调和是幂等的：同一输入重复触发不得产生重复打开、重复事件或残留订阅。
-- `Tip` 未就绪时不重置 `IsOpen`；内容就绪后由 `TipProperty` 变化再次触发调和。
-
-`OverflowTip` 的状态流：
-
-```text
-attached properties + target text/font
-  -> owner bounds or published text viewport metric
-  -> text width comparison
-  -> owned ToolTip.Tip / placement / delay
-```
-
-用户显式设置的 `ToolTip.Tip` 始终优先。`OverflowTip` 只清理由自己写入的 tip，不参与目标控件的选择、输入或模板状态。
-
-## 5. 生命周期与模板接入
-
-生命周期规则：
-
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-- `ToolTipService` 跟踪宿主时订阅其 visual-tree detach，宿主切换、移出窗口、detach 或服务 dispose 时解除该跟踪。
-  detach 同步停止待显示定时器、清空定时器宿主引用并释放当前宿主；陈旧命中结果不能重新跟踪已卸载或属于其他输入根的宿主。
-  detach 先解除 Tooltip 的指针退出处理器，避免原生弹层销毁时的退出事件被解释为用户关闭；关闭事件继续记录关闭时间并退订。
-  服务结束跟踪不重置声明式 `IsOpen`，物理弹层关闭与重新挂载后的重开继续由 `ToolTip` 调和流程负责。
-- `OverflowTipState` 对 owner bounds、文本、字体、tooltip 和内部 text viewport metric 的订阅必须由同一个 disposable owner 管理；禁用 behavior 时统一释放。
-- TextBox/TextArea 的 template part 由输入控件自己获取和管理。`OverflowTip` 不得调用 `GetVisualDescendants()`、查找 `PART_TextPresenter` 或持有输入控件的 presenter/scroller。
-- `IsOpen` 为 `true` 且宿主尚未挂入 visual tree 时，`ToolTip` 对宿主的 `AttachedToVisualTree` 建立一次性订阅；宿主挂入或 `IsOpen` 转为 `false` 时退订。该订阅生命周期自限，不随控件树重建累积。
-- 宿主侧附加属性（定位、偏移、箭头、`TextWrapping`/`TextTrimming` 文本布局）在弹层打开时通过 `GetBindingObservable` 活绑定到 popup 与 `PART_ContentPresenter`，统一登记进弹层订阅集并在弹层关闭时释放；不使用打开时的一次性快照赋值，保证打开期间修改附加属性即时生效。
-- Tip 为 `ToolTip` 实例时，呈现类附加属性的取值来源由 `ResolveValueSource`/`GetToolTipValue` 统一解析：实例显式设置（`IsSet`）优先，否则回落宿主；参与覆盖的属性集合见 overview 的 Tip 实例定制模型。新增呈现类附加属性时必须走同一解析入口，不允许出现只读宿主的取值路径。
-- 宿主从 visual tree 卸载时物理关闭弹层，但不清除 `IsOpen`；重新挂入后由调和流程重开。
-
-稳定 template part 接入点：
-
-- `PART_ArrowDecorator`：稳定模板协作入口，重命名前必须同步主题和实现。主题未提供该部件时控件按无箭头降级：
-  弹层阴影容器关闭箭头预留，custom placement 复用箭头隐藏补偿；部件在后续模板应用中出现时，箭头设置与弹层绑定
-  自动补齐。
-- `PART_ContentPresenter`：展示用户内容、文本、图标或模板化数据。
+| 节点 | 稳定性 | 职责 |
+| --- | --- | --- |
+| 宿主与 `ToolTip` | public | 提供配置、请求和内容 |
+| 运行时 `Popup` | internal-observable | 跨视觉根定位、阴影和动效，应用通过宿主和提示配置 |
+| `PART_ArrowDecorator` | template-stable | 提供箭头与阴影遮罩几何，缺失时按无箭头处理 |
+| `PART_ContentPresenter` | template-stable | 通过模板绑定接收内容、内容模板、宽度、换行和裁剪 |
+| 箭头框内部节点 | internal-observable | 实现公开语义部件，应用通过专用 Style 定制 |
 
 ### 5.1 Semantic Part marker 映射
 
@@ -145,32 +79,43 @@ marker 与真实模板节点的对应关系：
 descriptor 与 marker 均属于编译期生成与静态主题输入，不引入运行时反射或 VisualTree 扫描（系统规则见
 [AtomUI Semantic Part 系统设计](../../../../architecture/systems/theming/semantic-parts.md)）。
 
-## 6. 交互与事件处理
+## 6. 生命周期与模板接入
 
-Tooltip 的交互事件应从输入源收敛到控件级语义事件：
+| 获取时机 | 持有内容 | 释放或更新时机 |
+| --- | --- | --- |
+| 宿主请求打开 | 挂载与卸载事件 | 撤回请求时解除。卸载时同步结束物理显示，保留请求以便重新挂载 |
+| 实例首次打开 | 跨根 `Popup`、动效和双宿主阴影绑定 | 与实例同寿命，重复打开复用 |
+| 每次打开 | 宿主属性通知、逻辑父级、定位目标 | 关闭或打开失败时解除。释放已脱离的边框合成缓存，避免经旧 Overlay 的定位请求保留宿主 |
+| 模板应用 | 箭头框引用和模板绑定 | 模板变化时释放引用，新模板读取当前有效值 |
+| 挂载且指定颜色 | 主题快照跟踪 | 清除颜色或脱离视觉树时退订 |
+| 跟踪悬停宿主 | 当前宿主通知和待显示计时器 | 切换、卸载或服务释放时停止计时并解绑 |
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 没有弹层职责的路径不应引入额外 popup 或全局输入捕获。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 值提交或命令触发必须保持继承控件的事件顺序。
+宿主卸载通知期间仍可读到原输入根，因而由卸载通知直接启动生命周期关闭。普通外部关闭才把打开请求回写为假。
+`Popup.Opened` 和 `Closed` 维护 `:open`，离场期间仍保留显示所需的配置。
 
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
+## 7. 交互与事件处理
 
-## 7. 内部算法与关键流程
+原始输入到达时，路由处理器可能已关闭窗口。服务只比较输入根身份，丢弃已脱离或来自其他根的命中结果。
+原生提示窗口与宿主的同时间戳跨根移动保留当前提示，Overlay 通过命中节点祖先链识别提示内部移动。
+禁用服务或进入手动控制区域时终止旧悬停，服务不改写手动宿主的开关。鼠标按键按下后保留当前命中，避免同一区域内移动立即重开。
 
-维护者需要重点关注以下流程：
+## 8. 内部算法与关键流程
 
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- 内容、命令和视觉状态在模板节点之间的同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
+### 8.1 悬停与呈现
 
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
+服务用单调时钟判断连续显示窗口。计时器只读取当前宿主，到期时复查挂载、可见性、启用状态、内容和控制权。
+服务不持有提示内容，也不订阅每个提示的关闭事件。
 
-### 7.1 OverflowTip 宽度解析
+宿主和实例的有效属性变化共用取值规则。先查实例显式值，再读宿主，锚点间距还可回落到主题。
+定位变化同时更新弹层和箭头可见性，箭头方向按实际水平、垂直翻转轴计算。`Center` 和 `Pointer` 隐藏箭头。
+模板通过只读有效属性接收箭头和文字布局，重套模板无需等待下一次打开。
 
-宽度解析按稳定能力而不是模板类型判断：
+### 8.2 OverflowTip 宽度解析
+
+`OverflowTipState` 只在挂载期间观察宿主属性。文字宽度超过可用宽度 0.5 DIP 时，按 `BindingPriority.Style` 提供提示内容、延迟、位置和偏移。
+新值先安装再撤销旧值，连续编辑不会短暂发布空内容。应用接管、溢出消失、隐藏、卸载或禁用时统一撤销这些值，保留宿主本地赋值和绑定。
+
+可用宽度按以下顺序确定。
 
 1. AtomUI TextBox/TextArea 已发布内部 text viewport metric 时，使用该有效宽度并订阅后续变化。
 2. metric 为 `NaN` 时表示 viewport 已接入但布局尚未完成，此时不显示 tip，等待度量更新，不使用瞬时 owner fallback。
@@ -179,49 +124,26 @@ Tooltip 的交互事件应从输入源收敛到控件级语义事件：
 
 内部 metric 只输出宽度，不暴露输入模板对象。输入控件模板改变时，由输入控件在自己的所有权边界内更新计算方式，`OverflowTip` 算法不随模板结构修改。
 
-## 8. 资源、性能与 AOT 边界
+### 8.3 预设色与自定义色
 
-资源和 AOT 约束：
+`PresetColor` 取主题快照中预设色阶的第 6 号色，`Color` 取指定颜色。两者都经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求出底色和文字色，分别写入 `ColorBackground` 与 `ColorForeground`；框架默认规则为白色系优先，Yellow、Lime、Gold 等色阶中找不到能让白字达到 4.5∶1 的颜色时使用深色文字。未指定颜色时两者回到 `ToolTipBackground` 与 `ToolTipColor` Token。FloatButton 的 `TooltipColor` 经 `ToolTip.Color` 走同一路径。ToolTip 自身或宿主上的 `PresetColor`、`Color` 变化时立即重新求值，ToolTip 自身的值优先。应用设置 `Background` 时文字按 `SolidLabel` 求值，计算文字正是显式设置的 `ToolTipColor` 时保留。
 
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不通过 VisualTree 遍历或反射发现其他控件的 template part；输入文本可视宽度只消费输入控件发布的内部 metric。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
+## 9. 资源、性能与 AOT 边界
 
-性能边界：
+模板使用强类型 `TemplateBinding`。游离弹层在运行时创建，使用固定属性标识绑定动效和阴影，按会话更新宿主相关配置。
+边框缓存释放复用 `Popup` 已声明裁剪依赖的固定成员访问路径。颜色拟合沿用 `InstanceSurface` 的主题订阅，不为无配色的提示建立跟踪器。
+动效原点和播放生命周期遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)。
 
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
+## 10. 维护不变量
 
-## 9. 维护不变量
-
-维护 Tooltip 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
+- 宿主请求、提示实例和物理弹层各有独立寿命。内容缺失或宿主卸载时保留请求，替换提示时禁止改写用户提供的实例内容。
+- `ToolTipClosing` 只通知已经显示的提示。普通内容更新不重复触发开关事件。
 - Semantic Part 契约：descriptor 字段、selector class、route、`ContractType` 与 cardinality（见
   [Tooltip Semantic Part 契约](semantic-part.md)）；marker 位于共享 `ArrowDecoratedBoxTheme.axaml`，结构性变更必须
   同步评估 `ArrowDecoratedBox` 的家庭消费者。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-- TextBox 内部按钮、feedback、padding 或模板重套用改变有效 viewport 时，OverflowTip 必须由度量通知重新判断，不能依赖 owner Bounds 恰好变化。
-- `IsOpen`、`Tip` 与宿主 attach/detach 变化只能经调和入口影响弹层物理开关；不新增第二条直接开关 popup 的路径。
-- 只有 `ToolTipOpening` 否决和弹层外部关闭可以回写 `IsOpen=false`。
+- TextBox 内部按钮、校验反馈、内边距或模板变化引起可用宽度变化时，应由输入控件发布度量，不能依赖宿主外框同时变化。
 
-### 弹层动效接入约束
-
-ToolTip 实例拥有 OpenMotion/CloseMotion，主题提供 ZoomBig/Fast 默认，运行时创建的跨根 Popup 单向消费实例有效值。定位、颜色等既有宿主附加属性继续沿原 ResolveValueSource 规则；Motion 不另立宿主优先级。关闭、owner 更换和失败释放接入与订阅，OverflowTip 的溢出测量、显示条件和延迟保持原合同。
-
-固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
-具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
-
-## 10. 测试与验证
-
-推荐验证：
+## 11. 测试与验证
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
 - 打开状态调和回归：XAML 声明式 `IsOpen=True` 打开、`Tip` 晚于 `IsOpen` 就绪、宿主 detach/reattach 重开、`ToolTipOpening` 否决、attach 订阅无残留。
@@ -229,7 +151,7 @@ ToolTip 实例拥有 OpenMotion/CloseMotion，主题提供 ZoomBig/Fast 默认�
   原生 Tooltip 同时间戳跨根移动，以及待显示宿主卸载后定时器和强引用释放。
 - Semantic Part 回归：descriptor 三键、`ToolTipTheme.axaml` scope 锚点、共享 `ArrowDecoratedBoxTheme.axaml` 两个 marker、生成 Style 跨嵌套 owner 命中最低 `ContractType`。
 - 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
+- 保持提示实例存活，关闭后卸载原宿主，通过弱引用检查宿主可回收。
 - Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
 - `OverflowTip` 回归测试覆盖 TextBox 精确 viewport、内部 viewport 独立变化、模板重套用、第三方 TextBox fallback 和禁止外部 `PART_TextPresenter` 查询。
@@ -238,7 +160,3 @@ ToolTip 实例拥有 OpenMotion/CloseMotion，主题提供 ZoomBig/Fast 默认�
 
 组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
 不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
-
-## 预设色与自定义色
-
-`PresetColor` 取主题快照中预设色阶的第 6 号色，`Color` 取指定颜色。两者都经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求出底色和文字色，分别写入 `ColorBackground` 与 `ColorForeground`；框架默认规则为白色系优先，Yellow、Lime、Gold 等色阶中找不到能让白字达到 4.5∶1 的颜色时使用深色文字。未指定颜色时两者回到 `ToolTipBackground` 与 `ToolTipColor` Token。FloatButton 的 `TooltipColor` 经 `ToolTip.Color` 走同一路径。ToolTip 自身或宿主上的 `PresetColor`、`Color` 变化时立即重新求值，ToolTip 自身的值优先。应用设置 `Background` 时文字按 `SolidLabel` 求值，计算文字正是显式设置的 `ToolTipColor` 时保留。

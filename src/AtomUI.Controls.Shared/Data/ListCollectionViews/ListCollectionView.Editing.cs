@@ -1,9 +1,11 @@
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Avalonia.Collections;
 
 namespace AtomUI.Controls.Data;
 
@@ -15,18 +17,50 @@ internal sealed partial class ListCollectionView
         {
             return _descriptor.DataType;
         }
-        foreach (var contract in SourceCollection.GetType().GetInterfaces())
+
+        var itemType = GetDeclaredItemType(SourceCollection);
+        return itemType is not null && itemType != typeof(object)
+            ? itemType
+            : store.Entries.FirstOrDefault(entry => entry.Item is not null)?.Item?.GetType();
+    }
+
+    private static Type? GetDeclaredItemType(IEnumerable source)
+    {
+        var sourceType = source.GetType();
+        if (sourceType.IsSZArray)
         {
-            if (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            return sourceType.GetElementType();
+        }
+
+        // A closed list's element type is part of its type signature and survives trimming.
+        for (Type? type = sourceType; type is not null; type = type.BaseType)
+        {
+            if (!type.IsConstructedGenericType)
             {
-                var type = contract.GetGenericArguments()[0];
-                if (type != typeof(object))
-                {
-                    return type;
-                }
+                continue;
+            }
+
+            var definition = type.GetGenericTypeDefinition();
+            if (definition == typeof(List<>) || definition == typeof(Collection<>) ||
+                definition == typeof(ReadOnlyCollection<>) || definition == typeof(AvaloniaList<>))
+            {
+                return type.GetGenericArguments()[0];
             }
         }
-        return store.Entries.FirstOrDefault(entry => entry.Item is not null)?.Item?.GetType();
+
+        // A covariant cast alone would also match every base type of the row. The bound method
+        // retains the declared IEnumerator<T> and reading its signature never replays the source.
+        if (source is IEnumerable<object?> items)
+        {
+            Func<IEnumerator<object?>> getEnumerator = items.GetEnumerator;
+            var result = getEnumerator.Method.ReturnType;
+            if (result.IsConstructedGenericType && result.GetGenericTypeDefinition() == typeof(IEnumerator<>))
+            {
+                return result.GetGenericArguments()[0];
+            }
+        }
+
+        return DataMemberAccessorRegistry.FindCollectionItemType(source);
     }
 
     private Func<object>? GetFactory()

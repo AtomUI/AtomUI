@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace AtomUI.Controls.Data;
 
 /// <summary>
@@ -8,7 +10,8 @@ namespace AtomUI.Controls.Data;
 /// The type whose members the accessors describe.
 /// </typeparam>
 public sealed class DataMemberAccessorDescriptor<TData> : IDataMemberAccessorDescriptor,
-                                                          IDataMemberAccessorDescriptorMetadataProvider
+                                                          IDataMemberAccessorDescriptorMetadataProvider,
+                                                          IDataMemberAccessorCollectionMatcher
 {
     private readonly Dictionary<string, IDataMemberAccessor> _accessorsByPath;
 
@@ -57,4 +60,16 @@ public sealed class DataMemberAccessorDescriptor<TData> : IDataMemberAccessorDes
     {
         return _accessorsByPath.TryGetValue(path, out accessor!);
     }
+
+    bool IDataMemberAccessorCollectionMatcher.MatchesCollection(IEnumerable source)
+    {
+        // Value-type arguments do not participate in IEnumerable<T> covariance.
+        return source is ICollection<TData> || (typeof(TData).IsValueType && source is IEnumerable<TData>);
+    }
+}
+
+internal interface IDataMemberAccessorCollectionMatcher
+{
+    // ICollection<T> is invariant, so a base-type descriptor cannot supply items to a derived-type collection.
+    bool MatchesCollection(IEnumerable source);
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Concurrent;
 
 namespace AtomUI.Controls.Data;
@@ -46,6 +47,28 @@ public static class DataMemberAccessorRegistry
     public static bool TryGet(Type dataType, out IDataMemberAccessorDescriptor descriptor)
     {
         return s_descriptors.TryGetValue(dataType, out descriptor!);
+    }
+
+    internal static Type? FindCollectionItemType(IEnumerable source)
+    {
+        Type? match = null;
+        foreach (var (type, descriptor) in s_descriptors)
+        {
+            if (type == typeof(object) ||
+                descriptor is not IDataMemberAccessorCollectionMatcher matcher ||
+                !matcher.MatchesCollection(source))
+            {
+                continue;
+            }
+
+            if (match is not null)
+            {
+                return null;
+            }
+
+            match = type;
+        }
+        return match;
     }
 
     /// <summary>

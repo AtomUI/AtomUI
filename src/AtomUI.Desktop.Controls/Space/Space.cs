@@ -89,8 +89,8 @@ public partial class Space : AbstractSpace,
 
     /// <summary>
     /// Template for the separators between adjacent children, or <see langword="null" /> to omit them.
-    /// One control is built from it for each gap between two adjacent children and <c>SpaceSeparatorStyle</c>
-    /// applies to every separator. The default is <see langword="null" />.
+    /// Each child after the first owns one separator, styled by <c>SpaceSeparatorStyle</c>.
+    /// It appears only between visible items on the same line. The default is <see langword="null" />.
     /// </summary>
     public ITemplate<Control>? SplitTemplate
     {
@@ -275,6 +275,9 @@ public partial class Space : AbstractSpace,
         ApplySeparatedChange(e, template);
     }
 
+    /// <inheritdoc />
+    private protected override bool HasSeparators => _projectedSplitTemplate is not null;
+
     /// <summary>
     /// Returns the layout inset of the control, which is its padding plus its border thickness. The base class
     /// deducts it from the available size before it breaks the items into lines and adds it to the measured size,
@@ -287,7 +290,6 @@ public partial class Space : AbstractSpace,
     {
         return Padding + BorderThickness;
     }
-
 
     /// <summary>
     /// Paints the background and the border of the control. No template part draws them: they come only from the
@@ -313,7 +315,6 @@ public partial class Space : AbstractSpace,
             BorderDashOffset);
     }
 
-
     private void SelectSpacingToken()
     {
         if (_spacingToken is not { } token)
@@ -326,9 +327,12 @@ public partial class Space : AbstractSpace,
             CustomizableSizeType.Large => SpaceTokenKind.GapLargeSize,
             _ => SpaceTokenKind.GapSmallSize
         };
-        // The resource identity depends on the runtime control type. Both theme setters share this
-        // one owner-qualified read, including updates from a local resource dictionary.
-        token.SetResourceKey(0, ControlTokenResourceKey.Own(GetType(), kind));
+        // Both axes share one lookup. Use the public owner key so local resource dictionaries can
+        // override the preset. A derived owner can register its own control token identity.
+        var key = GetType() == typeof(Space)
+            ? ControlTokenResourceKey.Own(SpaceTokens.Identity, kind)
+            : ControlTokenResourceKey.Own(GetType(), kind);
+        token.SetResourceKey(0, key);
         TokenSpacing = token.GetValue(0) is double gap ? gap : 0;
     }
 

@@ -155,17 +155,18 @@
                                   IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentMiddle}" />
                 <atom:RadioButton Tag="{x:Static atom:CustomizableSizeType.Large}"
                                   IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentLarge}" />
-                <atom:RadioButton Tag="{x:Static atom:CustomizableSizeType.Custom}"
+                <atom:RadioButton Name="CustomSizeOption" Tag="{x:Static atom:CustomizableSizeType.Custom}"
                                   IsCheckedChanged="HandleSizeTypeChanged" Content="{gallery:SpaceShowCaseLangResource P2ContentCustom}" />
             </StackPanel>
             <atom:Slider Name="CustomSizeSlider"
                          Minimum="0" Maximum="100"
                          Value="{Binding CustomSpacingValue, Mode=TwoWay}"
-                         ValueChanged="HandleCustomSpacingValueChanged"
-                         IsVisible="False"/>
+                         IsVisible="{Binding #CustomSizeOption.IsChecked, TargetNullValue=False}" />
             <atom:Space Name="SizeDemoSpace"
                         Orientation="Horizontal"
-                        SizeType="{Binding SizeType}">
+                        SizeType="{Binding SizeType}"
+                        ItemSpacing="{CompiledBinding CustomSpacingValue, Priority=Template}"
+                        LineSpacing="{CompiledBinding CustomSpacingValue, Priority=Template}">
                 <atom:Button ButtonType="Primary" Content="{gallery:SpaceShowCaseLangResource P2ContentPrimary}" />
                 <atom:Button Content="{gallery:SpaceShowCaseLangResource P2ContentDefault}" />
                 <atom:Button ButtonType="Dashed" Content="{gallery:SpaceShowCaseLangResource P2ContentDashed}" />

@@ -4,146 +4,87 @@
 
 ## 1. 实现定位
 
-本文档覆盖 Space 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+普通布局使用 `AbstractSpace` 的分行算法，桌面 `Space` 提供分隔模板、间距资源和边框。
+紧凑布局由 `CompactSpace` 管理轨道和拼接位置，沿用 Avalonia Grid 的尺寸计算。
 
 ## 2. 源码文件结构
 
-主要源码文件：
-
-- `src/AtomUI.Controls/Space/AbstractSpace.cs`（共享布局宿主，命名空间 `AtomUI.Controls.Commons`）
-- `src/AtomUI.Controls/Space/SpaceEnums.cs`（`SpaceItemsAlignment`、`SpaceJustify`，命名空间 `AtomUI.Controls`）
-- `src/AtomUI.Desktop.Controls/Space/CompactSpace.cs`
-- `src/AtomUI.Desktop.Controls/Space/CompactSpaceAddOn.cs`
-- `src/AtomUI.Desktop.Controls/Space/CompactSpaceFiller.cs`
-- `src/AtomUI.Desktop.Controls/Space/CompactSpaceItem.cs`
-- `src/AtomUI.Desktop.Controls/Space/CompactSpaceSize.cs`
-- `src/AtomUI.Desktop.Controls/Space/ICompactSpaceAware.cs`
-- `src/AtomUI.Desktop.Controls/Space/InvalidSpaceFillerUsageException.cs`
-- `src/AtomUI.Desktop.Controls/Space/Space.cs`
-- `src/AtomUI.Desktop.Controls/Space/Space.SemanticParts.cs`
-- `src/AtomUI.Desktop.Controls/Space/SpaceToken.cs`
-- `src/AtomUI.Desktop.Controls/Space/Themes/CompactSpaceAddOnTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Space/Themes/CompactSpaceTheme.axaml`
-- `src/AtomUI.Desktop.Controls/Space/Themes/SpaceTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。`Space` 继承 `AbstractSpace`：`Children`、`Orientation`、`ItemSpacing`、`LineSpacing`、`ItemsAlignment`、`ItemWidth`、`ItemHeight`、`IsWrap`、`Justify`、子元素同步、测量与排列、子元素索引与键盘导航都在共享基类中，`Space` 只保留 `SizeType`、`SplitTemplate`、背景与边框、尺寸档 Token 绑定和语义标记。
-- 语义声明文件只承载 `Space` 的 runtime semantic contract，不写模板节点或主题样式。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+| 位置 | 职责 |
+| --- | --- |
+| [共享布局](../../../../../src/AtomUI.Controls/Space/AbstractSpace.cs) | 布局属性、集合投影、索引、导航、测量与排列。`SpaceEnums.cs` 定义对齐和分布枚举。 |
+| [Space](../../../../../src/AtomUI.Desktop.Controls/Space/Space.cs) | 交替排列的子项和分隔符、语义标记、间距与绘制。`Space.SemanticParts.cs` 声明生成器输入。 |
+| [CompactSpace](../../../../../src/AtomUI.Desktop.Controls/Space/CompactSpace.cs) | 模板接入、增量维护轨道、方向与组内位置。 |
+| [CompactSpaceItem](../../../../../src/AtomUI.Desktop.Controls/Space/CompactSpaceItem.cs) | 管理单个子项的拉伸、尺寸绑定、接缝偏移和层级。 |
+| [CompactSpaceAddOn](../../../../../src/AtomUI.Desktop.Controls/Space/CompactSpaceAddOn.cs) | 连接位置和变体决定有效圆角。颜色、字号、内边距与最小高度来自[主题](../../../../../src/AtomUI.Desktop.Controls/Space/Themes/CompactSpaceAddOnTheme.axaml)。 |
 
 ## 3. 核心类职责
 
-- `AbstractSpace` 持有业务集合、索引通知、主轴导航和行布局。`Space` 管理分隔模板、子项标记、视图内边距和边框绘制。
-- `CompactSpace` 管理模板 Grid 与槽位。普通控件经 `CompactSpaceItem` 加入紧凑组；`CompactSpaceFiller` 直接占据末尾轨道。
-- `ICompactSpaceAware` 接收组内位置和方向。`CompactSpaceItem` 根据索引和边框厚度更新重叠偏移，组尺寸和拉伸投影随槽位释放。
-- `SpaceTheme` 将控件解析的间距值投射到两个公开属性。`CompactSpaceAddOn` 的间距、颜色和边框由独立的 AddOn Token 与主题定义。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`Children` 是业务顺序的唯一来源。`Space` 直接使用子控件。启用分隔模板后，视觉树的偶数槽是业务项，
+奇数槽是模板生成的分隔项。`CompactSpace` 把普通项放进 `CompactSpaceItem`，填充项直接进入 Grid。
+内部 `ICompactSpaceAware` 协议传递方向、首中末位置、边框厚度与层级策略。
 
 ## 4. 状态与数据流
 
-Space 的状态流遵循下面路径：
+`Space` 在增删、替换和移动时只修改受影响的子项和间隙。模板变更时保留业务项，构建失败时先恢复纯业务树再抛出异常。
+模板必须为每个间隙提供独立、尚未挂接的控件。`semantic-item` 和 `semantic-separator` 位于直接子控件上，
+由生成的专用样式命中。移除子项时保留调用方预先添加的标记。
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
-
-- 内容与数据：`CompactSpaceItemPosition`、`Content`、`ContentTemplate`、`ItemHeight`、`ItemSpacing`、`ItemWidth`、`ItemsAlignment`。
-- 集合和导航使用业务子项顺序。键盘方向与主轴不一致时返回空，主轴首尾按调用方的 `wrap` 参数决定是否回绕。
-- 交互与状态：`IsUsedInCompactSpace`、`Status`。
-- 视觉与布局：`CompactSpaceOrientation`、`LineSpacing`、`Orientation`、`SizeType`、`StyleVariant`。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+`CompactSpace` 中，Grid 坐标按集合位置确定。隐藏项对应零长度轨道，末尾填充项可分配空间，两者均不计入可见业务序号。
+可见序号决定首尾圆角和拼接偏移。单项同时具有首、尾标志。
 
 ## 5. 生命周期与模板接入
 
-生命周期规则：
-
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- `item` 标记随业务子项加入与移出维护，保留调用方原有的 class。`separator` 标在模板生成的直接子控件上。模板切换只替换间隙，重新挂载沿用当前投影。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-
-稳定 template part 接入点：
-
-- `PART_ContentLayout`：稳定模板协作入口，重命名前必须同步主题和实现。
+| 建立 | 释放或恢复 |
+| --- | --- |
+| `Space` 挂载时建立单个间距 Token 监听 | 换档时切换资源键，脱树时释放监听并重置解析值。 |
+| 缺少同一行前项时，为分隔符临时施加空裁剪 | 恢复入行、替换或移除时释放临时值，恢复调用方的裁剪。 |
+| `CompactSpace` 从模板获取 `PART_ContentLayout`，为每个子项订阅属性变化 | 删除、替换、清空和换模板时解除订阅、模板父级、尺寸与对齐投影，并释放包装中的内容。 |
+| 重新应用模板时重建槽位 | 同一轮布局内还原原模板时，若框架复用了模板树，则在测量时接回仍有效的 Grid。 |
 
 ## 6. 交互与事件处理
 
-Space 的交互事件应从输入源收敛到控件级语义事件：
-
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 没有弹层职责的路径不应引入额外 popup 或全局输入捕获。
-- 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-当前没有抽取到控件专属 public 事件；交互语义主要通过继承事件、命令、属性变化和 Gallery 可观察行为体现。
+方向导航按业务集合查找，不遍历分隔符或包装层。`CompactSpace` 复用子项的属性通知，响应
+`IsPointerOver`、`IsKeyboardFocusWithin` 和按钮类型的变化。对应槽位查询当前子项的层级策略，
+激活层级为 1000，普通层级为 0。焦点在输入框内部切换时由整个子树的焦点状态决定。
+`CompactSpaceAddOn` 忽略普通悬停，切换下划线变体时重算有效圆角。
 
 ## 7. 内部算法与关键流程
 
-普通 Space 在有分隔符时以偶数槽放置业务子项，奇数槽放置分隔控件。区间移动保留子项和区间内部的分隔符，再把边界间隙移到新位置。索引提供器只报告业务集合的变化。若分隔模板构建失败，异常传给调用方，同时恢复完整的业务子树以便后续编辑。
+### 普通布局
 
-CompactSpace 按集合下标创建、复用和释放 Grid 槽。Filler 直接占槽；其余槽由 `CompactSpaceItem` 承载。包装通过 `ICompactSpaceAware` 向子项传递方向和位置。尺寸绑定与对齐设置由包装持有并在槽释放时解除，解绑后旧宿主无法继续更新已移出的子项。重套或清空模板时一并释放旧 Grid 的子槽。Avalonia 复用同一模板视觉树时，紧凑组从现有部件恢复槽。
+测量与排列都先从可用尺寸扣除边框和内边距。主轴按方向选择宽或高，交叉轴使用另一维。
+固定槽尺寸始终按物理宽高解释。首个可见项即使超长也直接开行，不产生空行。
 
-- 行布局：基类逐个处理可见子元素（隐藏子元素不占位、不产生间距）；`IsWrap` 为 `true`（默认）时超出主轴长度的元素换到新行，为 `false` 时全部在同一行、超出部分溢出。行高取行内最大值，`ItemsAlignment` 在本行内对齐，纵向偏移从本行起点开始计算。`Justify` 对每行独立分配剩余主轴空间 `R = max(0, 行主轴长度 − 元素长度之和 − (n − 1) × ItemSpacing)`：`Start` 无变化，`End` 首元素前留 `R`，`Center` 留 `R / 2`，`Between` 在相邻元素间各加 `R / (n − 1)`（`n = 1` 时等同 `Start`），`Around` 首元素前留 `R / (2n)`、相邻间各加 `R / n`，`Evenly` 首元素前与相邻间各留 `R / (n + 1)`。分配不改变元素尺寸；`R` 为 0（填满或溢出）时没有任何移动。测量与排列不分配集合。
-- Root frame 布局与绘制：`Padding + BorderThickness` 构成 frame inset，基类通过 `GetLayoutInset()`（`Space` 返回 `Padding + BorderThickness`）取得 inset，`MeasureOverride` 用 inset 收缩测量约束并外扩 desired size，`ArrangeOverride` 用 inset 收缩排布区域，`Render` 通过 `BorderRenderHelper` 绘制背景、边框、圆角与虚线。
-- 测量与排列共用分行规则。排列使用本行已累计的可见项数计算剩余空间，分隔控件作为独立布局元素参与测量。
+启用分隔时，布局先计算后一个业务项和其前置分隔符一起所需的长度。两者都放得下时，
+分隔符两侧各有一次 `ItemSpacing`，分隔符本身也参与行高、对齐和剩余空间分配。
+需要换行时只把业务项放在新行。隐藏项及其前置分隔符都不计入行长。
+省略的分隔符仍须能测量，才能在容器变宽后重新判断是否放得下。排列时分配空槽并临时裁剪，
+防止有固定宽高的模板根在空槽外绘制。
 
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
+每行的剩余长度 `R` 至少为零。设本行参与排列的元素数为 `n`，`Start`、`Center`、`End`
+的起点偏移分别为 0、`R/2` 和 `R`。`Between` 在多项时将 `R` 分到 `n-1` 个间隙。
+`Around` 的额外间隔为 `R/n`，首尾各取一半。`Evenly` 的首尾和内部额外间隔均为 `R/(n+1)`。
+交叉轴对齐以当前行起点和行高计算。仅在行与行之间加入 `LineSpacing`。
+
+### 紧凑布局
+
+`GridLength` 直接写入列宽或行高。单项长度变化只更新对应轨道。集合或可见性变化从受影响位置的
+前一个可见项开始，沿用它的可见序号，更新后续的坐标、轨道和首尾状态。换轴时清空旧方向的轨道。
+包装层按子项实际边框和渲染缩放计算接缝偏移，复用已有平移变换，首项清除偏移。
 
 ## 8. 资源、性能与 AOT 边界
 
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
+`SpaceTheme.axaml` 通过编译绑定将同一间距值投射到两个轴。常规布局不创建分隔符或裁剪字典。
+紧凑组只给运行时加入的子项附加模板优先级的拉伸和尺寸，主题模板无法直接引用这些业务对象。
+GridLength 解析、语义样式和 Gallery 尺寸示例使用强类型入口，不按私有方法名反射调用。
 
 ## 9. 维护不变量
 
-维护 Space 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
+业务顺序、逻辑树、视觉树和索引通知应一致。换行和隐藏不重建分隔模板。紧凑项被移出后，
+不再响应原宿主的尺寸变化。模板和局部值拥有各自的优先级，清除局部值后按当前主题重新求值。
 
 ## 10. 测试与验证
 
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
+使用 [Space 专项](../../../../../tools/performances/AtomUI.Performance/Suites/Space/SpaceStateVerification.cs)检查间距优先级、
+紧凑位置、指针与焦点、填充项约束和移除行为。按改动补充临时验收，覆盖换行临界值、固定尺寸分隔符、
+可见性、模板工厂异常、批量移动、弱引用回收和各设计语言的渲染。Gallery 需实际加载延迟内容并操作尺寸档与滑块。

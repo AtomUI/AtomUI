@@ -76,7 +76,7 @@ public class CompactSpaceAddOn : TemplatedControl,
     /// <summary>
     /// Size preset of the add-on. The theme takes its font size, corner radius, padding and minimum height from
     /// it. Inside a <see cref="CompactSpace" /> the add-on receives the <see cref="CompactSpace.SizeType" /> of
-    /// that control, which overrides a value set on the add-on itself.
+    /// that control at template priority. A local setting on the add-on wins.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -159,13 +159,14 @@ public class CompactSpaceAddOn : TemplatedControl,
 
     /// <summary>
     /// Calls the base implementation, then recomputes the effective corner radius when
-    /// <see cref="TemplatedControl.CornerRadius" />, the position in the <see cref="CompactSpace" /> or the
+    /// <see cref="TemplatedControl.CornerRadius" />, the frame style, its position or the
     /// orientation of that control changes.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CornerRadiusProperty ||
+        if (change.Property == StyleVariantProperty ||
+            change.Property == CornerRadiusProperty ||
             change.Property == CompactSpaceItemPositionProperty ||
             change.Property == CompactSpaceOrientationProperty)
         {

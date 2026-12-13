@@ -2,6 +2,18 @@
 
 本文档记录 Space 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- **破坏性 API 调整**。`CompactSpace.ItemSizeProperty`、`GetItemSize` 和 `SetItemSize` 统一使用
+  `Avalonia.Controls.GridLength`。移除 `CompactSpaceSize` 与 `CompactSpaceUnitType`。
+  C# 调用方改用 `GridLength.Auto`、`new GridLength(80)` 或 `new GridLength(2, GridUnitType.Star)`，
+  文本解析可使用 `GridLength.Parse` 和 `GridLength.ParseLengths`。重新编译引用方。
+  AXAML 保留 `Auto`、`80`、`*`、`2*` 等写法。
+- `Space` 只在同一行相邻可见项之间显示分隔符。间距的局部覆盖使用公开的 `SpaceTokens.Identity`。
+- `CompactSpace` 的隐藏项不占轨道长度，首尾圆角按可见项计算。焦点离开、指针移出与按钮类型切换时按槽位更新层级。
+- `CompactSpaceAddOn` 的 `Custom` 尺寸允许模板覆盖，动态切换下划线变体时更新有效圆角。
+- Gallery 尺寸示例只在 `Custom` 状态下绑定滑块。Space 专项通过实际指针和焦点检查层级。
+
 ## 2026-12-11
 
 - Space 增量同步业务子项与分隔符，清空集合、脱树换模板和索引变更均能反映到布局。主轴首尾导航支持回绕。

@@ -24,6 +24,11 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
 
+        <Setter Property="FontSize" Value="{atom:CompactSpaceAddOnTokenResource FontSize}" />
+        <Setter Property="CornerRadius" Value="{atom:CompactSpaceAddOnTokenResource BorderRadius}" />
+        <Setter Property="Padding" Value="{atom:CompactSpaceAddOnTokenResource AddOnPadding}" />
+        <Setter Property="MinHeight" Value="{atom:CompactSpaceAddOnTokenResource ControlHeight}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="FontSize"
                     Value="{atom:CompactSpaceAddOnTokenResource FontSizeLG}" />
@@ -33,7 +38,7 @@
                     Value="{atom:CompactSpaceAddOnTokenResource AddOnPaddingLG}" />
             <Setter Property="MinHeight" Value="{atom:CompactSpaceAddOnTokenResource ControlHeightLG}" />
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+        <Style Selector="^[SizeType=Middle]">
             <Setter Property="FontSize"
                     Value="{atom:CompactSpaceAddOnTokenResource FontSize}" />
             <Setter Property="CornerRadius"

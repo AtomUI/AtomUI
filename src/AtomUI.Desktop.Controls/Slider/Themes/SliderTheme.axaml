@@ -2,36 +2,52 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    xmlns:converters="using:AtomUI.Desktop.Controls.Converters"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Slider}" TargetType="atom:Slider">
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:SliderTrack Name="PART_Track"
-                                  IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                  IsEnabled="{TemplateBinding IsEnabled}"
+                                  ClipToBounds="True"
                                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
                                   Minimum="{TemplateBinding Minimum}"
                                   Maximum="{TemplateBinding Maximum}"
                                   Orientation="{TemplateBinding Orientation}"
-                                  Value="{TemplateBinding Value, Mode=TwoWay}"
-                                  RangeValues="{TemplateBinding RangeValues, Mode=TwoWay}"
+                                  Value="{TemplateBinding Value}"
+                                  RangeValues="{TemplateBinding RangeValues}"
                                   DisabledHandles="{TemplateBinding DisabledHandles}"
-                                  IsDraggableTrack="{TemplateBinding IsDraggableTrack}"
                                   TrackBarBrush="{TemplateBinding TrackBarBrush}"
-                                  TracksBrush="{TemplateBinding TracksBrush}"
                                   IsRangeMode="{TemplateBinding IsRangeMode}"
-                                  MarkLabelFontFamily="{TemplateBinding FontFamily}"
-                                  MarkLabelFontSize="{TemplateBinding FontSize}"
                                   Marks="{TemplateBinding Marks}"
                                   TickFrequency="{TemplateBinding TickFrequency}"
                                   IsDotsVisible="{TemplateBinding IsDotsVisible}"
-                                  IsIncluded="{TemplateBinding IsIncluded}" />
+                                  IsIncluded="{TemplateBinding IsIncluded}">
+                    <Border Name="PART_Rail"
+                            Classes.semantic-rail="True"
+                            IsHitTestVisible="False"
+                            Background="{TemplateBinding TrackGrooveBrush}" />
+                    <Border Name="PART_Tracks"
+                            Classes.semantic-tracks="True"
+                            IsHitTestVisible="False"
+                            IsVisible="{TemplateBinding IsIncluded}"
+                            Background="{TemplateBinding TracksBrush}" />
+                    <!-- layout -->
+                    <atom:SliderMarksElement Name="PART_Marks"
+                                             ZIndex="1"
+                                             IsHitTestVisible="False"
+                                             DotSize="{atom:SliderTokenResource MarkSize}"
+                                             DotBackground="{atom:SliderTokenResource ColorBgElevated}"
+                                             DotBorderThickness="{atom:SliderTokenResource ThumbCircleBorderThickness}"
+                                             MarkBorderBrush="{TemplateBinding MarkBorderBrush}"
+                                             MarkBorderActiveBrush="{TemplateBinding MarkBorderActiveBrush}" />
+                </atom:SliderTrack>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="IsMotionEnabled" Value="{atom:SliderTokenResource EnableMotion}" />
         <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackBg}" />
+        <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailBg}" />
+        <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource MarkBorderColor}" />
+        <Setter Property="MarkBorderActiveBrush" Value="{atom:SliderTokenResource MarkBorderColorActive}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Focusable" Value="False" />
@@ -40,16 +56,37 @@
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
         </Style>
-        
-        <Style Selector="^ /template/ atom|SliderTrack#PART_Track">
-            <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailBg}" />
-            <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource MarkBorderColor}" />
-            <Setter Property="MarkBorderActiveBrush"
-                    Value="{atom:SliderTokenResource MarkBorderColorActive}" />
+
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="TrackGrooveBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="TrackBarBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <atom:SolidColorBrushTransition Property="MarkBorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
         </Style>
+
+        <Style Selector="^ /template/ atom|SliderThumb">
+            <Setter Property="atom:ToolTip.ShowDelay" Value="20" />
+            <Setter Property="atom:ToolTip.Placement" Value="Top" />
+        </Style>
+
+        <Style Selector="^[Orientation=Vertical] /template/ atom|SliderThumb">
+            <Setter Property="atom:ToolTip.Placement" Value="Right" />
+        </Style>
+
+        <Style Selector="^[IsMotionEnabled=True] /template/ atom|SliderThumb">
+            <Setter Property="IsMotionEnabled" Value="True" />
+        </Style>
+
         <Style Selector="^:pointerover">
             <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackHoverBg}" />
-            <Style Selector="^ /template/ atom|SliderThumb[IsFocused=False]:not(:pointerover)">
+            <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailHoverBg}" />
+            <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource MarkBorderColorHover}" />
+            <Style Selector="^ /template/ atom|SliderThumb[IsFocused=False]:not(:pointerover):not(:disabled)">
                 <Setter Property="BorderBrush"
                         Value="{atom:SliderTokenResource ThumbCircleBorderHoverColor}" />
             </Style>
@@ -64,20 +101,14 @@
         </Style>
 
         <Style Selector="^ /template/ atom|SliderTrack:pointerover">
-            <Setter Property="TrackGrooveBrush" Value="{atom:SliderTokenResource RailHoverBg}" />
-            <Setter Property="MarkBorderBrush"
-                    Value="{atom:SliderTokenResource MarkBorderColorHover}" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
 
         <Style Selector="^:disabled">
             <Setter Property="TrackBarBrush" Value="{atom:SliderTokenResource TrackBgDisabled}" />
-            <Style Selector="^ /template/ atom|SliderTrack">
-                <Setter Property="MarkBorderActiveBrush" Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
-                <Setter Property="MarkBorderBrush"
-                        Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
-            </Style>
-            
+            <Setter Property="MarkBorderActiveBrush" Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
+            <Setter Property="MarkBorderBrush" Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />
+
             <Style Selector="^ /template/ atom|SliderThumb">
                 <Setter Property="BorderBrush"
                         Value="{atom:SliderTokenResource ThumbCircleBorderColorDisabled}" />

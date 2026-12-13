@@ -1,4 +1,5 @@
 ﻿using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -31,5 +32,19 @@ public class SliderAutomationPeer : RangeBaseAutomationPeer
     protected override AutomationControlType GetAutomationControlTypeCore()
     {
         return AutomationControlType.Slider;
+    }
+
+    /// <inheritdoc />
+    public override bool IsReadOnly => !Owner.IsEffectivelyEnabled || ((Slider)Owner).IsRangeMode;
+
+    /// <inheritdoc />
+    protected override object? GetProviderCore(Type providerType)
+    {
+        // In range mode the handles provide independent bounds. The scalar value is inactive.
+        if (providerType == typeof(IRangeValueProvider) && ((Slider)Owner).IsRangeMode)
+        {
+            return null;
+        }
+        return base.GetProviderCore(providerType);
     }
 }

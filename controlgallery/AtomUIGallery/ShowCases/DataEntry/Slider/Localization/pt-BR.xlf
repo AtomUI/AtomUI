@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.SliderShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Basic slider. When range is true, display as dual thumb mode. When disable is true, the slider will not be interactable.</source>
-        <target state="translated">Básico slider. Quando intervalo é true, exibir as dual thumb modo. Quando desativar é true, o slider irá não ser interactable.</target>
+        <source>Drag a handle or click the rail to choose a value. Set IsRangeMode to select several values. The switch toggles IsEnabled.</source>
+        <target state="translated">Arraste o controle ou clique na trilha para escolher um valor. Use IsRangeMode para selecionar vários valores. O interruptor alterna IsEnabled.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="CustomizeTooltipDescription">
       <segment>
-        <source>Use tooltip.formatter to format content of Tooltip. If tooltip.formatter is null, hide it.</source>
-        <target state="translated">Use tooltip.formatter to format content of Tooltip. If tooltip.formatter is null, hide it.</target>
+        <source>ValueFormatTemplate adds a percent sign to the value shown above the handle.</source>
+        <target state="translated">ValueFormatTemplate acrescenta o símbolo de porcentagem ao valor exibido na dica.</target>
       </segment>
     </unit>
     <unit id="CustomizeTooltipTitle">
@@ -39,8 +39,8 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>Set disabled as an array to disable individual handles in range mode. A disabled handle becomes a movement boundary that other handles cannot cross.</source>
-        <target state="translated">Definir desativado as an array para desativar individual handles em intervalo modo. A desativado handle becomes a movement boundary que outro handles cannot cross.</target>
+        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
+        <target state="translated">DisabledHandles bloqueia controles individuais. Os outros controles não podem ultrapassá-los.</target>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="GraduatedSliderDescription">
       <segment>
-        <source>Using marks property to mark a graduated slider, use value or defaultValue to specify the position of thumb. When included is false, means that different thumbs are coordinative. when step is null, users can only slide the thumbs onto marks.</source>
-        <target state="translated">Usando marks propriedade para mark a graduated slider, usar valor ou defaultValue para specify o posição de thumb. Quando incluído é false, means que diferente thumbs são coordinative. quando etapa é null, usuários pode somente slide o thumbs onto marks.</target>
+        <source>IsIncluded controls the fill between values. The last two examples also use IsSnapToMarksOnly to stop only at labeled marks.</source>
+        <target state="translated">IsIncluded controla o preenchimento do intervalo. Os dois últimos exemplos usam IsSnapToMarksOnly para parar apenas nas marcas com rótulos.</target>
       </segment>
     </unit>
     <unit id="GraduatedSliderTitle">
@@ -117,14 +117,14 @@
     </unit>
     <unit id="P2TextIncludedFalse">
       <segment>
-        <source>included=false</source>
-        <target state="translated">incluído=false</target>
+        <source>IsIncluded = False</source>
+        <target state="translated">IsIncluded = False</target>
       </segment>
     </unit>
     <unit id="P2TextIncludedTrue">
       <segment>
-        <source>included=true</source>
-        <target state="translated">incluído=true</target>
+        <source>IsIncluded = True</source>
+        <target state="translated">IsIncluded = True</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -141,8 +141,8 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues defaults to TwoWay binding, so range changes update the ViewModel without an explicit binding mode.</source>
-        <target state="translated">RangeValues defaults para TwoWay vinculação, so intervalo changes update o ViewModel sem an explicit vinculação modo.</target>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
+        <target state="translated">RangeValues usa associação bidirecional por padrão. Arraste uma extremidade ou use IsDraggableTrack para mover o intervalo em passos de cinco.</target>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">
@@ -159,8 +159,8 @@
     </unit>
     <unit id="SemanticHandleDescription">
       <segment>
-        <source>Slider handle control element with absolute positioning, size, outline, user selection, background color, border shadow, border radius, cursor style and transition animation</source>
-        <target state="translated">Elemento do ponto de controle do slider com posicionamento absoluto, tamanho, contorno, seleção do usuário, cor de fundo, sombra de borda, raio de borda, estilo de cursor e animação de transição</target>
+        <source>A draggable handle for one value. Its outline indicates hover or keyboard focus.</source>
+        <target state="translated">Cada controle deslizante representa um valor. O contorno indica foco ou passagem do ponteiro.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
@@ -177,26 +177,26 @@
     </unit>
     <unit id="SemanticRailDescription">
       <segment>
-        <source>Background rail element with absolute positioning, background color, border radius and transition animation styles</source>
-        <target state="translated">Elemento da trilha de fundo com posicionamento absoluto, cor de fundo, raio de borda e estilos de animação de transição</target>
+        <source>The background rail spans the full distance from minimum to maximum.</source>
+        <target state="translated">A trilha de fundo cobre toda a escala entre o mínimo e o máximo.</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with relative positioning, height, margin, padding, cursor style and touch action control</source>
-        <target state="translated">Elemento raiz com posicionamento relativo, altura, margem, preenchimento, estilo de cursor e controle de ação de toque</target>
+        <source>The slider sets the input range, orientation and direction of movement.</source>
+        <target state="translated">O controle define o intervalo de valores, a orientação e a direção do movimento.</target>
       </segment>
     </unit>
     <unit id="SemanticTrackDescription">
       <segment>
-        <source>Track selection bar element with absolute positioning, background color, border radius and transition animation styles</source>
-        <target state="translated">Elemento da barra de seleção da trilha com posicionamento absoluto, cor de fundo, raio de borda e estilos de animação de transição</target>
+        <source>A filled segment between adjacent handles, or from the minimum to a single handle.</source>
+        <target state="translated">Um segmento preenchido liga controles adjacentes ou vai do mínimo até o único controle.</target>
       </segment>
     </unit>
     <unit id="SemanticTracksDescription">
       <segment>
-        <source>Multi-segment track container element with absolute positioning and transition animation styles</source>
-        <target state="translated">Elemento contêiner de trilha de múltiplos segmentos com posicionamento absoluto e estilos de animação de transição</target>
+        <source>The background of the whole selection sits behind the individual segments.</source>
+        <target state="translated">O fundo de todo o intervalo selecionado fica atrás dos segmentos individuais.</target>
       </segment>
     </unit>
     <unit id="VerticalDescription">

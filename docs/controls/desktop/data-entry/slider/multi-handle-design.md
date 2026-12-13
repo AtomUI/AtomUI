@@ -80,7 +80,7 @@ Slider 是公共状态 owner，负责：
 
 - `Value`、`RangeValues`、`DisabledHandles` 和行为属性。
 - 把模板绑定的数据传递给 SliderTrack。
-- 接收 SliderTrack 的内部交互结果并提交新的值集合。
+- 将指针、键盘及自动化输入转换为新值并提交。
 - Tooltip 文本、Form 值和数据校验。
 - 单值与 Range 模式切换。
 
@@ -106,41 +106,14 @@ SliderThumb 负责：
 
 ### 内部状态
 
-实现不创建并行的 `HandleState` 数据模型。SliderTrack 按相同索引关联三类派生状态：
-
-```text
-EffectiveRangeValues[index] -> SliderThumb.HandleIndex
-EffectiveRangeValues        -> RenderContextData.SegmentRects / TrackRangeRect
-DisabledHandles[index]      -> SliderThumb.IsEnabled + SliderRangeMath boundary
-```
-
-`EffectiveRangeValues` 是 `Value` 或 `RangeValues` 的只读投影，动态 thumb 保存在 SliderTrack 的内部列表中，渲染几何在 `PrepareRenderInfo()` 中从当前值重新计算。值变化时复用已有 thumb；只有 handle 数量变化时才创建或回收视觉节点。整体活动范围的拖动快照由 Slider 持有，不属于 SliderTrack 的渲染状态。
+滑块索引对应有序快照的下标。布局使用当前值，拖动中的初始位置由 Slider 保存。相同数量的更新复用滑块和分段，
+数量变化时仅增删尾部节点。改变模式、数量、禁用条件或方向时结束当前拖动。
 
 ## 5. Template 与主题集成
 
-Slider 的稳定模板部件只有：
-
-```text
-PART_Track -> SliderTrack
-```
-
-SliderTheme 不再声明固定数量的 thumb。SliderTrack 直接管理动态 SliderThumb，所有 thumb 通过类型主题使用 SliderThumbTheme。
-
-SliderTheme 将以下状态传递给 SliderTrack：
-
-- `Minimum`
-- `Maximum`
-- `Value`
-- `RangeValues`
-- `DisabledHandles`
-- `Orientation`
-- `IsDirectionReversed`
-- `IsIncluded`
-- `IsDraggableTrack`
-- `TrackBarBrush`
-- `TracksBrush`
-
-SliderThumbTheme 使用标准 `:disabled` 状态表达单个 handle disabled。disabled selector 必须优先于 hover 和 focus selector，避免 disabled thumb 被放大或显示 active outline。
+`SliderTheme` 将当前模式、值、禁用表、方向和刻度传给 `SliderTrack#PART_Track`。
+`PART_Rail`、`PART_Tracks`、`PART_Marks` 固定存在。模板绑定为单向，写入动作由 Slider 完成。
+生成的语义样式覆盖轨道画刷和滑块外观，详见 [语义部件契约](semantic-part.md)。
 
 ## 6. 核心算法
 
@@ -165,54 +138,36 @@ SliderThumbTheme 使用标准 `:disabled` 状态表达单个 handle disabled。d
 
 ### 6.2 单 Handle 移动
 
-点击轨道后先进行命中判断：
-
-1. 命中 disabled thumb 时终止操作。
-2. 命中 enabled thumb 时操作该 thumb。
-3. 未命中 thumb 时选择最近的 enabled handle。
-4. 根据前后 disabled handle 计算有效边界。
-5. 将新值裁剪到有效边界。
-6. 应用 tick 吸附并提交新的完整 RangeValues。
-
-disabled 边界只约束 enabled handle，不改变 disabled handle 的值。
+直接命中的可用滑块优先。点击禁用滑块的区域不会移动邻居。点击空白轨道选择距离最近的可用滑块。
+重叠时按移动方向选择能离开重叠位置的最外侧滑块，拖动过程中碰到邻居会停住。
+目标值先按输入规则吸附，再裁剪到相邻值形成的闭区间。数值没有变化时保留原快照。
 
 ### 6.3 整体轨道拖动
 
-拖动会话保存：
+从可见选区内部按下时，若所有滑块均可用且启用了 `IsDraggableTrack`，记录初始快照和按下位置。
+每次移动以首值为基准计算同一个偏移。
 
 ```text
-InitialValues
-PointerOrigin
-MinimumOffset
-MaximumOffset
+delta = valueAt(pointer) - valueAt(press)
+offset = snap(initial[0] + delta) - initial[0]
+offset = clamp(offset, Minimum - initial[0], Maximum - initial[last])
+next[i] = initial[i] + offset
 ```
 
-每次 pointer move 根据坐标轴计算偏移量：
-
-```text
-offset = pointerDelta * valueDensity
-offset = clamp(offset, MinimumOffset, MaximumOffset)
-next[i] = InitialValues[i] + offset
-```
-
-所有 handle 使用同一个 offset，保证内部间距不变。启用 tick 吸附时对整个结果集合统一格式化。
-
-任意 handle disabled 时不创建 track drag session。
+只吸附首值，避免各滑块分别取整改变区间宽度。到达边界时优先保持间距。
 
 ### 6.4 Range Form 值
 
-单值模式 Form 值为 `double`，Range 模式 Form 值为 `IReadOnlyList<double>`。Form 设置值和用户交互写值都经过同一个归一化入口，避免绑定路径和 pointer 路径产生不同结果。
+表单读写活动模式对应的值。清空和赋值均保留绑定。自动化客户端在范围模式下通过每个滑块的
+`IRangeValueProvider` 读写受相邻值约束的数值，禁用滑块只读。
 
 ## 7. 生命周期、性能与 AOT
 
-- 动态 thumb 由 SliderTrack 创建、持有和释放。
-- handle 数量变化时解绑并回收多余 thumb 的 drag 事件、templated parent 和 logical / visual tree 关联。
-- SliderTrack detach 时释放全局 input subscription 和当前 track drag session。
-- pointer capture lost 或 pointer released 会结束 thumb drag；整体活动范围的 session 在 Slider pointer release 时清理。
-- handle 数量通常较少，不使用 ItemsControl、虚拟化或反射动态发现。
-- pointer move 热路径只更新值快照、坐标和 render context，不创建新的控件。
-- `RangeValues` 和 `DisabledHandles` 不订阅外部集合事件，避免集合 owner 生命周期不明确。
-- 不使用反射、运行时类型扫描或动态模板发现，保持 trimming 和 NativeAOT 友好。
+- 轨道在获得焦点时订阅外部点击，失焦和卸载时释放。
+- 移除分段时释放模板优先级的画刷绑定，移除滑块时解除父级关系。
+- 松手、捕获丢失、禁用、卸载和换模板均清理会话与提示框控制权。
+- 数值变化只更新必要的提示文本和几何，保持动态节点、标签排版和绘制列表可复用。
+- 集合更新使用重新赋值。模板和动态节点均通过静态类型引用，不使用反射发现。
 
 ## 8. 定制边界
 

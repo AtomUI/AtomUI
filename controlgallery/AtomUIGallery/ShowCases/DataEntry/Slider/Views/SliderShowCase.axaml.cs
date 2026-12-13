@@ -1,38 +1,20 @@
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
-using AtomUI.Desktop.Controls;
-using Avalonia.Media;
-
 namespace AtomUIGallery.ShowCases.Slider;
 
+/// <summary>
+/// Displays the scalar, multi-handle and semantic styling examples.
+/// </summary>
 public partial class SliderShowCase : GalleryReactiveUserControl<SliderViewModel>
 {
+    /// <summary>
+    /// Resource scope shared by the page and its deferred examples.
+    /// </summary>
     public const string LanguageId = nameof(SliderShowCase);
 
+    /// <summary>
+    /// Loads the example templates for the Slider route.
+    /// </summary>
     public SliderShowCase()
     {
         InitializeComponent();
-        this.WhenActivated(disposables =>
-        {
-            if (DataContext is SliderViewModel viewModel)
-            {
-                var marks = new List<SliderMark>();
-                marks.Add(new SliderMark("0°C", 0));
-                marks.Add(new SliderMark("26°C", 26));
-                marks.Add(new SliderMark("37°C", 37));
-                marks.Add(new SliderMark("100°C", 100)
-                {
-                    LabelFontWeight = FontWeight.Bold,
-                    LabelBrush      = new SolidColorBrush(Colors.Red)
-                });
-                viewModel.SliderMarks = marks;
-
-                Disposable.Create(() =>
-                {
-                    viewModel.SliderMarks = null;
-                }).DisposeWith(disposables);
-            }
-        });
     }
-
 }

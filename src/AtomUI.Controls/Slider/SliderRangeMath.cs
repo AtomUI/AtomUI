@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Layout;
 
@@ -12,29 +14,23 @@ internal static class SliderRangeMath
     {
         if (values is null || values.Count < 2)
         {
-            return [minimum, minimum];
+            return ImmutableArray.Create(minimum, minimum);
         }
 
-        var needsNormalization = false;
-        var previous = double.NegativeInfinity;
+        maximum = Math.Max(minimum, maximum);
+        var sorted = true;
         for (var i = 0; i < values.Count; i++)
         {
-            var value = values[i];
-            if (!double.IsFinite(value))
+            if (!double.IsFinite(values[i]))
             {
                 return [];
             }
 
-            var clamped = Math.Clamp(value, minimum, maximum);
-            if (clamped != value || value < previous)
-            {
-                needsNormalization = true;
-            }
-
-            previous = value;
+            sorted &= i == 0 || values[i] >= values[i - 1];
         }
 
-        if (!needsNormalization)
+        // Internally produced snapshots can pass through coercion and template bindings without another copy.
+        if (sorted && values is ImmutableArray<double> && values[0] >= minimum && values[^1] <= maximum)
         {
             return values;
         }
@@ -45,8 +41,11 @@ internal static class SliderRangeMath
             normalized[i] = Math.Clamp(values[i], minimum, maximum);
         }
 
-        Array.Sort(normalized);
-        return normalized;
+        if (!sorted)
+        {
+            Array.Sort(normalized);
+        }
+        return ImmutableCollectionsMarshal.AsImmutableArray(normalized);
     }
 
     public static int FindNearestEnabledHandleIndex(
@@ -65,7 +64,8 @@ internal static class SliderRangeMath
             }
 
             var delta = Math.Abs(values[i] - targetValue);
-            if (delta < nearestDelta)
+            if (delta < nearestDelta ||
+                (nearestIndex >= 0 && values[i] == values[nearestIndex] && targetValue > values[i]))
             {
                 nearestDelta = delta;
                 nearestIndex = i;
@@ -103,13 +103,19 @@ internal static class SliderRangeMath
             handleIndex >= values.Count ||
             IsHandleDisabled(disabledHandles, handleIndex))
         {
-            return values.ToArray();
+            return values;
+        }
+
+        var bounds = GetHandleBounds(values, handleIndex, minimum, maximum);
+        var next = Math.Clamp(targetValue, bounds.minimum, bounds.maximum);
+        if (next == values[handleIndex])
+        {
+            return values;
         }
 
         var updated = values.ToArray();
-        var bounds  = GetHandleBounds(values, handleIndex, minimum, maximum);
-        updated[handleIndex] = Math.Clamp(targetValue, bounds.minimum, bounds.maximum);
-        return updated;
+        updated[handleIndex] = next;
+        return ImmutableCollectionsMarshal.AsImmutableArray(updated);
     }
 
     public static IReadOnlyList<double> ApplyTrackOffset(
@@ -121,19 +127,24 @@ internal static class SliderRangeMath
     {
         if (values.Count == 0 || offset == 0.0 || HasDisabledHandle(values.Count, disabledHandles))
         {
-            return values.ToArray();
+            return values;
         }
 
         var first = values[0];
         var last  = values[^1];
         var effectiveOffset = Math.Clamp(offset, minimum - first, maximum - last);
+        if (effectiveOffset == 0)
+        {
+            return values;
+        }
+
         var updated = new double[values.Count];
         for (var i = 0; i < values.Count; i++)
         {
             updated[i] = values[i] + effectiveOffset;
         }
 
-        return updated;
+        return ImmutableCollectionsMarshal.AsImmutableArray(updated);
     }
 
     public static bool HasDisabledHandle(int handleCount, IReadOnlyList<bool>? disabledHandles)

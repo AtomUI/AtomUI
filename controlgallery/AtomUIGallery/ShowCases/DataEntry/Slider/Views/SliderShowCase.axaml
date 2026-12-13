@@ -16,7 +16,7 @@
                     Description="{gallery:SliderShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="RangeBase" />
+                    BaseClass="AbstractSlider" />
             </gallery:GalleryShowCaseHost.Header>
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
@@ -107,7 +107,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SliderViewModel">
-                            <Grid MinHeight="160">
+                            <Panel MinHeight="160">
                                 <atom:Slider
                                     VerticalAlignment="Center"
                                     Maximum="100"
@@ -123,7 +123,7 @@
                                         </LinearGradientBrush>
                                     </atom:Slider.TracksBrush>
                                 </atom:Slider>
-                            </Grid>
+                            </Panel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -176,6 +176,7 @@
                                     IsRangeMode="True"
                                     IsSnapToTickEnabled="True"
                                     TickFrequency="5"
+                                    IsDraggableTrack="True"
                                     RangeValues="{Binding BoundRangeValues}" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <atom:TextBlock VerticalAlignment="Center"
@@ -294,7 +295,8 @@
                                     Minimum="0"
                                     TickFrequency="1"
                                     IsIncluded="False"
-                                    Value="20" />
+                                    IsSnapToMarksOnly="True"
+                                    Value="26" />
 
                                 <atom:Slider
                                     Name="Slider7"
@@ -304,7 +306,8 @@
                                     IsRangeMode="True"
                                     TickFrequency="5"
                                     IsIncluded="False"
-                                    RangeValues="{Binding DefaultRangeValues, Mode=OneWay}" />
+                                    IsSnapToMarksOnly="True"
+                                    RangeValues="{Binding MarkRangeValues, Mode=OneWay}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -314,7 +317,7 @@
                     Description="{gallery:SliderShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="slider-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SliderViewModel">
@@ -324,7 +327,14 @@
                                 <StackPanel.Styles>
                                     <Style Selector="atom|Slider.semantic-style-demo-h">
                                         <Setter Property="Width" Value="300" />
+                                        <atom:SliderRailStyle x:SetterTargetType="Border">
+                                            <Setter Property="Background" Value="#408C8C8C" />
+                                        </atom:SliderRailStyle>
+                                        <atom:SliderTracksStyle x:SetterTargetType="Border">
+                                            <Setter Property="Background" Value="#91CAFF" />
+                                        </atom:SliderTracksStyle>
                                         <atom:SliderTrackStyle x:SetterTargetType="Border">
+                                            <Setter Property="Opacity" Value="0.8" />
                                             <Setter Property="Background">
                                                 <Setter.Value>
                                                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">

@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.SliderShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Basic slider. When range is true, display as dual thumb mode. When disable is true, the slider will not be interactable.</source>
-        <target state="translated">基础滑块。range 为 true 时显示为双滑块模式；disable 为 true 时滑块不可交互。</target>
+        <source>Drag a handle or click the rail to choose a value. Set IsRangeMode to select several values. The switch toggles IsEnabled.</source>
+        <target state="translated">拖动滑块或点击轨道选值。设置 IsRangeMode 可选择多个值，下方开关控制 IsEnabled。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="CustomizeTooltipDescription">
       <segment>
-        <source>Use tooltip.formatter to format content of Tooltip. If tooltip.formatter is null, hide it.</source>
-        <target state="translated">使用 tooltip.formatter 格式化 Tooltip 内容；当 tooltip.formatter 为 null 时隐藏提示。</target>
+        <source>ValueFormatTemplate adds a percent sign to the value shown above the handle.</source>
+        <target state="translated">通过 ValueFormatTemplate 在提示值后添加百分号。</target>
       </segment>
     </unit>
     <unit id="CustomizeTooltipTitle">
@@ -39,8 +39,8 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>Set disabled as an array to disable individual handles in range mode. A disabled handle becomes a movement boundary that other handles cannot cross.</source>
-        <target state="translated">设置 disabled 为数组，可以单独禁用 range 模式下特定的 handle。禁用后该 handle 作为移动边界，其他 handle 无法越过。</target>
+        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
+        <target state="translated">使用 DisabledHandles 锁定指定滑块，其他滑块不能越过它。</target>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="GraduatedSliderDescription">
       <segment>
-        <source>Using marks property to mark a graduated slider, use value or defaultValue to specify the position of thumb. When included is false, means that different thumbs are coordinative. when step is null, users can only slide the thumbs onto marks.</source>
-        <target state="translated">使用 marks 属性标记带刻度滑块，使用 value 或 defaultValue 指定滑块位置。当 included 为 false 时，不同滑块相互独立；当 step 为 null 时，用户只能将滑块拖到刻度上。</target>
+        <source>IsIncluded controls the fill between values. The last two examples also use IsSnapToMarksOnly to stop only at labeled marks.</source>
+        <target state="translated">IsIncluded 控制选中区间的填充。后两个示例还启用了 IsSnapToMarksOnly，只能停在带标签的刻度上。</target>
       </segment>
     </unit>
     <unit id="GraduatedSliderTitle">
@@ -117,14 +117,14 @@
     </unit>
     <unit id="P2TextIncludedFalse">
       <segment>
-        <source>included=false</source>
-        <target state="translated">included=false</target>
+        <source>IsIncluded = False</source>
+        <target state="translated">IsIncluded = False</target>
       </segment>
     </unit>
     <unit id="P2TextIncludedTrue">
       <segment>
-        <source>included=true</source>
-        <target state="translated">included=true</target>
+        <source>IsIncluded = True</source>
+        <target state="translated">IsIncluded = True</target>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -141,8 +141,8 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues defaults to TwoWay binding, so range changes update the ViewModel without an explicit binding mode.</source>
-        <target state="translated">RangeValues 默认双向绑定，拖动范围会直接更新 ViewModel，无需显式设置绑定模式。</target>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
+        <target state="translated">RangeValues 默认双向绑定。拖动任一滑块调整边界，或通过 IsDraggableTrack 以 5 为步长平移整个区间。</target>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">
@@ -159,8 +159,8 @@
     </unit>
     <unit id="SemanticHandleDescription">
       <segment>
-        <source>Slider handle control element with absolute positioning, size, outline, user selection, background color, border shadow, border radius, cursor style and transition animation</source>
-        <target state="translated">滑块控制点元素，设置绝对定位、尺寸、轮廓线、用户选择、背景色、边框阴影、圆角、光标样式和过渡动画</target>
+        <source>A draggable handle for one value. Its outline indicates hover or keyboard focus.</source>
+        <target state="translated">每个滑块代表一个值，悬停和键盘聚焦时可分别设置轮廓。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
@@ -177,26 +177,26 @@
     </unit>
     <unit id="SemanticRailDescription">
       <segment>
-        <source>Background rail element with absolute positioning, background color, border radius and transition animation styles</source>
-        <target state="translated">背景轨道元素，设置绝对定位、背景色、圆角和过渡动画样式</target>
+        <source>The background rail spans the full distance from minimum to maximum.</source>
+        <target state="translated">背景轨道覆盖从最小值到最大值的整条数轴。</target>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with relative positioning, height, margin, padding, cursor style and touch action control</source>
-        <target state="translated">根元素，设置相对定位、高度、边距、内边距、光标样式和触摸事件控制</target>
+        <source>The slider sets the input range, orientation and direction of movement.</source>
+        <target state="translated">滑动输入条的根控件，控制数值范围、布局方向与移动方向。</target>
       </segment>
     </unit>
     <unit id="SemanticTrackDescription">
       <segment>
-        <source>Track selection bar element with absolute positioning, background color, border radius and transition animation styles</source>
-        <target state="translated">轨道选取条元素，设置绝对定位、背景色、圆角和过渡动画样式</target>
+        <source>A filled segment between adjacent handles, or from the minimum to a single handle.</source>
+        <target state="translated">每段填充连接两个相邻滑块。单值模式下从最小值延伸至滑块。</target>
       </segment>
     </unit>
     <unit id="SemanticTracksDescription">
       <segment>
-        <source>Multi-segment track container element with absolute positioning and transition animation styles</source>
-        <target state="translated">多段轨道容器元素，设置绝对定位和过渡动画样式</target>
+        <source>The background of the whole selection sits behind the individual segments.</source>
+        <target state="translated">整体选区的背景位于各个填充分段下方。</target>
       </segment>
     </unit>
     <unit id="VerticalDescription">

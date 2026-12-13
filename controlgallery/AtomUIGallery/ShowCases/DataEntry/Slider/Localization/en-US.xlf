@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.SliderShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>Basic slider. When range is true, display as dual thumb mode. When disable is true, the slider will not be interactable.</source>
+        <source>Drag a handle or click the rail to choose a value. Set IsRangeMode to select several values. The switch toggles IsEnabled.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -23,7 +23,7 @@
     </unit>
     <unit id="CustomizeTooltipDescription">
       <segment>
-        <source>Use tooltip.formatter to format content of Tooltip. If tooltip.formatter is null, hide it.</source>
+        <source>ValueFormatTemplate adds a percent sign to the value shown above the handle.</source>
       </segment>
     </unit>
     <unit id="CustomizeTooltipTitle">
@@ -33,7 +33,7 @@
     </unit>
     <unit id="DisabledHandleDescription">
       <segment>
-        <source>Set disabled as an array to disable individual handles in range mode. A disabled handle becomes a movement boundary that other handles cannot cross.</source>
+        <source>DisabledHandles locks individual handles. Other handles cannot move past a locked handle.</source>
       </segment>
     </unit>
     <unit id="DisabledHandleTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="GraduatedSliderDescription">
       <segment>
-        <source>Using marks property to mark a graduated slider, use value or defaultValue to specify the position of thumb. When included is false, means that different thumbs are coordinative. when step is null, users can only slide the thumbs onto marks.</source>
+        <source>IsIncluded controls the fill between values. The last two examples also use IsSnapToMarksOnly to stop only at labeled marks.</source>
       </segment>
     </unit>
     <unit id="GraduatedSliderTitle">
@@ -98,12 +98,12 @@
     </unit>
     <unit id="P2TextIncludedFalse">
       <segment>
-        <source>included=false</source>
+        <source>IsIncluded = False</source>
       </segment>
     </unit>
     <unit id="P2TextIncludedTrue">
       <segment>
-        <source>included=true</source>
+        <source>IsIncluded = True</source>
       </segment>
     </unit>
     <unit id="PageDescription">
@@ -118,7 +118,7 @@
     </unit>
     <unit id="RangeValuesBindingDescription">
       <segment>
-        <source>RangeValues defaults to TwoWay binding, so range changes update the ViewModel without an explicit binding mode.</source>
+        <source>RangeValues binds two ways by default. Drag either handle or use IsDraggableTrack to move both together in steps of five.</source>
       </segment>
     </unit>
     <unit id="RangeValuesBindingTitle">
@@ -133,7 +133,7 @@
     </unit>
     <unit id="SemanticHandleDescription">
       <segment>
-        <source>Slider handle control element with absolute positioning, size, outline, user selection, background color, border shadow, border radius, cursor style and transition animation</source>
+        <source>A draggable handle for one value. Its outline indicates hover or keyboard focus.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
@@ -148,22 +148,22 @@
     </unit>
     <unit id="SemanticRailDescription">
       <segment>
-        <source>Background rail element with absolute positioning, background color, border radius and transition animation styles</source>
+        <source>The background rail spans the full distance from minimum to maximum.</source>
       </segment>
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with relative positioning, height, margin, padding, cursor style and touch action control</source>
+        <source>The slider sets the input range, orientation and direction of movement.</source>
       </segment>
     </unit>
     <unit id="SemanticTrackDescription">
       <segment>
-        <source>Track selection bar element with absolute positioning, background color, border radius and transition animation styles</source>
+        <source>A filled segment between adjacent handles, or from the minimum to a single handle.</source>
       </segment>
     </unit>
     <unit id="SemanticTracksDescription">
       <segment>
-        <source>Multi-segment track container element with absolute positioning and transition animation styles</source>
+        <source>The background of the whole selection sits behind the individual segments.</source>
       </segment>
     </unit>
     <unit id="VerticalDescription">

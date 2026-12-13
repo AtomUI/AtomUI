@@ -39,8 +39,8 @@
     </unit>
     <unit id="LoadingDescription">
       <segment>
-        <source>Mark a pending state of switch.</source>
-        <target state="translated">Mark a pending estado de alternância.</target>
+        <source>Loading keeps the current value and blocks user input until the operation finishes.</source>
+        <target state="translated">Durante o carregamento, o valor atual é mantido e a interação fica bloqueada.</target>
       </segment>
     </unit>
     <unit id="LoadingTitle">
@@ -93,14 +93,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>ToggleSwitch is used for immediate on/off decisions. It supports disabled state, loading state, custom on/off content, icon content, size variants, motion, and wave feedback.</source>
-        <target state="translated">ToggleSwitch é usado para immediate em/off decisions. Isso oferece suporte desativado estado, carregando estado, personalizado em/off conteúdo, ícone conteúdo, tamanho variantes, motion, e wave feedback.</target>
+        <source>Use a switch for a setting that takes effect immediately. Add labels or icons and show a loading indicator while saving.</source>
+        <target state="translated">Use um interruptor para configurações de efeito imediato. Adicione texto ou ícones e mostre um indicador ao salvar.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Switch between two mutually exclusive states with optional text, icons, loading, and size variants.</source>
-        <target state="translated">Alternância between dois mutually exclusive states com opcional texto, ícones, carregando, e tamanho variantes.</target>
+        <source>Turn a setting on or off.</source>
+        <target state="translated">Ative ou desative uma configuração.</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -111,20 +111,20 @@
     </unit>
     <unit id="SemanticContentDescription">
       <segment>
-        <source>Content element with block display, overflow hidden, border radius, height, padding, transition animations and other switch content area layout and styles</source>
-        <target state="translated">Content element com block display, overflow hidden, border radius, height, padding, transition animations e outros switch content area layout e styles</target>
+        <source>Style both labels inside the track with ToggleSwitchContentStyle.</source>
+        <target state="translated">Use ToggleSwitchContentStyle para definir a aparência dos dois rótulos na trilha.</target>
       </segment>
     </unit>
     <unit id="SemanticIndicatorDescription">
       <segment>
-        <source>Indicator element with absolute positioning, width, height, background color, border radius, shadow, transition animations and other switch handle styles and interactive effects</source>
-        <target state="translated">Indicator element com absolute positioning, width, height, background color, border radius, shadow, transition animations e outros switch handle styles e interactive effects</target>
+        <source>Use ToggleSwitchIndicatorStyle to change the handle color and shadow.</source>
+        <target state="translated">Use ToggleSwitchIndicatorStyle para definir a cor e a sombra do botão deslizante.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and ToggleSwitch property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">Use owner-scoped selectors e ToggleSwitch property selectors para customize o published Semantic Parts.</target>
+        <source>Customize the track, make both labels bold or give the handle its own color and shadow.</source>
+        <target state="translated">Personalize a trilha, destaque os rótulos em negrito ou ajuste a cor e a sombra do botão deslizante.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -135,8 +135,8 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with min-width, height, line-height, vertical alignment, background color, border, border radius, cursor style, transition animations, user selection and other basic switch container styles</source>
-        <target state="translated">Root element com min-width, height, line-height, vertical alignment, background color, border, border radius, cursor style, transition animations, user selection e outros basic switch container styles</target>
+        <source>Set the track size, background and border on the switch.</source>
+        <target state="translated">Defina o tamanho, o fundo e a borda da trilha no interruptor.</target>
       </segment>
     </unit>
     <unit id="TextAndIconDescription">
@@ -153,8 +153,8 @@
     </unit>
     <unit id="TwoSizesDescription">
       <segment>
-        <source>SizeType controls preset and Custom switch size modes.</source>
-        <target state="translated">SizeType controles predefinido e Personalizado alternância tamanho modes.</target>
+        <source>Compare the default size, the small size and a custom width.</source>
+        <target state="translated">Compare o tamanho padrão, o pequeno e uma largura personalizada.</target>
       </segment>
     </unit>
     <unit id="TwoSizesTitle">

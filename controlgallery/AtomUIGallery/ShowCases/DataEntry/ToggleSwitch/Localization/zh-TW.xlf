@@ -39,8 +39,8 @@
     </unit>
     <unit id="LoadingDescription">
       <segment>
-        <source>Mark a pending state of switch.</source>
-        <target state="translated">標記開關的等待狀態。</target>
+        <source>Loading keeps the current value and blocks user input until the operation finishes.</source>
+        <target state="translated">載入期間保留目前的值，操作完成後可再次切換。</target>
       </segment>
     </unit>
     <unit id="LoadingTitle">
@@ -93,14 +93,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>ToggleSwitch is used for immediate on/off decisions. It supports disabled state, loading state, custom on/off content, icon content, size variants, motion, and wave feedback.</source>
-        <target state="translated">ToggleSwitch 用於即時的開關選擇，支持禁用、加載、自定義開關內容、圖標內容、尺寸變體、動效和波紋反饋。</target>
+        <source>Use a switch for a setting that takes effect immediately. Add labels or icons and show a loading indicator while saving.</source>
+        <target state="translated">開關適合立即生效的設定。可用文字或圖示說明狀態，儲存時顯示載入指示。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Switch between two mutually exclusive states with optional text, icons, loading, and size variants.</source>
-        <target state="translated">在兩個互斥狀態之間切換，並支持文本、圖標、加載和尺寸變體。</target>
+        <source>Turn a setting on or off.</source>
+        <target state="translated">開啟或關閉一項設定。</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -111,20 +111,20 @@
     </unit>
     <unit id="SemanticContentDescription">
       <segment>
-        <source>Content element with block display, overflow hidden, border radius, height, padding, transition animations and other switch content area layout and styles</source>
-        <target state="translated">內容元素，包含區塊顯示、溢出隱藏、圓角、高度、內邊距、過渡動畫等開關內容區域的佈局和樣式</target>
+        <source>Style both labels inside the track with ToggleSwitchContentStyle.</source>
+        <target state="translated">用 ToggleSwitchContentStyle 統一設定軌道內兩種狀態的文字樣式。</target>
       </segment>
     </unit>
     <unit id="SemanticIndicatorDescription">
       <segment>
-        <source>Indicator element with absolute positioning, width, height, background color, border radius, shadow, transition animations and other switch handle styles and interactive effects</source>
-        <target state="translated">指示器元素，包含絕對定位、寬度、高度、背景色、圓角、陰影、過渡動畫等開關把手的樣式和互動效果</target>
+        <source>Use ToggleSwitchIndicatorStyle to change the handle color and shadow.</source>
+        <target state="translated">用 ToggleSwitchIndicatorStyle 設定滑塊的顏色和陰影。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped selectors and ToggleSwitch property selectors to customize the published Semantic Parts.</source>
-        <target state="translated">使用 owner 作用域選擇器和 ToggleSwitch 屬性選擇器定制已發布的 Semantic Part。</target>
+        <source>Customize the track, make both labels bold or give the handle its own color and shadow.</source>
+        <target state="translated">自訂軌道顏色、加粗開關文字，或單獨設定滑塊的顏色和陰影。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -135,8 +135,8 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element with min-width, height, line-height, vertical alignment, background color, border, border radius, cursor style, transition animations, user selection and other basic switch container styles</source>
-        <target state="translated">根元素，包含最小寬度、高度、行高、垂直對齊、背景色、邊框、圓角、光標樣式、過渡動畫、用戶選擇等開關容器的基礎樣式</target>
+        <source>Set the track size, background and border on the switch.</source>
+        <target state="translated">在開關上設定軌道尺寸、背景和框線。</target>
       </segment>
     </unit>
     <unit id="TextAndIconDescription">
@@ -153,8 +153,8 @@
     </unit>
     <unit id="TwoSizesDescription">
       <segment>
-        <source>SizeType controls preset and Custom switch size modes.</source>
-        <target state="translated">SizeType 控制預設和 Custom 開關尺寸模式。</target>
+        <source>Compare the default size, the small size and a custom width.</source>
+        <target state="translated">比較預設尺寸、小型尺寸和自訂寬度。</target>
       </segment>
     </unit>
     <unit id="TwoSizesTitle">

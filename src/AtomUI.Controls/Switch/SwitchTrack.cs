@@ -11,6 +11,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public sealed class SwitchTrack : Control
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Background" /> property.
     /// </summary>
@@ -70,6 +72,8 @@ public sealed class SwitchTrack : Control
         get => GetValue(CornerRadiusProperty);
         set => SetValue(CornerRadiusProperty, value);
     }
+
+    #endregion
 
     private IPen? _pen;
 

@@ -4,8 +4,8 @@
               x:Class="AtomUI.Desktop.Controls.Primitives.Themes.InputControlFrameTheme"
               TargetType="atom:InputControlFrame"
               x:ClassModifier="internal">
-    <!-- The frame expresses effective input focus through :input-focus-within. Templates make frames
-         focusable for pointer hits on padding; they must never add an adorner frame. -->
+    <!-- :input-focus-within tracks the owner and its accessories. Text editor frames leave
+         keyboard focus on the editor even when the pointer lands on the padding. -->
     <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:InputControlFrame">

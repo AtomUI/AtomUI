@@ -19,5 +19,11 @@
         <target state="translated">下午</target>
       </segment>
     </unit>
+    <unit id="InvalidTime">
+      <segment>
+        <source>Enter a time that matches the format, step and limits.</source>
+        <target state="translated">請輸入符合格式、步長和範圍的時間。</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

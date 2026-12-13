@@ -1,81 +1,26 @@
-using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.Primitives;
-using AtomUI.Icons.AntDesign;
-using AtomUI.Utils;
 using Avalonia;
-using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Layout;
-using Avalonia.LogicalTree;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// An input field for a range of times of day. Each of its two text boxes, the start and the end, takes a
-/// typed time or picks it in a popup with hour, minute, second and AM/PM columns; the results are
-/// <see cref="RangeStartSelectedTime" /> and <see cref="RangeEndSelectedTime" />.
+/// Edits a pair of local times and publishes a complete range in a single change.
 /// </summary>
 public partial class RangeTimePicker : RangeInfoPickerInput
 {
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="RangeStartSelectedTime" /> property.
-    /// </summary>
-    public static readonly StyledProperty<TimeSpan?> RangeStartSelectedTimeProperty =
-        AvaloniaProperty.Register<RangeTimePicker, TimeSpan?>(nameof(RangeStartSelectedTime),
-            defaultBindingMode: BindingMode.TwoWay,
-            enableDataValidation: true);
-
-    /// <summary>
-    /// Identifies the <see cref="RangeEndSelectedTime" /> property.
-    /// </summary>
-    public static readonly StyledProperty<TimeSpan?> RangeEndSelectedTimeProperty =
-        AvaloniaProperty.Register<RangeTimePicker, TimeSpan?>(nameof(RangeEndSelectedTime),
-            defaultBindingMode: BindingMode.TwoWay,
-            enableDataValidation: true);
-
-    /// <summary>
-    /// Identifies the <see cref="RangeStartDefaultTime" /> property.
-    /// </summary>
-    public static readonly StyledProperty<TimeSpan?> RangeStartDefaultTimeProperty =
-        AvaloniaProperty.Register<RangeTimePicker, TimeSpan?>(nameof(RangeStartDefaultTime),
-            enableDataValidation: true);
-
-    /// <summary>
-    /// Identifies the <see cref="RangeEndDefaultTime" /> property.
-    /// </summary>
-    public static readonly StyledProperty<TimeSpan?> RangeEndDefaultTimeProperty =
-        AvaloniaProperty.Register<RangeTimePicker, TimeSpan?>(nameof(RangeEndDefaultTime),
-            enableDataValidation: true);
-    
-    /// <summary>
-    /// Identifies the <see cref="MinuteIncrement" /> property.
-    /// </summary>
-    public static readonly StyledProperty<int> MinuteIncrementProperty =
-        AvaloniaProperty.Register<RangeTimePicker, int>(nameof(MinuteIncrement), 1, coerce: CoerceMinuteIncrement);
-
-    /// <summary>
-    /// Identifies the <see cref="SecondIncrement" /> property.
-    /// </summary>
-    public static readonly StyledProperty<int> SecondIncrementProperty =
-        AvaloniaProperty.Register<RangeTimePicker, int>(nameof(SecondIncrement), 1, coerce: CoerceSecondIncrement);
-    
-    /// <summary>
-    /// Identifies the <see cref="ClockIdentifier" /> property.
-    /// </summary>
-    public static readonly StyledProperty<ClockIdentifierType> ClockIdentifierProperty =
-        AvaloniaProperty.Register<RangeTimePicker, ClockIdentifierType>(nameof(ClockIdentifier), ClockIdentifierType.HourClock24);
-    
-    /// <summary>
     /// Identifies the <see cref="IsNeedConfirm" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsNeedConfirmProperty =
-        AvaloniaProperty.Register<RangeTimePicker, bool>(nameof(IsNeedConfirm), true);
-    
+        TimePicker.IsNeedConfirmProperty.AddOwner<RangeTimePicker>();
+
     /// <summary>
     /// Identifies the <see cref="IsChangeOnScroll" /> property.
     /// </summary>
@@ -86,106 +31,93 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     /// Identifies the <see cref="IsShowNow" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsShowNowProperty =
-        AvaloniaProperty.Register<RangeTimePicker, bool>(nameof(IsShowNow), true);
+        TimePicker.IsShowNowProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the picked start time of day, or <see langword="null" /> when the start is not selected.
-    /// Setting it rewrites the start input with the value formatted for <see cref="ClockIdentifier" /> and
-    /// notifies a hosting form of the new value. Clearing it makes the start input show the formatted
-    /// <see cref="RangeStartDefaultTime" />, or nothing when no default is set. While the popup is open, the
-    /// start input follows the time the popup shows for the start, and the popup writes the start time it
-    /// confirms here. Binds two-way by default.
+    /// Identifies the <see cref="HourIncrement" /> property.
     /// </summary>
-    public TimeSpan? RangeStartSelectedTime
-    {
-        get => GetValue(RangeStartSelectedTimeProperty);
-        set => SetValue(RangeStartSelectedTimeProperty, value);
-    }
+    public static readonly StyledProperty<int> HourIncrementProperty =
+        TimePicker.HourIncrementProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the picked end time of day, or <see langword="null" /> when the end is not selected.
-    /// Setting it rewrites the end input with the value formatted for <see cref="ClockIdentifier" /> and
-    /// notifies a hosting form of the new value. Clearing it makes the end input show the formatted
-    /// <see cref="RangeEndDefaultTime" />, or nothing when no default is set. While the popup is open, the end
-    /// input follows the time the popup shows for the end, and the popup writes the end time it confirms here.
-    /// Binds two-way by default.
+    /// Identifies the <see cref="MinuteIncrement" /> property.
     /// </summary>
-    public TimeSpan? RangeEndSelectedTime
-    {
-        get => GetValue(RangeEndSelectedTimeProperty);
-        set => SetValue(RangeEndSelectedTimeProperty, value);
-    }
+    public static readonly StyledProperty<int> MinuteIncrementProperty =
+        TimePicker.MinuteIncrementProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the time that becomes the selected start time when the picker joins the logical tree with
-    /// no selected start time, that <see cref="Reset" /> restores and that the start input shows while no start
-    /// time is selected. <see cref="Clear" /> does not apply it. The default is <see langword="null" />.
+    /// Identifies the <see cref="SecondIncrement" /> property.
     /// </summary>
-    public TimeSpan? RangeStartDefaultTime
-    {
-        get => GetValue(RangeStartDefaultTimeProperty);
-        set => SetValue(RangeStartDefaultTimeProperty, value);
-    }
+    public static readonly StyledProperty<int> SecondIncrementProperty =
+        TimePicker.SecondIncrementProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the time that becomes the selected end time when the picker joins the logical tree with
-    /// no selected end time, that <see cref="Reset" /> restores and that the end input shows while no end time
-    /// is selected. <see cref="Clear" /> does not apply it. The default is <see langword="null" />.
+    /// Identifies the <see cref="ClockIdentifier" /> property.
     /// </summary>
-    public TimeSpan? RangeEndDefaultTime
-    {
-        get => GetValue(RangeEndDefaultTimeProperty);
-        set => SetValue(RangeEndDefaultTimeProperty, value);
-    }
-    
-    /// <summary>
-    /// Gets or sets the step, in minutes, between the minute options offered in the popup. The Now button also
-    /// rounds the current minute down to a multiple of it. Valid values are 1 to 59; any other value throws an
-    /// <see cref="ArgumentOutOfRangeException" />. The default is 1.
-    /// </summary>
-    public int MinuteIncrement
-    {
-        get => GetValue(MinuteIncrementProperty);
-        set => SetValue(MinuteIncrementProperty, value);
-    }
+    public static readonly StyledProperty<ClockIdentifierType> ClockIdentifierProperty =
+        TimePicker.ClockIdentifierProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the step, in seconds, between the second options offered in the popup. The Now button also
-    /// rounds the current second down to a multiple of it. Valid values are 1 to 59; any other value throws an
-    /// <see cref="ArgumentOutOfRangeException" />. The default is 1.
+    /// Identifies the <see cref="IsShowSeconds" /> property.
     /// </summary>
-    public int SecondIncrement
-    {
-        get => GetValue(SecondIncrementProperty);
-        set => SetValue(SecondIncrementProperty, value);
-    }
+    public static readonly StyledProperty<bool> IsShowSecondsProperty =
+        TimePicker.IsShowSecondsProperty.AddOwner<RangeTimePicker>();
 
     /// <summary>
-    /// Gets or sets the hour notation of the popup, of the two input texts and of the parsing of typed text.
-    /// The default is <see cref="ClockIdentifierType.HourClock24" />.
+    /// Identifies the <see cref="Format" /> property.
     /// </summary>
-    public ClockIdentifierType ClockIdentifier
-    {
-        get => GetValue(ClockIdentifierProperty);
-        set => SetValue(ClockIdentifierProperty, value);
-    }
-    
+    public static readonly StyledProperty<string?> FormatProperty =
+        TimePicker.FormatProperty.AddOwner<RangeTimePicker>();
+
     /// <summary>
-    /// Gets or sets whether the popup has an OK button that commits the time it shows for the active endpoint.
-    /// When <see langword="true" />, the footer shows that button, and closing the popup or switching to the
-    /// other endpoint leaves the selected times unchanged. When <see langword="false" />, there is no OK button,
-    /// the Now button is centered, and closing the popup or switching to the other endpoint commits the time the
-    /// popup shows for the active endpoint; a close that reverts the edit commits nothing.
+    /// Identifies the <see cref="MinTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> MinTimeProperty =
+        TimePicker.MinTimeProperty.AddOwner<RangeTimePicker>();
+
+    /// <summary>
+    /// Identifies the <see cref="MaxTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> MaxTimeProperty =
+        TimePicker.MaxTimeProperty.AddOwner<RangeTimePicker>();
+
+    /// <summary>
+    /// Identifies the <see cref="PickerDisplayTime" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeOnly?> PickerDisplayTimeProperty =
+        TimePicker.PickerDisplayTimeProperty.AddOwner<RangeTimePicker>();
+
+    /// <summary>
+    /// Identifies the <see cref="SelectedRange" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeRange?> SelectedRangeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeRange?>(nameof(SelectedRange), defaultBindingMode: BindingMode.TwoWay,
+            enableDataValidation: true);
+
+    /// <summary>
+    /// Identifies the <see cref="DefaultRange" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TimeRange?> DefaultRangeProperty =
+        AvaloniaProperty.Register<RangeTimePicker, TimeRange?>(nameof(DefaultRange));
+
+    /// <summary>
+    /// Identifies the <see cref="IsAllowOvernight" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsAllowOvernightProperty =
+        AvaloniaProperty.Register<RangeTimePicker, bool>(nameof(IsAllowOvernight), false);
+
+    /// <summary>
+    /// Requires explicit confirmation before committing a draft. Defaults to true.
+    /// When false, leaving the picker commits a valid edit. Escape and teardown always discard it.
     /// </summary>
     public bool IsNeedConfirm
     {
         get => GetValue(IsNeedConfirmProperty);
         set => SetValue(IsNeedConfirmProperty, value);
     }
-    
+
     /// <summary>
-    /// Gets or sets whether turning the mouse wheel over a column of the popup changes the time picked for the
-    /// active endpoint. The default is <see langword="false" />, which keeps scrolling from changing it.
+    /// Selects the nearest enabled row when the user scrolls. Defaults to false for browsing only.
     /// </summary>
     public bool IsChangeOnScroll
     {
@@ -194,788 +126,469 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <summary>
-    /// Gets or sets whether the popup footer shows a Now button, which moves the time shown for the active
-    /// endpoint to the current time with the minutes and seconds rounded down to <see cref="MinuteIncrement" />
-    /// and <see cref="SecondIncrement" />. The default is <see langword="true" />.
+    /// Shows the Now shortcut by default. It rounds each field down to its step before checking the limits.
     /// </summary>
     public bool IsShowNow
     {
         get => GetValue(IsShowNowProperty);
         set => SetValue(IsShowNowProperty, value);
     }
-    
-    #endregion
-    
-    #region 内部属性定义
-    
-    internal static readonly DirectProperty<RangeTimePicker, double> PreferredWidthProperty =
-        AvaloniaProperty.RegisterDirect<RangeTimePicker, double>(nameof(PreferredWidth),
-            o => o.PreferredWidth,
-            (o, v) => o.PreferredWidth = v);
-    
-    internal static readonly DirectProperty<RangeTimePicker, string?> AmTextProperty =
-        AvaloniaProperty.RegisterDirect<RangeTimePicker, string?>(nameof(AmText),
-            o => o.AmText,
-            (o, v) => o.AmText = v);
-    
-    internal static readonly DirectProperty<RangeTimePicker, string?> PmTextProperty =
-        AvaloniaProperty.RegisterDirect<RangeTimePicker, string?>(nameof(PmText),
-            o => o.PmText,
-            (o, v) => o.PmText = v);
 
-    private double _preferredWidth;
-
-    internal double PreferredWidth
+    /// <summary>
+    /// Hour step from midnight, between 1 and 23. Defaults to 1.
+    /// </summary>
+    public int HourIncrement
     {
-        get => _preferredWidth;
-        set
-        {
-            if (MathUtils.AreClose(_preferredWidth, value))
-            {
-                return;
-            }
-
-            SetAndRaise(PreferredWidthProperty, ref _preferredWidth, value);
-            InvalidateMeasure();
-        }
+        get => GetValue(HourIncrementProperty);
+        set => SetValue(HourIncrementProperty, value);
     }
-    
-    private string? _amText;
+
+    /// <summary>
+    /// Minute step within each hour, between 1 and 59. Defaults to 1.
+    /// </summary>
+    public int MinuteIncrement
+    {
+        get => GetValue(MinuteIncrementProperty);
+        set => SetValue(MinuteIncrementProperty, value);
+    }
+
+    /// <summary>
+    /// Second step within each minute, between 1 and 59. Defaults to 1 and is ignored at minute precision.
+    /// </summary>
+    public int SecondIncrement
+    {
+        get => GetValue(SecondIncrementProperty);
+        set => SetValue(SecondIncrementProperty, value);
+    }
+
+    /// <summary>
+    /// Hour notation when Format is unset. Defaults to the 24-hour clock.
+    /// </summary>
+    public ClockIdentifierType ClockIdentifier
+    {
+        get => GetValue(ClockIdentifierProperty);
+        set => SetValue(ClockIdentifierProperty, value);
+    }
+
+    /// <summary>
+    /// Includes seconds by default when Format is unset. At minute precision edits use zero seconds.
+    /// </summary>
+    public bool IsShowSeconds
+    {
+        get => GetValue(IsShowSecondsProperty);
+        set => SetValue(IsShowSecondsProperty, value);
+    }
+
+    /// <summary>
+    /// Display and input pattern. Use H or HH with minutes and optional seconds, or h or hh with a trailing tt.
+    /// For example, HH:mm and hh:mm:ss tt. A non-null pattern overrides ClockIdentifier and IsShowSeconds.
+    /// </summary>
+    public string? Format
+    {
+        get => GetValue(FormatProperty);
+        set => SetValue(FormatProperty, value);
+    }
+
+    /// <summary>
+    /// Inclusive lower bound for user choices. Null by default. A bound above MaxTime leaves no valid choices.
+    /// </summary>
+    public TimeOnly? MinTime
+    {
+        get => GetValue(MinTimeProperty);
+        set => SetValue(MinTimeProperty, value);
+    }
+
+    /// <summary>
+    /// Inclusive upper bound for user choices. Null by default. The same bounds apply to both range endpoints.
+    /// </summary>
+    public TimeOnly? MaxTime
+    {
+        get => GetValue(MaxTimeProperty);
+        set => SetValue(MaxTimeProperty, value);
+    }
+
+    /// <summary>
+    /// Initial cursor when the selection is empty. Null starts at midnight. Opening never commits the cursor.
+    /// </summary>
+    public TimeOnly? PickerDisplayTime
+    {
+        get => GetValue(PickerDisplayTimeProperty);
+        set => SetValue(PickerDisplayTimeProperty, value);
+    }
+
+    /// <summary>
+    /// The complete local time range. Partial edits stay in the popup until both endpoints are committed.
+    /// Null means empty. Binds two-way by default and supplies the form value.
+    /// </summary>
+    public TimeRange? SelectedRange
+    {
+        get => GetValue(SelectedRangeProperty);
+        set => SetValue(SelectedRangeProperty, value);
+    }
+
+    /// <summary>
+    /// The value used by Reset and during initialization if no selection was supplied.
+    /// Null by default. Clearing and reattaching never restore this value.
+    /// </summary>
+    public TimeRange? DefaultRange
+    {
+        get => GetValue(DefaultRangeProperty);
+        set => SetValue(DefaultRangeProperty, value);
+    }
+
+    /// <summary>
+    /// Allows an end earlier than the start to mean the following day. Defaults to false.
+    /// </summary>
+    public bool IsAllowOvernight
+    {
+        get => GetValue(IsAllowOvernightProperty);
+        set => SetValue(IsAllowOvernightProperty, value);
+    }
+
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<string?> AmTextProperty =
+        TimePicker.AmTextProperty.AddOwner<RangeTimePicker>();
+
+    internal static readonly StyledProperty<string?> PmTextProperty =
+        TimePicker.PmTextProperty.AddOwner<RangeTimePicker>();
 
     internal string? AmText
     {
-        get => _amText;
-        set => SetAndRaise(AmTextProperty, ref _amText, value);
+        get => GetValue(AmTextProperty);
+        set => SetValue(AmTextProperty, value);
     }
-    
-    private string? _pmText;
 
     internal string? PmText
     {
-        get => _pmText;
-        set => SetAndRaise(PmTextProperty, ref _pmText, value);
+        get => GetValue(PmTextProperty);
+        set => SetValue(PmTextProperty, value);
     }
 
     #endregion
 
-    private const string AntDesignDefaultRangeStartInputWidthReferenceText = "Start time";
-    private const string AntDesignDefaultRangeEndInputWidthReferenceText   = "End time";
+    private TimePickerFormattingHelper? _format;
+    private TimePickerFormattingHelper Formatter => _format ??= new TimePickerFormattingHelper(this);
+    private TimePickerPresenter? Presenter => PickerPresenter as TimePickerPresenter;
 
-    private TimePickerPresenter? _pickerPresenter;
-    private bool _isStartConfirmed;
-    private bool _isEndConfirmed;
-    
     static RangeTimePicker()
     {
-        AffectsMeasure<RangeTimePicker>(PreferredWidthProperty);
-        RangeStartSelectedTimeProperty.Changed.AddClassHandler<RangeTimePicker>((picker, args) => picker.HandleSelectedValueChanged(args));
-        RangeEndSelectedTimeProperty.Changed.AddClassHandler<RangeTimePicker>((picker, args) => picker.HandleSelectedValueChanged(args));
-    }
-
-    public RangeTimePicker()
-    {
-    }
-    
-    /// <summary>
-    /// Clears the selected start time and end time and empties both inputs. Unlike <see cref="Reset" />, the
-    /// default times are not applied. An edit in progress in the popup is ended first, and the popup is closed
-    /// unless it is pinned open.
-    /// </summary>
-    public override void Clear()
-    {
-        _pickerPresenter?.EndEditing();
-        SetCurrentValue(RangeStartSelectedTimeProperty, null);
-        SetCurrentValue(RangeEndSelectedTimeProperty, null);
-        base.Clear();
-        ClosePickerFlyout();
-        if (IsPickerOpen)
-        {
-            NotifyRangeActivatedPartChanged();
-        }
-    }
-    
-    /// <summary>
-    /// Sets the selected start time and end time to <see cref="RangeStartDefaultTime" /> and
-    /// <see cref="RangeEndDefaultTime" />, so an endpoint without a default time ends up not selected.
-    /// </summary>
-    public void Reset()
-    {
-        RangeStartSelectedTime = RangeStartDefaultTime;
-        RangeEndSelectedTime = RangeEndDefaultTime;
-    }
-    
-    /// <summary>
-    /// Called by the base class to create the control shown in the popup. Returns a new
-    /// <see cref="TimePickerPresenter" /> that follows this picker's <see cref="IsChangeOnScroll" />,
-    /// <see cref="MinuteIncrement" />, <see cref="SecondIncrement" />, <see cref="ClockIdentifier" />,
-    /// <see cref="IsNeedConfirm" />, <see cref="IsShowNow" /> and <c>IsMotionEnabled</c> through bindings. The
-    /// selected time of the active endpoint is handed to it by <see cref="NotifyRangeActivatedPartChanged" />
-    /// instead of a binding.
-    /// </summary>
-    protected override Control CreatePickerPresenter()
-    {
-        // This presenter is created in an independent Content subtree. The owner's
-        // ControlTheme cannot bind into its separate template owner.
-        var timePickerPresenter = new TimePickerPresenter();
-        timePickerPresenter[!TimePickerPresenter.IsChangeOnScrollProperty] = this[!IsChangeOnScrollProperty];
-        timePickerPresenter[!TimePickerPresenter.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        timePickerPresenter[!TimePickerPresenter.MinuteIncrementProperty] = this[!MinuteIncrementProperty];
-        timePickerPresenter[!TimePickerPresenter.SecondIncrementProperty] = this[!SecondIncrementProperty];
-        timePickerPresenter[!TimePickerPresenter.ClockIdentifierProperty] = this[!ClockIdentifierProperty];
-        timePickerPresenter[!TimePickerPresenter.IsNeedConfirmProperty]   = this[!IsNeedConfirmProperty];
-        timePickerPresenter[!TimePickerPresenter.IsShowNowProperty]       = this[!IsShowNowProperty];
-        return timePickerPresenter;
+        SelectedRangeProperty.Changed.AddClassHandler<RangeTimePicker>((picker, e) =>
+            picker.NotifyFormValueChanged(e.NewValue));
     }
 
     /// <summary>
-    /// Called by the base class with the popup presenter it created. After calling the base implementation, the
-    /// presenter is stored as the <see cref="TimePickerPresenter" /> that edits the active endpoint while the
-    /// popup is open.
+    /// Discards the current edit and clears the selection without removing its binding.
     /// </summary>
-    protected override void NotifyPickerPresenterCreated(Control pickerPresenter)
-    {
-        base.NotifyPickerPresenterCreated(pickerPresenter);
-        _pickerPresenter = pickerPresenter as TimePickerPresenter;
-    }
+    public override void Clear() => ReplaceSelection(null);
 
     /// <summary>
-    /// Called by the base class before it releases the popup presenter it created. After calling the base
-    /// implementation, the picker drops its reference to the <see cref="TimePickerPresenter" />.
+    /// Discards the current edit and restores <see cref="DefaultRange" />.
     /// </summary>
+    public void Reset() => ReplaceSelection(DefaultRange);
+
+    /// <inheritdoc />
+    protected override Control CreatePickerPresenter() => new TimePickerPresenter();
+
+    /// <inheritdoc />
     protected override void NotifyPickerPresenterCleared(Control pickerPresenter)
     {
+        // The old popup frame can retain the retired presenter through its composition children.
+        PickerPopup?.ReleaseDetachedContentCompositionCaches();
         base.NotifyPickerPresenterCleared(pickerPresenter);
-        _pickerPresenter = null;
     }
 
-    /// <summary>
-    /// Called by the base class when the popup opens. It activates the start endpoint when no endpoint is
-    /// active and, for this open session, marks every endpoint that has a time as confirmed unless both do.
-    /// After calling the base implementation, the picker subscribes to the <see cref="TimePickerPresenter" />
-    /// events that drive the preview text, the confirmation, the dismissal and the focus handling, hands the
-    /// active endpoint's time to the presenter and resets the presenter's panel state for the new opening.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (!IsSet(SelectedRangeProperty) && DefaultRange is { } initial)
+        {
+            SetCurrentValue(SelectedRangeProperty, initial);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void NotifyPickerOpened()
     {
         if (RangeActivatedPart == RangeActivatedPart.None)
         {
             RangeActivatedPart = RangeActivatedPart.Start;
         }
-        var isComplete = RangeStartSelectedTime is not null && RangeEndSelectedTime is not null;
-        _isStartConfirmed = !isComplete && RangeStartSelectedTime is not null;
-        _isEndConfirmed   = !isComplete && RangeEndSelectedTime is not null;
         base.NotifyPickerOpened();
-        if (_pickerPresenter is not null)
+        if (Presenter is { } presenter)
         {
-            _pickerPresenter.ChoosingStatusChanged += HandleChoosingStatusChanged;
-            _pickerPresenter.HoverTimeChanged      += HandleHoverTimeChanged;
-            _pickerPresenter.Confirmed             += HandleConfirmed;
-            _pickerPresenter.Dismissed += HandleDismissed;
-            _pickerPresenter.CandidateChanged += HandleCandidateChanged;
-            _pickerPresenter.FocusLeft += HandleFocusLeft;
-            NotifyRangeActivatedPartChanged();
-            _pickerPresenter.ResetOpenPanelState();
+            presenter.DisplayChanged += HandleDisplayChanged;
+            presenter.Confirmed += HandleConfirmed;
+            presenter.Dismissed += HandleDismissed;
+            presenter.FocusLeft += HandleFocusLeft;
+            BeginEdit(presenter);
         }
     }
 
-    /// <summary>
-    /// Called when the popup is about to close, before <see cref="NotifyPickerClosed" />. While the presenter is
-    /// editing, it ends the editing and, when <see cref="IsNeedConfirm" /> is <see langword="false" /> and the
-    /// edit is not canceled, commits the time the popup shows as the selected time of the active endpoint. This
-    /// happens before the base call because the base implementation deactivates the active endpoint; an override
-    /// must keep that order.
-    /// </summary>
-    /// <param name="selectedIsValid">
-    /// Whether the selection of the closing session is valid. This implementation does not use it.
-    /// </param>
+    /// <inheritdoc />
     protected override void NotifyFlyoutAboutToClose(bool selectedIsValid)
     {
-        // RangeInfoPickerInput clears the active endpoint here. Finalize the draft
-        // while its endpoint is still known, before that shared lifecycle transition.
-        if (_pickerPresenter is { IsEditing: true })
+        if (Presenter is { } presenter)
         {
-            var candidate = _pickerPresenter.EndEditing();
-            if (!IsNeedConfirm && !IsCancelingEdit)
+            presenter.DisplayChanged -= HandleDisplayChanged;
+            presenter.Confirmed -= HandleConfirmed;
+            presenter.Dismissed -= HandleDismissed;
+            presenter.FocusLeft -= HandleFocusLeft;
+            var draft = presenter.End(this);
+            if (!IsNeedConfirm && !IsCancelingEdit && !IsLifecycleClosing && !IsReadOnly &&
+                IsEffectivelyEnabled && draft?.CanCommitOnClose == true)
             {
-                CommitEndpoint(RangeActivatedPart, candidate);
+                SetCurrentValue(SelectedRangeProperty, draft.Range);
             }
         }
+        IsChoosing = false;
+        ShowCommitted();
         base.NotifyFlyoutAboutToClose(selectedIsValid);
     }
 
-    private void CommitEndpoint(RangeActivatedPart part, TimeSpan? value)
-    {
-        if (part == RangeActivatedPart.End)
-        {
-            SetCurrentValue(RangeEndSelectedTimeProperty, value);
-        }
-        else if (part == RangeActivatedPart.Start)
-        {
-            SetCurrentValue(RangeStartSelectedTimeProperty, value);
-        }
-    }
-
-    /// <summary>
-    /// Called by the base class when the popup closes. After calling the base implementation, the picker
-    /// unsubscribes from the <see cref="TimePickerPresenter" />, ends its editing and rewrites both input texts
-    /// from the selected times. The time of the active endpoint is committed before this, in
-    /// <see cref="NotifyFlyoutAboutToClose" />.
-    /// </summary>
-    protected override void NotifyPickerClosed()
-    {
-        base.NotifyPickerClosed();
-        if (_pickerPresenter is not null)
-        {
-            _pickerPresenter.ChoosingStatusChanged -= HandleChoosingStatusChanged;
-            _pickerPresenter.HoverTimeChanged      -= HandleHoverTimeChanged;
-            _pickerPresenter.Confirmed             -= HandleConfirmed;
-            _pickerPresenter.Dismissed -= HandleDismissed;
-            _pickerPresenter.CandidateChanged -= HandleCandidateChanged;
-            _pickerPresenter.FocusLeft -= HandleFocusLeft;
-            _pickerPresenter.EndEditing();
-            RefreshRangeTexts();
-        }
-    }
-    
-    private void HandleChoosingStatusChanged(object? sender, ChoosingStatusEventArgs args)
-    {
-        IsChoosing = args.IsChoosing;
-        UpdatePseudoClasses();
-        if (!args.IsChoosing)
-        {
-            ClearHoverSelectedInfo();
-        }
-    }
-    
-    private void ClearHoverSelectedInfo()
-    {
-        SetPreviewing(_pickerPresenter?.PreviewTime != null);
-        var display = _pickerPresenter?.DisplayTime;
-        var text = _pickerPresenter?.PreviewTime == null && _pickerPresenter?.InputText != null
-            ? _pickerPresenter.InputText
-            : DateTimeUtils.FormatTimeSpan(display, ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-        if (RangeActivatedPart == RangeActivatedPart.End)
-        {
-            SecondaryText = text;
-        }
-        else
-        {
-            Text = text;
-        }
-    }
-
-    private void HandleCandidateChanged(object? sender, EventArgs args) => ClearHoverSelectedInfo();
-    private void HandleHoverTimeChanged(object? sender, TimeSelectedEventArgs args) => ClearHoverSelectedInfo();
-    // Escape inside the popup panel reverts like Escape in the input.
-    private void HandleDismissed(object? sender, EventArgs args) => CancelPickerEdit();
-
-    private void HandleConfirmed(object? sender, EventArgs args)
-    {
-        // As in Ant Design, a confirmed endpoint hands over to the other one until both are confirmed in this open
-        // session; an endpoint that was the only filled one at open counts as confirmed.
-        if (RangeActivatedPart == RangeActivatedPart.Start)
-        {
-            SetCurrentValue(RangeStartSelectedTimeProperty, _pickerPresenter?.SelectedTime);
-            _isStartConfirmed = RangeStartSelectedTime is not null;
-            if (RangeEndSelectedTime is null || !_isEndConfirmed)
-            {
-                RangeActivatedPart = RangeActivatedPart.End;
-                _pickerPresenter?.ResetOpenPanelState();
-                return;
-            }
-        }
-        else if (RangeActivatedPart == RangeActivatedPart.End)
-        {
-            SetCurrentValue(RangeEndSelectedTimeProperty, _pickerPresenter?.SelectedTime);
-            _isEndConfirmed = RangeEndSelectedTime is not null;
-            if (RangeStartSelectedTime is null || !_isStartConfirmed)
-            {
-                RangeActivatedPart = RangeActivatedPart.Start;
-                _pickerPresenter?.ResetOpenPanelState();
-                return;
-            }
-        }
-
-        ClosePickerFlyout();
-        if (IsPickerOpen)
-        {
-            _pickerPresenter?.ResetOpenPanelState();
-        }
-    }
-    
-    private static int CoerceMinuteIncrement(AvaloniaObject sender, int value)
-    {
-        if (value < 1 || value > 59)
-        {
-            throw new ArgumentOutOfRangeException(null, "1 >= MinuteIncrement <= 59");
-        }
-
-        return value;
-    }
-
-    private static int CoerceSecondIncrement(AvaloniaObject sender, int value)
-    {
-        if (value < 1 || value > 59)
-        {
-            throw new ArgumentOutOfRangeException(null, "1 >= SecondIncrement <= 59");
-        }
-
-        return value;
-    }
-    
-    /// <summary>
-    /// Calls the base implementation and keeps the popup, the input texts and the preferred width in step with
-    /// the changed property. Before the base call: when the active endpoint changes while the presenter is
-    /// editing, the editing ends and, when <see cref="IsNeedConfirm" /> is <see langword="false" />, its time is
-    /// committed as the selected time of the endpoint that was active before; both input texts are rewritten.
-    /// After the base call: when the selected time of the active endpoint changes while the popup is open and
-    /// the presenter is editing, the presenter shows that time; a change of <see cref="ClockIdentifier" /> or of
-    /// the AM/PM text updates both input texts and the preferred width, a change of a font, size, width or
-    /// alignment property updates only the preferred width, and while the control is attached to the visual tree
-    /// a changed selected time rewrites its input text, which then shows the default time when the selected time
-    /// was cleared and a default time is set.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        if (change.Property == RangeActivatedPartProperty && _pickerPresenter is { IsEditing: true })
-        {
-            var candidate = _pickerPresenter.EndEditing();
-            if (!IsNeedConfirm)
-            {
-                CommitEndpoint(change.GetOldValue<RangeActivatedPart>(), candidate);
-            }
-            RefreshRangeTexts();
-        }
-        base.OnPropertyChanged(change);
-        if (IsPickerOpen && _pickerPresenter is { IsEditing: true } &&
-            ((change.Property == RangeStartSelectedTimeProperty && RangeActivatedPart == RangeActivatedPart.Start) ||
-             (change.Property == RangeEndSelectedTimeProperty && RangeActivatedPart == RangeActivatedPart.End)))
-        {
-            _pickerPresenter.SetCurrentValue(TimePickerPresenter.SelectedTimeProperty,
-                RangeActivatedPart == RangeActivatedPart.Start ? RangeStartSelectedTime : RangeEndSelectedTime);
-            _pickerPresenter.ResetOpenPanelState();
-        }
-        if (IsFormattedTextAffectingProperty(change.Property))
-        {
-            RefreshRangeTexts();
-            CalculatePreferredWidth();
-        }
-        else if (IsPreferredWidthAffectingProperty(change.Property))
-        {
-            CalculatePreferredWidth();
-        }
-
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == RangeStartSelectedTimeProperty)
-            {
-                if (RangeStartSelectedTime.HasValue)
-                {
-                    Text = DateTimeUtils.FormatTimeSpan(RangeStartSelectedTime.Value,
-                        ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-                }
-                else
-                {
-                    ResetRangeStartTimeValue();
-                }
-                CalculatePreferredWidth();
-            }
-            else if (change.Property == RangeEndSelectedTimeProperty)
-            {
-                if (RangeEndSelectedTime.HasValue)
-                {
-                    SecondaryText = DateTimeUtils.FormatTimeSpan(RangeEndSelectedTime.Value,
-                        ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-                }
-                else
-                {
-                    ResetRangeEndTimeValue();
-                }
-                CalculatePreferredWidth();
-            }
-        }
-    }
-
-    private static bool IsFormattedTextAffectingProperty(AvaloniaProperty property)
-    {
-        return property == ClockIdentifierProperty ||
-               property == AmTextProperty ||
-               property == PmTextProperty;
-    }
-
-    private static bool IsPreferredWidthAffectingProperty(AvaloniaProperty property)
-    {
-        return property == FontSizeProperty ||
-               property == FontFamilyProperty ||
-               property == FontStyleProperty ||
-               property == FontWeightProperty ||
-               property == SizeTypeProperty ||
-               property == MinWidthProperty ||
-               property == WidthProperty ||
-               property == MaxWidthProperty ||
-               property == HorizontalAlignmentProperty;
-    }
-
-    private void RefreshRangeTexts()
-    {
-        if (RangeStartSelectedTime.HasValue)
-        {
-            Text = DateTimeUtils.FormatTimeSpan(RangeStartSelectedTime.Value,
-                ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-        }
-        else
-        {
-            ResetRangeStartTimeValue();
-        }
-
-        if (RangeEndSelectedTime.HasValue)
-        {
-            SecondaryText = DateTimeUtils.FormatTimeSpan(RangeEndSelectedTime.Value,
-                ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-        }
-        else
-        {
-            ResetRangeEndTimeValue();
-        }
-    }
-    
-    private void CalculatePreferredWidth()
-    {
-        if (!double.IsNaN(Width) || HorizontalAlignment == HorizontalAlignment.Stretch)
-        {
-            PreferredInputWidth = double.NaN;
-            PreferredWidth      = 0;
-        }
-        else
-        {
-            var preferredInputWidth = CalculateContentPreferredWidth();
-
-            if (!double.IsNaN(MinWidth))
-            {
-                preferredInputWidth = Math.Max(MinWidth, preferredInputWidth);
-            }
-
-            if (!double.IsNaN(MaxWidth))
-            {
-                preferredInputWidth = Math.Min(MaxWidth, preferredInputWidth);
-            }
-            PreferredInputWidth = preferredInputWidth;
-            PreferredWidth      = preferredInputWidth;
-        }
-    }
-
-    private double CalculateContentPreferredWidth()
-    {
-        var formatWidth = DateTimeUtils.CalculateWidestFormattedTimeSpanSize(
-            ClockIdentifier == ClockIdentifierType.HourClock12,
-            AmText, PmText,
-            FontSize, FontFamily, FontStyle, FontWeight).Width;
-        var defaultInputBaselineWidth = DatePickerFormattingHelper.CalculateAntDesignInputBaselineWidth(
-            FontSize,
-            FontFamily,
-            FontStyle,
-            FontWeight,
-            AntDesignDefaultRangeStartInputWidthReferenceText,
-            AntDesignDefaultRangeEndInputWidthReferenceText);
-
-        return Math.Max(formatWidth, defaultInputBaselineWidth);
-    }
-    
-    /// <summary>
-    /// Rewrites the start input with <see cref="RangeStartDefaultTime" /> formatted for
-    /// <see cref="ClockIdentifier" />, or with nothing when no default start time is set. The selected start
-    /// time is not changed; the method only gives the start input its text while no start time is selected.
-    /// </summary>
-    protected void ResetRangeStartTimeValue()
-    {
-        if (RangeStartDefaultTime is not null)
-        {
-            Text = DateTimeUtils.FormatTimeSpan(RangeStartDefaultTime.Value,
-                ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-        }
-        else
-        {
-            Text = null;
-        }
-    }
-    
-    /// <summary>
-    /// Rewrites the end input with <see cref="RangeEndDefaultTime" /> formatted for
-    /// <see cref="ClockIdentifier" />, or with nothing when no default end time is set. The selected end time
-    /// is not changed; the method only gives the end input its text while no end time is selected.
-    /// </summary>
-    protected void ResetRangeEndTimeValue()
-    {
-        if (RangeEndDefaultTime is not null)
-        {
-            SecondaryText = DateTimeUtils.FormatTimeSpan(RangeEndDefaultTime.Value,
-                ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-        }
-        else
-        {
-            SecondaryText = null;
-        }
-    }
-    
-    /// <summary>
-    /// Calls the base implementation, then makes the popup show the selected time of the active endpoint, or no
-    /// time when no endpoint is active, and, while the picker is open with an active endpoint, resets the panel
-    /// state of the <see cref="TimePickerPresenter" /> for that endpoint. Call the base method from an override
-    /// to keep the popup placement and the range indicator.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyRangeActivatedPartChanged()
     {
         base.NotifyRangeActivatedPartChanged();
-        if (_pickerPresenter != null)
+        if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
         {
-            var value = RangeActivatedPart switch
+            Presenter?.Activate(RangeActivatedPart);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        if (PreferredInputWidth > 0 && InfoInputBox is not null && SecondaryInfoInputBox is not null)
+        {
+            var content = InfoInputBox.DesiredSize.Width + SecondaryInfoInputBox.DesiredSize.Width;
+            return size.WithWidth(Math.Max(size.Width, size.Width - content + PreferredInputWidth * 2));
+        }
+        return size;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        var property = change.Property;
+        if (property == SelectedRangeProperty)
+        {
+            if (Presenter is { Session: not null } presenter)
             {
-                RangeActivatedPart.Start => RangeStartSelectedTime,
-                RangeActivatedPart.End => RangeEndSelectedTime,
-                _ => (TimeSpan?)null
-            };
-            _pickerPresenter.SetCurrentValue(TimePickerPresenter.SelectedTimeProperty, value);
-            if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
+                BeginEdit(presenter);
+            }
+            else
             {
-                _pickerPresenter.ResetOpenPanelState();
+                ShowCommitted();
+            }
+            return;
+        }
+
+        if (IsPickerOpen && (property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty))
+        {
+            if (IsReadOnly || !IsEffectivelyEnabled)
+            {
+                CancelPickerEdit();
+            }
+            else
+            {
+                Presenter?.Configure(this);
+            }
+            return;
+        }
+
+        var formatChanged = TimePickerFormattingHelper.AffectsFormat(property);
+        if (formatChanged)
+        {
+            _format = null;
+            if (Presenter?.Session is null)
+            {
+                ShowCommitted();
+            }
+        }
+        if (formatChanged || TimePickerFormattingHelper.AffectsWidth(property))
+        {
+            UpdateInputWidth();
+        }
+        if (Presenter is { Session: { } draft } editor &&
+            (formatChanged || TimePickerRules.AffectsRules(property) || property == IsNeedConfirmProperty ||
+             property == IsMotionEnabledProperty || property == IsChangeOnScrollProperty || property == IsShowNowProperty ||
+             property == IsAllowOvernightProperty))
+        {
+            editor.Configure(this);
+            draft.Configure(Formatter, TimePickerRules.From(this, Formatter), PickerDisplayTime, IsAllowOvernight);
+            editor.Refresh();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        ReleaseInputs();
+        base.OnApplyTemplate(e);
+        AttachInputs();
+        UpdateInputWidth();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        AttachInputs();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ReleaseInputs();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
+
+    /// <inheritdoc />
+    private protected override bool NotifyNavigationKey(Key key, KeyModifiers modifiers) =>
+        modifiers == KeyModifiers.None && Presenter?.NavigateByKey(key) == true;
+
+    /// <inheritdoc />
+    private protected override void NotifyInputSubmit()
+    {
+        Presenter?.ConfirmCandidate();
+    }
+
+    /// <inheritdoc />
+    private protected override void NotifyEditCanceled()
+    {
+        if (Presenter is { } presenter)
+        {
+            if (IsPopupPinnedOpen)
+            {
+                BeginEdit(presenter);
+            }
+            else
+            {
+                presenter.End(this);
             }
         }
     }
 
-    /// <summary>
-    /// Measures the content with the base implementation and, while <c>PreferredWidth</c> is positive and both
-    /// input boxes are present, widens the result so that each input box can get <c>PreferredWidth</c> instead
-    /// of the width it asked for: the width becomes the base width minus the desired widths of the two input
-    /// boxes plus twice <c>PreferredWidth</c>, or stays the base width when that is larger. The height is
-    /// unchanged.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var size   = base.MeasureOverride(availableSize);
-        var width  = size.Width;
-        var height = size.Height;
-        if (PreferredWidth > 0 &&
-            InfoInputBox is not null &&
-            SecondaryInfoInputBox is not null)
-        {
-            var currentInputWidth = InfoInputBox.DesiredSize.Width + SecondaryInfoInputBox.DesiredSize.Width;
-            var preferredWidth    = size.Width - currentInputWidth + PreferredWidth * 2;
-            width = Math.Max(width, preferredWidth);
-        }
+    #region 实现 IFormItemAware 接口
 
-        return new Size(width, height);
+    /// <inheritdoc />
+    protected override void NotifySetFormValue(object? value) => SetCurrentValue(SelectedRangeProperty, value as TimeRange?);
+
+    /// <inheritdoc />
+    protected override object? NotifyGetFormValue() => SelectedRange;
+
+    /// <inheritdoc />
+    protected override void NotifyClearFormValue() => Clear();
+
+    #endregion
+
+    private void BeginEdit(TimePickerPresenter presenter)
+    {
+        presenter.Configure(this);
+        presenter.Begin(new TimePickerEditSession(Formatter, TimePickerRules.From(this, Formatter),
+            PickerDisplayTime, SelectedRange?.Start, SelectedRange?.End, RangeActivatedPart, IsAllowOvernight));
     }
 
-    /// <summary>
-    /// Whether the start time or the end time is selected. The base class does not call this predicate; it
-    /// drives the clear button through <see cref="RangeInfoPickerInput.ConfigureIsClearButtonVisible" /> instead.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when <see cref="RangeStartSelectedTime" /> or <see cref="RangeEndSelectedTime" />
-    /// is not <see langword="null" />.
-    /// </returns>
-    protected override bool ShowClearButtonPredicate()
+    private void ReplaceSelection(TimeRange? value)
     {
-        return RangeStartSelectedTime is not null || RangeEndSelectedTime is not null;
-    }
-
-    /// <summary>
-    /// Calls the base implementation, then applies the default times: an endpoint whose selected time is
-    /// <see langword="null" /> while its default time is set gets that default time as its selected time.
-    /// </summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        if (RangeStartDefaultTime is not null && RangeStartSelectedTime is null)
+        Presenter?.End(this);
+        SetCurrentValue(SelectedRangeProperty, value);
+        ShowCommitted();
+        ClosePickerFlyout();
+        if (IsPickerOpen && Presenter is { } presenter)
         {
-            RangeStartSelectedTime = RangeStartDefaultTime;
-        }
-        
-        if (RangeEndDefaultTime is not null && RangeEndSelectedTime is null)
-        {
-            RangeEndSelectedTime = RangeEndDefaultTime;
-        }
-    }
-    
-    // The presenter reports focus leaving it, which may happen inside the popup window, where the picker's own
-    // LostFocus does not see the new focus target.
-    private void HandleFocusLeft(object? sender, EventArgs args) =>
-        CloseIfFocusLeftPicker(TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement());
-
-    private void ReleaseInputHandlers()
-    {
-        if (InfoInputBox != null)
-        {
-            InfoInputBox.PropertyChanged -= HandleInputTextChanged;
-        }
-        if (SecondaryInfoInputBox != null)
-        {
-            SecondaryInfoInputBox.PropertyChanged -= HandleInputTextChanged;
+            BeginEdit(presenter);
         }
     }
 
-    private void AttachInputHandlers()
+    private void HandleConfirmed(object? sender, EventArgs e)
     {
-        ReleaseInputHandlers();
-        if (InfoInputBox != null)
+        if (!IsReadOnly && IsEffectivelyEnabled && Presenter?.Session is { } session)
+        {
+            ReplaceSelection(session.Range);
+        }
+    }
+
+    private void HandleDismissed(object? sender, EventArgs e) => CancelPickerEdit();
+
+    private void HandleFocusLeft(object? sender, FocusChangedEventArgs e) =>
+        CloseIfFocusLeftPicker(e.NewFocusedElement);
+
+    private void HandleDisplayChanged(object? sender, EventArgs e)
+    {
+        if (Presenter is not { Session: { } draft } presenter)
+        {
+            return;
+        }
+        presenter.UpdateValidation(this);
+        IsChoosing = draft.Preview.HasValue;
+        SetPreviewing(IsChoosing);
+        Text = draft.Display(RangeActivatedPart.Start);
+        SecondaryText = draft.Display(RangeActivatedPart.End);
+        RangeActivatedPart = draft.Part;
+    }
+
+    private void ShowCommitted()
+    {
+        Text = Formatter.Display(SelectedRange?.Start);
+        SecondaryText = Formatter.Display(SelectedRange?.End);
+    }
+
+    private void UpdateInputWidth()
+    {
+        PreferredInputWidth = !double.IsNaN(Width) || HorizontalAlignment == HorizontalAlignment.Stretch
+            ? double.NaN
+            : Formatter.Measure(this, "Start time", "End time");
+    }
+
+    private void AttachInputs()
+    {
+        ReleaseInputs();
+        if (InfoInputBox is not null)
         {
             InfoInputBox.PropertyChanged += HandleInputTextChanged;
         }
-        if (SecondaryInfoInputBox != null)
+        if (SecondaryInfoInputBox is not null)
         {
             SecondaryInfoInputBox.PropertyChanged += HandleInputTextChanged;
         }
     }
 
-    private void HandleInputTextChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
+    private void ReleaseInputs()
     {
-        if (args.Property != TextBox.TextProperty || sender is not TextBox input ||
-            string.Equals(input.Text ?? string.Empty, (ReferenceEquals(input, SecondaryInfoInputBox) ? SecondaryText : Text) ?? string.Empty, StringComparison.Ordinal))
+        if (InfoInputBox is not null)
+        {
+            InfoInputBox.PropertyChanged -= HandleInputTextChanged;
+        }
+        if (SecondaryInfoInputBox is not null)
+        {
+            SecondaryInfoInputBox.PropertyChanged -= HandleInputTextChanged;
+        }
+    }
+
+    private void HandleInputTextChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != TextBox.TextProperty || sender is not TextBox input || IsReadOnly || !IsEffectivelyEnabled)
         {
             return;
         }
-        var text = input.Text;
-        RangeActivatedPart = ReferenceEquals(input, SecondaryInfoInputBox) ? RangeActivatedPart.End : RangeActivatedPart.Start;
-        SetCurrentValue(IsPickerOpenProperty, true);
-        var valid = TimePickerPresenter.TryParseInput(text, ClockIdentifier, AmText, PmText, out var time);
-        _pickerPresenter?.SetInputCandidate(text, time, valid);
-        if (RangeActivatedPart == RangeActivatedPart.End)
+        var text = input.Text ?? string.Empty;
+        var end = input == SecondaryInfoInputBox;
+        if (text == ((end ? SecondaryText : Text) ?? string.Empty))
         {
-            SetCurrentValue(SecondaryTextProperty, text);
+            return;
         }
-        else
-        {
-            SetCurrentValue(TextProperty, text);
-        }
+        RangeActivatedPart = end ? RangeActivatedPart.End : RangeActivatedPart.Start;
+        SetPickerOpenIfChanged(true);
+        Presenter?.Input(text);
     }
-
-    /// <summary>
-    /// Whether the popup still holds text forwarded from one of the two inputs, including an empty string
-    /// after an input was emptied; a confirmation, a cancel, a close or a reset of the popup drops it. While
-    /// this is <see langword="true" />, the base class does not forward navigation keys to the popup.
-    /// </summary>
-    private protected override bool HasPendingInputText => _pickerPresenter?.InputText is not null;
-
-    /// <summary>
-    /// Forwards a key pressed without modifiers to the popup panel, which steps or switches its time columns,
-    /// and returns whether the panel used the key. A key pressed with a modifier returns
-    /// <see langword="false" />.
-    /// </summary>
-    private protected override bool NotifyNavigationKey(Key key, KeyModifiers modifiers) =>
-        modifiers == KeyModifiers.None && _pickerPresenter?.NavigateByKey(key) == true;
-
-    /// <summary>
-    /// Enter in the open picker. When the user emptied the input of the active endpoint in this open session,
-    /// clears both selected times as <see cref="Clear" /> does; otherwise the popup confirms the time it shows
-    /// for the active endpoint, which makes it the selected time of that endpoint and then hands over to the
-    /// other endpoint or closes the popup unless it is pinned open. It does nothing while the popup cannot
-    /// confirm its candidate. The base implementation is not called, so Enter alone does not close the popup.
-    /// </summary>
-    private protected override void NotifyInputSubmit()
-    {
-        if (_pickerPresenter?.InputText is { Length: 0 })
-        {
-            Clear();
-        }
-        else
-        {
-            _pickerPresenter?.ConfirmCandidate();
-        }
-    }
-
-    /// <summary>
-    /// Reverts the edit in the popup at once: the typed text and the candidate are dropped and the popup
-    /// shows the selected time of the active endpoint again, so a popup that stays open because it is pinned
-    /// shows the reverted value in its input too.
-    /// </summary>
-    private protected override void NotifyEditCanceled() => _pickerPresenter?.ResetOpenPanelState();
-
-    /// <summary>
-    /// Calls the base implementation, then subscribes to text changes of both input boxes. A typed text
-    /// activates its endpoint, opens the popup and becomes the candidate of that endpoint in the popup.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        AttachInputHandlers();
-    }
-
-    /// <summary>
-    /// Unsubscribes from the text changes of the input boxes, then calls the base implementation.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        ReleaseInputHandlers();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>
-    /// Calls the base implementation and subscribes again to text changes of the input boxes of the new
-    /// template. It then sets a clock icon as the info icon when none is set, and updates both input texts and
-    /// the preferred width from the current values.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        ReleaseInputHandlers();
-        base.OnApplyTemplate(e);
-        AttachInputHandlers();
-        if (InfoIcon is null)
-        {
-            SetValue(InfoIconProperty, new ClockCircleOutlined(), BindingPriority.Template);
-        }
-        RefreshRangeTexts();
-        CalculatePreferredWidth();
-    }
-    
-    #region 实现 FormItem 接口
-    /// <summary>
-    /// Applies a value passed in by the owning form item. The value is a tuple of the start time and the end
-    /// time, <c>(TimeSpan?, TimeSpan?)</c>, whose items become the selected times; <see langword="null" /> or a
-    /// value of another type leaves the selection unchanged.
-    /// </summary>
-    /// <param name="value">
-    /// The value supplied by the form item.
-    /// </param>
-    protected override void NotifySetFormValue(object? value)
-    {
-        var rangeValue = value as (TimeSpan?, TimeSpan?)?;
-        if (rangeValue != null)
-        {
-            RangeStartSelectedTime = rangeValue.Value.Item1;
-            RangeEndSelectedTime   = rangeValue.Value.Item2;
-        }
-    }
-
-    /// <summary>
-    /// Returns the value of the picker for the owning form item: a boxed tuple of the selected start time and
-    /// end time, or <see langword="null" /> when either is <see langword="null" />.
-    /// </summary>
-    /// <returns>
-    /// A boxed <c>(TimeSpan?, TimeSpan?)</c> tuple, or <see langword="null" /> when the range is incomplete.
-    /// </returns>
-    protected override object? NotifyGetFormValue()
-    {
-        if (RangeStartSelectedTime is null || RangeEndSelectedTime is null)
-        {
-            return null;
-        }
-        return (RangeStartSelectedTime, RangeEndSelectedTime);
-    }
-
-    /// <summary>
-    /// Clears the value of the picker at the request of the owning form item: sets both selected times to
-    /// <see langword="null" />. Unlike <see cref="Clear" />, it neither ends an edit in the popup nor closes the
-    /// popup.
-    /// </summary>
-    protected override void NotifyClearFormValue()
-    {
-        RangeStartSelectedTime = null;
-        RangeEndSelectedTime   = null;
-    }
-
-    private void HandleSelectedValueChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        NotifyFormValueChanged((RangeStartSelectedTime, RangeEndSelectedTime));
-    }
-    #endregion
 }

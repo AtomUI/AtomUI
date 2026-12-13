@@ -15,6 +15,11 @@
         </ControlTheme.BasedOn>
         <Setter Property="IsArrowVisible" Value="{atom:RangeTimePickerTokenResource PopupArrowVisible}" />
         <Setter Property="MarginToAnchor" Value="{atom:RangeTimePickerTokenResource RangeMarginToAnchor}" />
+        <Setter Property="InfoIcon">
+            <Template>
+                <antdicons:ClockCircleOutlined />
+            </Template>
+        </Setter>
         <Setter Property="AmText" Value="{atom:TimePickerLangResource AMText}" />
         <Setter Property="PmText" Value="{atom:TimePickerLangResource PMText}" />
         <!-- Focus is shown by the input frame (border + outline shadow), not a separate adorner. -->

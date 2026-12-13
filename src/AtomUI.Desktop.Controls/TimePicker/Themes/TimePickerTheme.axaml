@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:ClassModifier="internal"
+    xmlns:antdicons="https://atomui.net/icons/antdesign"
     xmlns:atom="https://atomui.net">
     <ControlTheme x:Key="{x:Type atom:TimePicker}" TargetType="atom:TimePicker">
         <Setter Property="atom:TimePickerPresenter.ButtonsMargin" Value="{atom:TimePickerTokenResource ButtonsMargin}" />
@@ -9,6 +10,11 @@
             <atom:InfoPickerInputTheme TargetType="atom:TimePicker" />
         </ControlTheme.BasedOn>
         <Setter Property="IsArrowVisible" Value="{atom:TimePickerTokenResource PopupArrowVisible}" />
+        <Setter Property="InfoIcon">
+            <Template>
+                <antdicons:ClockCircleOutlined />
+            </Template>
+        </Setter>
         <Setter Property="AmText" Value="{atom:TimePickerLangResource AMText}" />
         <Setter Property="PmText" Value="{atom:TimePickerLangResource PMText}" />
     </ControlTheme>

@@ -41,7 +41,7 @@
                         HostBackground="{TemplateBinding Background}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                        Focusable="True"
+                        Focusable="False"
                         IsTabStop="False"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"

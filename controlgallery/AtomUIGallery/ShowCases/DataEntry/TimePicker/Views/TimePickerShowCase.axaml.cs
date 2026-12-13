@@ -23,7 +23,7 @@ public partial class TimePickerShowCase : GalleryReactiveUserControl<TimePickerV
     {
         if (DataContext is TimePickerViewModel viewModel)
         {
-            viewModel.BoundSelectedTime = new TimeSpan(12, 0, 0);
+            viewModel.BoundSelectedTime = new TimeOnly(12, 0);
         }
     }
 
@@ -39,8 +39,7 @@ public partial class TimePickerShowCase : GalleryReactiveUserControl<TimePickerV
     {
         if (DataContext is TimePickerViewModel viewModel)
         {
-            viewModel.BoundRangeStartSelectedTime = new TimeSpan(9, 0, 0);
-            viewModel.BoundRangeEndSelectedTime   = new TimeSpan(18, 0, 0);
+            viewModel.BoundRange = new AtomUI.Desktop.Controls.TimeRange(new TimeOnly(9, 0), new TimeOnly(18, 0));
         }
     }
 
@@ -48,8 +47,7 @@ public partial class TimePickerShowCase : GalleryReactiveUserControl<TimePickerV
     {
         if (DataContext is TimePickerViewModel viewModel)
         {
-            viewModel.BoundRangeStartSelectedTime = null;
-            viewModel.BoundRangeEndSelectedTime   = null;
+            viewModel.BoundRange = null;
         }
     }
 }

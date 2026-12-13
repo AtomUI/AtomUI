@@ -15,8 +15,8 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedTime, RangeStartSelectedTime, and RangeEndSelectedTime synchronize with the ViewModel without explicitly setting Binding Mode=TwoWay.</source>
-        <target state="translated">SelectedTime, RangeStartSelectedTime, e RangeEndSelectedTime synchronize com o ViewModel sem explicitly configuração Vinculação Modo=TwoWay.</target>
+        <source>SelectedTime and SelectedRange bind two-way by default. Confirm a range to update both times together.</source>
+        <target state="translated">SelectedTime e SelectedRange usam vinculação bidirecional por padrão. Confirme o intervalo para atualizar os dois horários juntos.</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
@@ -39,32 +39,32 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>A disabled state of the TimePicker.</source>
-        <target state="translated">A desativado estado de o TimePicker.</target>
+        <source>Compare disabled and read-only inputs.</source>
+        <target state="translated">Compare os campos desativado e somente leitura.</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
       <segment>
-        <source>Disabled</source>
-        <target state="translated">Desativado</target>
+        <source>Disabled and read-only</source>
+        <target state="translated">Desativado e somente leitura</target>
       </segment>
     </unit>
     <unit id="HourFormatsDescription">
       <segment>
-        <source>TimePicker supports two time types, 12-hour and 24-hour.</source>
-        <target state="translated">TimePicker oferece suporte dois hora types, 12-hora e 24-hora.</target>
+        <source>Format sets the clock and precision for both typing and selection.</source>
+        <target state="translated">Format define o relógio e a precisão para digitação e seleção.</target>
       </segment>
     </unit>
     <unit id="HourFormatsTitle">
       <segment>
-        <source>12-hour and 24-hour formats</source>
-        <target state="translated">12-hora e 24-hora formats</target>
+        <source>Custom formats</source>
+        <target state="translated">Formatos personalizados</target>
       </segment>
     </unit>
     <unit id="IntervalOptionDescription">
       <segment>
-        <source>Show stepped options by MinuteIncrement SecondIncrement.</source>
-        <target state="translated">Mostrar stepped opções por MinuteIncrement SecondIncrement.</target>
+        <source>The first value is off the grid. Pick a valid time to confirm. The second picker steps by two hours and fifteen minutes.</source>
+        <target state="translated">O primeiro valor está fora dos intervalos. Selecione um horário válido para confirmar. O segundo usa passos de duas horas e quinze minutos.</target>
       </segment>
     </unit>
     <unit id="IntervalOptionTitle">
@@ -321,14 +321,14 @@
     </unit>
     <unit id="TwelveHoursDescription">
       <segment>
-        <source>TimePicker of 12 hours format, with default format h:mm:ss a.</source>
-        <target state="translated">TimePicker de 12 horas format, com padrão format h:mm:ss a.</target>
+        <source>Compare the same time in both clock modes.</source>
+        <target state="translated">Compare o mesmo horário nos dois formatos.</target>
       </segment>
     </unit>
     <unit id="TwelveHoursTitle">
       <segment>
-        <source>12 hours</source>
-        <target state="translated">12 horas</target>
+        <source>12-hour and 24-hour clocks</source>
+        <target state="translated">Relógios de 12 e 24 horas</target>
       </segment>
     </unit>
     <unit id="VariantsDescription">
@@ -353,6 +353,42 @@
       <segment>
         <source>IsNeedConfirm is enabled by default. Selecting a time updates the input immediately; OK submits the value. With IsNeedConfirm=False, closing the panel submits the candidate. Hover and ordinary scrolling do not submit.</source>
         <target state="translated">IsNeedConfirm está ativo por padrão. Selecionar atualiza o campo imediatamente; OK confirma o valor. Com IsNeedConfirm=False, fechar o painel confirma a seleção. Passar o cursor e rolar normalmente não confirmam valores.</target>
+      </segment>
+    </unit>
+    <unit id="ScrollTitle">
+      <segment>
+        <source>Select on scroll</source>
+        <target state="translated">Selecionar ao rolar</target>
+      </segment>
+    </unit>
+    <unit id="ScrollDescription">
+      <segment>
+        <source>Scroll to change the candidate. Close to accept or press Escape to cancel.</source>
+        <target state="translated">Role para alterar a hora. Feche para aceitar ou pressione Escape para cancelar.</target>
+      </segment>
+    </unit>
+    <unit id="LimitsTitle">
+      <segment>
+        <source>Time limits</source>
+        <target state="translated">Limites de horário</target>
+      </segment>
+    </unit>
+    <unit id="LimitsDescription">
+      <segment>
+        <source>Choose a quarter-hour slot between 08:30 and 17:45.</source>
+        <target state="translated">Escolha um horário a cada 15 minutos entre 08:30 e 17:45.</target>
+      </segment>
+    </unit>
+    <unit id="OvernightTitle">
+      <segment>
+        <source>Overnight range</source>
+        <target state="translated">Intervalo noturno</target>
+      </segment>
+    </unit>
+    <unit id="OvernightDescription">
+      <segment>
+        <source>An earlier end time falls on the following day.</source>
+        <target state="translated">Um horário de término anterior ao início indica o dia seguinte.</target>
       </segment>
     </unit>
   </file>

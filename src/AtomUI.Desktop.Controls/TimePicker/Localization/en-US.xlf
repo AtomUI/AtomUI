@@ -16,5 +16,10 @@
         <source>PM</source>
       </segment>
     </unit>
+    <unit id="InvalidTime">
+      <segment>
+        <source>Enter a time that matches the format, step and limits.</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

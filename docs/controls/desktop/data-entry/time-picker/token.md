@@ -4,7 +4,8 @@
 
 ## 1. 定位
 
-TimePicker Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
+TimePicker Token 定义时间面板的尺寸、间距和视觉。格式、步长、时间上下限与跨午夜策略属于控件配置。
+复用行从所属时间列获取当前行高、内边距与背景内缩。改变行高重算视口容量和居中位置，背景内缩不改变命中范围。
 
 当前 Token scope：
 
@@ -34,7 +35,7 @@ TimeView 与 TimeViewCell 位于注册控件 ScrollViewer 内；TimeView 把所�
 透明的注册控件，因此单元的颜色、圆角与过渡时长跟随所属 Picker（原先借读 `ListView` 的 Own Token，现读所属 Picker 的全局 Token，默认
 值不变）。TimeView 与 TimeViewCell 的具体 Own 样式输入由当前 TimePicker/RangeTimePicker/DatePicker/RangeDatePicker 设置，跨终端不借来源键。HeaderMargin 只用于显示时间 header 的两个日期时间终端，不添加给时间选择器。
 
-输入框在弹层打开时保持 `ColorText`（antd 一致）；指针预览时间（`:choosing`）时，预览写入的输入框文字为 `ColorTextPlaceholder`。
+输入框在弹层打开时保持 `ColorText`（antd 一致）；指针预览时间（`:previewing`）时，预览写入的输入框文字为 `ColorTextPlaceholder`。
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
 
@@ -81,7 +82,7 @@ TimePicker 的控件专项模型通过 Theme 消费 Token：
 
 ItemHeight/ItemWidth 的显式基值分别在四终端守卫，再调用共享纯函数派生 ItemPadding；PeriodHostWidth 跟随该终端 ItemWidth。原 TimePicker.HeaderMargin 移到 DatePicker/RangeDatePicker，时间 footer ButtonsMargin 只属于 TimePicker/RangeTimePicker。
 
-## 2026-11-20 新增 Token
+## 弹层箭头
 
 默认值与新增前的外观一致；PrimeNG 主题在各自控件阶段中赋值。
 

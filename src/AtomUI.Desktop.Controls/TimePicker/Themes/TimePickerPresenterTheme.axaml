@@ -12,7 +12,6 @@
                         <atom:PixelAlignedBorder Name="PART_ButtonsFrame"
                                                  Classes.semantic-popup-footer="True"
                                                  BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource BorderThicknessFilterConverter}}"
-                                                 IsVisible="{TemplateBinding IsButtonsPanelVisible}"
                                                  DockPanel.Dock="Bottom">
                             <Panel Name="PART_ButtonsLayout">
                                 <atom:Button
@@ -21,6 +20,7 @@
                                     Color="Primary"
                                     Variant="Link"
                                     IsVisible="{TemplateBinding IsShowNow}"
+                                    IsEnabled="{TemplateBinding CanChooseNow}"
                                     HorizontalAlignment="Left"
                                     SizeType="Small"
                                     Content="{atom:TimePickerLangResource Now}" />
@@ -38,17 +38,18 @@
                                        IsShowHeader="False"
                                        SelectorRowCount="8"
                                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                       MinuteIncrement="{TemplateBinding MinuteIncrement}"
-                                       SecondIncrement="{TemplateBinding SecondIncrement}"
-                                       SelectedTime="{TemplateBinding TempSelectedTime}"
-                                       IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
-                                       ClockIdentifier="{TemplateBinding ClockIdentifier}"/>
+                                       ViewState="{TemplateBinding ViewState}"
+                                       IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}" />
                     </DockPanel>
                 </Border>
                 
             </ControlTemplate>
         </Setter>
         
+        <Style Selector="^[IsNeedConfirm=False][IsShowNow=False] /template/ atom|PixelAlignedBorder#PART_ButtonsFrame">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
         <Style Selector="^[IsNeedConfirm=False] /template/ atom|Button#PART_NowButton">
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>

@@ -37,7 +37,7 @@
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
-                    Focusable="True">
+                    Focusable="False">
                     <atom:SearchEditDecoratedBox.ContentLeftAddOn>
                         <atom:AddOnContentPresenter
                             Classes.semantic-prefix="True"

@@ -2,6 +2,16 @@
 
 本文档记录 TimePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-12
+
+- API 迁移
+  - `SelectedTime`、`DefaultTime` 和 `PickerDisplayTime` 使用 `TimeOnly?`。将有效的日内 `TimeSpan` 用 `TimeOnly.FromTimeSpan` 转换。
+  - 用 `SelectedRange` 取代 `RangeStartSelectedTime` 和 `RangeEndSelectedTime`，用 `DefaultRange` 取代两端默认值。ViewModel 和 Form 改为绑定可空的 `TimeRange`，整段时间一次发布。更新调用后重新编译 AXAML。
+  - 新增格式、小时步进、秒列开关、时间上下限、范围显示锚点及跨午夜选择。
+- 编辑与呈现
+  - 统一候选、原始输入、预览、端点交接和关闭原因。清除后重挂不恢复默认值。
+  - 时间列按视口复用选项。语义样式按已物化行生效。
+
 ## 2026-12-01
 
 - 时间输入框把左右键转为屏幕上的相邻列。RTL 下从小时列向左进入分钟列，确认后仍按小时、分、秒提交。

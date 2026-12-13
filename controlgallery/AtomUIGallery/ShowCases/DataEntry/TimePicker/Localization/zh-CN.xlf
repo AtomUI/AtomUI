@@ -15,8 +15,8 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedTime, RangeStartSelectedTime, and RangeEndSelectedTime synchronize with the ViewModel without explicitly setting Binding Mode=TwoWay.</source>
-        <target state="translated">SelectedTime、RangeStartSelectedTime 与 RangeEndSelectedTime 默认与 ViewModel 双向同步，无需显式设置 Binding Mode=TwoWay。</target>
+        <source>SelectedTime and SelectedRange bind two-way by default. Confirm a range to update both times together.</source>
+        <target state="translated">SelectedTime 和 SelectedRange 默认双向绑定。确认范围后，两端时间一起更新。</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
@@ -39,32 +39,32 @@
     </unit>
     <unit id="DisabledDescription">
       <segment>
-        <source>A disabled state of the TimePicker.</source>
-        <target state="translated">TimePicker 的禁用状态。</target>
+        <source>Compare disabled and read-only inputs.</source>
+        <target state="translated">对比禁用和只读输入。</target>
       </segment>
     </unit>
     <unit id="DisabledTitle">
       <segment>
-        <source>Disabled</source>
-        <target state="translated">禁用</target>
+        <source>Disabled and read-only</source>
+        <target state="translated">禁用与只读</target>
       </segment>
     </unit>
     <unit id="HourFormatsDescription">
       <segment>
-        <source>TimePicker supports two time types, 12-hour and 24-hour.</source>
-        <target state="translated">TimePicker 支持 12 小时和 24 小时两种时间格式。</target>
+        <source>Format sets the clock and precision for both typing and selection.</source>
+        <target state="translated">Format 同时指定手动输入和面板选择的时钟制式与精度。</target>
       </segment>
     </unit>
     <unit id="HourFormatsTitle">
       <segment>
-        <source>12-hour and 24-hour formats</source>
-        <target state="translated">12 小时和 24 小时格式</target>
+        <source>Custom formats</source>
+        <target state="translated">自定义格式</target>
       </segment>
     </unit>
     <unit id="IntervalOptionDescription">
       <segment>
-        <source>Show stepped options by MinuteIncrement SecondIncrement.</source>
-        <target state="translated">通过 MinuteIncrement 和 SecondIncrement 显示步进选项。</target>
+        <source>The first value is off the grid. Pick a valid time to confirm. The second picker steps by two hours and fifteen minutes.</source>
+        <target state="translated">第一个初始值不在步进选项中，选择有效时间后才能确认。第二个按两小时和十五分钟步进。</target>
       </segment>
     </unit>
     <unit id="IntervalOptionTitle">
@@ -321,14 +321,14 @@
     </unit>
     <unit id="TwelveHoursDescription">
       <segment>
-        <source>TimePicker of 12 hours format, with default format h:mm:ss a.</source>
-        <target state="translated">12 小时格式的 TimePicker，默认格式为 h:mm:ss a。</target>
+        <source>Compare the same time in both clock modes.</source>
+        <target state="translated">同一时刻在两种时钟制式下的显示。</target>
       </segment>
     </unit>
     <unit id="TwelveHoursTitle">
       <segment>
-        <source>12 hours</source>
-        <target state="translated">12 小时制</target>
+        <source>12-hour and 24-hour clocks</source>
+        <target state="translated">12 小时制与 24 小时制</target>
       </segment>
     </unit>
     <unit id="VariantsDescription">
@@ -353,6 +353,42 @@
       <segment>
         <source>IsNeedConfirm is enabled by default. Selecting a time updates the input immediately; OK submits the value. With IsNeedConfirm=False, closing the panel submits the candidate. Hover and ordinary scrolling do not submit.</source>
         <target state="translated">IsNeedConfirm 默认启用。选时立即更新输入框，点击 OK 提交绑定值；设为 False 时，关闭面板提交候选时间。悬停和普通滚动不提交值。</target>
+      </segment>
+    </unit>
+    <unit id="ScrollTitle">
+      <segment>
+        <source>Select on scroll</source>
+        <target state="translated">滚动选值</target>
+      </segment>
+    </unit>
+    <unit id="ScrollDescription">
+      <segment>
+        <source>Scroll to change the candidate. Close to accept or press Escape to cancel.</source>
+        <target state="translated">滚动改变候选时间，关闭面板提交，按 Escape 取消。</target>
+      </segment>
+    </unit>
+    <unit id="LimitsTitle">
+      <segment>
+        <source>Time limits</source>
+        <target state="translated">时间上下限</target>
+      </segment>
+    </unit>
+    <unit id="LimitsDescription">
+      <segment>
+        <source>Choose a quarter-hour slot between 08:30 and 17:45.</source>
+        <target state="translated">在 08:30 到 17:45 之间选择时间，每 15 分钟一档。</target>
+      </segment>
+    </unit>
+    <unit id="OvernightTitle">
+      <segment>
+        <source>Overnight range</source>
+        <target state="translated">跨午夜范围</target>
+      </segment>
+    </unit>
+    <unit id="OvernightDescription">
+      <segment>
+        <source>An earlier end time falls on the following day.</source>
+        <target state="translated">结束时间早于开始时间时，表示次日结束。</target>
       </segment>
     </unit>
   </file>

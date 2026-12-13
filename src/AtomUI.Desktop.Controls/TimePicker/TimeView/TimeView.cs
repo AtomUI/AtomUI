@@ -1,16 +1,12 @@
-using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Desktop.Controls.Primitives;
-using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
-using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -26,22 +22,13 @@ internal class TimeSelectedEventArgs : EventArgs
     }
 }
 
-[TemplatePart("PART_HourSelector", typeof(DateTimePickerPanel), IsRequired = true)]
-[TemplatePart("PART_MinuteSelector", typeof(DateTimePickerPanel), IsRequired = true)]
-[TemplatePart("PART_SecondSelector", typeof(DateTimePickerPanel), IsRequired = true)]
-[TemplatePart("PART_PeriodHost", typeof(Panel), IsRequired = true)]
-[TemplatePart("PART_PeriodSelector", typeof(DateTimePickerPanel), IsRequired = true)]
-[TemplatePart("PART_PickerContainer", typeof(Grid), IsRequired = true)]
-[TemplatePart("PART_ThirdSpacer", typeof(Rectangle), IsRequired = true)]
-internal partial class TimeView : TemplatedControl
+[TemplatePart("PART_HourSelector", typeof(TimePickerColumn), IsRequired = true)]
+[TemplatePart("PART_MinuteSelector", typeof(TimePickerColumn), IsRequired = true)]
+[TemplatePart("PART_SecondSelector", typeof(TimePickerColumn), IsRequired = true)]
+[TemplatePart("PART_PeriodSelector", typeof(TimePickerColumn), IsRequired = true)]
+internal class TimeView : TemplatedControl
 {
     #region 公共属性定义
-
-    public static readonly StyledProperty<int> MinuteIncrementProperty =
-        TimePicker.MinuteIncrementProperty.AddOwner<TimeView>();
-
-    public static readonly StyledProperty<int> SecondIncrementProperty =
-        TimePicker.SecondIncrementProperty.AddOwner<TimeView>();
 
     public static readonly StyledProperty<ClockIdentifierType> ClockIdentifierProperty =
         TimePicker.ClockIdentifierProperty.AddOwner<TimeView>();
@@ -54,22 +41,6 @@ internal partial class TimeView : TemplatedControl
 
     public static readonly StyledProperty<int> SelectorRowCountProperty =
         AvaloniaProperty.Register<TimeView, int>(nameof(SelectorRowCount), 7);
-
-    /// <summary>
-    /// Step, in minutes, between the options of the minute column. The valid values and the default are those of
-    /// <see cref="TimePicker.MinuteIncrement" />.
-    /// </summary>
-    public int MinuteIncrement
-    {
-        get => GetValue(MinuteIncrementProperty);
-        set => SetValue(MinuteIncrementProperty, value);
-    }
-
-    public int SecondIncrement
-    {
-        get => GetValue(SecondIncrementProperty);
-        set => SetValue(SecondIncrementProperty, value);
-    }
 
     /// <summary>
     /// Hour notation of the time columns: <see cref="ClockIdentifierType.HourClock12" /> lists the hours from 1 to 12
@@ -109,7 +80,7 @@ internal partial class TimeView : TemplatedControl
     public event EventHandler<TimeSelectedEventArgs>? HoverTimeChanged;
 
     #endregion
-    
+
     #region 内部属性定义
 
     internal static readonly DirectProperty<TimeView, double> SpacerWidthProperty =
@@ -124,12 +95,6 @@ internal partial class TimeView : TemplatedControl
     /// </summary>
     internal static readonly StyledProperty<double> SpacerLineWidthProperty =
         AvaloniaProperty.Register<TimeView, double>(nameof(SpacerLineWidth));
-
-    internal double SpacerLineWidth
-    {
-        get => GetValue(SpacerLineWidthProperty);
-        set => SetValue(SpacerLineWidthProperty, value);
-    }
 
     // Metrics of the hosting picker's Own Tokens. The time view resolves them from its Token owner itself, so they
     // reach only this view and its template parts instead of inheriting through the whole picker and popup tree.
@@ -157,9 +122,6 @@ internal partial class TimeView : TemplatedControl
     internal static readonly StyledProperty<Thickness> HeaderMarginProperty =
         AvaloniaProperty.Register<TimeView, Thickness>(nameof(HeaderMargin));
 
-    internal static readonly StyledProperty<bool> IsPointerInSelectorProperty =
-        AvaloniaProperty.Register<TimeView, bool>(nameof(IsPointerInSelector), false);
-
     internal static readonly StyledProperty<bool> IsChangeOnScrollProperty =
         TimePicker.IsChangeOnScrollProperty.AddOwner<TimeView>();
 
@@ -168,25 +130,41 @@ internal partial class TimeView : TemplatedControl
 
     internal static readonly StyledProperty<bool> FitToContainerHeightProperty =
         AvaloniaProperty.Register<TimeView, bool>(nameof(FitToContainerHeight));
-    
+
     internal static readonly DirectProperty<TimeView, string?> AmTextProperty =
         AvaloniaProperty.RegisterDirect<TimeView, string?>(nameof(AmText),
             o => o.AmText,
             (o, v) => o.AmText = v);
-    
+
     internal static readonly DirectProperty<TimeView, string?> PmTextProperty =
         AvaloniaProperty.RegisterDirect<TimeView, string?>(nameof(PmText),
             o => o.PmText,
             (o, v) => o.PmText = v);
-    
+
+    internal static readonly StyledProperty<TimeViewState?> ViewStateProperty =
+        AvaloniaProperty.Register<TimeView, TimeViewState?>(nameof(ViewState));
+
+    internal static readonly DirectProperty<TimeView, bool> IsPeriodVisibleProperty =
+        AvaloniaProperty.RegisterDirect<TimeView, bool>(nameof(IsPeriodVisible), o => o.IsPeriodVisible);
+
+    internal static readonly DirectProperty<TimeView, bool> IsSecondsVisibleProperty =
+        AvaloniaProperty.RegisterDirect<TimeView, bool>(nameof(IsSecondsVisible), o => o.IsSecondsVisible);
+
+    internal static readonly DirectProperty<TimeView, string?> HeaderTextProperty =
+        AvaloniaProperty.RegisterDirect<TimeView, string?>(nameof(HeaderText), o => o.HeaderText);
+
+    internal static readonly DirectProperty<TimeView, double> PanelHeightProperty =
+        AvaloniaProperty.RegisterDirect<TimeView, double>(nameof(PanelHeight), o => o.PanelHeight);
+
     private double _spacerWidth;
-    private readonly List<IDisposable> _selectorOwnerForwardings = new();
 
     internal double SpacerWidth
     {
         get => _spacerWidth;
         set => SetAndRaise(SpacerWidthProperty, ref _spacerWidth, value);
     }
+
+    internal double SpacerLineWidth => GetValue(SpacerLineWidthProperty);
 
     internal double ItemHeight
     {
@@ -236,6 +214,116 @@ internal partial class TimeView : TemplatedControl
         set => SetValue(HeaderMarginProperty, value);
     }
 
+    internal bool IsChangeOnScroll
+    {
+        get => GetValue(IsChangeOnScrollProperty);
+        set => SetValue(IsChangeOnScrollProperty, value);
+    }
+
+    internal bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
+    internal bool FitToContainerHeight
+    {
+        get => GetValue(FitToContainerHeightProperty);
+        set => SetValue(FitToContainerHeightProperty, value);
+    }
+
+    private string? _amText;
+
+    internal string? AmText
+    {
+        get => _amText;
+        set => SetAndRaise(AmTextProperty, ref _amText, value);
+    }
+
+    private string? _pmText;
+
+    internal string? PmText
+    {
+        get => _pmText;
+        set => SetAndRaise(PmTextProperty, ref _pmText, value);
+    }
+
+
+    internal TimeViewState? ViewState => GetValue(ViewStateProperty);
+
+    private bool _isPeriodVisible;
+
+    internal bool IsPeriodVisible
+    {
+        get => _isPeriodVisible;
+        private set => SetAndRaise(IsPeriodVisibleProperty, ref _isPeriodVisible, value);
+    }
+
+    private bool _isSecondsVisible = true;
+
+    internal bool IsSecondsVisible
+    {
+        get => _isSecondsVisible;
+        private set => SetAndRaise(IsSecondsVisibleProperty, ref _isSecondsVisible, value);
+    }
+
+    private string? _headerText;
+
+    internal string? HeaderText
+    {
+        get => _headerText;
+        private set => SetAndRaise(HeaderTextProperty, ref _headerText, value);
+    }
+
+    private double _panelHeight = double.NaN;
+
+    internal double PanelHeight
+    {
+        get => _panelHeight;
+        private set => SetAndRaise(PanelHeightProperty, ref _panelHeight, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal bool HandleForwardedKey(Key key)
+    {
+        if (_columns.Length == 0)
+        {
+            return false;
+        }
+        var index = Math.Max(_keyboardColumn, 0);
+        if (key is Key.Left or Key.Right)
+        {
+            var direction = (key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft) ? 1 : -1;
+            if (_keyboardColumn >= 0)
+            {
+                for (var next = index + direction; next >= 0 && next < _columns.Length; next += direction)
+                {
+                    if (_columns[next].IsEffectivelyVisible)
+                    {
+                        index = next;
+                        break;
+                    }
+                }
+            }
+            SetKeyboardColumn(index);
+            return true;
+        }
+
+        if (key is not (Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown))
+        {
+            return false;
+        }
+        SetKeyboardColumn(index);
+        return _columns[index].StepByKey(key);
+    }
+
+    internal void ResetKeyboardNavigation() => SetKeyboardColumn(-1);
+
+    #endregion
+
     // The picker terminals' Own Tokens, keyed by their generated TokenKind values so the reads stay visible to the
     // Token consumption analysis. Date pickers have no background inset or centered content; time pickers no header.
     private static readonly IReadOnlyList<(Type OwnerType, IReadOnlyList<(AvaloniaProperty Property, object Key)> Inputs)>
@@ -280,66 +368,14 @@ internal partial class TimeView : TemplatedControl
     // Lives as long as the view; it subscribes only to the view itself and, while attached, to its resources.
     private readonly IDisposable _ownerInputs;
 
-    internal bool IsPointerInSelector
-    {
-        get => GetValue(IsPointerInSelectorProperty);
-        set => SetValue(IsPointerInSelectorProperty, value);
-    }
-
-    internal bool IsChangeOnScroll
-    {
-        get => GetValue(IsChangeOnScrollProperty);
-        set => SetValue(IsChangeOnScrollProperty, value);
-    }
-
-    internal bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-
-    internal bool FitToContainerHeight
-    {
-        get => GetValue(FitToContainerHeightProperty);
-        set => SetValue(FitToContainerHeightProperty, value);
-    }
-    
-    private string? _amText;
-
-    internal string? AmText
-    {
-        get => _amText;
-        set => SetAndRaise(AmTextProperty, ref _amText, value);
-    }
-    
-    private string? _pmText;
-
-    internal string? PmText
-    {
-        get => _pmText;
-        set => SetAndRaise(PmTextProperty, ref _pmText, value);
-    }
-
-
-    #endregion
-    
-    // TemplateItems
-    private Grid? _pickerSelectorContainer;
-    private Rectangle? _spacer3;
-    private Panel? _periodHost;
-    private TextBlock? _headerText;
-    private DateTimePickerPanel? _hourSelector;
-    private DateTimePickerPanel? _minuteSelector;
-    private DateTimePickerPanel? _secondSelector;
-    private DateTimePickerPanel? _periodSelector;
-    private IDisposable? _pointerPositionDisposable;
-    private TimeSpan? _pendingDisplayTime;
-    private bool _isSyncingPanelValue;
-    private bool _isFittingContainerHeight;
+    private readonly List<IDisposable> _selectorOwnerForwardings = new();
+    private TimePickerColumn[] _columns = [];
+    private TimeViewState _state;
+    private int _keyboardColumn = -1;
 
     static TimeView()
     {
-        AffectsMeasure<TimeView>(FitToContainerHeightProperty);
+        AffectsMeasure<TimeView>(FitToContainerHeightProperty, ItemHeightProperty, SelectorRowCountProperty);
         KeyboardNavigation.TabNavigationProperty
                           .OverrideDefaultValue<TimeView>(KeyboardNavigationMode.Cycle);
     }
@@ -358,487 +394,152 @@ internal partial class TimeView : TemplatedControl
         });
     }
 
-    private void DetectPointerPosition(RawInputEventArgs args)
-    {
-        if (args is RawPointerEventArgs pointerEventArgs && this.IsAttachedToVisualTree() &&
-            TopLevel.GetTopLevel(this) is { } topLevel &&
-            topLevel.TryGetInputPosition(pointerEventArgs, out var position))
-        {
-            IsPointerInSelector = pointerEventArgs.Type is not (RawPointerEventType.LeaveWindow or RawPointerEventType.TouchCancel)
-                                  && CheckPointerInSelectors(position);
-        }
-    }
-
-    protected virtual bool CheckPointerInSelectors(Point position)
-    {
-        if (ClockIdentifier == ClockIdentifierType.HourClock12)
-        {
-            return CheckPointerInSelector(_hourSelector, position) ||
-                   CheckPointerInSelector(_minuteSelector, position) ||
-                   CheckPointerInSelector(_secondSelector, position) ||
-                   CheckPointerInSelector(_periodSelector, position);
-        }
-
-        return CheckPointerInSelector(_hourSelector, position) ||
-               CheckPointerInSelector(_minuteSelector, position) ||
-               CheckPointerInSelector(_secondSelector, position);
-    }
-
-    private bool CheckPointerInSelector(DateTimePickerPanel? selector, Point position)
-    {
-        if (selector is null)
-        {
-            return false;
-        }
-
-        var globalRect = GetSelectorGlobalRect(selector);
-        return globalRect.Width > 0 && globalRect.Height > 0 && globalRect.Contains(position);
-    }
-
-    private Rect GetSelectorGlobalRect(DateTimePickerPanel selector)
-    {
-        // The physical content can be taller than its viewport. Pointer geometry
-        // belongs to the clipped scroll presenter, not the whole item extent.
-        var viewport = selector.GetVisualAncestors().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault();
-        var target = (Control?)viewport ?? selector;
-        return TopLevel.GetTopLevel(target) is { } topLevel && target.TranslatePoint(default, topLevel) is { } position
-            ? new Rect(position, target.Bounds.Size) : default;
-    }
-
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         UpdateSpacerWidth();
-        var inputManager = AvaloniaLocator.Current.GetService(typeof(IInputManager)) as IInputManager;
-        Debug.Assert(inputManager != null);
-        _pointerPositionDisposable = inputManager.Process.Subscribe(DetectPointerPosition);
-        SyncTimeValueToPanel(SelectedTime ?? TimeSpan.Zero);
-        ApplyPendingDisplayTime();
-    }
-
-    private void UpdateSpacerWidth()
-    {
-        // The separators are one device pixel wide at LineWidth 1, whatever the render scaling.
-        var renderScaling = this.GetPresentationSource()?.RenderScaling ?? 1d;
-        SpacerWidth = SpacerLineWidth / renderScaling;
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _pointerPositionDisposable?.Dispose();
-        _pointerPositionDisposable = null;
-        IsPointerInSelector = false;
+        ReadSelection();
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        DetachSelectorHandlers();
-        base.OnApplyTemplate(e);
-
-        _pickerSelectorContainer = e.NameScope.Get<Grid>("PART_PickerContainer");
-        _periodHost              = e.NameScope.Get<Panel>("PART_PeriodHost");
-        _headerText              = e.NameScope.Get<TextBlock>("PART_HeaderText");
-
-        _hourSelector   = e.NameScope.Get<DateTimePickerPanel>("PART_HourSelector");
-        _minuteSelector = e.NameScope.Get<DateTimePickerPanel>("PART_MinuteSelector");
-        _secondSelector = e.NameScope.Get<DateTimePickerPanel>("PART_SecondSelector");
-        _periodSelector = e.NameScope.Get<DateTimePickerPanel>("PART_PeriodSelector");
-        // The selector panels sit in registered ScrollViewers, whose identity would become the owner of the time cells:
-        // the cells follow this time view's owner (the hosting picker) instead.
+        ResetKeyboardNavigation();
+        foreach (var column in _columns)
+        {
+            column.Chosen -= HandleChoice;
+            column.Previewed -= HandlePreview;
+            column.Submitted -= HandleSubmit;
+        }
         foreach (var forwarding in _selectorOwnerForwardings)
         {
             forwarding.Dispose();
         }
-
         _selectorOwnerForwardings.Clear();
-        foreach (var selector in new Control[] { _hourSelector, _minuteSelector, _secondSelector, _periodSelector })
+
+        base.OnApplyTemplate(e);
+        _columns =
+        [
+            e.NameScope.Get<TimePickerColumn>("PART_HourSelector"),
+            e.NameScope.Get<TimePickerColumn>("PART_MinuteSelector"),
+            e.NameScope.Get<TimePickerColumn>("PART_SecondSelector"),
+            e.NameScope.Get<TimePickerColumn>("PART_PeriodSelector")
+        ];
+        foreach (var column in _columns)
         {
-            _selectorOwnerForwardings.Add(TokenOwnerForwarding.Forward(this, selector));
+            // ScrollViewer is itself a registered token owner. Rows use the hosting picker instead.
+            _selectorOwnerForwardings.Add(TokenOwnerForwarding.Forward(this, column));
+            column.Chosen += HandleChoice;
+            column.Previewed += HandlePreview;
+            column.Submitted += HandleSubmit;
         }
-        SetupPickerSelectorContainerHeight();
-
-        _spacer3 = e.NameScope.Get<Rectangle>("PART_ThirdSpacer");
-        InitPicker();
-
-        if (_hourSelector is not null)
-        {
-            _hourSelector.SelectionChanged += HandleSelectionChanged;
-            _hourSelector.CellHovered      += HandleSelectorCellHovered;
-            _hourSelector.CellDbClicked    += HandleSelectorCellDbClicked;
-        }
-
-        if (_minuteSelector is not null)
-        {
-            _minuteSelector.SelectionChanged += HandleSelectionChanged;
-            _minuteSelector.CellHovered      += HandleSelectorCellHovered;
-            _minuteSelector.CellDbClicked    += HandleSelectorCellDbClicked;
-        }
-
-        if (_secondSelector is not null)
-        {
-            _secondSelector.SelectionChanged += HandleSelectionChanged;
-            _secondSelector.CellHovered      += HandleSelectorCellHovered;
-            _secondSelector.CellDbClicked    += HandleSelectorCellDbClicked;
-        }
-
-        if (_periodSelector is not null)
-        {
-            _periodSelector.SelectionChanged += HandleSelectionChanged;
-            _periodSelector.CellHovered      += HandleSelectorCellHovered;
-            _periodSelector.CellDbClicked    += HandleSelectorCellDbClicked;
-            // Keep LocalValue priority for the internal locale relay. ControlTheme TemplateBinding
-            // would lower the target priority and let style setters replace the locale text.
-            _periodSelector[!DateTimePickerPanel.AmTextProperty] = this[!AmTextProperty];
-            _periodSelector[!DateTimePickerPanel.PmTextProperty] = this[!PmTextProperty];
-        }
-        ApplyPendingDisplayTime();
-    }
-
-    private void HandleSelectorCellDbClicked(object? sender, CellDbClickedEventArgs args)
-    {
-        if (args.IsSelected)
-        {
-            SelectedTime = CollectValue();
-            TimeSelected?.Invoke(this, new TimeSelectedEventArgs(SelectedTime));
-        }
-    }
-
-    private void HandleSelectorCellHovered(object? sender, CellHoverEventArgs args)
-    {
-        if (args.CellHoverInfo == null)
-        {
-            HoverTimeChanged?.Invoke(this, new TimeSelectedEventArgs(null));
-            return;
-        }
-        var selectedTime  = CollectValue(false);
-        var hour          = selectedTime.Hours;
-        var minute        = selectedTime.Minutes;
-        var second        = selectedTime.Seconds;
-        var period        = _periodSelector?.SelectedValue ?? default;
-        var cellHoverInfo = args.CellHoverInfo;
-
-        if (cellHoverInfo.HasValue)
-        {
-            var panelType = cellHoverInfo.Value.PanelType;
-            var cellValue = cellHoverInfo.Value.CellValue;
-            if (panelType == DateTimePickerPanelType.Hour)
-            {
-                hour = cellValue;
-            }
-            else if (panelType == DateTimePickerPanelType.Minute)
-            {
-                minute = cellValue;
-            }
-            else if (panelType == DateTimePickerPanelType.Second)
-            {
-                second = cellValue;
-            }
-            else if (panelType == DateTimePickerPanelType.TimePeriod)
-            {
-                period = cellValue;
-            }
-
-            if (ClockIdentifier == ClockIdentifierType.HourClock12)
-            {
-                if (period == 0 && hour == 12)
-                {
-                    // AM
-                    hour = 0;
-                }
-
-                if (period == 1 && hour != 12)
-                {
-                    hour += 12;
-                }
-            }
-
-            var hoverTime = new TimeSpan(hour, minute, second);
-            HoverTimeChanged?.Invoke(this, new TimeSelectedEventArgs(hoverTime));
-        }
-    }
-
-    private void HandleSelectionChanged(object? sender, EventArgs args)
-    {
-        if (_isSyncingPanelValue)
-        {
-            return;
-        }
-
-        var selectedValue = CollectValue();
-        if (IsShowHeader)
-        {
-            if (_headerText is not null)
-            {
-                _headerText.Text =
-                    DateTimeUtils.FormatTimeSpan(selectedValue, ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-            }
-        }
-
-        TempTimeSelected?.Invoke(this, new TimeSelectedEventArgs(selectedValue));
-    }
-
-    private TimeSpan CollectValue(bool translate = true)
-    {
-        var hour   = _hourSelector!.SelectedValue;
-        var minute = _minuteSelector!.SelectedValue;
-        var second = _secondSelector!.SelectedValue;
-        var period = _periodSelector!.SelectedValue;
-
-        if (translate)
-        {
-            if (ClockIdentifier == ClockIdentifierType.HourClock12)
-            {
-                hour = period == 1 ? hour == 12 ? 12 : hour + 12 : period == 0 && hour == 12 ? 0 : hour;
-            }
-        }
-
-        return new TimeSpan(hour, minute, second);
+        ReadSelection();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (change.Property == SpacerLineWidthProperty)
+        if (change.Property == ViewStateProperty || change.Property == SelectedTimeProperty ||
+            change.Property == ClockIdentifierProperty)
+        {
+            ReadSelection();
+        }
+        else if (change.Property == SpacerLineWidthProperty)
         {
             UpdateSpacerWidth();
         }
-
-        if (change.Property == MinuteIncrementProperty ||
-            change.Property == SecondIncrementProperty ||
-            change.Property == ClockIdentifierProperty)
+        else if (change.Property == AmTextProperty || change.Property == PmTextProperty ||
+                 change.Property == IsShowHeaderProperty)
         {
-            InitPicker();
+            UpdateHeader();
         }
-
-        if (change.Property == SelectedTimeProperty)
-        {
-            if (this.IsAttachedToVisualTree())
-            {
-                SyncTimeValueToPanel(SelectedTime ?? TimeSpan.Zero);
-            }
-        }
-
-        if (change.Property == ItemHeightProperty ||
-            change.Property == SelectorRowCountProperty ||
-            change.Property == FitToContainerHeightProperty ||
-            change.Property == HeightProperty)
-        {
-            SetupPickerSelectorContainerHeight();
-        }
-
-        if (change.Property == AmTextProperty || change.Property == PmTextProperty)
-        {
-            RefreshHeaderText();
-        }
-    }
-
-    private void RefreshHeaderText()
-    {
-        if (!IsShowHeader || _headerText is null ||
-            _hourSelector is null || _minuteSelector is null ||
-            _secondSelector is null || _periodSelector is null)
-        {
-            return;
-        }
-
-        _headerText.Text = DateTimeUtils.FormatTimeSpan(CollectValue(),
-            ClockIdentifier == ClockIdentifierType.HourClock12, AmText, PmText);
-    }
-
-    private int _keyboardColumn = -1;
-
-    /// <summary>
-    /// Handles a navigation key forwarded from a picker input: Up, Down, PageUp, PageDown, Home and End step the
-    /// active column. Left and Right switch to the adjacent column in screen order. The first key activates the hour column.
-    /// </summary>
-    internal bool HandleForwardedKey(Key key)
-    {
-        var columns = new[] { _hourSelector, _minuteSelector, _secondSelector, _periodSelector }
-                      .Where(selector => selector is { IsEffectivelyVisible: true })
-                      .Select(selector => selector!)
-                      .ToArray();
-        if (columns.Length == 0)
-        {
-            return false;
-        }
-
-        var column = Math.Clamp(_keyboardColumn, 0, columns.Length - 1);
-        if (key is Key.Left or Key.Right)
-        {
-            var towardsNextColumn = (key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
-            column = _keyboardColumn < 0 ? 0 : Math.Clamp(column + (towardsNextColumn ? 1 : -1), 0, columns.Length - 1);
-            SetKeyboardColumn(columns, column);
-            return true;
-        }
-
-        if (key is not (Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End))
-        {
-            return false;
-        }
-
-        SetKeyboardColumn(columns, column);
-        return columns[column].StepByKey(key);
-    }
-
-    /// <summary>
-    /// Clears the keyboard-active column, so the next forwarded key starts from the hour column.
-    /// </summary>
-    internal void ResetKeyboardNavigation()
-    {
-        _keyboardColumn = -1;
-        foreach (var selector in new[] { _hourSelector, _minuteSelector, _secondSelector, _periodSelector })
-        {
-            if (selector is not null)
-            {
-                selector.IsKeyboardActive = false;
-            }
-        }
-    }
-
-    private void SetKeyboardColumn(DateTimePickerPanel[] columns, int column)
-    {
-        _keyboardColumn = column;
-        for (var index = 0; index < columns.Length; index++)
-        {
-            columns[index].IsKeyboardActive = index == column;
-        }
-    }
-
-    internal void SyncDisplayTimeToPanel(TimeSpan time)
-    {
-        _pendingDisplayTime = time;
-        ApplyPendingDisplayTime();
-    }
-
-    private void SyncTimeValueToPanel(TimeSpan time)
-    {
-        if (_hourSelector == null || _minuteSelector == null || _secondSelector == null || _periodSelector == null)
-        {
-            return;
-        }
-        _isSyncingPanelValue = true;
-        try
-        {
-            var clock12 = ClockIdentifier == ClockIdentifierType.HourClock12;
-            _hourSelector!.MaximumValue = clock12 ? 12 : 23;
-            _hourSelector.MinimumValue = clock12 ? 1 : 0;
-            _hourSelector.ItemFormat = clock12 ? "%h" : "hh";
-            _minuteSelector!.MaximumValue = 59;
-            _minuteSelector.MinimumValue = 0;
-            _minuteSelector.Increment = MinuteIncrement;
-            _minuteSelector.ItemFormat = "mm";
-            _secondSelector!.MaximumValue = 59;
-            _secondSelector.MinimumValue = 0;
-            _secondSelector.Increment = SecondIncrement;
-            _secondSelector.ItemFormat = "ss";
-            _periodSelector!.MaximumValue = 1;
-            _periodSelector.MinimumValue = 0;
-            if (_spacer3 != null)
-            {
-                _spacer3.IsVisible = clock12;
-            }
-            if (_periodHost != null)
-            {
-                _periodHost.IsVisible = clock12;
-            }
-            var hour = time.Hours;
-            if (_hourSelector is not null)
-            {
-                _hourSelector.SelectedValue = !clock12 ? hour :
-                    hour > 12 ? hour - 12 :
-                    hour == 0 ? 12 : hour;
-            }
-
-            if (_minuteSelector is not null)
-            {
-                _minuteSelector.SelectedValue = time.Minutes;
-            }
-
-            if (_secondSelector is not null)
-            {
-                _secondSelector.SelectedValue = time.Seconds;
-            }
-
-            if (_periodSelector is not null)
-            {
-                _periodSelector.SelectedValue = hour >= 12 ? 1 : 0;
-            }
-        }
-        finally
-        {
-            _isSyncingPanelValue = false;
-        }
-
-        RefreshHeaderText();
-    }
-
-    private void InitPicker()
-    {
-        if (_pickerSelectorContainer == null)
-        {
-            return;
-        }
-        SyncTimeValueToPanel(SelectedTime ?? TimeSpan.Zero);
-    }
-
-    private void DetachSelectorHandlers()
-    {
-        foreach (var selector in new[] { _hourSelector, _minuteSelector, _secondSelector, _periodSelector })
-        {
-            if (selector != null)
-            {
-                selector.SelectionChanged -= HandleSelectionChanged;
-                selector.CellHovered -= HandleSelectorCellHovered;
-                selector.CellDbClicked -= HandleSelectorCellDbClicked;
-            }
-        }
-    }
-
-    private void ApplyPendingDisplayTime()
-    {
-        if (_pendingDisplayTime is null ||
-            !this.IsAttachedToVisualTree() ||
-            _hourSelector is null ||
-            _minuteSelector is null ||
-            _secondSelector is null ||
-            _periodSelector is null)
-        {
-            return;
-        }
-
-        var displayTime = _pendingDisplayTime.Value;
-        _pendingDisplayTime = null;
-        SyncTimeValueToPanel(displayTime);
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        UpdatePickerSelectorContainerHeight(availableSize.Height);
+        // An embedded date picker can supply a finite calendar height instead of a row count.
+        PanelHeight = (FitToContainerHeight || !double.IsNaN(Height)) && double.IsFinite(availableSize.Height)
+            ? double.NaN
+            : ItemHeight * SelectorRowCount;
         return base.MeasureOverride(availableSize);
     }
 
-    private void SetupPickerSelectorContainerHeight()
+    private void UpdateSpacerWidth()
     {
-        UpdatePickerSelectorContainerHeight(_isFittingContainerHeight ? 0d : double.PositiveInfinity);
+        SpacerWidth = SpacerLineWidth / (this.GetPresentationSource()?.RenderScaling ?? 1d);
     }
 
-    private void UpdatePickerSelectorContainerHeight(double availableHeight)
+    private void SetKeyboardColumn(int index)
     {
-        if (_pickerSelectorContainer is null)
+        if (_keyboardColumn == index)
         {
             return;
         }
-
-        var shouldFitContainer = (FitToContainerHeight || !double.IsNaN(Height)) &&
-                                 !double.IsInfinity(availableHeight);
-        _isFittingContainerHeight = shouldFitContainer;
-        var targetHeight = shouldFitContainer ? double.NaN : ItemHeight * SelectorRowCount;
-        if (!(double.IsNaN(_pickerSelectorContainer.Height) && double.IsNaN(targetHeight)) &&
-            !MathUtils.AreClose(_pickerSelectorContainer.Height, targetHeight))
+        if (_keyboardColumn >= 0)
         {
-            _pickerSelectorContainer.Height = targetHeight;
+            _columns[_keyboardColumn].SetKeyboardActive(false);
+        }
+        _keyboardColumn = index;
+        if (index >= 0)
+        {
+            _columns[index].SetKeyboardActive(true);
+        }
+    }
+
+    private void ReadSelection()
+    {
+        // Date pickers retain their date and TimeSpan contract at this boundary.
+        var rules = new TimePickerRules(1, 1, 1, true, ClockIdentifier == ClockIdentifierType.HourClock12,
+            TimeOnly.MinValue, TimeOnly.MaxValue);
+        ApplyState(ViewState ?? new TimeViewState(rules, TimeOnly.FromTimeSpan(SelectedTime ?? TimeSpan.Zero), true));
+    }
+
+    private void ApplyState(TimeViewState state)
+    {
+        _state = state;
+        if (IsSecondsVisible != state.Rules.HasSeconds || IsPeriodVisible != state.Rules.Is12Hour)
+        {
+            ResetKeyboardNavigation();
+        }
+        IsSecondsVisible = state.Rules.HasSeconds;
+        IsPeriodVisible = state.Rules.Is12Hour;
+        foreach (var column in _columns)
+        {
+            column.Configure(state);
+        }
+        UpdateHeader();
+    }
+
+    private void UpdateHeader()
+    {
+        if (IsShowHeader)
+        {
+            HeaderText = DateTimeUtils.FormatTimeSpan(_state.Cursor.ToTimeSpan(), _state.Rules.Is12Hour, AmText, PmText);
+        }
+    }
+
+    private void HandlePreview(TimeColumnKind column, int? value)
+    {
+        var time = value.HasValue ? _state.Rules.Choose(_state.Cursor, column, value.Value) : null;
+        HoverTimeChanged?.Invoke(this, new TimeSelectedEventArgs(time?.ToTimeSpan()));
+    }
+
+    private void HandleChoice(TimeColumnKind column, int value)
+    {
+        if (_state.Rules.Choose(_state.Cursor, column, value) is { } time)
+        {
+            if (ViewState is null)
+            {
+                ApplyState(new TimeViewState(_state.Rules, time, true));
+            }
+            TempTimeSelected?.Invoke(this, new TimeSelectedEventArgs(time.ToTimeSpan()));
+        }
+    }
+
+    private void HandleSubmit(TimeColumnKind column, int value)
+    {
+        if (_state.Rules.Choose(_state.Cursor, column, value) is { } time)
+        {
+            TimeSelected?.Invoke(this, new TimeSelectedEventArgs(time.ToTimeSpan()));
         }
     }
 }

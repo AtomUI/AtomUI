@@ -20,5 +20,9 @@ public enum TimePickerLangResourceKind
     /// <summary>
     /// The label of the Now button in the time picker popup panel.
     /// </summary>
-    Now
+    Now,
+    /// <summary>
+    /// Feedback when typed text cannot be committed under the active time constraints.
+    /// </summary>
+    InvalidTime
 }

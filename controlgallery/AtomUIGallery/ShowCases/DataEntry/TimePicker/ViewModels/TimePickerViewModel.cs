@@ -1,5 +1,6 @@
 using AtomUI;
 using AtomUI.Controls;
+using AtomUI.Desktop.Controls;
 using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.TimePicker;
@@ -20,9 +21,12 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _pickerSizeType, value);
     }
 
-    private TimeSpan? _boundSelectedTime = new(10, 9, 20);
+    private TimeOnly? _boundSelectedTime = new(10, 9, 20);
 
-    public TimeSpan? BoundSelectedTime
+    /// <summary>
+    /// The committed time shared with the noon and clear buttons.
+    /// </summary>
+    public TimeOnly? BoundSelectedTime
     {
         get => _boundSelectedTime;
         set
@@ -33,11 +37,14 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
     }
 
     public string BoundSelectedTimeText =>
-        BoundSelectedTime?.ToString(@"hh\:mm\:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
+        BoundSelectedTime?.ToString("HH:mm:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
-    private TimeSpan? _confirmRequiredSelectedTime;
+    private TimeOnly? _confirmRequiredSelectedTime;
 
-    public TimeSpan? ConfirmRequiredSelectedTime
+    /// <summary>
+    /// The value last accepted with explicit confirmation.
+    /// </summary>
+    public TimeOnly? ConfirmRequiredSelectedTime
     {
         get => _confirmRequiredSelectedTime;
         set
@@ -48,11 +55,14 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
     }
 
     public string ConfirmRequiredSelectedTimeText =>
-        ConfirmRequiredSelectedTime?.ToString(@"hh\:mm\:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
+        ConfirmRequiredSelectedTime?.ToString("HH:mm:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
-    private TimeSpan? _noConfirmSelectedTime;
+    private TimeOnly? _noConfirmSelectedTime;
 
-    public TimeSpan? NoConfirmSelectedTime
+    /// <summary>
+    /// The value accepted when the user finishes editing without a confirmation button.
+    /// </summary>
+    public TimeOnly? NoConfirmSelectedTime
     {
         get => _noConfirmSelectedTime;
         set
@@ -63,42 +73,29 @@ public class TimePickerViewModel : ReactiveObject, IRoutableViewModel
     }
 
     public string NoConfirmSelectedTimeText =>
-        NoConfirmSelectedTime?.ToString(@"hh\:mm\:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
+        NoConfirmSelectedTime?.ToString("HH:mm:ss", GalleryLocalization.GetFormattingCulture()) ?? "-";
 
-    private TimeSpan? _boundRangeStartSelectedTime = new(9, 0, 0);
+    private TimeRange? _boundRange = new(new TimeOnly(9, 0), new TimeOnly(18, 0));
 
-    public TimeSpan? BoundRangeStartSelectedTime
+    /// <summary>
+    /// The range example publishes both times together after confirmation.
+    /// </summary>
+    public TimeRange? BoundRange
     {
-        get => _boundRangeStartSelectedTime;
+        get => _boundRange;
         set
         {
-            this.RaiseAndSetIfChanged(ref _boundRangeStartSelectedTime, value);
+            this.RaiseAndSetIfChanged(ref _boundRange, value);
             this.RaisePropertyChanged(nameof(BoundRangeSelectedTimeText));
         }
     }
 
-    private TimeSpan? _boundRangeEndSelectedTime = new(18, 0, 0);
-
-    public TimeSpan? BoundRangeEndSelectedTime
-    {
-        get => _boundRangeEndSelectedTime;
-        set
-        {
-            this.RaiseAndSetIfChanged(ref _boundRangeEndSelectedTime, value);
-            this.RaisePropertyChanged(nameof(BoundRangeSelectedTimeText));
-        }
-    }
-
-    public string BoundRangeSelectedTimeText
-    {
-        get
-        {
-            var culture = GalleryLocalization.GetFormattingCulture();
-            var startText = BoundRangeStartSelectedTime?.ToString(@"hh\:mm\:ss", culture) ?? "-";
-            var endText   = BoundRangeEndSelectedTime?.ToString(@"hh\:mm\:ss", culture) ?? "-";
-            return $"{startText} → {endText}";
-        }
-    }
+    /// <summary>
+    /// Shows only the committed times so that partial edits remain visible in the picker alone.
+    /// </summary>
+    public string BoundRangeSelectedTimeText => BoundRange is { } range
+        ? $"{range.Start:HH:mm:ss} → {range.End:HH:mm:ss}"
+        : "-";
 
     public TimePickerViewModel(IScreen screen)
     {

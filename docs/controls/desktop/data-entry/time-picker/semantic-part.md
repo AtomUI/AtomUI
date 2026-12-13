@@ -37,12 +37,12 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 - `popup.content` / `popup.column` 标注 `TimeViewTheme.axaml` 模板节点：`popup.content` 为时间列布局容器
   `Grid #PART_PickerContainer`，`popup.column` 为四个列宿主 Panel（`PART_HourHost` / `PART_MinuteHost` /
   `PART_SecondHost` / `PART_PeriodHost`）。
-- `popup.item` 为运行时注入：`DateTimePickerPanel.RefreshItems` 创建 `TimeViewCell` 时追加生成
+- `popup.item` 为运行时注入：`TimePickerColumn` 创建 `TimeViewCell` 时追加生成
   selector class 常量，覆盖滚动复用与列表滚动路径。
 - `popup.*` 除 `popup.root` 外统一声明 `RuntimeCreated=true`（presenter 子树在运行时组装，生成器豁免宿主模板
   marker 校验，由控件行为测试兜底），其中 `popup.root` 为宿主模板静态节点、`RuntimeCreated=false`。
 - **TimeView 子树类名避让**：`TimeView` 同时被 DatePicker 带时间弹层内嵌（`DatePickerPresenterTheme.axaml` 与
-  `TimedRangeDatePickerPresenterTheme.axaml`）。因此落在 TimeView 子树内的三个 marker 类名使用 `time-` 中缀
+  `RangeDatePickerPresenterTheme.axaml`）。因此落在 TimeView 子树内的三个 marker 类名使用 `time-` 中缀
   （`semantic-time-content` / `semantic-time-column` / `semantic-time-item`），避开 DatePicker 家族已声明的
   `semantic-popup-content` / `semantic-popup-body` / `semantic-cell` 等类名，防止 DatePicker 弹层上下文中的
   契约误命中（详见 §6 对照差异）。
@@ -223,7 +223,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | CrossVisualRoot | `true` |
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `TimeViewTheme.axaml` 的 `Grid #PART_PickerContainer`（时/分/秒/时段四列布局容器） |
-| 职责 | 时间列布局容器，按 12/24 小时制组织全部时间列。 |
+| 职责 | 时间列布局容器，根据有效格式组织时、分、可选秒和时段列。 |
 | 相关 API | 无（随 `popup.container` 呈现） |
 | 相关 Token | TimePickerToken |
 | 稳定性 | stable since 6.2.0 |
@@ -262,7 +262,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Customization | `Selector` |
 | CrossVisualRoot | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | `DateTimePickerPanel` 视口内运行时创建的 `TimeViewCell`（`RefreshItems` 创建路径，创建时注入 marker） |
+| AtomUI 节点 | `TimePickerColumn` 视口内运行时创建的 `TimeViewCell`（初始化时注入 marker） |
 | 职责 | 时间格子项，承载可选时间值与选中 / hover 状态视觉。 |
 | 相关 API | 无（随 `popup.column` 呈现） |
 | 相关 Token | TimePickerToken（`ItemHeight`） |
@@ -289,7 +289,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | 稳定性 | stable since 6.2.0 |
 
 `ContractType` 不参与 selector 匹配，只约束生成 Style 的 `x:SetterTargetType` 与模板校验的类型兼容；internal
-实现类型（`InfoPickerTextBox`、`TimePickerPresenter`、`TimeView`、`DateTimePickerPanel`）统一承诺到最低 public
+实现类型（`InfoPickerTextBox`、`TimePickerPresenter`、`TimeView`、`TimePickerColumn`）统一承诺到最低 public
 基类或公开包装类型（`TextBox`、`ContentPresenter`、`DockPanel`、`Grid`、`Panel`、`ListBoxItem`、
 `PixelAlignedBorder`——footer 物理节点是 `PixelAlignedBorder`，它继承 `DashedBorder` 而非 Avalonia `Border`，
 与 DatePicker 家族的 `popup.footer` 契约保持一致）。
@@ -302,34 +302,19 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
   生成器沿 PickerClearUpButton 主题链在 `PickerClearUpButtonTheme.axaml` 校验 marker 数量与类型。
 - `popup.root` 是宿主模板 `PART_Popup` 的静态子节点（Popup.Child），marker 为静态模板节点标注；
   `popup.container` / `popup.footer` / `popup.content` / `popup.column` 的 marker 静态写在 TimePicker 家族内部
-  主题（presenter / TimeView 主题）模板节点上，`popup.item` 由 `DateTimePickerPanel` 创建格子时注入；由于整个
+  主题（presenter / TimeView 主题）模板节点上，`popup.item` 由 `TimePickerColumn` 创建格子时注入；由于整个
   presenter 子树在首次打开时运行时组装，以上部件统一声明 `RuntimeCreated=true`，生成器豁免宿主模板校验，由行为
   测试验证 marker 存在性与路由命中。
-- **单值 / 范围存在条件**：
-  - 单值 `TimePicker`：三列（24 小时制）或四列（12 小时制）滚轮；`secondaryInput` 不存在。
-  - `RangeTimePicker`：双输入框 + 同一弹层；激活端切换（Start ↔ End）只改写 presenter 的 `SelectedTime`，
-    不改变任何 marker。
-- `popup.footer` 仅在 `IsButtonsPanelVisible=true` 时可见（`IsNeedConfirm` 提供 Confirm；`IsShowNow` 提供
-  Now）；不可见是可见性切换，marker 不增删。
-- `clear` 仅在清除模式（hover / focus 且存在可清除值）可见。
-- `ClockIdentifier`（12 ↔ 24 小时制）切换：时段列宿主与分隔线走 `IsVisible` 切换，时间列经 `UpdateItems`
-  原地重建值序列；`popup.column` / `popup.item` marker 恒存在，不随制式增删。
-- `MinuteIncrement` / `SecondIncrement` 只改变格子值序列与数量语义（视口内格子数不变），不改变 marker 身份。
-- TimeView 头部（`PART_HeaderText` 与分隔线）在 TimePicker 弹层中 `IsShowHeader=False` 恒隐藏，不属于契约（见
-  §5）；该节点在 DatePicker 带时间弹层中的显示归属 DatePicker 上下文。
+- 单值只有一个输入，范围增加 `secondaryInput`，切换活动端复用同一弹层。
+- `popup.footer` 在 `IsShowNow` 或 `IsNeedConfirm` 启用时可见。`clear` 在有值且允许清除时按悬停和焦点状态显示。
+- `Format` 或默认时钟配置决定秒列与时段列的可见性。步长决定值序列，不改变列的语义角色。
+- TimeView 头部仅由日期时间终端使用。
 
 ## 3. 数量语义
 
-`root`、`prefix`、`input`、`suffix`、`clear`、`popup.root`、`popup.container`、`popup.content`、`popup.footer`
-均为静态模板节点或每弹层唯一容器，`Single`；状态变化（清除模式、footer 可见性、12/24 小时制、disabled、验证
-状态）只切换可见性或有效视觉值，不增删 marker。
-
-`popup.column` 为 `Multiple`：TimeView 模板静态声明 4 个列宿主 marker；12 小时制运行时可见 4 个，24 小时制
-时段列隐藏后可见 3 个，marker 本体不增删。
-
-`popup.item` 为 `Multiple`：`DateTimePickerPanel` 按允许值及步长创建
-`TimeViewCell`（默认视口下每列最多 60 个）；短步长序列重复有效值以填满循环视口，AM/PM 保持两项。滚动只改变物理偏移与周期位置，行容器保持身份；增量改变时复用或增删容器。创建路径统一注入
-marker，保证滚动、增量变化与弹层重开后 marker 保持。
+除两个重复部件外，每个存在的部件为 `Single`。`popup.column` 为 `Multiple`，四个列宿主中始终可见小时和分钟，
+秒与时段按格式独立显示。`popup.item` 为 `Multiple`，只承诺当前物化的行。容器随视口复用，
+值和交互状态随滚动更新，不能按容器序号推断时刻。时段列为非循环的两项。
 
 ## 4. Selector 用法
 
@@ -372,7 +357,7 @@ marker，保证滚动、增量变化与弹层重开后 marker 保持。
 `TimePickerPrefixStyle` 内嵌套 `<Style Selector="^ atom|Icon">` 设置 `StrokeBrush`。
 `popup.item` 的样式作用于格子项本体；选中 / hover / disabled 状态视觉由 `TimeViewCell` 伪类承担，Semantic
 Style 遵循 Avalonia 原生属性优先级。`popup.column` 的 `Width` Setter 覆盖列宿主的档位宽度基线
-（`ItemWidth` / `PeriodHostWidth`），参与自然测量；格子高度由 `DateTimePickerPanel.ItemHeight` 统一拥有，
+（`ItemWidth` / `PeriodHostWidth`），参与自然测量；格子高度由 `TimePickerColumn.ItemHeight` 统一拥有，
 不属于 item 级可定制属性（见 implementation.md 尺寸基线矩阵）。
 
 不得使用以下写法：
@@ -388,7 +373,7 @@ Style 遵循 Avalonia 原生属性优先级。`popup.column` 的 `Width` Setter 
 
 - **TimeView 头部**：`TextBlock #PART_HeaderText` 与分隔线在 TimePicker 弹层中恒隐藏（`IsShowHeader=False`），
   上游 TimePicker 面板同样无 header 槽位，不发布。
-- **列内滚动机制**：`ScrollViewer` 滚动宿主、`DateTimePickerPanel` 的周期定位与容器复用
+- **列内滚动机制**：`ScrollViewer` 滚动宿主、`TimePickerColumn` 的周期定位与容器复用
   （`ShouldLoop`、`SelectorRowCount`）与列间分隔 `Rectangle` 是内部实现，上游无对应槽位，不发布。
 - **格子内部结构**：`TimeViewCell` 模板内的 `ContentPresenter` 与 motion 转场由其自身模板拥有，
   `popup.item` 只承诺格子项本体。
@@ -422,7 +407,7 @@ class，不影响其弹层视觉与行为。
   `container` 是面板容器，`footer` 是承载 Now / OK 操作区的底部容器。
 - 上游未声明 `clear` 槽（清除样式归入 `suffix` 描述）；AtomUI Select 家族将 `clear` 作为独立 Part 发布
   （物理节点在共享 `PickerClearUpButtonTheme` 内），TimePicker 家族与 Select、DatePicker 家族保持一致。
-- AtomUI 增加 `popup.column`（上游无列级槽位）：四列滚轮是 AtomUI 时间面板的稳定结构特征，列宿主是各列
+- AtomUI 增加 `popup.column`（上游无列级槽位）：四个列宿主是 AtomUI 时间面板的稳定结构特征，列宿主是各列
   宽度 owner，列级 `Width` / 背景定制可自然生效。
 - 上游日期格子槽名 `item` 在 DatePicker 家族更名为 `popup.cell`（日历网格语义）；TimePicker 格子本质是滚轮
   列表项，保持上游 `item` 命名。
@@ -444,14 +429,13 @@ class，不影响其弹层视觉与行为。
   `RangeInfoPickerInputTheme.axaml` 不携带任何 semantic 选择器。
 - `TimePickerPresenterTheme.axaml` 携带 `popup.container` / `popup.footer` marker；`TimeViewTheme.axaml`
   携带 `popup.content` / `popup.column`（×4）marker。
-- `popup.item` marker 在 `DateTimePickerPanel` 格子创建路径注入；循环与非循环滚动、
+- `popup.item` marker 在 `TimePickerColumn` 格子创建路径注入；循环与非循环滚动、
   `MinuteIncrement` / `SecondIncrement` 变化、`ClockIdentifier` 12↔24 切换与弹层重开后 marker 保持。
 - 生成的 `TimePicker*Style` / `RangeTimePicker*Style` 可编译并命中目标节点。
-- 弹层首次打开、关闭、重开与模板重套用后弹层部件 marker 保持；`IsButtonsPanelVisible=false` 时 footer
+- 弹层首次打开、关闭、重开与模板重套用后弹层部件 marker 保持；`IsShowNow` 和 `IsNeedConfirm` 同为假时 footer
   marker 存在。
 - 状态变化（清除模式、12/24 小时制、disabled、只读）不改变 marker 身份与数量语义。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator；`TimeViewTheme` 的
   `semantic-time-*` marker 不改变共享 DatePicker 弹层的语义部件契约。
-- Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开并呈现 12/24 小时制四列，11 个 Part 均可解析
-  高亮。
+- Gallery Semantic Parts Tab 延迟创建 Preview，弹层钉住常开并使用范围控件的 12 小时制四列。核验 12 个部件的路由，按各部件存在条件检查高亮。
 - descriptor、生成 Style 与 NativeAOT 路径使用编译期生成数据，不依赖运行时反射或 VisualTree 扫描。

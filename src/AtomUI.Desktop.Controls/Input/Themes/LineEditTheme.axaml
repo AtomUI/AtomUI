@@ -32,7 +32,7 @@
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
-                    Focusable="True"
+                    Focusable="False"
                     ClipToBounds="{TemplateBinding ClipToBounds}">
                     <atom:AddOnDecoratedBox.ContentLeftAddOn>
                         <atom:AddOnContentPresenter

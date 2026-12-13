@@ -16,7 +16,7 @@
                               Grid.Row="0"
                               MinHeight="{atom:OwnerTokenResource ControlHeight}"
                               IsVisible="{TemplateBinding IsShowHeader}">
-                            <atom:TextBlock Name="PART_HeaderText" />
+                            <atom:TextBlock Name="PART_HeaderText" Text="{TemplateBinding HeaderText}" />
                         </Grid>
                         <Rectangle Name="PART_HeaderSpacer"
                                    Grid.Row="1"
@@ -27,8 +27,9 @@
                                 Grid.Row="2"
                                 Padding="{TemplateBinding Padding}">
                             <Grid Name="PART_PickerContainer"
+                                  Height="{TemplateBinding PanelHeight}"
                                   Classes.semantic-time-content="True"
-                                  ColumnDefinitions="*, Auto, *, Auto, *, Auto, *">
+                                  ColumnDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto">
                             <Panel Name="PART_HourHost"
                                    Classes.semantic-time-column="True"
                                    Grid.Column="0">
@@ -36,9 +37,8 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:DateTimePickerPanel Name="PART_HourSelector"
+                                    <atom:TimePickerColumn Name="PART_HourSelector"
                                                               PanelType="Hour"
-                                                              ShouldLoop="True"
                                                               IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
@@ -54,44 +54,48 @@
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:DateTimePickerPanel Name="PART_MinuteSelector"
+                                    <atom:TimePickerColumn Name="PART_MinuteSelector"
                                                               PanelType="Minute"
-                                                              ShouldLoop="True"
                                                               IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
                             <Rectangle Name="PART_SecondSpacer"
+                                       IsVisible="{TemplateBinding IsSecondsVisible}"
                                        Grid.Column="3"
                                        HorizontalAlignment="Center"
                                        Width="{TemplateBinding SpacerWidth}" />
                             <Panel Name="PART_SecondHost"
+                                   IsVisible="{TemplateBinding IsSecondsVisible}"
                                    Classes.semantic-time-column="True"
                                    Grid.Column="4">
                                 <atom:ScrollViewer
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Hidden">
-                                    <atom:DateTimePickerPanel Name="PART_SecondSelector"
+                                    <atom:TimePickerColumn Name="PART_SecondSelector"
                                                               PanelType="Second"
-                                                              ShouldLoop="True"
                                                               IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
                             </Panel>
                             <Rectangle Name="PART_ThirdSpacer"
+                                       IsVisible="{TemplateBinding IsPeriodVisible}"
                                        Grid.Column="5"
                                        HorizontalAlignment="Center"
                                        Width="{TemplateBinding SpacerWidth}" />
                             <Panel Name="PART_PeriodHost"
+                                   IsVisible="{TemplateBinding IsPeriodVisible}"
                                    Classes.semantic-time-column="True"
                                    Grid.Column="6">
                                 <atom:ScrollViewer
                                     IsScrollChainingEnabled="False"
                                     HorizontalScrollBarVisibility="Disabled"
                                     VerticalScrollBarVisibility="Auto">
-                                    <atom:DateTimePickerPanel Name="PART_PeriodSelector"
+                                    <atom:TimePickerColumn Name="PART_PeriodSelector"
                                                               PanelType="TimePeriod"
+                                                              AmText="{TemplateBinding AmText}"
+                                                              PmText="{TemplateBinding PmText}"
                                                               IsChangeOnScroll="{TemplateBinding IsChangeOnScroll}"
                                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 </atom:ScrollViewer>
@@ -116,7 +120,7 @@
             <Setter Property="Margin" Value="{TemplateBinding HeaderMargin}" />
         </Style>
         
-        <Style Selector="^ /template/ atom|DateTimePickerPanel">
+        <Style Selector="^ /template/ atom|TimePickerColumn">
             <Setter Property="ItemHeight" Value="{TemplateBinding ItemHeight}" />
             <Setter Property="ItemMargin" Value="{TemplateBinding ItemMargin}" />
             <Setter Property="ItemPadding" Value="{TemplateBinding ItemPadding}" />

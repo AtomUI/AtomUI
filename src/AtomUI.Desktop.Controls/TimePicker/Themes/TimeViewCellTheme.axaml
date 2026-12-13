@@ -10,7 +10,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <ContentPresenter Name="ContentPresenter"
-                                  Foreground="{TemplateBinding Foreground}"
+                                  Foreground="{TemplateBinding LabelForeground}"
                                   Background="{TemplateBinding Background}"
                                   CornerRadius="{TemplateBinding CornerRadius}"
                                   Content="{TemplateBinding Content, Converter={StaticResource StringToTextBlockConverter}}"
@@ -31,7 +31,7 @@
                                 Margin="{TemplateBinding ItemBackgroundInset}"
                                 IsHitTestVisible="False" />
                         <ContentPresenter Name="ContentPresenter"
-                                          Foreground="{TemplateBinding Foreground}"
+                                          Foreground="{TemplateBinding LabelForeground}"
                                           Content="{TemplateBinding Content, Converter={StaticResource StringToTextBlockConverter}}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Padding="{TemplateBinding Padding}"

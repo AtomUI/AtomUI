@@ -3038,7 +3038,7 @@ internal sealed record RouteStats(
             {
                 timeViewCount++;
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DateTimePickerPanel"))
+            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TimePickerColumn"))
             {
                 dateTimePickerPanelCount++;
             }

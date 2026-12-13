@@ -19,5 +19,11 @@
         <target state="final">PM</target>
       </segment>
     </unit>
+    <unit id="InvalidTime">
+      <segment>
+        <source>Enter a time that matches the format, step and limits.</source>
+        <target state="final">Insira um horário que respeite o formato, o intervalo e os limites.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

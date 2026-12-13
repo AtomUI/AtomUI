@@ -3,7 +3,7 @@ using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
-// The groove: the full-length track behind the filled segments. Created in code by SliderTrack, one per slider.
+// The groove: the full-length track behind the filled segments. Declared once in the slider template.
 // SliderRailStyle applies to the groove.
 [SemanticPart(
     "rail",
@@ -11,10 +11,8 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-rail",
     ContractType = typeof(Border),
     Cardinality = SemanticPartCardinality.Single,
-    Since = "6.2.0",
-    RuntimeCreated = true)]
-// The container of the filled segments. Created in code by SliderTrack, one per slider; visible only while the
-// track is included.
+    Since = "6.2.0")]
+// The container of the filled segments. Shown while the selection is included.
 // SliderTracksStyle applies to the container.
 [SemanticPart(
     "tracks",
@@ -22,8 +20,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-tracks",
     ContractType = typeof(Border),
     Cardinality = SemanticPartCardinality.Single,
-    Since = "6.2.0",
-    RuntimeCreated = true)]
+    Since = "6.2.0")]
 // A filled track segment. Created in code by SliderTrack and repeated: one segment for a single value, and one
 // per gap between neighbouring values in range mode.
 // SliderTrackStyle applies to every segment.

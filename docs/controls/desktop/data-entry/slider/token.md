@@ -1,148 +1,55 @@
 # Slider Token 设计
 
-本文档定义 `AtomUI.Desktop.Controls.SliderToken` 的 Slider 专属语义、分类和使用边界。控件 Token 通用规范见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Slider 架构见 [Slider 桌面版架构设计](overview.md)，多 handle 模型见 [Slider 多 Handle 设计](multi-handle-design.md)，实现原理见 [Slider 桌面版实现原理](implementation.md)，变化记录见 [Slider Changelog](changelog.md)。
+[控件概览](overview.md)定义用户操作，[实现原理](implementation.md)描述布局和资源路径，
+[多滑块设计](multi-handle-design.md)说明区间规则。定制特定区域见[语义部件契约](semantic-part.md)，
+版本变化见[变更记录](changelog.md)。
 
 ## 1. 定位
 
-SliderToken 是 Slider 的控件级 Token scope，定义轨道尺寸、rail 尺寸、thumb 尺寸、mark 尺寸、track / rail / mark / thumb 颜色、outline 和 orientation padding。
-
-SliderToken 不承载：
-
-- `Value`、`RangeValues`、`Minimum`、`Maximum`、`TickFrequency` 等实例数值。
-- `DisabledHandles`、`IsDraggableTrack` 和当前拖动状态。
-- `Marks` 集合、mark 文本和命中状态。
-- Tooltip 文本、focus、hover、pressed 和 pointer capture 状态。
-- `TrackBarBrush`、`TracksBrush` 这类实例级画刷。
-
-这些状态由 Slider、SliderTrack、SliderThumb、Gallery ViewModel 和主题 selector 分别持有。
+`SliderToken` 负责轨道、把手、焦点环、标记和留白。数值、可用性、吸附、刻度文案及提示格式由控件和数据决定。
+实例画刷 `TrackBarBrush` 控制分段，`TracksBrush` 控制下层整体选区。
 
 ## 2. Token 分类
 
-### 2.1 轨道与布局尺寸
+| 区域 | Token | 生效位置 |
+| --- | --- | --- |
+| 轨道尺寸 | `RailSize`、`SliderPaddingHorizontal`、`SliderPaddingVertical` | 背景和选区共用轨道厚度，按方向预留空间 |
+| 轨道背景 | `RailBg`、`RailHoverBg` | 全长背景的普通及悬停画刷 |
+| 活动分段 | `TrackBg`、`TrackHoverBg`、`TrackBgDisabled` | 分段默认、悬停及整控件禁用状态 |
+| 刻度与标记 | `MarkSize`、`MarkBorderColor`、`MarkBorderColorHover`、`MarkBorderColorActive` | 点的直径、普通边框、悬停边框及选区内边框 |
+| 把手尺寸 | `ThumbSize`、`ThumbCircleSize`、`ThumbCircleSizeHover`、`ThumbCornerRadius` | 命中盒、内部图形、悬停及焦点图形、可选圆角 |
+| 把手边框 | `ThumbCircleBorderThickness`、`ThumbCircleBorderThicknessHover` | 普通及交互边框，普通厚度也用于刻度点 |
+| 把手颜色 | `ThumbBg`、`ThumbCircleBorderColor`、`ThumbCircleBorderHoverColor`、`ThumbCircleBorderActiveColor`、`ThumbCircleBorderColorDisabled` | 填充、普通、轨道悬停、把手悬停或焦点、禁用 |
+| 轮廓 | `ThumbOutlineColor`、`ThumbOutlineThickness`、`ThumbHoverOutlineThickness` | 轮廓颜色、焦点宽度、悬停宽度 |
 
-- `SliderTrackSize`
-- `RailSize`
-- `SliderPaddingHorizontal`
-- `SliderPaddingVertical`
-- `MarginPartWithMark`
-
-`SliderTrackSize` 表示轨道区域推荐尺寸，`RailSize` 表示 rail 厚度。水平和垂直 padding 为 thumb、rail 和 mark 提供布局空间。
-
-轨道部件成组读取实际使用的轨道尺寸与静态刻度绘制参数。轨道向刻度绘制部件传递一组尺寸、线宽和背景。动画颜色与禁用选择器继续控制实时绘制状态。
-
-`MarginPartWithMark` 对应 antd `marginPartWithMark`（`controlHeightLG - controlSize`），当前为 Reserved：SliderTrack 测量
-mark 文本并把文本尺寸计入轨道高度，不再使用固定的 mark 外边距。
-
-`SliderTrackSize` 对应 antd `controlSize`，当前为 Reserved：Slider 的横向尺寸由派生 padding 固定为 `ControlHeight`，rail 的
-两端内缩跟随滑块尺寸，因此它没有设计上有意义的效果。轨道横向预留尺寸与 padding 改由 `ThumbCircleSizeHover` 派生（两者默认值相同）。
-AtomUI 的默认值是 12（`ControlHeightSM / 2`，即 antd `handleSizeHover`），antd `controlSize` 的默认值是 10（`ControlHeightLG / 4`）。
-
-### 2.2 Mark
-
-- `MarkSize`
-- `MarkBorderColor`
-- `MarkBorderColorHover`
-- `MarkBorderColorActive`
-
-Mark Token 服务 mark 点的尺寸和边框状态色。Mark 文本使用 Slider 字体属性和 SharedToken。
-
-### 2.3 Thumb 尺寸
-
-- `ThumbSize`
-- `ThumbCircleSize`
-- `ThumbCircleSizeHover`
-- `ThumbCircleBorderThickness`
-- `ThumbCircleBorderThicknessHover`
-- `ThumbOutlineThickness`
-
-`ThumbSize` 容纳 thumb 圆点、边框和 outline；圆点和 hover 圆点使用独立尺寸 Token。
-
-### 2.4 Thumb 颜色
-
-- `ThumbCircleBorderColor`
-- `ThumbCircleBorderHoverColor`
-- `ThumbCircleBorderActiveColor`
-- `ThumbCircleBorderColorDisabled`
-- `ThumbOutlineColor`
-
-这些 Token 同时服务普通 thumb 和动态多 handle thumb。单个 disabled handle 通过 SliderThumb 的 `:disabled` selector 消费 disabled Token。
-
-### 2.5 Rail 与 Track 颜色
-
-- `RailBg`
-- `RailHoverBg`
-- `TrackBg`
-- `TrackHoverBg`
-- `TrackBgDisabled`
-
-`TrackBg` 是默认 `TrackBarBrush`，`TrackBgDisabled` 用于整体 disabled Slider。`TracksBrush` 没有独立 Token，默认为空，仅由实例或外部主题设置。
+另有两个带 `ReservedToken` 的预留字段。`SliderTrackSize` 不参与轨道厚度计算，
+`MarginPartWithMark` 不参与标签排版。控件分别采用 `RailSize` 和实际测出的文字大小。
 
 ## 3. 控件专项模型中的 Token 使用
 
-```text
-SharedToken
-    ↓
-SliderToken 的控件取值规则（Ant Design：SliderTokenRule）
-    ↓
-SliderTheme / SliderTrackTheme / SliderThumbTheme
-    ↓
-SliderTrack.Render + SliderThumb.Render
-```
+轨道在横轴或纵轴的垂直方向为 `ThumbCircleSizeHover` 和两侧 Padding 预留空间。可用轴长扣除
+`ThumbSize`，确保端点处仍容得下整个把手。把手的命中盒应覆盖最大图形、边框和焦点环，避免局部重绘裁掉轮廓。
+`ThumbCornerRadius` 为空时绘制圆形，指定时按实际尺寸约束圆角。
 
-主题关系：
-
-| Token 分类 | 消费点 |
-| --- | --- |
-| 轨道尺寸 | `SliderTrackTheme.axaml`、SliderTrack measure / arrange。 |
-| Orientation padding | `SliderTheme.axaml` 根据 horizontal / vertical 设置 SliderTrack.Padding。 |
-| Rail / Track 颜色 | SliderTheme 设置默认 TrackGrooveBrush 和 TrackBarBrush。 |
-| Mark 颜色 | SliderTheme 和 SliderTrackTheme 设置 mark brush。 |
-| Thumb 尺寸 | SliderThumbTheme 设置 Width、Height、ThumbCircleSize 和边框。 |
-| Thumb disabled 颜色 | SliderThumbTheme 的 `:disabled` selector。 |
-| Thumb outline | SliderThumbTheme 的 hover / focus selector。 |
-
-`TracksBrush` 和 `TrackBarBrush` 的整体 / 局部职责由 Slider 多 handle 模型定义，不由 Token 区分。渐变、业务颜色和每个示例的颜色变化属于实例配置或 Gallery ViewModel。
+标记填充读取 `ColorBgElevated`，标签读取 `ColorText` 或 `ColorTextDisabled`。单独指定的
+`SliderMark.LabelBrush` 在启用时优先。整控件禁用时标记边框也读取 `ThumbCircleBorderColorDisabled`。
+`IsIncluded` 关闭后隐藏活动分段和整体选区，同时取消点的激活色。
 
 ## 4. 控件家族影响
 
-SliderToken 只服务 Slider、SliderTrack 和 SliderThumb，不被 NumericUpDown、Progress、ScrollBar 或其他轨道控件直接消费。
+`SliderTrack` 和 `SliderThumb` 通过透明 Token 所有者机制消费 Slider 作用域。
+`SliderTheme` 声明轨道和标记的画刷过渡，`SliderThumbTheme` 声明边框和轮廓过渡。
+动效遵循 `EnableMotion`、`StateTransitionDuration` 和 `StateTransitionDurationFast`。
 
-SliderTrack、SliderThumb 是注册控件，但只作为 Slider 的模板部件使用：它们标记 internal `[TokenOwnerTransparent]`，不注入
-自己的 owner，继承 Slider 为 owner；主题以 `SliderTokenResource` 读取全部 Token（含全局 `ColorBgContainer`、`ColorBgElevated`、
-`ColorText`）。`Controls[Slider]` 覆盖作用于轨道、刻度与滑块，包括它们的过渡时长；`Controls[SliderThumb]` /
-`Controls[SliderTrack]` 不影响它们的视觉。
+Ant Design 与 Shadcn 使用各自全局颜色和尺寸推导轨道及把手。PrimeNG 将轨道设为 3 DIP，
+Aura 使用较大的把手，Lara 和 Nora 使用较小的把手。三种预设的悬停与焦点轮廓分别取值。
 
-需要同时影响多个轨道类控件的视觉语义时，应确认其是否属于 SharedToken，而不是直接复用 SliderToken。
+## 5. 定制边界
 
-## 5. 兼容性要求
-
-`SliderToken` 只声明属性；取值由各设计语言取值包里的控件取值规则给出，Ant Design 为
-`AtomUI.Desktop.Controls.Themes.AntDesign/Slider/SliderTokenRule.cs`，它使用 SharedToken 推导：
-
-- rail 厚度。
-- thumb 圆点尺寸。
-- hover 圆点和边框增量。
-- active、hover、disabled 颜色。
-- outline 颜色和透明投影。
-- horizontal / vertical padding。
-
-Token 不参与 handle 值排序、disabled 边界、整体轨道 offset 或 Tooltip 格式化。修改 Token 名称、默认值或主题引用时，必须同步 SliderTheme、SliderTrackTheme、SliderThumbTheme 和对应的 Light / Dark 验证。
+将控件级 Token 配置写入 Slider 的作用域。实例设置的 `TrackBarBrush` 优先于默认状态画刷，
+清除以后重新使用当前主题。整体选区默认透明。应用还可通过专用语义样式覆盖对应节点的背景和透明度。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 轨道尺寸 | 验证 horizontal / vertical、thumb 居中、mark 和 Tooltip。 |
-| Thumb 尺寸 | 验证普通、hover、focus、drag、partial disabled 和 all disabled。 |
-| 颜色 Token | 验证普通、hover、active、disabled、included / not included 和 dark theme。 |
-| Padding | 验证有无 mark 的 horizontal / vertical 布局和文本不重叠。 |
-| 动态 handle | 验证所有动态 thumb 使用相同 Token 和主题状态。 |
-| Token 生成 | 检查 SliderTokenKind、AXAML 引用、默认值计算和 token.md 语义一致。 |
-
-## 2026-11-20 新增 Token
-
-默认值与新增前的外观一致；PrimeNG 主题在各自控件阶段中赋值。
-
-| Token | 默认值 | 用途 |
-| --- | --- | --- |
-| `ThumbBg` | `ColorBgContainer` | 滑块圆形填充色 |
+验证明暗、密度和设计语言切换时，分别检查轨道高度、布局留白、点颜色、把手命中盒和轮廓。
+在同一状态下逐项改变生效 Token，观察渲染结果及相关节点的有效属性。定制画刷需同时验证设置和清除后的回落。

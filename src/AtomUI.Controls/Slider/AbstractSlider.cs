@@ -17,6 +17,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract class AbstractSlider : RangeBase, IFormItemAware
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="IsSnapToTickEnabled" /> property.
     /// </summary>
@@ -176,6 +178,8 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
         set => SetValue(IsSnapToMarksOnlyProperty, value);
     }
 
+    #endregion
+
     private EventHandler? _formValueChanged;
 
     static AbstractSlider()
@@ -183,9 +187,31 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
         FocusableProperty.OverrideDefaultValue<AbstractSlider>(true);
         ValueProperty.OverrideMetadata<AbstractSlider>(new StyledPropertyMetadata<double>(enableDataValidation: true));
         AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<AbstractSlider>(AutomationControlType.Slider);
+    }
 
-        ValueProperty.Changed.AddClassHandler<AbstractSlider>((slider, args) => slider.NotifyFormValueChanged(args.NewValue));
-        RangeValuesProperty.Changed.AddClassHandler<AbstractSlider>((slider, args) => slider.NotifyFormValueChanged(args.NewValue));
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == MinimumProperty || change.Property == MaximumProperty)
+        {
+            if (!IsInitialized)
+            {
+                // During XAML initialization the bounds and values may arrive in either order.
+                CoerceValue(RangeValuesProperty);
+            }
+            else if (RangeValues is { Count: >= 2 } values && (values[0] < Minimum || values[^1] > Maximum))
+            {
+                // Coercing again would read the caller's original, potentially mutated list.
+                SetCurrentValue(RangeValuesProperty, SliderRangeMath.NormalizeRangeValues(values, Minimum, Maximum));
+            }
+        }
+        else if (change.Property == IsRangeModeProperty ||
+                 (change.Property == RangeValuesProperty && IsRangeMode) ||
+                 (change.Property == ValueProperty && !IsRangeMode))
+        {
+            NotifyFormValueChanged(NotifyGetFormValue());
+        }
     }
 
     /// <summary>
@@ -199,7 +225,7 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     /// </param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!IsEnabled || e.Handled)
+        if (!IsEffectivelyEnabled || e.Handled)
         {
             return;
         }
@@ -226,10 +252,9 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
 
     /// <summary>
     /// Applies a keyboard step to the slider. It is called by <see cref="OnKeyDown" /> for the arrow, paging, Home and
-    /// End keys, and writes the new value with <c>SetCurrentValue</c>, so a binding on the property stays in place.
+    /// End keys, keeping any binding on the property in place.
     /// Outside range mode it sets <see cref="RangeBase.Value" />. In range mode it moves the first handle of <see
-    /// cref="RangeValues" />, unless that list is <see langword="null" /> or empty, in which case it sets <see
-    /// cref="RangeBase.Value" />. An override that moves another handle can replace it without calling the base member.
+    /// cref="RangeValues" />, using two handles at the minimum for an unset range. An override that moves another handle can replace it without calling the base member.
     /// </summary>
     /// <param name="direction">
     /// The step to add, in the units of <see cref="RangeBase.Value" />. <see cref="double.NegativeInfinity" /> steps to
@@ -237,19 +262,20 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     /// </param>
     protected virtual void MoveForKeyboard(double direction)
     {
-        if (IsRangeMode && RangeValues is { Count: > 0 } values)
+        if (IsRangeMode)
         {
+            var values = RangeValues ?? [Minimum, Minimum];
             SetCurrentValue(RangeValuesProperty, SliderRangeMath.MoveHandle(values, null, 0,
                 GetKeyboardValue(values[0], direction), Minimum, Maximum));
             return;
         }
 
-        SetCurrentValue(ValueProperty, GetKeyboardValue(Value, direction));
+        SetSliderValue(GetKeyboardValue(Value, direction));
     }
 
     /// <summary>
     /// Computes the value that a keyboard step reaches from <paramref name="value" />, after rounding by
-    /// <see cref="QuantizeValue" />. When the rounded result equals <paramref name="value" />, it returns the
+    /// <see cref="QuantizeValue" />. If rounding would keep the value or reverse the step, it returns the
     /// next mark or tick in the direction of the step instead, so that a step smaller than the mark or tick
     /// spacing still moves the slider.
     /// </summary>
@@ -262,9 +288,13 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     /// </param>
     protected double GetKeyboardValue(double value, double direction)
     {
+        if (direction == 0)
+        {
+            return value;
+        }
         var target = GetStepTarget(value, direction);
         var next = QuantizeValue(target);
-        if (next == value && double.IsFinite(direction))
+        if (double.IsFinite(direction) && (direction > 0 ? next <= value : next >= value))
         {
             if (IsSnapToMarksOnly && TryFindMark(value, 0, out _))
             {
@@ -276,19 +306,6 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
             }
         }
         return next;
-    }
-
-    private double GetStepTarget(double value, double direction)
-    {
-        if (double.IsNegativeInfinity(direction))
-        {
-            return Minimum;
-        }
-        if (double.IsPositiveInfinity(direction))
-        {
-            return Maximum;
-        }
-        return value + direction;
     }
 
     /// <summary>
@@ -332,6 +349,150 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
     /// </summary>
     protected double GetValueFromRatio(double ratio) => SliderRangeMath.RatioToValue(ratio, Minimum, Maximum);
 
+    /// <summary>
+    /// Stores the binding error of <see cref="RangeBase.Value" /> or <see cref="RangeValues" /> in
+    /// <c>DataValidationErrors</c>. Errors of other properties are ignored, and the base member is not called.
+    /// </summary>
+    /// <param name="property">
+    /// The property whose binding reported the state.
+    /// </param>
+    /// <param name="state">
+    /// The state that the binding reported.
+    /// </param>
+    /// <param name="error">
+    /// The error that the binding produced, or <see langword="null" /> when there is none.
+    /// </param>
+    protected override void UpdateDataValidation(
+        AvaloniaProperty property,
+        BindingValueType state,
+        Exception? error)
+    {
+        if (property == ValueProperty || property == RangeValuesProperty)
+        {
+            DataValidationErrors.SetError(this, error);
+        }
+    }
+
+    #region 内部协作 API
+
+    internal void SetSliderValue(double value)
+    {
+        // A coerced default has no base priority. A style activation would coerce that default again
+        // and erase the user's first edit. Keep existing style and binding sources in place.
+        if ((Minimum > 0 || Maximum < 0) && !GetBaseValue(ValueProperty).HasValue)
+        {
+            SetValue(ValueProperty, value);
+        }
+        else
+        {
+            SetCurrentValue(ValueProperty, value);
+        }
+    }
+
+    // The presenter can map the physical arrow key to its value axis.
+    internal virtual double GetArrowKeyStep(Key key) => key is Key.Left or Key.Down ? -SmallChange : SmallChange;
+
+    #endregion
+
+    #region 实现 FormItem 接口
+
+    event EventHandler? IFormItemAware.ValueChanged
+    {
+        add => _formValueChanged += value;
+        remove => _formValueChanged -= value;
+    }
+
+    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
+
+    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
+    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
+    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
+
+    /// <summary>
+    /// Raises <c>IFormItemAware.ValueChanged</c> to tell the Form item that the value of the slider changed. It
+    /// runs after the active value or the mode changes; an override must call the base
+    /// member to keep the Form item informed.
+    /// </summary>
+    /// <param name="value">
+    /// The value that was set. The base member does not use it.
+    /// </param>
+    protected virtual void NotifyFormValueChanged(object? value)
+    {
+        _formValueChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Writes a value that the Form item supplies into the slider. In range mode <paramref name="value" /> must
+    /// be an <c>IReadOnlyList&lt;double&gt;</c>, which is assigned to <see cref="RangeValues" />; any other
+    /// object assigns <see langword="null" /> to it. Outside range mode a <see cref="double" /> is assigned to
+    /// <see cref="RangeBase.Value" />, <see langword="null" /> assigns 0, and any other object throws
+    /// <c>InvalidCastException</c>.
+    /// </summary>
+    /// <param name="value">
+    /// The value of the slider as the Form item stores it.
+    /// </param>
+    protected virtual void NotifySetFormValue(object? value)
+    {
+        if (IsRangeMode)
+        {
+            SetCurrentValue(RangeValuesProperty, value as IReadOnlyList<double>);
+        }
+        else
+        {
+            SetSliderValue(value != null ? (double)value : 0.0);
+        }
+    }
+
+    /// <summary>
+    /// Reads the value of the slider for the Form item: <see cref="RangeValues" /> in range mode, otherwise
+    /// <see cref="RangeBase.Value" />.
+    /// </summary>
+    protected virtual object? NotifyGetFormValue()
+    {
+        return IsRangeMode ? RangeValues : Value;
+    }
+
+    /// <summary>
+    /// Clears the field to two handles at the minimum in range mode, or to zero clamped to the scalar range.
+    /// </summary>
+    protected virtual void NotifyClearFormValue()
+    {
+        if (IsRangeMode)
+        {
+            SetCurrentValue(RangeValuesProperty, new[] { Minimum, Minimum });
+        }
+        else
+        {
+            SetSliderValue(0.0);
+        }
+    }
+
+    /// <summary>
+    /// Receives the validation status that a Form item reports for the slider. The base member does nothing, so
+    /// an override that reacts to the status does not need to call it.
+    /// </summary>
+    /// <param name="status">
+    /// The current validation status of the Form item.
+    /// </param>
+    protected virtual void NotifyValidateStatus(FormValidateStatus status)
+    {
+    }
+
+    #endregion
+
+    private double GetStepTarget(double value, double direction)
+    {
+        if (double.IsNegativeInfinity(direction))
+        {
+            return Minimum;
+        }
+        if (double.IsPositiveInfinity(direction))
+        {
+            return Maximum;
+        }
+        return value + direction;
+    }
+
     private bool TryFindMark(double value, int direction, out double nearest)
     {
         nearest = default;
@@ -360,132 +521,22 @@ public abstract class AbstractSlider : RangeBase, IFormItemAware
         return distance < double.PositiveInfinity;
     }
 
-    /// <summary>
-    /// Stores the binding error of <see cref="RangeBase.Value" /> or <see cref="RangeValues" /> in
-    /// <c>DataValidationErrors</c>. Errors of other properties are ignored, and the base member is not called.
-    /// </summary>
-    /// <param name="property">
-    /// The property whose binding reported the state.
-    /// </param>
-    /// <param name="state">
-    /// The state that the binding reported.
-    /// </param>
-    /// <param name="error">
-    /// The error that the binding produced, or <see langword="null" /> when there is none.
-    /// </param>
-    protected override void UpdateDataValidation(
-        AvaloniaProperty property,
-        BindingValueType state,
-        Exception? error)
-    {
-        if (property == ValueProperty || property == RangeValuesProperty)
-        {
-            DataValidationErrors.SetError(this, error);
-        }
-    }
-
-    #region 内部协作 API
-
-    // The presenter can map the physical arrow key to its value axis.
-    internal virtual double GetArrowKeyStep(Key key) => key is Key.Left or Key.Down ? -SmallChange : SmallChange;
-
-    #endregion
-
-    #region 实现 FormItem 接口
-
-    event EventHandler? IFormItemAware.ValueChanged
-    {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
-    }
-
-    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
-
-    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
-    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
-    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-
-    /// <summary>
-    /// Raises <c>IFormItemAware.ValueChanged</c> to tell the Form item that the value of the slider changed. It
-    /// runs after <see cref="RangeBase.Value" /> or <see cref="RangeValues" /> changed; an override must call the base
-    /// member to keep the Form item informed.
-    /// </summary>
-    /// <param name="value">
-    /// The value that was set. The base member does not use it.
-    /// </param>
-    protected virtual void NotifyFormValueChanged(object? value)
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// Writes a value that the Form item supplies into the slider. In range mode <paramref name="value" /> must
-    /// be an <c>IReadOnlyList&lt;double&gt;</c>, which is assigned to <see cref="RangeValues" />; any other
-    /// object assigns <see langword="null" /> to it. Outside range mode a <see cref="double" /> is assigned to
-    /// <see cref="RangeBase.Value" />, <see langword="null" /> assigns 0, and any other object throws
-    /// <c>InvalidCastException</c>.
-    /// </summary>
-    /// <param name="value">
-    /// The value of the slider as the Form item stores it.
-    /// </param>
-    protected virtual void NotifySetFormValue(object? value)
-    {
-        if (IsRangeMode)
-        {
-            RangeValues = value as IReadOnlyList<double>;
-        }
-        else
-        {
-            Value = value != null ? (double)value : 0.0;
-        }
-    }
-
-    /// <summary>
-    /// Reads the value of the slider for the Form item: <see cref="RangeValues" /> in range mode, otherwise
-    /// <see cref="RangeBase.Value" />.
-    /// </summary>
-    protected virtual object? NotifyGetFormValue()
-    {
-        return IsRangeMode ? RangeValues : Value;
-    }
-
-    /// <summary>
-    /// Resets the slider when the Form item clears its field: it assigns <see langword="null" /> to <see
-    /// cref="RangeValues" />, which places the handles at <see cref="RangeBase.Minimum" />, in range mode, and sets
-    /// <see cref="RangeBase.Value" /> to 0 otherwise.
-    /// </summary>
-    protected virtual void NotifyClearFormValue()
-    {
-        if (IsRangeMode)
-        {
-            RangeValues = null;
-        }
-        else
-        {
-            Value = 0.0;
-        }
-    }
-
-    /// <summary>
-    /// Receives the validation status that a Form item reports for the slider. The base member does nothing, so
-    /// an override that reacts to the status does not need to call it.
-    /// </summary>
-    /// <param name="status">
-    /// The current validation status of the Form item.
-    /// </param>
-    protected virtual void NotifyValidateStatus(FormValidateStatus status)
-    {
-    }
-
-    #endregion
-
     private static IReadOnlyList<double>? CoerceRangeValues(AvaloniaObject sender, IReadOnlyList<double>? values)
     {
+        // The unset default must stay null. The track projects it to two coincident handles.
+        if (values is null)
+        {
+            return null;
+        }
         var normalized = SliderRangeMath.NormalizeRangeValues(
             values,
             sender.GetValue(MinimumProperty),
             sender.GetValue(MaximumProperty));
-        return normalized.Count == 0 ? sender.GetValue(RangeValuesProperty) : normalized;
+        var previous = sender.GetValue(RangeValuesProperty);
+        if (normalized.Count == 0 || (previous is not null && previous.SequenceEqual(normalized)))
+        {
+            return previous;
+        }
+        return normalized;
     }
-
 }

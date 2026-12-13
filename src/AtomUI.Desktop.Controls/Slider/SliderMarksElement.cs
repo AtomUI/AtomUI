@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls;
 /// pushes the geometry and text data in on layout and state changes, so that the visual stacking order
 /// rail → tracks → track → mark → thumb stays the same after the marks became an element.
 /// </summary>
-internal class SliderMarksElement : Control
+internal sealed class SliderMarksElement : Control
 {
     #region 内部属性定义
 
@@ -19,6 +19,15 @@ internal class SliderMarksElement : Control
 
     internal static readonly StyledProperty<IBrush?> MarkBorderActiveBrushProperty =
         AvaloniaProperty.Register<SliderMarksElement, IBrush?>(nameof(MarkBorderActiveBrush));
+
+    internal static readonly StyledProperty<double> DotSizeProperty =
+        AvaloniaProperty.Register<SliderMarksElement, double>(nameof(DotSize));
+
+    internal static readonly StyledProperty<IBrush?> DotBackgroundProperty =
+        AvaloniaProperty.Register<SliderMarksElement, IBrush?>(nameof(DotBackground));
+
+    internal static readonly StyledProperty<Thickness> DotBorderThicknessProperty =
+        AvaloniaProperty.Register<SliderMarksElement, Thickness>(nameof(DotBorderThickness));
 
     internal IBrush? MarkBorderBrush
     {
@@ -32,63 +41,56 @@ internal class SliderMarksElement : Control
         set => SetValue(MarkBorderActiveBrushProperty, value);
     }
 
+    internal double DotSize
+    {
+        get => GetValue(DotSizeProperty);
+        set => SetValue(DotSizeProperty, value);
+    }
+
+    internal IBrush? DotBackground
+    {
+        get => GetValue(DotBackgroundProperty);
+        set => SetValue(DotBackgroundProperty, value);
+    }
+
+    internal Thickness DotBorderThickness
+    {
+        get => GetValue(DotBorderThicknessProperty);
+        set => SetValue(DotBorderThicknessProperty, value);
+    }
+
     #endregion
 
-    internal List<(Rect, int, bool)>? MarkRects { get; set; }
+    internal List<(Point Center, bool Active)> Dots { get; } = [];
 
-    internal List<(Rect, int, bool, FormattedText)>? MarkTextRects { get; set; }
+    internal List<(Rect Bounds, SliderMark Mark, FormattedText Text)> Labels { get; } = [];
 
     private IPen? _markBorderPen;
     private IPen? _markBorderActivePen;
-    private SliderMarkPaint _staticPaint;
 
     static SliderMarksElement()
     {
-        AffectsRender<SliderMarksElement>(MarkBorderBrushProperty, MarkBorderActiveBrushProperty);
-    }
-
-    internal void UpdateStaticPaint(SliderMarkPaint paint)
-    {
-        if (_staticPaint != paint)
-        {
-            _staticPaint = paint;
-            InvalidateVisual();
-        }
+        AffectsRender<SliderMarksElement>(MarkBorderBrushProperty, MarkBorderActiveBrushProperty,
+            DotSizeProperty, DotBackgroundProperty, DotBorderThicknessProperty);
     }
 
     public override void Render(DrawingContext context)
     {
-        if (MarkRects is not null)
+        if (Dots.Count > 0)
         {
-            foreach (var markRectEntry in MarkRects)
+            var radius = DotSize / 2;
+            var brush = DotBackground;
+            PenUtils.TryModifyOrCreate(ref _markBorderActivePen, MarkBorderActiveBrush, DotBorderThickness.Left);
+            PenUtils.TryModifyOrCreate(ref _markBorderPen, MarkBorderBrush, DotBorderThickness.Left);
+            foreach (var (center, active) in Dots)
             {
-                var centerPos = markRectEntry.Item1.Center;
-                var radius   = _staticPaint.Size / 2;
-                if (markRectEntry.Item3)
-                {
-                    PenUtils.TryModifyOrCreate(ref _markBorderActivePen,
-                        MarkBorderActiveBrush,
-                        _staticPaint.BorderThickness.Left);
-                    context.DrawEllipse(_staticPaint.Background, _markBorderActivePen, centerPos, radius, radius);
-                }
-                else
-                {
-                    PenUtils.TryModifyOrCreate(ref _markBorderPen,
-                        MarkBorderBrush,
-                        _staticPaint.BorderThickness.Left);
-                    context.DrawEllipse(_staticPaint.Background, _markBorderPen, centerPos, radius, radius);
-                }
+                context.DrawEllipse(brush, active ? _markBorderActivePen : _markBorderPen, center, radius, radius);
             }
         }
 
-        if (MarkTextRects is not null)
+        foreach (var (bounds, _, text) in Labels)
         {
-            foreach (var markTextRectEntry in MarkTextRects)
-            {
-                context.DrawText(markTextRectEntry.Item4, markTextRectEntry.Item1.Position);
-            }
+            context.DrawText(text, bounds.Position);
         }
     }
 }
-
-internal readonly record struct SliderMarkPaint(IBrush? Background, Thickness BorderThickness, double Size);

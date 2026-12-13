@@ -55,7 +55,7 @@ Slider 通过 `AtomUI.Controls.AbstractSlider` 继承 Avalonia `RangeBase` 的�
 | `IsSnapToMarksOnly` | `bool` | 有可用的 `Marks` 时吸附到标记值，默认关闭。 |
 | `IsRangeMode` | `bool` | 是否使用 `RangeValues` 和多 handle 视觉。 |
 | `RangeValues` | `IReadOnlyList<double>?` | Range 模式下所有 handle 的当前值，至少两个值。 |
-| `DisabledHandles` | `IReadOnlyList<bool>?` | 按索引禁用指定 handle。 |
+| `DisabledHandles` | `IReadOnlyList<bool>?` | 按索引禁用指定 handle，替换列表时更新快照。 |
 | `IsDraggableTrack` | `bool` | 是否允许整体活动范围平移。 |
 | `TrackBarBrush` | `IBrush?` | 相邻 handle 之间局部轨道的画刷。 |
 | `TracksBrush` | `IBrush?` | 首个到最后一个 handle 的整体轨道画刷。 |
@@ -63,31 +63,26 @@ Slider 通过 `AtomUI.Controls.AbstractSlider` 继承 Avalonia `RangeBase` 的�
 | `ValueFormatTemplate` | `string` | Tooltip 文本格式，默认 `{0:0}`。 |
 | `IsIncluded` | `bool` | 是否绘制活动轨道和 mark 激活态。 |
 | `IsMotionEnabled` | `bool` | 是否启用轨道、thumb 和 mark 动效。 |
-| `IsInteractionEffectEnabled` | `bool` | 是否启用 wave spirit 能力。 |
 
-Range 模式使用示例：
-
-```xml
-<atom:Slider
-    IsRangeMode="True"
-    RangeValues="0, 10, 20" />
-```
+将 `RangeValues` 绑定到 `IReadOnlyList<double>` 属性即可双向更新。以下示例中，视图模型的
+`Selection` 初值为 `[20, 50, 80]`，每次拖动整体区间时以第一个滑块为吸附基准。
 
 ```xml
-<atom:Slider
-    IsRangeMode="True"
-    RangeValues="20, 50, 80"
-    DisabledHandles="False, True, False"
-    IsDraggableTrack="True" />
+<atom:Slider IsRangeMode="True" RangeValues="{Binding Selection}"
+             IsDraggableTrack="True" IsSnapToTickEnabled="True" TickFrequency="5" />
 ```
 
-`RangeValues` 进入控件后会过滤非法值、裁剪到最小最大值并按数值升序归一化。RangeValues 少于两个值时使用 `[Minimum, Minimum]`。`DisabledHandles` 缺失项为 enabled，超出 handle 数量的项忽略。集合采用快照语义，修改时重新赋值集合实例。
+控件保存不可变的有序快照，允许相等的值。设置时会裁剪越界值，遇到非有限值保留上次的有效集合。
+少于两个值时按两个位于 `Minimum` 的滑块显示。调用方通过替换集合提交变化。
 
 ### 模板部件与伪类
 
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
-| `PART_Track` | `SliderTrack` | 动态 handle 管理、轨道和 mark 渲染、布局和拖动几何。 |
+| `PART_Track` | `SliderTrack` | 滑块和分段的布局、输入几何。 |
+| `PART_Rail` | `Border` | 背景轨道。 |
+| `PART_Tracks` | `Border` | 整体选区底层。 |
+| `PART_Marks` | `SliderMarksElement` | 内置模板的刻度和标签绘制层。 |
 
 | 伪类 | 语义 |
 | --- | --- |
@@ -97,26 +92,13 @@ Range 模式使用示例：
 
 SliderThumb 是 SliderTrack 管理的动态视觉节点，不作为固定数量的公共 Template Part 暴露。
 
-Semantic Part 由 `Slider` 单一 owner 公开：`root`、`rail`、`tracks`、`track`、`handle` 五个 Part 对齐上游
-`SliderSemanticType`（`classNames` / `styles` 均为 `{ root?, tracks?, track?, rail?, handle? }`）。rail / tracks /
-track 由 `SliderTrack` 代码创建的元素节点承载，handle 由动态 `SliderThumb` 承载，mark 与 Tooltip 不属于 Semantic
-Part。完整契约见 [Slider Semantic Part 契约](semantic-part.md)。
+`Slider` 提供 `root`、`rail`、`tracks`、`track`、`handle` 五个语义部件。模板声明固定的背景轨道和
+整体选区，轨道按值数量生成分段和滑块。标记及提示框的配置通过控件属性完成。见
+[Slider Semantic Part 契约](semantic-part.md)。
 
 ## 4. 行为与状态模型
 
-Slider 的核心状态流：
-
-```text
-Minimum / Maximum
-      ↓
-Value 或归一化后的 RangeValues
-      ↓
-SliderTrack.EffectiveRangeValues
-      ↓
-动态 SliderThumb[] + RenderContextData
-      ↓
-thumb arrange + track render + Tooltip
-```
+`Slider` 将当前模式的值传给轨道。布局、提示框、表单和辅助功能读取同一组值。
 
 单值模式：
 
@@ -141,14 +123,14 @@ IsRangeMode=true
 - 点击轨道时选择最近的 enabled handle。
 - disabled handle 不响应 pointer、keyboard 和 focus。
 - disabled handle 作为 enabled handle 的固定边界。
-- `IsDraggableTrack=true` 时整体平移所有 handle。
+- `IsDraggableTrack=true` 时可从可见选区内部平移所有滑块，保持间距。
 - 任意 handle disabled 时整体轨道拖动关闭。
 
 键盘行为：
 
 - `Left`、`Right`、`Up`、`Down` 使用 `SmallChange`。横向 Slider 的左右键沿屏幕方向移动手柄，RTL 和 `IsDirectionReversed` 共同决定数值增减。纵向 Slider 的上下键沿竖轴移动手柄。
 - `PageUp`、`PageDown` 使用 `LargeChange`。
-- `Home`、`End` 移动当前焦点 handle 到有效边界。
+- `Home`、`End` 移动当前焦点滑块到有效边界。范围模式下焦点落在控件本身时，操作第一个可用滑块。
 - `IsDirectionReversed` 影响 pointer 和 keyboard 的数值方向。
 
 Form 集成：
@@ -157,7 +139,8 @@ Form 集成：
 - Range 模式 Form 值为 `IReadOnlyList<double>`。
 - Form 设置值、pointer 写值和 keyboard 写值共用同一套归一化路径。
 
-连续 pointer 输入使用轨道本地坐标直接映射为 `double` 值，默认不按整数或像素量化。只有 `IsSnapToTickEnabled=true` 时，pointer 和 keyboard 写入才在提交前吸附到 `TickFrequency` 对应的 tick。
+指针默认连续选值。`IsSnapToMarksOnly` 优先吸附到范围内的有效标记。没有可用标记时，
+`IsSnapToTickEnabled` 决定是否按步长吸附。键盘步进不会因为舍入而反向移动。程序直接赋值保留非刻度值。
 
 ## 5. 视觉与主题模型
 
@@ -165,21 +148,21 @@ Slider 的默认视觉由三层主题组成：
 
 | 主题 | 职责 |
 | --- | --- |
-| `SliderTheme.axaml` | 根模板、SliderTrack、属性传递和方向状态。 |
-| `SliderTrackTheme.axaml` | 轨道尺寸、rail 尺寸、mark 尺寸、mark 标签和轨道过渡。 |
+| `SliderTheme.axaml` | 根模板、轨道画刷与过渡、标记绘制层、提示位置和方向状态。 |
+| `SliderTrackTheme.axaml` | 轨道尺寸、背景轨道厚度和标签画刷。 |
 | `SliderThumbTheme.axaml` | thumb 尺寸、圆点、边框、outline、focus、hover 和 disabled。 |
 
 视觉模型：
 
 - `SliderTrack` 管理 rail、整体活动范围、相邻 segment 与 mark 的**元素**节点并计算其几何：rail 元素（
   `TrackGrooveBrush`）、tracks 元素（`TracksBrush`）、segment 元素（`TrackBarBrush`）按值比例排列，mark 点与文本
-  由 internal `SliderMarksElement` 自绘；四个区域元素化后与历史自绘几何一致，默认视觉不变。
+  由 internal `SliderMarksElement` 自绘；各层共用同一条数轴。
 - `SliderThumb` 绘制圆点、边框和 focus / hover outline。
 - `TrackBarBrush` 只表达相邻 handle 之间的 segment。
 - `TracksBrush` 只表达整体活动范围（Range 模式首尾 handle 之间；单值模式 `Minimum → Value`）。
 - `IsIncluded=false` 时不绘制两种活动轨道和 mark 激活态。
 - disabled handle 使用对应 thumb disabled token，不改变其他 handle 的颜色。
-- 全部 handle disabled 时使用 Slider 整体 disabled 状态。
+- 所有滑块单独禁用时均不可移动。控件整体的禁用视觉由 `IsEnabled` 控制。
 - 水平布局使用 `SliderPaddingHorizontal`，垂直布局使用 `SliderPaddingVertical`。
 
 `TrackBarBrush` 和 `TracksBrush` 是实例级画刷，不属于 SliderToken。SliderToken 只提供默认视觉值。
@@ -202,7 +185,7 @@ Slider 的默认视觉由三层主题组成：
 - 任意 disabled handle 存在时，整体活动范围不可拖动。
 - `IsDraggableTrack` 平移所有 handle，并保持 handle 相对距离。
 - `TrackBarBrush` 和 `TracksBrush` 的职责不能互换。
-- `IsIncluded=false` 只影响活动轨道和 mark 激活视觉，不影响值计算。
+- `IsIncluded=false` 隐藏活动轨道和标记激活态，同时关闭从隐藏选区起始的整体拖动。
 - SliderTrack 负责动态 thumb 的创建、复用、回收和事件解绑。
 - 模板重建必须释放旧事件订阅和拖动状态。
 - SliderTrack detach 必须释放全局输入订阅。
@@ -238,5 +221,5 @@ Slider 的多 handle 专项模型由 [Slider 多 Handle 设计](multi-handle-des
 | 行为状态 | 验证多 handle、disabled handle、整体拖动、键盘、Tooltip、Form 和 tick。 |
 | AXAML | 验证 `PART_Track`、动态 thumb、horizontal / vertical 和 disabled 样式。 |
 | Token | 验证默认轨道、rail、thumb、mark、outline 和方向 padding。 |
-| Gallery | 验证两个 Slider Showcase 的结构、绑定和交互。 |
+| Gallery | 验证 Slider 页面的延迟示例、双向绑定、整段拖动及语义样式。 |
 | 文档 | 检查相对链接、命名一致性并运行 `git diff --check`。 |

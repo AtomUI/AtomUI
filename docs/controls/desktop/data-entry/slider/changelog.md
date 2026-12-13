@@ -8,6 +8,21 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-13
+
+- `Slider` 直接继承 `AbstractSlider` 的七组属性和表单钩子。移除无视觉效果的 `IsInteractionEffectEnabled`，
+  动效仍由 `IsMotionEnabled` 控制。需要重新编译现有消费者。
+- `SliderTrack` 改为布局面板，移除 `IgnoreThumbDrag`、`DeferThumbDrag` 和独立的拖动写值路径。
+  将整体拖动和底层画刷设置移到 `Slider.IsDraggableTrack` 与 `Slider.TracksBrush`。
+  直接修改轨道 `TrackGrooveBrush` 的代码改用 `SliderRailStyle`。
+- 内置模板在 `PART_Track` 下声明 `PART_Rail`、`PART_Tracks` 和内部绘制层 `PART_Marks`。语义部件
+  `rail`、`tracks` 由模板提供。四个专用样式的名称和路由保持不变。
+- `SliderThumb` 复用通用 Thumb 的拖动事件和根坐标位移语义。原先重写 Slider 的
+  `OnThumbDragStarted`、`OnThumbDragCompleted` 的派生类应订阅冒泡拖动事件。
+- 范围值和禁用索引取赋值时的快照。修正重挂、拖动中断、重叠滑块、整段吸附、边界收缩和键盘方向。
+  表单只通知活动值，范围模式的自动化数值由每个把手分别提供。
+- 刻度排版归轨道实例，支持共享标记。提示框跟随字体、格式和两端值更新。示例覆盖整段平移、仅标记吸附及四种专用样式。
+
 ## 2026-11-30
 
 - 键盘方向以手柄的屏幕位移为准。横向支持 RTL 和反向数轴的组合，纵向上下键也遵循反向设置。

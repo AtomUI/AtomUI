@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
@@ -28,6 +27,4 @@ public record SliderMark(string Label, double Value)
     /// Font weight of the label of this mark. The font family and the size come from the slider.
     /// </summary>
     public FontWeight LabelFontWeight { get; set; } = FontWeight.Normal;
-    internal Size LabelSize { get; set; }
-    internal FormattedText? FormattedText { get; set; }
 }

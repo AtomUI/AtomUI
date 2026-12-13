@@ -4,27 +4,16 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <!-- The track is a template part of the Slider only: every Token, global or Own, is read from the Slider, so
-         Controls[Slider] reaches the rail, marks and labels. IsMotionEnabled is template-bound from the Slider. -->
+         Controls[Slider] reaches the rail, marks and labels. -->
     <ControlTheme x:Key="{x:Type atom:SliderTrack}" TargetType="atom:SliderTrack">
         <!-- The track reserves the hovered handle circle across the rail (SliderToken derives the padding from it). -->
-        <Setter Property="UseTrackAndMarkTokenResources" Value="True" />
+        <Setter Property="TrackSize" Value="{atom:SliderTokenResource ThumbCircleSizeHover}" />
+        <Setter Property="RailSize" Value="{atom:SliderTokenResource RailSize}" />
         <Setter Property="MarkLabelBrush" Value="{atom:SliderTokenResource ColorText}" />
 
         <Style Selector="^:disabled">
             <Setter Property="MarkLabelBrush"
                     Value="{atom:SliderTokenResource ColorTextDisabled}" />
-        </Style>
-
-        <Style Selector="^[IsMotionEnabled=True]">
-            <Setter Property="Transitions">
-                <atom:TokenTransitions>
-                    <Transitions>
-                        <atom:SolidColorBrushTransition Property="TrackGrooveBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                        <atom:SolidColorBrushTransition Property="TrackBarBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                        <atom:SolidColorBrushTransition Property="MarkBorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                    </Transitions>
-                </atom:TokenTransitions>
-            </Setter>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

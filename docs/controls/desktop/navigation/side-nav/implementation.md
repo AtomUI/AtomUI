@@ -26,7 +26,7 @@
 | `SideNavItemHeader.cs` | internal 项标题：缩进、图标、文字、箭头和交互状态输入。 |
 | `SideNavGroupItem.cs` / `SideNavDividerItem.cs` | internal 分组与分隔线容器。 |
 | `SideNavEntryContainers.cs` | 三个条目 owner（控件、项、分组）共用的容器创建、准备、清理与层级 marker。 |
-| `SideNavActivation.cs` | 项激活：持有指针事务，定义带子条目节点的父动作（展开切换或打开弹层）。 |
+| `NavAutomationPeer.cs`（共享） | 单选列表、叶子调用、选择和菜单展开。 |
 | `SideNavKeyboardNavigator.cs` | 键盘导航的按键表与可见节点计算。 |
 | `SideNavItemFlyout.cs` | 图标栏项的弹层：可打开条件、创建、统一释放、钉住打开。 |
 | `SideNavItemAutomationPeer.cs` | 项的自动化 peer，带子条目时提供展开与收起模式。 |
@@ -37,16 +37,16 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `INavEntry.cs`、`NavNode.cs`、`NavGroup.cs`、`NavNodeKey.cs` | 条目数据模型；`NavDivider` 与结构 owner 登记位于 `INavEntry.cs`。 |
-| `NavEntryCollection.cs`、`NavNodeChildrenView.cs` | 节点与分组的 `Entries` 集合、`Children` 实时节点视图。 |
+| `INavEntry.cs`、`NavNode.cs`、`NavGroup.cs` | 条目数据模型；`NavDivider` 与结构 owner 登记位于 `INavEntry.cs`。 |
+| `NavEntryCollection.cs`、`NavNodeChildrenView.cs` | 节点与分组的 `Entries` 集合、`Children` 只读实时节点视图。 |
 | `NavEntryOwnershipCoordinator.cs`、`NavEntryGraph.cs`、`NavEntryValidation.cs` | 类型边界、循环与结构 owner 唯一性校验，路径解析与节点遍历。 |
 | `NavEntryTreeObserver.cs` | 弱订阅条目树中每个节点与分组的 `Entries`，把嵌套变化报告给控件。 |
 | `NavEntryBinding.cs` | 容器与条目的绑定生命周期：随视觉树附着建立，脱离时释放。 |
 | `NavSelectionState.cs`、`NavExpansionState.cs` | 按节点保存的选择与展开状态。 |
 | `NavCommandState.cs` | 一个容器的节点命令 `CanExecute` 跟踪。 |
-| `NavPointerActivation.cs`、`INavActivationTarget.cs` | 指针激活事务。 |
+| `NavPointerActivation.cs`、`INavItem.cs` | 指针激活事务。 |
 | `NavNodeActivation.cs`、`INavActivationOwner.cs` | 用户激活的唯一提交序列。 |
-| `NavKeyboardFocus.cs`、`INavKeyboardItem.cs` | 键盘 active 节点、active 标记与焦点描边。 |
+| `NavKeyboardFocus.cs` | 键盘 active 节点、active 标记与焦点描边。 |
 | `NavEventArgs.cs` | `NavNodeSelectedEventArgs`、`NavItemClickEventArgs`。 |
 | `Flyout/*` | 导航弹层（第 5.3 节）。 |
 
@@ -55,9 +55,9 @@
 | 类型 | 职责 | 不负责 |
 | --- | --- | --- |
 | `SideNav` | 持有 `NavSelectionState`、`NavExpansionState`；处理根与嵌套条目变化；把选择标记应用到已实现容器；提供 `CommitSelection` / `RaiseItemClick` 给激活序列。 | 宽度、弹层交互、悬停计时。 |
-| `SideNavItem` | 从节点投影值；把 `IsExpanded` 变化写回展开状态；按 `IsNavCollapsed` 让出子项图标；为顶层项惰性创建弹层。 | 自行决定选择。 |
+| `SideNavItem` | 从节点投影值；用只读 `IsExpanded` 呈现控件的展开状态；按 `IsNavCollapsed` 让出子项图标；为顶层项惰性创建弹层。 | 自行决定选择。 |
 | `SideNavEntryContainers` | 按条目种类创建容器（回收键按种类区分）；准备时绑定条目、写入层级、选择标记与展开状态；清理时通知控件遗忘容器。 | 校验条目（由 owner 协调器完成）。 |
-| `SideNavActivation` | 把指针事务、键盘与弹层的提交汇入 `NavNodeActivation.Commit`。 | 事务本身（`NavPointerActivation`）。 |
+| `SideNav.ActivateNode` | 把指针事务、键盘与弹层的提交汇入 `NavNodeActivation.Commit`。 | 事务本身（`NavPointerActivation`）。 |
 | `SideNavKeyboardNavigator` | 从条目树与展开状态计算可见可用节点并移动 active 节点。 | active 状态与描边（`NavKeyboardFocus`）。 |
 | `SideNavItemFlyout` | 图标栏项的弹层可打开条件、创建、统一释放和钉住打开。 | 弹层生命周期（`NavItemFlyout`）。 |
 
@@ -66,11 +66,11 @@
 ```text
 SelectedItem setter / DefaultSelectedPath / NavNodeActivation
   -> NavSelectionState.Set(node)
-  -> SideNav.ApplySelectionMarks()          已标记容器 + 选中路径上已实现的容器
+  -> 按新旧路径和节点索引更新已实现容器，通知弹层
   -> SelectedItem 属性通知
   -> NodeSelected（仍持有该节点时）
 
-DefaultExpandedPaths / SetNodeExpanded / 用户操作 / SideNavItem.IsExpanded 写回
+DefaultExpandedPaths / SetNodeExpanded / 用户操作
   -> NavExpansionState.Set(node)
   -> IsAccordion 时收起其他顶层节点
   -> 已实现容器 ApplyExpanded(animate)
@@ -80,9 +80,9 @@ DefaultExpandedPaths / SetNodeExpanded / 用户操作 / SideNavItem.IsExpanded �
 ```
 
 - 选中路径由选中节点的 `ParentNode` 链推导，不单独存储。
-- 选择标记应用于两类容器：已带标记的容器集合（移除节点可能切断旧的父链）和新选中路径上已实现的容器。只遍历这两类，不遍历全部容器。
+- 选择状态保存祖先快照。即使移除条目已经切断旧父链，仍可清除旧标记。先选择后插入时重新比较父链，只更新路径变化，不重复提交选择。
 - 展开状态为纯集合；默认路径应用期间不播放动效。
-- 条目变化：根 `Items` 变化先由 `NavEntryOwnershipCoordinator` 同步所有权，再由 `NavEntryTreeObserver` 重新订阅嵌套集合；任意层级的 Remove / Replace / Reset 都会裁剪展开状态、重新校验键盘 active 节点，并在已选节点离开树时清空选择。
+- 根集合先同步结构所有权。条目树观察器仅为新增分支建立弱订阅，移动保留原订阅。移除、替换、重置时按现存源释放旧订阅，清理失效的展开、焦点和选择。
 
 ## 5. 组合结构模型
 
@@ -169,17 +169,19 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 - 级联、悬停打开与关闭延时、窗口失活关闭、弹层滚动和弹层内键盘导航都由 `Menu` 家族与 `FlyoutHost` 提供；导航控件和弹层类型不订阅全局输入、不持有计时器。
 - 带子条目的弹层项只打开子菜单，不派发 `ItemInvoked`；叶子被调用后由拥有控件提交并关闭弹层（`Menu` 家族不会因为分组中的叶子被点击而关闭弹层）。
-- 弹层项不接管节点：不成为节点的资源宿主或逻辑 owner；节点图标只能有一个视觉父级，打开前由控件让出图标。
+- 弹层内节点与分组在挂载期间使用所属导航控件的作用域资源，脱离或回收时释放附着。节点图标只能有一个视觉父级，打开前由控件让出图标。
 - 弹层项的按住视觉来自 Avalonia `MenuItem` 的 `:pressed`；hover 与 active 填充只作用于普通 `MenuItem` 主题也绘制的状态，打开时不预先高亮第一项。
 - 弹层第一层由 `FlyoutHost` 定位：`SideNav` 在右侧（`RightEdgeAlignedTop`，间距 `SpacingXS`），`TopNav` 在下方（`Bottom`，间距 `TopLevelItemPopupMarginToAnchor`，且最小宽度不小于该项宽度）。打开与关闭动效为 `NavigationMenuOpen` / `NavigationMenuClose`：`TopNav` 的第一层向下滑入，其余层级（含 `SideNav` 弹层与所有级联子菜单）按 placement 与 RTL 原点规则缩放。
 - 弹层 Token 由 `NavFlyoutPresenterToken` 提供（[Token 设计第 7 节](token.md#7-navflyoutpresentertoken)）。
 
 ## 6. 生命周期与模板接入
 
+`SideNavEntryContainers` 用节点的 `Entries` 提供子项。`NavEntryBinding` 同时观察节点的 `HeaderTemplate` 与导航的 `ItemTemplate`，前者清空时回到后者。两者均为空时，标题模板中的 `ContentPresenter` 使用本地数据模板显示节点标题。弹层也把节点交给模板，保留菜单本身的标题值。
+
 - 构造：创建所有权协调器、条目树观察者、激活与键盘导航；激活事务在构造时挂接控件的路由指针事件，随控件生命周期存在。
 - 加载：首次加载应用 `DefaultExpandedPaths`（不播放动效）；每次加载在无选择时应用 `DefaultSelectedPath`。
 - 容器准备：`SideNavEntryContainers.PrepareEntryContainer` 绑定条目（`NavEntryBinding` 在附着视觉树时建立、脱离时释放，节点动态资源随之解析到当前控件）、写入层级 marker、选择标记与展开状态（不播放动效）。
-- 容器清理：先调用 `SideNav.ForgetItem` 让选择标记集合、激活事务与键盘导航放弃该容器，再释放绑定；项释放其弹层。
+- 容器清理：先调用 `SideNav.ForgetItem` 让节点到容器的索引、激活事务与键盘导航放弃该容器，再释放绑定；项释放其弹层。
 - 模板重套：项在新模板中重新取得 `PART_Header` 与 `PART_FlyoutHost`；旧宿主上的弹层被释放；键盘 active 项的焦点描边移到新标题。
 - 视觉树：控件 detach 时重置键盘导航并取消指针事务；附着时重新应用钉住打开。项在 detach 时停止跟踪命令，`OnDetachedFromVisualTree` 内 `IsAttachedToVisualTree()` 仍为真，因此附着状态由项自己记录。
 
@@ -191,7 +193,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 ### 7.2 键盘
 
-`SideNav.OnKeyDown` 只把源为控件自身、无修饰键的按键交给 `SideNavKeyboardNavigator`；`Header` 等内部可聚焦元素的按键留给它们。可见节点由条目树与展开状态计算，不需要收起分支的容器；active 节点的容器在之后准备时取得标记。折叠时只有图标栏节点可见。`NavKeyboardFocus` 持有 active 节点、`IsKeyboardActive` 标记和描边；条目移除、节点收起或折叠切换时重新校验 active 节点。
+`SideNav.OnKeyDown` 只把源为控件自身、无修饰键的按键交给 `SideNavKeyboardNavigator`；`Header` 等内部可聚焦元素的按键留给它们。可见节点由条目树与展开状态计算，不需要收起分支的容器；active 节点的容器在之后准备时取得标记。折叠时只有图标栏节点可见。`NavKeyboardFocus` 持有 active 节点、`IsKeyboardActive` 标记和描边；节点禁用、移除、收起或折叠切换时重新校验活动节点。方向键沿可见顺序查找目标，省去逐次生成列表，并对目标标题调用 `BringIntoView`。
 
 ### 7.3 折叠
 
@@ -203,11 +205,11 @@ FlyoutHost#PART_FlyoutHost（项模板）
 
 ### 8.1 容器查找
 
-`FindRealizedItem(node)` 从节点沿 `ParentNode` 链得到根到节点的路径，再逐层在 owner 的已实现容器中查找（穿过分组容器）。任何一层缺少容器即返回 `null`，不创建容器。
+`NavSelectionState` 按节点引用维护已生成的容器索引。准备时登记，清理时只有映射仍指向原容器才移除。`FindRealizedItem` 只查索引，缺失时返回 `null`。弹层有独立的菜单容器，仅读取导航的选择与祖先标记。
 
 ### 8.2 条目校验
 
-所有 entry owner 共用一个校验职责：每个 `NavEntryCollection` 与根控件各持有一个 `NavEntryOwnershipCoordinator`，遍历自己的结构 scope（遇到自定义节点继续递归，遇到内置节点或分组由其自己的协调器负责）。内置集合在写入前完成校验；根 `ItemsView` 的通知是写入后的，因此根协调器确定性抛出异常但不重入修改调用方集合。只有末尾追加内置条目时走只校验新增项的增量路径，其他变化完整校验当前 scope。
+所有 entry owner 共用一个校验职责：根控件持有 `NavEntryOwnershipCoordinator`，每个 `NavEntryCollection` 在首次写入时创建自己的协调器，遍历自己的结构 scope（遇到自定义节点继续递归，遇到内置节点或分组由其自己的协调器负责）。内置集合在写入前完成校验；根 `ItemsView` 的通知是写入后的，因此根协调器确定性抛出异常但不重入修改调用方集合。只有末尾追加内置条目时走只校验新增项的增量路径，其他变化完整校验当前 scope。
 
 ### 8.3 命令状态
 
@@ -231,7 +233,7 @@ FlyoutHost#PART_FlyoutHost（项模板）
 - `NavNodeActivation.Commit` 是用户激活的唯一提交序列；`NavFlyout` 不写选择、不执行命令。
 - 激活事务在调用用户代码前释放捕获与事务字段，按住视觉保留到提交返回。
 - 容器清理先遗忘再释放绑定；释放路径覆盖 detach、模板重套、容器回收和条目移除。
-- 弹层项不接管节点；图标在原位与弹层之间转移时先归还再显示。
+- 弹层内节点与分组在挂载期间使用所属导航控件的作用域资源，脱离或回收时释放附着。节点图标只能有一个视觉父级，打开前由控件让出图标。
 - 不修改 `Menu/`、`Flyouts/` 目录来适配导航；需要的扩展在导航子类中完成。
 - Semantic Part 的一级 marker 不能出现在嵌套项或弹层项上。
 

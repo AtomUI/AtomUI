@@ -3,6 +3,17 @@
 本文档记录 SideNav 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- API 迁移
+  - 将 `NavNode.Children.Add(child)` 改为 `NavNode.Entries.Add(child)`，对象初始化器也改用 `Entries`。分组内的修改写入对应 `NavGroup.Entries`。只读 `Children` 保留索引和集合变更通知。
+  - 删除 `NavNodeKey`，节点的 `ItemKey` 使用 `EntityKey`。自定义节点必须实现 `INavNode.UpdateParentNode`。内置节点由条目集合维护父链。
+  - 普通 `DataTemplate` 可用于 `ItemTemplate`。行内项和弹层模板都接收节点，层级由 `Entries` 提供。
+- 行为与实现
+  - 修正 PrimeNG 和 Shadcn 深色导航及弹层中已选项禁用后文字接近背景色的问题。
+  - 先选中后加入节点时补齐祖先标记。键盘漫游滚动到活动标题，钉住弹层跟随可用项。自动化区分选择、调用、原地展开和图标栏弹层。
+  - 共享容器索引、指针提交、命令观察与资源释放。追加只观察新分支。选择回调使节点失效后不再执行其命令。
+
 ## 2026-12-07
 
 - Docs

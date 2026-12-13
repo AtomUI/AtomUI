@@ -1,5 +1,6 @@
 using System.Reactive.Disposables;
 using AtomUI.Data;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -13,18 +14,20 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class NavFlyoutItemGroup : MenuItemGroup
 {
+    #region 内部属性定义
+
     internal static readonly StyledProperty<bool> IsDarkStyleProperty =
         NavFlyoutPresenter.IsDarkStyleProperty.AddOwner<NavFlyoutItemGroup>();
-
-    private NavGroup? _group;
-    private NavSelectionState? _selection;
-    private CompositeDisposable? _groupBindings;
 
     internal bool IsDarkStyle
     {
         get => GetValue(IsDarkStyleProperty);
         set => SetValue(IsDarkStyleProperty, value);
     }
+
+    #endregion
+
+    #region 内部协作 API
 
     internal void PrepareGroup(NavGroup group, NavSelectionState? selection)
     {
@@ -44,6 +47,14 @@ internal sealed class NavFlyoutItemGroup : MenuItemGroup
         _selection = null;
         ClearValue(ItemsSourceProperty);
     }
+
+    #endregion
+
+    private NavGroup? _group;
+
+    private NavSelectionState? _selection;
+
+    private CompositeDisposable? _groupBindings;
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
@@ -97,11 +108,17 @@ internal sealed class NavFlyoutItemGroup : MenuItemGroup
             return;
         }
 
-        _groupBindings = new CompositeDisposable(2)
+        // Group headers belong to the runtime entry model across the popup boundary. Release the model
+        // and its navigation resource scope together when this container detaches or is recycled.
+        var scope = _groupBindings = new CompositeDisposable(3)
         {
             BindUtils.RelayBind(group, NavGroup.HeaderProperty, this, HeaderProperty),
             BindUtils.RelayBind(group, NavGroup.HeaderTemplateProperty, this, HeaderTemplateProperty)
         };
+        if (_selection is { } selection)
+        {
+            scope.Add(group.AttachResourceHost(selection.Owner));
+        }
     }
 
     private void ReleaseGroupBindings()

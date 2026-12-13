@@ -18,8 +18,6 @@ public partial class NavShowCase : GalleryReactiveUserControl<NavViewModel>
     /// </summary>
     public const string LanguageId = nameof(NavShowCase);
 
-    private NavNode? _sideNavDefaultSelectedItem;
-
     // The collapsed SideNav and the TopNav previews show popup parts whose content lives outside the visual root.
     private readonly SemanticPreviewPopupRoots _semanticPreviewPopupRoots = new();
 
@@ -170,8 +168,7 @@ public partial class NavShowCase : GalleryReactiveUserControl<NavViewModel>
         viewModel.DefaultSelectedNode         = null;
         viewModel.TopNavDefaultSelectedPath   = null;
         viewModel.TopNavSelectedNode          = null;
-        viewModel.TopNavNodes                 = null;
-        viewModel.TopNavDefaultSelectedNode   = null;
+        viewModel.SetTopNavItems(null, null);
     }
 
     private static string Lang(NavShowCaseLangResourceKind resourceKind, string fallback)
@@ -180,13 +177,13 @@ public partial class NavShowCase : GalleryReactiveUserControl<NavViewModel>
     }
 
     // Each navigation gets its own node instances: a node belongs to the entry tree of one control.
-    private void InitNavNodes(NavViewModel viewModel)
+    private static void InitNavNodes(NavViewModel viewModel)
     {
         viewModel.SideNavTemplateNodes        = BuildNavNodes(out _);
-        viewModel.ItemsSourceDemoSideNavNodes = BuildNavNodes(out _sideNavDefaultSelectedItem);
-        viewModel.DefaultSelectedNode         = _sideNavDefaultSelectedItem;
-        viewModel.TopNavNodes                 = BuildNavNodes(out var topNavDefaultSelected);
-        viewModel.TopNavDefaultSelectedNode   = topNavDefaultSelected;
+        viewModel.ItemsSourceDemoSideNavNodes = BuildNavNodes(out var selected);
+        viewModel.DefaultSelectedNode         = selected;
+        var topNodes = BuildNavNodes(out var fourthOption);
+        viewModel.SetTopNavItems(topNodes, fourthOption);
     }
 
     private static List<INavNode> BuildNavNodes(out NavNode defaultSelected)
@@ -216,13 +213,13 @@ public partial class NavShowCase : GalleryReactiveUserControl<NavViewModel>
                 Header  = Lang(NavShowCaseLangResourceKind.P2HeaderNavigationThreeSubmenu, "Navigation Three - Submenu"),
                 Icon    = new SettingOutlined(),
                 ItemKey = "3",
-                Children =
+                Entries =
                 [
                     new NavNode
                     {
                         Header  = Lang(NavShowCaseLangResourceKind.P2HeaderItemN1, "Item 1"),
                         ItemKey = "SubGroup1",
-                        Children =
+                        Entries =
                         [
                             new NavNode
                             {
@@ -240,7 +237,7 @@ public partial class NavShowCase : GalleryReactiveUserControl<NavViewModel>
                     {
                         Header  = Lang(NavShowCaseLangResourceKind.P2HeaderItemN2, "Item 2"),
                         ItemKey = "SubGroup2",
-                        Children =
+                        Entries =
                         [
                             new NavNode
                             {

@@ -55,12 +55,6 @@
                             Spacing="{TemplateBinding ItemSpacing}" />
             </ItemsPanelTemplate>
         </Setter>
-        <Setter Property="ItemTemplate">
-            <TreeDataTemplate ItemsSource="{Binding Entries}"
-                              x:DataType="atom:INavNode">
-                <atom:TextBlock Text="{Binding Header}" />
-            </TreeDataTemplate>
-        </Setter>
         <Setter Property="ItemSpacing" Value="{atom:SideNavTokenResource VerticalItemsPanelSpacing}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SideNavTokenResource EnableMotion}" />

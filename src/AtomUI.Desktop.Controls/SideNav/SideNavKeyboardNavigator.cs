@@ -47,7 +47,7 @@ internal sealed class SideNavKeyboardNavigator
     /// Handles a key pressed while the navigation has focus and returns whether the key was used. Up and Down move
     /// over the visible enabled nodes and wrap around; Home and End go to the first and the last of them. Right
     /// expands the active node; Left collapses the active node when it is expanded and otherwise moves to its parent.
-    /// Enter and Space activate the active node through <see cref="SideNavActivation.Commit" />. Left and Right are
+    /// Enter and Space activate the active node through <see cref="NavNodeActivation.Commit" />. Left and Right are
     /// swapped in a right-to-left layout. While the navigation is collapsed, Right, Enter and Space open the flyout of
     /// an active node with entries and move the focus into it, Enter and Space activate an active leaf, Left is used
     /// without effect, and Escape closes an open flyout. Other keys, and Escape while no flyout is open, are not used.
@@ -146,7 +146,7 @@ internal sealed class SideNavKeyboardNavigator
     public void UpdateFocusOutline() => _focus.UpdateFocusOutline();
 
     // Without an active node the walk starts from the selected node when it is visible, else at the first node.
-    private void Move(int delta) => _focus.Move(EnumerateNavigableNodes().ToList(), _nav.SelectedItem, delta);
+    private void Move(int delta) => _focus.Move(EnumerateNavigableNodes(), _nav.SelectedItem, delta);
 
     // The keys whose meaning changes on the rail, or null for the keys that keep the expanded meaning.
     private bool? HandleCollapsedKey(Key key)
@@ -207,7 +207,7 @@ internal sealed class SideNavKeyboardNavigator
     {
         if (_focus.ValidActiveNode is { } node)
         {
-            _nav.Activation.Commit(node);
+            _nav.ActivateNode(node);
         }
         else
         {
@@ -219,7 +219,7 @@ internal sealed class SideNavKeyboardNavigator
     // rail of a collapsed navigation only top-level nodes are reachable.
     private bool IsNavigable(INavNode node)
     {
-        if (!_nav.ContainsNode(node) || !SideNavActivation.IsEffectivelyEnabled(node))
+        if (!_nav.ContainsNode(node) || !NavEntryGraph.IsEffectivelyEnabled(node))
         {
             return false;
         }
@@ -244,7 +244,7 @@ internal sealed class SideNavKeyboardNavigator
     // unless the navigation is collapsed.
     private IEnumerable<INavNode> EnumerateNavigableNodes()
     {
-        return EnumerateVisibleNodes(_nav.Items).Where(SideNavActivation.IsEffectivelyEnabled);
+        return EnumerateVisibleNodes(_nav.Items).Where(NavEntryGraph.IsEffectivelyEnabled);
     }
 
     private IEnumerable<INavNode> EnumerateVisibleNodes(IEnumerable entries)

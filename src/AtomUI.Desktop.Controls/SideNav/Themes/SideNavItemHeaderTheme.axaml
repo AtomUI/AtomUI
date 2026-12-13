@@ -4,7 +4,6 @@
     xmlns:atom="https://atomui.net"
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <ControlTheme x:Key="{x:Type atom:SideNavItemHeader}" TargetType="atom:SideNavItemHeader">
         <Setter Property="Template">
             <ControlTemplate>
@@ -38,8 +37,14 @@
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True"
                                           IsHitTestVisible="False"
-                                          Content="{TemplateBinding Header, Converter={StaticResource StringToTextBlockConverter}}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                          Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}">
+                            <ContentPresenter.DataTemplates>
+                                <DataTemplate DataType="atom:INavNode">
+                                    <atom:TextBlock Text="{Binding Header}" />
+                                </DataTemplate>
+                            </ContentPresenter.DataTemplates>
+                        </ContentPresenter>
                         <ContentPresenter Name="CollapsedTitlePresenter"
                                           Grid.Column="0"
                                           Grid.ColumnSpan="3"

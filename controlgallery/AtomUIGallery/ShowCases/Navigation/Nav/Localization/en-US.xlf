@@ -31,6 +31,11 @@
         <source>SideNav · Default expanded paths</source>
       </segment>
     </unit>
+    <unit id="IncludeFourthOption">
+      <segment>
+        <source>Show option 4</source>
+      </segment>
+    </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
         <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
@@ -308,7 +313,7 @@
     </unit>
     <unit id="SideNavItemTemplateDescription">
       <segment>
-        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
+        <source>ItemTemplate renders each title in bold. Entries supplies the hierarchy. Use the arrow keys to move between items.</source>
       </segment>
     </unit>
     <unit id="SideNavItemTemplateTitle">
@@ -378,7 +383,7 @@
     </unit>
     <unit id="TopNavItemsSourceDescription">
       <segment>
-        <source>Builds the navigation from NavNode objects of the view model through ItemsSource, with a default selected node.</source>
+        <source>Option 4 starts selected. Remove it to clear the selected path, then add it back and choose it from the submenu.</source>
       </segment>
     </unit>
     <unit id="TopNavItemsSourceTitle">

@@ -25,7 +25,7 @@
                                                       Classes.semantic-scope-header="True"
                                                       Grid.Column="0"
                                                       Icon="{TemplateBinding Icon}"
-                                                      Header="{TemplateBinding Header}"
+                                                      Header="{TemplateBinding DataContext}"
                                                       HeaderTemplate="{TemplateBinding HeaderTemplate}" />
                             <antdicons:RightOutlined Name="MenuIndicatorIcon"
                                                      Grid.Column="1"
@@ -214,8 +214,14 @@
                                       VerticalAlignment="Center"
                                       RecognizesAccessKey="True"
                                       IsHitTestVisible="False"
-                                      Content="{TemplateBinding Header, Converter={x:Static atom:MenuItemTheme.StringToTextBlockConverter}}"
-                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                      Content="{TemplateBinding Header}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}">
+                        <ContentPresenter.DataTemplates>
+                            <DataTemplate DataType="atom:INavNode">
+                                <atom:TextBlock Text="{Binding Header}" />
+                            </DataTemplate>
+                        </ContentPresenter.DataTemplates>
+                    </ContentPresenter>
                 </Grid>
             </ControlTemplate>
         </Setter>

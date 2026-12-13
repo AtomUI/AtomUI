@@ -5,6 +5,10 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal interface INavActivationOwner
 {
+    INavNode? SelectedItem { get; set; }
+
+    void ActivateParent(INavNode node);
+
     /// <summary>
     /// Returns whether <paramref name="node" /> is in the entry tree of the control.
     /// </summary>

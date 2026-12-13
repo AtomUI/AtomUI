@@ -29,7 +29,7 @@
 
 ## 2. 设计语言
 
-`TopNav` 表达“一级模块切换 + 当前所在模块”的语义。被选中的顶层项显示选中状态；子孙被选中的顶层项显示“位于选中路径”的状态，二者视觉相同。Light 样式在行底部绘制分隔线并用活动指示条表达悬浮、打开、选中与选中路径；Dark 样式使用选中背景，不显示指示条与底部分隔线。
+`TopNav` 表达“一级模块切换 + 当前所在模块”的语义。被选中的顶层项显示选中状态；子孙被选中的顶层项显示“位于选中路径”的状态，二者视觉相同。Light 样式在行底部绘制分隔线，Ant Design 和 Shadcn 通过指示条表达悬浮、打开与选中路径，PrimeNG 通过背景强调活动项；Dark 样式使用选中背景，不显示指示条与底部分隔线。
 
 ## 3. API 与契约模型
 
@@ -37,6 +37,7 @@
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
+| `ItemTemplate` | `IDataTemplate?` | 标题模板，接收当前 `INavNode`。节点的 `HeaderTemplate` 优先，两者均为空时显示 `Header`。同样适用于弹层。 |
 | `SelectedItem` | `INavNode?` | 已提交的选择，双向绑定入口。选中顶层节点时该项为 `:selected`；选中更深的节点时其顶层祖先的项为 `:selected-path`；不打开任何弹层。 |
 | `DefaultSelectedPath` | `TreeNodePath?` | 每次加载且无选择时选中的路径，完全匹配才选中；不打开弹层。 |
 | `IsDarkStyle` | `bool` | 行、项与弹层使用 Dark Token。 |
@@ -70,6 +71,10 @@
 
 ## 4. 行为与状态模型
 
+可先绑定 `SelectedItem` 再加入数据。节点随后接入树时，控件会补齐已显示祖先的选中标记，保持子菜单开合状态，也不会重复派发 `NodeSelected`。删除、替换或重置集合后，已离开树的选择会清空。节点按实例区分，重新加入同键节点不会自动恢复选择。
+
+钉住弹层时，原入口被禁用、移除或失去全部子项后，控件会按显示顺序选出可用入口。没有候选项时关闭弹层，出现候选项后恢复钉住。
+
 ### 4.1 根分组与分隔线
 
 - 根层 `NavGroup` 被展平：其条目按顺序作为顶层条目放入行中，分组标题不显示。因此同一棵条目树可以交给 `TopNav` 或 `SideNav`。
@@ -100,7 +105,7 @@
 
 ### 4.5 交互状态
 
-`Disabled` 由节点 `IsEnabled`、命令 `CanExecute` 和祖先禁用共同决定。悬浮、`:open`、`:selected`、`:selected-path` 驱动文字、背景与指示条。按住与 `:keyboard-active` 在行内项上没有专属背景，键盘 active 项由焦点描边表达。动效开启时背景使用 `StateTransitionDurationSlow`，文字与指示条颜色使用 `StateTransitionDuration` 过渡。自动化控件类型为列表。
+`Disabled` 由节点 `IsEnabled`、命令 `CanExecute` 和祖先禁用共同决定。悬浮、`:open`、`:selected`、`:selected-path` 驱动文字、背景与指示条。按住与 `:keyboard-active` 在行内项上没有专属背景，键盘 active 项由焦点描边表达。动效开启时背景使用 `StateTransitionDurationSlow`，文字与指示条颜色使用 `StateTransitionDuration` 过渡。自动化提供单选列表和列表项选择。叶子项可调用，父项可展开或收起弹层。查询未呈现的深层选择不会打开菜单。
 
 ## 5. 视觉与主题模型
 
@@ -117,8 +122,8 @@
 - 行背景 `ItemBg`，Dark 为 `DarkMenuBg`。
 - Light：悬浮或 `:open` 时背景 `HorizontalItemHoverBg`；选中或位于选中路径时文字 `HorizontalItemSelectedColor`、背景 `HorizontalItemSelectedBg`。活动指示条只在 Light 样式显示，悬浮、`:open`、选中或位于选中路径时着色为 `HorizontalActiveBarColor`，宽度 `ActiveBarScaleX`、高度 `ActiveBarHeight`。
 - Dark：选中或位于选中路径时文字 `DarkItemSelectedColor`、背景 `DarkItemSelectedBg`；不显示指示条。
-- 未选中且不在选中路径时悬浮文字为 `ItemHoverColor` / `DarkItemHoverColor`（`HorizontalItemHoverColor` 是保留 Token，不被读取）。
-- 危险项使用 `DangerItemColor` / `DangerItemHoverColor` 及 Dark 对应 Token；禁用视觉优先。
+- 未选中且不在选中路径时悬浮文字为 `ItemHoverColor` / `DarkItemHoverColor`。
+- 危险项使用 `DangerItemColor` / `DangerItemHoverColor` 及 Dark 对应 Token；禁用文字颜色优先于选中与路径文字颜色，保留当前位置标记。
 - 项圆角 `HorizontalItemBorderRadius`，项外边距 `HorizontalItemMargin`。
 
 ## 6. 控件家族或集成关系

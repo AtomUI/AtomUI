@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Input;
 using Avalonia.Threading;
 
@@ -5,8 +6,7 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Tracks whether the command of a node can execute, for one container that shows the node. The container owns one
-/// instance, reports every change of the command, of its parameter and of its own activity through
-/// <see cref="Update" />, and reads <see cref="CanExecute" /> to disable itself.
+/// instance and supplies its node only while attached. Command and parameter updates share a single observation.
 /// </summary>
 /// <remarks>
 /// The command holds the state, and through it the container, by <see cref="ICommand.CanExecuteChanged" /> only while
@@ -20,7 +20,7 @@ internal sealed class NavCommandState
     // The dispatcher of the thread that created the container, as AvaloniaObject.Dispatcher records it.
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private ICommand? _subscribedCommand;
-    private object? _parameter;
+    private INavNode? _node;
     private EventHandler? _canExecuteChangedHandler;
     private DispatcherOperation? _pendingCanExecuteUpdate;
 
@@ -42,42 +42,52 @@ internal sealed class NavCommandState
     /// </summary>
     public bool CanExecute { get; private set; } = true;
 
-    /// <summary>
-    /// Tracks <paramref name="command" /> with <paramref name="parameter" /> when <paramref name="isActive" /> is set,
-    /// and nothing otherwise, then evaluates <see cref="CanExecute" /> again. The previous command is unsubscribed;
-    /// at most one command is subscribed at any time.
-    /// </summary>
-    /// <param name="command">
-    /// The command of the node, or <see langword="null" />.
-    /// </param>
-    /// <param name="parameter">
-    /// The parameter of the command.
-    /// </param>
-    /// <param name="isActive">
-    /// Whether the container is attached to a visual tree and bound to a node.
-    /// </param>
-    public void Update(ICommand? command, object? parameter, bool isActive)
+    public void Observe(INavNode? node)
     {
-        _parameter = parameter;
-        var activeCommand = isActive ? command : null;
-        if (!ReferenceEquals(activeCommand, _subscribedCommand))
+        if (ReferenceEquals(_node, node))
         {
+            return;
+        }
+
+        if (_node is INotifyPropertyChanged previous)
+        {
+            previous.PropertyChanged -= HandleNodeChanged;
+        }
+
+        _node = node;
+        if (node is INotifyPropertyChanged current)
+        {
+            current.PropertyChanged += HandleNodeChanged;
+        }
+
+        UpdateCommand();
+    }
+
+    private void HandleNodeChanged(object? sender, PropertyChangedEventArgs change)
+    {
+        if (change.PropertyName is nameof(INavNode.Command) or nameof(INavNode.CommandParameter) or "" or null)
+        {
+            UpdateCommand();
+        }
+    }
+
+    private void UpdateCommand()
+    {
+        var command = _node?.Command;
+        if (!ReferenceEquals(command, _subscribedCommand))
+        {
+            AbortPendingUpdate();
             _canExecuteChangedHandler ??= HandleCanExecuteChanged;
             if (_subscribedCommand is not null)
             {
                 _subscribedCommand.CanExecuteChanged -= _canExecuteChangedHandler;
             }
 
-            _subscribedCommand = activeCommand;
-            if (activeCommand is not null)
+            _subscribedCommand = command;
+            if (command is not null)
             {
-                activeCommand.CanExecuteChanged += _canExecuteChangedHandler;
+                command.CanExecuteChanged += _canExecuteChangedHandler;
             }
-        }
-
-        if (_subscribedCommand is null)
-        {
-            AbortPendingUpdate();
         }
 
         UpdateCanExecute();
@@ -118,7 +128,7 @@ internal sealed class NavCommandState
 
     private void UpdateCanExecute()
     {
-        var canExecute = _subscribedCommand?.CanExecute(_parameter) ?? true;
+        var canExecute = _subscribedCommand?.CanExecute(_node?.CommandParameter) ?? true;
         if (canExecute != CanExecute)
         {
             CanExecute = canExecute;

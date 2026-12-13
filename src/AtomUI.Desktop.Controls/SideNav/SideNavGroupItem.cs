@@ -13,7 +13,7 @@ namespace AtomUI.Desktop.Controls;
 [PseudoClasses(SideNavPseudoClass.TopLevel)]
 internal sealed class SideNavGroupItem : ItemsControl
 {
-    #region 内部属性定义
+    #region 公共属性定义
 
     public static readonly StyledProperty<object?> HeaderProperty =
         AvaloniaProperty.Register<SideNavGroupItem, object?>(nameof(Header));
@@ -69,8 +69,11 @@ internal sealed class SideNavGroupItem : ItemsControl
     #region 内部协作 API
 
     internal SideNav? OwnerNav { get; private set; }
+
     internal SideNavItem? ParentItem { get; private set; }
+
     internal int Level { get; private set; }
+
     internal bool IsTopLevel { get; private set; }
 
     internal CompositeDisposable ResetEntryBindings()

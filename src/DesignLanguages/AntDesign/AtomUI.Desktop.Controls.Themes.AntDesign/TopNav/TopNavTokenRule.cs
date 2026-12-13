@@ -27,7 +27,6 @@ internal sealed class TopNavTokenRule : IControlTokenRule<AntDesignToken, TopNav
 
         token.ItemColor                = global.ColorText;
         token.ItemHoverColor           = global.ColorText;
-        token.HorizontalItemHoverColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.ItemDisabledColor        = global.ColorTextDisabled;
         token.DangerItemColor          = global.ColorError;
         token.DangerItemHoverColor     = global.ColorError;

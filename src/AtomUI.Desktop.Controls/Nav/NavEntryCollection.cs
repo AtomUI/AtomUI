@@ -6,33 +6,29 @@ using System.Runtime.ExceptionServices;
 namespace AtomUI.Desktop.Controls;
 
 internal sealed class NavEntryCollection : IList<INavEntry>,
-                                                IList,
-                                                INotifyCollectionChanged,
-                                                INotifyPropertyChanged
+                                            IList,
+                                            INotifyCollectionChanged,
+                                            INotifyPropertyChanged
 {
     private readonly List<INavEntry> _entries = [];
-    private readonly object _owner;
-    private readonly Action<INavEntry> _validate;
     private readonly Action<INavEntry> _attach;
     private readonly Action<INavEntry> _detach;
-    private readonly NavEntryOwnershipCoordinator _ownershipCoordinator;
+    private NavEntryOwnershipCoordinator? _ownershipCoordinator;
     private bool _isReplacing;
 
-    public NavEntryCollection(object owner,
-                                  Action<INavEntry> validate,
-                                  Action<INavEntry> attach,
-                                  Action<INavEntry> detach)
+    private NavEntryOwnershipCoordinator Ownership => _ownershipCoordinator ??= new(Owner, () => _entries);
+
+    public NavEntryCollection(INavEntry owner, Action<INavEntry> attach, Action<INavEntry> detach)
     {
-        _owner    = owner;
-        _validate = validate;
-        _attach   = attach;
-        _detach   = detach;
-        _ownershipCoordinator = new NavEntryOwnershipCoordinator(owner, () => _entries);
+        Owner   = owner;
+        _attach = attach;
+        _detach = detach;
     }
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public INavEntry Owner { get; }
     public int Count => _entries.Count;
     public bool IsReadOnly => false;
 
@@ -62,9 +58,9 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
                 Validate(value, index);
                 var prospectiveEntries = _entries.ToList();
                 prospectiveEntries[index] = value;
-                _ownershipCoordinator.Validate(prospectiveEntries);
+                Ownership.Validate(prospectiveEntries);
                 _entries[index] = value;
-                _ownershipCoordinator.Synchronize();
+                Ownership.Synchronize();
 
                 List<Exception>? callbackExceptions = null;
                 CompleteStep(() => _detach(oldEntry));
@@ -110,7 +106,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
     object? IList.this[int index]
     {
         get => this[index];
-        set => this[index] = NavEntryValidation.Validate(value, _owner, index);
+        set => this[index] = NavEntryValidation.Validate(value, Owner, index);
     }
 
     public void Add(INavEntry item)
@@ -120,7 +116,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
 
     int IList.Add(object? value)
     {
-        Add(NavEntryValidation.Validate(value, _owner, Count));
+        Add(NavEntryValidation.Validate(value, Owner, Count));
         return Count - 1;
     }
 
@@ -136,11 +132,11 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
         }
 
         var insertionIndex = _entries.Count;
-        var isIncrementalAppend = _ownershipCoordinator.TryValidateAppend(additions, insertionIndex);
+        var isIncrementalAppend = Ownership.TryValidateAppend(additions, insertionIndex);
         if (!isIncrementalAppend)
         {
             var prospectiveEntries = _entries.Concat(additions).ToArray();
-            _ownershipCoordinator.Validate(prospectiveEntries);
+            Ownership.Validate(prospectiveEntries);
         }
 
         if (additions.Length == 0)
@@ -177,7 +173,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
         {
             _detach(entry);
         }
-        _ownershipCoordinator.Synchronize();
+        Ownership.Synchronize();
 
         RaiseCountAndIndexerChanged();
         CollectionChanged?.Invoke(this,
@@ -224,12 +220,12 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
         EnsureCanMutate();
         Validate(item, index);
         var insertedEntries     = new[] { item };
-        var isIncrementalAppend = _ownershipCoordinator.TryValidateAppend(insertedEntries, index);
+        var isIncrementalAppend = Ownership.TryValidateAppend(insertedEntries, index);
         if (!isIncrementalAppend)
         {
             var prospectiveEntries = _entries.ToList();
             prospectiveEntries.Insert(index, item);
-            _ownershipCoordinator.Validate(prospectiveEntries);
+            Ownership.Validate(prospectiveEntries);
         }
 
         _entries.Insert(index, item);
@@ -245,7 +241,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
 
     void IList.Insert(int index, object? value)
     {
-        Insert(index, NavEntryValidation.Validate(value, _owner, index));
+        Insert(index, NavEntryValidation.Validate(value, Owner, index));
     }
 
     public bool Remove(INavEntry item)
@@ -275,7 +271,7 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
         var oldEntry = _entries[index];
         _entries.RemoveAt(index);
         _detach(oldEntry);
-        _ownershipCoordinator.Synchronize();
+        Ownership.Synchronize();
         RaiseCountAndIndexerChanged();
         CollectionChanged?.Invoke(this,
             new NotifyCollectionChangedEventArgs(
@@ -300,18 +296,18 @@ internal sealed class NavEntryCollection : IList<INavEntry>,
 
     private void Validate(INavEntry? entry, int index)
     {
-        var validatedEntry = NavEntryValidation.Validate(entry, _owner, index);
-        _validate(validatedEntry);
-        NavEntryOwnership.EnsureCanAttach(validatedEntry, _owner);
+        var validatedEntry = NavEntryValidation.Validate(entry, Owner, index);
+        NavEntryGraph.ValidateInsertion(Owner, validatedEntry);
+        NavEntryOwnership.EnsureCanAttach(validatedEntry, Owner);
     }
 
     private void SynchronizeOwnership(bool isIncrementalAppend, IList insertedEntries, int index)
     {
         // An append validated incrementally before the write is applied the same way; anything else
         // reconciles the whole scope.
-        if (!isIncrementalAppend || !_ownershipCoordinator.TrySynchronizeAppend(insertedEntries, index))
+        if (!isIncrementalAppend || !Ownership.TrySynchronizeAppend(insertedEntries, index))
         {
-            _ownershipCoordinator.Synchronize();
+            Ownership.Synchronize();
         }
     }
 

@@ -1,15 +1,15 @@
 using System.Reactive.Disposables;
-using System.Windows.Input;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -21,9 +21,9 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(TopNavPseudoClass.Selected, TopNavPseudoClass.SelectedPath, TopNavPseudoClass.KeyboardActive,
     TopNavPseudoClass.Open)]
-internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavFlyoutItem, INavKeyboardItem
+internal sealed class TopNavItem : TemplatedControl, INavItem
 {
-    #region 内部属性定义
+    #region 公共属性定义
 
     public static readonly StyledProperty<object?> HeaderProperty =
         HeaderedContentControl.HeaderProperty.AddOwner<TopNavItem>();
@@ -61,15 +61,9 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
     public static readonly DirectProperty<TopNavItem, bool> HasChildrenProperty =
         AvaloniaProperty.RegisterDirect<TopNavItem, bool>(nameof(HasChildren), o => o.HasChildren);
 
-    public static readonly StyledProperty<ICommand?> CommandProperty =
-        AvaloniaProperty.Register<TopNavItem, ICommand?>(nameof(Command));
-
-    public static readonly StyledProperty<object?> CommandParameterProperty =
-        AvaloniaProperty.Register<TopNavItem, object?>(nameof(CommandParameter));
-
     public static readonly StyledProperty<double> ActiveBarScaleXProperty =
         AvaloniaProperty.Register<TopNavItem, double>(nameof(ActiveBarScaleX), 0.5d,
-            coerce: (_, value) => Math.Clamp(value, 0.0, 1.0));
+            coerce: (_, value) => double.IsNaN(value) ? 1.0 : Math.Clamp(value, 0.0, 1.0));
 
     public static readonly StyledProperty<double> ActiveBarHeightProperty =
         AvaloniaProperty.Register<TopNavItem, double>(nameof(ActiveBarHeight));
@@ -174,22 +168,6 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
     }
 
     /// <summary>
-    /// The command of the node. While it cannot execute with <see cref="CommandParameter" />, the item is disabled.
-    /// The item does not run it; activation runs the command of the node.
-    /// </summary>
-    public ICommand? Command
-    {
-        get => GetValue(CommandProperty);
-        set => SetValue(CommandProperty, value);
-    }
-
-    public object? CommandParameter
-    {
-        get => GetValue(CommandParameterProperty);
-        set => SetValue(CommandParameterProperty, value);
-    }
-
-    /// <summary>
     /// The width of the active bar as a fraction of the header width, from 0 to 1. The bar is scaled about its
     /// center.
     /// </summary>
@@ -219,31 +197,12 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
     #region 内部协作 API
 
     internal TopNav? OwnerNav { get; private set; }
+
     internal INavNode? Node => DataContext as INavNode;
+
     internal Control? HeaderPart => _header;
+
     internal NavItemFlyout? ItemFlyout => _itemFlyout;
-
-    Control? INavActivationTarget.HeaderPart => _header;
-    INavNode? INavActivationTarget.Node => Node;
-    Control? INavKeyboardItem.HeaderPart => _header;
-
-    bool INavKeyboardItem.IsKeyboardActive
-    {
-        get => IsKeyboardActive;
-        set => SetCurrentValue(IsKeyboardActiveProperty, value);
-    }
-
-    bool INavActivationTarget.IsPointerHold
-    {
-        get => IsPointerHold;
-        set => SetCurrentValue(IsPointerHoldProperty, value);
-    }
-
-    INavNode? INavFlyoutItem.Node => Node;
-    bool INavFlyoutItem.CanOpenFlyout => CanOpenFlyout;
-    NavItemFlyout? INavFlyoutItem.ItemFlyout => _itemFlyout;
-    NavItemFlyout? INavFlyoutItem.EnsureFlyout() => EnsureFlyout();
-    void INavFlyoutItem.ReleaseFlyout() => ReleaseFlyout();
 
     internal CompositeDisposable ResetEntryBindings()
     {
@@ -272,8 +231,6 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         ClearValue(IsInSelectedPathProperty);
         ClearValue(IsPointerHoldProperty);
         ClearValue(IsKeyboardActiveProperty);
-        ClearValue(CommandProperty);
-        ClearValue(CommandParameterProperty);
         ClearValue(IconProperty);
         ClearValue(IsDangerProperty);
         ClearValue(IsEnabledProperty);
@@ -281,12 +238,6 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         ClearValue(IsMotionEnabledProperty);
         ClearValue(HeaderProperty);
         ClearValue(HeaderTemplateProperty);
-    }
-
-    internal void ApplySelection(bool isSelected, bool isInSelectedPath)
-    {
-        SetCurrentValue(IsSelectedProperty, isSelected);
-        SetCurrentValue(IsInSelectedPathProperty, isInSelectedPath);
     }
 
     /// <summary>
@@ -321,7 +272,7 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         if (_itemFlyout is null && _flyoutHost is { } host && CanOpenFlyout && OwnerNav is { } nav && Node is { } node)
         {
             _itemFlyout = new NavItemFlyout(host, node, nav, nav.SelectionState, TopNav.IsDarkStyleProperty,
-                nav.Activation.Commit, () => nav.KeyboardNavigator.ReturnFocus(node));
+                nav.ActivateNode, () => nav.KeyboardNavigator.ReturnFocus(node));
             _itemFlyout.IsOpenChanged            += HandleFlyoutIsOpenChanged;
             _itemFlyout.Flyout.PresenterMinWidth =  Bounds.Width;
         }
@@ -342,13 +293,22 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
 
     #endregion
 
+    // An unscaled bar needs no transform. Scaled bars use an immutable value owned by the template.
+    public static readonly IValueConverter ActiveBarTransformConverter =
+        new FuncValueConverter<double, ITransform?>(scale =>
+            scale == 1.0 ? null : new ImmutableTransform(Matrix.CreateScale(scale, 1.0)));
+
     private CompositeDisposable? _entryBindings;
+
     private readonly NavCommandState _commandState;
+
     // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
     private bool _isAttachedToVisualTree;
+
     private Control? _header;
-    private Rectangle? _activeIndicator;
+
     private FlyoutHost? _flyoutHost;
+
     private NavItemFlyout? _itemFlyout;
 
     public TopNavItem()
@@ -356,12 +316,9 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         _commandState = new NavCommandState(UpdateIsEffectivelyEnabled);
     }
 
-    // The item opens a flyout while it belongs to a navigation, its node has entries and its template has a host.
-    private bool CanOpenFlyout => HasChildren && OwnerNav is not null && Node is not null && _flyoutHost is not null;
-
     protected override bool IsEnabledCore => base.IsEnabledCore && _commandState.CanExecute;
 
-    protected override AutomationPeer OnCreateAutomationPeer() => new TopNavItemAutomationPeer(this);
+    protected override AutomationPeer OnCreateAutomationPeer() => new NavItemAutomationPeer(this);
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -373,15 +330,13 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
             _header.PointerEntered -= HandleHeaderPointerEntered;
         }
 
-        _header          = e.NameScope.Find<Control>("PART_Header");
-        _flyoutHost      = e.NameScope.Find<FlyoutHost>("PART_FlyoutHost");
-        _activeIndicator = e.NameScope.Find<Rectangle>("PART_ActiveIndicator");
+        _header     = e.NameScope.Find<Control>("PART_Header");
+        _flyoutHost = e.NameScope.Find<FlyoutHost>("PART_FlyoutHost");
         if (_header is not null && _flyoutHost is not null)
         {
             _header.PointerEntered += HandleHeaderPointerEntered;
         }
 
-        ConfigureActiveIndicator();
         if (OwnerNav is { } ownerNav)
         {
             // The focus outline of the keyboard active item adorns the header part, which a new template replaces.
@@ -415,9 +370,16 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == HasChildrenProperty || change.Property == IsFlyoutOpenProperty)
+        {
+            (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifyExpansionChanged();
+        }
+
         if (change.Property == IsSelectedProperty)
         {
             PseudoClasses.Set(TopNavPseudoClass.Selected, change.GetNewValue<bool>());
+            (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifySelectionChanged(
+                change.GetOldValue<bool>(), change.GetNewValue<bool>());
         }
         else if (change.Property == IsInSelectedPathProperty)
         {
@@ -431,13 +393,20 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         {
             PseudoClasses.Set(TopNavPseudoClass.Open, change.GetNewValue<bool>());
         }
-        else if (change.Property == CommandProperty || change.Property == CommandParameterProperty)
+        else if (change.Property == IsEffectivelyEnabledProperty || change.Property == HasChildrenProperty)
         {
-            UpdateCommandSubscription();
-        }
-        else if (change.Property == ActiveBarScaleXProperty)
-        {
-            ConfigureActiveIndicator();
+            if (OwnerNav is { } owner && _isAttachedToVisualTree)
+            {
+                if (!IsEffectivelyEnabled)
+                {
+                    owner.KeyboardNavigator.Revalidate();
+                }
+
+                if (owner.IsPopupPinnedOpen)
+                {
+                    owner.ReconcilePinned();
+                }
+            }
         }
         else if (change.Property == BoundsProperty && _itemFlyout is { } itemFlyout)
         {
@@ -446,11 +415,49 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         }
     }
 
-    // The command holds the item through CanExecuteChanged only while the item is attached and bound to a node of a
-    // navigation, so a detached or recycled container is never kept alive by the command.
+    #region 实现 INavItem 接口
+
+    void INavItem.ApplySelection(bool isSelected, bool isInSelectedPath)
+    {
+        SetCurrentValue(IsSelectedProperty, isSelected);
+        SetCurrentValue(IsInSelectedPathProperty, isInSelectedPath);
+    }
+
+    Control? INavItem.Navigation => OwnerNav;
+
+    Control? INavItem.HeaderPart => _header;
+
+    INavNode? INavItem.Node => Node;
+
+    bool INavItem.IsPointerHold
+    {
+        get => IsPointerHold;
+        set => SetCurrentValue(IsPointerHoldProperty, value);
+    }
+
+    bool INavItem.IsKeyboardActive
+    {
+        get => IsKeyboardActive;
+        set => SetCurrentValue(IsKeyboardActiveProperty, value);
+    }
+
+    bool INavItem.CanOpenFlyout => CanOpenFlyout;
+
+    NavItemFlyout? INavItem.ItemFlyout => _itemFlyout;
+
+    NavItemFlyout? INavItem.EnsureFlyout() => EnsureFlyout();
+
+    void INavItem.ReleaseFlyout() => ReleaseFlyout();
+
+    #endregion
+
+    // The item opens a flyout while it belongs to a navigation, its node has entries and its template has a host.
+    private bool CanOpenFlyout => HasChildren && OwnerNav is not null && Node is not null && _flyoutHost is not null;
+
+    // A detached or recycled container must not be retained by the node or its command.
     private void UpdateCommandSubscription()
     {
-        _commandState.Update(Command, CommandParameter, OwnerNav is not null && _isAttachedToVisualTree);
+        _commandState.Observe(OwnerNav is not null && _isAttachedToVisualTree ? Node : null);
     }
 
     private void HandleFlyoutIsOpenChanged(object? sender, EventArgs e)
@@ -466,25 +473,5 @@ internal sealed class TopNavItem : TemplatedControl, INavActivationTarget, INavF
         {
             _flyoutHost?.ShowFlyout(immediately: false);
         }
-    }
-
-    private void ConfigureActiveIndicator()
-    {
-        if (_activeIndicator is null)
-        {
-            return;
-        }
-
-        if (_activeIndicator.RenderTransform is ScaleTransform scaleTransform)
-        {
-            scaleTransform.ScaleX = ActiveBarScaleX;
-            scaleTransform.ScaleY = 1.0;
-        }
-        else
-        {
-            _activeIndicator.RenderTransform = new ScaleTransform(ActiveBarScaleX, 1.0);
-        }
-
-        _activeIndicator.RenderTransformOrigin = RelativePoint.Center;
     }
 }

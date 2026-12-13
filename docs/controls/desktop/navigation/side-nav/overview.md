@@ -45,6 +45,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
+| `ItemTemplate` | `IDataTemplate?` | 标题模板，接收当前 `INavNode`。节点的 `HeaderTemplate` 优先，两者均为空时显示 `Header`。同样适用于弹层。 |
 | `SelectedItem` | `INavNode?` | 已提交的选择，双向绑定入口（第 4.3 节）。 |
 | `DefaultSelectedPath` | `TreeNodePath?` | 每次加载且 `SelectedItem` 为空时选中的路径。路径段按节点 `ItemKey` 从顶层逐级匹配，完全匹配才选中。 |
 | `DefaultExpandedPaths` | `IList<TreeNodePath>?` | 首次加载时展开的路径集合；路径上每个节点（含最后一个）都展开，不完全匹配的路径停在最后匹配的节点。之后的加载和值变化不生效。 |
@@ -83,7 +84,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 | `NavNode` | class | 内置节点；`Entries` 是唯一有序可写的子条目集合，也是 XAML content 属性。 |
 | `NavGroup` | class | 带标题的透明结构分组：`Header`、`HeaderTemplate`、`Entries`。 |
 | `NavDivider` | class | 不可交互的分隔线。 |
-| `NavNodeKey` | struct | 字符串节点键。 |
+| `EntityKey` | struct | `ItemKey` 的键类型，键文本用于匹配路径段。 |
 
 ### 3.4 伪类与模板部件
 
@@ -107,6 +108,10 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 
 ## 4. 行为与状态模型
 
+可先绑定 `SelectedItem` 再加入数据。节点随后接入树时，控件会补齐已显示祖先的选中标记，保持子菜单开合状态，也不会重复派发 `NodeSelected`。删除、替换或重置集合后，已离开树的选择会清空。节点按实例区分，重新加入同键节点不会自动恢复选择。
+
+钉住弹层时，原入口被禁用、移除或失去全部子项后，控件会按显示顺序选出可用入口。没有候选项时关闭弹层，出现候选项后恢复钉住。
+
 ### 4.1 状态 owner
 
 | 状态 | 语义 | Owner | 公开性 |
@@ -121,7 +126,7 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 
 ### 4.2 展开
 
-- 只有 `DefaultExpandedPaths`、`SetNodeExpanded` 和用户操作（合法释放带子条目的项、键盘 Right/Left/Enter/Space）改变展开状态。
+- `DefaultExpandedPaths`、`SetNodeExpanded`、自动化展开与收起以及用户操作（合法释放带子条目的项、键盘 Right/Left/Enter/Space）改变展开状态。
 - 展开与收起在子项视口上播放 `SubMenuOpenMotion` / `SubMenuCloseMotion`（默认取 `InlineExpand` / `InlineCollapse` 槽位，与 `Collapse`、`Expander`、`TreeView` 一致），`IsMotionEnabled=false` 或动效为 `null` 时立即到达终态；`DefaultExpandedPaths` 的初始展开不播放动效。
 - 条目变化移除节点时，被移除节点的展开记录随之清理。
 
@@ -147,10 +152,10 @@ Light 与 Dark 不是简单反色。Dark 样式有独立的根背景、子项背
 ### 4.5 交互状态
 
 - 指针：所有项共用项激活事务，按下只准备，合法释放才提交；详见 [项激活事务设计](item-activation-design.md)。
-- 键盘：整个控件是一个 Tab 停靠点并自己持有焦点。Up / Down 在可见可用节点间移动并循环，Home / End 到首尾；Right 展开，Left 收起已展开节点或回到父节点；Enter / Space 按指针合法释放的方式激活。RTL 布局下 Left / Right 互换。折叠时只有图标栏节点可见：Right / Enter / Space 对带子条目的节点只打开弹层并把焦点移入，Enter / Space 激活叶子，Left 被消费但无效果，Escape 关闭打开的弹层；弹层内的按键属于 `Menu` 家族，键盘打开的弹层关闭后焦点回到该项。
+- 键盘：整个控件是一个 Tab 停靠点并自己持有焦点。Up / Down 在可见可用节点间移动并循环，Home / End 到首尾，滚动区会将活动项标题带入视口；Right 展开，Left 收起已展开节点或回到父节点；Enter / Space 按指针合法释放的方式激活。RTL 布局下 Left / Right 互换。折叠时只有图标栏节点可见：Right / Enter / Space 对带子条目的节点只打开弹层并把焦点移入，Enter / Space 激活叶子，Left 被消费但无效果，Escape 关闭打开的弹层；弹层内的按键属于 `Menu` 家族，键盘打开的弹层关闭后焦点回到该项。
 - 焦点描边：键盘焦点可见时（导航键被处理，或通过 Tab / 方向导航获得焦点），描边画在 active 项标题上，没有 active 项时画在控件自身；指针按下、控件失焦和 detach 时隐藏。
 - `Disabled` 由节点 `IsEnabled`、节点命令 `CanExecute` 和祖先的禁用状态共同决定；禁用项不参与键盘漫游，也不能被激活。
-- 自动化：控件类型为列表；带子条目的项提供展开与收起模式。
+- 自动化提供单选列表、列表项选择和叶子调用。展开状态下的父项控制子项列表，图标栏上的父项只开关弹层。查询选择仅返回已经生成的项，不触发展开。
 
 ### 4.6 结构条目
 
@@ -240,10 +245,10 @@ INavEntry
 ```
 
 - 类型边界：根 `Items`、根 `ItemsSource`、`NavNode.Entries` 和 `NavGroup.Entries` 中的每一项必须是 `INavNode`、`NavGroup` 或 `NavDivider`；`null`、普通业务对象、生成的容器和仅实现 `INavEntry` 的其他类型在进入集合或容器生成前抛出包含来源和索引的 `InvalidOperationException`。条目种类封闭为这三类，扩展交互节点应实现 `INavNode`。
-- `NavNode.Entries` 是内置节点子结构的唯一有序存储。`Children` 是其实时节点视图：枚举时穿过同一层级的分组但不进入子节点后代；`Add` 追加为直接条目，`Insert`、替换和删除写回节点实际所在的条目 owner，`Clear` 清空整个 `Entries`。`INavNode.Entries` 的默认实现直接返回 `Children`，纯节点的自定义实现无需改动。
+- `NavNode.Entries` 和 `NavGroup.Entries` 是各自唯一可写的子条目集合。`NavNode.Children` 是随集合更新的 `IReadOnlyList<INavNode>`，展开同层分组、跳过分隔线，保留各节点的后代层级。普通 `DataTemplate` 可直接用作标题模板，子项来自 `Entries`。
 - 分组透明：分组可以出现在根、任意节点或另一个分组中，只改变视觉组合。分组中的节点以分组外最近的节点为 `ParentNode`，根分组中的节点 `ParentNode=null`；选择路径、展开、默认路径、手风琴同层判断和键盘遍历都忽略结构条目。
 - 结构 owner 唯一：同一个内置 `NavNode` / `NavGroup` 实例同时只能有一个直接结构 owner（根控件、节点或分组），不能在同一集合重复，也不能同时挂到两处；移除后可以重新挂载。同一条目树可以先后交给 `SideNav` 或 `TopNav`，不能同时交给两个控件。`NavDivider` 无状态，可以复用。
-- 自定义 `INavNode` 自身不登记结构 owner，但其 `Entries` 中的内置节点与分组仍参加完整唯一性和循环校验；可通知的自定义集合使用弱订阅。
+- 自定义 `INavNode` 必须实现 `UpdateParentNode`，在调用返回前更新 `ParentNode`。仅含节点的实现可以沿用 `Entries` 的默认值 `Children`。自定义节点下的内置条目仍接受结构唯一性和循环校验。
 - 写入原子性：`Entries` 的 Add、Insert、Replace 与批量初始化先完成类型、循环、owner 和批次重复校验，失败时不产生部分写入；成功写入先同步结构 owner，再投影父节点，最后发送集合通知。
 - 结构 owner 和集合订阅都是弱引用，外部长期持有节点不会保留已卸载的控件。
 - 节点命令：节点只保存 `Command` 和 `CommandParameter`；激活时由控件执行。`CommandParameter=null` 是显式空参数，不回退到 `ItemKey`。`CanExecute=false` 让该项显示为禁用，该节点及其后代都不能激活，但不写回节点 `IsEnabled`；`CanExecuteChanged` 在 UI 线程以 Input 优先级合并，同一同步周期内的 `false -> true` 只投影最终状态。
@@ -257,7 +262,7 @@ INavEntry
 | 弹层 | `Menu` 家族的菜单项点击。 | 叶子项被调用。 |
 | 程序化选择 | — | `SelectedItem` 赋值只更新选择，不属于项激活。 |
 
-三个用户入口汇入同一提交序列；完整契约见 [SideNav 项激活事务设计](item-activation-design.md)。
+上述用户入口与自动化 Invoke 汇入同一提交序列；完整契约见 [SideNav 项激活事务设计](item-activation-design.md)。
 
 ## 9. 文档导航与验证策略
 

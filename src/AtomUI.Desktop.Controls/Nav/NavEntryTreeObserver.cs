@@ -5,89 +5,97 @@ using Avalonia.Collections;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Reports changes of the nested entry collections of an entry tree: the entries of every node and every group below
-/// the root entries. The root collection itself is observed by the owner, which calls <see cref="Observe" /> after
-/// each change of it so that newly added subtrees are observed too.
+/// Observes nested collections while they belong to this navigation. Report the collection itself because
+/// custom nodes may share it. Weak subscriptions let a model outlive the view.
 /// </summary>
-/// <remarks>
-/// <para>
-/// The subscriptions are weak, so the entry tree does not keep the owning control alive. After a nested change the
-/// observer resubscribes to the current tree before it reports the change.
-/// </para>
-/// </remarks>
 internal sealed class NavEntryTreeObserver
 {
-    private readonly Action<NotifyCollectionChangedEventArgs> _nestedChanged;
-    private readonly Dictionary<INotifyCollectionChanged, IDisposable> _subscriptions =
-        new(ReferenceEqualityComparer.Instance);
-    private IEnumerable? _rootEntries;
+    private readonly IEnumerable _roots;
+    private readonly Action<INotifyCollectionChanged?, NotifyCollectionChangedEventArgs> _changed;
+    private readonly Dictionary<INotifyCollectionChanged, IDisposable> _sources = new(ReferenceEqualityComparer.Instance);
 
-    public NavEntryTreeObserver(Action<NotifyCollectionChangedEventArgs> nestedChanged)
+    public NavEntryTreeObserver(IEnumerable roots, Action<INotifyCollectionChanged?, NotifyCollectionChangedEventArgs> changed)
     {
-        _nestedChanged = nestedChanged;
+        _roots = roots;
+        _changed = changed;
     }
 
-    /// <summary>
-    /// Subscribes to the entry collections of every node and group below <paramref name="rootEntries" /> and drops
-    /// the subscriptions of collections that are no longer in the tree.
-    /// </summary>
-    public void Observe(IEnumerable rootEntries)
-    {
-        _rootEntries = rootEntries;
-        var sources = new HashSet<INotifyCollectionChanged>(ReferenceEqualityComparer.Instance);
-        CollectSources(rootEntries, sources, new HashSet<INavEntry>(ReferenceEqualityComparer.Instance));
+    public void RootChanged(NotifyCollectionChangedEventArgs change) => Apply(null, change);
 
-        foreach (var source in _subscriptions.Keys.ToArray())
+    private void HandleNestedChange(object? sender, NotifyCollectionChangedEventArgs change)
+    {
+        if (sender is INotifyCollectionChanged source && _sources.ContainsKey(source))
         {
-            if (!sources.Contains(source) && _subscriptions.Remove(source, out var subscription))
+            Apply(source, change);
+        }
+    }
+
+    private void Apply(INotifyCollectionChanged? changedSource, NotifyCollectionChangedEventArgs change)
+    {
+        if (change.Action == NotifyCollectionChangedAction.Add && change.NewItems is { } added)
+        {
+            // Existing branches keep their subscriptions. The built-in collections are already validated trees.
+            Observe(added, null, null);
+        }
+        else if (change.Action != NotifyCollectionChangedAction.Move)
+        {
+            // A reset has no old items and custom nodes may share a source. Reconcile against the surviving tree
+            // before publishing the change so a reentrant edit cannot reach a removed subscription.
+            var remaining = new HashSet<INotifyCollectionChanged>(_sources.Keys, ReferenceEqualityComparer.Instance);
+            Observe(_roots, remaining, null);
+            foreach (var source in remaining)
             {
-                subscription.Dispose();
+                if (_sources.Remove(source, out var stale))
+                {
+                    stale.Dispose();
+                }
             }
         }
 
-        foreach (var source in sources)
+        _changed(changedSource, change);
+    }
+
+    private void Observe(IEnumerable entries, HashSet<INotifyCollectionChanged>? remaining, HashSet<INavEntry>? custom)
+    {
+        foreach (var entry in entries)
         {
-            if (!_subscriptions.ContainsKey(source))
+            if (entry is INavNode and not NavNode)
             {
-                _subscriptions.Add(source, source.WeakSubscribe(HandleNestedSourceChanged));
+                // A custom branch may contain a cycle of ordinary, non-observable enumerables.
+                custom ??= new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
+                if (!custom.Add((INavEntry)entry))
+                {
+                    continue;
+                }
             }
-        }
-    }
 
-    private void HandleNestedSourceChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (_rootEntries is { } rootEntries)
-        {
-            Observe(rootEntries);
-        }
-
-        _nestedChanged(e);
-    }
-
-    private static void CollectSources(IEnumerable entries,
-                                       HashSet<INotifyCollectionChanged> sources,
-                                       HashSet<INavEntry> visited)
-    {
-        foreach (var item in entries)
-        {
-            IEnumerable? childEntries = item switch
+            var children = entry switch
             {
                 INavNode node => node.Entries,
                 NavGroup group => group.Entries,
                 _ => null
             };
-            // The visited set stops at a cyclic custom tree; the ownership checks report such a tree separately.
-            if (childEntries is null || !visited.Add((INavEntry)item!))
+            if (children is null)
             {
                 continue;
             }
 
-            if (childEntries is INotifyCollectionChanged source)
+            if (children is INotifyCollectionChanged source)
             {
-                sources.Add(source);
+                if (_sources.ContainsKey(source))
+                {
+                    if (remaining is null || !remaining.Remove(source))
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    _sources.Add(source, source.WeakSubscribe(HandleNestedChange));
+                }
             }
 
-            CollectSources(childEntries, sources, visited);
+            Observe(children, remaining, custom);
         }
     }
 }

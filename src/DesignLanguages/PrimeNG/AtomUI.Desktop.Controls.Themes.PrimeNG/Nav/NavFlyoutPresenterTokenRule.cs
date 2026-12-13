@@ -72,7 +72,7 @@ internal sealed class NavFlyoutPresenterTokenRule : IControlTokenRule<PrimeNGTok
         token.DarkItemColor         = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkGroupTitleColor   = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkItemHoverColor    = white;
-        token.DarkItemDisabledColor = Color.FromArgb(0x40, 255, 255, 255);
+        token.DarkItemDisabledColor = PrimeNGSideNavTokens.DarkDisabledForeground(darkMenuBg, token.DarkItemSelectedBg);
         var (background, color) = context.Language.GetVisualRecipes(global, context.Variant).NavigationItemActive;
 
         // The selected item takes the active pair of navigation.item.active (menus have no persistent selection).

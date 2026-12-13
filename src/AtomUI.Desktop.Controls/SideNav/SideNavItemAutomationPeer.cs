@@ -1,77 +1,37 @@
-using Avalonia;
-using Avalonia.Automation;
-using Avalonia.Automation.Peers;
-using Avalonia.Automation.Provider;
-
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// The automation peer of a <see cref="SideNavItem" />: a list item that, when its node has child entries, exposes
-/// the expand and collapse pattern over the expansion state of its owning <see cref="SideNav" />.
+/// On the rail, expansion operates on the visible flyout and leaves the saved inline state intact.
 /// </summary>
-internal sealed class SideNavItemAutomationPeer : ControlAutomationPeer, IExpandCollapseProvider
+internal sealed class SideNavItemAutomationPeer(SideNavItem owner) : NavItemAutomationPeer(owner)
 {
-    private ExpandCollapseState _lastState;
+    private SideNavItem Item => (SideNavItem)Owner;
 
-    public SideNavItemAutomationPeer(SideNavItem owner)
-        : base(owner)
+    public override bool ShowsMenu => Item.HasChildren && Item.IsTopLevel && Item.IsNavCollapsed;
+
+    protected override bool IsExpanded => ShowsMenu ? base.IsExpanded : Item.IsExpanded;
+
+    protected override void ExpandCore(INavNode node)
     {
-        _lastState = ExpandCollapseState;
-        owner.PropertyChanged += HandleOwnerPropertyChanged;
+        if (ShowsMenu)
+        {
+            base.ExpandCore(node);
+        }
+        else
+        {
+            Item.OwnerNav?.SetNodeExpanded(node, true);
+        }
     }
 
-    public new SideNavItem Owner => (SideNavItem)base.Owner;
-
-    public ExpandCollapseState ExpandCollapseState => !Owner.HasChildren ? ExpandCollapseState.LeafNode
-        : Owner.IsExpanded ? ExpandCollapseState.Expanded
-        : ExpandCollapseState.Collapsed;
-
-    public bool ShowsMenu => false;
-
-    public void Expand() => SetExpanded(true);
-
-    public void Collapse() => SetExpanded(false);
-
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
-
-    protected override string? GetNameCore() => base.GetNameCore() ?? Owner.Node?.Header as string;
-
-    // A leaf item has nothing to expand, so it does not expose the pattern at all.
-    protected override object? GetProviderCore(Type providerType)
+    protected override void CollapseCore(INavNode node)
     {
-        if (providerType == typeof(IExpandCollapseProvider) && !Owner.HasChildren)
+        if (ShowsMenu)
         {
-            return null;
+            base.CollapseCore(node);
         }
-
-        return base.GetProviderCore(providerType);
-    }
-
-    private void SetExpanded(bool isExpanded)
-    {
-        EnsureEnabled();
-        if (!Owner.HasChildren || Owner.OwnerNav is not { } nav || Owner.Node is not { } node)
+        else
         {
-            throw new InvalidOperationException("The item has no child entries to expand or collapse.");
-        }
-
-        nav.SetNodeExpanded(node, isExpanded);
-    }
-
-    private void HandleOwnerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property != SideNavItem.IsExpandedProperty && e.Property != SideNavItem.HasChildrenProperty)
-        {
-            return;
-        }
-
-        var oldState = _lastState;
-        var newState = ExpandCollapseState;
-        if (oldState != newState)
-        {
-            _lastState = newState;
-            RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, oldState,
-                newState);
+            Item.OwnerNav?.SetNodeExpanded(node, false);
         }
     }
 }

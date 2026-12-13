@@ -38,10 +38,10 @@ internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavTo
         var white = Colors.White;
         token.DarkItemColor            = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkItemHoverColor       = white;
-        token.DarkItemDisabledColor    = Color.FromArgb(0x40, 255, 255, 255);
         token.DarkDangerItemColor      = global.ColorError;
         token.DarkDangerItemHoverColor = global.ColorErrorHover;
         token.DarkItemSelectedBg       = global.ColorPrimary;
+        token.DarkItemDisabledColor = PrimeNGSideNavTokens.DarkDisabledForeground(token.DarkMenuBg, token.DarkItemSelectedBg);
         token.DarkItemSelectedColor = ColorContrast.OnSurface(ColorContrast.OnSolid(global.ColorWhite, token.DarkItemSelectedBg),
             token.DarkItemSelectedBg, token.DarkMenuBg);
 
@@ -50,7 +50,6 @@ internal sealed class TopNavTokenRule : IControlTokenRule<PrimeNGToken, TopNavTo
         var (background, color) = context.Language.GetVisualRecipes(global, context.Variant).NavigationItemActive;
         token.ItemBg                      = global.ColorBgElevated;
         token.ItemHoverColor              = color;
-        token.HorizontalItemHoverColor    = color;
         token.HorizontalItemSelectedBg    = background;
         token.HorizontalItemSelectedColor = ColorContrast.OnSurface(color,
             token.HorizontalItemSelectedBg, global.ColorBgContainer);

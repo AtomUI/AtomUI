@@ -13,8 +13,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The transaction knows nothing of the control that owns it. The owner maps an event source to the pressed item,
-/// decides whether an item may be activated and defines what a commit does. The guard is evaluated at the press and
+/// The transaction accepts only headers owned by this navigation. The guard is evaluated at the press and
 /// again at the release, so an item that was removed from the owner or disabled during the press cancels.
 /// </para>
 /// <para>
@@ -30,48 +29,16 @@ namespace AtomUI.Desktop.Controls;
 internal sealed class NavPointerActivation
 {
     private readonly Control _owner;
-    private readonly Func<object?, INavActivationTarget?> _resolveTarget;
-    private readonly Func<INavActivationTarget, bool> _canActivate;
-    private readonly Action<INavActivationTarget> _commit;
-    private INavActivationTarget? _pressedTarget;
+    private readonly Action<INavNode> _commit;
+    private INavItem? _pressedTarget;
     private IPointer? _pressedPointer;
     private Control? _captureTarget;
-    private INavActivationTarget? _pointerHoldTarget;
+    private INavItem? _pointerHoldTarget;
 
-    /// <summary>
-    /// Creates the transaction of <paramref name="owner" />. It observes nothing until <see cref="Attach" />.
-    /// </summary>
-    /// <param name="owner">
-    /// The control whose routed pointer events are observed.
-    /// </param>
-    /// <param name="resolveTarget">
-    /// Maps the source of a pointer event to the item whose header it is inside, or to <see langword="null" /> when
-    /// it is not inside a header of an item of <paramref name="owner" />.
-    /// </param>
-    /// <param name="canActivate">
-    /// Whether an item may be activated. It is evaluated at the press and at the release.
-    /// </param>
-    /// <param name="commit">
-    /// Invoked on a legal release with the pressed item, after the transaction ended. The pointer-hold background of
-    /// the item stays until it returns.
-    /// </param>
-    public NavPointerActivation(
-        Control owner,
-        Func<object?, INavActivationTarget?> resolveTarget,
-        Func<INavActivationTarget, bool> canActivate,
-        Action<INavActivationTarget> commit)
+    public NavPointerActivation(Control owner, Action<INavNode> commit)
     {
-        _owner         = owner;
-        _resolveTarget = resolveTarget;
-        _canActivate   = canActivate;
-        _commit        = commit;
-    }
-
-    /// <summary>
-    /// Starts observing the pointer events and the detachment of the owner.
-    /// </summary>
-    public void Attach()
-    {
+        _owner = owner;
+        _commit = commit;
         // Presses already handled by another control are seen too, so that they still end a pending transaction.
         _owner.AddHandler(InputElement.PointerPressedEvent, HandlePointerPressed, handledEventsToo: true);
         _owner.AddHandler(InputElement.PointerMovedEvent, HandlePointerMoved);
@@ -91,7 +58,7 @@ internal sealed class NavPointerActivation
     /// <param name="target">
     /// The item whose container is cleared.
     /// </param>
-    public void Forget(INavActivationTarget target)
+    public void Forget(INavItem target)
     {
         if (ReferenceEquals(_pressedTarget, target))
         {
@@ -103,31 +70,20 @@ internal sealed class NavPointerActivation
         }
     }
 
-    /// <summary>
-    /// Returns the item whose header part contains <paramref name="source" />, when <paramref name="isOwned" />
-    /// accepts it, for the target resolution of a navigation control. A source inside an item but outside its header,
-    /// such as the area of its child items, has no target.
-    /// </summary>
-    /// <param name="source">
-    /// The source of a pointer event.
-    /// </param>
-    /// <param name="isOwned">
-    /// Returns whether the item belongs to the navigation control.
-    /// </param>
-    public static TItem? FindItemOfHeader<TItem>(object? source, Func<TItem, bool> isOwned)
-        where TItem : Control, INavActivationTarget
+    // Stop at the first item boundary. A click in a nested navigation must not activate its host.
+    private INavItem? FindItemOfHeader(object? source)
     {
         for (var current = source as Visual; current is not null; current = current.GetVisualParent())
         {
-            if (current is TItem)
+            if (current is INavItem)
             {
                 return null;
             }
 
-            if (current is Control { TemplatedParent: TItem item } header &&
-                ReferenceEquals(((INavActivationTarget)item).HeaderPart, header))
+            if (current is Control { TemplatedParent: INavItem item } header &&
+                ReferenceEquals(item.HeaderPart, header))
             {
-                return isOwned(item) ? item : null;
+                return ReferenceEquals(item.Navigation, _owner) ? item : null;
             }
         }
 
@@ -136,10 +92,10 @@ internal sealed class NavPointerActivation
 
     // Starts a transaction for the target, replacing any pending one. Nothing is committed until a release of the
     // pointer over the header of the target.
-    private void Begin(INavActivationTarget target, IPointer pointer)
+    private void Begin(INavItem target, IPointer pointer)
     {
         Cancel();
-        if (target.HeaderPart is not { } header || target.Node is null || !_canActivate(target))
+        if (target.HeaderPart is not { } header || target.Node is null || !target.IsEffectivelyEnabled)
         {
             return;
         }
@@ -159,7 +115,7 @@ internal sealed class NavPointerActivation
     {
         if (e.Handled ||
             e.GetCurrentPoint(_owner).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
-            _resolveTarget(e.Source) is not { } target)
+            FindItemOfHeader(e.Source) is not { } target)
         {
             // A new press replaces the pending transaction even when it starts none itself, also when another
             // control handled it.
@@ -198,9 +154,9 @@ internal sealed class NavPointerActivation
             return;
         }
 
-        if (target.Node is null ||
+        if (target.Node is not { } node ||
             e.InitialPressMouseButton != MouseButton.Left ||
-            !_canActivate(target) ||
+            !target.IsEffectivelyEnabled ||
             !IsOverHeader(target, e))
         {
             Cancel();
@@ -214,7 +170,11 @@ internal sealed class NavPointerActivation
         e.Handled = true;
         try
         {
-            _commit(target);
+            // Capture loss can synchronously recycle the container before the release reaches the model.
+            if (ReferenceEquals(target.Navigation, _owner) && ReferenceEquals(target.Node, node) && target.IsEffectivelyEnabled)
+            {
+                _commit(node);
+            }
         }
         finally
         {
@@ -258,7 +218,7 @@ internal sealed class NavPointerActivation
         }
     }
 
-    private void SetPointerHoldTarget(INavActivationTarget? target)
+    private void SetPointerHoldTarget(INavItem? target)
     {
         if (ReferenceEquals(_pointerHoldTarget, target))
         {
@@ -281,7 +241,7 @@ internal sealed class NavPointerActivation
     // A release commits only over the header of the pressed item. The child items of an expanded node are inside
     // the node's container but not inside its header, so pressing a parent and releasing on a child cancels.
     // IsPointerOver is not used because it is unreliable while the pointer is captured.
-    private static bool IsOverHeader(INavActivationTarget target, PointerEventArgs e)
+    private static bool IsOverHeader(INavItem target, PointerEventArgs e)
     {
         return target.HeaderPart is { } header && header.GetVisualAt(e.GetPosition(header)) is not null;
     }

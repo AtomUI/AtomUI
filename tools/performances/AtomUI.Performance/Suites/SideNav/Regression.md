@@ -1,30 +1,43 @@
-# NavMenu Regression Matrix
+# SideNav and TopNav regression matrix
 
-## Functional matrix
+Run `--verify-sidenav-states` for both controls. Use `--suite sidenav --count 60` for the ten creation and layout
+scenarios and `AtomUI.GalleryPerformance --showcase nav` for the actual Gallery route. Verify the interaction and
+rendering cases below with the current templates in an AtomUI window. The performance runner alone covers only
+part of this matrix.
 
-- [ ] Pointer press has no selection, command, or routed-event side effects; a same-item primary-button release commits once.
-- [ ] Press-and-hold changes only the background to the exact selected background with the 300ms CSS-ease-equivalent transition while text color and logical selection remain unchanged; no hover/transparent/default background frame appears during the release handoff, and selection commits only on release.
-- [ ] Override `Controls[NavMenu].MotionDurationSlow` and verify Base/Inline/Horizontal item header background transitions follow it.
-- [ ] Pointer capture stays on the hand-cursor item header for the full hold gesture.
-- [ ] Pointer capture loss cancels only when it belongs to the transaction pointer.
-- [ ] Pointer-hold and keyboard-active have independent owners and project through separate hover/active visual channels without overwriting each other.
-- [ ] Leaf activation order is selected state -> `SelectedItem` -> `NavMenuNodeSelected` -> command -> `NavMenuItemClick`.
-- [ ] A synchronous `SelectedItem` redirect suppresses the superseded node's stale selected event and remaining invocation.
-- [ ] A redirect from `NavMenuNodeSelected` suppresses the superseded node's command and `NavMenuItemClick`.
-- [ ] Inline parent activation toggles the submenu; Default parent activation opens the popup; press alone does neither.
-- [ ] Enter/Space leaf activation uses the same ordered commit as pointer release; Default parent Enter retains submenu-navigation behavior.
+## Data and selection
 
-## Gallery ShowCase scripts
+- [ ] Insert, move, replace, reset and replace the source. Preserve node identity across moves and clear removed selection.
+- [ ] Add a preselected child to a group under a collapsed parent. Mark the path without expanding or invoking the node.
+- [ ] Modify nested groups through `Entries`. Confirm the live read-only `Children` view skips dividers and follows group edits.
+- [ ] Reject cycles, duplicate built-in nodes and incompatible owners without committing a partial child insertion.
+- [ ] Change a custom collection shared by two top-level entries. Both anchors must reflect its current contents.
+- [ ] Change and clear a node template while mounted, inside a flyout and after reattaching. Preserve children with a plain item template.
 
-- [ ] NavMenu Gallery: press and hold a leaf -> routed content remains unchanged -> release on the same leaf -> content changes once.
-- [ ] NavMenu Gallery: press a leaf -> drag outside -> release -> selection and routed content remain unchanged.
-- [ ] NavMenu Gallery: navigate with arrow keys while a pointer transaction is active -> keyboard-active and pointer-hold visuals remain independently correct.
+## Interaction and accessibility
 
-## Lifecycle matrix
+- [ ] Press, drag outside and release. No selection, command or click should commit. Drag back before release to commit once.
+- [ ] Disable or remove the pressed node, lose capture or detach. Clear the hold and keep the keyboard mark independent.
+- [ ] Check selected marks, property notification, `NodeSelected`, command, then `ItemClick`. A redirect or removal stops stale work.
+- [ ] Test accordion roots, nested expansion, interrupted rail motion, header and footer slots, collapsed titles and tooltips.
+- [ ] Move among enabled items with arrows, RTL and wrapped navigation. In SideNav, Home and End reveal the target header.
+- [ ] Check the whole row, nested scrolling, and wheel chaining at the boundary with a constrained viewport.
+- [ ] Verify list and selection providers, leaf invocation and parent expand/collapse. Rail expansion leaves inline state intact.
+- [ ] Verify hover opening, keyboard focus entry, Escape, outside dismissal and focus return. Changing pin eligibility chooses a valid anchor.
 
-- [ ] Replace the interaction handler by changing mode during a pointer transaction -> capture and pointer-hold state are released without activation.
-- [ ] Remove or recycle the pressed container -> transaction target, capture-lost subscription, and pointer-hold state are released.
-- [ ] Detach and reattach the menu -> no stale pointer or keyboard active state and no duplicate routed-event subscriptions.
+## Themes and lifecycle
+
+- [ ] Cover all built-in language styles in light and dark, normal and compact. Independently switch `IsDarkStyle`.
+- [ ] Check selected, disabled, danger, hover, hold and path colors. Verify the active bar and its resource overrides.
+- [ ] Verify generated semantic styles on inline, nested and popup content, including the popup frame.
+- [ ] Replace the command and update its parameter and availability. Detach, recycle, reapply templates and reattach without duplicate callbacks.
+- [ ] Check scoped resource fallback and release, including popup-only nodes. Old Gallery pages must be collectible.
+
+## Gallery walkthrough
+
+- [ ] Open the Nav page from the sidebar. Check keyboard navigation, the SideNav title template, and the fixed-slot and rail examples.
+- [ ] Remove and restore option 4 in the TopNav data example. Only explicit reselection should restore the selected path.
+- [ ] Open the semantic previews and inspect the inline tree, rail flyout and top flyout.
 
 ## 2026-12-07: NavMenu suite moved to SideNav / TopNav
 

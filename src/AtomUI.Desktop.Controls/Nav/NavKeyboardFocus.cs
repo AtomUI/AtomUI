@@ -22,7 +22,7 @@ namespace AtomUI.Desktop.Controls;
 internal sealed class NavKeyboardFocus
 {
     private readonly Control _owner;
-    private readonly Func<INavNode, INavKeyboardItem?> _findRealizedItem;
+    private readonly Func<INavNode, INavItem?> _findRealizedItem;
     private readonly Func<INavNode, bool> _isNavigable;
     private readonly ManagedFocusOutline _focusOutline = new();
     private INavNode? _activeNode;
@@ -41,7 +41,7 @@ internal sealed class NavKeyboardFocus
     /// Returns whether the keyboard can reach a node now.
     /// </param>
     public NavKeyboardFocus(Control owner,
-                            Func<INavNode, INavKeyboardItem?> findRealizedItem,
+                            Func<INavNode, INavItem?> findRealizedItem,
                             Func<INavNode, bool> isNavigable)
     {
         _owner            = owner;
@@ -57,7 +57,7 @@ internal sealed class NavKeyboardFocus
     /// The realized container of the keyboard active node, or <see langword="null" /> when no node is active or the
     /// container of the active node does not exist.
     /// </summary>
-    public INavKeyboardItem? ActiveItem { get; private set; }
+    public INavItem? ActiveItem { get; private set; }
 
     /// <summary>
     /// The active node while the keyboard can still reach it, else <see langword="null" />.
@@ -97,7 +97,7 @@ internal sealed class NavKeyboardFocus
     /// <summary>
     /// Gives a prepared item the keyboard active mark when <paramref name="node" /> is the active node.
     /// </summary>
-    public void ApplyActiveMark(INavKeyboardItem item, INavNode node)
+    public void ApplyActiveMark(INavItem item, INavNode node)
     {
         if (!ReferenceEquals(node, _activeNode) || ReferenceEquals(item, ActiveItem))
         {
@@ -118,7 +118,7 @@ internal sealed class NavKeyboardFocus
     /// Drops the reference to an item container that is about to be cleared. The active node is kept, so a container
     /// prepared for it later is marked again.
     /// </summary>
-    public void Forget(INavKeyboardItem item)
+    public void Forget(INavItem item)
     {
         if (!ReferenceEquals(item, ActiveItem))
         {
@@ -177,26 +177,33 @@ internal sealed class NavKeyboardFocus
     /// valid active node the walk starts from <paramref name="fallbackAnchor" /> when it is in the list, else at the
     /// first node.
     /// </summary>
-    public void Move(IReadOnlyList<INavNode> nodes, INavNode? fallbackAnchor, int delta)
+    public void Move(IEnumerable<INavNode> nodes, INavNode? fallbackAnchor, int delta)
     {
-        if (nodes.Count == 0)
-        {
-            SetActiveNode(null);
-            return;
-        }
-
         var anchor = ValidActiveNode ?? fallbackAnchor;
-        var index  = -1;
-        for (var i = 0; anchor is not null && i < nodes.Count; i++)
+        INavNode? first = null;
+        INavNode? previous = null;
+        foreach (var node in nodes)
         {
-            if (ReferenceEquals(nodes[i], anchor))
+            first ??= node;
+            if (anchor is not null && previous is not null)
             {
-                index = i;
-                break;
+                if (delta > 0 && ReferenceEquals(previous, anchor))
+                {
+                    SetActiveNode(node);
+                    return;
+                }
+
+                if (delta < 0 && ReferenceEquals(node, anchor))
+                {
+                    SetActiveNode(previous);
+                    return;
+                }
             }
+
+            previous = node;
         }
 
-        SetActiveNode(index < 0 ? nodes[0] : nodes[(index + delta + nodes.Count) % nodes.Count]);
+        SetActiveNode(delta < 0 && ReferenceEquals(first, anchor) ? previous : first);
     }
 
     /// <summary>
@@ -225,6 +232,8 @@ internal sealed class NavKeyboardFocus
             }
         }
 
+        // The navigation keeps actual keyboard focus. Reveal the header, not the full expanded subtree.
+        ActiveItem?.HeaderPart?.BringIntoView();
         UpdateFocusOutline();
     }
 }

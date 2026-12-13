@@ -3,7 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <ControlTheme x:Key="{x:Type atom:TopNavItem}" TargetType="atom:TopNavItem">
         <!-- The header is the anchor of a FlyoutHost, which opens the flyout of the child entries below the item. The
              flyout is supplied on the first opening; until then the host has none.
@@ -37,12 +36,20 @@
                                                       VerticalAlignment="Center"
                                                       RecognizesAccessKey="True"
                                                       IsHitTestVisible="False"
-                                                      Content="{TemplateBinding Header, Converter={StaticResource StringToTextBlockConverter}}"
-                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}">
+                                        <ContentPresenter.DataTemplates>
+                                            <DataTemplate DataType="atom:INavNode">
+                                                <atom:TextBlock Text="{Binding Header}" />
+                                            </DataTemplate>
+                                        </ContentPresenter.DataTemplates>
+                                    </ContentPresenter>
                                 </Grid>
                                 <Rectangle Name="PART_ActiveIndicator"
                                            HorizontalAlignment="Stretch"
                                            VerticalAlignment="Bottom"
+                                           RenderTransformOrigin="50%,50%"
+                                           RenderTransform="{TemplateBinding ActiveBarScaleX, Converter={x:Static atom:TopNavItem.ActiveBarTransformConverter}}"
                                            Fill="{TemplateBinding ActiveBarColor}"
                                            Height="{TemplateBinding ActiveBarHeight}"
                                            IsVisible="False" />
@@ -101,13 +108,6 @@
                 </Style>
             </Style>
         </Style>
-        <Style Selector="^:disabled">
-            <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemDisabledColor}" />
-        </Style>
-        <Style Selector="^[IsDarkStyle=True]:disabled">
-            <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemDisabledColor}" />
-        </Style>
-
         <!-- Light style (antd horizontal menu): the hover and open fill, the selected fill and text color, and the
              active bar, which only the light style shows. -->
         <Style Selector="^[IsDarkStyle=False]">
@@ -132,6 +132,14 @@
 
         <Style Selector="^:pointerover, ^:open, ^:selected, ^:selected-path">
             <Setter Property="ActiveBarColor" Value="{atom:TopNavTokenResource HorizontalActiveBarColor}" />
+        </Style>
+
+        <!-- A disabled destination keeps its current-page marker but uses the disabled foreground. -->
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource ItemDisabledColor}" />
+        </Style>
+        <Style Selector="^[IsDarkStyle=True]:disabled">
+            <Setter Property="Foreground" Value="{atom:TopNavTokenResource DarkItemDisabledColor}" />
         </Style>
 
         <!-- The flyout opens on hover below the item, like the drop-down of the horizontal navigation menu it

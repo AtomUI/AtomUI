@@ -194,15 +194,15 @@ internal static partial class Program
     {
         var node  = CreateNavNode(header, itemKey, icon);
         var item1 = CreateNavNode("Item 1", "SubGroup1");
-        item1.Children.Add(CreateNavNode("Option 1", "Option1"));
-        item1.Children.Add(CreateNavNode("Option 2", "Option2"));
+        item1.Entries.Add(CreateNavNode("Option 1", "Option1"));
+        item1.Entries.Add(CreateNavNode("Option 2", "Option2"));
 
         var item2 = CreateNavNode("Item 2", "SubGroup2");
-        item2.Children.Add(CreateNavNode("Option 3", "Option3"));
-        item2.Children.Add(CreateNavNode("Option 4", "Option4"));
+        item2.Entries.Add(CreateNavNode("Option 3", "Option3"));
+        item2.Entries.Add(CreateNavNode("Option 4", "Option4"));
 
-        node.Children.Add(item1);
-        node.Children.Add(item2);
+        node.Entries.Add(item1);
+        node.Entries.Add(item2);
         return node;
     }
 

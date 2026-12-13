@@ -28,7 +28,6 @@ internal sealed class TopNavTokenRule : IControlTokenRule<ShadcnToken, TopNavTok
 
         token.ItemColor                = global.ColorText;
         token.ItemHoverColor           = global.ColorText;
-        token.HorizontalItemHoverColor = ColorContrast.FitForeground(global.ColorPrimary, global.ColorBgContainer);
         token.ItemDisabledColor        = global.ColorTextDisabled;
         token.DangerItemColor          = global.ColorError;
         token.DangerItemHoverColor     = global.ColorError;
@@ -66,7 +65,8 @@ internal sealed class TopNavTokenRule : IControlTokenRule<ShadcnToken, TopNavTok
             // IsDarkStyle keeps its own menu surface: the row tints over that surface and the dark foreground for row
             // text, since the primary button foreground is inverted.
             token.DarkItemColor         = navLanguage.MutedForeground;
-            token.DarkItemDisabledColor = ShadcnRecipes.CompositeOver(navLanguage.MutedForeground, 0.5, token.DarkMenuBg);
+            // Composite at draw time so a disabled label also picks up the lighter selected surface.
+            token.DarkItemDisabledColor = navLanguage.MutedForeground.SetAlphaF(0.5);
             token.DarkItemHoverColor    = navLanguage.Foreground;
             token.DarkItemSelectedBg    = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.25, token.DarkMenuBg);
             token.DarkItemSelectedColor = ColorContrast.OnSurface(navLanguage.Foreground,

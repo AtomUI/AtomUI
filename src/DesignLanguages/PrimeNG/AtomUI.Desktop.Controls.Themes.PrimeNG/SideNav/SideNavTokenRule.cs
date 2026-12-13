@@ -63,12 +63,6 @@ internal sealed class SideNavTokenRule : IControlTokenRule<PrimeNGToken, SideNav
         token.CollapsedIconSize    = global.IconSizeLG;
         token.GroupTitleFontSize   = global.FontSize;
 
-        // Disabled
-        token.DarkItemDisabledColor = ColorUtils.FromRgbF(0.25d,
-            lightText.GetRedF(),
-            lightText.GetGreenF(),
-            lightText.GetBlueF());
-
         // Dark
         token.DarkItemColor       = colorTextDark;
         token.DarkDangerItemColor = global.ColorError;

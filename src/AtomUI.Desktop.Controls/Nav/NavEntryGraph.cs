@@ -7,6 +7,13 @@ internal static class NavEntryGraph
 {
     public static void ValidateInsertion(INavEntry owner, INavEntry candidate)
     {
+        // A distinct built-in leaf has no outgoing edge, so it cannot close a cycle.
+        if (!ReferenceEquals(owner, candidate) &&
+            candidate is NavDivider or NavNode { Entries.Count: 0 } or NavGroup { Entries.Count: 0 })
+        {
+            return;
+        }
+
         var visited = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
         var active  = new HashSet<INavEntry>(ReferenceEqualityComparer.Instance);
         var pending = new Stack<(INavEntry Entry, bool Exit)>();

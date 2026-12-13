@@ -1,5 +1,4 @@
 using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using AtomUI.Data;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
@@ -98,7 +97,7 @@ internal static class TopNavEntryContainers
     private static void PrepareNodeContainer(ItemsControl owner, TopNav? ownerNav, TopNavItem navItem, INavNode node)
     {
         var bindings = navItem.ResetEntryBindings();
-        Control resourceHost = ownerNav is not null ? ownerNav : owner;
+        ItemsControl resourceHost = ownerNav is not null ? ownerNav : owner;
         navItem.SetCurrentValue(TopNavItem.HeaderProperty, node);
         NavEntryBinding.BindWhileAttached(resourceHost, scope =>
         {
@@ -110,30 +109,22 @@ internal static class TopNavEntryContainers
             BindValue(scope, nameof(INavNode.Icon), n => n.Icon, TopNavItem.IconProperty);
             BindValue(scope, nameof(INavNode.IsEnabled), n => n.IsEnabled, InputElement.IsEnabledProperty);
             BindValue(scope, nameof(INavNode.IsDanger), n => n.IsDanger, TopNavItem.IsDangerProperty);
-            BindValue(scope, nameof(INavNode.Command), n => n.Command, TopNavItem.CommandProperty);
-            BindValue(scope, nameof(INavNode.CommandParameter), n => n.CommandParameter,
-                TopNavItem.CommandParameterProperty);
-            // The node holds this subscription, so it ends with the attachment like the values above; otherwise an
-            // entry tree that outlives the navigation would keep the detached navigation alive.
-            if (!scope.IsDisposed)
-            {
-                scope.Add(navItem.Bind(TopNavItem.HeaderTemplateProperty,
-                    NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(
-                        ((Control?)ownerNav ?? owner).GetObservable(ItemsControl.ItemTemplateProperty),
-                        (template, fallback) => template ?? fallback)));
-            }
+            NavEntryBinding.BindHeaderTemplate(scope, resourceHost, node, navItem,
+                TopNavItem.HeaderTemplateProperty);
         }, bindings);
         if (bindings.IsDisposed)
         {
             return;
         }
 
+        // The navigation is a runtime ancestor across generated group containers, outside the item's
+        // template boundary. The entry scope ends these relays when the container is cleared.
         if (ownerNav is not null)
         {
             bindings.Add(BindUtils.RelayBind(ownerNav, TopNav.IsDarkStyleProperty, navItem, TopNavItem.IsDarkStyleProperty));
             bindings.Add(BindUtils.RelayBind(ownerNav, TopNav.IsMotionEnabledProperty, navItem,
                 TopNavItem.IsMotionEnabledProperty));
-            ownerNav.ApplySelectionMarks(navItem, node);
+            ownerNav.SelectionState.Prepare(node, navItem);
             ownerNav.KeyboardNavigator.ApplyActiveMark(navItem, node);
         }
 

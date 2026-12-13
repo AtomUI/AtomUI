@@ -56,10 +56,22 @@ internal static class NavEntryBinding
         }
     }
 
+    // The node and the fallback template come from different runtime owners, possibly across a popup.
+    // ControlTheme cannot reach both. The entry scope releases both observations on detach or reuse.
+    public static void BindHeaderTemplate(CompositeDisposable scope, ItemsControl navigation, INavNode node,
+                                          Control item, AvaloniaProperty<IDataTemplate?> property)
+    {
+        if (!scope.IsDisposed)
+        {
+            scope.Add(item.Bind(property, ObserveHeaderTemplate(node).CombineLatest(
+                navigation.GetObservable(ItemsControl.ItemTemplateProperty), (template, fallback) => template ?? fallback)));
+        }
+    }
+
     /// <summary>
     /// Observes the <c>HeaderTemplate</c> of <paramref name="node" />, starting with its current value.
     /// </summary>
-    public static IObservable<IDataTemplate?> ObserveHeaderTemplate(INavNode node)
+    private static IObservable<IDataTemplate?> ObserveHeaderTemplate(INavNode node)
     {
         return node switch
         {

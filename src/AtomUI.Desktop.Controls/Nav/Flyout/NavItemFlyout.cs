@@ -78,6 +78,7 @@ internal sealed class NavItemFlyout
             OwnerNode = ownerNode,
             Selection = selection
         };
+        // The flyout is created on demand outside the item template and released with the host.
         _bindings.Add(BindUtils.RelayBind(navigation, isDarkStyleProperty, _flyout, NavFlyout.IsDarkStyleProperty));
         _flyout.ItemInvoked += HandleItemInvoked;
         _flyout.Opened      += HandleOpened;
@@ -164,12 +165,13 @@ internal sealed class NavItemFlyout
         _bindings.Dispose();
         _flyout.OwnerNode = null;
         _flyout.Selection = null;
+        _flyout.ReleasePresenter();
     }
 
     /// <summary>
     /// Releases the flyouts of <paramref name="items" />.
     /// </summary>
-    public static void ReleaseAll(IEnumerable<INavFlyoutItem> items)
+    public static void ReleaseAll(IEnumerable<INavItem> items)
     {
         foreach (var item in items)
         {
@@ -180,7 +182,7 @@ internal sealed class NavItemFlyout
     /// <summary>
     /// Closes the open flyout of one of <paramref name="items" />, if any, and returns its item.
     /// </summary>
-    public static INavFlyoutItem? CloseOpen(IEnumerable<INavFlyoutItem> items)
+    public static INavItem? CloseOpen(IEnumerable<INavItem> items)
     {
         foreach (var item in items)
         {
@@ -200,29 +202,41 @@ internal sealed class NavItemFlyout
     /// navigation menu did; otherwise the first enabled item that can open a flyout takes it. Every other item is
     /// unpinned.
     /// </summary>
-    public static void ReconcilePinned(IEnumerable<INavFlyoutItem> items, bool isPinned)
+    public static void ReconcilePinned(IEnumerable<INavItem> items, bool isPinned)
     {
-        var itemList = items.ToList();
-        INavFlyoutItem? target = null;
+        INavItem? target = null;
         if (isPinned)
         {
-            var candidates = itemList.Where(item => item is { IsEffectivelyEnabled: true, CanOpenFlyout: true }).ToList();
-            target = candidates.FirstOrDefault(item => item.ItemFlyout is { IsPinned: true }) ??
-                     candidates.FirstOrDefault(item => item.ItemFlyout is { IsOpen: true }) ??
-                     candidates.FirstOrDefault();
+            // Keep a live pin ahead of a hover-open item, then prefer the first eligible anchor.
+            foreach (var item in items)
+            {
+                if (!item.IsEffectivelyEnabled || !item.CanOpenFlyout)
+                {
+                    continue;
+                }
+
+                if (item.ItemFlyout is { IsPinned: true })
+                {
+                    target = item;
+                    break;
+                }
+
+                if (target is null || (target.ItemFlyout?.IsOpen != true && item.ItemFlyout?.IsOpen == true))
+                {
+                    target = item;
+                }
+            }
         }
 
-        foreach (var item in itemList)
+        foreach (var item in items)
         {
-            if (ReferenceEquals(item, target))
-            {
-                item.EnsureFlyout()?.SetPinned(true);
-            }
-            else
+            if (!ReferenceEquals(item, target))
             {
                 item.ItemFlyout?.SetPinned(false);
             }
         }
+
+        target?.EnsureFlyout()?.SetPinned(true);
     }
 
     // A leaf chosen in the flyout is activated like a leaf of the navigation, then the flyout is closed: the menu
@@ -275,7 +289,7 @@ internal sealed class NavItemFlyout
 
     private void FocusFirstItemAfterLayout()
     {
-        if (!_flyout.IsOpen || FocusFirstItem())
+        if (!_returnsFocus || !_flyout.IsOpen || FocusFirstItem())
         {
             return;
         }

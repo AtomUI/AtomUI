@@ -103,7 +103,9 @@ internal static class SideNavEntryContainers
     private static void PrepareNodeContainer(ItemsControl owner, SideNav? ownerNav, SideNavItem navItem, INavNode node)
     {
         var bindings = navItem.ResetEntryBindings();
-        Control resourceHost = ownerNav is not null ? ownerNav : owner;
+        ItemsControl resourceHost = ownerNav is not null ? ownerNav : owner;
+        // Entries determine the subtree even when the application supplies an ordinary header DataTemplate.
+        navItem.SetCurrentValue(ItemsControl.ItemsSourceProperty, node.Entries);
         navItem.SetCurrentValue(HeaderedItemsControl.HeaderProperty, node);
         NavEntryBinding.BindWhileAttached(resourceHost, scope =>
         {
@@ -115,9 +117,6 @@ internal static class SideNavEntryContainers
             BindValue(scope, nameof(INavNode.Icon), n => n.Icon, SideNavItem.IconProperty);
             BindValue(scope, nameof(INavNode.IsEnabled), n => n.IsEnabled, InputElement.IsEnabledProperty);
             BindValue(scope, nameof(INavNode.IsDanger), n => n.IsDanger, SideNavItem.IsDangerProperty);
-            BindValue(scope, nameof(INavNode.Command), n => n.Command, SideNavItem.CommandProperty);
-            BindValue(scope, nameof(INavNode.CommandParameter), n => n.CommandParameter,
-                SideNavItem.CommandParameterProperty);
             // Only a top-level item shows the collapsed tooltip.
             if (navItem.IsTopLevel)
             {
@@ -127,21 +126,16 @@ internal static class SideNavEntryContainers
                     SideNavItem.IsTooltipEnabledProperty);
             }
 
-            // The node holds this subscription, so it ends with the attachment like the values above; otherwise an
-            // entry tree that outlives the navigation would keep the detached navigation alive.
-            if (!scope.IsDisposed)
-            {
-                scope.Add(navItem.Bind(HeaderedItemsControl.HeaderTemplateProperty,
-                    NavEntryBinding.ObserveHeaderTemplate(node).CombineLatest(
-                        owner.GetObservable(ItemsControl.ItemTemplateProperty),
-                        (template, fallback) => template ?? fallback)));
-            }
+            NavEntryBinding.BindHeaderTemplate(scope, resourceHost, node, navItem,
+                HeaderedItemsControl.HeaderTemplateProperty);
         }, bindings);
         if (bindings.IsDisposed)
         {
             return;
         }
 
+        // The navigation is a runtime ancestor across generated group containers, outside the item's
+        // template boundary. The entry scope ends these relays when the container is cleared.
         if (ownerNav is not null)
         {
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsDarkStyleProperty, navItem, SideNavItem.IsDarkStyleProperty));
@@ -166,7 +160,7 @@ internal static class SideNavEntryContainers
             }
 
             navItem.ApplyExpanded(ownerNav.IsNodeExpanded(node), false);
-            ownerNav.ApplySelectionMarks(navItem, node);
+            ownerNav.SelectionState.Prepare(node, navItem);
             ownerNav.KeyboardNavigator.ApplyActiveMark(navItem, node);
         }
 
@@ -184,7 +178,7 @@ internal static class SideNavEntryContainers
                                               NavGroup group)
     {
         var bindings = groupItem.ResetEntryBindings();
-        Control resourceHost = ownerNav is not null ? ownerNav : owner;
+        ItemsControl resourceHost = ownerNav is not null ? ownerNav : owner;
         NavEntryBinding.BindWhileAttached(resourceHost, scope =>
         {
             scope.Add(group.AttachResourceHost(resourceHost));
@@ -205,7 +199,8 @@ internal static class SideNavEntryContainers
         }
 
         groupItem.SetCurrentValue(ItemsControl.ItemsSourceProperty, group.Entries);
-        bindings.Add(BindUtils.RelayBind(owner, ItemsControl.ItemTemplateProperty, groupItem, ItemsControl.ItemTemplateProperty));
+        // The navigation is a runtime ancestor across generated group containers, outside the item's
+        // template boundary. The entry scope ends these relays when the container is cleared.
         if (ownerNav is not null)
         {
             bindings.Add(BindUtils.RelayBind(ownerNav, SideNav.IsDarkStyleProperty, groupItem, SideNavGroupItem.IsDarkStyleProperty));

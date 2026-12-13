@@ -20,9 +20,8 @@
 | `TopNavGroupItem.cs` | internal 根分组容器：延续行的 `ItemsControl`，不显示标题。 |
 | `TopNavDividerItem.cs` | internal 竖向分隔线容器。 |
 | `TopNavEntryContainers.cs` | `TopNav` 与 `TopNavGroupItem` 共用的容器创建、准备与清理；节点的子条目不生成容器。 |
-| `TopNavActivation.cs` | 项激活：持有指针事务，父动作为打开弹层。 |
 | `TopNavKeyboardNavigator.cs` | 键盘按键表与可导航节点计算。 |
-| `TopNavItemAutomationPeer.cs` | 项的自动化 peer。 |
+| `Nav/NavAutomationPeer.cs` | 共享的单选列表与列表项自动化。父项操作菜单，叶子调用统一提交序列。 |
 | `TopNavPseudoClass.cs` / `TopNavToken.cs` | 伪类常量与控件 Token。 |
 | `Themes/*.axaml` | 行、项、根分组、分隔线主题。 |
 
@@ -30,9 +29,9 @@
 
 | 类型 | 职责 |
 | --- | --- |
-| `TopNav` | 持有 `NavSelectionState`；条目任意层级变化后刷新各项的 `HasChildren`，Remove / Replace / Reset 时重新校验键盘 active 节点，已选节点离开树时清空选择，否则重算选择标记（移除可能切断选中路径的父链）。 |
+| `TopNav` | 持有 `NavSelectionState`；内置集合按所属节点定位入口，自定义集合按源引用更新所有共用入口的 `HasChildren`，Remove / Replace / Reset 时重新校验键盘 active 节点，已选节点离开树时清空选择，否则重算选择标记（移除可能切断选中路径的父链）。 |
 | `TopNavItem` | 读取节点值；`HasChildren` 决定能否打开弹层；弹层打开时设置 `:open`；把项宽度写入弹层的最小宽度。 |
-| `TopNavActivation` | 把指针事务、键盘和弹层叶子汇入 `NavNodeActivation.Commit`；父动作是 `OpenFlyout(focusMenu: false)`。 |
+| `TopNav.ActivateNode` | 把指针事务、键盘和弹层叶子汇入 `NavNodeActivation.Commit`；父动作是 `OpenFlyout(focusMenu: false)`。 |
 | `TopNavKeyboardNavigator` | Right / Left 移动、Down / Enter / Space 打开弹层、Enter / Space 激活叶子、Escape 关闭弹层。 |
 
 ## 4. 状态与数据流
@@ -40,7 +39,7 @@
 ```text
 SelectedItem setter / DefaultSelectedPath / NavNodeActivation
   -> NavSelectionState.Set(node)
-  -> 遍历已实现的顶层项，按节点计算 :selected / :selected-path
+  -> 通过容器索引更新新旧路径上的 :selected / :selected-path
   -> SelectedItem 属性通知
   -> NodeSelected（仍持有该节点时）
 
@@ -48,7 +47,7 @@ SelectedItem setter / DefaultSelectedPath / NavNodeActivation
   -> NavFlyoutItem 从同一 NavSelectionState 读取 :nav-selected / :selected-path
 ```
 
-`TopNav` 只有选择状态，没有展开状态。选择标记直接遍历全部已实现的顶层项（含根分组中的项），数量等于行内项数。
+`TopNav` 只登记行内节点。选择状态保存父链快照，用新旧路径更新对应的行内项。子项直接由弹层呈现，使用与行内项相同的标题模板优先级与资源作用域。
 
 ## 5. 组合结构模型
 
@@ -107,7 +106,8 @@ TopNavDividerItem (TopNavDividerItemTheme.axaml)
 
 ## 8. 内部算法与关键流程
 
-- 根分组展平：`TopNavGroupItem` 是只有 `ItemsPresenter` 的 `ItemsControl`，使用与 `TopNav` 相同的横向布局与容器生成，因此根分组的条目按顺序成为行内项；分组标题没有呈现节点。已实现项的枚举与按节点查找都穿过分组容器。
+- 根分组展平：`TopNavGroupItem` 是只有 `ItemsPresenter` 的 `ItemsControl`，使用与 `TopNav` 相同的横向布局与容器生成，因此根分组的条目按顺序成为行内项；分组标题没有呈现节点。枚举穿过分组容器，按节点查找直接使用容器索引。
+- 指示条在模板中绑定 `ActiveBarScaleX`，以中心为缩放原点。比例为 1 时无需变换对象。
 - 弹层最小宽度：项在创建弹层和尺寸变化时把自身宽度写入 `NavFlyout.PresenterMinWidth`，弹层不窄于该项。
 - 钉住打开：`NavItemFlyout.ReconcilePinned` 对全部已实现项执行“保留已打开或已钉住的弹层，否则第一个可用且能打开弹层的项钉住”。
 
@@ -132,6 +132,6 @@ TopNavDividerItem (TopNavDividerItemTheme.axaml)
 | --- | --- |
 | 状态与生命周期 | `--verify-sidenav-states` 中的 TopNav 检查：弹层首次打开才创建，附着时不订阅全局输入，弹层开关后无残留订阅。 |
 | 构建与生成 | `dotnet build AtomUI.slnx` 无 `ATOMUIGEN` 诊断；主题资产门禁测试把 `TopNav` 注册为控件身份，`TopNavItem`、`TopNavGroupItem` 不注册。 |
-| Gallery | Menu ShowCase 的 TopNav 示例与钉住弹层的 Semantic Parts 预览。 |
+| Gallery | Nav ShowCase 的 TopNav 示例与钉住弹层的 Semantic Parts 预览。 |
 
 `TopNav` 的行为（激活、键盘、根分组展平、弹层位置与动效、Semantic Part 命中）目前没有常驻自动化测试；修改这些行为时应编写针对性的测试证明对应不变量。

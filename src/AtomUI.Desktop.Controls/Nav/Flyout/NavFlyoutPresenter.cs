@@ -13,6 +13,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public sealed class NavFlyoutPresenter : MenuFlyoutPresenter
 {
+    #region 内部属性定义
+
     internal static readonly StyledProperty<bool> IsDarkStyleProperty =
         AvaloniaProperty.Register<NavFlyoutPresenter, bool>(nameof(IsDarkStyle), inherits: true);
 
@@ -22,11 +24,17 @@ public sealed class NavFlyoutPresenter : MenuFlyoutPresenter
         set => SetValue(IsDarkStyleProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
     /// <summary>
     /// The selection state that the item containers read their selection marks from. Containers prepared after a
     /// change read the new value.
     /// </summary>
     internal NavSelectionState? NavSelection { get; set; }
+
+    #endregion
 
     internal NavFlyoutPresenter()
     {

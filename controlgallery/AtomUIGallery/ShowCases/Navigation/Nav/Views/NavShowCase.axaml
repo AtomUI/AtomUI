@@ -388,16 +388,14 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
-        <atom:SideNav Name="ItemTemplateSideNav"
-                      HorizontalAlignment="Left"
-                      ItemsSource="{Binding SideNavTemplateNodes}">
-            <atom:SideNav.ItemTemplate>
-                <TreeDataTemplate ItemsSource="{Binding Children}"
-                                  x:DataType="atom:INavNode">
-                    <atom:TextBlock Text="{Binding Header}" />
-                </TreeDataTemplate>
-            </atom:SideNav.ItemTemplate>
-        </atom:SideNav>
+                <atom:SideNav HorizontalAlignment="Left"
+                              ItemsSource="{Binding SideNavTemplateNodes}">
+                    <atom:SideNav.ItemTemplate>
+                        <DataTemplate x:DataType="atom:INavNode">
+                            <atom:TextBlock Text="{Binding Header}" FontWeight="SemiBold" />
+                        </DataTemplate>
+                    </atom:SideNav.ItemTemplate>
+                </atom:SideNav>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
@@ -732,8 +730,16 @@
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:NavViewModel">
-        <atom:TopNav ItemsSource="{Binding TopNavNodes}"
-                     SelectedItem="{Binding TopNavDefaultSelectedNode}" />
+                <StackPanel Spacing="12">
+                    <atom:TopNav ItemsSource="{Binding TopNavNodes}"
+                                 SelectedItem="{Binding TopNavDefaultSelectedNode}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <atom:ToggleSwitch IsChecked="{Binding IncludeFourthOption, Mode=TwoWay}"
+                                           AutomationProperties.Name="{gallery:NavShowCaseLangResource IncludeFourthOption}" />
+                        <atom:TextBlock VerticalAlignment="Center"
+                                        Text="{gallery:NavShowCaseLangResource IncludeFourthOption}" />
+                    </StackPanel>
+                </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>

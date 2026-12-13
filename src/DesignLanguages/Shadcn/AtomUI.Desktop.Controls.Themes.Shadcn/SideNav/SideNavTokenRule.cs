@@ -105,7 +105,8 @@ internal sealed class SideNavTokenRule : IControlTokenRule<ShadcnToken, SideNavT
             // since the primary button foreground is inverted.
             token.DarkItemColor         = navLanguage.MutedForeground;
             token.DarkGroupTitleColor   = navLanguage.MutedForeground;
-            token.DarkItemDisabledColor = ShadcnRecipes.CompositeOver(navLanguage.MutedForeground, 0.5, token.DarkMenuBg);
+            // Composite at draw time so a disabled label also picks up the lighter selected surface.
+            token.DarkItemDisabledColor = navLanguage.MutedForeground.SetAlphaF(0.5);
             token.DarkItemHoverColor    = navLanguage.Foreground;
             token.DarkItemHoverBg       = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.12, token.DarkMenuBg);
             token.DarkItemSelectedBg    = ShadcnRecipes.CompositeOver(navLanguage.Foreground, 0.25, token.DarkMenuBg);

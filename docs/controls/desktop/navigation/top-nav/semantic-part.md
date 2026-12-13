@@ -86,7 +86,7 @@ Part 名称沿用上游 Menu horizontal 形态的键路径，层级含义与 [Si
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `TopNavItem` 模板中的 `ContentPresenter#ItemTextPresenter` |
 | 职责 | 第一层项标题文字或自定义标题内容 |
-| 相关 API | `INavNode.Header`、`INavNode.HeaderTemplate` |
+| 相关 API | `INavNode.Header`、`INavNode.HeaderTemplate`、导航控件的 `ItemTemplate` |
 | 相关 Token | `ItemColor` 系列、`HorizontalLineHeight` |
 | 生成 Style | `TopNavItemContentStyle` |
 | 稳定性 | stable since 6.3.4 |
@@ -146,7 +146,7 @@ Part 名称沿用上游 Menu horizontal 形态的键路径，层级含义与 [Si
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `NavFlyoutItemHeader` 中的 `ContentPresenter#ItemTextPresenter` |
 | 职责 | 弹层项标题文字或自定义标题内容 |
-| 相关 API | `INavNode.Header`、`INavNode.HeaderTemplate` |
+| 相关 API | `INavNode.Header`、`INavNode.HeaderTemplate`、导航控件的 `ItemTemplate` |
 | 相关 Token | `ItemColor` 系列 |
 | 生成 Style | `TopNavSubMenuItemContentStyle` |
 | 稳定性 | stable since 6.3.4 |

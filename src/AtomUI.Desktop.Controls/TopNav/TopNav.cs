@@ -88,6 +88,8 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
     public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         FlyoutHost.IsPopupPinnedOpenProperty.AddOwner<TopNav>();
 
+    private readonly NavSelectionState _selectionState;
+
     /// <summary>
     /// Gets or sets the selected node, or <see langword="null" /> for no selection. The item of a selected top-level
     /// node is marked selected; for a deeper node the item of its top-level ancestor is marked as its path, and no
@@ -111,11 +113,10 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
 
             // The item marks are applied before observers of the property run. An observer can select another
             // node; the event is then left to that newer selection.
-            ApplySelectionMarks();
             RaisePropertyChanged(SelectedItemProperty, oldValue, value);
             if (value is not null && ReferenceEquals(_selectionState.Selected, value))
             {
-                RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, value));
+                RaiseNodeSelected(value);
             }
         }
     }
@@ -199,10 +200,11 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
     }
 
     /// <summary>
-    /// Raised each time the user activates a node, after the node command ran. For a node without entries it follows
-    /// the selection and <see cref="NodeSelected" />; for a top-level node with entries that the pointer activated it
-    /// follows the opening of its flyout, and the selection is unchanged. Opening a flyout with the keyboard raises
-    /// nothing. A press that is released outside the header of the item raises nothing.
+    /// Raised after user activation and any node command. A leaf must still be selected and the node
+    /// must still belong to this navigation. Removing or disabling the node during selection cancels
+    /// the pending command and click. Releasing outside the pressed header also cancels activation.
+    /// Pointer activation of a parent opens its flyout without selecting it. Opening a flyout with
+    /// the keyboard raises no click.
     /// </summary>
     public event EventHandler<NavItemClickEventArgs>? ItemClick
     {
@@ -212,13 +214,82 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
 
     #endregion
 
+    #region 内部协作 API
+
+    internal void ActivateNode(INavNode node) => NavNodeActivation.Commit(this, node);
+
+    internal TopNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
+
+    internal NavSelectionState SelectionState => _selectionState;
+
+    internal bool ContainsNode(INavNode node) => NavEntryGraph.ContainsNode(Items, node);
+
+    /// <summary>
+    /// Applies a user selection of <paramref name="node" /> through <see cref="SelectedItem" />, whose setter raises
+    /// <see cref="NodeSelected" />; an already selected node is left as it is. Returns whether
+    /// <see cref="SelectedItem" /> still holds the node afterwards, so that the activation stops when an observer or an
+    /// event handler selected another node.
+    /// </summary>
+    internal bool CommitSelection(INavNode node)
+    {
+        if (ReferenceEquals(SelectedItem, node))
+        {
+            return true;
+        }
+
+        SetCurrentValue(SelectedItemProperty, node);
+        return ReferenceEquals(SelectedItem, node);
+    }
+
+    internal void RaiseItemClick(INavNode node)
+    {
+        RaiseEvent(new NavItemClickEventArgs(ItemClickEvent, node));
+    }
+
+    /// <summary>
+    /// Drops every reference to an item container that is about to be cleared for recycling.
+    /// </summary>
+    internal void ForgetItem(TopNavItem item)
+    {
+        _selectionState.Forget(item);
+        _activation.Forget(item);
+        _keyboardNavigator.Forget(item);
+    }
+
+    /// <summary>
+    /// Applies <see cref="IsPopupPinnedOpen" />: while it is set and the navigation is in a visual tree, exactly one
+    /// item pins its flyout open.
+    /// </summary>
+    internal void ReconcilePinned()
+    {
+        NavItemFlyout.ReconcilePinned(EnumerateRealizedItems(), IsPopupPinnedOpen && this.IsAttachedToVisualTree());
+    }
+
+    /// <summary>
+    /// Returns the realized item container of the top-level <paramref name="node" />, or <see langword="null" />. No
+    /// container is created.
+    /// </summary>
+    internal TopNavItem? FindRealizedItem(INavNode node)
+    {
+        return _selectionState.Find(node) as TopNavItem;
+    }
+
+    /// <summary>
+    /// The realized item containers in display order, also those inside the containers of root groups.
+    /// </summary>
+    internal IEnumerable<TopNavItem> EnumerateRealizedItems() => EnumerateRealizedItems(this);
+
+    #endregion
+
     private static readonly FuncTemplate<Panel?> DefaultPanel =
         new(() => new StackPanel { Orientation = Orientation.Horizontal });
 
-    private readonly NavSelectionState _selectionState = new();
     private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
+
     private readonly NavEntryTreeObserver _entryTreeObserver;
-    private readonly TopNavActivation _activation;
+
+    private readonly NavPointerActivation _activation;
+
     private readonly TopNavKeyboardNavigator _keyboardNavigator;
 
     static TopNav()
@@ -236,9 +307,10 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
     /// </summary>
     public TopNav()
     {
+        _selectionState            = new NavSelectionState(this);
         _entryOwnershipCoordinator = new NavEntryOwnershipCoordinator(this, () => Items);
-        _entryTreeObserver         = new NavEntryTreeObserver(HandleEntryTreeChanged);
-        _activation                = new TopNavActivation(this);
+        _entryTreeObserver         = new NavEntryTreeObserver(Items, HandleEntryTreeChanged);
+        _activation                = new NavPointerActivation(this, ActivateNode);
         _keyboardNavigator         = new TopNavKeyboardNavigator(this);
         Items.CollectionChanged += HandleItemsCollectionChanged;
         UpdatePseudoClasses();
@@ -389,49 +461,71 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
         base.ClearContainerForItemOverride(container);
     }
 
+    /// <summary>
+    /// Provides single-selection automation without realizing hidden items.
+    /// </summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NavAutomationPeer(this, _selectionState);
+
+    #region 实现 INavActivationOwner 接口
+
+    void INavActivationOwner.ActivateParent(INavNode node)
+    {
+        FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
+    }
+
+    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
+
+    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
+
+    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
+
+    #endregion
+
     private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         _entryOwnershipCoordinator.Synchronize(e);
-        _entryTreeObserver.Observe(Items);
-        HandleEntryTreeChanged(e);
+        _entryTreeObserver.RootChanged(e);
     }
 
-    // Runs after a change of the entries at any depth: the root entries, the entries of a node or of a group.
-    private void HandleEntryTreeChanged(NotifyCollectionChangedEventArgs e)
+    private void RaiseNodeSelected(INavNode node)
     {
-        foreach (var item in EnumerateRealizedItems())
-        {
-            item.UpdateHasChildren();
-        }
-
-        if (e.Action is not (NotifyCollectionChangedAction.Remove or
-                             NotifyCollectionChangedAction.Replace or
-                             NotifyCollectionChangedAction.Reset))
-        {
-            return;
-        }
-
-        _keyboardNavigator.Revalidate();
-        if (SelectedItem is { } selected && !ContainsNode(selected))
-        {
-            SetCurrentValue(SelectedItemProperty, null);
-        }
-        else
-        {
-            // A removal can cut the ParentNode chain that marked a top-level item as the selected path.
-            ApplySelectionMarks();
-        }
+        RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, node));
     }
 
-    private void ApplySelectionMarks()
+    private void HandleEntryTreeChanged(INotifyCollectionChanged? source, NotifyCollectionChangedEventArgs e)
     {
-        foreach (var item in EnumerateRealizedItems())
+        if (source is NavEntryCollection { Owner: INavNode node })
         {
-            if (item.Node is { } node)
+            FindRealizedItem(node)?.UpdateHasChildren();
+        }
+        else if (source is not null and not NavEntryCollection)
+        {
+            // Custom nodes may share one collection. Only anchors that use this source can change role.
+            foreach (var item in EnumerateRealizedItems())
             {
-                ApplySelectionMarks(item, node);
+                if (ReferenceEquals(item.Node?.Entries, source))
+                {
+                    item.UpdateHasChildren();
+                }
             }
         }
+
+        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace or
+            NotifyCollectionChangedAction.Reset)
+        {
+            _keyboardNavigator.Revalidate();
+            if (SelectedItem is { } selected && !ContainsNode(selected))
+            {
+                SetCurrentValue(SelectedItemProperty, null);
+            }
+
+            if (IsPopupPinnedOpen)
+            {
+                ReconcilePinned();
+            }
+        }
+
+        _selectionState.RefreshPath();
     }
 
     private void UpdatePseudoClasses()
@@ -439,82 +533,6 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
         PseudoClasses.Set(TopNavPseudoClass.DarkStyle, IsDarkStyle);
         PseudoClasses.Set(TopNavPseudoClass.LightStyle, !IsDarkStyle);
     }
-
-    #region 内部协作 API
-
-    internal TopNavActivation Activation => _activation;
-
-    internal TopNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
-
-    internal NavSelectionState SelectionState => _selectionState;
-
-    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
-    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
-    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
-
-    internal bool ContainsNode(INavNode node) => NavEntryGraph.ContainsNode(Items, node);
-
-    /// <summary>
-    /// Applies a user selection of <paramref name="node" /> through <see cref="SelectedItem" />, whose setter raises
-    /// <see cref="NodeSelected" />; an already selected node is left as it is. Returns whether
-    /// <see cref="SelectedItem" /> still holds the node afterwards, so that the activation stops when an observer or an
-    /// event handler selected another node.
-    /// </summary>
-    internal bool CommitSelection(INavNode node)
-    {
-        if (ReferenceEquals(SelectedItem, node))
-        {
-            return true;
-        }
-
-        SetCurrentValue(SelectedItemProperty, node);
-        return ReferenceEquals(SelectedItem, node);
-    }
-
-    internal void RaiseItemClick(INavNode node)
-    {
-        RaiseEvent(new NavItemClickEventArgs(ItemClickEvent, node));
-    }
-
-    /// <summary>
-    /// Gives a prepared item the selection marks of <paramref name="node" /> from the selection state.
-    /// </summary>
-    internal void ApplySelectionMarks(TopNavItem item, INavNode node)
-    {
-        item.ApplySelection(_selectionState.IsSelected(node), _selectionState.IsInSelectedPath(node));
-    }
-
-    /// <summary>
-    /// Drops every reference to an item container that is about to be cleared for recycling.
-    /// </summary>
-    internal void ForgetItem(TopNavItem item)
-    {
-        _activation.Forget(item);
-        _keyboardNavigator.Forget(item);
-    }
-
-    /// <summary>
-    /// Applies <see cref="IsPopupPinnedOpen" />: while it is set and the navigation is in a visual tree, exactly one
-    /// item pins its flyout open.
-    /// </summary>
-    internal void ReconcilePinned()
-    {
-        NavItemFlyout.ReconcilePinned(EnumerateRealizedItems(), IsPopupPinnedOpen && this.IsAttachedToVisualTree());
-    }
-
-    /// <summary>
-    /// Returns the realized item container of the top-level <paramref name="node" />, or <see langword="null" />. No
-    /// container is created.
-    /// </summary>
-    internal TopNavItem? FindRealizedItem(INavNode node)
-    {
-        return EnumerateRealizedItems().FirstOrDefault(item => ReferenceEquals(item.Node, node));
-    }
-
-    /// <summary>
-    /// The realized item containers in display order, also those inside the containers of root groups.
-    /// </summary>
-    internal IEnumerable<TopNavItem> EnumerateRealizedItems() => EnumerateRealizedItems(this);
 
     private static IEnumerable<TopNavItem> EnumerateRealizedItems(ItemsControl owner)
     {
@@ -534,6 +552,4 @@ public partial class TopNav : ItemsControl, IMotionAwareControl, INavActivationO
             }
         }
     }
-
-    #endregion
 }

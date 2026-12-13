@@ -37,6 +37,12 @@
         <target state="translated">SideNav · 默認展開路徑</target>
       </segment>
     </unit>
+    <unit id="IncludeFourthOption">
+      <segment>
+        <source>Show option 4</source>
+        <target state="translated">顯示選項 4</target>
+      </segment>
+    </unit>
     <unit id="InlineCollapsedMenuDescription">
       <segment>
         <source>Collapsing turns the SideNav into an icon rail: the navigation narrows itself to the InlineCollapsedWidth token with the collapse motion of the design language, so the example only toggles IsCollapsed.</source>
@@ -369,8 +375,8 @@
     </unit>
     <unit id="SideNavItemTemplateDescription">
       <segment>
-        <source>Generate the SideNav structure based on ItemsSource and an item template.</source>
-        <target state="translated">基於 ItemsSource 和條目模板生成 SideNav 結構。</target>
+        <source>ItemTemplate renders each title in bold. Entries supplies the hierarchy. Use the arrow keys to move between items.</source>
+        <target state="translated">ItemTemplate 以粗體顯示標題，Entries 提供階層。使用方向鍵在各項之間移動。</target>
       </segment>
     </unit>
     <unit id="SideNavItemTemplateTitle">
@@ -453,8 +459,8 @@
     </unit>
     <unit id="TopNavItemsSourceDescription">
       <segment>
-        <source>Builds the navigation from NavNode objects of the view model through ItemsSource, with a default selected node.</source>
-        <target state="translated">通過 ItemsSource 由視圖模型中的 NavNode 物件生成導航，並帶有預設選中節點。</target>
+        <source>Option 4 starts selected. Remove it to clear the selected path, then add it back and choose it from the submenu.</source>
+        <target state="translated">預設選取選項 4。移除它會清除選取路徑，重新加入後可從子選單再次選取。</target>
       </segment>
     </unit>
     <unit id="TopNavItemsSourceTitle">

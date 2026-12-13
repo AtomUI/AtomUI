@@ -329,5 +329,9 @@ public enum NavShowCaseLangResourceKind
     /// <summary>
     /// Description of the example that styles TopNav through its semantic parts.
     /// </summary>
-    TopNavSemanticPartStyleDescription
+    TopNavSemanticPartStyleDescription,
+    /// <summary>
+    /// Switch that changes the entries of the second nested submenu.
+    /// </summary>
+    IncludeFourthOption
 }

@@ -1,31 +1,44 @@
+using Avalonia.Controls;
+
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// The committed selection of one navigation control. It is the only store of the selection: item containers read
-/// it when they are prepared, so the selection does not depend on which containers are realized. The selected path
-/// is derived from the <c>ParentNode</c> chain of the selected node. <see cref="Changed" /> tells the flyouts of the
-/// control, whose items keep their containers while closed, to read it again.
+/// Stores selection independently of realization. The path snapshot keeps the previous ancestors available
+/// even after a collection has broken their parent links. Flyouts read the same state but own separate containers.
 /// </summary>
-internal sealed class NavSelectionState
+internal sealed class NavSelectionState(ItemsControl owner)
 {
-    public INavNode? Selected { get; private set; }
+    private readonly Dictionary<INavNode, INavItem> _items = new(ReferenceEqualityComparer.Instance);
+    private INavNode[] _ancestors = [];
 
-    /// <summary>
-    /// Raised after <see cref="Set" /> changed the selected node.
-    /// </summary>
+    public ItemsControl Owner { get; } = owner;
+
+    public INavNode? Selected { get; private set; }
     public event EventHandler? Changed;
 
-    public bool IsSelected(INavNode node) => ReferenceEquals(Selected, node);
+    public INavItem? Find(INavNode node) => _items.GetValueOrDefault(node);
 
-    /// <summary>
-    /// Returns whether <paramref name="node" /> is an ancestor of the selected node. The selected node itself is not
-    /// in its own path.
-    /// </summary>
+    public void Prepare(INavNode node, INavItem item)
+    {
+        _items[node] = item;
+        item.ApplySelection(IsSelected(node), IsInSelectedPath(node));
+    }
+
+    public void Forget(INavItem item)
+    {
+        if (item.Node is { } node && ReferenceEquals(Find(node), item))
+        {
+            _items.Remove(node);
+        }
+    }
+
+    public bool IsSelected(INavNode? node) => ReferenceEquals(Selected, node);
+
     public bool IsInSelectedPath(INavNode node)
     {
-        for (var current = Selected?.ParentNode as INavNode; current is not null; current = current.ParentNode as INavNode)
+        foreach (var ancestor in _ancestors)
         {
-            if (ReferenceEquals(current, node))
+            if (ReferenceEquals(ancestor, node))
             {
                 return true;
             }
@@ -34,18 +47,108 @@ internal sealed class NavSelectionState
         return false;
     }
 
-    /// <summary>
-    /// Records <paramref name="node" /> as the selected node and returns whether the stored selection changed.
-    /// </summary>
     public bool Set(INavNode? node)
     {
-        if (ReferenceEquals(Selected, node))
+        if (IsSelected(node))
         {
             return false;
         }
 
+        var ancestors = GetAncestors(node);
+        var previous = Selected;
         Selected = node;
-        Changed?.Invoke(this, EventArgs.Empty);
+        UpdatePath(previous, ancestors);
         return true;
+    }
+
+    // A pre-bound selection can acquire a parent after the property notification. Reproject it without
+    // publishing a second selection event or opening any ancestors.
+    public void RefreshPath()
+    {
+        var index = 0;
+        for (var parent = Selected?.ParentNode as INavNode; parent is not null; parent = parent.ParentNode as INavNode)
+        {
+            if (index == _ancestors.Length || !ReferenceEquals(parent, _ancestors[index]))
+            {
+                UpdatePath(Selected, GetAncestors(Selected));
+                return;
+            }
+
+            index++;
+        }
+
+        if (index != _ancestors.Length)
+        {
+            UpdatePath(Selected, GetAncestors(Selected));
+        }
+    }
+
+    private void UpdatePath(INavNode? previous, INavNode[] ancestors)
+    {
+        var oldAncestors = _ancestors;
+        _ancestors = ancestors;
+        if (previous is not null)
+        {
+            Apply(previous);
+        }
+
+        foreach (var old in oldAncestors)
+        {
+            if (!IsInSelectedPath(old))
+            {
+                Apply(old);
+            }
+        }
+
+        if (Selected is { } selected)
+        {
+            Apply(selected);
+        }
+
+        foreach (var ancestor in _ancestors)
+        {
+            Apply(ancestor);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Apply(INavNode node) => Find(node)?.ApplySelection(IsSelected(node), IsInSelectedPath(node));
+
+    private static INavNode[] GetAncestors(INavNode? node)
+    {
+        if (node?.ParentNode is not INavNode parent)
+        {
+            return [];
+        }
+
+        // A custom node may be selected before its tree has been attached and validated.
+        var count = 0;
+        INavNode? slow = node;
+        for (INavNode? current = parent; current is not null; current = current.ParentNode as INavNode)
+        {
+            count++;
+            if (count % 2 == 0)
+            {
+                slow = slow?.ParentNode as INavNode;
+            }
+
+            if (ReferenceEquals(slow, current))
+            {
+                throw new InvalidOperationException("The selected node has a cyclic parent chain.");
+            }
+        }
+
+        var path = new INavNode[count];
+        for (var i = 0; i < count; i++)
+        {
+            path[i] = parent;
+            if (i + 1 < count)
+            {
+                parent = (INavNode)parent.ParentNode!;
+            }
+        }
+
+        return path;
     }
 }

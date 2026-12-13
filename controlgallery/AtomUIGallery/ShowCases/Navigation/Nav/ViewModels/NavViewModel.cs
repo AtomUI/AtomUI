@@ -221,7 +221,7 @@ public class NavViewModel : ReactiveObject, IRoutableViewModel, IActivatableView
     public List<INavNode>? TopNavNodes
     {
         get => _topNavNodes;
-        set => this.RaiseAndSetIfChanged(ref _topNavNodes, value);
+        private set => this.RaiseAndSetIfChanged(ref _topNavNodes, value);
     }
 
     private INavNode? _topNavDefaultSelectedNode;
@@ -233,6 +233,44 @@ public class NavViewModel : ReactiveObject, IRoutableViewModel, IActivatableView
     {
         get => _topNavDefaultSelectedNode;
         set => this.RaiseAndSetIfChanged(ref _topNavDefaultSelectedNode, value);
+    }
+
+    private NavNode? _fourthOption;
+    private NavNode? _optionParent;
+
+    /// <summary>
+    /// Adds or removes the fourth option from its live submenu. Removing the selected option clears selection.
+    /// </summary>
+    public bool IncludeFourthOption
+    {
+        get => _fourthOption?.ParentNode is not null;
+        set
+        {
+            if (value == IncludeFourthOption || _optionParent is null || _fourthOption is null)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                _optionParent.Entries.Add(_fourthOption);
+            }
+            else
+            {
+                _optionParent.Entries.Remove(_fourthOption);
+            }
+
+            this.RaisePropertyChanged();
+        }
+    }
+
+    internal void SetTopNavItems(List<INavNode>? nodes, NavNode? fourthOption)
+    {
+        _fourthOption = fourthOption;
+        _optionParent = fourthOption?.ParentNode as NavNode;
+        TopNavNodes = nodes;
+        TopNavDefaultSelectedNode = fourthOption;
+        this.RaisePropertyChanged(nameof(IncludeFourthOption));
     }
 
     private string _topNavLastCommandKey = "-";

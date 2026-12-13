@@ -14,6 +14,8 @@ namespace AtomUI.Desktop.Controls;
 [GenerateScopedResourceHost]
 public partial class NavGroup : AvaloniaObject, INavEntry
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
@@ -33,11 +35,6 @@ public partial class NavGroup : AvaloniaObject, INavEntry
             (group, value) => group.HeaderTemplate = value);
 
     private object? _header;
-    private IDataTemplate? _headerTemplate;
-    private readonly NavEntryCollection _entries;
-    private WeakReference<object>? _structuralOwnerReference;
-
-    internal INavNode? SemanticParentNode { get; private set; }
 
     /// <summary>
     /// Gets or sets the content shown as the group title, or <see langword="null" /> to leave the title row empty.
@@ -48,6 +45,8 @@ public partial class NavGroup : AvaloniaObject, INavEntry
         get => _header;
         set => SetAndRaise(HeaderProperty, ref _header, value);
     }
+
+    private IDataTemplate? _headerTemplate;
 
     /// <summary>
     /// Gets or sets the template used to display <see cref="Header" />, or <see langword="null" /> to let the
@@ -72,14 +71,11 @@ public partial class NavGroup : AvaloniaObject, INavEntry
         init => _entries.AddRange(value);
     }
 
-    public NavGroup()
-    {
-        _entries = new NavEntryCollection(
-            this,
-            ValidateEntry,
-            AttachEntry,
-            DetachEntry);
-    }
+    #endregion
+
+    #region 内部协作 API
+
+    internal INavNode? SemanticParentNode { get; private set; }
 
     internal void UpdateSemanticParentNode(INavNode? parentNode)
     {
@@ -152,9 +148,18 @@ public partial class NavGroup : AvaloniaObject, INavEntry
         }
     }
 
-    private void ValidateEntry(INavEntry entry)
+    #endregion
+
+    private readonly NavEntryCollection _entries;
+
+    private WeakReference<object>? _structuralOwnerReference;
+
+    /// <summary>
+    /// Creates an empty group.
+    /// </summary>
+    public NavGroup()
     {
-        NavEntryGraph.ValidateInsertion(this, entry);
+        _entries = new NavEntryCollection(this, AttachEntry, DetachEntry);
     }
 
     private void AttachEntry(INavEntry entry)

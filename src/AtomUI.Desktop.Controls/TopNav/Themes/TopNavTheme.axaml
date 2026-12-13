@@ -34,12 +34,6 @@
                 <StackPanel Orientation="Horizontal" />
             </ItemsPanelTemplate>
         </Setter>
-        <Setter Property="ItemTemplate">
-            <TreeDataTemplate ItemsSource="{Binding Entries}"
-                              x:DataType="atom:INavNode">
-                <atom:TextBlock Text="{Binding Header}" />
-            </TreeDataTemplate>
-        </Setter>
         <!-- The keyboard focus is drawn by the navigation itself, on the active item or on the control. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="IsMotionEnabled" Value="{atom:TopNavTokenResource EnableMotion}" />

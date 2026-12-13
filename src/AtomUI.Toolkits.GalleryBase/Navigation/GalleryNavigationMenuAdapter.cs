@@ -53,7 +53,7 @@ public sealed class GalleryNavigationMenuAdapter
 
         foreach (var child in node.Children)
         {
-            navNode.Children.Add(BuildNode(child));
+            navNode.Entries.Add(BuildNode(child));
         }
 
         return navNode;

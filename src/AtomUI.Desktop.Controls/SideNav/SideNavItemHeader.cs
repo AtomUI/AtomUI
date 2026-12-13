@@ -20,7 +20,7 @@ namespace AtomUI.Desktop.Controls;
 [PseudoClasses(SideNavPseudoClass.Icon)]
 internal sealed class SideNavItemHeader : TemplatedControl
 {
-    #region 内部属性定义
+    #region 公共属性定义
 
     public static readonly StyledProperty<object?> HeaderProperty =
         HeaderedContentControl.HeaderProperty.AddOwner<SideNavItemHeader>();
@@ -208,6 +208,27 @@ internal sealed class SideNavItemHeader : TemplatedControl
 
     #endregion
 
+    #region 内部协作 API
+
+    /// <summary>
+    /// Plays <paramref name="motion" /> on the title and the arrow, as the navigation does when it widens back from
+    /// its rail.
+    /// </summary>
+    internal void PlayTitleMotion(AbstractMotion motion)
+    {
+        if (_titlePart is not null)
+        {
+            _ = PlayTitleMotionAsync(motion, _titlePart);
+        }
+
+        if (_indicatorPart is not null)
+        {
+            _ = PlayTitleMotionAsync(motion, _indicatorPart);
+        }
+    }
+
+    #endregion
+
     /// <summary>
     /// Converts the header of a node to the first text element of its text, so that a character outside the Basic
     /// Multilingual Plane or a combined character is not split. The collapsed header shows it in place of a missing
@@ -220,35 +241,8 @@ internal sealed class SideNavItemHeader : TemplatedControl
     });
 
     private Control? _titlePart;
+
     private Control? _indicatorPart;
-
-    /// <summary>
-    /// Plays <paramref name="motion" /> on the title and the arrow, as the navigation does when it widens back from
-    /// its rail.
-    /// </summary>
-    internal void PlayTitleMotion(AbstractMotion motion)
-    {
-        foreach (var part in new[] { _titlePart, _indicatorPart })
-        {
-            if (part is not null)
-            {
-                _ = PlayTitleMotionAsync(motion, part);
-            }
-        }
-    }
-
-    private async Task PlayTitleMotionAsync(AbstractMotion motion, Control part)
-    {
-        try
-        {
-            await motion.PlayAsync(part);
-        }
-        catch (Exception exception)
-        {
-            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?
-                .Log(this, "SideNav title motion failed: {Exception}", exception);
-        }
-    }
 
     /// <summary>
     /// Calls the base method, then takes the title and the arrow, on which the title motion of the navigation plays.
@@ -270,6 +264,19 @@ internal sealed class SideNavItemHeader : TemplatedControl
         else if (change.Property == LevelProperty || change.Property == IndentUnitProperty)
         {
             ContentIndent = new Thickness(Level * IndentUnit, 0, 0, 0);
+        }
+    }
+
+    private async Task PlayTitleMotionAsync(AbstractMotion motion, Control part)
+    {
+        try
+        {
+            await motion.PlayAsync(part);
+        }
+        catch (Exception exception)
+        {
+            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?
+                .Log(this, "SideNav title motion failed: {Exception}", exception);
         }
     }
 }

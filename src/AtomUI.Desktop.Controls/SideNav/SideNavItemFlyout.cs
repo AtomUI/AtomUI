@@ -33,7 +33,7 @@ internal static class SideNavItemFlyout
     {
         var nav = item.OwnerNav!;
         return new NavItemFlyout(host, item.Node!, nav, nav.SelectionState, SideNav.IsDarkStyleProperty,
-            node => item.OwnerNav?.Activation.Commit(node),
+            nav.ActivateNode,
             () =>
             {
                 if (item.OwnerNav is { } ownerNav && item.Node is { } node)
@@ -65,7 +65,7 @@ internal static class SideNavItemFlyout
     }
 
     // The items of the rail: the realized top-level items, also those inside top-level groups.
-    private static IEnumerable<SideNavItem> EnumerateRailItems(ItemsControl owner)
+    internal static IEnumerable<SideNavItem> EnumerateRailItems(ItemsControl owner)
     {
         foreach (var container in owner.GetRealizedContainers())
         {

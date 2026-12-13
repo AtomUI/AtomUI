@@ -94,6 +94,26 @@ internal sealed class NavEntryOwnershipCoordinator
             }
         }
 
+        // In a single append there cannot be a duplicate within the batch. The position index
+        // proves uniqueness and avoids allocating a temporary list and dictionary for each added node.
+        if (entries.Count == 1 && entries[0] is INavEntry single &&
+            !_directEntryIndexes.ContainsKey(single) && !NavEntryOwnership.TryGetOwner(single, out _))
+        {
+            if (apply)
+            {
+                if (NavEntryOwnership.IsTracked(single))
+                {
+                    NavEntryOwnership.Attach(single, _owner);
+                    _ownedEntries.Add(single);
+                    _directEntryIndexes.Add(single, startIndex);
+                }
+
+                _directEntryCount++;
+            }
+
+            return true;
+        }
+
         // Appended entries come last in scope order, so the existing occurrence is always the first
         // one and the same exceptions as the full reconcile are produced in the same precedence.
         InvalidOperationException? validationException = null;

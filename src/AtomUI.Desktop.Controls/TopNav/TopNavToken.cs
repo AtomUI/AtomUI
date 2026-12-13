@@ -40,14 +40,6 @@ public sealed partial class TopNavToken : AbstractControlDesignToken
     public partial Color ItemHoverColor { get; set; }
 
     /// <summary>
-    /// Reserved foreground role for a hovered item. The template uses <see cref="ItemHoverColor" /> for that state.
-    /// </summary>
-    [ReservedToken("antd Menu horizontalItemHoverColor. antd 6.7 declares it but its menu style never reads it: " +
-                   "horizontal hover text uses itemHoverColor (ItemHoverColor here), so wiring it would diverge from " +
-                   "antd's rendering.")]
-    public partial Color HorizontalItemHoverColor { get; set; }
-
-    /// <summary>
     /// Foreground of a disabled item in the light style.
     /// </summary>
     public partial Color ItemDisabledColor { get; set; }

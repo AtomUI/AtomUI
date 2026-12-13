@@ -10,18 +10,18 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// A node of the entry tree of a <see cref="SideNav" /> or a <see cref="TopNav" />. The navigation generates one
 /// item for each node and reads the header template, tooltip, danger state and command of the item from the node.
-/// The members have default implementations for a node without a header template, tooltip, danger state or
-/// command, so an implementation overrides only what it changes. <see cref="UpdateParentNode" /> is the
-/// exception: its default throws a <c>NotImplementedException</c>, so an implementation must override it.
+/// A custom node maintains its parent link when the owner changes.
+/// Tooltips, danger state and commands are optional.
 /// </summary>
 public interface INavNode : ITreeNode<INavNode>, INavEntry
 {
     /// <summary>
-    /// Template that the item generated for the node applies to its header content. When it is
-    /// <see langword="null" />, the item presents the header itself, as a text block for a <c>string</c>.
+    /// Template for this node, with the node as its data context. A null value uses the owning navigation
+    /// item template, then the default presentation of the header. The same precedence applies in a flyout.
     /// The default implementation returns <see langword="null" />.
     /// </summary>
-    IDataTemplate? HeaderTemplate { get; }
+    IDataTemplate? HeaderTemplate => null;
+
     /// <summary>
     /// Tooltip of the item generated for the node. A <see cref="SideNav" /> shows it only for a top-level item without
     /// entries, while it is collapsed and <see cref="SideNav.IsCollapsedTooltipEnabled" /> is set;
@@ -29,41 +29,47 @@ public interface INavNode : ITreeNode<INavNode>, INavEntry
     /// <see langword="null" />.
     /// </summary>
     object? Tooltip => null;
+
     /// <summary>
     /// Controls whether the item generated for the node shows its tooltip. <see langword="false" /> suppresses it
     /// even when <see cref="Tooltip" /> is set. The default implementation returns <see langword="true" />.
     /// </summary>
     bool IsTooltipEnabled => true;
+
     /// <summary>
     /// Marks the item generated for the node as a destructive action, which the header of the item then draws with
     /// its danger colors. The default implementation returns <see langword="false" />.
     /// </summary>
     bool IsDanger => false;
+
     /// <summary>
     /// Command that the item generated for the node runs when it is clicked, with <see cref="CommandParameter" />
     /// as its parameter. While the command cannot execute, the item is disabled.
     /// The default implementation returns <see langword="null" />.
     /// </summary>
     ICommand? Command => null;
+
     /// <summary>
     /// Parameter passed to <see cref="Command" /> when the item generated for the node runs it.
     /// The default implementation returns <see langword="null" />.
     /// </summary>
     object? CommandParameter => null;
+
     /// <summary>
     /// The entries of the sub-menu of the node: child nodes, groups and dividers. The menu builds the sub-menu of
     /// the item from it and traverses it to find items. The default implementation returns <c>Children</c>.
     /// </summary>
     IEnumerable<INavEntry> Entries => Children;
+
     /// <summary>
     /// Records that the node is an entry of <paramref name="parentNode" />, or of a group that it owns. The owner
     /// calls it when it adds the node to its entries, and with <see langword="null" /> when it removes the node.
-    /// The default implementation throws a <c>NotImplementedException</c>.
+    /// Implementations must update the parent link before returning.
     /// </summary>
     /// <param name="parentNode">
     /// The node that owns this node from now on, or <see langword="null" /> when the node has no owner any more.
     /// </param>
-    void UpdateParentNode(INavNode? parentNode) => throw new NotImplementedException();
+    void UpdateParentNode(INavNode? parentNode);
 }
 
 /// <summary>
@@ -74,6 +80,8 @@ public interface INavNode : ITreeNode<INavNode>, INavEntry
 [GenerateScopedResourceHost]
 public partial class NavNode : AvaloniaObject, INavNode
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
@@ -82,7 +90,7 @@ public partial class NavNode : AvaloniaObject, INavNode
             nameof(Header),
             o => o.Header,
             (o, v) => o.Header = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
@@ -128,7 +136,7 @@ public partial class NavNode : AvaloniaObject, INavNode
             nameof(CommandParameter),
             o => o.CommandParameter,
             (o, v) => o.CommandParameter = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemKey" /> property.
     /// </summary>
@@ -137,7 +145,7 @@ public partial class NavNode : AvaloniaObject, INavNode
             nameof(ItemKey),
             o => o.ItemKey,
             (o, v) => o.ItemKey = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
@@ -146,7 +154,7 @@ public partial class NavNode : AvaloniaObject, INavNode
             nameof(Icon),
             o => o.Icon,
             (o, v) => o.Icon = v);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsEnabled" /> property.
     /// </summary>
@@ -164,7 +172,7 @@ public partial class NavNode : AvaloniaObject, INavNode
             nameof(IsDanger),
             o => o.IsDanger,
             (o, v) => o.IsDanger = v);
-        
+
     private object? _header;
 
     /// <summary>
@@ -177,7 +185,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         get => _header;
         set => SetAndRaise(HeaderProperty, ref _header, value);
     }
-    
+
     private IDataTemplate? _headerTemplate;
 
     /// <inheritdoc />
@@ -222,7 +230,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         get => _commandParameter;
         set => SetAndRaise(CommandParameterProperty, ref _commandParameter, value);
     }
-    
+
     private EntityKey? _itemKey;
 
     /// <summary>
@@ -235,7 +243,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         get => _itemKey;
         set => SetAndRaise(ItemKeyProperty, ref _itemKey, value);
     }
-    
+
     private PathIcon? _icon;
 
     /// <summary>
@@ -247,7 +255,7 @@ public partial class NavNode : AvaloniaObject, INavNode
         get => _icon;
         set => SetAndRaise(IconProperty, ref _icon, value);
     }
-    
+
     private bool _isEnabled = true;
 
     /// <summary>
@@ -270,16 +278,12 @@ public partial class NavNode : AvaloniaObject, INavNode
         get => _isDanger;
         set => SetAndRaise(IsDangerProperty, ref _isDanger, value);
     }
-    
+
     /// <summary>
     /// The node that owns this node: the node whose entries contain it directly or inside a group. It is set by
-    /// <see cref="UpdateParentNode" /> and is <see langword="null" /> while the node has no owner.
+    /// <see cref="INavNode.UpdateParentNode" /> and is <see langword="null" /> while the node has no owner.
     /// </summary>
     public ITreeNode<INavNode>? ParentNode { get; private set; }
-    
-    private readonly NavEntryCollection _entries;
-    private NavNodeChildrenView? _children;
-    private WeakReference<object>? _structuralOwnerReference;
 
     /// <summary>
     /// The entries of the sub-menu of this node: child nodes, groups and dividers. It is the XAML content of the
@@ -295,47 +299,15 @@ public partial class NavNode : AvaloniaObject, INavNode
         init => _entries.AddRange(value);
     }
 
-    IEnumerable<INavEntry> INavNode.Entries => Entries;
-
     /// <summary>
-    /// The child nodes of this node: the nodes of <see cref="Entries" />, including the nodes inside groups, as a
-    /// view that follows changes of <see cref="Entries" />. Dividers are not part of it. In an object initializer,
-    /// the listed nodes are appended to <see cref="Entries" />.
+    /// Gets the live, read-only view of the nodes at this level, including nodes in groups and excluding
+    /// dividers. Use <see cref="Entries" /> on the node or the owning group to change the structure.
     /// </summary>
-    public IList<INavNode> Children
-    {
-        get => _children ??= new NavNodeChildrenView(_entries);
-        init
-        {
-            foreach (var child in value)
-            {
-                _entries.Add(child);
-            }
-        }
-    }
+    public IReadOnlyList<INavNode> Children => _children ??= new NavNodeChildrenView(_entries);
 
-    IEnumerable<INavNode> ITreeNode<INavNode>.Children => Children;
-    
-    public NavNode()
-    {
-        _entries = new NavEntryCollection(
-            this,
-            ValidateEntry,
-            AttachEntry,
-            DetachEntry);
-    }
-    
-    /// <summary>
-    /// Sets <see cref="ParentNode" /> to <paramref name="parentNode" />. The owners of this node call it when they
-    /// add the node to their entries and when they remove it; application code does not need to call it.
-    /// </summary>
-    /// <param name="parentNode">
-    /// The node that owns this node from now on, or <see langword="null" /> when the node has no owner any more.
-    /// </param>
-    public void UpdateParentNode(INavNode? parentNode)
-    {
-        ParentNode = parentNode;
-    }
+    #endregion
+
+    #region 内部协作 API
 
     internal bool IsStructurallyOwnedBy(object owner)
     {
@@ -380,10 +352,38 @@ public partial class NavNode : AvaloniaObject, INavNode
         }
     }
 
-    private void ValidateEntry(INavEntry entry)
+    #endregion
+
+    private readonly NavEntryCollection _entries;
+
+    private NavNodeChildrenView? _children;
+
+    private WeakReference<object>? _structuralOwnerReference;
+
+    /// <summary>
+    /// Creates a node with an empty entry collection.
+    /// </summary>
+    public NavNode()
     {
-        NavEntryGraph.ValidateInsertion(this, entry);
+        _entries = new NavEntryCollection(this, AttachEntry, DetachEntry);
     }
+
+    #region 实现 INavNode 接口
+
+    void INavNode.UpdateParentNode(INavNode? parentNode)
+    {
+        ParentNode = parentNode;
+    }
+
+    IEnumerable<INavEntry> INavNode.Entries => Entries;
+
+    #endregion
+
+    #region 实现 ITreeNode<INavNode> 接口
+
+    IEnumerable<INavNode> ITreeNode<INavNode>.Children => Children;
+
+    #endregion
 
     private void AttachEntry(INavEntry entry)
     {

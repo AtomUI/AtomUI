@@ -19,6 +19,8 @@ namespace AtomUI.Desktop.Controls;
 /// </remarks>
 internal sealed class SideNavCollapseFrame : Decorator, IMotionLayout
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="CollapseProgress" /> property.
     /// </summary>
@@ -66,10 +68,18 @@ internal sealed class SideNavCollapseFrame : Decorator, IMotionLayout
         set => SetValue(IsCollapsedProperty, value);
     }
 
+    #endregion
+
     // The width of the expanded content, the start of the width motion when the navigation collapses.
     private double _expandedContentWidth = double.NaN;
+
     // The lease of the layout transition in charge; a newer lease replaces it.
     private Lease? _activeLease;
+
+    static SideNavCollapseFrame()
+    {
+        AffectsMeasure<SideNavCollapseFrame>(CollapseProgressProperty, CollapsedWidthProperty, IsCollapsedProperty);
+    }
 
     /// <summary>
     /// Puts the frame in the collapsed or the expanded state at once, ending a layout transition in charge.
@@ -90,32 +100,6 @@ internal sealed class SideNavCollapseFrame : Decorator, IMotionLayout
         var lease = new Lease(this, CollapseProgress, expanded ? 0d : 1d);
         _activeLease = lease;
         return lease;
-    }
-
-    private sealed class Lease(SideNavCollapseFrame frame, double from, double to) : IMotionLayoutLease
-    {
-        public void SetProgress(double progress)
-        {
-            if (ReferenceEquals(frame._activeLease, this))
-            {
-                frame.SetCurrentValue(CollapseProgressProperty, from + (to - from) * progress);
-            }
-        }
-
-        // The end of a transition leaves the frame in the state it was heading for; a replaced lease changes nothing.
-        public void Dispose()
-        {
-            if (ReferenceEquals(frame._activeLease, this))
-            {
-                frame._activeLease = null;
-                frame.SetCurrentValue(CollapseProgressProperty, to);
-            }
-        }
-    }
-
-    static SideNavCollapseFrame()
-    {
-        AffectsMeasure<SideNavCollapseFrame>(CollapseProgressProperty, CollapsedWidthProperty, IsCollapsedProperty);
     }
 
     /// <inheritdoc />
@@ -168,6 +152,27 @@ internal sealed class SideNavCollapseFrame : Decorator, IMotionLayout
         }
 
         return finalSize;
+    }
+
+    private sealed class Lease(SideNavCollapseFrame frame, double from, double to) : IMotionLayoutLease
+    {
+        public void SetProgress(double progress)
+        {
+            if (ReferenceEquals(frame._activeLease, this))
+            {
+                frame.SetCurrentValue(CollapseProgressProperty, from + (to - from) * progress);
+            }
+        }
+
+        // The end of a transition leaves the frame in the state it was heading for; a replaced lease changes nothing.
+        public void Dispose()
+        {
+            if (ReferenceEquals(frame._activeLease, this))
+            {
+                frame._activeLease = null;
+                frame.SetCurrentValue(CollapseProgressProperty, to);
+            }
+        }
     }
 
     private bool IsStretching() =>

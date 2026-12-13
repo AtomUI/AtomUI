@@ -26,10 +26,9 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 | `ItemColor` / `DarkItemColor` | 可用项静止文字。 |
 | `ItemHoverColor` / `DarkItemHoverColor` | 未选中且不在选中路径的项的悬浮文字。 |
 | `HorizontalItemSelectedColor` / `DarkItemSelectedColor` | 选中项或选中路径顶层项的文字。 |
-| `ItemDisabledColor` / `DarkItemDisabledColor` | 禁用项文字。 |
+| `ItemDisabledColor` / `DarkItemDisabledColor` | 禁用项文字。PrimeNG 深色导航使用浅色选中背景时，先将禁用文字色与导航底色混合为不透明色，避免文字融入选中背景。Shadcn 深色主题将半透明文字叠加在实际背景上。弹层遵循相同规则。 |
 | `DangerItemColor` / `DarkDangerItemColor` | 危险项静止文字。 |
 | `DangerItemHoverColor` / `DarkDangerItemHoverColor` | 未选中危险项的悬浮文字。 |
-| `HorizontalItemHoverColor` | 保留 Token（`[ReservedToken]`）：上游声明但其横向菜单样式不读取，悬浮文字使用 `ItemHoverColor`。 |
 
 ### 2.3 项背景与活动指示条
 
@@ -53,7 +52,7 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 ## 3. 控件专项模型中的 Token 使用
 
 - 选中与选中路径使用同一组 Token：顶层项无论自身被选中还是子孙被选中，都显示 `HorizontalItemSelected*`（Dark 为 `DarkItemSelected*`）。
-- 活动指示条只在 Light 样式显示；Dark 样式只用选中背景表达。
+- Light 样式下，Ant Design 和 Shadcn 默认显示活动指示条。PrimeNG 使用活动背景，默认将 `ActiveBarHeight` 设为 0。控件自身设置 `IsDarkStyle=true` 时隐藏指示条，使用深色选中背景。
 - 底部分隔线与竖向分隔线使用全局 `ColorBorderSecondary` / `ColorSplit` 与 `LineWidth`，没有专属 Token；Dark 样式隐藏底部分隔线。
 - 行内项没有按住与键盘 active 专属 Token。
 
@@ -72,7 +71,7 @@ Token 不承载选择、`:open`、键盘 active 等实例状态。
 
 | 层次 | 验证内容 |
 | --- | --- |
-| Token 类型 | `TopNavToken` 属性与 `[ReservedToken]` 原因与本文一致；生成器无 `ATOMUIGEN` 诊断。 |
+| Token 类型 | `TopNavToken` 属性与本文一致；生成器无 `ATOMUIGEN` 诊断。 |
 | TokenRule | 三套设计语言填充全部 Token。 |
 | 主题 | Light / Dark 的悬浮、打开、选中、选中路径、danger、disabled 与指示条。 |
 | 文档 | Token 增删同步本文与 [TopNav Changelog](changelog.md)。 |

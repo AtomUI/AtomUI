@@ -87,16 +87,16 @@ Cancel（一切中断路径）
 2. 派发 `SelectedItem` 属性变化通知。
 3. 若 `SelectedItem` 仍是该节点，派发 `NodeSelected`。
 4. 若 `SelectedItem` 已不是该节点（属性观察者或 `NodeSelected` 处理器改选了其他节点），原节点的提交标记为 superseded 并停止。
-5. 节点命令 `CanExecute(CommandParameter)` 为真时执行。
-6. 派发 `ItemClick`。
+5. 重新检查节点归属、祖先可用性和命令可执行性。若处理器已移除或禁用该节点，停止提交，否则执行当前命令。
+6. 仅当命令返回后节点仍在树中并仍被选中时派发 `ItemClick`。
 
 已选中的叶子再次被激活时，第 1–3 步不发生（选择没有变化），第 5–6 步照常执行。
 
 带子条目的父节点不修改选择、不派发 `NodeSelected`：
 
 1. 执行控件的父动作（第 4 节）。
-2. 节点命令可执行时执行。
-3. 派发 `ItemClick`。
+2. 重新检查节点归属和可用性，满足条件时执行命令。
+3. 若该节点仍在树中，派发 `ItemClick`。
 
 顺序不变量：
 
@@ -129,10 +129,9 @@ NavPointerActivation（Nav/）
   owns 指针事务：待提交项、指针身份、捕获目标、pointer hold 目标
   owns 合法释放判定与取消路径
   ↓ 合法释放
-SideNavActivation（SideNav/）
-  canActivate：项仍属于本控件且有效可用
-  commit：NavNodeActivation.Commit(node, 父动作)
-  父动作：折叠时打开弹层，否则切换展开
+SideNav.ActivateNode / TopNav.ActivateNode
+  调用 NavNodeActivation.Commit(owner, node)
+  父动作由 INavActivationOwner.ActivateParent 提供
   ↓
 NavNodeActivation（Nav/）
   唯一提交序列：可用性判定 → 选择或父动作 → 命令 → ItemClick
@@ -141,7 +140,7 @@ SideNav.CommitSelection
   通过 SelectedItem 写入选择，返回选择是否仍是该节点
 ```
 
-- `NavPointerActivation` 不感知具体控件：控件提供事件源到项的映射、可激活判定和提交回调。可激活判定在按下与释放时各求值一次，按下期间被移除或禁用的项在释放时取消。
+- `NavPointerActivation` 不感知具体控件：通过 `INavItem` 核对标题、所属导航和可用性，控件提供提交回调。可激活判定在按下与释放时各求值一次，按下期间被移除或禁用的项在释放时取消。
 - 键盘导航只移动 active 节点，不进入提交序列；方向键移动不构成激活。
 - 导航弹层（`NavFlyout`）只派发叶子调用，从不写选择、从不执行命令；控件把调用交给同一提交序列。
 

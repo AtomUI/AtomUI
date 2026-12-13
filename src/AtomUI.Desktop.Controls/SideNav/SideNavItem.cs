@@ -1,5 +1,4 @@
 using System.Reactive.Disposables;
-using System.Windows.Input;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
@@ -20,12 +19,12 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(SideNavPseudoClass.Expanded, SideNavPseudoClass.TopLevel, SideNavPseudoClass.Selected,
     SideNavPseudoClass.SelectedPath, SideNavPseudoClass.KeyboardActive)]
-internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, INavFlyoutItem, INavKeyboardItem
+internal sealed class SideNavItem : HeaderedItemsControl, INavItem
 {
-    #region 内部属性定义
+    #region 公共属性定义
 
-    public static readonly StyledProperty<bool> IsExpandedProperty =
-        AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsExpanded));
+    public static readonly DirectProperty<SideNavItem, bool> IsExpandedProperty =
+        AvaloniaProperty.RegisterDirect<SideNavItem, bool>(nameof(IsExpanded), item => item.IsExpanded);
 
     public static readonly DirectProperty<SideNavItem, int> LevelProperty =
         AvaloniaProperty.RegisterDirect<SideNavItem, int>(nameof(Level), o => o.Level);
@@ -78,12 +77,6 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     public static readonly StyledProperty<bool> IsKeyboardActiveProperty =
         AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsKeyboardActive));
 
-    public static readonly StyledProperty<ICommand?> CommandProperty =
-        AvaloniaProperty.Register<SideNavItem, ICommand?>(nameof(Command));
-
-    public static readonly StyledProperty<object?> CommandParameterProperty =
-        AvaloniaProperty.Register<SideNavItem, object?>(nameof(CommandParameter));
-
     public static readonly StyledProperty<bool> IsNavCollapsedProperty =
         AvaloniaProperty.Register<SideNavItem, bool>(nameof(IsNavCollapsed));
 
@@ -121,15 +114,15 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         AvaloniaProperty.RegisterDirect<SideNavItem, object?>(nameof(EffectiveCollapsedTooltip),
             o => o.EffectiveCollapsedTooltip);
 
+    private bool _isExpanded;
+
     /// <summary>
-    /// Whether the child entries of the node are shown below the header. The owning <see cref="SideNav" /> sets it
-    /// from its expansion state when the container is prepared; a change made on the item is written back to that
-    /// state.
+    /// Projects the owning navigation's inline expansion, including while the rail hides the subtree.
     /// </summary>
     public bool IsExpanded
     {
-        get => GetValue(IsExpandedProperty);
-        set => SetValue(IsExpandedProperty, value);
+        get => _isExpanded;
+        private set => SetAndRaise(IsExpandedProperty, ref _isExpanded, value);
     }
 
     private int _level;
@@ -255,22 +248,6 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     }
 
     /// <summary>
-    /// The command of the node. While it cannot execute with <see cref="CommandParameter" />, the item is disabled.
-    /// The item does not run it; activation runs the command of the node.
-    /// </summary>
-    public ICommand? Command
-    {
-        get => GetValue(CommandProperty);
-        set => SetValue(CommandProperty, value);
-    }
-
-    public object? CommandParameter
-    {
-        get => GetValue(CommandParameterProperty);
-        set => SetValue(CommandParameterProperty, value);
-    }
-
-    /// <summary>
     /// Whether the owning <see cref="SideNav" /> shows its icon rail. It is relayed from <c>SideNav.IsCollapsed</c>.
     /// </summary>
     public bool IsNavCollapsed
@@ -380,34 +357,18 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     #region 内部协作 API
 
     internal SideNav? OwnerNav { get; private set; }
+
     internal SideNavItem? ParentItem { get; private set; }
+
     internal bool IsTopLevel { get; private set; }
+
     internal INavNode? Node => DataContext as INavNode;
+
     internal Control? HeaderPart => _header;
+
     internal FlyoutHost? FlyoutHostPart => _flyoutHost;
+
     internal NavItemFlyout? ItemFlyout => _itemFlyout;
-
-    Control? INavActivationTarget.HeaderPart => _header;
-    INavNode? INavActivationTarget.Node => Node;
-    Control? INavKeyboardItem.HeaderPart => _header;
-
-    bool INavKeyboardItem.IsKeyboardActive
-    {
-        get => IsKeyboardActive;
-        set => SetCurrentValue(IsKeyboardActiveProperty, value);
-    }
-
-    INavNode? INavFlyoutItem.Node => Node;
-    bool INavFlyoutItem.CanOpenFlyout => SideNavItemFlyout.CanOpen(this);
-    NavItemFlyout? INavFlyoutItem.ItemFlyout => _itemFlyout;
-    NavItemFlyout? INavFlyoutItem.EnsureFlyout() => EnsureFlyout();
-    void INavFlyoutItem.ReleaseFlyout() => ReleaseFlyout();
-
-    bool INavActivationTarget.IsPointerHold
-    {
-        get => IsPointerHold;
-        set => SetCurrentValue(IsPointerHoldProperty, value);
-    }
 
     internal CompositeDisposable ResetEntryBindings()
     {
@@ -430,8 +391,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     }
 
     /// <summary>
-    /// Releases what the container borrowed from its entry. The owner is dropped first, so that resetting
-    /// <see cref="IsExpanded" /> is not written back to the expansion state.
+    /// Releases the entry bindings and clears the visual state before the container is reused.
     /// </summary>
     internal void ClearEntryContext()
     {
@@ -440,13 +400,11 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         _entryBindings = null;
         SnapChildItemsViewport();
         UpdateEntryContext(null, null, 0, false);
-        ClearValue(IsExpandedProperty);
+        IsExpanded = false;
         ClearValue(IsSelectedProperty);
         ClearValue(IsInSelectedPathProperty);
         ClearValue(IsPointerHoldProperty);
         ClearValue(IsKeyboardActiveProperty);
-        ClearValue(CommandProperty);
-        ClearValue(CommandParameterProperty);
         ClearValue(IconProperty);
         ClearValue(IsNavCollapsedProperty);
         ClearValue(NodeHeaderProperty);
@@ -468,19 +426,13 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         ClearValue(ItemsSourceProperty);
     }
 
-    internal void ApplySelection(bool isSelected, bool isInSelectedPath)
-    {
-        SetCurrentValue(IsSelectedProperty, isSelected);
-        SetCurrentValue(IsInSelectedPathProperty, isInSelectedPath);
-    }
-
     /// <summary>
     /// Applies an expansion state decided by the owner. With <paramref name="animate" /> set to
     /// <see langword="false" /> the child viewport takes its final state at once.
     /// </summary>
     internal void ApplyExpanded(bool isExpanded, bool animate)
     {
-        SetCurrentValue(IsExpandedProperty, isExpanded);
+        IsExpanded = isExpanded;
         if (!animate)
         {
             SnapChildItemsViewport();
@@ -516,6 +468,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
             }
 
             _itemFlyout = SideNavItemFlyout.Create(this, host);
+            _itemFlyout.IsOpenChanged += HandleFlyoutChanged;
         }
 
         return _itemFlyout;
@@ -528,7 +481,12 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     {
         var itemFlyout = _itemFlyout;
         _itemFlyout = null;
-        itemFlyout?.Release();
+        if (itemFlyout is not null)
+        {
+            itemFlyout.IsOpenChanged -= HandleFlyoutChanged;
+            itemFlyout.Release();
+            (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifyExpansionChanged();
+        }
     }
 
     #endregion
@@ -536,17 +494,25 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
 
     private CompositeDisposable? _entryBindings;
+
     private readonly NavCommandState _commandState;
+
     // IsAttachedToVisualTree() still reports true inside OnDetachedFromVisualTree, so attachment is tracked here.
     private bool _isAttachedToVisualTree;
+
     private Control? _header;
+
     private FlyoutHost? _flyoutHost;
+
     private NavItemFlyout? _itemFlyout;
+
     private ContentViewport? _childItemsViewport;
+
     // Set on a top-level item while its open list folds away because the navigation collapsed: the items of the list
     // keep their icons until the fold ends, then give them up for the flyout. The version drops a fold that a later
     // change replaced.
     private bool _isFoldingToRail;
+
     private long _railFoldVersion;
 
     static SideNavItem()
@@ -589,6 +555,7 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         if (_header is not null)
         {
             _header.PointerEntered -= HandleHeaderPointerEntered;
+            _header.AttachedToVisualTree -= HandleHeaderAttachedToVisualTree;
         }
 
         _header             = e.NameScope.Find<Control>("PART_Header");
@@ -621,16 +588,6 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         }
     }
 
-    private void HandleHeaderAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
-    {
-        ((Control)sender!).AttachedToVisualTree -= HandleHeaderAttachedToVisualTree;
-        if (ReferenceEquals(sender, _header) && OwnerNav is { } ownerNav &&
-            ReferenceEquals(ownerNav.KeyboardNavigator.ActiveItem, this))
-        {
-            ownerNav.KeyboardNavigator.UpdateFocusOutline();
-        }
-    }
-
     protected override bool IsEnabledCore => base.IsEnabledCore && _commandState.CanExecute;
 
     protected override AutomationPeer OnCreateAutomationPeer() => new SideNavItemAutomationPeer(this);
@@ -646,6 +603,12 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         SnapChildItemsViewport();
+        if (_isFoldingToRail)
+        {
+            ++_railFoldVersion;
+            EndRailFold();
+        }
+
         ReleaseFlyout();
         base.OnDetachedFromVisualTree(e);
         _isAttachedToVisualTree = false;
@@ -655,19 +618,23 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == HasChildrenProperty || change.Property == IsExpandedProperty ||
+            change.Property == IsNavCollapsedProperty)
+        {
+            (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifyExpansionChanged();
+        }
+
         if (change.Property == IsExpandedProperty)
         {
             var isExpanded = change.GetNewValue<bool>();
             PseudoClasses.Set(SideNavPseudoClass.Expanded, isExpanded);
             UpdateChildItemsShown();
-            if (OwnerNav is { } ownerNav && Node is { } node)
-            {
-                ownerNav.SetNodeExpanded(node, isExpanded);
-            }
         }
         else if (change.Property == IsSelectedProperty)
         {
             PseudoClasses.Set(SideNavPseudoClass.Selected, change.GetNewValue<bool>());
+            (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifySelectionChanged(
+                change.GetOldValue<bool>(), change.GetNewValue<bool>());
         }
         else if (change.Property == IsInSelectedPathProperty)
         {
@@ -677,9 +644,20 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         {
             PseudoClasses.Set(SideNavPseudoClass.KeyboardActive, change.GetNewValue<bool>());
         }
-        else if (change.Property == CommandProperty || change.Property == CommandParameterProperty)
+        else if (change.Property == IsEffectivelyEnabledProperty || change.Property == HasChildrenProperty)
         {
-            UpdateCommandSubscription();
+            if (OwnerNav is { } owner && _isAttachedToVisualTree)
+            {
+                if (!IsEffectivelyEnabled)
+                {
+                    owner.KeyboardNavigator.Revalidate();
+                }
+
+                if (owner.IsPopupPinnedOpen && IsTopLevel && IsNavCollapsed)
+                {
+                    SideNavItemFlyout.ReconcilePinned(owner);
+                }
+            }
         }
         else if (change.Property == ItemCountProperty)
         {
@@ -746,13 +724,61 @@ internal sealed class SideNavItem : HeaderedItemsControl, INavActivationTarget, 
         }
     }
 
-    // The command holds the item through CanExecuteChanged only while the item is attached and bound to a node of a
-    // navigation, so a detached or recycled container is never kept alive by the command. Every change of those
-    // conditions, of the command or of its parameter comes through here: Command and CommandParameter changes,
-    // attachment, detachment, and the entry context update that ClearEntryContext makes.
+    #region 实现 INavItem 接口
+
+    void INavItem.ApplySelection(bool isSelected, bool isInSelectedPath)
+    {
+        SetCurrentValue(IsSelectedProperty, isSelected);
+        SetCurrentValue(IsInSelectedPathProperty, isInSelectedPath);
+    }
+
+    Control? INavItem.Navigation => OwnerNav;
+
+    Control? INavItem.HeaderPart => _header;
+
+    INavNode? INavItem.Node => Node;
+
+    bool INavItem.IsPointerHold
+    {
+        get => IsPointerHold;
+        set => SetCurrentValue(IsPointerHoldProperty, value);
+    }
+
+    bool INavItem.IsKeyboardActive
+    {
+        get => IsKeyboardActive;
+        set => SetCurrentValue(IsKeyboardActiveProperty, value);
+    }
+
+    bool INavItem.CanOpenFlyout => SideNavItemFlyout.CanOpen(this);
+
+    NavItemFlyout? INavItem.ItemFlyout => _itemFlyout;
+
+    NavItemFlyout? INavItem.EnsureFlyout() => EnsureFlyout();
+
+    void INavItem.ReleaseFlyout() => ReleaseFlyout();
+
+    #endregion
+
+    private void HandleFlyoutChanged(object? sender, EventArgs e)
+    {
+        (ControlAutomationPeer.FromElement(this) as NavItemAutomationPeer)?.NotifyExpansionChanged();
+    }
+
+    private void HandleHeaderAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        ((Control)sender!).AttachedToVisualTree -= HandleHeaderAttachedToVisualTree;
+        if (ReferenceEquals(sender, _header) && OwnerNav is { } ownerNav &&
+            ReferenceEquals(ownerNav.KeyboardNavigator.ActiveItem, this))
+        {
+            ownerNav.KeyboardNavigator.UpdateFocusOutline();
+        }
+    }
+
+    // A detached or recycled container must not be retained by the node or its command.
     private void UpdateCommandSubscription()
     {
-        _commandState.Update(Command, CommandParameter, OwnerNav is not null && _isAttachedToVisualTree);
+        _commandState.Observe(OwnerNav is not null && _isAttachedToVisualTree ? Node : null);
     }
 
     private void UpdateEffectiveIcon()

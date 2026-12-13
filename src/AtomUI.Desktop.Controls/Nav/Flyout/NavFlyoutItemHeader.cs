@@ -12,6 +12,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class NavFlyoutItemHeader : TemplatedControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<object?> HeaderProperty =
         HeaderedContentControl.HeaderProperty.AddOwner<NavFlyoutItemHeader>();
 
@@ -38,4 +40,6 @@ internal sealed class NavFlyoutItemHeader : TemplatedControl
         get => GetValue(IconProperty);
         set => SetValue(IconProperty, value);
     }
+
+    #endregion
 }

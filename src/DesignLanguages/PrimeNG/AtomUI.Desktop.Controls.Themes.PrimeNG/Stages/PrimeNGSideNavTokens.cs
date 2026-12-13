@@ -15,6 +15,14 @@ namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 /// </summary>
 internal static class PrimeNGSideNavTokens
 {
+    // A light primary can be the selected fill even on the navy navigation surface. Resolve the
+    // disabled tint on the base surface first so the same ink stays visible on both backgrounds.
+    internal static Color DarkDisabledForeground(Color surface, Color selectedFill)
+    {
+        var tint = Color.FromArgb(0x40, 255, 255, 255);
+        return ColorUtils.IsBright(selectedFill, surface) ? ColorUtils.OnBackground(tint, surface) : tint;
+    }
+
     internal static void EvaluateGlobal(in TokenEvaluationContext<PrimeNGToken> context, DesignToken controlGlobal)
     {
         controlGlobal.MotionDurationMid = PrimeNGMotion.Collapsible;
@@ -28,7 +36,7 @@ internal static class PrimeNGSideNavTokens
         token.DarkItemColor         = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkGroupTitleColor   = Color.FromArgb(0xA6, 255, 255, 255);
         token.DarkItemHoverColor    = white;
-        token.DarkItemDisabledColor = Color.FromArgb(0x40, 255, 255, 255);
+        token.DarkItemDisabledColor = DarkDisabledForeground(token.DarkMenuBg, token.DarkItemSelectedBg);
         var (background, color) = context.Language.GetVisualRecipes(effectiveGlobal, context.Variant).NavigationItemActive;
 
         // The selected item takes the active pair of navigation.item.active (menus have no persistent selection).

@@ -32,7 +32,7 @@ Token 不承载 `SelectedItem`、展开、`IsCollapsed`、键盘 active、按住
 | `ItemHoverColor` / `DarkItemHoverColor` | 指针悬浮文字。 |
 | `ItemSelectedColor` / `DarkItemSelectedColor` | 选中项文字。 |
 | `ItemSelectedPathColor` / `DarkItemSelectedPathColor` | 选中节点祖先的文字。 |
-| `ItemDisabledColor` / `DarkItemDisabledColor` | 禁用项文字。 |
+| `ItemDisabledColor` / `DarkItemDisabledColor` | 禁用项文字。PrimeNG 深色导航使用浅色选中背景时，先将禁用文字色与导航底色混合为不透明色，避免文字融入选中背景。Shadcn 深色主题将半透明文字叠加在实际背景上。弹层遵循相同规则。 |
 
 ### 2.3 项背景与交互
 

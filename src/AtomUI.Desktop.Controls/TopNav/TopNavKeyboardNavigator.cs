@@ -39,7 +39,7 @@ internal sealed class TopNavKeyboardNavigator
     /// Handles a key pressed while the navigation has focus and returns whether the key was used. Right and Left move
     /// to the next and the previous item and wrap around; they are swapped in a right-to-left layout. Down, Enter and
     /// Space open the flyout of an active node with entries and move the focus into it; Enter and Space activate an
-    /// active leaf through <see cref="TopNavActivation.Commit" />. Escape closes an open flyout. Other keys, Down on a
+    /// active leaf through <see cref="NavNodeActivation.Commit" />. Escape closes an open flyout. Other keys, Down on a
     /// leaf and Escape while no flyout is open are not used.
     /// </summary>
     public bool HandleKey(Key key)
@@ -113,7 +113,7 @@ internal sealed class TopNavKeyboardNavigator
     // Without an active node the walk starts from the top-level node of the selection, else at the first node.
     private bool Move(int delta)
     {
-        _focus.Move(EnumerateNavigableNodes().ToList(), TopLevelNodeOf(_nav.SelectedItem), delta);
+        _focus.Move(EnumerateNavigableNodes(), TopLevelNodeOf(_nav.SelectedItem), delta);
         return true;
     }
 
@@ -137,7 +137,7 @@ internal sealed class TopNavKeyboardNavigator
         }
         else
         {
-            _nav.Activation.Commit(node);
+            _nav.ActivateNode(node);
         }
 
         return true;

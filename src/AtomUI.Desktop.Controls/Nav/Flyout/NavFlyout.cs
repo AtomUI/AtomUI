@@ -15,24 +15,21 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class NavFlyout : MenuFlyout
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<bool> IsDarkStyleProperty =
         AvaloniaProperty.Register<NavFlyout, bool>(nameof(IsDarkStyle));
 
     public static readonly StyledProperty<double> PresenterMinWidthProperty =
         AvaloniaProperty.Register<NavFlyout, double>(nameof(PresenterMinWidth));
 
-    private INavNode? _ownerNode;
-    private NavSelectionState? _selection;
-    private NavFlyoutPresenter? _navPresenter;
-    private CompositeDisposable? _presenterBindingDisposables;
-
     /// <summary>
     /// The node whose entries the flyout shows, or <see langword="null" /> for an empty flyout.
     /// </summary>
     /// <remarks>
     /// The items show the icons of the nodes, and a <c>PathIcon</c> has one visual parent at a time: the owner must
-    /// have released the icons of the entries of the node before the flyout opens. The items read the values of the
-    /// nodes but do not attach to them as resource host or logical owner. A <see langword="null" /> owner, or an owner
+    /// have released the icons of the entries of the node before the flyout opens. The menu items use the same resource scope
+    /// as inline items for the duration of their visual attachment. A <see langword="null" /> owner, or an owner
     /// without entries, opens an empty popup; the owner is expected not to open the flyout then.
     /// </remarks>
     public INavNode? OwnerNode
@@ -84,14 +81,6 @@ internal sealed class NavFlyout : MenuFlyout
         }
     }
 
-    private void HandleSelectionChanged(object? sender, EventArgs e)
-    {
-        if (_navPresenter is not null)
-        {
-            NavFlyoutItem.RefreshSelectionMarks(_navPresenter);
-        }
-    }
-
     /// <summary>
     /// Whether the popups and the items take the dark navigation colors.
     /// </summary>
@@ -111,6 +100,10 @@ internal sealed class NavFlyout : MenuFlyout
         set => SetValue(PresenterMinWidthProperty, value);
     }
 
+    #endregion
+
+    #region 公共事件定义
+
     /// <summary>
     /// Raised when a leaf item of the flyout is invoked, with the node of the item. A node with child entries opens
     /// its submenu and does not raise it.
@@ -121,14 +114,35 @@ internal sealed class NavFlyout : MenuFlyout
     /// </remarks>
     public event EventHandler<NavFlyoutItemInvokedEventArgs>? ItemInvoked;
 
+    #endregion
+
+    #region 内部协作 API
+
     /// <summary>
     /// The presenter of the current or last opening, or <see langword="null" /> before the first opening. The owner
     /// reads it to move the keyboard focus into the menu.
     /// </summary>
     internal NavFlyoutPresenter? NavPresenter => _navPresenter;
 
+    internal void ReleasePresenter()
+    {
+        _presenterBindingDisposables?.Dispose();
+        _presenterBindingDisposables = null;
+        _navPresenter = null;
+    }
+
     internal override (object PopupRoot, object OverlayHost) GetPopupShadowTokenResourceKeys() =>
         (NavFlyoutPresenterTokenKind.MenuPopupShadows, NavFlyoutPresenterTokenKind.MenuPopupShadows);
+
+    #endregion
+
+    private INavNode? _ownerNode;
+
+    private NavSelectionState? _selection;
+
+    private NavFlyoutPresenter? _navPresenter;
+
+    private CompositeDisposable? _presenterBindingDisposables;
 
     protected override Control CreatePresenter()
     {
@@ -145,7 +159,8 @@ internal sealed class NavFlyout : MenuFlyout
 
         _navPresenter.MenuItemClicked += HandleMenuItemClicked;
         _presenterBindingDisposables.Add(FlyoutItemsSource.Attach(_navPresenter, Items));
-        // Mirrors the relay bindings of MenuFlyout.CreatePresenter, which always creates a plain MenuFlyoutPresenter.
+        // The presenter is created on demand outside the navigation template. Its bindings have to
+        // follow this flyout until the presenter is replaced or the owning item releases it.
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, ItemTemplateProperty, _navPresenter, MenuFlyoutPresenter.ItemTemplateProperty));
         _presenterBindingDisposables.Add(
@@ -179,6 +194,14 @@ internal sealed class NavFlyout : MenuFlyout
         _presenterBindingDisposables.Add(Disposable.Create(_navPresenter, presenter =>
             presenter.MenuItemClicked -= HandleMenuItemClicked));
         return _navPresenter;
+    }
+
+    private void HandleSelectionChanged(object? sender, EventArgs e)
+    {
+        if (_navPresenter is not null)
+        {
+            NavFlyoutItem.RefreshSelectionMarks(_navPresenter);
+        }
     }
 
     private void HandleMenuItemClicked(object? sender, FlyoutMenuItemClickedEventArgs e)

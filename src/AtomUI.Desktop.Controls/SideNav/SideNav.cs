@@ -192,6 +192,8 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
         set => SetAndRaise(DefaultExpandedPathsProperty, ref _defaultExpandedPaths, value);
     }
 
+    private readonly NavSelectionState _selectionState;
+
     /// <summary>
     /// Gets or sets the selected node, or <see langword="null" /> for no selection. The item of the node is marked
     /// selected and the items of its ancestors are marked as its path, also while they are collapsed; setting the
@@ -215,11 +217,10 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
 
             // The item marks are applied before observers of the property run. An observer can select another
             // node; the event is then left to that newer selection.
-            ApplySelectionMarks();
             RaisePropertyChanged(SelectedItemProperty, oldValue, value);
             if (value is not null && ReferenceEquals(_selectionState.Selected, value))
             {
-                RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, value));
+                RaiseNodeSelected(value);
             }
         }
     }
@@ -435,9 +436,11 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     }
 
     /// <summary>
-    /// Raised each time the user activates a node, after the node command ran. For a node without entries it follows
-    /// the selection and <see cref="NodeSelected" />; for a node with entries it follows the toggle of the expansion,
-    /// and the selection is unchanged. A press that is released outside the header of the item raises nothing.
+    /// Raised after user activation and any node command. A leaf must still be selected and the node
+    /// must still belong to this navigation. Removing or disabling the node during selection cancels
+    /// the pending command and click. Releasing outside the pressed header also cancels activation.
+    /// Activating a parent toggles its inline list or opens its rail flyout without selecting it.
+    /// Opening a rail flyout with the keyboard raises no click.
     /// </summary>
     public event EventHandler<NavItemClickEventArgs>? ItemClick
     {
@@ -447,17 +450,75 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
 
     #endregion
 
+    #region 内部协作 API
+
+    internal void ActivateNode(INavNode node) => NavNodeActivation.Commit(this, node);
+
+    internal SideNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
+
+    internal NavSelectionState SelectionState => _selectionState;
+
+    internal bool ContainsNode(INavNode node) => NavEntryGraph.ContainsNode(Items, node);
+
+    /// <summary>
+    /// Applies a user selection of <paramref name="node" /> through <see cref="SelectedItem" />, whose setter raises
+    /// <see cref="NodeSelected" />; an already selected node is left as it is. Returns whether
+    /// <see cref="SelectedItem" /> still holds the node afterwards, so that the activation stops when an observer or an
+    /// event handler selected another node.
+    /// </summary>
+    internal bool CommitSelection(INavNode node)
+    {
+        if (ReferenceEquals(SelectedItem, node))
+        {
+            return true;
+        }
+
+        SetCurrentValue(SelectedItemProperty, node);
+        return ReferenceEquals(SelectedItem, node);
+    }
+
+    internal void RaiseItemClick(INavNode node)
+    {
+        RaiseEvent(new NavItemClickEventArgs(ItemClickEvent, node));
+    }
+
+    /// <summary>
+    /// Drops every reference to an item container that is about to be cleared for recycling.
+    /// </summary>
+    internal void ForgetItem(SideNavItem item)
+    {
+        _selectionState.Forget(item);
+        _activation.Forget(item);
+        _keyboardNavigator.Forget(item);
+    }
+
+    /// <summary>
+    /// Returns the realized item container of <paramref name="node" />, or <see langword="null" /> when the container
+    /// of the node or of one of its ancestors does not exist. No container is created.
+    /// </summary>
+    internal SideNavItem? FindRealizedItem(INavNode node)
+    {
+        return _selectionState.Find(node) as SideNavItem;
+    }
+
+    #endregion
+
     private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new StackPanel());
 
     private readonly NavExpansionState _expansionState = new();
-    private readonly NavSelectionState _selectionState = new();
-    private readonly HashSet<SideNavItem> _selectionMarkedItems = new(ReferenceEqualityComparer.Instance);
+
     private readonly NavEntryOwnershipCoordinator _entryOwnershipCoordinator;
+
     private readonly NavEntryTreeObserver _entryTreeObserver;
-    private readonly SideNavActivation _activation;
+
+    private readonly NavPointerActivation _activation;
+
     private readonly SideNavKeyboardNavigator _keyboardNavigator;
+
     private SideNavCollapseFrame? _collapseFrame;
+
     private bool _defaultExpandedPathsApplied;
+
     private bool _isApplyingDefaultExpandedPaths;
 
     static SideNav()
@@ -475,9 +536,10 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     /// </summary>
     public SideNav()
     {
+        _selectionState            = new NavSelectionState(this);
         _entryOwnershipCoordinator = new NavEntryOwnershipCoordinator(this, () => Items);
-        _entryTreeObserver         = new NavEntryTreeObserver(HandleEntryTreeChanged);
-        _activation                = new SideNavActivation(this);
+        _entryTreeObserver         = new NavEntryTreeObserver(Items, HandleEntryTreeChanged);
+        _activation                = new NavPointerActivation(this, ActivateNode);
         _keyboardNavigator         = new SideNavKeyboardNavigator(this);
         Items.CollectionChanged += HandleItemsCollectionChanged;
         UpdatePseudoClasses();
@@ -641,6 +703,82 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
         SideNavItemFlyout.ReconcilePinned(this);
     }
 
+    /// <summary>
+    /// Returns <see langword="true" /> for every entry and sets <paramref name="recycleKey" /> to the key of its kind,
+    /// so that containers are recycled only within their kind. An entry of another type throws
+    /// <see cref="InvalidOperationException" />.
+    /// </summary>
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+    {
+        return SideNavEntryContainers.NeedsEntryContainer(this, item, index, out recycleKey);
+    }
+
+    /// <summary>
+    /// Creates the container for an entry from its recycle key: an item for a node, a group container for a group and
+    /// a divider container for a divider.
+    /// </summary>
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
+    {
+        return SideNavEntryContainers.CreateEntryContainer(item, index, recycleKey);
+    }
+
+    /// <summary>
+    /// Calls the base method, then binds a generated container to its entry and gives an item the expansion state of
+    /// its node.
+    /// </summary>
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        SideNavEntryContainers.PrepareEntryContainer(this, container, item, index);
+    }
+
+    /// <summary>
+    /// Releases what a generated container borrowed from its entry before the base method recycles it.
+    /// </summary>
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        SideNavEntryContainers.ClearEntryContainer(container);
+        base.ClearContainerForItemOverride(container);
+    }
+
+    /// <summary>
+    /// Calls the base method, then takes the root of the template, which carries the width of the rail, and puts it
+    /// in the state of <see cref="IsCollapsed" /> without motion. A derived override must call this method.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _collapseFrame = e.NameScope.Find<SideNavCollapseFrame>("PART_CollapseFrame");
+        _collapseFrame?.SnapTo(IsCollapsed);
+    }
+
+    /// <summary>
+    /// Provides single-selection automation without realizing hidden items.
+    /// </summary>
+    protected override AutomationPeer OnCreateAutomationPeer() => new NavAutomationPeer(this, _selectionState);
+
+    #region 实现 INavActivationOwner 接口
+
+    void INavActivationOwner.ActivateParent(INavNode node)
+    {
+        if (IsCollapsed)
+        {
+            FindRealizedItem(node)?.OpenFlyout(focusMenu: false);
+        }
+        else
+        {
+            SetNodeExpanded(node, !IsNodeExpanded(node));
+        }
+    }
+
+    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
+
+    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
+
+    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
+
+    #endregion
+
     private void ApplyDefaultSelectedPath()
     {
         if (SelectedItem is null && DefaultSelectedPath is { Length: > 0 } path)
@@ -683,99 +821,36 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
         }
     }
 
-    /// <summary>
-    /// Returns <see langword="true" /> for every entry and sets <paramref name="recycleKey" /> to the key of its kind,
-    /// so that containers are recycled only within their kind. An entry of another type throws
-    /// <see cref="InvalidOperationException" />.
-    /// </summary>
-    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
-    {
-        return SideNavEntryContainers.NeedsEntryContainer(this, item, index, out recycleKey);
-    }
-
-    /// <summary>
-    /// Creates the container for an entry from its recycle key: an item for a node, a group container for a group and
-    /// a divider container for a divider.
-    /// </summary>
-    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
-    {
-        return SideNavEntryContainers.CreateEntryContainer(item, index, recycleKey);
-    }
-
-    /// <summary>
-    /// Calls the base method, then binds a generated container to its entry and gives an item the expansion state of
-    /// its node.
-    /// </summary>
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        base.PrepareContainerForItemOverride(container, item, index);
-        SideNavEntryContainers.PrepareEntryContainer(this, container, item, index);
-    }
-
-    /// <summary>
-    /// Releases what a generated container borrowed from its entry before the base method recycles it.
-    /// </summary>
-    protected override void ClearContainerForItemOverride(Control container)
-    {
-        SideNavEntryContainers.ClearEntryContainer(container);
-        base.ClearContainerForItemOverride(container);
-    }
-
     private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         _entryOwnershipCoordinator.Synchronize(e);
-        _entryTreeObserver.Observe(Items);
-        HandleEntryTreeChanged(e);
+        _entryTreeObserver.RootChanged(e);
     }
 
-    // Runs after a change of the entries at any depth: the root entries, the entries of a node or of a group.
-    private void HandleEntryTreeChanged(NotifyCollectionChangedEventArgs e)
+    private void RaiseNodeSelected(INavNode node)
     {
-        if (e.Action is not (NotifyCollectionChangedAction.Remove or
-                             NotifyCollectionChangedAction.Replace or
-                             NotifyCollectionChangedAction.Reset))
-        {
-            return;
-        }
-
-        _expansionState.Prune(IsNodeInTree);
-        _keyboardNavigator.Revalidate();
-        if (SelectedItem is { } selected && !IsNodeInTree(selected))
-        {
-            SetCurrentValue(SelectedItemProperty, null);
-        }
+        RaiseEvent(new NavNodeSelectedEventArgs(NodeSelectedEvent, node));
     }
 
-    // Recomputes the marks of every item that carries one and of every realized item on the selected path. The
-    // marked set is needed because a removal can cut the ParentNode chain that led from the old selection to them.
-    private void ApplySelectionMarks()
+    private void HandleEntryTreeChanged(INotifyCollectionChanged? source, NotifyCollectionChangedEventArgs e)
     {
-        foreach (var item in _selectionMarkedItems.ToArray())
+        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace or
+            NotifyCollectionChangedAction.Reset)
         {
-            if (item.Node is { } node)
+            _expansionState.Prune(ContainsNode);
+            _keyboardNavigator.Revalidate();
+            if (SelectedItem is { } selected && !ContainsNode(selected))
             {
-                ApplySelectionMarks(item, node);
+                SetCurrentValue(SelectedItemProperty, null);
+            }
+
+            if (IsPopupPinnedOpen)
+            {
+                SideNavItemFlyout.ReconcilePinned(this);
             }
         }
 
-        for (var node = SelectedItem; node is not null; node = node.ParentNode as INavNode)
-        {
-            if (FindRealizedItem(node) is { } item)
-            {
-                ApplySelectionMarks(item, node);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Calls the base method, then takes the root of the template, which carries the width of the rail, and puts it
-    /// in the state of <see cref="IsCollapsed" /> without motion. A derived override must call this method.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _collapseFrame = e.NameScope.Find<SideNavCollapseFrame>("PART_CollapseFrame");
-        _collapseFrame?.SnapTo(IsCollapsed);
+        _selectionState.RefreshPath();
     }
 
     // Narrows or widens the template root with the motion of the change. A null motion, or a control outside a visual
@@ -822,7 +897,7 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     // The headers of the realized top-level items, also those inside top-level groups.
     private IEnumerable<SideNavItemHeader> EnumerateRailHeaders()
     {
-        foreach (var item in EnumerateTopLevelItems(this))
+        foreach (var item in SideNavItemFlyout.EnumerateRailItems(this))
         {
             if (item.HeaderPart is SideNavItemHeader header)
             {
@@ -830,24 +905,6 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
             }
         }
 
-        static IEnumerable<SideNavItem> EnumerateTopLevelItems(ItemsControl owner)
-        {
-            foreach (var container in owner.GetRealizedContainers())
-            {
-                switch (container)
-                {
-                    case SideNavItem item:
-                        yield return item;
-                        break;
-                    case SideNavGroupItem group:
-                        foreach (var groupedItem in EnumerateTopLevelItems(group))
-                        {
-                            yield return groupedItem;
-                        }
-                        break;
-                }
-            }
-        }
     }
 
     private void UpdatePseudoClasses()
@@ -871,123 +928,5 @@ public partial class SideNav : ItemsControl, IMotionAwareControl, INavActivation
     private bool IsTopLevelNode(INavNode node)
     {
         return node.ParentNode is null && NavEntryGraph.ContainsDirectNode(Items, node);
-    }
-
-    #region 内部协作 API
-
-    internal SideNavActivation Activation => _activation;
-
-    internal SideNavKeyboardNavigator KeyboardNavigator => _keyboardNavigator;
-
-    internal NavSelectionState SelectionState => _selectionState;
-
-    bool INavActivationOwner.ContainsNode(INavNode node) => ContainsNode(node);
-    bool INavActivationOwner.CommitSelection(INavNode node) => CommitSelection(node);
-    void INavActivationOwner.RaiseItemClick(INavNode node) => RaiseItemClick(node);
-
-    internal bool ContainsNode(INavNode node) => IsNodeInTree(node);
-
-    /// <summary>
-    /// Applies a user selection of <paramref name="node" /> through <see cref="SelectedItem" />, whose setter raises
-    /// <see cref="NodeSelected" />; an already selected node is left as it is. Returns whether
-    /// <see cref="SelectedItem" /> still holds the node afterwards, so that the activation stops when an observer or an
-    /// event handler selected another node.
-    /// </summary>
-    internal bool CommitSelection(INavNode node)
-    {
-        if (ReferenceEquals(SelectedItem, node))
-        {
-            return true;
-        }
-
-        SetCurrentValue(SelectedItemProperty, node);
-        return ReferenceEquals(SelectedItem, node);
-    }
-
-    internal void RaiseItemClick(INavNode node)
-    {
-        RaiseEvent(new NavItemClickEventArgs(ItemClickEvent, node));
-    }
-
-    /// <summary>
-    /// Gives a prepared item the selection marks of <paramref name="node" /> from the selection state.
-    /// </summary>
-    internal void ApplySelectionMarks(SideNavItem item, INavNode node)
-    {
-        var isSelected       = _selectionState.IsSelected(node);
-        var isInSelectedPath = _selectionState.IsInSelectedPath(node);
-        if (isSelected || isInSelectedPath)
-        {
-            _selectionMarkedItems.Add(item);
-        }
-        else
-        {
-            _selectionMarkedItems.Remove(item);
-        }
-
-        item.ApplySelection(isSelected, isInSelectedPath);
-    }
-
-    /// <summary>
-    /// Drops every reference to an item container that is about to be cleared for recycling.
-    /// </summary>
-    internal void ForgetItem(SideNavItem item)
-    {
-        _selectionMarkedItems.Remove(item);
-        _activation.Forget(item);
-        _keyboardNavigator.Forget(item);
-    }
-
-    #endregion
-
-    private bool IsNodeInTree(INavNode node)
-    {
-        return NavEntryGraph.ContainsNode(Items, node);
-    }
-
-    /// <summary>
-    /// Returns the realized item container of <paramref name="node" />, or <see langword="null" /> when the container
-    /// of the node or of one of its ancestors does not exist. No container is created.
-    /// </summary>
-    internal SideNavItem? FindRealizedItem(INavNode node)
-    {
-        var path = new List<INavNode>();
-        for (var current = node; current is not null; current = current.ParentNode as INavNode)
-        {
-            path.Insert(0, current);
-        }
-
-        ItemsControl owner = this;
-        SideNavItem? item = null;
-        foreach (var pathNode in path)
-        {
-            item = FindDirectItem(owner, pathNode);
-            if (item is null)
-            {
-                return null;
-            }
-
-            owner = item;
-        }
-
-        return item;
-    }
-
-    private static SideNavItem? FindDirectItem(ItemsControl owner, INavNode node)
-    {
-        if (owner.ContainerFromItem(node) is SideNavItem directItem)
-        {
-            return directItem;
-        }
-
-        for (var i = 0; i < owner.ItemCount; i++)
-        {
-            if (owner.ContainerFromIndex(i) is SideNavGroupItem group && FindDirectItem(group, node) is { } groupedItem)
-            {
-                return groupedItem;
-            }
-        }
-
-        return null;
     }
 }

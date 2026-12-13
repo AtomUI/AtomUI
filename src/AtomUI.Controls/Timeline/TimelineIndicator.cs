@@ -9,24 +9,24 @@ using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
+[TemplatePart("PART_Layout", typeof(TimelineIndicatorPanel))]
 [TemplatePart("PART_Rail", typeof(Border))]
 [TemplatePart("PART_Dot", typeof(Border))]
 [TemplatePart("PART_IconHost", typeof(Border))]
-[TemplatePart("PART_IconPresenter", typeof(IconPresenter))]
-internal class TimelineIndicator : TemplatedControl
+[TemplatePart("PART_IconPresenter", typeof(IconTemplatePresenter))]
+internal sealed class TimelineIndicator : TemplatedControl
 {
-    public const string IconPresentPC = ":icon-present";
-
     #region 公共属性定义
 
     public static readonly StyledProperty<Orientation> OrientationProperty =
         StackPanel.OrientationProperty.AddOwner<TimelineIndicator>();
 
-    public static readonly StyledProperty<PathIcon?> IndicatorIconProperty =
-        AvaloniaProperty.Register<TimelineIndicator, PathIcon?>(nameof(IndicatorIcon));
+    public static readonly StyledProperty<IconTemplate?> IndicatorIconTemplateProperty =
+        AvaloniaProperty.Register<TimelineIndicator, IconTemplate?>(nameof(IndicatorIconTemplate));
 
     public static readonly StyledProperty<IBrush?> IndicatorColorProperty =
         AvaloniaProperty.Register<TimelineIndicator, IBrush?>(nameof(IndicatorColor));
@@ -37,10 +37,10 @@ internal class TimelineIndicator : TemplatedControl
         set => SetValue(OrientationProperty, value);
     }
 
-    public PathIcon? IndicatorIcon
+    public IconTemplate? IndicatorIconTemplate
     {
-        get => GetValue(IndicatorIconProperty);
-        set => SetValue(IndicatorIconProperty, value);
+        get => GetValue(IndicatorIconTemplateProperty);
+        set => SetValue(IndicatorIconTemplateProperty, value);
     }
 
     public IBrush? IndicatorColor
@@ -73,7 +73,7 @@ internal class TimelineIndicator : TemplatedControl
         AvaloniaProperty.RegisterDirect<TimelineIndicator, double>(nameof(IndicatorMinHeight),
             o => o.IndicatorMinHeight,
             (o, v) => o.IndicatorMinHeight = v);
-    
+
     internal static readonly StyledProperty<IBrush?> DefaultIndicatorColorProperty =
         AvaloniaProperty.Register<TimelineIndicator, IBrush?>(nameof(DefaultIndicatorColor));
 
@@ -81,35 +81,29 @@ internal class TimelineIndicator : TemplatedControl
     internal static readonly DirectProperty<TimelineIndicator, IBrush?> EffectiveIndicatorColorProperty =
         AvaloniaProperty.RegisterDirect<TimelineIndicator, IBrush?>(nameof(EffectiveIndicatorColor),
             o => o.EffectiveIndicatorColor);
-    
+
     internal static readonly StyledProperty<double> IndicatorDotBorderWidthProperty =
         AvaloniaProperty.Register<TimelineIndicator, double>(nameof(IndicatorDotBorderWidth));
-    
+
     internal static readonly StyledProperty<IBrush?> IndicatorTailColorProperty =
         AvaloniaProperty.Register<TimelineIndicator, IBrush?>(nameof(IndicatorTailColor));
-    
+
     internal static readonly StyledProperty<double> IndicatorTailWidthProperty =
         AvaloniaProperty.Register<TimelineIndicator, double>(nameof(IndicatorTailWidth));
-    
+
     internal static readonly StyledProperty<double> IndicatorDotSizeProperty =
         AvaloniaProperty.Register<TimelineIndicator, double>(nameof(IndicatorDotSize));
-    
 
-    internal static readonly DirectProperty<TimelineIndicator, bool> NextIsPendingProperty =
-        AvaloniaProperty.RegisterDirect<TimelineIndicator, bool>(nameof(NextIsPending),
-            o => o.NextIsPending,
-            (o, v) => o.NextIsPending = v);
-    
+    internal static readonly DirectProperty<TimelineIndicator, Thickness> DotThicknessProperty =
+        AvaloniaProperty.RegisterDirect<TimelineIndicator, Thickness>(nameof(DotThickness), o => o.DotThickness);
+
+    internal static readonly DirectProperty<TimelineIndicator, CornerRadius> DotRadiusProperty =
+        AvaloniaProperty.RegisterDirect<TimelineIndicator, CornerRadius>(nameof(DotRadius), o => o.DotRadius);
+
     internal double RelativeLineHeight
     {
         get => GetValue(RelativeLineHeightProperty);
         set => SetValue(RelativeLineHeightProperty, value);
-    }
-
-    internal IBrush? DefaultIndicatorColor
-    {
-        get => GetValue(DefaultIndicatorColorProperty);
-        set => SetValue(DefaultIndicatorColorProperty, value);
     }
 
     /// <summary>
@@ -127,30 +121,13 @@ internal class TimelineIndicator : TemplatedControl
         set => SetValue(IndicatorTokenResourceKeysProperty, value);
     }
 
-    private OwnerTokenSet? _defaultTokens;
-    private double _themeLineHeightRatio;
-    private IBrush? _themeIndicatorColor;
-    private IBrush? _effectiveIndicatorColor;
-
-    /// <summary>
-    /// Brush of the node ring (<c>PART_Dot</c>) and of the indicator icon: <see cref="IndicatorColor" /> when that
-    /// is set, otherwise <see cref="DefaultIndicatorColor" />. While <see cref="IndicatorTokenResourceKeys" /> is
-    /// set and <see cref="DefaultIndicatorColor" /> is not, the node color of its Token takes the place of that
-    /// fallback. The value is <see langword="null" />, the default, while none of them supplies a brush.
-    /// </summary>
-    internal IBrush? EffectiveIndicatorColor
-    {
-        get => _effectiveIndicatorColor;
-        private set => SetAndRaise(EffectiveIndicatorColorProperty, ref _effectiveIndicatorColor, value);
-    }
-
     private bool _isFirst;
 
     /// <summary>
     /// Whether the owning timeline item is the first of the visible items. The timeline assigns the value to the
     /// item and the item's template forwards it. In a horizontal timeline the rail of the first item starts at its
     /// own node instead of the item edge; in a vertical one the value changes nothing in the rail. A change
-    /// invalidates the measure and the arrange pass of the indicator.
+    /// invalidates the arrangement of its parts.
     /// </summary>
     internal bool IsFirst
     {
@@ -164,7 +141,7 @@ internal class TimelineIndicator : TemplatedControl
     /// Whether the owning timeline item is the last of the visible items. The timeline assigns the value to the
     /// item and the item's template forwards it. In a horizontal timeline the rail of the last item ends at its own
     /// node instead of the item edge; in a vertical one the last item draws no rail. A change invalidates the
-    /// measure and the arrange pass of the indicator.
+    /// arrangement of its parts.
     /// </summary>
     internal bool IsLast
     {
@@ -179,50 +156,143 @@ internal class TimelineIndicator : TemplatedControl
         get => _indicatorMinHeight;
         set => SetAndRaise(IndicatorMinHeightProperty, ref _indicatorMinHeight, value);
     }
-    
-    public double IndicatorDotBorderWidth
+
+    internal IBrush? DefaultIndicatorColor
+    {
+        get => GetValue(DefaultIndicatorColorProperty);
+        set => SetValue(DefaultIndicatorColorProperty, value);
+    }
+
+    private IBrush? _effectiveIndicatorColor;
+
+    /// <summary>
+    /// Brush of the node ring (<c>PART_Dot</c>) and of the indicator icon: <see cref="IndicatorColor" /> when that
+    /// is set, otherwise <see cref="DefaultIndicatorColor" />. While <see cref="IndicatorTokenResourceKeys" /> is
+    /// set and <see cref="DefaultIndicatorColor" /> is not, the node color of its Token takes the place of that
+    /// fallback. The value is <see langword="null" />, the default, while none of them supplies a brush.
+    /// </summary>
+    internal IBrush? EffectiveIndicatorColor
+    {
+        get => _effectiveIndicatorColor;
+        private set => SetAndRaise(EffectiveIndicatorColorProperty, ref _effectiveIndicatorColor, value);
+    }
+
+    internal double IndicatorDotBorderWidth
     {
         get => GetValue(IndicatorDotBorderWidthProperty);
         set => SetValue(IndicatorDotBorderWidthProperty, value);
     }
-    
-    public IBrush? IndicatorTailColor
+
+    internal IBrush? IndicatorTailColor
     {
         get => GetValue(IndicatorTailColorProperty);
         set => SetValue(IndicatorTailColorProperty, value);
     }
-    
-    public double IndicatorTailWidth
+
+    internal double IndicatorTailWidth
     {
         get => GetValue(IndicatorTailWidthProperty);
         set => SetValue(IndicatorTailWidthProperty, value);
     }
-    
-    public double IndicatorDotSize
+
+    internal double IndicatorDotSize
     {
         get => GetValue(IndicatorDotSizeProperty);
         set => SetValue(IndicatorDotSizeProperty, value);
     }
 
-    private bool _nextIsPending;
-
-    /// <summary>
-    /// Whether the item that follows the owning timeline item among the visible items is pending. The timeline
-    /// assigns the value to the item and the item's template forwards it. The indicator does not use the value
-    /// itself; a style of the indicator can select on it.
-    /// </summary>
-    internal bool NextIsPending
+    private Thickness _dotThickness;
+    internal Thickness DotThickness
     {
-        get => _nextIsPending;
-        set => SetAndRaise(NextIsPendingProperty, ref _nextIsPending, value);
+        get => _dotThickness;
+        private set => SetAndRaise(DotThicknessProperty, ref _dotThickness, value);
     }
-    
+
+    private CornerRadius _dotRadius;
+    internal CornerRadius DotRadius
+    {
+        get => _dotRadius;
+        private set => SetAndRaise(DotRadiusProperty, ref _dotRadius, value);
+    }
+
     #endregion
 
+    #region 内部协作 API
+
+    internal void SetNextNodeOffset(double offset)
+    {
+        if (!_nextNodeOffset.Equals(offset))
+        {
+            _nextNodeOffset = offset;
+            _layout?.InvalidateArrange();
+        }
+    }
+
+    internal double? NodeTopIn(Visual panel) => Node?.TranslatePoint(default, panel)?.Y;
+
+    internal void ArrangeParts(Size size)
+    {
+        var horizontal = Orientation == Orientation.Horizontal;
+        var node = Node;
+        if (node is null)
+        {
+            return;
+        }
+
+        var box = IndicatorDotSize + IndicatorDotBorderWidth;
+        var glyph = IndicatorIconTemplate is null ? new Size(box, box) : node.DesiredSize;
+        var centerX = size.Width / 2;
+        var centerY = horizontal ? size.Height / 2 : IndicatorMinHeight / 2;
+        if (!horizontal && IndicatorIconTemplate is null)
+        {
+            centerY -= 1;
+        }
+        node.Arrange(new Rect(centerX - glyph.Width / 2, centerY - glyph.Height / 2, glyph.Width, glyph.Height));
+
+        // A template change can arrange just the glyph after the stack has read
+        // its old bounds. Request a second pass only if that edge actually moved.
+        if (!horizontal && _nodeTop is { } previous && !previous.Equals(node.Bounds.Top) &&
+            TemplatedParent is AbstractTimelineItem item)
+        {
+            (item.GetVisualParent() as TimelineStackPanel)?.InvalidateArrange();
+        }
+        _nodeTop = node.Bounds.Top;
+
+        if (_rail is null)
+        {
+            return;
+        }
+        var width = IndicatorTailWidth;
+        if (horizontal)
+        {
+            // Round the first segment's start before subtracting it from the shared edge.
+            // Two half-pixel values rounded independently can extend it into the next slot.
+            var edge = UseLayoutRounding ? LayoutHelper.RoundLayoutValue(centerX, LayoutHelper.GetLayoutScale(this)) : centerX;
+            var left = IsFirst ? edge : 0;
+            var right = IsLast ? edge : size.Width;
+            _rail.Arrange(new Rect(left, centerY - width / 2, Math.Max(0, right - left), width));
+        }
+        else
+        {
+            var top = node.Bounds.Bottom;
+            var height = IsLast ? 0 : Math.Max(0, size.Height + _nextNodeOffset - top);
+            _rail.Arrange(new Rect(centerX - width / 2, top, width, height));
+        }
+    }
+
+    #endregion
+
+    private const string IconPresentPC = ":icon-present";
+    private OwnerTokenSet? _defaultTokens;
+    private double _themeLineHeightRatio;
+    private IBrush? _themeIndicatorColor;
+    private double _nextNodeOffset;
+    private double? _nodeTop;
+    private TimelineIndicatorPanel? _layout;
     private Border? _rail;
     private Border? _dot;
     private Border? _iconHost;
-    private IconPresenter? _iconPresenter;
+    private Border? Node => IndicatorIconTemplate is null ? _dot : _iconHost;
 
     static TimelineIndicator()
     {
@@ -230,21 +300,7 @@ internal class TimelineIndicator : TemplatedControl
         // The rail has to extend past the bottom edge of the indicator to the top edge of the next item's node. The
         // TemplatedControl default of ClipToBounds=true would cut that part of the rail off.
         ClipToBoundsProperty.OverrideDefaultValue<TimelineIndicator>(false);
-        AffectsMeasure<TimelineIndicator>(
-            IsFirstProperty,
-            IsLastProperty,
-            OrientationProperty,
-            IndicatorIconProperty,
-            IndicatorMinHeightProperty);
-        AffectsArrange<TimelineIndicator>(
-            IsFirstProperty,
-            IsLastProperty,
-            OrientationProperty,
-            IndicatorIconProperty,
-            IndicatorMinHeightProperty,
-            IndicatorDotBorderWidthProperty,
-            IndicatorDotSizeProperty,
-            IndicatorTailWidthProperty);
+        AffectsMeasure<TimelineIndicator>(OrientationProperty, IndicatorIconTemplateProperty, IndicatorMinHeightProperty);
         TextElement.FontSizeProperty.Changed.AddClassHandler<TimelineIndicator>((indicator, _) => indicator.UpdateIndicatorMinHeight());
     }
 
@@ -252,13 +308,13 @@ internal class TimelineIndicator : TemplatedControl
     {
         base.OnApplyTemplate(e);
         UpdateIndicatorColor();
-        _rail          =   e.NameScope.Find<Border>("PART_Rail");
-        _dot           =   e.NameScope.Find<Border>("PART_Dot");
-        _iconHost      =   e.NameScope.Find<Border>("PART_IconHost");
-        _iconPresenter =   e.NameScope.Find<IconPresenter>("PART_IconPresenter");
+        _layout = e.NameScope.Find<TimelineIndicatorPanel>("PART_Layout");
+        _rail = e.NameScope.Find<Border>("PART_Rail");
+        _dot = e.NameScope.Find<Border>("PART_Dot");
+        _iconHost = e.NameScope.Find<Border>("PART_IconHost");
         UpdatePseudoClasses();
     }
-    
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -274,9 +330,25 @@ internal class TimelineIndicator : TemplatedControl
         {
             UpdateIndicatorMinHeight();
         }
-        else if (change.Property == IndicatorIconProperty)
+        else if (change.Property == IndicatorIconTemplateProperty)
         {
             UpdatePseudoClasses();
+        }
+        else if (change.Property == IndicatorDotSizeProperty || change.Property == IndicatorDotBorderWidthProperty)
+        {
+            DotThickness = new Thickness(IndicatorDotBorderWidth);
+            DotRadius = new CornerRadius((IndicatorDotSize + IndicatorDotBorderWidth) / 2);
+        }
+
+        if (change.Property == IsFirstProperty || change.Property == IsLastProperty ||
+            change.Property == OrientationProperty || change.Property == IndicatorTailWidthProperty)
+        {
+            _layout?.InvalidateArrange();
+        }
+        else if (change.Property == IndicatorMinHeightProperty || change.Property == IndicatorIconTemplateProperty ||
+                 change.Property == IndicatorDotSizeProperty || change.Property == IndicatorDotBorderWidthProperty)
+        {
+            _layout?.InvalidateArrange();
         }
     }
 
@@ -341,7 +413,7 @@ internal class TimelineIndicator : TemplatedControl
 
     private void UpdatePseudoClasses()
     {
-        PseudoClasses.Set(IconPresentPC, IndicatorIcon != null);
+        PseudoClasses.Set(IconPresentPC, IndicatorIconTemplate != null);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -350,91 +422,18 @@ internal class TimelineIndicator : TemplatedControl
         var height = Math.Max(size.Height, IndicatorMinHeight);
         return new Size(size.Width, height);
     }
+}
 
+internal sealed class TimelineIndicatorPanel : Panel
+{
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var boxSize = IndicatorDotSize + IndicatorDotBorderWidth;
-
-        if (_iconHost is not null)
+        if (TemplatedParent is TimelineIndicator indicator)
         {
-            var iconWidth  = _iconPresenter?.DesiredSize.Width ?? 0;
-            var iconHeight = _iconPresenter?.DesiredSize.Height ?? 0;
-            var offsetX    = (finalSize.Width - iconWidth) / 2;
-            var offsetY    = Orientation == Orientation.Horizontal
-                ? (finalSize.Height - iconHeight) / 2
-                : (_indicatorMinHeight - iconHeight) / 2;
-            _iconHost.Arrange(new Rect(offsetX, offsetY, iconWidth, iconHeight));
+            indicator.ArrangeParts(finalSize);
+            return finalSize;
         }
-
-        double centerX;
-        double centerY;
-        if (IndicatorIcon != null && _iconHost is not null)
-        {
-            centerX = _iconHost.Bounds.X + _iconHost.Bounds.Width / 2;
-            centerY = _iconHost.Bounds.Y + _iconHost.Bounds.Height / 2;
-        }
-        else if (Orientation == Orientation.Horizontal)
-        {
-            centerX = finalSize.Width / 2;
-            centerY = finalSize.Height / 2;
-        }
-        else
-        {
-            centerX = finalSize.Width / 2;
-            centerY = _indicatorMinHeight / 2 - 1;
-        }
-
-        if (_dot is not null)
-        {
-            // The ring width and the circle radius follow the dot Tokens; current values keep application styles on the
-            // dot part in charge.
-            _dot.SetCurrentValue(Border.BorderThicknessProperty, new Thickness(IndicatorDotBorderWidth));
-            _dot.SetCurrentValue(Border.CornerRadiusProperty, new CornerRadius(boxSize / 2));
-            _dot.Arrange(new Rect(centerX - boxSize / 2, centerY - boxSize / 2, boxSize, boxSize));
-        }
-
-        if (_rail is not null)
-        {
-            var tailWidth = IndicatorTailWidth;
-            Rect railRect;
-            if (Orientation == Orientation.Horizontal)
-            {
-                // Horizontal: the node sits at the center of each item and the items lie side by side, so one rail
-                // segment can only reach as far as the item edge (the midpoint between two nodes). The horizontal
-                // rail therefore runs through the adjacent items as one axis: the first item starts at its own node,
-                // the last item ends at its own node and the items in between span their full width, so neighboring
-                // rails meet end to end and the opaque node hides the part that passes through it.
-                var left  = IsFirst ? centerX : 0;
-                var right = IsLast ? centerX : finalSize.Width;
-                railRect = new Rect(
-                    left,
-                    finalSize.Height / 2 - tailWidth / 2,
-                    Math.Max(0, right - left),
-                    tailWidth);
-            }
-            else
-            {
-                // Vertical: keeps the segment semantics of the upstream rail. Each segment runs from the bottom edge
-                // of its own node to the top edge of the next node, crossing the item boundary. The opaque node hides
-                // the line where they meet, so the rail looks continuous while its box is bounded by the nodes. The
-                // last item has no rail.
-                var glyphHalfHeight = Math.Max(
-                    boxSize / 2,
-                    _iconHost is not null ? _iconHost.Bounds.Height / 2 : 0);
-                var top              = centerY + glyphHalfHeight;
-                var nextGlyphTopEdge = finalSize.Height + _indicatorMinHeight / 2 - 1 - boxSize / 2;
-                var bottom           = IsLast ? top : nextGlyphTopEdge;
-                railRect = new Rect(
-                    finalSize.Width / 2 - tailWidth / 2,
-                    top,
-                    tailWidth,
-                    Math.Max(0, bottom - top));
-            }
-
-            _rail.Arrange(railRect);
-        }
-
-        return finalSize;
+        return base.ArrangeOverride(finalSize);
     }
 }
 

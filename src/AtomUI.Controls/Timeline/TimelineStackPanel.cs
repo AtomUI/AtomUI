@@ -1,269 +1,213 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
-internal class TimelineStackPanel : StackPanel
+internal sealed class TimelineStackPanel : StackPanel
 {
-    #region 公共属性定义
+    internal AbstractTimelineItem? PendingItem { get; private set; }
 
-    public static readonly StyledProperty<bool> IsReverseProperty =
-        AvaloniaProperty.Register<TimelineStackPanel, bool>(nameof(IsReverse));
+    private int _firstChanged;
+    private int _visibleCount;
+    private bool _hasLabels;
 
-    public bool IsReverse
+    internal void SetPending(AbstractTimelineItem? item)
     {
-        get => GetValue(IsReverseProperty);
-        set => SetValue(IsReverseProperty, value);
+        // The generator owns Children. Its inserts always precede
+        // this trailing visual, so generator lookups and collection resets stay valid.
+        if (PendingItem is { } old)
+        {
+            VisualChildren.Remove(old);
+        }
+        PendingItem = item;
+        if (item is not null)
+        {
+            VisualChildren.Add(item);
+        }
+        InvalidatePositions();
     }
 
-    #endregion
-
-    static TimelineStackPanel()
+    internal void InvalidatePositions()
     {
-        AffectsArrange<TimelineStackPanel>(IsReverseProperty);
+        _firstChanged = 0;
+        InvalidateMeasure();
     }
 
-    public TimelineStackPanel()
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        Orientation = Orientation.Vertical;
+        base.OnAttachedToVisualTree(e);
+        if (TemplatedParent is AbstractTimeline timeline)
+        {
+            timeline.UpdatePending(this);
+        }
+        InvalidatePositions();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (PendingItem?.Parent is AbstractTimeline timeline)
+        {
+            timeline.ReleasePending(this);
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        base.ChildrenChanged(sender, e);
+        if (e.OldItems is not null && e.Action != NotifyCollectionChangedAction.Move)
+        {
+            // Explicit containers do not go through ClearContainerForItemOverride.
+            foreach (AbstractTimelineItem item in e.OldItems)
+            {
+                item.ClearPosition();
+            }
+        }
+        var index = e.Action switch
+        {
+            NotifyCollectionChangedAction.Add => e.NewStartingIndex,
+            NotifyCollectionChangedAction.Remove => e.OldStartingIndex,
+            NotifyCollectionChangedAction.Move => Math.Min(e.OldStartingIndex, e.NewStartingIndex),
+            _ => 0
+        };
+        _firstChanged = Math.Min(_firstChanged, Math.Max(0, index));
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        if (Orientation == Orientation.Horizontal)
+        if (_firstChanged != int.MaxValue && TemplatedParent is AbstractTimeline timeline)
         {
-            return MeasureHorizontal(availableSize);
+            var count = 0;
+            var labels = false;
+            for (var i = 0; i < VisualChildren.Count; i++)
+            {
+                if (VisualChildren[i] is AbstractTimelineItem { IsVisible: true } item)
+                {
+                    count++;
+                    labels |= item.HasLabel;
+                }
+            }
+            var start = labels == _hasLabels ? _firstChanged : 0;
+            _hasLabels = labels;
+            _visibleCount = count;
+            _firstChanged = int.MaxValue;
+            timeline.ProjectPositions(VisualChildren, count, labels, start);
         }
 
-        Size   stackDesiredSize = new Size();
-        var    children         = Children;
-        Size   layoutSlotSize   = availableSize;
-        bool   fHorizontal      = (Orientation == Orientation.Horizontal);
-        double spacing          = Spacing;
-        bool   hasVisibleChild  = false;
-    
-        //
-        // Initialize child sizing and iterator data
-        // Allow children as much size as they want along the stack.
-        //
-        if (fHorizontal)
-        {
-            layoutSlotSize = layoutSlotSize.WithWidth(Double.PositiveInfinity);
-        }
-        else
-        {
-            layoutSlotSize = layoutSlotSize.WithHeight(Double.PositiveInfinity);
-        }
-    
-        //
-        //  Iterate through children.
-        //  While we still supported virtualization, this was hidden in a child iterator (see source history).
-        //
-        var idx = IsReverse ? children.Count - 1 : 0;
-        var end = IsReverse ? 0 : children.Count - 1;
-        while (IsReverse ? idx >= end : idx <= end)
-        {
-            var  child     = children[idx];
-            bool isVisible = child.IsVisible;
-    
-            if (isVisible && !hasVisibleChild)
-            {
-                hasVisibleChild = true;
-            }
-    
-            // Measure the child.
-            child.Measure(layoutSlotSize);
-            Size childDesiredSize = child.DesiredSize;
-    
-            // Accumulate child size.
-            if (fHorizontal)
-            {
-                stackDesiredSize =
-                    stackDesiredSize.WithWidth(stackDesiredSize.Width + (isVisible ? spacing : 0) +
-                                               childDesiredSize.Width);
-                stackDesiredSize =
-                    stackDesiredSize.WithHeight(Math.Max(stackDesiredSize.Height, childDesiredSize.Height));
-            }
-            else
-            {
-                stackDesiredSize = stackDesiredSize.WithWidth(Math.Max(stackDesiredSize.Width, childDesiredSize.Width));
-                stackDesiredSize =
-                    stackDesiredSize.WithHeight(stackDesiredSize.Height + (isVisible ? spacing : 0) +
-                                                childDesiredSize.Height);
-            }
-    
-            if (IsReverse)
-            {
-                idx--;
-            }
-            else
-            {
-                idx++;
-            }
-        }
-    
-        if (fHorizontal)
-        {
-            stackDesiredSize = stackDesiredSize.WithWidth(stackDesiredSize.Width - (hasVisibleChild ? spacing : 0));
-        }
-        else
-        {
-            stackDesiredSize = stackDesiredSize.WithHeight(stackDesiredSize.Height - (hasVisibleChild ? spacing : 0));
-        }
-    
-        return stackDesiredSize;
-    }
-    
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        if (Orientation == Orientation.Horizontal)
-        {
-            return ArrangeHorizontal(finalSize);
-        }
-
-        var    children          = Children;
-        bool   fHorizontal       = (Orientation == Orientation.Horizontal);
-        Rect   rcChild           = new Rect(finalSize);
-        double previousChildSize = 0.0;
-        var    spacing           = Spacing;
-        
-        int idx = IsReverse ? children.Count - 1 : 0;
-        int end = IsReverse ? 0 : children.Count - 1;
-        while (IsReverse ? idx >= end : idx <= end)
-        {
-            var child = children[idx];
-            if (IsReverse)
-            {
-                idx--;
-            }
-            else
-            {
-                idx++;
-            }
-            if (!child.IsVisible)
-            {
-                continue;
-            }
-    
-            if (fHorizontal)
-            {
-                rcChild           =  rcChild.WithX(rcChild.X + previousChildSize);
-                previousChildSize =  child.DesiredSize.Width;
-                rcChild           =  rcChild.WithWidth(previousChildSize);
-                rcChild           =  rcChild.WithHeight(Math.Max(finalSize.Height, child.DesiredSize.Height));
-                previousChildSize += spacing;
-            }
-            else
-            {
-                rcChild           =  rcChild.WithY(rcChild.Y + previousChildSize);
-                previousChildSize =  child.DesiredSize.Height;
-                rcChild           =  rcChild.WithHeight(previousChildSize);
-                rcChild           =  rcChild.WithWidth(Math.Max(finalSize.Width, child.DesiredSize.Width));
-                previousChildSize += spacing;
-            }
-            
-            child.Arrange(rcChild);
-        }
-    
-        RaiseEvent(new RoutedEventArgs(Orientation == Orientation.Horizontal
-            ? HorizontalSnapPointsChangedEvent
-            : VerticalSnapPointsChangedEvent));
-    
-        return finalSize;
-    }
-
-    private Size MeasureHorizontal(Size availableSize)
-    {
-        var visibleCount = 0;
-        foreach (var child in Children)
-        {
-            if (child.IsVisible)
-            {
-                visibleCount++;
-            }
-        }
-
-        if (visibleCount == 0)
+        if (_visibleCount == 0)
         {
             return default;
         }
 
-        var desiredWidth = 0d;
-        var desiredHeight = 0d;
-        if (double.IsPositiveInfinity(availableSize.Width))
+        var horizontal = Orientation == Orientation.Horizontal;
+        var bounded = horizontal && double.IsFinite(availableSize.Width);
+        var scale = UseLayoutRounding ? LayoutHelper.GetLayoutScale(this) : 0;
+        var gap = Spacing * (_visibleCount - 1);
+        var extent = gap;
+        var cross = 0d;
+        var index = 0;
+        var reverse = TemplatedParent is AbstractTimeline { IsReverse: true };
+        for (var i = 0; i < VisualChildren.Count; i++)
         {
-            foreach (var child in Children)
+            var child = ItemAt(i, reverse);
+            if (!child.IsVisible)
             {
-                if (!child.IsVisible)
-                {
-                    continue;
-                }
-
-                child.Measure(availableSize);
-                desiredWidth  += child.DesiredSize.Width;
-                desiredHeight =  Math.Max(desiredHeight, child.DesiredSize.Height);
+                continue;
             }
+            var slot = bounded ? Slot(availableSize.Width, index, scale).Width : availableSize.Width;
+            child.Measure(new Size(slot, horizontal ? availableSize.Height : double.PositiveInfinity));
+            extent += horizontal ? child.DesiredSize.Width : child.DesiredSize.Height;
+            cross = Math.Max(cross, horizontal ? child.DesiredSize.Height : child.DesiredSize.Width);
+            index++;
+        }
 
-            desiredWidth += Spacing * (visibleCount - 1);
+        return horizontal ? new Size(bounded ? availableSize.Width : extent, cross) : new Size(cross, extent);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var reverse = TemplatedParent is AbstractTimeline { IsReverse: true };
+        if (Orientation == Orientation.Horizontal)
+        {
+            ArrangeHorizontal(finalSize, reverse);
+            RaiseEvent(new RoutedEventArgs(HorizontalSnapPointsChangedEvent));
         }
         else
         {
-            var slotWidth = Math.Max(0, availableSize.Width - Spacing * (visibleCount - 1)) / visibleCount;
-            var slotSize  = new Size(slotWidth, availableSize.Height);
-            foreach (var child in Children)
-            {
-                if (!child.IsVisible)
-                {
-                    continue;
-                }
-
-                child.Measure(slotSize);
-                desiredHeight = Math.Max(desiredHeight, child.DesiredSize.Height);
-            }
-
-            desiredWidth = availableSize.Width;
+            ArrangeVertical(finalSize, reverse);
+            RaiseEvent(new RoutedEventArgs(VerticalSnapPointsChangedEvent));
         }
-
-        return new Size(desiredWidth, desiredHeight);
+        return finalSize;
     }
 
-    private Size ArrangeHorizontal(Size finalSize)
+    private AbstractTimelineItem ItemAt(int index, bool reverse) =>
+        (AbstractTimelineItem)VisualChildren[reverse ? VisualChildren.Count - index - 1 : index];
+
+    private (double X, double Width) Slot(double width, int index, double scale)
     {
-        var visibleCount = 0;
-        var desiredHeight = 0d;
-        foreach (var child in Children)
+        var slot = Math.Max(0, width - Spacing * (_visibleCount - 1)) / _visibleCount;
+        var left = index * (slot + Spacing);
+        var right = (index + 1) * (slot + Spacing) - Spacing;
+        // Round shared edges once. Rounding each origin and width independently
+        // paints a translucent rail twice at fractional slot boundaries.
+        if (scale > 0)
         {
-            if (child.IsVisible)
+            left = LayoutHelper.RoundLayoutValue(left, scale);
+            right = LayoutHelper.RoundLayoutValue(right, scale);
+        }
+        return (left, Math.Max(0, right - left));
+    }
+
+    private void ArrangeHorizontal(Size size, bool reverse)
+    {
+        var scale = UseLayoutRounding ? LayoutHelper.GetLayoutScale(this) : 0;
+        var index = 0;
+        for (var i = 0; i < VisualChildren.Count; i++)
+        {
+            var item = ItemAt(i, reverse);
+            if (item.IsVisible)
             {
-                visibleCount++;
-                desiredHeight = Math.Max(desiredHeight, child.DesiredSize.Height);
+                var (x, width) = Slot(size.Width, index++, scale);
+                item.Arrange(new Rect(x, 0, width, size.Height));
+            }
+        }
+    }
+
+    private void ArrangeVertical(Size size, bool reverse)
+    {
+        var bottom = 0d;
+        for (var i = 0; i < VisualChildren.Count; i++)
+        {
+            if (VisualChildren[i] is AbstractTimelineItem { IsVisible: true } item)
+            {
+                bottom += item.DesiredSize.Height + Spacing;
             }
         }
 
-        if (visibleCount > 0)
+        // Arrange from the last visible event up. Its actual node edge is then
+        // available to the preceding rail even for mixed font and icon sizes.
+        double? nextTop = null;
+        for (var i = VisualChildren.Count - 1; i >= 0; i--)
         {
-            var slotWidth = Math.Max(0, finalSize.Width - Spacing * (visibleCount - 1)) / visibleCount;
-            var itemHeight = Math.Max(finalSize.Height, desiredHeight);
-            var offsetX = 0d;
-            var index = IsReverse ? Children.Count - 1 : 0;
-            var end = IsReverse ? 0 : Children.Count - 1;
-            while (IsReverse ? index >= end : index <= end)
+            var item = ItemAt(i, reverse);
+            if (!item.IsVisible)
             {
-                var child = Children[index];
-                index += IsReverse ? -1 : 1;
-                if (!child.IsVisible)
-                {
-                    continue;
-                }
-
-                child.Arrange(new Rect(offsetX, 0, slotWidth, itemHeight));
-                offsetX += slotWidth + Spacing;
+                continue;
             }
+            bottom -= Spacing;
+            var indicator = item.Section?.Indicator;
+            if (indicator is not null)
+            {
+                indicator.SetNextNodeOffset(nextTop.GetValueOrDefault(bottom) - bottom + item.Margin.Bottom);
+            }
+            var height = item.DesiredSize.Height;
+            bottom -= height;
+            item.Arrange(new Rect(0, bottom, Math.Max(size.Width, item.DesiredSize.Width), height));
+            nextTop = indicator?.NodeTopIn(this);
         }
-
-        RaiseEvent(new RoutedEventArgs(HorizontalSnapPointsChangedEvent));
-        return finalSize;
     }
 }

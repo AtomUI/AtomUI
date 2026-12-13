@@ -2,9 +2,15 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:antdicons="https://atomui.net/icons/antdesign"
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:Timeline}" TargetType="atom:Timeline">
+        <Setter Property="PendingIconTemplate">
+            <atom:IconTemplate>
+                <antdicons:LoadingOutlined LoadingAnimation="Spin" />
+            </atom:IconTemplate>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="Frame"
@@ -22,9 +28,7 @@
                         <ItemsPresenter Name="ItemsPresenter">
                             <ItemsPresenter.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <atomc:TimelineStackPanel
-                                        Orientation="{Binding Orientation, RelativeSource={RelativeSource AncestorType=atom:Timeline}}"
-                                        IsReverse="{Binding IsReverse, RelativeSource={RelativeSource AncestorType=atom:Timeline}}" />
+                                    <atomc:TimelineStackPanel Orientation="{CompiledBinding $parent[atom:Timeline].Orientation}" />
                                 </ItemsPanelTemplate>
                             </ItemsPresenter.ItemsPanel>
                         </ItemsPresenter>

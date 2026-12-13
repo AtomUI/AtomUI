@@ -63,7 +63,7 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>When the timeline is incomplete and ongoing, put a pending node at the end. Set Pending to a truthy value to display the pending item. You can customize the pending content and pending icon. IsReverse is used for reversing nodes.</source>
+        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -208,7 +208,7 @@
     </unit>
     <unit id="SemanticTimelineItemRailDescription">
       <segment>
-        <source>Rail line running along the axis, clipped at the node center</source>
+        <source>Line connecting visible nodes</source>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemSectionDescription">
@@ -218,7 +218,7 @@
     </unit>
     <unit id="SemanticTimelineItemTitleDescription">
       <segment>
-        <source>Title text of the node rendered inside the header</source>
+        <source>Label presenter for text, controls and templated data</source>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemWrapperDescription">
@@ -274,6 +274,71 @@
     <unit id="SemanticTimelineRootDescription">
       <segment>
         <source>Root element of the timeline owning the item collection, orientation, mode, pending and reverse state</source>
+      </segment>
+    </unit>
+    <unit id="LiveEventsTitle">
+      <segment>
+        <source>Live events</source>
+      </segment>
+    </unit>
+    <unit id="LiveEventsDescription">
+      <segment>
+        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+      </segment>
+    </unit>
+    <unit id="AddEvent">
+      <segment>
+        <source>Add</source>
+      </segment>
+    </unit>
+    <unit id="MoveEvent">
+      <segment>
+        <source>Move first to last</source>
+      </segment>
+    </unit>
+    <unit id="RemoveEvent">
+      <segment>
+        <source>Remove last</source>
+      </segment>
+    </unit>
+    <unit id="RichLabelsTitle">
+      <segment>
+        <source>Rich labels</source>
+      </segment>
+    </unit>
+    <unit id="RichLabelsDescription">
+      <segment>
+        <source>Provide a label template or use a control as the label.</source>
+      </segment>
+    </unit>
+    <unit id="SharedIconTitle">
+      <segment>
+        <source>Shared icon template</source>
+      </segment>
+    </unit>
+    <unit id="SharedIconDescription">
+      <segment>
+        <source>Each event builds its own clock from the same template.</source>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateTitle">
+      <segment>
+        <source>Custom pending event</source>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateDescription">
+      <segment>
+        <source>Use a static clock and italic text for the pending event.</source>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsTitle">
+      <segment>
+        <source>Mixed content heights</source>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsDescription">
+      <segment>
+        <source>End aligns the nodes below the content, including long descriptions and events without labels.</source>
       </segment>
     </unit>
   </file>

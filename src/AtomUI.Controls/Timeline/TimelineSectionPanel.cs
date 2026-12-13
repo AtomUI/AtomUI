@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -6,7 +5,7 @@ using Avalonia.Layout;
 
 namespace AtomUI.Controls.Commons;
 
-internal class TimelineSectionPanel : Panel
+internal sealed class TimelineSectionPanel : Panel
 {
     #region 公共属性定义
 
@@ -66,16 +65,31 @@ internal class TimelineSectionPanel : Panel
 
     #endregion
 
+    #region 内部协作 API
+
+    internal TimelineIndicator Indicator { get; private set; } = null!;
+
+    internal void Connect(INameScope scope)
+    {
+        Indicator = scope.Get<TimelineIndicator>("Indicator");
+        _header = scope.Get<StackPanel>("Header");
+        _content = scope.Get<ContentPresenter>("ContentPresenter");
+    }
+
+    #endregion
+
+    private StackPanel _header = null!;
+    private ContentPresenter _content = null!;
+
     static TimelineSectionPanel()
     {
         OrientationProperty.OverrideDefaultValue<TimelineSectionPanel>(Orientation.Vertical);
         AffectsMeasure<TimelineSectionPanel>(
-            IsOddProperty,
             ModeProperty,
             OrientationProperty,
             IsLabelLayoutProperty,
             IndicatorSpacingProperty);
-        AffectsArrange<TimelineSectionPanel>(AxisOverflowProperty);
+        AffectsArrange<TimelineSectionPanel>(AxisOverflowProperty, IsOddProperty);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -87,9 +101,9 @@ internal class TimelineSectionPanel : Panel
 
     private Size MeasureVertical(Size availableSize)
     {
-        var indicator        = GetTimelineIndicator();
-        var headerPanel      = GetHeaderPanel();
-        var contentPresenter = GetContentPresenter();
+        var indicator        = Indicator;
+        var headerPanel      = _header;
+        var contentPresenter = _content;
         indicator.Measure(availableSize);
         var indicatorWidth = indicator.DesiredSize.Width;
         var desiredWidth   = 0d;
@@ -129,9 +143,9 @@ internal class TimelineSectionPanel : Panel
 
     private Size MeasureHorizontal(Size availableSize)
     {
-        var indicator        = GetTimelineIndicator();
-        var headerPanel      = GetHeaderPanel();
-        var contentPresenter = GetContentPresenter();
+        var indicator        = Indicator;
+        var headerPanel      = _header;
+        var contentPresenter = _content;
         indicator.Measure(availableSize);
 
         var childSize    = new Size(availableSize.Width, availableSize.Height);
@@ -199,9 +213,9 @@ internal class TimelineSectionPanel : Panel
 
     private void ArrangeVertical(Size finalSize)
     {
-        var indicator        = GetTimelineIndicator();
-        var headerPanel      = GetHeaderPanel();
-        var contentPresenter = GetContentPresenter();
+        var indicator        = Indicator;
+        var headerPanel      = _header;
+        var contentPresenter = _content;
         var indicatorWidth   = indicator.DesiredSize.Width;
         var effectiveMode    = GetEffectiveMode();
         var indicatorHeight = finalSize.Height + AxisOverflow.Bottom;
@@ -241,9 +255,9 @@ internal class TimelineSectionPanel : Panel
 
     private void ArrangeHorizontal(Size finalSize)
     {
-        var indicator        = GetTimelineIndicator();
-        var headerPanel      = GetHeaderPanel();
-        var contentPresenter = GetContentPresenter();
+        var indicator        = Indicator;
+        var headerPanel      = _header;
+        var contentPresenter = _content;
         var indicatorHeight  = indicator.DesiredSize.Height;
         var effectiveMode    = GetEffectiveMode();
         if (Mode == TimelineMode.Alternate)
@@ -295,7 +309,12 @@ internal class TimelineSectionPanel : Panel
             }
             else
             {
-                var offsetY = 0d;
+                // Anchor every end-mode node to the same baseline, even when
+                // a label is missing or a neighboring event wraps onto more lines.
+                var baseline = Math.Max(0, finalSize.Height - indicatorHeight);
+                var offsetY = Math.Max(0, baseline - headerHeight - contentHeight
+                    - (headerHeight > 0 ? IndicatorSpacing : 0)
+                    - (contentHeight > 0 ? IndicatorSpacing : 0));
                 if (headerHeight > 0)
                 {
                     headerPanel.Arrange(new Rect(0, offsetY, finalSize.Width, headerHeight));
@@ -304,9 +323,8 @@ internal class TimelineSectionPanel : Panel
                 if (contentHeight > 0)
                 {
                     contentPresenter.Arrange(new Rect(0, offsetY, finalSize.Width, contentHeight));
-                    offsetY += contentHeight + IndicatorSpacing;
                 }
-                indicator.Arrange(new Rect(0, offsetY, finalSize.Width, indicatorHeight));
+                indicator.Arrange(new Rect(0, baseline, finalSize.Width, indicatorHeight));
             }
         }
         else
@@ -342,50 +360,5 @@ internal class TimelineSectionPanel : Panel
         }
 
         return IsOdd ? TimelineMode.End : TimelineMode.Start;
-    }
-
-    private TimelineIndicator GetTimelineIndicator()
-    {
-        TimelineIndicator? target = null;
-        foreach (var child in LogicalChildren)
-        {
-            if (child is TimelineIndicator indicator)
-            {
-                target = indicator;
-            }
-        }
-
-        Debug.Assert(target != null, "TimelineSectionPanel: TimelineIndicator is null");
-        return target;
-    }
-
-    private StackPanel GetHeaderPanel()
-    {
-        StackPanel? target = null;
-        foreach (var child in LogicalChildren)
-        {
-            if (child is StackPanel headerPanel)
-            {
-                target = headerPanel;
-            }
-        }
-
-        Debug.Assert(target != null, "TimelineSectionPanel: header StackPanel is null");
-        return target;
-    }
-
-    private ContentPresenter GetContentPresenter()
-    {
-        ContentPresenter? target = null;
-        foreach (var child in LogicalChildren)
-        {
-            if (child is ContentPresenter contentPresenter)
-            {
-                target = contentPresenter;
-            }
-        }
-
-        Debug.Assert(target != null, "TimelineSectionPanel: ContentPresenter is null");
-        return target;
     }
 }

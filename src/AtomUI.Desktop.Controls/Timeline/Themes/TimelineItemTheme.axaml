@@ -4,14 +4,11 @@
     xmlns:atom="https://atomui.net"
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter"
-                                     VerticalAlignment="Center" 
-                                     TextWrapping="Wrap"/>
     <ControlTheme x:Key="{x:Type atom:TimelineItem}" TargetType="atom:TimelineItem">
         <Setter Property="Template">
             <ControlTemplate>
-                <atomc:TimelineItemPanel Name="RootLayout"
-                                         Classes.semantic-item-wrapper="True">
+                <Panel Name="RootLayout"
+                       Classes.semantic-item-wrapper="True">
                     <atomc:TimelineSectionPanel Name="Section"
                                                 Classes.semantic-item-section="True"
                                                 IsOdd="{TemplateBinding IsOdd}"
@@ -21,12 +18,13 @@
                                                 AxisOverflow="{TemplateBinding Padding}"
                                                 IndicatorSpacing="{atom:TimelineTokenResource UniformlyPaddingXS}">
                         <StackPanel Name="Header" Classes.semantic-item-header="True">
-                            <atom:TextBlock Name="Label"
-                                            Classes.semantic-item-title="True"
-                                            VerticalAlignment="Top"
-                                            TextWrapping="Wrap"
-                                            IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                            Text="{TemplateBinding Label}" />
+                            <ContentPresenter Name="Label"
+                                              Classes.semantic-item-title="True"
+                                              VerticalAlignment="Top"
+                                              TextWrapping="Wrap"
+                                              IsVisible="{TemplateBinding HasLabel}"
+                                              Content="{TemplateBinding Label}"
+                                              ContentTemplate="{TemplateBinding LabelTemplate}" />
                         </StackPanel>
                         <atomc:TimelineIndicator Name="Indicator"
                                                  Classes.semantic-indicator="True"
@@ -34,14 +32,14 @@
                                                  IsFirst="{TemplateBinding IsFirst}"
                                                  IsLast="{TemplateBinding IsLast}"
                                                  IndicatorColor="{TemplateBinding IndicatorColor}"
-                                                 IndicatorIcon="{TemplateBinding IndicatorIcon}"
-                                                 NextIsPending="{TemplateBinding NextIsPending}" />
+                                                 IndicatorIconTemplate="{TemplateBinding IndicatorIconTemplate}" />
                         <ContentPresenter Name="ContentPresenter"
                                           Classes.semantic-item-content="True"
-                                          Content="{TemplateBinding Content, Converter={StaticResource StringToTextBlockConverter}}"
+                                          TextWrapping="Wrap"
+                                          Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </atomc:TimelineSectionPanel>
-                </atomc:TimelineItemPanel>
+                </Panel>
             </ControlTemplate>
         </Setter>
 
@@ -59,41 +57,33 @@
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
         <Style Selector="^[Orientation=Vertical][Mode=Start][IsLabelLayout=True]">
-            <Style Selector="^ /template/ atom|TextBlock#Label">
-                <Setter Property="TextAlignment" Value="Right" />
+            <Style Selector="^ /template/ ContentPresenter#Label">
+                <Setter Property="TextBlock.TextAlignment" Value="Right" />
             </Style>
-            <!-- Content may be created by a converter or supplied by the caller.
-                 Inherit alignment from the presenter instead of crossing its content tree. -->
             <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
                 <Setter Property="TextBlock.TextAlignment" Value="Left" />
             </Style>
         </Style>
         <Style Selector="^[Orientation=Vertical][Mode=End][IsLabelLayout=True]">
-            <Style Selector="^ /template/ atom|TextBlock#Label">
-                <Setter Property="TextAlignment" Value="Left" />
+            <Style Selector="^ /template/ ContentPresenter#Label">
+                <Setter Property="TextBlock.TextAlignment" Value="Left" />
             </Style>
-            <!-- Content may be created by a converter or supplied by the caller.
-                 Inherit alignment from the presenter instead of crossing its content tree. -->
             <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
                 <Setter Property="TextBlock.TextAlignment" Value="Right" />
             </Style>
         </Style>
         <Style Selector="^[Orientation=Vertical][Mode=Alternate][IsOdd=False]">
-            <Style Selector="^ /template/ atom|TextBlock#Label">
-                <Setter Property="TextAlignment" Value="Right" />
+            <Style Selector="^ /template/ ContentPresenter#Label">
+                <Setter Property="TextBlock.TextAlignment" Value="Right" />
             </Style>
-            <!-- Content may be created by a converter or supplied by the caller.
-                 Inherit alignment from the presenter instead of crossing its content tree. -->
             <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
                 <Setter Property="TextBlock.TextAlignment" Value="Left" />
             </Style>
         </Style>
         <Style Selector="^[Orientation=Vertical][Mode=Alternate][IsOdd=True]">
-            <Style Selector="^ /template/ atom|TextBlock#Label">
-                <Setter Property="TextAlignment" Value="Left" />
+            <Style Selector="^ /template/ ContentPresenter#Label">
+                <Setter Property="TextBlock.TextAlignment" Value="Left" />
             </Style>
-            <!-- Content may be created by a converter or supplied by the caller.
-                 Inherit alignment from the presenter instead of crossing its content tree. -->
             <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
                 <Setter Property="TextBlock.TextAlignment" Value="Right" />
             </Style>
@@ -116,13 +106,13 @@
         </Style>
 
         <!-- Without Reverse, the item before a pending item gets the large padding -->
-        <Style Selector="^[Orientation=Vertical][NextIsPending=True][IsReverse=False]">
+        <Style Selector="^[Orientation=Vertical][NextIsPending=True]">
             <Setter Property="Padding"
                     Value="{atom:TimelineTokenResource ItemPaddingBottomLG}" />
         </Style>
 
         <!-- With Reverse, the pending item itself gets the large padding -->
-        <Style Selector="^[Orientation=Vertical][IsPending=True][IsReverse=True]">
+        <Style Selector="^[Orientation=Vertical][IsPending=True][IsLast=False]">
             <Setter Property="Padding"
                     Value="{atom:TimelineTokenResource ItemPaddingBottomLG}" />
         </Style>

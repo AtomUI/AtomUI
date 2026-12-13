@@ -1,16 +1,14 @@
-using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base class of controls that list items along a vertical or horizontal axis, each item drawn with a node and
-/// a rail toward the next node. A derived class provides the pending item through
-/// <see cref="CreatePendingItem" />.
+/// Lists events along an axis. The optional pending event has its own container,
+/// outside the collection and index space managed by the item generator.
 /// </summary>
 public abstract class AbstractTimeline : ItemsControl
 {
@@ -29,26 +27,32 @@ public abstract class AbstractTimeline : ItemsControl
         StackPanel.OrientationProperty.AddOwner<AbstractTimeline>();
 
     /// <summary>
+    /// Identifies the <see cref="IsReverse" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsReverseProperty =
+        AvaloniaProperty.Register<AbstractTimeline, bool>(nameof(IsReverse));
+
+    /// <summary>
     /// Identifies the <see cref="Pending" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> PendingProperty =
         AvaloniaProperty.Register<AbstractTimeline, object?>(nameof(Pending));
 
     /// <summary>
-    /// Identifies the <see cref="IsReverse" /> property.
+    /// Identifies the <see cref="PendingTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsReverseProperty =
-        AvaloniaProperty.Register<AbstractTimeline, bool>(nameof(IsReverse), false);
+    public static readonly StyledProperty<IDataTemplate?> PendingTemplateProperty =
+        AvaloniaProperty.Register<AbstractTimeline, IDataTemplate?>(nameof(PendingTemplate));
 
     /// <summary>
-    /// Identifies the <see cref="PendingIcon" /> property.
+    /// Identifies the <see cref="PendingIconTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<PathIcon?> PendingIconProperty =
-        AvaloniaProperty.Register<AbstractTimeline, PathIcon?>(nameof(PendingIcon));
+    public static readonly StyledProperty<IconTemplate?> PendingIconTemplateProperty =
+        AvaloniaProperty.Register<AbstractTimeline, IconTemplate?>(nameof(PendingIconTemplate));
 
     /// <summary>
-    /// Sets on which side of its node each item places its content. The value is bound to every item container.
-    /// The default is <see cref="TimelineMode.Start" />.
+    /// The side of the axis on which to place event content. Defaults to <see cref="TimelineMode.Start" />.
+    /// Alternate starts at the first visible event in display order.
     /// </summary>
     public TimelineMode Mode
     {
@@ -57,8 +61,7 @@ public abstract class AbstractTimeline : ItemsControl
     }
 
     /// <summary>
-    /// Direction in which the items are stacked. The value is bound to every item container. The default is
-    /// <see cref="Avalonia.Layout.Orientation.Vertical" />.
+    /// Direction of the event axis. Defaults to vertical. Horizontal events receive equal shares of the available width.
     /// </summary>
     public Orientation Orientation
     {
@@ -67,18 +70,8 @@ public abstract class AbstractTimeline : ItemsControl
     }
 
     /// <summary>
-    /// Content of the pending item. Any value other than <see langword="null" /> makes the control append such an
-    /// item, created by <see cref="CreatePendingItem" />, to <c>Items</c>; <see langword="null" /> removes it.
-    /// </summary>
-    public object? Pending
-    {
-        get => GetValue(PendingProperty);
-        set => SetValue(PendingProperty, value);
-    }
-
-    /// <summary>
-    /// Displays the items in reverse order, the last item first. The first, last and odd positions of the items
-    /// follow that order. The value is bound to every item container. The default is <see langword="false" />.
+    /// When true, shows the pending event first and the remaining events in reverse order.
+    /// Defaults to false. Source indices and the collection itself stay unchanged.
     /// </summary>
     public bool IsReverse
     {
@@ -87,219 +80,148 @@ public abstract class AbstractTimeline : ItemsControl
     }
 
     /// <summary>
-    /// Icon for the node of the pending item. <see cref="CreatePendingItem" /> reads it when the item is built.
-    /// The default is <see langword="null" />, which leaves the choice to the derived control.
+    /// Content of an extra event after the last source item, or null to omit it.
+    /// It also works with ItemsSource and never contributes to ItemCount.
     /// </summary>
-    public PathIcon? PendingIcon
+    public object? Pending
     {
-        get => GetValue(PendingIconProperty);
-        set => SetValue(PendingIconProperty, value);
+        get => GetValue(PendingProperty);
+        set => SetValue(PendingProperty, value);
+    }
+
+    /// <summary>
+    /// Template for <see cref="Pending" />. Null uses regular content presentation independently of ItemTemplate.
+    /// </summary>
+    public IDataTemplate? PendingTemplate
+    {
+        get => GetValue(PendingTemplateProperty);
+        set => SetValue(PendingTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Creates the pending icon. The desktop theme supplies a spinning icon by default.
+    /// Custom templates own their animation. An explicit null shows a dot.
+    /// </summary>
+    public IconTemplate? PendingIconTemplate
+    {
+        get => GetValue(PendingIconTemplateProperty);
+        set => SetValue(PendingIconTemplateProperty, value);
     }
 
     #endregion
 
-    #region 内部属性定义
+    #region 内部协作 API
 
-    private WeakReference<AbstractTimelineItem>? _pendingItemReference;
+    internal void UpdatePending(TimelineStackPanel panel)
+    {
+        if (Pending is null)
+        {
+            ReleasePending(panel);
+            return;
+        }
+
+        var item = panel.PendingItem;
+        if (item is null)
+        {
+            item = CreatePendingItem();
+            item.IsPending = true;
+            LogicalChildren.Add(item);
+            panel.SetPending(item);
+        }
+        item.ContentTemplate = PendingTemplate;
+        item.Content = Pending;
+        item.IndicatorIconTemplate = PendingIconTemplate;
+    }
+
+    internal void ReleasePending(TimelineStackPanel panel)
+    {
+        if (panel.PendingItem is { } item)
+        {
+            panel.SetPending(null);
+            LogicalChildren.Remove(item);
+            item.ClearValue(ContentControl.ContentTemplateProperty);
+            item.ClearValue(ContentControl.ContentProperty);
+            item.ClearValue(AbstractTimelineItem.IndicatorIconTemplateProperty);
+            item.IsPending = false;
+            item.ClearPosition();
+        }
+    }
+
+    // Container generation can insert a whole batch before the next measure. Compute
+    // positions once over the materialized children, including the independent pending node.
+    internal void ProjectPositions(IReadOnlyList<Visual> items, int visibleCount, bool hasLabels, int firstChanged)
+    {
+        var reverse = IsReverse;
+        var pendingLast = !reverse && items.Count > 0 &&
+                          items[^1] is AbstractTimelineItem { IsPending: true, IsVisible: true };
+        var index = visibleCount - 1;
+        for (var i = reverse ? 0 : items.Count - 1; i >= 0 && i < items.Count; i += reverse ? 1 : -1)
+        {
+            var item = (AbstractTimelineItem)items[i];
+            if (!item.IsVisible)
+            {
+                item.ClearPosition();
+                continue;
+            }
+
+            item.SetPosition(Orientation, Mode, index, visibleCount, hasLabels, pendingLast && index == visibleCount - 2);
+            // In source order only the preceding visible item can gain or lose
+            // a last-item or pending-neighbor state. Reversal changes the entire prefix.
+            if (!reverse && i < firstChanged)
+            {
+                break;
+            }
+            index--;
+        }
+    }
 
     #endregion
 
     static AbstractTimeline()
     {
         OrientationProperty.OverrideDefaultValue<AbstractTimeline>(Orientation.Vertical);
-        AffectsMeasure<AbstractTimeline>(ModeProperty, OrientationProperty);
-        AffectsArrange<AbstractTimeline>(IsReverseProperty);
-    }
-    
-    public AbstractTimeline()
-    {
-        LogicalChildren.CollectionChanged += HandleItemsChanged;
-    }
-
-    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        CalculateItemsPositionInfo();
+        AffectsMeasure<AbstractTimeline>(ModeProperty, OrientationProperty, IsReverseProperty);
     }
 
     /// <summary>
-    /// Calls the base method and then builds the pending item when <see cref="Pending" /> is not
-    /// <see langword="null" />.
+    /// Creates an empty, unparented container for the pending event. The timeline supplies
+    /// content and templates and retires the container when the pending event ends.
     /// </summary>
-    /// <remarks>
-    /// Overrides must call the base method, or no pending item is created on attach.
-    /// </remarks>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        SetupPendingItem();
-    }
-
-    private void SetupPendingItem()
-    {
-        RemovePendingItem();
-        if (Pending != null)
-        {
-            var pendingTimelineItem = CreatePendingItem();
-            _pendingItemReference = new WeakReference<AbstractTimelineItem>(pendingTimelineItem);
-            Items.Add(pendingTimelineItem);
-        }
-    }
-
-    private void RemovePendingItem()
-    {
-        if (_pendingItemReference?.TryGetTarget(out var item) == true)
-        {
-            Items.Remove(item);
-        }
-
-        _pendingItemReference = null;
-    }
-
-    /// <summary>
-    /// Creates the pending item. The base class calls it whenever it builds that item: when the control is
-    /// attached to the logical tree and whenever <see cref="Pending" /> or <see cref="PendingIcon" /> changes. It
-    /// adds the returned item to <c>Items</c> itself.
-    /// </summary>
-    /// <returns>
-    /// The item for the current <see cref="Pending" /> and <see cref="PendingIcon" /> values.
-    /// </returns>
     protected abstract AbstractTimelineItem CreatePendingItem();
 
-    /// <summary>
-    /// Returns <see langword="false" /> when <paramref name="item" /> is itself an
-    /// <see cref="AbstractTimelineItem" />, which then serves as its own container, and
-    /// <see langword="true" /> when it needs one. <paramref name="recycleKey" /> is
-    /// <see langword="null" /> in the first case and the item itself in the second.
-    /// </summary>
-    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
-    {
-        return NeedsContainer<AbstractTimelineItem>(item, out recycleKey);
-    }
+    /// <inheritdoc />
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<AbstractTimelineItem>(item, out recycleKey);
 
-    /// <summary>
-    /// Calls the base method and then binds <see cref="Orientation" />, <see cref="Mode" /> and
-    /// <see cref="IsReverse" /> of this control to the container, when it is an <see cref="AbstractTimelineItem" />.
-    /// </summary>
-    /// <remarks>
-    /// Overrides must call the base method, or the item does not follow the layout settings of its timeline.
-    /// </remarks>
-    protected override void PrepareContainerForItemOverride(Control element, object? item, int index)
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
     {
-        base.PrepareContainerForItemOverride(element, item, index);
-        if (element is AbstractTimelineItem timelineItem)
+        if (container is AbstractTimelineItem item)
         {
-            timelineItem[!AbstractTimelineItem.OrientationProperty] = this[!OrientationProperty];
-            timelineItem[!AbstractTimelineItem.ModeProperty]      = this[!ModeProperty];
-            timelineItem[!AbstractTimelineItem.IsReverseProperty] = this[!IsReverseProperty];
+            item.ClearPosition();
         }
+        base.ClearContainerForItemOverride(container);
     }
 
-    /// <summary>
-    /// Calls the base method and then recalculates the order flags of all item containers: odd, first, last, label
-    /// layout and whether the next item is pending.
-    /// </summary>
-    /// <remarks>
-    /// Overrides must call the base method, or items keep the order flags of their previous position.
-    /// </remarks>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
-    {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        CalculateItemsPositionInfo();
-    }
-
-    /// <summary>
-    /// Calls the base method and then recalculates the order flags of all item containers.
-    /// </summary>
-    /// <remarks>
-    /// Overrides must call the base method, or the order flags do not follow the new position of the container.
-    /// </remarks>
-    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
-    {
-        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
-        CalculateItemsPositionInfo();
-    }
-
-    /// <summary>
-    /// Calls the base method, then rebuilds the pending item when <see cref="Pending" /> or
-    /// <see cref="PendingIcon" /> changed, and recalculates the order flags of the items when
-    /// <see cref="IsReverse" /> changed while the control is attached to the visual tree.
-    /// </summary>
-    /// <remarks>
-    /// Overrides must call the base method, or the pending item and the order flags no longer follow these
-    /// properties.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PendingProperty || change.Property == PendingIconProperty)
+        if (ItemsPanelRoot is not TimelineStackPanel panel)
         {
-            SetupPendingItem();
+            return;
         }
-
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == PendingProperty || change.Property == PendingTemplateProperty ||
+            change.Property == PendingIconTemplateProperty)
         {
-            if (change.Property == IsReverseProperty)
+            if (panel.IsAttachedToVisualTree())
             {
-                CalculateItemsPositionInfo();
+                UpdatePending(panel);
             }
+        }
+        else if (change.Property == IsReverseProperty || change.Property == OrientationProperty || change.Property == ModeProperty)
+        {
+            panel.InvalidatePositions();
         }
     }
-
-    private void CalculateItemsPositionInfo()
-    {
-        var visibleItems = new List<AbstractTimelineItem>();
-        for (var index = 0; index < ItemCount; index++)
-        {
-            if (ContainerFromIndex(index) is not AbstractTimelineItem timelineItem)
-            {
-                continue;
-            }
-
-            timelineItem.IsOdd         = false;
-            timelineItem.IsFirst       = false;
-            timelineItem.IsLast        = false;
-            timelineItem.IsLabelLayout = false;
-            timelineItem.NextIsPending = false;
-
-            if (timelineItem.IsVisible)
-            {
-                visibleItems.Add(timelineItem);
-            }
-        }
-
-        if (IsReverse)
-        {
-            visibleItems.Reverse();
-        }
-
-        var isLabelLayout = false;
-        foreach (var timelineItem in visibleItems)
-        {
-            if (timelineItem.Label is not null)
-            {
-                isLabelLayout = true;
-                break;
-            }
-        }
-
-        for (var index = 0; index < visibleItems.Count; index++)
-        {
-            var timelineItem = visibleItems[index];
-            timelineItem.IsOdd         = index % 2 != 0;
-            timelineItem.IsFirst       = index == 0;
-            timelineItem.IsLast        = index == visibleItems.Count - 1;
-            timelineItem.IsLabelLayout = isLabelLayout;
-        }
-
-        for (var index = 0; index < visibleItems.Count - 1; index++)
-        {
-            visibleItems[index].NextIsPending = visibleItems[index + 1].IsPending;
-        }
-    }
-
-    internal void NotifyItemLayoutChanged()
-    {
-        CalculateItemsPositionInfo();
-    }
-
 }

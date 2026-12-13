@@ -58,6 +58,7 @@ Public API / ItemsSource / Command / Event
 源码中的状态入口按以下语义维护：
 
 - 内容与数据：`Icon`、`IconBrush`、`IconTemplate`。
+- 图标替换时，`IconTemplatePresenter` 释放旧实例的尺寸和画刷绑定，并解除模板构建期由外层控件传入的模板父级，防止旧图标持有已移除的控件。
 - 单色宿主投影：`IconPresenter` 和 `IconTemplatePresenter` 在承载 AtomUI `Icon` 时，将 `IconBrush` 以 Template 优先级同步到 `StrokeBrush`、`FillBrush`、`SecondaryStrokeBrush`、`SecondaryFillBrush` 和 `FallbackBrush`。承载普通 Avalonia `PathIcon` 时，同步到 `PathIcon.Foreground`。
 
 维护要求：

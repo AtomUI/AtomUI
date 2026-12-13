@@ -1,5 +1,9 @@
 # Icon Changelog
 
+## 2026-12-13
+
+- `IconTemplatePresenter` 在图标替换时释放旧绑定与继承的模板父级。画刷按 Template 优先级投影，保留调用方设置的本地值。
+
 ## 2026-11-10
 
 - 默认主题启用 `FallbackColor` → `FallbackBrush`，支持 fallback 绘制指令随主题发布更新；Icon / IconPresenter 与 PathIcon 的全局 Token 分别按自身身份或所属控件读取。

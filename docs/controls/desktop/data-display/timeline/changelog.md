@@ -2,6 +2,15 @@
 
 本文档记录 Timeline 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- API
+  - Pending 独立于业务集合。移除计数和索引中为 Pending 保留的一项，使用 `PendingTemplate` 指定其内容模板。
+  - `Label` 改为 `object?`，新增 `LabelTemplate`。空白字符串不触发标签布局。`TimelineItemTitleStyle` 的 Setter 目标改为 ContentPresenter。
+  - 将 `IndicatorIcon` 和 `PendingIcon` 上的图标分别迁移到 `IndicatorIconTemplate` 和 `PendingIconTemplate` 的 IconTemplate 中。自定义图标自行声明动画。
+- 布局与资源
+  - 统一可见顺序、水平轴坐标、相邻槽位像素边界与垂直连接线端点。容器移除时解除宿主投影。
+
 ## 2026-11-08
 
 - Token

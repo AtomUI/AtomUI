@@ -66,11 +66,11 @@ public enum TimelineMode
 | `Vertical` | `Start` | Indicator 位于逻辑起始侧，Content 位于结束侧。 | Label 位于起始侧，Content 位于结束侧。 |
 | `Vertical` | `End` | Content 位于逻辑起始侧，Indicator 位于结束侧。 | Content 位于起始侧，Label 位于结束侧。 |
 | `Vertical` | `Alternate` | 第一可见项按 Start 排列，后续按 End、Start 交替。 | 使用同一交替规则，Label 始终位于 Content 的相对侧。 |
-| `Horizontal` | `Start` | Indicator 在上，Content 在下。 | Label 在上，Content 在下。 |
-| `Horizontal` | `End` | Content 在上，Indicator 在下。 | Content 在上，Label 在下。 |
+| `Horizontal` | `Start` | Indicator 在上，Content 在下。 | 轴线在上，Label 和 Content 依次在下。 |
+| `Horizontal` | `End` | Content 在上，Indicator 在下。 | Label 和 Content 在上，轴线在下。 |
 | `Horizontal` | `Alternate` | 第一可见项的 Content 在下，后续上下交替。 | 第一可见项的 Label 在上、Content 在下，后续交换。 |
 
-只要任一可见 Item 声明了 `Label`，整个 Timeline 使用 Label 布局，使所有 Item 的 Indicator 保持同轴。没有 Label 的 Item 在对应 Label 区域保留空位，不改变其他 Item 的轴线位置。
+只要任一可见 Item 提供非空白 `Label`，整个 Timeline 使用 Label 布局，使所有 Item 的 Indicator 保持同轴。没有 Label 的 Item 在对应 Label 区域保留空位，不改变其他 Item 的轴线位置。
 
 ### 4.2 FlowDirection
 
@@ -86,7 +86,7 @@ public enum TimelineMode
 - Alternate 始终从视觉顺序索引 0 的 Start 开始计算。
 - `IsFirst` 和 `IsLast` 基于视觉顺序，不基于原始 ItemCount。
 - `NextIsPending` 表示视觉顺序中的下一项是 Pending Item。
-- Pending Item 作为普通可见 Item 参与等宽、首尾和 Alternate 计算。
+- Pending Item 在业务集合外独立创建，作为附加节点参与等宽、首尾和 Alternate 计算。
 - Pending Item 不可见时，不参与任何视觉顺序派生状态。
 
 ## 5. 架构与职责
@@ -96,7 +96,7 @@ public enum TimelineMode
 | `AbstractTimeline` | 拥有 Orientation、Mode、IsReverse、Items 和 Pending，计算视觉顺序并向 Item 单向投影状态。 |
 | `AbstractTimelineItem` | 保存用户内容和 Timeline 投影的内部状态，在 Label 或可见性变化时请求 owner 重新计算。 |
 | `TimelineStackPanel` | 沿主轴测量和排列可见 Item，处理 Reverse、Spacing 和水平等宽槽位。 |
-| `TimelineItemPanel` | 将 Label、Indicator、Content 按 Orientation 和 Effective Mode 排列。 |
+| `TimelineSectionPanel` | 将 Label、Indicator、Content 按 Orientation 和 Effective Mode 排列。 |
 | `TimelineIndicator` | 根据 Orientation、首尾状态、节点尺寸和自定义图标边界绘制节点与连接线。 |
 | `TimelineTheme.axaml` | 组合 ScrollViewer、ItemsPresenter 和 TimelineStackPanel，并传递 Orientation。 |
 | `TimelineItemTheme.axaml` | 组合 Label、Indicator、Content，并传递 Orientation、Mode 和顺序状态。 |
@@ -116,23 +116,24 @@ Timeline
            -> TimelineStackPanel
 
 TimelineItem
-  -> TimelineItemPanel#RootLayout
+  -> Panel#RootLayout
      -> TimelineSectionPanel#Section
         -> StackPanel#Header
-           -> TextBlock#Label
+           -> ContentPresenter#Label
         -> TimelineIndicator#Indicator
-           -> Border#PART_Rail
-           -> Border#PART_Dot
-           -> Border#PART_IconHost
-              -> IconPresenter#PART_IconPresenter
+           -> TimelineIndicatorPanel#PART_Layout
+              -> Border#PART_Rail
+              -> Border#PART_Dot
+              -> Border#PART_IconHost
+                 -> IconTemplatePresenter#PART_IconPresenter
         -> ContentPresenter#ContentPresenter
 ```
 
-`Orientation` 从 Timeline 传递给 TimelineStackPanel 和每个 TimelineItem，再由 Item 模板传递给 TimelineItemPanel 与 TimelineIndicator。`Mode` 和视觉顺序状态沿同一路径单向传递。
+`Orientation` 从 Timeline 传递给 TimelineStackPanel 和每个 TimelineItem，再由 Item 模板传递给 Panel 与 TimelineIndicator。`Mode` 和视觉顺序状态沿同一路径单向传递。
 
 模板维护必须遵守：
 
-- 保留 `RootLayout`、`Section`、`Header`、`Label`、`Indicator`、`PART_Rail`、`PART_Dot`、`PART_IconHost`、
+- 保留 `RootLayout`、`Section`、`Header`、`Label`、`Indicator`、`PART_Layout`、`PART_Rail`、`PART_Dot`、`PART_IconHost`、
   `PART_IconPresenter` 和 `ContentPresenter` 的稳定职责。
 - Vertical 专属的 item bottom padding 和 Pending 大间距不能泄漏到 Horizontal 布局。
 - Horizontal Indicator 沿横向 Stretch；Vertical Indicator 保持固定的交叉轴尺寸。
@@ -145,11 +146,11 @@ TimelineItem
 
 每次结构状态变化时按以下顺序计算：
 
-1. 从已生成的 TimelineItem 容器中筛选 `IsVisible=true` 的项。
+1. 从业务容器和可选的独立 Pending 容器中筛选 `IsVisible=true` 的项。
 2. 保持源顺序或根据 `IsReverse` 反转，形成视觉顺序。
 3. 按视觉索引设置 `IsOdd`、`IsFirst` 和 `IsLast`。
-4. 将所有 `NextIsPending` 重置，再根据视觉邻接关系设置 Pending 前一项。
-5. 检查可见项是否包含 Label，并把统一的 `IsLabelLayout` 投影到全部 Item。
+4. 直接计算每个节点的 `NextIsPending`，仅在值变化时更新。
+5. 检查可见项是否包含 Label，并把统一的 `IsLabelLayout` 投影到可见 Item。
 
 该算法的输入只包括容器顺序、Item 可见性、Label、IsReverse 和 Pending Item 身份。Panel 不允许使用原始 ItemCount 再次推导视觉索引。
 
@@ -174,11 +175,14 @@ slotWidth = max(0, W - S * (N - 1)) / N
 ```
 
 - `N=0` 时 DesiredSize 为空尺寸，不执行除法。
-- 每个可见 Item 使用相同 slotWidth 测量和排列。
+- 每个可见 Item 按 slotWidth 分配空间，像素舍入后各槽位间至多相差一个物理像素。
 - Panel 高度取所有可见 Item DesiredHeight 的最大值，并以该高度排列每个 Item。
 - 不可见 Item 不计入 N，也不占用 Spacing。
 - 可用宽度为无限值时，各 Item 按自然宽度测量，Panel DesiredWidth 为可见项宽度与 Spacing 之和。
 - 最终 Arrange 宽度与 Measure 宽度不同时，使用 final width 重新计算槽位，避免累计误差。
+
+相邻槽位使用同一个经过布局缩放舍入的边界。每项宽度由相邻边界之差得到，不独立舍入每项的起点和宽度。
+同一物理像素只归一个槽位。End 的节点区从公共下边缘向上定位，标签或正文较短的条目在内容上方留白。
 
 ### 7.4 Item 测量与排列
 
@@ -194,14 +198,14 @@ Alternate 布局中，每个 Item 使用 Label 和 Content 高度的较大值作
 
 ### 7.5 Indicator 轴线几何
 
-- Vertical 模式的 rail 覆盖节点中心上方和下方的轴线区间。
+- Vertical 从最后一项向前排列。相邻节点的实际边界决定连接线端点，允许字体和图标尺寸不同。
 - Horizontal 模式的 rail 覆盖节点中心主轴前方和后方。
 - 垂直方向对齐上游 rail 分段语义：每段从自身节点底边延伸到下一节点顶边（贯穿 item 边界），线紧贴
   节点并掩膜遮盖、视觉连续；末项（含单 Item）rail 收缩为零尺寸，语义框以节点为界。
 - 水平方向 rail 贯穿相邻 item 连成完整轴线（节点位于 item 中心、单段只能覆盖到 item 边缘）：首项从
   自身节点起、末项止于自身节点、中间项全宽贯通，交叉区域由节点掩膜遮盖。
 - 内置圆点使用 `IndicatorDotSize` 和 `IndicatorDotBorderWidth` 计算中心与盒尺寸。
-- 自定义图标使用 `PART_IconHost` 的实际 Bounds 中心作为 rail 裁剪点，不透明宿主掩膜 rail。
+- 自定义图标使用 `PART_IconHost` 的实际 Bounds 作为纵向连接线的端点，不透明宿主掩膜 rail。
 - Orientation、首尾状态、图标、尺寸变化必须使对应 Measure 或 Arrange 失效。
 
 ### 7.6 重新计算与重新布局
@@ -217,11 +221,11 @@ Alternate 布局中，每个 Item 使用 Label 和 Content 高度的较大值作
 
 ## 8. 资源、性能与 AOT 边界
 
-- 视觉顺序计算为 O(N)，只在集合、可见性、Label、Reverse 或 Pending 结构状态变化时执行，不进入 Render 热路径。
+- 视觉顺序计算为 O(N)，在集合、可见性、标签有无、反转、布局模式、方向或 Pending 结构变化时合并执行，不进入 Render 热路径。
 - 水平 Measure 和 Arrange 均为 O(N)，不创建方向专用 Visual，也不复制 Item 模板。
 - TimelineIndicator 不再自绘：rail、圆点与图标宿主都是模板元素，几何在 Arrange 阶段计算，无 Pen 缓存。
 - Orientation 和 Mode 使用静态 AvaloniaProperty 注册及模板绑定，不使用反射、动态类型发现或运行时扫描。
-- Item 通过 owner 回调触发结构重算，不为每个 Item 建立无释放路径的长期订阅。
+- Item 在可见性或标签有无变化时通知当前布局面板，不为每个 Item 建立无释放路径的长期订阅。
 - 设计不新增 timer、异步任务、Popup、DynamicResource owner 或 NativeAOT 动态入口。
 
 ## 9. 兼容性与定制边界

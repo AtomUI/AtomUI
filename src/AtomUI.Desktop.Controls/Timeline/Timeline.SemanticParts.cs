@@ -56,13 +56,13 @@ namespace AtomUI.Desktop.Controls;
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0",
     RuntimeCreated = true)]
-// The title text of an item, bound to its Label. It is visible only while the Label is not null or empty.
+// The label presenter for text, controls or templated data. Null and blank labels collapse.
 // Repeats once per item. TimelineItemTitleStyle applies to the title of each item.
 [SemanticPart(
     "itemTitle",
     SelectorClass = "semantic-item-title",
     SelectorRoute = "> .semantic-item /template/ .semantic-item-title",
-    ContractType = typeof(TextBlock),
+    ContractType = typeof(ContentPresenter),
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0",
     RuntimeCreated = true)]

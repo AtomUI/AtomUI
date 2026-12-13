@@ -1,5 +1,7 @@
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
 
@@ -38,8 +40,8 @@ internal static partial class Program
         Expect(GetPendingTimelineItems(timeline).Count == 1,
             $"Timeline should create one pending item, actual {GetPendingTimelineItems(timeline).Count}.",
             failures);
-        Expect(timeline.Items.Count == 3,
-            $"Timeline should include two user items plus one pending item, actual {timeline.Items.Count}.",
+        Expect(timeline.ItemCount == 2,
+            $"Timeline should count only the two source events, actual {timeline.Items.Count}.",
             failures);
 
         timeline.Pending = null;
@@ -72,34 +74,26 @@ internal static partial class Program
 
         using var realized = RealizeControl(timeline);
         var pending = GetPendingTimelineItems(timeline).SingleOrDefault();
-        Expect(pending?.IndicatorIcon is LoadingOutlined,
-            $"Timeline default pending item should use LoadingOutlined, actual {pending?.IndicatorIcon?.GetType().Name ?? "<null>"}.",
+        Expect(pending?.GetVisualDescendants().OfType<LoadingOutlined>().SingleOrDefault()?.LoadingAnimation == IconAnimation.Spin,
+            "The default pending template should create a spinning LoadingOutlined icon.",
             failures);
 
-        var customIcon = new ClockCircleOutlined();
-        timeline.PendingIcon = customIcon;
+        timeline.PendingIconTemplate = CreateTimelineClockTemplate();
         RefreshLayout(realized.Window);
-
-        var pendingItems = GetPendingTimelineItems(timeline);
-        pending = pendingItems.SingleOrDefault();
-        Expect(pendingItems.Count == 1,
-            $"Timeline should keep one pending item after PendingIcon changes, actual {pendingItems.Count}.",
+        var current = GetPendingTimelineItems(timeline).SingleOrDefault();
+        Expect(ReferenceEquals(pending, current),
+            "Replacing a pending icon should preserve its container.",
             failures);
-        Expect(ReferenceEquals(pending?.IndicatorIcon, customIcon),
-            $"Timeline pending item should use custom PendingIcon, actual {pending?.IndicatorIcon?.GetType().Name ?? "<null>"}.",
+        Expect(current?.GetVisualDescendants().OfType<ClockCircleOutlined>().SingleOrDefault()?.LoadingAnimation == IconAnimation.None,
+            "The pending container should preserve the animation chosen by the icon template.",
             failures);
     }
 
     private static IReadOnlyList<TimelineItem> GetPendingTimelineItems(Timeline timeline)
     {
-        return timeline.Items
+        return timeline.GetVisualDescendants()
                        .OfType<TimelineItem>()
-                       .Where(IsPendingTimelineItem)
+                       .Where(item => item.Classes.Contains(TimelineItem.PendingItemPC))
                        .ToList();
-    }
-
-    private static bool IsPendingTimelineItem(TimelineItem item)
-    {
-        return GetPrivateField(item, "AtomUI.Controls.Commons.AbstractTimelineItem", "_isPending") is true;
     }
 }

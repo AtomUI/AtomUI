@@ -75,8 +75,8 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>When the timeline is incomplete and ongoing, put a pending node at the end. Set Pending to a truthy value to display the pending item. You can customize the pending content and pending icon. IsReverse is used for reversing nodes.</source>
-        <target state="translated">Quando o timeline é incomplete e ongoing, put a pending nó at o fim. Definir Pending para a truthy valor para exibir o pending item. Você pode personalizar o pending conteúdo e pending ícone. IsReverse é usado para reversing nodes.</target>
+        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
+        <target state="translated">Um Pending diferente de null exibe um evento fora da coleção. Inverta a ordem para mostrá-lo primeiro.</target>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -249,8 +249,8 @@
     </unit>
     <unit id="SemanticTimelineItemRailDescription">
       <segment>
-        <source>Rail line running along the axis, clipped at the node center</source>
-        <target state="translated">Linha do trilho recortada no centro do nó e mascarada pelo ponto ou ícone</target>
+        <source>Line connecting visible nodes</source>
+        <target state="translated">Linha entre os nós visíveis</target>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemSectionDescription">
@@ -261,8 +261,8 @@
     </unit>
     <unit id="SemanticTimelineItemTitleDescription">
       <segment>
-        <source>Title text of the node rendered inside the header</source>
-        <target state="translated">Texto do título do nó renderizado dentro do cabeçalho</target>
+        <source>Label presenter for text, controls and templated data</source>
+        <target state="translated">Apresentador do rótulo para texto, controles e modelos</target>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemWrapperDescription">
@@ -329,6 +329,84 @@
       <segment>
         <source>Root element of the timeline owning the item collection, orientation, mode, pending and reverse state</source>
         <target state="translated">Elemento raiz da linha do tempo que controla a coleção de itens, orientação, modo, estado pendente e reverso</target>
+      </segment>
+    </unit>
+    <unit id="LiveEventsTitle">
+      <segment>
+        <source>Live events</source>
+        <target state="translated">Eventos ao vivo</target>
+      </segment>
+    </unit>
+    <unit id="LiveEventsDescription">
+      <segment>
+        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+        <target state="translated">Adicione, mova ou remova um evento. O item pendente permanece no fim mesmo com a coleção vazia.</target>
+      </segment>
+    </unit>
+    <unit id="AddEvent">
+      <segment>
+        <source>Add</source>
+        <target state="translated">Adicionar</target>
+      </segment>
+    </unit>
+    <unit id="MoveEvent">
+      <segment>
+        <source>Move first to last</source>
+        <target state="translated">Mover o primeiro ao fim</target>
+      </segment>
+    </unit>
+    <unit id="RemoveEvent">
+      <segment>
+        <source>Remove last</source>
+        <target state="translated">Remover o último</target>
+      </segment>
+    </unit>
+    <unit id="RichLabelsTitle">
+      <segment>
+        <source>Rich labels</source>
+        <target state="translated">Rótulos personalizados</target>
+      </segment>
+    </unit>
+    <unit id="RichLabelsDescription">
+      <segment>
+        <source>Provide a label template or use a control as the label.</source>
+        <target state="translated">Use um modelo ou um controle como rótulo.</target>
+      </segment>
+    </unit>
+    <unit id="SharedIconTitle">
+      <segment>
+        <source>Shared icon template</source>
+        <target state="translated">Modelo de ícone compartilhado</target>
+      </segment>
+    </unit>
+    <unit id="SharedIconDescription">
+      <segment>
+        <source>Each event builds its own clock from the same template.</source>
+        <target state="translated">Cada evento cria seu próprio relógio a partir do mesmo modelo.</target>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateTitle">
+      <segment>
+        <source>Custom pending event</source>
+        <target state="translated">Evento pendente personalizado</target>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateDescription">
+      <segment>
+        <source>Use a static clock and italic text for the pending event.</source>
+        <target state="translated">Use um relógio estático e texto em itálico para o evento pendente.</target>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsTitle">
+      <segment>
+        <source>Mixed content heights</source>
+        <target state="translated">Conteúdo com alturas diferentes</target>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsDescription">
+      <segment>
+        <source>End aligns the nodes below the content, including long descriptions and events without labels.</source>
+        <target state="translated">End alinha os nós sob o conteúdo, mesmo com textos longos ou eventos sem rótulo.</target>
       </segment>
     </unit>
   </file>

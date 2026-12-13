@@ -23,15 +23,16 @@ AtomUI 原 item 模板是扁平结构，且连接线由 `TimelineIndicator.Rende
 ```text
 Timeline (root)
   └─ TimelineItem (item, .semantic-item)
-       └─ TimelineItemPanel#RootLayout (itemWrapper, .semantic-item-wrapper)
+       └─ Panel#RootLayout (itemWrapper, .semantic-item-wrapper)
             └─ TimelineSectionPanel#Section (itemSection, .semantic-item-section)
                  ├─ StackPanel#Header (itemHeader, .semantic-item-header)
-                 │    └─ TextBlock#Label (itemTitle, .semantic-item-title)
+                 │    └─ ContentPresenter#Label (itemTitle, .semantic-item-title)
                  ├─ TimelineIndicator#Indicator (.semantic-indicator 跳点)
-                 │    ├─ Border#PART_Rail (itemRail, .semantic-item-rail)
-                 │    ├─ Border#PART_Dot (itemIcon, .semantic-item-icon，无 IndicatorIcon 时可见)
-                 │    └─ Border#PART_IconHost (itemIcon, .semantic-item-icon，有 IndicatorIcon 时可见)
-                 │         └─ IconPresenter#PART_IconPresenter（图标内容，非 Part）
+                 │    └─ TimelineIndicatorPanel#PART_Layout
+                 │         ├─ Border#PART_Rail (itemRail, .semantic-item-rail)
+                 │         ├─ Border#PART_Dot (itemIcon, .semantic-item-icon，无 IndicatorIconTemplate 时可见)
+                 │         └─ Border#PART_IconHost (itemIcon, .semantic-item-icon，有 IndicatorIconTemplate 时可见)
+                 │              └─ IconTemplatePresenter#PART_IconPresenter（图标内容，非 Part）
                  └─ ContentPresenter#ContentPresenter (itemContent, .semantic-item-content)
 ```
 
@@ -45,7 +46,7 @@ Timeline (root)
 
 `itemIcon` 的双元素承载与上游对齐：上游 icon 元素在无自定义 icon 时本身就是圆点（dot 尺寸 + 边框即圆环），
 有自定义 icon 时是图标盒。AtomUI 对应地把 `.semantic-item-icon` 同时标记在 `Border#PART_Dot`（内置圆点，
-无 `IndicatorIcon` 时可见）与 `Border#PART_IconHost`（图标宿主，有 `IndicatorIcon` 时可见）两个互斥可见的
+无 `IndicatorIconTemplate` 时可见）与 `Border#PART_IconHost`（图标宿主，有 `IndicatorIconTemplate` 时可见）两个互斥可见的
 Border 上，`itemIcon` 样式（如 `BorderBrush`）会作用到当前可见的那个 —— 与上游
 `styles.itemIcon.borderColor` 同时能改圆点环色与图标盒边框的行为一致。
 
@@ -70,7 +71,7 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
   兼容入口，无独立 Semantic DOM Props），容器职责由 Timeline 的 `item` 等 Part 表达（与 `SegmentedItem`、
   `ListBoxItem`、`CollapseItem` 同一决策）。
 - `AbstractTimeline`、`AbstractTimelineItem` 是跨平台共享基类，不是对应用公开的独立 owner。
-- `TimelineIndicator`、`TimelineItemPanel`、`TimelineSectionPanel`、`TimelineStackPanel` 是 internal 协作
+- `TimelineIndicator`、`TimelineIndicatorPanel`、`TimelineSectionPanel`、`TimelineStackPanel` 是 internal 协作
   类型；其中 `TimelineIndicator` 模板节点只作为 `itemIcon` / `itemRail` route 的中间跳点
   （`.semantic-indicator`），不是 Part。
 
@@ -92,7 +93,7 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | RuntimeCreated | `false` |
 | AtomUI 节点 | Timeline owner（表面投影到 `Border#Frame`） |
 | 职责 | Timeline root 是 Items、Orientation、Mode、IsReverse、Pending 与可见项视觉顺序的统一 owner；根表面（背景、边框、圆角、内边距）投影到 `Frame`。 |
-| 相关 API | `Items`、`ItemsSource`、`Orientation`、`Mode`、`IsReverse`、`Pending`、`PendingIcon` |
+| 相关 API | `Items`、`ItemsSource`、`Orientation`、`Mode`、`IsReverse`、`Pending`、`PendingTemplate`、`PendingIconTemplate` |
 | 相关 Token | SharedToken（`ColorBorder`、`ColorBgContainer`） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -112,7 +113,7 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 每个 `TimelineItem` 容器 |
 | 职责 | 统一表示时间轴单个节点容器：单项 Label、Content、Indicator 的承载入口与视觉顺序派生状态的接收方；对应上游 `<li>`。 |
-| 相关 API | `Label`、`Content`、`ContentTemplate`、`IndicatorIcon`、`IndicatorColor` |
+| 相关 API | `Label`、`Content`、`ContentTemplate`、`IndicatorIconTemplate`、`IndicatorColor` |
 | 相关 Token | `ItemPaddingBottom`、`ItemPaddingBottomLG`、`IndicatorStartModeMargin`、`IndicatorEndModeMargin`、`IndicatorMiddleModeMargin` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -130,7 +131,7 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | TimelineItem 模板中的 `TimelineItemPanel#RootLayout` |
+| AtomUI 节点 | TimelineItem 模板中的 `Panel#RootLayout` |
 | 职责 | 统一表示节点内容包装容器：把 section 铺满自身并承载 IndicatorSpacing 等包装级布局状态；对应上游 item wrapper 节点。 |
 | 相关 API | `Orientation`、`Mode`、`IsLabelLayout`、`IsOdd`（internal 投影） |
 | 相关 Token | SharedToken（`UniformlyPaddingXS`） |
@@ -151,8 +152,8 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `true` |
 | AtomUI 节点 | TimelineIndicator 模板中的 `Border#PART_Dot` 与 `Border#PART_IconHost`（互斥可见） |
-| 职责 | 统一表示节点图标区域：无 `IndicatorIcon` 时是内置圆点（`BorderBrush` 即圆环色），有 `IndicatorIcon` 时是图标宿主；对应上游 item icon 节点（上游同一元素两种形态）。 |
-| 相关 API | `IndicatorIcon`、`IndicatorColor` |
+| 职责 | 统一表示节点图标区域：无 `IndicatorIconTemplate` 时是内置圆点（`BorderBrush` 即圆环色），有 `IndicatorIconTemplate` 时是图标宿主；对应上游 item icon 节点（上游同一元素两种形态）。 |
+| 相关 API | `IndicatorIconTemplate`、`IndicatorColor` |
 | 相关 Token | `IndicatorSize`、`IndicatorDotSize`、`IndicatorDotBorderWidth`、SharedToken（`ColorPrimary`、`ColorBgContainer`） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -192,7 +193,7 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | RuntimeCreated | `true` |
 | AtomUI 节点 | TimelineItem 模板中的 `StackPanel#Header` |
 | 职责 | 统一表示节点头部容器：承载 title 文本与对齐方式；对应上游 item header 节点。 |
-| 相关 API | `Label`、`Mode`、`Orientation` |
+| 相关 API | `Label`、`LabelTemplate`、`Mode`、`Orientation` |
 | 相关 Token | `ItemPaddingBottom`、`ItemPaddingBottomLG` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -205,14 +206,14 @@ AtomUI 九个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | Selector | `.semantic-item-title` |
 | SelectorRoute | `> .semantic-item /template/ .semantic-item-title` |
 | Style Type | `TimelineItemTitleStyle` |
-| ContractType | `TextBlock` |
+| ContractType | `ContentPresenter` |
 | Cardinality | `Multiple` |
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | header 内的 `TextBlock#Label` |
-| 职责 | 统一表示节点标题/时间标签区域：文本呈现、换行与下内边距；对应上游 item title 节点。 |
-| 相关 API | `Label`、`Mode`、`Orientation` |
+| AtomUI 节点 | header 内的 `ContentPresenter#Label` |
+| 职责 | 呈现标题或时间标签，支持控件、数据模板和自动换行的文本。 |
+| 相关 API | `Label`、`LabelTemplate`、`Mode`、`Orientation` |
 | 相关 Token | `ItemPaddingBottom`、`ItemPaddingBottomLG` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -272,8 +273,7 @@ host，`>` 一步即可到达容器。
 
 `ContractType` 只定义 Setter 可以稳定依赖的最低 public 类型，并通过 `x:SetterTargetType` 提供 AXAML 编译期
 类型上下文；它不参与 `.semantic-*` 的身份匹配。`itemWrapper` / `itemSection` 的真实节点
-`TimelineItemPanel` / `TimelineSectionPanel` 是 internal 类型，因此 ContractType 使用其最低公开基类
-`Panel`（与 Calendar 对 internal cell 使用 `TemplatedControl` 同一决策）。
+分别是标准 `Panel` 和内部的 `TimelineSectionPanel`。两个部件均以公开的 `Panel` 作为 Setter 目标。
 
 ## 2. Part 说明
 
@@ -283,7 +283,7 @@ host，`>` 一步即可到达容器。
 
 它负责：
 
-- 承载 `Items` / `ItemsSource`、`Orientation`、`Mode`、`IsReverse`、`Pending`、`PendingIcon` 等公共状态与
+- 承载 `Items` / `ItemsSource`、`Orientation`、`Mode`、`IsReverse`、`Pending`、`PendingTemplate`、`PendingIconTemplate` 等公共状态与
   API，并作为可见项视觉顺序（Alternate 奇偶、首尾、Pending 邻接）的唯一 owner。
 - 提供根视觉属性：背景（`ColorBgContainer`）、边框（`ColorBorder`）、圆角与内边距，表面投影到模板中的
   `Border#Frame`。
@@ -300,8 +300,8 @@ host，`>` 一步即可到达容器。
 
 它负责：
 
-- 承载单项 `Label`、`Content`、`ContentTemplate`、`IndicatorIcon`、`IndicatorColor` 的最终布局与呈现。
-- 接收 owner 单向投影的方向、Mode、奇偶、首尾、Reverse、Pending 与 Label 布局状态，并投影到模板与伪类。
+- 承载单项 `Label`、`LabelTemplate`、`Content`、`ContentTemplate`、`IndicatorIconTemplate`、`IndicatorColor` 的最终布局与呈现。
+- 接收 owner 单向投影的方向、Mode、奇偶、首尾、Pending 与 Label 布局状态，并投影到模板与伪类。
 
 `item` 覆盖三条容器来源：用户显式声明的 `TimelineItem`、`ItemsSource` / 数据项自动生成的容器，以及
 `Pending` 生成的 Pending item（`Timeline.CreatePendingItem` 创建的 `TimelineItem`，`IsPending=true`，
@@ -315,7 +315,7 @@ host，`>` 一步即可到达容器。
 
 三个容器 Part 构成 item 模板的层级骨架，cardinality 均为 `Multiple`（每个容器各一个）：
 
-- `itemWrapper` 承载 `TimelineItemPanel#RootLayout`：把 `TimelineSectionPanel` 铺满自身，是节点内容的包装
+- `itemWrapper` 承载 `Panel#RootLayout`：把 `TimelineSectionPanel` 铺满自身，是节点内容的包装
   根节点；对应上游 wrapper 节点。
 - `itemSection` 承载 `TimelineSectionPanel#Section`：header、Indicator 与 content 的方向化 Measure/Arrange
   全部发生在该面板内（Alternate 双侧模型、同侧紧凑模型与水平 Label 堆叠模型），`Orientation`、`Mode`、
@@ -329,17 +329,17 @@ host，`>` 一步即可到达容器。
 
 ### 2.4 Timeline itemIcon / itemTitle / itemContent
 
-三个内容 Part 各对应一个常驻节点，cardinality 均为 `Multiple`（每个容器各一个）：
+三个内容 Part 的 marker 均常驻模板，cardinality 均为 `Multiple`（每个容器各一个）：
 
-- `itemIcon` 承载 `Border#PART_Dot` 与 `Border#PART_IconHost`（互斥可见）：无 `IndicatorIcon` 时内置圆点
-  可见（背景 `ColorBgContainer`、`BorderBrush` 即圆环色），有 `IndicatorIcon` 时图标宿主可见（内含
-  `IconPresenter`，主题设定尺寸 `IndicatorSize`，画刷随 `IndicatorColor`）。两个 Border 均带
+- `itemIcon` 承载 `Border#PART_Dot` 与 `Border#PART_IconHost`（互斥可见）：无 `IndicatorIconTemplate` 时内置圆点
+  可见（背景 `ColorBgContainer`、`BorderBrush` 即圆环色），有 `IndicatorIconTemplate` 时图标宿主可见（内含
+  `IconTemplatePresenter`，主题设定尺寸 `IndicatorSize`，画刷随 `IndicatorColor`）。两个 Border 均带
   `.semantic-item-icon` marker，样式作用于当前可见者，与上游 icon 元素"圆点/图标盒同一元素"的行为一致。
-- `itemTitle` 承载 `TextBlock#Label`：`Label` 的文本呈现，`TextWrapping=Wrap`，垂直 Label 布局下铺满
-  header 槽位、文本朝轴线对齐；`Label` 为 null 时折叠为不可见（marker 保留在节点上，但不满足高亮资格，
+- `itemTitle` 承载 `ContentPresenter#Label`：`Label` / `LabelTemplate` 的数据、控件或文本呈现，`TextWrapping=Wrap`，垂直 Label 布局下铺满
+  header 槽位、文本朝轴线对齐；`Label` 为 null 或空白字符串时折叠为不可见（marker 保留在节点上，但不满足高亮资格，
   与上游空 title 的零高度行为一致）。
 - `itemContent` 承载 `ContentPresenter#ContentPresenter`：`Content` / `ContentTemplate` 的呈现，字符串
-  内容经 `StringToTextBlockConverter` 换行；垂直 Label 布局下铺满所在列槽、文本朝轴线对齐。
+  内容由呈现器换行；垂直 Label 布局下铺满所在列槽、文本朝轴线对齐。
 
 节点可见性全部由数据与方向状态驱动，Semantic Style 覆盖可见性会绕过数据状态机，属于不推荐用法。适合定制
 `itemIcon` 的 `BorderBrush`（圆环色/图标盒边框）、`Background`、`CornerRadius`，`itemTitle` 与
@@ -358,9 +358,9 @@ host，`>` 一步即可到达容器。
   中点），因此水平 rail 贯穿相邻 item 连成完整轴线——首项从自身节点起、末项止于自身节点、中间项
   全宽贯通，交叉区域由不透明节点掩膜遮盖。
 - 圆点/图标掩膜：内置圆点（`PART_Dot`，背景 `ColorBgContainer`、边框 `IndicatorColor`）或自定义图标的
-  宿主框（`PART_IconHost`，`IndicatorIcon` 非空时背景 `ColorBgContainer`）不透明覆盖 rail 的圆点区域，
-  形成与原线段绘制完全相同的缺口；默认主题下渲染结果像素级不变。
-- 末项与单 item 的 rail 收缩为零尺寸元素，marker 保留。
+  宿主框（`PART_IconHost`，`IndicatorIconTemplate` 非空时背景 `ColorBgContainer`）不透明覆盖 rail 的圆点区域，
+  水平相邻槽以共同的像素边界拼接，避免半透明连接线重复着色。
+- 垂直末项与任意方向的单节点不画连接线。水平末项保留从槽位起点到自身中心的半段。marker 始终保留。
 
 适合定制 `Background`（连接线颜色）、`Width` / `Height`（厚度）、`CornerRadius` 等属性。`IndicatorTailColor` /
 `IndicatorTailWidth` 属性与 Token 仍然是连接线的官方定制入口，Semantic Style 覆盖后优先级更高。
@@ -385,7 +385,7 @@ host，`>` 一步即可到达容器。
         <atom:TimelineItemHeaderStyle x:SetterTargetType="StackPanel">
             <Setter Property="Spacing" Value="2" />
         </atom:TimelineItemHeaderStyle>
-        <atom:TimelineItemTitleStyle x:SetterTargetType="TextBlock">
+        <atom:TimelineItemTitleStyle x:SetterTargetType="ContentPresenter">
             <Setter Property="FontWeight" Value="SemiBold" />
         </atom:TimelineItemTitleStyle>
         <atom:TimelineItemContentStyle x:SetterTargetType="ContentPresenter">
@@ -402,7 +402,7 @@ host，`>` 一步即可到达容器。
 
 ```xml
 <Style Selector="atom|Timeline.semantic-custom">
-    <atom:TimelineItemTitleStyle x:SetterTargetType="TextBlock">
+    <atom:TimelineItemTitleStyle x:SetterTargetType="ContentPresenter">
         <Setter Property="Foreground" Value="#52c41a" />
     </atom:TimelineItemTitleStyle>
 </Style>
@@ -415,9 +415,9 @@ host，`>` 一步即可到达容器。
   `> .semantic-item /template/ .semantic-indicator /template/ .semantic-item-icon` route 作为用户主路径；
   route 只属于 descriptor 与生成 Style 的实现元数据。
 - 依赖 `PART_*`、internal 类型、Name 或视觉祖先顺序。
-- 通过 Semantic Style 设置 `IsVisible` 绕过 `IndicatorIcon` / 圆点数据状态机。
+- 通过 Semantic Style 设置 `IsVisible` 绕过 `IndicatorIconTemplate` / 圆点数据状态机。
 - 依赖 `PART_*` 名称、internal 类型或视觉祖先顺序寻址单侧元素：`itemIcon` 的 Dot 与 IconHost 由
-  `IndicatorIcon` 决定谁可见，样式同时作用于两者，不需要（也不应）分别寻址。
+  `IndicatorIconTemplate` 决定谁可见，样式同时作用于两者，不需要（也不应）分别寻址。
 
 ## 4. 状态与数量语义
 
@@ -430,7 +430,7 @@ marker 随容器实例存在，不随数据项迁移。`itemIcon` 每个容器�
 | 默认 Timeline N 个可见项 | 1 | N | 各 N | 每个容器一个 marker；title/content/icon 节点常驻，内容为空时 marker 保留（title 为空时节点折叠不可见）。 |
 | 显式 `TimelineItem` 声明 | 1 | N | 各 N | 与生成容器语义一致。 |
 | `ItemsSource` 数据项 | 1 | N | 各 N | 自动生成 `TimelineItem` 容器，marker 随容器就位。 |
-| `Pending` 非空 | 1 | N+1 | 各 N+1 | Pending item 是普通 `TimelineItem`，marker 语义一致。 |
+| `Pending` 非空 | 1 | N+1 | 各 N+1 | Pending 为独立容器，不计入 Items，marker 与业务容器一致。 |
 | 隐藏项（`IsVisible=false`） | 1 | 随容器数 | 随容器数 | 容器仍实例化、marker 保留；高亮与命中只针对有效可见实例。 |
 | 空 Items 且无 Pending | 1 | 0 | 0 | 不创建容器。 |
 | 项增删 / 集合重置 | 1 | 随容器数 | 随容器数 | 新容器创建时建 marker；容器释放时 marker 消失。 |
@@ -464,14 +464,14 @@ Pending 邻接大内边距语义不被覆盖破坏；覆盖 `itemRail` 的 `Back
 - 可见项视觉顺序算法（过滤隐藏项、`IsReverse`、Alternate 奇偶、首尾与 Pending 邻接）与
   `IsOdd` / `IsFirst` / `IsLast` / `NextIsPending` / `IsLabelLayout` / `IsPending` 等 internal 投影属性
   是行为状态，不是 Part。
-- 内置圆点 `Border#PART_Dot` 与图标宿主框 `Border#PART_IconHost`：圆点是 `IndicatorIcon` 为 null 时的默认
-  视觉，定制入口是 `IndicatorColor` / `IndicatorIcon`；宿主框是掩膜实现细节。
+- 内置圆点 `Border#PART_Dot` 与图标宿主框 `Border#PART_IconHost`：圆点是 `IndicatorIconTemplate` 为 null 时的默认
+  视觉，定制入口是 `IndicatorColor` / `IndicatorIconTemplate`；宿主框是掩膜实现细节。
 - `TimelineItem` 容器自身不作为独立 owner：上游无独立 Semantic DOM Props，其职责由 `item` 等 Part 表达。
-- `TimelineIndicator`（`.semantic-indicator` 只作为 route 跳点）、`TimelineItemPanel`、
+- `TimelineIndicator`（`.semantic-indicator` 只作为 route 跳点）、`Panel`、
   `TimelineSectionPanel`、`TimelineStackPanel`、`ScrollViewer`、`ItemsPresenter`、`Border#Frame` 等模板
   结构节点。
 - `AbstractTimeline` / `AbstractTimelineItem` 跨平台基类与 internal 状态属性。
-- 用户 `ContentTemplate` 生成的子树、`PendingIcon` 的具体图标内容。
+- 用户 `ContentTemplate` 生成的子树、`PendingIconTemplate` 的具体图标内容。
 - 上游 "Timeline Items" 逐项 classNames 注入 API：AtomUI 无对应机制，item 级 Part 已 Multiple 覆盖
   （Gallery "Timeline Items" 预览是其结构呈现，不是注入 API 的对应物）。
 
@@ -493,8 +493,8 @@ marker，均属于公共主题契约变更。
   `ItemsSource` 生成容器与 `Pending` item 三种来源语义一致。
 - Mode、Orientation、`IsReverse`、Label 布局与 Pending 切换只改变有效视觉属性，不增删 marker。
 - 项增删、集合重置后 marker 随容器实例；隐藏项容器 marker 保留。
-- 内置圆点（无 `IndicatorIcon`）与自定义 `IndicatorIcon` 两种形态下 `itemIcon` marker 恒在
-  `PART_Dot` / `PART_IconHost` 两个 Border 上（每容器两个 marker，可见者随 `IndicatorIcon` 切换）。
+- 内置圆点（无 `IndicatorIconTemplate`）与自定义 `IndicatorIconTemplate` 两种形态下 `itemIcon` marker 恒在
+  `PART_Dot` / `PART_IconHost` 两个 Border 上（每容器两个 marker，可见者随 `IndicatorIconTemplate` 切换）。
 - rail 元素几何：垂直/水平、首/中/尾、单 item 的裁剪范围与原线段绘制语义一致；`IsFirst` 上悬线、
   `IsLast` 下悬线不出现；圆点与图标掩膜生效。
 - owner-scoped Semantic Style（九个生成 Style 类型）与 `x:SetterTargetType` 可以编译并命中对应最低 public

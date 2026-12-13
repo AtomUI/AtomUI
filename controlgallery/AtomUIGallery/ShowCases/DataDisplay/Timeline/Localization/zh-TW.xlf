@@ -75,8 +75,8 @@
     </unit>
     <unit id="LastNodeAndReversingDescription">
       <segment>
-        <source>When the timeline is incomplete and ongoing, put a pending node at the end. Set Pending to a truthy value to display the pending item. You can customize the pending content and pending icon. IsReverse is used for reversing nodes.</source>
-        <target state="translated">當時間軸未完成且仍在進行時，可在最後放置一個待處理節點。將 Pending 設置為有效值可顯示待處理項；也可以自定義待處理內容和待處理圖標。IsReverse 用於反轉節點。</target>
+        <source>A non-null Pending adds an event outside the collection. Reverse places it first.</source>
+        <target state="translated">Pending 非空時額外顯示進行中節點。反轉後該節點位於最前，原集合維持原順序。</target>
       </segment>
     </unit>
     <unit id="LastNodeAndReversingTitle">
@@ -249,8 +249,8 @@
     </unit>
     <unit id="SemanticTimelineItemRailDescription">
       <segment>
-        <source>Rail line running along the axis, clipped at the node center</source>
-        <target state="translated">沿軸線延伸並在節點中心裁切的軌跡線，被圓點或圖示遮罩</target>
+        <source>Line connecting visible nodes</source>
+        <target state="translated">連接可見節點的軸線</target>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemSectionDescription">
@@ -261,8 +261,8 @@
     </unit>
     <unit id="SemanticTimelineItemTitleDescription">
       <segment>
-        <source>Title text of the node rendered inside the header</source>
-        <target state="translated">渲染在 Header 內的節點標題文字</target>
+        <source>Label presenter for text, controls and templated data</source>
+        <target state="translated">呈現文字、控制項與範本資料的標籤區域</target>
       </segment>
     </unit>
     <unit id="SemanticTimelineItemWrapperDescription">
@@ -329,6 +329,84 @@
       <segment>
         <source>Root element of the timeline owning the item collection, orientation, mode, pending and reverse state</source>
         <target state="translated">時間軸根元素，承載條目集合、方向、模式、待處理與反轉狀態</target>
+      </segment>
+    </unit>
+    <unit id="LiveEventsTitle">
+      <segment>
+        <source>Live events</source>
+        <target state="translated">動態資料來源</target>
+      </segment>
+    </unit>
+    <unit id="LiveEventsDescription">
+      <segment>
+        <source>Add, move or remove an event. Pending stays at the end even when the collection is empty.</source>
+        <target state="translated">新增、移動或刪除事件。清空集合後仍保留末尾的進行中節點。</target>
+      </segment>
+    </unit>
+    <unit id="AddEvent">
+      <segment>
+        <source>Add</source>
+        <target state="translated">新增</target>
+      </segment>
+    </unit>
+    <unit id="MoveEvent">
+      <segment>
+        <source>Move first to last</source>
+        <target state="translated">首項移至末尾</target>
+      </segment>
+    </unit>
+    <unit id="RemoveEvent">
+      <segment>
+        <source>Remove last</source>
+        <target state="translated">刪除末項</target>
+      </segment>
+    </unit>
+    <unit id="RichLabelsTitle">
+      <segment>
+        <source>Rich labels</source>
+        <target state="translated">豐富標籤</target>
+      </segment>
+    </unit>
+    <unit id="RichLabelsDescription">
+      <segment>
+        <source>Provide a label template or use a control as the label.</source>
+        <target state="translated">透過範本呈現日期，或直接使用控制項組合日期和時間。</target>
+      </segment>
+    </unit>
+    <unit id="SharedIconTitle">
+      <segment>
+        <source>Shared icon template</source>
+        <target state="translated">共用圖示範本</target>
+      </segment>
+    </unit>
+    <unit id="SharedIconDescription">
+      <segment>
+        <source>Each event builds its own clock from the same template.</source>
+        <target state="translated">同一範本為每個事件建立獨立的時鐘圖示。</target>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateTitle">
+      <segment>
+        <source>Custom pending event</source>
+        <target state="translated">自訂進行中節點</target>
+      </segment>
+    </unit>
+    <unit id="PendingTemplateDescription">
+      <segment>
+        <source>Use a static clock and italic text for the pending event.</source>
+        <target state="translated">用靜態時鐘和斜體文字顯示進行中狀態。</target>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsTitle">
+      <segment>
+        <source>Mixed content heights</source>
+        <target state="translated">不同高度的事件</target>
+      </segment>
+    </unit>
+    <unit id="UnequalRowsDescription">
+      <segment>
+        <source>End aligns the nodes below the content, including long descriptions and events without labels.</source>
+        <target state="translated">End 模式下，長文字與無標籤事件共用一條底部軸線。</target>
       </segment>
     </unit>
   </file>

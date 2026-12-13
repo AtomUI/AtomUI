@@ -2,6 +2,7 @@ using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using AtomButton = AtomUI.Desktop.Controls.Button;
 using AtomRadioButton = AtomUI.Desktop.Controls.RadioButton;
@@ -106,6 +107,12 @@ internal static partial class Program
         return timeline;
     }
 
+    private static IconTemplate CreateTimelineClockTemplate() => new()
+    {
+        Content = (Func<IServiceProvider?, object?>)(_ =>
+            new TemplateResult<Control>(new ClockCircleOutlined(), new NameScope()))
+    };
+
     private static Timeline CreateIconTimeline()
     {
         var timeline = new Timeline
@@ -118,7 +125,7 @@ internal static partial class Program
         timeline.Items.Add(new TimelineItem { Content = "2024-01-01 AtomUI Officially Initiated" });
         timeline.Items.Add(new TimelineItem
         {
-            IndicatorIcon  = new ClockCircleOutlined(),
+            IndicatorIconTemplate = CreateTimelineClockTemplate(),
             IndicatorColor = Brushes.Red,
             Label          = "2024-01-01",
             Content        = "2024-01-01 AtomUI Officially Initiated"

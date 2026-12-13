@@ -7,7 +7,7 @@
     <ControlTheme x:Key="{x:Type atomc:TimelineIndicator}" TargetType="atomc:TimelineIndicator">
         <Setter Property="Template">
             <ControlTemplate>
-                <Panel>
+                <atomc:TimelineIndicatorPanel Name="PART_Layout">
                     <Border Name="PART_Rail"
                             Classes.semantic-item-rail="True"
                             IsHitTestVisible="False"
@@ -20,11 +20,11 @@
                     <Border Name="PART_IconHost"
                             Classes.semantic-item-icon="True"
                             IsVisible="False">
-                        <atom:IconPresenter
+                        <atom:IconTemplatePresenter
                             Name="PART_IconPresenter"
-                            Icon="{TemplateBinding IndicatorIcon}" />
+                            IconTemplate="{TemplateBinding IndicatorIconTemplate}" />
                     </Border>
-                </Panel>
+                </atomc:TimelineIndicatorPanel>
             </ControlTemplate>
         </Setter>
 
@@ -34,13 +34,15 @@
         <Setter Property="IndicatorTailWidth" Value="{atom:TimelineTokenResource IndicatorTailWidth}"/>
         <Setter Property="IndicatorTailColor" Value="{atom:TimelineTokenResource IndicatorTailColor}"/>
 
-        <Style Selector="^ /template/ atom|IconPresenter#PART_IconPresenter">
+        <Style Selector="^ /template/ atom|IconTemplatePresenter#PART_IconPresenter">
             <Setter Property="Width" Value="{atom:TimelineTokenResource IndicatorSize}"/>
             <Setter Property="Height" Value="{atom:TimelineTokenResource IndicatorSize}"/>
+            <Setter Property="IconBrush" Value="{TemplateBinding EffectiveIndicatorColor}"/>
         </Style>
 
-        <Style Selector="^ /template/ atom|IconPresenter#PART_IconPresenter">
-            <Setter Property="IconBrush" Value="{TemplateBinding EffectiveIndicatorColor}"/>
+        <Style Selector="^ /template/ Border#PART_Dot">
+            <Setter Property="BorderThickness" Value="{TemplateBinding DotThickness}"/>
+            <Setter Property="CornerRadius" Value="{TemplateBinding DotRadius}"/>
         </Style>
 
         <Style Selector="^:icon-present /template/ Border#PART_Dot">

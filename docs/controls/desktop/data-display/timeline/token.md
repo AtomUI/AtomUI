@@ -45,6 +45,12 @@ Timeline 的控件专项模型通过 Theme 消费 Token：
 - antd 6.7 Timeline 不再为最后一项设置内容最小高度，原 `LastItemContentMinHeight`（从未被消费）已删除。
 - `IndicatorSize`、`IndicatorDotSize`、`IndicatorDotBorderWidth`、`IndicatorTailWidth` 和 `IndicatorTailColor` 同时服务 Vertical 与 Horizontal renderer。
 
+### 设计语言与像素边界
+
+Ant Design 和 Shadcn 使用各自全局色和尺寸。PrimeNG 的 Aura、Lara 和 Nora 使用预设内容边框色和 2 DIP 连接线。
+连接线几何遵守同一像素边界，不能通过覆盖半透明颜色来填缝。圆点、图标及 Pending 复用已有尺寸 Token。
+标签和 Pending 模板随容器使用所属 Timeline 的有效 Token，不依赖当前主题的固定色值。
+
 ## 4. 控件家族影响
 
 调整 Timeline Token 时必须评估以下范围：

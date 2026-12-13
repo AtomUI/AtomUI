@@ -175,6 +175,7 @@
                                     </atom:Spin>
                                 </StackPanel>
                                 <atom:Spin IsSpinning="True"
+                                           IsMaskBlurEnabled="True"
                                            IsTipVisible="True"
                                            Tip="{gallery:SpinShowCaseLangResource P2TipLoading}">
                                     <atom:Alert Message="{gallery:SpinShowCaseLangResource P2MessageAlertMessageTitle}"
@@ -193,15 +194,21 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <atom:SpinIndicator SizeType="Small"
-                                                    VerticalAlignment="Center"
-                                                    CustomIndicator="{antdicons:AntDesignIconProvider Kind=LoadingOutlined, StrokeBrush=#1677ff}" />
-                                <atom:SpinIndicator SizeType="Middle"
-                                                    VerticalAlignment="Center"
-                                                    CustomIndicator="{antdicons:AntDesignIconProvider Kind=LoadingOutlined, StrokeBrush=#1677ff}" />
-                                <atom:SpinIndicator SizeType="Large"
-                                                    VerticalAlignment="Center"
-                                                    CustomIndicator="{antdicons:AntDesignIconProvider Kind=LoadingOutlined, StrokeBrush=#1677ff}" />
+                                <atom:SpinIndicator SizeType="Small" VerticalAlignment="Center">
+                                    <atom:SpinIndicator.CustomIndicator>
+                                        <antdicons:LoadingOutlined StrokeBrush="{atom:SpinTokenResource ColorPrimary}" />
+                                    </atom:SpinIndicator.CustomIndicator>
+                                </atom:SpinIndicator>
+                                <atom:SpinIndicator SizeType="Middle" VerticalAlignment="Center">
+                                    <atom:SpinIndicator.CustomIndicator>
+                                        <antdicons:LoadingOutlined StrokeBrush="{atom:SpinTokenResource ColorPrimary}" />
+                                    </atom:SpinIndicator.CustomIndicator>
+                                </atom:SpinIndicator>
+                                <atom:SpinIndicator SizeType="Large" VerticalAlignment="Center">
+                                    <atom:SpinIndicator.CustomIndicator>
+                                        <antdicons:LoadingOutlined StrokeBrush="{atom:SpinTokenResource ColorPrimary}" />
+                                    </atom:SpinIndicator.CustomIndicator>
+                                </atom:SpinIndicator>
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -212,7 +219,7 @@
                     Description="{gallery:SpinShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="spin-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SpinViewModel">

@@ -1,66 +1,45 @@
 # Spin Token 设计
 
-本文档定义 Spin 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Spin 整体架构见 [Spin 桌面版架构设计](overview.md)，内部实现原理见 [Spin 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Spin Changelog](changelog.md)。
-
 ## 1. 定位
 
-Spin Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `SpinToken`，scope id 为 `Spin`，源码位于 `src/AtomUI.Desktop.Controls/Spin/SpinToken.cs`。
+`SpinToken` 定义指示区域、圆点和旋转周期。`SpinIndicator` 对宿主的 Token owner 透明，
+独立与嵌入用法都通过 `SpinTokenResource` 获取 Spin 的有效值。
+通用规则见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 尺寸 | 指示区域边长（DIP） | 圆点直径（DIP） |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `DotSize`、`DotSizeSM`、`DotSizeLG`、`IndicatorSizeLG`、`IndicatorSize`、`IndicatorSizeSM` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | 按源码 Token 语义维护 |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `IndicatorSizeLG`、`IndicatorSize`、`IndicatorSizeSM`、`IndicatorDuration` |
+| Small | `IndicatorSizeSM` | `DotSizeSM` |
+| Middle | `IndicatorSize` | `DotSize` |
+| Large | `IndicatorSizeLG` | `DotSizeLG` |
+| Custom | 未指定时沿用标准边长 | 未指定时沿用标准直径 |
 
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+`IndicatorDuration` 是旋转一周的时长，也是单点由暗到亮所需的时长。三套内置语言均取 1200 毫秒。
+尺寸由各语言根据控件高度与间距计算，支持紧凑密度。
 
 ## 3. 控件专项模型中的 Token 使用
 
-Spin 的控件专项模型通过 Theme 消费 Token：
+默认 Setter 提供标准尺寸。Small 和 Large 的选择器覆盖两个尺寸值，Custom 使用基础 Setter，
+从而允许外层普通样式接管。`IndicatorSize` 用于四点面板和自定义内容区域，
+`DotSize` 只参与四点布局。
 
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
+`ColorPrimary` 决定圆点和提示的默认颜色，`SpacingXXS` 决定提示间距，`ColorBgMask` 用于开启底色的遮罩。
+`EnableMotion` 与 `StateTransitionDuration` 控制内容淡入淡出。圆点的透明度在 0.3 和 1 之间变化，
+两个端点属于动画编排。
 
 ## 4. 控件家族影响
 
-调整 Spin Token 时必须评估以下范围：
-
-- `Spin`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+嵌入时 `Spin` 把尺寸档、周期和缓动传给 `SpinIndicator`。控件局部主色使用
+`ControlTokenResourceKey.Global(SpinTokens.Identity, SharedTokenKind.ColorPrimary)`。
+图标可自行选色。Gallery 中的 `LoadingOutlined` 显式使用 Spin 主色。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+保持七个自有 Token 的单位与用途。`DotBgBrush` 的局部值优先于主题，清除后恢复当前作用域的画刷。
+业务内容中的注册控件保留自身主题身份。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
-
-## 7. 有效 Token 与作用域边界
-
-`SpinTokenResource` 同时驱动 Spin 和内置 SpinIndicator 的尺寸、圆点颜色及周期。SpinIndicator 对宿主的
-Token owner 透明，使其动效声明沿用宿主上下文；单独使用时尺寸和圆点仍显式读取 Spin Token。
-提示颜色、提示间距及启用的遮罩背景读取 Spin 的有效全局值；提示须显式开启 `IsTipVisible`，遮罩背景须开启
-`IsMaskBackgroundEnabled`。内嵌按钮等已注册内容保留自己的身份。
-圆点的 0.3 透明度是循环动画固定端点，保持既有节奏；重置使用可撤销的当前值，不写本地视觉属性。
+对每个设计风格切换明暗和密度，核对[尺寸与颜色](overview.md)及实际圆点边界。
+对比独立和内嵌指示器，检查局部资源覆盖、运行时清除、关闭过渡以及切换主题后的持续旋转。

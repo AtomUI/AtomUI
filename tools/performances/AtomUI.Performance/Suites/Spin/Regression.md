@@ -1,26 +1,20 @@
-# Spin Regression Matrix
+# Spin regression matrix
 
-## Functional Matrix
+Run `AtomUI.Performance --verify-spin-states` for the control checks and `AtomUI.Performance --suite spin --count 60` for the six creation and layout scenarios.
 
-- [x] Built-in `SpinIndicator` materializes template-owned dot visuals.
-- [x] Built-in `SpinIndicator` does not use UI-thread styled-property animation state.
-- [x] `SpinIndicator` keeps built-in dots visible when only `CustomIndicatorTemplate` is set.
-- [x] Custom `SpinIndicator` shows the custom presenter and hides built-in dots.
-- [x] Custom `SpinIndicator` size follows `SizeType` changes.
-- [x] `Spin` shows and hides the static indicator when `IsSpinning` changes.
-- [x] `Spin` keeps tip content available and syncs tip visibility.
+## Control checks
 
-## Lifecycle Matrix
+- Idle, starting, stopping and restarting reuse the static mask, indicator and tip.
+- The standalone indicator aligns to the top left. The embedded indicator centers above its tip.
+- The four dots use the active Spin primary brush. Scoped resources, local brushes and clearing each override update every dot.
+- A template alone keeps the dots visible. An icon switches to the custom presenter and follows the preset size on dimensions without a local value.
+- Window frames advance the composition angle. Zero duration, a hidden ancestor and detach stop rotation. Positive duration and restored visibility resume it.
 
-- [x] Invisible indicator attaches without creating UI-thread animation state.
-- [x] Visible indicator starts without `_animation`, `_animationStyle`, or `_cancellationTokenSource`.
-- [x] `MotionDuration` changes do not recreate UI-thread animation state.
-- [x] Hidden indicator stops without leaving UI-thread animation state.
-- [x] Detached custom indicator releases template-part references.
+## Gallery and lifecycle acceptance
 
-## Manual Gallery Matrix
-
-- [ ] `SpinShowCase`: basic built-in indicator animation is visually smooth.
-- [ ] `SpinShowCase`: small, middle, and large indicators keep expected visual sizes.
-- [ ] `SpinShowCase`: custom LoadingOutlined indicators rotate smoothly.
-- [ ] `SpinShowCase`: embedded `Spin` overlay/tip behavior remains unchanged.
+- Compare the four sizes and three custom icons under Ant Design, PrimeNG and Shadcn. Change appearance and density on the same controls.
+- Toggle embedded loading twice. Check both opacity and blur, blocked pointer input while loading, restored input afterwards, and centered tips.
+- Compare consecutive native frames for rotation and dot fading. Include PrimeNG Nora and the loading indicator with UI transitions off.
+- Check template replacement, empty templates, detach and reattach. Verify that each successful custom start has one matching stop, including changes made inside a callback.
+- Apply generated part styles to both indicator implementations. Check icon reuse and binding updates after replacement.
+- Navigate away and check that old pages can be collected.

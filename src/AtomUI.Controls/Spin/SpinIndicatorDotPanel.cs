@@ -1,66 +1,68 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace AtomUI.Controls.Commons;
 
 internal sealed class SpinIndicatorDotPanel : Panel
 {
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<double> DotSizeProperty =
+        AbstractSpinIndicator.DotSizeProperty.AddOwner<SpinIndicatorDotPanel>();
+
+    internal double DotSize
+    {
+        get => GetValue(DotSizeProperty);
+        set => SetValue(DotSizeProperty, value);
+    }
+
+    #endregion
+
+    static SpinIndicatorDotPanel()
+    {
+        AffectsMeasure<SpinIndicatorDotPanel>(DotSizeProperty, UseLayoutRoundingProperty);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
-        var desiredSize = default(Size);
+        var size = GetDiameter();
+        var dot = new Size(size, size);
         foreach (var child in Children)
         {
-            child.Measure(availableSize);
-            desiredSize = new Size(
-                Math.Max(desiredSize.Width, child.DesiredSize.Width),
-                Math.Max(desiredSize.Height, child.DesiredSize.Height));
+            child.Measure(dot);
         }
-
-        var width  = double.IsNaN(Width) ? desiredSize.Width : Width;
-        var height = double.IsNaN(Height) ? desiredSize.Height : Height;
-        return new Size(width, height);
+        return dot;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        for (var i = 0; i < Children.Count; i++)
+        var size = GetDiameter();
+        // Round the diameter before positioning each dot so opposite dots stay on the same pixel grid.
+        if (UseLayoutRounding)
         {
-            var child = Children[i];
-            child.Arrange(i < 4
-                ? GetDotBounds(i, finalSize, child.DesiredSize)
-                : default);
+            size = LayoutHelper.RoundLayoutValueUp(size, LayoutHelper.GetLayoutScale(this));
         }
 
+        var x = (finalSize.Width - size) / 2;
+        var y = (finalSize.Height - size) / 2;
+        for (var i = 0; i < Children.Count; i++)
+        {
+            Children[i].Arrange(i switch
+            {
+                0 => new Rect(Math.Max(0, finalSize.Width - size), y, size, size),
+                1 => new Rect(x, Math.Max(0, finalSize.Height - size), size, size),
+                2 => new Rect(0, y, size, size),
+                3 => new Rect(x, 0, size, size),
+                _ => default
+            });
+        }
         return finalSize;
     }
 
-    private static Rect GetDotBounds(int index, Size finalSize, Size dotSize)
+    private double GetDiameter()
     {
-        var centerX = finalSize.Width / 2;
-        var centerY = finalSize.Height / 2;
-
-        return index switch
-        {
-            0 => new Rect(
-                Math.Max(0, finalSize.Width - dotSize.Width),
-                centerY - dotSize.Height / 2,
-                dotSize.Width,
-                dotSize.Height),
-            1 => new Rect(
-                centerX - dotSize.Width / 2,
-                Math.Max(0, finalSize.Height - dotSize.Height),
-                dotSize.Width,
-                dotSize.Height),
-            2 => new Rect(
-                0,
-                centerY - dotSize.Height / 2,
-                dotSize.Width,
-                dotSize.Height),
-            _ => new Rect(
-                centerX - dotSize.Width / 2,
-                0,
-                dotSize.Width,
-                dotSize.Height)
-        };
+        var size = DotSize;
+        return double.IsFinite(size) && size > 0 ? size : 0;
     }
 }

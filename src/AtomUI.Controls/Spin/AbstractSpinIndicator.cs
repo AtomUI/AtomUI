@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using System.Collections.Specialized;
+using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -92,8 +93,8 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     /// <summary>
     /// Content shown in place of the built-in dots, or <see langword="null" /> to show the dots. Use
     /// <see cref="CustomIndicatorTemplate" /> to build the content from a data object. When the content is a
-    /// <see cref="PathIcon" />, it gets the width and height of <see cref="IndicatorSize" />. A change restarts the
-    /// animation.
+    /// <see cref="PathIcon" />, the theme supplies <see cref="IndicatorSize" /> for each dimension without a local
+    /// value or binding. A change restarts the animation.
     /// </summary>
     [DependsOn(nameof(CustomIndicatorTemplate))]
     public object? CustomIndicator
@@ -105,7 +106,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     /// <summary>
     /// Data template that builds the content of <see cref="CustomIndicator" />. It is used only while
     /// <see cref="CustomIndicator" /> is not <see langword="null" />, so a template on its own leaves the built-in dots
-    /// shown. A change restarts the animation.
+    /// shown. A change restarts the animation when custom content is present.
     /// </summary>
     public IDataTemplate? CustomIndicatorTemplate
     {
@@ -136,21 +137,8 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     }
 
     /// <summary>
-    /// Selects who animates the indicator. In <see cref="IndicatorAnimationMode.Rotate" />, the default, the base class
-    /// rotates the shown indicator and fades the dots of the built-in one. In
-    /// <see cref="IndicatorAnimationMode.Custom" />, a derived control animates through
-    /// <see cref="StartCustomAnimation" /> and <see cref="StopCustomAnimation" />, while the base class still decides
-    /// when the animation starts and stops. A change restarts the animation.
-    /// </summary>
-    public IndicatorAnimationMode AnimationMode
-    {
-        get => GetValue(AnimationModeProperty);
-        set => SetValue(AnimationModeProperty, value);
-    }
-
-    /// <summary>
     /// Width and height of the indicator area. The built-in dots are laid out in it, and a custom indicator is centered
-    /// in it; a custom indicator that is a <see cref="PathIcon" /> also gets it as its own width and height. The
+    /// in it; a custom indicator that is a <see cref="PathIcon" /> uses it as its default width and height. The
     /// SpinIndicator theme sets it from the token of the <see cref="SizeType" /> step. The registered default is
     /// <see cref="double.NaN" />, so clearing an explicit value returns to that token.
     /// </summary>
@@ -181,229 +169,45 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
         set => SetValue(DotBgBrushProperty, value);
     }
 
-    #endregion
-
-    #region 内部属性定义
-
-    internal static readonly DirectProperty<AbstractSpinIndicator, bool> IsCustomIndicatorProperty =
-        AvaloniaProperty.RegisterDirect<AbstractSpinIndicator, bool>(
-            nameof(IsCustomIndicator),
-            o => o.IsCustomIndicator,
-            (o, v) => o.IsCustomIndicator = v);
-
-    private bool _isCustomIndicator;
-
     /// <summary>
-    /// Whether the indicator shows the custom indicator instead of the built-in dots. The indicator sets it from
-    /// <c>CustomIndicator</c>. While <see langword="true" />, the theme hides the dot panel and shows the custom
-    /// indicator presenter, and the loading animation targets the presenter instead of the dots.
+    /// Selects who animates the indicator. In <see cref="IndicatorAnimationMode.Rotate" />, the default, the base class
+    /// rotates the shown indicator and fades the dots of the built-in one. In
+    /// <see cref="IndicatorAnimationMode.Custom" />, a derived control animates through
+    /// <see cref="StartCustomAnimation" /> and <see cref="StopCustomAnimation" />, while the base class still decides
+    /// when the animation starts and stops. A change restarts the animation.
     /// </summary>
-    internal bool IsCustomIndicator
+    public IndicatorAnimationMode AnimationMode
     {
-        get => _isCustomIndicator;
-        set => SetAndRaise(IsCustomIndicatorProperty, ref _isCustomIndicator, value);
+        get => GetValue(AnimationModeProperty);
+        set => SetValue(AnimationModeProperty, value);
     }
 
     #endregion
 
-    private const double DOT_START_OPACITY     = 0.3;
-    private const float FULL_ROTATION_RADIANS  = (float)(Math.PI * 2);
-    private const string ROTATION_PROPERTY     = "RotationAngle";
-    private const string OPACITY_PROPERTY      = "Opacity";
+    private const float DotStartOpacity = 0.3f;
+    private const float FullRotationRadians = (float)(Math.PI * 2);
 
-    private SpinIndicatorDotPanel? _builtInIndicatorLayout;
-    private ContentPresenter? _customIndicatorPresenter;
-    private Control? _indicatorLayoutPart;
-    private Control? _animatedIndicatorTarget;
+    private INameScope? _templateParts;
+    private MotionGate? _motionGate;
+    private Control? _animatedTarget;
+    private IndicatorAnimationMode _runningMode;
+    private AnimationPhase _phase;
     private SpinRotation? _builtInRotation;
-    private bool _isCustomAnimationRunning;
-    // A start runs derived code (StartCustomAnimation) that may change a property and request a restart or stop
-    // before the running state is recorded. Such requests are deferred and replayed once the start is recorded, so
-    // every successful start is still paired with exactly one stop.
-    private bool _isStartingIndicatorAnimation;
-    private bool _isIndicatorAnimationStale;
-    private readonly MotionGate _motionGate;
 
     /// <summary>
-    /// True while an animation runs on the active indicator: the built-in one, or the custom one started through
-    /// <see cref="StartCustomAnimation" />.
+    /// Tracks the lifetime of the current template root, including removal without a replacement.
     /// </summary>
-    internal bool IsIndicatorAnimationRunning => _animatedIndicatorTarget is not null;
-
-    internal event EventHandler? IndicatorAnimationStarted;
-
-    static AbstractSpinIndicator()
-    {
-        AffectsMeasure<AbstractSpinIndicator>(SizeTypeProperty,
-            CustomIndicatorProperty,
-            CustomIndicatorTemplateProperty,
-            IndicatorSizeProperty,
-            DotSizeProperty);
-    }
-
     protected AbstractSpinIndicator()
     {
-        _motionGate = new MotionGate(this, HandleShouldRunChanged);
+        // A null template removes the old root without calling OnApplyTemplate. Its names belong to that root
+        // until Avalonia removes it, even if the same template is reused across detach and reattach.
+        VisualChildren.CollectionChanged += HandleTemplateRootChanged;
     }
 
     /// <summary>
-    /// Starts the indicator animation when the control is loaded. Overrides must call the base member.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        StartIndicatorAnimation();
-    }
-
-    /// <summary>
-    /// Stops the indicator animation when the control is detached from the visual tree. Overrides must call the base
-    /// member.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        StopIndicatorAnimation();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>
-    /// Stops the running animation, looks up the template parts <c>BuiltInIndicatorLayout</c>,
-    /// <c>PART_CustomIndicatorPresenter</c> and <c>PART_IndicatorLayout</c>, and starts the animation again when the
-    /// control is already loaded. Overrides must call the base member.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
-        StopIndicatorAnimation();
-        if (_customIndicatorPresenter is not null)
-        {
-            _customIndicatorPresenter.PropertyChanged -= HandleIndicatorPresenterPropertyChanged;
-        }
-
-        _builtInIndicatorLayout   = null;
-        _customIndicatorPresenter = null;
-        _indicatorLayoutPart      = null;
-
-        _builtInIndicatorLayout = e.NameScope.Find<SpinIndicatorDotPanel>("BuiltInIndicatorLayout");
-        _customIndicatorPresenter = e.NameScope.Find<ContentPresenter>("PART_CustomIndicatorPresenter");
-        _indicatorLayoutPart      = e.NameScope.Find<Control>("PART_IndicatorLayout");
-
-        if (_customIndicatorPresenter is not null)
-        {
-            _customIndicatorPresenter.PropertyChanged += HandleIndicatorPresenterPropertyChanged;
-            UpdateCustomIndicatorSize();
-        }
-
-        SyncCustomIndicatorState();
-        if (IsLoaded)
-        {
-            StartIndicatorAnimation();
-        }
-    }
-
-    /// <summary>
-    /// Updates the animation after property changes: <see cref="IndicatorSize" /> updates the size of a
-    /// <see cref="PathIcon" /> indicator and the rotation center, and a change of <see cref="CustomIndicator" />,
-    /// <see cref="CustomIndicatorTemplate" />, <see cref="AnimationMode" />, <see cref="MotionDuration" /> or
-    /// <see cref="MotionEasingCurve" /> restarts the animation. Overrides must call the base member.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == IndicatorSizeProperty)
-        {
-            UpdateCustomIndicatorSize();
-            UpdateAnimatedTargetCenterPoint();
-        }
-        else if (change.Property == CustomIndicatorProperty ||
-                 change.Property == CustomIndicatorTemplateProperty)
-        {
-            SyncCustomIndicatorState();
-            RestartIndicatorAnimation();
-        }
-        else if (change.Property == AnimationModeProperty)
-        {
-            RestartIndicatorAnimation();
-        }
-        else if (change.Property == MotionDurationProperty ||
-                 change.Property == MotionEasingCurveProperty)
-        {
-            RestartIndicatorAnimation();
-        }
-    }
-
-    private void SyncCustomIndicatorState()
-    {
-        SetCurrentValue(IsCustomIndicatorProperty, CustomIndicator is not null);
-    }
-
-    private void StartIndicatorAnimation()
-    {
-        if (_isStartingIndicatorAnimation)
-        {
-            _isIndicatorAnimationStale = true;
-            return;
-        }
-
-        var isCustomMode = AnimationMode == IndicatorAnimationMode.Custom;
-        if (!_motionGate.ShouldRun || !IsLoaded || (!isCustomMode && MotionDuration <= TimeSpan.Zero))
-        {
-            StopIndicatorAnimation();
-            return;
-        }
-
-        var target = isCustomMode
-            ? _indicatorLayoutPart ?? GetActiveAnimationTarget()
-            : GetActiveAnimationTarget();
-        if (target is null)
-        {
-            return;
-        }
-
-        if (ReferenceEquals(_animatedIndicatorTarget, target) && _isCustomAnimationRunning == isCustomMode)
-        {
-            return;
-        }
-
-        StopIndicatorAnimation();
-        bool started;
-        _isStartingIndicatorAnimation = true;
-        _isIndicatorAnimationStale    = false;
-        try
-        {
-            started = isCustomMode ? StartCustomAnimation(target) : StartTargetAnimation(target);
-        }
-        finally
-        {
-            _isStartingIndicatorAnimation = false;
-        }
-
-        if (started)
-        {
-            _animatedIndicatorTarget  = target;
-            _isCustomAnimationRunning = isCustomMode;
-        }
-
-        if (_isIndicatorAnimationStale)
-        {
-            // Replay what was requested during the start against the recorded state.
-            _isIndicatorAnimationStale = false;
-            RestartIndicatorAnimation();
-            return;
-        }
-
-        if (started)
-        {
-            IndicatorAnimationStarted?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    /// <summary>
-    /// Starts the animation in <see cref="IndicatorAnimationMode.Custom" /> mode. The base class calls it whenever the
-    /// animation should run: when the control is loaded, when the motion gate opens, after the template is applied, and
-    /// after <see cref="CustomIndicator" />, <see cref="CustomIndicatorTemplate" />,
-    /// <see cref="AnimationMode" />, <see cref="MotionDuration" /> or <see cref="MotionEasingCurve" /> changes. The
-    /// base implementation starts nothing and returns <see langword="false" />.
+    /// Starts the animation in <see cref="IndicatorAnimationMode.Custom" /> mode when the control is loaded, visible
+    /// and active. Changes to the target, active template, mode or timing restart it. The base implementation
+    /// returns <see langword="false" />. An override can supply an animation without calling the base method.
     /// </summary>
     /// <param name="target">
     /// The <c>PART_IndicatorLayout</c> part of the template, or, when the template has no such part, the built-in dot
@@ -421,7 +225,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     /// <summary>
     /// Stops the animation that <see cref="StartCustomAnimation" /> started. It is called exactly once for each start
     /// that returned <see langword="true" />: when the motion gate closes, when the control is detached, when the
-    /// template is applied, and before the animation restarts. The base implementation does nothing.
+    /// template is removed, and before the animation restarts. Overrides can omit the empty base implementation.
     /// </summary>
     /// <param name="target">
     /// The target that was passed to <see cref="StartCustomAnimation" />.
@@ -430,261 +234,238 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
     {
     }
 
-    private void StopIndicatorAnimation()
-    {
-        if (_isStartingIndicatorAnimation)
-        {
-            _isIndicatorAnimationStale = true;
-            return;
-        }
-
-        if (_animatedIndicatorTarget is not null)
-        {
-            var target = _animatedIndicatorTarget;
-            var wasCustom = _isCustomAnimationRunning;
-            _animatedIndicatorTarget  = null;
-            _isCustomAnimationRunning = false;
-            if (wasCustom)
-            {
-                StopCustomAnimation(target);
-            }
-            else
-            {
-                StopTargetAnimation(target);
-            }
-            return;
-        }
-
-        StopTargetAnimation(_builtInIndicatorLayout);
-        StopTargetAnimation(_customIndicatorPresenter);
-    }
-
     /// <summary>
-    /// Stops the running animation and starts it again, for use by derived controls after a change that affects a
-    /// running custom animation, such as its geometry. The animation starts again only while the control is loaded and
-    /// the motion gate is open.
+    /// Restarts the active animation after a derived indicator changes its geometry or other animation inputs.
+    /// A request inside a start callback takes effect once the callback has returned.
     /// </summary>
     protected void RestartIndicatorAnimation()
     {
-        StopIndicatorAnimation();
-        StartIndicatorAnimation();
-    }
-
-    private void HandleShouldRunChanged(bool shouldRun)
-    {
-        if (shouldRun)
+        if (_phase != AnimationPhase.Idle)
         {
-            StartIndicatorAnimation();
-        }
-        else
-        {
-            StopIndicatorAnimation();
-        }
-    }
-
-    private Control? GetActiveAnimationTarget()
-    {
-        return IsCustomIndicator ? _customIndicatorPresenter : _builtInIndicatorLayout;
-    }
-
-    private bool StartTargetAnimation(Control target)
-    {
-        if (MotionDuration <= TimeSpan.Zero)
-        {
-            return false;
-        }
-
-        var visual = ElementComposition.GetElementVisual(target);
-        if (visual?.Compositor is null)
-        {
-            return false;
-        }
-
-        UpdateTargetCenterPoint(target, visual);
-        var easing = MotionEasingCurve ?? new LinearEasing();
-        if (ReferenceEquals(target, _builtInIndicatorLayout))
-        {
-            if (TopLevel.GetTopLevel(target) is not { } topLevel)
+            if (_phase == AnimationPhase.Starting)
             {
-                return false;
+                _phase = AnimationPhase.RestartRequested;
             }
-
-            // Submit the built-in rotation with each root frame. A compositor-only
-            // keyframe loop can leave the displayed dots frozen while the scene advances.
-            _builtInRotation = new SpinRotation(topLevel, target, visual, MotionDuration, easing);
-            _builtInRotation.Start();
-            StartBuiltInDotOpacityAnimations(visual.Compositor);
-            return true;
+            return;
         }
 
-        var rotationAnimation = visual.Compositor.CreateScalarKeyFrameAnimation();
-        rotationAnimation.Target            = ROTATION_PROPERTY;
-        rotationAnimation.Duration          = MotionDuration;
-        rotationAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
-        rotationAnimation.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
-        rotationAnimation.InsertKeyFrame(0, 0, easing);
-        rotationAnimation.InsertKeyFrame(1, FULL_ROTATION_RADIANS, easing);
-        visual.StartAnimation(ROTATION_PROPERTY, rotationAnimation);
-
-        return true;
+        try
+        {
+            do
+            {
+                // A stop callback can change the mode or replace the target. Read both after it returns.
+                _phase = AnimationPhase.Stopping;
+                StopIndicatorAnimation();
+                _phase = AnimationPhase.Starting;
+                StartIndicatorAnimation();
+            } while (_phase == AnimationPhase.RestartRequested);
+        }
+        finally
+        {
+            _phase = AnimationPhase.Idle;
+        }
     }
 
-    private void StopTargetAnimation(Control? target)
+    /// <summary>
+    /// Starts tracking visibility and foreground activity when the template can animate. Overrides must call base.
+    /// </summary>
+    protected override void OnLoaded(RoutedEventArgs e)
     {
+        base.OnLoaded(e);
+        if (IsLoaded)
+        {
+            _motionGate = new MotionGate(this, _ => RestartIndicatorAnimation());
+            RestartIndicatorAnimation();
+        }
+    }
+
+    /// <summary>
+    /// Releases activity subscriptions and stops the active target. Overrides must call base.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _motionGate?.Dispose();
+        _motionGate = null;
+        RestartIndicatorAnimation();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Resolves animation targets in the new template's name scope. Overrides must call base.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _templateParts = e.NameScope;
+        RestartIndicatorAnimation();
+    }
+
+    /// <summary>
+    /// Re-evaluates the active target and timing when the indicator changes. Overrides must call base.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (_motionGate is not null &&
+            (change.Property == AnimationModeProperty ||
+             change.Property == MotionDurationProperty ||
+             change.Property == MotionEasingCurveProperty ||
+             change.Property == CustomIndicatorProperty ||
+             (change.Property == CustomIndicatorTemplateProperty && CustomIndicator is not null)))
+        {
+            RestartIndicatorAnimation();
+        }
+    }
+
+    private void HandleTemplateRootChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (VisualChildren.Count == 0)
+        {
+            _templateParts = null;
+            RestartIndicatorAnimation();
+        }
+    }
+
+    private void StartIndicatorAnimation()
+    {
+        if (_motionGate?.ShouldRun != true || _templateParts is null)
+        {
+            return;
+        }
+
+        var mode = AnimationMode;
+        Control? target = mode == IndicatorAnimationMode.Custom
+            ? _templateParts.Find<Control>("PART_IndicatorLayout")
+            : null;
+        target ??= CustomIndicator is null
+            ? _templateParts.Find<SpinIndicatorDotPanel>("BuiltInIndicatorLayout")
+            : _templateParts.Find<ContentPresenter>("PART_CustomIndicatorPresenter");
         if (target is null)
         {
             return;
         }
 
-        var visual = ElementComposition.GetElementVisual(target);
-        visual?.StopAnimation(ROTATION_PROPERTY);
-        if (visual is not null)
+        var started = mode == IndicatorAnimationMode.Custom ? StartCustomAnimation(target) : StartRotation(target);
+        if (started)
         {
+            _animatedTarget = target;
+            _runningMode = mode;
+        }
+    }
+
+    private void StopIndicatorAnimation()
+    {
+        if (_animatedTarget is not { } target)
+        {
+            return;
+        }
+
+        _animatedTarget = null;
+        if (_runningMode == IndicatorAnimationMode.Custom)
+        {
+            StopCustomAnimation(target);
+            return;
+        }
+
+        target.SizeChanged -= HandleTargetSizeChanged;
+        _builtInRotation?.Stop();
+        _builtInRotation = null;
+        if (ElementComposition.GetElementVisual(target) is { } visual)
+        {
+            visual.StopAnimation(nameof(CompositionVisual.RotationAngle));
             visual.RotationAngle = 0;
         }
 
-        if (ReferenceEquals(target, _builtInIndicatorLayout))
+        if (target is SpinIndicatorDotPanel panel)
         {
-            _builtInRotation?.Stop();
-            _builtInRotation = null;
-            StopBuiltInDotOpacityAnimations();
-            ResetBuiltInDotOpacities();
+            foreach (var dot in panel.Children)
+            {
+                ElementComposition.GetElementVisual(dot)?.StopAnimation(nameof(CompositionVisual.Opacity));
+            }
         }
     }
 
-    private void UpdateAnimatedTargetCenterPoint()
+    private bool StartRotation(Control target)
     {
-        if (_animatedIndicatorTarget is null || _isCustomAnimationRunning)
+        var duration = MotionDuration;
+        if (duration <= TimeSpan.Zero || ElementComposition.GetElementVisual(target) is not { } visual)
         {
-            return;
-        }
-
-        var visual = ElementComposition.GetElementVisual(_animatedIndicatorTarget);
-        if (visual is not null)
-        {
-            UpdateTargetCenterPoint(_animatedIndicatorTarget, visual);
-        }
-    }
-
-    private void UpdateTargetCenterPoint(Control target, CompositionVisual visual)
-    {
-        var size = GetAnimationTargetSize(target);
-        visual.CenterPoint = new Vector3D(size.Width / 2, size.Height / 2, 0);
-    }
-
-    private Size GetAnimationTargetSize(Control target)
-    {
-        if (ReferenceEquals(target, _builtInIndicatorLayout) && !double.IsNaN(IndicatorSize))
-        {
-            return new Size(IndicatorSize, IndicatorSize);
-        }
-
-        if (ReferenceEquals(target, _customIndicatorPresenter) && !double.IsNaN(IndicatorSize))
-        {
-            return new Size(IndicatorSize, IndicatorSize);
-        }
-
-        return target.Bounds.Size;
-    }
-
-    private void StartBuiltInDotOpacityAnimations(Compositor compositor)
-    {
-        if (_builtInIndicatorLayout is null || MotionDuration <= TimeSpan.Zero)
-        {
-            return;
+            return false;
         }
 
         var easing = MotionEasingCurve ?? new LinearEasing();
-        var index = 0;
-        foreach (var dot in _builtInIndicatorLayout.Children)
+        if (target is SpinIndicatorDotPanel panel)
         {
-            if (index >= 4)
+            if (TopLevel.GetTopLevel(panel) is not { } topLevel)
             {
-                break;
+                return false;
             }
 
-            var dotVisual = ElementComposition.GetElementVisual(dot);
-            if (dotVisual is null)
+            // A compositor-only rotation can leave the displayed dots frozen while the scene advances.
+            _builtInRotation = new SpinRotation(topLevel, panel, visual, duration, easing);
+            _builtInRotation.Start();
+            StartDotAnimations(panel, visual.Compositor, duration, easing);
+        }
+        else
+        {
+            var rotation = visual.Compositor.CreateScalarKeyFrameAnimation();
+            rotation.Target            = nameof(CompositionVisual.RotationAngle);
+            rotation.Duration          = duration;
+            rotation.IterationBehavior = AnimationIterationBehavior.Forever;
+            rotation.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
+            rotation.InsertKeyFrame(0, 0, easing);
+            rotation.InsertKeyFrame(1, FullRotationRadians, easing);
+            visual.StartAnimation(rotation.Target, rotation);
+        }
+
+        // The arranged size accounts for layout rounding and constraints on either template part.
+        target.SizeChanged += HandleTargetSizeChanged;
+        SetRotationCenter(visual, target.Bounds.Size);
+        return true;
+    }
+
+    private static void HandleTargetSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is Control target && ElementComposition.GetElementVisual(target) is { } visual)
+        {
+            SetRotationCenter(visual, e.NewSize);
+        }
+    }
+
+    private static void SetRotationCenter(CompositionVisual visual, Size size)
+    {
+        visual.CenterPoint = new Vector3D(size.Width / 2, size.Height / 2, 0);
+    }
+
+    private static void StartDotAnimations(SpinIndicatorDotPanel panel, Compositor compositor, TimeSpan duration, Easing easing)
+    {
+        for (var index = 0; index < panel.Children.Count; index++)
+        {
+            if (ElementComposition.GetElementVisual(panel.Children[index]) is not { } dot)
             {
-                index++;
                 continue;
             }
 
-            var opacityAnimation = compositor.CreateScalarKeyFrameAnimation();
-            opacityAnimation.Target            = OPACITY_PROPERTY;
-            opacityAnimation.Duration          = MotionDuration;
-            opacityAnimation.DelayBehavior     = AnimationDelayBehavior.SetInitialValueBeforeDelay;
-            opacityAnimation.DelayTime         = GetDotOpacityDelay(index);
-            opacityAnimation.Direction         = PlaybackDirection.Alternate;
-            opacityAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
-            opacityAnimation.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
-            opacityAnimation.InsertKeyFrame(0, (float)DOT_START_OPACITY, easing);
-            opacityAnimation.InsertKeyFrame(1, 1, easing);
-
-            dotVisual.StartAnimation(OPACITY_PROPERTY, opacityAnimation);
-            index++;
+            var opacity = compositor.CreateScalarKeyFrameAnimation();
+            opacity.Target            = nameof(CompositionVisual.Opacity);
+            opacity.Duration          = duration;
+            opacity.DelayBehavior     = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+            opacity.DelayTime         = TimeSpan.FromTicks(duration.Ticks * index / 3);
+            opacity.Direction         = PlaybackDirection.Alternate;
+            opacity.IterationBehavior = AnimationIterationBehavior.Forever;
+            opacity.StopBehavior      = AnimationStopBehavior.SetToInitialValue;
+            opacity.InsertKeyFrame(0, DotStartOpacity, easing);
+            opacity.InsertKeyFrame(1, 1, easing);
+            dot.StartAnimation(opacity.Target, opacity);
         }
     }
 
-    private void StopBuiltInDotOpacityAnimations()
+    private enum AnimationPhase
     {
-        if (_builtInIndicatorLayout is null)
-        {
-            return;
-        }
-
-        foreach (var dot in _builtInIndicatorLayout.Children)
-        {
-            ElementComposition.GetElementVisual(dot)?.StopAnimation(OPACITY_PROPERTY);
-        }
-    }
-
-    private void ResetBuiltInDotOpacities()
-    {
-        if (_builtInIndicatorLayout is null)
-        {
-            return;
-        }
-
-        var index = 0;
-        foreach (var dot in _builtInIndicatorLayout.Children)
-        {
-            if (index >= 4)
-            {
-                break;
-            }
-
-            dot.SetCurrentValue(OpacityProperty, DOT_START_OPACITY);
-            index++;
-        }
-    }
-
-    private TimeSpan GetDotOpacityDelay(int index)
-    {
-        return TimeSpan.FromTicks(MotionDuration.Ticks * index / 3);
-    }
-
-    private void HandleIndicatorPresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ContentPresenter.ChildProperty)
-        {
-            UpdateCustomIndicatorSize();
-        }
-    }
-
-    private void UpdateCustomIndicatorSize()
-    {
-        if (_customIndicatorPresenter?.Child is not PathIcon child)
-        {
-            return;
-        }
-
-        var size = IndicatorSize;
-        if (!double.IsNaN(size))
-        {
-            child.SetValue(WidthProperty, size);
-            child.SetValue(HeightProperty, size);
-        }
+        Idle,
+        Stopping,
+        Starting,
+        RestartRequested
     }
 
     private sealed class SpinRotation
@@ -727,7 +508,7 @@ public abstract class AbstractSpinIndicator : TemplatedControl, ICustomizableSiz
 
             _started ??= time;
             var phase = ((time - _started.Value).Ticks % _duration.Ticks) / (double)_duration.Ticks;
-            visual.RotationAngle = (float)(_easing.Ease(phase) * FULL_ROTATION_RADIANS);
+            visual.RotationAngle = (float)(_easing.Ease(phase) * FullRotationRadians);
             // The angle advancing alone does not guarantee the dot panel is repainted.
             target.InvalidateVisual();
             topLevel.RequestAnimationFrame(_frame);

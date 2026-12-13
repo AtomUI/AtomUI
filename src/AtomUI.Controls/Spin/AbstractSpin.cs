@@ -2,7 +2,6 @@ using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Metadata;
@@ -38,7 +37,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
     /// </summary>
     public static readonly StyledProperty<bool> IsTipVisibleProperty =
         AvaloniaProperty.Register<AbstractSpin, bool>(nameof(IsTipVisible));
-    
+
     /// <summary>
     /// Identifies the <see cref="CustomIndicator" /> property.
     /// </summary>
@@ -68,19 +67,19 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
     /// </summary>
     public static readonly StyledProperty<bool> IsSpinningProperty =
         AvaloniaProperty.Register<AbstractSpin, bool>(nameof(IsSpinning));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsMaskBlurEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMaskBlurEnabledProperty =
         AvaloniaProperty.Register<AbstractSpin, bool>(nameof(IsMaskBlurEnabled));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsMaskBackgroundEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMaskBackgroundEnabledProperty =
         AvaloniaProperty.Register<AbstractSpin, bool>(nameof(IsMaskBackgroundEnabled));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
@@ -89,8 +88,8 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
 
     /// <summary>
     /// Size step of the loading indicator, set on the control and forwarded to the inner indicator. The inner
-    /// indicator takes the width and height of the indicator area and of its dots from the tokens of that step, and
-    /// gives a custom indicator that is a <see cref="PathIcon" /> the same width and height;
+    /// indicator takes the width and height of the indicator area and of its dots from the tokens of that step and
+    /// sizes a custom <see cref="PathIcon" /> to that area unless the icon supplies its own dimensions.
     /// <see cref="CustomizableSizeType.Custom" /> uses the middle values. The default is
     /// <see cref="CustomizableSizeType.Middle" />.
     /// </summary>
@@ -119,7 +118,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
         get => GetValue(IsTipVisibleProperty);
         set => SetValue(IsTipVisibleProperty, value);
     }
-    
+
     /// <summary>
     /// Content shown in place of the built-in loading dots, set on the control and forwarded to the inner indicator.
     /// Use <see cref="CustomIndicatorTemplate" /> to build the content from a data object. The custom content
@@ -132,7 +131,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
         get => GetValue(CustomIndicatorProperty);
         set => SetValue(CustomIndicatorProperty, value);
     }
-    
+
     /// <summary>
     /// Template that builds the custom indicator from <see cref="CustomIndicator" />, set on the control and
     /// forwarded to the inner indicator. With the Spin theme the built content replaces the built-in dots only while
@@ -176,7 +175,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
         get => GetValue(IsSpinningProperty);
         set => SetValue(IsSpinningProperty, value);
     }
-    
+
     /// <summary>
     /// Lets the Spin theme blur the content while the control spins. While false, the theme dims the content to half
     /// opacity instead. The default is false. It has no effect while <see cref="IsSpinning" /> is false.
@@ -186,7 +185,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
         get => GetValue(IsMaskBlurEnabledProperty);
         set => SetValue(IsMaskBlurEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Lets the Spin theme paint the mask behind the loading indicator with the <c>ColorBgMask</c> token while the
     /// control spins. While false, the mask stays transparent. The default is false. It has no effect while
@@ -197,7 +196,7 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
         get => GetValue(IsMaskBackgroundEnabledProperty);
         set => SetValue(IsMaskBackgroundEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Allows the Spin theme to animate the loading state: while true, the dimming of the content fades in and out
     /// when spinning starts or ends; while false, it changes at once. The Spin theme binds the property to the
@@ -214,65 +213,30 @@ public abstract class AbstractSpin : ContentControl, ICustomizableSizeTypeAware,
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<AbstractSpin, bool> IsCustomIndicatorProperty =
-        AvaloniaProperty.RegisterDirect<AbstractSpin, bool>(nameof(IsCustomIndicator),
-            o => o.IsCustomIndicator,
-            (o, v) => o.IsCustomIndicator = v);
-    
-    private bool _isCustomIndicator;
-
-    internal bool IsCustomIndicator
-    {
-        get => _isCustomIndicator;
-        set => SetAndRaise(IsCustomIndicatorProperty, ref _isCustomIndicator, value);
-    }
-    
     internal static readonly StyledProperty<double> MaskOpacityProperty =
         AvaloniaProperty.Register<AbstractSpin, double>(nameof(MaskOpacity));
 
     /// <summary>
-    /// Opacity of the content of the Spin, from 0 to 1. The theme binds the content presenter to it; the value is 1,
+    /// Opacity of the content under the loading mask. The theme binds the content presenter to it; the value is 1,
     /// except while the control spins with blur disabled, when it is 0.5. While <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />, a change fades over the <c>MotionDurationMid</c> token.
+    /// <see langword="true" />, a change fades over the state transition duration.
     /// </summary>
     internal double MaskOpacity
     {
         get => GetValue(MaskOpacityProperty);
         set => SetValue(MaskOpacityProperty, value);
     }
-    
+
     #endregion
-    
+
     private readonly TransitionInitializationSession _transitionInitialization;
 
+    /// <summary>
+    /// Defers content transitions until the initial mask state has been applied.
+    /// </summary>
     protected AbstractSpin()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
-    }
-
-    /// <summary>
-    /// Updates the internal <see cref="IsCustomIndicatorProperty" /> flag when <see cref="CustomIndicator" /> or
-    /// <see cref="CustomIndicatorTemplate" /> changes. Overrides must call the base member.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == CustomIndicatorTemplateProperty ||
-            change.Property == CustomIndicatorProperty)
-        {
-            SetCurrentValue(IsCustomIndicatorProperty, CustomIndicator != null || CustomIndicatorTemplate != null);
-        }
-    }
-
-    /// <summary>
-    /// Applies the template and computes the internal <see cref="IsCustomIndicatorProperty" /> flag from
-    /// <see cref="CustomIndicator" /> and <see cref="CustomIndicatorTemplate" />. Overrides must call the base
-    /// member.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        SetCurrentValue(IsCustomIndicatorProperty, CustomIndicator != null || CustomIndicatorTemplate != null);
     }
 
     /// <summary>

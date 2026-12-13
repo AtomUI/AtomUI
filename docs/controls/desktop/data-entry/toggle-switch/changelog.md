@@ -2,6 +2,22 @@
 
 本文档记录 ToggleSwitch 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- API
+  - `OnContentOffset` 和 `OffContentOffset` 改为只读 CLR 属性。模板读取控件计算的位移，应用通过尺寸、内容和主题边距控制布局。
+  - 删除 `SwitchKnob.IsCheckedState`、`NotifyStartLoading()` 和 `NotifyStopLoading()`。使用开关的 `IsChecked`、`IsLoading` 和 `:checked`。
+  - `ToggleSwitchContentPanel` 的基类由 `Canvas` 改为 `Panel`。旧模板需改用内容面板并声明绑定，控件不再为普通画布排列内容或自动补上把手绑定。
+- Fixed
+  - 表单空值保留 `null` 并显示关闭状态。加载期间阻止指针、键盘和辅助功能激活，取消已经开始的按压。
+  - 图标保留本地尺寸与颜色。替换内容、阴影或模板时释放旧资源。
+  - 短标签变宽时重新测量轨道，窄轨道完整裁剪非当前标签。把手按实际高度居中，允许大尺寸把手外露。
+- Theme
+  - 默认布局分开处理轨道、内容和把手。主题提供尺寸、加载描边与默认阴影，加载状态只降低一次整体透明度。
+  - PrimeNG Lara 的小号把手垂直居中。Shadcn 的小号轨道高度上限为普通高度减 2 DIP。
+- Gallery
+  - 展示自定义宽度和 `ToggleSwitchContentStyle`、`ToggleSwitchIndicatorStyle`，同步更新四种语言的说明。
+
 ## 2026-11-29
 
 - Token

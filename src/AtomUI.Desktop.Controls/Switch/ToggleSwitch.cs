@@ -1,15 +1,8 @@
 using AtomUI.Controls;
-using AtomUI.Desktop.Controls.DesignTokens;
-using AtomUI.Theme.Resources;
+using Avalonia;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
-
-internal static class ToggleSwitchResources
-{
-    public static SwitchLoadingIndicatorTokenResourceKeys LoadingIndicatorTokenResourceKeys { get; } = new(
-        ToggleSwitchTokenKind.SwitchDisabledOpacity,
-        ControlTokenResourceKey.Global(ToggleSwitchTokens.Identity, SharedTokenKind.LineWidth));
-}
 
 /// <summary>
 /// The toggle switch for desktop apps: a track that holds the on and the off content and a handle that slides to
@@ -18,40 +11,26 @@ internal static class ToggleSwitchResources
 /// </summary>
 public partial class ToggleSwitch : AbstractToggleSwitch
 {
-    private static readonly (object NormalMin, object NormalMax, object SmallMin, object SmallMax) s_contentMarginKeys =
-        (ToggleSwitchTokenKind.InnerMinMargin, ToggleSwitchTokenKind.InnerMaxMargin,
-         ToggleSwitchTokenKind.InnerMinMarginSM, ToggleSwitchTokenKind.InnerMaxMarginSM);
+    #region 内部属性定义
 
-    /// <summary>
-    /// The keys of the <c>ToggleSwitchTokenKind</c> tokens that bound the inner content margin of the switch,
-    /// as a minimum and a maximum margin, each for the normal and for the small size. Their values feed
-    /// <c>InnerMinMargin</c> and <c>InnerMaxMargin</c> where those are not set explicitly.
-    /// </summary>
-    private protected override (object NormalMin, object NormalMax, object SmallMin, object SmallMax)? ContentMarginKeys =>
-        s_contentMarginKeys;
+    // Keep the theme palette available when the application overrides the actual groove brush.
+    internal static readonly StyledProperty<IBrush?> ThemeGrooveBackgroundProperty =
+        AvaloniaProperty.Register<ToggleSwitch, IBrush?>(nameof(ThemeGrooveBackground));
 
-    public ToggleSwitch()
-    {
-    }
+    internal static readonly StyledProperty<IBrush?> ThemeContentColorProperty =
+        AvaloniaProperty.Register<ToggleSwitch, IBrush?>(nameof(ThemeContentColor));
 
-    // The theme publishes the groove fill and the content color of the current state here and projects the fill onto
-    // GrooveBackground: the content keeps the theme pair, and only a groove the application supplies gets a fitted
-    // label.
-    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeGrooveBackgroundProperty =
-        Avalonia.AvaloniaProperty.Register<ToggleSwitch, Avalonia.Media.IBrush?>(nameof(ThemeGrooveBackground));
-
-    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeContentColorProperty =
-        Avalonia.AvaloniaProperty.Register<ToggleSwitch, Avalonia.Media.IBrush?>(nameof(ThemeContentColor));
-
-    internal Avalonia.Media.IBrush? ThemeGrooveBackground
+    internal IBrush? ThemeGrooveBackground
     {
         get => GetValue(ThemeGrooveBackgroundProperty);
         set => SetValue(ThemeGrooveBackgroundProperty, value);
     }
 
-    internal Avalonia.Media.IBrush? ThemeContentColor
+    internal IBrush? ThemeContentColor
     {
         get => GetValue(ThemeContentColorProperty);
         set => SetValue(ThemeContentColorProperty, value);
     }
+
+    #endregion
 }

@@ -59,9 +59,9 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
-                    <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Horizontal">
-                        <atom:ToggleSwitch />
-                    </StackPanel>
+                            <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Horizontal">
+                                <atom:ToggleSwitch />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -72,13 +72,13 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
-                    <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
-                        <atom:ToggleSwitch x:Name="ToggleDisabledSwitch"
-                                           IsEnabled="{Binding IsDisabledDemoEnabled}" />
-                        <atom:Button ButtonType="Primary"
-                                     Click="HandleToggleDisabledButtonClick"
-                                     Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleDisabled}" />
-                    </StackPanel>
+                            <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
+                                <atom:ToggleSwitch x:Name="ToggleDisabledSwitch"
+                                                   IsEnabled="{Binding IsDisabledDemoEnabled}" />
+                                <atom:Button ButtonType="Primary"
+                                             Click="HandleToggleDisabledButtonClick"
+                                             Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleDisabled}" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -89,30 +89,30 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
-                    <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
-                        <atom:ToggleSwitch
-                            OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentOn}"
-                            OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentOff}"
-                            IsChecked="True" />
-                        <atom:ToggleSwitch
-                            OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentText}"
-                            OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentText}" />
-                        <atom:ToggleSwitch
-                            OnContent="{antdicons:AntDesignIconProvider Kind=TwitterOutlined}"
-                            OffContent="{antdicons:AntDesignIconProvider Kind=WechatOutlined}"/>
-                        <atom:ToggleSwitch
-                            SizeType="Small"
-                            OnContent="{antdicons:AntDesignIconProvider Kind=CheckOutlined}"
-                            OffContent="{antdicons:AntDesignIconProvider Kind=WechatOutlined}"/>
-                        <atom:ToggleSwitch SizeType="Small">
-                            <atom:ToggleSwitch.OnContent>
-                                <antdicons:CheckOutlined/>
-                            </atom:ToggleSwitch.OnContent>
-                            <atom:ToggleSwitch.OffContent>
-                                <antdicons:CloseOutlined/>
-                            </atom:ToggleSwitch.OffContent>
-                        </atom:ToggleSwitch>
-                    </StackPanel>
+                            <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
+                                <atom:ToggleSwitch
+                                    OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentOn}"
+                                    OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentOff}"
+                                    IsChecked="True" />
+                                <atom:ToggleSwitch
+                                    OnContent="{gallery:ToggleSwitchShowCaseLangResource P2OnContentText}"
+                                    OffContent="{gallery:ToggleSwitchShowCaseLangResource P2OffContentText}" />
+                                <atom:ToggleSwitch
+                                    OnContent="{antdicons:AntDesignIconProvider Kind=TwitterOutlined}"
+                                    OffContent="{antdicons:AntDesignIconProvider Kind=WechatOutlined}"/>
+                                <atom:ToggleSwitch
+                                    SizeType="Small"
+                                    OnContent="{antdicons:AntDesignIconProvider Kind=CheckOutlined}"
+                                    OffContent="{antdicons:AntDesignIconProvider Kind=WechatOutlined}"/>
+                                <atom:ToggleSwitch SizeType="Small">
+                                    <atom:ToggleSwitch.OnContent>
+                                        <antdicons:CheckOutlined/>
+                                    </atom:ToggleSwitch.OnContent>
+                                    <atom:ToggleSwitch.OffContent>
+                                        <antdicons:CloseOutlined/>
+                                    </atom:ToggleSwitch.OffContent>
+                                </atom:ToggleSwitch>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -123,15 +123,16 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
-                    <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
-                        <atom:ToggleSwitch />
-                        <atom:ToggleSwitch SizeType="Small" />
-                        <atom:ToggleSwitch Name="CustomSizeTypeToggleSwitch"
-                                           SizeType="Custom"
-                                           IsChecked="True"
-                                           OnContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}"
-                                           OffContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}" />
-                    </StackPanel>
+                            <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
+                                <atom:ToggleSwitch />
+                                <atom:ToggleSwitch SizeType="Small" />
+                                <atom:ToggleSwitch Name="CustomSizeTypeToggleSwitch"
+                                                   Width="112"
+                                                   SizeType="Custom"
+                                                   IsChecked="True"
+                                                   OnContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}"
+                                                   OffContent="{gallery:ToggleSwitchShowCaseLangResource P2ContentCustom}" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -142,13 +143,13 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
-                    <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
-                        <atom:ToggleSwitch IsLoading="{Binding IsLoadingDemoLoading}" IsChecked="true" x:Name="ToggleSwitchDefault" />
-                        <atom:ToggleSwitch SizeType="Small" IsLoading="{Binding IsLoadingDemoLoading}" x:Name="ToggleSwitchSmall" />
-                        <atom:Button ButtonType="Primary"
-                                     Click="HandleToggleLoadingButtonClick"
-                                     Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleLoading}" />
-                    </StackPanel>
+                            <StackPanel HorizontalAlignment="Left" Spacing="10" Orientation="Vertical">
+                                <atom:ToggleSwitch IsLoading="{Binding IsLoadingDemoLoading}" IsChecked="true" x:Name="ToggleSwitchDefault" />
+                                <atom:ToggleSwitch SizeType="Small" IsLoading="{Binding IsLoadingDemoLoading}" x:Name="ToggleSwitchSmall" />
+                                <atom:Button ButtonType="Primary"
+                                             Click="HandleToggleLoadingButtonClick"
+                                             Content="{gallery:ToggleSwitchShowCaseLangResource P2ContentToggleLoading}" />
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -157,7 +158,7 @@
                     Description="{gallery:ToggleSwitchShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="toggleswitch-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ToggleSwitchViewModel">
@@ -170,6 +171,9 @@
                                     </Style>
                                     <Style Selector="atom|ToggleSwitch.semantic-function">
                                         <Setter Property="GrooveBackground" Value="#BDE3C3" />
+                                        <atom:ToggleSwitchContentStyle x:SetterTargetType="ContentPresenter">
+                                            <Setter Property="FontWeight" Value="Bold" />
+                                        </atom:ToggleSwitchContentStyle>
                                     </Style>
                                     <Style Selector="atom|ToggleSwitch.semantic-mui">
                                         <Setter Property="TrackHeight" Value="14" />
@@ -200,6 +204,7 @@
                                                    OnContent="on"
                                                    OffContent="off" />
                                 <atom:ToggleSwitch Classes="semantic-mui"
+                                                   SizeType="Custom"
                                                    IsChecked="True" />
                             </StackPanel>
                         </DataTemplate>

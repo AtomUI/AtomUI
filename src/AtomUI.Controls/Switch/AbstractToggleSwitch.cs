@@ -1,44 +1,33 @@
-using System.Globalization;
 using System.Reactive.Disposables;
 using AtomUI.Animations;
 using AtomUI.Controls.Primitives;
 using AtomUI.Data;
 using AtomUI.Media;
-using AtomUI.Theme.Resources;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.TextFormatting;
 using Avalonia.Media.Transformation;
 using Avalonia.Metadata;
 using Avalonia.Rendering;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
 /// <summary>
-/// Base class of the toggle switch: a two-state switch with a knob that slides inside a groove.
+/// A switch with optional on and off labels. Only a checked value of <see langword="true" /> selects the on
+/// appearance. Clearing the form preserves a null value and presents the off appearance.
 /// </summary>
 /// <remarks>
-///     <para>
-///     The control measures and arranges the parts of its template itself and paints the groove itself.
-///     Besides the knob it looks up <c>PART_OnContentPresenter</c>, <c>PART_OffContentPresenter</c>,
-///     <c>PART_WaveSpirit</c> and <c>PART_MainContainer</c>.
-///     </para>
-///     <para>
-///     The width of the switch grows with its content but never falls below <see cref="TrackMinWidth" />;
-///     the height is <see cref="TrackHeight" />.
-///     </para>
+/// The template lays out the track, the content panel and the knob. The switch supplies their animation targets
+/// from the final size and the larger of the two labels determines the natural width.
 /// </remarks>
+[TemplatePart("PART_MainContainer", typeof(ToggleSwitchContentPanel))]
 [TemplatePart("PART_SwitchKnob", typeof(SwitchKnob))]
 [TemplatePart("PART_Track", typeof(Control))]
 public abstract class AbstractToggleSwitch : ToggleButton,
@@ -50,7 +39,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
                                              ITransitionInitializationOwner
 {
     #region 公共属性定义
-    
+
     /// <summary>
     /// Identifies the <see cref="GrooveBackground" /> property.
     /// </summary>
@@ -75,13 +64,13 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     public static readonly StyledProperty<object?> OnContentProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, object?>(nameof(OnContent));
-    
+
     /// <summary>
     /// Identifies the <see cref="OnContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> OnContentTemplateProperty = 
+    public static readonly StyledProperty<IDataTemplate?> OnContentTemplateProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, IDataTemplate?>(nameof(OnContentTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="OffContent" /> property.
     /// </summary>
@@ -91,15 +80,15 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// <summary>
     /// Identifies the <see cref="OffContentTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> OffContentTemplateProperty = 
+    public static readonly StyledProperty<IDataTemplate?> OffContentTemplateProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, IDataTemplate?>(nameof(OffContentTemplate));
-    
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<AbstractToggleSwitch>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsLoading" /> property.
     /// </summary>
@@ -177,14 +166,13 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     public static readonly StyledProperty<Point> OffContentOffsetProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, Point>(nameof(OffContentOffset));
-    
+
     /// <summary>
     /// Gets or sets the brush that fills the groove of the switch.
     /// </summary>
     /// <remarks>
     /// The theme sets it from the state of the switch, for example <c>TrackBg</c> while it is unchecked and
-    /// <c>SwitchColor</c> while it is checked, and animates a change while motion is enabled.
-    /// The click wave uses this brush as well.
+    /// <c>TrackCheckedBg</c> while it is checked, and animates a change while motion is enabled.
     /// </remarks>
     public IBrush? GrooveBackground
     {
@@ -229,7 +217,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     ///     <see cref="OffContent" />, plus the inner margins, sets the width of the switch.
     ///     </para>
     ///     <para>
-    ///     A <c>PathIcon</c> follows the icon size of the <see cref="SizeType" /> and the
+    ///     Unless locally overridden, a <c>PathIcon</c> follows the icon size of the <see cref="SizeType" /> and the
     ///     <see cref="TemplatedControl.Foreground" /> of the switch.
     ///     </para>
     /// </remarks>
@@ -239,7 +227,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         get => GetValue(OnContentProperty);
         set => SetValue(OnContentProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the template that builds the <see cref="OnContent" />; <see langword="null" />, the default,
     /// leaves the content presenter to present the content in its default form.
@@ -249,7 +237,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         get => GetValue(OnContentTemplateProperty);
         set => SetValue(OnContentTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the content shown inside the groove while the switch is unchecked.
     /// </summary>
@@ -259,7 +247,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     ///     <see cref="OffContent" />, plus the inner margins, sets the width of the switch.
     ///     </para>
     ///     <para>
-    ///     A <c>PathIcon</c> follows the icon size of the <see cref="SizeType" /> and the
+    ///     Unless locally overridden, a <c>PathIcon</c> follows the icon size of the <see cref="SizeType" /> and the
     ///     <see cref="TemplatedControl.Foreground" /> of the switch.
     ///     </para>
     /// </remarks>
@@ -269,7 +257,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         get => GetValue(OffContentProperty);
         set => SetValue(OffContentProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets the template that builds the <see cref="OffContent" />; <see langword="null" />, the default,
     /// leaves the content presenter to present the content in its default form.
@@ -293,12 +281,12 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Gets or sets whether the switch is loading.
     /// </summary>
     /// <remarks>
-    /// While loading, an arc rotates on the knob, the switch ignores pointer input and the theme dims it.
+    /// While loading, an arc rotates on the knob, the switch rejects user activation and the theme dims it.
     /// The loading arc stays active even when UI transitions are disabled via <see cref="IsMotionEnabled" />, and
     /// suspends automatically when hidden or when the application enters the background.
     /// </remarks>
@@ -323,7 +311,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     }
 
     /// <summary>
-    /// Gets or sets whether interaction feedback plays from the groove when the checked state changes.
+    /// Gets or sets whether user activation can play the current design language’s interaction feedback.
     /// </summary>
     /// <remarks>
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" />.
@@ -352,9 +340,8 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     /// <remarks>
     /// The width of the switch is the wider content plus the inner margins, but never less than this value; without
-    /// content it is this value. The value is also the lower bound of an explicit
-    /// <see cref="Avalonia.Layout.Layoutable.Width" />. The theme sets the value from the minimum track width token of
-    /// the <see cref="SizeType" />.
+    /// content it is this value. An explicit width or a layout constraint can override the natural width.
+    /// The theme sets the value from the minimum track width token of the <see cref="SizeType" />.
     /// </remarks>
     public double TrackMinWidth
     {
@@ -367,7 +354,7 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     /// </summary>
     /// <remarks>
     /// The knob rests on the left edge while the switch is unchecked and on the right edge while it is checked;
-    /// the value is also the inset from the top edge. A negative value moves the knob outside the groove.
+    /// the knob is centered vertically. A negative inset allows it to extend beyond the ends of the groove.
     /// The theme sets the value from the <c>TrackPadding</c> token.
     /// </remarks>
     public double TrackPadding
@@ -407,21 +394,10 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         set => SetValue(HandleCornerRadiusProperty, value);
     }
 
-    // The knob target is the base value its transition animates to. SetCurrentValue would write it into the active
-    // animation layer during a transition, and the end of that transition would drop it.
     /// <summary>
-    /// Gets the transform of the knob: a translation to the top-left corner of the knob rectangle, which lies
-    /// <see cref="TrackPadding" /> from the left edge of the switch while the switch is unchecked, from the
-    /// right edge while it is checked, and from the top edge. The theme binds <c>RenderTransform</c> of
-    /// <c>PART_SwitchKnob</c> to it and animates it while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />.
+    /// The knob translation for use by the template. The switch computes this from the final bounds,
+    /// the inset and the pressed width.
     /// </summary>
-    /// <remarks>
-    /// Only the control sets the value: when the switch is arranged, when the checked state changes and, for a
-    /// knob of the template, when the pressed state changes. A custom template that leaves the
-    /// <c>RenderTransform</c> of <c>PART_SwitchKnob</c> unset gets the same binding from
-    /// <see cref="OnApplyTemplate" />.
-    /// </remarks>
     public ITransform? KnobRenderTransform
     {
         get => GetValue(KnobRenderTransformProperty);
@@ -429,14 +405,8 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     }
 
     /// <summary>
-    /// Gets how much wider in device-independent pixels the knob is drawn than <see cref="KnobSize" />: 30
-    /// percent of the knob width while the switch is pressed and press stretch is enabled, otherwise <c>0</c>.
-    /// The theme binds <c>KnobWidthExtension</c> of <c>PART_SwitchKnob</c> to it and animates it while
-    /// <see cref="IsMotionEnabled" /> is <see langword="true" />.
+    /// The extra painted width of a pressed knob, in DIPs. The knob keeps its resting layout size.
     /// </summary>
-    /// <remarks>
-    /// The layout is not affected: the knob is measured and arranged with <see cref="KnobSize" />.
-    /// </remarks>
     public double KnobWidthExtension
     {
         get => GetValue(KnobWidthExtensionProperty);
@@ -444,53 +414,32 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     }
 
     /// <summary>
-    /// Gets or sets the offset in device-independent pixels from the top-left corner of the switch at which the
-    /// <see cref="OnContent" /> is laid out. While the switch is checked, the content starts from the left inner
-    /// margin and is centered vertically; a stretched knob shifts it further left. While the switch is unchecked,
-    /// the content lies left of the groove and is not visible.
+    /// Translation of the on label inside the clipped content panel, in DIPs. The template consumes this value.
     /// </summary>
-    /// <remarks>
-    /// The control sets the value when the switch is arranged and when the checked or pressed state changes.
-    /// The theme binds <c>OnContentOffset</c> of <c>PART_MainContainer</c> (<c>ToggleSwitchContentPanel</c>) to
-    /// it, which applies it to <c>PART_OnContentPresenter</c>; while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" /> the theme animates the change.
-    /// </remarks>
     public Point OnContentOffset
     {
         get => GetValue(OnContentOffsetProperty);
-        set => SetValue(OnContentOffsetProperty, value);
+        private set => SetValue(OnContentOffsetProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the offset in device-independent pixels from the top-left corner of the switch at which the
-    /// <see cref="OffContent" /> is laid out. While the switch is unchecked, the content starts from the maximum
-    /// inner margin and is centered vertically; a stretched knob shifts it further right. While the switch is
-    /// checked, the content lies right of the groove and is not visible.
+    /// Translation of the off label inside the clipped content panel, in DIPs. The template consumes this value.
     /// </summary>
-    /// <remarks>
-    /// The control sets the value when the switch is arranged and when the checked or pressed state changes.
-    /// The theme binds <c>OffContentOffset</c> of <c>PART_MainContainer</c> (<c>ToggleSwitchContentPanel</c>)
-    /// to it, which applies it to <c>PART_OffContentPresenter</c>; while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" /> the theme animates the change.
-    /// </remarks>
     public Point OffContentOffset
     {
         get => GetValue(OffContentOffsetProperty);
-        set => SetValue(OffContentOffsetProperty, value);
+        private set => SetValue(OffContentOffsetProperty, value);
     }
 
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<double> InnerMaxMarginProperty =
-        AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(InnerMaxMargin));
-
     internal static readonly StyledProperty<double> InnerMinMarginProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(InnerMinMargin));
 
-    internal static readonly StyledProperty<bool> UseContentMarginTokenResourcesProperty =
-        AvaloniaProperty.Register<AbstractToggleSwitch, bool>(nameof(UseContentMarginTokenResources));
+    internal static readonly StyledProperty<double> InnerMaxMarginProperty =
+        AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(InnerMaxMargin));
 
     internal static readonly StyledProperty<bool> EnableHandlePressStretchProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, bool>(nameof(EnableHandlePressStretch), true);
@@ -498,72 +447,24 @@ public abstract class AbstractToggleSwitch : ToggleButton,
     internal static readonly StyledProperty<double> IconSizeProperty =
         AvaloniaProperty.Register<AbstractToggleSwitch, double>(nameof(IconSize));
 
-    internal double InnerMaxMargin
-    {
-        get => IsSet(InnerMaxMarginProperty) ? GetValue(InnerMaxMarginProperty) : _contentMargins.Max;
-        set => SetValue(InnerMaxMarginProperty, value);
-    }
-
     internal double InnerMinMargin
     {
-        get => IsSet(InnerMinMarginProperty) ? GetValue(InnerMinMarginProperty) : _contentMargins.Min;
+        get => GetValue(InnerMinMarginProperty);
         set => SetValue(InnerMinMarginProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets whether the switch reads the Tokens that bound the inner content margins. The default is
-    /// <see langword="false" />; the theme sets <see langword="true" />.
-    /// </summary>
-    /// <remarks>
-    /// While <see langword="true" /> and attached to the visual tree, the switch subscribes to the keys of
-    /// <see cref="ContentMarginKeys" />. Their values feed <see cref="InnerMinMargin" /> and
-    /// <see cref="InnerMaxMargin" /> where those are not set explicitly: the small keys for the <c>Small</c>
-    /// <see cref="SizeType" />, the normal keys for every other size. <see langword="false" /> releases the
-    /// subscription and resets the margins that are not set explicitly to <c>0</c>. The base class provides no
-    /// keys, so only a derived class that overrides <see cref="ContentMarginKeys" /> reads Tokens here.
-    /// </remarks>
-    internal bool UseContentMarginTokenResources
+    internal double InnerMaxMargin
     {
-        get => GetValue(UseContentMarginTokenResourcesProperty);
-        set => SetValue(UseContentMarginTokenResourcesProperty, value);
+        get => GetValue(InnerMaxMarginProperty);
+        set => SetValue(InnerMaxMarginProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets whether the knob is drawn 30 percent wider than <see cref="KnobSize" /> while the switch
-    /// is pressed. The default is <see langword="true" />; the theme sets the value from the
-    /// <c>EnableHandlePressStretch</c> token.
-    /// </summary>
-    /// <remarks>
-    /// The stretch changes neither the layout nor the size the knob is arranged with. It is reported through
-    /// <see cref="KnobWidthExtension" />, and the content of the switch shifts away from the knob. A change while
-    /// the switch is pressed recalculates the knob and the content offsets.
-    /// </remarks>
     internal bool EnableHandlePressStretch
     {
         get => GetValue(EnableHandlePressStretchProperty);
         set => SetValue(EnableHandlePressStretchProperty, value);
     }
 
-    private OwnerTokenSet? _contentMarginTokens;
-    private (double Min, double Max) _contentMargins;
-
-    /// <summary>
-    /// Resource keys of the Tokens that bound the content margin of the switch; <c>ToggleSwitch</c> in
-    /// AtomUI.Desktop.Controls returns the keys of its Tokens.
-    /// </summary>
-    /// <remarks>
-    /// The margin is read as a minimum and a maximum, each for the normal and for the small size. The keys
-    /// are subscribed only while <c>UseContentMarginTokenResources</c> is <see langword="true" />. The base
-    /// class returns <see langword="null" />, so no Tokens are read.
-    /// </remarks>
-    private protected virtual (object NormalMin, object NormalMax, object SmallMin, object SmallMax)? ContentMarginKeys => null;
-
-    /// <summary>
-    /// Gets or sets the width and height in device-independent pixels of a <see cref="PathIcon" /> that is
-    /// assigned as <see cref="OnContent" /> or <see cref="OffContent" />. The theme sets the value from the
-    /// <c>ContentIconSizeSM</c> token for the <c>Small</c> <see cref="SizeType" /> and from the
-    /// <c>ContentIconSize</c> token for every other size.
-    /// </summary>
     internal double IconSize
     {
         get => GetValue(IconSizeProperty);
@@ -572,51 +473,40 @@ public abstract class AbstractToggleSwitch : ToggleButton,
 
     #endregion
 
-    private const double STRETCH_FACTOR = 1.3d;
-    private ContentPresenter? _onContentPresenter;
-    private ContentPresenter? _offContentPresenter;
-    
-    private Rect _knobTarget;
-    private SwitchKnob? _switchKnob;
-    private Control? _track;
-    private CompositeDisposable? _onBindingDisposables;
-    private CompositeDisposable? _offBindingDisposables;
-    private Canvas? _mainLayout;
-    private IDisposable? _loadingCursorValue;
-    private double _onContentInkOffsetY;
-    private double _offContentInkOffsetY;
-    private EventHandler? _formValueChanged;
-    
+    private const double PressExtensionRatio = 0.3;
     private readonly TransitionInitializationSession _transitionInitialization;
+    private ToggleSwitchContentPanel? _contentPanel;
+    private SwitchKnob? _switchKnob;
+    private Point _knobPosition;
+    private CompositeDisposable? _onIconBindings;
+    private CompositeDisposable? _offIconBindings;
+    private EventHandler? _formValueChanged;
 
     static AbstractToggleSwitch()
     {
-        AffectsMeasure<AbstractToggleSwitch>(
-            SizeTypeProperty,
-            OnContentProperty,
-            OnContentTemplateProperty,
-            OffContentProperty,
-            OffContentTemplateProperty,
-            TrackHeightProperty,
-            TrackMinWidthProperty,
-            TrackPaddingProperty,
-            KnobSizeProperty,
-            InnerMinMarginProperty,
-            InnerMaxMarginProperty);
-        ToggleInteractionFeedback.Configure<AbstractToggleSwitch>(static owner => owner, static owner => !owner.IsLoading,
-            canStart: static owner => !owner.IsLoading);
-        IsCheckedProperty.Changed.AddClassHandler<AbstractToggleSwitch>((toggleSwitch, args) => toggleSwitch.NotifyFormValueChanged(args.NewValue as bool?));
+        AffectsMeasure<AbstractToggleSwitch>(TrackHeightProperty, TrackMinWidthProperty,
+            InnerMinMarginProperty, InnerMaxMarginProperty);
+        AffectsArrange<AbstractToggleSwitch>(TrackPaddingProperty, KnobSizeProperty);
+        ToggleInteractionFeedback.Configure<AbstractToggleSwitch>(
+            static owner => owner, static owner => owner.IsEffectivelyEnabled);
+        IsCheckedProperty.Changed.AddClassHandler<AbstractToggleSwitch>(
+            static (owner, args) => owner.NotifyFormValueChanged(args.GetNewValue<bool?>()));
     }
 
+    /// <summary>
+    /// Initializes the switch with transitions waiting for the first arranged state.
+    /// </summary>
     protected AbstractToggleSwitch()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
     }
 
     /// <summary>
-    /// Completes the transition initialization when the switch is already arranged.
-    /// Until then, state changes are not animated.
+    /// Loading blocks all user activation, including keyboard and automation, without replacing the enabled binding.
     /// </summary>
+    protected override bool IsEnabledCore => base.IsEnabledCore && !IsLoading;
+
+    /// <inheritdoc />
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
@@ -626,287 +516,112 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         }
     }
 
-    /// <summary>
-    /// Resets the transition initialization and starts the token subscription that provides the inner content
-    /// margins.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _transitionInitialization.Reset();
         base.OnAttachedToVisualTree(e);
-        UpdateContentMarginTokenSubscription();
+        BindIcon(ref _onIconBindings, OnContent);
+        BindIcon(ref _offIconBindings, OffContent);
     }
 
-    /// <summary>
-    /// Releases the content margin token subscription and a pending click wave, and resets the transition
-    /// initialization.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ToggleInteractionFeedback.Cancel(this);
-        InteractionEffectHost.CancelFor(this);
-        _contentMarginTokens?.Dispose();
-        _contentMarginTokens = null;
+        CancelFeedback();
+        _onIconBindings?.Dispose();
+        _onIconBindings = null;
+        _offIconBindings?.Dispose();
+        _offIconBindings = null;
         _transitionInitialization.Reset();
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Resets the transition initialization when the template changes.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
+        CancelFeedback();
+        _contentPanel = null;
+        _switchKnob = null;
         _transitionInitialization?.Reset();
         base.OnTemplateChanged(e);
     }
 
-    /// <summary>
-    /// Looks up the template parts and applies the loading state to the knob.
-    /// </summary>
-    /// <remarks>
-    /// A custom template can omit the bindings that the default theme declares for the knob. This method adds
-    /// template bindings for the render transform and the width extension of the knob when they are not set.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ToggleInteractionFeedback.Cancel(this);
-        InteractionEffectHost.CancelFor(this);
         _transitionInitialization.Reset();
         base.OnApplyTemplate(e);
-        var scope = e.NameScope;
-        _track = scope.Find<Control>("PART_Track");
-        _switchKnob = scope.Find<SwitchKnob>("PART_SwitchKnob");
-        if (_switchKnob is not null)
-        {
-            _switchKnob.KnobSize = KnobSize;
-            // Custom templates can omit the bindings declared by the default theme. These fallback
-            // bindings follow TemplatedParent so they release this owner when the part is replaced.
-            if (!_switchKnob.IsSet(RenderTransformProperty))
-            {
-                _switchKnob.Bind(RenderTransformProperty, new TemplateBinding(KnobRenderTransformProperty));
-                _switchKnob.SetValue(RenderTransformOriginProperty, new RelativePoint(0, 0, RelativeUnit.Relative), BindingPriority.Template);
-            }
-            if (!_switchKnob.IsSet(SwitchKnob.KnobWidthExtensionProperty))
-            {
-                _switchKnob.Bind(SwitchKnob.KnobWidthExtensionProperty, new TemplateBinding(KnobWidthExtensionProperty));
-            }
-        }
-
-        _onContentPresenter  = scope.Find<ContentPresenter>("PART_OnContentPresenter");
-        _offContentPresenter = scope.Find<ContentPresenter>("PART_OffContentPresenter");
-        _mainLayout          = scope.Find<Canvas>("PART_MainContainer");
-        HandleLoadingState(IsLoading);
+        _contentPanel = e.NameScope.Find<ToggleSwitchContentPanel>("PART_MainContainer");
+        _switchKnob = e.NameScope.Find<SwitchKnob>("PART_SwitchKnob");
     }
 
-    /// <summary>
-    /// Keeps the switch in step with property changes: it starts or stops loading, binds icon content to the
-    /// switch, updates the knob size, recalculates the offsets when the checked state or the pressed state
-    /// changes, and plays the click wave when the checked state changes.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsLoadingProperty)
         {
-            HandleLoadingState(IsLoading);
+            UpdateIsEffectivelyEnabled();
         }
-        else if (change.Property == UseContentMarginTokenResourcesProperty && this.IsAttachedToVisualTree())
+        else if (change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled)
         {
-            UpdateContentMarginTokenSubscription();
+            CancelFeedback();
         }
-        else if (change.Property == SizeTypeProperty && _contentMarginTokens is not null)
+        else if (change.Property == IsCheckedProperty || change.Property == IsPressedProperty ||
+                 (change.Property == EnableHandlePressStretchProperty && IsPressed))
         {
-            RefreshContentMargins();
-        }
-        else if ((change.Property == IsPointerOverProperty && !IsLoading) ||
-                 change.Property == IsCheckedProperty ||
-                 change.Property == IsEnabledProperty)
-        {
-            if (change.Property == IsCheckedProperty)
+            if (IsArrangeValid)
             {
-                CalculateElementsOffset(GrooveRect().Size);
+                UpdatePositions(Bounds.Size);
             }
         }
-        else if (change.Property == KnobSizeProperty)
+        else if (change.Property == OnContentProperty && this.IsAttachedToVisualTree())
         {
-            if (_switchKnob is not null)
-            {
-                _switchKnob.KnobSize = KnobSize;
-            }
+            BindIcon(ref _onIconBindings, OnContent);
         }
-
-        if (change.Property == OffContentProperty ||
-            change.Property == OnContentProperty)
+        else if (change.Property == OffContentProperty && this.IsAttachedToVisualTree())
         {
-            SetupContent(change.OldValue, change.NewValue, change.Property == OnContentProperty);
-        }
-
-        if (_switchKnob is not null &&
-            (change.Property == IsPressedProperty || (change.Property == EnableHandlePressStretchProperty && IsPressed)))
-        {
-            CalculateElementsOffset(GrooveRect().Size);
-        }
-
-        if (_mainLayout is not ToggleSwitchContentPanel)
-        {
-            if (change.Property == OnContentOffsetProperty)
-            {
-                ToggleSwitchContentPanel.SetContentOffset(_onContentPresenter, OnContentOffset);
-            }
-            else if (change.Property == OffContentOffsetProperty)
-            {
-                ToggleSwitchContentPanel.SetContentOffset(_offContentPresenter, OffContentOffset);
-            }
+            BindIcon(ref _offIconBindings, OffContent);
         }
     }
 
     /// <summary>
-    /// Measures both content presenters and the knob and returns the size of the groove.
+    /// Measures the template once. Empty switches use the minimum track width without label margins.
     /// </summary>
-    /// <remarks>
-    /// The height is <see cref="TrackHeight" />. The width is the wider content plus the inner margins, and
-    /// <see cref="TrackMinWidth" /> without content; the result is never narrower than <see cref="TrackMinWidth" />. An
-    /// explicit <see cref="Avalonia.Layout.Layoutable.Width" /> takes the place of the content width.
-    /// </remarks>
     protected override Size MeasureOverride(Size availableSize)
     {
-        base.MeasureOverride(availableSize);
-        double extraInfoWidth = 0;
-
-        if (_offContentPresenter != null)
-        {
-            _offContentPresenter.Measure(availableSize);
-            extraInfoWidth = Math.Max(extraInfoWidth, _offContentPresenter.DesiredSize.Width);
-        }
-
-        if (_onContentPresenter != null)
-        {
-            _onContentPresenter.Measure(availableSize);
-            extraInfoWidth = Math.Max(extraInfoWidth, _onContentPresenter.DesiredSize.Width);
-        }
-
-        _onContentInkOffsetY = CalculateContentInkOffsetY(_onContentPresenter);
-        _offContentInkOffsetY = CalculateContentInkOffsetY(_offContentPresenter);
-
-        var switchHeight  = TrackHeight;
-        // Without content the inner margins do not add to the width, so the width falls back to TrackMinWidth.
-        var switchWidth   = extraInfoWidth > 0
-            ? extraInfoWidth + InnerMinMargin + InnerMaxMargin
-            : extraInfoWidth;
-        // An explicit Width takes the place of the measured content width, so that the knob and the groove follow the
-        // width that is finally arranged.
-        switchWidth = !double.IsNaN(Width)
-            ? Math.Max(Width, TrackMinWidth)
-            : Math.Max(switchWidth, TrackMinWidth);
-        var targetSize = new Size(switchWidth, switchHeight);
-        if (_mainLayout is null)
-        {
-            base.MeasureOverride(targetSize);
-        }
-        _track?.Measure(targetSize);
-        if (_switchKnob is not null)
-        {
-            _switchKnob.Measure(KnobSize);
-        }
-        
-        return targetSize;
+        var contentWidth = base.MeasureOverride(availableSize).Width;
+        var width = contentWidth > 0 ? contentWidth + InnerMinMargin + InnerMaxMargin : 0;
+        return new Size(Math.Max(TrackMinWidth, width), TrackHeight);
     }
 
     /// <summary>
-    /// Arranges the parts of the template, computes the knob position and the content offsets from the final
-    /// size, and completes the transition initialization.
+    /// Positions the moving parts using the final content box. Each template panel arranges its own children.
     /// </summary>
-    /// <remarks>
-    /// With the default <c>ToggleSwitchContentPanel</c> the panel arranges the content presenters.
-    /// Only when the template provides a plain <c>Canvas</c> does the switch arrange them itself.
-    /// </remarks>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        // The arrange size already has Width, MinWidth and MaxWidth applied and excludes the outer margin. The knob
-        // and the groove must use this final geometry, not the target size that the measure pass computed before those
-        // constraints were applied.
-        CalculateElementsOffset(finalSize);
-        if (_mainLayout is null)
-        {
-            base.ArrangeOverride(finalSize);
-        }
-        _track?.Arrange(new Rect(finalSize));
-        _mainLayout?.Arrange(new Rect(finalSize));
-        // A template that an application already uses may still provide a plain Canvas, whose layout the library
-        // ControlTheme cannot take over declaratively. Only on this compatibility path does the switch arrange the
-        // presenters; with the default dedicated canvas the canvas stays the only one that arranges them.
-        if (_mainLayout is not ToggleSwitchContentPanel)
-        {
-            if (_offContentPresenter is { } offPresenter)
-            {
-                offPresenter.Arrange(new Rect(offPresenter.DesiredSize));
-                ToggleSwitchContentPanel.SetContentOffset(offPresenter, OffContentOffset);
-            }
-            if (_onContentPresenter is { } onPresenter)
-            {
-                onPresenter.Arrange(new Rect(onPresenter.DesiredSize));
-                ToggleSwitchContentPanel.SetContentOffset(onPresenter, OnContentOffset);
-            }
-        }
-        _switchKnob?.Arrange(new Rect(KnobSize));
-
-
+        UpdatePositions(finalSize);
+        base.ArrangeOverride(finalSize);
         CompleteTransitionInitializationMode(finalSize);
-        
         return finalSize;
     }
 
-    // The focus outline follows the explicit track corner radius when set, or defaults to a full capsule pill.
+    /// <summary>
+    /// Tests a point in local coordinates against the enabled track, excluding the handle overhang and shadow.
+    /// </summary>
+    public bool HitTest(Point point) => IsEffectivelyEnabled && new Rect(Bounds.Size).Contains(point);
+
+    #region 实现 IFocusOutlineShapeProvider 接口
+
     CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius =>
-        TrackCornerRadius is { } trackCornerRadius
-            ? CornerRadiusUtils.ClampToSize(trackCornerRadius, Bounds.Width, Bounds.Height)
+        TrackCornerRadius is { } radius
+            ? CornerRadiusUtils.ClampToSize(radius, Bounds.Width, Bounds.Height)
             : new CornerRadius(Math.Min(Bounds.Width, Bounds.Height) / 2);
 
+    #endregion
 
-    /// <summary>
-    /// Returns whether a point lies inside the groove of the switch.
-    /// The result is always <see langword="false" /> while the switch is disabled or loading.
-    /// </summary>
-    /// <param name="point">
-    /// The point to test, relative to the top-left corner of the switch.
-    /// </param>
-    /// <returns>
-    /// <see langword="true" /> when the point lies inside the groove; otherwise <see langword="false" />.
-    /// </returns>
-    public bool HitTest(Point point)
-    {
-        if (!IsEnabled || IsLoading)
-        {
-            return false;
-        }
-
-        var grooveRect = GrooveRect();
-        return grooveRect.Contains(point);
-    }
-
-    /// <summary>
-    /// Ignores the pointer press while the switch is loading; otherwise it runs the Avalonia handling.
-    /// </summary>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        if (!IsLoading)
-        {
-            base.OnPointerPressed(e);
-        }
-    }
-
-    /// <summary>
-    /// Ignores the pointer release while the switch is loading; otherwise it runs the Avalonia handling.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        if (!IsLoading)
-        {
-            base.OnPointerReleased(e);
-        }
-    }
-
-    #region 实现 FormItem 接口
+    #region 实现 IFormItemAware 接口
 
     event EventHandler? IFormItemAware.ValueChanged
     {
@@ -999,266 +714,63 @@ public abstract class AbstractToggleSwitch : ToggleButton,
         }
     }
 
-    private void SetupContent(object? oldContent, object? newContent, bool isOnContent)
+    private void CancelFeedback()
     {
-        if (oldContent != null)
+        ToggleInteractionFeedback.Cancel(this);
+        InteractionEffectHost.CancelFor(this);
+    }
+
+    private void BindIcon(ref CompositeDisposable? bindings, object? content)
+    {
+        bindings?.Dispose();
+        bindings = null;
+        if (content is not PathIcon path)
         {
-            if (isOnContent)
-            {
-                _onBindingDisposables?.Dispose();
-                _onBindingDisposables = null;
-            }
-            else
-            {
-                _offBindingDisposables?.Dispose();
-                _offBindingDisposables = null;
-            }
+            return;
         }
-        if (newContent is PathIcon newPathIcon)
+
+        // A caller-supplied icon is outside the ControlTheme template. Relay only the slot defaults at
+        // template priority and release them when the slot changes or the switch leaves the visual tree.
+        bindings = new CompositeDisposable(path is Icon ? 5 : 3);
+        bindings.Add(BindUtils.RelayBind(this, IconSizeProperty, path, WidthProperty, priority: BindingPriority.Template));
+        bindings.Add(BindUtils.RelayBind(this, IconSizeProperty, path, HeightProperty, priority: BindingPriority.Template));
+        bindings.Add(BindUtils.RelayBind(this, ForegroundProperty, path, ForegroundProperty, priority: BindingPriority.Template));
+        if (path is Icon icon)
         {
-            var disposables = new CompositeDisposable(4);
-            disposables.Add(BindUtils.RelayBind(this, IconSizeProperty, newPathIcon, WidthProperty));
-            disposables.Add(BindUtils.RelayBind(this, IconSizeProperty, newPathIcon, HeightProperty));
-            disposables.Add(BindUtils.RelayBind(this, ForegroundProperty, newPathIcon, ForegroundProperty));
-            if (newPathIcon is Icon icon)
-            {
-                disposables.Add(BindUtils.RelayBind(this, ForegroundProperty, icon, Icon.FillBrushProperty));
-                disposables.Add(BindUtils.RelayBind(this, ForegroundProperty, icon, Icon.StrokeBrushProperty));
-            }
-            if (isOnContent)
-            {
-                _onBindingDisposables = disposables;
-            }
-            else
-            {
-                _offBindingDisposables = disposables;
-            }
+            bindings.Add(BindUtils.RelayBind(icon, ForegroundProperty, icon, Icon.FillBrushProperty, priority: BindingPriority.Template));
+            bindings.Add(BindUtils.RelayBind(icon, ForegroundProperty, icon, Icon.StrokeBrushProperty, priority: BindingPriority.Template));
         }
     }
 
-    private void CalculateElementsOffset(Size controlSize)
+    private void UpdatePositions(Size size)
     {
-        var isChecked = IsChecked.HasValue && IsChecked.Value;
-        var stretchHandle = IsPressed && EnableHandlePressStretch;
-        var handleWidth = stretchHandle ? KnobSize.Width * STRETCH_FACTOR : KnobSize.Width;
-        var knobTarget = HandleRect(isChecked, controlSize, handleWidth);
-        KnobWidthExtension = handleWidth - KnobSize.Width;
-        if (KnobRenderTransform is null || _knobTarget != knobTarget)
+        var on = IsChecked == true;
+        var knob = KnobSize;
+        var extension = IsPressed && EnableHandlePressStretch ? knob.Width * PressExtensionRatio : 0;
+        var x = on ? size.Width - TrackPadding - knob.Width - extension : TrackPadding;
+        var position = new Point(x, (size.Height - knob.Height) / 2);
+        KnobWidthExtension = extension;
+
+        // An in-flight transition exposes an intermediate value. Only a new destination needs a transform.
+        if (_knobPosition != position || KnobRenderTransform is null)
         {
-            _knobTarget = knobTarget;
+            _knobPosition = position;
             var builder = new TransformOperations.Builder(1);
-            builder.AppendTranslate(knobTarget.X, knobTarget.Y);
+            builder.AppendTranslate(position.X, position.Y);
             KnobRenderTransform = builder.Build();
         }
 
-        var onExtraInfoRect  = ExtraInfoRect(true, controlSize);
-        var offExtraInfoRect = ExtraInfoRect(false, controlSize);
-        var pressedOffset = stretchHandle ? knobTarget.Width * (STRETCH_FACTOR - 1) : 0;
-        if (isChecked)
+        if (_contentPanel is not { } panel)
         {
-            OnContentOffset  = new Point(onExtraInfoRect.X - pressedOffset, onExtraInfoRect.Y);
-            OffContentOffset = new Point(controlSize.Width + 1, onExtraInfoRect.Top);
-        }
-        else
-        {
-            OffContentOffset = new Point(offExtraInfoRect.X + pressedOffset, offExtraInfoRect.Y);
-            OnContentOffset  = new Point(-offExtraInfoRect.Width, offExtraInfoRect.Top);
-        }
-    }
-
-
-    private void UpdateContentMarginTokenSubscription()
-    {
-        if (UseContentMarginTokenResources && ContentMarginKeys is { } keys)
-        {
-            if (_contentMarginTokens is null)
-            {
-                _contentMarginTokens = new OwnerTokenSet(this, 4, RefreshContentMargins);
-                _contentMarginTokens.SetResourceKey(0, keys.NormalMin);
-                _contentMarginTokens.SetResourceKey(1, keys.NormalMax);
-                _contentMarginTokens.SetResourceKey(2, keys.SmallMin);
-                _contentMarginTokens.SetResourceKey(3, keys.SmallMax);
-            }
-        }
-        else if (_contentMarginTokens is not null)
-        {
-            _contentMarginTokens.Dispose();
-            _contentMarginTokens = null;
-        }
-        RefreshContentMargins();
-    }
-
-    private void RefreshContentMargins()
-    {
-        var previous = (InnerMinMargin, InnerMaxMargin);
-        var index = SizeType == CustomizableSizeType.Small ? 2 : 0;
-        _contentMargins = (ReadMargin(index, _contentMargins.Min), ReadMargin(index + 1, _contentMargins.Max));
-        if (!previous.Equals((InnerMinMargin, InnerMaxMargin)))
-        {
-            InvalidateMeasure();
-        }
-    }
-
-    private double ReadMargin(int index, double previous)
-    {
-        var value = _contentMarginTokens?.GetValue(index);
-        if (value is double margin)
-        {
-            return margin;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : 0;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return 0;
-        }
-    }
-
-    private void HandleLoadingState(bool isLoading)
-    {
-        if (isLoading)
-        {
-            _loadingCursorValue ??= SetValue(CursorProperty, Cursor.Default, BindingPriority.Template);
-            _switchKnob?.NotifyStartLoading();
-        }
-        else
-        {
-            _loadingCursorValue?.Dispose();
-            _loadingCursorValue = null;
-            _switchKnob?.NotifyStopLoading();
-        }
-    }
-
-    private Rect GrooveRect()
-    {
-        return new Rect(Bounds.Size);
-    }
-
-    private Rect HandleRect(bool isChecked, Size controlSize, double handleWidth)
-    {
-        double handlePosX;
-        double handlePosY;
-        var    offsetX    = TrackPadding;
-        var    offsetY    = TrackPadding;
-
-        if (!isChecked)
-        {
-            handlePosX = offsetX;
-            handlePosY = offsetY;
-        }
-        else
-        {
-            handlePosX = controlSize.Width - offsetX - handleWidth;
-            handlePosY = offsetY;
+            return;
         }
 
-        return new Rect(handlePosX, handlePosY, handleWidth, KnobSize.Height);
-    }
-
-    private Rect ExtraInfoRect(bool isChecked, Size controlSize)
-    {
-        var    innerMinMargin = InnerMinMargin;
-        var    innerMaxMargin = InnerMaxMargin;
-        double yAdjustValue   = 0;
-        var    targetRect     = new Rect(new Point(0, 0), controlSize);
-        if (isChecked)
-        {
-            if (_onContentPresenter != null)
-            {
-                yAdjustValue = (controlSize.Height - _onContentPresenter.DesiredSize.Height) / 2 + _onContentInkOffsetY;
-            }
-
-            targetRect = targetRect.Inflate(new Thickness(-innerMinMargin, -yAdjustValue, innerMaxMargin, 0));
-        }
-        else
-        {
-            if (_offContentPresenter != null)
-            {
-                yAdjustValue = (controlSize.Height - _offContentPresenter.DesiredSize.Height) / 2 + _offContentInkOffsetY;
-            }
-
-            targetRect = targetRect.Inflate(new Thickness(-innerMaxMargin, -yAdjustValue, innerMinMargin, 0));
-        }
-
-        return targetRect;
-    }
-
-    private static double CalculateContentInkOffsetY(ContentPresenter? presenter)
-    {
-        if (presenter is not { Content: string, ContentTemplate: null, Child: TextBlock textBlock } ||
-            presenter.FindDataTemplate(presenter.Content) is not null)
-        {
-            return 0;
-        }
-
-        // A plain string label is centered on its visible glyphs: the line box of the font reserves room for
-        // descenders, so centering the line box puts labels such as On / Off too high. A custom template keeps its
-        // own layout. The real glyphs, the fallback fonts and the shaping offsets are results of the run-time text
-        // layout, which a ControlTheme cannot express. The existing text layout is reused and only the ink bounds are
-        // extracted in the measure pass; the arrange pass of every animation frame builds no Geometry.
-        // GlyphRun.InkBounds is a conservative bounding box and GlyphMetrics may provide only the advance, so neither
-        // can replace the visible outline.
-        var layout = textBlock.TextLayout;
-        var inkTop = double.PositiveInfinity;
-        var inkBottom = double.NegativeInfinity;
-        var lineTop = 0d;
-        foreach (var line in layout.TextLines)
-        {
-            foreach (var textRun in line.TextRuns)
-            {
-                if (textRun is not ShapedTextRun run)
-                {
-                    continue;
-                }
-
-                var inkBounds = CalculateGlyphRunInkBounds(run.GlyphRun);
-                if (MathUtils.GreaterThan(inkBounds.Height, 0))
-                {
-                    var baselineOffset = lineTop + line.Baseline - run.Baseline;
-                    inkTop = Math.Min(inkTop, baselineOffset + inkBounds.Top);
-                    inkBottom = Math.Max(inkBottom, baselineOffset + inkBounds.Bottom);
-                }
-            }
-
-            lineTop += line.Height;
-        }
-
-        if (double.IsFinite(inkTop) && double.IsFinite(inkBottom))
-        {
-            return (layout.Height - inkTop - inkBottom) / 2;
-        }
-
-        return 0;
-    }
-
-    private static Rect CalculateGlyphRunInkBounds(GlyphRun glyphRun)
-    {
-        if (glyphRun.GlyphInfos.All(glyph => MathUtils.IsZero(glyph.GlyphOffset.Y)))
-        {
-            return glyphRun.BuildGeometry().Bounds;
-        }
-
-        // In Avalonia 12 the Skia outline is built without the GlyphOffset, while drawing applies it. With a vertical
-        // shaping offset the baseline is therefore set per glyph, so that the outline bounds match the drawn position.
-        var bounds = default(Rect);
-        foreach (var glyph in glyphRun.GlyphInfos)
-        {
-            using var single = new GlyphRun(glyphRun.GlyphTypeface, glyphRun.FontRenderingEmSize,
-                glyphRun.Characters, [new GlyphInfo(glyph.GlyphIndex, 0, glyph.GlyphAdvance)],
-                new Point(0, glyphRun.BaselineOrigin.Y + glyph.GlyphOffset.Y));
-            var glyphBounds = single.BuildGeometry().Bounds;
-            if (MathUtils.GreaterThan(glyphBounds.Height, 0))
-            {
-                bounds = bounds.Union(glyphBounds);
-            }
-        }
-
-        return bounds;
+        var center = size.Height / 2;
+        // Pressing moves the visible label by the same fraction of the stretched width.
+        var offset = extension * (1 + PressExtensionRatio);
+        OnContentOffset = new Point(on ? InnerMinMargin - offset : -panel.DesiredSize.Width,
+            center + panel.OnLabelOffsetY);
+        OffContentOffset = new Point(on ? size.Width + 1 : InnerMaxMargin + offset,
+            center + panel.OffLabelOffsetY);
     }
 }

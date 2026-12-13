@@ -3,23 +3,36 @@ using AtomUI.Controls.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Media;
 using AtomUI.Theme.Resources;
-using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Themes;
 
 internal static class ToggleSwitchThemeBindings
 {
     /// <summary>
-    /// The on and off content: the theme's content color on the theme's groove; on a <c>GrooveBackground</c> the
-    /// application supplies, that color where it reads, otherwise the language's light or dark ink. The content token of
-    /// the state set explicitly is kept.
+    /// Converts the handle shadow into the default effect. An explicit indicator style can replace that effect.
+    /// </summary>
+    public static IValueConverter KnobShadow { get; } =
+        new FuncValueConverter<BoxShadow?, IEffect?>(static value =>
+            value is { } shadow && !shadow.Equals(default(BoxShadow))
+                ? new DropShadowEffect
+                {
+                    OffsetX = shadow.OffsetX,
+                    OffsetY = shadow.OffsetY,
+                    Color = shadow.Color,
+                    BlurRadius = shadow.Blur
+                }
+                : null);
+
+    /// <summary>
+    /// Preserves the theme palette and explicit label colors. A custom groove can use contrasting ink.
     /// </summary>
     public static BindingBase ContentForeground { get; } =
         ContrastAwareForegroundBinding.OnInstanceFill(ToggleSwitch.ThemeContentColorProperty,
             AbstractToggleSwitch.GrooveBackgroundProperty, ToggleSwitch.ThemeGrooveBackgroundProperty, SurfaceUsage.SolidLabel,
-            // As ToggleSwitchTheme: only IsChecked=False takes the unchecked content color.
-            static owner => ((ToggleSwitch)owner).IsChecked == false
+            static owner => ((ToggleSwitch)owner).IsChecked != true
                 ? ToggleSwitchTokenKind.UncheckedContentColor
                 : SharedTokenKind.ColorTextLightSolid);
 }

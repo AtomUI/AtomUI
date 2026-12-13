@@ -1,13 +1,10 @@
-using System.Globalization;
 using AtomUI.Animations;
 using AtomUI.Controls.Commons;
 using AtomUI.Media;
-using AtomUI.Theme.Resources;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -20,12 +17,6 @@ namespace AtomUI.Controls;
 public class SwitchKnob : TemplatedControl
 {
     #region 公共属性定义
-
-    /// <summary>
-    /// Identifies the <see cref="IsCheckedState" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsCheckedStateProperty =
-        AvaloniaProperty.Register<SwitchKnob, bool>(nameof(IsCheckedState));
 
     /// <summary>
     /// Identifies the <see cref="KnobBoxShadow" /> property.
@@ -50,15 +41,6 @@ public class SwitchKnob : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<double> KnobWidthExtensionProperty =
         AvaloniaProperty.Register<SwitchKnob, double>(nameof(KnobWidthExtension));
-
-    /// <summary>
-    /// Indicates whether the owning switch is currently checked, controlling loading indicator coloring.
-    /// </summary>
-    public bool IsCheckedState
-    {
-        get => GetValue(IsCheckedStateProperty);
-        set => SetValue(IsCheckedStateProperty, value);
-    }
 
     /// <summary>
     /// Shadow rendered beneath the knob surface, or <see langword="null" /> for no shadow.
@@ -100,15 +82,15 @@ public class SwitchKnob : TemplatedControl
     }
 
     #endregion
-    
+
     #region 内部属性定义
 
     internal static readonly StyledProperty<int> RotationProperty =
         AvaloniaProperty.Register<SwitchKnob, int>(nameof(Rotation));
-    
+
     internal static readonly StyledProperty<Size> KnobSizeProperty =
         AvaloniaProperty.Register<SwitchKnob, Size>(nameof(KnobSize));
-    
+
     /// <summary>
     /// Identifies the <see cref="LoadIndicatorThickness" /> property.
     /// </summary>
@@ -118,48 +100,33 @@ public class SwitchKnob : TemplatedControl
     internal static readonly StyledProperty<TimeSpan> LoadingAnimationDurationProperty =
         AvaloniaProperty.Register<SwitchKnob, TimeSpan>(nameof(LoadingAnimationDuration));
 
-    internal static readonly DirectProperty<SwitchKnob, double> LoadingBgOpacityProperty =
-        AvaloniaProperty.RegisterDirect<SwitchKnob, double>(nameof(LoadingBgOpacity),
-            o => o.LoadingBgOpacity,
-            (o, v) => o.LoadingBgOpacity = v);
-
-    internal static readonly StyledProperty<SwitchLoadingIndicatorTokenResourceKeys?> LoadingIndicatorTokenResourceKeysProperty =
-        AvaloniaProperty.Register<SwitchKnob, SwitchLoadingIndicatorTokenResourceKeys?>(nameof(LoadingIndicatorTokenResourceKeys));
+    internal static readonly StyledProperty<bool> IsLoadingProperty =
+        AvaloniaProperty.Register<SwitchKnob, bool>(nameof(IsLoading));
 
     internal int Rotation
     {
         get => GetValue(RotationProperty);
         set => SetValue(RotationProperty, value);
     }
-    
+
     /// <summary>
-    /// Size of the knob, in DIPs. The knob reports it as its desired size; its painted height is the height it is
-    /// arranged with. The switch copies its own <c>KnobSize</c> to the knob after the template is applied and
-    /// whenever that value changes; its theme takes that value from the <c>HandleSizeSM</c> Token for the small size
-    /// and from the <c>HandleSize</c> Token for the other sizes.
+    /// The resting size supplied by the switch template. Pressing stretches only the painted bounds.
     /// </summary>
     internal Size KnobSize
     {
         get => GetValue(KnobSizeProperty);
         set => SetValue(KnobSizeProperty, value);
     }
-    
-    /// <summary>
-    /// Stroke width of the loading arc, in DIPs. An explicitly set value is used as it is. Without one, the
-    /// thickness of the Token that <see cref="LoadingIndicatorTokenResourceKeys" /> names is used while the knob
-    /// is loading and the keys are set; otherwise the raw value applies, <c>0</c> by default.
-    /// </summary>
+
     internal double LoadIndicatorThickness
     {
-        get => IsSet(LoadIndicatorThicknessProperty) || _loadingPaintTokens is null
-            ? GetValue(LoadIndicatorThicknessProperty)
-            : _loadingPaint.Thickness;
+        get => GetValue(LoadIndicatorThicknessProperty);
         set => SetValue(LoadIndicatorThicknessProperty, value);
     }
 
     /// <summary>
     /// Duration of one turn of the loading arc. A change restarts a running rotation with the new duration.
-    /// <see cref="TimeSpan.Zero" />, the default, keeps the arc from rotating. The knob theme sets it from the
+    /// <see cref="TimeSpan.Zero" />, the default, keeps the arc from rotating. The switch theme sets it from the
     /// <c>LoadingAnimationDuration</c> Token.
     /// </summary>
     internal TimeSpan LoadingAnimationDuration
@@ -167,136 +134,55 @@ public class SwitchKnob : TemplatedControl
         get => GetValue(LoadingAnimationDurationProperty);
         set => SetValue(LoadingAnimationDurationProperty, value);
     }
-    
-    private double _loadingBgOpacity;
-    internal double LoadingBgOpacity
-    {
-        get => _loadingPaintTokens is null ? _loadingBgOpacity : _loadingPaint.Opacity;
-        set => SetAndRaise(LoadingBgOpacityProperty, ref _loadingBgOpacity, value);
-    }
 
     /// <summary>
-    /// The resource keys of the two Tokens that style the loading arc, its opacity and its stroke thickness. While
-    /// the knob is loading and this is set, the knob subscribes to both Tokens, <see cref="LoadingBgOpacity" />
-    /// returns the opacity of its Token and <see cref="LoadIndicatorThickness" /> returns the thickness of its Token
-    /// unless a value is set explicitly. <see langword="null" /> removes the subscription. The knob theme assigns
-    /// <c>ToggleSwitchResources.LoadingIndicatorTokenResourceKeys</c>.
+    /// Follows the switch through the template. The knob owns only the loading animation and its paint resources.
     /// </summary>
-    internal SwitchLoadingIndicatorTokenResourceKeys? LoadingIndicatorTokenResourceKeys
+    internal bool IsLoading
     {
-        get => GetValue(LoadingIndicatorTokenResourceKeysProperty);
-        set => SetValue(LoadingIndicatorTokenResourceKeysProperty, value);
+        get => GetValue(IsLoadingProperty);
+        set => SetValue(IsLoadingProperty, value);
     }
-    
+
     #endregion
-    
-    private bool _isLoading;
+
     private IDisposable? _loadingAnimation;
     private MotionGate? _loadingMotionGate;
-    private OwnerTokenSet? _loadingPaintTokens;
-    private (double Opacity, double Thickness) _loadingPaint;
-    private IBrush? _loadIndicatorPenBrush;
-    private double _loadIndicatorPenThickness;
-    private Pen? _loadIndicatorPen;
-    
+    private IPen? _loadIndicatorPen;
+
     static SwitchKnob()
     {
         AffectsRender<SwitchKnob>(
-            BackgroundProperty, RotationProperty, KnobSizeProperty, KnobWidthExtensionProperty,
+            BackgroundProperty, IsLoadingProperty, RotationProperty, KnobSizeProperty, KnobWidthExtensionProperty,
             KnobCornerRadiusProperty, LoadIndicatorBrushProperty, LoadIndicatorThicknessProperty);
         AffectsMeasure<SwitchKnob>(KnobSizeProperty);
-    }
-    
-    public SwitchKnob()
-    {
-        UseLayoutRounding = false;
-    }
-
-    /// <summary>
-    /// Starts rendering the loading spinner on the knob.
-    /// </summary>
-    public void NotifyStartLoading()
-    {
-        if (_isLoading)
-        {
-            return;
-        }
-
-        _isLoading = true;
-        IsEnabled  = false;
-        if (this.IsAttachedToVisualTree())
-        {
-            UpdateLoadingPaintTokenSubscription();
-            AttachLoadingGate();
-        }
-    }
-
-    /// <summary>
-    /// Stops rendering the loading spinner on the knob.
-    /// </summary>
-    public void NotifyStopLoading()
-    {
-        if (!_isLoading)
-        {
-            return;
-        }
-
-        _isLoading = false;
-        IsEnabled = true;
-        UpdateLoadingPaintTokenSubscription();
-        RemoveLoadingGate();
     }
 
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_isLoading)
-        {
-            UpdateLoadingPaintTokenSubscription();
-            AttachLoadingGate();
-        }
+        UpdateLoading();
     }
 
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ReleaseLoadingPaintTokenSubscription();
+        ReleaseLoading();
         base.OnDetachedFromVisualTree(e);
-        RemoveLoadingGate();
     }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == LoadingIndicatorTokenResourceKeysProperty && _isLoading && this.IsAttachedToVisualTree())
+        if (change.Property == IsLoadingProperty)
         {
-            UpdateLoadingPaintTokenSubscription();
+            UpdateLoading();
         }
         else if (change.Property == LoadingAnimationDurationProperty && _loadingMotionGate?.ShouldRun == true)
         {
             StartLoadingAnimation();
-        }
-        else if (change.Property == KnobBoxShadowProperty)
-        {
-            if (KnobBoxShadow != null)
-            {
-                // The derived value is written at Style priority into the current value frame. A user style frame added
-                // later at the same priority is evaluated later, so a semantic style can override the knob shadow that
-                // the theme derived.
-                SetValue(EffectProperty, (IEffect?)new DropShadowEffect
-                {
-                    OffsetX    = KnobBoxShadow.Value.OffsetX,
-                    OffsetY    = KnobBoxShadow.Value.OffsetY,
-                    Color      = KnobBoxShadow.Value.Color,
-                    BlurRadius = KnobBoxShadow.Value.Blur
-                }, BindingPriority.Style);
-            }
-            else
-            {
-                SetValue(EffectProperty, (IEffect?)null, BindingPriority.Style);
-            }
         }
     }
 
@@ -309,7 +195,7 @@ public class SwitchKnob : TemplatedControl
     /// <inheritdoc />
     public sealed override void Render(DrawingContext context)
     {
-        var renderWidth = KnobSize.Width + KnobWidthExtension;
+        var renderWidth = Bounds.Width + KnobWidthExtension;
         var targetRect  = new Rect(0, 0, renderWidth, Bounds.Height);
         if (KnobCornerRadius is { } knobCornerRadius)
         {
@@ -325,89 +211,48 @@ public class SwitchKnob : TemplatedControl
             context.DrawPilledRect(Background, null, targetRect);
         }
 
-        if (_isLoading)
+        if (!IsLoading || LoadIndicatorThickness <= 0)
         {
-            var delta           = 2.5;
-            var loadingDiameter = Math.Max(0, Math.Min(KnobSize.Width, targetRect.Height) - delta * 2);
-            var loadingRectSize = new Size(loadingDiameter, loadingDiameter);
-            var loadingRect = new Rect(new Point(-loadingRectSize.Width / 2, -loadingRectSize.Height / 2),
-                loadingRectSize);
-            var       pen                     = GetLoadIndicatorPen();
-            var       translateToCenterMatrix = Matrix.CreateTranslation(targetRect.Center.X, targetRect.Center.Y);
-            var       rotationMatrix          = Matrix.CreateRotation(Rotation * Math.PI / 180);
-            using var translateToCenterState  = context.PushTransform(translateToCenterMatrix);
-            using var rotationMatrixState     = context.PushTransform(rotationMatrix);
-            using var bgOpacity               = context.PushOpacity(LoadingBgOpacity);
-
-            context.DrawArc(pen, loadingRect, 0, 90);
+            return;
         }
+
+        var diameter = Math.Min(Bounds.Width, targetRect.Height) - 5;
+        if (diameter <= 0)
+        {
+            return;
+        }
+
+        PenUtils.TryModifyOrCreate(ref _loadIndicatorPen, LoadIndicatorBrush, LoadIndicatorThickness,
+            lineCap: PenLineCap.Round);
+        var arc = new Rect(-diameter / 2, -diameter / 2, diameter, diameter);
+        using var center = context.PushTransform(Matrix.CreateTranslation(targetRect.Center.X, targetRect.Center.Y));
+        using var rotation = context.PushTransform(Matrix.CreateRotation(Rotation * Math.PI / 180));
+        context.DrawArc(_loadIndicatorPen, arc, 0, 90);
     }
 
-    private void UpdateLoadingPaintTokenSubscription()
+    private void UpdateLoading()
     {
-        ReleaseLoadingPaintTokenSubscription();
-        if (_isLoading && LoadingIndicatorTokenResourceKeys is { } keys)
+        if (!IsLoading || !this.IsAttachedToVisualTree())
         {
-            _loadingPaintTokens = new OwnerTokenSet(this, 2, RefreshLoadingPaint);
-            _loadingPaintTokens.SetResourceKey(0, keys.Opacity);
-            _loadingPaintTokens.SetResourceKey(1, keys.Thickness);
+            ReleaseLoading();
+            return;
         }
-        RefreshLoadingPaint();
-    }
 
-    private void RefreshLoadingPaint()
-    {
-        _loadingPaint = (
-            ReadNumber(_loadingPaintTokens?.GetValue(0), _loadingPaint.Opacity),
-            ReadNumber(_loadingPaintTokens?.GetValue(1), _loadingPaint.Thickness));
-        InvalidateVisual();
-    }
-
-    private void ReleaseLoadingPaintTokenSubscription()
-    {
-        _loadingPaintTokens?.Dispose();
-        _loadingPaintTokens = null;
-    }
-
-    private static double ReadNumber(object? value, double previous)
-    {
-        if (value is double number)
-        {
-            return number;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : 0;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return 0;
-        }
-    }
-
-    private void AttachLoadingGate()
-    {
         _loadingMotionGate ??= new MotionGate(this, HandleLoadingGateChanged);
-        if (_loadingMotionGate.ShouldRun)
-        {
-            StartLoadingAnimation();
-        }
+        HandleLoadingGateChanged(_loadingMotionGate.ShouldRun);
     }
 
-    private void RemoveLoadingGate()
+    private void ReleaseLoading()
     {
         _loadingMotionGate?.Dispose();
         _loadingMotionGate = null;
+        _loadIndicatorPen = null;
         StopLoadingAnimation();
     }
 
     private void HandleLoadingGateChanged(bool animate)
     {
-        if (animate && _loadingMotionGate is not null && _isLoading)
+        if (animate)
         {
             StartLoadingAnimation();
         }
@@ -427,41 +272,25 @@ public class SwitchKnob : TemplatedControl
     private void StartLoadingAnimation()
     {
         StopLoadingAnimation();
-        if (!_isLoading || _loadingMotionGate?.ShouldRun != true || !this.IsAttachedToVisualTree() || LoadingAnimationDuration <= TimeSpan.Zero)
+        var duration = LoadingAnimationDuration;
+        if (!IsLoading || _loadingMotionGate?.ShouldRun != true || duration <= TimeSpan.Zero)
         {
             return;
         }
-        var loadingAnimationDuration = LoadingAnimationDuration;
-        var loadingAnimation = new Animation();
-        loadingAnimation.Duration                     = loadingAnimationDuration;
-        loadingAnimation.Children.Add(new KeyFrame
+
+        var loadingAnimation = new Animation
         {
-            Setters =
+            Duration = duration,
+            Children =
             {
-                new Setter
-                {
-                    Property = RotationProperty,
-                    Value    = 0
-                }
-            },
-            KeyTime = TimeSpan.FromMilliseconds(0)
-        });
-        loadingAnimation.Children.Add(new KeyFrame
-        {
-            Setters =
-            {
-                new Setter
-                {
-                    Property = RotationProperty,
-                    Value    = 360
-                }
-            },
-            KeyTime = loadingAnimationDuration
-        });
+                new KeyFrame { KeyTime = TimeSpan.Zero, Setters = { new Setter(RotationProperty, 0) } },
+                new KeyFrame { KeyTime = duration, Setters = { new Setter(RotationProperty, 360) } }
+            }
+        };
         // Duration is a runtime snapshot and loading has explicit start/stop
         // ownership; putting this in ControlTheme would require duplicate state.
         var subscription = loadingAnimation.PlayLoop(this, RotationProperty);
-        if (_isLoading && this.IsAttachedToVisualTree() && _loadingAnimation is null)
+        if (IsLoading && this.IsAttachedToVisualTree() && _loadingAnimation is null)
         {
             _loadingAnimation = subscription;
         }
@@ -470,27 +299,4 @@ public class SwitchKnob : TemplatedControl
             subscription.Dispose();
         }
     }
-
-    private Pen GetLoadIndicatorPen()
-    {
-        var brush     = LoadIndicatorBrush;
-        var thickness = LoadIndicatorThickness;
-        if (_loadIndicatorPen == null || !ReferenceEquals(_loadIndicatorPenBrush, brush) ||
-            !MathUtils.AreClose(_loadIndicatorPenThickness, thickness))
-        {
-            _loadIndicatorPenBrush     = brush;
-            _loadIndicatorPenThickness = thickness;
-            _loadIndicatorPen          = new Pen(brush, thickness, null, PenLineCap.Round);
-        }
-        return _loadIndicatorPen;
-    }
 }
-
-/// <summary>
-/// The resource keys of the Tokens that style the loading indicator of a switch: its opacity and its stroke
-/// thickness; <c>LoadingIndicatorTokenResourceKeys</c> of the switch in AtomUI.Desktop.Controls exposes them.
-/// </summary>
-/// <remarks>
-/// Each component is a Token resource key, not a value.
-/// </remarks>
-internal sealed record SwitchLoadingIndicatorTokenResourceKeys(object Opacity, object Thickness);

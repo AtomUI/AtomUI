@@ -6,7 +6,7 @@
     <ControlTheme x:Key="{x:Type atom:ToggleSwitch}" TargetType="atom:ToggleSwitch">
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:ToggleSwitch" x:CompileBindings="True">
-                <Panel>
+                <atom:ToggleSwitchLayoutPanel>
                     <atom:SwitchTrack Name="PART_Track" IsHitTestVisible="False"
                                       Background="{TemplateBinding GrooveBackground}"
                                       BorderBrush="{TemplateBinding GrooveBorderBrush}"
@@ -34,8 +34,9 @@
                                      KnobCornerRadius="{TemplateBinding HandleCornerRadius}"
                                      RenderTransform="{TemplateBinding KnobRenderTransform}"
                                      RenderTransformOrigin="0%,0%"
-                                     IsCheckedState="{TemplateBinding IsChecked}" />
-                </Panel>
+                                     KnobSize="{TemplateBinding KnobSize}"
+                                     IsLoading="{TemplateBinding IsLoading}" />
+                </atom:ToggleSwitchLayoutPanel>
             </ControlTemplate>
         </Setter>
 
@@ -43,23 +44,17 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <!-- The state's groove fill and content color are published in ThemeGrooveBackground / ThemeContentColor; the
-             fill is projected onto GrooveBackground and the content is drawn as is on it, while a GrooveBackground the
-             application supplies gets a fitted content color. -->
-        <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource ColorTextLightSolid}" />
-        <Style Selector="^[IsChecked=False]">
-            <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource UncheckedContentColor}" />
-        </Style>
+        <!-- A cleared form retains its null value and uses the off palette. -->
+        <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackBg}" />
+        <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource UncheckedContentColor}" />
         <Setter Property="GrooveBackground" Value="{CompiledBinding $self.ThemeGrooveBackground}" />
         <Setter Property="Foreground" Value="{x:Static atom:ToggleSwitchThemeBindings.ContentForeground}" />
         <Setter Property="IsMotionEnabled" Value="{atom:ToggleSwitchTokenResource EnableMotion}" />
         <Setter Property="IsInteractionEffectEnabled"
                 Value="{atom:ToggleSwitchTokenResource EnableInteractionEffect}" />
-        
 
         <Setter Property="TrackPadding" Value="{atom:ToggleSwitchTokenResource TrackPadding}" />
         <Setter Property="EnableHandlePressStretch" Value="{atom:ToggleSwitchTokenResource EnableHandlePressStretch}" />
-        <Setter Property="UseContentMarginTokenResources" Value="True" />
 
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
@@ -76,26 +71,10 @@
             </Setter>
         </Style>
 
-        <!-- As in antd, a disabled or loading switch is dimmed once as a whole (groove, knob and content). -->
-        <Style Selector="^[IsLoading=True], ^:disabled">
-            <Setter Property="Opacity"
-                    Value="{atom:ToggleSwitchTokenResource SwitchDisabledOpacity}" />
-        </Style>
-
-        <Style Selector="^[IsChecked=True]">
-            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedBg}" />
-        </Style>
-
-        <Style Selector="^[IsChecked=True]:pointerover">
-            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedHoverBg}" />
-        </Style>
-
-        <Style Selector="^[IsChecked=False]">
-            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackBg}" />
-        </Style>
-
-        <Style Selector="^[IsChecked=False]:pointerover">
-            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackHoverBg}" />
+        <!-- Loading participates in effective disabled state. Dim the entire switch just once. -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="{atom:ToggleSwitchTokenResource SwitchDisabledOpacity}" />
+            <Setter Property="Cursor" Value="Arrow" />
         </Style>
 
         <!-- The track outline (none by default: TrackBorderThickness 0) lies inside the track. -->
@@ -103,53 +82,52 @@
         <Setter Property="GrooveBorderBrush" Value="{atom:ToggleSwitchTokenResource TrackBorderColor}" />
         <Setter Property="TrackCornerRadius" Value="{atom:ToggleSwitchTokenResource TrackCornerRadius}" />
         <Setter Property="HandleCornerRadius" Value="{atom:ToggleSwitchTokenResource HandleCornerRadius}" />
-        <Style Selector="^[IsChecked=True]">
-            <Setter Property="GrooveBorderBrush"
-                    Value="{atom:ToggleSwitchTokenResource TrackCheckedBorderColor}" />
-        </Style>
-
+        <Setter Property="FontSize" Value="{atom:ToggleSwitchTokenResource ExtraInfoFontSize}" />
+        <Setter Property="KnobSize" Value="{atom:ToggleSwitchTokenResource HandleSize}" />
+        <Setter Property="TrackHeight" Value="{atom:ToggleSwitchTokenResource TrackHeight}" />
+        <Setter Property="TrackMinWidth" Value="{atom:ToggleSwitchTokenResource TrackMinWidth}" />
+        <Setter Property="IconSize" Value="{atom:ToggleSwitchTokenResource ContentIconSize}" />
+        <Setter Property="InnerMinMargin" Value="{atom:ToggleSwitchTokenResource InnerMinMargin}" />
+        <Setter Property="InnerMaxMargin" Value="{atom:ToggleSwitchTokenResource InnerMaxMargin}" />
         <Style Selector="^[SizeType=Small]">
-            <Setter Property="FontSize"
-                    Value="{atom:ToggleSwitchTokenResource ExtraInfoFontSizeSM}" />
+            <Setter Property="FontSize" Value="{atom:ToggleSwitchTokenResource ExtraInfoFontSizeSM}" />
             <Setter Property="KnobSize" Value="{atom:ToggleSwitchTokenResource HandleSizeSM}" />
             <Setter Property="TrackHeight" Value="{atom:ToggleSwitchTokenResource TrackHeightSM}" />
-            <Setter Property="TrackMinWidth"
-                    Value="{atom:ToggleSwitchTokenResource TrackMinWidthSM}" />
+            <Setter Property="TrackMinWidth" Value="{atom:ToggleSwitchTokenResource TrackMinWidthSM}" />
             <Setter Property="IconSize" Value="{atom:ToggleSwitchTokenResource ContentIconSizeSM}" />
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom], ^[SizeType=Large]">
-            <Setter Property="FontSize"
-                    Value="{atom:ToggleSwitchTokenResource ExtraInfoFontSize}" />
-            <Setter Property="KnobSize" Value="{atom:ToggleSwitchTokenResource HandleSize}" />
-            <Setter Property="TrackHeight" Value="{atom:ToggleSwitchTokenResource TrackHeight}" />
-            <Setter Property="TrackMinWidth"
-                    Value="{atom:ToggleSwitchTokenResource TrackMinWidth}" />
-            <Setter Property="IconSize" Value="{atom:ToggleSwitchTokenResource ContentIconSize}" />
+            <Setter Property="InnerMinMargin" Value="{atom:ToggleSwitchTokenResource InnerMinMarginSM}" />
+            <Setter Property="InnerMaxMargin" Value="{atom:ToggleSwitchTokenResource InnerMaxMarginSM}" />
         </Style>
 
         <Style Selector="^ /template/ atom|SwitchKnob#PART_SwitchKnob">
-            <Setter Property="Background"
-                    Value="{atom:ToggleSwitchTokenResource HandleBg}" />
-            <Setter Property="KnobBoxShadow"
-                    Value="{atom:ToggleSwitchTokenResource HandleShadow}" />
-            <Setter Property="LoadIndicatorBrush"
-                    Value="{atom:ToggleSwitchTokenResource OffStateLoadIndicatorColor}" />
-            <Style Selector="^[IsCheckedState=True]">
-                <Setter Property="Background"
-                        Value="{atom:ToggleSwitchTokenResource HandleCheckedBg}" />
-                <Setter Property="LoadIndicatorBrush"
-                        Value="{atom:ToggleSwitchTokenResource SwitchColor}" />
+            <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleBg}" />
+            <Setter Property="KnobBoxShadow" Value="{atom:ToggleSwitchTokenResource HandleShadow}" />
+            <Setter Property="LoadIndicatorBrush" Value="{atom:ToggleSwitchTokenResource OffStateLoadIndicatorColor}" />
+        </Style>
+        <Style Selector="^[IsLoading=True] /template/ atom|SwitchKnob#PART_SwitchKnob">
+            <Setter Property="LoadIndicatorThickness" Value="{atom:ToggleSwitchTokenResource LineWidth}" />
+            <Setter Property="LoadingAnimationDuration" Value="{atom:ToggleSwitchTokenResource LoadingAnimationDuration}" />
+        </Style>
+        <Style Selector="^:pointerover:not(:disabled)">
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackHoverBg}" />
+            <Style Selector="^ /template/ atom|SwitchKnob#PART_SwitchKnob">
+                <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleHoverBg}" />
             </Style>
         </Style>
-
-        <Style Selector="^:pointerover /template/ atom|SwitchKnob#PART_SwitchKnob">
-            <Setter Property="Background"
-                    Value="{atom:ToggleSwitchTokenResource HandleHoverBg}" />
-            <Style Selector="^[IsCheckedState=True]">
-                <Setter Property="Background"
-                        Value="{atom:ToggleSwitchTokenResource HandleCheckedHoverBg}" />
+        <Style Selector="^:checked">
+            <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedBg}" />
+            <Setter Property="ThemeContentColor" Value="{atom:ToggleSwitchTokenResource ColorTextLightSolid}" />
+            <Setter Property="GrooveBorderBrush" Value="{atom:ToggleSwitchTokenResource TrackCheckedBorderColor}" />
+            <Style Selector="^ /template/ atom|SwitchKnob#PART_SwitchKnob">
+                <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleCheckedBg}" />
+                <Setter Property="LoadIndicatorBrush" Value="{atom:ToggleSwitchTokenResource SwitchColor}" />
+            </Style>
+            <Style Selector="^:pointerover:not(:disabled)">
+                <Setter Property="ThemeGrooveBackground" Value="{atom:ToggleSwitchTokenResource TrackCheckedHoverBg}" />
+                <Style Selector="^ /template/ atom|SwitchKnob#PART_SwitchKnob">
+                    <Setter Property="Background" Value="{atom:ToggleSwitchTokenResource HandleCheckedHoverBg}" />
+                </Style>
             </Style>
         </Style>
-
     </ControlTheme>
 </ResourceDictionary>

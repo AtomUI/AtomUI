@@ -23,7 +23,13 @@ ToggleSwitchToken 不承载以下状态：
 - `TrackMinWidthSM`
 - `TrackPadding`
 
-这些 Token 控制 ToggleSwitch 的胶囊轨道高度、最小宽度和内部 padding。普通尺寸根据 SharedToken 字号和行高计算，小号高度使用 `SharedToken.ControlHeight / 2`。
+`TrackPadding` 是把手与左右端点的水平距离。垂直居中使用实际轨道高度和把手高度。`TrackCornerRadius` 与 `HandleCornerRadius` 支持分别调整轨道和把手形状。
+
+| 设计语言 | 普通高度 | 小号高度 |
+| --- | --- | --- |
+| Ant Design | 字号乘相对行高 | 控件高度的一半 |
+| PrimeNG | Aura 和 Nora 为 22 DIP，Lara 为 24 DIP | 18 DIP，配 10 DIP 把手 |
+| Shadcn | 字号乘相对行高 | 控件高度的一半与普通高度减 2 DIP 中的较小值，避免大表单行高让小号开关超过普通档 |
 
 `AbstractToggleSwitch` 另公开同名的 owner 级属性 `TrackHeight`、`TrackMinWidth`、`TrackPadding`、`KnobSize`（对应 antd
 Switch `ComponentToken` 的 `trackHeight` / `trackMinWidth` / `trackPadding` / `handleSize`）：Token 提供默认值与主题
@@ -34,12 +40,13 @@ Switch `ComponentToken` 的 `trackHeight` / `trackMinWidth` / `trackPadding` / `
 
 - `HandleBg`
 - `HandleCheckedBg`
+- `HandleHoverBg` 和 `HandleCheckedHoverBg`
 - `HandleShadow`
 - `HandleSize`
 - `HandleSizeSM`
 - `EnableHandlePressStretch`
 
-这些 Token 控制把手背景、阴影和普通/小号尺寸。`HandleCheckedBg` 是选中（`SwitchKnob.IsCheckedState`）时的把手背景，
+这些 Token 控制把手背景、阴影和普通/小号尺寸。`HandleCheckedBg` 是选中（`IsChecked=True`）时的把手背景，
 默认等于 `HandleBg`，包括显式设置的 `HandleBg`。PrimeNG noir 暗色可通过此 Token 为近白轨道配置深色把手。
 
 `EnableHandlePressStretch` 默认开启。按下时，把手朝轨道内侧横向伸展，可见内容同步让位。Shadcn 各套主题关闭该反馈，
@@ -56,12 +63,12 @@ Switch `ComponentToken` 的 `trackHeight` / `trackMinWidth` / `trackPadding` / `
 
 ### 2.4 图标和字体 Token
 
-- `IconSize`
-- `IconSizeSM`
+- `ContentIconSize`
+- `ContentIconSizeSM`
 - `ExtraInfoFontSize`
 - `ExtraInfoFontSizeSM`
 
-这些 Token 用于内部文字和图标内容。`OnContent` / `OffContent` 为 `PathIcon` 或 `Icon` 时，控件把 `IconSize` 同步到图标宽高。
+这些 Token 用于内部文字和图标内容。`OnContent` / `OffContent` 为 `PathIcon` 或 `Icon` 时，主题提供图标的默认宽高和前景色，图标本地值与绑定优先。
 
 ### 2.5 状态颜色和透明度 Token
 
@@ -70,10 +77,14 @@ Switch `ComponentToken` 的 `trackHeight` / `trackMinWidth` / `trackPadding` / `
 - `TrackHoverBg`
 - `TrackCheckedBg`
 - `TrackCheckedHoverBg`
+- `TrackBorderColor`、`TrackCheckedBorderColor`、`TrackBorderThickness`
+- `UncheckedContentColor`
 - `SwitchDisabledOpacity`
 - `OffStateLoadIndicatorColor`
 
 `SwitchColor` 用于开启时的加载指示，也是 `TrackCheckedBg` 的默认来源。`TrackCheckedBg` 和 `TrackCheckedHoverBg` 分别用于开启和开启时悬停的轨道。`TrackBg` 与 `TrackHoverBg` 分别用于关闭和关闭时悬停的轨道。`SwitchDisabledOpacity` 用于禁用和加载状态的整体透明度。`OffStateLoadIndicatorColor` 用于关闭时的加载指示。
+
+`null` 沿用关闭态颜色。关闭内容使用 `UncheckedContentColor`，开启内容使用有效的 `ColorTextLightSolid`。Nora 的内描边随选中状态切换，悬停时保持轨道底色。
 
 Shadcn 的关闭轨道从次级文字色派生。浅色使用较深的关闭轨道衬托白色把手，悬停时再加深。深色将次级文字色与容器底色混合，悬停时略提亮。中性深色的开启轨道使用较柔和的亮度，轨道内容使用亮色前景。
 
@@ -83,44 +94,18 @@ Shadcn 的关闭轨道从次级文字色派生。浅色使用较深的关闭轨�
 
 该 Token 控制 `SwitchKnob` loading arc 的旋转周期。它不表达当前旋转角度或动画是否运行。
 
-加载中的 `SwitchKnob` 成组读取 `LineWidth` 和亮弧透明度，停止加载时释放观察。根控件用 `SwitchDisabledOpacity` 统一降低轨道、把手和开关内容的不透明度，亮弧按自身不透明度绘制。动画周期使用原有 `LoadingAnimationDuration`。
+仅加载时，根主题为把手提供有效的 `LineWidth` 和 `LoadingAnimationDuration`。加载弧与把手一起受根控件的 `SwitchDisabledOpacity` 影响。
 
 ## 3. 控件专项模型中的 Token 使用
 
-开关按当前尺寸档成组读内容的两项内边距，测量时使用该档数值。
-
-ToggleSwitchToken 使用路径：
-
-```text
-SharedToken
-   ↓
-ToggleSwitchToken
-   ↓
-ToggleSwitchTheme / SwitchKnobTheme
-   ↓
-AbstractToggleSwitch + SwitchKnob
-```
-
-尺寸分支：
-
-```text
-SizeType=Small
-  → TrackHeightSM / TrackMinWidthSM / HandleSizeSM
-  → InnerMinMarginSM / InnerMaxMarginSM / IconSizeSM / ExtraInfoFontSizeSM
-
-SizeType=Middle|Large|Custom
-  → TrackHeight / TrackMinWidth / HandleSize
-  → InnerMinMargin / InnerMaxMargin / IconSize / ExtraInfoFontSize
-```
-
-`Custom` 当前复用普通尺寸分支。用户通过显式属性覆盖尺寸时，Token 仍作为默认值来源。
+`ToggleSwitchTheme` 直接把当前 Token 映射到轨道、把手和标签。基础 Setter 提供普通档，`Small` 选择器同时替换轨道、把手、内边距、文字和图标尺寸。`Custom` 保留未覆盖的基础值。切换设计语言时，模板通过当前作用域重新获得这些值。
 
 ## 4. 控件家族影响
 
 ToggleSwitchToken 直接影响：
 
 - `ToggleSwitchTheme.axaml`
-- `SwitchKnobTheme.axaml`
+- `SwitchKnobTheme.axaml` 中从 `KnobBoxShadow` 派生的默认阴影
 - `AbstractToggleSwitch` 的测量、布局和渲染结果
 - `SwitchKnob` 的把手绘制和 loading animation
 - Gallery ToggleSwitch 示例和 token.md 语义说明
@@ -136,7 +121,7 @@ Token 变更要求：
 - 不擅自重命名、删除或迁移既有 Token。
 - 不把 `IsChecked`、`IsLoading`、`IsPressed`、内容实例或 Form 值迁移为 Token。
 - 不新增未经授权的 `Custom` 专属 Token 组。
-- 不把 unchecked hover 色复制到 ToggleSwitchToken；当前由 SharedToken selector 表达。
+- 分别保留开、关的悬停色，允许语言预设让悬停色与静止色相同。
 - 调整尺寸 Token 时必须同时验证内容测量、把手位置、loading arc 和 Gallery 示例。
 - 需要破坏性变更时，必须先说明影响范围并获得授权。
 
@@ -150,5 +135,5 @@ Token 变更要求：
 | 修改图标或字体 Token | 验证 text content、PathIcon、Icon 的字号、尺寸和前景色同步。 |
 | 修改状态颜色或透明度 Token | 验证 checked、unchecked、hover、disabled、loading 和 loading indicator 颜色。 |
 | 修改加载动画 Token | 验证 loading animation 周期、attach/detach 取消和停止 loading 状态。 |
-| 删除或重命名 Token | 默认不允许；如获授权，需同步 AXAML 引用、生成文件、Token 类型、生成数据和 token.md和控件文档。 |
+| 删除或重命名 Token | 默认不允许；如获授权，需同步 AXAML 引用、生成文件、Token 类型、生成数据和 控件文档。 |
 | 文档改动 | 运行 `git diff --check`，检查文档链接存在。 |

@@ -31,8 +31,10 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
         var controlHeight = global.ControlHeight;
 
         var    height       = fontSize * lineHeight;
-        var    heightSM     = controlHeight / 2;
-        double padding      = 2; // Fixed value
+        const double padding = 2;
+        // Some styles pair tall fields with small type. Keep the small track below the text-based
+        // standard height even when half the field height would exceed it.
+        var heightSM = Math.Min(controlHeight / 2, height - padding);
         var    handleSize   = height - padding * 2;
         var    handleSizeSM = heightSM - padding * 2;
 
@@ -58,7 +60,6 @@ internal sealed class ToggleSwitchTokenRule : IControlTokenRule<ShadcnToken, Tog
         token.HandleCornerRadius      = null;
         token.HandleSize      = new Size(handleSize, handleSize);
         token.HandleSizeSM    = new Size(handleSizeSM, handleSizeSM);
-        token.EnableHandlePressStretch = true;
 
         token.InnerMinMargin   = handleSize / 2;
         token.InnerMaxMargin   = handleSize + padding * 3;

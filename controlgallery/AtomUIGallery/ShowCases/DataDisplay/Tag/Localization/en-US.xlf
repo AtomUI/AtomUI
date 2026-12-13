@@ -8,7 +8,7 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Usage of basic Tag, and it could be IsClosable and customize close button by set closeIcon property,will display default close button when closeIcon is setting to true. IsClosable Tag supports onClose events.</source>
+        <source>Closed reports a close request. This example hides the first closable tag and keeps the tag with a custom close icon visible.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -131,9 +131,19 @@
         <source>Outlined</source>
       </segment>
     </unit>
-    <unit id="P2ContentPreventDefault">
+    <unit id="P2ContentOutline">
       <segment>
-        <source>Prevent Default</source>
+        <source>Outline</source>
+      </segment>
+    </unit>
+    <unit id="ClosableTag">
+      <segment>
+        <source>Close me</source>
+      </segment>
+    </unit>
+    <unit id="RestoreTag">
+      <segment>
+        <source>Restore tag</source>
       </segment>
     </unit>
     <unit id="P2ContentProcessing">
@@ -283,7 +293,7 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Tag displays short labels with preset, status and custom colors across Filled, Solid and Outlined variants.</source>
+        <source>Tag displays short labels in preset, status or custom colors with four visual variants.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -348,7 +358,7 @@
     </unit>
     <unit id="VariantDescription">
       <segment>
-        <source>Use Filled, Solid, and Outlined variants independently of the selected color.</source>
+        <source>Combine any color with Filled, Solid, Outlined or Outline. Outlined has a tinted fill and Outline has a transparent background.</source>
       </segment>
     </unit>
     <unit id="VariantTitle">

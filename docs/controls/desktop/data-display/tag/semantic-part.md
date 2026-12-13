@@ -27,7 +27,7 @@ AtomUI 六个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
   `CheckableTagGroup` 的 `item` Part 表达（与 `SegmentedItem`、`ListBoxItem`、`CollapseItem` 同一决策）。
 - `AbstractTag`、`AbstractCheckableTag`、`AbstractCheckableTagGroup` 是跨平台共享基类，不是对应用公开的独立
   owner。
-- `CheckableTagItemsControl` 是 internal 的 items host，承载 Group 的 SelectionModel 与容器生成；它不作为
+- `CheckableTagItemsControl` 是 internal 的 items host，负责 Group 容器生成与勾选投影；它不作为
   公开 owner，只作为 `item` route 的中间作用域跳点。
 
 ### 1.1 `Tag`
@@ -159,8 +159,7 @@ AtomUI 六个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 `IconButton#PART_CloseButton` 节点上，静态存在，随 owner 模板实例化；descriptor 声明 `RuntimeCreated=false`，
 由生成器按 owner 主题资产静态校验。
 
-`item` 是 `RuntimeCreated` Part：`.semantic-item` marker 在 `CheckableTag` 容器创建路径一次性添加，prepare
-幂等补齐；`.semantic-scope-items` 是 route 中间跳点（不是 Part），静态声明在 `CheckableTagGroupTheme.axaml`
+`item` 是 `RuntimeCreated` Part：`.semantic-item` marker 在 `CheckableTag` 容器创建路径一次性添加；`.semantic-scope-items` 是 route 中间跳点（不是 Part），静态声明在 `CheckableTagGroupTheme.axaml`
 模板的 `CheckableTagItemsControl#PART_CheckableTagItems` 节点上。Group 不是 ItemsControl，选项容器
 `CheckableTag` 的逻辑父级是 internal 的 `CheckableTagItemsControl`，因此 route 必须先经 `/template/` 进入
 Group 模板命中 scope-items 跳点，再经 `>` 一步到达容器——与 `Descriptions` 的
@@ -193,13 +192,15 @@ root 不表示模板中的 `Frame`、`DockPanel` 布局节点本身；这些节�
 
 ### 2.2 Tag icon / content / close
 
-三个静态 Part 各对应 Tag 模板中的一个常驻节点，cardinality 均为 `Single`：
+三个静态 Part 各对应 Tag 模板中的一个常驻节点，cardinality 均为 `Single`。
+定制正方形图标时，`TagIconStyle` 同时设置相同的 `Width` 和 `Height`，`TagCloseStyle` 同时设置相同的
+`IconWidth` 和 `IconHeight`。只设置一边会让另一边沿用当前主题尺寸，可能使图形变形。
 
 - `icon` 承载 `Icon` 的呈现，尺寸 `TagIconSize`，画刷随 root 前景；`Icon` 为 null 时节点折叠（`IsVisible` 数据
   驱动），marker 不移除。
 - `content` 承载 `Text` 的文本呈现，行高 `TagLineHeight`，内联间距 `TagTextPaddingInline`；节点常驻，`Text`
   为空时渲染空文本（仍保留内联 padding 占位）。
-- `close` 承载关闭入口（`CloseIcon`，默认 `CloseOutlined`），尺寸 `IconSizeXS`，画刷随 root 前景；
+- `close` 承载关闭入口（`CloseIcon` 为空时显示 `CloseOutlined`），尺寸 `TagCloseIconSize`，画刷随 root 前景；
   `IsClosable=false` 时节点折叠，marker 不移除；点击派发冒泡的 `Closed` 事件。
 
 节点可见性全部由数据驱动，Semantic Style 覆盖可见性（`IsVisible`）会绕过 `Icon` / `IsClosable` 状态机，属于
@@ -221,7 +222,7 @@ root 模板直接承载 `PART_CheckableTagItems`，无 Frame/边框表面；Grou
 ### 2.4 CheckableTagGroup item
 
 `item` 表示 Group 内一个选项容器，每个 `CheckableTag` 恰好一个 marker，cardinality 为 `Multiple`。marker 在
-容器创建路径一次性添加，prepare 幂等补齐；容器生命周期内不增删 marker。
+容器创建路径一次性添加；容器生命周期内不增删 marker。
 
 它负责：
 

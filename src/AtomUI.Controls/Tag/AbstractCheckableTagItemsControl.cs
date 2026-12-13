@@ -1,24 +1,17 @@
 using Avalonia;
-using Avalonia.Collections;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base class of the items control that hosts the checkable tags of a checkable tag group;
-/// <c>CheckableTagItemsControl</c> in AtomUI.Desktop.Controls derives from it.
+/// Generates the tags of a group. The group owns the selection and each tag receives the current state of its option.
 /// </summary>
-/// <remarks>
-/// <c>ItemSpacing</c> and <c>LineSpacing</c> are the gaps between the tags and between their lines,
-/// <c>Orientation</c> the direction in which the tags are laid out, and <c>IsMultiple</c> whether several tags can
-/// be checked at once. The properties are shared with <c>AbstractCheckableTagGroup</c>, which adds them to the
-/// control.
-/// </remarks>
-internal abstract class AbstractCheckableTagItemsControl : SelectingItemsControl
+internal abstract class AbstractCheckableTagItemsControl : ItemsControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<double> ItemSpacingProperty =
         AbstractCheckableTagGroup.ItemSpacingProperty.AddOwner<AbstractCheckableTagItemsControl>();
 
@@ -30,9 +23,6 @@ internal abstract class AbstractCheckableTagItemsControl : SelectingItemsControl
 
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         AbstractCheckableTagGroup.IsMotionEnabledProperty.AddOwner<AbstractCheckableTagItemsControl>();
-
-    public static readonly StyledProperty<bool> IsMultipleProperty =
-        AbstractCheckableTagGroup.IsMultipleProperty.AddOwner<AbstractCheckableTagItemsControl>();
 
     public double ItemSpacing
     {
@@ -58,25 +48,7 @@ internal abstract class AbstractCheckableTagItemsControl : SelectingItemsControl
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    public bool IsMultiple
-    {
-        get => GetValue(IsMultipleProperty);
-        set => SetValue(IsMultipleProperty, value);
-    }
-
-    internal event Action<CheckableTagOptionItem, bool>? ItemCheckedChanged;
-
-    private bool _isUpdatingCheckedStates;
-
-    static AbstractCheckableTagItemsControl()
-    {
-        SelectionModeProperty.OverrideDefaultValue<AbstractCheckableTagItemsControl>(
-            SelectionMode.Single | SelectionMode.Toggle);
-        AbstractCheckableTag.IsCheckedChangedEvent.AddClassHandler<AbstractCheckableTagItemsControl>(
-            (itemsControl, args) => itemsControl.HandleCheckableTagCheckedChanged(args));
-        IsMultipleProperty.Changed.AddClassHandler<AbstractCheckableTagItemsControl>(
-            (itemsControl, args) => itemsControl.UpdateSelectionMode(args.NewValue is true));
-    }
+    #endregion
 
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
@@ -86,130 +58,51 @@ internal abstract class AbstractCheckableTagItemsControl : SelectingItemsControl
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-
-        if (container is not AbstractCheckableTag checkableTag)
+        if (container is AbstractCheckableTag tag && item is CheckableTagOptionItem option)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(container),
-                "The container type must derive from AbstractCheckableTag.");
-        }
-
-        if (item is CheckableTagOptionItem optionItem)
-        {
-            checkableTag.SetCurrentValue(
-                ContentControl.ContentProperty,
-                ItemTemplate != null ? optionItem.Source : optionItem.Content);
-            checkableTag[!ContentControl.ContentTemplateProperty] = this[!ItemTemplateProperty];
-        }
-
-        checkableTag[!AbstractCheckableTag.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        SetContainerCheckedState(checkableTag, IsItemSelected(item));
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == SelectedItemProperty || change.Property == SelectedItemsProperty)
-        {
-            UpdateCheckedStates();
+            tag.SetCurrentValue(ContentControl.ContentProperty, ItemTemplate is null ? option.Content : option.Source);
+            tag.SetCurrentValue(AbstractCheckableTag.IsCheckedProperty, option.IsChecked);
+            // Runtime containers are outside the group template. Clear the owner binding on recycle.
+            tag[!AbstractCheckableTag.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
+            tag.IsCheckedChanged += HandleCheckedChanged;
         }
     }
 
-    internal void SetSelectedOptions(IReadOnlyList<CheckableTagOptionItem> optionItems)
+    protected override void ClearContainerForItemOverride(Control container)
     {
-        if (IsMultiple)
+        if (container is AbstractCheckableTag tag)
         {
-            var selectedItems = new AvaloniaList<object?>();
-            foreach (var optionItem in optionItems)
+            tag.IsCheckedChanged -= HandleCheckedChanged;
+            tag.ClearValue(AbstractCheckableTag.IsMotionEnabledProperty);
+            tag.ClearValue(AbstractCheckableTag.IsCheckedProperty);
+        }
+        base.ClearContainerForItemOverride(container);
+    }
+
+    #region 内部协作 API
+
+    internal void ApplyCheckedStates()
+    {
+        for (var index = 0; index < ItemCount; ++index)
+        {
+            if (Items[index] is CheckableTagOptionItem option &&
+                ContainerFromIndex(index) is AbstractCheckableTag tag && tag.IsChecked != option.IsChecked)
             {
-                selectedItems.Add(optionItem);
+                tag.SetCurrentValue(AbstractCheckableTag.IsCheckedProperty, option.IsChecked);
             }
-            SelectedItems = selectedItems;
         }
-        else
-        {
-            SelectedItem = optionItems.Count > 0 ? optionItems[0] : null;
-        }
-
-        UpdateCheckedStates();
     }
 
-    private void UpdateSelectionMode(bool isMultiple)
-    {
-        SetCurrentValue(
-            SelectionModeProperty,
-            isMultiple
-                ? SelectionMode.Multiple | SelectionMode.Toggle
-                : SelectionMode.Single | SelectionMode.Toggle);
-    }
+    #endregion
 
-    private void HandleCheckableTagCheckedChanged(RoutedEventArgs args)
+    private void HandleCheckedChanged(object? sender, RoutedEventArgs args)
     {
-        if (args.Source is not AbstractCheckableTag checkableTag)
-        {
-            return;
-        }
-
-        if (_isUpdatingCheckedStates)
+        if (sender is AbstractCheckableTag tag && ReferenceEquals(tag, args.Source) &&
+            ItemFromContainer(tag) is CheckableTagOptionItem option &&
+            TemplatedParent is AbstractCheckableTagGroup group)
         {
             args.Handled = true;
-            return;
+            group.ChangeItemChecked(option, tag.IsChecked == true);
         }
-
-        var index = IndexFromContainer(checkableTag);
-        if (index < 0 || Items[index] is not CheckableTagOptionItem optionItem)
-        {
-            return;
-        }
-
-        var isChecked = checkableTag.IsChecked == true;
-        if (isChecked)
-        {
-            Selection.Select(index);
-        }
-        else
-        {
-            Selection.Deselect(index);
-        }
-        args.Handled = true;
-        ItemCheckedChanged?.Invoke(optionItem, isChecked);
-    }
-
-    private void UpdateCheckedStates()
-    {
-        _isUpdatingCheckedStates = true;
-        try
-        {
-            for (var index = 0; index < ItemCount; index++)
-            {
-                if (ContainerFromIndex(index) is AbstractCheckableTag checkableTag)
-                {
-                    checkableTag.SetCurrentValue(ToggleButton.IsCheckedProperty, IsItemSelected(Items[index]));
-                }
-            }
-        }
-        finally
-        {
-            _isUpdatingCheckedStates = false;
-        }
-    }
-
-    private void SetContainerCheckedState(AbstractCheckableTag checkableTag, bool isChecked)
-    {
-        _isUpdatingCheckedStates = true;
-        try
-        {
-            checkableTag.SetCurrentValue(ToggleButton.IsCheckedProperty, isChecked);
-        }
-        finally
-        {
-            _isUpdatingCheckedStates = false;
-        }
-    }
-
-    private bool IsItemSelected(object? item)
-    {
-        return item != null && SelectedItems?.Contains(item) == true;
     }
 }

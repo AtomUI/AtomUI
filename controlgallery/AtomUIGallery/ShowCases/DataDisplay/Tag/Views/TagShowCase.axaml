@@ -93,13 +93,20 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TagViewModel">
-                    <WrapPanel HorizontalAlignment="Left" Orientation="Horizontal">
-                        <atom:Tag Text="{gallery:TagShowCaseLangResource P2ContentTagN1}" />
-                        <atom:Tag Text="{gallery:TagShowCaseLangResource P2ContentLink}" />
-                        <atom:Tag IsClosable="true" Text="{gallery:TagShowCaseLangResource P2ContentPreventDefault}" />
-                        <atom:Tag IsClosable="True"
-                                  CloseIcon="{antdicons:AntDesignIconProvider Kind=CloseCircleOutlined}" Text="{gallery:TagShowCaseLangResource P2ContentTagN2}" />
-                    </WrapPanel>
+                            <WrapPanel HorizontalAlignment="Left">
+                                <atom:Tag Text="{gallery:TagShowCaseLangResource P2ContentTagN1}" />
+                                <atom:Tag Text="{gallery:TagShowCaseLangResource P2ContentLink}" />
+                                <atom:Tag IsClosable="True"
+                                          Closed="HandleTagClosed"
+                                          IsVisible="{Binding !IsTagClosed}"
+                                          Text="{gallery:TagShowCaseLangResource ClosableTag}" />
+                                <atom:Button IsVisible="{Binding IsTagClosed}"
+                                             Click="HandleRestoreTag"
+                                             Content="{gallery:TagShowCaseLangResource RestoreTag}" />
+                                <atom:Tag IsClosable="True"
+                                          CloseIcon="{antdicons:AntDesignIconProvider Kind=CloseCircleOutlined}"
+                                          Text="{gallery:TagShowCaseLangResource P2ContentTagN2}" />
+                            </WrapPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -354,36 +361,46 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TagViewModel">
-                    <StackPanel Orientation="Vertical">
-                        <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 0, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextVariants}" />
-                        <WrapPanel HorizontalAlignment="Left">
-                            <atom:Tag Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentFilled}" />
-                            <atom:Tag Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentSolid}" />
-                            <atom:Tag Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentOutlined}" />
-                        </WrapPanel>
+                            <StackPanel Orientation="Vertical">
+                                <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 0, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextVariants}" />
+                                <WrapPanel HorizontalAlignment="Left">
+                                    <atom:Tag Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentFilled}" />
+                                    <atom:Tag Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentSolid}" />
+                                    <atom:Tag Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentOutlined}" />
+                                    <atom:Tag Variant="Outline" Text="{gallery:TagShowCaseLangResource P2ContentOutline}" />
+                                </WrapPanel>
 
-                        <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextPresetVariant}" />
-                        <WrapPanel HorizontalAlignment="Left">
-                            <atom:Tag TagColor="blue" Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
-                            <atom:Tag TagColor="blue" Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
-                            <atom:Tag TagColor="blue" Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
-                        </WrapPanel>
+                                <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextPresetVariant}" />
+                                <WrapPanel HorizontalAlignment="Left">
+                                    <atom:Tag TagColor="blue" Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
+                                    <atom:Tag TagColor="blue" Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
+                                    <atom:Tag TagColor="blue" Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
+                                    <atom:Tag TagColor="blue" Variant="Outline" Text="{gallery:TagShowCaseLangResource P2ContentBlue}" />
+                                </WrapPanel>
 
-                        <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextStatusVariant}" />
-                        <WrapPanel HorizontalAlignment="Left">
-                            <atom:Tag TagColor="success" Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
-                            <atom:Tag TagColor="success" Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
-                            <atom:Tag TagColor="success" Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
-                        </WrapPanel>
+                                <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextStatusVariant}" />
+                                <WrapPanel HorizontalAlignment="Left">
+                                    <atom:Tag TagColor="success" Variant="Filled" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
+                                    <atom:Tag TagColor="success" Variant="Solid" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
+                                    <atom:Tag TagColor="success" Variant="Outlined" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
+                                    <atom:Tag TagColor="success" Variant="Outline" Text="{gallery:TagShowCaseLangResource P2ContentSuccess}" />
+                                </WrapPanel>
+                                <WrapPanel HorizontalAlignment="Left">
+                                    <atom:Tag TagColor="primary">primary</atom:Tag>
+                                    <atom:Tag TagColor="info">info</atom:Tag>
+                                    <atom:Tag TagColor="processing">processing</atom:Tag>
+                                    <atom:Tag TagColor="error">error</atom:Tag>
+                                    <atom:Tag TagColor="danger">danger</atom:Tag>
+                                </WrapPanel>
 
-                        <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextCustomVariant}" />
-                        <WrapPanel HorizontalAlignment="Left">
-                            <atom:Tag TagColor="#1677ff" Variant="Filled" Text="#1677ff" />
-                            <atom:Tag TagColor="#1677ff" Variant="Solid" Text="#1677ff" />
-                            <atom:Tag TagColor="#1677ff" Variant="Outlined" Text="#1677ff" />
-                        </WrapPanel>
-                    </StackPanel>
-
+                                <atom:TextBlock FontWeight="Bold" FontSize="14" Margin="0, 20, 0, 10" Text="{gallery:TagShowCaseLangResource P2TextCustomVariant}" />
+                                <WrapPanel HorizontalAlignment="Left">
+                                    <atom:Tag TagColor="#1677ff" Variant="Filled" Text="#1677ff" />
+                                    <atom:Tag TagColor="#1677ff" Variant="Solid" Text="#1677ff" />
+                                    <atom:Tag TagColor="#1677ff" Variant="Outlined" Text="#1677ff" />
+                                    <atom:Tag TagColor="#1677ff" Variant="Outline" Text="#1677ff" />
+                                </WrapPanel>
+                            </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -393,7 +410,7 @@
                     Title="{gallery:TagShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:TagShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:TagViewModel">

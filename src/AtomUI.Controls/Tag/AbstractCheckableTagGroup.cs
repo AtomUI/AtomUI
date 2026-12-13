@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
@@ -25,7 +26,7 @@ namespace AtomUI.Controls.Commons;
 /// reports <see cref="CheckedItems" /> in multiple mode and <see cref="CheckedItem" /> otherwise as its form
 /// value, and clearing the form value sets that property to <see langword="null" />.
 /// </remarks>
-[TemplatePart("PART_CheckableTagItems", typeof(SelectingItemsControl))]
+[TemplatePart("PART_CheckableTagItems", typeof(ItemsControl))]
 public abstract class AbstractCheckableTagGroup : TemplatedControl,
                                                   IMotionAwareControl,
                                                   IFormItemAware
@@ -169,7 +170,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     /// A tag whose value equals a value in the list is shown as checked; other entries are kept but not shown or
     /// reported. A tag click assigns a new list that holds the checked values with the clicked value added or
     /// removed, so the list object is replaced rather than changed. A list that implements
-    /// <c>INotifyCollectionChanged</c> updates the tags and raises <see cref="CheckedChanged" /> on every change
+    /// <c>INotifyCollectionChanged</c> updates the tags and raises <see cref="CheckedChanged" /> for effective changes
     /// while the group is attached to a visual tree. While <see cref="IsMultiple" /> is <see langword="false" /> the
     /// tags ignore this property and a tag click does not change it. Bindings default to
     /// <see cref="BindingMode.TwoWay" />, so a click also updates the bound source.
@@ -177,14 +178,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     public IList? CheckedItems
     {
         get => _checkedItems;
-        set
-        {
-            if (!_isApplyingDefaultCheckedItems)
-            {
-                _hasExplicitCheckedItems = true;
-            }
-            SetAndRaise(CheckedItemsProperty, ref _checkedItems, value);
-        }
+        set => SetCheckedItems(value);
     }
 
     /// <summary>
@@ -307,7 +301,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     /// <see cref="IsMultiple" /> converts the selection, even if no value was added or removed. It is not raised
     /// while the selection is initialized from <see cref="DefaultCheckedItem" /> or
     /// <see cref="DefaultCheckedItems" />, nor when <see cref="Options" /> changes. The event data tells the mode and
-    /// carries the previous and the new checked item in single mode, or the added and the removed values in multiple
+    /// carries the full change in effective values, including every value discarded when switching to single
     /// mode. Afterwards <c>IFormItemAware.ValueChanged</c> is raised.
     /// </remarks>
     public event EventHandler<CheckableTagGroupCheckedChangedEventArgs>? CheckedChanged
@@ -323,64 +317,50 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     private AbstractCheckableTagItemsControl? _itemsControl;
     private INotifyCollectionChanged? _optionsCollectionChangedSource;
     private INotifyCollectionChanged? _checkedItemsCollectionChangedSource;
-    private IList? _checkedItemsSnapshot;
-    private object? _checkedItemSnapshot;
+    private EventHandler? _formValueChanged;
     private bool _hasExplicitCheckedItems;
-    private bool _isApplyingDefaultCheckedItems;
-    private bool _isControlInitialized;
-    private bool _isSelectionInitialized;
-    private bool _isItemsControlSubscribed;
-    private bool _isConvertingMode;
+    private SelectionSnapshot? _selection;
+
+    // A missing snapshot means defaults are still pending. The mode belongs to the snapshot so conversion
+    // can publish exactly once even when the destination property already contains the converted value.
+    private sealed record SelectionSnapshot(bool IsMultiple, AvaloniaList<object?> Values);
 
     static AbstractCheckableTagGroup()
     {
         OrientationProperty.OverrideDefaultValue<AbstractCheckableTagGroup>(Orientation.Horizontal);
-        OptionsProperty.Changed.AddClassHandler<AbstractCheckableTagGroup>(
-            (group, _) => group.HandleOptionsChanged());
-        IsMultipleProperty.Changed.AddClassHandler<AbstractCheckableTagGroup>(
-            (group, args) => group.HandleIsMultipleChanged(args.NewValue is true));
-        CheckedItemProperty.Changed.AddClassHandler<AbstractCheckableTagGroup>(
-            (group, _) => group.HandleCheckedItemChanged());
-        ItemTemplateProperty.Changed.AddClassHandler<AbstractCheckableTagGroup>(
-            (group, _) => group.ConfigureItemsControl());
     }
 
     /// <summary>
-    /// Builds the tags from <see cref="Options" /> and initializes the selection once the control is initialized.
-    /// An override must call the base method, otherwise the tags are not built.
+    /// Applies the initial selection once options are available.
     /// </summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _isControlInitialized = true;
-        RebuildOptionItems();
-        InitializeSelectionIfNeeded();
+        // Avalonia publishes INotifyPropertyChanged after two-way target bindings have written to their source.
+        // A CheckedChanged listener can then choose another value without the outer write replaying a stale value.
+        ((INotifyPropertyChanged)this).PropertyChanged += HandleSelectionPropertyChanged;
+        RefreshOptionsSelection();
     }
 
     /// <summary>
-    /// Connects the <c>PART_CheckableTagItems</c> part of the applied template: the part receives the tags, the item
-    /// template and the current selection, and the group starts listening for tag clicks. An override must call the
-    /// base method, otherwise no tag is shown.
+    /// Supplies the current options to the new items host and disconnects the previous template.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        UnsubscribeFromItemsControl();
+        if (_itemsControl is not null)
+        {
+            _itemsControl.ItemsSource = null;
+        }
         base.OnApplyTemplate(e);
-
         _itemsControl = e.NameScope.Find<AbstractCheckableTagItemsControl>("PART_CheckableTagItems");
-        if (_itemsControl != null)
+        if (_itemsControl is not null)
         {
             _itemsControl.ItemsSource = _optionItems;
-            ConfigureItemsControl();
-            SubscribeToItemsControl();
-            SyncSelectionToItemsControl();
         }
     }
 
     /// <summary>
-    /// Refreshes the tags and the selection when the group is attached to a visual tree, and from then on observes
-    /// changes of the <see cref="Options" /> and <see cref="CheckedItems" /> collections and the tag clicks. An
-    /// override must call the base method, otherwise changes of those collections are not picked up.
+    /// Observes the current collections and catches up with edits made while detached.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -388,42 +368,41 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         ConfigureOptionsCollectionChangedSource();
         ConfigureCheckedItemsCollectionChangedSource();
         RebuildOptionItems();
-        InitializeSelectionIfNeeded();
-        UpdateEffectiveSelectionSnapshots();
-        SubscribeToItemsControl();
-        SyncSelectionToItemsControl();
     }
 
     /// <summary>
-    /// Stops observing the <see cref="Options" /> and <see cref="CheckedItems" /> collections and the tag clicks
-    /// when the group is detached from a visual tree. An override must call the base method, otherwise the group
-    /// stays subscribed to the collections after detachment.
+    /// Releases both external collection subscriptions.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ReleaseOptionsCollectionChangedSource();
         ReleaseCheckedItemsCollectionChangedSource();
-        UnsubscribeFromItemsControl();
         base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
-    /// Updates the tags and raises <see cref="CheckedChanged" /> when <see cref="CheckedItems" /> changes. An
-    /// override must call the base method, otherwise such a change is not picked up.
+    /// Observes replacement of either collection, including changes made before initialization.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (change.Property == CheckedItemsProperty)
+        if (change.Property == TemplateProperty && _itemsControl is not null)
         {
-            HandleCheckedItemsChanged();
+            _itemsControl.ItemsSource = null;
+            _itemsControl = null;
+        }
+        else if (change.Property == OptionsProperty)
+        {
+            ConfigureOptionsCollectionChangedSource();
+            RebuildOptionItems();
+        }
+        else if (change.Property == CheckedItemsProperty)
+        {
+            ConfigureCheckedItemsCollectionChangedSource();
         }
     }
 
     #region 实现 FormItem 接口
-
-    private EventHandler? _formValueChanged;
 
     event EventHandler IFormItemAware.ValueChanged
     {
@@ -466,286 +445,266 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
 
     #endregion
 
-    private void HandleOptionsChanged()
-    {
-        ConfigureOptionsCollectionChangedSource();
-        RebuildOptionItems();
-        InitializeSelectionIfNeeded();
-    }
+    #region 内部协作 API
 
-    private void HandleIsMultipleChanged(bool isMultiple)
+    internal void ChangeItemChecked(CheckableTagOptionItem item, bool isChecked)
     {
-        ConfigureItemsControlSelectionMode();
-
-        if (!_isSelectionInitialized)
+        if (_selection is not { } selection || item.IsChecked == isChecked || !this.IsAttachedToVisualTree())
         {
             return;
         }
-
-        var oldCheckedItem  = GetEffectiveCheckedItem();
-        var oldCheckedItems = BuildEffectiveCheckedItems();
-        _isConvertingMode = true;
-        try
+        if (!IsMultiple)
         {
-            if (isMultiple)
-            {
-                var checkedItems = new AvaloniaList<object?>();
-                if (oldCheckedItem != null)
-                {
-                    checkedItems.Add(oldCheckedItem);
-                }
-                SetCurrentValue(CheckedItemsProperty, checkedItems);
-            }
-            else
-            {
-                SetCurrentValue(CheckedItemProperty, FirstOrDefault(oldCheckedItems));
-            }
-        }
-        finally
-        {
-            _isConvertingMode = false;
-        }
-
-        SyncSelectionToItemsControl();
-        NotifyModeConverted(isMultiple, oldCheckedItem, oldCheckedItems);
-    }
-
-    private void HandleCheckedItemChanged()
-    {
-        var oldValue = _checkedItemSnapshot;
-        var newValue = GetEffectiveCheckedItem();
-        _checkedItemSnapshot = newValue;
-
-        if (!_isSelectionInitialized || IsMultiple || _isConvertingMode)
-        {
+            SetCurrentValue(CheckedItemProperty, isChecked ? item.Value : null);
             return;
         }
 
-        SyncSelectionToItemsControl();
-        NotifySingleSelectionChanged(oldValue, newValue);
-    }
-
-    private void HandleCheckedItemsChanged()
-    {
-        ConfigureCheckedItemsCollectionChangedSource();
-
-        var oldSnapshot = _checkedItemsSnapshot;
-        var newSnapshot = BuildEffectiveCheckedItems();
-        _checkedItemsSnapshot = newSnapshot;
-
-        if (!_isSelectionInitialized || !IsMultiple || _isConvertingMode)
+        var values = new AvaloniaList<object?>(selection.Values);
+        if (isChecked)
         {
-            return;
+            values.Add(item.Value);
         }
-
-        SyncSelectionToItemsControl();
-        NotifyMultipleSelectionChanged(oldSnapshot, newSnapshot);
+        else
+        {
+            values.Remove(item.Value);
+        }
+        SetCurrentValue(CheckedItemsProperty, values);
     }
 
-    private void InitializeSelectionIfNeeded()
+    #endregion
+
+    private void SetCheckedItems(IList? value)
     {
-        if (_isSelectionInitialized || !_isControlInitialized || _optionItems.Count == 0)
+        // Explicit null also wins over a pending default.
+        _hasExplicitCheckedItems = true;
+        SetAndRaise(CheckedItemsProperty, ref _checkedItems, value);
+    }
+
+    private void HandleSelectionPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(IsMultiple))
+        {
+            ConvertSelection();
+        }
+        else if (args.PropertyName == (IsMultiple ? nameof(CheckedItems) : nameof(CheckedItem)))
+        {
+            CommitSelection();
+        }
+    }
+
+    private void ConvertSelection()
+    {
+        if (_selection is not { } previous)
         {
             return;
         }
 
         if (IsMultiple)
         {
-            if (!_hasExplicitCheckedItems && DefaultCheckedItems != null)
+            SetCurrentValue(CheckedItemsProperty, new AvaloniaList<object?>(previous.Values));
+        }
+        else
+        {
+            SetCurrentValue(CheckedItemProperty, previous.Values.FirstOrDefault());
+        }
+        // An equal value does not raise a property notification, but the mode still changed.
+        if (ReferenceEquals(_selection, previous))
+        {
+            CommitSelection();
+        }
+    }
+
+    private void RefreshOptionsSelection()
+    {
+        if (!IsInitialized)
+        {
+            return;
+        }
+        if (_selection is null)
+        {
+            if (_optionItems.Count == 0)
             {
-                _isApplyingDefaultCheckedItems = true;
-                try
+                return;
+            }
+            if (IsMultiple)
+            {
+                if (!_hasExplicitCheckedItems && DefaultCheckedItems is { } values)
                 {
-                    SetCurrentValue(CheckedItemsProperty, CopyDistinctValues(DefaultCheckedItems));
+                    SetCurrentValue(CheckedItemsProperty, CopyDistinctValues(values));
                 }
-                finally
+            }
+            else if (!IsSet(CheckedItemProperty) && DefaultCheckedItem is not null)
+            {
+                SetCurrentValue(CheckedItemProperty, DefaultCheckedItem);
+            }
+        }
+
+        // Options can disappear temporarily. Refresh the projection without rewriting the caller's values.
+        ProjectSelection(ReadSelection());
+    }
+
+    private SelectionSnapshot ReadSelection()
+    {
+        var values = new AvaloniaList<object?>();
+        if (IsMultiple)
+        {
+            if (CheckedItems is not null)
+            {
+                var seen = new HashSet<object>();
+                foreach (var value in CheckedItems)
                 {
-                    _isApplyingDefaultCheckedItems = false;
+                    if (value is not null && _optionIndex.TryGetValue(value, out var item) && seen.Add(item.Value))
+                    {
+                        values.Add(item.Value);
+                    }
                 }
             }
         }
-        else if (!IsSet(CheckedItemProperty) && DefaultCheckedItem != null)
+        else if (CheckedItem is not null && _optionIndex.TryGetValue(CheckedItem, out var item))
         {
-            SetCurrentValue(CheckedItemProperty, DefaultCheckedItem);
+            values.Add(item.Value);
         }
+        return new SelectionSnapshot(IsMultiple, values);
+    }
 
-        _isSelectionInitialized = true;
-        UpdateEffectiveSelectionSnapshots();
-        SyncSelectionToItemsControl();
+    private void ProjectSelection(SelectionSnapshot selection)
+    {
+        if (_selection is { } previous)
+        {
+            foreach (var value in previous.Values)
+            {
+                if (_optionIndex.TryGetValue(value!, out var item))
+                {
+                    item.IsChecked = false;
+                }
+            }
+        }
+        _selection = selection;
+        foreach (var value in selection.Values)
+        {
+            _optionIndex[value!].IsChecked = true;
+        }
+        _itemsControl?.ApplyCheckedStates();
+    }
+
+    private void CommitSelection()
+    {
+        if (_selection is not { } previous)
+        {
+            return;
+        }
+        var current = ReadSelection();
+        if (previous.IsMultiple == current.IsMultiple && previous.Values.SequenceEqual(current.Values))
+        {
+            return;
+        }
+        ProjectSelection(current);
+        RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
+            CheckedChangedEvent,
+            current.IsMultiple,
+            current.IsMultiple ? null : previous.Values.FirstOrDefault(),
+            current.IsMultiple ? null : current.Values.FirstOrDefault(),
+            BuildDifference(current.Values, previous.Values),
+            BuildDifference(previous.Values, current.Values)));
+        _formValueChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static CheckableTagOptionItem CreateOption(object? source)
+    {
+        var option = source as ICheckableTagOption;
+        var value = option is null ? source : option.Value;
+        if (source is null || value is null)
+        {
+            throw new ArgumentException("CheckableTagGroup option values cannot be null.", nameof(Options));
+        }
+        return new CheckableTagOptionItem(source, value, option is null ? source : option.Content);
+    }
+
+    private static ArgumentException DuplicateOption(object value)
+    {
+        return new ArgumentException($"CheckableTagGroup option values must be unique. Duplicate value: {value}.",
+            nameof(Options));
     }
 
     private void RebuildOptionItems()
     {
-        var optionItems = new AvaloniaList<CheckableTagOptionItem>();
-        var optionIndex = new Dictionary<object, CheckableTagOptionItem>();
-
-        if (Options != null)
+        var items = new AvaloniaList<CheckableTagOptionItem>();
+        var index = new Dictionary<object, CheckableTagOptionItem>();
+        if (Options is not null)
         {
             foreach (var source in Options)
             {
-                if (source == null)
+                var item = CreateOption(source);
+                if (!index.TryAdd(item.Value, item))
                 {
-                    throw new ArgumentException("CheckableTagGroup option values cannot be null.", nameof(Options));
+                    throw DuplicateOption(item.Value);
                 }
-
-                var value   = source is ICheckableTagOption option ? option.Value : source;
-                var content = source is ICheckableTagOption checkableOption ? checkableOption.Content : source;
-                if (value == null)
-                {
-                    throw new ArgumentException("CheckableTagGroup option values cannot be null.", nameof(Options));
-                }
-                var optionItem = new CheckableTagOptionItem(source, value, content);
-                if (!optionIndex.TryAdd(value, optionItem))
-                {
-                    throw new ArgumentException(
-                        $"CheckableTagGroup option values must be unique. Duplicate value: {value}.",
-                        nameof(Options));
-                }
-
-                optionItems.Add(optionItem);
+                items.Add(item);
             }
         }
-
-        _optionItems = optionItems;
-        _optionIndex = optionIndex;
-        if (_itemsControl != null)
+        _optionItems = items;
+        _optionIndex = index;
+        if (_itemsControl is not null)
         {
-            UnsubscribeFromItemsControl();
-            _itemsControl.ItemsSource = _optionItems;
-            SubscribeToItemsControl();
+            _itemsControl.ItemsSource = items;
         }
-        if (_isSelectionInitialized)
-        {
-            UpdateEffectiveSelectionSnapshots();
-        }
-        SyncSelectionToItemsControl();
+        RefreshOptionsSelection();
     }
 
-    private void SyncSelectionToItemsControl()
+    private void ApplyOptionsChange(NotifyCollectionChangedEventArgs change)
     {
-        if (_itemsControl == null)
+        var oldIndex = change.OldStartingIndex;
+        var newIndex = change.NewStartingIndex;
+        // Notifications follow the mutation. Undoing a rejected duplicate can report the same index and
+        // value as the original item, so only apply a delta when the projected count also matches the source.
+        var expectedCount = _optionItems.Count + (change.NewItems?.Count ?? 0) - (change.OldItems?.Count ?? 0);
+        if (Options is not ICollection source || source.Count != expectedCount ||
+            (change.OldItems is { Count: 1 } old &&
+             (oldIndex < 0 || oldIndex >= _optionItems.Count || !Equals(_optionItems[oldIndex].Source, old[0]))))
         {
+            RebuildOptionItems();
             return;
         }
 
-        var selectedOptions = new List<CheckableTagOptionItem>();
-        if (IsMultiple)
+        switch (change.Action)
         {
-            foreach (var value in BuildEffectiveCheckedItems())
+            case NotifyCollectionChangedAction.Add when change.NewItems?.Count == 1 &&
+                                                         newIndex >= 0 && newIndex <= _optionItems.Count:
             {
-                if (value != null && _optionIndex.TryGetValue(value, out var optionItem))
+                var item = CreateOption(change.NewItems[0]);
+                if (!_optionIndex.TryAdd(item.Value, item))
                 {
-                    selectedOptions.Add(optionItem);
+                    throw DuplicateOption(item.Value);
                 }
+                _optionItems.Insert(newIndex, item);
+                break;
             }
-        }
-        else if (GetEffectiveCheckedItem() is { } checkedItem &&
-                 _optionIndex.TryGetValue(checkedItem, out var selectedOption))
-        {
-            selectedOptions.Add(selectedOption);
-        }
-
-        UnsubscribeFromItemsControl();
-        try
-        {
-            ConfigureItemsControl();
-            _itemsControl.SetSelectedOptions(selectedOptions);
-        }
-        finally
-        {
-            SubscribeToItemsControl();
-        }
-    }
-
-    private void ConfigureItemsControl()
-    {
-        if (_itemsControl == null)
-        {
-            return;
-        }
-
-        _itemsControl.SetCurrentValue(ItemsControl.ItemTemplateProperty, ItemTemplate);
-        ConfigureItemsControlSelectionMode();
-    }
-
-    private void ConfigureItemsControlSelectionMode()
-    {
-        if (_itemsControl == null)
-        {
-            return;
-        }
-
-        _itemsControl.SetCurrentValue(
-            AbstractCheckableTagItemsControl.IsMultipleProperty,
-            IsMultiple);
-    }
-
-    private void HandleItemCheckedChanged(CheckableTagOptionItem optionItem, bool isChecked)
-    {
-        if (IsMultiple)
-        {
-            var checkedItems = BuildEffectiveCheckedItems();
-            if (isChecked)
+            case NotifyCollectionChangedAction.Remove when change.OldItems?.Count == 1 && oldIndex >= 0:
+                _optionIndex.Remove(_optionItems[oldIndex].Value);
+                _optionItems.RemoveAt(oldIndex);
+                break;
+            case NotifyCollectionChangedAction.Replace when change.NewItems?.Count == 1 &&
+                                                            change.OldItems?.Count == 1 && oldIndex >= 0 && oldIndex == newIndex:
             {
-                if (!ContainsValue(checkedItems, optionItem.Value))
+                var item = CreateOption(change.NewItems[0]);
+                var previous = _optionItems[oldIndex];
+                if (!Equals(item.Value, previous.Value) && _optionIndex.ContainsKey(item.Value))
                 {
-                    checkedItems.Add(optionItem.Value);
+                    throw DuplicateOption(item.Value);
                 }
+                _optionIndex.Remove(previous.Value);
+                _optionIndex.Add(item.Value, item);
+                _optionItems[oldIndex] = item;
+                break;
             }
-            else
-            {
-                RemoveValue(checkedItems, optionItem.Value);
-            }
-            SetCurrentValue(CheckedItemsProperty, checkedItems);
+            case NotifyCollectionChangedAction.Move when change.OldItems?.Count == 1 && oldIndex >= 0 && newIndex >= 0:
+                _optionItems.Move(oldIndex, newIndex);
+                return;
+            default:
+                RebuildOptionItems();
+                return;
         }
-        else
-        {
-            var checkedItem = isChecked
-                ? optionItem.Value
-                : ValueEquals(CheckedItem, optionItem.Value)
-                    ? null
-                    : CheckedItem;
-            SetCurrentValue(CheckedItemProperty, checkedItem);
-        }
-    }
-
-    private AvaloniaList<object?> BuildEffectiveCheckedItems()
-    {
-        return BuildEffectiveCheckedItems(CheckedItems);
-    }
-
-    private AvaloniaList<object?> BuildEffectiveCheckedItems(IEnumerable? source)
-    {
-        var values = new AvaloniaList<object?>();
-        if (source == null)
-        {
-            return values;
-        }
-
-        var seenValues = new HashSet<object>();
-        foreach (var value in source)
-        {
-            if (value != null &&
-                _optionIndex.TryGetValue(value, out var optionItem) &&
-                seenValues.Add(optionItem.Value))
-            {
-                values.Add(optionItem.Value);
-            }
-        }
-        return values;
-    }
-
-    private object? GetEffectiveCheckedItem()
-    {
-        return CheckedItem != null && _optionIndex.TryGetValue(CheckedItem, out var optionItem)
-            ? optionItem.Value
-            : null;
-    }
-
-    private void UpdateEffectiveSelectionSnapshots()
-    {
-        _checkedItemSnapshot  = GetEffectiveCheckedItem();
-        _checkedItemsSnapshot = BuildEffectiveCheckedItems();
+        RefreshOptionsSelection();
     }
 
     private void ConfigureOptionsCollectionChangedSource()
@@ -781,8 +740,7 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
     {
         if (ReferenceEquals(sender, _optionsCollectionChangedSource))
         {
-            RebuildOptionItems();
-            InitializeSelectionIfNeeded();
+            ApplyOptionsChange(args);
         }
     }
 
@@ -822,139 +780,14 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
             return;
         }
 
-        var oldSnapshot = _checkedItemsSnapshot;
-        var newSnapshot = BuildEffectiveCheckedItems();
-        _checkedItemsSnapshot = newSnapshot;
-        if (_isSelectionInitialized && IsMultiple)
+        if (IsMultiple)
         {
-            SyncSelectionToItemsControl();
-            NotifyMultipleSelectionChanged(oldSnapshot, newSnapshot);
+            CommitSelection();
         }
     }
 
-    private void SubscribeToItemsControl()
+    private static AvaloniaList<object?> CopyDistinctValues(IEnumerable source)
     {
-        if (_itemsControl == null || _isItemsControlSubscribed || !this.IsAttachedToVisualTree())
-        {
-            return;
-        }
-        _itemsControl.ItemCheckedChanged += HandleItemCheckedChanged;
-        _isItemsControlSubscribed = true;
-    }
-
-    private void UnsubscribeFromItemsControl()
-    {
-        if (_itemsControl == null || !_isItemsControlSubscribed)
-        {
-            return;
-        }
-        _itemsControl.ItemCheckedChanged -= HandleItemCheckedChanged;
-        _isItemsControlSubscribed = false;
-    }
-
-    private void NotifySingleSelectionChanged(object? oldValue, object? newValue)
-    {
-        if (ValueEquals(oldValue, newValue))
-        {
-            return;
-        }
-
-        var addedItems   = new AvaloniaList<object?>();
-        var removedItems = new AvaloniaList<object?>();
-        if (oldValue != null)
-        {
-            removedItems.Add(oldValue);
-        }
-        if (newValue != null)
-        {
-            addedItems.Add(newValue);
-        }
-
-        RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
-            CheckedChangedEvent,
-            false,
-            oldValue,
-            newValue,
-            addedItems,
-            removedItems));
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void NotifyMultipleSelectionChanged(IList? oldValues, IList? newValues)
-    {
-        if (SequenceEquals(oldValues, newValues))
-        {
-            return;
-        }
-
-        var addedItems   = BuildDifference(newValues, oldValues);
-        var removedItems = BuildDifference(oldValues, newValues);
-        RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
-            CheckedChangedEvent,
-            true,
-            null,
-            null,
-            addedItems,
-            removedItems));
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void NotifyModeConverted(bool isMultiple, object? oldCheckedItem, IList? oldCheckedItems)
-    {
-        if (isMultiple)
-        {
-            var oldValues = new AvaloniaList<object?>();
-            if (oldCheckedItem != null)
-            {
-                oldValues.Add(oldCheckedItem);
-            }
-            var newValues    = BuildEffectiveCheckedItems();
-            var addedItems   = BuildDifference(newValues, oldValues);
-            var removedItems = BuildDifference(oldValues, newValues);
-            RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
-                CheckedChangedEvent,
-                true,
-                null,
-                null,
-                addedItems,
-                removedItems));
-        }
-        else
-        {
-            var oldValue = FirstOrDefault(oldCheckedItems);
-            var newValue = GetEffectiveCheckedItem();
-            var addedItems   = new AvaloniaList<object?>();
-            var removedItems = new AvaloniaList<object?>();
-            if (!ValueEquals(oldValue, newValue))
-            {
-                if (oldValue != null)
-                {
-                    removedItems.Add(oldValue);
-                }
-                if (newValue != null)
-                {
-                    addedItems.Add(newValue);
-                }
-            }
-            RaiseEvent(new CheckableTagGroupCheckedChangedEventArgs(
-                CheckedChangedEvent,
-                false,
-                oldValue,
-                newValue,
-                addedItems,
-                removedItems));
-        }
-
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private static AvaloniaList<object?>? CopyDistinctValues(IEnumerable? source)
-    {
-        if (source == null)
-        {
-            return null;
-        }
-
         var values = new AvaloniaList<object?>();
         var seenValues = new HashSet<object>();
         foreach (var value in source)
@@ -967,94 +800,20 @@ public abstract class AbstractCheckableTagGroup : TemplatedControl,
         return values;
     }
 
-    private static AvaloniaList<object?> BuildDifference(IList? source, IList? target)
+    private static AvaloniaList<object?> BuildDifference(AvaloniaList<object?> source, AvaloniaList<object?> target)
     {
-        var values = new AvaloniaList<object?>();
-        if (source == null)
+        var difference = new AvaloniaList<object?>();
+        if (source.Count > 0)
         {
-            return values;
-        }
-        var targetValues = new HashSet<object>();
-        if (target != null)
-        {
-            foreach (var value in target)
+            var excluded = new HashSet<object?>(target);
+            foreach (var value in source)
             {
-                if (value != null)
+                if (!excluded.Contains(value))
                 {
-                    targetValues.Add(value);
+                    difference.Add(value);
                 }
             }
         }
-        foreach (var value in source)
-        {
-            if (value != null && !targetValues.Contains(value))
-            {
-                values.Add(value);
-            }
-        }
-        return values;
-    }
-
-    private static bool SequenceEquals(IList? left, IList? right)
-    {
-        var leftCount  = left?.Count ?? 0;
-        var rightCount = right?.Count ?? 0;
-        if (leftCount != rightCount)
-        {
-            return false;
-        }
-        for (var index = 0; index < leftCount; index++)
-        {
-            if (!ValueEquals(left![index], right![index]))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static bool ContainsValue(IEnumerable? values, object? value)
-    {
-        if (values == null)
-        {
-            return false;
-        }
-        foreach (var candidate in values)
-        {
-            if (ValueEquals(candidate, value))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static void RemoveValue(IList values, object value)
-    {
-        for (var index = values.Count - 1; index >= 0; index--)
-        {
-            if (ValueEquals(values[index], value))
-            {
-                values.RemoveAt(index);
-            }
-        }
-    }
-
-    private static object? FirstOrDefault(IEnumerable? values)
-    {
-        if (values == null)
-        {
-            return null;
-        }
-        foreach (var value in values)
-        {
-            return value;
-        }
-        return null;
-    }
-
-    private static bool ValueEquals(object? left, object? right)
-    {
-        return Equals(left, right);
+        return difference;
     }
 }

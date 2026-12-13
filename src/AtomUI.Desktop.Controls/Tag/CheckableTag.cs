@@ -11,6 +11,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class CheckableTag : AbstractCheckableTag
 {
+    #region 内部属性定义
+
     // The theme publishes the fill and the text of the current state here and projects the fill onto Background: the
     // text keeps the theme pair, and only a Background the application supplies gets a fitted label.
     internal static readonly StyledProperty<IBrush?> ThemeBackgroundProperty =
@@ -30,4 +32,6 @@ public class CheckableTag : AbstractCheckableTag
         get => GetValue(ThemeLabelProperty);
         set => SetValue(ThemeLabelProperty, value);
     }
+
+    #endregion
 }

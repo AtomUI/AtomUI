@@ -99,9 +99,9 @@ Group 级禁用直接使用继承的 `IsEnabled`。Ancestor disabled 必须使�
 | --- | --- |
 | `IsMultiple` | 事件产生时的选择模式。 |
 | `OldCheckedItem` / `NewCheckedItem` | 单选模式的旧值与新值；多选模式为 `null`。 |
-| `AddedItems` / `RemovedItems` | 选择集合的增量；单选模式最多各包含一个值。 |
+| `AddedItems` / `RemovedItems` | 按新旧选择顺序报告完整增量。多选切回单选时，移除列表可含多个值。 |
 
-事件只在有效业务选择发生变化时触发。Default 初始化、内部视觉同步、重复设置等价值和无效点击不触发重复事件。
+有效选择或模式改变时通知一次。默认值初始化、选项集合变动、模板同步及等价赋值不触发。模式变化即使增量为空也通知一次。
 
 ## 4. 状态与模式策略
 
@@ -130,7 +130,7 @@ Multiple -> Single
   CheckedItems 为空 ? null : CheckedItems 中第一个有效值
 ```
 
-转换只提交一次 Group 语义变化。非当前模式的值不与内部 selection 竞争，也不保留第二套可见选择状态。
+多选 `[A, B, C]` 切回单选时，保留 A，`RemovedItems` 为 `[B, C]`，`AddedItems` 为空。转换只提交一次，非当前模式的值不参与显示。
 
 ### 4.3 Default 与外部值
 
@@ -155,7 +155,7 @@ Default 值只在首次选择初始化时读取。初始化后修改 Default 属
 | `AbstractCheckableTagGroup` | 拥有 Options、模式、公开选择值、Default 初始化、事件、Form 和订阅生命周期。 |
 | `CheckableTagGroup` | 桌面公开类型与 Group ControlTheme 入口。 |
 | internal option wrapper | 保存归一后的 Value、Content 和 Source，仅作为内部容器数据，不是业务返回值。 |
-| internal checkable items control | 拥有 Avalonia SelectionModel、容器生成和 `IsChecked`/selection 映射，不公开业务 API。 |
+| `AbstractCheckableTagItemsControl` | 生成和回收容器，转交选项的勾选操作，显示 Group 已提交的选择。 |
 | `CheckableTagTheme` | 表达二态标签的内容结构和视觉状态。 |
 | `CheckableTagGroupTheme` | 组合内部 items control、ItemsPresenter 和 WrapPanel。 |
 
@@ -180,7 +180,7 @@ CheckableTagGroup
            -> CheckableTag containers
 ```
 
-`PART_CheckableTagItems` 的 TemplatePart 类型使用 Avalonia `SelectingItemsControl`，默认具体类型保持 internal。内部 host 直接使用受保护的 SelectionModel、`SelectedItems` 和 `SelectionMode`，并负责 wrapper 选择、容器生成、间距、方向和动效投影。该 part 只声明选择宿主类别，不承诺任意 `ListBox` 或普通 `SelectingItemsControl` 可以替换默认内部 host；Group 不提供指向 wrapper 的公开选择 fallback。
+`PART_CheckableTagItems` 的声明类型为 `ItemsControl`。默认模板使用内部 `CheckableTagItemsControl`，传递选项模板、间距、方向和动效。单选与多选共用相同的容器宿主。
 
 主题状态包括 unchecked、checked、pointerover、pressed、focus、disabled。checked 状态只读取 `IsChecked`，不通过 `TagColor` 或 `Variant` 派生。`CheckableTag` 复用 Tag 家族的尺寸、字号、圆角和内容间距语义，并从 SharedToken 读取 primary、text、hover、disabled 和 focus 颜色。
 
@@ -190,16 +190,11 @@ CheckableTagGroup
 
 ### 7.1 Options 归一
 
-Options 建立或发生 Add、Remove、Replace、Move、Reset 时按以下顺序处理：
+每项保存源对象、业务值和展示内容。值必须非空且唯一。单项添加、删除和替换只变更目标位置与值索引，移动保留选项身份。
+更换数据源、批量通知及 Reset 先校验完整输入，再替换索引与选项集合。外部集合通知到达时数据已经改变，若上次校验拒绝了无效项，
+下次通知需要同时核对变更后的数量、旧值和索引。数量不可验证或任一项不匹配时，按修正后的源重新校验。
 
-1. 解除旧集合通知或旧 wrapper 的 owner 关系。
-2. 将每个输入项归一为 Value、Content、Source wrapper。
-3. 校验 Value 非空且唯一。
-4. 将 wrapper 集合提交给内部 items control。
-5. 根据当前模式和公开选择值重建内部选择快照。
-6. 在同步保护范围内更新容器 `IsChecked`，不产生 CheckedChanged。
-
-Options 替换后旧 wrapper 和旧容器状态全部失效。公开选择值由 Group 保持，只有当前 Options 中匹配的值产生视觉选择。
+选项变化只更新有效投影，不覆盖调用方绑定的值，也不发送选择事件。找不到的公开值可以在选项恢复后再次匹配。
 
 ### 7.2 外部值到内部选择
 
@@ -207,19 +202,20 @@ Options 替换后旧 wrapper 和旧容器状态全部失效。公开选择值由
 CheckedItem / CheckedItems / collection notification
   -> 复制并归一有效值快照
   -> 按 Value 匹配 wrapper
-  -> internal SelectionModel
+  -> option.IsChecked
   -> CheckableTag.IsChecked
 ```
 
-同步过程使用 `_isSynchronizingSelection` 或等价事务边界，并暂时抑制内部 selection 回调。程序化同步不得反向重写公开值。
+先将有效快照投影到选项，再更新勾选结果发生变化的容器。容器回报的状态与选项一致时结束处理，不会产生第二次业务写入。
 
 ### 7.3 子项交互到公开值
 
 ```text
 CheckableTag IsCheckedChanged
-  -> internal SelectionModel Select/Deselect
+  -> resolve the current option from its container
   -> Group 构造新的单选值或多选快照
   -> SetCurrentValue(CheckedItemProperty / CheckedItemsProperty)
+  -> TwoWay binding, effective snapshot, container projection
   -> CheckedChanged + Form ValueChanged
 ```
 
@@ -229,8 +225,8 @@ CheckableTag IsCheckedChanged
 
 - `Options` 和 `CheckedItems` 替换时，先解除旧 `INotifyCollectionChanged` 再订阅新集合。
 - `CheckedItems` 原地 Add、Remove、Replace、Move、Clear、Reset 时，使用旧快照与新快照同步视觉并计算事件增量。
-- `OnApplyTemplate` 开始时解除旧 `PART_CheckableTagItems` 事件，再连接新 part 并重新投影当前选项、模板和选择状态。
-- Attach 时建立集合通知，detach 时释放集合、part 事件和绑定；重新 attach 后根据公开状态恢复。
+- 模板清空或替换时解除旧宿主的选项源，重新应用时由新宿主按当前投影生成容器。
+- 挂树时订阅两个外部集合并刷新投影，离树时解除集合订阅，重新挂树后读取离树期间的变动。
 - 容器重新准备或回收时覆盖 IsChecked、Content、ContentTemplate 和动效投影，不能继承旧 item 状态。
 
 ## 8. Form、资源、性能与 AOT 边界
@@ -257,7 +253,7 @@ CheckableTag IsCheckedChanged
 - Default 属性只初始化一次；自定义主题不能改变其状态优先级。
 - `PART_CheckableTagItems`、checked/disabled/focus 状态、ControlTheme key 和容器类型关系属于主题兼容边界。
 - 自定义视觉通过 ContentTemplate、ItemTemplate、Style 和 ControlTheme 完成，不通过重新引入普通 Tag 的颜色或关闭 API 完成。
-- 应用定制 Group 主题时必须保留内部选择 host 的状态隔离；不能用普通 `ListBox` 替换该 host，也不得把 internal SelectionModel 变成第二套 public state。
+- 定制 Group 主题须保留内置选项宿主。标签背景、内边距或圆角使用作用域内的 `CheckableTagGroupItemStyle`。
 
 ## 10. 验证要求
 

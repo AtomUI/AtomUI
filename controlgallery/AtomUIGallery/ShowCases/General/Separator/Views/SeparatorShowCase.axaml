@@ -100,19 +100,19 @@
             <DataTemplate x:DataType="vm:SeparatorViewModel">
         <StackPanel Orientation="Vertical">
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
-            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleText}" FontStyle="Italic" IsVisible="False"/>
+            <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleText}" />
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleLeftText}" TitlePosition="Left" FontWeight="Bold" />
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightText}" TitlePosition="Right" FontStyle="Oblique" />
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
             <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleLeftTextWithN0Orientationmargin}" TitlePosition="Left" FontStyle="Oblique"
-                            FontWeight="Medium" OrientationMargin="0" />
+                            FontWeight="Medium" TitleEdgeDistance="0" />
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
 
             <atom:Separator Title="{gallery:SeparatorShowCaseLangResource P2TitleRightTextWithN50pxOrientationmargin}" TitlePosition="Right" TitleColor="Coral"
                             FontWeight="Medium"
-                            OrientationMargin="50" />
+                            TitleEdgeDistance="50" />
             <atom:TextBlock TextWrapping="Wrap" Text="{gallery:SeparatorShowCaseLangResource P2TextLoremIpsumDolorSitAmetConsecteturAdipiscingElit}" />
         </StackPanel>
             </DataTemplate>
@@ -198,7 +198,7 @@
         Description="{gallery:SeparatorShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="separator-semantic-part"
         BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
+        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:SeparatorViewModel">
@@ -207,7 +207,6 @@
                             Spacing="16">
                     <StackPanel.Styles>
                         <Style Selector="atom|Separator.semantic-demo">
-                            <Setter Property="LineColor" Value="#7cb305" />
                             <atom:SeparatorRailStyle x:SetterTargetType="atomc:SeparatorRail">
                                 <Setter Property="LineColor" Value="#7cb305" />
                             </atom:SeparatorRailStyle>
@@ -216,7 +215,9 @@
                             </atom:SeparatorContentStyle>
                         </Style>
                         <Style Selector="atom|Separator.semantic-demo[TitlePosition=Left]">
-                            <Setter Property="LineColor" Value="#722ed1" />
+                            <atom:SeparatorRailStyle x:SetterTargetType="atomc:SeparatorRail">
+                                <Setter Property="LineColor" Value="#722ed1" />
+                            </atom:SeparatorRailStyle>
                             <atom:SeparatorContentStyle x:SetterTargetType="atom:TextBlock">
                                 <Setter Property="FontWeight" Value="Bold" />
                             </atom:SeparatorContentStyle>

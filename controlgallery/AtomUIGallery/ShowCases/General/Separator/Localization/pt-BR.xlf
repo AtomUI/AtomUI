@@ -87,8 +87,8 @@
     </unit>
     <unit id="P2TitleLeftTextWithN0Orientationmargin">
       <segment>
-        <source>Left Text with 0 orientationMargin</source>
-        <target state="translated">Esquerda Texto com 0 orientationMargin</target>
+        <source>Left title, TitleEdgeDistance = 0</source>
+        <target state="translated">Título à esquerda, TitleEdgeDistance = 0</target>
       </segment>
     </unit>
     <unit id="P2TitleRightText">
@@ -105,8 +105,8 @@
     </unit>
     <unit id="P2TitleRightTextWithN50pxOrientationmargin">
       <segment>
-        <source>Right Text with 50px orientationMargin</source>
-        <target state="translated">Direita Texto com 50px orientationMargin</target>
+        <source>Right title, TitleEdgeDistance = 50 DIP</source>
+        <target state="translated">Título à direita, TitleEdgeDistance = 50 DIP</target>
       </segment>
     </unit>
     <unit id="P2TitleSolid">

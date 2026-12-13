@@ -2,6 +2,19 @@
 
 本文档记录 Separator 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- **破坏性变更**。将 AXAML 中的 `OrientationMargin="50"` 改为 `TitleEdgeDistance="50"`。
+  C# 属性和注册字段同步改为 `TitleEdgeDistance` 与 `TitleEdgeDistanceProperty`，不提供旧别名。
+  保留 `NaN` 自动模式。显式值必须为有限非负数，主题比例 Token 仍为 `OrientationMarginPercent`。
+- **破坏性变更**。`VerticalMarginBlock` 和对应注册字段的值类型从 `Thickness` 改为 `Thickness?`。
+  自动模式使用 null 或清除属性。需要铺满时在 AXAML 写 `VerticalMarginBlock="0"`，
+  C# 写 `new Thickness(0)`。原先在 C# 赋 `default` 来表示零的调用方需要改写。
+- `LineWidth` 只接受有限非负值。零不绘线。线段使用 `AddOwner` 共享线色、线宽、线型和方向注册。
+- 模板面板统一测量和排列，左右标题对称，长标题空间不足时省略。替换完整模板时需由自定义布局容器排列子元素。
+- 标题和竖线的布局参数改由主题分支提供。空标题隐藏，实例字重和显式零内缩能及时生效。
+  Gallery 展示居中标题，并用专用线段样式区分靠左示例。
+
 ## 2026-11-30
 
 - `TitlePosition.Left` 和 `Right` 在两个布局方向都指物理边，分隔线按标题实际位置布置。

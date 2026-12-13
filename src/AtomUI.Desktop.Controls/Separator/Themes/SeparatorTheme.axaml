@@ -7,7 +7,7 @@
     <ControlTheme x:Key="{x:Type atom:Separator}" TargetType="atom:Separator">
         <Setter Property="Template">
             <ControlTemplate>
-                <Panel>
+                <atomc:SeparatorPanel>
                     <atomc:SeparatorRail Name="PART_RailStart"
                                          Classes.semantic-rail="True"
                                          LineColor="{TemplateBinding LineColor}"
@@ -15,77 +15,64 @@
                                          Variant="{TemplateBinding Variant}"
                                          Orientation="{TemplateBinding Orientation}" />
                     <atom:TextBlock Name="PART_Title"
-                           Classes.semantic-content="True"
-                           HorizontalAlignment="Left"
-                           VerticalAlignment="Center"
-                           Padding="0"
-                           Text="{TemplateBinding Title}"
-                           FontSize="{TemplateBinding FontSize}"
-                           Foreground="{TemplateBinding TitleColor}"
-                           IsVisible="{TemplateBinding Title, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                    Classes.semantic-content="True"
+                                    VerticalAlignment="Center"
+                                    Padding="0"
+                                    Text="{TemplateBinding Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                    FontSize="{TemplateBinding TitleFontSize}"
+                                    Foreground="{TemplateBinding TitleColor}"
+                                    ClipToBounds="True"
+                                    IsVisible="{TemplateBinding IsTitleVisible}" />
                     <atomc:SeparatorRail Name="PART_RailEnd"
                                          Classes.semantic-rail="True"
                                          LineColor="{TemplateBinding LineColor}"
                                          LineWidth="{TemplateBinding LineWidth}"
                                          Variant="{TemplateBinding Variant}"
                                          Orientation="{TemplateBinding Orientation}" />
-                </Panel>
+                </atomc:SeparatorPanel>
             </ControlTemplate>
         </Setter>
-        
+
         <Setter Property="TitleColor" Value="{atom:SeparatorTokenResource ColorTextHeading}" />
         <Setter Property="LineColor" Value="{atom:SeparatorTokenResource ColorSplit}" />
-        
-        <Setter Property="UseSeparatorLayoutTokenResources" Value="True" />
         <Setter Property="LineWidth" Value="{atom:SeparatorTokenResource LineWidth}" />
-        
-        <Style Selector="^[IsPlain=True]">
-            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
-                <Setter Property="FontSize" Value="{atom:SeparatorTokenResource FontSize}" />
-                <Setter Property="FontWeight" Value="Normal" />
-            </Style>
-        </Style>
-        <Style Selector="^[IsPlain=False]">
-            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
-                <Setter Property="FontSize" Value="{atom:SeparatorTokenResource FontSizeLG}" />
-                <Setter Property="FontWeight" Value="{atom:SeparatorTokenResource TitleFontWeight}" />
-            </Style>
-        </Style>
+        <Setter Property="VerticalAlignment" Value="Center" />
 
         <Style Selector="^[Orientation=Horizontal]">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlock}" />
-            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
-                <Setter Property="IsVisible" Value="True" />
+
+            <Style Selector="^:has-title">
+                <Setter Property="IsTitleVisible" Value="True" />
+                <Setter Property="TextPaddingInline" Value="{atom:SeparatorTokenResource TextPaddingInline}" />
+                <Setter Property="OrientationMarginPercent" Value="{atom:SeparatorTokenResource OrientationMarginPercent}" />
+                <Setter Property="TitleFontSize" Value="{atom:SeparatorTokenResource FontSizeLG}" />
+                <Setter Property="FontWeight" Value="{atom:SeparatorTokenResource TitleFontWeight}" />
+                <Style Selector="^[IsPlain=True]">
+                    <Setter Property="TitleFontSize" Value="{atom:SeparatorTokenResource FontSize}" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                </Style>
             </Style>
 
             <Style Selector="^[SizeType=Small]">
-                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlockSM}"/>
+                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlockSM}" />
             </Style>
-
             <Style Selector="^[SizeType=Middle]">
-                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlock}"/>
+                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlock}" />
             </Style>
-
-            <!-- antd has only the md / sm size classes; an unsized divider (AtomUI Large: marginLG) with text uses the
-                 with-text gutter margin, while the md / sm size margins (AtomUI Middle / Small) win over it. -->
             <Style Selector="^[SizeType=Large]">
-                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlockLG}"/>
+                <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalMarginBlockLG}" />
                 <Style Selector="^:has-title">
-                    <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalWithTextGutterMargin}"/>
+                    <Setter Property="Margin" Value="{atom:SeparatorTokenResource HorizontalWithTextGutterMargin}" />
                 </Style>
             </Style>
         </Style>
-        
+
         <Style Selector="^[Orientation=Vertical]">
             <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-            
+            <Setter Property="VerticalMarginInline" Value="{atom:SeparatorTokenResource VerticalMarginInline}" />
+            <Setter Property="DefaultVerticalMarginBlock" Value="{atom:SeparatorTokenResource VerticalMarginBlock}" />
         </Style>
-        
     </ControlTheme>
 </ResourceDictionary>

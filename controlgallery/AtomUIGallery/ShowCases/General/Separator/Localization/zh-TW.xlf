@@ -87,8 +87,8 @@
     </unit>
     <unit id="P2TitleLeftTextWithN0Orientationmargin">
       <segment>
-        <source>Left Text with 0 orientationMargin</source>
-        <target state="translated">orientationMargin 為 0 的左側文本</target>
+        <source>Left title, TitleEdgeDistance = 0</source>
+        <target state="translated">TitleEdgeDistance 為 0 的左側文本</target>
       </segment>
     </unit>
     <unit id="P2TitleRightText">
@@ -105,8 +105,8 @@
     </unit>
     <unit id="P2TitleRightTextWithN50pxOrientationmargin">
       <segment>
-        <source>Right Text with 50px orientationMargin</source>
-        <target state="translated">orientationMargin 為 50px 的右側文本</target>
+        <source>Right title, TitleEdgeDistance = 50 DIP</source>
+        <target state="translated">TitleEdgeDistance 為 50 DIP 的右側文本</target>
       </segment>
     </unit>
     <unit id="P2TitleSolid">

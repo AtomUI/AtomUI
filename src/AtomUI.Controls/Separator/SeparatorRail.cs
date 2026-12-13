@@ -9,7 +9,7 @@ namespace AtomUI.Controls.Commons;
 
 /// <summary>
 /// Draws a single Separator rail line segment. Two instances (start and end) are arranged around the
-/// title by <see cref="AbstractSeparator" />; each instance renders one horizontal or vertical line
+/// title by the template panel. Each instance renders one horizontal or vertical line
 /// across its own bounds, honoring the separator variant (solid, dotted, dashed) and render scale.
 /// </summary>
 public class SeparatorRail : Control
@@ -20,25 +20,25 @@ public class SeparatorRail : Control
     /// Identifies the <see cref="LineColor" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> LineColorProperty =
-        AvaloniaProperty.Register<SeparatorRail, IBrush?>(nameof(LineColor));
+        AbstractSeparator.LineColorProperty.AddOwner<SeparatorRail>();
 
     /// <summary>
     /// Identifies the <see cref="LineWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<double> LineWidthProperty =
-        AvaloniaProperty.Register<SeparatorRail, double>(nameof(LineWidth), 1);
+        AbstractSeparator.LineWidthProperty.AddOwner<SeparatorRail>();
 
     /// <summary>
     /// Identifies the <see cref="Variant" /> property.
     /// </summary>
     public static readonly StyledProperty<SeparatorVariant> VariantProperty =
-        AvaloniaProperty.Register<SeparatorRail, SeparatorVariant>(nameof(Variant), SeparatorVariant.Solid);
+        AbstractSeparator.VariantProperty.AddOwner<SeparatorRail>();
 
     /// <summary>
     /// Identifies the <see cref="Orientation" /> property.
     /// </summary>
     public static readonly StyledProperty<Orientation> OrientationProperty =
-        AvaloniaProperty.Register<SeparatorRail, Orientation>(nameof(Orientation));
+        AbstractSeparator.OrientationProperty.AddOwner<SeparatorRail>();
 
     /// <summary>
     /// Brush that paints this rail. The separator's template binds the value to its own <c>LineColor</c>; an
@@ -51,7 +51,7 @@ public class SeparatorRail : Control
     }
 
     /// <summary>
-    /// Design thickness of the line in DIPs, 1 by default. The rail scales it by the render scaling before drawing.
+    /// Finite, nonnegative stroke thickness in DIPs, 1 by default. Zero omits the stroke.
     /// The separator's template binds the value to its own <c>LineWidth</c>.
     /// </summary>
     public double LineWidth
@@ -84,9 +84,6 @@ public class SeparatorRail : Control
     #endregion
 
     private Pen? _cachedLinePen;
-    private SeparatorVariant _cachedVariant;
-    private IBrush? _cachedLineColor;
-    private double _cachedLineWidth;
     private static ImmutableDashStyle? s_dash;
     private static ImmutableDashStyle? s_dot;
 
@@ -118,12 +115,12 @@ public class SeparatorRail : Control
     /// <summary>
     /// Draws one aliased line through the center of the bounds, across the width or down the height by
     /// <see cref="Orientation" />, with the pen built from <see cref="LineColor" />, <see cref="LineWidth" /> and
-    /// <see cref="Variant" />. Nothing is drawn while the bounds are empty.
+    /// <see cref="Variant" />. Empty bounds, a missing brush or zero thickness skip drawing.
     /// </summary>
     public override void Render(DrawingContext context)
     {
         var bounds = Bounds.Size;
-        if (bounds.Width <= 0 || bounds.Height <= 0)
+        if (bounds.Width <= 0 || bounds.Height <= 0 || LineColor is null || LineWidth == 0)
         {
             return;
         }
@@ -160,27 +157,18 @@ public class SeparatorRail : Control
 
     private Pen GetOrCreateLinePen()
     {
-        var variant   = Variant;
-        var lineColor = LineColor;
         var lineWidth = BorderUtils.BuildRenderScaleAwareThickness(this, LineWidth);
-        if (_cachedLinePen is not null &&
-            _cachedVariant == variant &&
-            ReferenceEquals(_cachedLineColor, lineColor) &&
-            MathUtils.AreClose(_cachedLineWidth, lineWidth))
+        if (_cachedLinePen is not null && MathUtils.AreClose(_cachedLinePen.Thickness, lineWidth))
         {
             return _cachedLinePen;
         }
 
-        IDashStyle? lineStyle = variant switch
+        IDashStyle? lineStyle = Variant switch
         {
             SeparatorVariant.Dashed => DashStyle,
             SeparatorVariant.Dotted => DotStyle,
             _                       => null
         };
-        _cachedLinePen   = new Pen(lineColor, lineWidth, lineStyle);
-        _cachedVariant   = variant;
-        _cachedLineColor = lineColor;
-        _cachedLineWidth = lineWidth;
-        return _cachedLinePen;
+        return _cachedLinePen = new Pen(LineColor, lineWidth, lineStyle);
     }
 }

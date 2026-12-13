@@ -73,7 +73,7 @@
     </unit>
     <unit id="P2TitleLeftTextWithN0Orientationmargin">
       <segment>
-        <source>Left Text with 0 orientationMargin</source>
+        <source>Left title, TitleEdgeDistance = 0</source>
       </segment>
     </unit>
     <unit id="P2TitleRightText">
@@ -88,7 +88,7 @@
     </unit>
     <unit id="P2TitleRightTextWithN50pxOrientationmargin">
       <segment>
-        <source>Right Text with 50px orientationMargin</source>
+        <source>Right title, TitleEdgeDistance = 50 DIP</source>
       </segment>
     </unit>
     <unit id="P2TitleSolid">

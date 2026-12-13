@@ -39,8 +39,8 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a button property after antd 4.0.</source>
-        <target state="translated">perigo é a botão propriedade depois antd 4.0.</target>
+        <source>IsDanger highlights both actions in the danger color.</source>
+        <target state="translated">IsDanger aplica a cor de perigo às duas ações.</target>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="FlyoutTriggerTypeDescription">
       <segment>
-        <source>Support two trigger types.</source>
-        <target state="translated">Suporte dois gatilho types.</target>
+        <source>Hover over the secondary button, click it or move keyboard focus to it to open the menu.</source>
+        <target state="translated">Abra o menu passando o ponteiro sobre o botão secundário, clicando nele ou movendo o foco até ele.</target>
       </segment>
     </unit>
     <unit id="FlyoutTriggerTypeTitle">
@@ -129,8 +129,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>SplitButton combines a main command and a secondary flyout trigger, supporting size, danger style, primary style, custom indicators, and hover or click menus.</source>
-        <target state="translated">SplitButton combines a main command e a secundário flyout gatilho, supporting tamanho, perigo estilo, primário estilo, personalizado indicators, e sobreposição ou clique menus.</target>
+        <source>Use the primary button for the main action and the secondary button for related actions. Choose a button type, size and menu trigger.</source>
+        <target state="translated">Use o botão principal para a ação mais frequente e o secundário para ações relacionadas. Escolha o tipo, o tamanho e como abrir o menu.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -267,14 +267,32 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default, and large. If a large or small button is desired, set the size property to large or small respectively. Omit the size property for a button with the default size.</source>
-        <target state="translated">AtomUI oferece suporte três tamanhos de botões: pequeno, padrão, e grande. Se a grande ou pequeno botão é desired, definir o tamanho propriedade para grande ou pequeno respectively. Omit o tamanho propriedade para a botão com o padrão tamanho.</target>
+        <source>Choose Small, Middle (default), Large or Custom. In Custom mode, the width applies to both actions together.</source>
+        <target state="translated">Escolha Small, Middle (padrão), Large ou Custom. Em Custom, a largura se aplica ao conjunto.</target>
       </segment>
     </unit>
     <unit id="SizeTitle">
       <segment>
         <source>Size</source>
         <target state="translated">Tamanho</target>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeTitle">
+      <segment>
+        <source>Button types</source>
+        <target state="translated">Tipos de botão</target>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeDescription">
+      <segment>
+        <source>ButtonType sets the appearance of both actions. Use the secondary button to open the menu.</source>
+        <target state="translated">ButtonType define a aparência das duas ações. Use o botão secundário para abrir o menu.</target>
+      </segment>
+    </unit>
+    <unit id="FocusContent">
+      <segment>
+        <source>Focus the secondary button</source>
+        <target state="translated">Foque o botão secundário</target>
       </segment>
     </unit>
   </file>

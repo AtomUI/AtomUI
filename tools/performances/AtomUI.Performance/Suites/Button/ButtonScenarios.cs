@@ -111,7 +111,7 @@ internal static partial class Program
         {
             Content             = "Split",
             Icon                = CreateButtonSearchIcon(),
-            IsPrimaryButtonType = true,
+            ButtonType          = ButtonType.Primary,
             Flyout              = new AtomUI.Desktop.Controls.MenuFlyout()
         };
     }

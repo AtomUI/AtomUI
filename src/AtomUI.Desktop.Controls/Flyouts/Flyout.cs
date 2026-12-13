@@ -306,6 +306,9 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         set => SetValue(ArrowPositionProperty, value);
     }
 
+    // Hosts sharing this flyout hand the configuration over at the next opening.
+    internal AvaloniaObject? MotionConfigurationOwner => _motionConfigurationOwner;
+
     internal bool IsPopupPinnedOpen
     {
         get => GetValue(IsPopupPinnedOpenProperty);
@@ -487,6 +490,15 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         {
             if (!IsOpen && !_hasPendingPinnedOpen)
             {
+                // Opening can be cancelled after the parent and target have been assigned.
+                // A closed flyout never reaches the normal HideCore cleanup in that case.
+                if (ReferenceEquals(Target, placementTarget))
+                {
+                    Popup.PlacementTarget = null;
+                    Popup.SetPopupParent(null);
+                    Target = null;
+                    this.ClearDefaultPlacementTarget();
+                }
                 ReleasePlacementSession();
             }
         }

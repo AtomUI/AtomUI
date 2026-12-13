@@ -56,7 +56,7 @@ ContentControl，无此继承路径。声明位于 `SplitButton.SemanticParts.cs
 | RuntimeCreated | `false` |
 | AtomUI 节点 | SplitButton 模板 `PART_PrimaryButton`（主命令按钮，静态 marker） |
 | 职责 | 触发侧主命令按钮区域，承载主动作内容、图标与状态视觉（AtomUI 补充部件，上游无对应）。 |
-| 相关 API | `Content`、`Icon`、`Command`、`IsPrimaryButtonType`、`IsDanger`、`SizeType` |
+| 相关 API | `Content`、`Icon`、`Command`、`ButtonType`、`IsDanger`、`SizeType` |
 | 相关 Token | ButtonToken、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -206,9 +206,8 @@ ContentControl，无此继承路径。声明位于 `SplitButton.SemanticParts.cs
   `MenuItemGroup` 容器本身带 `semantic-item-title-group` 中间标记类，标题 `GroupTitlePresenter` 在
   `MenuItemGroup.OnApplyTemplate` 注入 `.semantic-item-title`。`itemTitle` 声明 `CrossNestedOwners=true`，
   使 owner-scoped Style 沿逻辑祖先链越过嵌套 owner（分组可位于子菜单层级）命中分组标题节点。
-- **存在条件**：`popup.*` 与 `item*` 仅在 `Flyout` 为 `MenuFlyout`（或其派生）且弹层打开（或 Gallery 语义预览经
-  `IsPopupPinnedOpen` 钉住常开）时物化——SplitButton 的 `Flyout` 属性类型是通用 `Flyout`，挂普通 `Flyout` /
-  非菜单弹层时不产生弹层侧语义部件；`primary` / `secondary` 随模板应用始终物化，与 `Flyout` 类型无关。
+- **存在条件**。普通 Flyout 的 FlyoutPresenter 提供 `popup.root`。分组标题、菜单项及其图标和内容依赖
+  MenuFlyout 的相应节点。弹层打开后可验证这些部件。`primary` 和 `secondary` 随模板物化，与弹层类型无关。
   `itemIcon` 仅在 `MenuItem.Icon` 非空时可见，`item` / `itemContent` 随菜单项集合创建、销毁与回收，
   `itemTitle` 仅随分组菜单项物化。
 
@@ -234,7 +233,7 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
 ```xml
 <StackPanel Spacing="24">
     <atom:SplitButton Classes="semantic-object-style-demo"
-                      IsPrimaryButtonType="True"
+                      ButtonType="Primary"
                       Content="Split Action">
         <atom:SplitButton.Flyout>
             <atom:MenuFlyout>
@@ -299,9 +298,8 @@ marker，容器回收复用时 marker 保持不变；`itemTitle` 随分组菜单
   的内部结构由 Menu 家族拥有，不经 SplitButton 重复发布。
 - **弹层 Popup 宿主与定位**：弹层的定位、钉住打开、动画与滚动由共享 Popup / Flyout 契约承担，`popup.root` 只
   覆盖弹层根视觉面 `ArrowDecoratedBox`（边框 / 背景 / 圆角）。
-- **接缝分隔线**：primary 形态两个按钮间的分隔线是 SplitButton 主题对 antd `Space.Compact` solid 组合规则的
-  内置还原（颜色按 `IsDanger` 取 `colorPrimaryHover` / `colorErrorHover`，次按钮 hover 时隐藏），由控件
-  Render 绘制，不作为定制入口发布。
+- **接缝分隔线**由模板内的 Border 绘制。通过 `SplitSeparatorBrush` 覆盖画刷，默认颜色及内嵌方式见
+  [SplitButton Token 设计](token.md)。分隔线没有单独的语义部件。
 - `PART_*` 名称、internal 类型与模板层级。
 
 默认主题不消费 `.semantic-*` selector；静态 marker（`primary` / `secondary`）只提供应用样式命中点，不改变默认

@@ -117,7 +117,7 @@ its values are composed from the PrimeNG global and language tokens and its key 
 | `SliderToken` | `slider` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSliderTokens`) |
 | `SpaceToken` | none | B | Ant Design formulas over the PrimeNG global tokens |
 | `SpinToken` | `progressspinner` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSpinTokens`) |
-| `SplitButtonToken` | `splitbutton` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSplitButtonTokens`) |
+| `SplitButtonToken` | `splitbutton` | A | The filled trigger owns the shared edge. Its danger fill and hover color follow the preset's button palette (`PrimeNGSplitButtonTokens`). |
 | `SplitViewToken` | none | B | Ant Design formulas over the PrimeNG global tokens |
 | `SplitterToken` | `splitter` | A | Ant Design formulas over the PrimeNG global tokens, then the preset control rules (`PrimeNGSplitterTokens`) |
 | `StatisticCountUpToken` | none | B | Ant Design formulas over the PrimeNG global tokens |

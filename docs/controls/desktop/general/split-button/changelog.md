@@ -2,6 +2,24 @@
 
 本文档记录 SplitButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 按设计语言区分实心副按钮的悬停反馈。Ant Design 的副按钮使用默认分隔色高亮，
+  PrimeNG 的接缝跟随副按钮的悬停和按下色，Shadcn 保留独立内嵌线和菜单展开高亮。
+- 修正实心按钮分隔线被主按钮背景覆盖的问题。底色与线条分层绘制，贯通线默认宽 1 DIP，
+  Shadcn 内嵌线保持一个物理像素。
+  Ant Design 的默认分隔色随实心底色调整，副按钮悬停时隐藏竖线，主副按钮尺寸保持不变。
+- 破坏性变更。移除 `IsPrimaryButtonType`、`EffectiveButtonType` 及其注册字段。原 `True` 改为
+  `ButtonType="Primary"`，原 `False` 省略或设为 `Default`。读取有效类型、绑定和主题选择器均使用
+  `ButtonType`。支持 `Dashed`、`Text` 和 `Link`。
+- `HotKey` 由组合在窗口注册。按键从主操作入口发出可取消的 Click。修正 Enter 重复执行、重新挂载使用旧快捷键
+  和卸载期间清除命令后仍禁用的问题。
+- `Custom` 的宽度和最小宽度约束整个组合。默认模板以专用面板替换二次排列，分隔线限定在接缝内。
+  依赖 `PART_MainLayout` 的 DockPanel 类型、子项顺序和旧分隔层级的模板需要更新。
+- 弹层配置在打开前按当前锚点接管。修复共享菜单被其他实例关闭、打开被取消后仍保留锚点、
+  打开期间替换菜单时将旧手势传给新菜单的问题。
+- Gallery 补充五种类型和焦点触发示例。增加 [Token 设计](token.md)。
+
 ## 2026-11-22
 
 - Token：新增公开 Own Token `SplitButtonToken.InsetSeparator`（默认 `false`）。为真时实心 SplitButton 为内缩细线预留布局位置；

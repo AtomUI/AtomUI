@@ -682,14 +682,17 @@ internal class FlyoutStateHelper : AvaloniaObject
 
     private void ShowFlyoutAtAnchor()
     {
-        if (Flyout is null || AnchorTarget is null)
+        if (Flyout is not { } flyout || AnchorTarget is not { } anchor)
         {
             return;
         }
 
         FlyoutAboutToShow?.Invoke(this, EventArgs.Empty);
-        if (Flyout is not { } flyout || AnchorTarget is not { } anchor)
+        // A configuration callback can replace the target. The original gesture
+        // belongs only to the pair that received the opening notification.
+        if (!ReferenceEquals(Flyout, flyout) || !ReferenceEquals(AnchorTarget, anchor))
         {
+            _isFlyoutShowing = false;
             return;
         }
 

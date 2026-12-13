@@ -1,11 +1,9 @@
 using AtomUI.DesignLanguages.AntDesign;
 using AtomUI.Theme.Languages;
-using System.Reflection;
 using AtomUI.Desktop.Controls;
 using AtomUI.Theme;
 using AtomUI.Theme.Configuration;
 using Avalonia;
-using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Performance;
@@ -14,31 +12,10 @@ using AvaloniaButton = Avalonia.Controls.Button;
 
 internal static partial class Program
 {
-    private static readonly FieldInfo FlyoutOpenedEventField =
-        typeof(FlyoutBase).GetField("Opened", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("FlyoutBase.Opened event field was not found.");
-
-    private static readonly FieldInfo FlyoutClosedEventField =
-        typeof(FlyoutBase).GetField("Closed", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("FlyoutBase.Closed event field was not found.");
-
-    private static readonly FieldInfo FlyoutTargetField =
-        typeof(FlyoutBase).GetField("_target", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("FlyoutBase._target field was not found.");
-
-    private static readonly MethodInfo FlyoutOnOpenedMethod =
-        typeof(FlyoutBase).GetMethod("OnOpened", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("FlyoutBase.OnOpened method was not found.");
-
-    private static readonly MethodInfo FlyoutOnClosedMethod =
-        typeof(FlyoutBase).GetMethod("OnClosed", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("FlyoutBase.OnClosed method was not found.");
-
     private static bool RunSplitButtonStateVerification()
     {
         var failures = new List<string>();
-        VerifySplitButtonFlyoutEventRegistrationLifecycle(failures);
-        VerifySplitButtonSecondaryFlyoutState(failures);
+        VerifySplitButtonFlyoutLifecycle(failures);
         VerifySplitButtonPrimaryClick(failures);
         VerifySplitButtonSecondaryButtonRearrangesAfterCompactThemeToggle(failures);
 
@@ -56,97 +33,59 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifySplitButtonFlyoutEventRegistrationLifecycle(ICollection<string> failures)
+    private static void VerifySplitButtonFlyoutLifecycle(ICollection<string> failures)
     {
-        var firstFlyout = CreateSplitButtonMenuFlyout();
+        var first = CreateSplitButtonMenuFlyout();
+        var second = CreateSplitButtonMenuFlyout();
         var splitButton = new SplitButton
         {
-            Content         = "Split",
-            IsMotionEnabled = false,
-            Flyout          = firstFlyout
+            Content = "Split",
+            Flyout = first,
+            IsMotionEnabled = false
         };
-
-        Expect(GetFlyoutOpenedHandlerCount(firstFlyout) == 1,
-            $"Detached SplitButton should only keep FlyoutStateHelper.Opened handler. Actual: {GetFlyoutOpenedHandlerCount(firstFlyout)}.",
-            failures);
-        Expect(GetFlyoutClosedHandlerCount(firstFlyout) == 1,
-            $"Detached SplitButton should only keep FlyoutStateHelper.Closed handler. Actual: {GetFlyoutClosedHandlerCount(firstFlyout)}.",
-            failures);
-
-        var realized = RealizeControl(splitButton);
-        var secondFlyout = CreateSplitButtonMenuFlyout();
+        var window = new Window { Content = splitButton, Width = 480, Height = 320, ShowInTaskbar = false };
         try
         {
-            Expect(GetFlyoutOpenedHandlerCount(firstFlyout) == 2,
-                $"Attached SplitButton should register exactly one own Opened handler plus helper. Actual: {GetFlyoutOpenedHandlerCount(firstFlyout)}.",
-                failures);
-            Expect(GetFlyoutClosedHandlerCount(firstFlyout) == 2,
-                $"Attached SplitButton should register exactly one own Closed handler plus helper. Actual: {GetFlyoutClosedHandlerCount(firstFlyout)}.",
-                failures);
+            window.Show();
+            RefreshLayout(window);
+            var secondary = FindVisualByName<AvaloniaButton>(splitButton, "PART_SecondaryButton");
+            if (secondary is null)
+            {
+                failures.Add("SplitButton should materialize PART_SecondaryButton.");
+                return;
+            }
 
-            splitButton.Flyout = secondFlyout;
-            RefreshLayout(realized.Window);
+            secondary.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            RefreshLayout(window);
+            Expect(first.IsOpen && ReferenceEquals(first.Target, secondary) &&
+                   HasPseudoClass(splitButton, StdPseudoClass.FlyoutOpen),
+                "The secondary action should open the menu at its own button.", failures);
 
-            Expect(GetFlyoutOpenedHandlerCount(firstFlyout) == 0,
-                $"Replacing SplitButton.Flyout should remove all Opened handlers from old flyout. Actual: {GetFlyoutOpenedHandlerCount(firstFlyout)}.",
-                failures);
-            Expect(GetFlyoutClosedHandlerCount(firstFlyout) == 0,
-                $"Replacing SplitButton.Flyout should remove all Closed handlers from old flyout. Actual: {GetFlyoutClosedHandlerCount(firstFlyout)}.",
-                failures);
-            Expect(GetFlyoutOpenedHandlerCount(secondFlyout) == 2,
-                $"Replacement flyout should have exactly helper + SplitButton Opened handlers. Actual: {GetFlyoutOpenedHandlerCount(secondFlyout)}.",
-                failures);
-            Expect(GetFlyoutClosedHandlerCount(secondFlyout) == 2,
-                $"Replacement flyout should have exactly helper + SplitButton Closed handlers. Actual: {GetFlyoutClosedHandlerCount(secondFlyout)}.",
-                failures);
+            splitButton.Flyout = second;
+            RefreshLayout(window);
+            Expect(!first.IsOpen && first.Target is null && !HasPseudoClass(splitButton, StdPseudoClass.FlyoutOpen),
+                "Replacing the menu should release its anchor and clear the open state.", failures);
+
+            secondary.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            RefreshLayout(window);
+            Expect(second.IsOpen && ReferenceEquals(second.Target, secondary),
+                "The secondary action should open the replacement menu.", failures);
+            second.Hide();
+            RefreshLayout(window);
+            Expect(!second.IsOpen && !HasPseudoClass(splitButton, StdPseudoClass.FlyoutOpen),
+                "Closing the replacement menu should clear the open state.", failures);
+
+            secondary.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            RefreshLayout(window);
+            Expect(second.IsOpen, "A closed menu should reopen.", failures);
+            window.Content = null;
+            RefreshLayout(window);
+            Expect(!second.IsOpen && second.Target is null, "Detaching should retire the open menu.", failures);
         }
         finally
         {
-            realized.Dispose();
+            window.Close();
         }
-
-        Expect(GetFlyoutOpenedHandlerCount(secondFlyout) == 1,
-            $"Detached SplitButton should release its own Opened handler. Actual: {GetFlyoutOpenedHandlerCount(secondFlyout)}.",
-            failures);
-        Expect(GetFlyoutClosedHandlerCount(secondFlyout) == 1,
-            $"Detached SplitButton should release its own Closed handler. Actual: {GetFlyoutClosedHandlerCount(secondFlyout)}.",
-            failures);
-    }
-
-    private static void VerifySplitButtonSecondaryFlyoutState(ICollection<string> failures)
-    {
-        var flyout = CreateSplitButtonMenuFlyout();
-        var splitButton = new SplitButton
-        {
-            Content               = "Split",
-            IsMotionEnabled       = false,
-            ShouldUseOverlayPopup = false,
-            Flyout                = flyout
-        };
-
-        using var realized = RealizeControl(splitButton);
-        var secondaryButton = FindVisualByName<AvaloniaButton>(splitButton, "PART_SecondaryButton");
-        Expect(secondaryButton is not null,
-            "SplitButton should materialize PART_SecondaryButton.",
-            failures);
-        if (secondaryButton is null)
-        {
-            return;
-        }
-
-        SetFlyoutTarget(flyout, secondaryButton);
-        FlyoutOnOpenedMethod.Invoke(flyout, null);
-        RefreshLayout(realized.Window);
-        Expect(HasPseudoClass(splitButton, StdPseudoClass.FlyoutOpen),
-            "SplitButton should set :flyout-open when its secondary button opens the flyout.",
-            failures);
-
-        FlyoutOnClosedMethod.Invoke(flyout, null);
-        SetFlyoutTarget(flyout, null);
-        RefreshLayout(realized.Window);
-        Expect(!HasPseudoClass(splitButton, StdPseudoClass.FlyoutOpen),
-            "SplitButton should clear :flyout-open when its secondary flyout closes.",
-            failures);
     }
 
     private static void VerifySplitButtonPrimaryClick(ICollection<string> failures)
@@ -187,13 +126,11 @@ internal static partial class Program
             return;
         }
 
-        // SetCompactThemeMode 扩展已随旧 ThemeManager 移除：
-        // 紧凑模式现在通过 ThemeAlgorithm.Compact 算法以 ApplyThemeAsync 应用。
         ApplyCompactThemeMode(themeManager, isCompact: false);
         var splitButton = new SplitButton
         {
             Content             = "Split",
-            IsPrimaryButtonType = true,
+            ButtonType          = ButtonType.Primary,
             IsMotionEnabled     = false,
             SizeType            = CustomizableSizeType.Large,
             Flyout              = CreateSplitButtonMenuFlyout()
@@ -223,8 +160,6 @@ internal static partial class Program
         Expect(Math.Abs(secondaryButton.Bounds.Right - splitButton.Bounds.Width) <= 0.001,
             $"Secondary button should be rearranged after compact theme is disabled. SplitButton width: {splitButton.Bounds.Width:0.###}, secondary right: {secondaryButton.Bounds.Right:0.###}.",
             failures);
-
-        ApplyCompactThemeMode(themeManager, isCompact: false);
     }
 
     private static void ApplyCompactThemeMode(IThemeManager themeManager, bool isCompact)
@@ -236,27 +171,5 @@ internal static partial class Program
             themeManager.CurrentTheme?.ThemeId ?? AntDesignThemes.DaybreakBlue,
             config,
             ThemeTransitionReason.UserRequest)).GetAwaiter().GetResult();
-    }
-
-    private static int GetFlyoutOpenedHandlerCount(FlyoutBase flyout)
-    {
-        return GetFlyoutEventHandlerCount(FlyoutOpenedEventField, flyout);
-    }
-
-    private static int GetFlyoutClosedHandlerCount(FlyoutBase flyout)
-    {
-        return GetFlyoutEventHandlerCount(FlyoutClosedEventField, flyout);
-    }
-
-    private static int GetFlyoutEventHandlerCount(FieldInfo eventField, FlyoutBase flyout)
-    {
-        return eventField.GetValue(flyout) is Delegate handler
-            ? handler.GetInvocationList().Length
-            : 0;
-    }
-
-    private static void SetFlyoutTarget(FlyoutBase flyout, Avalonia.Controls.Control? target)
-    {
-        FlyoutTargetField.SetValue(flyout, target);
     }
 }

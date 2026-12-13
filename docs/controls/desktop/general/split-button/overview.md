@@ -1,180 +1,86 @@
 # SplitButton 桌面版架构设计
 
-本文档定义 `SplitButton` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [SplitButton 桌面版实现原理](implementation.md)，Semantic Part 契约见 [SplitButton Semantic Part 契约](semantic-part.md)。SplitButton 没有独立 Token 文档；主题主要复用 SharedToken 或关联控件 Token。设计和契约变化记录见 [SplitButton Changelog](changelog.md)。
-
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `SplitButton`，其 public `IsPopupPinnedOpen` 供测试、诊断与 Gallery 语义预览钉住弹层使用；设置为 true 时保持 Flyout open state，并 relay 到关联 `Flyout` 及其 Popup，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/General/SplitButton` |
-| 控件状态 | Stable |
+`AtomUI.Desktop.Controls.SplitButton` 将常用命令和相关操作放在同一组按钮中。主按钮执行命令，副按钮打开
+`Flyout`。只需一个菜单入口时可使用 [DropdownButton](../../navigation/dropdown-button/overview.md)。
 
-SplitButton 是 AtomUI 桌面控件体系中的拆分按钮，用于把主命令和次级下拉命令组合成一个紧凑动作入口。
-
-SplitButton 不负责完整菜单系统、导航菜单或多步骤向导。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-主要源码入口：
-
-- `src/AtomUI.Desktop.Controls/Buttons`
+控件位于 `AtomUI.Desktop.Controls` 包，AXAML 命名空间为 `https://atomui.net`。
+[Gallery 示例](../../../../../controlgallery/AtomUIGallery/ShowCases/General/SplitButton/Views/SplitButtonShowCase.axaml)
+展示尺寸、类型、危险色、指示图标、三种触发方式和语义样式。
 
 ## 2. 设计语言
 
-SplitButton 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
+三套内置设计语言共用同一套操作和模板。实心按钮的接缝服从所在主题的 [SplitButton Token](token.md)。
 
-| 维度 | 含义 | SplitButton 中的表达 |
+| 设计语言 | 风格 | Primary 的接缝 |
 | --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | SplitButton 是 AtomUI 桌面控件体系中的拆分按钮，用于把主命令和次级下拉命令组合成一个紧凑动作入口。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `Content`、`Icon`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | open/close、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | SharedToken / 关联控件 Token + ControlTheme。 |
+| Ant Design | Default | 主色和危险色的分隔线默认宽 1 DIP。悬停时竖线隐藏，副按钮使用默认分隔色高亮。移开后竖线恢复 |
+| PrimeNG | Aura、Lara、Nora | 两段实心按钮直接相接。接缝随副按钮的常态、悬停和按下背景变化 |
+| Shadcn | Vega、Nova、Maia、Lyra、Mira、Luma、Sera、Rhea | 内嵌线宽一个物理像素，上下各留 1 DIP。悬停和展开时保留内嵌线，菜单打开后副按钮保持高亮 |
 
 ## 3. API 与契约模型
 
-SplitButton 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
+```xml
+<atom:SplitButton ButtonType="Primary" Content="保存" Command="{Binding SaveCommand}">
+    <atom:SplitButton.Flyout>
+        <atom:MenuFlyout>
+            <atom:MenuItem Header="另存为" Command="{Binding SaveAsCommand}" />
+        </atom:MenuFlyout>
+    </atom:SplitButton.Flyout>
+</atom:SplitButton>
+```
 
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
-| --- | --- | --- |
-| 内容与数据 | `Content`、`Icon` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsArrowVisible`、`IsDanger`、`IsMotionEnabled`、`IsPointAtCenter`、`IsPopupPinnedOpen`、`IsPrimaryButtonType`、`IsInteractionEffectEnabled`、`ShouldUseOverlayPopup` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `Placement`、`PlacementAnchor`、`PlacementGravity`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 弹层与窗口 | `Flyout`、`GutterToFlyout` | 控制 popup、flyout、dialog、window 或 overlay 宿主协作。 |
-| 动效与异步 | `MouseEnterDelay`、`MouseLeaveDelay` | 约束动效开关、异步加载、播放速度、超时和任务边界。 |
-| 其他稳定入口 | `Command`、`CommandParameter`、`HotKey`、`OpenIndicator`、`TriggerType` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
-
-稳定事件包括 `Click`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
-
-主要公开类型与枚举：
-
-- 类型：`SplitButton`、`Button`、`FlyoutStateHelper`。
-- 枚举：无。
-
-稳定 template part：
-
-| Template Part | 类型 | 职责 |
-| --- | --- | --- |
-| `PART_MainLayout` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
-| `PART_PrimaryButton` | `Button` | 承载用户触发入口、导航或关闭动作。 |
-| `PART_SecondaryButton` | `Button` | 承载用户触发入口、导航或关闭动作。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
-
-### 打开与关闭动效配置
-
-SplitButton 自身通过 AddOwner 提供 OpenMotion/CloseMotion，仅作用于次按钮关联浮层，不改变主按钮反馈。
-
-配置类型均为 `AbstractMotion?`，通过 AddOwner 复用 Popup 的现有属性注册，不启用逻辑树自动继承。未配置时采用本组件主题默认；显式 `null` 禁用对应方向，ClearValue 恢复主题默认，Style/绑定/本地值遵循正常优先级。
-
-配置归属、继承边界与内存门禁见[共享弹层契约](../../../../architecture/systems/motion/popup-motion.md)；设计与源码/Gallery 的符合程度由[验证状态](../../../../architecture/systems/motion/verification.md#弹层组件动效接入状态)单独维护。
+- 主按钮显示 `Content`、`ContentTemplate` 和 `Icon`。副按钮显示 `OpenIndicator`，初始化时未指定图标则使用省略号。
+- `ButtonType` 同时设置两段的类型，默认 `Default`，可选 `Primary`、`Dashed`、`Text`、`Link`。`IsDanger` 独立控制危险色。
+- `SizeType` 默认 `Middle`，另有 `Small`、`Large` 和 `Custom`。`Width`、`MinWidth` 约束整个组合。
+  `Custom` 下可在组合上设置高度、内边距和字号，两段共用内边距与字号。
+- `ControlTheme` 以 `SplitButton` 类型为键。自定义模板应提供 `Button` 类型的 `PART_PrimaryButton` 和
+  `PART_SecondaryButton`，分别承接主操作与弹层锚点。默认模板的布局面板和分隔元素属于内部结构。
 
 ## 4. 行为与状态模型
 
-SplitButton 的状态流按以下路径收敛：
+| 操作 | 结果 |
+| --- | --- |
+| 激活主按钮或按下 `HotKey` | 先冒泡 `Click`。事件未被处理且当前命令允许执行时，以 `CommandParameter` 调用一次 `Command` |
+| 主命令不可执行，或控件被禁用 | 两段都不可交互 |
+| 在有焦点的按钮上按 Enter 或 Space | 由该按钮处理按键。副按钮不会代替主按钮提交命令 |
+| `TriggerType="Click"`（默认） | 副按钮点击切换弹层，外部点击关闭 |
+| `TriggerType="Hover"` | 移入副按钮后等待 `MouseEnterDelay`，离开副按钮和弹层后等待 `MouseLeaveDelay`，两者默认均为 200 毫秒 |
+| `TriggerType="Focus"` | 副按钮获得焦点时打开，焦点离开按钮和弹层后关闭 |
+| Alt+↓ 或 F4，Esc | 前两者立即打开关联弹层，Esc 请求关闭当前弹层 |
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- open/close、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+`:flyout-open` 只反映当前副按钮所锚定的弹层。`:pressed` 表示组合自身接收的键盘按压。
+按压和焦点反馈由 Button 主题提供。实心副按钮的悬停与展开配色遵循上表的设计语言规则。
 
 ## 5. 视觉与主题模型
 
-SplitButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `SplitButtonTheme.axaml` | 定义局部操作入口、按钮或 handle 的状态视觉。 |
-
-SplitButton 当前没有专属 Token 文档；主题通过 SharedToken、关联控件 Token 或继承主题资源表达视觉语义。运行时状态不得写入 Token 模型。
-
-Shadcn 实心 SplitButton 在模板中预留 1 DIP 分隔槽，竖线距上下边缘各 1 DIP。正常 Primary 的线色由主色配对的前景派生，Danger 使用危险色细线。Default 通过两段共享的已有描边形成接缝。两段共享按实际高度约束的外侧圆角。危险色填充与已展开触发器分别采用半透明危险色和悬停色。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+普通和虚线外框共用一条边。实心类型可用 `SplitSeparatorBrush` 覆盖分隔线颜色。
+文字和链接类型不占用分隔槽。
+`IsMotionEnabled` 控制动效，`IsInteractionEffectEnabled` 控制按钮交互反馈。弹层的
+`OpenMotion`、`CloseMotion` 默认来自主题的 Dropdown 动效，显式设为 `null` 可关闭相应方向，清除本地值后恢复主题值。
 
 ## 6. 控件家族或集成关系
 
-SplitButton 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `Button`：动作触发类型，负责点击、导航或局部操作状态。
-- `FlyoutStateHelper`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `SplitButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `SplitButtonTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`CompactSpace` 决定组合外侧需要保留哪些圆角。菜单分组、菜单项和子菜单由 `MenuFlyout` 与菜单控件管理。
+定制两段按钮、弹层根、分组标题、菜单项及其内容和图标时，使用 [Semantic Part 专用样式](semantic-part.md)。
 
 ## 7. 兼容性不变量
 
-维护 SplitButton 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+切换主题、尺寸或危险色不应改变命令执行次数。悬停不得移动副按钮。替换 Flyout、重建模板或卸载控件时，
+只清理本实例所拥有的弹层、绑定与输入订阅。快捷键以当前属性为准。
 
 ## 8. 专项模型
 
-### 8.1 弹层与宿主模型
+弹层默认相对副按钮右下对齐，`PlacementAnchor` 和 `PlacementGravity` 可细化方向。
+`IsArrowVisible` 默认为假，`IsPointAtCenter` 在显示箭头时调整指向。`GutterToFlyout` 以 DIP 表示间距。
+`ShouldUseOverlayPopup` 默认启用窗口覆盖层。
 
-SplitButton 涉及弹层、窗口或 overlay 宿主时，打开状态、取消事件、定位和宿主释放必须保持一致。重复打开、关闭、窗口失活和 template reapply 都必须释放旧宿主引用。
-
-### 8.2 动效模型
-
-SplitButton 承载 MenuFlyout 时，根弹层采用 Dropdown 四方向 Slide、MotionDurationMid，嵌套子菜单采用固定左上原点的 ZoomBig、MotionDurationMid。承载其他 Flyout 时继承该 Flyout 的语义规格，主按钮点击反馈独立保留。
-
-共享方向/原点、覆盖优先级与宿主规则见[弹层组件动效架构](../../../../architecture/systems/motion/popup-motion.md)，轨迹与时长由[组件规格矩阵](../../../../architecture/systems/motion/built-in-motion.md#弹层组件选择)统一定义。
-
-### 8.3 视觉选项模型
-
-SplitButton 的视觉选项通过 public API 归一为 theme variables、伪类或模板绑定。Token 保存组件语义值，不能保存实例运行时状态或业务色值。
+`IsPopupPinnedOpen` 供语义预览和诊断使用。设为真会在锚点可用时请求打开，设回假只解除关闭拦截。
+生命周期关闭与普通关闭的区别见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
-
-- [SplitButton 桌面版实现原理](implementation.md)
-- [SplitButton Semantic Part 契约](semantic-part.md)
-- [SplitButton Changelog](changelog.md)
-
-Token 说明：
-
-- SplitButton 当前没有专属 `token.md`；Token 边界按第 5 节视觉与主题模型、SharedToken、控件家族 Token 或主题资源说明 Token 边界。
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 open/close、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 确认没有新增专属 Token，主题仍复用 SharedToken 或关联控件 Token。 |
-| Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
+维护时按 [实现原理](implementation.md) 验证键盘与指针、命令取消、共享菜单交接和回收。
+对照 [Token 设计](token.md) 在每个内置风格的浅色、深色和普通、紧凑密度下核对尺寸、圆角与接缝。
+模板和菜单变化还需验证七个 [语义部件](semantic-part.md) 的命中。迁移见 [变更记录](changelog.md)。

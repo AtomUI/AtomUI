@@ -48,5 +48,17 @@ public enum SplitButtonShowCaseLangResourceKind
     PageDescription,
     ComponentCategory,
     ComponentStatusStable,
-    ScenarioExamples
+    ScenarioExamples,
+    /// <summary>
+    /// Title of the example comparing the five visual button types.
+    /// </summary>
+    ButtonTypeTitle,
+    /// <summary>
+    /// Explains how the button type applies to both halves of a split button.
+    /// </summary>
+    ButtonTypeDescription,
+    /// <summary>
+    /// Prompts the user to move focus to the secondary action to open the menu.
+    /// </summary>
+    FocusContent
 }

@@ -33,7 +33,7 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a button property after antd 4.0.</source>
+        <source>IsDanger highlights both actions in the danger color.</source>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="FlyoutTriggerTypeDescription">
       <segment>
-        <source>Support two trigger types.</source>
+        <source>Hover over the secondary button, click it or move keyboard focus to it to open the menu.</source>
       </segment>
     </unit>
     <unit id="FlyoutTriggerTypeTitle">
@@ -108,7 +108,7 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>SplitButton combines a main command and a secondary flyout trigger, supporting size, danger style, primary style, custom indicators, and hover or click menus.</source>
+        <source>Use the primary button for the main action and the secondary button for related actions. Choose a button type, size and menu trigger.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -243,12 +243,27 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default, and large. If a large or small button is desired, set the size property to large or small respectively. Omit the size property for a button with the default size.</source>
+        <source>Choose Small, Middle (default), Large or Custom. In Custom mode, the width applies to both actions together.</source>
       </segment>
     </unit>
     <unit id="SizeTitle">
       <segment>
         <source>Size</source>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeTitle">
+      <segment>
+        <source>Button types</source>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeDescription">
+      <segment>
+        <source>ButtonType sets the appearance of both actions. Use the secondary button to open the menu.</source>
+      </segment>
+    </unit>
+    <unit id="FocusContent">
+      <segment>
+        <source>Focus the secondary button</source>
       </segment>
     </unit>
   </file>

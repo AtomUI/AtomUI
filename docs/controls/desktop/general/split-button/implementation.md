@@ -1,175 +1,105 @@
 # SplitButton 桌面版实现原理
 
-本文档描述 SplitButton 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [SplitButton 桌面版架构设计](overview.md)，Semantic Part 契约见 [SplitButton Semantic Part 契约](semantic-part.md)，变化记录见 [SplitButton Changelog](changelog.md)。SplitButton 没有独立 Token 文档；涉及主题变量时应回到 overview 的视觉与主题模型。
-
-Popup 接入边界：`SplitButton` 负责业务状态和内容准备，关联 `Flyout` 仅作为 relay 适配层，Flyout Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 SplitButton 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+[SplitButton](overview.md) 组合两个真实的 Button。它协调主操作的提交、可替换的 Flyout、两段共用的外框与紧凑布局。
+菜单内容和子菜单沿用 MenuFlyout 的容器机制。变更与迁移见 [变更记录](changelog.md)。
 
 ## 2. 源码文件结构
 
-主要源码文件：
+以下路径相对于 `src/AtomUI.Desktop.Controls`。
 
-- `src/AtomUI.Desktop.Controls/SplitButton/SplitButton.cs`
-- `src/AtomUI.Desktop.Controls/SplitButton/SplitButton.SemanticParts.cs`
-- `src/AtomUI.Desktop.Controls/SplitButton/SplitButtonToken.cs`
-- `src/AtomUI.Desktop.Controls/Buttons/Themes/SplitButtonTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+| 位置 | 维护内容 |
+| --- | --- |
+| `SplitButton/SplitButton.cs` | 属性、输入、命令、锚点和宿主圆角 |
+| `SplitButton/SplitButtonPanel.cs` | 默认模板的测量与排列 |
+| `Buttons/Themes/SplitButtonTheme.axaml` | 模板、交互样式和资源映射 |
+| `SplitButton/SplitButtonToken.cs`、`SplitButton/SplitButton.SemanticParts.cs` | [Token 定义](token.md)与[语义部件](semantic-part.md) |
+| `Flyouts/FlyoutStateHelper.cs`、`Flyouts/Flyout.cs` | 触发器、当前定位目标、Popup 宿主和动效配置归属 |
 
 ## 3. 核心类职责
 
-- `Button`：动作触发类型，负责点击、导航或局部操作状态。
-- `FlyoutStateHelper`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `SplitButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `SplitButtonTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`SplitButton` 维护命令可执行性、控件自身的按键与本实例的弹层配置。Button 独立完成指针捕获、焦点、
+按压与点击。内部 `SplitButtonPanel` 按两段的自然尺寸和分隔模式分配空间。FlyoutStateHelper 协调悬停计时器、
+焦点范围和点击切换。Flyout 负责弹层和定位资源的实际生命周期。
 
 ## 4. 状态与数据流
 
-SplitButton 的状态流遵循下面路径：
+`ButtonType` 复用 Button 的注册，模板把同一个值传给两段。控件从命令及参数计算 `IsEnabledCore`，
+有效启用状态沿输入树传给两段。是否展开取决于 Flyout 是否已打开且目标是当前副按钮。
+只有匹配的实例才更新 `:flyout-open`，主题将该状态传入副按钮的 `IsExternalPopupOpen`。
+
+## 5. 组合结构模型
 
 ```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
+SplitButton
+└─ SplitButtonPanel#PART_MainLayout
+   ├─ Button#PART_PrimaryButton
+   ├─ Button#PART_SecondaryButton
+   ├─ Border#PART_SeparatorBackground
+   └─ Border#PART_SeparatorSpace
 ```
 
-源码中的状态入口按以下语义维护：
+| 节点 | 稳定性 | 协作关系 |
+| --- | --- | --- |
+| 两个 Button | template-stable | 模板应同时提供。主段承接内容和图标，副段提供打开锚点。相应的静态语义标记为 `semantic-primary` 和 `semantic-secondary` |
+| 面板与两个 Border | internal-observable | 贯通接缝的底色跟随副按钮，内嵌接缝的底色跟随主按钮。线条层独立绑定 `SplitSeparatorBrush`，在按钮阴影上方绘制。两者都不拦截输入 |
+| Flyout 的 Popup | internal-observable | 独立视觉根，通过定位目标回到副按钮。菜单根、分组标题、菜单项、内容和图标的样式沿逻辑树匹配 |
 
-- 内容与数据：`Content`、`Icon`。
-- 交互与状态：`IsArrowVisible`、`IsDanger`、`IsMotionEnabled`、`IsPointAtCenter`、`IsPrimaryButtonType`、`IsInteractionEffectEnabled`、`ShouldUseOverlayPopup`。
-- 视觉与布局：`Placement`、`PlacementAnchor`、`PlacementGravity`、`SizeType`。
-- 弹层与窗口：`Flyout`、`GutterToFlyout`。
-- 动效与异步：`MouseEnterDelay`、`MouseLeaveDelay`。
-- 其他稳定入口：`Command`、`CommandParameter`、`HotKey`、`OpenIndicator`、`TriggerType`。
+## 6. 生命周期与模板接入
 
-维护要求：
+| 获取时机 | 释放或更新时机 |
+| --- | --- |
+| 进入逻辑树时订阅命令并重新计算可执行性 | 命令替换时先解绑旧命令，离开逻辑树时解绑当前命令 |
+| 存在快捷键且已连接窗口时，向窗口添加一个按键绑定 | 属性变化或离开视觉树时从原窗口移除。重新挂载读取当前手势 |
+| 应用模板时注册主按钮点击 | 重套模板先解绑旧主按钮。锚点、弹层和视觉树就绪后才启用副按钮触发器 |
+| 打开前接管 Flyout 的配置 | 普通关闭保留同一组合的配置以便复用。换宿主、替换 Flyout、重套模板和卸载时释放中继 |
+| 钉住时等待有效布局 | 打开、解除钉住、换锚点或卸载时解除布局监听 |
 
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+## 7. 交互与事件处理
 
-## 5. 生命周期与模板接入
+主按钮内部 Click 被标记已处理，然后由组合发出自己的路由事件，处理器可以阻止命令。
+聚焦子按钮时由它完成 Enter 或 Space 的完整手势。组合自身获得焦点时才记录按下的键，匹配的抬键负责提交，
+失焦或卸载时丢弃未完成手势。窗口快捷键也经过主操作入口，避免绕过事件取消。
 
-生命周期规则：
+副按钮由 FlyoutStateHelper 根据 Click、Hover 或 Focus 触发。打开前后的锚点和弹层必须一致，
+配置回调改变目标时中止原手势。普通打开被取消后，Flyout 清除已经建立的定位目标和逻辑父级。
+等待钉住恢复的弹层保留其定位信息。
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
+## 8. 内部算法与关键流程
 
-稳定 template part 接入点：
+面板以 DIP 计算。先测量副按钮和分隔元素，再将余量分配给主按钮。非负约束下，设组合实际宽度为
+`W`，副按钮期望宽度为 `S`，可见分隔宽度为 `D`。内嵌模式的主段宽度为 `max(0, W − S − D)`，
+其余模式为 `max(0, W − S)`。普通与虚线类型让副段起点向主段移动一个经缩放取整的边框厚度。
+实心模式让副段起点越过分隔槽。文字和链接类型直接相接。副段剩余宽度以组合末端为界。
 
-- `PART_MainLayout`：稳定模板协作入口，重命名前必须同步主题和实现。
-- `PART_PrimaryButton`：承载用户触发入口、导航或关闭动作。
-- `PART_SecondaryButton`：承载用户触发入口、导航或关闭动作。
+底色层填满分隔槽。线条靠副段一侧，宽度不超过实际槽宽。贯通线读取底色层取整前的逻辑宽度，
+仅在线条上关闭布局取整。默认宽 1 DIP，在 2× 屏幕上占两列物理像素。
+内嵌线宽 `1 / LayoutScale` DIP，通过上下边距缩短线条。
+两段按钮的排列区域在交互时保持不变。面板内的样式在模板名称作用域中引用两段按钮。
+贯通接缝在按钮阴影上方绘制，跟随副按钮的实际背景。悬停时隐藏线条层，按下时沿用 Button 主题的按压色。
+启用时由主题提供稳定的悬停画刷，指针移入才将该画刷投射到背景和边框。移开后仍保留画刷，让过渡回到常态。
+内嵌接缝以主按钮为底，保留独立线条。展开时副按钮按自身的悬停配色高亮。
 
-### 5.1 Semantic Part marker 注入
+CompactSpace 先裁定组合外侧圆角，内嵌模式再限制到组合实际高度的一半。主段只保留起始侧圆角，副段只保留
+结束侧圆角。使用 Button 的内部宿主圆角，保留公开 CornerRadius 的主题来源。RTL 由框架镜像。
 
-完整契约见 [SplitButton Semantic Part 契约](semantic-part.md)。marker 分两类：
+## 9. 资源、性能与 AOT 边界
 
-- **触发侧静态 marker**：`primary` / `secondary` 写在 `SplitButtonTheme.axaml` 模板的 `PART_PrimaryButton` /
-  `PART_SecondaryButton` 上（`Classes.semantic-primary` / `Classes.semantic-secondary`），随模板应用与重套用保持。
-- **弹层侧运行时 marker**：五个弹层部件（`popup.root` / `itemTitle` / `item` / `itemContent` / `itemIcon`）
-  复用 DropdownButton 建立的共享注入路径，marker 不写进被 SplitButton、DropdownButton、DataGrid、TabControl、
-  Transfer 等复用的共享 MenuFlyout / MenuItem 控件（沿用 FlyoutHost → FlyoutPresenter 的跨视觉根弹层先例）：
-  - `MenuFlyoutPresenter.OnApplyTemplate` 定位弹层根视觉面 `ArrowDecoratedBox` 时注入 `popup.root` marker
-    （边框 / 背景 / 圆角由 `ArrowDecoratedBox` 渲染，`MenuFlyoutPresenter` 是共享菜单宿主容器）；
-  - `MenuFlyoutPresenter` 与 `MenuItem` 的 `CreateContainerForItemOverride` / `PrepareContainerForItemOverride`
-    容器路径注入 `item` marker，覆盖顶层与嵌套子菜单项；
-  - `MenuItemGroup.OnApplyTemplate` 向 `GroupTitlePresenter` 注入 `itemTitle` marker（分组容器本身带
-    `semantic-item-title-group` 中间标记类）；
-  - `MenuItem.OnApplyTemplate` 向 `ItemIconPresenter` / `ItemTextPresenter` 注入 `itemIcon` / `itemContent`
-    marker。
+默认视觉、尺寸和颜色使用 AXAML 及编译绑定。Flyout 位于模板之外，可由其他实例共享。当前宿主在首次实际打开前
+建立 11 条属性中继，覆盖开合动效、位置、锚点、重力、箭头、指向、间距、动效开关、覆盖层与钉住状态。
+同一批中继一起释放。绑定发布过程中可能触发同步替换，已释放的批次不得继续安装中继。
+运行时沿用已有 Flyout 访问入口，控件不通过反射发现模板或命令。
 
-  弹层锚定在模板内 `PART_SecondaryButton` 上（`FlyoutStateHelper.AnchorTarget`），弹层侧节点的逻辑祖先链经
-  Popup `PlacementTarget` 回到 SplitButton，owner-scoped 生成 Style 沿该链跨视觉根命中目标。弹层侧部件仅在
-  `Flyout` 为 `MenuFlyout`（或其派生）时物化。
+## 10. 维护不变量
 
-## 6. 交互与事件处理
+只有当前锚点可执行生命周期关闭。非活动实例退出时，其他实例已经打开的菜单及其间距应保持不变。
+面板是默认模板内唯一的排列者。改变按钮类型即使不改变期望尺寸也要更新接缝位置。
+按钮悬停只改变视觉状态和叠放次序。
 
-SplitButton 的交互事件应从输入源收敛到控件级语义事件：
+## 11. 测试与验证
 
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 值提交或命令触发必须保持继承控件的事件顺序。
-
-稳定事件路径包括 `Click`。事件参数和触发时机属于兼容边界。
-
-## 7. 内部算法与关键流程
-
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- 内容、命令和视觉状态在模板节点之间的同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 SplitButton 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-### 弹层动效接入约束
-
-SplitButton 实例拥有组合浮层配置，经关联 Flyout 单向进入 Popup；MenuFlyout 根层用 Dropdown 默认，其他 Flyout 按其承载语义提供默认。主/次动作和 Command/Click 不等待视觉离场；替换 Flyout、模板重建和 detach 先结束旧物理会话再释放转发。
-
-固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
-具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)临时验收。
-  Semantic Part 验收覆盖 descriptor、触发侧静态 marker、pinned-open 弹层物化和生成 Style 命中。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
-不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+使用 `AtomUI.Performance --verify-splitbutton-states` 检查主操作、真实弹层开合、替换、卸载和密度切换。
+`--suite splitbutton` 用于同配置的创建、布局与分配对照。交互验收还要覆盖共享、取消、钉住、换模板、
+跨窗口快捷键、实际焦点与命中。用外部持有的菜单和命令检查卸载后的弱引用，并让输入计时器完成。
+主题验证包括各风格的浅深色、两档密度、四档尺寸与语义样式。涉及 AOT 的路径需运行实际发布产物。

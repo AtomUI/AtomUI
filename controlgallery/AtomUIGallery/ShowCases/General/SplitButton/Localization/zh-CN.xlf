@@ -39,8 +39,8 @@
     </unit>
     <unit id="DangerButtonsDescription">
       <segment>
-        <source>danger is a button property after antd 4.0.</source>
-        <target state="translated">danger 是 antd 4.0 之后的按钮属性。</target>
+        <source>IsDanger highlights both actions in the danger color.</source>
+        <target state="translated">IsDanger 为两段按钮使用危险色。</target>
       </segment>
     </unit>
     <unit id="DangerButtonsTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="FlyoutTriggerTypeDescription">
       <segment>
-        <source>Support two trigger types.</source>
-        <target state="translated">支持两种触发类型。</target>
+        <source>Hover over the secondary button, click it or move keyboard focus to it to open the menu.</source>
+        <target state="translated">分别通过悬停、点击或将键盘焦点移至副按钮打开菜单。</target>
       </segment>
     </unit>
     <unit id="FlyoutTriggerTypeTitle">
@@ -129,8 +129,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>SplitButton combines a main command and a secondary flyout trigger, supporting size, danger style, primary style, custom indicators, and hover or click menus.</source>
-        <target state="translated">SplitButton 将主命令和次级浮出触发器组合在一起，支持尺寸、危险样式、主要样式、自定义指示图标以及悬停或点击菜单。</target>
+        <source>Use the primary button for the main action and the secondary button for related actions. Choose a button type, size and menu trigger.</source>
+        <target state="translated">主按钮执行常用操作，副按钮打开相关操作菜单。可设置按钮类型、尺寸和菜单触发方式。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -267,14 +267,32 @@
     </unit>
     <unit id="SizeDescription">
       <segment>
-        <source>AtomUI supports three sizes of buttons: small, default, and large. If a large or small button is desired, set the size property to large or small respectively. Omit the size property for a button with the default size.</source>
-        <target state="translated">AtomUI 支持小号、默认和大号三种按钮尺寸。需要大号或小号按钮时，可将 size 属性分别设置为 large 或 small；省略 size 属性时使用默认尺寸。</target>
+        <source>Choose Small, Middle (default), Large or Custom. In Custom mode, the width applies to both actions together.</source>
+        <target state="translated">可选小号、中号（默认）、大号和自定义。自定义宽度约束整个按钮组合。</target>
       </segment>
     </unit>
     <unit id="SizeTitle">
       <segment>
         <source>Size</source>
         <target state="translated">尺寸</target>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeTitle">
+      <segment>
+        <source>Button types</source>
+        <target state="translated">按钮类型</target>
+      </segment>
+    </unit>
+    <unit id="ButtonTypeDescription">
+      <segment>
+        <source>ButtonType sets the appearance of both actions. Use the secondary button to open the menu.</source>
+        <target state="translated">ButtonType 同时设置两段按钮的外观。点击副按钮打开菜单。</target>
+      </segment>
+    </unit>
+    <unit id="FocusContent">
+      <segment>
+        <source>Focus the secondary button</source>
+        <target state="translated">聚焦副按钮</target>
       </segment>
     </unit>
   </file>

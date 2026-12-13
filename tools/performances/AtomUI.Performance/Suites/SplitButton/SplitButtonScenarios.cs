@@ -53,7 +53,7 @@ internal static partial class Program
         {
             Content             = "Split",
             Icon                = new SearchOutlined(),
-            IsPrimaryButtonType = true,
+            ButtonType          = ButtonType.Primary,
             Flyout              = CreateSplitButtonMenuFlyout()
         };
     }
@@ -115,7 +115,7 @@ internal static partial class Program
         panel.Children.Add(new AtomSplitButton
         {
             Content             = "Primary",
-            IsPrimaryButtonType = true,
+            ButtonType          = ButtonType.Primary,
             Flyout              = CreateSplitButtonMenuFlyout()
         });
         return panel;

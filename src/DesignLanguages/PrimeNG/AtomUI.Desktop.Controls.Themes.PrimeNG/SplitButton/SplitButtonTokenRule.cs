@@ -13,15 +13,11 @@ internal sealed class SplitButtonTokenRule : IControlTokenRule<PrimeNGToken, Spl
     {
         var token  = target.Own;
         var global = target.Global;
-        // PrimeNG: no control-global overrides; EvaluateGlobal writes nothing.
-        PrimeNGSplitButtonTokens.EvaluateGlobal(in context, global);
-        // Ant Design formula kept as is; the PrimeNG stage at the end of the method replaces the two separator
-        // colors (PrimeUIX draws no seam between the filled halves).
-        token.InsetSeparator         = false;
-        token.GutterToFlyout         = global.UniformlyMarginXXS;
-        token.SolidSeparatorColor    = global.ColorPrimaryHover;
-        token.DangerSeparatorColor   = global.ColorErrorHover;
-        // PrimeNG: the preset's control values, over the formulas.
-        PrimeNGSplitButtonTokens.EvaluateOwn(in context, global, token);
+        var danger = PrimeNGSplitButtonTokens.EvaluateGlobal(in context, global);
+        token.InsetSeparator = false;
+        token.GutterToFlyout = global.UniformlyMarginXXS;
+        // The dropdown's leading edge takes the filled button color of the preset.
+        token.SolidSeparatorColor  = global.ColorPrimary;
+        token.DangerSeparatorColor = danger;
     }
 }

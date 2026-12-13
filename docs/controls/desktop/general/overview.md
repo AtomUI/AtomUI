@@ -24,6 +24,7 @@
 - [SplitButton 桌面版架构设计](split-button/overview.md)
 - [SplitButton 桌面版实现原理](split-button/implementation.md)
 - [SplitButton Semantic Part 契约](split-button/semantic-part.md)
+- [SplitButton Token 设计](split-button/token.md)
 - [SplitButton Changelog](split-button/changelog.md)
 
 - [TextBlock 桌面版设计](text-block/overview.md)

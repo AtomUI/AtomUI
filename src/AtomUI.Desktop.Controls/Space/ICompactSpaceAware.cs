@@ -15,9 +15,7 @@ namespace AtomUI.Desktop.Controls;
 /// receives a <see langword="null" /> position when it is removed from the control or the template is rebuilt.
 /// By default the control keeps the item that is hovered or focused above its neighbours. An item whose
 /// <c>IsAlwaysActiveZIndex</c> returns <see langword="true" /> always stays above them. One whose
-/// <c>IgnoreZIndexChange</c> returns <see langword="true" /> is not raised on hover or by its own
-/// <c>GotFocus</c> event; the control still raises it when the item's classes come to contain
-/// <c>:focus-within</c>.
+/// <c>IgnoreZIndexChange</c> returns <see langword="true" /> is raised only while it contains keyboard focus.
 /// </remarks>
 internal interface ICompactSpaceAware
 {

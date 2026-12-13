@@ -4,9 +4,11 @@ using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Metadata;
 
 namespace AtomUI.Controls.Commons;
@@ -168,6 +170,7 @@ public abstract class AbstractSpace : Control,
     #endregion
 
     private EventHandler<ChildIndexChangedEventArgs>? _childIndexChanged;
+    private Dictionary<Control, IDisposable>? _separatorClips;
 
     static AbstractSpace()
     {
@@ -244,6 +247,7 @@ public abstract class AbstractSpace : Control,
 
     private protected void ReplaceLayoutChild(int index, Control child)
     {
+        RestoreSeparatorClip((Control)VisualChildren[index]);
         if (!IsItemsHost)
         {
             LogicalChildren[index] = child;
@@ -253,6 +257,13 @@ public abstract class AbstractSpace : Control,
 
     private protected void RemoveLayoutRange(int index, int count)
     {
+        if (_separatorClips is { Count: > 0 })
+        {
+            for (var i = index; i < index + count; i++)
+            {
+                RestoreSeparatorClip((Control)VisualChildren[i]);
+            }
+        }
         if (!IsItemsHost)
         {
             LogicalChildren.RemoveRange(index, count);
@@ -268,6 +279,12 @@ public abstract class AbstractSpace : Control,
         }
         VisualChildren.MoveRange(from, count, to);
     }
+
+    /// <summary>
+    /// Whether the layout tree alternates between business items and separators, starting and ending
+    /// with an item. Each separator participates only if the following item fits on the current line.
+    /// </summary>
+    private protected virtual bool HasSeparators => false;
 
     /// <summary>
     /// Space reserved around the lines (for example padding and border of the owner); measured size includes it and
@@ -392,32 +409,59 @@ public abstract class AbstractSpace : Control,
         var justify = Justify;
         var alignment = ItemsAlignment;
         var children = VisualChildren;
+        var stride = HasSeparators ? 2 : 1;
         var start = 0;
         var count = 0;
         double lineU = 0, lineV = 0, maxU = 0, offsetV = 0;
 
-        for (var i = 0; i < children.Count; i++)
+        for (var i = 0; i < children.Count; i += stride)
         {
             var child = (Control)children[i];
+            var separator = stride == 2 && i > 0 ? (Control)children[i - 1] : null;
             if (!arrange)
             {
+                separator?.Measure(constraint);
                 child.Measure(constraint);
             }
             if (!child.IsVisible)
             {
+                if (arrange && separator is not null)
+                {
+                    OmitSeparator(separator);
+                }
                 continue;
             }
 
+            // A gap belongs to the following visible item. Break before the whole pair and drop
+            // the gap at the line boundary, keeping both measure and arrange on the same rule.
             var slot = GetSlot(child);
-            if (wrap && count > 0 && MathUtils.GreaterThan(lineU + gap + slot.U, limit))
+            var split = separator is { IsVisible: true } ? GetSlot(separator) : default;
+            var between = separator is { IsVisible: true } ? split.U + 2 * gap : gap;
+            if (wrap && count > 0 && MathUtils.GreaterThan(lineU + between + slot.U, limit))
             {
-                FinishLine(i);
+                FinishLine(i - stride + 1);
                 offsetV += lineV + lineGap;
-                start = i;
                 count = 0;
                 lineU = lineV = 0;
             }
-            lineU += slot.U + (count == 0 ? 0 : gap);
+            if (count == 0)
+            {
+                start = i;
+                if (arrange && separator is not null)
+                {
+                    OmitSeparator(separator);
+                }
+            }
+            else
+            {
+                lineU += between;
+                if (separator is { IsVisible: true })
+                {
+                    lineV = Math.Max(lineV, split.V);
+                    count++;
+                }
+            }
+            lineU += slot.U;
             lineV = Math.Max(lineV, slot.V);
             count++;
         }
@@ -460,6 +504,14 @@ public abstract class AbstractSpace : Control,
                 {
                     continue;
                 }
+                if (stride == 2 && (i & 1) != 0)
+                {
+                    if (!children[i + 1].IsVisible)
+                    {
+                        continue;
+                    }
+                    RestoreSeparatorClip(child);
+                }
                 var slot = GetSlot(child);
                 var v = offsetV + (alignment switch
                 {
@@ -473,6 +525,30 @@ public abstract class AbstractSpace : Control,
                     : new Rect(inset.Left + v, inset.Top + u, slot.V, slot.U));
                 u += slot.U + gap + extraGap;
             }
+        }
+    }
+
+    private void OmitSeparator(Control separator)
+    {
+        // IsVisible=false discards DesiredSize. Keep the separator measurable for the next line
+        // break and clip even a fixed-size template root that cannot shrink to an empty slot.
+        if (separator.IsVisible)
+        {
+            _separatorClips ??= new(ReferenceEqualityComparer.Instance);
+            if (!_separatorClips.ContainsKey(separator))
+            {
+                _separatorClips.Add(separator,
+                    separator.SetValue(ClipProperty, new RectangleGeometry(), BindingPriority.Animation)!);
+            }
+            separator.Arrange(default);
+        }
+    }
+
+    private void RestoreSeparatorClip(Control child)
+    {
+        if (_separatorClips is not null && _separatorClips.Remove(child, out var clip))
+        {
+            clip.Dispose();
         }
     }
 

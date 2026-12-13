@@ -1,8 +1,8 @@
-using System.Reflection;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 
@@ -184,8 +184,14 @@ internal static partial class Program
             return;
         }
 
-        InvokeCompactSpaceHandler(compactSpace, "HandlePointerEntered", first, failures);
+        if (GetControlCenterPoint(realized.Window, first) is not { } firstPoint)
+        {
+            failures.Add("The first compact item has no position in the window.");
+            return;
+        }
+        realized.Window.MouseMove(firstPoint);
         RefreshLayout(realized.Window);
+        Expect(first.IsPointerOver, "The pointer should hit the first compact item.", failures);
         Expect(items[0].ZIndex == CompactSpaceActiveZIndex,
             $"Pointer enter should activate first compact item, actual z-index {items[0].ZIndex}.",
             failures);
@@ -193,13 +199,14 @@ internal static partial class Program
             $"Pointer enter should keep second compact item normal, actual z-index {items[1].ZIndex}.",
             failures);
 
-        InvokeCompactSpaceHandler(compactSpace, "HandlePointerExited", first, failures);
+        realized.Window.MouseMove(new Point(firstPoint.X, firstPoint.Y + first.Bounds.Height));
         RefreshLayout(realized.Window);
+        Expect(!first.IsPointerOver, "The pointer should have left the compact group.", failures);
         Expect(items[0].ZIndex == CompactSpaceNormalZIndex,
             $"Pointer exit should restore first compact item, actual z-index {items[0].ZIndex}.",
             failures);
 
-        InvokeCompactSpaceHandler(compactSpace, "HandleGotFocus", second, failures);
+        Expect(second.Focus(), "The second compact item should receive keyboard focus.", failures);
         RefreshLayout(realized.Window);
         Expect(items[1].ZIndex == CompactSpaceActiveZIndex,
             $"Focus should activate second compact item, actual z-index {items[1].ZIndex}.",
@@ -349,27 +356,11 @@ internal static partial class Program
             failures);
     }
 
-    private static List<Control> FindCompactSpaceItems(CompactSpace compactSpace)
+    private static List<CompactSpaceItem> FindCompactSpaceItems(CompactSpace compactSpace)
     {
         return compactSpace.GetSelfAndVisualDescendants()
-                           .OfType<Control>()
-                           .Where(control => control.GetType().FullName == "AtomUI.Desktop.Controls.CompactSpaceItem")
+                           .OfType<CompactSpaceItem>()
                            .ToList();
-    }
-
-    private static void InvokeCompactSpaceHandler(CompactSpace compactSpace,
-                                                  string handlerName,
-                                                  Control sender,
-                                                  ICollection<string> failures)
-    {
-        var method = typeof(CompactSpace).GetMethod(handlerName, BindingFlags.Instance | BindingFlags.NonPublic);
-        if (method is null)
-        {
-            failures.Add($"CompactSpace private handler {handlerName} was not found.");
-            return;
-        }
-
-        method.Invoke(compactSpace, [sender, null]);
     }
 
     private static void ExpectThrows<TException>(Action action, string message, ICollection<string> failures)
@@ -379,9 +370,6 @@ internal static partial class Program
         {
             action();
             failures.Add(message);
-        }
-        catch (TargetInvocationException ex) when (ex.InnerException is TException)
-        {
         }
         catch (TException)
         {

@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
@@ -29,8 +28,6 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
     private IDisposable? _sizeBinding;
     private IDisposable? _horizontalStretch;
     private IDisposable? _verticalStretch;
-    private int _index = -1;
-    private CompactSpaceSize _size;
 
     static CompactSpaceItem()
     {
@@ -38,30 +35,10 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
     }
 
     /// <inheritdoc />
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        if (Child is { } target)
-        {
-            target.Classes.CollectionChanged += HandleChildClassesChanged;
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        if (Child is { } target)
-        {
-            target.Classes.CollectionChanged -= HandleChildClassesChanged;
-        }
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        if (_index <= 0 || CompactSpaceItemPosition is not { } position ||
+        if (VisibleIndex <= 0 || CompactSpaceItemPosition is not { } position ||
             CompactSpace.HasPositionFlag(position, SpaceItemPosition.First) || Child is not ICompactSpaceAware aware)
         {
             if (RenderTransform is not null)
@@ -71,8 +48,10 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
             return size;
         }
 
+        // The offset depends on the child's measured border and render scale. Neither is a
+        // template value, and the wrapper owns the transform independently of the child's own.
         var thickness = BorderUtils.BuildRenderScaleAwareThickness(Child, aware.GetBorderThickness());
-        var offset = -thickness * _index;
+        var offset = -thickness * VisibleIndex;
         var x = CompactSpaceOrientation == Orientation.Horizontal ? offset : 0;
         var y = CompactSpaceOrientation == Orientation.Vertical ? offset : 0;
         if (RenderTransform is TranslateTransform transform)
@@ -92,6 +71,8 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
 
     #region 内部协作 API
 
+    internal int VisibleIndex { get; private set; } = -1;
+
     internal void AttachChild(CompactSpace owner, Control child)
     {
         Child = child;
@@ -105,31 +86,39 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
         }
     }
 
-    internal void Configure(int index, SpaceItemPosition position, Orientation orientation, CompactSpaceSize size)
+    internal void Configure(int index, SpaceItemPosition? position, Orientation orientation)
     {
         if (Child is not ICompactSpaceAware aware)
         {
             return;
         }
-        var axisChanged = _index < 0 || orientation != CompactSpaceOrientation;
-        if (axisChanged || _size != size)
-        {
-            _size = size;
-            Width = orientation == Orientation.Horizontal && size.IsAbsolute ? size.Value : double.NaN;
-            Height = orientation == Orientation.Vertical && size.IsAbsolute ? size.Value : double.NaN;
-            HorizontalAlignment = orientation == Orientation.Horizontal && size.IsAbsolute ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
-            VerticalAlignment = orientation == Orientation.Vertical && size.IsAbsolute ? VerticalAlignment.Top : VerticalAlignment.Stretch;
-        }
+        var axisChanged = VisibleIndex < 0 || orientation != CompactSpaceOrientation;
         if (axisChanged)
         {
             SetCurrentValue(CompactSpaceOrientationProperty, orientation);
             aware.NotifyOrientationChange(orientation);
         }
         SetPosition(position);
-        if (_index != index || axisChanged)
+        if (VisibleIndex != index || axisChanged)
         {
-            _index = index;
+            VisibleIndex = index;
             InvalidateMeasure();
+        }
+    }
+
+    internal void UpdateZIndex()
+    {
+        // The runtime child supplies its own stacking policy, including changes of button type.
+        // A template selector cannot query ICompactSpaceAware on this content.
+        if (Child is ICompactSpaceAware aware)
+        {
+            var active = Child.IsKeyboardFocusWithin || aware.IsAlwaysActiveZIndex() ||
+                         (Child.IsPointerOver && !aware.IgnoreZIndexChange());
+            var value = active ? 1000 : 0;
+            if (ZIndex != value)
+            {
+                ZIndex = value;
+            }
         }
     }
 
@@ -139,7 +128,6 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
         {
             return;
         }
-        child.Classes.CollectionChanged -= HandleChildClassesChanged;
         _sizeBinding?.Dispose();
         _horizontalStretch?.Dispose();
         _verticalStretch?.Dispose();
@@ -180,14 +168,6 @@ internal sealed class CompactSpaceItem : Decorator, ICompactSpaceAware
             SetCurrentValue(CompactSpaceItemPositionProperty, position);
             (Child as ICompactSpaceAware)?.NotifyPositionChange(position);
             InvalidateMeasure();
-        }
-    }
-
-    private void HandleChildClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (Child?.Classes.Contains(StdPseudoClass.FocusWithIn) == true)
-        {
-            ZIndex = CompactSpace.ACTIVE_ZINDEX;
         }
     }
 }

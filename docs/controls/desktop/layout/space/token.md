@@ -1,65 +1,50 @@
 # Space Token 设计
 
-本文档定义 Space 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Space 整体架构见 [Space 桌面版架构设计](overview.md)，内部实现原理见 [Space 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Space Changelog](changelog.md)。
+本文说明 [Space](overview.md) 与 `CompactSpaceAddOn` 的 Token 归属。布局和订阅生命周期见
+[实现原理](implementation.md)，通用规则见 [控件 Token 规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 1. 定位
 
-Space Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `SpaceToken`，scope id 为 `Space`，源码位于 `src/AtomUI.Desktop.Controls/Space/SpaceToken.cs`。
+`SpaceToken` 控制普通布局的间距。`CompactSpaceAddOnToken` 控制紧凑组附加内容的背景和内边距。
+两个控件拥有独立的资源标识，`CompactSpace` 的轨道长度来自子项的 `ItemSize`。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 资源所有者 | 控件 Token | 默认来源与用途 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `GapSmallSize`、`GapMiddleSize`、`GapLargeSize` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `GapSmallSize`、`GapMiddleSize`、`GapLargeSize`、`AddOnPadding`、`AddOnPaddingSM`、`AddOnPaddingLG` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `AddonBg` |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
-
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+| `Space` | `GapSmallSize`、`GapMiddleSize`、`GapLargeSize` | 分别取 `SpacingXS`、`Spacing`、`SpacingLG`，同时提供项间距和行间距。 |
+| `CompactSpaceAddOn` | `AddonBg` | 取 `ColorFillAlter`，用于描边和填充变体的常规背景。 |
+| `CompactSpaceAddOn` | `AddOnPaddingSM`、`AddOnPadding`、`AddOnPaddingLG` | 水平内边距依次取 `ControlPaddingHorizontalSM`、`UniformlyPaddingSM`、`ControlPaddingHorizontal`，垂直内边距为零。 |
 
 ## 3. 控件专项模型中的 Token 使用
 
-Space 的控件专项模型通过 Theme 消费 Token：
+`Space` 挂载时监听当前档位的一个间距资源。`Small`、`Middle`、`Large` 的条件 Setter 优先于模板绑定。
+`Custom` 退出预设分支，两个轴各自接受应用样式、模板绑定和本地值，未指定的轴使用 `Small`。
+本地值优先于全部预设。清除本地值后按当前档位重新求值。
 
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
-- Space 只拥有 GapSmallSize/GapMiddleSize/GapLargeSize；AddonBg/AddOnPadding* 属于独立 CompactSpaceAddOn，颜色、padding 与全局值均通过 Controls[CompactSpaceAddOn] 配置。
-- `Space` 挂载时按实际控件类型观察当前档位的一个间距 Token。两轴共用同一个解析值。预设档位使用主题条件 Setter，显式本地值优先；Custom 使用普通主题 Setter 提供 Small 兜底，应用样式、模板绑定和本地值可逐轴覆盖。卸载时释放 Token 监听。
+应用可以通过公开的控件标识覆盖局部间距。下面的键同时影响 `Small` 和 `Custom` 未指定的轴。
+
+```csharp
+var key = ControlTokenResourceKey.Own(SpaceTokens.Identity, SpaceTokenKind.GapSmallSize);
+space.Resources[key] = 12d;
+```
+
+`CompactSpaceAddOn` 的字号、圆角、内边距和最小高度在 `Custom` 下使用普通主题默认值，
+允许较高优先级的模板绑定和实例值接管。下划线变体始终使用零有效圆角。警告和错误分别改变描边变体的
+边框与填充变体的背景。禁用样式使用有效的 `ColorBgContainerDisabled` 和 `ColorTextDisabled`。
 
 ## 4. 控件家族影响
 
-调整 Space Token 时必须评估以下范围：
-
-- `Space`
-- `CompactSpace`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+`Controls[Space]` 的间距变化触发布局更新，不改变紧凑组的尺寸或颜色。
+`Controls[CompactSpaceAddOn]` 可单独设置附加内容的资源。按钮和输入框仍使用各自的主题。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+尺寸档位、分隔符可见范围和焦点归属由控件管理。主题只提供对应的视觉值。
+设计语言包各自计算默认值，局部覆盖应使用与消费端相同的资源键。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
-
-## 独立 Token 身份与共享计算
-
-将原 Controls[Space] 下的 AddonBg/AddOnPadding* 移到 Controls[CompactSpaceAddOn]；Space 的间距覆盖不再影响这个公开子控件。
+覆盖三个预设、`Custom` 单轴回退、本地值清除、局部字典更新与脱树重挂。
+对每个风格分别验证明暗与密度切换后的实际间距、内边距、有效圆角、前景和背景。
+启用与禁用背景可能同色，须按资源所有者核对各状态的有效 Token。

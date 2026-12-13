@@ -2,17 +2,18 @@ using System.Reactive.Disposables;
 using AtomUI;
 using AtomUI.Desktop.Controls;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
-using Avalonia.VisualTree;
-using AtomUISlider = AtomUI.Desktop.Controls.Slider;
-using Avalonia.Controls.Primitives;
 
 namespace AtomUIGallery.ShowCases.Space;
 
+/// <summary>
+/// Demonstrates spacing, wrapping, separators and joined controls.
+/// </summary>
 public partial class SpaceShowCase : GalleryReactiveUserControl<SpaceViewModel>
 {
+    /// <summary>
+    /// Identifies the localized resources of the Space examples.
+    /// </summary>
     public const string LanguageId = nameof(SpaceShowCase);
 
     public SpaceShowCase()
@@ -34,6 +35,7 @@ public partial class SpaceShowCase : GalleryReactiveUserControl<SpaceViewModel>
         });
     }
 
+    /// <inheritdoc />
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -46,6 +48,9 @@ public partial class SpaceShowCase : GalleryReactiveUserControl<SpaceViewModel>
 
     }
 
+    /// <summary>
+    /// Applies the checked preset to the spacing example.
+    /// </summary>
     public void HandleSizeTypeChanged(object? sender, RoutedEventArgs e)
     {
         if (sender is not AtomUIRadioButton radioButton ||
@@ -59,47 +64,6 @@ public partial class SpaceShowCase : GalleryReactiveUserControl<SpaceViewModel>
         {
             viewModel.SizeType = sizeType;
         }
-
-        if (!TryFindTemplateControl<AtomUISlider>(radioButton, "CustomSizeSlider", out var customSizeSlider))
-        {
-            return;
-        }
-
-        customSizeSlider.IsVisible = sizeType == CustomizableSizeType.Custom;
-        if (TryFindTemplateControl<AtomUI.Desktop.Controls.Space>(radioButton, "SizeDemoSpace", out var sizeDemoSpace))
-        {
-            ApplySizeDemoSpacing(sizeDemoSpace, sizeType, customSizeSlider.Value);
-        }
-    }
-
-    public void HandleCustomSpacingValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
-    {
-        if (sender is not AtomUISlider slider ||
-            DataContext is not SpaceViewModel { SizeType: CustomizableSizeType.Custom })
-        {
-            return;
-        }
-
-        if (TryFindTemplateControl<AtomUI.Desktop.Controls.Space>(slider, "SizeDemoSpace", out var sizeDemoSpace))
-        {
-            ApplySizeDemoSpacing(sizeDemoSpace, CustomizableSizeType.Custom, slider.Value);
-        }
-    }
-
-    private static void ApplySizeDemoSpacing(AtomUI.Desktop.Controls.Space space,
-                                             CustomizableSizeType sizeType,
-                                             double customSpacing)
-    {
-        if (sizeType == CustomizableSizeType.Custom)
-        {
-            var spacing = Math.Max(0, customSpacing);
-            space.ItemSpacing = spacing;
-            space.LineSpacing = spacing;
-            return;
-        }
-
-        space.ClearValue(AtomUI.Desktop.Controls.Space.ItemSpacingProperty);
-        space.ClearValue(AtomUI.Desktop.Controls.Space.LineSpacingProperty);
     }
 
     private void RefreshCurrentViewModelData()
@@ -236,45 +200,6 @@ public partial class SpaceShowCase : GalleryReactiveUserControl<SpaceViewModel>
             Value    = value,
             Children = children ?? []
         };
-    }
-
-    private static bool TryFindTemplateControl<T>(Control source, string name, out T control)
-        where T : Control
-    {
-        var current = source;
-        while (current is not null)
-        {
-            if (current is T directControl &&
-                current.Name == name)
-            {
-                control = directControl;
-                return true;
-            }
-
-            var descendantControl = FindNamedDescendant<T>(current, name);
-            if (descendantControl is not null)
-            {
-                control = descendantControl;
-                return true;
-            }
-
-            current = current.Parent as Control;
-        }
-
-        control = null!;
-        return false;
-    }
-
-    private static T? FindNamedDescendant<T>(Control root, string name)
-        where T : Control
-    {
-        if (root is T typedRoot && typedRoot.Name == name)
-        {
-            return typedRoot;
-        }
-
-        return root.GetVisualDescendants().OfType<T>().FirstOrDefault(control => control.Name == name)
-               ?? root.GetLogicalDescendants().OfType<T>().FirstOrDefault(control => control.Name == name);
     }
 }
 

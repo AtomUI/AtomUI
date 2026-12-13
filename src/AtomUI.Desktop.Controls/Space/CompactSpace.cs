@@ -12,6 +12,8 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Metadata;
+using CompactSpaceSize = Avalonia.Controls.GridLength;
+using CompactSpaceUnitType = Avalonia.Controls.GridUnitType;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -89,7 +91,7 @@ public class CompactSpace : TemplatedControl,
     }
     
     /// <summary>
-    /// The items this control lays out, in layout order. It is the XAML content property. Regular items implement
+    /// The items in layout order. Hidden items take no space and do not join adjacent borders. It is the XAML content property. Regular items implement
     /// <c>ICompactSpaceAware</c> to receive their position and orientation.
     /// Use at most one <see cref="CompactSpaceFiller" /> and put it last.
     /// </summary>
@@ -103,9 +105,6 @@ public class CompactSpace : TemplatedControl,
     public AvaloniaList<Control> Children { get; } = new();
     
     #endregion
-
-    internal const int ACTIVE_ZINDEX = 1000;
-    internal const int NORMAL_ZINDEX = 0;
 
     #region 内部协作 API
 
@@ -261,7 +260,14 @@ public class CompactSpace : TemplatedControl,
                     }
                     break;
             }
-            ConfigureSizeDefinitions(grid);
+            var firstChanged = e.Action switch
+            {
+                NotifyCollectionChangedAction.Remove => e.OldStartingIndex,
+                NotifyCollectionChangedAction.Move => Math.Min(e.OldStartingIndex, e.NewStartingIndex),
+                NotifyCollectionChangedAction.Reset => 0,
+                _ => e.NewStartingIndex
+            };
+            ConfigureSizeDefinitions(grid, firstChanged);
         }
         _childIndexChanged?.Invoke(this, ChildIndexChangedEventArgs.ChildIndexesReset);
         InvalidateMeasure();
@@ -380,7 +386,7 @@ public class CompactSpace : TemplatedControl,
     private Control CreateSlot(Control target)
     {
         target.SetTemplatedParent(TemplatedParent);
-        target.PropertyChanged += CompactSpaceItemChildPropertyChanged;
+        target.PropertyChanged += HandleChildPropertyChanged;
         if (target is CompactSpaceFiller)
         {
             return target;
@@ -388,17 +394,7 @@ public class CompactSpace : TemplatedControl,
 
         var slot = new CompactSpaceItem();
         slot.AttachChild(this, target);
-        var aware = (ICompactSpaceAware)target;
-        if (!aware.IgnoreZIndexChange())
-        {
-            target.GotFocus += HandleGotFocus;
-            target.PointerEntered += HandlePointerEntered;
-            target.PointerExited += HandlePointerExited;
-        }
-        if (aware.IsAlwaysActiveZIndex())
-        {
-            slot.ZIndex = ACTIVE_ZINDEX;
-        }
+        slot.UpdateZIndex();
         return slot;
     }
 
@@ -406,114 +402,51 @@ public class CompactSpace : TemplatedControl,
     {
         if (slot is CompactSpaceItem { Child: { } target } wrapper)
         {
-            target.GotFocus -= HandleGotFocus;
-            target.PointerEntered -= HandlePointerEntered;
-            target.PointerExited -= HandlePointerExited;
-            target.PropertyChanged -= CompactSpaceItemChildPropertyChanged;
+            target.PropertyChanged -= HandleChildPropertyChanged;
             target.SetTemplatedParent(null);
             wrapper.ReleaseChild();
         }
         else
         {
-            slot.PropertyChanged -= CompactSpaceItemChildPropertyChanged;
+            slot.PropertyChanged -= HandleChildPropertyChanged;
             slot.ClearValue(Grid.RowProperty);
             slot.ClearValue(Grid.ColumnProperty);
             slot.SetTemplatedParent(null);
         }
     }
 
-    private void CompactSpaceItemChildPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    private void HandleChildPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property != ItemSizeProperty || sender is not Control target || _contentLayout is not { } grid)
+        if (sender is not Control target || _contentLayout is not { } grid)
         {
             return;
         }
-        Control slot = FindCompactSpaceItem(target) is { } wrapper ? wrapper : target;
-        var index = grid.Children.IndexOf(slot);
-        if (index >= 0)
+        if (e.Property == IsKeyboardFocusWithinProperty || e.Property == IsPointerOverProperty ||
+            (target is Button && e.Property == Button.ButtonTypeProperty))
         {
-            ConfigureSlot(grid, slot, index, RealItemCount(grid));
+            (target.Parent as CompactSpaceItem)?.UpdateZIndex();
+            return;
         }
-    }
-
-    #region 孩子的 ZIndex 处理方法
-
-    private void HandleGotFocus(object? sender, FocusChangedEventArgs e)
-    {
-        if (sender is Control currentControl && _contentLayout != null)
-        {
-            foreach (var child in _contentLayout.Children)
-            {
-                if (child is CompactSpaceItem compactSpaceItem && compactSpaceItem.Child is ICompactSpaceAware compactSpaceAware)
-                {
-                    if (compactSpaceItem.Child == currentControl)
-                    {
-                        compactSpaceItem.ZIndex = ACTIVE_ZINDEX;
-                    }
-                    else if (!compactSpaceAware.IsAlwaysActiveZIndex())
-                    {
-                        compactSpaceItem.ZIndex = NORMAL_ZINDEX;
-                    }
-                }
-            }
-        }
-    }
-
-    private void HandlePointerEntered(object? sender, PointerEventArgs e)
-    {
-        if (sender is Control currentControl && _contentLayout != null)
-        {
-            foreach (var child in _contentLayout.Children)
-            {
-                if (child is CompactSpaceItem compactSpaceItem && compactSpaceItem.Child is ICompactSpaceAware compactSpaceAware)
-                {
-                    if (compactSpaceItem.Child == currentControl)
-                    {
-                        compactSpaceItem.ZIndex = ACTIVE_ZINDEX;
-                    }
-                    else if (!IsEffectiveFocused(compactSpaceItem) && !compactSpaceAware.IsAlwaysActiveZIndex())
-                    {
-                        compactSpaceItem.ZIndex = NORMAL_ZINDEX;
-                    }
-                }
-            }
-        }
-    }
-
-    private void HandlePointerExited(object? sender, PointerEventArgs e)
-    {
-        if (sender is not Control target)
+        if (e.Property != ItemSizeProperty && e.Property != IsVisibleProperty)
         {
             return;
         }
 
-        var compactSpaceItem = FindCompactSpaceItem(target);
-        if (compactSpaceItem?.Child is ICompactSpaceAware compactSpaceAware)
+        var slot = target is CompactSpaceFiller ? target : target.Parent as CompactSpaceItem;
+        if (slot is null || !ReferenceEquals(slot.Parent, grid))
         {
-            if (!IsEffectiveFocused(compactSpaceItem) && !compactSpaceAware.IsAlwaysActiveZIndex())
-            {
-                compactSpaceItem.ZIndex = NORMAL_ZINDEX;
-            }
+            return;
+        }
+        var index = Orientation == Orientation.Horizontal ? Grid.GetColumn(slot) : Grid.GetRow(slot);
+        if (e.Property == IsVisibleProperty)
+        {
+            ConfigureSizeDefinitions(grid, index);
+        }
+        else if (target.IsVisible)
+        {
+            SetDefinition(grid, index, GetItemSize(target));
         }
     }
-
-    private bool IsEffectiveFocused(CompactSpaceItem control)
-    {
-        if (control.Child == null)
-        {
-            return false;
-        }
-        var target = control.Child;
-        return target.Classes.Contains(StdPseudoClass.FocusWithIn) || target.IsFocused;
-    }
-
-    private CompactSpaceItem? FindCompactSpaceItem(Control target)
-    {
-        return target.Parent is CompactSpaceItem wrapper && ReferenceEquals(wrapper.Parent, _contentLayout)
-            ? wrapper : null;
-    }
-
-    #endregion
 
     private void AttachContentLayout(Grid grid)
     {
@@ -542,17 +475,10 @@ public class CompactSpace : TemplatedControl,
         }
     }
 
-    private static int RealItemCount(Grid grid)
-    {
-        var count = grid.Children.Count;
-        return count > 0 && grid.Children[count - 1] is CompactSpaceFiller ? count - 1 : count;
-    }
-
-    private void ConfigureSizeDefinitions(Grid grid)
+    private void ConfigureSizeDefinitions(Grid grid, int firstChanged = 0)
     {
         var slots = grid.Children;
         var count = slots.Count;
-        var itemCount = RealItemCount(grid);
         var horizontal = Orientation == Orientation.Horizontal;
         if (horizontal && grid.ColumnDefinitions.Count > count)
         {
@@ -562,51 +488,77 @@ public class CompactSpace : TemplatedControl,
         {
             grid.RowDefinitions.RemoveRange(count, grid.RowDefinitions.Count - count);
         }
-        for (var i = 0; i < count; i++)
+
+        // A change can also turn the preceding visible item into or out of the last item.
+        var start = firstChanged;
+        while (start > 0)
+        {
+            start--;
+            if (Children[start].IsVisible)
+            {
+                break;
+            }
+        }
+        var last = count - 1;
+        while (last >= 0 && (slots[last] is CompactSpaceFiller || !Children[last].IsVisible))
+        {
+            last--;
+        }
+
+        var visibleIndex = start > 0 && slots[start] is CompactSpaceItem preceding ? preceding.VisibleIndex : 0;
+        for (var i = start; i < count; i++)
         {
             var slot = slots[i];
             if (slot is CompactSpaceFiller && i != count - 1)
             {
                 throw new InvalidSpaceFillerUsageException("Use at most one CompactSpaceFiller, as the last child.");
             }
-            ConfigureSlot(grid, slot, i, itemCount);
+            var row = horizontal ? 0 : i;
+            var column = horizontal ? i : 0;
+            if (Grid.GetRow(slot) != row)
+            {
+                Grid.SetRow(slot, row);
+            }
+            if (Grid.GetColumn(slot) != column)
+            {
+                Grid.SetColumn(slot, column);
+            }
+
+            var child = Children[i];
+            var size = child.IsVisible ? GetItemSize(child) : new CompactSpaceSize(0, CompactSpaceUnitType.Pixel);
+            SetDefinition(grid, i, size);
+            if (slot is CompactSpaceItem wrapper)
+            {
+                if (wrapper.IsVisible != child.IsVisible)
+                {
+                    wrapper.IsVisible = child.IsVisible;
+                }
+                if (!child.IsVisible)
+                {
+                    wrapper.Configure(visibleIndex, null, Orientation);
+                    continue;
+                }
+                var position = (visibleIndex == 0, i == last) switch
+                {
+                    (true, true) => SpaceItemPosition.First | SpaceItemPosition.Last,
+                    (true, false) => SpaceItemPosition.First,
+                    (false, true) => SpaceItemPosition.Last,
+                    _ => SpaceItemPosition.Middle
+                };
+                wrapper.Configure(visibleIndex++, position, Orientation);
+            }
         }
     }
 
-    private void ConfigureSlot(Grid grid, Control slot, int index, int itemCount)
+    private void SetDefinition(Grid grid, int index, CompactSpaceSize length)
     {
-        var horizontal = Orientation == Orientation.Horizontal;
-        var row = horizontal ? 0 : index;
-        var column = horizontal ? index : 0;
-        if (Grid.GetRow(slot) != row)
-        {
-            Grid.SetRow(slot, row);
-        }
-        if (Grid.GetColumn(slot) != column)
-        {
-            Grid.SetColumn(slot, column);
-        }
-
-        var size = GetItemSize(slot is CompactSpaceItem { Child: { } child } ? child : slot);
-        SetDefinition(grid, index, size);
-        if (slot is CompactSpaceItem wrapper)
-        {
-            var position = itemCount == 1 ? SpaceItemPosition.First | SpaceItemPosition.Last :
-                index == 0 ? SpaceItemPosition.First : index == itemCount - 1 ? SpaceItemPosition.Last : SpaceItemPosition.Middle;
-            wrapper.Configure(index, position, Orientation, size);
-        }
-    }
-
-    private void SetDefinition(Grid grid, int index, CompactSpaceSize size)
-    {
-        var length = size.IsAuto ? GridLength.Auto : new GridLength(size.Value, size.IsStar ? GridUnitType.Star : GridUnitType.Pixel);
         if (Orientation == Orientation.Horizontal)
         {
             if (index == grid.ColumnDefinitions.Count)
             {
                 grid.ColumnDefinitions.Add(new ColumnDefinition(length));
             }
-            else
+            else if (grid.ColumnDefinitions[index].Width != length)
             {
                 grid.ColumnDefinitions[index].Width = length;
             }

@@ -15,14 +15,15 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
 | `item` | 直接子项 | `> .semantic-item` | `Control` | `Multiple` | `Selector` | `false` | `true` |
 | `separator` | 直接分隔项 | `> .semantic-separator` | `Control` | `Multiple` | `Selector` | `false` | `true` |
 
-`root` 不声明 `.semantic-root` marker，也不生成独立 Style type。`item` 和 `separator` 都是运行时创建的语义标记：
-`item` 挂在 `Space.Children` 的每个直接子项上，`separator` 挂在由 `SplitTemplate` 构建并插入相邻子项之间的
-分隔控件上。`separator` 的数量始终等于 `max(0, Children.Count - 1)`，当 `SplitTemplate` 为空时不创建任何分隔项。
+## 2. Part 说明
 
-`Space` 没有独立的 `SpaceTheme.axaml`，因此内置主题不依赖静态 `.semantic-*` marker；语义契约完全由 runtime marker
-与生成的 `Style` 类型表达。
+- `root` 是 `Space` 本身，承载背景、边框和内边距，没有独立标记或生成的根样式类型。
+- `item` 是 `Children` 中的直接业务项。可设置透明度，或在明确控件类型后设置内边距、背景等属性。
+  具有布局影响的设置会改变换行位置。
+- `separator` 是 `SplitTemplate` 创建的控件根。可按模板实际类型设置前景、字重或尺寸。
+  语义选择器不跨入业务项或分隔控件的内部模板。
 
-## 2. Selector 用法
+## 3. Selector 用法
 
 应用侧使用 owner-scoped selector 和生成的 Style 类型，不手写 `/template/` 路径：
 
@@ -41,7 +42,16 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
 生成。`ContractType` 只给出 Setter 所需的最低稳定类型，不参与 selector 匹配；如果分隔符模板是更具体的 control，应用
 可以在自己的样式里把 `x:SetterTargetType` 收窄到更具体的公开类型。
 
-## 3. Root 定制边界
+## 4. 状态与数量语义
+
+每个业务子项都有一个 `item` 标记。`SplitTemplate` 为空时没有分隔控件。模板成功应用后有
+`max(0, Children.Count - 1)` 个 `separator` 标记。业务项和分隔控件是直接子节点，隐藏和换行不会改变标记数。
+
+只有同一行相邻可见项之间的分隔符参与排列。首个可见项之前、隐藏项之前和换行位置的分隔符不绘制。
+例如三个业务项单行排列时有两个分隔符，隐藏中间项后仍有两个模板实例，但只显示一个。
+调整容器宽度后可再次显示同一实例。替换或清空模板只更新间隙，不替换业务项。
+
+## 5. 定制边界
 
 `root` 的定制直接作用于 `Space` owner 自身。`Space` 作为 `Control` 派生类没有 Avalonia 的 `Background` / `Border*` /
 `Padding` 基础属性，因此 `Space` 注册了自身的 root frame 样式属性，用于对齐 Ant Design 对 root 的边框、背景与内边距
@@ -59,23 +69,13 @@ owner，`item` 表示每个直接子项，`separator` 表示位于子项之间�
 
 边界约定：
 
-- root frame 由 `Space` 自身在 `Render` 中绘制（复用 `BorderRenderHelper`），`Space` 没有独立的 `SpaceTheme.axaml`，
-  因此内置主题不依赖静态模板或静态 `.semantic-*` marker。
+- `SpaceTheme.axaml` 提供间距 Setter。根外观由 `Space.Render` 绘制，语义标记由运行时投影维护。
 - `Padding + BorderThickness` 构成 frame inset：`MeasureOverride` 先用 inset 收缩测量约束，`ArrangeOverride` 再用 inset
-  收缩排布区域，子项永远位于边框与内边距之内；desired size 对 inset 做外扩。
+  收缩排布区域。内容的自然尺寸加上这部分内缩量得到测量请求。关闭换行或单项超宽时仍允许溢出。
 - 这些属性只影响 root 外观与布局边界，不改变 `item` / `separator` 的语义契约；`item` / `separator` 的样式仍通过
   `SpaceItemStyle` / `SpaceSeparatorStyle` 表达。
 
-## 4. Template 与状态边界
-
-- `item` marker 位于 `Space.Children` 中每个直接子项上；它与 `Orientation`、`ItemsAlignment`、`ItemWidth`、`ItemHeight`、
-  `ItemSpacing`、`LineSpacing`、`SizeType` 这些布局状态解耦。
-- `separator` marker 位于 `SplitTemplate` 生成的分隔控件上，只负责表达“此处是分隔项”这一稳定职责。
-- `SplitTemplate` 只是 separator 的来源，不改变 root/item 语义，也不引入额外包装层。
-- 已有子项上设置或替换 `SplitTemplate` 会立即更新间隙中的分隔控件。移除模板保留业务子项、子项顺序和原有语义标记。
-- 语义 contract 不要求 `Space` 使用 `ControlTheme` 或静态 template part；它只要求 marker、descriptor 和生成 style 一致。
-
-## 5. 验证不变量
+## 6. 兼容性与验证
 
 - `Space` descriptor 公开 `root`、`item`、`separator`，其中 `item` 和 `separator` 都是 `Multiple`。
 - `root` 仍然是隐式 owner，不存在 `.semantic-root` marker。

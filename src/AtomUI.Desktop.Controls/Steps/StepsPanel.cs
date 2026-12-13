@@ -1,11 +1,15 @@
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Layout;
 
 namespace AtomUI.Desktop.Controls;
 
 internal class StepsPanel : Panel
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<StepsType> TypeProperty =
         AvaloniaProperty.Register<StepsPanel, StepsType>(nameof(Type), StepsType.Default);
 
@@ -62,9 +66,14 @@ internal class StepsPanel : Panel
         set => SetValue(MinItemWidthProperty, value);
     }
 
-    private double[] _itemBases      = [];
-    private double[] _computedWidths = [];
-    private double   _measureWidth   = double.NaN;
+    #endregion
+
+    // Reverse the entire signed range so earlier panel arrows paint above the following frame.
+    public static readonly IValueConverter PanelOrderConverter = new FuncValueConverter<int, int>(number => ~number);
+
+    private double[] _itemBases        = [];
+    private double[] _computedWidths   = [];
+    private double   _computedForWidth = double.NaN;
 
     static StepsPanel()
     {
@@ -90,6 +99,26 @@ internal class StepsPanel : Panel
             : MeasureHorizontally(availableSize);
     }
 
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if (EffectiveOrientation == Orientation.Vertical)
+        {
+            ArrangeVertically(finalSize);
+        }
+        else if (_computedWidths.Length > 0)
+        {
+            ArrangeHorizontally(finalSize);
+        }
+        return finalSize;
+    }
+
+    private Orientation EffectiveOrientation => Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
+
+    private bool HasEqualCells => Type is StepsType.Navigation or StepsType.Panel ||
+        StepsItemLayoutPanel.ResolveTitlePlacement(Type, EffectiveOrientation, TitlePlacement) == Orientation.Vertical;
+
+    private int LeadingCells => Type == StepsType.Inline ? Math.Max(0, Offset) : 0;
+
     private Size MeasureVertically(Size availableSize)
     {
         var width  = 0d;
@@ -111,360 +140,254 @@ internal class StepsPanel : Panel
 
     private Size MeasureHorizontally(Size availableSize)
     {
-        var visible = Children.Where(static child => child.IsVisible).ToArray();
-
-        // Pass 1: measure the natural (unconstrained) width of every visible item so
-        // the flex share algorithm can distribute the available width over them.
-        var bases = new double[visible.Length];
-        for (var index = 0; index < visible.Length; ++index)
+        var count = 0;
+        foreach (var child in Children)
         {
-            visible[index].Measure(new Size(double.PositiveInfinity, availableSize.Height));
-            bases[index] = visible[index].DesiredSize.Width;
+            if (child.IsVisible)
+            {
+                count++;
+            }
+        }
+        if (_itemBases.Length != count)
+        {
+            _itemBases = new double[count];
+            _computedWidths = new double[count];
         }
 
+        var index = 0;
+        var natural = new Size(double.PositiveInfinity, availableSize.Height);
         foreach (var child in Children)
         {
             if (!child.IsVisible)
             {
                 child.Measure(availableSize);
+                continue;
+            }
+
+            child.Measure(natural);
+            _itemBases[index++] = child.DesiredSize.Width;
+        }
+        if (count == 0)
+        {
+            return default;
+        }
+
+        // Auto-sized parents need the intrinsic width. Only arrange consumes extra stretch space.
+        ComputeWidths(Math.Min(availableSize.Width, CalculateNaturalWidth()));
+        var width = _computedWidths[0] * LeadingCells;
+        var height = 0d;
+        index = 0;
+        foreach (var child in Children)
+        {
+            if (child.IsVisible)
+            {
+                var cell = _computedWidths[index++];
+                child.Measure(new Size(cell, availableSize.Height));
+                width += cell;
+                height = Math.Max(height, child.DesiredSize.Height);
             }
         }
-
-        // DesiredSize describes the space needed by the content, not the spare space
-        // offered by a parent (for example an auto-sized Dialog). Stretch belongs to
-        // Arrange. Keep constrained re-measurement so narrow rows report wrapped height.
-        var measureWidth = Math.Min(availableSize.Width, CalculateNaturalHorizontalWidth(bases));
-        var widths = ComputeHorizontalItemWidths(bases, measureWidth);
-        var width = Type == StepsType.Inline && widths.Length > 0
-            ? widths[0] * Math.Max(0, Offset)
-            : 0d;
-        var height = 0d;
-        for (var index = 0; index < visible.Length; ++index)
-        {
-            visible[index].Measure(new Size(widths[index], availableSize.Height));
-            width  += widths[index];
-            height =  Math.Max(height, visible[index].DesiredSize.Height);
-        }
-
-        _itemBases      = bases;
-        _computedWidths = widths;
-        _measureWidth   = measureWidth;
 
         return new Size(width, height);
     }
 
-    private double CalculateNaturalHorizontalWidth(double[] bases)
+    private double CalculateNaturalWidth()
     {
-        if (bases.Length == 0)
-        {
-            return 0;
-        }
-
         var minWidth = Type == StepsType.Panel ? 0 : Math.Max(0, MinItemWidth);
-        if (Type is StepsType.Navigation or StepsType.Panel || ShouldArrangeTitleVerticalItemsEqually())
-        {
-            var offset = Type == StepsType.Inline ? Math.Max(0, Offset) : 0;
-            return Math.Max(minWidth, bases.Max()) * (bases.Length + (double)offset);
-        }
-
-        // Non-last items share equal cells; the last item keeps its content width.
-        // Reserve the widest non-last basis so an intrinsic arrangement cannot wrap
-        // an item that was measured unconstrained or overflow the requested row width.
         var cellWidth = minWidth;
-        for (var index = 0; index < bases.Length - 1; index++)
+        for (var index = 0; index < _itemBases.Length - 1; index++)
         {
-            cellWidth = Math.Max(cellWidth, bases[index]);
+            cellWidth = Math.Max(cellWidth, _itemBases[index]);
         }
 
-        return cellWidth * (bases.Length - 1) + Math.Max(minWidth, bases[^1]);
+        var last = Math.Max(minWidth, _itemBases[^1]);
+        return HasEqualCells
+            ? Math.Max(cellWidth, last) * (_itemBases.Length + (double)LeadingCells)
+            : cellWidth * (_itemBases.Length - 1) + last;
     }
 
-    private double[] ComputeHorizontalItemWidths(double[] bases, double availableWidth)
+    private void ComputeWidths(double availableWidth)
     {
-        var count  = bases.Length;
-        var widths = new double[count];
-        if (count == 0)
+        _computedForWidth = availableWidth;
+        var count = _itemBases.Length;
+        var minimum = Type == StepsType.Panel ? 0 : Math.Max(0, MinItemWidth);
+        if (HasEqualCells)
         {
-            return widths;
-        }
-
-        if (!double.IsFinite(availableWidth))
-        {
-            Array.Copy(bases, widths, count);
-            return widths;
-        }
-
-        var minWidth = Math.Max(0, MinItemWidth);
-
-        if (Type == StepsType.Navigation)
-        {
-            var share = Math.Max(availableWidth / count, minWidth);
-            Array.Fill(widths, share);
-            return widths;
-        }
-
-        if (Type == StepsType.Panel)
-        {
-            var share = availableWidth / count;
-            Array.Fill(widths, share);
-            return widths;
-        }
-
-        if (StepsItemLayoutPanel.ResolveTitlePlacement(Type, Orientation, TitlePlacement) == Orientation.Vertical)
-        {
-            var offset = Type == StepsType.Inline ? Math.Max(0, Offset) : 0;
-            var share = Math.Max(availableWidth / (count + (double)offset), minWidth);
-            Array.Fill(widths, share);
-            return widths;
+            Array.Fill(_computedWidths, Math.Max(minimum, availableWidth / (count + (double)LeadingCells)));
+            return;
         }
 
         if (count == 1)
         {
-            widths[0] = Math.Max(minWidth, Math.Min(bases[0], availableWidth));
-            return widths;
+            _computedWidths[0] = Math.Max(minimum, Math.Min(_itemBases[0], availableWidth));
+            return;
         }
 
-        var totalBasis = 0d;
-        foreach (var basis in bases)
+        var total = 0d;
+        for (var i = 0; i < count; i++)
         {
-            totalBasis += basis;
+            total += Math.Max(minimum, _itemBases[i]);
         }
 
-        if (totalBasis <= availableWidth)
+        if (total <= availableWidth)
         {
-            // Wide: preserve the existing stretch semantics — the non-last items
-            // split the space left after the last item keeps its content width.
-            var lastWidth = Math.Max(minWidth, bases[^1]);
-            var share     = Math.Max(0, (availableWidth - lastWidth) / (count - 1));
-            for (var index = 0; index < count - 1; ++index)
-            {
-                widths[index] = Math.Max(share, Math.Max(minWidth, bases[index]));
-            }
-
-            widths[^1] = lastWidth;
-            return widths;
+            StretchItems(availableWidth, minimum);
         }
-
-        return ShrinkItemsToFit(bases, availableWidth, minWidth);
+        else
+        {
+            ShrinkItems(availableWidth, minimum);
+        }
     }
 
-    private static double[] ShrinkItemsToFit(double[] bases, double availableWidth, double minWidth)
+    private void StretchItems(double availableWidth, double minimum)
     {
-        var count  = bases.Length;
-        var widths = new double[count];
-        Array.Copy(bases, widths, count);
-
-        // Flex-shrink: the negative space is distributed proportionally to each
-        // item's basis; items frozen at the MinItemWidth floor stop participating.
-        var frozen = new bool[count];
+        // Keep the last item at its content width. Reserve wide headings before dividing the
+        // remaining space, otherwise a heading wider than the average pushes the last item out.
+        var last = _itemBases.Length - 1;
+        _computedWidths[last] = Math.Max(minimum, _itemBases[last]);
+        var remaining = availableWidth - _computedWidths[last];
+        var share = remaining / last;
         while (true)
         {
-            var frozenWidth = 0d;
-            var activeBasis = 0d;
-            for (var index = 0; index < count; ++index)
+            var reserved = 0d;
+            var flexible = 0;
+            for (var i = 0; i < last; i++)
             {
-                if (frozen[index])
+                if (_itemBases[i] > share)
                 {
-                    frozenWidth += widths[index];
-                    continue;
-                }
-
-                if (widths[index] <= minWidth)
-                {
-                    widths[index] = minWidth;
-                    frozen[index] = true;
-                    frozenWidth += minWidth;
-                    continue;
-                }
-
-                activeBasis += bases[index];
-            }
-
-            var remaining = availableWidth - frozenWidth;
-            if (activeBasis <= 0 || remaining <= 0)
-            {
-                break;
-            }
-
-            var ratio   = remaining / activeBasis;
-            var changed = false;
-            for (var index = 0; index < count; ++index)
-            {
-                if (frozen[index])
-                {
-                    continue;
-                }
-
-                var width = bases[index] * ratio;
-                if (width <= minWidth)
-                {
-                    widths[index] = minWidth;
-                    frozen[index] = true;
-                    changed      = true;
+                    reserved += _itemBases[i];
                 }
                 else
                 {
-                    widths[index] = width;
+                    flexible++;
                 }
             }
 
-            if (!changed)
+            if (flexible == 0 || (remaining - reserved) / flexible >= share)
             {
                 break;
             }
+            share = (remaining - reserved) / flexible;
         }
 
-        return widths;
+        for (var i = 0; i < last; i++)
+        {
+            _computedWidths[i] = Math.Max(share, _itemBases[i]);
+        }
     }
 
-    protected override Size ArrangeOverride(Size finalSize)
+    private void ShrinkItems(double availableWidth, double minimum)
     {
-        var children = Children.Where(static child => child.IsVisible).ToArray();
-        if (children.Length == 0)
+        // Scale unfrozen items proportionally, redistributing the cost of each minimum width.
+        var scale = 1d;
+        while (true)
         {
-            return finalSize;
-        }
-
-        var orientation = EffectiveOrientation;
-
-        if (orientation == Orientation.Vertical)
-        {
-            if (Type == StepsType.Navigation)
+            var active = 0d;
+            var remaining = availableWidth;
+            foreach (var basis in _itemBases)
             {
-                ArrangeVerticalNavigation(children, finalSize);
+                if (basis * scale <= minimum)
+                {
+                    remaining -= minimum;
+                }
+                else
+                {
+                    active += basis;
+                }
             }
-            else
+
+            if (active <= 0 || remaining <= 0)
             {
-                ArrangeVertically(children, finalSize);
+                Array.Fill(_computedWidths, minimum);
+                return;
             }
-            return finalSize;
+            if (remaining / active >= scale)
+            {
+                break;
+            }
+            scale = remaining / active;
         }
 
-        var widths = GetHorizontalArrangeWidths(children, finalSize.Width);
-
-        if (ShouldArrangeTitleVerticalItemsEqually())
+        for (var i = 0; i < _itemBases.Length; i++)
         {
-            ArrangeTitleVertical(children, finalSize, widths);
-            return finalSize;
+            _computedWidths[i] = Math.Max(minimum, _itemBases[i] * scale);
         }
-
-        switch (Type)
-        {
-            case StepsType.Navigation:
-                ArrangeNavigation(children, finalSize, widths);
-                break;
-
-            case StepsType.Panel:
-                ArrangeNavigation(children, finalSize, panel: true);
-                break;
-
-            default:
-                ArrangeDefault(children, finalSize, widths);
-                break;
-        }
-
-        return finalSize;
     }
 
-    private double[] GetHorizontalArrangeWidths(IReadOnlyList<Control> children, double finalWidth)
+    private void ArrangeHorizontally(Size finalSize)
     {
-        if (_computedWidths.Length == children.Count && Math.Abs(finalWidth - _measureWidth) < 0.01)
+        if (!MathUtils.AreClose(finalSize.Width, _computedForWidth))
         {
-            return _computedWidths;
+            ComputeWidths(finalSize.Width);
         }
 
-        var bases = _itemBases.Length == children.Count
-            ? _itemBases
-            : children.Select(static child => child.DesiredSize.Width).ToArray();
-        return ComputeHorizontalItemWidths(bases, finalWidth);
+        var height = finalSize.Height;
+        if (Type is not (StepsType.Navigation or StepsType.Panel))
+        {
+            var desired = 0d;
+            foreach (var child in Children)
+            {
+                if (child.IsVisible)
+                {
+                    desired = Math.Max(desired, child.DesiredSize.Height);
+                }
+            }
+            height = Math.Min(height, desired);
+        }
+
+        var y = Math.Max(0, (finalSize.Height - height) / 2);
+        var scale = UseLayoutRounding ? LayoutHelper.GetLayoutScale(this) : 0;
+        var x = _computedWidths[0] * LeadingCells;
+        var left = scale > 0 ? LayoutHelper.RoundLayoutValue(x, scale) : x;
+        var index = 0;
+        foreach (var child in Children)
+        {
+            if (!child.IsVisible)
+            {
+                continue;
+            }
+
+            // Round shared edges once. Rounding each width independently can overlap adjacent hit targets.
+            x += _computedWidths[index++];
+            var right = scale > 0 ? LayoutHelper.RoundLayoutValue(x, scale) : x;
+            child.Arrange(new Rect(left, y, right - left, height));
+            left = right;
+        }
     }
 
-    private static void ArrangeVertically(IReadOnlyList<Control> children, Size finalSize)
+    private void ArrangeVertically(Size finalSize)
     {
+        var width = finalSize.Width;
+        var x = 0d;
+        if (Type == StepsType.Navigation && HorizontalContentAlignment != HorizontalAlignment.Stretch)
+        {
+            var desired = 0d;
+            foreach (var child in Children)
+            {
+                if (child.IsVisible)
+                {
+                    desired = Math.Max(desired, child.DesiredSize.Width);
+                }
+            }
+
+            width = Math.Min(width, desired);
+            x = HorizontalContentAlignment switch
+            {
+                HorizontalAlignment.Right  => finalSize.Width - width,
+                HorizontalAlignment.Center => (finalSize.Width - width) / 2,
+                _                          => 0
+            };
+        }
+
         var y = 0d;
-        foreach (var child in children)
+        foreach (var child in Children)
         {
-            var height = child.DesiredSize.Height;
-            child.Arrange(new Rect(0, y, finalSize.Width, height));
-            y += height;
-        }
-    }
-
-    private void ArrangeVerticalNavigation(IReadOnlyList<Control> children, Size finalSize)
-    {
-        var width = HorizontalContentAlignment == HorizontalAlignment.Stretch
-            ? finalSize.Width
-            : Math.Min(finalSize.Width, children.Max(static child => child.DesiredSize.Width));
-        var x = GetHorizontalAlignedX(finalSize.Width, width);
-        var y     = 0d;
-        foreach (var child in children)
-        {
-            var height = child.DesiredSize.Height;
-            child.Arrange(new Rect(x, y, width, height));
-            y += height;
-        }
-    }
-
-    private double GetHorizontalAlignedX(double finalWidth, double contentWidth)
-    {
-        return HorizontalContentAlignment switch
-        {
-            HorizontalAlignment.Right  => Math.Max(0, finalWidth - contentWidth),
-            HorizontalAlignment.Center => Math.Max(0, (finalWidth - contentWidth) / 2),
-            _                          => 0
-        };
-    }
-
-    private bool ShouldArrangeTitleVerticalItemsEqually()
-    {
-        return StepsItemLayoutPanel.ResolveTitlePlacement(Type, EffectiveOrientation, TitlePlacement) == Orientation.Vertical;
-    }
-
-    private Orientation EffectiveOrientation => Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
-
-    private static void ArrangeNavigation(
-        IReadOnlyList<Control> children,
-        Size finalSize,
-        double[]? widths = null,
-        bool panel = false)
-    {
-        var equalWidth = finalSize.Width / children.Count;
-        var x = 0d;
-        for (var index = 0; index < children.Count; index++)
-        {
-            var child = children[index];
-            child.ZIndex = panel ? children.Count - index : 0;
-            var width = widths is not null ? widths[index] : equalWidth;
-            child.Arrange(new Rect(x, 0, width, finalSize.Height));
-            x += width;
-        }
-    }
-
-    private void ArrangeTitleVertical(IReadOnlyList<Control> children, Size finalSize, double[] widths)
-    {
-        var offset    = Type == StepsType.Inline ? Math.Max(0, Offset) : 0;
-        var share     = finalSize.Width / (children.Count + offset);
-        var rowHeight = Math.Min(finalSize.Height, children.Max(static child => child.DesiredSize.Height));
-        var rowY      = Math.Max(0, (finalSize.Height - rowHeight) / 2);
-        var x         = share * offset;
-
-        for (var index = 0; index < children.Count; ++index)
-        {
-            children[index].Arrange(new Rect(x, rowY, widths[index], rowHeight));
-            x += widths[index];
-        }
-    }
-
-    private static void ArrangeDefault(IReadOnlyList<Control> children, Size finalSize, double[] widths)
-    {
-        var rowHeight = Math.Min(finalSize.Height, children.Max(static child => child.DesiredSize.Height));
-        var rowY      = Math.Max(0, (finalSize.Height - rowHeight) / 2);
-
-        var x = 0d;
-        for (var index = 0; index < children.Count; ++index)
-        {
-            children[index].Arrange(new Rect(x, rowY, widths[index], rowHeight));
-            x += widths[index];
+            if (child.IsVisible)
+            {
+                var height = child.DesiredSize.Height;
+                child.Arrange(new Rect(x, y, width, height));
+                y += height;
+            }
         }
     }
 }

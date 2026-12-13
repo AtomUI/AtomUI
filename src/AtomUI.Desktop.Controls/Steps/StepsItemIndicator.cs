@@ -71,12 +71,6 @@ internal class StepsItemIndicator : TemplatedControl
     internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
         InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<StepsItemIndicator>();
 
-    internal bool IsInteractionEffectEnabled
-    {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
-    }
-
     internal static readonly DirectProperty<StepsItemIndicator, int> StepNumberProperty =
         AvaloniaProperty.RegisterDirect<StepsItemIndicator, int>(
             nameof(StepNumber),
@@ -100,17 +94,8 @@ internal class StepsItemIndicator : TemplatedControl
             indicator => indicator.IsCurrent,
             (indicator, value) => indicator.IsCurrent = value);
 
-    internal static readonly DirectProperty<StepsItemIndicator, bool> IsClickableProperty =
-        AvaloniaProperty.RegisterDirect<StepsItemIndicator, bool>(
-            nameof(IsClickable),
-            indicator => indicator.IsClickable,
-            (indicator, value) => indicator.IsClickable = value);
-
-    internal static readonly DirectProperty<StepsItemIndicator, bool> IsItemHoverProperty =
-        AvaloniaProperty.RegisterDirect<StepsItemIndicator, bool>(
-            nameof(IsItemHover),
-            indicator => indicator.IsItemHover,
-            (indicator, value) => indicator.IsItemHover = value);
+    internal static readonly StyledProperty<bool> IsItemHoverProperty =
+        AvaloniaProperty.Register<StepsItemIndicator, bool>(nameof(IsItemHover));
 
     internal static readonly DirectProperty<StepsItemIndicator, bool> IsProgressVisibleProperty =
         AvaloniaProperty.RegisterDirect<StepsItemIndicator, bool>(
@@ -135,6 +120,12 @@ internal class StepsItemIndicator : TemplatedControl
 
     internal static readonly StyledProperty<bool> UseProgressRingTokenResourcesProperty =
         AvaloniaProperty.Register<StepsItemIndicator, bool>(nameof(UseProgressRingTokenResources));
+
+    internal bool IsInteractionEffectEnabled
+    {
+        get => GetValue(IsInteractionEffectEnabledProperty);
+        set => SetValue(IsInteractionEffectEnabledProperty, value);
+    }
 
     private int _stepNumber;
 
@@ -172,20 +163,10 @@ internal class StepsItemIndicator : TemplatedControl
         set => SetAndRaise(IsCurrentProperty, ref _isCurrent, value);
     }
 
-    private bool _isClickable;
-
-    internal bool IsClickable
-    {
-        get => _isClickable;
-        set => SetAndRaise(IsClickableProperty, ref _isClickable, value);
-    }
-
-    private bool _isItemHover;
-
     internal bool IsItemHover
     {
-        get => _isItemHover;
-        set => SetAndRaise(IsItemHoverProperty, ref _isItemHover, value);
+        get => GetValue(IsItemHoverProperty);
+        set => SetValue(IsItemHoverProperty, value);
     }
 
     private bool _isProgressVisible;
@@ -226,13 +207,25 @@ internal class StepsItemIndicator : TemplatedControl
 
     #endregion
 
+    #region 内部协作 API
+
+    internal void PlayInteractionEffect(InteractionEffectInputSource input, Point? origin)
+    {
+        if (Type != StepsType.OutlineDot && IsEffectivelyEnabled && IsMotionEnabled && IsInteractionEffectEnabled && IsLoaded)
+        {
+            InteractionEffectHost.Activate(this, AntDesignWaveEffect.Default, input, origin, CornerRadius,
+                AntDesignWaveEffect.ResolveBrush(BorderBrush, Foreground));
+        }
+    }
+
+    #endregion
+
     private IPen? _progressGroovePen;
     private IPen? _progressPen;
     private static readonly object s_progressGrooveKey = StepsTokenKind.ProgressGrooveColor;
     private static readonly object s_progressColorKey = StepsTokenKind.ProgressColor;
     private OwnerTokenSet? _progressPaintTokens;
     private (IBrush? Groove, IBrush? Track) _progressPaint;
-
 
     static StepsItemIndicator()
     {
@@ -248,16 +241,6 @@ internal class StepsItemIndicator : TemplatedControl
             IsProgressVisibleProperty,
             UseLayoutRoundingProperty);
     }
-
-    internal void PlayInteractionEffect(InteractionEffectInputSource input, Point? origin)
-    {
-        if (Type != StepsType.OutlineDot && IsEffectivelyEnabled && IsMotionEnabled && IsInteractionEffectEnabled && IsLoaded)
-        {
-            InteractionEffectHost.Activate(this, AntDesignWaveEffect.Default, input, origin, CornerRadius,
-                AntDesignWaveEffect.ResolveBrush(BorderBrush, Foreground));
-        }
-    }
-
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -284,7 +267,31 @@ internal class StepsItemIndicator : TemplatedControl
         _progressPaintTokens?.Dispose();
         _progressPaintTokens = null;
         _progressPaint = default;
+        _progressGroovePen = null;
+        _progressPen = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        if (!IsProgressVisible || !Percent.HasValue)
+        {
+            return;
+        }
+
+        var lineThickness = BorderUtils.BuildRenderScaleAwareThickness(this, ProgressLineThickness);
+        var progressRect = new Rect(Bounds.Size).Deflate(lineThickness / 2);
+
+        PenUtils.TryModifyOrCreate(ref _progressGroovePen, _progressPaint.Groove, lineThickness);
+        context.DrawEllipse(null, _progressGroovePen, progressRect);
+
+        PenUtils.TryModifyOrCreate(
+            ref _progressPen,
+            _progressPaint.Track,
+            lineThickness,
+            lineCap: PenLineCap.Round);
+        context.DrawArc(_progressPen, progressRect, -90, 360 * Percent.Value / 100);
     }
 
     private void UpdateProgressRingTokenSubscription()
@@ -325,27 +332,4 @@ internal class StepsItemIndicator : TemplatedControl
         _ when ReferenceEquals(value, BindingOperations.DoNothing) => previous,
         _ => null
     };
-
-    public override void Render(DrawingContext context)
-    {
-        base.Render(context);
-        if (!IsProgressVisible || !Percent.HasValue)
-        {
-            return;
-        }
-
-        var lineThickness = BorderUtils.BuildRenderScaleAwareThickness(this, ProgressLineThickness);
-        var progressRect = new Rect(Bounds.Size).Deflate(lineThickness / 2);
-
-        PenUtils.TryModifyOrCreate(ref _progressGroovePen, _progressPaint.Groove, lineThickness);
-        context.DrawEllipse(null, _progressGroovePen, progressRect);
-
-        PenUtils.TryModifyOrCreate(
-            ref _progressPen,
-            _progressPaint.Track,
-            lineThickness,
-            lineCap: PenLineCap.Round);
-        context.DrawArc(_progressPen, progressRect, -90, 360 * Percent.Value / 100);
-    }
-
 }

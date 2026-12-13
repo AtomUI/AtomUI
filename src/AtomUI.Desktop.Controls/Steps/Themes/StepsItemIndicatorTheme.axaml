@@ -266,26 +266,26 @@
             <Setter Property="Padding" Value="{atom:StepsTokenResource ProgressFramePaddingSM}" />
         </Style>
 
-        <Style Selector="^[IsClickable=True][IsItemHover=True]">
+        <Style Selector="^[IsItemHover=True]">
             <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ProcessIconBorderColor}" />
             <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconBorderColor}" />
             <Style Selector="^ /template/ atom|IconPresenter#CustomIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:StepsTokenResource ProcessIconBorderColor}" />
             </Style>
         </Style>
-        <Style Selector="^[Status=Process][IsClickable=True][IsItemHover=True]">
+        <Style Selector="^[Status=Process][IsItemHover=True]">
             <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ProcessIconHoverBg}" />
             <Setter Property="Background" Value="{atom:StepsTokenResource ProcessIconHoverBg}" />
             <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconSolidColor}" />
         </Style>
-        <Style Selector="^[Type=Dot][IsClickable=True][IsItemHover=True]">
+        <Style Selector="^[Type=Dot][IsItemHover=True]">
             <Setter Property="Background" Value="{atom:StepsTokenResource ProcessDotColor}" />
         </Style>
-        <Style Selector="^[Type=OutlineDot][IsClickable=True][IsItemHover=True]">
+        <Style Selector="^[Type=OutlineDot][IsItemHover=True]">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ProcessDotColor}" />
         </Style>
-        <Style Selector="^[Type=OutlineDot][Status=Process][IsClickable=True][IsItemHover=True]">
+        <Style Selector="^[Type=OutlineDot][Status=Process][IsItemHover=True]">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{atom:StepsTokenResource ColorPrimaryHover}" />
             <Setter Property="Foreground" Value="{atom:StepsTokenResource ProcessIconColor}" />

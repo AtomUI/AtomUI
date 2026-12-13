@@ -6,11 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Mixins;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Threading;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -30,88 +28,6 @@ namespace AtomUI.Desktop.Controls;
     StepsItemPseudoClass.ItemRailBackgroundOverride)]
 public class StepsItem : AbstractStepsItem
 {
-    #region 公共属性定义
-
-    /// <summary>
-    /// Identifies the <see cref="SubHeader" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<object?> SubHeaderProperty =
-        AbstractStepsItem.SubHeaderProperty.AddOwner<StepsItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="SubHeaderTemplate" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<IDataTemplate?> SubHeaderTemplateProperty =
-        AbstractStepsItem.SubHeaderTemplateProperty.AddOwner<StepsItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="Icon" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<PathIcon?> IconProperty =
-        AbstractStepsItem.IconProperty.AddOwner<StepsItem>();
-
-    /// <summary>
-    /// Identifies the <see cref="Status" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<StepsStatus?> StatusProperty =
-        AbstractStepsItem.StatusProperty.AddOwner<StepsItem>();
-
-    /// <summary>
-    /// Secondary text of the step, shown in addition to the title only while this value is not
-    /// <see langword="null" />, the default. A string is shown as a wrapping text block; any other object is
-    /// presented with <see cref="SubHeaderTemplate" />.
-    /// This is the same property as <see cref="AbstractStepsItem.SubHeader" />: both declarations read and write
-    /// one value.
-    /// </summary>
-    public new object? SubHeader
-    {
-        get => GetValue(SubHeaderProperty);
-        set => SetValue(SubHeaderProperty, value);
-    }
-
-    /// <summary>
-    /// Template that presents <see cref="SubHeader" /> when it is not a string; a string is shown as a text block
-    /// without it. When this is <see langword="null" />, the default, the presenter uses the data template it finds
-    /// for the value.
-    /// This is the same property as <see cref="AbstractStepsItem.SubHeaderTemplate" />: both declarations read and
-    /// write one value.
-    /// </summary>
-    public new IDataTemplate? SubHeaderTemplate
-    {
-        get => GetValue(SubHeaderTemplateProperty);
-        set => SetValue(SubHeaderTemplateProperty, value);
-    }
-
-    /// <summary>
-    /// Custom icon shown in the step indicator in place of the step number, the finish mark and the error mark.
-    /// The default is <see langword="null" />, which keeps those built-in marks. While an icon is set, the
-    /// current step in progress shows no circular progress. A step of the <see cref="StepsType.Panel" /> form
-    /// shows no indicator and therefore no icon.
-    /// This is the same property as <see cref="AbstractStepsItem.Icon" />: both declarations read and write one
-    /// value.
-    /// </summary>
-    public new PathIcon? Icon
-    {
-        get => GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    /// <summary>
-    /// Status displayed by this step when it must differ from the status that follows from its position. When it
-    /// is <see langword="null" />, the default, the owning steps control derives the status: the current step shows
-    /// the status of the control, the steps before it are finished and the steps after it are waiting. A change
-    /// makes the owner apply the state of this step and of the step before it again.
-    /// This is the same property as <see cref="AbstractStepsItem.Status" />: both declarations read and write one
-    /// value.
-    /// </summary>
-    public new StepsStatus? Status
-    {
-        get => GetValue(StatusProperty);
-        set => SetValue(StatusProperty, value);
-    }
-
-    #endregion
-
     #region 内部属性定义
 
     internal static readonly StyledProperty<StepsType> TypeProperty =
@@ -129,8 +45,8 @@ public class StepsItem : AbstractStepsItem
     internal static readonly StyledProperty<SizeType> SizeTypeProperty =
         Steps.SizeTypeProperty.AddOwner<StepsItem>();
 
-    internal static readonly StyledProperty<bool> IsClickableProperty =
-        AvaloniaProperty.Register<StepsItem, bool>(nameof(IsClickable));
+    internal static readonly StyledProperty<bool> IsItemClickableProperty =
+        Steps.IsItemClickableProperty.AddOwner<StepsItem>();
 
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         Steps.IsMotionEnabledProperty.AddOwner<StepsItem>();
@@ -139,13 +55,13 @@ public class StepsItem : AbstractStepsItem
         Steps.PercentProperty.AddOwner<StepsItem>();
 
     internal static readonly StyledProperty<IBrush?> ItemHeaderForegroundProperty =
-        AvaloniaProperty.Register<StepsItem, IBrush?>(nameof(ItemHeaderForeground));
+        Steps.ItemHeaderForegroundProperty.AddOwner<StepsItem>();
 
     internal static readonly StyledProperty<IBrush?> ItemSubHeaderForegroundProperty =
-        AvaloniaProperty.Register<StepsItem, IBrush?>(nameof(ItemSubHeaderForeground));
+        Steps.ItemSubHeaderForegroundProperty.AddOwner<StepsItem>();
 
     internal static readonly StyledProperty<IBrush?> ItemRailBackgroundProperty =
-        AvaloniaProperty.Register<StepsItem, IBrush?>(nameof(ItemRailBackground));
+        Steps.ItemRailBackgroundProperty.AddOwner<StepsItem>();
 
     internal static readonly DirectProperty<StepsItem, StepsStatus> ConnectorStatusProperty =
         AvaloniaProperty.RegisterDirect<StepsItem, StepsStatus>(
@@ -201,10 +117,10 @@ public class StepsItem : AbstractStepsItem
         set => SetValue(SizeTypeProperty, value);
     }
 
-    internal bool IsClickable
+    internal bool IsItemClickable
     {
-        get => GetValue(IsClickableProperty);
-        set => SetValue(IsClickableProperty, value);
+        get => GetValue(IsItemClickableProperty);
+        set => SetValue(IsItemClickableProperty, value);
     }
 
     internal bool IsMotionEnabled
@@ -271,7 +187,17 @@ public class StepsItem : AbstractStepsItem
 
     #endregion
 
+    #region 内部协作 API
+
     internal new Steps? Owner => base.Owner as Steps;
+
+    internal void ApplyDesktopConnectorStatus(StepsStatus status)
+    {
+        ConnectorStatus = status;
+        UpdateCanInvoke();
+    }
+
+    #endregion
 
     private StepsItemIndicator? _indicator;
 
@@ -285,20 +211,6 @@ public class StepsItem : AbstractStepsItem
             OrientationProperty,
             TitlePlacementProperty,
             SizeTypeProperty);
-    }
-
-    internal void ApplyOwnerState(int stepNumber, bool isCurrent, StepsStatus automaticStatus,
-        bool isFirst, bool isLast, StepsStatus connectorStatus)
-    {
-        SetStepState(stepNumber, isCurrent, automaticStatus, isFirst, isLast);
-        ApplyDesktopConnectorStatus(connectorStatus);
-    }
-
-    internal void ApplyDesktopConnectorStatus(StepsStatus status)
-    {
-        ConnectorStatus = status;
-        UpdateCanInvoke();
-        UpdateProgressState();
     }
 
     /// <summary>
@@ -316,8 +228,7 @@ public class StepsItem : AbstractStepsItem
 
     /// <summary>
     /// Calls the base member and then looks up the indicator of the new template; the indicator of the previous
-    /// template is dropped first. While no template with an indicator is applied, the step shows no hover state
-    /// on the indicator and plays no activation wave.
+    /// template is dropped before the next activation can target it.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -329,33 +240,25 @@ public class StepsItem : AbstractStepsItem
     /// <summary>
     /// Calls the base member, which notifies the owner of a change of <see cref="Status" />, and then updates the
     /// state that depends on the changed property: whether the step can be invoked, the circular progress state
-    /// of the indicator, the hover state of a step that becomes current, and the pseudo-classes of the item
-    /// brush overrides.
+    /// of the indicator and the pseudo-classes of the item brush overrides.
     /// An override must call the base member; otherwise the owner is not notified.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IsClickableProperty ||
-                 change.Property == IsEffectivelyEnabledProperty)
+        if (change.Property == IsItemClickableProperty || change.Property == IsEffectivelyEnabledProperty)
         {
             UpdateCanInvoke();
         }
 
         if (change.Property == PercentProperty ||
             change.Property == TypeProperty ||
-            change.Property == PanelVariantProperty ||
             change.Property == IconProperty ||
             change.Property == IsCurrentProperty ||
             change.Property == EffectiveStatusProperty)
         {
             UpdateProgressState();
-        }
-
-        if (change.Property == IsCurrentProperty && IsCurrent && _indicator is not null)
-        {
-            _indicator.IsItemHover = false;
         }
 
         if (change.Property == ItemHeaderForegroundProperty)
@@ -379,22 +282,7 @@ public class StepsItem : AbstractStepsItem
     }
 
     /// <summary>
-    /// Calls the base member, then shows the hover state on the indicator when the step can be invoked and is not
-    /// the current step.
-    /// </summary>
-    protected override void OnPointerEntered(PointerEventArgs e)
-    {
-        base.OnPointerEntered(e);
-        if (_indicator is not null && CanInvoke && !IsCurrent)
-        {
-            _indicator.IsItemHover = true;
-        }
-    }
-
-    /// <summary>
-    /// Calls the base member, then captures the pointer, stops gesture recognition and marks the press handled
-    /// when the step can be invoked and the left button is pressed, so that the matching release reaches
-    /// <see cref="OnPointerReleased" />.
+    /// Captures a left press on an interactive step so that release outside can cancel the request.
     /// </summary>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
@@ -435,19 +323,6 @@ public class StepsItem : AbstractStepsItem
     }
 
     /// <summary>
-    /// Clears the hover state of the indicator before the base member is called.
-    /// </summary>
-    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
-    {
-        if (_indicator is not null)
-        {
-            _indicator.IsItemHover = false;
-        }
-
-        base.OnPointerCaptureLost(e);
-    }
-
-    /// <summary>
     /// Marks Enter and Space as handled before the base member is called when the step can be invoked. The request
     /// to change the current step is made in <see cref="OnKeyUp" />, not here.
     /// </summary>
@@ -469,29 +344,17 @@ public class StepsItem : AbstractStepsItem
     {
         if (CanInvoke && e.Key is Key.Enter or Key.Space)
         {
-            InvokeFromKeyboard();
+            Owner?.RequestCurrentChange(this);
+            _indicator?.PlayInteractionEffect(InteractionEffectInputSource.Keyboard, null);
             e.Handled = true;
         }
 
         base.OnKeyUp(e);
     }
 
-    /// <summary>
-    /// Calls the base member, then clears the hover state of the indicator.
-    /// </summary>
-    protected override void OnPointerExited(PointerEventArgs e)
-    {
-        base.OnPointerExited(e);
-        if (_indicator is not null)
-        {
-            _indicator.IsItemHover = false;
-        }
-    }
-
     private void UpdateCanInvoke()
     {
-        CanInvoke = Owner is not null && IsClickable && IsEffectivelyEnabled;
-        SetCurrentValue(FocusableProperty, CanInvoke);
+        CanInvoke = Owner is not null && IsItemClickable && IsEffectivelyEnabled;
     }
 
     private void InvokeFromPointer(PointerReleasedEventArgs args)
@@ -508,19 +371,9 @@ public class StepsItem : AbstractStepsItem
         }
     }
 
-    private void InvokeFromKeyboard()
-    {
-        if (CanInvoke)
-        {
-            Owner?.RequestCurrentChange(this);
-            _indicator?.PlayInteractionEffect(InteractionEffectInputSource.Keyboard, null);
-        }
-    }
-
     private void UpdateProgressState()
     {
-        IsProgressFrameReserved = Percent.HasValue &&
-                                  Type is StepsType.Default or StepsType.Navigation;
+        IsProgressFrameReserved = Percent.HasValue && Type is StepsType.Default or StepsType.Navigation;
         IsProgressVisible = IsProgressFrameReserved &&
                             IsCurrent &&
                             EffectiveStatus == StepsStatus.Process &&

@@ -6,12 +6,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal class StepsItemSectionPanel : Panel
 {
-    // The arrange width is the layout-rounded value of the measured heading width,
-    // while the check below recomputes header+subHeader as a fresh double sum. On a
-    // heading that exactly fills the section the two can differ by a rounding ulp,
-    // which must not flip the same-line decision between measure and arrange or the
-    // wrapped subheader is stacked onto the content line (text overlap).
-    private const double SameLineTolerance = 0.01;
+    #region 公共属性定义
 
     public static readonly StyledProperty<StepsType> TypeProperty =
         AvaloniaProperty.Register<StepsItemSectionPanel, StepsType>(nameof(Type), StepsType.Default);
@@ -40,6 +35,10 @@ internal class StepsItemSectionPanel : Panel
         set => SetValue(TitlePlacementProperty, value);
     }
 
+    #endregion
+
+    #region 内部属性定义
+
     internal Orientation EffectiveTitlePlacement =>
         StepsItemLayoutPanel.ResolveTitlePlacement(Type, Orientation, TitlePlacement);
 
@@ -66,6 +65,15 @@ internal class StepsItemSectionPanel : Panel
     /// for horizontal title placement.
     /// </summary>
     internal double HeadingLineRight { get; private set; }
+
+    #endregion
+
+    // The arrange width is the layout-rounded value of the measured heading width,
+    // while the check below recomputes header+subHeader as a fresh double sum. On a
+    // heading that exactly fills the section the two can differ by a rounding ulp,
+    // which must not flip the same-line decision between measure and arrange or the
+    // wrapped subheader is stacked onto the content line (text overlap).
+    private const double SameLineTolerance = 0.01;
 
     static StepsItemSectionPanel()
     {
@@ -208,15 +216,21 @@ internal class StepsItemSectionPanel : Panel
 
         var width  = Math.Min(child.DesiredSize.Width, bodyWidth);
         var height = child.DesiredSize.Height;
-        var x      = Math.Clamp((bodyWidth - width) / 2, 0, bodyWidth - width);
+        var x      = (bodyWidth - width) / 2;
         child.Arrange(new Rect(x, y, width, height));
         y += height;
     }
 
     private Control? FindBodyChild(StepsItemLayoutRole role)
     {
-        return Children.FirstOrDefault(child =>
-            StepsItemLayoutPanel.GetRole(child) == role && child.IsVisible);
+        foreach (var child in Children)
+        {
+            if (StepsItemLayoutPanel.GetRole(child) == role && child.IsVisible)
+            {
+                return child;
+            }
+        }
+        return null;
     }
 
     private static void Arrange(Control? control, Rect bounds)

@@ -43,7 +43,6 @@
                         Icon="{TemplateBinding Icon}"
                         StepNumber="{TemplateBinding StepNumber}"
                         IsCurrent="{TemplateBinding IsCurrent}"
-                        IsClickable="{TemplateBinding CanInvoke}"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                         IsProgressVisible="{TemplateBinding IsProgressVisible}"
                         IsProgressFrameReserved="{TemplateBinding IsProgressFrameReserved}"
@@ -78,7 +77,8 @@
                             Name="ContentPresenter"
                             Classes.semantic-item-content="True"
                             atom:StepsItemLayoutPanel.Role="Content"
-                            Content="{TemplateBinding Content, Converter={StaticResource StepsStringToTextBlockConverter}}"
+                            Content="{TemplateBinding Content}"
+                            TextWrapping="Wrap"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             MaxWidth="{atom:StepsTokenResource DescriptionMaxWidth}" />
                     </atom:StepsItemSectionPanel>
@@ -104,8 +104,8 @@
                     <atom:StepsPanelArrow
                         Name="PanelArrow"
                         atom:StepsItemLayoutPanel.Role="PanelArrow"
-                        FillBrush="{Binding Background, RelativeSource={RelativeSource AncestorType=atom:StepsItem}}"
-                        StrokeBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=atom:StepsItem}}"
+                        FillBrush="{TemplateBinding Background}"
+                        StrokeBrush="{TemplateBinding BorderBrush}"
                         IsHitTestVisible="False"
                         IsVisible="False" />
 
@@ -136,6 +136,10 @@
         </Style>
         <Style Selector="^[CanInvoke=True]">
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+        </Style>
+        <Style Selector="^[CanInvoke=True]:not(^[IsCurrent=True]):pointerover /template/ atom|StepsItemIndicator#PART_Indicator">
+            <Setter Property="IsItemHover" Value="True" />
         </Style>
         <Style Selector="^:focus-visible">
             <Setter Property="Background" Value="{atom:StepsTokenResource ControlItemBgHover}" />
@@ -212,6 +216,7 @@
 
         <!-- Panel uses the item frame itself as the status indicator. -->
         <Style Selector="^[Type=Panel]">
+            <Setter Property="ZIndex" Value="{Binding $self.StepNumber, Converter={x:Static atom:StepsPanel.PanelOrderConverter}}" />
             <Setter Property="Background" Value="{atom:StepsTokenResource PanelWaitBackground}" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="{atom:StepsTokenResource PanelMiddleBorderThickness}" />

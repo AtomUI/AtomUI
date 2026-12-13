@@ -19,7 +19,7 @@
                     Description="{gallery:StepsShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="ItemsControl" />
+                    BaseClass="AbstractSteps" />
             </gallery:GalleryShowCaseHost.Header>
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
@@ -95,7 +95,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StepsViewModel">
-                            <atom:Steps Current="0">
+                            <atom:Steps Current="1">
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderFinished}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderInProgress}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderLeftTime}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderWaiting}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" />
@@ -113,7 +113,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StepsViewModel">
-                            <atom:Steps Current="0" SizeType="Small">
+                            <atom:Steps Current="1" SizeType="Small">
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderFinished}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderInProgress}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderLeftTime}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderWaiting}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" />
@@ -131,7 +131,7 @@
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StepsViewModel">
-                            <atom:Steps Current="0">
+                            <atom:Steps Current="2">
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderLogin}" Status="Finish" Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderVerification}" Status="Finish" Icon="{antdicons:AntDesignIconProvider Kind=SolutionOutlined}" />
                                 <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderPay}" Status="Process"
@@ -349,38 +349,38 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StepsViewModel">
                             <StackPanel Orientation="Vertical" Spacing="20">
-                                <atom:Steps Current="0" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" SizeType="Small">
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" Status="Finish"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:01:02" Status="Process"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" Status="Wait"/>
+                                <atom:Steps Current="1" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" SizeType="Small">
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:01:02" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" />
                                 </atom:Steps>
                                 <atom:Separator/>
-                                <atom:Steps Current="0" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested">
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Status="Finish"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Status="Process"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Status="Wait"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" Status="Wait"/>
+                                <atom:Steps Current="1" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested">
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" />
                                 </atom:Steps>
                                 <atom:Separator/>
-                                <atom:Steps Current="0" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" SizeType="Small">
+                                <atom:Steps Current="2" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" SizeType="Small">
                                     <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderFinishN1}" Status="Finish"/>
                                     <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderFinishN2}" Status="Finish"/>
                                     <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderCurrentProcess}" Status="Process"/>
                                     <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderWait}" Status="Wait" IsEnabled="False"/>
                                 </atom:Steps>
                                 <atom:Separator/>
-                                <atom:Steps Current="0" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" Orientation="Vertical">
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" Status="Finish"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="10:00:05" Status="Process"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:30:05" Status="Wait"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" Status="Wait"/>
+                                <atom:Steps Current="1" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" Orientation="Vertical">
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="10:00:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:30:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" />
                                 </atom:Steps>
                                 <atom:Separator/>
-                                <atom:Steps Current="0" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" Orientation="Vertical" SizeType="Small">
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" Status="Finish"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="10:00:05" Status="Process"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:30:05" Status="Wait"/>
-                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" Status="Wait"/>
+                                <atom:Steps Current="1" Type="Navigation" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested" Orientation="Vertical" SizeType="Small">
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:00:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="10:00:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2DescriptionThisIsADescription}" SubHeader="00:30:05" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN4}" SubHeader="{gallery:StepsShowCaseLangResource P2SubHeaderWaitingForLongTime}" />
                                 </atom:Steps>
                             </StackPanel>
                         </DataTemplate>
@@ -398,14 +398,14 @@
                         <DataTemplate x:DataType="vm:StepsViewModel">
                             <StackPanel Orientation="Vertical" Spacing="20">
                                 <atom:Steps Current="0" Type="Panel" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested">
-                                    <atom:StepsItem Header="Step 1" SubHeader="00:00" Content="This is a content." />
-                                    <atom:StepsItem Header="Step 2" Content="This is a content." Status="Error" />
-                                    <atom:StepsItem Header="Step 3" Content="This is a content." />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" SubHeader="00:00" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" Status="Error" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" />
                                 </atom:Steps>
                                 <atom:Steps Current="0" Type="Panel" PanelVariant="Outlined" SizeType="Small" IsItemClickable="True" CurrentChangeRequested="HandleLocalCurrentChangeRequested">
-                                    <atom:StepsItem Header="Step 1" SubHeader="00:00" Content="This is a content." />
-                                    <atom:StepsItem Header="Step 2" Content="This is a content." Status="Error" />
-                                    <atom:StepsItem Header="Step 3" Content="This is a content." />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN1}" SubHeader="00:00" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN2}" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" Status="Error" />
+                                    <atom:StepsItem Header="{gallery:StepsShowCaseLangResource P2HeaderStepN3}" Content="{gallery:StepsShowCaseLangResource P2ContentThisIsAContent}" />
                                 </atom:Steps>
                             </StackPanel>
                         </DataTemplate>

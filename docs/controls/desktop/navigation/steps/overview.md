@@ -14,7 +14,7 @@
 
 Steps 是线性流程的状态导航条，用于表达当前步骤、已完成步骤、等待步骤、错误步骤和当前步骤的局部进度。它适合安装向导、分步表单、审批流、支付流程和任务流程。
 
-Steps 负责：
+Steps 负责以下工作。
 
 - 展示有序步骤及其标题、副标题和详情内容。
 - 根据唯一的 `Current` 输入计算每个 item 的有效状态。
@@ -47,7 +47,7 @@ Steps 表达“有序流程 + 当前进度 + 可选导航请求”。
 | 等待 | 当前步骤之后且未显式覆盖的 item 为等待。 | `StepsStatus.Wait`。 |
 | 异常 | 根当前状态或 item 显式状态可以为错误。 | `StepsStatus.Error`。 |
 | 导航 | 激活 item 只发出变更请求。 | `CurrentChangeRequested`。 |
-| 反馈 | Wave 表达真实 pointer click，不表达状态变化。 | Indicator Wave。 |
+| 反馈 | 激活反馈遵循当前设计语言和动效配置。 | Indicator Wave。 |
 | 密度 | 尺寸控制 Indicator、文字和间距。 | `SizeType`。 |
 | 弹性 | 可用宽度不足时 item 连续收缩、标题/副标题/描述文本连续换行。 | flex 份额、`IconContainerSize` 收缩下限、Wrap 文本。 |
 
@@ -57,7 +57,7 @@ Steps 表达“有序流程 + 当前进度 + 可选导航请求”。
 
 ### 3.1 根控件契约
 
-`Steps` 继承 `ItemsControl`。它不公开或继承 Selection API。
+`Steps` 通过 `AbstractSteps` 继承 `ItemsControl`。它不公开或继承 Selection API。
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
@@ -77,6 +77,7 @@ Steps 表达“有序流程 + 当前进度 + 可选导航请求”。
 | `ItemHeaderForeground` | `IBrush?` | 所有 item 主标题的实例级语义前景色覆盖；默认 `null`，保留当前类型和状态的 Token 视觉。 |
 | `ItemSubHeaderForeground` | `IBrush?` | 所有 item 辅助标题的实例级语义前景色覆盖；默认 `null`，保留当前类型和状态的 Token 视觉。 |
 | `ItemRailBackground` | `IBrush?` | 所有 item Connector 的实例级语义背景覆盖；默认 `null`，保留当前类型和状态的 Token 视觉。 |
+| `BorderDashArray` / `BorderDashOffset` | `IReadOnlyList<double>?` / `double` | 根边框的虚线序列和起点偏移，不影响步骤间的连接线。 |
 | `Items` / `ItemsSource` / `ItemTemplate` | inherited | 步骤集合和数据模板入口。 |
 
 `Current` 允许小于 `Initial` 或大于所有 item 的编号。Steps 不裁剪、不归一也不回写越界值。
@@ -94,7 +95,7 @@ public event EventHandler<StepsCurrentChangeRequestedEventArgs>?
 
 ### 3.3 Item 契约
 
-`StepsItem` 继承 `HeaderedContentControl`。
+`StepsItem` 通过 `AbstractStepsItem` 继承 `HeaderedContentControl`。
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
@@ -193,12 +194,10 @@ Steps.IsItemClickable
 ```
 
 - Pointer 只有在同一 item 内完成 press/release 才视为 click。
-- 点击非当前 item：播放目标 Indicator Wave，并发出 `CurrentChangeRequested`。
-- 点击当前 item：播放 Wave，不发出请求。
-- `Type=OutlineDot` 点击仍按可交互规则发出请求，但不播放 Indicator Wave。
-- Enter/Space：非当前 item 发出请求，不播放 Wave。
-- 程序化修改 `Current`、Items 变化、模板重套和状态重算都不播放 Wave。
-- 不可交互 item 不显示 hand cursor、hover 激活视觉，也不进入 Tab 焦点序列。
+- 鼠标或 Enter、Space 激活非当前项时，控件发出一次 `CurrentChangeRequested`。重复激活当前项只提供交互反馈。
+- 反馈由所在作用域的设计语言决定。Ant Design 默认使用 Wave，PrimeNG 和 Shadcn 默认关闭。关闭动效或使用 `OutlineDot` 时，导航请求仍然有效。
+- 程序化修改 `Current`、集合变化、模板重套和状态重算都不触发激活反馈。
+- 可激活项默认可以获得键盘焦点。指示器的悬停状态随指针位置、可用性和当前步骤一起更新。Inline 的详情提示可以独立于导航使用。
 
 ## 5. 视觉与主题模型
 
@@ -220,13 +219,12 @@ Steps
             └── StepsItemLayoutPanel
                 ├── StepsPanelItemFrame#ItemWrapper
                 ├── StepsItemIndicator#PART_Indicator
-                │   └── WaveSpiritDecorator#PART_WaveSpirit
                 ├── StepsItemSectionPanel#Section
                 │   ├── ContentPresenter#HeaderPresenter
                 │   ├── ContentPresenter#SubHeaderPresenter
                 │   └── ContentPresenter#ContentPresenter
                 ├── PixelAlignedBorder#Connector
-                ├── PathIcon#NavigationArrow
+                ├── StepsNavigationArrow#NavigationArrow
                 ├── StepsPanelArrow#PanelArrow
                 └── PixelAlignedBorder#NavigationActiveIndicator
 ```
@@ -284,7 +282,7 @@ Steps 不实现 Form、CompactSpace、Popup、路由或页面内容接口。
 
 ## 7. 兼容性不变量
 
-完成本次不兼容重构后，以下契约构成新的稳定边界：
+维护 Steps 时应保持以下契约。
 
 - `Steps` 继承 `ItemsControl`，不得重新引入 Selection 作为第二状态源。
 - `Current` 是唯一当前步骤输入，交互路径只发出请求。
@@ -294,7 +292,7 @@ Steps 不实现 Form、CompactSpace、Popup、路由或页面内容接口。
 - `Content` 只表示步骤详情，Steps 不保存或投影当前页面内容。
 - `Type` 是视觉类型唯一入口，不得恢复独立 Style/IndicatorType 组合。
 - `Percent=null` 是 Progress 的唯一关闭语义。
-- Wave 只能由真实 pointer click 触发，不得监听 `Current` 或 `IsCurrent`。
+- 只有用户激活步骤时才提交交互反馈，状态变化不触发反馈。
 - `OutlineDot` 必须保持 Dot 布局、空心状态色边框和无 Wave 语义。
 - `PART_ItemsPresenter` 和 `PART_Indicator` 是稳定 template part。
 - 外部样式不得依赖 `HeaderPresenter`、`SubHeaderPresenter`、`Connector` 等内部节点名称，也不得手写 `/template/` selector 穿透 `StepsItem`；item 子节点的实例级定制必须通过生成的 Semantic Part Style 表达，Header、SubHeader 和 Connector 的实例级覆盖由 `Steps` 三项 nullable 语义 API 表达。
@@ -330,7 +328,7 @@ Percent.HasValue
 ### 8.4 ItemsSource 模型
 
 - 直接 `StepsItem` 使用 `Header`、`SubHeader` 和 `Content`。
-- 普通数据项生成 `StepsItem`，数据项进入 `Content`，`ItemTemplate` 负责完整文字区域。
+- 普通数据项生成 `StepsItem`。原始数据通过 `Content` 交给 `ItemTemplate`，字符串也能匹配显式模板。默认文字按可用宽度换行。
 - 容器只保存派生展示状态，不保存业务流程状态。
 
 ### 8.5 Inline Offset 模型
@@ -367,10 +365,10 @@ Percent.HasValue
 
 收缩与换行契约：
 
-- 空间富余时保持既有伸展语义：非末项伸展、末项保持内容宽度；空间不足时全部 item 按内容占比收缩，末项同样参与收缩。
+- 空间富余时末项保留内容宽度。其余项等分剩余空间，超过均分宽度的长标题先占用所需宽度，短项再均分余量。空间不足时包括末项在内的各项按内容占比收缩。
 - 每个 item 的收缩下限是图标容器宽度 `IconContainerSize`；达到下限后 item 不再收缩，文本在剩余宽度内继续换行。
 - `StepsPanel` 以自然宽度和可用宽度共同确定的份额测量 item；排列时按最终宽度计算份额。宽度受限时保留换行后的行高，空间富余时允许扩大排列单元。item 内 `StepsItemLayoutPanel` 按扣除图标与间距后的约束测量正文，`StepsItemSectionPanel` 完成标题、副标题与详情的分组测量与排列，任何路径不得以裁剪代替换行。
-- 字符串内容经 `StepsStringToTextBlockConverter` 转换为 `TextWrapping="Wrap"` 的 TextBlock，标题、副标题与描述三者均参与换行；换行后 item 高度为标题行（必要时含副标题独立行）与内容行高度之和，行高取全部 item 的最大值。
+- 标题、副标题和默认详情文字都支持换行。显式详情模板自行决定内容布局。换行后 item 高度为标题行（必要时含副标题独立行）与内容行高度之和，行高取全部 item 的最大值。
 - 标题行空间不足时标题优先保留，副标题换到标题下方独占一行并保持完整文本宽度；任何布局路径不得以裁剪代替换行。
 
 与上游的已知差异：
@@ -391,13 +389,13 @@ Percent.HasValue
 
 | 层次 | 验证内容 |
 | --- | --- |
-| Public API | Current、Initial、Status、Percent、Type、Orientation、TitlePlacement、SizeType、IsItemClickable、Offset、HorizontalContentAlignment、IsMotionEnabled、ItemHeaderForeground、ItemSubHeaderForeground、ItemRailBackground、CurrentChangeRequested。 |
+| Public API | Current、Initial、Status、Percent、Type、PanelVariant、Orientation、TitlePlacement、SizeType、IsItemClickable、Offset、HorizontalContentAlignment、IsMotionEnabled、ItemHeaderForeground、ItemSubHeaderForeground、ItemRailBackground、CurrentChangeRequested。 |
 | Item API | Header、SubHeader、Content、Icon、nullable Status、IsEnabled。 |
 | 状态 | 纯状态算法、显式覆盖、越界、动态 Items、Connector nextStatus。 |
 | 交互 | Pointer、Enter/Space、disabled、当前 item 重复激活、受控请求、Wave。 |
-| AXAML | 统一模板、两个布局 Panel、稳定 part、运行时布局切换、语义样式只由 StepsItemTheme 在自身模板内消费。 |
+| AXAML | 统一模板、三个布局 Panel、稳定 part、运行时布局切换、语义样式只由 StepsItemTheme 在自身模板内消费。 |
 | 布局 | 弹性压缩、文本换行、`IconContainerSize` 收缩下限、宽容器伸展回归、自然尺寸与实际分配宽度的分离。 |
 | Token | Indicator、Dot、状态色、Connector、Navigation、Inline、Progress。 |
-| 生命周期 | 容器 owner 释放、语义样式投影建立与释放、直接/生成/回收容器、模板重套、detach/reattach、Wave part 释放。 |
+| 生命周期 | 容器 owner 释放、语义样式投影建立与释放、直接/生成/回收容器、模板重套、detach/reattach、交互反馈和资源订阅释放。 |
 | Semantic Part | descriptor、路由、marker 同步、生成的 Style 应用与 Gallery 预览。 |
 | 文档 | `git diff --check`、相对链接。 |

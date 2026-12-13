@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Animation;
@@ -52,8 +53,8 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     /// <summary>
     /// Duration of the animation that opens the pane. It is used only while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />. The theme sets it from <see cref="SplitViewToken.PaneOpenMotionDuration" />, so
-    /// an explicit value overrides the token and clearing it returns to the token value.
+    /// <see langword="true" />. A non-positive duration opens immediately. The theme sets the default
+    /// from <see cref="SplitViewToken.PaneOpenMotionDuration" />. Clearing an explicit value restores that default.
     /// </summary>
     public TimeSpan PaneOpenMotionDuration
     {
@@ -63,8 +64,8 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     /// <summary>
     /// Duration of the animation that closes the pane. It is used only while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />. The theme sets it from <see cref="SplitViewToken.PaneCloseMotionDuration" />, so
-    /// an explicit value overrides the token and clearing it returns to the token value.
+    /// <see langword="true" />. A non-positive duration closes immediately. The theme sets the default
+    /// from <see cref="SplitViewToken.PaneCloseMotionDuration" />. Clearing an explicit value restores that default.
     /// </summary>
     public TimeSpan PaneCloseMotionDuration
     {
@@ -86,134 +87,126 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<SplitView, Transitions?> PaneOpenTransitionsProperty =
-        AvaloniaProperty.RegisterDirect<SplitView, Transitions?>(
-            nameof(PaneOpenTransitions),
-            o => o.PaneOpenTransitions,
-            (o, v) => o.PaneOpenTransitions = v);
+    internal static readonly DirectProperty<SplitView, Transitions?> PaneTransitionsProperty =
+        AvaloniaProperty.RegisterDirect<SplitView, Transitions?>(nameof(PaneTransitions), o => o.PaneTransitions);
 
-    internal static readonly DirectProperty<SplitView, Transitions?> PaneCloseTransitionsProperty =
-        AvaloniaProperty.RegisterDirect<SplitView, Transitions?>(
-            nameof(PaneCloseTransitions),
-            o => o.PaneCloseTransitions,
-            (o, v) => o.PaneCloseTransitions = v);
+    internal static readonly DirectProperty<SplitView, Thickness> CompactOverlayInsetProperty =
+        AvaloniaProperty.RegisterDirect<SplitView, Thickness>(nameof(CompactOverlayInset), o => o.CompactOverlayInset);
 
-    private Transitions? _paneOpenTransitions;
+    private Transitions? _paneTransitions;
 
-    internal Transitions? PaneOpenTransitions
+    internal Transitions? PaneTransitions
     {
-        get => _paneOpenTransitions;
-        set => SetAndRaise(PaneOpenTransitionsProperty, ref _paneOpenTransitions, value);
+        get => _paneTransitions;
+        private set => SetAndRaise(PaneTransitionsProperty, ref _paneTransitions, value);
     }
 
-    private Transitions? _paneCloseTransitions;
+    private Thickness _compactOverlayInset;
 
-    internal Transitions? PaneCloseTransitions
+    internal Thickness CompactOverlayInset
     {
-        get => _paneCloseTransitions;
-        set => SetAndRaise(PaneCloseTransitionsProperty, ref _paneCloseTransitions, value);
+        get => _compactOverlayInset;
+        private set => SetAndRaise(CompactOverlayInsetProperty, ref _compactOverlayInset, value);
     }
 
     #endregion
 
-    /// <summary>
-    /// When <c>IsPaneOpen</c> changes on a loaded control, installs the transition set of the pane state being
-    /// changed to before the base member is called. After the base call it rebuilds or removes the transitions
-    /// when <see cref="IsMotionEnabled" />, <c>PanePlacement</c> or a motion setting changes; this also acts only
-    /// once the control is loaded. An override must call the base member.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // Avalonia releases the window handlers on detach. An open pane with a retained
+        // template receives neither OnApplyTemplate nor OnPaneOpened on reattachment.
+        if (IsPaneOpen && DisplayMode is SplitViewDisplayMode.Overlay or SplitViewDisplayMode.CompactOverlay)
+        {
+            InvalidateLightDismissSubscription(this);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        PaneTransitions = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        // The base class switches the open/closed selectors synchronously. Prepare the
+        // transition before the size changes so a reversal starts at the current length.
         if (change.Property == IsPaneOpenProperty && IsLoaded)
         {
-            EnsureTransitionsForPaneState(change.GetNewValue<bool>());
+            UpdatePaneTransition();
+        }
+        else if (change.Property == PanePlacementProperty &&
+                 IsHorizontal(change.GetOldValue<SplitViewPanePlacement>()) != IsHorizontal(PanePlacement))
+        {
+            // The old axis returns to Auto. It must never animate to or from NaN.
+            PaneTransitions = null;
         }
 
         base.OnPropertyChanged(change);
 
-        if (!IsLoaded)
+        if (change.Property == DisplayModeProperty || change.Property == PanePlacementProperty ||
+            change.Property == CompactPaneLengthProperty)
         {
+            CompactOverlayInset = GetCompactOverlayInset();
+        }
+        else if (PaneTransitions is not null &&
+                 (change.Property == IsMotionEnabledProperty || change.Property == PaneMotionEasingProperty ||
+                  change.Property == (IsPaneOpen ? PaneOpenMotionDurationProperty : PaneCloseMotionDurationProperty)))
+        {
+            UpdatePaneTransition();
+        }
+    }
+
+    // The base class owns the subscription and its disposal, but exposes no protected
+    // entry point to restore it without raising another pane event.
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "InvalidateLightDismissSubscription")]
+    private static extern void InvalidateLightDismissSubscription(AvaloniaSplitView splitView);
+
+    private static bool IsHorizontal(SplitViewPanePlacement placement)
+    {
+        return placement is SplitViewPanePlacement.Left or SplitViewPanePlacement.Right;
+    }
+
+    private Thickness GetCompactOverlayInset()
+    {
+        if (DisplayMode != SplitViewDisplayMode.CompactOverlay)
+        {
+            return default;
+        }
+
+        var length = CompactPaneLength;
+        return PanePlacement switch
+        {
+            SplitViewPanePlacement.Left => new Thickness(length, 0, 0, 0),
+            SplitViewPanePlacement.Right => new Thickness(0, 0, length, 0),
+            SplitViewPanePlacement.Top => new Thickness(0, length, 0, 0),
+            SplitViewPanePlacement.Bottom => new Thickness(0, 0, 0, length),
+            _ => throw new ArgumentOutOfRangeException(nameof(PanePlacement))
+        };
+    }
+
+    private void UpdatePaneTransition()
+    {
+        var duration = IsPaneOpen ? PaneOpenMotionDuration : PaneCloseMotionDuration;
+        if (!IsMotionEnabled || duration <= TimeSpan.Zero)
+        {
+            PaneTransitions = null;
             return;
         }
 
-        if (change.Property == IsMotionEnabledProperty)
+        if (PaneTransitions is [DoubleTransition transition])
         {
-            if (IsMotionEnabled)
-            {
-                RefreshMaterializedTransitions();
-            }
-            else
-            {
-                ClearTransitions();
-            }
-        }
-        else if (change.Property == PanePlacementProperty ||
-            change.Property == PaneOpenMotionDurationProperty ||
-            change.Property == PaneCloseMotionDurationProperty ||
-            change.Property == PaneMotionEasingProperty)
-        {
-            RefreshMaterializedTransitions();
-        }
-    }
-
-    private void EnsureTransitionsForPaneState(bool isPaneOpen)
-    {
-        if (!IsMotionEnabled)
-        {
-            ClearTransitions();
+            transition.Duration = duration;
+            transition.Easing   = PaneMotionEasing ?? new LinearEasing();
             return;
         }
 
-        if (isPaneOpen)
-        {
-            PaneOpenTransitions ??= CreatePaneTransitions(PaneOpenMotionDuration);
-        }
-        else
-        {
-            PaneCloseTransitions ??= CreatePaneTransitions(PaneCloseMotionDuration);
-        }
-    }
-
-    private void RefreshMaterializedTransitions()
-    {
-        if (!IsMotionEnabled)
-        {
-            ClearTransitions();
-            return;
-        }
-
-        if (PaneOpenTransitions is not null)
-        {
-            PaneOpenTransitions = CreatePaneTransitions(PaneOpenMotionDuration);
-        }
-
-        if (PaneCloseTransitions is not null)
-        {
-            PaneCloseTransitions = CreatePaneTransitions(PaneCloseMotionDuration);
-        }
-    }
-
-    private Transitions CreatePaneTransitions(TimeSpan duration)
-    {
-        return
-        [
-            TransitionUtils.CreateTransition<DoubleTransition>(
-                GetPaneTransitionProperty(),
-                duration,
-                PaneMotionEasing)
-        ];
-    }
-
-    private AvaloniaProperty GetPaneTransitionProperty()
-    {
-        return PanePlacement is SplitViewPanePlacement.Left or SplitViewPanePlacement.Right
-            ? WidthProperty
-            : HeightProperty;
-    }
-
-    private void ClearTransitions()
-    {
-        PaneOpenTransitions  = null;
-        PaneCloseTransitions = null;
+        var axis = IsHorizontal(PanePlacement) ? WidthProperty : HeightProperty;
+        PaneTransitions = [TransitionUtils.CreateTransition<DoubleTransition>(axis, duration, PaneMotionEasing)];
     }
 }

@@ -17,432 +17,124 @@
                 Value="{atom:SplitViewTokenResource PaneMotionEasing}" />
         <Setter Property="IsMotionEnabled" Value="{atom:SplitViewTokenResource EnableMotion}" />
 
-        <Style Selector="^:left">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <!-- PanePlacement addresses physical edges. The content presenters inherit the control direction. -->
-                    <Grid Name="Container" FlowDirection="LeftToRight" Background="{TemplateBinding Background}">
-                        <Grid.ColumnDefinitions>
-                            <!-- why is this throwing a binding error? -->
-                            <ColumnDefinition
-                                Width="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.PaneColumnGridLength}" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The outer tracks size to an inline pane. Overlay panes share the center
+                     with the content and reserve only the compact strip. -->
+                <Grid Name="Container"
+                      RowDefinitions="Auto,*,Auto"
+                      ColumnDefinitions="Auto,*,Auto"
+                      FlowDirection="LeftToRight"
+                      Background="{TemplateBinding Background}">
+                    <!-- layout: keep the pane above the content and its light-dismiss layer. -->
+                    <Panel Name="PART_PaneRoot"
+                           Grid.Row="1"
+                           Grid.Column="1"
+                           Background="{TemplateBinding PaneBackground}"
+                           ClipToBounds="True"
+                           ZIndex="100">
+                        <ContentPresenter Name="PART_PanePresenter"
+                                          FlowDirection="{TemplateBinding FlowDirection}"
+                                          Content="{TemplateBinding Pane}"
+                                          ContentTemplate="{TemplateBinding PaneTemplate}" />
+                        <atom:PixelAlignedBorder Name="HCPaneBorder"
+                                                 Background="{atom:SplitViewTokenResource ColorBorder}" />
+                    </Panel>
+                    <Panel Name="ContentRoot"
+                           Grid.Row="1"
+                           Grid.Column="1"
+                           Margin="{TemplateBinding CompactOverlayInset}">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          FlowDirection="{TemplateBinding FlowDirection}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <Rectangle Name="LightDismissLayer" Fill="Transparent" IsVisible="False" />
+                    </Panel>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
 
-                        <!-- layout: keeps the pane above the content and its light-dismiss layer -->
+        <Style Selector="^ /template/ Panel#PART_PaneRoot">
+            <Setter Property="Transitions" Value="{TemplateBinding PaneTransitions}" />
+        </Style>
+        <Style Selector="^:left /template/ Panel#PART_PaneRoot">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="^:right /template/ Panel#PART_PaneRoot">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="^:top /template/ Panel#PART_PaneRoot">
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="^:bottom /template/ Panel#PART_PaneRoot">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+        </Style>
 
-                        <Panel Name="PART_PaneRoot"
-                               Background="{TemplateBinding PaneBackground}"
-                               ClipToBounds="True"
-                               HorizontalAlignment="Left"
-                               ZIndex="100">
-                            <ContentPresenter Name="PART_PanePresenter"
-                                              FlowDirection="{TemplateBinding FlowDirection}"
-                                              Content="{TemplateBinding Pane}"
-                                              ContentTemplate="{TemplateBinding PaneTemplate}" />
-                            <atom:PixelAlignedBorder Name="HCPaneBorder"
-                                                     Background="{atom:SplitViewTokenResource ColorBorder}"
-                                                     Width="{atom:SplitViewTokenResource LineWidth}"
-                                                     HorizontalAlignment="Right" />
-                        </Panel>
-
-                        <Panel Name="ContentRoot" Grid.Column="1">
-                            <ContentPresenter Name="PART_ContentPresenter"
-                                              FlowDirection="{TemplateBinding FlowDirection}"
-                                              Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            <Rectangle Name="LightDismissLayer"
-                                       Fill="Transparent"
-                                       IsVisible="False" />
-                        </Panel>
-
-                    </Grid>
-                </ControlTemplate>
-            </Setter>
-
-            <Style Selector="^:overlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                    <Setter Property="Grid.Column" Value="0" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                </Style>
+        <Style Selector="^:inline, ^:compactinline">
+            <Style Selector="^:left /template/ Panel#PART_PaneRoot">
+                <Setter Property="Grid.Column" Value="0" />
             </Style>
-
-            <Style Selector="^:compactinline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                </Style>
+            <Style Selector="^:right /template/ Panel#PART_PaneRoot">
+                <Setter Property="Grid.Column" Value="2" />
             </Style>
-
-            <Style Selector="^:compactoverlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                </Style>
+            <Style Selector="^:top /template/ Panel#PART_PaneRoot">
+                <Setter Property="Grid.Row" Value="0" />
             </Style>
-
-            <Style Selector="^:inline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                </Style>
+            <Style Selector="^:bottom /template/ Panel#PART_PaneRoot">
+                <Setter Property="Grid.Row" Value="2" />
             </Style>
         </Style>
 
-        <Style Selector="^:right">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <!-- PanePlacement addresses physical edges. The content presenters inherit the control direction. -->
-                    <Grid Name="Container" FlowDirection="LeftToRight" Background="{TemplateBinding Background}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition
-                                Width="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.PaneColumnGridLength}" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- layout: keeps the pane above the content and its light-dismiss layer -->
-
-                        <Panel Name="PART_PaneRoot" Background="{TemplateBinding PaneBackground}"
-                               ClipToBounds="True"
-                               HorizontalAlignment="Right"
-                               ZIndex="100">
-                            <ContentPresenter Name="PART_PanePresenter"
-                                              FlowDirection="{TemplateBinding FlowDirection}"
-                                              Content="{TemplateBinding Pane}"
-                                              ContentTemplate="{TemplateBinding PaneTemplate}" />
-                            <atom:PixelAlignedBorder Name="HCPaneBorder"
-                                                     Background="{atom:SplitViewTokenResource ColorBorder}"
-                                                     Width="{atom:SplitViewTokenResource LineWidth}"
-                                                     HorizontalAlignment="Left" />
-                        </Panel>
-
-                        <Panel Name="ContentRoot" Grid.Column="0">
-                            <ContentPresenter Name="PART_ContentPresenter"
-                                              FlowDirection="{TemplateBinding FlowDirection}"
-                                              Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            <Rectangle Name="LightDismissLayer" Fill="Transparent" IsVisible="False" />
-                        </Panel>
-
-                    </Grid>
-                </ControlTemplate>
-            </Setter>
-
-            <Style Selector="^:overlay">
+        <Style Selector="^:left, ^:right">
+            <Style Selector="^ /template/ Panel#PART_PaneRoot">
+                <Setter Property="Width" Value="0" />
+            </Style>
+            <Style Selector="^:compactinline, ^:compactoverlay">
                 <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                    <Setter Property="Grid.Column" Value="1" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="Width" Value="{TemplateBinding CompactPaneLength}" />
                 </Style>
             </Style>
-
-            <Style Selector="^:compactinline">
+            <Style Selector="^:open /template/ Panel#PART_PaneRoot">
+                <Setter Property="Width" Value="{TemplateBinding OpenPaneLength}" />
+            </Style>
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#HCPaneBorder">
+                <Setter Property="Width" Value="{atom:SplitViewTokenResource LineWidth}" />
+            </Style>
+        </Style>
+        <Style Selector="^:top, ^:bottom">
+            <Style Selector="^ /template/ Panel#PART_PaneRoot">
+                <Setter Property="Height" Value="0" />
+            </Style>
+            <Style Selector="^:compactinline, ^:compactoverlay">
                 <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                    <Setter Property="Height" Value="{TemplateBinding CompactPaneLength}" />
                 </Style>
             </Style>
-
-            <Style Selector="^:compactoverlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="2" />
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                </Style>
+            <Style Selector="^:open /template/ Panel#PART_PaneRoot">
+                <Setter Property="Height" Value="{TemplateBinding OpenPaneLength}" />
             </Style>
-
-            <Style Selector="^:inline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                    <Setter Property="Grid.Column" Value="1" />
-                    <Setter Property="Width"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Column" Value="0" />
-                    <Setter Property="Grid.ColumnSpan" Value="1" />
-                </Style>
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#HCPaneBorder">
+                <Setter Property="Height" Value="{atom:SplitViewTokenResource LineWidth}" />
             </Style>
         </Style>
 
-        <!-- TOP placement -->
-        <Style Selector="^:top">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Grid Name="Container" Background="{TemplateBinding Background}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition
-                                Height="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.PaneRowGridLength}" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <!-- layout: keeps the pane above the content and its light-dismiss layer -->
-
-                        <Panel Name="PART_PaneRoot"
-                               Background="{TemplateBinding PaneBackground}"
-                               ClipToBounds="True"
-                               VerticalAlignment="Top"
-                               ZIndex="100">
-                            <ContentPresenter Name="PART_PanePresenter"
-                                              Content="{TemplateBinding Pane}"
-                                              ContentTemplate="{TemplateBinding PaneTemplate}" />
-                            <atom:PixelAlignedBorder Name="HCPaneBorder"
-                                                     Background="{atom:SplitViewTokenResource ColorBorder}"
-                                                     Height="{atom:SplitViewTokenResource LineWidth}"
-                                                     VerticalAlignment="Bottom" />
-                        </Panel>
-
-                        <Panel Name="ContentRoot" Grid.Row="1">
-                            <ContentPresenter Name="PART_ContentPresenter"
-                                              Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            <Rectangle Name="LightDismissLayer"
-                                       Fill="Transparent"
-                                       IsVisible="False" />
-                        </Panel>
-
-                    </Grid>
-                </ControlTemplate>
-            </Setter>
-
-            <Style Selector="^:overlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="0" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Grid.RowSpan" Value="2" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:compactinline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:compactoverlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:inline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
+        <Style Selector="^:left /template/ atom|PixelAlignedBorder#HCPaneBorder">
+            <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
-
-        <!-- BOTTOM placement -->
-        <Style Selector="^:bottom">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Grid Name="Container" Background="{TemplateBinding Background}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition
-                                Height="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.PaneRowGridLength}" />
-                        </Grid.RowDefinitions>
-
-                        <!-- layout: keeps the pane above the content and its light-dismiss layer -->
-
-                        <Panel Name="PART_PaneRoot" Background="{TemplateBinding PaneBackground}"
-                               ClipToBounds="True"
-                               VerticalAlignment="Bottom"
-                               ZIndex="100">
-                            <ContentPresenter Name="PART_PanePresenter"
-                                              Content="{TemplateBinding Pane}"
-                                              ContentTemplate="{TemplateBinding PaneTemplate}" />
-                            <atom:PixelAlignedBorder Name="HCPaneBorder"
-                                                     Background="{atom:SplitViewTokenResource ColorBorder}"
-                                                     Height="{atom:SplitViewTokenResource LineWidth}"
-                                                     VerticalAlignment="Top" />
-                        </Panel>
-
-                        <Panel Name="ContentRoot" Grid.Row="0">
-                            <ContentPresenter Name="PART_ContentPresenter"
-                                              Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            <Rectangle Name="LightDismissLayer" Fill="Transparent" IsVisible="False" />
-                        </Panel>
-
-                    </Grid>
-                </ControlTemplate>
-            </Setter>
-
-            <Style Selector="^:overlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                    <Setter Property="Grid.RowSpan" Value="2" />
-                    <Setter Property="Grid.Row" Value="1" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Grid.RowSpan" Value="2" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:compactinline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:compactoverlay">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="2" />
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
-
-            <Style Selector="^:inline">
-                <Style Selector="^ /template/ Panel#PART_PaneRoot">
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                    <Setter Property="Grid.Row" Value="1" />
-                    <Setter Property="Height"
-                            Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-                </Style>
-                <Style Selector="^ /template/ Panel#ContentRoot">
-                    <Setter Property="Grid.Row" Value="0" />
-                    <Setter Property="Grid.RowSpan" Value="1" />
-                </Style>
-            </Style>
+        <Style Selector="^:right /template/ atom|PixelAlignedBorder#HCPaneBorder">
+            <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
-
-        <!-- Placement-specific open/closed transitions for horizontal panes (left/right) -->
-        <Style Selector="^:left:open /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneOpenTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Width"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=OpenPaneLength}" />
+        <Style Selector="^:top /template/ atom|PixelAlignedBorder#HCPaneBorder">
+            <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
-        <Style Selector="^:right:open /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneOpenTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Width"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=OpenPaneLength}" />
-        </Style>
-
-        <Style Selector="^:left:closed /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneCloseTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Width"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-        </Style>
-        <Style Selector="^:right:closed /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneCloseTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Width"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneWidth}" />
-        </Style>
-
-        <!-- Placement-specific open/closed transitions for vertical panes (top/bottom) -->
-        <Style Selector="^:top:open /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneOpenTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Height"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=OpenPaneLength}" />
-        </Style>
-
-        <Style Selector="^:bottom:open /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneOpenTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Height"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=OpenPaneLength}" />
-        </Style>
-
-        <Style Selector="^:top:closed /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneCloseTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Height"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
-        </Style>
-
-        <Style Selector="^:bottom:closed /template/ Panel#PART_PaneRoot">
-            <Setter Property="Transitions" Value="{Binding PaneCloseTransitions, RelativeSource={RelativeSource TemplatedParent}}"/>
-            <Setter Property="Height"
-                    Value="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClosedPaneHeight}" />
+        <Style Selector="^:bottom /template/ atom|PixelAlignedBorder#HCPaneBorder">
+            <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
 
         <Style Selector="^:lightDismiss /template/ Rectangle#LightDismissLayer">
             <Setter Property="Fill" Value="{atom:SplitViewTokenResource ColorBgMask}" />
         </Style>
-        <Style Selector="^:overlay:open /template/ Rectangle#LightDismissLayer">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^:compactoverlay:open /template/ Rectangle#LightDismissLayer">
+        <Style Selector="^:overlay:open /template/ Rectangle#LightDismissLayer, ^:compactoverlay:open /template/ Rectangle#LightDismissLayer">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>

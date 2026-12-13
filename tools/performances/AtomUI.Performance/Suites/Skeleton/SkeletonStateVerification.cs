@@ -14,7 +14,7 @@ internal static partial class Program
         var failures = new List<string>();
         VerifySkeletonContentLogicalChildren(failures);
         VerifySkeletonParagraphLineWidths(failures);
-        VerifySkeletonParagraphLineRebuildCleanup(failures);
+        VerifySkeletonParagraphLineReuse(failures);
         VerifyStandaloneLineShimmerLifecycle(failures);
         VerifyCompositeSharesOneShimmer(failures);
 
@@ -89,7 +89,7 @@ internal static partial class Program
         ExpectLineWidths(paragraph, [25, 100, 65], "short paragraph line width list", failures);
     }
 
-    private static void VerifySkeletonParagraphLineRebuildCleanup(ICollection<string> failures)
+    private static void VerifySkeletonParagraphLineReuse(ICollection<string> failures)
     {
         var paragraph = new SkeletonParagraph
         {
@@ -97,25 +97,21 @@ internal static partial class Program
             IsActive = false
         };
         using var realized = RealizeControl(paragraph);
-        var oldLine = GetSkeletonLines(paragraph).FirstOrDefault();
-        Expect(oldLine != null,
-            "SkeletonParagraph should create initial SkeletonLine children.",
-            failures);
-
+        var initial = GetSkeletonLines(paragraph);
         paragraph.Rows = 3;
+        RefreshLayout(realized.Window);
+        var expanded = GetSkeletonLines(paragraph);
+        Expect(initial.Count == 2 && expanded.Count == 3 && initial.SequenceEqual(expanded.Take(2)),
+            "Growing a paragraph should preserve existing rows.", failures);
+
+        paragraph.Rows = 2;
         RefreshLayout(realized.Window);
         paragraph.IsActive = true;
         RefreshLayout(realized.Window);
-
-        Expect(oldLine?.GetVisualParent() == null,
-            "Removed SkeletonLine should be detached from the paragraph visual tree.",
-            failures);
-        Expect(oldLine?.IsActive == false,
-            "Removed SkeletonLine should no longer follow SkeletonParagraph IsActive changes.",
-            failures);
-        Expect(GetInternalProperty<int>(paragraph, "ShimmerBlockCount") == 3,
-            "SkeletonParagraph should host exactly the shimmer blocks of its current rows after a rebuild.",
-            failures);
+        Expect(expanded.Count == 3 && expanded[2].GetVisualParent() is null && !expanded[2].IsActive,
+            "The removed row should detach and stop following the paragraph.", failures);
+        Expect(GetInternalProperty<int>(paragraph, "ShimmerBlockCount") == 2,
+            "Only the retained rows should remain registered with the shimmer host.", failures);
         Expect(GetInternalProperty<bool>(paragraph, "IsShimmerRunning"),
             "Active standalone SkeletonParagraph should run its own shimmer.",
             failures);

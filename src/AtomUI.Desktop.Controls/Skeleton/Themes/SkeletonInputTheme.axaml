@@ -8,23 +8,5 @@
         <ControlTheme.BasedOn>
             <themes:SkeletonElementTheme TargetType="atom:SkeletonInput" />
         </ControlTheme.BasedOn>
-
-        <Setter Property="Template">
-            <ControlTemplate TargetType="atom:SkeletonInput">
-                <Panel Name="PART_RootLayout">
-                    <Border Name="PART_ContentLayer"
-                            Classes.semantic-content="True"
-                            Height="{TemplateBinding Height}"
-                            MinWidth="{TemplateBinding MinWidth}"
-                            HorizontalAlignment="Left"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            atom:AbstractSkeleton.IsShimmerBlock="True" />
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-
     </ControlTheme>
 </ResourceDictionary>

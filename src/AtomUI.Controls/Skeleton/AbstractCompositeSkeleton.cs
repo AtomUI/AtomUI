@@ -1,3 +1,4 @@
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -17,11 +18,6 @@ namespace AtomUI.Controls.Commons;
 /// </summary>
 public abstract class AbstractCompositeSkeleton : AbstractSkeleton
 {
-    /// <summary>
-    /// Panel of the control template the placeholder is inserted into, at index 0.
-    /// </summary>
-    internal const string PlaceholderHostPart = "PART_PlaceholderHost";
-
     #region 公共属性定义
 
     /// <summary>
@@ -58,7 +54,8 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// Identifies the <see cref="TitleWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<Dimension> TitleWidthProperty =
-        AvaloniaProperty.Register<AbstractCompositeSkeleton, Dimension>(nameof(TitleWidth), new Dimension(50, DimensionUnitType.Percentage));
+        AvaloniaProperty.Register<AbstractCompositeSkeleton, Dimension>(nameof(TitleWidth), new Dimension(50, DimensionUnitType.Percentage),
+            validate: AbstractSkeletonLine.IsValidLineWidth);
 
     /// <summary>
     /// Identifies the <see cref="ParagraphRows" /> property.
@@ -70,13 +67,14 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// Identifies the <see cref="ParagraphLastLineWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<Dimension> ParagraphLastLineWidthProperty =
-        AvaloniaProperty.Register<AbstractCompositeSkeleton, Dimension>(nameof(ParagraphLastLineWidth), new Dimension(61.0, DimensionUnitType.Percentage));
+        AvaloniaProperty.Register<AbstractCompositeSkeleton, Dimension>(nameof(ParagraphLastLineWidth), new Dimension(61.0, DimensionUnitType.Percentage),
+            validate: AbstractSkeletonLine.IsValidLineWidth);
 
     /// <summary>
     /// Identifies the <see cref="ParagraphLineWidths" /> property.
     /// </summary>
-    public static readonly StyledProperty<List<Dimension>?> ParagraphLineWidthsProperty =
-        AvaloniaProperty.Register<AbstractCompositeSkeleton, List<Dimension>?>(nameof(ParagraphLineWidths));
+    public static readonly StyledProperty<IReadOnlyList<Dimension>?> ParagraphLineWidthsProperty =
+        AvaloniaProperty.Register<AbstractCompositeSkeleton, IReadOnlyList<Dimension>?>(nameof(ParagraphLineWidths));
 
     /// <summary>
     /// Identifies the <see cref="AvatarShape" /> property.
@@ -88,7 +86,7 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// Identifies the <see cref="AvatarSize" /> property.
     /// </summary>
     public static readonly StyledProperty<double> AvatarSizeProperty =
-        AvaloniaProperty.Register<AbstractCompositeSkeleton, double>(nameof(AvatarSize), Double.NaN);
+        AvaloniaProperty.Register<AbstractCompositeSkeleton, double>(nameof(AvatarSize), double.NaN, validate: IsValidAvatarSize);
 
     /// <summary>
     /// Identifies the <see cref="Content" /> property.
@@ -186,7 +184,7 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     /// <summary>
     /// Width of the last line of the paragraph placeholder, as a percentage of the width offered to the line or as
     /// an exact width in DIPs; the line never grows beyond the offered width. It is used only while
-    /// <see cref="ParagraphLineWidths" /> has no entry for the last row.
+    /// <see cref="ParagraphLineWidths" /> has no valid entry for the last row.
     /// </summary>
     public Dimension ParagraphLastLineWidth
     {
@@ -196,11 +194,12 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
 
     /// <summary>
     /// Widths of the single lines of the paragraph placeholder in top-down order; the line of row <c>i</c> takes
-    /// entry <c>i</c> when the list has one. Any other line falls back to <see cref="ParagraphLastLineWidth" />
+    /// entry <c>i</c> when the list has a valid one. Any other line falls back to <see cref="ParagraphLastLineWidth" />
     /// when it is the last row and to the full width otherwise; <see langword="null" /> does so for every line.
-    /// Each entry is a percentage of the width offered to the line or an exact width in DIPs.
+    /// Each entry is a percentage or a finite, nonnegative length in DIPs. Invalid entries use the same
+    /// fallback as missing ones. Use a collection with change notifications to edit widths in place.
     /// </summary>
-    public List<Dimension>? ParagraphLineWidths
+    public IReadOnlyList<Dimension>? ParagraphLineWidths
     {
         get => GetValue(ParagraphLineWidthsProperty);
         set => SetValue(ParagraphLineWidthsProperty, value);
@@ -218,7 +217,7 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     }
 
     /// <summary>
-    /// Width and height of the avatar placeholder in DIPs. <c>NaN</c>, the default, leaves the size to the avatar
+    /// Width and height of the avatar placeholder in finite, nonnegative DIPs. <c>NaN</c>, the default, leaves the size to the avatar
     /// size type of the concrete control.
     /// </summary>
     public double AvatarSize
@@ -273,24 +272,6 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<AbstractCompositeSkeleton, bool> IsContentVisibleProperty =
-        AvaloniaProperty.RegisterDirect<AbstractCompositeSkeleton, bool>(
-            nameof(IsContentVisible),
-            o => o.IsContentVisible,
-            (o, v) => o.IsContentVisible = v);
-
-    private bool _isContentVisible;
-
-    /// <summary>
-    /// Whether the content of the skeleton is shown: the opposite of <see cref="IsLoading" />, kept in step with it
-    /// by the skeleton. The theme binds the <c>IsVisible</c> of the content presenter to it.
-    /// </summary>
-    internal bool IsContentVisible
-    {
-        get => _isContentVisible;
-        set => SetAndRaise(IsContentVisibleProperty, ref _isContentVisible, value);
-    }
-
     /// <summary>
     /// Identifies the <see cref="PlaceholderTemplate" /> property.
     /// </summary>
@@ -311,51 +292,53 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
 
     #endregion
 
+    #region 内部协作 API
+
+    internal const string PlaceholderHostPart = "PART_PlaceholderHost";
+
+    internal static bool IsValidAvatarSize(double value) => double.IsNaN(value) || (double.IsFinite(value) && value >= 0);
+
+    internal override Control ResolveShimmerLayer()
+    {
+        return _placeholderNameScope?.Find<Control>(ShimmerLayerPart) ?? base.ResolveShimmerLayer();
+    }
+
+    internal override void ClearTemplateParts()
+    {
+        base.ClearTemplateParts();
+        RemovePlaceholder();
+        _placeholderHost = null;
+    }
+
+    #endregion
+
     private Panel? _placeholderHost;
     private Control? _placeholder;
     private INameScope? _placeholderNameScope;
 
     /// <summary>
-    /// The placeholder built from <see cref="PlaceholderTemplate" />; null while not loading.
+    /// The placeholder built from <see cref="PlaceholderTemplate" /> while loading.
     /// </summary>
     internal Control? Placeholder => _placeholder;
 
-    internal override bool CanRunShimmer => IsLoading;
-
-    internal override bool IsShimmerReady => base.IsShimmerReady && (_placeholder is not null || !ShouldHavePlaceholder());
+    internal override bool CanRunShimmer => IsLoading && _placeholder is not null;
 
     static AbstractCompositeSkeleton()
     {
         ContentProperty.Changed.AddClassHandler<AbstractCompositeSkeleton>((x, e) => x.HandleContentChanged(e));
     }
 
-    protected AbstractCompositeSkeleton()
-    {
-        UpdateContentVisibility();
-    }
-
     /// <summary>
-    /// Hides or shows the content when <see cref="IsLoading" />, <see cref="Content" /> or
-    /// <see cref="ContentTemplate" /> changes, builds or drops the placeholder when <see cref="IsLoading" />
-    /// changes, and rebuilds it when the placeholder template changes. Overrides must call the base member.
+    /// Adds or removes the placeholder on loading changes and replaces it on template changes.
+    /// Overrides must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsLoadingProperty ||
-            change.Property == ContentProperty ||
-            change.Property == ContentTemplateProperty)
+        if (_placeholderHost is not null &&
+            (change.Property == IsLoadingProperty || change.Property == PlaceholderTemplateProperty))
         {
-            UpdateContentVisibility();
-        }
-
-        if (change.Property == IsLoadingProperty)
-        {
-            UpdatePlaceholder(false);
-        }
-        else if (change.Property == PlaceholderTemplateProperty)
-        {
-            UpdatePlaceholder(true);
+            ReplacePlaceholder();
         }
     }
 
@@ -381,7 +364,11 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        UpdatePlaceholder(false);
+        if (ShouldHavePlaceholder())
+        {
+            BuildPlaceholder();
+            RefreshShimmerLayer();
+        }
     }
 
     /// <summary>
@@ -398,20 +385,9 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
         }
     }
 
-    internal override Control ResolveShimmerLayer()
+    private void ReplacePlaceholder()
     {
-        return _placeholderNameScope?.Find<Control>(ShimmerLayerPart) ?? base.ResolveShimmerLayer();
-    }
-
-    // Builds or drops the placeholder to match IsLoading; rebuild replaces an existing one (template change).
-    private void UpdatePlaceholder(bool rebuild)
-    {
-        var shouldExist = ShouldHavePlaceholder();
-        if (shouldExist == (_placeholder is not null) && !(rebuild && shouldExist))
-        {
-            return;
-        }
-        // Stop first so a running shimmer never sees half of the blocks go.
+        // Stop before removing the blocks so the compositor never sees a partial placeholder.
         StopShimmer();
         RemovePlaceholder();
         BuildPlaceholder();
@@ -451,11 +427,28 @@ public abstract class AbstractCompositeSkeleton : AbstractSkeleton
         {
             host.Children.Remove(placeholder);
         }
+
+        // The placeholder has its own template scope. Removing it from the panel alone leaves
+        // the parent theme selectors and template bindings subscribed to this skeleton.
+        ReleasePlaceholderParts(placeholder);
     }
 
-    private void UpdateContentVisibility()
+    private void ReleasePlaceholderParts(StyledElement part)
     {
-        IsContentVisible = !IsLoading;
+        if (!ReferenceEquals(part.TemplatedParent, this))
+        {
+            return;
+        }
+
+        foreach (var child in part.GetLogicalChildren())
+        {
+            if (child is StyledElement element)
+            {
+                ReleasePlaceholderParts(element);
+            }
+        }
+        part.ReleaseTemplatedParentTheme();
+        part.SetTemplatedParent(null);
     }
 
     private void HandleContentChanged(AvaloniaPropertyChangedEventArgs e)

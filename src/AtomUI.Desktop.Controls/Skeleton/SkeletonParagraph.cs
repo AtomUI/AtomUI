@@ -10,14 +10,11 @@ namespace AtomUI.Desktop.Controls;
 public class SkeletonParagraph : AbstractSkeletonParagraph
 {
     /// <summary>
-    /// Creates a <see cref="SkeletonLine" /> whose background is bound to the background of the paragraph.
+    /// Creates a <see cref="SkeletonLine" /> for a generated row.
     /// </summary>
     protected override Control CreateLine()
     {
-        var line = new SkeletonLine();
-        // The lines draw the paragraph's background (the theme's GradientFromColor unless the paragraph is restyled).
-        line[!BackgroundProperty] = this[!BackgroundProperty];
-        return line;
+        return new SkeletonLine { Classes = { "paragraph-line" } };
     }
 
     /// <summary>

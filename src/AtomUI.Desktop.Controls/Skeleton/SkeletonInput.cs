@@ -8,9 +8,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class SkeletonInput : SkeletonElement
 {
-    public SkeletonInput()
-    {
-    }
+    /// <inheritdoc />
+    private protected override double NaturalWidth => Height * 5;
 
     /// <summary>
     /// Derives the width from the height again when <c>Height</c> or <see cref="SkeletonElement.IsBlock" /> changes.
@@ -21,16 +20,7 @@ public partial class SkeletonInput : SkeletonElement
         base.OnPropertyChanged(change);
         if (change.Property == HeightProperty || change.Property == IsBlockProperty)
         {
-            ConfigureWidth();
-        }
-    }
-
-    private void ConfigureWidth()
-    {
-        if (!double.IsNaN(Height) && !IsBlock)
-        {
-            SetTemplateWidth(Height * 5);
-            SetTemplateMinWidth(Height * 5);
+            SetNaturalWidth(IsBlock ? double.NaN : NaturalWidth);
         }
     }
 }

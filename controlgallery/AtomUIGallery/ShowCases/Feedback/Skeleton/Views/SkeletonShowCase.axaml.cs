@@ -1,38 +1,55 @@
 using AtomUI;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUIGallery.ShowCases.Skeleton;
 
+/// <summary>
+/// Demonstrates loading, placeholder geometry and semantic styles for skeletons.
+/// </summary>
 public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewModel>
 {
+    /// <summary>
+    /// Catalog identifier used to resolve text on this page.
+    /// </summary>
     public const string LanguageId = nameof(SkeletonShowCase);
+
+    private IDisposable? _loadingTimer;
 
     public SkeletonShowCase()
     {
         InitializeComponent();
     }
 
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _loadingTimer?.Dispose();
+        _loadingTimer = null;
+        if (DataContext is SkeletonViewModel viewModel)
+        {
+            viewModel.SkeletonLoading = false;
+        }
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void HandleSizeTypeChanged(object? sender, OptionCheckedChangedEventArgs e)
     {
         if (DataContext is SkeletonViewModel viewModel)
         {
-            if (e.Index == 0)
+            viewModel.SkeletonButtonAndInputSizeType = e.Index switch
             {
-                viewModel.SkeletonButtonAndInputSizeType = CustomizableSizeType.Middle;
-            }
-            else if (e.Index == 1)
-            {
-                viewModel.SkeletonButtonAndInputSizeType = CustomizableSizeType.Large;
-            }
-            else if (e.Index == 2)
-            {
-                viewModel.SkeletonButtonAndInputSizeType = CustomizableSizeType.Small;
-            }
+                0 => CustomizableSizeType.Middle,
+                1 => CustomizableSizeType.Large,
+                2 => CustomizableSizeType.Small,
+                _ => viewModel.SkeletonButtonAndInputSizeType
+            };
         }
     }
 
@@ -40,33 +57,21 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
     {
         if (DataContext is SkeletonViewModel viewModel)
         {
-            if (e.Index == 0)
+            viewModel.SkeletonButtonShape = e.Index switch
             {
-                viewModel.SkeletonButtonShape = SkeletonButtonShape.Square;
-            }
-            else if (e.Index == 1)
-            {
-                viewModel.SkeletonButtonShape = SkeletonButtonShape.Round;
-            }
-            else if (e.Index == 2)
-            {
-                viewModel.SkeletonButtonShape = SkeletonButtonShape.Circle;
-            }
+                0 => SkeletonButtonShape.Square,
+                1 => SkeletonButtonShape.Round,
+                2 => SkeletonButtonShape.Circle,
+                _ => viewModel.SkeletonButtonShape
+            };
         }
     }
 
     private void HandleButtonAvatarChanged(object? sender, OptionCheckedChangedEventArgs e)
     {
-        if (DataContext is SkeletonViewModel viewModel)
+        if (DataContext is SkeletonViewModel viewModel && e.Index >= 0)
         {
-            if (e.Index == 0)
-            {
-                viewModel.SkeletonAvatarShape = AvatarShape.Square;
-            }
-            else if (e.Index == 1)
-            {
-                viewModel.SkeletonAvatarShape = AvatarShape.Circle;
-            }
+            viewModel.SkeletonAvatarShape = e.Index == 0 ? AvatarShape.Square : AvatarShape.Circle;
         }
     }
 
@@ -94,34 +99,11 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
 
         Control? owner = segmented.SelectedIndex switch
         {
-            0 => new SkeletonAvatar
-            {
-                Width = double.NaN,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-                SizeType = CustomizableSizeType.Middle
-            },
-            1 => new SkeletonButton
-            {
-                Width = double.NaN,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-                SizeType = CustomizableSizeType.Middle
-            },
-            2 => new SkeletonInput
-            {
-                Width = double.NaN,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-                SizeType = CustomizableSizeType.Middle
-            },
-            3 => new SkeletonImage
-            {
-                Width = double.NaN,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
-            },
-            4 => new SkeletonNode
-            {
-                Width = double.NaN,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
-            },
+            0 => new SkeletonAvatar { HorizontalAlignment = HorizontalAlignment.Left },
+            1 => new SkeletonButton(),
+            2 => new SkeletonInput(),
+            3 => new SkeletonImage { HorizontalAlignment = HorizontalAlignment.Left },
+            4 => new SkeletonNode { HorizontalAlignment = HorizontalAlignment.Left },
             _ => null
         };
         if (owner is null)
@@ -129,7 +111,6 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
             return;
         }
 
-        owner.Classes.Add("semantic-preview-owner");
         previewHost.Children.Clear();
         previewHost.Children.Add(owner);
         preview.SemanticOwner = owner;
@@ -140,10 +121,12 @@ public partial class SkeletonShowCase : GalleryReactiveUserControl<SkeletonViewM
     {
         if (DataContext is SkeletonViewModel viewModel)
         {
-            viewModel.SkeletonLoading = !viewModel.SkeletonLoading;
-            DispatcherTimer.RunOnce(() =>
+            _loadingTimer?.Dispose();
+            viewModel.SkeletonLoading = true;
+            _loadingTimer = DispatcherTimer.RunOnce(() =>
             {
-                viewModel.SkeletonLoading = !viewModel.SkeletonLoading;
+                _loadingTimer = null;
+                viewModel.SkeletonLoading = false;
             }, TimeSpan.FromSeconds(3));
         }
     }

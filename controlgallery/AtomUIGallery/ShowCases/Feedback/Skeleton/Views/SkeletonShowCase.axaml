@@ -75,9 +75,7 @@
                                     <Grid Name="SkeletonElementPreviewHost"
                                           HorizontalAlignment="Stretch">
                                         <atom:SkeletonAvatar x:Name="SkeletonAvatarSemanticOwner"
-                                                             Classes="semantic-preview-owner"
-                                                             Width="NaN"
-                                                             HorizontalAlignment="Stretch"
+                                                             HorizontalAlignment="Left"
                                                              SizeType="Middle" />
                                     </Grid>
                                 </StackPanel>
@@ -173,6 +171,11 @@
                                     </atom:SkeletonNode>
                                 </StackPanel>
 
+                                <atom:SkeletonParagraph Rows="{Binding #RowOptions.SelectedValue, FallbackValue=4, TargetNullValue=4}"
+                                                        LastLineWidth="65%"
+                                                        IsRound="{Binding #RoundedLines.IsChecked, TargetNullValue=False}"
+                                                        IsActive="{Binding IsSkeletonActive}" />
+
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="20">
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
@@ -219,13 +222,30 @@
                                     <StackPanel Orientation="Horizontal" Spacing="5">
                                         <atom:TextBlock VerticalAlignment="Center"
                                                         Text="{gallery:SkeletonShowCaseLangResource P2TextAvatarShape}" />
-                                        <atom:OptionButtonGroup ButtonStyle="Outline"
+                                        <atom:OptionButtonGroup ButtonStyle="Outline" SelectedIndex="1"
                                                                 OptionCheckedChanged="HandleButtonAvatarChanged">
                                             <atom:OptionButton
                                                 Content="{gallery:SkeletonShowCaseLangResource P2ContentSquare}" />
-                                            <atom:OptionButton IsChecked="True"
-                                                               Content="{gallery:SkeletonShowCaseLangResource P2ContentCircle}" />
+                                            <atom:OptionButton
+                                                Content="{gallery:SkeletonShowCaseLangResource P2ContentCircle}" />
                                         </atom:OptionButtonGroup>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <atom:TextBlock VerticalAlignment="Center"
+                                                        Text="{gallery:SkeletonShowCaseLangResource RowsLabel}" />
+                                        <atom:OptionButtonGroup Name="RowOptions" ButtonStyle="Outline"
+                                                                SelectedIndex="1"
+                                                                SelectedValueBinding="{CompiledBinding Content, DataType={x:Type atom:OptionButton}}">
+                                            <atom:OptionButton><x:Int32>2</x:Int32></atom:OptionButton>
+                                            <atom:OptionButton><x:Int32>4</x:Int32></atom:OptionButton>
+                                            <atom:OptionButton><x:Int32>6</x:Int32></atom:OptionButton>
+                                        </atom:OptionButtonGroup>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <atom:TextBlock VerticalAlignment="Center"
+                                                        Text="{gallery:SkeletonShowCaseLangResource RoundedLabel}" />
+                                        <atom:ToggleSwitch Name="RoundedLines" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </WrapPanel>
                             </StackPanel>
@@ -262,7 +282,7 @@
                     Description="{gallery:SkeletonShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="skeleton-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SkeletonViewModel">

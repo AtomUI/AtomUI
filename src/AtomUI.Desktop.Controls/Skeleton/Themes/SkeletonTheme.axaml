@@ -20,7 +20,7 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Padding="{TemplateBinding Padding}">
                     <Panel Name="PART_PlaceholderHost">
-                        <ContentPresenter IsVisible="{TemplateBinding IsContentVisible}"
+                        <ContentPresenter IsVisible="{TemplateBinding IsLoading, Converter={x:Static BoolConverters.Not}}"
                                           Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"

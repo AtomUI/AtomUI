@@ -7,43 +7,38 @@
     xmlns:antdicons="https://atomui.net/icons/antdesign"
     x:Class="AtomUI.Desktop.Controls.Themes.SkeletonImageTheme"
     TargetType="atom:SkeletonImage"
-    xmlns:themes="using:AtomUI.Desktop.Controls.Themes" 
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     x:ClassModifier="internal">
-    
+
     <ControlTheme.BasedOn>
         <themes:AbstractSkeletonTheme TargetType="atom:SkeletonImage" />
     </ControlTheme.BasedOn>
-    
+
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:AbstractSkeleton">
-            <Panel Name="PART_RootLayout">
-                <Panel Name="PART_ContentLayout"
-                       Width="{TemplateBinding Height}"
-                       Height="{TemplateBinding Height}"
-                       HorizontalAlignment="Left">
-                    <Border Name="PART_ContentLayer"
-                            Classes.semantic-content="True"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            atom:AbstractSkeleton.IsShimmerBlock="True" />
-                    <antdicons:ImageFilled Name="Image"
+            <Panel Name="PART_ContentLayout">
+                <Border Name="PART_ContentLayer"
+                        Classes.semantic-content="True"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        atom:AbstractSkeleton.IsShimmerBlock="True" />
+                <antdicons:PictureOutlined Name="Image"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
-                                           FillBrush="{atom:SkeletonTokenResource ImageColor}" />
-                </Panel>
+                                           StrokeBrush="{atom:SkeletonTokenResource ImageColor}" />
             </Panel>
         </ControlTemplate>
     </Setter>
-    
+
     <Style Selector="^:is(atom|SkeletonImage)">
         <Setter Property="Height" Value="{atom:SkeletonTokenResource ImageContainerSize}" />
         <Setter Property="Width" Value="{atom:SkeletonTokenResource ImageContainerSize}" />
         <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
         <Setter Property="MaxWidth" Value="{atom:SkeletonTokenResource ImageContainerMaxSize}" />
         <Setter Property="MaxHeight" Value="{atom:SkeletonTokenResource ImageContainerMaxSize}" />
-    
+
         <Style Selector="^ /template/ atom|Icon#Image">
             <Setter Property="Width" Value="{atom:SkeletonTokenResource ImageSize}" />
             <Setter Property="Height" Value="{atom:SkeletonTokenResource ImageSize}" />

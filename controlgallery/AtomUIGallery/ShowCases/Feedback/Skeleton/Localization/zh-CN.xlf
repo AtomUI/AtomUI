@@ -27,14 +27,14 @@
     </unit>
     <unit id="ButtonAvatarInputImageNodeDescription">
       <segment>
-        <source>Skeleton Button, Avatar, Input, Image and Node.</source>
-        <target state="translated">Skeleton Button、Avatar、Input、Image 和 Node。</target>
+        <source>Adjust the standalone elements and change the row count or the rounded ends of the paragraph.</source>
+        <target state="translated">调节各个占位元素，切换段落行数和圆角。</target>
       </segment>
     </unit>
     <unit id="ButtonAvatarInputImageNodeTitle">
       <segment>
-        <source>Button/Avatar/Input/Image/Node</source>
-        <target state="translated">按钮/头像/输入框/图片/节点</target>
+        <source>Standalone elements</source>
+        <target state="translated">独立占位元素</target>
       </segment>
     </unit>
     <unit id="ComplexCombinationDescription">
@@ -173,6 +173,18 @@
       <segment>
         <source>Examples</source>
         <target state="translated">示例</target>
+      </segment>
+    </unit>
+    <unit id="RowsLabel">
+      <segment>
+        <source>Rows</source>
+        <target state="translated">行数</target>
+      </segment>
+    </unit>
+    <unit id="RoundedLabel">
+      <segment>
+        <source>Rounded ends</source>
+        <target state="translated">圆角</target>
       </segment>
     </unit>
     <unit id="SemanticAvatarDescription">

@@ -19,12 +19,12 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
     /// <summary>
     /// Width of the band brush, as a multiple of the travel width W.
     /// </summary>
-    internal const double BandWidthFactor = 1.52;
+    private const double BandWidthFactor = 1.52;
 
     /// <summary>
     /// Where the highlight sits inside the band brush, as a fraction of the band width.
     /// </summary>
-    internal const double PeakOffset = 0.316;
+    private const double PeakOffset = 0.316;
 
     private RoundedRect[] _blocks = [];
     private ImmutableLinearGradientBrush? _brush;
@@ -37,27 +37,12 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
     private bool _isFrameRequested;
     private TimeSpan _startTime;
 
-    internal bool IsRunning => _isRunning;
-
-    internal RoundedRect[] Blocks => _blocks;
-
-    internal double BandWidth => _width;
-
-    /// <summary>
-    /// True while a next-frame callback is pending. Frames are requested only while the band is running with blocks to
-    /// draw; a request that is already pending stays pending when the band stops or a scene without blocks arrives,
-    /// until the next animation frame update.
-    /// </summary>
-    internal bool IsFrameRequested => _isFrameRequested;
-
-    internal int FrameRequestCount { get; private set; }
-
     /// <summary>
     /// Left edge of the band <paramref name="seconds" /> after the start: <c>t = (seconds mod D) / D</c>, left =
     /// <c>-2W + 3W · easing(t)</c>. With the 1.52W band and its highlight at 0.316, the highlight travels from
     /// -1.52W to +1.48W each cycle.
     /// </summary>
-    internal static double SampleBandLeft(double seconds, double width, TimeSpan duration, Easing easing)
+    private static double SampleBandLeft(double seconds, double width, TimeSpan duration, Easing easing)
     {
         var period = duration.TotalSeconds;
         if (!(period > 0) || !double.IsFinite(seconds))
@@ -76,7 +61,7 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
     /// The band brush for a travel width: base color at 0, highlight at <see cref="PeakOffset" />, base color
     /// at 1, over <c>1.52W</c> in absolute units and padded beyond.
     /// </summary>
-    internal static ImmutableLinearGradientBrush CreateBandBrush(Color from, Color to, double width)
+    private static ImmutableLinearGradientBrush CreateBandBrush(Color from, Color to, double width)
     {
         var stops = new[]
         {
@@ -95,7 +80,7 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
     /// Draws one frame: every block clipped to its rounded rectangle and filled with the brush shifted by
     /// <paramref name="left" />.
     /// </summary>
-    internal static void DrawFrame(ImmediateDrawingContext context, RoundedRect[] blocks, IImmutableBrush brush,
+    private static void DrawFrame(ImmediateDrawingContext context, RoundedRect[] blocks, IImmutableBrush brush,
                                    double left)
     {
         var shift = Matrix.CreateTranslation(left, 0);
@@ -104,9 +89,11 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
         {
             var block = blocks[i];
             using (context.PushClip(block))
-            using (context.PushPreTransform(shift))
             {
-                context.FillRectangle(brush, block.Rect.Translate(back));
+                using (context.PushPreTransform(shift))
+                {
+                    context.FillRectangle(brush, block.Rect.Translate(back));
+                }
             }
         }
     }
@@ -168,7 +155,6 @@ internal sealed class SkeletonShimmerVisualHandler : CompositionCustomVisualHand
             return;
         }
         _isFrameRequested = true;
-        FrameRequestCount++;
         RegisterForNextAnimationFrameUpdate();
     }
 

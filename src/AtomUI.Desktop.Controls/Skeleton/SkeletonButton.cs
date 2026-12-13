@@ -1,4 +1,3 @@
-using AtomUI.Data;
 using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
@@ -17,7 +16,7 @@ public enum SkeletonButtonShape
     /// </summary>
     Round,
     /// <summary>
-    /// Block as wide as tall with the height as its corner radius, so it renders as a circle.
+    /// Block as wide as tall with a circular outline.
     /// </summary>
     Circle
 }
@@ -29,6 +28,7 @@ public enum SkeletonButtonShape
 public partial class SkeletonButton : SkeletonElement
 {
     #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
@@ -37,8 +37,7 @@ public partial class SkeletonButton : SkeletonElement
 
     /// <summary>
     /// Outline of the placeholder: <c>Square</c> has the small corner radius the theme applies,
-    /// <c>Round</c> has half the height as its corner radius, and <c>Circle</c> is as wide as tall with the
-    /// height as its corner radius. The default is <c>Square</c>.
+    /// <c>Round</c> has fully rounded ends, and <c>Circle</c> is as wide as tall. The default is <c>Square</c>.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -55,58 +54,19 @@ public partial class SkeletonButton : SkeletonElement
 
     #endregion
 
-    private IDisposable? _cornerRadiusValue;
-
-    public SkeletonButton()
-    {
-    }
+    /// <inheritdoc />
+    private protected override double NaturalWidth => Height * 2;
 
     /// <summary>
-    /// Recalculates the width and the corner radius when <see cref="Shape" /> or the height changes, and the width
-    /// when <see cref="SkeletonElement.IsBlock" /> changes. Overrides must call the base member.
+    /// Updates the natural width when the shape, block mode or height changes.
+    /// Overrides must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == HeightProperty || change.Property == IsBlockProperty || change.Property == ShapeProperty)
         {
-            ConfigureWidth();
-        }
-        if (change.Property == ShapeProperty || change.Property == HeightProperty)
-        {
-            ConfigureShape();
-        }
-    }
-
-    private void ConfigureShape()
-    {
-        if (Shape == SkeletonButtonShape.Round)
-        {
-            this.SetHeldValue(CornerRadiusProperty, new CornerRadius(Height / 2), ref _cornerRadiusValue);
-        }
-        else if (Shape == SkeletonButtonShape.Circle)
-        {
-            SetTemplateWidth(Height);
-            if (!double.IsNaN(Height))
-            {
-                SetTemplateMinWidth(Height);
-            }
-            this.SetHeldValue(CornerRadiusProperty, new CornerRadius(Height), ref _cornerRadiusValue);
-        }
-    }
-
-    private void ConfigureWidth()
-    {
-        if (!double.IsNaN(Height) && !IsBlock)
-        {
-            if (Shape != SkeletonButtonShape.Circle)
-            {
-                SetTemplateWidth(Height * 2);
-                if (!double.IsNaN(Height))
-                {
-                    SetTemplateMinWidth(Height * 2);
-                }
-            }
+            SetNaturalWidth(Shape == SkeletonButtonShape.Circle ? Height : IsBlock ? double.NaN : NaturalWidth);
         }
     }
 }

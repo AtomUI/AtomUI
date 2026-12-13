@@ -9,58 +9,32 @@
             <themes:AbstractSkeletonTheme TargetType="atom:SkeletonAvatar" />
         </ControlTheme.BasedOn>
 
-        <Setter Property="Template">
-            <ControlTemplate TargetType="atom:SkeletonAvatar">
-                <Panel Name="PART_RootLayout">
-                    <Border Name="PART_ContentLayer"
-                            Classes.semantic-content="True"
-                            Width="{TemplateBinding Height}"
-                            Height="{TemplateBinding Height}"
-                            HorizontalAlignment="Left"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            atom:AbstractSkeleton.IsShimmerBlock="True" />
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-        
         <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Background" Value="{atom:SkeletonTokenResource GradientFromColor}" />
+        <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeight}" />
+        <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeight}" />
+        <Setter Property="CornerRadius" Value="{atom:SkeletonAvatarTokenResource BorderRadius}" />
 
-         <Style Selector="^[SizeType=Large]">
-            <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeightLG}" />
-            <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeightLG}" />
+        <Style Selector="^[IsCustomSize=True]">
+            <Setter Property="Width" Value="{CompiledBinding $self.Size}" />
+            <Setter Property="Height" Value="{CompiledBinding $self.Size}" />
         </Style>
 
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeight}" />
-            <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeight}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Small]">
-            <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeightSM}" />
-            <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeightSM}" />
-        </Style>
-        
-        <Style Selector="^[Shape=Square]">
+        <Style Selector="^[IsCustomSize=False]">
             <Style Selector="^[SizeType=Large]">
+                <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeightLG}" />
+                <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeightLG}" />
                 <Setter Property="CornerRadius" Value="{atom:SkeletonAvatarTokenResource BorderRadiusLG}" />
             </Style>
-
-            <Style Selector="^[SizeType=Middle]">
-                <Setter Property="CornerRadius" Value="{atom:SkeletonAvatarTokenResource BorderRadius}" />
-            </Style>
-
             <Style Selector="^[SizeType=Small]">
+                <Setter Property="Width" Value="{atom:SkeletonAvatarTokenResource ControlHeightSM}" />
+                <Setter Property="Height" Value="{atom:SkeletonAvatarTokenResource ControlHeightSM}" />
                 <Setter Property="CornerRadius" Value="{atom:SkeletonAvatarTokenResource BorderRadiusSM}" />
             </Style>
-            
-            <Style Selector="^[IsCustomSize=True]">
-                <Setter Property="CornerRadius" Value="{atom:SkeletonAvatarTokenResource BorderRadius}" />
-            </Style>
+        </Style>
+
+        <Style Selector="^[Shape=Circle]">
+            <!-- layout: rounded ends are clipped to half the shorter side. -->
+            <Setter Property="CornerRadius" Value="9999" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -1,6 +1,8 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
@@ -10,21 +12,20 @@ namespace AtomUI.Controls.Commons;
 /// </summary>
 public abstract class AbstractSkeletonParagraph : AbstractSkeleton
 {
-    internal const string LineLayoutPart = "PART_LineLayout";
-
     #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="LastLineWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<Dimension> LastLineWidthProperty =
-        AvaloniaProperty.Register<AbstractSkeletonParagraph, Dimension>(nameof(LastLineWidth), new Dimension(100.0, DimensionUnitType.Percentage));
+        AvaloniaProperty.Register<AbstractSkeletonParagraph, Dimension>(nameof(LastLineWidth), new Dimension(100.0, DimensionUnitType.Percentage),
+            validate: AbstractSkeletonLine.IsValidLineWidth);
 
     /// <summary>
     /// Identifies the <see cref="LineWidths" /> property.
     /// </summary>
-    public static readonly StyledProperty<List<Dimension>?> LineWidthsProperty =
-        AvaloniaProperty.Register<AbstractSkeletonParagraph, List<Dimension>?>(nameof(LineWidths));
+    public static readonly StyledProperty<IReadOnlyList<Dimension>?> LineWidthsProperty =
+        AvaloniaProperty.Register<AbstractSkeletonParagraph, IReadOnlyList<Dimension>?>(nameof(LineWidths));
 
     /// <summary>
     /// Identifies the <see cref="Rows" /> property.
@@ -39,9 +40,8 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
         AbstractSkeletonLine.IsRoundProperty.AddOwner<AbstractSkeletonParagraph>();
 
     /// <summary>
-    /// Width of the last line, as a percentage of the width offered to the line or as an exact width in DIPs; the
-    /// line never grows beyond the offered width. It is used only while <see cref="LineWidths" /> has no entry for
-    /// the last row.
+    /// Width of the last row when <see cref="LineWidths" /> has no valid entry for it. A percentage
+    /// uses the available width. A fixed length in DIPs is capped at that width.
     /// </summary>
     public Dimension LastLineWidth
     {
@@ -50,19 +50,18 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     }
 
     /// <summary>
-    /// Widths of the single lines in top-down order; the line of row <c>i</c> takes entry <c>i</c> when the list
-    /// has one. Any other line falls back to <see cref="LastLineWidth" /> when it is the last row and to its own
-    /// default width otherwise; <see langword="null" /> does so for every line. Each entry is a percentage of the
-    /// width offered to the line or an exact width in DIPs.
+    /// Row widths in top-down order, as percentages or finite, nonnegative lengths in DIPs.
+    /// Missing or invalid entries use <see cref="LastLineWidth" /> for the last row and the default
+    /// width for other rows. Use a collection with change notifications to edit widths in place.
     /// </summary>
-    public List<Dimension>? LineWidths
+    public IReadOnlyList<Dimension>? LineWidths
     {
         get => GetValue(LineWidthsProperty);
         set => SetValue(LineWidthsProperty, value);
     }
 
     /// <summary>
-    /// Number of lines of the paragraph; values below 1 are rejected. Changing it rebuilds all lines.
+    /// Number of lines of the paragraph; values below 1 are rejected. Changing it adds or removes trailing lines.
     /// </summary>
     public int Rows
     {
@@ -81,10 +80,22 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
 
     #endregion
 
+    #region 内部协作 API
+
+    internal const string LineLayoutPart = "PART_LineLayout";
+
+    internal override void ClearTemplateParts()
+    {
+        base.ClearTemplateParts();
+        _linesLayout = null;
+    }
+
+    #endregion
+
     private Panel? _linesLayout;
 
     /// <summary>
-    /// Creates the control for one line of the paragraph; it is called for each row whenever the lines are built.
+    /// Creates one row when the paragraph is first built or grows.
     /// </summary>
     /// <returns>
     /// A new control that becomes one line; its width and state are applied afterwards.
@@ -103,8 +114,8 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     protected abstract void ApplyLineWidth(Control line, Dimension? width);
 
     /// <summary>
-    /// Passes the state of the paragraph to a line, such as <see cref="AbstractSkeleton.IsActive" />, <see
-    /// cref="IsRound" /> and the background. It is called for every new line and again whenever one of these properties
+    /// Passes the state of the paragraph to a line, such as <see cref="AbstractSkeleton.IsActive" /> and <see
+    /// cref="IsRound" />. It is called for every new line and again whenever one of these properties
     /// changes. The default implementation does nothing.
     /// </summary>
     /// <param name="line">
@@ -115,34 +126,32 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     }
 
     /// <summary>
-    /// Rebuilds the lines when <see cref="Rows" /> changes, reapplies the widths when <see cref="LineWidths" /> or
-    /// <see cref="LastLineWidth" /> changes, and reapplies the state when <see cref="AbstractSkeleton.IsActive" />,
-    /// <see cref="IsRound" /> or the background changes. Nothing happens before the line panel of the template is
+    /// Adjusts the number of lines when <see cref="Rows" /> changes, reapplies the widths when <see cref="LineWidths" /> or
+    /// <see cref="LastLineWidth" /> changes, and reapplies the state when <see cref="AbstractSkeleton.IsActive" />
+    /// or <see cref="IsRound" /> changes. Nothing happens before the line panel of the template is
     /// found. Overrides must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (_linesLayout is null)
+        if (change.Property == LineWidthsProperty)
         {
-            return;
+            if (this.IsAttachedToVisualTree())
+            {
+                ObserveWidths(change.GetOldValue<IReadOnlyList<Dimension>?>(), change.GetNewValue<IReadOnlyList<Dimension>?>());
+            }
+            UpdateLineWidths();
         }
-
-        if (change.Property == RowsProperty)
+        else if (change.Property == RowsProperty)
         {
-            BuildLines();
+            AdjustLineCount();
         }
         else if (change.Property == LastLineWidthProperty)
         {
             UpdateLastLineWidth();
         }
-        else if (change.Property == LineWidthsProperty)
-        {
-            UpdateLineWidths();
-        }
         else if (change.Property == IsActiveProperty ||
-                 change.Property == IsRoundProperty ||
-                 change.Property == BackgroundProperty)
+                 change.Property == IsRoundProperty)
         {
             UpdateLineStates();
         }
@@ -156,23 +165,72 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     {
         base.OnApplyTemplate(e);
         _linesLayout = e.NameScope.Find<Panel>(LineLayoutPart);
-        BuildLines();
+        AdjustLineCount();
     }
 
-    private void BuildLines()
+    /// <summary>
+    /// Observes in-place edits and catches up on changes made while detached. Overrides must call the base member.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ObserveWidths(null, LineWidths);
+        UpdateLineWidths();
+    }
+
+    /// <summary>
+    /// Releases the collection subscription. Overrides must call the base member.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ObserveWidths(LineWidths, null);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void ObserveWidths(IReadOnlyList<Dimension>? previous, IReadOnlyList<Dimension>? current)
+    {
+        if (previous is INotifyCollectionChanged oldSource)
+        {
+            oldSource.CollectionChanged -= HandleLineWidthsChanged;
+        }
+        if (current is INotifyCollectionChanged newSource)
+        {
+            newSource.CollectionChanged += HandleLineWidthsChanged;
+        }
+    }
+
+    private void HandleLineWidthsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        UpdateLineWidths();
+    }
+
+    private void AdjustLineCount()
     {
         if (_linesLayout is null)
         {
             return;
         }
 
-        _linesLayout.Children.Clear();
-        for (var i = 0; i < Rows; i++)
+        var lines = _linesLayout.Children;
+        var rows  = Rows;
+        if (lines.Count > rows)
+        {
+            lines.RemoveRange(rows, lines.Count - rows);
+            UpdateLastLineWidth();
+            return;
+        }
+
+        // When growing, the old last line loses its fallback width. Other retained lines keep their widths.
+        if (lines.Count > 0 && lines.Count < rows)
+        {
+            UpdateLastLineWidth();
+        }
+        while (lines.Count < rows)
         {
             var line = CreateLine();
             ApplyLineState(line);
-            ApplyLineWidth(line, ResolveLineWidth(i));
-            _linesLayout.Children.Add(line);
+            ApplyLineWidth(line, ResolveLineWidth(lines.Count));
+            lines.Add(line);
         }
     }
 
@@ -217,9 +275,13 @@ public abstract class AbstractSkeletonParagraph : AbstractSkeleton
     private Dimension? ResolveLineWidth(int index)
     {
         var lineWidths = LineWidths;
-        if (lineWidths != null && index < lineWidths.Count)
+        if (lineWidths is not null && index < lineWidths.Count)
         {
-            return lineWidths[index];
+            var width = lineWidths[index];
+            if (AbstractSkeletonLine.IsValidLineWidth(width))
+            {
+                return width;
+            }
         }
 
         if (index == Rows - 1)

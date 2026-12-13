@@ -134,6 +134,31 @@ internal class StepsItemLayoutPanel : Panel
 
     #endregion
 
+    #region 内部协作 API
+
+    internal static Orientation ResolveTitlePlacement(
+        StepsType type,
+        Orientation orientation,
+        Orientation requested)
+    {
+        if (orientation == Orientation.Vertical)
+        {
+            return Orientation.Horizontal;
+        }
+
+        return type switch
+        {
+            StepsType.Dot => Orientation.Vertical,
+            StepsType.OutlineDot => Orientation.Vertical,
+            StepsType.Inline => Orientation.Vertical,
+            StepsType.Navigation => Orientation.Horizontal,
+            StepsType.Panel => Orientation.Horizontal,
+            _ => requested
+        };
+    }
+
+    #endregion
+
     private Orientation EffectiveOrientation => Type == StepsType.Panel ? Orientation.Horizontal : Orientation;
 
     private static readonly object[] s_layoutKeys =
@@ -178,6 +203,16 @@ internal class StepsItemLayoutPanel : Panel
         AffectsParentArrange<StepsItemLayoutPanel>(RoleProperty);
     }
 
+    public static void SetRole(Control element, StepsItemLayoutRole value)
+    {
+        element.SetValue(RoleProperty, value);
+    }
+
+    public static StepsItemLayoutRole GetRole(Control element)
+    {
+        return element.GetValue(RoleProperty);
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -198,95 +233,6 @@ internal class StepsItemLayoutPanel : Panel
         {
             UpdateLayoutTokenSubscription();
         }
-    }
-
-    private void UpdateLayoutTokenSubscription()
-    {
-        if (UseStepLayoutTokenResources && _layoutTokens is null)
-        {
-            _layoutTokens = new OwnerTokenSet(this, s_layoutKeys.Length, RefreshLayoutDefaults);
-            for (var index = 0; index < s_layoutKeys.Length; ++index)
-            {
-                _layoutTokens.SetResourceKey(index, s_layoutKeys[index]);
-            }
-        }
-        else if (!UseStepLayoutTokenResources && _layoutTokens is not null)
-        {
-            _layoutTokens.Dispose();
-            _layoutTokens = null;
-        }
-        RefreshLayoutDefaults();
-    }
-
-    private void RefreshLayoutDefaults()
-    {
-        // The theme's state styles can still override an individual metric.
-        var previous = (PreferredHorizontalConnectorLength, ConnectorThickness, HorizontalConnectorGap,
-                        IndicatorSpacing, VerticalConnectorMargin, VerticalItemPadding);
-        _layoutDefaults = (
-            ReadNumber(0, _layoutDefaults.HorizontalLength),
-            ReadNumber(1, _layoutDefaults.ConnectorThickness, 1),
-            ReadNumber(2, _layoutDefaults.HorizontalGap),
-            ReadNumber(3, _layoutDefaults.IndicatorSpacing),
-            ReadNumber(4, _layoutDefaults.VerticalMargin),
-            ReadNumber(5, _layoutDefaults.VerticalPadding));
-        if (!previous.Equals((PreferredHorizontalConnectorLength, ConnectorThickness, HorizontalConnectorGap,
-                              IndicatorSpacing, VerticalConnectorMargin, VerticalItemPadding)))
-        {
-            InvalidateMeasure();
-        }
-    }
-
-    private double ReadNumber(int index, double previous, double fallback = 0)
-    {
-        var value = _layoutTokens?.GetValue(index);
-        if (value is double number)
-        {
-            return number;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : fallback;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return fallback;
-        }
-    }
-
-    public static void SetRole(Control element, StepsItemLayoutRole value)
-    {
-        element.SetValue(RoleProperty, value);
-    }
-
-    public static StepsItemLayoutRole GetRole(Control element)
-    {
-        return element.GetValue(RoleProperty);
-    }
-
-    internal static Orientation ResolveTitlePlacement(
-        StepsType type,
-        Orientation orientation,
-        Orientation requested)
-    {
-        if (orientation == Orientation.Vertical)
-        {
-            return Orientation.Horizontal;
-        }
-
-        return type switch
-        {
-            StepsType.Dot => Orientation.Vertical,
-            StepsType.OutlineDot => Orientation.Vertical,
-            StepsType.Inline => Orientation.Vertical,
-            StepsType.Navigation => Orientation.Horizontal,
-            StepsType.Panel => Orientation.Horizontal,
-            _ => requested
-        };
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -372,6 +318,96 @@ internal class StepsItemLayoutPanel : Panel
             Padding);
     }
 
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var indicator = FindChild(StepsItemLayoutRole.Indicator);
+        var section = FindChild(StepsItemLayoutRole.Section) as StepsItemSectionPanel;
+        var connector = FindChild(StepsItemLayoutRole.Connector);
+        var arrow = Type == StepsType.Navigation ? FindChild(StepsItemLayoutRole.NavigationArrow) : null;
+        var panelArrow = Type == StepsType.Panel ? FindChild(StepsItemLayoutRole.PanelArrow) : null;
+        var navigationActiveIndicator = Type == StepsType.Navigation
+            ? FindChild(StepsItemLayoutRole.NavigationActiveIndicator)
+            : null;
+        var itemWrapper = FindChild(StepsItemLayoutRole.ItemWrapper);
+
+        var indicatorSize = indicator?.DesiredSize ?? default;
+        var itemRect = new Rect(finalSize);
+        var layoutRect = Deflate(itemRect, Padding);
+
+        if (EffectiveTitlePlacement == Orientation.Horizontal)
+        {
+            ArrangeHorizontalTitleLayout(layoutRect, indicator, section, connector, panelArrow, indicatorSize);
+        }
+        else
+        {
+            ArrangeVerticalTitleLayout(layoutRect, indicator, section, connector, indicatorSize, itemRect);
+        }
+
+        ArrangeItemWrapper(itemWrapper, itemRect, indicator, section);
+        ArrangeArrow(arrow, panelArrow, itemRect);
+        ArrangeNavigationActiveIndicator(navigationActiveIndicator, finalSize);
+
+        return finalSize;
+    }
+
+    private void UpdateLayoutTokenSubscription()
+    {
+        if (UseStepLayoutTokenResources && _layoutTokens is null)
+        {
+            _layoutTokens = new OwnerTokenSet(this, s_layoutKeys.Length, RefreshLayoutDefaults);
+            for (var index = 0; index < s_layoutKeys.Length; ++index)
+            {
+                _layoutTokens.SetResourceKey(index, s_layoutKeys[index]);
+            }
+        }
+        else if (!UseStepLayoutTokenResources && _layoutTokens is not null)
+        {
+            _layoutTokens.Dispose();
+            _layoutTokens = null;
+        }
+        RefreshLayoutDefaults();
+    }
+
+    private void RefreshLayoutDefaults()
+    {
+        // The theme's state styles can still override an individual metric.
+        var previous = (PreferredHorizontalConnectorLength, ConnectorThickness, HorizontalConnectorGap,
+                        IndicatorSpacing, VerticalConnectorMargin, VerticalItemPadding);
+        _layoutDefaults = (
+            ReadNumber(0, _layoutDefaults.HorizontalLength),
+            ReadNumber(1, _layoutDefaults.ConnectorThickness, 1),
+            ReadNumber(2, _layoutDefaults.HorizontalGap),
+            ReadNumber(3, _layoutDefaults.IndicatorSpacing),
+            ReadNumber(4, _layoutDefaults.VerticalMargin),
+            ReadNumber(5, _layoutDefaults.VerticalPadding));
+        if (!previous.Equals((PreferredHorizontalConnectorLength, ConnectorThickness, HorizontalConnectorGap,
+                              IndicatorSpacing, VerticalConnectorMargin, VerticalItemPadding)))
+        {
+            InvalidateMeasure();
+        }
+    }
+
+    private double ReadNumber(int index, double previous, double fallback = 0)
+    {
+        var value = _layoutTokens?.GetValue(index);
+        if (value is double number)
+        {
+            return number;
+        }
+        if (ReferenceEquals(value, BindingOperations.DoNothing))
+        {
+            return previous;
+        }
+        try
+        {
+            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : fallback;
+        }
+        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
+        {
+            return fallback;
+        }
+    }
+
     private void MeasureHorizontalTitleChildren(Size availableSize, Control? section)
     {
         // The horizontal-title arrangement places the body beside the indicator and
@@ -405,62 +441,13 @@ internal class StepsItemLayoutPanel : Panel
         section?.Measure(bodyAvailableSize);
     }
 
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var indicator = FindChild(StepsItemLayoutRole.Indicator);
-        var section = FindChild(StepsItemLayoutRole.Section) as StepsItemSectionPanel;
-        var connector = FindChild(StepsItemLayoutRole.Connector);
-        var arrow = FindChild(StepsItemLayoutRole.NavigationArrow);
-        var panelArrow = FindChild(StepsItemLayoutRole.PanelArrow, includeInvisible: true);
-        var navigationActiveIndicator = FindChild(StepsItemLayoutRole.NavigationActiveIndicator);
-        var itemWrapper = FindChild(StepsItemLayoutRole.ItemWrapper);
-
-        var indicatorSize = indicator?.DesiredSize ?? default;
-        var itemRect = new Rect(finalSize);
-        var layoutRect = Deflate(new Rect(finalSize), Padding);
-
-        if (EffectiveTitlePlacement == Orientation.Horizontal)
-        {
-            ArrangeHorizontalTitleLayout(
-                layoutRect,
-                indicator,
-                section,
-                connector,
-                arrow,
-                panelArrow,
-                itemWrapper,
-                indicatorSize,
-                itemRect);
-        }
-        else
-        {
-            ArrangeVerticalTitleLayout(
-                layoutRect,
-                indicator,
-                section,
-                connector,
-                arrow,
-                panelArrow,
-                itemWrapper,
-                indicatorSize,
-                itemRect);
-        }
-
-        ArrangeNavigationActiveIndicator(navigationActiveIndicator, finalSize);
-
-        return finalSize;
-    }
-
     private void ArrangeHorizontalTitleLayout(
         Rect layoutRect,
         Control? indicator,
         StepsItemSectionPanel? section,
         Control? connector,
-        Control? arrow,
         Control? panelArrow,
-        Control? itemWrapper,
-        Size indicatorSize,
-        Rect itemRect)
+        Size indicatorSize)
     {
         var layoutWidth  = layoutRect.Width;
         var layoutHeight = layoutRect.Height;
@@ -518,9 +505,6 @@ internal class StepsItemLayoutPanel : Panel
         {
             connector?.Arrange(default);
         }
-
-        ArrangeItemWrapper(itemWrapper, itemRect, Padding, indicator, section);
-        ArrangeArrow(arrow, panelArrow, itemRect);
     }
 
     private void ArrangeVerticalTitleLayout(
@@ -528,9 +512,6 @@ internal class StepsItemLayoutPanel : Panel
         Control? indicator,
         StepsItemSectionPanel? section,
         Control? connector,
-        Control? arrow,
-        Control? panelArrow,
-        Control? itemWrapper,
         Size indicatorSize,
         Rect itemRect)
     {
@@ -567,136 +548,53 @@ internal class StepsItemLayoutPanel : Panel
             indicatorBounds.Center.Y - connectorThickness / 2,
             Math.Max(0, connectorWidth),
             connectorThickness));
-        ArrangeItemWrapper(itemWrapper, itemRect, Padding, indicator, section);
-        ArrangeArrow(arrow, panelArrow, itemRect);
     }
 
-    private void ArrangeItemWrapper(
-        Control? wrapper,
-        Rect itemRect,
-        Thickness padding,
-        params Control?[] wrappedChildren)
+    private void ArrangeItemWrapper(Control? wrapper, Rect itemRect, Control? indicator, Control? section)
     {
+        if (wrapper is null)
+        {
+            return;
+        }
         if (Type == StepsType.Panel)
         {
-            wrapper?.Arrange(itemRect);
+            wrapper.Arrange(itemRect);
             return;
         }
 
-        if (Type == StepsType.Inline)
+        var bounds = GetContentBounds(indicator);
+        if (GetContentBounds(section) is { } body)
         {
-            ArrangeInlineItemWrapper(wrapper, itemRect, padding, wrappedChildren);
-            return;
+            bounds = bounds?.Union(body) ?? body;
         }
-
-        ArrangeContentItemWrapper(wrapper, itemRect, padding, wrappedChildren);
-    }
-
-    // antd v6 paints the inline hover background on `.ant-steps-item-wrapper`
-    // (style/inline.ts + style/index.ts): a block that fills the item cell width,
-    // with the wrapper padding contract (`paddingTop: paddingXS + lineWidth`, no
-    // bottom padding) carried by the theme through the `InlineItemPadding` token
-    // bound to this panel's `Padding`. The wrapper reuses that same padding here:
-    // full cell width, content-height vertical extent inflated by the padding's
-    // block values.
-    private static void ArrangeInlineItemWrapper(
-        Control? wrapper,
-        Rect itemRect,
-        Thickness padding,
-        Control?[] wrappedChildren)
-    {
-        if (wrapper is null)
-        {
-            return;
-        }
-
-        var contentBounds = ComputeWrappedContentBounds(wrappedChildren);
-        if (contentBounds is null)
+        if (bounds is not { } content)
         {
             wrapper.Arrange(default);
             return;
         }
 
-        var top    = Math.Max(itemRect.Top, contentBounds.Value.Top - padding.Top);
-        var bottom = Math.Min(itemRect.Bottom, contentBounds.Value.Bottom + padding.Bottom);
-        wrapper.Arrange(new Rect(
-            itemRect.Left,
-            top,
-            Math.Max(0, itemRect.Width),
-            Math.Max(0, bottom - top)));
+        // The inline hover surface spans the cell. Other frames hug the indicator and text.
+        var padding = Padding;
+        var inline = Type == StepsType.Inline;
+        var left = inline ? itemRect.Left : Math.Max(itemRect.Left, content.Left - padding.Left);
+        var right = inline ? itemRect.Right : Math.Min(itemRect.Right, content.Right + padding.Right);
+        var top = Math.Max(itemRect.Top, content.Top - padding.Top);
+        var bottom = Math.Min(itemRect.Bottom, content.Bottom + padding.Bottom);
+        wrapper.Arrange(new Rect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top)));
     }
 
-    private static void ArrangeContentItemWrapper(
-        Control? wrapper,
-        Rect itemRect,
-        Thickness padding,
-        params Control?[] wrappedChildren)
-    {
-        if (wrapper is null)
-        {
-            return;
-        }
-
-        var contentBounds = ComputeWrappedContentBounds(wrappedChildren);
-        if (contentBounds is null)
-        {
-            wrapper.Arrange(default);
-            return;
-        }
-
-        var x = Math.Max(itemRect.Left, contentBounds.Value.Left - padding.Left);
-        var y = Math.Max(itemRect.Top, contentBounds.Value.Top - padding.Top);
-        var right = Math.Min(itemRect.Right, contentBounds.Value.Right + padding.Right);
-        var bottom = Math.Min(itemRect.Bottom, contentBounds.Value.Bottom + padding.Bottom);
-        wrapper.Arrange(new Rect(x, y, Math.Max(0, right - x), Math.Max(0, bottom - y)));
-    }
-
-    /// <summary>
-    /// Union of the arranged bounds of the given wrapper children, skipping
-    /// invisible and zero-sized entries; null when nothing contributes.
-    /// </summary>
-    private static Rect? ComputeWrappedContentBounds(Control?[] wrappedChildren)
-    {
-        Rect? contentBounds = null;
-        foreach (var child in wrappedChildren)
-        {
-            if (child is null || !child.IsVisible)
-            {
-                continue;
-            }
-
-            var bounds = child.Bounds;
-            if (bounds.Width <= 0 && bounds.Height <= 0)
-            {
-                continue;
-            }
-
-            contentBounds = contentBounds is null
-                ? bounds
-                : contentBounds.Value.Union(bounds);
-        }
-
-        return contentBounds;
-    }
+    private static Rect? GetContentBounds(Control? child) =>
+        child is { IsVisible: true } && (child.Bounds.Width > 0 || child.Bounds.Height > 0) ? child.Bounds : null;
 
     private void ArrangeArrow(Control? arrow, Control? panelArrow, Rect itemRect)
     {
         if (Type == StepsType.Panel)
         {
-            arrow?.Arrange(default);
             ArrangePanelArrow(panelArrow, itemRect);
             return;
         }
-
-        panelArrow?.Arrange(default);
         if (arrow is null)
         {
-            return;
-        }
-
-        if (Type != StepsType.Navigation)
-        {
-            arrow.Arrange(default);
             return;
         }
 
@@ -823,7 +721,7 @@ internal class StepsItemLayoutPanel : Panel
             return 0;
         }
 
-        panelArrow ??= FindChild(StepsItemLayoutRole.PanelArrow, includeInvisible: true);
+        panelArrow ??= FindChild(StepsItemLayoutRole.PanelArrow);
         if (panelArrow is null)
         {
             return 0;
@@ -835,10 +733,16 @@ internal class StepsItemLayoutPanel : Panel
             : Math.Max(0, panelArrow.DesiredSize.Width);
     }
 
-    private Control? FindChild(StepsItemLayoutRole role, bool includeInvisible = false)
+    private Control? FindChild(StepsItemLayoutRole role)
     {
-        return Children.FirstOrDefault(child =>
-            GetRole(child) == role &&
-            (includeInvisible || child.IsVisible));
+        // The last panel still needs the hidden arrow's width for its leading inset.
+        foreach (var child in Children)
+        {
+            if (GetRole(child) == role && (child.IsVisible || role == StepsItemLayoutRole.PanelArrow))
+            {
+                return child;
+            }
+        }
+        return null;
     }
 }

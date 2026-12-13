@@ -16,7 +16,7 @@ Steps 的实现目标是在 `ItemsControl` 容器体系内，把根输入和 ite
 - `src/AtomUI.Desktop.Controls/Steps/Steps.cs`：Desktop API、容器和激活请求，以及按下一项状态着色的连接线。
 - `src/AtomUI.Desktop.Controls/Steps/Steps.SemanticParts.cs`：`Steps` 的 Semantic Part descriptor（`root` + `item` + 七个 item 子 Part）。
 - `src/AtomUI.Desktop.Controls/Steps/StepsItem.cs`：public item 契约、internal 派生状态、owner 生命周期和激活入口。
-- `src/AtomUI.Desktop.Controls/Steps/StepsItemIndicator.cs`：Indicator 状态、Wave part、Progress 绘制和渲染失效。
+- `src/AtomUI.Desktop.Controls/Steps/StepsItemIndicator.cs`：Indicator 状态、激活反馈、Progress 绘制和渲染失效。
 - `src/AtomUI.Desktop.Controls/Steps/StepsPanel.cs`：item 间水平 flex、Navigation/Panel 等宽、Inline 和垂直 stack 布局。
 - `src/AtomUI.Desktop.Controls/Steps/StepsItemLayoutPanel.cs`：Indicator、Section、Connector、NavigationArrow、PanelArrow 和 NavigationActiveIndicator 的 item 内布局。
 - `src/AtomUI.Desktop.Controls/Steps/StepsItemSectionPanel.cs`：Header、SubHeader 与 Content 正文节点的分组测量与排列。
@@ -56,7 +56,7 @@ Gallery 目录：
 - 承载 Header、SubHeader、Content、Icon 和 nullable Status。
 - 通过 internal StyledProperty 保存 owner 投影的 Header、SubHeader 和 Connector 语义画刷覆盖。
 - 读取共享的 `StepNumber`、`IsCurrent`、`EffectiveStatus`、`IsFirst` 和 `IsLast`，并维护 Desktop 的 `ConnectorStatus` 和 `CanInvoke`。
-- 处理 pointer、keyboard、focus 和 hover。
+- 处理指针和键盘激活。主题通过 `CanInvoke` 设置默认焦点能力，并用 `:pointerover` 和 `IsCurrent` 控制指示器悬停。
 - 把激活请求交给 owner，不写入根 Current。
 
 ### 3.3 StepsItemIndicator
@@ -65,8 +65,7 @@ Indicator 是 internal-observable 视觉控件：
 
 - 展示步骤编号、完成图标、错误图标、Dot、OutlineDot 或自定义 Icon。
 - 在有效条件成立时绘制 Progress ring。
-- 持有当前模板中的 `PART_WaveSpirit`，并只响应 item 的真实 pointer click 调用。
-- 不监听 IsCurrent 变化播放 Wave。
+- 通过 `InteractionEffectHost` 提交激活反馈。宿主优先读取实例覆盖和作用域的设计语言策略，缺省时使用 Ant Design Wave。
 - `Type=OutlineDot` 直接抑制 Wave 播放，只保留可点击请求和 hover/transition 视觉。
 
 ### 3.4 LayoutPanel
@@ -119,13 +118,13 @@ EffectiveStatus = item Status ?? AutomaticStatus
 IsCurrent       = StepNumber == Current
 ```
 
-每次协调完整写入所有派生值，不保留依赖旧状态的分支。公开 `Status` 从不被根控件覆盖；根控件只写 internal AutomaticStatus。
+`AutomaticStatus` 只参与本次计算。容器保留 `EffectiveStatus`，显式输入 `Status` 由调用方持有，清空后恢复自动状态。
 
 ### 4.3 Connector 投影
 
 item `i` 的 ConnectorStatus 等于 item `i + 1` 的 EffectiveStatus。Connector 表达当前步骤指向下一个步骤的目标状态，最后一个 item 通过 IsLast 隐藏 Connector。
 
-根输入变化时线性刷新全部已实现容器。单个 item Status 变化时刷新自身 EffectiveStatus，并刷新前一个 item 的 ConnectorStatus。
+单项 `Status` 变化影响自身和前一项的连接线。新增容器进入面板后再更新前一项，此时索引已能解析到新的后继。删除末项时剩余容器的索引都不变，集合移除通知负责更新新的末项。
 
 ### 4.4 Progress 投影
 
@@ -146,7 +145,7 @@ IsProgressVisible =
 ### 4.5 数据项路径
 
 - `item is StepsItem`：直接使用，不创建包装容器。
-- 普通数据项：创建 StepsItem，把数据项写入 Content，把 Steps.ItemTemplate 写入 ContentTemplate。
+- 普通数据项生成 `StepsItem`。详情呈现器直接接收 `Content` 和 `ContentTemplate`，通过 `TextWrapping` 让默认文本换行，保持 `ItemTemplate` 收到原始数据类型。
 - 数据源 ItemTemplate 负责渲染完整文字区域；Indicator 和 Connector 仍由容器主题管理。
 
 ### 4.6 语义样式投影
@@ -160,7 +159,7 @@ Steps public nullable semantic brush
     -> StepsItem 自身模板中的对应语义节点
 ```
 
-`Steps` 是三项公开输入的唯一 owner。容器准备时为直接 `StepsItem` 和普通数据项生成的 `StepsItem` 建立相同的普通 Avalonia binding；运行时属性变化由既有 binding 更新全部已实现容器，不重新准备容器、不重建模板，也不触发状态重算；容器清理时释放 owner 投影，避免直接 item 或回收容器保留上一个 owner 的值。
+`Steps` 持有三项公开输入。直接项与生成容器通过 `AddOwner` 复用同一组属性注册。准备时写入当前值，运行时由根控件把发生变化的属性传给仍归自己所有的容器。移除后，旧根控件无法再影响该项。
 
 internal StyledProperty 只作为根控件与 item 自有主题之间的强类型传递通道，不是新的 public item API。`StepsItemTheme.axaml` 仅在值非 `null` 时覆盖 Header、SubHeader 或 Connector 的 Token 结果；清空公开属性后必须恢复当前 Type 和 EffectiveStatus 的完整 Token 视觉。
 
@@ -176,13 +175,12 @@ Steps (public)
             └── StepsItemLayoutPanel (internal-observable)
                 ├── StepsPanelItemFrame#ItemWrapper (internal-observable)
                 ├── StepsItemIndicator#PART_Indicator (template-stable)
-                │   └── WaveSpiritDecorator#PART_WaveSpirit (internal-observable)
                 ├── StepsItemSectionPanel#Section (internal-observable)
                 │   ├── ContentPresenter#HeaderPresenter (internal-observable)
                 │   ├── ContentPresenter#SubHeaderPresenter (internal-observable)
                 │   └── ContentPresenter#ContentPresenter (internal-observable)
                 ├── PixelAlignedBorder#Connector (internal-observable)
-                ├── PathIcon#NavigationArrow (internal-observable)
+                ├── StepsNavigationArrow#NavigationArrow (internal-observable)
                 ├── StepsPanelArrow#PanelArrow (internal-observable)
                 └── PixelAlignedBorder#NavigationActiveIndicator (internal-observable)
 ```
@@ -197,9 +195,8 @@ Steps (public)
 | `StepsItemLayoutPanel` | layout panel | `StepsItemTheme.axaml` | StepsItem template | Type、Orientation、TitlePlacement | internal-observable | 不直接依赖或替换。 |
 | `StepsItemSectionPanel` | layout panel | `StepsItemTheme.axaml` | StepsItem template | Type、Orientation、TitlePlacement、Header、SubHeader、Content | internal-observable | 不直接依赖或替换。 |
 | `PART_Indicator` | indicator | `StepsItemTheme.axaml` | StepsItem template | Icon、Status、Percent、Wave | template-stable | 自定义主题必须保留。 |
-| `PART_WaveSpirit` | wave decorator | `StepsItemIndicatorTheme.axaml` | Indicator template | IsMotionEnabled、pointer click | internal-observable | 不由用户直接调用。 |
 | `Connector` | border | `StepsItemTheme.axaml` | StepsItem template | ConnectorStatus、Type | internal-observable | ConnectorStatus 来自下一个 item EffectiveStatus。 |
-| `NavigationArrow` | path icon | `StepsItemTheme.axaml` | StepsItem template | Type、Orientation、SizeType | internal-observable | 只在 Navigation 类型可见。 |
+| `NavigationArrow` | StepsNavigationArrow | `StepsItemTheme.axaml` | StepsItem template | Type、Orientation、SizeType | internal-observable | 只在 Navigation 类型可见。 |
 | `ItemWrapper` | Panel item frame | `StepsItemTheme.axaml` / `StepsPanelItemFrame.cs` | StepsItem template | Type、PanelVariant、IsFirst、SizeType | internal-observable | Filled notch 只在 Panel 类型非首项裁出；Inline 时为 antd v6 `-item-wrapper` 同构的 hover 背景（铺满条目格宽，块方向 padding 来自 `InlineItemPadding` token 绑定的 layout panel `Padding`：上 `paddingXS+lineWidth`、下 0，`borderRadiusSM`）；Outlined 保留边框主体。 |
 | `PanelArrow` | internal control | `StepsItemTheme.axaml` / `StepsPanelArrow.cs` | StepsItem template | Type、PanelVariant、SizeType、FlowDirection | internal-observable | 只在 Panel 非末项可见。 |
 | `NavigationActiveIndicator` | border | `StepsItemTheme.axaml` | StepsItem template | Type、Orientation、IsCurrent | internal-observable | 只在 Navigation 当前项可见。 |
@@ -208,23 +205,18 @@ Steps (public)
 
 ### 6.1 容器准备
 
-准备容器时：
-
-1. 设置 `Owner` 和当前 index。
-2. 计算 StepNumber、IsFirst、IsLast、AutomaticStatus、EffectiveStatus 和 IsCurrent。
-3. 按下一个 item 的 EffectiveStatus 计算当前 item 的 ConnectorStatus。
-4. 普通数据项接入 Content / ContentTemplate。
-5. 建立三项 item 语义样式从 owner 到容器 internal StyledProperty 的投影。
-
-初始实现每个容器只执行 O(1) 初始化，不在每次 ContainerPrepared 时遍历全部 Items。
+1. `Steps.CreateStepsItem` 为普通数据创建桌面容器，直接声明的步骤沿用原实例。
+2. 共享基类在容器进入逻辑树前调用 `PrepareStepContainer`。此时祖先绑定无法定位 owner，因此桌面层直接传入 11 项展示属性的有效值。生成容器将基类准备好的数据模板转交给 `ContentTemplate`。更换 `ItemTemplate` 时由 `ItemsControl` 重新准备容器。
+3. 基类写入 owner、索引、编号、当前标记、首尾标记和有效状态，桌面层计算指向下一项的连接线状态。
+4. 容器插入完成后刷新前一项。准备单项无需遍历全部步骤。
 
 ### 6.2 Index 和集合变化
 
 - Add/Remove/Move：重新编号受影响区间并更新边界 Connector。
 - Replace：清理旧容器后准备新容器。
 - Reset：按当前 public 输入完整重建已实现容器投影。
-- Current、Initial 或根 Status 变化：O(n) 刷新已实现容器的状态投影。
-- 任一 item 语义样式变化：由容器已有 binding 更新对应 internal StyledProperty，不重算状态、不重新准备容器或重建模板。
+- `Initial` 改变全部编号。`Current` 和根 `Status` 的影响范围见第 8.1 节。
+- 任一 item 语义样式变化：由根控件更新各容器上同一注册的 internal StyledProperty，不重算状态、不重新准备容器或重建模板。
 
 ### 6.3 容器清理
 
@@ -233,16 +225,15 @@ Steps (public)
 - `Owner = null`。
 - `ItemIndex = -1`。
 - 清除 owner 写入的 internal 派生值和数据项 Content 映射。
-- 释放并清空 owner 写入的 Header、SubHeader 和 Connector 语义样式投影。
-- 让 Indicator visual detach；WaveSpiritDecorator 在 detach 中取消自身 animation owner。
+- 清除 owner 提供的全部展示属性。容器不订阅根控件的属性事件，保留已移除的步骤不会通过绑定保留原控件。
 
-外部继续持有被移除 StepsItem 时，它不能保留旧 Steps owner。
+移除后即使调用方仍持有步骤，也应能回收原 owner。进度环隐藏或指示器脱离时释放颜色订阅，布局面板脱离时释放度量订阅。
 
 ### 6.4 模板接入
 
 `Steps` 不重写 `OnApplyTemplate()`；根模板通过 `ItemsPresenter.ItemsPanel` 直接接入 `StepsPanel`，模板生命周期不修改 Current、Initial 或 item 状态。
 
-`StepsItem.OnApplyTemplate()` 和 `StepsItemIndicator.OnApplyTemplate()` 在获取新 part 前先清空旧引用。AXAML Ancestor Binding 的建立和释放由 Avalonia template 生命周期管理。
+`StepsItem.OnApplyTemplate()` 在查找新 `PART_Indicator` 前清空旧引用。Panel 箭头的填充和描边通过 `TemplateBinding` 读取容器画刷。只有 Panel 样式根据步骤编号反向设置层级，切换类型后其他样式和本地值仍然有效。
 
 `StepsTheme.axaml`、Gallery 和外部应用不得通过 `/template/` selector 访问 `HeaderPresenter`、`SubHeaderPresenter`、`Connector` 或其他 `StepsItem` 内部节点。`StepsItemTheme.axaml` 进入 `StepsItem` 自身模板并消费 internal StyledProperty 属于控件自身的合法主题边界。
 
@@ -279,25 +270,24 @@ Steps (public)
 - 移出释放、失去 capture 或取消不触发。
 - Clickable、root enabled 和 item enabled 共同决定 CanInvoke。
 
-pointer click 首先调用 Indicator.PlayWave，再在目标 StepNumber 不等于 Current 时发出 CurrentChangeRequested。事件处理器是否更新 Current 不影响本次 click Wave。
-`Type=OutlineDot` 仍走同一激活路径，但 Indicator 会拒绝播放 Wave，因此请求语义和动画语义保持解耦。
+指针释放时先请求用户决定是否切换，再向指示器提交本次输入的位置和来源。当前项不重复发出请求。`OutlineDot` 保留请求并跳过反馈。
 
 ### 7.2 Keyboard
 
 - CanInvoke item 可获得焦点。
 - Enter/Space 在目标不是当前 item 时发出 CurrentChangeRequested。
-- keyboard 路径不调用 Indicator.PlayWave。
+- 键盘激活使用 `Keyboard` 来源，不携带指针坐标。
 - Space 被标记 handled，避免宿主滚动。
 
 ### 7.3 Focus、Hover 和 Disabled
 
-CanInvoke=false 时不进入 Tab 焦点序列，不显示 hand cursor 和 clickable hover 视觉。视觉使用标准 focus-visible、pointerover 和 disabled 伪类，不创建 Selection 伪类。
+`CanInvoke` 为真时主题启用焦点。指示器悬停还要求鼠标位于步骤上且该项不是当前项。Inline 的提示和背景由独立样式控制。
 
 ## 8. 内部算法与关键流程
 
 ### 8.1 根状态刷新
 
-根状态刷新是确定性 O(n) 投影。它不检查 IsLoaded、VisualTree attachment 或 template part 是否存在，也不使用 suppression flag、Dispatcher 延迟或强制刷新。
+`Current` 变化只刷新新旧编号之间的步骤和区间前一项。区间先减去 `Initial`，再与集合索引范围取交集。根 `Status` 变化只涉及当前步骤与前一项。`Initial` 变化需要重新计算全部步骤编号。类型、面板变体和画刷变化只传递对应的属性值。
 
 ### 8.2 布局算法
 
@@ -305,11 +295,11 @@ CanInvoke=false 时不进入 Tab 焦点序列，不显示 hand cursor 和 clicka
 
 整组自然宽度遵循实际排列几何：普通水平标题布局为「最大非末项宽度 × 非末项数量 + 末项宽度」；Navigation、Panel 和垂直标题布局为「最大 item 宽度 × 单元数量」；Inline 的单元数量额外包含非负 `Offset`。除 Panel 外，单元宽度保留 `MinItemWidth` 下限。隐藏 item 不参与自然宽度，空集合返回零尺寸。
 
-`DesiredSize` 只包含所需单元和 Inline 前导单元，不包含父容器提供的额外伸展空间。Arrange 仍以实际 `finalSize.Width` 使用共享份额算法；缓存只在最终宽度等于第二遍测量宽度、可见 item 数量相同时复用，否则根据本轮自然 basis 重新分配。这样自然尺寸宿主不会被 Steps 撑满，固定宽度宿主仍能伸展；受限布局继续保留压缩与换行（份额模型见 overview.md 8.7）。
+`DesiredSize` 只包含所需单元和 Inline 前导单元，不包含父容器提供的额外伸展空间。Arrange 仍以实际 `finalSize.Width` 使用共享份额算法；面板按可见项数量复用自然宽度与分配宽度数组。最终宽度变化时重新分配，按累积边界进行像素取整，相邻步骤共享同一条边。这样自然尺寸宿主不会被 Steps 撑满，固定宽度宿主仍能伸展；受限布局继续保留压缩与换行（份额模型见 overview.md 8.7）。
 
 水平份额规则：
 
-- Horizontal Default + horizontal title：宽容器时非末 item 等额伸展、末 item 保持内容宽度（既有伸展语义不变）；容器不足时所有 item 按自然宽度比例连续收缩（flex-shrink 语义），收缩下限为 `MinItemWidth`，触底的 item 冻结并退出分配，其余 item 继续分摊剩余缺口。容器比 item 数量 × 下限还窄时，item 停在下限并溢出容器。
+- Horizontal Default + horizontal title：末项先保留内容宽度，其他项中超过平均份额的标题按自然宽度占位，再给剩余项均分余量。容器不足时所有 item 按自然宽度比例连续收缩（flex-shrink 语义），收缩下限为 `MinItemWidth`，触底的 item 冻结并退出分配，其余 item 继续分摊剩余缺口。容器比 item 数量 × 下限还窄时，item 停在下限并溢出容器。
 - Horizontal Dot / OutlineDot / vertical title / Inline：item 等宽，indicator 居中，rail 从当前 indicator 指向下一项；Inline 的 dot 上方 rail 连通，content 不参与显示，`Offset` 在可见 item 前方保留同等数量的空 item 单元。
 - Horizontal Navigation：item 等宽。
 - Panel：强制水平 item 等宽；Indicator 和 Connector 隐藏，PanelArrow 在非末项外侧绘制可拉伸楔形。
@@ -319,7 +309,7 @@ CanInvoke=false 时不进入 Tab 焦点序列，不显示 hand cursor 和 clicka
 
 `MinItemWidth` 由主题绑定 `IconContainerSize` token，作为水平 item 的收缩下限。
 
-水平可见 Connector 的自然尺寸必须包含线段本身与 Margin。`StepsItemTheme` 通过 style setter 将现有 `SharedToken.UniformlyMargin` 提供给 internal `StepsItemLayoutPanel.PreferredHorizontalConnectorLength`。水平标题布局把该长度计入标题后方的 Connector extent；垂直标题布局同时预留 indicator 宽度、两侧 `HorizontalConnectorGap` 和线段长度。隐藏 Connector（含末项、Navigation、Panel）不预留线段。该值仅影响自然测量，不设置 Connector 的 `MinWidth`，受限排列仍可将线段压缩至零；资源变化通过面板的 measure invalidation 重新计算自然尺寸。
+水平可见 Connector 的自然尺寸必须包含线段本身与 Margin。`StepsItemTheme` 启用布局资源读取，`StepsItemLayoutPanel` 使用 `SharedToken.UniformlyMargin` 作为 `PreferredHorizontalConnectorLength` 默认值。水平标题布局把该长度计入标题后方的 Connector extent；垂直标题布局同时预留 indicator 宽度、两侧 `HorizontalConnectorGap` 和线段长度。隐藏 Connector（含末项、Navigation、Panel）不预留线段。该值仅影响自然测量，不设置 Connector 的 `MinWidth`，受限排列仍可将线段压缩至零；资源变化通过面板的 measure invalidation 重新计算自然尺寸。
 
 `StepsItemLayoutPanel` 的水平标题路径以相同宽度测量和排列 body：测量时先把 indicator 按完整 item 宽度测量，再把正文区域 `StepsItemSectionPanel` 按「item 宽度 − indicator − spacing」测量，section 内部以同一宽度完成 Header / SubHeader / Content 的测量与排列，与排列时的 body 可用宽度一致。否则当份额落在文本自然宽度的邻近区间（份额 ≥ 文本自然宽度、但份额 − icon 区 < 文本自然宽度）时，文本会被测成单行、排列时再被压成更窄的一行——以裁剪代替换行。
 
@@ -351,15 +341,15 @@ value > 100      -> 100
 资源边界：
 
 - TokenResource 和 SharedToken 只提供视觉值，不保存实例状态。
-- 根展示属性使用 AXAML Ancestor Binding 投影到 item 和 internal panel。
+- 根展示属性在准备、更新和清理时共用一份属性清单。根模板中的布局面板使用 AXAML 祖先绑定。
 - 固定模板关系使用 TemplateBinding、Ancestor Binding 和 selector，不使用字符串路径反射。
-- item 语义样式使用静态注册的 StyledProperty 和普通 Avalonia binding 投影，不生成运行时 selector，也不依赖内部节点名称从控件外穿透模板。
+- item 语义样式使用静态注册的 StyledProperty 传值，不生成运行时 selector，也不依赖内部节点名称从控件外穿透模板。
 
 性能边界：
 
 - 单容器准备 O(1)。
 - 单 item Status 变化 O(1)。
-- 根状态变化和 Reset O(n)。
+- 相邻步骤切换和根状态变更只更新常数项。跨越 k 步时最多更新 k + 2 项。重新编号和 Reset 为 O(n)。
 - 不维护第二份 item 列表、状态字典或延迟更新队列。
 - 三个 Panel 在 Measure/Arrange 中不创建视觉，不修改 public 状态。
 
@@ -381,7 +371,7 @@ AOT 边界：
 - Initial 不在 OnApplyTemplate 或 attach 中写入 Current。
 - Offset 不参与状态编号、Current 归一或 item 状态计算；它只改变 Inline 布局前置占位。
 - 根级步骤页面内容投影和内容订阅不得重新引入。
-- pointer click 是 Wave 的唯一触发源；Current 变化不能播放 Wave。
+- 指针和键盘激活可触发设计语言指定的反馈。程序化修改 Current 不触发反馈。
 - OutlineDot click 不能播放 Wave；该例外必须在 Indicator 层兜住，避免 pointer、keyboard 或未来激活入口绕过。
 - 每个主题只维护一套语义模板。
 - 外部代码不得通过深层 selector 修改 StepsItem 内部节点；实例级 Header、SubHeader 和 Connector 定制由根控件三项 nullable 语义 API 进入。
@@ -409,12 +399,12 @@ AOT 边界：
 交互与 Wave：
 
 - Indicator、Header、SubHeader 和 Content click。
-- 非当前 item click 产生 Wave 和 request。
-- 当前 item click 只有 Wave。
+- 非当前项点击发出请求，并按主题提供反馈。
+- 当前项点击只有主题反馈。
 - OutlineDot click 只产生 request，不产生 Wave。
 - 程序化 Current 不产生 Wave。
 - pointer cancel、root/item disabled、不可点击和 motion disabled。
-- Enter/Space 产生 request 但不产生 Wave。
+- Enter/Space 根据当前项发出请求，激活反馈遵守作用域配置。
 
 Progress：
 
@@ -436,7 +426,7 @@ Progress：
 
 - 移除 item 后 Owner 释放。
 - 模板重套不改变 Current。
-- 旧 Indicator/Wave part 不被保留。
+- 旧指示器和反馈装饰不被保留。
 - detach/reattach 和数据容器回收不保留旧状态。
 
 语义样式：

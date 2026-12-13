@@ -14,6 +14,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract class AbstractStepsItem : HeaderedContentControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="SubHeader" /> property.
     /// </summary>
@@ -37,6 +39,36 @@ public abstract class AbstractStepsItem : HeaderedContentControl
     /// </summary>
     public static readonly StyledProperty<StepsStatus?> StatusProperty =
         AvaloniaProperty.Register<AbstractStepsItem, StepsStatus?>(nameof(Status));
+
+    /// <summary>
+    /// Identifies the <see cref="StepNumber" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractStepsItem, int> StepNumberProperty =
+        AvaloniaProperty.RegisterDirect<AbstractStepsItem, int>(nameof(StepNumber), item => item.StepNumber);
+
+    /// <summary>
+    /// Identifies the <see cref="IsCurrent" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractStepsItem, bool> IsCurrentProperty =
+        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsCurrent), item => item.IsCurrent);
+
+    /// <summary>
+    /// Identifies the <see cref="EffectiveStatus" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractStepsItem, StepsStatus> EffectiveStatusProperty =
+        AvaloniaProperty.RegisterDirect<AbstractStepsItem, StepsStatus>(nameof(EffectiveStatus), item => item.EffectiveStatus);
+
+    /// <summary>
+    /// Identifies the <see cref="IsFirst" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractStepsItem, bool> IsFirstProperty =
+        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsFirst), item => item.IsFirst);
+
+    /// <summary>
+    /// Identifies the <see cref="IsLast" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractStepsItem, bool> IsLastProperty =
+        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsLast), item => item.IsLast);
 
     /// <summary>
     /// Secondary text of the step, shown in addition to the header. The sub-header is only present while this value
@@ -84,39 +116,6 @@ public abstract class AbstractStepsItem : HeaderedContentControl
         set => SetValue(StatusProperty, value);
     }
 
-    /// <summary>
-    /// Identifies the <see cref="StepNumber" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractStepsItem, int> StepNumberProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, int>(nameof(StepNumber), item => item.StepNumber);
-
-    /// <summary>
-    /// Identifies the <see cref="IsCurrent" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractStepsItem, bool> IsCurrentProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsCurrent), item => item.IsCurrent);
-
-    internal static readonly DirectProperty<AbstractStepsItem, StepsStatus> AutomaticStatusProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, StepsStatus>(nameof(AutomaticStatus), item => item.AutomaticStatus);
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveStatus" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractStepsItem, StepsStatus> EffectiveStatusProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, StepsStatus>(nameof(EffectiveStatus), item => item.EffectiveStatus);
-
-    /// <summary>
-    /// Identifies the <see cref="IsFirst" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractStepsItem, bool> IsFirstProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsFirst), item => item.IsFirst);
-
-    /// <summary>
-    /// Identifies the <see cref="IsLast" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractStepsItem, bool> IsLastProperty =
-        AvaloniaProperty.RegisterDirect<AbstractStepsItem, bool>(nameof(IsLast), item => item.IsLast);
-
     private int _stepNumber;
 
     /// <summary>
@@ -142,14 +141,6 @@ public abstract class AbstractStepsItem : HeaderedContentControl
     {
         get => _isCurrent;
         private set => SetAndRaise(IsCurrentProperty, ref _isCurrent, value);
-    }
-
-    private StepsStatus _automaticStatus = StepsStatus.Wait;
-
-    internal StepsStatus AutomaticStatus
-    {
-        get => _automaticStatus;
-        private set => SetAndRaise(AutomaticStatusProperty, ref _automaticStatus, value);
     }
 
     private StepsStatus _effectiveStatus = StepsStatus.Wait;
@@ -191,6 +182,10 @@ public abstract class AbstractStepsItem : HeaderedContentControl
         private set => SetAndRaise(IsLastProperty, ref _isLast, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
     internal AbstractSteps? Owner { get; private set; }
     internal int ItemIndex { get; private set; } = -1;
 
@@ -198,25 +193,11 @@ public abstract class AbstractStepsItem : HeaderedContentControl
     {
         Owner = owner;
         ItemIndex = index;
-        SetStepState(number, number == owner.Current, automaticStatus, index == 0, index == owner.ItemCount - 1);
-    }
-
-    /// <summary>
-    /// Assigns the state that the owner derives for the step: its number, whether it is the current step, the status
-    /// that follows from its position, and whether it is the first or the last step. The displayed
-    /// <see cref="EffectiveStatus" /> is the item's own <see cref="Status" /> when that is set, and otherwise the
-    /// automatic status.
-    /// The owner calls this method whenever it applies state. A derived class can call it to assign the same state
-    /// from an entry point of its own.
-    /// </summary>
-    private protected void SetStepState(int number, bool isCurrent, StepsStatus automaticStatus, bool isFirst, bool isLast)
-    {
         StepNumber = number;
-        IsCurrent = isCurrent;
-        AutomaticStatus = automaticStatus;
+        IsCurrent = number == owner.Current;
         EffectiveStatus = Status ?? automaticStatus;
-        IsFirst = isFirst;
-        IsLast = isLast;
+        IsFirst = index == 0;
+        IsLast = index == owner.ItemCount - 1;
     }
 
     internal void DetachFromOwner()
@@ -225,12 +206,13 @@ public abstract class AbstractStepsItem : HeaderedContentControl
         ItemIndex = -1;
         StepNumber = 0;
         IsCurrent = false;
-        AutomaticStatus = StepsStatus.Wait;
         EffectiveStatus = StepsStatus.Wait;
         IsFirst = false;
         IsLast = false;
         OnOwnerDetached();
     }
+
+    #endregion
 
     /// <summary>
     /// Called while the step is detached from its owner, after the state received from the owner has been reset.

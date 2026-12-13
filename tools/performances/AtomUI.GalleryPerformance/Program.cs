@@ -342,9 +342,9 @@ internal static class Program
                 StepsViewModel.ID,
                 "AtomUIGallery.ShowCases.Steps.StepsShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Navigation/Steps/Views/StepsShowCase.axaml",
-                stats => stats.StepsCount >= 34 &&
-                         stats.StepsItemCount >= 115 &&
-                         stats.StepsItemIndicatorCount >= 115),
+                // The first viewport realizes four deferred examples. Offscreen examples load on scroll.
+                stats => stats.ShowCaseItemCount >= 17 && stats.StepsCount >= 4 &&
+                         stats.StepsItemCount >= 13 && stats.StepsItemIndicatorCount == stats.StepsItemCount),
             ["combobox"] = new(
                 "ComboBoxShowCase",
                 ComboBoxViewModel.ID,

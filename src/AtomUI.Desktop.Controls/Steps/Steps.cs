@@ -2,7 +2,6 @@ using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -19,30 +18,11 @@ namespace AtomUI.Desktop.Controls;
 /// <see langword="true" />, the control raises <see cref="CurrentChangeRequested" /> and the application
 /// decides whether to move <see cref="Current" />.
 /// </summary>
-[PseudoClasses(StdPseudoClass.Vertical, StdPseudoClass.Horizontal)]
 public partial class Steps : AbstractSteps,
                               ISizeTypeAware,
                               IMotionAwareControl
 {
     #region 公共属性定义
-
-    /// <summary>
-    /// Identifies the <see cref="Current" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<int> CurrentProperty =
-        AbstractSteps.CurrentProperty.AddOwner<Steps>();
-
-    /// <summary>
-    /// Identifies the <see cref="Initial" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<int> InitialProperty =
-        AbstractSteps.InitialProperty.AddOwner<Steps>();
-
-    /// <summary>
-    /// Identifies the <see cref="Status" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<StepsStatus> StatusProperty =
-        AbstractSteps.StatusProperty.AddOwner<Steps>();
 
     /// <summary>
     /// Identifies the <see cref="Percent" /> property.
@@ -61,12 +41,6 @@ public partial class Steps : AbstractSteps,
     /// </summary>
     public static readonly StyledProperty<StepsPanelVariant> PanelVariantProperty =
         AvaloniaProperty.Register<Steps, StepsPanelVariant>(nameof(PanelVariant), StepsPanelVariant.Filled);
-
-    /// <summary>
-    /// Identifies the <see cref="Orientation" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<Orientation> OrientationProperty =
-        AbstractSteps.OrientationProperty.AddOwner<Steps>();
 
     /// <summary>
     /// Identifies the <see cref="TitlePlacement" /> property.
@@ -137,47 +111,6 @@ public partial class Steps : AbstractSteps,
         AvaloniaProperty.Register<Steps, double>(nameof(BorderDashOffset));
 
     /// <summary>
-    /// Number of the step that is in progress. A step is current when <see cref="Initial" /> plus its zero-based
-    /// index equals this value, so the value uses the same numbering as <see cref="Initial" />.
-    /// The current step displays <see cref="Status" />, the steps before it are <see cref="StepsStatus.Finish" />
-    /// and the steps after it are <see cref="StepsStatus.Wait" />, unless an item overrides this with its own
-    /// status.
-    /// The default is 0. A value that matches no step makes no step current.
-    /// This is the same property as <see cref="AbstractSteps.Current" />: both declarations read and write one
-    /// value.
-    /// </summary>
-    public new int Current
-    {
-        get => GetValue(CurrentProperty);
-        set => SetValue(CurrentProperty, value);
-    }
-
-    /// <summary>
-    /// Number of the first step. The step number of an item is this value plus its zero-based index, and
-    /// <see cref="Current" /> is compared with that number.
-    /// The default is 0. This is the same property as <see cref="AbstractSteps.Initial" />: both declarations read
-    /// and write one value.
-    /// </summary>
-    public new int Initial
-    {
-        get => GetValue(InitialProperty);
-        set => SetValue(InitialProperty, value);
-    }
-
-    /// <summary>
-    /// Status displayed by the current step when the item does not set its own
-    /// <see cref="AbstractStepsItem.Status" />. It applies to the current step only; the other steps are finished
-    /// or waiting by their position.
-    /// The default is <see cref="StepsStatus.Process" />. This is the same property as
-    /// <see cref="AbstractSteps.Status" />: both declarations read and write one value.
-    /// </summary>
-    public new StepsStatus Status
-    {
-        get => GetValue(StatusProperty);
-        set => SetValue(StatusProperty, value);
-    }
-
-    /// <summary>
     /// Progress of the current step in percent, from 0 to 100, or <see langword="null" /> to show no progress.
     /// The value is forwarded to every step, but only the current step displays it, as an arc in the indicator
     /// while its status is <see cref="StepsStatus.Process" /> and the item has no icon, in the
@@ -193,8 +126,7 @@ public partial class Steps : AbstractSteps,
 
     /// <summary>
     /// Form of the steps, for example a numbered indicator with a connector, a dot or arrow-shaped panels.
-    /// The value is forwarded to every step and to the panel that arranges them. A change refreshes the realized
-    /// items, so that their step containers are prepared again for the new form.
+    /// The value is forwarded to every step and to the panel that arranges them.
     /// The default is <see cref="StepsType.Default" />.
     /// </summary>
     public StepsType Type
@@ -206,26 +138,12 @@ public partial class Steps : AbstractSteps,
     /// <summary>
     /// Fill style of the step panels: filled with the color of their status, or outlined. It only applies in the
     /// <see cref="StepsType.Panel" /> form; the other forms ignore it.
-    /// The value is forwarded to every step, and a change refreshes the realized items, so that their step
-    /// containers are prepared again. The default is <see cref="StepsPanelVariant.Filled" />.
+    /// The default is <see cref="StepsPanelVariant.Filled" />.
     /// </summary>
     public StepsPanelVariant PanelVariant
     {
         get => GetValue(PanelVariantProperty);
         set => SetValue(PanelVariantProperty, value);
-    }
-
-    /// <summary>
-    /// Direction in which the steps are laid out, <see cref="Avalonia.Layout.Orientation.Horizontal" /> by default.
-    /// The value is forwarded to every step and to the panel that arranges them. A change sets the
-    /// <c>vertical</c> or <c>horizontal</c> pseudo-class and measures the control again.
-    /// This is the same property as <see cref="AbstractSteps.Orientation" />: both declarations read and write one
-    /// value.
-    /// </summary>
-    public new Orientation Orientation
-    {
-        get => GetValue(OrientationProperty);
-        set => SetValue(OrientationProperty, value);
     }
 
     /// <summary>
@@ -364,109 +282,7 @@ public partial class Steps : AbstractSteps,
 
     #endregion
 
-    static Steps()
-    {
-        AffectsMeasure<Steps>(
-            TypeProperty,
-            PanelVariantProperty,
-            OrientationProperty,
-            TitlePlacementProperty,
-            SizeTypeProperty,
-            OffsetProperty);
-    }
-
-    /// <summary>
-    /// Creates the container for an item that is not a <see cref="StepsItem" /> itself: a new
-    /// <see cref="StepsItem" /> every time. It replaces the base implementation without calling it.
-    /// An override must return a <see cref="StepsItem" />, because preparing any other container type throws, and
-    /// <see cref="NeedsContainerOverride" /> must accept the same type.
-    /// </summary>
-    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
-    {
-        return new StepsItem();
-    }
-
-    /// <summary>
-    /// Returns whether an item needs a container from this control. An item that is itself a
-    /// <see cref="StepsItem" /> is used as its own container; any other item gets one from
-    /// <see cref="CreateContainerForItemOverride" />.
-    /// An override must accept exactly the type that <see cref="CreateContainerForItemOverride" /> creates.
-    /// </summary>
-    /// <returns>
-    /// <c>true</c> when <paramref name="item" /> is not a <see cref="StepsItem" />; otherwise <c>false</c>.
-    /// </returns>
-    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
-    {
-        return NeedsContainer<StepsItem>(item, out recycleKey);
-    }
-
-    /// <inheritdoc />
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index) =>
-        base.PrepareContainerForItemOverride(container, item, index);
-
-    /// <summary>
-    /// Adds the semantic item class to a step container and binds the type, the panel variant, the
-    /// orientation, the title placement, the size, the clickability, the motion flag, the percent value and
-    /// the three item brushes of the step to the properties of this control. For a generated container it
-    /// also clears the header and the header template and binds the content template to <c>ItemTemplate</c>.
-    /// <see cref="OnStepDetached" /> removes the bindings again.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="container" /> is not a <see cref="StepsItem" />.
-    /// </exception>
-    private protected override void PrepareStepContainer(AbstractStepsItem container, object? item, int index)
-    {
-        if (container is not StepsItem stepsItem)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(container),
-                "The container type is incorrect, it must be type StepsItem.");
-        }
-
-        stepsItem.Classes.Add(StepsSemanticParts.ItemClass);
-
-        var isGenerated = !ReferenceEquals(container, item);
-        if (isGenerated)
-        {
-            stepsItem.ClearValue(HeaderedContentControl.HeaderProperty);
-            stepsItem.ClearValue(HeaderedContentControl.HeaderTemplateProperty);
-            stepsItem[!ContentControl.ContentTemplateProperty] = this[!ItemTemplateProperty];
-        }
-
-        stepsItem[!StepsItem.TypeProperty] = this[!TypeProperty];
-        stepsItem[!StepsItem.PanelVariantProperty] = this[!PanelVariantProperty];
-        stepsItem[!StepsItem.OrientationProperty] = this[!OrientationProperty];
-        stepsItem[!StepsItem.TitlePlacementProperty] = this[!TitlePlacementProperty];
-        stepsItem[!StepsItem.SizeTypeProperty] = this[!SizeTypeProperty];
-        stepsItem[!StepsItem.IsClickableProperty] = this[!IsItemClickableProperty];
-        stepsItem[!StepsItem.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-        stepsItem[!StepsItem.PercentProperty] = this[!PercentProperty];
-        stepsItem[!StepsItem.ItemHeaderForegroundProperty] = this[!ItemHeaderForegroundProperty];
-        stepsItem[!StepsItem.ItemSubHeaderForegroundProperty] = this[!ItemSubHeaderForegroundProperty];
-        stepsItem[!StepsItem.ItemRailBackgroundProperty] = this[!ItemRailBackgroundProperty];
-    }
-
-    /// <inheritdoc />
-    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex) =>
-        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
-
-    /// <inheritdoc />
-    protected override void ClearContainerForItemOverride(Control container) => base.ClearContainerForItemOverride(container);
-
-    /// <summary>
-    /// Calls the base method first, then applies the state of every realized step again after
-    /// <see cref="Type" /> or <see cref="PanelVariant" /> changed.
-    /// An override must call the base method.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == TypeProperty || change.Property == PanelVariantProperty)
-        {
-            RefreshRealizedItems();
-        }
-    }
+    #region 内部协作 API
 
     internal void RequestCurrentChange(StepsItem item)
     {
@@ -484,6 +300,126 @@ public partial class Steps : AbstractSteps,
             new StepsCurrentChangeRequestedEventArgs(item.StepNumber));
     }
 
+    #endregion
+
+    // These properties share a registration with StepsItem. Preparation precedes logical insertion,
+    // so the container cannot get its initial values through a ControlTheme ancestor binding.
+    private static readonly AvaloniaProperty[] s_itemProperties =
+    [
+        TypeProperty, PanelVariantProperty, OrientationProperty, TitlePlacementProperty, SizeTypeProperty,
+        IsItemClickableProperty, IsMotionEnabledProperty, PercentProperty,
+        ItemHeaderForegroundProperty, ItemSubHeaderForegroundProperty, ItemRailBackgroundProperty
+    ];
+
+    static Steps()
+    {
+        AffectsMeasure<Steps>(
+            TypeProperty,
+            PanelVariantProperty,
+            TitlePlacementProperty,
+            SizeTypeProperty,
+            OffsetProperty);
+    }
+
+    /// <summary>
+    /// Creates a desktop step for a data item. Overrides must return a <see cref="StepsItem" />.
+    /// </summary>
+    protected override AbstractStepsItem CreateStepsItem() => new StepsItem();
+
+    /// <summary>
+    /// Returns whether an item needs a container from this control. An item that is itself a
+    /// <see cref="StepsItem" /> is used as its own container; any other item gets one from
+    /// <see cref="CreateStepsItem" />.
+    /// An override must accept exactly the type that <see cref="CreateStepsItem" /> creates.
+    /// </summary>
+    /// <returns>
+    /// <c>true</c> when <paramref name="item" /> is not a <see cref="StepsItem" />; otherwise <c>false</c>.
+    /// </returns>
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+    {
+        return NeedsContainer<StepsItem>(item, out recycleKey);
+    }
+
+    /// <summary>
+    /// Applies the owner values before the container enters the logical tree. A generated step presents
+    /// the data item in its content area using the item template supplied by the base items control.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="container" /> is not a <see cref="StepsItem" />.
+    /// </exception>
+    private protected override void PrepareStepContainer(AbstractStepsItem container, object? item, int index)
+    {
+        if (container is not StepsItem stepsItem)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(container),
+                "The container type is incorrect, it must be type StepsItem.");
+        }
+
+        stepsItem.Classes.Add(StepsSemanticParts.ItemClass);
+
+        if (!ReferenceEquals(container, item))
+        {
+            // ItemsControl prepares HeaderTemplate and recreates data containers when ItemTemplate changes.
+            stepsItem.ContentTemplate = stepsItem.HeaderTemplate;
+            stepsItem.ClearValue(HeaderedContentControl.HeaderProperty);
+            stepsItem.ClearValue(HeaderedContentControl.HeaderTemplateProperty);
+        }
+
+        foreach (var property in s_itemProperties)
+        {
+            stepsItem.SetValue(property, GetValue(property));
+        }
+    }
+
+    /// <summary>
+    /// Forwards each changed presentation value to the realized steps. Containers that have left this
+    /// owner have no subscription to it and receive no further updates.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (Array.IndexOf(s_itemProperties, change.Property) < 0)
+        {
+            return;
+        }
+
+        var value = change.NewValue;
+        foreach (var container in GetRealizedContainers())
+        {
+            if (container is StepsItem item && ReferenceEquals(item.Owner, this))
+            {
+                item.SetValue(change.Property, value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Applies to the step the status of the connector after it: the effective status of the next step, or
+    /// <see cref="StepsStatus.Wait" /> behind the last step. The step then updates whether it can be invoked
+    /// based on its owner and enabled state.
+    /// </summary>
+    private protected override void OnStepStateChanged(AbstractStepsItem item, int index)
+    {
+        var connectorStatus = index < ItemCount - 1 ? GetEffectiveStepStatus(index + 1) : StepsStatus.Wait;
+        ((StepsItem)item).ApplyDesktopConnectorStatus(connectorStatus);
+    }
+
+    /// <summary>
+    /// Clears the local values supplied during preparation, keeping a direct item's content template.
+    /// </summary>
+    private protected override void OnStepDetached(AbstractStepsItem item, bool generatedContainer)
+    {
+        foreach (var property in s_itemProperties)
+        {
+            item.ClearValue(property);
+        }
+        if (generatedContainer)
+        {
+            item.ClearValue(ContentControl.ContentTemplateProperty);
+        }
+    }
+
     private static double? CoercePercent(AvaloniaObject sender, double? value)
     {
         if (!value.HasValue || !double.IsFinite(value.Value))
@@ -497,44 +433,5 @@ public partial class Steps : AbstractSteps,
     private static int CoerceOffset(AvaloniaObject sender, int value)
     {
         return Math.Max(0, value);
-    }
-
-    /// <summary>
-    /// Applies to the step the status of the connector after it: the effective status of the next step, or
-    /// <see cref="StepsStatus.Wait" /> behind the last step. The step then updates whether it can be invoked
-    /// and the circular progress of its indicator.
-    /// </summary>
-    private protected override void OnStepStateChanged(AbstractStepsItem item, int index)
-    {
-        var connectorStatus = index < ItemCount - 1 ? GetEffectiveStepStatus(index + 1) : StepsStatus.Wait;
-        ((StepsItem)item).ApplyDesktopConnectorStatus(connectorStatus);
-    }
-
-    /// <summary>
-    /// Removes the bindings that <see cref="PrepareStepContainer" /> added to the step and, for a generated
-    /// container, the binding of the content template to the item template as well.
-    /// </summary>
-    private protected override void OnStepDetached(AbstractStepsItem item, bool generatedContainer)
-    {
-        ClearOwnerBindings((StepsItem)item);
-        if (generatedContainer)
-        {
-            item.ClearValue(ContentControl.ContentTemplateProperty);
-        }
-    }
-
-    private static void ClearOwnerBindings(StepsItem item)
-    {
-        item.ClearValue(StepsItem.TypeProperty);
-        item.ClearValue(StepsItem.PanelVariantProperty);
-        item.ClearValue(StepsItem.OrientationProperty);
-        item.ClearValue(StepsItem.TitlePlacementProperty);
-        item.ClearValue(StepsItem.SizeTypeProperty);
-        item.ClearValue(StepsItem.IsClickableProperty);
-        item.ClearValue(StepsItem.IsMotionEnabledProperty);
-        item.ClearValue(StepsItem.PercentProperty);
-        item.ClearValue(StepsItem.ItemHeaderForegroundProperty);
-        item.ClearValue(StepsItem.ItemSubHeaderForegroundProperty);
-        item.ClearValue(StepsItem.ItemRailBackgroundProperty);
     }
 }

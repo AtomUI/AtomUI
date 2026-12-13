@@ -21,6 +21,8 @@ namespace AtomUI.Controls;
 [PseudoClasses(StdPseudoClass.Vertical, StdPseudoClass.Horizontal)]
 public abstract class AbstractSteps : ItemsControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Current" /> property.
     /// </summary>
@@ -93,12 +95,31 @@ public abstract class AbstractSteps : ItemsControl
         set => SetValue(OrientationProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
+    internal void HandleItemStatusChanged(AbstractStepsItem item)
+    {
+        var index = item.ItemIndex;
+        if (index >= 0 && ReferenceEquals(ContainerFromIndex(index), item))
+        {
+            ApplyItemState(item, index);
+            RefreshItemState(index - 1);
+        }
+    }
+
+    #endregion
+
     static AbstractSteps()
     {
         OrientationProperty.OverrideDefaultValue<AbstractSteps>(Orientation.Horizontal);
         AffectsMeasure<AbstractSteps>(OrientationProperty);
     }
 
+    /// <summary>
+    /// Tracks collection changes for steps that serve as their own containers.
+    /// </summary>
     protected AbstractSteps()
     {
         ItemsView.CollectionChanged += HandleItemsCollectionChanged;
@@ -136,8 +157,7 @@ public abstract class AbstractSteps : ItemsControl
     /// <summary>
     /// Prepares a container for its item and applies the step state to it.
     /// For a container that is an <see cref="AbstractStepsItem" />, it calls <see cref="PrepareStepContainer" />,
-    /// applies the state of the item's index, and then refreshes the step before it, because a derived
-    /// <see cref="OnStepStateChanged" /> may derive the look of a step from its successor.
+    /// then applies the state at the new index.
     /// An override must call the base implementation; otherwise the step gets no state.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
@@ -147,8 +167,16 @@ public abstract class AbstractSteps : ItemsControl
         {
             PrepareStepContainer(step, item, index);
             ApplyItemState(step, index);
-            RefreshItemState(index - 1);
         }
+    }
+
+    /// <summary>
+    /// Refreshes the preceding step after insertion, when its new successor can be resolved by index.
+    /// </summary>
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        base.ContainerForItemPreparedOverride(container, item, index);
+        RefreshItemState(index - 1);
     }
 
     /// <summary>
@@ -171,8 +199,7 @@ public abstract class AbstractSteps : ItemsControl
     }
 
     /// <summary>
-    /// Updates a step whose index changed. It applies the state of the new index to the container, then refreshes the
-    /// steps that are now at the old index and before the old and the new index.
+    /// Updates the moved step and the preceding step that now points to it.
     /// An override must call the base implementation; otherwise the step keeps the state of its old index.
     /// </summary>
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
@@ -181,36 +208,28 @@ public abstract class AbstractSteps : ItemsControl
         if (container is AbstractStepsItem step)
         {
             ApplyItemState(step, newIndex);
-            RefreshItemState(oldIndex - 1);
-            RefreshItemState(oldIndex);
             RefreshItemState(newIndex - 1);
         }
     }
 
     /// <summary>
     /// Undoes the preparation of a container when the items control releases it.
-    /// For a step container it detaches the step from this control, which resets the state of the step and raises
-    /// <see cref="OnStepDetached" /> with <c>generatedContainer</c> set to <c>true</c>, and then refreshes the step
-    /// before the index the container had.
+    /// Generated containers lose their state and template bindings before reuse.
     /// An override must call the base implementation; otherwise the step keeps its state.
     /// </summary>
     protected override void ClearContainerForItemOverride(Control container)
     {
-        var oldIndex = -1;
         if (container is AbstractStepsItem step)
         {
-            oldIndex = step.ItemIndex;
             step.DetachFromOwner();
             OnStepDetached(step, generatedContainer: true);
         }
 
         base.ClearContainerForItemOverride(container);
-        RefreshItemState(oldIndex - 1);
     }
 
     /// <summary>
-    /// Updates the pseudo-classes when <see cref="Orientation" /> changes, and re-applies the state of every realized
-    /// step when <see cref="Current" />, <see cref="Initial" /> or <see cref="Status" /> changes.
+    /// Updates the orientation pseudo-classes and refreshes steps whose derived state depends on the input.
     /// An override must call the base implementation; otherwise the steps keep their stale state.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -220,16 +239,27 @@ public abstract class AbstractSteps : ItemsControl
         {
             UpdatePseudoClasses();
         }
-
-        if (change.Property == CurrentProperty || change.Property == InitialProperty || change.Property == StatusProperty)
+        else if (change.Property == InitialProperty)
         {
             RefreshRealizedItems();
+        }
+        else if (change.Property == CurrentProperty || change.Property == StatusProperty)
+        {
+            // Only the crossed steps and the connector leading into that range can change.
+            // Subtract in long so an out-of-range current cannot wrap into the collection.
+            var previous = change.Property == CurrentProperty ? change.GetOldValue<int>() : Current;
+            var start = Math.Max(0L, (long)Math.Min(previous, Current) - Initial - 1);
+            var end = Math.Min(ItemCount - 1L, (long)Math.Max(previous, Current) - Initial);
+            for (var index = start; index <= end; index++)
+            {
+                RefreshItemState((int)index);
+            }
         }
     }
 
     /// <summary>
     /// Called after the state that the owner assigns to a step has been applied: its step number, current flag,
-    /// automatic status, effective status and first and last flags.
+    /// effective status and first and last flags.
     /// It runs every time that state is applied, also when no value changed. A derived control uses it to derive
     /// further state of the step from its position and from the state of the other steps. The default does nothing.
     /// </summary>
@@ -271,19 +301,6 @@ public abstract class AbstractSteps : ItemsControl
         }
     }
 
-    internal void HandleItemStatusChanged(AbstractStepsItem item)
-    {
-        var index = item.ItemIndex;
-        if (index >= 0 && ReferenceEquals(ContainerFromIndex(index), item))
-        {
-            ApplyItemState(item, index);
-            RefreshItemState(index - 1);
-        }
-    }
-
-    private StepsStatus GetAutomaticStatus(int number) => number == Current ? Status :
-        number < Current ? StepsStatus.Finish : StepsStatus.Wait;
-
     /// <summary>
     /// Returns the status displayed by the step at an index: the step's own <see cref="AbstractStepsItem.Status" />
     /// when that is set, and otherwise the status that follows from <see cref="Current" /> and <see cref="Status" />.
@@ -296,6 +313,9 @@ public abstract class AbstractSteps : ItemsControl
         var item = ContainerFromIndex(index) as AbstractStepsItem ?? ItemsView[index] as AbstractStepsItem;
         return item?.Status ?? GetAutomaticStatus(Initial + index);
     }
+
+    private StepsStatus GetAutomaticStatus(int number) => number == Current ? Status :
+        number < Current ? StepsStatus.Finish : StepsStatus.Wait;
 
     private void ApplyItemState(AbstractStepsItem step, int index)
     {
@@ -327,6 +347,12 @@ public abstract class AbstractSteps : ItemsControl
             foreach (var item in e.OldItems)
             {
                 DetachDirectItem(item as AbstractStepsItem);
+            }
+
+            // Removing the tail moves no remaining container. Direct items also bypass container clearing.
+            if (e.Action == NotifyCollectionChangedAction.Remove && e.OldStartingIndex == ItemCount)
+            {
+                RefreshItemState(ItemCount - 1);
             }
         }
     }

@@ -11,7 +11,7 @@ internal static partial class Program
     private static bool RunStepsStateVerification()
     {
         var failures = new List<string>();
-        VerifyStepsPanelDefinitions(failures);
+        VerifyStepsOrientation(failures);
         VerifyStepsProgressState(failures);
         VerifyStepsStatusMatrix(failures);
         VerifyStepsIndicatorTemplateShape(failures);
@@ -30,27 +30,32 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyStepsPanelDefinitions(ICollection<string> failures)
+    private static void VerifyStepsOrientation(ICollection<string> failures)
     {
         var steps = CreateSteps(orientation: Orientation.Vertical);
 
         using var realized = RealizeControl(steps);
-        var grid = GetStepsItemsGrid(steps);
-        Expect(grid?.ColumnDefinitions.Count == 1,
-            $"Vertical Steps should start with one column definition, actual {grid?.ColumnDefinitions.Count}.",
-            failures);
+        var items = GetRealizedStepsItems(steps);
+        if (items.Count != 3)
+        {
+            failures.Add($"Expected three realized steps, got {items.Count}.");
+            return;
+        }
 
+        Expect(IsVertical(), "Steps should stack the items vertically.", failures);
         steps.Orientation = Orientation.Horizontal;
         RefreshLayout(realized.Window);
-        Expect(grid?.ColumnDefinitions.Count == 3,
-            $"Horizontal Steps should create one column per item, actual {grid?.ColumnDefinitions.Count}.",
-            failures);
+        Expect(items[0].Bounds.Right <= items[1].Bounds.Left && items[1].Bounds.Right <= items[2].Bounds.Left &&
+               items.All(item => item.Bounds.Width > 0 && item.Bounds.Top == items[0].Bounds.Top),
+            "Horizontal steps should occupy separate columns on one row.", failures);
 
         steps.Orientation = Orientation.Vertical;
         RefreshLayout(realized.Window);
-        Expect(grid?.ColumnDefinitions.Count == 1,
-            $"Vertical Steps should clear old horizontal columns before adding its single column, actual {grid?.ColumnDefinitions.Count}.",
-            failures);
+        Expect(IsVertical(), "Steps should return to a single column.", failures);
+
+        bool IsVertical() =>
+            items[0].Bounds.Bottom <= items[1].Bounds.Top && items[1].Bounds.Bottom <= items[2].Bounds.Top &&
+            items.All(item => item.Bounds.Height > 0 && item.Bounds.Left == items[0].Bounds.Left);
     }
 
     private static void VerifyStepsProgressState(ICollection<string> failures)
@@ -62,28 +67,28 @@ internal static partial class Program
         Expect(items.Count == 3,
             $"Steps progress verification should realize three items, actual {items.Count}.",
             failures);
-        if (items.Count == 0)
+        if (items.Count != 3)
         {
             return;
         }
 
-        var first = items[0];
-        Expect(GetNonPublicProperty<bool>(first, "IsProgressVisible"),
+        var current = items[1];
+        Expect(current.IsProgressVisible,
             "StepsItem should show progress on the current item when Percent is set and no custom icon is used.",
             failures);
-        Expect(!GetNonPublicProperty<bool>(items[1], "IsProgressVisible") || items[1].Status == StepsStatus.Process,
+        Expect(!items[0].IsProgressVisible && !items[2].IsProgressVisible,
             "StepsItem should not show progress on non-current items when Percent is set.",
             failures);
 
-        first.Icon = new UserOutlined();
+        current.Icon = new UserOutlined();
         RefreshLayout(realized.Window);
-        Expect(!GetNonPublicProperty<bool>(first, "IsProgressVisible"),
+        Expect(!current.IsProgressVisible,
             "StepsItem should hide progress when a custom icon is added.",
             failures);
 
-        first.Icon = null;
+        current.Icon = null;
         RefreshLayout(realized.Window);
-        Expect(GetNonPublicProperty<bool>(first, "IsProgressVisible"),
+        Expect(current.IsProgressVisible,
             "StepsItem should re-enable progress when the custom icon is cleared.",
             failures);
     }
@@ -102,29 +107,29 @@ internal static partial class Program
             return;
         }
 
-        Expect(items[0].Status == StepsStatus.Finish,
-            $"Step before current should be Finish, actual {items[0].Status}.",
+        Expect(items[0].EffectiveStatus == StepsStatus.Finish,
+            $"Step before current should be Finish, actual {items[0].EffectiveStatus}.",
             failures);
-        Expect(items[1].Status == StepsStatus.Process,
-            $"Current step should be Process, actual {items[1].Status}.",
+        Expect(items[1].EffectiveStatus == StepsStatus.Process,
+            $"Current step should be Process, actual {items[1].EffectiveStatus}.",
             failures);
-        Expect(items[2].Status == StepsStatus.Wait,
-            $"Step after current should be Wait, actual {items[2].Status}.",
+        Expect(items[2].EffectiveStatus == StepsStatus.Wait,
+            $"Step after current should be Wait, actual {items[2].EffectiveStatus}.",
             failures);
 
         steps.Status = StepsStatus.Error;
         RefreshLayout(realized.Window);
-        Expect(items[1].Status == StepsStatus.Error,
-            $"Steps.Status change should update the current item, actual {items[1].Status}.",
+        Expect(items[1].EffectiveStatus == StepsStatus.Error,
+            $"Steps.Status change should update the current item, actual {items[1].EffectiveStatus}.",
             failures);
 
         steps.Current = 2;
         RefreshLayout(realized.Window);
-        Expect(items[1].Status == StepsStatus.Finish,
-            $"Previously current step should become Finish, actual {items[1].Status}.",
+        Expect(items[1].EffectiveStatus == StepsStatus.Finish,
+            $"Previously current step should become Finish, actual {items[1].EffectiveStatus}.",
             failures);
-        Expect(items[2].Status == StepsStatus.Error,
-            $"New current step should inherit Steps.Status Error, actual {items[2].Status}.",
+        Expect(items[2].EffectiveStatus == StepsStatus.Error,
+            $"New current step should inherit Steps.Status Error, actual {items[2].EffectiveStatus}.",
             failures);
     }
 
@@ -133,49 +138,35 @@ internal static partial class Program
         var steps = CreateSteps(current: 1);
 
         using var realized = RealizeControl(steps);
-        Expect(CountNamedVisuals(steps, "FinishedMark") == 1,
-            $"Steps default indicator should materialize one FinishedMark for the finished item, actual {CountNamedVisuals(steps, "FinishedMark")}.",
+        Expect(CountVisibleMarks(steps, "FinishedMark") == 1,
+            $"Steps default indicator should display one FinishedMark for the finished item, actual {CountVisibleMarks(steps, "FinishedMark")}.",
             failures);
-        Expect(CountNamedVisuals(steps, "ErrorMark") == 0,
-            $"Steps default indicator should not materialize ErrorMark when no item is in error, actual {CountNamedVisuals(steps, "ErrorMark")}.",
+        Expect(CountVisibleMarks(steps, "ErrorMark") == 0,
+            $"Steps default indicator should not display ErrorMark when no item is in error, actual {CountVisibleMarks(steps, "ErrorMark")}.",
             failures);
-        Expect(CountNamedVisuals(steps, "StepNumberText") >= 2,
-            $"Steps default indicator should keep StepNumberText for wait/process items, actual {CountNamedVisuals(steps, "StepNumberText")}.",
+        Expect(CountVisibleMarks(steps, "StepNumberText") == 2,
+            $"Steps default indicator should keep StepNumberText for wait/process items, actual {CountVisibleMarks(steps, "StepNumberText")}.",
             failures);
-        Expect(CountNamedVisuals(steps, "CustomIconPresenter") == 0,
-            $"Steps without custom icons should not materialize CustomIconPresenter, actual {CountNamedVisuals(steps, "CustomIconPresenter")}.",
+        Expect(CountVisibleMarks(steps, "CustomIconPresenter") == 0,
+            $"Steps without custom icons should not display CustomIconPresenter, actual {CountVisibleMarks(steps, "CustomIconPresenter")}.",
             failures);
 
         steps.Status = StepsStatus.Error;
         RefreshLayout(realized.Window);
-        Expect(CountNamedVisuals(steps, "ErrorMark") == 1,
-            $"Steps error status should materialize one ErrorMark, actual {CountNamedVisuals(steps, "ErrorMark")}.",
+        Expect(CountVisibleMarks(steps, "ErrorMark") == 1,
+            $"Steps error status should display one ErrorMark, actual {CountVisibleMarks(steps, "ErrorMark")}.",
             failures);
 
         var iconSteps = CreateIconSteps();
         using var _ = RealizeControl(iconSteps);
-        Expect(CountNamedVisuals(iconSteps, "CustomIconPresenter") == 4,
-            $"Icon Steps should materialize one CustomIconPresenter per icon item, actual {CountNamedVisuals(iconSteps, "CustomIconPresenter")}.",
+        Expect(CountVisibleMarks(iconSteps, "CustomIconPresenter") == 4,
+            $"Icon Steps should display one CustomIconPresenter per icon item, actual {CountVisibleMarks(iconSteps, "CustomIconPresenter")}.",
             failures);
     }
 
-    private static Grid? GetStepsItemsGrid(Steps steps)
-    {
-        return GetPrivateField(steps, "AtomUI.Desktop.Controls.Steps", "_grid") as Grid;
-    }
+    private static IReadOnlyList<StepsItem> GetRealizedStepsItems(Steps steps) =>
+        steps.GetRealizedContainers().OfType<StepsItem>().OrderBy(item => item.StepNumber).ToList();
 
-    private static IReadOnlyList<StepsItem> GetRealizedStepsItems(Steps steps)
-    {
-        return steps.GetSelfAndVisualDescendants()
-                    .OfType<StepsItem>()
-                    .OrderBy(item => GetNonPublicProperty<int>(item, "StepNumber"))
-                    .ToList();
-    }
-
-    private static int CountNamedVisuals(Control root, string name)
-    {
-        return root.GetSelfAndVisualDescendants()
-                   .OfType<Control>()
-                   .Count(control => control.Name == name);
-    }
+    private static int CountVisibleMarks(Control root, string name) =>
+        root.GetVisualDescendants().OfType<Control>().Count(control => control.Name == name && control.IsEffectivelyVisible);
 }

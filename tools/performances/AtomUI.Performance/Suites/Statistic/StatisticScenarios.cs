@@ -70,17 +70,16 @@ internal static partial class Program
         };
     }
 
-    private static Statistic CreateStatisticCountUp()
+    private static Statistic CreateStatisticCountUp(int precision = 2)
     {
         return new Statistic
         {
             Header  = "Active Users",
-            Value   = 112893,
             Width   = 220,
             Content = new StatisticCountUp
             {
                 EndValue  = 112893,
-                Precision = 2
+                Precision = precision
             }
         };
     }
@@ -89,7 +88,7 @@ internal static partial class Program
     {
         return new TimerStatistic
         {
-            Header = format is null ? "Countdown" : "Million Seconds",
+            Header = format is null ? "Countdown" : "Milliseconds",
             Value  = DateTime.Now.AddDays(2).AddSeconds(30),
             Format = format,
             Width  = 220
@@ -185,10 +184,10 @@ internal static partial class Program
                 new UniformGrid
                 {
                     Columns = 2,
-                    Rows    = 2,
+                    Rows    = 1,
                     Children =
                     {
-                        CreateStatisticCountUp(),
+                        CreateStatisticCountUp(0),
                         CreateStatisticCountUp()
                     }
                 },
@@ -200,7 +199,7 @@ internal static partial class Program
                     Children =
                     {
                         new TimerStatistic { Value = deadline },
-                        new TimerStatistic { Header = "Million Seconds", Value = deadline, Format = "hh\\:mm\\:ss\\.fff" },
+                        new TimerStatistic { Header = "Milliseconds", Value = deadline, Format = "hh\\:mm\\:ss\\.fff" },
                         new TimerStatistic { Header = "Countdown", Value = tenSecondsLater },
                         new TimerStatistic { Header = "Countup", Value = before },
                         new TimerStatistic { Header = "Day Level (Countdown)", Value = deadline, Format = "d\\ \\天\\ h\\ \\时\\ m\\ \\分\\ s\\ \\秒" },

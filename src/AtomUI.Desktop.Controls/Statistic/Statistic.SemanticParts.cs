@@ -27,7 +27,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-content",
     ContractType = typeof(StackPanel),
     Since = "6.2.0")]
-// The value in the middle of the value row. It presents Content, which holds the formatted number unless a
+// The value in the middle of the value row. It presents the formatted value unless a
 // Content of your own, such as a StatisticCountUp, is set.
 // StatisticValueStyle applies to it.
 [SemanticPart(

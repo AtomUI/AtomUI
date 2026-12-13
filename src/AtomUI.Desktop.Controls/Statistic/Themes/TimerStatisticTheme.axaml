@@ -5,44 +5,49 @@
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:TimerStatistic}" TargetType="atom:TimerStatistic">
         <ControlTheme.BasedOn>
-            <atom:AbstractStatisticTheme TargetType="atom:TimerStatistic"/>
+            <atom:AbstractStatisticTheme TargetType="atom:TimerStatistic" />
         </ControlTheme.BasedOn>
         <Setter Property="ContentFontSize" Value="{atom:TimerStatisticTokenResource ContentFontSize}" />
         <Style Selector="^ /template/ ContentPresenter#HeaderPresenter">
             <Setter Property="FontSize" Value="{atom:TimerStatisticTokenResource TitleFontSize}" />
         </Style>
+        <Style Selector="^ /template/ StackPanel#RootLayout, ^ /template/ StackPanel#ContentLayout">
+            <Setter Property="Spacing" Value="{atom:TimerStatisticTokenResource SpacingXXS}" />
+        </Style>
+        <Style Selector="^[IsLoading=True] /template/ StackPanel#RootLayout">
+            <Setter Property="Spacing" Value="{atom:TimerStatisticTokenResource Spacing}" />
+        </Style>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="Frame"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
+                <atom:DashedBorder Name="Frame"
+                                   Background="{TemplateBinding Background}"
+                                   BorderBrush="{TemplateBinding BorderBrush}"
+                                   BorderThickness="{TemplateBinding BorderThickness}"
+                                   CornerRadius="{TemplateBinding CornerRadius}"
+                                   Padding="{TemplateBinding Padding}"
+                                   StrokeDashArray="{TemplateBinding StrokeDashArray}">
                     <StackPanel Name="RootLayout">
                         <ContentPresenter Name="HeaderPresenter"
                                           Content="{TemplateBinding Header}"
                                           ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <atom:Skeleton IsLoading="{TemplateBinding IsLoading}" IsActive="True" IsShowParagraph="False">
                             <StackPanel Orientation="Horizontal" Name="ContentLayout">
                                 <ContentPresenter Name="ValuePrefixAddOn"
-                                                  Foreground="{TemplateBinding ContentForeground}"
-                                                  FontSize="{TemplateBinding ContentFontSize}"
                                                   Content="{TemplateBinding ValuePrefixAddOn}"
                                                   ContentTemplate="{TemplateBinding ValuePrefixAddOnTemplate}"
-                                                  IsVisible="{TemplateBinding ValuePrefixAddOn, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                  IsVisible="{TemplateBinding ValuePrefixAddOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <ContentPresenter Name="ContentPresenter"
-                                                  Foreground="{TemplateBinding ContentForeground}"
-                                                  FontSize="{TemplateBinding ContentFontSize}"
-                                                  Content="{TemplateBinding RemainingTimeText}"/>
+                                                  Content="{TemplateBinding RemainingTimeText}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
                                 <ContentPresenter Name="ValueSuffixAddOn"
-                                                  Foreground="{TemplateBinding ContentForeground}"
-                                                  FontSize="{TemplateBinding ContentFontSize}"
                                                   Content="{TemplateBinding ValueSuffixAddOn}"
                                                   ContentTemplate="{TemplateBinding ValueSuffixAddOnTemplate}"
-                                                  IsVisible="{TemplateBinding ValueSuffixAddOn, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                  IsVisible="{TemplateBinding ValueSuffixAddOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                         </atom:Skeleton>
                     </StackPanel>
-                </Border>
+                </atom:DashedBorder>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

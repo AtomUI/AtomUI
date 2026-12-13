@@ -38,12 +38,12 @@ root 是 `Statistic` 控件实例本身，适合定制 `Background`、`BorderBru
 
 `content` 是横向排列 prefix、value、suffix 的 `StackPanel`。它适合定制 spacing、对齐，以及继承型
 `TextElement.Foreground`、`TextElement.FontSize`。默认主题也通过该继承路径把 `ContentForeground` 和 `ContentFontSize` 投影到三个内容节点；
-prefix 中的 AtomUI Icon 同步消费这组颜色和字号。
+直接作为 prefix 或 suffix 的 AtomUI 图标继承所在区域的字号与颜色，本地尺寸、填充和描边优先。
 
 ### 2.4 `value`
 
 `value` 承载格式化 `Value` 或调用方提供的自定义 `Content`。它适合定制 `Foreground`、`FontSize`、`FontWeight`、`Background`、
-`CornerRadius`、`Padding` 和对齐，不负责改变数值格式化规则。
+`CornerRadius`、`Padding` 和对齐，不负责改变数值格式化规则。嵌套的计数器继承该区域的有效字号和前景色。
 
 ### 2.5 `prefix` 与 `suffix`
 
@@ -94,9 +94,9 @@ prefix 中的 AtomUI Icon 同步消费这组颜色和字号。
 | Header 为 null | 1 | 1 / 1，header 隐藏 | 1 / 1 | 不变 | 不变 |
 | Prefix 为 null | 1 | 不变 | 1 / 1 | 1，隐藏 | 不变 |
 | Suffix 为 null | 1 | 不变 | 1 / 1 | 不变 | 1，隐藏 |
-| `IsLoading=true` | 1 | 不变 | 1 / 1，由 Skeleton 覆盖 loading 视觉 | 1 | 1 |
+| `IsLoading=true` | 1 | 不变 | 1 / 1，保留于模板，加载时可脱离可视树 | 1 | 1 |
 | 自定义 HeaderTemplate 或 Content | 1 | target 不变 | target 不变 | 不变 | 不变 |
-| 模板重套用 | 1 个新 owner | 各 1 个新 target | 各 1 个新 target | 1 个新 target | 1 个新 target |
+| 模板重套用 | 同一 owner | 各 1 个新 target | 各 1 个新 target | 1 个新 target | 1 个新 target |
 
 Static marker 表达稳定模板职责。Header、Prefix、Suffix 的存在性通过 `IsVisible` 表达，不在属性变化时创建、删除或重新标记 target。
 
@@ -107,7 +107,7 @@ Static marker 表达稳定模板职责。Header、Prefix、Suffix 的存在性�
 - root 内部 `DashedBorder`、Skeleton、loading 占位结构和 `StackPanel#RootLayout`。
 - 格式化数值字符串内部字符、`StatisticCountUp` 内部文本和 TimerStatistic 的剩余时间节点。
 - Prefix、Value、Suffix 中由调用方提供的 DataTemplate 或 Control 子树。
-- TokenResourceBinder、格式化委托、`EffectiveValue` 和内部数据同步状态。
+- 格式化委托、`EffectiveContent` 和内部数据同步状态。
 
 默认 ControlTheme 不得消费 `.semantic-*` 作为自身样式机制。Statistic 不提供 Semantic Part Theme 替换，不跨 VisualRoot，也不在运行时发现 target。
 
@@ -125,4 +125,4 @@ Static marker 表达稳定模板职责。Header、Prefix、Suffix 的存在性�
 - Header、Prefix、Suffix 的 null/非 null 切换不改变 target 身份。
 - 默认主题不消费 `.semantic-*`，未声明用户 Style 时不增加反射、VisualTree 搜索或运行时 selector 组装。
 - Gallery Semantic Preview 只在首次选择 Semantic Parts Tab 后创建。
-- Gallery 示例保持对应公开上游 6.6.0 的双 Statistic 布局、数值、标题、颜色、字号、图标、圆角、Padding、虚线边框和 16px 间距。
+- Gallery 核对两组专用样式的标题、颜色、字号、图标、圆角、Padding、虚线边框和 16 DIP 间距。

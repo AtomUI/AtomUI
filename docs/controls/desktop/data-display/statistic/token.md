@@ -1,69 +1,34 @@
 # Statistic Token 设计
 
-本文档定义 Statistic 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Statistic 整体架构见 [Statistic 桌面版架构设计](overview.md)，内部实现原理见 [Statistic 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Statistic Changelog](changelog.md)。
-
 ## 1. 定位
 
-Statistic Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `StatisticToken`，scope id 为 `Statistic`，源码位于 `src/AtomUI.Desktop.Controls/Statistic/StatisticToken.cs`。
+三个终端控件分别读取自己的排版、颜色和动效资源。数值、精度、计时目标以及刷新间隔由实例维护。通用取值规则见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 自有 Token | 使用者 | 各内置设计语言的默认来源 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `TitleFontSize`、`ContentFontSize` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | 按源码 Token 语义维护 |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
+| `TitleFontSize` | `Statistic`、`TimerStatistic` 的标题 | 当前控件的 `FontSize` |
+| `ContentFontSize` | 两种数值行与独立 `StatisticCountUp` | 当前控件的 `FontSizeHeading3` |
 
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+`AbstractStatisticValueToken` 声明数值字号，`AbstractStatisticToken` 在其上声明标题字号。两个抽象层只复用定义，各控件独立解析覆盖值。
 
 ## 3. 控件专项模型中的 Token 使用
 
-Statistic 的控件专项模型通过 Theme 消费 Token：
-
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
-
-主题读法：`AbstractStatisticTheme` 是 Statistic 与 TimerStatistic 的共同基础主题（`AbstractStatistic` 本身不实例化），带
-`<!-- owner: -->` 标记以 `OwnerTokenResource` 读取标题与数值颜色（`ColorTextDescription` / `ColorTextHeading`），在两个控件上分别
-解析到各自的 identity；`StatisticTheme` 以 `StatisticTokenResource`、`StatisticCountUpTheme` 以 `StatisticCountUpTokenResource` 读取
-全局 Token。Statistic 与 TimerStatistic 独立拥有 TitleFontSize/ContentFontSize；StatisticCountUp 仅独立拥有 ContentFontSize，共享最小数值字号层。
+- 共享主题通过 `OwnerTokenResource` 读取标题的 `ColorTextDescription` 与数值的 `ColorTextHeading`。数值行通过文本属性传递字号和颜色。
+- 两个叶子主题分别读取自己的 `SpacingXXS` 作为行内间距及标题间距。加载时标题与骨架之间改用 `Spacing`。
+- 计数器使用 `MotionDurationVerySlow` 和 `StateTransitionEasingOverride` 驱动过渡。主题关闭动效时目标仍更新。计时刷新不依赖动效开关。
 
 ## 4. 控件家族影响
 
-调整 Statistic Token 时必须评估以下范围：
-
-- `Statistic`
-- `TimerStatistic`
-- `StatisticCountUp`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+独立计数器读取 `StatisticCountUpToken` 的数值字号与有效标题色。作为 `Statistic.Content` 时，计数器继承数值呈现器排版，因而能跟随宿主的 `ContentFontSize`、`ContentForeground` 和[语义样式](semantic-part.md)。计数器自己的本地值优先。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+`Statistic`、`TimerStatistic` 和 `StatisticCountUp` 保持独立标识。标题和数值的字号覆盖互不影响。清除实例覆盖后按当前作用域重新取值。默认主题不使用语义标记设置基线。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+逐款切换设计语言、样式、明暗与密度，核对实际呈现器和图标。分别覆盖三个控件的字号，验证独立计数器、嵌套计数器、显式值和清除回落。更改动效开关后核对终值与计时刷新是否独立。
 
-## 独立 Token 身份与共享计算
-
-Standalone StatisticCountUp 不再读取 Statistic Own。作为 Statistic 的 Content 时，现有 ContentFontSize 通过 Style 优先级显式投射到 CountUp.FontSize，调用方本地 FontSize 优先；Content 更换和 visual detach 释放绑定。Timer 的文本 presenter 直接使用自身 ContentFontSize。
+相关说明见[架构设计](overview.md)、[实现原理](implementation.md)和[变更记录](changelog.md)。

@@ -139,38 +139,46 @@
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource AnimatedNumberTitle}" Description="{gallery:StatisticShowCaseLangResource AnimatedNumberDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource AnimatedNumberTitle}"
+                                      Description="{gallery:StatisticShowCaseLangResource AnimatedNumberDescription}"
+                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
-                    <UniformGrid Columns="2" Rows="2">
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActiveUsers}" Value="112893">
-                            <atom:Statistic.Content>
-                                <atom:StatisticCountUp EndValue="{Binding Values}" Precision="2" />
-                            </atom:Statistic.Content>
-                        </atom:Statistic>
-                        <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}" Value="112893">
-                            <atom:Statistic.Content>
-                                <atom:StatisticCountUp EndValue="{Binding Values}" Precision="2" />
-                            </atom:Statistic.Content>
-                        </atom:Statistic>
-                    </UniformGrid>
+                            <UniformGrid Columns="2" Rows="1">
+                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderActiveUsers}">
+                                    <atom:StatisticCountUp EndValue="{Binding Values}" />
+                                </atom:Statistic>
+                                <atom:Statistic Header="{gallery:StatisticShowCaseLangResource P2HeaderAccountBalanceCny}">
+                                    <atom:StatisticCountUp EndValue="{Binding Values}" Precision="2" />
+                                </atom:Statistic>
+                            </UniformGrid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
 
-                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource TimerTitle}" Description="{gallery:StatisticShowCaseLangResource TimerDescription}" IsOccupyEntireRow="True"
+                <gallery:ShowCaseItem Title="{gallery:StatisticShowCaseLangResource TimerTitle}"
+                                      Description="{gallery:StatisticShowCaseLangResource TimerDescription}"
+                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">
-                    <UniformGrid Columns="2" Rows="3" RowSpacing="10">
-                        <atom:TimerStatistic Value="{Binding Deadline}" />
-                        <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderMillionSeconds}" Value="{Binding Deadline}" Format="hh\:mm\:ss\.fff" />
-                        <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountdown}" Value="{Binding TenSecondsLater}" />
-                        <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountup}" Value="{Binding Before}" />
-                        <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountdown}" Value="{Binding Deadline}" Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
-                        <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountup}" Value="{Binding Before}" Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
-                    </UniformGrid>
+                            <UniformGrid Columns="2" Rows="3" RowSpacing="10">
+                                <atom:TimerStatistic Value="{Binding Deadline}" />
+                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderMilliseconds}"
+                                                     Value="{Binding Deadline}"
+                                                     Format="hh\:mm\:ss\.fff" />
+                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountdown}"
+                                                     Value="{Binding TenSecondsLater, Mode=OneTime}" />
+                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderCountup}"
+                                                     Value="{Binding Before}" />
+                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountdown}"
+                                                     Value="{Binding Deadline}"
+                                                     Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
+                                <atom:TimerStatistic Header="{gallery:StatisticShowCaseLangResource P2HeaderDayLevelCountup}"
+                                                     Value="{Binding Before}"
+                                                     Format="{gallery:StatisticShowCaseLangResource P2DayLevelFormat}" />
+                            </UniformGrid>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
                 </gallery:ShowCaseItem>
@@ -179,7 +187,7 @@
                                       Description="{gallery:StatisticShowCaseLangResource SemanticPartStyleDescription}"
                                       SourceKey="statistic-semantic-part"
                                       BadgeText="v6.1.3"
-                                      Span="Full"
+                                      IsOccupyEntireRow="True"
                                       IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:StatisticViewModel">

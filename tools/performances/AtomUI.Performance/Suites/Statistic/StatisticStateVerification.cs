@@ -1,6 +1,8 @@
 using System.Reflection;
 using AtomUI.Desktop.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
 
@@ -10,7 +12,7 @@ internal static partial class Program
     {
         var failures = new List<string>();
         VerifyStatisticGeneratedContent(failures);
-        VerifyStatisticCountUpDataContextCleanup(failures);
+        VerifyStatisticCountUpDataContext(failures);
         VerifyTimerStatisticLifecycle(failures);
         VerifyTimerStatisticCountdownFinish(failures);
 
@@ -36,51 +38,50 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(statistic);
-        Expect(Equals(statistic.Content, "112,893"),
-            $"Statistic generated Content should be 112,893, actual {statistic.Content ?? "<null>"}.",
+        var presenter = statistic.GetVisualDescendants().OfType<ContentPresenter>()
+                                 .Single(x => x.Classes.Contains("semantic-value"));
+        Expect(statistic.Content is null && Equals(presenter.Content, "112,893"),
+            $"Statistic should present 112,893 without writing Content, actual {presenter.Content ?? "<null>"}.",
             failures);
 
         statistic.Value = 42;
         RefreshLayout(realized.Window);
-        Expect(Equals(statistic.Content, "42"),
-            $"Statistic generated Content should update when Value changes, actual {statistic.Content ?? "<null>"}.",
+        Expect(Equals(presenter.Content, "42"),
+            $"Statistic should update when Value changes, actual {presenter.Content ?? "<null>"}.",
             failures);
 
         statistic.Value = null;
         RefreshLayout(realized.Window);
-        Expect(statistic.Content is null,
-            $"Statistic generated Content should clear when Value is null, actual {statistic.Content}.",
+        Expect(presenter.Content is null,
+            $"Statistic should clear the display when Value is null, actual {presenter.Content}.",
             failures);
     }
 
-    private static void VerifyStatisticCountUpDataContextCleanup(ICollection<string> failures)
+    private static void VerifyStatisticCountUpDataContext(ICollection<string> failures)
     {
-        var first = new StatisticCountUp
-        {
-            EndValue = 10
-        };
-        var second = new StatisticCountUp
-        {
-            EndValue = 20
-        };
+        var inheritedContext = new object();
+        var localContext = new object();
+        var first = new StatisticCountUp { EndValue = 10, DataContext = localContext };
+        var second = new StatisticCountUp { EndValue = 20 };
         var statistic = new Statistic
         {
-            Value   = 112893,
-            Content = first
+            Value       = 112893,
+            Content     = first,
+            DataContext = inheritedContext
         };
 
         using var realized = RealizeControl(statistic);
-        Expect(ReferenceEquals(first.DataContext, statistic),
-            "StatisticCountUp Content should receive the owning Statistic as DataContext.",
+        Expect(ReferenceEquals(first.DataContext, localContext),
+            "The nested counter should keep its local data context.",
             failures);
 
         statistic.Content = second;
         RefreshLayout(realized.Window);
-        Expect(first.DataContext is null,
-            "Old StatisticCountUp DataContext should be cleared when Content is replaced.",
+        Expect(ReferenceEquals(first.DataContext, localContext),
+            "Replacing a counter should preserve its local data context.",
             failures);
-        Expect(ReferenceEquals(second.DataContext, statistic),
-            "New StatisticCountUp Content should receive the owning Statistic as DataContext.",
+        Expect(ReferenceEquals(second.DataContext, inheritedContext),
+            "A counter without a local data context should inherit the view model.",
             failures);
 
         statistic.Value = 24;
@@ -124,9 +125,10 @@ internal static partial class Program
         timerStatistic.CountdownFinished += (_, _) => finishCount++;
 
         using var realized = RealizeControl(timerStatistic);
+        timerStatistic.IsVisible = false;
         Thread.Sleep(35);
-        InvokeTimerTick(timerStatistic);
-        InvokeTimerTick(timerStatistic);
+        timerStatistic.IsVisible = true;
+        timerStatistic.RefreshDuration = TimeSpan.FromMilliseconds(20);
         RefreshLayout(realized.Window);
 
         Expect(finishCount == 1,
@@ -141,13 +143,5 @@ internal static partial class Program
     {
         var property = target.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic);
         return property is null ? default : (T?)property.GetValue(target);
-    }
-
-    private static void InvokeTimerTick(TimerStatistic timerStatistic)
-    {
-        timerStatistic.GetType()
-                      .GetMethod("HandleTickElapsed", BindingFlags.Instance | BindingFlags.NonPublic)
-                      ?.Invoke(timerStatistic, [timerStatistic, EventArgs.Empty]);
-        Dispatcher.UIThread.RunJobs();
     }
 }

@@ -10,8 +10,10 @@
             </ControlTemplate>
         </Setter>
         
-        <Setter Property="Foreground" Value="{atom:StatisticCountUpTokenResource ColorTextHeading}"/>
-        <Setter Property="FontSize" Value="{atom:StatisticCountUpTokenResource ContentFontSize}"/>
+        <Style Selector="^:not(:nested)">
+            <Setter Property="Foreground" Value="{atom:StatisticCountUpTokenResource ColorTextHeading}" />
+            <Setter Property="FontSize" Value="{atom:StatisticCountUpTokenResource ContentFontSize}" />
+        </Style>
 
         <Style Selector="^">
             <Setter Property="Transitions">

@@ -47,7 +47,7 @@
                                                   IsVisible="{TemplateBinding ValuePrefixAddOn, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <ContentPresenter Name="ContentPresenter"
                                                   Classes.semantic-value="True"
-                                                  Content="{TemplateBinding Content}"
+                                                  Content="{TemplateBinding EffectiveContent}"
                                                   ContentTemplate="{TemplateBinding ContentTemplate}" />
                                 <ContentPresenter Name="ValueSuffixAddOn"
                                                   Classes.semantic-suffix="True"

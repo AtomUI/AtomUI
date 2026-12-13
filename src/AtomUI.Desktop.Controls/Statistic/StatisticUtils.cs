@@ -1,52 +1,51 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace AtomUI.Desktop.Controls;
 
 internal static class StatisticUtils
 {
-    public static string? FormatNumber(object value, string groupSeparator, string decimalSeparator, int precision, out bool isNumber)
+    private static readonly NumberFormatInfo IntegerFormat = new() { NumberDecimalDigits = 0 };
+
+    public static NumberFormatInfo GetFormat(int precision, string groupSeparator, string decimalSeparator)
     {
-        var strValue     = value.ToString();
-        var customFormat = new CultureInfo("en-US");
-        customFormat.NumberFormat.NumberGroupSeparator   = groupSeparator;
-        customFormat.NumberFormat.NumberDecimalSeparator = decimalSeparator;
-        customFormat.NumberFormat.NumberDecimalDigits    = precision;
-        isNumber = true;
-        string? effectiveValue = null;
-        if (int.TryParse(strValue,  out var intValue))
+        if (groupSeparator == "," && decimalSeparator == ".")
         {
-            effectiveValue = intValue.ToString("N", customFormat);
-        }
-        else if (uint.TryParse(strValue, out var uintValue))
-        {
-            effectiveValue = uintValue.ToString("N", customFormat);
-        }
-        else if (long.TryParse(strValue, out var longValue))
-        {
-            effectiveValue = longValue.ToString("N", customFormat);
-        }
-        else if (long.TryParse(strValue, out var ulongValue))
-        {
-            effectiveValue = ulongValue.ToString("N", customFormat);
-        }
-        else if (float.TryParse(strValue, out var floatValue))
-        {
-            effectiveValue = floatValue.ToString("N", customFormat);
-        }
-        else if (double.TryParse(strValue, out var doubleValue))
-        {
-            effectiveValue = doubleValue.ToString("N", customFormat);
-        }
-        else if (decimal.TryParse(strValue, out var decimalValue))
-        {
-            effectiveValue = decimalValue.ToString("N", customFormat);
-        }
-        else
-        {
-            isNumber = false;
-            effectiveValue = strValue;
+            if (precision == 0)
+            {
+                return IntegerFormat;
+            }
+            if (precision == 2)
+            {
+                return NumberFormatInfo.InvariantInfo;
+            }
         }
 
-        return effectiveValue;
+        return new NumberFormatInfo
+        {
+            NumberDecimalDigits    = precision,
+            NumberGroupSeparator   = groupSeparator,
+            NumberDecimalSeparator = decimalSeparator
+        };
+    }
+
+    public static string? FormatNumber(object value, NumberFormatInfo format, out bool isNumber)
+    {
+        isNumber = true;
+        if (value is byte or sbyte or short or ushort or int or uint or long or ulong or
+            Int128 or UInt128 or BigInteger or Half or float or double or decimal or nint or nuint)
+        {
+            return ((IFormattable)value).ToString("N", format);
+        }
+
+        // Object-valued AXAML literals arrive as strings. Their decimal point is independent
+        // of both the UI culture and the separators chosen for display.
+        if (value is string text && decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+        {
+            return number.ToString("N", format);
+        }
+
+        isNumber = false;
+        return value.ToString();
     }
 }

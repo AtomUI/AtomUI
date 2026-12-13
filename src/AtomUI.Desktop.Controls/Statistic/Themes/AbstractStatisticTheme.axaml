@@ -17,16 +17,5 @@
             <Setter Property="TextElement.Foreground" Value="{TemplateBinding ContentForeground}" />
             <Setter Property="TextElement.FontSize" Value="{TemplateBinding ContentFontSize}" />
         </Style>
-
-        <Style Selector="^ /template/ ContentPresenter#ValuePrefixAddOn atom|Icon">
-            <Setter Property="FillBrush"
-                    Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=StackPanel}}" />
-            <Setter Property="StrokeBrush"
-                    Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=StackPanel}}" />
-            <Setter Property="Width"
-                    Value="{Binding (TextElement.FontSize), RelativeSource={RelativeSource AncestorType=StackPanel}}" />
-            <Setter Property="Height"
-                    Value="{Binding (TextElement.FontSize), RelativeSource={RelativeSource AncestorType=StackPanel}}" />
-        </Style>
     </Style>
 </ControlTheme>

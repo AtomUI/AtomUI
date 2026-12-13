@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.StatisticShowCaseLangResourceKind">
     <unit id="AnimatedNumberDescription">
       <segment>
-        <source>Animated number with StatisticCountUp.</source>
-        <target state="translated">Animated number com StatisticCountUp.</target>
+        <source>Bind the count and balance to the same value and choose the precision for each.</source>
+        <target state="translated">Vincule a contagem e o saldo ao mesmo valor e defina a precisão de cada um.</target>
       </segment>
     </unit>
     <unit id="AnimatedNumberTitle">
@@ -121,10 +121,10 @@
         <target state="translated">Idle</target>
       </segment>
     </unit>
-    <unit id="P2HeaderMillionSeconds">
+    <unit id="P2HeaderMilliseconds">
       <segment>
-        <source>Million Seconds</source>
-        <target state="translated">Million Segundos</target>
+        <source>Milliseconds</source>
+        <target state="translated">Milissegundos</target>
       </segment>
     </unit>
     <unit id="P2HeaderUnmerged">
@@ -207,8 +207,8 @@
     </unit>
     <unit id="TimerDescription">
       <segment>
-        <source>Timer component.</source>
-        <target state="translated">Timer component.</target>
+        <source>Use a future time for a countdown or a past time to show elapsed time.</source>
+        <target state="translated">Use uma data futura para a contagem regressiva ou uma data passada para mostrar o tempo decorrido.</target>
       </segment>
     </unit>
     <unit id="TimerTitle">

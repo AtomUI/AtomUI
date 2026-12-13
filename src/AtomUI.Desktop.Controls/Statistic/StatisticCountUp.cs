@@ -1,15 +1,17 @@
+using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A number that counts up to <see cref="EndValue" />: when the control is loaded it animates from the
-/// current <see cref="AnimatingValue" />, which starts at 0, and it animates again whenever
-/// <see cref="EndValue" /> changes while the control is attached to a visual tree.
+/// Animates a number to <see cref="EndValue" /> on load and whenever the target changes.
+/// As the content of a <see cref="Statistic" /> it inherits the value presenter's typography.
 /// </summary>
+[PseudoClasses(":nested")]
 public class StatisticCountUp : TemplatedControl
 {
     #region 公共属性定义
@@ -18,29 +20,31 @@ public class StatisticCountUp : TemplatedControl
     /// Identifies the <see cref="EndValue" /> property.
     /// </summary>
     public static readonly StyledProperty<double> EndValueProperty =
-        AvaloniaProperty.Register<StatisticCountUp, double>(nameof(EndValue));
-    
-    /// <summary>
-    /// Identifies the <see cref="DecimalSeparator" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string> DecimalSeparatorProperty =
-        AvaloniaProperty.Register<StatisticCountUp, string>(nameof(DecimalSeparator), ".");
-    
-    /// <summary>
-    /// Identifies the <see cref="GroupSeparator" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string> GroupSeparatorProperty =
-        AvaloniaProperty.Register<StatisticCountUp, string>(nameof(GroupSeparator), ",");
-    
+        AvaloniaProperty.Register<StatisticCountUp, double>(nameof(EndValue), validate: double.IsFinite);
+
     /// <summary>
     /// Identifies the <see cref="Precision" /> property.
     /// </summary>
-    public static readonly StyledProperty<int> PrecisionProperty =
-        AvaloniaProperty.Register<StatisticCountUp, int>(nameof(Precision), 0);
-    
+    public static readonly StyledProperty<int> PrecisionProperty = Statistic.PrecisionProperty.AddOwner<StatisticCountUp>();
+
     /// <summary>
-    /// The number the count-up ends at. Changing it while the control is attached to a visual tree starts a new
-    /// animation from the value that is shown at that moment.
+    /// Identifies the <see cref="GroupSeparator" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string> GroupSeparatorProperty = Statistic.GroupSeparatorProperty.AddOwner<StatisticCountUp>();
+
+    /// <summary>
+    /// Identifies the <see cref="DecimalSeparator" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string> DecimalSeparatorProperty = Statistic.DecimalSeparatorProperty.AddOwner<StatisticCountUp>();
+
+    /// <summary>
+    /// Identifies the <see cref="AnimatingValue" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> AnimatingValueProperty =
+        AvaloniaProperty.Register<StatisticCountUp, double>(nameof(AnimatingValue));
+
+    /// <summary>
+    /// Finite target value. Changing the target during a transition starts from the current frame.
     /// </summary>
     public double EndValue
     {
@@ -48,112 +52,90 @@ public class StatisticCountUp : TemplatedControl
         set => SetValue(EndValueProperty, value);
     }
 
-    /// <summary>
-    /// The text between the integer part and the decimal digits of the number. The default is a period.
-    /// </summary>
-    public string DecimalSeparator
-    {
-        get => GetValue(DecimalSeparatorProperty);
-        set => SetValue(DecimalSeparatorProperty, value);
-    }
-    
-    /// <summary>
-    /// The text between the groups of integer digits of the number. The default is a comma.
-    /// </summary>
-    public string GroupSeparator
-    {
-        get => GetValue(GroupSeparatorProperty);
-        set => SetValue(GroupSeparatorProperty, value);
-    }
-    
-    /// <summary>
-    /// The number of decimal digits the number shows. The default is 0.
-    /// </summary>
+    /// <inheritdoc cref="Statistic.Precision" />
     public int Precision
     {
         get => GetValue(PrecisionProperty);
         set => SetValue(PrecisionProperty, value);
     }
 
-    #endregion
+    /// <inheritdoc cref="Statistic.GroupSeparator" />
+    public string GroupSeparator
+    {
+        get => GetValue(GroupSeparatorProperty);
+        set => SetValue(GroupSeparatorProperty, value);
+    }
 
-    #region 内部属性定义
-    
+    /// <inheritdoc cref="Statistic.DecimalSeparator" />
+    public string DecimalSeparator
+    {
+        get => GetValue(DecimalSeparatorProperty);
+        set => SetValue(DecimalSeparatorProperty, value);
+    }
+
     /// <summary>
-    /// Identifies the <see cref="AnimatingValue" /> property.
-    /// </summary>
-    public static readonly StyledProperty<double> AnimatingValueProperty =
-        AvaloniaProperty.Register<StatisticCountUp, double>(nameof(AnimatingValue), 0);
-    
-    internal static readonly DirectProperty<StatisticCountUp, string?> FormattedValueProperty =
-        AvaloniaProperty.RegisterDirect<StatisticCountUp, string?>(nameof(FormattedValue),
-            o => o.FormattedValue,
-            (o, v) => o.FormattedValue = v);
-    
-    /// <summary>
-    /// The value that is shown while the count-up runs. It starts at 0, the theme animates it to
-    /// <see cref="EndValue" />, and the displayed text follows every change of it.
+    /// The value rendered in the current frame. The theme transitions it from zero to the first target.
     /// </summary>
     public double AnimatingValue
     {
         get => GetValue(AnimatingValueProperty);
         set => SetValue(AnimatingValueProperty, value);
     }
-    
-    private string? _formattedValue;
-
-    internal string? FormattedValue
-    {
-        get => _formattedValue;
-        set => SetAndRaise(FormattedValueProperty, ref _formattedValue, value);
-    }
 
     #endregion
 
-    static StatisticCountUp()
-    {
-        AffectsMeasure<StatisticCountUp>(FormattedValueProperty);
-    }
+    #region 内部属性定义
 
-    public StatisticCountUp()
-    {
-    }
+    internal static readonly DirectProperty<StatisticCountUp, string> FormattedValueProperty =
+        AvaloniaProperty.RegisterDirect<StatisticCountUp, string>(nameof(FormattedValue), o => o.FormattedValue);
 
-    /// <summary>
-    /// Calls the base member and then, while the control is attached to a visual tree, animates towards a
-    /// changed <see cref="EndValue" />. It also regenerates the displayed text whenever <see cref="AnimatingValue" />,
-    /// <see cref="GroupSeparator" />, <see cref="Precision" /> or <see cref="DecimalSeparator" /> changes. An
-    /// override must call the base member.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
+    private string _formattedValue = "0";
+    internal string FormattedValue => _formattedValue;
 
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == EndValueProperty)
-            {
-                SetCurrentValue(AnimatingValueProperty, EndValue);
-            }
-        }
-        
-        if (change.Property == AnimatingValueProperty ||
-            change.Property == GroupSeparatorProperty ||
-            change.Property == PrecisionProperty ||
-            change.Property == DecimalSeparatorProperty)
-        {
-            var effectiveValue = StatisticUtils.FormatNumber(AnimatingValue, GroupSeparator, DecimalSeparator, Precision, out _);
-            SetCurrentValue(FormattedValueProperty, effectiveValue);
-        }
-    }
+    #endregion
+
+    private NumberFormatInfo? _numberFormat;
 
     /// <summary>
-    /// Calls the base member and then starts the count-up from the current <see cref="AnimatingValue" /> to
-    /// <see cref="EndValue" />. An override must call the base member.
+    /// Applies the latest target, including changes made while detached. Overrides must call the base implementation.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         AnimatingValue = EndValue;
+    }
+
+    /// <summary>
+    /// Updates the transition target or formats the current frame. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ParentProperty)
+        {
+            PseudoClasses.Set(":nested", Parent is Statistic);
+        }
+        else if (change.Property == EndValueProperty && IsLoaded)
+        {
+            // Change the transition's base value even when an animated value currently has priority.
+            AnimatingValue = EndValue;
+        }
+        else if (change.Property == PrecisionProperty ||
+                 change.Property == GroupSeparatorProperty ||
+                 change.Property == DecimalSeparatorProperty)
+        {
+            _numberFormat = null;
+            UpdateText();
+        }
+        else if (change.Property == AnimatingValueProperty)
+        {
+            UpdateText();
+        }
+    }
+
+    private void UpdateText()
+    {
+        _numberFormat ??= StatisticUtils.GetFormat(Precision, GroupSeparator, DecimalSeparator);
+        SetAndRaise(FormattedValueProperty, ref _formattedValue, AnimatingValue.ToString("N", _numberFormat));
     }
 }

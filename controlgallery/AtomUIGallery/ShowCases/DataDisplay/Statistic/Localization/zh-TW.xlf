@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.StatisticShowCaseLangResourceKind">
     <unit id="AnimatedNumberDescription">
       <segment>
-        <source>Animated number with StatisticCountUp.</source>
-        <target state="translated">使用 StatisticCountUp 展示動畫數字。</target>
+        <source>Bind the count and balance to the same value and choose the precision for each.</source>
+        <target state="translated">人數和餘額繫結至同一個值，分別設定顯示精度。</target>
       </segment>
     </unit>
     <unit id="AnimatedNumberTitle">
@@ -121,9 +121,9 @@
         <target state="translated">空閒</target>
       </segment>
     </unit>
-    <unit id="P2HeaderMillionSeconds">
+    <unit id="P2HeaderMilliseconds">
       <segment>
-        <source>Million Seconds</source>
+        <source>Milliseconds</source>
         <target state="translated">毫秒</target>
       </segment>
     </unit>
@@ -207,8 +207,8 @@
     </unit>
     <unit id="TimerDescription">
       <segment>
-        <source>Timer component.</source>
-        <target state="translated">計時器組件。</target>
+        <source>Use a future time for a countdown or a past time to show elapsed time.</source>
+        <target state="translated">設定未來時間顯示倒數計時，設定過去時間顯示經過時間。</target>
       </segment>
     </unit>
     <unit id="TimerTitle">

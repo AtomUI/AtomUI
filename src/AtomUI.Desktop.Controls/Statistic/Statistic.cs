@@ -1,12 +1,10 @@
+using System.Globalization;
 using Avalonia;
-using Avalonia.Data;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Displays a number with an optional title, prefix and suffix, formatted as a number with a fixed number of
-/// decimal digits or by a formatter of your own.
+/// Displays a formatted value or the explicit content supplied in its place.
 /// </summary>
 public partial class Statistic : AbstractStatistic
 {
@@ -17,178 +15,142 @@ public partial class Statistic : AbstractStatistic
     /// </summary>
     public static readonly StyledProperty<object?> ValueProperty =
         AvaloniaProperty.Register<Statistic, object?>(nameof(Value));
-    
+
     /// <summary>
-    /// The number the statistic displays. With no <see cref="Formatter" /> it is formatted with
-    /// <see cref="AbstractStatistic.Precision" />, <see cref="AbstractStatistic.GroupSeparator" /> and
-    /// <see cref="AbstractStatistic.DecimalSeparator" />; when it is <see langword="null" /> and no formatter is
-    /// set, the value area is empty. The formatted text becomes <c>Content</c> while <c>Content</c> is unset or
-    /// was produced by the control, so a <see cref="StatisticCountUp" /> set as <c>Content</c> is shown instead.
+    /// Identifies the <see cref="Formatter" /> property.
+    /// </summary>
+    public static readonly StyledProperty<Func<Statistic, object?, string?>?> FormatterProperty =
+        AvaloniaProperty.Register<Statistic, Func<Statistic, object?, string?>?>(nameof(Formatter));
+
+    /// <summary>
+    /// Identifies the <see cref="Precision" /> property.
+    /// </summary>
+    public static readonly StyledProperty<int> PrecisionProperty =
+        AvaloniaProperty.Register<Statistic, int>(nameof(Precision), validate: static value => value is >= 0 and <= 99);
+
+    /// <summary>
+    /// Identifies the <see cref="GroupSeparator" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string> GroupSeparatorProperty =
+        AvaloniaProperty.Register<Statistic, string>(nameof(GroupSeparator), ",", validate: static value => value is not null);
+
+    /// <summary>
+    /// Identifies the <see cref="DecimalSeparator" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string> DecimalSeparatorProperty =
+        AvaloniaProperty.Register<Statistic, string>(nameof(DecimalSeparator), ".", validate: static value => !string.IsNullOrEmpty(value));
+
+    /// <summary>
+    /// The number or text to display. Numeric strings use invariant decimal notation. Other text
+    /// passes through unchanged. A non-null <c>Content</c> takes precedence until cleared.
     /// </summary>
     public object? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
-    
+
     /// <summary>
-    /// Converts <see cref="Value" /> into the text to display instead of the number formatting. It receives the
-    /// statistic and the current value, also when the value is <see langword="null" />; a <see langword="null" />
-    /// result leaves the value area empty. The text is regenerated only when <see cref="Value" /> or one of
-    /// <see cref="AbstractStatistic.Precision" />, <see cref="AbstractStatistic.GroupSeparator" /> or
-    /// <see cref="AbstractStatistic.DecimalSeparator" /> changes, so set the formatter before them.
+    /// Replaces built-in formatting. The callback receives the current value, including null,
+    /// and can return null to leave the value area empty.
     /// </summary>
-    public Func<Statistic, object?, string?>? Formatter { get; set; }
+    public Func<Statistic, object?, string?>? Formatter
+    {
+        get => GetValue(FormatterProperty);
+        set => SetValue(FormatterProperty, value);
+    }
+
+    /// <summary>
+    /// Fractional digits shown by the built-in formatter, from 0 (the default) to 99.
+    /// </summary>
+    public int Precision
+    {
+        get => GetValue(PrecisionProperty);
+        set => SetValue(PrecisionProperty, value);
+    }
+
+    /// <summary>
+    /// Separates groups of three integer digits. Defaults to a comma. Use an empty string to omit grouping.
+    /// </summary>
+    public string GroupSeparator
+    {
+        get => GetValue(GroupSeparatorProperty);
+        set => SetValue(GroupSeparatorProperty, value);
+    }
+
+    /// <summary>
+    /// Non-empty separator before fractional digits. Defaults to a period.
+    /// </summary>
+    public string DecimalSeparator
+    {
+        get => GetValue(DecimalSeparatorProperty);
+        set => SetValue(DecimalSeparatorProperty, value);
+    }
 
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<Statistic, string?> EffectiveValueProperty =
-        AvaloniaProperty.RegisterDirect<Statistic, string?>(nameof(EffectiveValue),
-            o => o.EffectiveValue,
-            (o, v) => o.EffectiveValue = v);
-    
+    internal static readonly DirectProperty<Statistic, object?> EffectiveContentProperty =
+        AvaloniaProperty.RegisterDirect<Statistic, object?>(nameof(EffectiveContent), o => o.EffectiveContent);
+
     internal static readonly DirectProperty<Statistic, bool> IsGeneratedNumericValueProperty =
         AvaloniaProperty.RegisterDirect<Statistic, bool>(nameof(IsGeneratedNumericValue), o => o.IsGeneratedNumericValue);
 
-    private string? _effectiveValue;
-
-    internal string? EffectiveValue
-    {
-        get => _effectiveValue;
-        set => SetAndRaise(EffectiveValueProperty, ref _effectiveValue, value);
-    }
+    private object? _effectiveContent;
+    internal object? EffectiveContent => _effectiveContent;
 
     private bool _isGeneratedNumericValue;
-
     internal bool IsGeneratedNumericValue => _isGeneratedNumericValue;
 
     #endregion
 
-    private object? _generatedContent;
-    private bool _isUsingGeneratedContent;
-    private bool _effectiveValueIsNumber;
-    private bool _isInitialized;
-    private IDisposable? _countUpTypographyBinding;
-
-    static Statistic()
-    {
-        ContentProperty.Changed.AddClassHandler<Statistic>((x, e) => x.HandleContentChanged(e));
-    }
+    private NumberFormatInfo? _numberFormat;
 
     /// <summary>
-    /// Calls the base member and then regenerates the displayed text when <see cref="Value" />,
-    /// <see cref="AbstractStatistic.Precision" />, <see cref="AbstractStatistic.GroupSeparator" /> or
-    /// <see cref="AbstractStatistic.DecimalSeparator" /> changes. An override must call the base member.
+    /// Updates the displayed content without writing through a caller's content binding.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ValueProperty ||
-            change.Property == DecimalSeparatorProperty ||
+        if (change.Property == PrecisionProperty ||
             change.Property == GroupSeparatorProperty ||
-            change.Property == PrecisionProperty)
+            change.Property == DecimalSeparatorProperty)
         {
-            GenerateEffectiveValue();
+            _numberFormat = null;
+        }
+        else if (change.Property != ValueProperty &&
+                 change.Property != FormatterProperty &&
+                 change.Property != ContentProperty)
+        {
+            return;
+        }
+
+        if (change.Property == ContentProperty || Content is null)
+        {
+            UpdateContent();
         }
     }
 
-    /// <summary>
-    /// Calls the base member and then writes the formatted text to <c>Content</c> when no Content was supplied.
-    /// An override must call the base member.
-    /// </summary>
-    protected override void OnInitialized()
+    private void UpdateContent()
     {
-        base.OnInitialized();
-        _isInitialized = true;
-        if (Content == null)
+        var content = Content;
+        var isNumber = false;
+        if (content is null)
         {
-            SetGeneratedContent(EffectiveValue);
-        }
-    }
-
-    private void GenerateEffectiveValue()
-    {
-        string? effectiveValue = null;
-        _effectiveValueIsNumber = false;
-        if (Formatter != null)
-        {
-            effectiveValue = Formatter(this, Value);
-        }
-        else if (Value != null)
-        {
-            effectiveValue = StatisticUtils.FormatNumber(Value, GroupSeparator, DecimalSeparator, Precision, out _effectiveValueIsNumber);
+            if (Formatter is { } formatter)
+            {
+                content = formatter(this, Value);
+            }
+            else if (Value is { } value)
+            {
+                _numberFormat ??= StatisticUtils.GetFormat(Precision, GroupSeparator, DecimalSeparator);
+                content = StatisticUtils.FormatNumber(value, _numberFormat, out isNumber);
+            }
         }
 
-        SetCurrentValue(EffectiveValueProperty, effectiveValue);
-        if (_isInitialized && (Content == null || _isUsingGeneratedContent))
-        {
-            SetGeneratedContent(effectiveValue);
-        }
-    }
-
-    private void SetGeneratedContent(object? content)
-    {
-        _generatedContent         = content;
-        _isUsingGeneratedContent = true;
-        SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, _effectiveValueIsNumber);
-        SetCurrentValue(ContentProperty, content);
-    }
-    
-    /// <summary>
-    /// Calls the base member and then binds the font size of a <see cref="StatisticCountUp" /> content to
-    /// <c>ContentFontSize</c> at style priority, so a local font size set on the count-up still wins. An
-    /// override must call the base member.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        ConfigureCountUpTypography();
-    }
-
-    /// <summary>
-    /// Disposes the font size binding of a <see cref="StatisticCountUp" /> content and then calls the base
-    /// member. An override must call the base member.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        _countUpTypographyBinding?.Dispose();
-        _countUpTypographyBinding = null;
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    private void ConfigureCountUpTypography()
-    {
-        _countUpTypographyBinding?.Dispose();
-        _countUpTypographyBinding = null;
-        if (this.IsAttachedToVisualTree() && Content is StatisticCountUp countUp)
-        {
-            // This runtime Content object is not a template child: ControlTheme forbids direct child selectors, and
-            // /template/ cannot reach it. The host's explicit ContentFontSize projects at Style priority so a caller's
-            // local CountUp.FontSize still wins. Release on content replacement or visual detach.
-            _countUpTypographyBinding = countUp.Bind(FontSizeProperty, this.GetObservable(ContentFontSizeProperty), BindingPriority.Style);
-        }
-    }
-
-    private void HandleContentChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        ConfigureCountUpTypography();
-        if (e.OldValue is StatisticCountUp oldCountUp &&
-            ReferenceEquals(oldCountUp.DataContext, this))
-        {
-            oldCountUp.DataContext = null;
-        }
-
-        if (e.NewValue is StatisticCountUp countUp)
-        {
-            countUp.DataContext = this;
-        }
-
-        if (!ReferenceEquals(e.NewValue, _generatedContent))
-        {
-            _isUsingGeneratedContent = false;
-            SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, false);
-        }
+        SetAndRaise(IsGeneratedNumericValueProperty, ref _isGeneratedNumericValue, isNumber);
+        SetAndRaise(EffectiveContentProperty, ref _effectiveContent, content);
     }
 }

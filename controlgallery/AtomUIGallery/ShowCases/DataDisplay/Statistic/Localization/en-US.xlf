@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.StatisticShowCaseLangResourceKind">
     <unit id="AnimatedNumberDescription">
       <segment>
-        <source>Animated number with StatisticCountUp.</source>
+        <source>Bind the count and balance to the same value and choose the precision for each.</source>
       </segment>
     </unit>
     <unit id="AnimatedNumberTitle">
@@ -101,9 +101,9 @@
         <source>Idle</source>
       </segment>
     </unit>
-    <unit id="P2HeaderMillionSeconds">
+    <unit id="P2HeaderMilliseconds">
       <segment>
-        <source>Million Seconds</source>
+        <source>Milliseconds</source>
       </segment>
     </unit>
     <unit id="P2HeaderUnmerged">
@@ -173,7 +173,7 @@
     </unit>
     <unit id="TimerDescription">
       <segment>
-        <source>Timer component.</source>
+        <source>Use a future time for a countdown or a past time to show elapsed time.</source>
       </segment>
     </unit>
     <unit id="TimerTitle">

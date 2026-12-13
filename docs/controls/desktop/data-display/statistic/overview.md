@@ -1,164 +1,73 @@
 # Statistic 桌面版架构设计
 
-本文档定义 `Statistic` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [Statistic 桌面版实现原理](implementation.md)，公开主题区域见 [Statistic Semantic Part 契约](semantic-part.md)，Statistic Token 的专项设计见 [Statistic Token 设计](token.md)，设计和契约变化记录见 [Statistic Changelog](changelog.md)。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/DataDisplay/Statistic` |
-| 控件状态 | Stable |
+`AtomUI.Desktop.Controls` 提供三个统计显示控件。业务层负责计算指标，控件负责显示。
 
-Statistic 是 AtomUI 桌面控件体系中的统计数值控件，用于展示标题、数值、前后缀、计时或动态计数。
-
-Statistic 不负责图表系统、表格聚合或实时数据订阅服务。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-主要源码入口：
-
-- `src/AtomUI.Desktop.Controls/Statistic`
+| 使用场景 | 控件 | 输入 |
+| --- | --- | --- |
+| 显示金额、数量或文本 | `Statistic` | `Value` 或自定义 `Content` |
+| 以动画过渡到新数值 | `StatisticCountUp` | 有限的 `double` 目标 `EndValue` |
+| 显示距离截止时间或起始时间的时长 | `TimerStatistic` | 绝对时间 `Value` |
 
 ## 2. 设计语言
 
-Statistic 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | Statistic 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Statistic 是 AtomUI 桌面控件体系中的统计数值控件，用于展示标题、数值、前后缀、计时或动态计数。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `AnimatingValue`、`ContentFontSize`、`ContentForeground`、`EndValue`、`Value`、`ValuePrefixAddOn`、`ValuePrefixAddOnTemplate`、`ValueSuffixAddOn` 等 9 项。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | loading/async、collection/filter、input/value、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Statistic Token + ControlTheme。 |
+Ant Design、PrimeNG 和 Shadcn 共用控件 API 和模板。标题采用次要文字颜色，数值行采用标题色，前后缀随数值行排版。切换样式、外观和密度会更新有效 Token，保留当前数值、动画目标和计时方向。
 
 ## 3. API 与契约模型
 
-Statistic 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
+`AbstractStatistic` 管理标题、加载状态、前后缀内容及其模板、数值区排版和外框。数字格式由 `Statistic` 与 `StatisticCountUp` 共享。
 
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
+| 属性 | 默认值 | 约定 |
 | --- | --- | --- |
-| 内容与数据 | `AnimatingValue`、`ContentFontSize`、`ContentForeground`、`EndValue`、`Value`、`ValuePrefixAddOn`、`ValuePrefixAddOnTemplate`、`ValueSuffixAddOn`、`ValueSuffixAddOnTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `GroupSeparator` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsLoading` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 动效与异步 | `RefreshDuration` | 约束动效开关、异步加载、播放速度、超时和任务边界。 |
-| 视觉与格式 | `DecimalSeparator`、`Format`、`GroupSeparator`、`Precision`、`StrokeDashArray` | 维护数值格式、root 虚线边框和用户 XAML 依赖。 |
+| `Precision` | 0 | 小数位数，范围 0 到 99。按原数值类型的标准数字格式舍入 |
+| `GroupSeparator` | `,` | 整数每三位分组，空字符串取消分隔 |
+| `DecimalSeparator` | `.` | 小数分隔符，必须非空 |
+| `Statistic.Formatter` | `null` | 接收控件和当前值，含空值。返回空值时清空数值区 |
+| `TimerStatistic.Format` | `null` | 使用 .NET `TimeSpan` 格式，例如 `hh\:mm\:ss\.fff` |
+| `TimerStatistic.Formatter` | `null` | 接收剩余或累计时长，优先于 `Format` |
+| `TimerStatistic.RefreshDuration` | `TimeSpan.Zero` | 自动调度。显式间隔为 1 至 2,147,483,647 毫秒，向上取整到毫秒 |
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
-
-主要公开类型与枚举：
-
-- 类型：`AbstractStatistic`、`Statistic`、`StatisticCountUp`、`TimerStatistic`。
-- 枚举：无。
-
-稳定 template part：
-
-当前控件没有显式 `[TemplatePart]` 契约；主题节点仍通过 ControlTheme key、资源 key 和 Gallery 可观察行为形成稳定边界。
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+两个 `Formatter` 都是可绑定属性，替换与清除会重新计算有效显示。计时控件的 `CountdownFinished` 是 .NET 事件，无需注册命令。
 
 ## 4. 行为与状态模型
 
-Statistic 的状态流按以下路径收敛：
-
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- loading/async、collection/filter、input/value、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+- `Statistic` 先显示非空 `Content`，否则调用 `Formatter`，最后使用内置格式。清除自定义内容时使用最新输入。生成文本不会写回 `Content` 或其绑定源。
+- `StatisticCountUp` 初始显示零。加载时读取最新目标，播放中修改目标会从当前帧继续。关闭主题动效后直接显示终值。
+- `TimerStatistic` 以设置目标时的时钟判定方向。未来时间倒计时，过去时间正计时，默认值清空并停止。完成时先停止刷新并显示零，再通知一次。更改格式或刷新间隔不会重新开始计时。
+- `IsLoading` 仅替换数值行，标题仍可见。控件不添加点击、键盘或焦点操作，自定义内容保留自身的输入行为。
 
 ## 5. 视觉与主题模型
 
-Statistic 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
+`ContentFontSize` 和 `ContentForeground` 作用于数值行。直接作为前后缀的 AtomUI 图标跟随所在区域的有效字号和颜色，本地尺寸及画刷优先。外框接收背景、边框、圆角、内边距和 `StrokeDashArray`。
 
-| 主题文件 | 职责 |
-| --- | --- |
-| `AbstractStatisticTheme.axaml` | 提供 Statistic 家族共享的字体、颜色、图标和内容 selector 基线，不拥有 `Statistic` 的叶子模板。 |
-| `StatisticCountUpTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-| `StatisticTheme.axaml` | 提供 `Statistic` 叶子模板、root 表面投影、静态 Semantic marker、间距和 loading 状态视觉。 |
-| `TimerStatisticTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-Statistic 使用 `StatisticToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 loading/async、collection/filter、input/value、motion、visual option 运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不删除或重命名 `root`、`header`、`title`、`content`、`value`、`prefix`、`suffix`，不改变 selector class、ContractType 或 cardinality。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+`Statistic` 提供根以及 `header`、`title`、`content`、`value`、`prefix`、`suffix` 六个显式部件。各部件使用生成的专用样式，详见[语义部件契约](semantic-part.md)。计时和动画控件各有独立主题。
 
 ## 6. 控件家族或集成关系
 
-Statistic 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
+在 `Statistic` 内放置 `StatisticCountUp` 时，直接把目标绑定到页面数据。嵌套计数器通过 `:nested` 使用数值区域的排版。独立使用时读取自己的字号和颜色。
 
-主要协作类型：
-
-- `AbstractStatistic`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractStatisticTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `Statistic`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `StatisticCountUp`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `StatisticToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `TimerStatistic`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+```xml
+<atom:Statistic Header="账户余额" ValuePrefixAddOn="¥">
+    <atom:StatisticCountUp EndValue="{Binding Balance}" Precision="2" />
+</atom:Statistic>
+```
 
 ## 7. 兼容性不变量
 
-维护 Statistic 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级；Semantic 示例必须保持与对应公开上游 6.6.0 示例一致。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+内容替换不能覆盖调用方的 `DataContext`、字号或画刷绑定。自动格式化的数字保持从左到右，前后缀、普通文本和自定义内容遵循页面方向。模板重套、主题切换和重新挂载不能重新定义截止时间。接口迁移见[变更记录](changelog.md)。
 
 ## 8. 专项模型
 
-### 8.1 集合与数据同步模型
+**数值输入。** 内置格式直接处理整数、浮点数和 `decimal`。字符串按固定文化的十进制表示读取，可使用小数点和指数。显示分隔符不用于解析输入。例如 `Value="11.28"` 在使用逗号小数点的系统上仍表示 11.28。其他文本原样显示，区域化输入可在业务层先转换为数值。
 
-Statistic 的集合状态必须能处理 source replace、reset、clear 和 container recycle。业务数据对象不应反向持有视觉对象，虚拟化或懒创建路径必须在容器回收时清理旧状态。
-
-### 8.2 动效模型
-
-Statistic 的动效只表达状态变化反馈，不应改变 public API 语义。初始加载、禁用态和卸载路径应能抑制或取消动效，避免保留旧控件实例。
-
-### 8.3 视觉选项模型
-
-Statistic 的视觉选项通过 public API 归一为 theme variables、伪类或模板绑定。Token 保存组件语义值，不能保存实例运行时状态或业务色值。
+**时间输入。** UTC 目标按 UTC 时钟计算，本地和未指定种类的目标按本地时钟计算。默认显示分、秒，满一小时显示累计小时数。自定义 `hh` 仅显示天内小时。若需保留天数可使用 `d\.hh\:mm\:ss`。隐藏或脱离视觉树期间停止刷新，恢复可见时用当前时钟重算，期间到期的倒计时在此时触发完成通知。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
+- [实现原理](implementation.md)说明数值、动画和计时状态的来源，以及订阅释放时机。
+- [Token 设计](token.md)说明各控件字号、颜色、间距和动效的取值边界。
+- [语义部件契约](semantic-part.md)说明专用样式及可定制范围。
+- [变更记录](changelog.md)列出接口和主题迁移。
 
-- [Statistic 桌面版实现原理](implementation.md)
-- [Statistic Semantic Part 契约](semantic-part.md)
-- [Statistic Token 设计](token.md)
-- [Statistic Changelog](changelog.md)
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 loading/async、collection/filter、input/value、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
-| Gallery | 走查 Semantic Preview、官方双 Statistic 样式示例、源码片段入口和延迟实例化。 |
+验证应覆盖数字精度、内容优先级、动画中途改值、隐藏跨期和单次完成事件。通过 Gallery 的基础、单位、卡片、动画、计时和语义示例核对各设计语言样式的明暗与密度组合。

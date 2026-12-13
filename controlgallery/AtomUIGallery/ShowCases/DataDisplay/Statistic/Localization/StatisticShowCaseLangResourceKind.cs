@@ -28,7 +28,10 @@ public enum StatisticShowCaseLangResourceKind
     P2HeaderUnmerged,
     P2HeaderActive,
     P2HeaderIdle,
-    P2HeaderMillionSeconds,
+    /// <summary>
+    /// Heading for the countdown formatted with fractional seconds.
+    /// </summary>
+    P2HeaderMilliseconds,
     P2HeaderCountdown,
     P2HeaderCountup,
     P2HeaderDayLevelCountdown,

@@ -1,4 +1,4 @@
-using System.Reflection;
+using Avalonia;
 using AtomUI.Utils;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -20,7 +20,7 @@ internal static partial class Program
         VerifySplitViewMotionDisabledSkipsTransitions(failures);
         VerifySplitViewTransitionAxisUpdates(failures);
         VerifySplitViewCloseDuration(failures);
-        VerifySplitViewLeftOverlayColumnSpan(failures);
+        VerifySplitViewOverlayBounds(failures);
 
         if (failures.Count == 0)
         {
@@ -147,80 +147,53 @@ internal static partial class Program
         using var realized = RealizeControl(splitView);
         splitView.IsPaneOpen = true;
         RefreshLayout(realized.Window);
-        var paneRoot = FindVisualByName<Panel>(splitView, "PART_PaneRoot");
-        Expect(GetPaneOpenTransitions(splitView) == null,
-            "Motion-disabled SplitView should not keep PaneOpenTransitions.",
-            failures);
-        Expect(GetPaneCloseTransitions(splitView) == null,
-            "Motion-disabled SplitView should not keep PaneCloseTransitions.",
-            failures);
-        Expect(paneRoot?.Transitions == null,
+        Expect(FindVisualByName<Panel>(splitView, "PART_PaneRoot") is { Transitions: null },
             "Motion-disabled SplitView pane root should not receive transitions.",
             failures);
     }
 
     private static void VerifySplitViewDeferredTransitions(ICollection<string> failures)
     {
-        var splitView = CreateSplitView();
+        foreach (var initiallyOpen in new[] { false, true })
+        {
+            var splitView = CreateSplitView(isPaneOpen: initiallyOpen);
+            using var realized = RealizeControl(splitView);
+            Expect(FindVisualByName<Panel>(splitView, "PART_PaneRoot") is { Transitions: null },
+                "The initial pane state should not materialize a transition.",
+                failures);
 
-        Expect(GetPaneOpenTransitions(splitView) == null,
-            "Constructed SplitView should not materialize PaneOpenTransitions before loading.",
-            failures);
-        Expect(GetPaneCloseTransitions(splitView) == null,
-            "Constructed SplitView should not materialize PaneCloseTransitions before loading.",
-            failures);
+            splitView.IsPaneOpen = !initiallyOpen;
+            RefreshLayout(realized.Window);
+            var transition = GetPaneTransition(splitView);
+            Expect(transition?.Property == Control.WidthProperty &&
+                   transition.Duration == (initiallyOpen ? splitView.PaneCloseMotionDuration : splitView.PaneOpenMotionDuration),
+                "The first runtime change should animate the pane width for the requested duration.",
+                failures);
 
-        using var realized = RealizeControl(splitView);
-        Expect(GetPaneOpenTransitions(splitView) == null,
-            "Loaded closed SplitView should not materialize PaneOpenTransitions before the first open.",
-            failures);
-        Expect(GetPaneCloseTransitions(splitView) == null,
-            "Loaded closed SplitView should not materialize PaneCloseTransitions before the first close.",
-            failures);
-
-        splitView.IsPaneOpen = true;
-        RefreshLayout(realized.Window);
-        Expect(GetTransitionPropertyName(GetPaneOpenTransitions(splitView)) == nameof(Control.Width),
-            "Opening left SplitView should materialize a Width open transition.",
-            failures);
-
-        splitView.IsPaneOpen = false;
-        RefreshLayout(realized.Window);
-        Expect(GetTransitionPropertyName(GetPaneCloseTransitions(splitView)) == nameof(Control.Width),
-            "Closing left SplitView should materialize a matching Width close transition.",
-            failures);
-
-        var initiallyOpenSplitView = CreateSplitView(isPaneOpen: true);
-        using var initiallyOpenRealized = RealizeControl(initiallyOpenSplitView);
-        Expect(GetPaneOpenTransitions(initiallyOpenSplitView) == null,
-            "Loaded initially-open SplitView should not materialize PaneOpenTransitions before a runtime open.",
-            failures);
-        Expect(GetPaneCloseTransitions(initiallyOpenSplitView) == null,
-            "Loaded initially-open SplitView should not materialize PaneCloseTransitions before the first close.",
-            failures);
-
-        initiallyOpenSplitView.IsPaneOpen = false;
-        RefreshLayout(initiallyOpenRealized.Window);
-        Expect(GetTransitionPropertyName(GetPaneCloseTransitions(initiallyOpenSplitView)) == nameof(Control.Width),
-            "Closing initially-open left SplitView should materialize a Width close transition.",
-            failures);
+            splitView.IsPaneOpen = initiallyOpen;
+            RefreshLayout(realized.Window);
+            Expect(GetPaneTransition(splitView)?.Duration ==
+                   (initiallyOpen ? splitView.PaneOpenMotionDuration : splitView.PaneCloseMotionDuration),
+                "Reversing the pane should select the other duration.",
+                failures);
+        }
     }
 
     private static void VerifySplitViewTransitionAxisUpdates(ICollection<string> failures)
     {
         var splitView = CreateSplitView();
-
         using var realized = RealizeControl(splitView);
         splitView.IsPaneOpen = true;
         RefreshLayout(realized.Window);
-        Expect(GetTransitionPropertyName(GetPaneOpenTransitions(splitView)) == nameof(Control.Width),
+        Expect(GetPaneTransition(splitView)?.Property == Control.WidthProperty,
             "Left SplitView should animate Width.",
             failures);
 
         splitView.PanePlacement = SplitViewPanePlacement.Top;
         RefreshLayout(realized.Window);
-
-        Expect(GetTransitionPropertyName(GetPaneOpenTransitions(splitView)) == nameof(Control.Height),
+        splitView.IsPaneOpen = false;
+        RefreshLayout(realized.Window);
+        Expect(GetPaneTransition(splitView)?.Property == Control.HeightProperty,
             "Top SplitView should animate Height after placement changes.",
             failures);
     }
@@ -228,55 +201,38 @@ internal static partial class Program
     private static void VerifySplitViewCloseDuration(ICollection<string> failures)
     {
         var splitView = CreateSplitView(isPaneOpen: true);
-
         using var realized = RealizeControl(splitView);
         splitView.IsPaneOpen = false;
         RefreshLayout(realized.Window);
-        var closeTransition = GetPaneCloseTransitions(splitView)?.OfType<DoubleTransition>().FirstOrDefault();
+        var closeTransition = GetPaneTransition(splitView);
         Expect(closeTransition?.Duration == TimeSpan.FromMilliseconds(100),
             $"SplitView close transition should be 100ms, actual {closeTransition?.Duration}.",
             failures);
     }
 
-    private static void VerifySplitViewLeftOverlayColumnSpan(ICollection<string> failures)
+    private static void VerifySplitViewOverlayBounds(ICollection<string> failures)
     {
-        VerifySplitViewLeftColumnSpan(SplitViewDisplayMode.Overlay, failures);
-        VerifySplitViewLeftColumnSpan(SplitViewDisplayMode.CompactOverlay, failures);
+        foreach (var mode in new[] { SplitViewDisplayMode.Overlay, SplitViewDisplayMode.CompactOverlay })
+        {
+            var splitView = CreateSplitView(mode, isPaneOpen: true);
+            using var realized = RealizeControl(splitView);
+            var pane = FindVisualByName<Panel>(splitView, "PART_PaneRoot");
+            var content = FindVisualByName<ContentPresenter>(splitView, "PART_ContentPresenter");
+            var inset = mode == SplitViewDisplayMode.CompactOverlay ? splitView.CompactPaneLength : 0;
+            Expect(pane is not null && MathUtils.AreClose(pane.Bounds.Width, splitView.OpenPaneLength) &&
+                   pane.TranslatePoint(default, splitView) == new Point(0, 0),
+                $"Left {mode} pane should occupy the open length at the left edge.",
+                failures);
+            Expect(content is not null && MathUtils.AreClose(content.Bounds.Width, splitView.Bounds.Width - inset) &&
+                   content.TranslatePoint(default, splitView) == new Point(inset, 0),
+                $"Left {mode} content should reserve {inset} units.",
+                failures);
+        }
     }
 
-    private static void VerifySplitViewLeftColumnSpan(
-        SplitViewDisplayMode displayMode,
-        ICollection<string> failures)
+    private static DoubleTransition? GetPaneTransition(AtomSplitView splitView)
     {
-        var splitView = CreateSplitView(displayMode, isPaneOpen: true);
-
-        using var _ = RealizeControl(splitView);
-        var paneRoot = FindVisualByName<Panel>(splitView, "PART_PaneRoot");
-        var actualColumnSpan = paneRoot is null ? -1 : Grid.GetColumnSpan(paneRoot);
-        Expect(actualColumnSpan == 2,
-            $"Left {displayMode} SplitView pane should span two columns, actual {actualColumnSpan}.",
-            failures);
-    }
-
-    private static Transitions? GetPaneOpenTransitions(AtomSplitView splitView)
-    {
-        return GetSplitViewTransitions(splitView, "PaneOpenTransitions");
-    }
-
-    private static Transitions? GetPaneCloseTransitions(AtomSplitView splitView)
-    {
-        return GetSplitViewTransitions(splitView, "PaneCloseTransitions");
-    }
-
-    private static Transitions? GetSplitViewTransitions(AtomSplitView splitView, string propertyName)
-    {
-        return typeof(AtomSplitView)
-               .GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic)
-               ?.GetValue(splitView) as Transitions;
-    }
-
-    private static string? GetTransitionPropertyName(Transitions? transitions)
-    {
-        return transitions?.OfType<DoubleTransition>().FirstOrDefault()?.Property?.Name;
+        return FindVisualByName<Panel>(splitView, "PART_PaneRoot")?.Transitions?
+            .OfType<DoubleTransition>().SingleOrDefault();
     }
 }

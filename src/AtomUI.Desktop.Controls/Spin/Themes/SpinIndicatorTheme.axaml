@@ -10,31 +10,25 @@
                 <Panel>
                     <atomc:SpinIndicatorDotPanel
                         Name="BuiltInIndicatorLayout"
+                        DotSize="{TemplateBinding DotSize}"
                         Classes.semantic-content="True"
+                        IsVisible="{TemplateBinding CustomIndicator, Converter={x:Static ObjectConverters.IsNull}}"
                         Width="{TemplateBinding IndicatorSize}"
                         Height="{TemplateBinding IndicatorSize}">
                         <!-- layout: fixed opacity endpoint of the four-dot animation choreography. -->
                         <Ellipse Classes="SpinIndicatorDot"
-                                 Width="{TemplateBinding DotSize}"
-                                 Height="{TemplateBinding DotSize}"
                                  Fill="{TemplateBinding DotBgBrush}"
                                  Opacity="0.3" />
                         <!-- layout: fixed opacity endpoint of the four-dot animation choreography. -->
                         <Ellipse Classes="SpinIndicatorDot"
-                                 Width="{TemplateBinding DotSize}"
-                                 Height="{TemplateBinding DotSize}"
                                  Fill="{TemplateBinding DotBgBrush}"
                                  Opacity="0.3" />
                         <!-- layout: fixed opacity endpoint of the four-dot animation choreography. -->
                         <Ellipse Classes="SpinIndicatorDot"
-                                 Width="{TemplateBinding DotSize}"
-                                 Height="{TemplateBinding DotSize}"
                                  Fill="{TemplateBinding DotBgBrush}"
                                  Opacity="0.3" />
                         <!-- layout: fixed opacity endpoint of the four-dot animation choreography. -->
                         <Ellipse Classes="SpinIndicatorDot"
-                                 Width="{TemplateBinding DotSize}"
-                                 Height="{TemplateBinding DotSize}"
                                  Fill="{TemplateBinding DotBgBrush}"
                                  Opacity="0.3" />
                     </atomc:SpinIndicatorDotPanel>
@@ -47,7 +41,15 @@
                         Height="{TemplateBinding IndicatorSize}"
                         HorizontalContentAlignment="Center"
                         VerticalContentAlignment="Center"
-                        IsVisible="False" />
+                        IsVisible="{TemplateBinding CustomIndicator, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <!-- The icon is the presenter's logical child, outside the indicator's template selector. -->
+                        <ContentPresenter.Styles>
+                            <Style Selector="ContentPresenter#PART_CustomIndicatorPresenter > :is(PathIcon)">
+                                <Setter Property="Width" Value="{CompiledBinding $parent[ContentPresenter].Width}" />
+                                <Setter Property="Height" Value="{CompiledBinding $parent[ContentPresenter].Height}" />
+                            </Style>
+                        </ContentPresenter.Styles>
+                    </ContentPresenter>
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -59,22 +61,12 @@
                 Value="{atom:SpinTokenResource IndicatorDuration}" />
         <Setter Property="DotBgBrush" Value="{atom:SpinTokenResource ColorPrimary}" />
 
-        <Style Selector="^[IsCustomIndicator=True] /template/ atomc|SpinIndicatorDotPanel#BuiltInIndicatorLayout">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-
-        <Style Selector="^[IsCustomIndicator=True] /template/ ContentPresenter#PART_CustomIndicatorPresenter">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
+        <Setter Property="IndicatorSize" Value="{atom:SpinTokenResource IndicatorSize}" />
+        <Setter Property="DotSize" Value="{atom:SpinTokenResource DotSize}" />
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="IndicatorSize" Value="{atom:SpinTokenResource IndicatorSizeLG}" />
             <Setter Property="DotSize" Value="{atom:SpinTokenResource DotSizeLG}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="IndicatorSize" Value="{atom:SpinTokenResource IndicatorSize}" />
-            <Setter Property="DotSize" Value="{atom:SpinTokenResource DotSize}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">

@@ -15,7 +15,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -76,6 +75,12 @@ public partial class TabStripItem : AvaloniaTabStripItem
             o => o.TabStripPlacement);
 
     /// <summary>
+    /// Identifies the <see cref="CloseButtonOpacity" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> CloseButtonOpacityProperty =
+        AvaloniaProperty.Register<TabStripItem, double>(nameof(CloseButtonOpacity));
+
+    /// <summary>
     /// Icon of the close button, shown only while <see cref="IsClosable" /> is <see langword="true" />. While the
     /// tab is closable, <see langword="null" /> falls back to the default <c>CloseOutlined</c> icon. For an item
     /// that implements <see cref="ITabItemData" />, the strip copies the close icon of the item onto the tab unless
@@ -126,18 +131,32 @@ public partial class TabStripItem : AvaloniaTabStripItem
     }
 
     /// <summary>
-    /// Identifies the <see cref="CloseButtonOpacity" /> property.
-    /// </summary>
-    public static readonly StyledProperty<double> CloseButtonOpacityProperty =
-        AvaloniaProperty.Register<TabStripItem, double>(nameof(CloseButtonOpacity));
-
-    /// <summary>
     /// Opacity applied to the tab close button in the template, driven by auto-hide and pointer-over state.
     /// </summary>
     public double CloseButtonOpacity
     {
         get => GetValue(CloseButtonOpacityProperty);
         set => SetValue(CloseButtonOpacityProperty, value);
+    }
+
+    /// <summary>
+    /// The preset size of the tab; the theme derives its padding from the value. The default theme reads
+    /// <see cref="BaseTabStrip.SizeType" /> from the strip unless the tab has its own value.
+    /// </summary>
+    public SizeType SizeType
+    {
+        get => GetValue(SizeTypeProperty);
+        set => SetValue(SizeTypeProperty, value);
+    }
+
+    /// <summary>
+    /// The shape of the tab, which decides the control theme of the tab. The owning strip sets it when it creates
+    /// the tab. A change of a tab that is attached to a logical tree applies the theme of the new shape.
+    /// </summary>
+    public TabSharp Shape
+    {
+        get => GetValue(ShapeProperty);
+        set => SetValue(ShapeProperty, value);
     }
 
     #endregion
@@ -159,34 +178,16 @@ public partial class TabStripItem : AvaloniaTabStripItem
     internal static readonly StyledProperty<bool> HasIconProperty =
         AvaloniaProperty.Register<TabStripItem, bool>(nameof(HasIcon));
 
+    internal static readonly DirectProperty<TabStripItem, PathIcon?> EffectiveCloseIconProperty =
+        AvaloniaProperty.RegisterDirect<TabStripItem, PathIcon?>(nameof(EffectiveCloseIcon), item => item.EffectiveCloseIcon);
+
     internal static readonly StyledProperty<bool> IsIconSlotReservedProperty =
         AvaloniaProperty.Register<TabStripItem, bool>(nameof(IsIconSlotReserved));
-
-    /// <summary>
-    /// The preset size of the tab; the theme derives its padding from the value. The owning strip binds the tab to
-    /// its own <see cref="BaseTabStrip.SizeType" /> when it prepares the tab, so the size is set on the strip, not
-    /// on the tab.
-    /// </summary>
-    public SizeType SizeType
-    {
-        get => GetValue(SizeTypeProperty);
-        set => SetValue(SizeTypeProperty, value);
-    }
 
     internal bool IsTabReorderDragging
     {
         get => GetValue(IsTabReorderDraggingProperty);
         set => SetValue(IsTabReorderDraggingProperty, value);
-    }
-
-    /// <summary>
-    /// The shape of the tab, which decides the control theme of the tab. The owning strip sets it when it creates
-    /// the tab. A change of a tab that is attached to a logical tree applies the theme of the new shape.
-    /// </summary>
-    public TabSharp Shape
-    {
-        get => GetValue(ShapeProperty);
-        set => SetValue(ShapeProperty, value);
     }
 
     internal bool IsMotionEnabled
@@ -201,6 +202,14 @@ public partial class TabStripItem : AvaloniaTabStripItem
         set => SetValue(HasIconProperty, value);
     }
 
+    private PathIcon? _effectiveCloseIcon;
+
+    internal PathIcon? EffectiveCloseIcon
+    {
+        get => _effectiveCloseIcon;
+        private set => SetAndRaise(EffectiveCloseIconProperty, ref _effectiveCloseIcon, value);
+    }
+
     internal bool IsIconSlotReserved
     {
         get => GetValue(IsIconSlotReservedProperty);
@@ -209,9 +218,182 @@ public partial class TabStripItem : AvaloniaTabStripItem
 
     #endregion
 
-    private IconButton? _closeButton;
+    #region 内部协作 API
+
+    internal void SetTabReorderDragging(bool isDragging)
+    {
+        IsTabReorderDragging = isDragging;
+        PseudoClasses.Set(StdPseudoClass.Pressed, isDragging);
+    }
+
+    #endregion
+
+    private PathIcon? _defaultCloseIcon;
     private ContentPresenter? _iconPresenter;
     private CompositeDisposable? _iconChildBindings;
+    private readonly TransitionInitializationSession _transitionInitialization;
+    private IDisposable? _shapeThemeBinding;
+
+    static TabStripItem()
+    {
+        // A detached tab can reuse its existing template. Route the live button's click
+        // through the item so a transient null template cannot lose the subscription.
+        Avalonia.Controls.Button.ClickEvent.AddClassHandler<TabStripItem>(static (item, args) =>
+        {
+            if (args.Source is IconButton { Name: "PART_ItemCloseButton" } button &&
+                ReferenceEquals(button.TemplatedParent, item) && item.Parent is BaseTabStrip owner)
+            {
+                owner.CloseTab(item);
+            }
+        });
+    }
+
+    public TabStripItem()
+    {
+        _transitionInitialization = new TransitionInitializationSession(this);
+    }
+
+    /// <summary>
+    /// Calls the base method, then rebinds any presented <see cref="PathIcon" /> to the icon presenter's size and
+    /// foreground brush. An override that does not call the base method must still rebind the presented icon.
+    /// </summary>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ConfigureIconChild();
+    }
+
+    /// <summary>
+    /// Releases the icon child bindings and resets the transition initialization session, then calls the base method.
+    /// An override that does not call the base method must still reset the session, so that it is completed again by
+    /// <see cref="OnLoaded" />, when the tab is attached once more.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        DisposeIconChildBindings();
+        _transitionInitialization.Reset();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Resets the transition initialization session, then lets the base method run. An override that does not call
+    /// the base method must still reset the session, so that it is completed again for the new template by
+    /// <see cref="OnApplyTemplate" /> or <see cref="OnLoaded" />.
+    /// </summary>
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        _transitionInitialization?.Reset();
+        base.OnTemplateChanged(e);
+    }
+
+    /// <summary>
+    /// Resolves the shape theme in the current logical scope and synchronizes the icon state.
+    /// </summary>
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        UpdateShapeThemeBinding();
+        ConfigureHasIcon();
+    }
+
+    /// <summary>
+    /// Releases the shape theme subscription. Removing an individual tab also releases its icon slot.
+    /// </summary>
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        _shapeThemeBinding?.Dispose();
+        _shapeThemeBinding = null;
+        base.OnDetachedFromLogicalTree(e);
+        if (ReferenceEquals(e.Source, this))
+        {
+            IsIconSlotReserved = false;
+            if (HasIcon && e.Parent is BaseTabStrip owner)
+            {
+                owner.NotifyTabStripItemIconStateChanged();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Connects the new icon presenter and completes transition initialization.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        ReleaseIconPresenter();
+
+        _iconPresenter = e.NameScope.Find<ContentPresenter>("ItemIconPresenter");
+        if (_iconPresenter is not null)
+        {
+            _iconPresenter.PropertyChanged += HandleIconPresenterPropertyChanged;
+            ConfigureIconChild();
+        }
+        _transitionInitialization.CompleteInitialization();
+    }
+
+    /// <summary>
+    /// Calls the base method, then keeps the tab in step with its properties: a shape change of a tab that is
+    /// attached to a logical tree applies the theme of the new shape, an icon change updates the icon slot state,
+    /// and a change of the close icon or of <see cref="IsClosable" /> applies the default close icon when the tab
+    /// is closable and has no close icon.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (this.IsAttachedToLogicalTree())
+        {
+            if (change.Property == ShapeProperty)
+            {
+                UpdateShapeThemeBinding();
+            }
+        }
+
+        if (change.Property == IconProperty)
+        {
+            ConfigureHasIcon();
+        }
+        else if (change.Property == CloseIconProperty || change.Property == IsClosableProperty)
+        {
+            UpdateCloseIcon();
+        }
+    }
+
+    /// <summary>
+    /// Completes the transition initialization once the tab is loaded. The base method runs first; an override that
+    /// does not call it must still complete the initialization.
+    /// </summary>
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        _transitionInitialization.CompleteInitialization();
+    }
+
+    /// <summary>
+    /// Hands the press to the owning strip before the base method runs, so that the strip can prepare the activation
+    /// of the tab and start a tab reorder. After the base method ran, the strip captures the pointer when a reorder
+    /// started on this tab. An override that does not call the base method must still forward the press to the
+    /// strip.
+    /// </summary>
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        var tabStrip = ItemsControl.ItemsControlFromItemContainer(this) as BaseTabStrip;
+        tabStrip?.Interaction.Press(this, e, tabStrip.TabActivationTrigger, tabStrip.IsTabReorderEnabled);
+
+        base.OnPointerPressed(e);
+
+        tabStrip?.Interaction.CaptureForReorder(this, e);
+    }
+
+    /// <summary>
+    /// Completes a pending activation after the host has handled any drag in the tunnel phase.
+    /// </summary>
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        var tabStrip = ItemsControl.ItemsControlFromItemContainer(this) as BaseTabStrip;
+        tabStrip?.UpdateSelectionFromEvent(this, e);
+        base.OnPointerReleased(e);
+        tabStrip?.Interaction.EndActivation(e.Pointer);
+    }
 
     private void ConfigureHasIcon()
     {
@@ -232,28 +414,9 @@ public partial class TabStripItem : AvaloniaTabStripItem
         tabStrip?.NotifyTabStripItemIconStateChanged();
     }
 
-    private void SetupDefaultCloseIcon()
+    private void UpdateCloseIcon()
     {
-        if (IsClosable && CloseIcon is null)
-        {
-            ClearValue(CloseIconProperty);
-            SetValue(CloseIconProperty, new CloseOutlined(), BindingPriority.Template);
-        }
-    }
-
-    private void ReleaseCloseButton()
-    {
-        if (_closeButton is null)
-        {
-            return;
-        }
-
-        _closeButton.Click -= HandleCloseRequest;
-        if (_closeButton.GetVisualParent() is Panel parentPanel)
-        {
-            parentPanel.Children.Remove(_closeButton);
-        }
-        _closeButton = null;
+        EffectiveCloseIcon = IsClosable ? CloseIcon ?? (_defaultCloseIcon ??= new CloseOutlined()) : null;
     }
 
     private void ReleaseIconPresenter()
@@ -311,151 +474,6 @@ public partial class TabStripItem : AvaloniaTabStripItem
         _iconChildBindings = bindings;
     }
 
-    private readonly TransitionInitializationSession _transitionInitialization;
-
-    public TabStripItem()
-    {
-        _transitionInitialization = new TransitionInitializationSession(this);
-    }
-
-    /// <summary>
-    /// Calls the base method, then rebinds any presented <see cref="PathIcon" /> to the icon presenter's size and
-    /// foreground brush. An override that does not call the base method must still rebind the presented icon.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        ConfigureIconChild();
-    }
-
-    /// <summary>
-    /// Releases the icon child bindings and resets the transition initialization session, then calls the base method.
-    /// An override that does not call the base method must still reset the session, so that it is completed again by
-    /// <see cref="OnLoaded" />, when the tab is attached once more.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        DisposeIconChildBindings();
-        _transitionInitialization.Reset();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>
-    /// Resets the transition initialization session, then lets the base method run. An override that does not call
-    /// the base method must still reset the session, so that it is completed again for the new template by
-    /// <see cref="OnApplyTemplate" /> or <see cref="OnLoaded" />.
-    /// </summary>
-    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        _transitionInitialization?.Reset();
-        base.OnTemplateChanged(e);
-    }
-
-    /// <summary>
-    /// Applies the control theme of the tab's shape when the tab has no theme yet, then updates the icon state that
-    /// the owning strip uses to reserve icon slots. The base method runs first.
-    /// </summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        UpdateShapeThemeBinding();
-        ConfigureHasIcon();
-        NotifyIconSlotOwner();
-    }
-
-    /// <summary>
-    /// Releases the bindings that the owning strip created on the tab when the strip removes the tab directly from
-    /// its logical children, so that the removed tab does not keep the strip alive. A detach that cascades from an
-    /// ancestor keeps the bindings, because attaching the tree again relies on them. The base method runs first.
-    /// </summary>
-    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        _shapeThemeBinding?.Dispose();
-        _shapeThemeBinding = null;
-        base.OnDetachedFromLogicalTree(e);
-        // A direct detach (e.Source == this) means the tab strip dropped this item from
-        // its logical children. Items that are their own container never receive
-        // ClearContainerForItemOverride, so the owner-created indexer bindings must be
-        // released here or the owner keeps the removed item alive for its lifetime.
-        // Cascaded detach (whole tree teardown) carries an ancestor's args and must keep
-        // the bindings so re-attaching the tree restores the property sync.
-        if (ReferenceEquals(e.Source, this) && e.Parent is BaseTabStrip tabStrip)
-        {
-            tabStrip.ReleaseTabStripItemOwnerBindings(this);
-        }
-    }
-
-    /// <summary>
-    /// Applies the default close icon before the template is built, then releases the click handler of the previous
-    /// close button and the bindings of the previous icon presenter, subscribes to <c>PART_ItemCloseButton</c> and
-    /// <c>ItemIconPresenter</c> of the new template, and completes the transition initialization. An override that does
-    /// not call the base method must still complete the initialization.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        SetupDefaultCloseIcon();
-
-        base.OnApplyTemplate(e);
-        ReleaseCloseButton();
-        ReleaseIconPresenter();
-
-        _closeButton = e.NameScope.Find<IconButton>("PART_ItemCloseButton");
-
-        if (_closeButton is not null)
-        {
-            _closeButton.Click += HandleCloseRequest;
-        }
-
-        _iconPresenter = e.NameScope.Find<ContentPresenter>("ItemIconPresenter");
-        if (_iconPresenter is not null)
-        {
-            _iconPresenter.PropertyChanged += HandleIconPresenterPropertyChanged;
-            ConfigureIconChild();
-        }
-        _transitionInitialization.CompleteInitialization();
-    }
-
-    private void HandleCloseRequest(object? sender, RoutedEventArgs args)
-    {
-        if (Parent is BaseTabStrip tabStrip)
-        {
-            tabStrip.CloseTab(this);
-        }
-    }
-
-    /// <summary>
-    /// Calls the base method, then keeps the tab in step with its properties: a shape change of a tab that is
-    /// attached to a logical tree applies the theme of the new shape, an icon change updates the icon slot state,
-    /// and a change of the close icon or of <see cref="IsClosable" /> applies the default close icon when the tab
-    /// is closable and has no close icon.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (this.IsAttachedToLogicalTree())
-        {
-            if (change.Property == ShapeProperty)
-            {
-                UpdateShapeThemeBinding();
-            }
-        }
-
-        if (change.Property == IconProperty)
-        {
-            ConfigureHasIcon();
-        }
-        else if (change.Property == CloseIconProperty)
-        {
-            SetupDefaultCloseIcon();
-        }
-        else if (change.Property == IsClosableProperty)
-        {
-            SetupDefaultCloseIcon();
-        }
-    }
-
-    private IDisposable? _shapeThemeBinding;
-
     private void UpdateShapeThemeBinding()
     {
         _shapeThemeBinding?.Dispose();
@@ -467,73 +485,4 @@ public partial class TabStripItem : AvaloniaTabStripItem
                 ? new BindingValue<ControlTheme?>(theme)
                 : BindingValue<ControlTheme?>.Unset), BindingPriority.Style);
     }
-
-    /// <summary>
-    /// Completes the transition initialization once the tab is loaded. The base method runs first; an override that
-    /// does not call it must still complete the initialization.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        _transitionInitialization.CompleteInitialization();
-    }
-
-    /// <summary>
-    /// Hands the press to the owning strip before the base method runs, so that the strip can prepare the activation
-    /// of the tab and start a tab reorder. After the base method ran, the strip captures the pointer when a reorder
-    /// started on this tab. An override that does not call the base method must still forward the press to the
-    /// strip.
-    /// </summary>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        var tabStrip = ItemsControl.ItemsControlFromItemContainer(this) as BaseTabStrip;
-        tabStrip?.NotifyTabActivationPointerPressed(this, e);
-        tabStrip?.NotifyTabReorderPointerPressed(this, e);
-
-        base.OnPointerPressed(e);
-
-        tabStrip?.NotifyTabReorderPointerPressCompleted(this, e);
-    }
-
-    /// <summary>
-    /// Lets the base method run, then the owning strip update a tab reorder of this tab. When the strip consumed the
-    /// move for the reorder, the tab sets its pressed pseudo-class and marks the event as handled.
-    /// </summary>
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        if (ItemsControl.ItemsControlFromItemContainer(this) is BaseTabStrip tabStrip &&
-            tabStrip.NotifyTabReorderPointerMoved(this, e))
-        {
-            PseudoClasses.Set(StdPseudoClass.Pressed, true);
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>
-    /// When the owning strip reports that the release ended a tab reorder of this tab, the event is marked as
-    /// handled and the base method is skipped, so that this release does not select the tab. Otherwise the strip
-    /// updates its selection from the release, the base method runs and the strip drops the activation pending
-    /// from the press.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        var tabStrip = ItemsControl.ItemsControlFromItemContainer(this) as BaseTabStrip;
-        if (tabStrip is not null && tabStrip.NotifyTabReorderPointerReleased(this, e))
-        {
-            e.Handled = true;
-            return;
-        }
-
-        tabStrip?.UpdateSelectionFromEvent(this, e);
-        base.OnPointerReleased(e);
-        tabStrip?.NotifyTabActivationPointerReleased(this, e);
-    }
-
-    internal void SetTabReorderDragging(bool isDragging)
-    {
-        IsTabReorderDragging = isDragging;
-        PseudoClasses.Set(StdPseudoClass.Pressed, isDragging);
-    }
-
 }

@@ -339,8 +339,8 @@
     </unit>
     <unit id="TabStripCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
-        <target state="translated">Another tipo de Guias, which doesn't suporte vertical modo.</target>
+        <source>Card tabs can run horizontally or vertically.</source>
+        <target state="translated">As abas em cartão podem ser dispostas na horizontal ou na vertical.</target>
       </segment>
     </unit>
     <unit id="TabStripCardTypeTitle">
@@ -399,14 +399,14 @@
     </unit>
     <unit id="TabStripItemsSourceDescription">
       <segment>
-        <source>Add TabStripItem based on data source and item template.</source>
-        <target state="translated">Adicionar TabStripItem com base na fonte de dados e no modelo do item.</target>
+        <source>Use ItemTemplate to display each tab label.</source>
+        <target state="translated">Vincule as abas a ItemsSource e use ItemTemplate para exibir o título de cada aba.</target>
       </segment>
     </unit>
     <unit id="TabStripItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
-        <target state="translated">Itens de ItemSource datasource</target>
+        <source>Tabs from ItemsSource</source>
+        <target state="translated">Abas com ItemsSource</target>
       </segment>
     </unit>
     <unit id="TabStripOverflowPopupSearchDescription">

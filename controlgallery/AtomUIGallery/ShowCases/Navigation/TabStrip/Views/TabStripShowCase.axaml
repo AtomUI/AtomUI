@@ -269,13 +269,13 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:TabStripViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
-            <atom:TabStrip TabAlignmentCenter="True">
+            <atom:TabStrip IsTabStripCentered="True">
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />
             </atom:TabStrip>
 
-            <atom:CardTabStrip TabAlignmentCenter="True">
+            <atom:CardTabStrip IsTabStripCentered="True">
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN1}" />
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN2}" />
                 <atom:TabStripItem Content="{gallery:TabStripShowCaseLangResource P2ContentTabN3}" />

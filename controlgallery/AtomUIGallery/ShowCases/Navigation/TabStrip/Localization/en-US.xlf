@@ -283,7 +283,7 @@
     </unit>
     <unit id="TabStripCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
+        <source>Card tabs can run horizontally or vertically.</source>
       </segment>
     </unit>
     <unit id="TabStripCardTypeTitle">
@@ -333,12 +333,12 @@
     </unit>
     <unit id="TabStripItemsSourceDescription">
       <segment>
-        <source>Add TabStripItem based on data source and item template.</source>
+        <source>Use ItemTemplate to display each tab label.</source>
       </segment>
     </unit>
     <unit id="TabStripItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
+        <source>Tabs from ItemsSource</source>
       </segment>
     </unit>
     <unit id="TabStripOverflowPopupSearchDescription">

@@ -1,15 +1,11 @@
 using AtomUI.Animations;
 using AtomUI.Controls;
-using AtomUI.Utils;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -43,13 +39,13 @@ public partial class TabStrip : BaseTabStrip, ITransitionInitializationOwner
 
     internal static readonly StyledProperty<double> SelectedIndicatorThicknessProperty =
         AvaloniaProperty.Register<TabStrip, double>(nameof(SelectedIndicatorThickness));
-    
+
     internal double SelectedIndicatorThickness
     {
         get => GetValue(SelectedIndicatorThicknessProperty);
         set => SetValue(SelectedIndicatorThicknessProperty, value);
     }
-    
+
     #endregion
 
     #region 内部协作 API
@@ -61,31 +57,18 @@ public partial class TabStrip : BaseTabStrip, ITransitionInitializationOwner
 
     #endregion
 
-    private Border? _selectedIndicator;
-    private ItemsPresenter? _itemsPresenter;
-    private TabScrollViewer? _scrollViewer;
-    private IDisposable? _selectedItemBoundsSubscription;
-
-    private readonly TransitionInitializationSession _transitionInitialization;
+    private readonly TabLineIndicator _line;
 
     public TabStrip()
     {
-        _transitionInitialization = new TransitionInitializationSession(this);
-        SelectionChanged += HandleSelectionChanged;
+        _line = new TabLineIndicator(this, SelectedIndicatorRenderTransformProperty);
     }
 
-    /// <summary>
-    /// Updates the indicator from the arranged bounds of the selected tab's container.
-    /// Call the base method first, because it arranges the tab containers that the indicator is placed on.
-    /// </summary>
+    /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
         var size = base.ArrangeOverride(finalSize);
-        if (SelectedItem is not null && ContainerFromItem(SelectedItem) is TabStripItem)
-        {
-            SetupSelectedIndicator();
-        }
-
+        SetupSelectedIndicator();
         return size;
     }
 
@@ -117,81 +100,70 @@ public partial class TabStrip : BaseTabStrip, ITransitionInitializationOwner
         }
     }
 
-    /// <summary>
-    /// Resets the transition initialization session before the base class handles the template change, so
-    /// that the indicator state of the new template is written without a transition animation.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        _transitionInitialization?.Reset();
+        _line?.Detach();
         base.OnTemplateChanged(e);
     }
 
-    /// <summary>
-    /// Locates the <c>PART_SelectedItemIndicator</c> border, the <c>PART_ItemsPresenter</c> and the
-    /// <c>PART_TabsContainer</c> scroller, moves the scroll offset subscription to that scroller, and positions
-    /// the indicator. The transition initialization session is reset first, so that the first placement of the
-    /// indicator is not animated.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        _transitionInitialization.Reset();
         base.OnApplyTemplate(e);
-        _selectedIndicator = e.NameScope.Find<Border>("PART_SelectedItemIndicator");
-        _itemsPresenter    = e.NameScope.Find<ItemsPresenter>("PART_ItemsPresenter");
-
-        if (_scrollViewer != null)
-        {
-            _scrollViewer.PropertyChanged -= HandleScrollViewerPropertyChanged;
-        }
-
-        _scrollViewer = e.NameScope.Find<TabScrollViewer>("PART_TabsContainer");
-        if (_scrollViewer != null)
-        {
-            _scrollViewer.PropertyChanged += HandleScrollViewerPropertyChanged;
-        }
-
+        _line.Apply(e.NameScope);
         ConfigureCustomIndicator();
-        SubscribeSelectedItemBounds();
         SetupSelectedIndicator();
     }
 
-    /// <summary>
-    /// Resets the transition initialization session, subscribes to the bounds of the selected tab's container
-    /// and positions the indicator. The bounds subscription was disposed on detach.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _transitionInitialization.Reset();
         base.OnAttachedToVisualTree(e);
-        SubscribeSelectedItemBounds();
+        ConfigureCustomIndicator();
         SetupSelectedIndicator();
     }
 
-    /// <summary>
-    /// Keeps the indicator in sync: a change of <see cref="AbstractTabStrip.IsIndicatorLengthAnimated" /> or
-    /// <see cref="AbstractTabStrip.IsSelectedItemCentered" /> registers the custom indicator parts with the base
-    /// class again, or clears them, and invalidates the arrangement; a change of
-    /// <see cref="AbstractTabStrip.IndicatorMode" />, <see cref="AbstractTabStrip.IndicatorFixedLength" />,
-    /// <see cref="AbstractTabStrip.IsIndicatorLengthAnimated" /> or <see cref="SelectedIndicatorThickness" />
-    /// repositions the indicator. Call the base method as well.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _line.Detach();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (_line is null)
+        {
+            return;
+        }
         if (change.Property == IsIndicatorLengthAnimatedProperty || change.Property == IsSelectedItemCenteredProperty ||
-            change.Property == IndicatorMotionModeProperty)
+            change.Property == IndicatorMotionModeProperty || change.Property == TabStripPlacementProperty)
         {
             ConfigureCustomIndicator();
             InvalidateArrange();
         }
-        // The ink bar thickness is a Token (InkBarThickness): a theme or Control-level change re-lays the indicator out.
-        if (change.Property == IndicatorModeProperty || change.Property == IndicatorFixedLengthProperty ||
-            change.Property == IsIndicatorLengthAnimatedProperty || change.Property == SelectedIndicatorThicknessProperty)
+        if (change.Property == SelectedIndexProperty || change.Property == IndicatorModeProperty ||
+            change.Property == IndicatorFixedLengthProperty || change.Property == SelectedIndicatorThicknessProperty)
         {
             SetupSelectedIndicator();
         }
     }
+
+    /// <inheritdoc />
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        SetupSelectedIndicator();
+    }
+
+    #region 实现 ITransitionInitializationOwner 接口
+
+    TransitionInitializationSession ITransitionInitializationOwner.TransitionInitialization => _line.Initialization;
+
+    #endregion
 
     private bool UsesComposedIndicator => IsIndicatorLengthAnimated || IndicatorMotionMode == IndicatorMotionMode.Stretch;
 
@@ -199,8 +171,8 @@ public partial class TabStrip : BaseTabStrip, ITransitionInitializationOwner
     {
         if (UsesComposedIndicator || IsSelectedItemCentered)
         {
-            SetCustomIndicatorParts(UsesComposedIndicator ? _selectedIndicator : null,
-                IsSelectedItemCentered ? _scrollViewer : null, _itemsPresenter);
+            SetCustomIndicatorParts(UsesComposedIndicator ? _line.Indicator : null,
+                IsSelectedItemCentered ? _line.Scroll : null, _line.Items);
         }
         else
         {
@@ -208,123 +180,15 @@ public partial class TabStrip : BaseTabStrip, ITransitionInitializationOwner
         }
     }
 
-    /// <summary>
-    /// Updates the indicator when the control has been loaded. This call also completes the transition
-    /// initialization session, which only completes on a loaded control.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        SetupSelectedIndicator();
-    }
-
-    /// <summary>
-    /// Resets the transition initialization session and disposes the subscription to the bounds of the
-    /// selected tab's container. The subscription is created again on the next attach.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        _transitionInitialization.Reset();
-        _selectedItemBoundsSubscription?.Dispose();
-        _selectedItemBoundsSubscription = null;
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    #region 实现 ITransitionInitializationOwner 接口
-
-    TransitionInitializationSession ITransitionInitializationOwner.TransitionInitialization => _transitionInitialization;
-
-    #endregion
-
-    private void HandleSelectionChanged(object? sender, SelectionChangedEventArgs args)
-    {
-        if (this.IsAttachedToVisualTree())
-        {
-            SubscribeSelectedItemBounds();
-            SetupSelectedIndicator();
-        }
-    }
-
-    private void SubscribeSelectedItemBounds()
-    {
-        _selectedItemBoundsSubscription?.Dispose();
-        _selectedItemBoundsSubscription = null;
-
-        if (SelectedItem is not null && ContainerFromItem(SelectedItem) is TabStripItem tabStripItem)
-        {
-            _selectedItemBoundsSubscription = tabStripItem.GetObservable(Visual.BoundsProperty).Subscribe(_ =>
-            {
-                SetupSelectedIndicator();
-            });
-        }
-    }
-    
     private void SetupSelectedIndicator()
     {
-        if (UsesComposedIndicator || IsTabReorderIndicatorRefreshDeferred)
+        if (UsesComposedIndicator)
         {
-            return;
-        }
-
-        if (Items.Count == 0)
-        {
-            _selectedIndicator?.SetCurrentValue(IsVisibleProperty, false);
-            _transitionInitialization.CompleteInitialization();
+            _line.SetComposedThickness(SelectedIndicatorThickness);
         }
         else
         {
-            if (_selectedIndicator is not null && SelectedItem is not null && ContainerFromItem(SelectedItem) is TabStripItem tabStripItem)
-            {
-                if (_itemsPresenter is not { IsArrangeValid: true } || !tabStripItem.IsArrangeValid ||
-                    !tabStripItem.IsAttachedToVisualTree() ||
-                    !double.IsFinite(tabStripItem.Bounds.Width) || !double.IsFinite(tabStripItem.Bounds.Height) ||
-                    !MathUtils.GreaterThan(tabStripItem.Bounds.Width, 0) || !MathUtils.GreaterThan(tabStripItem.Bounds.Height, 0))
-                {
-                    return;
-                }
-                var selectedBounds = tabStripItem.Bounds;
-                var builder        = new TransformOperations.Builder(1);
-                var offset         = _itemsPresenter?.Bounds.Position ?? default;
-                var previewOffset  = GetTabReorderPreviewPrimaryOffset(tabStripItem);
-                if (!double.IsFinite(offset.X) || !double.IsFinite(offset.Y) || !double.IsFinite(previewOffset))
-                {
-                    return;
-                }
-                using var snap = !_selectedIndicator.IsVisible && _transitionInitialization.IsReady
-                    ? new TransitionSuppressionScope(this)
-                    : null;
-                _selectedIndicator.SetCurrentValue(IsVisibleProperty, true);
-
-
-                var vertical = TabStripPlacement is Dock.Left or Dock.Right;
-                var itemBounds = new Rect(selectedBounds.Position + offset +
-                    (vertical ? new Point(0, previewOffset) : new Point(previewOffset, 0)), selectedBounds.Size);
-                var bounds = TabSelectionIndicator.ResolveBounds(tabStripItem, itemBounds,
-                    vertical, IndicatorMode, IndicatorFixedLength);
-                _selectedIndicator.SetCurrentValue(WidthProperty, vertical ? SelectedIndicatorThickness : bounds.Length);
-                _selectedIndicator.SetCurrentValue(HeightProperty, vertical ? bounds.Length : SelectedIndicatorThickness);
-                builder.AppendTranslate(vertical ? 0 : bounds.Start, vertical ? bounds.Start : 0);
-
-                var transform = builder.Build();
-                var baseTransform = GetBaseValue(SelectedIndicatorRenderTransformProperty);
-                if (!baseTransform.HasValue || baseTransform.Value?.Value != transform.Value)
-                {
-                    SelectedIndicatorRenderTransform = transform;
-                }
-                _transitionInitialization.CompleteInitialization();
-            }
+            _line.Arrange(SelectedIndicatorThickness, ActiveInteraction);
         }
     }
-
-    private void HandleScrollViewerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ScrollViewer.OffsetProperty)
-        {
-            SetupSelectedIndicator();
-        }
-    }
-
-
-
-
 }

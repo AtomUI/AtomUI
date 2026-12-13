@@ -398,7 +398,7 @@
     </unit>
     <unit id="TabControlCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
+        <source>Card tabs can sit above, below or beside the content.</source>
       </segment>
     </unit>
     <unit id="TabControlCardTypeTitle">
@@ -458,12 +458,12 @@
     </unit>
     <unit id="TabControlItemsSourceDescription">
       <segment>
-        <source>Add TabItem based on data source and item template.</source>
+        <source>Use ContentTemplate to display the selected page.</source>
       </segment>
     </unit>
     <unit id="TabControlItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
+        <source>Tabs from ItemsSource</source>
       </segment>
     </unit>
     <unit id="TabControlOverflowPopupSearchDescription">

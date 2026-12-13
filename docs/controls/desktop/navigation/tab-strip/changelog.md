@@ -2,6 +2,13 @@
 
 本文档记录 TabStrip 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 将整组居中属性 `TabAlignmentCenter` 改为 `IsTabStripCentered`。选中项滚动居中仍使用 `IsSelectedItemCentered`。
+- 修正固定尺寸下 `CardTabStrip` 添加按钮与标签错行的问题。无模板的 `ITabItemData` 使用 `Header` 显示标题。
+- 保留 `CloseIcon` 的空值和调用方绑定，修正重新挂载、移除图标项、切换墨条方向及拖动中禁用的状态。
+- 合并点击、拖动和关闭流程，支持从更多按钮用键盘进入或关闭溢出菜单。滚轮吸附使用 Avalonia 的公开滚动处理入口。
+
 ## 2026-12-01
 
 - 修复 TabStrip、CardTabStrip 的 RTL 左右键移动方向。CardTabStrip 启用选中项居中时，会将对应项滚入视口。

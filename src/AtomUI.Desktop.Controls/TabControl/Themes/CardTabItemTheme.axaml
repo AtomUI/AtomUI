@@ -8,6 +8,8 @@
         <ControlTheme.BasedOn>
             <themes:BaseTabItemTheme TargetType="atom:TabItem" />
         </ControlTheme.BasedOn>
+        <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:CardTabControl].EffectiveCardBorderRadius}" />
+        <Setter Property="BorderThickness" Value="{CompiledBinding $parent[atom:CardTabControl].CardBorderThickness}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
@@ -36,7 +38,7 @@
                                               ContentTemplate="{TemplateBinding HeaderTemplate, Converter={x:Static atom:BaseTabItemTheme.StringToTextBlockConverter}}" />
                             <atom:IconButton Name="PART_ItemCloseButton"
                                              Classes.semantic-close="True"
-                                             Icon="{TemplateBinding CloseIcon}"
+                                             Icon="{TemplateBinding EffectiveCloseIcon}"
                                              Opacity="{TemplateBinding CloseButtonOpacity}"
                                              VerticalAlignment="Center" />
                         </StackPanel>

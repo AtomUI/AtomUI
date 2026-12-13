@@ -12,6 +12,11 @@ internal class TabsContainerPanel : Panel
             o => o.TabScrollViewer,
             (o, v) => o.TabScrollViewer = v);
 
+    public static readonly DirectProperty<TabsContainerPanel, IconButton?> AddTabButtonProperty =
+        AvaloniaProperty.RegisterDirect<TabsContainerPanel, IconButton?>(nameof(AddTabButton),
+            o => o.AddTabButton,
+            (o, v) => o.AddTabButton = v);
+
     private TabScrollViewer? _tabScrollViewer;
 
     public TabScrollViewer? TabScrollViewer
@@ -19,11 +24,6 @@ internal class TabsContainerPanel : Panel
         get => _tabScrollViewer;
         set => SetAndRaise(TabScrollViewerProperty, ref _tabScrollViewer, value);
     }
-
-    public static readonly DirectProperty<TabsContainerPanel, IconButton?> AddTabButtonProperty =
-        AvaloniaProperty.RegisterDirect<TabsContainerPanel, IconButton?>(nameof(AddTabButton),
-            o => o.AddTabButton,
-            (o, v) => o.AddTabButton = v);
 
     private IconButton? _addTabButton;
 
@@ -79,65 +79,27 @@ internal class TabsContainerPanel : Panel
 
     protected override Size ArrangeOverride(Size arrangeSize)
     {
-        // TODO Arrange validation: decide whether a missing scroll viewer or add-tab button should raise an error.
-        // Both are skipped silently for now, because the panel is internal.
-        // Remove this TODO when the check is added, or when it is decided that the silent skip stays.
-        if (_tabScrollViewer is not null && _addTabButton is not null)
+        // In a stretched strip both children meet the same content edge, even when the
+        // viewport is smaller than the panel or the add button has a different cross size.
+        var tabs = _tabScrollViewer?.DesiredSize ?? default;
+        var add = _addTabButton?.DesiredSize ?? default;
+        if (TabStripPlacement is Dock.Top or Dock.Bottom)
         {
-            if (TabStripPlacement == Dock.Top || TabStripPlacement == Dock.Bottom)
-            {
-                var scrollViewerDesiredWidth = _tabScrollViewer.DesiredSize.Width;
-                var addTabButtonDesiredWidth = _addTabButton.DesiredSize.Width;
-                var totalDesiredWidth        = scrollViewerDesiredWidth + addTabButtonDesiredWidth;
-
-                var btnOffsetY = 0d;
-                if (TabStripPlacement == Dock.Top)
-                {
-                    btnOffsetY = Math.Max(0, arrangeSize.Height - _addTabButton.DesiredSize.Height);
-                }
-
-                if (totalDesiredWidth > arrangeSize.Width)
-                {
-                    var scrollViewerWidth = Math.Max(0, arrangeSize.Width - addTabButtonDesiredWidth);
-                    _tabScrollViewer.Arrange(new Rect(new Point(0, 0),
-                        new Size(scrollViewerWidth, arrangeSize.Height)));
-                    _addTabButton.Arrange(new Rect(new Point(scrollViewerWidth, btnOffsetY),
-                        _addTabButton.DesiredSize));
-                }
-                else
-                {
-                    _tabScrollViewer.Arrange(new Rect(new Point(0, 0), _tabScrollViewer.DesiredSize));
-                    _addTabButton.Arrange(new Rect(new Point(scrollViewerDesiredWidth, btnOffsetY),
-                        _addTabButton.DesiredSize));
-                }
-            }
-            else
-            {
-                var scrollViewerDesiredHeight = _tabScrollViewer.DesiredSize.Height;
-                var addTabButtonDesiredHeight = _addTabButton.DesiredSize.Height;
-                var totalDesiredHeight        = scrollViewerDesiredHeight + addTabButtonDesiredHeight;
-                var btnOffsetX                = 0d;
-                if (TabStripPlacement == Dock.Left)
-                {
-                    btnOffsetX = Math.Max(0, arrangeSize.Width - _addTabButton.DesiredSize.Width);
-                }
-
-                if (totalDesiredHeight > arrangeSize.Height)
-                {
-                    var scrollViewerHeight = Math.Max(0, arrangeSize.Height - addTabButtonDesiredHeight);
-                    _tabScrollViewer.Arrange(new Rect(new Point(0, 0),
-                        new Size(arrangeSize.Width, scrollViewerHeight)));
-                    _addTabButton.Arrange(new Rect(
-                        new Point(btnOffsetX, scrollViewerHeight),
-                        _addTabButton.DesiredSize));
-                }
-                else
-                {
-                    _tabScrollViewer.Arrange(new Rect(new Point(0, 0), _tabScrollViewer.DesiredSize));
-                    _addTabButton.Arrange(new Rect(new Point(btnOffsetX, scrollViewerDesiredHeight),
-                        _addTabButton.DesiredSize));
-                }
-            }
+            var width = Math.Min(tabs.Width, Math.Max(0, arrangeSize.Width - add.Width));
+            var height = Math.Min(tabs.Height, arrangeSize.Height);
+            var bottom = TabStripPlacement == Dock.Top;
+            _tabScrollViewer?.Arrange(new Rect(0, bottom ? arrangeSize.Height - height : 0, width, height));
+            _addTabButton?.Arrange(new Rect(width, bottom ? Math.Max(0, arrangeSize.Height - add.Height) : 0,
+                add.Width, add.Height));
+        }
+        else
+        {
+            var width = Math.Min(tabs.Width, arrangeSize.Width);
+            var height = Math.Min(tabs.Height, Math.Max(0, arrangeSize.Height - add.Height));
+            var right = TabStripPlacement == Dock.Left;
+            _tabScrollViewer?.Arrange(new Rect(right ? arrangeSize.Width - width : 0, 0, width, height));
+            _addTabButton?.Arrange(new Rect(right ? Math.Max(0, arrangeSize.Width - add.Width) : 0, height,
+                add.Width, add.Height));
         }
 
         return arrangeSize;

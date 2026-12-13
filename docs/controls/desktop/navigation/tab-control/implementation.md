@@ -33,6 +33,14 @@ Popup 接入边界：`BaseTabControl` 实现 internal `ITabOverflowOwner`，统�
 - 垂直页签图标对齐属于 TabControl 家族的 owner 级布局状态；`Left` / `Right` placement 下由 owner 统一判断同组是否存在图标，再把内部保留图标槽状态投射到 item container，不能通过 Gallery 手工补空图标或新增 public API。
 - 默认 Line Tab 的 `Left` / `Right` placement 应保持紧凑的垂直节奏，减少无意义高度浪费；相邻间距和 item 自身垂直 padding 都应按 Line 紧凑模型处理。Card Tab 使用独立 `CardGutter` 和 Card padding 视觉节奏，本规则不得改变 Card 外观。
 
+### 共用的交互与布局实现
+
+- `TabInteraction` 在首次按下时创建，统一记录点击候选、指针捕获、预览位移和边缘滚动。它只处理一次路由的移动和释放。集合写入前由 `TabReorderHelper` 核对取消事件及数据源身份，宿主保留选择和事件契约。
+- `TabLineIndicator` 跟踪选中容器的实际几何，按当前方向分别设置长度和厚度。组合动画由 `TabSelectionIndicator` 处理，换轴时重新建立尺寸，墨条不参与命中测试。
+- `TabsContainerPanel` 先为添加按钮预留主轴长度，再对齐视口和按钮面向内容的一边。`TabScrollContentPresenter` 只转换滚轮轴向，滚动范围、吸附及边界处理交给 Avalonia。
+- 容器主题通过编译绑定读取宿主的尺寸、动效和卡片样式。模板读取 `EffectiveCloseIcon`，关闭事件通过当前模板按钮路由。竖排图标槽由同一组逻辑子项计算和更新，避免移除时混读不同步的索引与集合。
+- `TabScrollViewer` 在更多按钮仍持有焦点时处理 Escape，默认菜单接管焦点后由 `TabOverflowMenu` 处理键盘导航。自定义模板自行安排内部焦点。
+
 ## 3. 核心类职责
 
 - `BaseTabControl`：public owner，维护 public surface、选择状态、内容页状态、统一关闭流程、拖动排序提交与 overflow projection。
@@ -82,7 +90,7 @@ Public API / ItemsSource / Command / Event
 - 内容与数据：`CloseIcon`、`ContentPadding`、`ContentTemplate`、`HeaderEndEdgePadding`、`HeaderEndExtraContent`、`HeaderEndExtraContentTemplate`、`HeaderStartEdgePadding`、`HeaderStartExtraContent`、`HeaderStartExtraContentTemplate`、`HorizontalContentAlignment` 等 15 项。
 - 选择与集合：`IsSelected`、`IsTabReorderEnabled`、`TabActivationTrigger`、`SelectedIndex`、`SelectedItem`、`ItemsSource`。
 - 交互与状态：`IsAutoHideCloseButton`、`IsClosable`、`IsMotionEnabled`、`IsShowAddTabButton`、`IsTabAutoHideCloseButton`、`IsTabClosable`。
-- 视觉与布局：`SizeType`、`TabAlignmentCenter`、`TabStripPlacement`。
+- 视觉与布局：`SizeType`、`IsTabStripCentered`、`TabStripPlacement`。
 维护要求：
 
 - 外部设置的 Avalonia 属性必须在模板应用前后保持一致。

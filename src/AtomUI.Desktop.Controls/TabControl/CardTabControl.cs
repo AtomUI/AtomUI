@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 
@@ -17,42 +16,13 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class CardTabControl : BaseTabControl
 {
-    #region 公共属性实现
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="IsShowAddTabButton" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsShowAddTabButtonProperty =
         AvaloniaProperty.Register<CardTabControl, bool>(nameof(IsShowAddTabButton));
-
-    /// <summary>
-    /// Identifies the <see cref="AddTabRequest" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> AddTabRequestEvent =
-        RoutedEvent.Register<CardTabControl, RoutedEventArgs>(
-            nameof(AddTabRequest),
-            RoutingStrategies.Bubble);
-
-    /// <summary>
-    /// Shows the add-tab button next to the tabs; the default is <see langword="false" />.
-    /// Clicking the button raises <see cref="AddTabRequest" />; the control adds no tab itself.
-    /// The button is the <c>add</c> semantic part and is styled with <c>CardTabControlAddStyle</c>.
-    /// </summary>
-    public bool IsShowAddTabButton
-    {
-        get => GetValue(IsShowAddTabButtonProperty);
-        set => SetValue(IsShowAddTabButtonProperty, value);
-    }
-
-    /// <summary>
-    /// Raised when the add-tab button is clicked. The event bubbles up and carries no data. The control does not
-    /// add a tab itself; a handler adds it.
-    /// </summary>
-    public event EventHandler<RoutedEventArgs>? AddTabRequest
-    {
-        add => AddHandler(AddTabRequestEvent, value);
-        remove => RemoveHandler(AddTabRequestEvent, value);
-    }
 
     /// <summary>
     /// Identifies the <see cref="EffectiveCardBorderRadius" /> property.
@@ -65,6 +35,17 @@ public partial class CardTabControl : BaseTabControl
     /// </summary>
     public static readonly StyledProperty<Thickness> CardBorderThicknessProperty =
         AvaloniaProperty.Register<CardTabControl, Thickness>(nameof(CardBorderThickness));
+
+    /// <summary>
+    /// Shows the add-tab button next to the tabs; the default is <see langword="false" />.
+    /// Clicking the button raises <see cref="AddTabRequest" />; the control adds no tab itself.
+    /// The button is the <c>add</c> semantic part and is styled with <c>CardTabControlAddStyle</c>.
+    /// </summary>
+    public bool IsShowAddTabButton
+    {
+        get => GetValue(IsShowAddTabButtonProperty);
+        set => SetValue(IsShowAddTabButtonProperty, value);
+    }
 
     /// <summary>
     /// Corner radius applied to card tabs and the add-tab button for the active tab strip placement.
@@ -86,10 +67,40 @@ public partial class CardTabControl : BaseTabControl
 
     #endregion
 
-    #region 内部属性实现
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="AddTabRequest" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> AddTabRequestEvent =
+        RoutedEvent.Register<CardTabControl, RoutedEventArgs>(
+            nameof(AddTabRequest),
+            RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Raised when the add-tab button is clicked. The event bubbles up and carries no data. The control does not
+    /// add a tab itself; a handler adds it.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? AddTabRequest
+    {
+        add => AddHandler(AddTabRequestEvent, value);
+        remove => RemoveHandler(AddTabRequestEvent, value);
+    }
+
+    #endregion
+
+    #region 内部属性定义
 
     internal static readonly StyledProperty<double> CardSizeProperty =
         AvaloniaProperty.Register<CardTabControl, double>(nameof(CardSize));
+
+    internal double CardSize
+    {
+        get => GetValue(CardSizeProperty);
+        set => SetValue(CardSizeProperty, value);
+    }
+
+    #endregion
 
     private static readonly object[] s_cardRadiusKeys =
     [
@@ -97,6 +108,9 @@ public partial class CardTabControl : BaseTabControl
         ControlTokenResourceKey.Global(CardTabControlTokens.Identity, SharedTokenKind.BorderRadiusMD),
         ControlTokenResourceKey.Global(CardTabControlTokens.Identity, SharedTokenKind.BorderRadiusLG)
     ];
+
+    private IconButton? _addTabButton;
+    private ItemsPresenter? _itemsPresenter;
 
     /// <summary>
     /// The border-radius tokens of this control, one for each size type in the order small, middle and large.
@@ -111,17 +125,6 @@ public partial class CardTabControl : BaseTabControl
     /// </summary>
     private protected override void OnCardRadiusChanged() => HandleTabStripPlacementChanged();
 
-    internal double CardSize
-    {
-        get => GetValue(CardSizeProperty);
-        set => SetValue(CardSizeProperty, value);
-    }
-
-    #endregion
-
-    private IconButton? _addTabButton;
-    private ItemsPresenter? _itemsPresenter;
-    
     /// <summary>
     /// Creates the container for an item that is not a <see cref="TabItem" /> already: a new card-shaped tab that
     /// carries the semantic item class.
@@ -136,19 +139,8 @@ public partial class CardTabControl : BaseTabControl
         return tabItem;
     }
 
-    internal override void ReleaseTabItemOwnerBindings(TabItem tabItem)
-    {
-        base.ReleaseTabItemOwnerBindings(tabItem);
-        // Card-only indexer bindings created in PrepareContainerForItemOverride.
-        BindingOperations.GetBindingExpressionBase(tabItem, CornerRadiusProperty)?.Dispose();
-        BindingOperations.GetBindingExpressionBase(tabItem, BorderThicknessProperty)?.Dispose();
-    }
-
     /// <summary>
-    /// Calls the base member and then turns a <see cref="TabItem" /> container into a card tab: sets the card shape,
-    /// adds the semantic item class, and binds the corner radius and border thickness of the tab to the effective
-    /// card radius and border thickness of the control.
-    /// <see cref="ReleaseTabItemOwnerBindings" /> disposes those two bindings.
+    /// Applies the card shape and semantic class to supplied and generated containers.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
@@ -157,8 +149,6 @@ public partial class CardTabControl : BaseTabControl
         {
             tabItem.Shape = TabSharp.Card;
             tabItem.Classes.Add(CardTabControlSemanticParts.ItemClass);
-            tabItem[!CornerRadiusProperty] = this[!EffectiveCardBorderRadiusProperty];
-            tabItem[!BorderThicknessProperty] = this[!CardBorderThicknessProperty];
         }
     }
 
@@ -203,6 +193,17 @@ public partial class CardTabControl : BaseTabControl
         }
     }
 
+    /// <summary>
+    /// Arranges the control and then applies the card corner radius and the add-tab button size of the current tab
+    /// strip placement. Call the base member first.
+    /// </summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        HandleTabStripPlacementChanged();
+        return size;
+    }
+
     private void ConfigureSelectedTabCentering()
     {
         if (IsSelectedItemCentered && HeaderScrollViewer is { } scroll)
@@ -218,17 +219,6 @@ public partial class CardTabControl : BaseTabControl
     private void HandleAddButtonClicked(object? sender, RoutedEventArgs args)
     {
         RaiseEvent(new RoutedEventArgs(AddTabRequestEvent));
-    }
-
-    /// <summary>
-    /// Arranges the control and then applies the card corner radius and the add-tab button size of the current tab
-    /// strip placement. Call the base member first.
-    /// </summary>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var size = base.ArrangeOverride(finalSize);
-        HandleTabStripPlacementChanged();
-        return size;
     }
 
     private void HandleTabStripPlacementChanged()

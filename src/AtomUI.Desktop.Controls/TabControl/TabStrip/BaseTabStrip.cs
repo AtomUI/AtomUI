@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Specialized;
-using AtomUI.Animations;
+﻿using System.Collections.Specialized;
 using AtomUI.Controls;
 using AtomUI.Utils;
 using Avalonia;
@@ -12,7 +10,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -28,16 +25,6 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                                      IMotionAwareControl,
                                      ITabOverflowOwner
 {
-    /// <summary>
-    /// Always <see langword="true" />: the base class binds no selection indicator when the template is
-    /// applied. A strip that shows an indicator binds its own template parts itself through
-    /// <c>SetCustomIndicatorParts</c>.
-    /// </summary>
-    private protected override bool UsesCustomIndicatorTransition => true;
-
-    private static readonly FuncTemplate<Panel?> DefaultPanel =
-        new(() => new StackPanel());
-
     #region 公共属性定义
 
     /// <summary>
@@ -53,10 +40,10 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         AbstractTabStrip.TabStripPlacementProperty.AddOwner<BaseTabStrip>();
 
     /// <summary>
-    /// Identifies the <see cref="TabAlignmentCenter" /> property.
+    /// Identifies the <see cref="IsTabStripCentered" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> TabAlignmentCenterProperty =
-        AvaloniaProperty.Register<BaseTabStrip, bool>(nameof(TabAlignmentCenter));
+    public static readonly StyledProperty<bool> IsTabStripCenteredProperty =
+        AvaloniaProperty.Register<BaseTabStrip, bool>(nameof(IsTabStripCentered));
 
     /// <summary>
     /// Identifies the <see cref="IsTabReorderEnabled" /> property.
@@ -77,37 +64,37 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </summary>
     public new static readonly StyledProperty<bool> IsMotionEnabledProperty =
         AbstractTabStrip.IsMotionEnabledProperty.AddOwner<BaseTabStrip>();
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderStartEdgePadding" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> HeaderStartEdgePaddingProperty = 
+    public static readonly StyledProperty<double> HeaderStartEdgePaddingProperty =
         AvaloniaProperty.Register<BaseTabStrip, double>(nameof (HeaderStartEdgePadding));
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderEndEdgePadding" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> HeaderEndEdgePaddingProperty = 
+    public static readonly StyledProperty<double> HeaderEndEdgePaddingProperty =
         AvaloniaProperty.Register<BaseTabStrip, double>(nameof (HeaderEndEdgePadding));
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderStartExtraContent" /> property.
     /// </summary>
     public new static readonly StyledProperty<object?> HeaderStartExtraContentProperty =
         AbstractTabStrip.HeaderStartExtraContentProperty.AddOwner<BaseTabStrip>();
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderStartExtraContentTemplate" /> property.
     /// </summary>
     public new static readonly StyledProperty<IDataTemplate?> HeaderStartExtraContentTemplateProperty =
         AbstractTabStrip.HeaderStartExtraContentTemplateProperty.AddOwner<BaseTabStrip>();
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderEndExtraContent" /> property.
     /// </summary>
     public new static readonly StyledProperty<object?> HeaderEndExtraContentProperty =
         AbstractTabStrip.HeaderEndExtraContentProperty.AddOwner<BaseTabStrip>();
-    
+
     /// <summary>
     /// Identifies the <see cref="HeaderEndExtraContentTemplate" /> property.
     /// </summary>
@@ -119,19 +106,19 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> OverflowPopupTemplateProperty =
         BaseTabControl.OverflowPopupTemplateProperty.AddOwner<BaseTabStrip>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsTabClosable" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsTabClosableProperty =
         AvaloniaProperty.Register<BaseTabStrip, bool>(nameof(IsTabClosable));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsTabAutoHideCloseButton" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsTabAutoHideCloseButtonProperty =
         AvaloniaProperty.Register<BaseTabStrip, bool>(nameof(IsTabAutoHideCloseButton));
-    
+
     /// <summary>
     /// Preset size of the tabs. The strip binds the size of every tab to this value, and the tab theme
     /// selects the padding, font size and icon size of the tab by it. Set it on the strip, not on a tab.
@@ -162,10 +149,10 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// right. The <c>TabStrip</c> theme centers its whole header layout, extra content included; the
     /// <c>CardTabStrip</c> theme centers the tab list only. The default is <see langword="false" />.
     /// </summary>
-    public bool TabAlignmentCenter
+    public bool IsTabStripCentered
     {
-        get => GetValue(TabAlignmentCenterProperty);
-        set => SetValue(TabAlignmentCenterProperty, value);
+        get => GetValue(IsTabStripCenteredProperty);
+        set => SetValue(IsTabStripCenteredProperty, value);
     }
 
     /// <summary>
@@ -195,7 +182,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(TabActivationTriggerProperty);
         set => SetValue(TabActivationTriggerProperty, value);
     }
-    
+
     /// <summary>
     /// Motion switch of the strip and of its tabs. The strip binds the value onto every tab and onto
     /// the tabs container of its template; <see cref="AbstractTabStrip.IsMotionEnabled" /> describes
@@ -222,7 +209,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(HeaderStartEdgePaddingProperty);
         set => SetValue(HeaderStartEdgePaddingProperty, value);
     }
-    
+
     /// <summary>
     /// Space between the end edge of the strip and its header layout, which holds the extra content
     /// and the tabs, in device-independent pixels. The end edge is the right edge for a strip placed
@@ -234,7 +221,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(HeaderEndEdgePaddingProperty);
         set => SetValue(HeaderEndEdgePaddingProperty, value);
     }
-    
+
     /// <summary>
     /// Extra content shown at the start of the strip, in front of the tabs and inside the header edge
     /// paddings. The default is <see langword="null" />, which shows nothing.
@@ -245,7 +232,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(HeaderStartExtraContentProperty);
         set => SetValue(HeaderStartExtraContentProperty, value);
     }
-    
+
     /// <summary>
     /// Template used to build <see cref="HeaderStartExtraContent" />. The default is
     /// <see langword="null" />, which leaves the choice of a template to the content presenter.
@@ -255,7 +242,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(HeaderStartExtraContentTemplateProperty);
         set => SetValue(HeaderStartExtraContentTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Extra content shown at the end of the strip, after the tabs and inside the header edge
     /// paddings. The default is <see langword="null" />, which shows nothing.
@@ -266,7 +253,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(HeaderEndExtraContentProperty);
         set => SetValue(HeaderEndExtraContentProperty, value);
     }
-    
+
     /// <summary>
     /// Template used to build <see cref="HeaderEndExtraContent" />. The default is
     /// <see langword="null" />, which leaves the choice of a template to the content presenter.
@@ -286,7 +273,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(OverflowPopupTemplateProperty);
         set => SetValue(OverflowPopupTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// When <see langword="true" />, every tab of the strip is closable and shows its close button;
     /// clicking the button calls <see cref="CloseTab" />. The strip writes the value onto each tab at
@@ -297,7 +284,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         get => GetValue(IsTabClosableProperty);
         set => SetValue(IsTabClosableProperty, value);
     }
-    
+
     /// <summary>
     /// When <see langword="true" />, the close button of a closable tab stays transparent until the
     /// pointer is over the tab, while still taking its place and receiving clicks. It changes nothing
@@ -311,9 +298,9 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     }
 
     #endregion
-    
+
     #region 公共事件定义
-    
+
     /// <summary>
     /// Identifies the <see cref="Closing" /> routed event.
     /// </summary>
@@ -325,12 +312,6 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </summary>
     public static readonly RoutedEvent<TabStripClosedEventArgs> ClosedEvent =
         RoutedEvent.Register<BaseTabStrip, TabStripClosedEventArgs>(nameof(Closed), RoutingStrategies.Bubble);
-
-    internal static readonly RoutedEvent<TabReorderingEventArgs> TabReorderingEvent =
-        RoutedEvent.Register<BaseTabStrip, TabReorderingEventArgs>(nameof(TabReordering), RoutingStrategies.Bubble);
-
-    internal static readonly RoutedEvent<TabReorderedEventArgs> TabReorderedEvent =
-        RoutedEvent.Register<BaseTabStrip, TabReorderedEventArgs>(nameof(TabReordered), RoutingStrategies.Bubble);
 
     /// <summary>
     /// Raised by <see cref="CloseTab" /> before a tab is closed, while its item is still in the strip.
@@ -374,12 +355,10 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         add => AddHandler(TabReorderedEvent, value);
         remove => RemoveHandler(TabReorderedEvent, value);
     }
-    
-    #endregion
-    
-    #region 内部属性定义
 
-    private protected TabScrollViewer? HeaderScrollViewer => _tabReorderScrollViewer;
+    #endregion
+
+    #region 内部属性定义
 
     internal static readonly DirectProperty<BaseTabStrip, Thickness> EffectiveHeaderPaddingProperty =
         AvaloniaProperty.RegisterDirect<BaseTabStrip, Thickness>(nameof(EffectiveHeaderPadding),
@@ -388,7 +367,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Flyout.IsPopupPinnedOpenProperty.AddOwner<BaseTabStrip>();
-        
+
     private Thickness _effectiveHeaderPadding;
 
     internal Thickness EffectiveHeaderPadding
@@ -405,34 +384,39 @@ public abstract class BaseTabStrip : AbstractTabStrip,
 
     #endregion
 
+    #region 内部事件定义
+
+    internal static readonly RoutedEvent<TabReorderingEventArgs> TabReorderingEvent =
+        RoutedEvent.Register<BaseTabStrip, TabReorderingEventArgs>(nameof(TabReordering), RoutingStrategies.Bubble);
+
+    internal static readonly RoutedEvent<TabReorderedEventArgs> TabReorderedEvent =
+        RoutedEvent.Register<BaseTabStrip, TabReorderedEventArgs>(nameof(TabReordered), RoutingStrategies.Bubble);
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal TabScrollViewer? HeaderScrollViewer => _headerScrollViewer;
+
+    internal TabInteraction Interaction => _interaction ??= new TabInteraction(this);
+
+    internal void NotifyTabStripItemIconStateChanged()
+    {
+        UpdateIconSlotReservation();
+    }
+
+    #endregion
+
+    private static readonly FuncTemplate<Panel?> DefaultPanel =
+        new(() => new StackPanel());
+
     private Pen? _tabStripBorderPen;
     private IBrush? _tabStripBorderPenBrush;
     private double _tabStripBorderPenThickness;
-    private TabScrollViewer? _tabReorderScrollViewer;
+    private TabScrollViewer? _headerScrollViewer;
     private EventHandler? _overflowSelectionChanged;
-    private DispatcherTimer? _tabReorderAutoScrollTimer;
-    private TabStripItem? _pendingTabActivationContainer;
-    private IPointer? _pendingTabActivationPointer;
-    private TabStripItem? _tabReorderContainer;
-    private IPointer? _tabReorderPointer;
-    private object? _tabReorderItem;
-    private object? _tabReorderSelectedItem;
-    private int _tabReorderOldIndex = TabReorderHelper.InvalidIndex;
-    private int _tabReorderTargetIndex = TabReorderHelper.InvalidIndex;
-    private Point _tabReorderStartPointerRootPosition;
-    private double _tabReorderPointerAnchorPrimary;
-    private bool _isTabReorderDragging;
-    private TransitionSuppressionScope? _tabReorderIndicatorSuppression;
-    private bool _isTabReorderIndicatorRefreshDeferred;
-    private bool _isTabReorderIndicatorRefreshPending;
-    private readonly Dictionary<Control, ITransform?> _tabReorderOriginalTransforms = new();
-    private readonly Dictionary<Control, int> _tabReorderOriginalZIndexes = new();
-    private readonly Dictionary<Control, Vector> _tabReorderPreviewOffsets = new();
-    private int _tabReorderAutoScrollDirection;
-    private Point _tabReorderLastPointerRootPosition;
-    private const double TabReorderAutoScrollEdgeThickness = 24;
-    private const double TabReorderAutoScrollStep = 16;
-    private static readonly TimeSpan TabReorderAutoScrollInterval = TimeSpan.FromMilliseconds(16);
+    private TabInteraction? _interaction;
+    private bool _reserveIconSlot;
 
     static BaseTabStrip()
     {
@@ -442,13 +426,15 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         AffectsMeasure<BaseTabStrip>(TabStripPlacementProperty);
     }
 
-    public BaseTabStrip()
-    {
-        AddHandler(PointerMovedEvent, HandleTabReorderPointerMoved, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(PointerReleasedEvent, HandleTabReorderPointerReleased, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
-        AddHandler(PointerCaptureLostEvent, HandleTabReorderPointerCaptureLost, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
-    }
-    
+    /// <summary>
+    /// Always <see langword="true" />: the base class binds no selection indicator when the template is
+    /// applied. A strip that shows an indicator binds its own template parts itself through
+    /// <c>SetCustomIndicatorParts</c>.
+    /// </summary>
+    private protected override bool UsesCustomIndicatorTransition => true;
+
+    private protected TabInteraction? ActiveInteraction => _interaction;
+
     /// <summary>
     /// Closes a tab: raises <see cref="Closing" />, moves the selection off the tab when it is
     /// selected, removes its item from the items of the strip and raises <see cref="Closed" />.
@@ -491,289 +477,96 @@ public abstract class BaseTabStrip : AbstractTabStrip,
 
         if (closingArgs.Cancel || !tabStripItem.IsClosable ||
             !TabReorderHelper.TryGetCurrentItemIndex(this, list, tabStripItem, item, out index))
-        { 
+        {
             return false;
         }
 
-        var nextSelectionIndex = SelectedIndex;
-        if (nextSelectionIndex == index)
-        {
-            if (index > 0)
-            {
-                nextSelectionIndex = index - 1;
-            }
-            else if (list.Count > 1)
-            {
-                nextSelectionIndex = 1;
-            }
-            else
-            {
-                nextSelectionIndex = -1;
-            }
-        }
-        var nextSelectedItem = TabReorderHelper.IsValidIndex(nextSelectionIndex, list.Count)
-            ? list[nextSelectionIndex]
-            : null;
-        SelectedIndex = nextSelectionIndex;
-        
-        if (!tabStripItem.IsClosable ||
-            !TabReorderHelper.TryGetCurrentItemIndex(this, list, tabStripItem, item, out index))
+        if (!TabReorderHelper.RemoveTab(this, list, tabStripItem, item, index))
         {
             return false;
         }
-        var itemAfterCallback = SelectedItem;
-        // A collection change during SelectionChanged can recommit the original numeric index.
-        var selectionDrifted = SelectedIndex == nextSelectionIndex &&
-                               !TabReorderHelper.IsSameItem(itemAfterCallback, nextSelectedItem);
-        list.RemoveAt(index);
-        if (selectionDrifted)
-        {
-            TabReorderHelper.RestoreSelectionAfterClose(this, list, nextSelectedItem, itemAfterCallback);
-        }
-        
+
         var closedArgs = new TabStripClosedEventArgs(ClosedEvent, tabStripItem);
         RaiseEvent(closedArgs);
-        
-        return true;
-    }
-
-    internal bool NotifyTabReorderPointerPressed(TabStripItem tabStripItem, PointerPressedEventArgs args)
-    {
-        if (!CanStartTabReorder(tabStripItem, args))
-        {
-            return false;
-        }
-
-        if (!TabReorderHelper.TryResolveItemsList(this, out var list))
-        {
-            return false;
-        }
-
-        var oldIndex = IndexFromContainer(tabStripItem);
-        if (!TabReorderHelper.IsValidIndex(oldIndex, list.Count))
-        {
-            return false;
-        }
-
-        CancelTabReorder();
-
-        var pointerRootPosition = TabReorderHelper.GetPointerRootPosition(this, args);
-        if (!TabReorderHelper.TryGetPointerAnchorPrimary(
-                this,
-                TabStripPlacement,
-                tabStripItem,
-                pointerRootPosition,
-                out var pointerAnchorPrimary))
-        {
-            return false;
-        }
-
-        _tabReorderContainer   = tabStripItem;
-        _tabReorderPointer     = args.Pointer;
-        _tabReorderItem        = list[oldIndex];
-        _tabReorderSelectedItem = SelectedItem;
-        _tabReorderOldIndex    = oldIndex;
-        _tabReorderTargetIndex = oldIndex;
-        _tabReorderStartPointerRootPosition = pointerRootPosition;
-        _tabReorderLastPointerRootPosition  = pointerRootPosition;
-        _tabReorderPointerAnchorPrimary     = pointerAnchorPrimary;
 
         return true;
     }
-
-    internal void NotifyTabActivationPointerPressed(TabStripItem tabStripItem, PointerPressedEventArgs args)
-    {
-        if (TabActivationTrigger != TabActivationTrigger.PointerReleased ||
-            args.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed ||
-            !IsEnabled ||
-            !tabStripItem.IsEnabled ||
-            IsPointerFromEmbeddedButton(tabStripItem, args.Source as Visual))
-        {
-            ClearPendingTabActivation();
-            return;
-        }
-
-        _pendingTabActivationContainer = tabStripItem;
-        _pendingTabActivationPointer   = args.Pointer;
-    }
-
-    internal void NotifyTabActivationPointerReleased(TabStripItem tabStripItem, PointerReleasedEventArgs args)
-    {
-        if (_pendingTabActivationPointer == args.Pointer)
-        {
-            ClearPendingTabActivation();
-        }
-    }
-
-    internal void NotifyTabReorderPointerPressCompleted(TabStripItem tabStripItem, PointerPressedEventArgs args)
-    {
-        if (_tabReorderContainer != tabStripItem || _tabReorderPointer != args.Pointer)
-        {
-            return;
-        }
-
-        args.Pointer.Capture(tabStripItem);
-    }
-
-    internal bool NotifyTabReorderPointerMoved(TabStripItem tabStripItem, PointerEventArgs args)
-    {
-        if (_tabReorderContainer != tabStripItem || _tabReorderPointer != args.Pointer)
-        {
-            return false;
-        }
-
-        return UpdateActiveTabReorder(args);
-    }
-
-    internal bool NotifyTabReorderPointerReleased(TabStripItem tabStripItem, PointerReleasedEventArgs args)
-    {
-        if (_tabReorderContainer != tabStripItem || _tabReorderPointer != args.Pointer)
-        {
-            return false;
-        }
-
-        ClearPendingTabActivation();
-        return CompleteActiveTabReorder(args);
-    }
-
-    internal void NotifyTabReorderPointerCaptureLost(TabStripItem tabStripItem)
-    {
-        if (_tabReorderContainer == tabStripItem)
-        {
-            ClearTabReorder(releasePointer: false);
-        }
-    }
-
-    internal void NotifyTabStripItemIconStateChanged()
-    {
-        UpdateIconSlotReservation();
-    }
-    
 
     /// <summary>
-    /// Prepares a tab container: copies the placement of the strip onto it, fills it from a data item,
-    /// binds it to the item template, size and motion flag of the strip, and applies
-    /// <see cref="IsTabClosable" /> and <see cref="IsTabAutoHideCloseButton" /> to it.
+    /// Prepares the tab from its data. An item template receives the original item, while
+    /// the default label uses the header supplied by the data. Explicit tabs keep their content.
     /// </summary>
-    /// <remarks>
-    /// The container must be a <see cref="TabStripItem" />; any other type causes an
-    /// <c>ArgumentOutOfRangeException</c>. A data item that is not a visual becomes the content of the
-    /// tab. An item that implements <see cref="ITabItemData" /> also provides the header, icon, close
-    /// icon, enabled state, closable state and close button auto-hide setting of the tab; a property
-    /// that already has a value on the tab is left alone. The base member is called first and
-    /// <see cref="PrepareTabStripItem" /> is called last. A derived override calls the base member,
-    /// otherwise the tab is neither filled nor bound to the strip.
-    /// </remarks>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is TabStripItem tabStripItem)
+        if (container is not TabStripItem tabStripItem)
         {
-            tabStripItem.TabStripPlacement = TabStripPlacement;
-
-            if (item != null && item is not Visual)
-            {
-                if (!tabStripItem.IsSet(TabStripItem.ContentProperty))
-                {
-                    tabStripItem.SetCurrentValue(TabStripItem.ContentProperty, item);
-                }
-
-                if (item is ITabItemData tabItemData)
-                {
-                    if (!tabStripItem.IsSet(TabStripItem.IconProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.IconProperty, tabItemData.Icon);
-                    }
-                    if (!tabStripItem.IsSet(TabStripItem.CloseIconProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.CloseIconProperty, tabItemData.CloseIcon);
-                    }
-                    if (!tabStripItem.IsSet(TabStripItem.ContentProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.ContentProperty, tabItemData.Header);
-                    }
-                    if (!tabStripItem.IsSet(TabStripItem.IsEnabledProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.IsEnabledProperty, tabItemData.IsEnabled);
-                    }
-                    if (!tabStripItem.IsSet(TabStripItem.IsClosableProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.IsClosableProperty, tabItemData.IsClosable);
-                    }
-                    if (!tabStripItem.IsSet(TabStripItem.IsAutoHideCloseButtonProperty))
-                    {
-                        tabStripItem.SetCurrentValue(TabStripItem.IsAutoHideCloseButtonProperty, tabItemData.IsAutoHideCloseButton);
-                    }
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                tabStripItem[!TabItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-
-            tabStripItem[!TabStripItem.SizeTypeProperty] = this[!SizeTypeProperty];
-            tabStripItem[!TabStripItem.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-
-            PrepareTabStripItem(tabStripItem, item, index);
-            ConfigureTabStripItem(tabStripItem);
+            throw new ArgumentException("Expected a TabStripItem container.", nameof(container));
         }
-        else
+
+        tabStripItem.TabStripPlacement = TabStripPlacement;
+        if (item is not null and not Visual)
         {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type TabStripItem.");
+            if (item is ITabItemData data && ItemTemplate is null)
+            {
+                tabStripItem.SetCurrentValue(ContentControl.ContentProperty, data.Header);
+            }
+            if (item is ITabItemData tabItemData)
+            {
+                if (!tabStripItem.IsSet(TabStripItem.IconProperty))
+                {
+                    tabStripItem.SetCurrentValue(TabStripItem.IconProperty, tabItemData.Icon);
+                }
+                if (!tabStripItem.IsSet(TabStripItem.CloseIconProperty))
+                {
+                    tabStripItem.SetCurrentValue(TabStripItem.CloseIconProperty, tabItemData.CloseIcon);
+                }
+                if (!tabStripItem.IsSet(TabStripItem.IsEnabledProperty))
+                {
+                    tabStripItem.SetCurrentValue(TabStripItem.IsEnabledProperty, tabItemData.IsEnabled);
+                }
+                if (!tabStripItem.IsSet(TabStripItem.IsClosableProperty))
+                {
+                    tabStripItem.SetCurrentValue(TabStripItem.IsClosableProperty, tabItemData.IsClosable);
+                }
+                if (!tabStripItem.IsSet(TabStripItem.IsAutoHideCloseButtonProperty))
+                {
+                    tabStripItem.SetCurrentValue(TabStripItem.IsAutoHideCloseButtonProperty, tabItemData.IsAutoHideCloseButton);
+                }
+            }
+        }
+
+        PrepareTabStripItem(tabStripItem, item, index);
+        ConfigureTabStripItem(tabStripItem);
+        tabStripItem.IsIconSlotReserved = _reserveIconSlot;
+    }
+
+    /// <inheritdoc />
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        base.ContainerForItemPreparedOverride(container, item, index);
+        if (!_reserveIconSlot && container is TabStripItem { HasIcon: true })
+        {
+            UpdateIconSlotReservation();
         }
     }
 
-    /// <summary>
-    /// Releases what the strip set on a tab container: its icon slot reservation and the bindings to
-    /// the item template, size and motion flag of the strip. The base member is called first.
-    /// </summary>
-    /// <remarks>
-    /// Releasing the bindings lets a removed tab be collected. A derived override calls the base
-    /// member, otherwise every removed tab stays alive for the lifetime of the strip.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control element)
     {
         base.ClearContainerForItemOverride(element);
         if (element is TabStripItem tabStripItem)
         {
             tabStripItem.IsIconSlotReserved = false;
-            ReleaseTabStripItemOwnerBindings(tabStripItem);
-        }
-        UpdateIconSlotReservation();
-    }
-
-    // The indexer bindings created in PrepareContainerForItemOverride subscribe to this
-    // owner's PropertyChanged, and Avalonia never disposes them on its own: without this
-    // release every removed item stays alive for the owner's lifetime. Avalonia skips
-    // ClearContainerForItemOverride for items that are their own container, so TabStripItem
-    // also routes its direct logical detach into this method.
-    internal virtual void ReleaseTabStripItemOwnerBindings(TabStripItem tabStripItem)
-    {
-        BindingOperations.GetBindingExpressionBase(tabStripItem, TabStripItem.SizeTypeProperty)?.Dispose();
-        BindingOperations.GetBindingExpressionBase(tabStripItem, TabStripItem.IsMotionEnabledProperty)?.Dispose();
-        BindingOperations.GetBindingExpressionBase(tabStripItem, TabItem.ContentTemplateProperty)?.Dispose();
-    }
-
-    /// <summary>
-    /// Refreshes the icon slot reservation of all tabs once a tab container has been prepared. The
-    /// base member is called first; a derived override calls it to keep the reservation in step with
-    /// the tabs.
-    /// </summary>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
-    {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        if (container is TabStripItem)
-        {
-            UpdateIconSlotReservation();
+            if (tabStripItem.HasIcon)
+            {
+                UpdateIconSlotReservation();
+            }
         }
     }
 
     /// <summary>
-    /// Lets a derived strip prepare a tab further. It is called from
-    /// <see cref="PrepareContainerForItemOverride" /> after the tab was filled from its item and bound
-    /// to the strip, and before <see cref="IsTabClosable" /> and <see cref="IsTabAutoHideCloseButton" />
-    /// are applied to it. The default does nothing.
+    /// Called after the item values are applied and before the owner supplies close button defaults.
     /// </summary>
     protected virtual void PrepareTabStripItem(TabStripItem tabStripItem, object? item, int index)
     {
@@ -793,6 +586,12 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == TabStripPlacementProperty || change.Property == IsTabReorderEnabledProperty ||
+            change.Property == TabActivationTriggerProperty || change.Property == ItemsSourceProperty ||
+            (change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled))
+        {
+            _interaction?.Cancel();
+        }
         if (change.Property == SelectedIndexProperty)
         {
             _overflowSelectionChanged?.Invoke(this, EventArgs.Empty);
@@ -830,14 +629,6 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                 }
             }
         }
-    }
-
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(TabPseudoClass.Top, TabStripPlacement == Dock.Top);
-        PseudoClasses.Set(TabPseudoClass.Right, TabStripPlacement == Dock.Right);
-        PseudoClasses.Set(TabPseudoClass.Bottom, TabStripPlacement == Dock.Bottom);
-        PseudoClasses.Set(TabPseudoClass.Left, TabStripPlacement == Dock.Left);
     }
 
     /// <summary>
@@ -884,40 +675,6 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         }
     }
 
-    private Pen GetTabStripBorderPen(double borderThickness)
-    {
-        if (_tabStripBorderPen is null ||
-            !ReferenceEquals(_tabStripBorderPenBrush, BorderBrush) ||
-            !double.Equals(_tabStripBorderPenThickness, borderThickness))
-        {
-            _tabStripBorderPenBrush     = BorderBrush;
-            _tabStripBorderPenThickness = borderThickness;
-            _tabStripBorderPen          = new Pen(BorderBrush, borderThickness);
-        }
-
-        return _tabStripBorderPen!;
-    }
-    
-    private void ConfigureEffectiveHeaderPadding()
-    {
-        if (TabStripPlacement == Dock.Top)
-        {
-            SetCurrentValue(EffectiveHeaderPaddingProperty, new  Thickness(HeaderStartEdgePadding, 0, HeaderEndEdgePadding, 0));
-        }
-        else if (TabStripPlacement == Dock.Right)
-        {
-            SetCurrentValue(EffectiveHeaderPaddingProperty, new Thickness(0, HeaderStartEdgePadding, 0, HeaderEndEdgePadding));
-        }
-        else if (TabStripPlacement == Dock.Bottom)
-        {
-            SetCurrentValue(EffectiveHeaderPaddingProperty, new  Thickness(HeaderStartEdgePadding, 0, HeaderEndEdgePadding, 0));
-        }
-        else
-        {
-            SetCurrentValue(EffectiveHeaderPaddingProperty, new Thickness(0, HeaderStartEdgePadding, 0, HeaderEndEdgePadding));
-        }
-    }
-
     /// <summary>
     /// Drops a pending tab activation and a running tab reorder, detaches the strip from the tabs
     /// container of the old template and attaches it to the tabs container of the new template as its
@@ -929,12 +686,11 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </remarks>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ClearPendingTabActivation();
-        CancelTabReorder();
+        _interaction?.Cancel();
         DetachTabScrollViewer();
         base.OnApplyTemplate(e);
-        _tabReorderScrollViewer = TabReorderHelper.FindTabScrollViewer(e.NameScope);
-        _tabReorderScrollViewer?.AttachOverflowOwner(this);
+        _headerScrollViewer = TabReorderHelper.FindTabScrollViewer(e.NameScope);
+        _headerScrollViewer?.AttachOverflowOwner(this);
         ConfigureEffectiveHeaderPadding();
         UpdateIconSlotReservation();
     }
@@ -946,7 +702,7 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _tabReorderScrollViewer?.AttachOverflowOwner(this);
+        _headerScrollViewer?.AttachOverflowOwner(this);
     }
 
     /// <summary>
@@ -955,19 +711,9 @@ public abstract class BaseTabStrip : AbstractTabStrip,
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _tabReorderScrollViewer?.DetachOverflowOwner(this);
-        ClearPendingTabActivation();
-        CancelTabReorder();
+        _headerScrollViewer?.DetachOverflowOwner(this);
+        _interaction?.Cancel();
         base.OnDetachedFromVisualTree(e);
-    }
-
-    private void DetachTabScrollViewer()
-    {
-        if (_tabReorderScrollViewer is { } scrollViewer)
-        {
-            scrollViewer.DetachOverflowOwner(this);
-        }
-        _tabReorderScrollViewer = null;
     }
 
     /// <summary>
@@ -982,619 +728,17 @@ public abstract class BaseTabStrip : AbstractTabStrip,
         if (eventArgs.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonReleased)
         {
             return TabActivationTrigger == TabActivationTrigger.PointerReleased &&
-                   IsEnabled &&
-                   selectable is Control { IsEnabled: true } &&
-                   IsPendingTabActivationRelease(selectable, eventArgs);
+                   IsEffectivelyEnabled &&
+                   selectable is Control { IsEffectivelyEnabled: true } &&
+                   _interaction?.IsPendingRelease(selectable, eventArgs) == true;
         }
 
         return eventArgs.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
                TabActivationTrigger == TabActivationTrigger.PointerPressed &&
                base.ShouldTriggerSelection(selectable, eventArgs);
     }
-    
-    private void ConfigureTabStripItem(TabStripItem tabItem)
-    {
-        tabItem.SetValue(TabStripItem.IsClosableProperty, IsTabClosable, BindingPriority.Template);
-        tabItem.SetValue(TabStripItem.IsAutoHideCloseButtonProperty, IsTabAutoHideCloseButton, BindingPriority.Template);
-    }
 
-    private void UpdateIconSlotReservation()
-    {
-        var shouldReserve = IsVerticalTabStripPlacement() && HasAnyTabStripItemIcon();
-
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is TabStripItem tabStripItem)
-            {
-                tabStripItem.IsIconSlotReserved = shouldReserve;
-            }
-        }
-    }
-
-    private bool HasAnyTabStripItemIcon()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is TabStripItem { HasIcon: true })
-            {
-                return true;
-            }
-
-            var item = Items[i];
-            if (item is TabStripItem { Icon: not null } ||
-                item is ITabItemData { Icon: not null })
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool IsVerticalTabStripPlacement()
-    {
-        return TabStripPlacement is Dock.Left or Dock.Right;
-    }
-
-    private bool CanStartTabReorder(TabStripItem tabStripItem, PointerPressedEventArgs args)
-    {
-        return IsTabReorderEnabled &&
-               IsEnabled &&
-               tabStripItem.IsEnabled &&
-               ItemCount > 1 &&
-               args.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
-               !IsPointerFromEmbeddedButton(tabStripItem, args.Source as Visual);
-    }
-
-    private static bool IsPointerFromEmbeddedButton(TabStripItem tabStripItem, Visual? source)
-    {
-        for (var current = source; current is not null && current != tabStripItem; current = current.GetVisualParent())
-        {
-            if (current is Avalonia.Controls.Button)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private bool IsPendingTabActivationRelease(Visual selectable, PointerEventArgs args)
-    {
-        if (selectable is not TabStripItem tabStripItem ||
-            _pendingTabActivationContainer != tabStripItem ||
-            _pendingTabActivationPointer != args.Pointer)
-        {
-            return false;
-        }
-
-        var position = args.GetPosition(tabStripItem);
-        return new Rect(default, tabStripItem.Bounds.Size).Contains(position);
-    }
-
-    private void ClearPendingTabActivation()
-    {
-        _pendingTabActivationContainer = null;
-        _pendingTabActivationPointer   = null;
-    }
-
-    private void UpdateTabReorderTarget(Point pointerRootPosition)
-    {
-        _tabReorderLastPointerRootPosition = pointerRootPosition;
-        ResolveTabReorderTarget(pointerRootPosition);
-        UpdateTabReorderAutoScroll(pointerRootPosition);
-    }
-
-    private void ResolveTabReorderTarget(Point pointerRootPosition)
-    {
-        if (_tabReorderContainer is null)
-        {
-            return;
-        }
-
-        _tabReorderTargetIndex = TabReorderHelper.GetInsertionIndex(
-            this,
-            TabStripPlacement,
-            _tabReorderContainer,
-            pointerRootPosition,
-            _tabReorderPointerAnchorPrimary,
-            _tabReorderOldIndex);
-        UpdateTabReorderIndicatorTransitionSuppression();
-        TabReorderHelper.ApplyLivePreview(
-            this,
-            TabStripPlacement,
-            _tabReorderContainer,
-            pointerRootPosition,
-            _tabReorderPointerAnchorPrimary,
-            _tabReorderOldIndex,
-            _tabReorderTargetIndex,
-            _tabReorderOriginalTransforms,
-            _tabReorderOriginalZIndexes,
-            _tabReorderPreviewOffsets);
-        NotifyTabReorderPreviewChanged();
-    }
-
-    private void ClearTabReorderLivePreview()
-    {
-        TabReorderHelper.ClearLivePreview(
-            _tabReorderOriginalTransforms,
-            _tabReorderOriginalZIndexes,
-            _tabReorderPreviewOffsets);
-    }
-
-    internal double GetTabReorderPreviewPrimaryOffset(Control container)
-    {
-        if (!_tabReorderPreviewOffsets.TryGetValue(container, out var offset))
-        {
-            return 0;
-        }
-
-        return TabReorderHelper.IsHorizontal(TabStripPlacement) ? offset.X : offset.Y;
-    }
-
-    internal bool IsTabReorderIndicatorRefreshDeferred => _isTabReorderIndicatorRefreshDeferred;
-
-    private void NotifyTabReorderPreviewChanged()
-    {
-        if (this is TabStrip tabStrip)
-        {
-            tabStrip.NotifyTabReorderPreviewChanged();
-        }
-    }
-
-    private void UpdateTabReorderAutoScroll(Point pointerRootPosition)
-    {
-        var direction = GetTabReorderAutoScrollDirection(pointerRootPosition);
-        if (direction == 0)
-        {
-            StopTabReorderAutoScroll();
-            return;
-        }
-
-        _tabReorderAutoScrollDirection = direction;
-        if (ScrollTabReorderViewport())
-        {
-            ResolveTabReorderTarget(pointerRootPosition);
-        }
-        StartTabReorderAutoScroll();
-    }
-
-    private int GetTabReorderAutoScrollDirection(Point pointerRootPosition)
-    {
-        if (_tabReorderScrollViewer is null)
-        {
-            return 0;
-        }
-
-        var scrollViewerOffset = TabReorderHelper.TranslateToRoot(this, _tabReorderScrollViewer, default);
-        if (scrollViewerOffset is null)
-        {
-            return 0;
-        }
-
-        var scrollViewerBounds = new Rect(scrollViewerOffset.Value, _tabReorderScrollViewer.Bounds.Size);
-        if (!scrollViewerBounds.Contains(pointerRootPosition))
-        {
-            return 0;
-        }
-
-        var isHorizontal = TabReorderHelper.IsHorizontal(TabStripPlacement);
-        var offset       = isHorizontal ? _tabReorderScrollViewer.Offset.X : _tabReorderScrollViewer.Offset.Y;
-        var extent       = isHorizontal ? _tabReorderScrollViewer.Extent.Width : _tabReorderScrollViewer.Extent.Height;
-        var viewport     = isHorizontal ? _tabReorderScrollViewer.Viewport.Width : _tabReorderScrollViewer.Viewport.Height;
-        var maxOffset    = Math.Max(0, extent - viewport);
-        if (maxOffset <= 0)
-        {
-            return 0;
-        }
-
-        if (isHorizontal)
-        {
-            if (pointerRootPosition.X <= scrollViewerBounds.Left + TabReorderAutoScrollEdgeThickness && offset > 0)
-            {
-                return -1;
-            }
-
-            if (pointerRootPosition.X >= scrollViewerBounds.Right - TabReorderAutoScrollEdgeThickness && offset < maxOffset)
-            {
-                return 1;
-            }
-        }
-        else
-        {
-            if (pointerRootPosition.Y <= scrollViewerBounds.Top + TabReorderAutoScrollEdgeThickness && offset > 0)
-            {
-                return -1;
-            }
-
-            if (pointerRootPosition.Y >= scrollViewerBounds.Bottom - TabReorderAutoScrollEdgeThickness && offset < maxOffset)
-            {
-                return 1;
-            }
-        }
-
-        return 0;
-    }
-
-    private void StartTabReorderAutoScroll()
-    {
-        _tabReorderAutoScrollTimer ??= new DispatcherTimer
-        {
-            Interval = TabReorderAutoScrollInterval
-        };
-        _tabReorderAutoScrollTimer.Tick -= HandleTabReorderAutoScrollTimerTick;
-        _tabReorderAutoScrollTimer.Tick += HandleTabReorderAutoScrollTimerTick;
-        if (!_tabReorderAutoScrollTimer.IsEnabled)
-        {
-            _tabReorderAutoScrollTimer.Start();
-        }
-    }
-
-    private void StopTabReorderAutoScroll()
-    {
-        _tabReorderAutoScrollDirection = 0;
-        if (_tabReorderAutoScrollTimer is null)
-        {
-            return;
-        }
-
-        _tabReorderAutoScrollTimer.Stop();
-        _tabReorderAutoScrollTimer.Tick -= HandleTabReorderAutoScrollTimerTick;
-        _tabReorderAutoScrollTimer = null;
-    }
-
-    private void HandleTabReorderAutoScrollTimerTick(object? sender, EventArgs args)
-    {
-        if (!_isTabReorderDragging || _tabReorderPointer is null)
-        {
-            StopTabReorderAutoScroll();
-            return;
-        }
-
-        if (ScrollTabReorderViewport())
-        {
-            ResolveTabReorderTarget(_tabReorderLastPointerRootPosition);
-        }
-        else
-        {
-            StopTabReorderAutoScroll();
-        }
-    }
-
-    private bool ScrollTabReorderViewport()
-    {
-        if (_tabReorderScrollViewer is null || _tabReorderAutoScrollDirection == 0)
-        {
-            return false;
-        }
-
-        var isHorizontal = TabReorderHelper.IsHorizontal(TabStripPlacement);
-        var offset       = _tabReorderScrollViewer.Offset;
-        var maxOffset = isHorizontal
-            ? Math.Max(0, _tabReorderScrollViewer.Extent.Width - _tabReorderScrollViewer.Viewport.Width)
-            : Math.Max(0, _tabReorderScrollViewer.Extent.Height - _tabReorderScrollViewer.Viewport.Height);
-        var currentOffset = isHorizontal ? offset.X : offset.Y;
-        var nextOffset = Math.Clamp(
-            currentOffset + _tabReorderAutoScrollDirection * TabReorderAutoScrollStep,
-            0,
-            maxOffset);
-        if (Math.Abs(nextOffset - currentOffset) < 0.5)
-        {
-            return false;
-        }
-
-        _tabReorderScrollViewer.Offset = isHorizontal
-            ? new Vector(nextOffset, offset.Y)
-            : new Vector(offset.X, nextOffset);
-        return true;
-    }
-
-    private bool UpdateTabReorderDrag(Point pointerRootPosition)
-    {
-        if (!_isTabReorderDragging)
-        {
-            var delta             = pointerRootPosition - _tabReorderStartPointerRootPosition;
-            var manhattanDistance = Math.Abs(delta.X) + Math.Abs(delta.Y);
-            if (manhattanDistance <= Constants.DragThreshold)
-            {
-                return false;
-            }
-
-            _isTabReorderDragging = true;
-            SetTabReorderContainerDragging(true);
-            LayoutUpdated -= HandleTabReorderLayoutUpdated;
-            LayoutUpdated += HandleTabReorderLayoutUpdated;
-            ClearPendingTabActivation();
-        }
-
-        UpdateTabReorderTarget(pointerRootPosition);
-        return true;
-    }
-
-    private void HandleTabReorderLayoutUpdated(object? sender, EventArgs args)
-    {
-        if (!_isTabReorderDragging || _tabReorderContainer is null)
-        {
-            return;
-        }
-
-        ResolveTabReorderTarget(_tabReorderLastPointerRootPosition);
-    }
-
-    private bool UpdateActiveTabReorder(PointerEventArgs args)
-    {
-        if (_tabReorderContainer is null || _tabReorderPointer != args.Pointer)
-        {
-            return false;
-        }
-
-        return UpdateTabReorderDrag(TabReorderHelper.GetPointerRootPosition(this, args));
-    }
-
-    private void HandleTabReorderPointerMoved(object? sender, PointerEventArgs args)
-    {
-        if (UpdateActiveTabReorder(args))
-        {
-            args.Handled = true;
-        }
-    }
-
-    private void HandleTabReorderPointerReleased(object? sender, PointerReleasedEventArgs args)
-    {
-        if (CompleteActiveTabReorder(args))
-        {
-            args.Handled = true;
-        }
-    }
-
-    private void HandleTabReorderPointerCaptureLost(object? sender, PointerCaptureLostEventArgs args)
-    {
-        if (_tabReorderPointer == args.Pointer &&
-            (ReferenceEquals(args.Source, this) || ReferenceEquals(args.Source, _tabReorderContainer)))
-        {
-            ClearTabReorder(releasePointer: false);
-        }
-
-        if (_pendingTabActivationPointer == args.Pointer)
-        {
-            ClearPendingTabActivation();
-        }
-    }
-
-    private bool CompleteActiveTabReorder(PointerReleasedEventArgs args)
-    {
-        if (_tabReorderContainer is null || _tabReorderPointer != args.Pointer)
-        {
-            return false;
-        }
-
-        UpdateTabReorderDrag(TabReorderHelper.GetPointerRootPosition(this, args));
-
-        var shouldHandle = _isTabReorderDragging;
-        var reorderCommitted = false;
-        try
-        {
-            if (_isTabReorderDragging)
-            {
-                BeginTabReorderIndicatorRefreshDeferral();
-                reorderCommitted = CommitTabReorder();
-                if (!reorderCommitted)
-                {
-                    RestoreSelectionAfterCanceledReorder();
-                }
-            }
-        }
-        finally
-        {
-            ClearTabReorder(releasePointer: true, deferIndicatorRefresh: reorderCommitted);
-        }
-        return shouldHandle;
-    }
-
-    private bool CommitTabReorder()
-    {
-        if (!TabReorderHelper.TryResolveItemsList(this, out var list) ||
-            !TabReorderHelper.CanMoveItems(list))
-        {
-            return false;
-        }
-
-        var oldIndex = TabReorderHelper.FindItemIndex(list, _tabReorderItem, _tabReorderOldIndex);
-        if (!TabReorderHelper.IsValidIndex(oldIndex, list.Count))
-        {
-            return false;
-        }
-
-        var newIndex = TabReorderHelper.NormalizeTargetIndex(oldIndex, _tabReorderTargetIndex, list.Count);
-        if (!TabReorderHelper.IsValidIndex(newIndex, list.Count) || newIndex == oldIndex)
-        {
-            return false;
-        }
-
-        var draggedContainer = _tabReorderContainer;
-        var item = _tabReorderItem;
-        var selectedItem = _tabReorderSelectedItem;
-        var reorderingArgs = new TabReorderingEventArgs(TabReorderingEvent, item, oldIndex, newIndex);
-        if (!TabReorderHelper.RaiseReorderingEvent(this, list, reorderingArgs) ||
-            !ReferenceEquals(_tabReorderContainer, draggedContainer))
-        {
-            return false;
-        }
-
-        TabReorderHelper.MoveItem(list, oldIndex, newIndex);
-        RestoreSelectionAfterReorder(list, selectedItem);
-
-        var reorderedArgs = new TabReorderedEventArgs(TabReorderedEvent, item, oldIndex, newIndex);
-        RaiseEvent(reorderedArgs);
-        return true;
-    }
-
-    private void RestoreSelectionAfterReorder(IList list, object? selectedItem)
-    {
-        if (selectedItem is null)
-        {
-            return;
-        }
-
-        var selectedIndex = TabReorderHelper.FindItemIndex(list, selectedItem, SelectedIndex);
-        if (TabReorderHelper.IsValidIndex(selectedIndex, list.Count))
-        {
-            SelectedIndex = selectedIndex;
-            SelectedItem  = selectedItem;
-        }
-    }
-
-    private void RestoreSelectionAfterCanceledReorder()
-    {
-        if (!TabReorderHelper.TryResolveItemsList(this, out var list))
-        {
-            return;
-        }
-
-        RestoreSelectionAfterReorder(list, _tabReorderSelectedItem);
-    }
-
-    private void CancelTabReorder()
-    {
-        ClearTabReorder(releasePointer: true);
-    }
-
-    private void ClearTabReorder(bool releasePointer, bool deferIndicatorRefresh = false)
-    {
-        var pointer       = _tabReorderPointer;
-        var captureTarget = _tabReorderContainer;
-
-        if (deferIndicatorRefresh)
-        {
-            BeginTabReorderIndicatorRefreshDeferral();
-        }
-        else
-        {
-            CancelPendingTabReorderIndicatorRefresh();
-        }
-
-        SetTabReorderContainerDragging(false);
-
-        _tabReorderContainer    = null;
-        _tabReorderPointer      = null;
-        _tabReorderItem         = null;
-        _tabReorderSelectedItem = null;
-        _tabReorderOldIndex     = TabReorderHelper.InvalidIndex;
-        _tabReorderTargetIndex  = TabReorderHelper.InvalidIndex;
-        _isTabReorderDragging   = false;
-        _tabReorderStartPointerRootPosition = default;
-        _tabReorderLastPointerRootPosition  = default;
-        _tabReorderPointerAnchorPrimary     = 0;
-        LayoutUpdated -= HandleTabReorderLayoutUpdated;
-        ClearTabReorderLivePreview();
-        if (deferIndicatorRefresh)
-        {
-            ScheduleTabReorderIndicatorRefreshAfterLayout();
-        }
-        else
-        {
-            CompleteTabReorderIndicatorRefresh();
-        }
-        StopTabReorderAutoScroll();
-
-        if (releasePointer &&
-            pointer is not null &&
-            (ReferenceEquals(pointer.Captured, this) || ReferenceEquals(pointer.Captured, captureTarget)))
-        {
-            pointer.Capture(null);
-        }
-
-    }
-
-    private void BeginTabReorderIndicatorRefreshDeferral()
-    {
-        _isTabReorderIndicatorRefreshDeferred = true;
-        SetTabReorderIndicatorTransitionSuppressed(true);
-    }
-
-    private void ScheduleTabReorderIndicatorRefreshAfterLayout()
-    {
-        if (_isTabReorderIndicatorRefreshPending)
-        {
-            return;
-        }
-
-        _isTabReorderIndicatorRefreshPending = true;
-        LayoutUpdated += HandleTabReorderIndicatorRefreshLayoutUpdated;
-    }
-
-    private void HandleTabReorderIndicatorRefreshLayoutUpdated(object? sender, EventArgs args)
-    {
-        CompletePendingTabReorderIndicatorRefresh();
-    }
-
-    private void CompletePendingTabReorderIndicatorRefresh()
-    {
-        if (!_isTabReorderIndicatorRefreshPending)
-        {
-            return;
-        }
-
-        _isTabReorderIndicatorRefreshPending = false;
-        LayoutUpdated -= HandleTabReorderIndicatorRefreshLayoutUpdated;
-        CompleteTabReorderIndicatorRefresh();
-    }
-
-    private void CompleteTabReorderIndicatorRefresh()
-    {
-        _isTabReorderIndicatorRefreshDeferred = false;
-        try
-        {
-            NotifyTabReorderPreviewChanged();
-        }
-        finally
-        {
-            SetTabReorderIndicatorTransitionSuppressed(false);
-        }
-    }
-
-    private void CancelPendingTabReorderIndicatorRefresh()
-    {
-        if (_isTabReorderIndicatorRefreshPending)
-        {
-            LayoutUpdated -= HandleTabReorderIndicatorRefreshLayoutUpdated;
-        }
-
-        _isTabReorderIndicatorRefreshPending = false;
-        _isTabReorderIndicatorRefreshDeferred = false;
-    }
-
-    private void SetTabReorderContainerDragging(bool isDragging)
-    {
-        _tabReorderContainer?.SetTabReorderDragging(isDragging);
-    }
-
-    private void UpdateTabReorderIndicatorTransitionSuppression()
-    {
-        SetTabReorderIndicatorTransitionSuppressed(IsSelectedTabReorderContainerDragging());
-    }
-
-    private bool IsSelectedTabReorderContainerDragging()
-    {
-        return _isTabReorderDragging &&
-               _tabReorderContainer is not null &&
-               SelectedItem is not null &&
-               ReferenceEquals(ContainerFromItem(SelectedItem), _tabReorderContainer);
-    }
-
-    private void SetTabReorderIndicatorTransitionSuppressed(bool isSuppressed)
-    {
-        if (isSuppressed)
-        {
-            _tabReorderIndicatorSuppression ??= new TransitionSuppressionScope(this);
-        }
-        else
-        {
-            var suppression = _tabReorderIndicatorSuppression;
-            _tabReorderIndicatorSuppression = null;
-            suppression?.Dispose();
-        }
-    }
+    #region 实现 ITabOverflowOwner 接口
 
     int ITabOverflowOwner.OverflowItemCount => ItemCount;
 
@@ -1648,6 +792,84 @@ public abstract class BaseTabStrip : AbstractTabStrip,
                CloseTab(tabStripItem);
     }
 
+    #endregion
+
+    private void UpdatePseudoClasses()
+    {
+        PseudoClasses.Set(TabPseudoClass.Top, TabStripPlacement == Dock.Top);
+        PseudoClasses.Set(TabPseudoClass.Right, TabStripPlacement == Dock.Right);
+        PseudoClasses.Set(TabPseudoClass.Bottom, TabStripPlacement == Dock.Bottom);
+        PseudoClasses.Set(TabPseudoClass.Left, TabStripPlacement == Dock.Left);
+    }
+
+    private Pen GetTabStripBorderPen(double borderThickness)
+    {
+        if (_tabStripBorderPen is null ||
+            !ReferenceEquals(_tabStripBorderPenBrush, BorderBrush) ||
+            !double.Equals(_tabStripBorderPenThickness, borderThickness))
+        {
+            _tabStripBorderPenBrush     = BorderBrush;
+            _tabStripBorderPenThickness = borderThickness;
+            _tabStripBorderPen          = new Pen(BorderBrush, borderThickness);
+        }
+
+        return _tabStripBorderPen!;
+    }
+
+    private void ConfigureEffectiveHeaderPadding()
+    {
+        EffectiveHeaderPadding = TabStripPlacement is Dock.Top or Dock.Bottom
+            ? new Thickness(HeaderStartEdgePadding, 0, HeaderEndEdgePadding, 0)
+            : new Thickness(0, HeaderStartEdgePadding, 0, HeaderEndEdgePadding);
+    }
+
+    private void DetachTabScrollViewer()
+    {
+        if (_headerScrollViewer is { } scrollViewer)
+        {
+            scrollViewer.DetachOverflowOwner(this);
+        }
+        _headerScrollViewer = null;
+    }
+
+    private void ConfigureTabStripItem(TabStripItem tabItem)
+    {
+        tabItem.SetValue(TabStripItem.IsClosableProperty, IsTabClosable, BindingPriority.Template);
+        tabItem.SetValue(TabStripItem.IsAutoHideCloseButtonProperty, IsTabAutoHideCloseButton, BindingPriority.Template);
+    }
+
+    private void UpdateIconSlotReservation()
+    {
+        var shouldReserve = (TabStripPlacement is Dock.Left or Dock.Right) && HasAnyTabStripItemIcon();
+        if (_reserveIconSlot == shouldReserve)
+        {
+            return;
+        }
+        _reserveIconSlot = shouldReserve;
+
+        foreach (var child in LogicalChildren)
+        {
+            if (child is TabStripItem tab)
+            {
+                tab.IsIconSlotReserved = shouldReserve;
+            }
+        }
+    }
+
+    private bool HasAnyTabStripItemIcon()
+    {
+        // A removal updates logical children before ItemCount and the presenter agree.
+        // Read the same set of children that will receive the reservation.
+        foreach (var child in LogicalChildren)
+        {
+            if (child is TabStripItem { HasIcon: true })
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private bool IsCurrentOverflowEntry(int index, object? logicalItem, Control container)
     {
         return index >= 0 &&
@@ -1671,7 +893,7 @@ public class TabStripClosingEventArgs : RoutedEventArgs
     {
         TabStripItem = tabStripItem;
     }
-    
+
     /// <summary>
     /// The tab that is about to be closed.
     /// </summary>
@@ -1696,7 +918,7 @@ public class TabStripClosedEventArgs : RoutedEventArgs
     {
         TabStripItem = tabStripItem;
     }
-    
+
     /// <summary>
     /// The tab that was closed.
     /// </summary>

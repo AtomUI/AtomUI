@@ -339,8 +339,8 @@
     </unit>
     <unit id="TabStripCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
-        <target state="translated">另一種標籤類型，不支持垂直模式。</target>
+        <source>Card tabs can run horizontally or vertically.</source>
+        <target state="translated">卡片分頁支援水平和垂直排列。</target>
       </segment>
     </unit>
     <unit id="TabStripCardTypeTitle">
@@ -399,14 +399,14 @@
     </unit>
     <unit id="TabStripItemsSourceDescription">
       <segment>
-        <source>Add TabStripItem based on data source and item template.</source>
-        <target state="translated">基於數據源和項目模板添加 TabStripItem。</target>
+        <source>Use ItemTemplate to display each tab label.</source>
+        <target state="translated">將分頁資料繫結至 ItemsSource，使用 ItemTemplate 顯示各分頁的標題。</target>
       </segment>
     </unit>
     <unit id="TabStripItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
-        <target state="translated">通過 ItemSource 生成 TabStripItem</target>
+        <source>Tabs from ItemsSource</source>
+        <target state="translated">使用 ItemsSource 建立分頁</target>
       </segment>
     </unit>
     <unit id="TabStripOverflowPopupSearchDescription">

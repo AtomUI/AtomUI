@@ -17,6 +17,8 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExtension
 {
+    #region 公共属性定义
+
     // Generated items panels and shared part templates have different templated parents.
     // Inherit the resource source from the concrete Tab theme over the same path as its parts.
     public static readonly AttachedProperty<StyledElement?> OwnerProperty =
@@ -25,6 +27,8 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
 
     public static StyledElement? GetOwner(StyledElement element) => element.GetValue(OwnerProperty);
     public static void SetOwner(StyledElement element, StyledElement? owner) => element.SetValue(OwnerProperty, owner);
+
+    #endregion
 
     // Reuse one resource listener per active key on a host across all its parts. The observable
     // stops listening when the last part unbinds, and the cache does not keep the host alive.
@@ -190,13 +194,15 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
             source = new TokenResourceObservable(owner, key, null);
             observables.Add(key, source);
         }
-        return source.Select(value => ReferenceEquals(value, AvaloniaProperty.UnsetValue) ? resource.Fallback : value);
+        return source;
     }
 
     private sealed class ResourceAccessor(
         WeakReference<object?> reference, Resource resource) : IPropertyAccessor
     {
-        private SingleAssignmentDisposable? _subscription;
+        private IDisposable? _ownerSubscription;
+        private IDisposable? _valueSubscription;
+        private Action<object?>? _listener;
 
         public Type PropertyType => typeof(object);
         public object? Value { get; private set; } = AvaloniaProperty.UnsetValue;
@@ -205,22 +211,48 @@ internal sealed class TabTokenResourceBindingExtension(string name) : MarkupExte
 
         public void Subscribe(Action<object?> listener)
         {
-            var subscription = new SingleAssignmentDisposable();
-            _subscription = subscription;
-            var values = reference.TryGetTarget(out var source) && source is StyledElement target
-                ? target.GetObservable(OwnerProperty).Select(owner => Observe(owner, resource)).Switch()
-                : Observable.Return(resource.Fallback);
-            subscription.Disposable = values.DistinctUntilChanged().Subscribe(value =>
+            Unsubscribe();
+            _listener = listener;
+            if (reference.TryGetTarget(out var source) && source is StyledElement target)
             {
-                Value = value;
-                listener(value);
-            });
+                // Both observables publish immediately. A setter can remove the style or
+                // change the inherited owner before Subscribe returns its disposable.
+                var subscription = new SingleAssignmentDisposable();
+                _ownerSubscription = subscription;
+                subscription.Disposable = target.GetObservable(OwnerProperty).Subscribe(ObserveOwner);
+            }
+            else
+            {
+                Publish(resource.Fallback);
+            }
+        }
+
+        private void ObserveOwner(StyledElement? owner)
+        {
+            _valueSubscription?.Dispose();
+            var subscription = new SingleAssignmentDisposable();
+            _valueSubscription = subscription;
+            subscription.Disposable = Observe(owner, resource).Subscribe(Publish);
+        }
+
+        private void Publish(object? value)
+        {
+            var effective = ReferenceEquals(value, AvaloniaProperty.UnsetValue) ? resource.Fallback : value;
+            if (!Equals(Value, effective))
+            {
+                Value = effective;
+                _listener?.Invoke(effective);
+            }
         }
 
         public void Unsubscribe()
         {
-            _subscription?.Dispose();
-            _subscription = null;
+            _listener = null;
+            _ownerSubscription?.Dispose();
+            _ownerSubscription = null;
+            _valueSubscription?.Dispose();
+            _valueSubscription = null;
+            Value = AvaloniaProperty.UnsetValue;
         }
 
         public void Dispose() => Unsubscribe();

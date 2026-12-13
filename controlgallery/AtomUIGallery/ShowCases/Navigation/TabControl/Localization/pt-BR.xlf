@@ -477,8 +477,8 @@
     </unit>
     <unit id="TabControlCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
-        <target state="translated">Another tipo de Guias, which doesn't suporte vertical modo.</target>
+        <source>Card tabs can sit above, below or beside the content.</source>
+        <target state="translated">As abas em cartão podem ficar acima, abaixo ou ao lado do conteúdo.</target>
       </segment>
     </unit>
     <unit id="TabControlCardTypeTitle">
@@ -549,14 +549,14 @@
     </unit>
     <unit id="TabControlItemsSourceDescription">
       <segment>
-        <source>Add TabItem based on data source and item template.</source>
-        <target state="translated">Adicionar TabItem com base na fonte de dados e no modelo do item.</target>
+        <source>Use ContentTemplate to display the selected page.</source>
+        <target state="translated">Vincule as abas a ItemsSource e use ContentTemplate para exibir a página selecionada.</target>
       </segment>
     </unit>
     <unit id="TabControlItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
-        <target state="translated">Itens de ItemSource datasource</target>
+        <source>Tabs from ItemsSource</source>
+        <target state="translated">Abas com ItemsSource</target>
       </segment>
     </unit>
     <unit id="TabControlOverflowPopupSearchDescription">

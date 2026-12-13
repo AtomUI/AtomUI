@@ -2,6 +2,13 @@
 
 本文档记录 TabControl 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 将整组居中属性 `TabAlignmentCenter` 改为 `IsTabStripCentered`。选中项滚动居中仍使用 `IsSelectedItemCentered`。
+- `ItemTemplate` 只渲染数据页签的标题。原先用它呈现正文的 `TabControl` 和 `CardTabControl` 应将该模板改写为 `ContentTemplate`。
+- 保留 `CloseIcon` 的空值和调用方绑定，修正重新挂载、移除图标项、切换墨条方向及拖动中禁用的状态。
+- 合并点击、拖动和关闭流程，支持从更多按钮用键盘进入或关闭溢出菜单。滚轮吸附使用 Avalonia 的公开滚动处理入口。
+
 ## 2026-12-01
 
 - CardTabControl 启用选中项居中时，将对应标签滚入视口并保留选中内容。

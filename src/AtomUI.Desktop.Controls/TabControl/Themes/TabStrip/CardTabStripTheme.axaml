@@ -91,7 +91,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
                     <Setter Property="HorizontalAlignment" Value="Center" />
                 </Style>
@@ -126,7 +126,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
@@ -161,7 +161,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
                     <Setter Property="HorizontalAlignment" Value="Center" />
                 </Style>
@@ -196,7 +196,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ atom|TabsContainerPanel#PART_TabsContainer">
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>

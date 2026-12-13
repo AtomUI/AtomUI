@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
@@ -13,8 +14,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTarget
 {
-    private const string DefaultPopupTemplateResourceKey = "TabOverflowPopupDefaultTemplate";
-    private const long ClosingSessionId = -1;
+    #region 内部属性定义
 
     internal static readonly DirectProperty<TabScrollViewer, Dock> TabStripPlacementProperty =
         AvaloniaProperty.RegisterDirect<TabScrollViewer, Dock>(
@@ -51,46 +51,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
     internal static readonly StyledProperty<IBrush?> MenuIndicatorIconBrushProperty =
         AvaloniaProperty.Register<TabScrollViewer, IBrush?>(nameof(MenuIndicatorIconBrush));
 
-    internal double MenuIndicatorIconSize
-    {
-        get => GetValue(MenuIndicatorIconSizeProperty);
-        set => SetValue(MenuIndicatorIconSizeProperty, value);
-    }
-
-    internal IBrush? MenuIndicatorIconBrush
-    {
-        get => GetValue(MenuIndicatorIconBrushProperty);
-        set => SetValue(MenuIndicatorIconBrushProperty, value);
-    }
-
     private Dock _tabStripPlacement;
-    private bool _isOverflowPopupOpen;
-    private TabOverflowPopupContext? _overflowPopupContext;
-    private PlacementMode _overflowPopupPlacement = PlacementMode.RightEdgeAlignedBottom;
-    private IconButton? _menuIndicator;
-    private TabOverflowEdgeIndicator? _startEdgeIndicator;
-    private TabOverflowEdgeIndicator? _endEdgeIndicator;
-    private Popup? _overflowPopup;
-    private ContentPresenter? _overflowPopupPresenter;
-    private ITabOverflowOwner? _overflowOwner;
-    private readonly Dictionary<TabOverflowItem, OverflowEntry> _overflowEntries =
-        new(ReferenceEqualityComparer.Instance);
-    private readonly NotifyCollectionChangedEventHandler _overflowItemsChangedHandler;
-    private readonly EventHandler _overflowSelectionChangedHandler;
-    private bool _isOwnerChangeSubscribed;
-    private long _nextSessionId;
-    private long _openSessionId;
-
-    static TabScrollViewer()
-    {
-        AffectsMeasure<TabScrollViewer>(TabStripPlacementProperty);
-    }
-
-    public TabScrollViewer()
-    {
-        _overflowItemsChangedHandler = HandleOverflowItemsChanged;
-        _overflowSelectionChangedHandler = HandleOverflowSelectionChanged;
-    }
 
     internal Dock TabStripPlacement
     {
@@ -110,11 +71,15 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
         set => SetValue(OverflowPopupTemplateProperty, value);
     }
 
+    private bool _isOverflowPopupOpen;
+
     internal bool IsOverflowPopupOpen
     {
         get => _isOverflowPopupOpen;
         private set => SetAndRaise(IsOverflowPopupOpenProperty, ref _isOverflowPopupOpen, value);
     }
+
+    private TabOverflowPopupContext? _overflowPopupContext;
 
     internal TabOverflowPopupContext? OverflowPopupContext
     {
@@ -122,11 +87,29 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
         private set => SetAndRaise(OverflowPopupContextProperty, ref _overflowPopupContext, value);
     }
 
+    private PlacementMode _overflowPopupPlacement = PlacementMode.RightEdgeAlignedBottom;
+
     internal PlacementMode OverflowPopupPlacement
     {
         get => _overflowPopupPlacement;
         private set => SetAndRaise(OverflowPopupPlacementProperty, ref _overflowPopupPlacement, value);
     }
+
+    internal double MenuIndicatorIconSize
+    {
+        get => GetValue(MenuIndicatorIconSizeProperty);
+        set => SetValue(MenuIndicatorIconSizeProperty, value);
+    }
+
+    internal IBrush? MenuIndicatorIconBrush
+    {
+        get => GetValue(MenuIndicatorIconBrushProperty);
+        set => SetValue(MenuIndicatorIconBrushProperty, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
 
     internal Popup? OverflowPopup => _overflowPopup;
 
@@ -234,32 +217,56 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
         FullTeardown(clearOwner: false);
     }
 
-    bool ITabOverflowPopupActionTarget.TryActivate(long sessionId, TabOverflowItem item)
-    {
-        if (!TryGetCurrentEntry(sessionId, item, out var owner, out var entry) || !item.IsEnabled)
-        {
-            return false;
-        }
+    #endregion
 
-        return owner.TryActivateOverflowItem(entry.Index, entry.LogicalItem, entry.Container);
+    private const string DefaultPopupTemplateResourceKey = "TabOverflowPopupDefaultTemplate";
+    private const long ClosingSessionId = -1;
+    private IconButton? _menuIndicator;
+    private TabOverflowEdgeIndicator? _startEdgeIndicator;
+    private TabOverflowEdgeIndicator? _endEdgeIndicator;
+    private Popup? _overflowPopup;
+    private ContentPresenter? _overflowPopupPresenter;
+    private ITabOverflowOwner? _overflowOwner;
+
+    private readonly Dictionary<TabOverflowItem, OverflowEntry> _overflowEntries =
+        new(ReferenceEqualityComparer.Instance);
+
+    private readonly NotifyCollectionChangedEventHandler _overflowItemsChangedHandler;
+    private readonly EventHandler _overflowSelectionChangedHandler;
+    private bool _isOwnerChangeSubscribed;
+    private long _nextSessionId;
+    private long _openSessionId;
+
+    static TabScrollViewer()
+    {
+        AffectsMeasure<TabScrollViewer>(TabStripPlacementProperty);
     }
 
-    bool ITabOverflowPopupActionTarget.TryClose(long sessionId, TabOverflowItem item)
+    public TabScrollViewer()
     {
-        if (!TryGetCurrentEntry(sessionId, item, out var owner, out var entry) || !item.IsClosable)
-        {
-            return false;
-        }
-
-        return owner.TryCloseOverflowItem(entry.Index, entry.LogicalItem, entry.Container);
+        _overflowItemsChangedHandler = HandleOverflowItemsChanged;
+        _overflowSelectionChangedHandler = HandleOverflowSelectionChanged;
     }
 
-    void ITabOverflowPopupActionTarget.Dismiss(long sessionId)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (sessionId == _openSessionId)
+        // Pointer activation leaves focus on the overflow button, outside the popup's key route.
+        if (!e.Handled && IsOverflowPopupOpen && _menuIndicator?.IsKeyboardFocusWithin == true)
         {
-            CloseOverflowPopup();
+            if (e.Key == Key.Escape)
+            {
+                CloseOverflowPopup();
+                e.Handled = true;
+                return;
+            }
+            if (e.Key is Key.Down or Key.Up && OverflowPopupRoot is TabOverflowMenu menu)
+            {
+                menu.FocusBoundary(e.Key);
+                e.Handled = true;
+                return;
+            }
         }
+        base.OnKeyDown(e);
     }
 
     protected override bool RegisterContentPresenter(ContentPresenter presenter)
@@ -351,6 +358,38 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
             TryOpenPinnedPopup();
         }
     }
+
+    #region 实现 ITabOverflowPopupActionTarget 接口
+
+    bool ITabOverflowPopupActionTarget.TryActivate(long sessionId, TabOverflowItem item)
+    {
+        if (!TryGetCurrentEntry(sessionId, item, out var owner, out var entry) || !item.IsEnabled)
+        {
+            return false;
+        }
+
+        return owner.TryActivateOverflowItem(entry.Index, entry.LogicalItem, entry.Container);
+    }
+
+    bool ITabOverflowPopupActionTarget.TryClose(long sessionId, TabOverflowItem item)
+    {
+        if (!TryGetCurrentEntry(sessionId, item, out var owner, out var entry) || !item.IsClosable)
+        {
+            return false;
+        }
+
+        return owner.TryCloseOverflowItem(entry.Index, entry.LogicalItem, entry.Container);
+    }
+
+    void ITabOverflowPopupActionTarget.Dismiss(long sessionId)
+    {
+        if (sessionId == _openSessionId)
+        {
+            CloseOverflowPopup();
+        }
+    }
+
+    #endregion
 
     private void HandleMenuIndicatorClicked(object? sender, RoutedEventArgs e)
     {
@@ -752,6 +791,7 @@ internal sealed class TabScrollViewer : ScrollViewer, ITabOverflowPopupActionTar
     }
 
     private readonly record struct OverflowEntry(int Index, object? LogicalItem, Control Container);
+
     private readonly record struct OverflowSnapshot(
         IReadOnlyList<TabOverflowItem> Items,
         TabOverflowItem? SelectedItem);

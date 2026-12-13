@@ -8,6 +8,8 @@
         <ControlTheme.BasedOn>
             <themes:BaseTabStripItemTheme TargetType="atom:TabStripItem" />
         </ControlTheme.BasedOn>
+        <Setter Property="CornerRadius" Value="{CompiledBinding $parent[atom:CardTabStrip].EffectiveCardBorderRadius}" />
+        <Setter Property="BorderThickness" Value="{CompiledBinding $parent[atom:CardTabStrip].CardBorderThickness}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <!-- Ant Design card tabs draw the focus outline just inside the card (offset -lineWidthFocus). -->
@@ -36,7 +38,7 @@
                                           ContentTemplate="{TemplateBinding ContentTemplate, Converter={x:Static atom:BaseTabStripItemTheme.StringToTextBlockConverter}}" />
                         <atom:IconButton Name="PART_ItemCloseButton"
                                          Classes.semantic-close="True"
-                                         Icon="{TemplateBinding CloseIcon}"
+                                         Icon="{TemplateBinding EffectiveCloseIcon}"
                                          Opacity="{TemplateBinding CloseButtonOpacity}"
                                          VerticalAlignment="Center" />
                     </StackPanel>

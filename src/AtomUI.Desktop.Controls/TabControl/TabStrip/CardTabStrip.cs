@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -19,41 +18,13 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class CardTabStrip : BaseTabStrip
 {
-    #region 公共属性实现
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="IsShowAddTabButton" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsShowAddTabButtonProperty =
         AvaloniaProperty.Register<CardTabStrip, bool>(nameof(IsShowAddTabButton));
-
-    /// <summary>
-    /// Identifies the <see cref="AddTabRequest" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> AddTabRequestEvent =
-        RoutedEvent.Register<CardTabStrip, RoutedEventArgs>(
-            nameof(AddTabRequest),
-            RoutingStrategies.Bubble);
-
-    /// <summary>
-    /// Controls whether the add button after the last tab is visible. Clicking the button raises
-    /// <see cref="AddTabRequest" />.
-    /// </summary>
-    public bool IsShowAddTabButton
-    {
-        get => GetValue(IsShowAddTabButtonProperty);
-        set => SetValue(IsShowAddTabButtonProperty, value);
-    }
-
-    /// <summary>
-    /// Occurs when the add button is clicked. The event bubbles up the element tree. The strip adds no tab
-    /// itself, so a handler has to create the tab.
-    /// </summary>
-    public event EventHandler<RoutedEventArgs>? AddTabRequest
-    {
-        add => AddHandler(AddTabRequestEvent, value);
-        remove => RemoveHandler(AddTabRequestEvent, value);
-    }
 
     /// <summary>
     /// Identifies the <see cref="CardBorderThickness" /> property.
@@ -68,12 +39,13 @@ public partial class CardTabStrip : BaseTabStrip
         AvaloniaProperty.Register<CardTabStrip, CornerRadius>(nameof(EffectiveCardBorderRadius));
 
     /// <summary>
-    /// Corner radius applied to card tabs and the add-tab button for the active tab strip placement.
+    /// Controls whether the add button after the last tab is visible. Clicking the button raises
+    /// <see cref="AddTabRequest" />.
     /// </summary>
-    public CornerRadius EffectiveCardBorderRadius
+    public bool IsShowAddTabButton
     {
-        get => GetValue(EffectiveCardBorderRadiusProperty);
-        set => SetValue(EffectiveCardBorderRadiusProperty, value);
+        get => GetValue(IsShowAddTabButtonProperty);
+        set => SetValue(IsShowAddTabButtonProperty, value);
     }
 
     /// <summary>
@@ -85,13 +57,44 @@ public partial class CardTabStrip : BaseTabStrip
         set => SetValue(CardBorderThicknessProperty, value);
     }
 
+    /// <summary>
+    /// Corner radius applied to card tabs and the add-tab button for the active tab strip placement.
+    /// </summary>
+    public CornerRadius EffectiveCardBorderRadius
+    {
+        get => GetValue(EffectiveCardBorderRadiusProperty);
+        set => SetValue(EffectiveCardBorderRadiusProperty, value);
+    }
+
     #endregion
 
-    #region 内部属性实现
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="AddTabRequest" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> AddTabRequestEvent =
+        RoutedEvent.Register<CardTabStrip, RoutedEventArgs>(
+            nameof(AddTabRequest),
+            RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Occurs when the add button is clicked. The event bubbles up the element tree. The strip adds no tab
+    /// itself, so a handler has to create the tab.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? AddTabRequest
+    {
+        add => AddHandler(AddTabRequestEvent, value);
+        remove => RemoveHandler(AddTabRequestEvent, value);
+    }
+
+    #endregion
+
+    #region 内部属性定义
 
     internal static readonly StyledProperty<bool> UseCardRadiusTokenResourcesProperty =
         AvaloniaProperty.Register<CardTabStrip, bool>(nameof(UseCardRadiusTokenResources));
-    
+
     internal static readonly StyledProperty<double> CardSizeProperty =
         AvaloniaProperty.Register<CardTabStrip, double>(nameof(CardSize));
 
@@ -100,16 +103,6 @@ public partial class CardTabStrip : BaseTabStrip
         get => GetValue(UseCardRadiusTokenResourcesProperty);
         set => SetValue(UseCardRadiusTokenResourcesProperty, value);
     }
-    
-    private static readonly object[] s_cardRadiusKeys =
-    [
-        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusSM),
-        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusMD),
-        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusLG)
-    ];
-
-    private OwnerTokenSet? _radiusTokens;
-    private CornerRadius CardBorderRadius { get; set; }
 
     internal double CardSize
     {
@@ -119,6 +112,14 @@ public partial class CardTabStrip : BaseTabStrip
 
     #endregion
 
+    private static readonly object[] s_cardRadiusKeys =
+    [
+        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusSM),
+        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusMD),
+        ControlTokenResourceKey.Global(CardTabStripTokens.Identity, SharedTokenKind.BorderRadiusLG)
+    ];
+
+    private OwnerTokenSet? _radiusTokens;
     private IconButton? _addTabButton;
     private ItemsPresenter? _itemsPresenter;
 
@@ -136,19 +137,8 @@ public partial class CardTabStrip : BaseTabStrip
         return tabStripItem;
     }
 
-    internal override void ReleaseTabStripItemOwnerBindings(TabStripItem tabStripItem)
-    {
-        base.ReleaseTabStripItemOwnerBindings(tabStripItem);
-        // Card-only indexer bindings created in PrepareContainerForItemOverride.
-        BindingOperations.GetBindingExpressionBase(tabStripItem, CornerRadiusProperty)?.Dispose();
-        BindingOperations.GetBindingExpressionBase(tabStripItem, BorderThicknessProperty)?.Dispose();
-    }
-
     /// <summary>
-    /// Calls the base implementation, then keeps a <see cref="TabStripItem" /> container card-shaped and binds
-    /// its <c>CornerRadius</c> and <c>BorderThickness</c> to <see cref="EffectiveCardBorderRadius" /> and
-    /// <see cref="CardBorderThickness" />. <see cref="ReleaseTabStripItemOwnerBindings" /> releases these
-    /// bindings again.
+    /// Applies the card shape and semantic class to supplied and generated containers.
     /// </summary>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
@@ -157,8 +147,6 @@ public partial class CardTabStrip : BaseTabStrip
         {
             tabStripItem.Shape = TabSharp.Card;
             tabStripItem.Classes.Add(CardTabStripSemanticParts.ItemClass);
-            tabStripItem[!CornerRadiusProperty] = this[!EffectiveCardBorderRadiusProperty];
-            tabStripItem[!BorderThicknessProperty] = this[!CardBorderThicknessProperty];
         }
     }
 
@@ -211,18 +199,6 @@ public partial class CardTabStrip : BaseTabStrip
         }
     }
 
-    private void ConfigureSelectedTabCentering()
-    {
-        if (IsSelectedItemCentered && HeaderScrollViewer is { } scroll)
-        {
-            SetCustomIndicatorParts(null, scroll, _itemsPresenter);
-        }
-        else
-        {
-            ResetCustomIndicatorParts();
-        }
-    }
-
     /// <summary>
     /// Calls the base method, then synchronizes the radius token subscription with
     /// <see cref="UseCardRadiusTokenResources" /> and refreshes the card radius.
@@ -242,6 +218,31 @@ public partial class CardTabStrip : BaseTabStrip
         _radiusTokens?.Dispose();
         _radiusTokens = null;
         base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Calls the base method, then updates the placement-dependent values: the effective corner radius of the
+    /// tabs and the size of the add button.
+    /// </summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        HandleTabStripPlacementChanged();
+        return size;
+    }
+
+    private CornerRadius CardBorderRadius { get; set; }
+
+    private void ConfigureSelectedTabCentering()
+    {
+        if (IsSelectedItemCentered && HeaderScrollViewer is { } scroll)
+        {
+            SetCustomIndicatorParts(null, scroll, _itemsPresenter);
+        }
+        else
+        {
+            ResetCustomIndicatorParts();
+        }
     }
 
     private void UpdateCardRadiusTokenSubscription()
@@ -275,17 +276,6 @@ public partial class CardTabStrip : BaseTabStrip
     private void HandleAddButtonClicked(object? sender, RoutedEventArgs args)
     {
         RaiseEvent(new RoutedEventArgs(AddTabRequestEvent));
-    }
-
-    /// <summary>
-    /// Calls the base method, then updates the placement-dependent values: the effective corner radius of the
-    /// tabs and the size of the add button.
-    /// </summary>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var size = base.ArrangeOverride(finalSize);
-        HandleTabStripPlacementChanged();
-        return size;
     }
 
     private void HandleTabStripPlacementChanged()

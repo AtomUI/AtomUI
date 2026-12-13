@@ -26,6 +26,8 @@ namespace AtomUI.Controls;
 [TemplatePart("PART_SelectedContentHost", typeof(ContentPresenter), IsRequired = false)]
 public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="TabStripPlacement" /> property.
     /// </summary>
@@ -104,6 +106,12 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
     public static readonly DirectProperty<AbstractTabControl, IDataTemplate?> SelectedContentTemplateProperty =
         AvaloniaProperty.RegisterDirect<AbstractTabControl, IDataTemplate?>(nameof(SelectedContentTemplate),
             owner => owner.SelectedContentTemplate);
+
+    /// <summary>
+    /// Identifies the <see cref="IndicatorMotionMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IndicatorMotionMode> IndicatorMotionModeProperty =
+        AvaloniaProperty.Register<AbstractTabControl, IndicatorMotionMode>(nameof(IndicatorMotionMode), IndicatorMotionMode.Slide);
 
     /// <summary>
     /// Edge of the control where the tab strip is placed. The selection indicator runs horizontally for
@@ -190,21 +198,6 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
     }
 
     /// <summary>
-    /// Identifies the <see cref="IndicatorMotionMode" /> property.
-    /// </summary>
-    public static readonly StyledProperty<IndicatorMotionMode> IndicatorMotionModeProperty =
-        AvaloniaProperty.Register<AbstractTabControl, IndicatorMotionMode>(nameof(IndicatorMotionMode), IndicatorMotionMode.Slide);
-
-    /// <summary>
-    /// The geometric movement of the active indicator.
-    /// </summary>
-    public IndicatorMotionMode IndicatorMotionMode
-    {
-        get => GetValue(IndicatorMotionModeProperty);
-        set => SetValue(IndicatorMotionModeProperty, value);
-    }
-
-    /// <summary>
     /// When <see langword="true" />, the selection indicator also grows or shrinks while it moves to a tab of
     /// another size; when <see langword="false" />, only its position is animated. The default is
     /// <see langword="false" />.
@@ -256,14 +249,15 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
     /// </summary>
     /// <remarks>
     /// In this class, <c>ItemTemplate</c> is copied to the header template of a generated tab item, so it applies
-    /// to the tab headers only. The desktop <c>TabControl</c> forwards it to the content template of its tab items
-    /// instead, where it takes the place of this property.
+    /// to the tab headers only. The content host resolves its template independently.
     /// </remarks>
     public IDataTemplate? ContentTemplate
     {
         get => GetValue(ContentTemplateProperty);
         set => SetValue(ContentTemplateProperty, value);
     }
+
+    private object? _selectedContent;
 
     /// <summary>
     /// Content of the selected tab item, shown by the content host. The control updates it when the selection
@@ -274,6 +268,8 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
         get => _selectedContent;
         internal set => SetAndRaise(SelectedContentProperty, ref _selectedContent, value);
     }
+
+    private IDataTemplate? _selectedContentTemplate;
 
     /// <summary>
     /// Template used to present <see cref="SelectedContent" />: the <c>ContentTemplate</c> of the selected
@@ -286,13 +282,25 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
         internal set => SetAndRaise(SelectedContentTemplateProperty, ref _selectedContentTemplate, value);
     }
 
-    private TabSelectionIndicator? _tabIndicator;
+    /// <summary>
+    /// The geometric movement of the active indicator.
+    /// </summary>
+    public IndicatorMotionMode IndicatorMotionMode
+    {
+        get => GetValue(IndicatorMotionModeProperty);
+        set => SetValue(IndicatorMotionModeProperty, value);
+    }
 
-    private object? _selectedContent;
-    private IDataTemplate? _selectedContentTemplate;
-    private CompositeDisposable? _selectedItemSubscriptions;
+    #endregion
+
+    #region 内部协作 API
 
     internal ContentPresenter? ContentPart { get; private set; }
+
+    #endregion
+
+    private TabSelectionIndicator? _tabIndicator;
+    private CompositeDisposable? _selectedItemSubscriptions;
 
     /// <summary>
     /// Selects the enabled tab item that received an unhandled left button release and marks the event as
@@ -429,8 +437,6 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
         subscriptions.Add(container.GetObservable(ContentControl.ContentProperty).Subscribe(value => SelectedContent = value));
         subscriptions.Add(container.GetObservable(ContentControl.ContentTemplateProperty).Subscribe(value => SelectedContentTemplate = ResolveTemplate(value)));
     }
-
-    private sealed class DefaultTabItem : AbstractTabItem;
 
     // Desktop line tabs retain their reorder-aware transition until opt-in composition is requested.
     /// <summary>
@@ -589,4 +595,6 @@ public abstract class AbstractTabControl : SelectingItemsControl, IMotionAwareCo
             }
         }
     }
+
+    private sealed class DefaultTabItem : AbstractTabItem;
 }

@@ -9,6 +9,8 @@ namespace AtomUI.Desktop.Controls;
 
 internal sealed class TabOverflowMenu : ItemsControl
 {
+    #region 内部属性定义
+
     internal static readonly DirectProperty<TabOverflowMenu, TabOverflowPopupContext?> ContextProperty =
         AvaloniaProperty.RegisterDirect<TabOverflowMenu, TabOverflowPopupContext?>(
             nameof(Context),
@@ -16,14 +18,8 @@ internal sealed class TabOverflowMenu : ItemsControl
             (control, value) => control.Context = value);
 
     private TabOverflowPopupContext? _context;
-    private bool _isContextSubscribed;
     private List<TabOverflowMenuItem>? _cachedContainers;
     private int _containerCacheLimit;
-
-    static TabOverflowMenu()
-    {
-        KeyDownEvent.AddClassHandler<TabOverflowMenu>((menu, args) => menu.HandleKeyDown(args));
-    }
 
     internal TabOverflowPopupContext? Context
     {
@@ -46,6 +42,24 @@ internal sealed class TabOverflowMenu : ItemsControl
             }
             PublishItems();
         }
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void FocusBoundary(Key key)
+    {
+        FocusItem(key == Key.Down ? FindEnabledIndex(0, 1) : FindEnabledIndex(ItemCount - 1, -1));
+    }
+
+    #endregion
+
+    private bool _isContextSubscribed;
+
+    static TabOverflowMenu()
+    {
+        KeyDownEvent.AddClassHandler<TabOverflowMenu>((menu, args) => menu.HandleKeyDown(args));
     }
 
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)

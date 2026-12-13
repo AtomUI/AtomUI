@@ -477,8 +477,8 @@
     </unit>
     <unit id="TabControlCardTypeDescription">
       <segment>
-        <source>Another type of Tabs, which doesn't support vertical mode.</source>
-        <target state="translated">另一种标签页类型，不支持垂直模式。</target>
+        <source>Card tabs can sit above, below or beside the content.</source>
+        <target state="translated">卡片页签可放在内容的上方、下方或左右两侧。</target>
       </segment>
     </unit>
     <unit id="TabControlCardTypeTitle">
@@ -549,14 +549,14 @@
     </unit>
     <unit id="TabControlItemsSourceDescription">
       <segment>
-        <source>Add TabItem based on data source and item template.</source>
-        <target state="translated">基于数据源和项目模板添加 TabItem。</target>
+        <source>Use ContentTemplate to display the selected page.</source>
+        <target state="translated">将页签数据绑定到 ItemsSource，用 ContentTemplate 显示选中页的内容。</target>
       </segment>
     </unit>
     <unit id="TabControlItemsSourceTitle">
       <segment>
-        <source>Items from ItemSource datasource</source>
-        <target state="translated">通过 ItemSource 生成标签项</target>
+        <source>Tabs from ItemsSource</source>
+        <target state="translated">使用 ItemsSource 创建页签</target>
       </segment>
     </unit>
     <unit id="TabControlOverflowPopupSearchDescription">

@@ -4,6 +4,8 @@
               x:Class="AtomUI.Desktop.Controls.Themes.BaseTabItemTheme"
               TargetType="atom:TabItem"
               x:ClassModifier="internal">
+    <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:BaseTabControl].SizeType}" />
+    <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:BaseTabControl].IsMotionEnabled}" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:TabItem">
             <!-- The Margin of the item is applied once by the layout system; a TemplateBinding inside the template
@@ -28,7 +30,7 @@
                                       ContentTemplate="{TemplateBinding HeaderTemplate, Converter={x:Static atom:BaseTabItemTheme.StringToTextBlockConverter}}" />
                     <atom:IconButton Name="PART_ItemCloseButton"
                                      Classes.semantic-close="True"
-                                     Icon="{TemplateBinding CloseIcon}"
+                                     Icon="{TemplateBinding EffectiveCloseIcon}"
                                      Opacity="{TemplateBinding CloseButtonOpacity}"
                                      VerticalAlignment="Center" />
                 </StackPanel>

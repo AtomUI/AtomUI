@@ -48,6 +48,7 @@
                 Value="{atom:TabStripTokenResource InkBarThickness}" />
 
         <Style Selector="^ /template/ Border#PART_SelectedItemIndicator">
+            <Setter Property="IsHitTestVisible" Value="False" />
             <Setter Property="Background" Value="{atom:TabTokenResourceBinding InkBarColor}" />
         </Style>
 
@@ -67,7 +68,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ Panel#AlignWrapper > Border">
                     <Setter Property="HorizontalAlignment" Value="Center" />
                 </Style>
@@ -101,7 +102,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ Panel#AlignWrapper > Border">
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>
@@ -135,7 +136,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ Panel#AlignWrapper > Border">
                     <Setter Property="HorizontalAlignment" Value="Center" />
                 </Style>
@@ -169,7 +170,7 @@
             </Style>
             
             <!-- Whether the tabs are centered -->
-            <Style Selector="^[TabAlignmentCenter=True]">
+            <Style Selector="^[IsTabStripCentered=True]">
                 <Style Selector="^ /template/ Panel#AlignWrapper > Border">
                     <Setter Property="VerticalAlignment" Value="Center" />
                 </Style>

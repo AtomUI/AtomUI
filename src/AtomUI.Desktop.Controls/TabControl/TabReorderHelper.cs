@@ -78,7 +78,34 @@ internal static class TabReorderHelper
         return IsValidIndex(index, list.Count) && IsSameItem(list[index], item);
     }
 
-    internal static void RestoreSelectionAfterClose(
+    internal static bool RemoveTab(SelectingItemsControl owner, IList list, Control container, object? item, int index)
+    {
+        var next = owner.SelectedIndex;
+        if (next == index)
+        {
+            next = index > 0 ? index - 1 : list.Count > 1 ? 1 : -1;
+        }
+
+        var intended = IsValidIndex(next, list.Count) ? list[next] : null;
+        owner.SelectedIndex = next;
+        if (container is not (TabItem { IsClosable: true } or TabStripItem { IsClosable: true }) ||
+            !TryGetCurrentItemIndex(owner, list, container, item, out index))
+        {
+            return false;
+        }
+
+        // Selection handlers can move the intended item while preserving its old numeric index.
+        var selected = owner.SelectedItem;
+        var drifted = owner.SelectedIndex == next && !IsSameItem(selected, intended);
+        list.RemoveAt(index);
+        if (drifted)
+        {
+            RestoreSelectionAfterClose(owner, list, intended, selected);
+        }
+        return true;
+    }
+
+    private static void RestoreSelectionAfterClose(
         SelectingItemsControl owner,
         IList list,
         object? intendedItem,

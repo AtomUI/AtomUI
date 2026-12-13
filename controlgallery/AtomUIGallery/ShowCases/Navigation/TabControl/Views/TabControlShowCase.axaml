@@ -152,13 +152,13 @@
                     <DataTemplate x:DataType="vm:TabControlViewModel">
                 <StackPanel Orientation="Vertical" Spacing="20">
                     <atom:TabControl ItemsSource="{Binding TabItemDataSource}">
-                        <atom:TabControl.ItemTemplate>
+                        <atom:TabControl.ContentTemplate>
                             <DataTemplate x:DataType="views:MyTabItemData">
                                 <Border Padding="10">
                                     <TextBlock Text="{Binding Content}" />
                                 </Border>
                             </DataTemplate>
-                        </atom:TabControl.ItemTemplate>
+                        </atom:TabControl.ContentTemplate>
                     </atom:TabControl>
                 </StackPanel>
                     </DataTemplate>
@@ -266,13 +266,13 @@
                 <gallery:ShowCaseItem.DeferredContentTemplate>
                     <DataTemplate x:DataType="vm:TabControlViewModel">
                 <StackPanel Orientation="Vertical" Spacing="20">
-                    <atom:TabControl TabAlignmentCenter="True">
+                    <atom:TabControl IsTabStripCentered="True">
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN1}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN1}" />
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN2}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN2}" />
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN3}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN3}" />
                     </atom:TabControl>
 
-                    <atom:CardTabControl TabAlignmentCenter="True">
+                    <atom:CardTabControl IsTabStripCentered="True">
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN1}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN1}" />
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN2}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN2}" />
                         <atom:TabItem Header="{gallery:TabControlShowCaseLangResource P2HeaderTabN3}" Content="{gallery:TabControlShowCaseLangResource P2ContentContentOfTabPaneN3}" />
@@ -378,11 +378,11 @@
                                             EmptyText="{gallery:TabControlShowCaseLangResource P2TextNoMatchingTabs}" />
                                     </DataTemplate>
                                 </atom:TabControl.OverflowPopupTemplate>
-                                <atom:TabControl.ItemTemplate>
+                                <atom:TabControl.ContentTemplate>
                                     <DataTemplate x:DataType="views:MyTabItemData">
                                         <atom:TextBlock Text="{Binding Content}" />
                                     </DataTemplate>
-                                </atom:TabControl.ItemTemplate>
+                                </atom:TabControl.ContentTemplate>
                             </atom:TabControl>
 
                             <atom:CardTabControl MaxWidth="720"
@@ -397,11 +397,11 @@
                                             EmptyText="{gallery:TabControlShowCaseLangResource P2TextNoMatchingTabs}" />
                                     </DataTemplate>
                                 </atom:CardTabControl.OverflowPopupTemplate>
-                                <atom:CardTabControl.ItemTemplate>
+                                <atom:CardTabControl.ContentTemplate>
                                     <DataTemplate x:DataType="views:MyTabItemData">
                                         <atom:TextBlock Text="{Binding Content}" />
                                     </DataTemplate>
-                                </atom:CardTabControl.ItemTemplate>
+                                </atom:CardTabControl.ContentTemplate>
                             </atom:CardTabControl>
                         </StackPanel>
                     </DataTemplate>

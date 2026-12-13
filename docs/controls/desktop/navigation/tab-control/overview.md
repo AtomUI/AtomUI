@@ -48,7 +48,7 @@ TabControl 的公共契约由 public/protected 类型成员、Avalonia 属性、
 | 内容与数据 | `CloseIcon`、`ContentPadding`、`ContentTemplate`、`HeaderEndEdgePadding`、`HeaderEndExtraContent`、`HeaderEndExtraContentTemplate`、`HeaderStartEdgePadding`、`HeaderStartExtraContent`、`HeaderStartExtraContentTemplate`、`HorizontalContentAlignment`、`OverflowPopupTemplate` 等 | 定义控件展示内容、输入数据、模板或业务对象入口；`OverflowPopupTemplate` 的 data item 固定为 `TabOverflowPopupContext`。 |
 | 选择与集合 | `IsSelected`、`IsTabReorderEnabled`、`TabActivationTrigger`、`SelectedIndex`、`SelectedItem`、`ItemsSource` | 维护选择触发时机、集合顺序、拖动排序和内容页状态。 |
 | 交互与状态 | `IsAutoHideCloseButton`、`IsClosable`、`IsMotionEnabled`、`IsShowAddTabButton`、`IsTabAutoHideCloseButton`、`IsTabClosable` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `SizeType`、`TabAlignmentCenter`、`TabStripPlacement` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
+| 视觉与布局 | `SizeType`、`IsTabStripCentered`、`TabStripPlacement` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 
 线型标签的 `IndicatorMode` 默认 `Full`，按整个标签项对齐。`Content` 跟随标题内容，`Fixed` 使用 `IndicatorFixedLength`（默认 30）并在标题处居中。`IsIndicatorLengthAnimated` 与 `IsSelectedItemCentered` 默认关闭，分别控制合成层长度过渡和选中标签居中滚动。
 
@@ -77,6 +77,14 @@ TabControl 的公共契约由 public/protected 类型成员、Avalonia 属性、
 | `PART_TabsContainer` | `?` | 稳定模板协作入口，重命名前必须同步主题和实现。 |
 
 控件专属或内部伪类包括 `Bottom=:bottom`、`Left=:left`、`Right=:right`、`TabPseudoClass.Bottom`、`TabPseudoClass.Left`、`TabPseudoClass.Right`、`TabPseudoClass.Top`、`Top=:top`。这些伪类属于主题 selector 可观察契约，不能在未同步主题和 Gallery 的情况下重命名或删除。
+
+### 页签数据与显示
+
+- 对数据源生成的页签，`ItemTemplate` 接收原始项并渲染页签头。没有该模板时，优先显示 `IHeadered.Header`，普通数据项显示自身。溢出菜单沿用同一标题和模板。
+- `ContentTemplate` 渲染选中页正文。直接声明的 `TabItem` 可以分别设置 `HeaderTemplate` 和 `ContentTemplate`，单项正文模板优先于宿主的默认正文模板。
+- `IsTabStripCentered` 控制可用空间内整组页签的对齐。`IsSelectedItemCentered` 控制选中项在滚动视口内的位置，两项可以独立使用。
+- `CloseIcon` 为空时，可关闭页签显示默认图标。属性保持空值，绑定后续仍可提供自定义图标。关闭按钮只响应所属模板的操作。
+- 更多按钮打开菜单并保有焦点时，按 Escape 关闭弹层。在默认菜单中，按 ↓ 或 ↑ 分别进入首个或末个可用项。
 
 ## 4. 行为与状态模型
 

@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using AtomUI.Controls;
-using AtomUI.Data;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Theme.Resources;
 using Avalonia;
@@ -55,13 +54,7 @@ public abstract class AbstractSelect : TemplatedControl,
     /// Identifies the <see cref="IsAutoClearSearchValue" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAutoClearSearchValueProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsAutoClearSearchValue));
-
-    /// <summary>
-    /// Identifies the <see cref="IsDefaultOpen" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsDefaultOpenProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsDefaultOpen));
+        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsAutoClearSearchValue), true);
 
     /// <summary>
     /// Identifies the <see cref="IsDropDownOpen" /> property.
@@ -288,6 +281,12 @@ public abstract class AbstractSelect : TemplatedControl,
             o => o.IsLoading);
 
     /// <summary>
+    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
+        Popup.IsPopupPinnedOpenProperty.AddOwner<AbstractSelect>();
+
+    /// <summary>
     /// Motion played on the drop-down when it opens, or <see langword="null" /> to show it without an entry
     /// animation. The value is passed to the popup; the theme sets <c>PopupMotionDefaults.SelectOpen</c>.
     /// </summary>
@@ -319,23 +318,13 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// Intended to decide whether the search text is cleared after an option is selected. Nothing in this
-    /// library reads this property, so setting it has no effect.
+    /// Whether choosing an option in a multiple or tags <see cref="Select" /> clears its search text.
+    /// Defaults to true. Changing a bound selection does not clear the search.
     /// </summary>
     public bool IsAutoClearSearchValue
     {
         get => GetValue(IsAutoClearSearchValueProperty);
         set => SetValue(IsAutoClearSearchValueProperty, value);
-    }
-
-    /// <summary>
-    /// Intended to open the drop-down by default when the control is shown. Nothing in this library reads
-    /// this property, so setting it has no effect.
-    /// </summary>
-    public bool IsDefaultOpen
-    {
-        get => GetValue(IsDefaultOpenProperty);
-        set => SetValue(IsDefaultOpenProperty, value);
     }
 
     /// <summary>
@@ -501,8 +490,8 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// Text meant to stand in for the tags that the responsive tag layout hides because the width is not
-    /// sufficient. Nothing in this library reads this property, so setting it has no effect.
+    /// Text shown by <see cref="Select" /> in place of collapsed tags in fixed and responsive layouts.
+    /// The default is <see langword="null" />, which shows the number of hidden tags.
     /// </summary>
     public string? MaxTagPlaceholder
     {
@@ -716,8 +705,8 @@ public abstract class AbstractSelect : TemplatedControl,
     }
 
     /// <summary>
-    /// Padding intended for the empty indicator of the drop-down. Nothing in this library reads this
-    /// property, so setting it has no effect.
+    /// Space around the empty indicator in a <see cref="Select" /> dropdown. Unless set explicitly,
+    /// the list theme supplies the padding for its current size.
     /// </summary>
     public Thickness EmptyIndicatorPadding
     {
@@ -735,6 +724,18 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         get => _isLoading;
         protected set => SetAndRaise(IsLoadingProperty, ref _isLoading, value);
+    }
+
+    /// <summary>
+    /// Keeps the drop-down open while <see langword="true" />: the popup ignores light-dismiss close requests,
+    /// and a change of <see cref="IsDropDownOpen" /> to <see langword="false" /> is reverted without raising
+    /// <see cref="DropDownClosing" />. Setting it to <see langword="true" /> opens the drop-down when it is
+    /// closed. The value is relayed to the popup. It serves previews that must keep the popup on screen.
+    /// </summary>
+    public bool IsPopupPinnedOpen
+    {
+        get => GetValue(IsPopupPinnedOpenProperty);
+        set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
     #endregion
 
@@ -767,7 +768,6 @@ public abstract class AbstractSelect : TemplatedControl,
 
     #region 内部属性定义
 
-
     internal static readonly StyledProperty<CandidatePopupLayoutTokenResourceKeys?> PopupLayoutTokenResourceKeysProperty =
         AvaloniaProperty.Register<AbstractSelect, CandidatePopupLayoutTokenResourceKeys?>(nameof(PopupLayoutTokenResourceKeys));
 
@@ -782,11 +782,6 @@ public abstract class AbstractSelect : TemplatedControl,
             o => o.PopupContentPadding,
             (o, v) => o.PopupContentPadding = v);
 
-    internal static readonly DirectProperty<AbstractSelect, bool> IsEffectiveShowClearButtonProperty =
-        AvaloniaProperty.RegisterDirect<AbstractSelect, bool>(nameof(IsEffectiveShowClearButton),
-            o => o.IsEffectiveShowClearButton,
-            (o, v) => o.IsEffectiveShowClearButton = v);
-
     internal static readonly DirectProperty<AbstractSelect, double> EffectivePopupWidthProperty =
         AvaloniaProperty.RegisterDirect<AbstractSelect, double>(
             nameof(EffectivePopupWidth),
@@ -798,12 +793,6 @@ public abstract class AbstractSelect : TemplatedControl,
             nameof(IsPlaceholderTextVisible),
             o => o.IsPlaceholderTextVisible,
             (o, v) => o.IsPlaceholderTextVisible = v);
-
-    internal static readonly DirectProperty<AbstractSelect, bool> IsSingleResultVisibleProperty =
-        AvaloniaProperty.RegisterDirect<AbstractSelect, bool>(
-            nameof(IsSingleResultVisible),
-            o => o.IsSingleResultVisible,
-            (o, v) => o.IsSingleResultVisible = v);
 
     internal static readonly DirectProperty<AbstractSelect, bool> IsSelectionEmptyProperty =
         AvaloniaProperty.RegisterDirect<AbstractSelect, bool>(
@@ -837,21 +826,12 @@ public abstract class AbstractSelect : TemplatedControl,
     internal static readonly StyledProperty<FormValidateFeedback?> FormFeedbackProperty =
         AvaloniaProperty.Register<AbstractSelect, FormValidateFeedback?>(nameof(FormFeedback));
 
-    /// <summary>
-    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
-        Popup.IsPopupPinnedOpenProperty.AddOwner<AbstractSelect>();
-
     internal CandidatePopupLayoutTokenResourceKeys? PopupLayoutTokenResourceKeys
     {
         get => GetValue(PopupLayoutTokenResourceKeysProperty);
         set => SetValue(PopupLayoutTokenResourceKeysProperty, value);
     }
 
-    private OwnerTokenSet? _popupLayoutTokens;
-    private double _itemHeight;
-    private double? _defaultPopupHeight;
     private double _maxPopupHeight;
 
     internal double MaxPopupHeight
@@ -868,14 +848,6 @@ public abstract class AbstractSelect : TemplatedControl,
         set => SetAndRaise(PopupContentPaddingProperty, ref _popupContentPadding, value);
     }
 
-    private bool _isEffectiveShowClearButton;
-
-    internal bool IsEffectiveShowClearButton
-    {
-        get => _isEffectiveShowClearButton;
-        set => SetAndRaise(IsEffectiveShowClearButtonProperty, ref _isEffectiveShowClearButton, value);
-    }
-
     private double _effectivePopupWidth;
 
     internal double EffectivePopupWidth
@@ -890,14 +862,6 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         get => _isPlaceholderTextVisible;
         set => SetAndRaise(IsPlaceholderTextVisibleProperty, ref _isPlaceholderTextVisible, value);
-    }
-
-    private bool _isSingleResultVisible;
-
-    internal bool IsSingleResultVisible
-    {
-        get => _isSingleResultVisible;
-        set => SetAndRaise(IsSingleResultVisibleProperty, ref _isSingleResultVisible, value);
     }
 
     private bool _isSelectionEmpty = true;
@@ -954,33 +918,23 @@ public abstract class AbstractSelect : TemplatedControl,
         set => SetValue(FormFeedbackProperty, value);
     }
 
-    /// <summary>
-    /// Keeps the drop-down open while <see langword="true" />: the popup ignores light-dismiss close requests,
-    /// and a change of <see cref="IsDropDownOpen" /> to <see langword="false" /> is reverted without raising
-    /// <see cref="DropDownClosing" />. Setting it to <see langword="true" /> opens the drop-down when it is
-    /// closed. The value is relayed to the popup. It serves previews that must keep the popup on screen.
-    /// </summary>
-    public bool IsPopupPinnedOpen
-    {
-        get => GetValue(IsPopupPinnedOpenProperty);
-        set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
-    }
     #endregion
 
+    private OwnerTokenSet? _popupLayoutTokens;
+    private double _itemHeight;
+    private double? _defaultPopupHeight;
     private protected readonly CompositeDisposable SubscriptionsOnOpen = new ();
     private protected Popup? Popup;
     private protected bool PopupHasOpened;
-    private protected bool IgnorePropertyChange;
     private AddOnDecoratedBox? _addOnDecoratedBox;
 
     private IDisposable? _deactivationSubscription;
-    private IDisposable? _popupPinnedOpenBinding;
     private EventHandler? _formValueChanged;
 
     static AbstractSelect()
     {
         AffectsArrange<AbstractSelect>(CompactSpaceItemPositionProperty, CompactSpaceOrientationProperty);
-        IsDropDownOpenProperty.Changed.AddClassHandler<AbstractSelect>((select, args) => select.HandleIsDropDownOpenChanged(args));
+        IsDropDownOpenProperty.Changed.AddClassHandler<AbstractSelect>((select, args) => select.HandleIsDropDownOpenChanged());
     }
 
     /// <summary>
@@ -1016,7 +970,7 @@ public abstract class AbstractSelect : TemplatedControl,
         base.OnAttachedToVisualTree(e);
         _deactivationSubscription =
             TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
-        if (IsPopupPinnedOpen && IsDropDownOpen)
+        if (IsPopupPinnedOpen && IsDropDownOpen && Popup is { IsOpen: false })
         {
             OpenDropDown();
         }
@@ -1030,16 +984,15 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         base.OnDetachedFromVisualTree(e);
 
+        SubscriptionsOnOpen.Clear();
         _deactivationSubscription?.Dispose();
         _deactivationSubscription = null;
     }
 
     /// <summary>
-    /// Takes the popup and the add-on decorated box from the applied template. It detaches the handlers from
-    /// the popup of a previous template, relays <see cref="IsPopupPinnedOpen" /> to the new popup, subscribes
-    /// to its open and close events and recalculates the maximum drop-down height. When
-    /// <see cref="IsDropDownOpen" /> is already <see langword="true" />, the new popup is opened through the
-    /// opening sequence. An override must call the base member first.
+    /// Releases the previous popup handlers, connects the new template parts and recalculates the
+    /// maximum dropdown height. If <see cref="IsDropDownOpen" /> is already true, the new popup runs
+    /// the opening sequence. An override must call the base member first.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -1049,22 +1002,14 @@ public abstract class AbstractSelect : TemplatedControl,
 
         Popup = e.NameScope.Find<Popup>("PART_Popup");
         _addOnDecoratedBox = e.NameScope.Find<AddOnDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        // Root BorderBrush / Background reach the input frame through the template's HostBorderBrush / HostBackground
-        // bindings, which the frame theme projects over its state brushes (antd styles.root).
 
         if (Popup != null)
         {
-            _popupPinnedOpenBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                Popup,
-                Popup.IsPopupPinnedOpenProperty);
             Popup.Opened += PopupOpened;
             Popup.Closed += PopupClosed;
         }
 
-        // If the drop down property indicates that the popup is open,
-        // flip its value to invoke the changed handler.
+        // Requests made before template application wait for a real popup before raising Opening.
         if (IsDropDownOpen && Popup != null && !Popup.IsOpen)
         {
             OpeningDropDown(false);
@@ -1078,12 +1023,12 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         if (Popup != null)
         {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding = null;
             Popup.Opened -= PopupOpened;
             Popup.Closed -= PopupClosed;
             Popup.OverlayInputPassThroughElement = null;
         }
+        SubscriptionsOnOpen.Clear();
+        PopupHasOpened = false;
         Popup = null;
         _addOnDecoratedBox = null;
     }
@@ -1097,8 +1042,7 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         SubscriptionsOnOpen.Clear();
         PopupHasOpened = false;
-        // The popup also closes without a request from this control, for example by light dismiss. Write the closed
-        // state back so that IsDropDownOpen follows the actual popup state. AbstractAutoComplete does the same.
+        // Light dismiss closes the popup without a request from this control.
         if (IsDropDownOpen)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
@@ -1136,7 +1080,8 @@ public abstract class AbstractSelect : TemplatedControl,
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == StatusProperty ||
+        if (change.Property == StyleVariantProperty ||
+            change.Property == StatusProperty ||
             change.Property == FormStatusProperty ||
             change.Property == DataValidationErrors.HasErrorsProperty ||
             change.Property == DataValidationErrors.ErrorsProperty)
@@ -1162,6 +1107,16 @@ public abstract class AbstractSelect : TemplatedControl,
             {
                 SetCurrentValue(IsDropDownOpenProperty, true);
             }
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (e.WidthChanged && IsDropDownOpen)
+        {
+            ConfigurePopupMinWith(e.NewSize.Width);
         }
     }
 
@@ -1199,45 +1154,6 @@ public abstract class AbstractSelect : TemplatedControl,
             : _itemHeight * DisplayPageSize + PopupContentPadding.Top + PopupContentPadding.Bottom;
     }
 
-    private void UpdatePopupLayoutTokenSubscription(bool previouslyThemedPadding)
-    {
-        _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = null;
-        if (PopupLayoutTokenResourceKeys is { } keys)
-        {
-            _popupLayoutTokens = keys.Observe(this, RefreshPopupLayout);
-        }
-        if (previouslyThemedPadding && PopupLayoutTokenResourceKeys?.ContentPadding is null)
-        {
-            PopupContentPadding = default;
-        }
-        RefreshPopupLayout();
-    }
-
-    private void RefreshPopupLayout()
-    {
-        var previousRowHeight = _itemHeight;
-        var previousMaxHeight = _defaultPopupHeight;
-        _itemHeight = CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(0), _itemHeight) ?? 0;
-        _defaultPopupHeight = PopupLayoutTokenResourceKeys?.DefaultMaxHeight is null
-            ? null
-            : CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(2), _defaultPopupHeight);
-        if (PopupLayoutTokenResourceKeys?.ContentPadding is not null)
-        {
-            var padding = CandidatePopupLayoutTokenResourceKeys.ReadPadding(_popupLayoutTokens?.GetValue(1), PopupContentPadding);
-            if (padding != PopupContentPadding)
-            {
-                // The final padding is a template output and recalculates height with the complete new metrics.
-                PopupContentPadding = padding;
-                return;
-            }
-        }
-        if (!previousRowHeight.Equals(_itemHeight) || previousMaxHeight != _defaultPopupHeight)
-        {
-            ConfigureMaxDropdownHeight();
-        }
-    }
-
     /// <summary>
     /// Updates the pseudo-classes of the control from its current state: drop-down open from
     /// <see cref="IsDropDownOpen" />, warning from the effective status, and outline, filled and borderless
@@ -1252,22 +1168,6 @@ public abstract class AbstractSelect : TemplatedControl,
         PseudoClasses.Set(AddOnDecoratedBoxPseudoClass.Outline, StyleVariant == InputControlStyleVariant.Outlined);
         PseudoClasses.Set(AddOnDecoratedBoxPseudoClass.Filled, StyleVariant == InputControlStyleVariant.Filled);
         PseudoClasses.Set(AddOnDecoratedBoxPseudoClass.Borderless, StyleVariant == InputControlStyleVariant.Borderless);
-    }
-
-    private protected void SetDropDownOpenWithoutPropertyHandling(bool isOpen)
-    {
-        IgnorePropertyChange = true;
-        try
-        {
-            SetCurrentValue(IsDropDownOpenProperty, isOpen);
-        }
-        finally
-        {
-            if (IgnorePropertyChange)
-            {
-                IgnorePropertyChange = false;
-            }
-        }
     }
 
     /// <summary>
@@ -1286,14 +1186,12 @@ public abstract class AbstractSelect : TemplatedControl,
 
         if (args.Cancel)
         {
-            SetDropDownOpenWithoutPropertyHandling(oldValue);
+            SetCurrentValue(IsDropDownOpenProperty, oldValue);
         }
-        else
+        else if (!IsDropDownOpen)
         {
             CloseDropDown();
         }
-
-        UpdatePseudoClasses();
     }
 
     /// <summary>
@@ -1303,12 +1201,10 @@ public abstract class AbstractSelect : TemplatedControl,
     /// </summary>
     protected void CloseDropDown()
     {
-        if (PopupHasOpened)
+        if (PopupHasOpened && Popup is { } popup)
         {
-            if (Popup != null)
-            {
-                Popup.IsOpen = false;
-            }
+            PopupHasOpened = false;
+            popup.IsOpen = false;
         }
     }
 
@@ -1323,11 +1219,12 @@ public abstract class AbstractSelect : TemplatedControl,
     {
         ConfigurePopupPlacement();
         EnsurePopupContent();
-        if (Popup != null)
+        if (Popup is { } popup)
         {
-            Popup.IsOpen = true;
+            // Opened handlers may close the popup synchronously.
+            PopupHasOpened = true;
+            popup.IsOpen = true;
         }
-        PopupHasOpened = true;
     }
 
     /// <summary>
@@ -1357,9 +1254,9 @@ public abstract class AbstractSelect : TemplatedControl,
 
         if (args.Cancel)
         {
-            SetDropDownOpenWithoutPropertyHandling(oldValue);
+            SetCurrentValue(IsDropDownOpenProperty, oldValue);
         }
-        else
+        else if (IsDropDownOpen && Popup is not null)
         {
             OpenDropDown();
         }
@@ -1591,34 +1488,63 @@ public abstract class AbstractSelect : TemplatedControl,
 
     #endregion
 
-    private void HandleIsDropDownOpenChanged(AvaloniaPropertyChangedEventArgs e)
+    private void UpdatePopupLayoutTokenSubscription(bool previouslyThemedPadding)
     {
-        // Ignore the change if requested
-        if (IgnorePropertyChange)
+        _popupLayoutTokens?.Dispose();
+        _popupLayoutTokens = null;
+        if (PopupLayoutTokenResourceKeys is { } keys)
         {
-            IgnorePropertyChange = false;
-            return;
+            _popupLayoutTokens = keys.Observe(this, RefreshPopupLayout);
         }
-
-        bool oldValue = (bool)e.OldValue!;
-        bool newValue = (bool)e.NewValue!;
-
-        if (!newValue && IsPopupPinnedOpen)
+        if (previouslyThemedPadding && PopupLayoutTokenResourceKeys?.ContentPadding is null)
         {
-            SetDropDownOpenWithoutPropertyHandling(oldValue);
-            UpdatePseudoClasses();
-            return;
+            PopupContentPadding = default;
         }
+        RefreshPopupLayout();
+    }
 
-        if (!newValue)
+    private void RefreshPopupLayout()
+    {
+        var previousRowHeight = _itemHeight;
+        var previousMaxHeight = _defaultPopupHeight;
+        _itemHeight = CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(0), _itemHeight) ?? 0;
+        _defaultPopupHeight = PopupLayoutTokenResourceKeys?.DefaultMaxHeight is null
+            ? null
+            : CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(2), _defaultPopupHeight);
+        if (PopupLayoutTokenResourceKeys?.ContentPadding is not null)
         {
-            ClosingDropDown(oldValue);
+            var padding = CandidatePopupLayoutTokenResourceKeys.ReadPadding(_popupLayoutTokens?.GetValue(1), PopupContentPadding);
+            if (padding != PopupContentPadding)
+            {
+                // The final padding is a template output and recalculates height with the complete new metrics.
+                PopupContentPadding = padding;
+                return;
+            }
         }
-        else
+        if (!previousRowHeight.Equals(_itemHeight) || previousMaxHeight != _defaultPopupHeight)
         {
-            OpeningDropDown(oldValue);
+            ConfigureMaxDropdownHeight();
         }
+    }
 
+    private void HandleIsDropDownOpenChanged()
+    {
+        // A veto restores the requested value to the current popup state. No inverse transition is needed.
+        if (!IsDropDownOpen && IsPopupPinnedOpen)
+        {
+            SetCurrentValue(IsDropDownOpenProperty, true);
+        }
+        else if (Popup is not null && IsDropDownOpen != PopupHasOpened)
+        {
+            if (IsDropDownOpen)
+            {
+                OpeningDropDown(false);
+            }
+            else
+            {
+                ClosingDropDown(true);
+            }
+        }
         UpdatePseudoClasses();
     }
 

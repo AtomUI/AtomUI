@@ -91,7 +91,17 @@ public partial class Select
                 {
                     request.Cancellation.CancelAfter(AsyncLoadTimeout);
                 }
-                IsLoading = true;
+                var loading = new SelectOptionsLoadingEventArgs(request.Context);
+                NotifyOptionsLoading(loading);
+                if (!ReferenceEquals(_optionsRequest, request))
+                {
+                    return;
+                }
+                if (loading.Cancel)
+                {
+                    CancelPendingOptionsLoad();
+                    return;
+                }
                 token.ThrowIfCancellationRequested();
                 result = await request.Loader.LoadAsync(request.Context, token).WaitAsync(token).ConfigureAwait(false)
                          ?? new SelectOptionsLoadResult { StatusCode = RpcStatusCode.Unknown };

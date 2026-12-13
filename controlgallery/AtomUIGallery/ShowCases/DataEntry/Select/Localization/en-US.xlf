@@ -306,6 +306,11 @@
         <source>Borderless</source>
       </segment>
     </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
+      </segment>
+    </unit>
     <unit id="P2PlaceholderTextFilled">
       <segment>
         <source>Filled</source>
@@ -513,7 +518,7 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Variants of Select, there are four variants: outlined filled borderless and underlined.</source>
+        <source>Compare outlined, filled, borderless and underlined styles in single and multiple selection.</source>
       </segment>
     </unit>
     <unit id="VariantsTitle">

@@ -9,6 +9,8 @@ namespace AtomUI.Desktop.Controls;
 
 internal class SelectHandle : TemplatedControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<bool> IsInputHoverProperty =
         AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsInputHover));
 
@@ -34,43 +36,21 @@ internal class SelectHandle : TemplatedControl
         AvaloniaProperty.Register<SelectHandle, bool>(nameof(IsDropDownOpen), false);
 
     public static readonly StyledProperty<PathIcon?> OpenIndicatorProperty =
-        AvaloniaProperty.Register<SelectHandle, PathIcon?>(nameof (OpenIndicator));
+        AvaloniaProperty.Register<SelectHandle, PathIcon?>(nameof(OpenIndicator));
 
     public static readonly StyledProperty<PathIcon?> LoadingIconProperty =
-        AvaloniaProperty.Register<SelectHandle, PathIcon?>(nameof (LoadingIcon));
+        AvaloniaProperty.Register<SelectHandle, PathIcon?>(nameof(LoadingIcon));
 
     public static readonly StyledProperty<IconTemplate?> FilterIndicatorTemplateProperty =
-        AvaloniaProperty.Register<SelectHandle, IconTemplate?>(nameof (FilterIndicatorTemplate));
+        AvaloniaProperty.Register<SelectHandle, IconTemplate?>(nameof(FilterIndicatorTemplate));
 
     public static readonly StyledProperty<FormValidateFeedback?> FormFeedbackProperty =
-        AvaloniaProperty.Register<SelectHandle, FormValidateFeedback?>(nameof (FormFeedback));
+        AvaloniaProperty.Register<SelectHandle, FormValidateFeedback?>(nameof(FormFeedback));
 
     public static readonly DirectProperty<SelectHandle, bool> IsFormFeedbackVisibleProperty =
         AvaloniaProperty.RegisterDirect<SelectHandle, bool>(
             nameof(IsFormFeedbackVisible),
             o => o.IsFormFeedbackVisible);
-
-    /// <summary>
-    /// Size of the indicator icon, resolved from the owning select's effective globals by the theme.
-    /// </summary>
-    internal static readonly StyledProperty<double> IconSizeProperty =
-        AvaloniaProperty.Register<SelectHandle, double>(nameof(IconSize));
-
-    internal double IconSize
-    {
-        get => GetValue(IconSizeProperty);
-        set => SetValue(IconSizeProperty, value);
-    }
-
-    internal static readonly DirectProperty<SelectHandle, PathIcon?> CurrentIndicatorIconProperty =
-        AvaloniaProperty.RegisterDirect<SelectHandle, PathIcon?>(
-            nameof(CurrentIndicatorIcon),
-            o => o.CurrentIndicatorIcon);
-
-    internal static readonly DirectProperty<SelectHandle, bool> IsCurrentIndicatorVisibleProperty =
-        AvaloniaProperty.RegisterDirect<SelectHandle, bool>(
-            nameof(IsCurrentIndicatorVisible),
-            o => o.IsCurrentIndicatorVisible);
 
     public bool IsInputHover
     {
@@ -151,6 +131,43 @@ internal class SelectHandle : TemplatedControl
         get => _isFormFeedbackVisible;
         private set => SetAndRaise(IsFormFeedbackVisibleProperty, ref _isFormFeedbackVisible, value);
     }
+    #endregion
+
+    #region 公共事件定义
+
+    public static readonly RoutedEvent<RoutedEventArgs> ClearRequestedEvent =
+        RoutedEvent.Register<SelectHandle, RoutedEventArgs>(nameof(ClearRequested), RoutingStrategies.Bubble);
+
+    public event EventHandler<RoutedEventArgs>? ClearRequested
+    {
+        add => AddHandler(ClearRequestedEvent, value);
+        remove => RemoveHandler(ClearRequestedEvent, value);
+    }
+    #endregion
+
+    #region 内部属性定义
+
+    /// <summary>
+    /// Size of the indicator icon, resolved from the owning select's effective globals by the theme.
+    /// </summary>
+    internal static readonly StyledProperty<double> IconSizeProperty =
+        AvaloniaProperty.Register<SelectHandle, double>(nameof(IconSize));
+
+    internal static readonly DirectProperty<SelectHandle, PathIcon?> CurrentIndicatorIconProperty =
+        AvaloniaProperty.RegisterDirect<SelectHandle, PathIcon?>(
+            nameof(CurrentIndicatorIcon),
+            o => o.CurrentIndicatorIcon);
+
+    internal static readonly DirectProperty<SelectHandle, bool> IsCurrentIndicatorVisibleProperty =
+        AvaloniaProperty.RegisterDirect<SelectHandle, bool>(
+            nameof(IsCurrentIndicatorVisible),
+            o => o.IsCurrentIndicatorVisible);
+
+    internal double IconSize
+    {
+        get => GetValue(IconSizeProperty);
+        set => SetValue(IconSizeProperty, value);
+    }
 
     private PathIcon? _currentIndicatorIcon;
 
@@ -167,20 +184,15 @@ internal class SelectHandle : TemplatedControl
         get => _isCurrentIndicatorVisible;
         private set => SetAndRaise(IsCurrentIndicatorVisibleProperty, ref _isCurrentIndicatorVisible, value);
     }
+    #endregion
 
-    private PathIcon? _filterIndicator;
+    #region 内部协作 API
 
     internal PathIcon? FilterIndicator => _filterIndicator;
 
-    public static readonly RoutedEvent<RoutedEventArgs> ClearRequestedEvent =
-        RoutedEvent.Register<SelectHandle, RoutedEventArgs>(nameof(ClearRequested), RoutingStrategies.Bubble);
+    #endregion
 
-    public event EventHandler<RoutedEventArgs>? ClearRequested
-    {
-        add => AddHandler(ClearRequestedEvent, value);
-        remove => RemoveHandler(ClearRequestedEvent, value);
-    }
-
+    private PathIcon? _filterIndicator;
     private IconButton? _clearButton;
     private IDisposable? _feedbackStatusSubscription;
 

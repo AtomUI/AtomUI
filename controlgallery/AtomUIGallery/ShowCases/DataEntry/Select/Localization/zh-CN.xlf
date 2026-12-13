@@ -367,6 +367,12 @@
         <target state="translated">无边框</target>
       </segment>
     </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
+        <target state="translated">下划线</target>
+      </segment>
+    </unit>
     <unit id="P2PlaceholderTextFilled">
       <segment>
         <source>Filled</source>
@@ -615,8 +621,8 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Variants of Select, there are four variants: outlined filled borderless and underlined.</source>
-        <target state="translated">Select 提供四种变体：描边、填充、无边框和下划线。</target>
+        <source>Compare outlined, filled, borderless and underlined styles in single and multiple selection.</source>
+        <target state="translated">分别查看单选和多选的描边、填充、无边框和下划线样式。</target>
       </segment>
     </unit>
     <unit id="VariantsTitle">

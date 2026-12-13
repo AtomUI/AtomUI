@@ -8,10 +8,19 @@ using Avalonia;
 
 namespace AtomUIGallery.ShowCases.Select;
 
+/// <summary>
+/// Shows the Select examples and refreshes their labels when the language changes.
+/// </summary>
 public partial class SelectShowCase : GalleryReactiveUserControl<SelectViewModel>
 {
+    /// <summary>
+    /// Identifier used to resolve the page catalog.
+    /// </summary>
     public const string LanguageId = nameof(SelectShowCase);
 
+    /// <summary>
+    /// Initializes the controls and scopes language updates to the active page.
+    /// </summary>
     public SelectShowCase()
     {
         this.WhenActivated(disposables =>
@@ -271,6 +280,9 @@ public partial class SelectShowCase : GalleryReactiveUserControl<SelectViewModel
         viewModel.MaxTagCountOptions = options;
     }
 
+    /// <summary>
+    /// Formats a nonnegative option index using digits and lowercase letters.
+    /// </summary>
     public static string ConvertToBase36(int num)
     {
         if (num == 0)
@@ -324,14 +336,27 @@ public partial class SelectShowCase : GalleryReactiveUserControl<SelectViewModel
     }
 }
 
+/// <summary>
+/// Country option rendered by the custom dropdown template.
+/// </summary>
 public class CustomOption : SelectOption
 {
+    /// <summary>
+    /// Localized country name shown in the list.
+    /// </summary>
     public string? Description { get; init; }
+    /// <summary>
+    /// Flag displayed next to the country name.
+    /// </summary>
     public string? Emoji { get; init; }
 }
 
+/// <summary>
+/// Matches a case-sensitive substring of the search label.
+/// </summary>
 public class CustomFilter : IValueFilter
 {
+    /// <inheritdoc />
     public bool Filter(object? value, object? filterValue)
     {
         if (value is string valueStr && filterValue is string filterValueStr)
@@ -345,6 +370,9 @@ public class CustomFilter : IValueFilter
 
 internal static class SelectShowCaseLanguage
 {
+    /// <summary>
+    /// Resolves the current label or the supplied fallback before startup.
+    /// </summary>
     public static string Get(SelectShowCaseLangResourceKind resourceKind, string fallback)
     {
         if (Application.Current is null)

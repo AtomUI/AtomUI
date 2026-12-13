@@ -8,11 +8,15 @@
         <Setter Property="atom:SelectTag.TagHeight" Value="{atom:SelectTokenResource MultipleItemHeight}" />
         <Setter Property="atom:SelectTag.DisabledSelectorBackground" Value="{atom:SelectTokenResource MultipleSelectorBgDisabled}" />
         <Setter Property="atom:SelectTag.DisabledTagForeground" Value="{atom:SelectTokenResource MultipleItemColorDisabled}" />
-        <Setter Property="atom:SelectTag.OptionFontSize" Value="{atom:SelectTokenResource OptionFontSize}" />
+        <Setter Property="atom:SelectTag.OptionFontSize" Value="{CompiledBinding $self.OptionFontSize}" />
         <Setter Property="atom:SelectTag.MultipleSelectionPadding" Value="{atom:SelectTokenResource MultiModePadding}" />
         <Setter Property="atom:SelectTag.CompactMultipleSelectionPadding" Value="{atom:SelectTokenResource MultiModePaddingSM}" />
         <Setter Property="atom:SelectTag.MultipleSelectionPrefixIndent" Value="{atom:SelectTokenResource MultiModePrefixIndent}" />
         <Setter Property="atom:SelectTag.SingleSelectionPadding" Value="{atom:SelectTokenResource SingleModePadding}" />
+
+        <Style Selector="^[StyleVariant=Filled]">
+            <Setter Property="atom:SelectTag.TagBackground" Value="{atom:SelectTokenResource FilledMultipleItemBg}" />
+        </Style>
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="atom:SelectTag.TagHeight" Value="{atom:SelectTokenResource MultipleItemHeightSM}" />
@@ -147,6 +151,7 @@
                                 OverflowTipPlacement="{TemplateBinding OverflowTipPlacement}"
                                 IsDropDownOpen="{TemplateBinding IsDropDownOpen}"
                                 MaxTagCount="{TemplateBinding MaxTagCount}"
+                                MaxTagPlaceholder="{TemplateBinding MaxTagPlaceholder}"
                                 IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                 CustomControlHeight="{TemplateBinding Height}"
                                 ContentFramePadding="{CompiledBinding $parent[atom:SelectAddOnDecoratedBox].ContentFramePadding}"
@@ -157,6 +162,7 @@
                         </Panel>
                     </atom:SelectAddOnDecoratedBox>
                     <atom:Popup Name="PART_Popup"
+                                IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -180,7 +186,7 @@
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="IsMotionEnabled" Value="{atom:SelectTokenResource EnableMotion}" />
         <Setter Property="PopupLayoutTokenResourceKeys" Value="{x:Static atom:SelectPopupLayoutResources.Select}" />
-        <Setter Property="OptionFontSize" Value="{atom:SelectTokenResource FontSize}" />
+        <Setter Property="OptionFontSize" Value="{atom:SelectTokenResource OptionFontSize}" />
         <Setter Property="PlaceholderForeground"
                 Value="{atom:SelectTokenResource ColorTextPlaceholder}" />
 

@@ -151,7 +151,7 @@ container clear / detach -> dispose attachment and subscriptions
 
 `CascaderView.OnApplyTemplate()` 获取 `PART_ItemsPanel`、`PART_RootLevelList` 和 `PART_FilterList`。Root level list 设置 `Level=1` 和 `OwnerView=this`，filter list 必须解除旧 selection 订阅再订阅新实例。
 
-钉住弹层（`IsPopupPinnedOpen`）的遮罩抑制机制由 `AbstractSelect` 统一承载（与 `AbstractAutoComplete` 同构）：`OnPropertyChanged` 的钉住分支在自动打开前抑制 `PART_Popup.IsLightDismissEnabled`，`OnApplyTemplate` 在 relay 绑定后按钉住状态抑制，尾部 `IsDropDownOpen && !Popup.IsOpen → OpeningDropDown(false)` 负责模板应用后的打开；`PopupClosed` 强制回写 `IsDropDownOpen=false`，覆盖 light-dismiss 关闭路径的状态同步。Cascader 模板的 Popup 因此不声明 `IsOpen` 模板绑定——模板充气阶段的绑定求值会在抑制之前打开弹层并留下不可消除的遮罩层。取消钉住时抑制恢复模板默认 true，下一轮打开恢复常规遮罩行为；该机制只服务 Gallery 语义预览等钉住场景，不改变普通打开/关闭流程。
+`AbstractSelect.IsPopupPinnedOpen` 通过模板绑定传给 `PART_Popup`。Popup 根据钉住状态抑制外点关闭及遮罩。模板应用前的展开请求由 `AbstractSelect` 在模板接入后处理。解除钉住只恢复关闭能力，原有展开状态保持。
 
 Semantic Part marker 的维护边界：`CascaderTheme.axaml` 承载触发区静态 marker（`semantic-scope-input`、`semantic-prefix`、`semantic-suffix`、`semantic-scope-handle`、`semantic-content`、`semantic-placeholder`、`semantic-input`、`semantic-popup-root`、`semantic-scope-view`）；`CascaderViewTheme.axaml` 承载 `semantic-scope-frame` 与根列、过滤列表的 `semantic-popup-list` 静态 marker；共享 `SelectHandleTheme.axaml` 承载清除按钮的 `semantic-clear` marker（`clear` Part 声明 `CrossNestedOwners=true`，生成器沿 SelectHandle 主题链校验）。运行时注入点：`CascaderView` 创建子级列时追加 `CascaderSemanticParts.PopupListClass`；`CascaderViewLevelList.CreateContainerForItemOverride()` 与 `CascaderViewFilterList.CreateContainerForItemOverride()` 向容器追加 `CascaderSemanticParts.PopupListItemClass`。marker 随容器实例创建一次，prepare/clear/recycle 路径不得增删。
 

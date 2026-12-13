@@ -13,6 +13,12 @@ namespace AtomUI.Desktop.Controls;
 public sealed partial class SelectToken : AbstractSelectInputToken
 {
     /// <summary>
+    /// Background of a selected tag on a filled input. An explicit
+    /// <see cref="AbstractSelectInputToken.MultipleItemBg" /> also applies here unless this token is set.
+    /// </summary>
+    public partial Color FilledMultipleItemBg { get; set; }
+
+    /// <summary>
     /// Text foreground of a selected dropdown option. Pair with <see cref="OptionSelectedBg" />.
     /// </summary>
     public partial Color OptionSelectedColor { get; set; }

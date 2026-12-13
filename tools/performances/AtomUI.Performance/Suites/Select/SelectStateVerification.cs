@@ -110,7 +110,7 @@ internal static partial class Program
                 "First open should create SelectCandidateList in the existing PopupFrame.",
                 failures);
 
-            select.IsDropDownOpen = false;
+            CloseSelectAndWait(select);
             RefreshLayout(window);
             select.IsDropDownOpen = true;
             RefreshLayout(window);
@@ -527,10 +527,9 @@ internal static partial class Program
             SelectedOptions = options.Take(2).Cast<ISelectOption>().ToList()
         };
 
-        using var realized = RealizeControl(select);
+        using var realized = RealizeSelectPopupHost(select);
         RefreshLayout(realized.Window);
-        SetDropDownOpenTemplateStateForTest(select, true);
-        InvokePopupLifecycleCallbackForTest(select, "PopupOpened");
+        select.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         var tag = select.GetSelfAndVisualDescendants()
@@ -566,10 +565,9 @@ internal static partial class Program
             OptionsSource = CreateSelectOptions()
         };
 
-        using var realized = RealizeControl(select);
+        using var realized = RealizeSelectPopupHost(select);
         RefreshLayout(realized.Window);
-        SetDropDownOpenTemplateStateForTest(select, true);
-        InvokePopupLifecycleCallbackForTest(select, "PopupOpened");
+        select.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         var addOnBox = FindVisualByName<AddOnDecoratedBox>(select, AddOnDecoratedBox.AddOnDecoratedBoxPart);
@@ -600,7 +598,7 @@ internal static partial class Program
             OptionsSource   = CreateSelectOptions()
         };
 
-        using var realized = RealizeControl(select);
+        using var realized = RealizeSelectPopupHost(select);
         var filterInput = FindVisualByName<SelectFilterTextBox>(select, "PART_SingleFilterInput");
         if (filterInput == null)
         {
@@ -608,9 +606,7 @@ internal static partial class Program
             return;
         }
 
-        MaterializeLazyPopupContentForTest(select);
-        SetDropDownOpenTemplateStateForTest(select, true);
-        InvokePopupLifecycleCallbackForTest(select, "PopupOpened");
+        select.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         Expect(filterInput.IsVisible,
@@ -635,24 +631,15 @@ internal static partial class Program
             OptionsSource   = options
         };
 
-        using var selectRealized = RealizeControl(select);
-        MaterializeLazyPopupContentForTest(select);
+        using var selectRealized = RealizeSelectPopupHost(select);
+        select.IsDropDownOpen = true;
+        RefreshLayout(selectRealized.Window);
         var candidateList = GetPopupContent<SelectCandidateList>(select);
         if (candidateList == null)
         {
             failures.Add("Multiple Select should materialize SelectCandidateList for accumulation verification.");
             return;
         }
-
-        var popupFrame = GetPopupFrame(select);
-        if (popupFrame != null)
-        {
-            popupFrame.Child = null;
-        }
-
-        SetCandidateListActivatedForTest(select, true);
-        using var candidateRealized = RealizeControl(candidateList);
-        RefreshLayout(candidateRealized.Window);
 
         var firstItem = candidateList.ContainerFromIndex(0) as SelectCandidateListItem;
         var secondItem = candidateList.ContainerFromIndex(1) as SelectCandidateListItem;
@@ -662,12 +649,12 @@ internal static partial class Program
             return;
         }
 
-        RaisePrimaryPointerPressed(firstItem, candidateRealized.Window);
-        RaisePrimaryPointerPressed(secondItem, candidateRealized.Window);
+        RaisePrimaryPointerPressed(firstItem, selectRealized.Window);
+        RaisePrimaryPointerPressed(secondItem, selectRealized.Window);
 
         Expect(select.SelectedOptions?.Contains(options[0]) == true &&
                select.SelectedOptions?.Contains(options[1]) == true,
-            $"Multiple Select should accumulate clicked options. Mode: {candidateList.SelectionMode}, activated: {GetCandidateListActivatedForTest(select)}, select count: {select.SelectedOptions?.Count ?? 0}, candidate count: {candidateList.SelectedItems?.Count ?? 0}.",
+            $"Multiple Select should accumulate clicked options. Mode: {candidateList.SelectionMode}, open: {select.IsDropDownOpen}, select count: {select.SelectedOptions?.Count ?? 0}, candidate count: {candidateList.SelectedItems?.Count ?? 0}.",
             failures);
     }
 
@@ -747,10 +734,9 @@ internal static partial class Program
             SelectedItems   = selectedItems
         };
 
-        using var realized = RealizeControl(treeSelect);
+        using var realized = RealizeSelectPopupHost(treeSelect);
         RefreshLayout(realized.Window);
-        SetDropDownOpenTemplateStateForTest(treeSelect, true);
-        InvokePopupLifecycleCallbackForTest(treeSelect, "PopupOpened");
+        treeSelect.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         var tag = treeSelect.GetSelfAndVisualDescendants()
@@ -786,10 +772,9 @@ internal static partial class Program
             ItemsSource = CreateTreeNodes()
         };
 
-        using var realized = RealizeControl(treeSelect);
+        using var realized = RealizeSelectPopupHost(treeSelect);
         RefreshLayout(realized.Window);
-        SetDropDownOpenTemplateStateForTest(treeSelect, true);
-        InvokePopupLifecycleCallbackForTest(treeSelect, "PopupOpened");
+        treeSelect.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         var addOnBox = FindVisualByName<AddOnDecoratedBox>(treeSelect, AddOnDecoratedBox.AddOnDecoratedBoxPart);
@@ -819,7 +804,7 @@ internal static partial class Program
             ItemsSource     = CreateTreeNodes()
         };
 
-        using var realized = RealizeControl(treeSelect);
+        using var realized = RealizeSelectPopupHost(treeSelect);
         var filterInput = FindVisualByName<SelectFilterTextBox>(treeSelect, "PART_SingleFilterInput");
         if (filterInput == null)
         {
@@ -827,9 +812,7 @@ internal static partial class Program
             return;
         }
 
-        MaterializeLazyPopupContentForTest(treeSelect);
-        SetDropDownOpenTemplateStateForTest(treeSelect, true);
-        InvokePopupLifecycleCallbackForTest(treeSelect, "PopupOpened");
+        treeSelect.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
 
         Expect(filterInput.IsVisible,
@@ -855,7 +838,7 @@ internal static partial class Program
             PlaceholderText = "Choose fruit"
         };
 
-        using var realized = RealizeControl(select);
+        using var realized = RealizeSelectPopupHost(select);
         var filterInput = FindVisualByName<SelectFilterTextBox>(select, "PART_SingleFilterInput");
         Expect(filterInput is { IsVisible: true },
             "Closed single filter Select with a selected option should show the single filter text box.",
@@ -874,9 +857,7 @@ internal static partial class Program
         var addOnBox        = FindVisualByName<AddOnDecoratedBox>(select, AddOnDecoratedBox.AddOnDecoratedBoxPart);
         var closedWidth = addOnBox?.Bounds.Width ?? 0;
 
-        MaterializeLazyPopupContentForTest(select);
-        SetDropDownOpenTemplateStateForTest(select, true);
-        InvokePopupLifecycleCallbackForTest(select, "PopupOpened");
+        select.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
         Expect(addOnBox == null || Math.Abs(addOnBox.Bounds.Width - closedWidth) < 0.001,
             $"Opening single filter Select should not change the select box width. Closed: {closedWidth:0.###}, open: {addOnBox?.Bounds.Width:0.###}.",
@@ -912,8 +893,7 @@ internal static partial class Program
                 failures);
         }
 
-        SetDropDownOpenTemplateStateForTest(select, false);
-        InvokePopupLifecycleCallbackForTest(select, "PopupClosed");
+        CloseSelectAndWait(select);
         RefreshLayout(realized.Window);
         Expect(filterInput is { IsVisible: true },
             "Closed single filter Select should keep the same filter text box visible after filtering.",
@@ -947,7 +927,7 @@ internal static partial class Program
             PlaceholderText = "Choose node"
         };
 
-        using var realized = RealizeControl(treeSelect);
+        using var realized = RealizeSelectPopupHost(treeSelect);
         var filterInput = FindVisualByName<SelectFilterTextBox>(treeSelect, "PART_SingleFilterInput");
         Expect(filterInput is { IsVisible: true },
             "Closed single filter TreeSelect with a selected item should show the single filter text box.",
@@ -966,9 +946,7 @@ internal static partial class Program
         var addOnBox        = FindVisualByName<AddOnDecoratedBox>(treeSelect, AddOnDecoratedBox.AddOnDecoratedBoxPart);
         var closedWidth = addOnBox?.Bounds.Width ?? 0;
 
-        MaterializeLazyPopupContentForTest(treeSelect);
-        SetDropDownOpenTemplateStateForTest(treeSelect, true);
-        InvokePopupLifecycleCallbackForTest(treeSelect, "PopupOpened");
+        treeSelect.IsDropDownOpen = true;
         RefreshLayout(realized.Window);
         Expect(addOnBox == null || Math.Abs(addOnBox.Bounds.Width - closedWidth) < 0.001,
             $"Opening single filter TreeSelect should not change the select box width. Closed: {closedWidth:0.###}, open: {addOnBox?.Bounds.Width:0.###}.",
@@ -1004,8 +982,7 @@ internal static partial class Program
                 failures);
         }
 
-        SetDropDownOpenTemplateStateForTest(treeSelect, false);
-        InvokePopupLifecycleCallbackForTest(treeSelect, "PopupClosed");
+        CloseSelectAndWait(treeSelect);
         RefreshLayout(realized.Window);
         Expect(filterInput is { IsVisible: true },
             "Closed single filter TreeSelect should keep the same filter text box visible after filtering.",
@@ -1210,21 +1187,46 @@ internal static partial class Program
             ?.Invoke(select, null);
     }
 
-    private static void SetDropDownOpenTemplateStateForTest(AbstractSelect select, bool isOpen)
+    private static void CloseSelectAndWait(AbstractSelect select)
     {
-        FindVisualByName<Avalonia.Controls.Primitives.Popup>(select, "PART_Popup")
-            ?.SetValue(Avalonia.Controls.Primitives.Popup.IsOpenProperty, false);
-        typeof(AbstractSelect)
-            .GetField("IgnorePropertyChange", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?.SetValue(select, true);
-        select.SetCurrentValue(AbstractSelect.IsDropDownOpenProperty, isOpen);
+        var closed = false;
+        void OnClosed(object? sender, EventArgs args) => closed = true;
+
+        select.DropDownClosed += OnClosed;
+        try
+        {
+            select.IsDropDownOpen = false;
+            var timeout = System.Diagnostics.Stopwatch.StartNew();
+            while (!closed && timeout.Elapsed < TimeSpan.FromSeconds(3))
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                Thread.Sleep(1);
+            }
+            if (!closed)
+            {
+                throw new TimeoutException("The select popup did not finish closing.");
+            }
+        }
+        finally
+        {
+            select.DropDownClosed -= OnClosed;
+        }
     }
 
-    private static void InvokePopupLifecycleCallbackForTest(AbstractSelect select, string methodName)
+    private static RealizedScenario RealizeSelectPopupHost(AbstractSelect select)
     {
-        select.GetType()
-              .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)
-              ?.Invoke(select, new object?[] { null, EventArgs.Empty });
+        // Opening the actual popup requires the overlay in the AtomUI window template.
+        var window = new AtomUI.Desktop.Controls.Window
+        {
+            Width         = MeasureSize.Width,
+            Height        = 900,
+            Content       = new StackPanel { Children = { select } },
+            ShowInTaskbar = false
+        };
+        window.Show();
+        RefreshLayout(window);
+        return new RealizedScenario(window, [select]);
     }
 
     private static void SetSelectLoadingForTest(AbstractSelect select, bool value)
@@ -1232,20 +1234,6 @@ internal static partial class Program
         typeof(AbstractSelect)
             .GetProperty(nameof(AbstractSelect.IsLoading), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
             ?.SetValue(select, value);
-    }
-
-    private static void SetCandidateListActivatedForTest(Select select, bool value)
-    {
-        typeof(Select)
-            .GetField("_candidateListActivated", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?.SetValue(select, value);
-    }
-
-    private static bool GetCandidateListActivatedForTest(Select select)
-    {
-        return (bool)(typeof(Select)
-                   .GetField("_candidateListActivated", BindingFlags.Instance | BindingFlags.NonPublic)
-                   ?.GetValue(select) ?? false);
     }
 
     private static Point? GetTextPresenterStart(Control owner, SelectFilterTextBox? filterInput)

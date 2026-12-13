@@ -11,6 +11,7 @@
                                           IsVisible="{TemplateBinding IsResponsiveTagMode, Converter={x:Static BoolConverters.Not}}" />
                     <atom:SelectMaxTagAwarePanel
                         Name="PART_MaxCountAwarePanel"
+                        ClipToBounds="True"
                         Orientation="Horizontal"
                         MaxTagCount="{TemplateBinding MaxTagCount}"
                         IsVisible="{TemplateBinding IsResponsiveTagMode}" />

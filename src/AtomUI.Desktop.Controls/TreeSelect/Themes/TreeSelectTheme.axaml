@@ -148,6 +148,7 @@
                         </Panel>
                     </atom:TreeSelectAddOnDecoratedBox>
                     <atom:Popup Name="PART_Popup"
+                                IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"

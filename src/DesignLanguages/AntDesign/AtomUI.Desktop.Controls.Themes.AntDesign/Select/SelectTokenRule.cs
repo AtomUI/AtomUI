@@ -16,6 +16,8 @@ internal sealed class SelectTokenRule : IControlTokenRule<AntDesignToken, Select
         var token  = target.Own;
         var global = target.Global;
         SelectInputTokenCalculator.Calculate(in context, global, token);
+        // The translucent item fill composes over both the resting and hovered field.
+        token.FilledMultipleItemBg = token.MultipleItemBg;
         // antd draws the full frame border and a regular indicator color, so the three frame switches stay off.
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;

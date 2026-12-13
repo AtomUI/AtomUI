@@ -217,6 +217,7 @@
                      Mode="Single"
                      PlaceholderText="{gallery:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
                      IsFilterEnabled="True"
+                     IsDefaultActiveFirstOption="True"
                      Filter="{atom:ValueFilterProvider Contains}"
                      OptionsSource="{Binding SearchOptions}" />
 
@@ -232,6 +233,7 @@
             <DataTemplate x:DataType="vm:SelectViewModel">
         <StackPanel Orientation="Vertical" Spacing="10">
             <atom:Select Name="MultiSelect1"
+                         IsAutoClearSearchValue="False"
                          Mode="Multiple"
                          PlaceholderText="{gallery:SelectShowCaseLangResource P2PlaceholderTextSelectAPerson}"
                          IsAllowClear="True"
@@ -478,6 +480,20 @@
                 <atom:Select Mode="Multiple" PlaceholderText="{gallery:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
                              HorizontalAlignment="Stretch"
                              StyleVariant="Borderless"
+                             IsFilterEnabled="True"
+                             DefaultValues="lucy"
+                             OptionsSource="{Binding VariantOptions}" />
+            </UniformGrid>
+
+            <UniformGrid Columns="2" ColumnSpacing="10">
+                <atom:Select Mode="Single"
+                             PlaceholderText="{gallery:SelectShowCaseLangResource P2PlaceholderTextUnderlined}"
+                             HorizontalAlignment="Stretch"
+                             StyleVariant="Underlined"
+                             OptionsSource="{Binding VariantOptions}" />
+                <atom:Select Mode="Multiple" PlaceholderText="{gallery:SelectShowCaseLangResource P2PlaceholderTextPleaseSelect}"
+                             HorizontalAlignment="Stretch"
+                             StyleVariant="Underlined"
                              IsFilterEnabled="True"
                              DefaultValues="lucy"
                              OptionsSource="{Binding VariantOptions}" />

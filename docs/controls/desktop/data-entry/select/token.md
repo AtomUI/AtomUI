@@ -18,6 +18,7 @@ SelectToken 不承载以下状态：
 ### 2.1 多选标签 Token
 
 - `MultipleItemBg`
+- `FilledMultipleItemBg`
 - `MultipleItemHeight`
 - `MultipleItemHeightSM`
 - `MultipleItemHeightLG`
@@ -27,6 +28,11 @@ SelectToken 不承载以下状态：
 
 这些 Token 控制 Multiple / Tags 模式下 `SelectTag` 的背景、尺寸和禁用态颜色；标签间距由标签面板的 `SpacingXXS` 决定。
 `FixedItemMargin` 对应 antd 的内部常量 `INTERNAL_FIXED_ITEM_MARGIN`，当前没有消费者，标为 `[ReservedToken]`，见 §7。高度按 SharedToken 的控件高度和基础 padding 计算，使 Large / Middle / Small 三种预设尺寸与输入框高度对齐。
+
+`FilledMultipleItemBg` 专用于 Select 的 Filled 外观，覆盖 Multiple、Tags 和折叠数量标签。普通标签仍使用 `MultipleItemBg`。
+Ant Design 沿用原有半透明叠色。PrimeNG 取比输入框悬停底色再深一档（深色模式再亮一档）的 `ColorFill`。
+Shadcn 在输入底面上叠加 12% 的 `ColorText`。两种取值都保留文字与移除按钮的主题颜色。
+显式配置 `MultipleItemBg` 时，Filled 也采用该值。再指定 `FilledMultipleItemBg` 可以单独定制 Filled，清除覆盖后重新按当前主题求值。
 
 ### 2.2 候选项 Token
 
@@ -40,6 +46,8 @@ SelectToken 不承载以下状态：
 - `OptionFontSize`
 - `OptionHeight`
 - `InputFontSizeSM`
+
+`OptionFontSize` 为 `Select.OptionFontSize` 提供默认字号。候选行与选择标签消费该属性的有效值。清除局部覆盖后重新使用当前作用域的 Token。独立候选列表由自己的主题提供同名默认值。
 
 这些 Token 控制 `SelectCandidateListItem` 的选中、active、内边距、文本和行高基准。`OptionPadding`（antd `optionPadding`）
 是候选行内边距。`InputFontSizeSM` 是 Small 选择框本身（选中值、占位文字）的字号，默认等于 `FontSize`（与 antd 一致），

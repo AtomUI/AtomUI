@@ -125,7 +125,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | Owner | `Select` |
 | Part | `input` |
 | Selector | `.semantic-input` |
-| SelectorRoute | `/template/ .semantic-content > .semantic-input` |
+| SelectorRoute | `/template/ .semantic-content >> .semantic-input` |
 | Style Type | `SelectInputStyle` |
 | ContractType | `TextBox` |
 | Cardinality | `Single` |
@@ -133,7 +133,7 @@ Select 是唯一 Semantic owner，公开 13 个 Semantic Part（语义对齐：`
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 单选：`SelectTheme.axaml` 中 `PART_SingleFilterInput`；多选/标签：`SelectResultOptionsBox` 运行时创建的搜索 `SelectFilterTextBox`（两处均 internal，公共契约承诺 Avalonia `TextBox`） |
-| 职责 | 过滤模式（`IsFilterEnabled`）下渲染的搜索输入框；单选态为模板静态节点（非过滤态隐藏但节点存在），多选/标签态为标签盒内运行时搜索框。 |
+| 职责 | 过滤模式（`IsFilterEnabled`）下渲染的搜索输入框；单选时同一节点兼作只读结果展示，多选和标签模式使用标签盒内的运行时编辑框。`SelectInputStyle` 沿内容区后代匹配两种输入框。 |
 | 相关 API | `IsFilterEnabled`、`Filter`、`FilterValue` |
 | 相关 Token | SharedToken |
 | 稳定性 | stable since 6.2.0 |

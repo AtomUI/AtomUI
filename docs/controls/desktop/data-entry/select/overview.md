@@ -2,7 +2,7 @@
 
 本文档定义 `AtomUI.Desktop.Controls.Select` 的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [Select 桌面版实现原理](implementation.md)，鼠标与键盘的统一候选状态见 [Select 候选交互设计](candidate-interaction-design.md)，Select Token 的专项设计见 [Select Token 设计](token.md)，设计和契约变化记录见 [Select Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `AbstractSelect`，其 internal `IsPopupPinnedOpen` 只供测试和内部诊断使用；设置为 true 时保持 `IsDropDownOpen` 并 relay 到 `PART_Popup`，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。公开属性 `AbstractSelect.IsPopupPinnedOpen` 通过模板绑定传给 `PART_Popup`。设为 true 时保持展开，设为 false 时解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
 
 Select 公开 13 个 Semantic Part（`root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`item`、`itemContent`、`itemRemove`、`popup.root`、`popup.list`、`popup.listItem`），与 Ant Design Select 的 Semantic Part 语义对齐；完整 Part 表、Selector 用法与定制边界见 [Select Semantic Part 契约](semantic-part.md)。
 
@@ -28,7 +28,7 @@ Select 的设计语言来自输入框、已选结果和候选弹层的组合。
 | --- | --- | --- |
 | 选择模式 | 控件选择单个选项、多个选项或允许用户创建标签。 | `Mode=Single/Multiple/Tags`。 |
 | 选项数据 | 候选项可来自本地集合、内容子项或异步 loader。 | `OptionsSource`、`Options`、`OptionsLoader`。 |
-| 选择结果 | 单选结果显示为文本，多选和 tags 显示为可关闭标签。 | `SelectedOption`、`SelectedOptions`、`MaxTagCount`。 |
+| 选择结果 | 单选结果显示为文本，多选和 Tags 显示为可关闭标签。 | `SelectedOption`、`SelectedOptions`、`MaxTagCount`。 |
 | 搜索过滤 | 输入搜索文本后过滤候选项。 | `IsFilterEnabled`、`FilterValue`、`Filter`、`FilterValueSelector`。 |
 | 输入表面 | 控件边框、背景、尺寸、状态和附加内容。 | `StyleVariant`、`Status`、`SizeType`、Addon。 |
 | 弹层语义 | 候选列表按 placement 打开，并可匹配控件宽度。 | `IsDropDownOpen`、`Placement`、`IsPopupMatchSelectWidth`。 |
@@ -60,11 +60,14 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | --- | --- | --- |
 | `IsFilterEnabled` | `bool` | 是否启用搜索过滤。`Tags` 模式始终形成有效过滤能力。 |
 | `FilterValue` | `object?` | 当前过滤输入值。 |
-| `Filter` | `IValueFilter?` | 候选项过滤器。为空时使用 ListView 默认过滤行为。 |
+| `Filter` | `IValueFilter?` | 默认按标题匹配子串，忽略大小写。显式设置为 `null` 可关闭本地过滤。 |
 | `FilterValueSelector` | `DefaultFilterValueSelector?` | 从候选项中提取过滤文本。默认使用 `HeaderFilterPropertySelector`。 |
 | `IsGroupEnabled` | `bool` | 是否启用候选项分组。 |
 | `GroupPropertySelector` | `DefaultFilterValueSelector?` | 分组值 selector。 |
-| `IsDefaultActiveFirstOption` | `bool` | 当前 public surface 的一部分；维护时需要先确认候选激活路径再改变其语义。 |
+| `IsDefaultActiveFirstOption` | `bool` | 默认关闭。启用后，展开或过滤时高亮首个可用项，确认后才提交。 |
+| `IsAutoClearSearchValue` | `bool` | 默认开启。多选和 Tags 下用户选中一项后清空查询。设为 false 可连续选择匹配项。 |
+| `OptionFontSize` | `double` | 候选行与已选标签字号，默认取同名 Token。 |
+| `EmptyIndicatorPadding` | `Thickness` | 空内容内边距，未覆盖时由列表尺寸主题提供。 |
 | `IsHideSelectedOptions` | `bool` | 多选候选列表中隐藏已选项。 |
 | `AutoScrollToSelectedOptions` | `bool` | 候选列表打开或选择同步时滚动到已选项。 |
 | `DisplayPageSize` | `int` | 候选弹层可视行数，用于计算最大高度，默认 `10`。 |
@@ -80,7 +83,6 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `IsDefaultOpen` | `bool` | 当前 public surface 的一部分；默认打开行为需与 `IsDropDownOpen` 状态保持兼容。 |
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
 | `Placement` | `SelectPopupPlacement` | 候选弹层展开位置。省略此属性时沿阅读起始边向下展开，属性默认值为 `BottomEdgeAlignedLeft`。显式位置的 Left 和 Right 指物理边。 |
 | `IsPopupMatchSelectWidth` | `bool` | 弹层最小宽度是否匹配 Select 宽度，默认 `true`。 |
@@ -89,7 +91,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `OptionsAsyncLoadContext` | `object?` | 传给异步 loader 的上下文。 |
 | `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
 | `IsLoading` | `bool` | 异步加载或 loading 状态，只读公开。 |
-| `OptionsLoading` / `OptionsLoaded` | event | 前者供派生控件发起自定义加载时使用；内置 loader 通过 IsLoading 表示进行中，通过 OptionsLoaded 报告当前请求的结果。 |
+| `OptionsLoading` / `OptionsLoaded` | event | 调用加载器前触发可取消的开始事件。仅当前请求报告完成，开始时取消不触发完成事件。 |
 | `DropDownOpening` / `DropDownClosing` | event | 弹层打开/关闭前通知，可取消。 |
 | `DropDownOpened` / `DropDownClosed` | event | 弹层打开/关闭后通知。 |
 
@@ -116,7 +118,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | --- | --- | --- |
 | `MaxTagCount` | `int?` | 最大直接展示标签数量。 |
 | `IsResponsiveTagMode` | `bool` | 使用响应式标签布局。 |
-| `MaxTagPlaceholder` | `string?` | 当前 public surface 的一部分；默认模板使用剩余数量标签表达折叠信息。 |
+| `MaxTagPlaceholder` | `string?` | 固定上限和响应式折叠共用的提示文字，默认为 `null`，显示隐藏数量。 |
 | `IsShowMaxCountIndicator` | `bool` | 是否展示最大数量指示。 |
 
 候选项契约：
@@ -179,19 +181,14 @@ Form value + SelectionChanged
 - `Multiple` 使用 `SelectedOptions` 作为表单值，已选项以 `SelectTag` 展示。
 - `Tags` 以 `Multiple` 为基础，始终启用有效过滤，并在过滤结果为空且输入非空时创建 `IsDynamicAdded=true` 的运行时动态选项。
 
-弹层交互优先级：
+`IsDropDownOpen` 统一接收程序、鼠标和键盘的开关请求。模板尚未应用时，首次展开等到弹层就绪才触发 `DropDownOpening`。
+处理器取消打开或关闭时，控件恢复原状态。外点关闭由实际弹层回写，祖先隐藏和窗口失活也会请求关闭。
 
-```text
-Disabled / invisible / window deactivated
-> DropDownClosing cancellation
-> DropDownOpening cancellation
-> IsDropDownOpen
-> pointer / keyboard open request
-```
+当前模式的选择发生变化时才通知 Form 和 `SelectionChanged`。外部集合更新保留输入焦点和搜索文本。离开 Tags 模式会移除临时创建的标签。
 
 键盘行为：
 
-- 弹层打开时按键优先交给 `SelectCandidateList.HandleKeyDown()`。
+- 先处理下拉开关快捷键。弹层展开时，将普通方向键、确认键和取消键交给候选列表。
 - `Enter` 在单选模式提交候选项，在多选模式切换候选项选中状态。
 - `Escape` 取消候选并关闭弹层。
 - `F4` 或 `Alt+Up/Down` 切换弹层。
@@ -303,7 +300,7 @@ Select 必须保持三层选项模型：
 
 ### 8.3 异步加载模型
 
-鼠标、键盘和程序设置 `IsDropDownOpen=true` 都请求打开同一个下拉框。配置 loader 后，首次请求加载期间弹层保持关闭，重复请求共用这次加载。成功数据先写入 `OptionsSource`，再触发 `OptionsLoaded`；数据非空才打开。成功的空结果也会缓存。当前请求失败或超时时保留原数据，报告一次结果，下次打开可以重试。
+鼠标、键盘和程序设置 `IsDropDownOpen=true` 都请求打开同一个下拉框。配置 loader 后，首次请求加载期间弹层保持关闭，重复请求共用这次加载。调用加载器前，`OptionsLoading` 的处理器可以设置 `Cancel=true` 结束本次请求，下次打开可重新加载。成功数据先写入 `OptionsSource`，再触发 `OptionsLoaded`；数据非空才打开。成功的空结果也会缓存。当前请求失败或超时时保留原数据，报告一次结果，下次打开可以重试。
 
 替换选项源、loader 或加载上下文会使成功缓存失效。加载中发生这些替换、请求关闭、重套模板或卸载时，Select 取消当前请求，忽略迟到的结果。
 

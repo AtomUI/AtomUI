@@ -42,6 +42,10 @@ internal sealed class SelectTokenRule : IControlTokenRule<PrimeNGToken, SelectTo
         token.OptionBorderRadius    = new CornerRadius(0);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGSelectTokens.EvaluateOwn(in context, global, token);
+        // The default chip shares the field's surface shade in Aura and Lara. The stronger fill
+        // sits one step beyond the hover shade in both light and dark palettes.
+        token.FilledMultipleItemBg = target.FromOwn(nameof(token.MultipleItemBg), token.MultipleItemBg)
+            .OrDefault(global.ColorFill).Color;
         if (context.Variant.Style == PrimeNGLanguage.Lara && context.Variant.Density == DesignDensity.Compact)
         {
             // Lara's list.padding (0.5rem 0) has no compact counterpart on the size ladder; the compact Lara density

@@ -68,23 +68,37 @@ public partial class Select
         var next = new List<ISelectOption>();
         if (SelectedOptions is { Count: > 0 } selected)
         {
-            var members = new HashSet<ISelectOption>(ReferenceEqualityComparer.Instance);
-            var identities = new Dictionary<string, ISelectOption>(StringComparer.Ordinal);
-            foreach (var option in Options.OfType<ISelectOption>())
+            // Reserve surviving instances first. Each remaining source entry can replace one old selection,
+            // including when several distinct options share the same key.
+            var retained = new HashSet<ISelectOption>(selected, ReferenceEqualityComparer.Instance);
+            retained.IntersectWith(Options.OfType<ISelectOption>());
+            var replacements = new Dictionary<string, Queue<ISelectOption>>(StringComparer.Ordinal);
+            foreach (var option in selected)
             {
-                members.Add(option);
-                if (BuildOptionIdentity(option) is { } key)
+                if (!retained.Contains(option) && BuildOptionIdentity(option) is { } key)
                 {
-                    identities.TryAdd(key, option);
+                    replacements.TryAdd(key, new Queue<ISelectOption>());
+                }
+            }
+            if (replacements.Count > 0)
+            {
+                foreach (var option in Options.OfType<ISelectOption>())
+                {
+                    if (!retained.Contains(option) && BuildOptionIdentity(option) is { } key &&
+                        replacements.TryGetValue(key, out var matches))
+                    {
+                        matches.Enqueue(option);
+                    }
                 }
             }
             foreach (var option in selected)
             {
-                if (members.Contains(option))
+                if (retained.Contains(option))
                 {
                     next.Add(option);
                 }
-                else if (BuildOptionIdentity(option) is { } key && identities.TryGetValue(key, out var replacement))
+                else if (BuildOptionIdentity(option) is { } key && replacements.TryGetValue(key, out var matches) &&
+                         matches.TryDequeue(out var replacement))
                 {
                     next.Add(replacement);
                 }

@@ -12,12 +12,21 @@
         
         <Setter Property="Height" Value="{atom:SkeletonTokenResource ParagraphLineHeight}"/>
 
+        <Style Selector="^.paragraph-line">
+            <Setter Property="Background" Value="{CompiledBinding $parent[atom:SkeletonParagraph].Background}" />
+        </Style>
+
         <!-- SkeletonTitle shares this theme (StyleKey SkeletonLine); a title line is TitleHeight tall (antd titleHeight). -->
         <Style Selector="^[IsTitle=True]">
             <Setter Property="Height" Value="{atom:SkeletonTokenResource TitleHeight}"/>
         </Style>
         
-        <Style Selector="^[IsRound=True]">
+        <Style Selector="^[IsRound=True][IsTitle=True]">
+            <!-- layout: a title can be taller than a paragraph row. -->
+            <Setter Property="CornerRadius" Value="9999" />
+        </Style>
+
+        <Style Selector="^[IsRound=True][IsTitle=False]">
             <Setter Property="CornerRadius" Value="{atom:SkeletonTokenResource ParagraphLineRoundCornerRadius}"/>
         </Style>
         

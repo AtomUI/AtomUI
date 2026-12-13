@@ -3,9 +3,8 @@ using AtomUI.Controls;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// A placeholder that stands in for an image: a square block with an image icon in its center.
+/// An image placeholder with a centered icon. The default square can be resized independently on each axis.
 /// </summary>
 public partial class SkeletonImage : AbstractSkeleton
 {
-
 }

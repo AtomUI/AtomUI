@@ -23,12 +23,12 @@
     </unit>
     <unit id="ButtonAvatarInputImageNodeDescription">
       <segment>
-        <source>Skeleton Button, Avatar, Input, Image and Node.</source>
+        <source>Adjust the standalone elements and change the row count or the rounded ends of the paragraph.</source>
       </segment>
     </unit>
     <unit id="ButtonAvatarInputImageNodeTitle">
       <segment>
-        <source>Button/Avatar/Input/Image/Node</source>
+        <source>Standalone elements</source>
       </segment>
     </unit>
     <unit id="ComplexCombinationDescription">
@@ -144,6 +144,16 @@
     <unit id="ScenarioExamples">
       <segment>
         <source>Examples</source>
+      </segment>
+    </unit>
+    <unit id="RowsLabel">
+      <segment>
+        <source>Rows</source>
+      </segment>
+    </unit>
+    <unit id="RoundedLabel">
+      <segment>
+        <source>Rounded ends</source>
       </segment>
     </unit>
     <unit id="SemanticAvatarDescription">

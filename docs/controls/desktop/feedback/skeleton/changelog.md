@@ -2,6 +2,26 @@
 
 本文档记录 Skeleton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+### 破坏性变更
+
+- `ParagraphLineWidths`、`LineWidths` 及其属性注册改用 `IReadOnlyList<Dimension>?`。
+  需要原地编辑时使用 `ObservableCollection<Dimension>` 等可通知集合。增减行数只创建或移除差额行。
+- 移除 `AbstractSkeleton.StartActiveAnimation()` 和 `StopActiveAnimation()`，派生控件通过 `IsActive` 控制播放。
+- 移除 `SkeletonToken.LoadingBackgroundStart`、`LoadingBackgroundMiddle`、`LoadingBackgroundEnd`
+  以及对应资源键。请改用 `GradientFromColor`、`GradientToColor` 和 `LoadingMotionDuration`。
+- 行宽和头像尺寸拒绝非法长度。头像仍允许 `NaN` 恢复预设。逐行列表的非法条目按缺失处理。
+- 简化独立元素和文本行的模板根。依赖旧 `PART_RootLayout` 包装层的元素样式请改用
+  [专用语义样式](semantic-part.md)。图片占位采用边界完整的 PictureOutlined 图标。
+
+### 行为与性能
+
+- 修复头像尺寸覆盖与恢复、圆形和块级互切、无界水平测量、固定行宽以及矩形节点的背景范围。
+- 拆分标题圆头与段落半径，行背景由编译绑定跟随段落。Shadcn 底色和高光重合时使用调色板派生高光。
+- 仅为有播放需求的宿主跟踪活动，按几何变化收集微光块。清空模板和移除占位时解除模板关联与订阅。
+- Gallery 增加行数和圆角调节，切页时取消模拟请求，修正预览尺寸及默认选项。
+
 ## 2026-11-18
 
 - 桌面微光的活动宿主成组读取两项颜色 Token。停止时释放观察，动画周期继续由现有属性控制。

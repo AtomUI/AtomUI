@@ -1,7 +1,6 @@
 using AtomUI.Controls;
-using AtomUI.Data;
+using AtomUI.Controls.Commons;
 using Avalonia;
-using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -11,6 +10,7 @@ namespace AtomUI.Desktop.Controls;
 public partial class SkeletonAvatar : AbstractSkeleton, ICustomizableSizeTypeAware
 {
     #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
@@ -27,7 +27,7 @@ public partial class SkeletonAvatar : AbstractSkeleton, ICustomizableSizeTypeAwa
     /// Identifies the <see cref="Size" /> property.
     /// </summary>
     public static readonly StyledProperty<double> SizeProperty =
-        AvaloniaProperty.Register<SkeletonAvatar, double>(nameof(Size), Double.NaN);
+        AvaloniaProperty.Register<SkeletonAvatar, double>(nameof(Size), double.NaN, validate: AbstractCompositeSkeleton.IsValidAvatarSize);
 
     /// <summary>
     /// Outline of the avatar. <c>Circle</c>, the default, is fully round. <c>Square</c> has the corner radius of its
@@ -52,8 +52,7 @@ public partial class SkeletonAvatar : AbstractSkeleton, ICustomizableSizeTypeAwa
 
     /// <summary>
     /// Width and height of the avatar in DIPs. The default, <see langword="NaN" />, leaves the size to
-    /// <see cref="SizeType" />. Setting <see langword="NaN" /> after a numeric value does not release the width and
-    /// height that were applied from it.
+    /// <see cref="SizeType" />. A finite, nonnegative value overrides the preset until cleared.
     /// </summary>
     public double Size
     {
@@ -66,78 +65,25 @@ public partial class SkeletonAvatar : AbstractSkeleton, ICustomizableSizeTypeAwa
     #region 内部属性定义
 
     internal static readonly DirectProperty<SkeletonAvatar, bool> IsCustomSizeProperty =
-        AvaloniaProperty.RegisterDirect<SkeletonAvatar, bool>(
-            nameof(IsCustomSize),
-            o => o.IsCustomSize,
-            (o, v) => o.IsCustomSize = v);
+        AvaloniaProperty.RegisterDirect<SkeletonAvatar, bool>(nameof(IsCustomSize), o => o.IsCustomSize);
 
-    private bool _isCustomSize;
-
-    internal bool IsCustomSize
-    {
-        get => _isCustomSize;
-        set => SetAndRaise(IsCustomSizeProperty, ref _isCustomSize, value);
-    }
+    internal bool IsCustomSize => !double.IsNaN(Size);
 
     #endregion
 
-    // Every configure pass replaces the held handles, so no property frames pile up.
-    private IDisposable? _cornerRadiusValue;
-    private IDisposable? _widthValue;
-    private IDisposable? _heightValue;
-
-    public SkeletonAvatar()
-    {
-    }
-
     /// <summary>
-    /// Applies the width and height of <see cref="Size" /> when <see cref="SizeType" /> or <see cref="Size" /> changes,
-    /// and the corner radius of <see cref="Shape" /> when <see cref="Shape" />, <see cref="SizeType" /> or
-    /// <see cref="Size" /> changes. Overrides must call the base member.
+    /// Switches between the theme preset and an explicit size. Overrides must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == SizeTypeProperty || change.Property == SizeProperty)
+        if (change.Property == SizeProperty)
         {
-            IsCustomSize = !double.IsNaN(Size);
-            ConfigureSize();
+            var wasCustom = !double.IsNaN(change.GetOldValue<double>());
+            if (wasCustom != IsCustomSize)
+            {
+                RaisePropertyChanged(IsCustomSizeProperty, wasCustom, IsCustomSize);
+            }
         }
-        if (change.Property == ShapeProperty ||
-            change.Property == SizeTypeProperty ||
-            change.Property == SizeProperty)
-        {
-            ConfigureShape();
-        }
-    }
-
-    private void ConfigureShape()
-    {
-        if (Shape == AvatarShape.Circle)
-        {
-            var radius = double.IsNaN(Width) ? Height : Width;
-            this.SetHeldValue(CornerRadiusProperty, new CornerRadius(radius), ref _cornerRadiusValue);
-        }
-    }
-
-    private void ConfigureSize()
-    {
-        if (!double.IsNaN(Size))
-        {
-            // A held value does not affect the setting made by the template.
-            this.SetHeldValue(WidthProperty, Size, ref _widthValue);
-            this.SetHeldValue(HeightProperty, Size, ref _heightValue);
-        }
-    }
-
-    /// <summary>
-    /// Applies the corner radius of <see cref="Shape" /> and the width and height of <see cref="Size" /> once the
-    /// template is applied. Overrides must call the base member.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        ConfigureShape();
-        ConfigureSize();
     }
 }

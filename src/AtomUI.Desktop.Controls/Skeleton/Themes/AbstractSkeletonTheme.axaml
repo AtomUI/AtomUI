@@ -2,22 +2,19 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    xmlns:system="using:System"
     x:Class="AtomUI.Desktop.Controls.Themes.AbstractSkeletonTheme"
     TargetType="atom:AbstractSkeleton"
     x:ClassModifier="internal">
     
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:AbstractSkeleton">
-            <Panel Name="PART_RootLayout">
-                <Border Name="PART_ContentLayer"
-                        Classes.semantic-content="True"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}"
-                        atom:AbstractSkeleton.IsShimmerBlock="True"/>
-            </Panel>
+            <Border Name="PART_ContentLayer"
+                    Classes.semantic-content="True"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    atom:AbstractSkeleton.IsShimmerBlock="True"/>
         </ControlTemplate>
     </Setter>
     
@@ -27,10 +24,5 @@
         <Setter Property="Background" Value="{atom:SkeletonTokenResource GradientFromColor}"/>
         <Setter Property="MotionDuration" Value="{atom:SkeletonTokenResource LoadingMotionDuration}"/>
         <Setter Property="ShimmerColorTokenResourceKeys" Value="{x:Static atom:SkeletonShimmerResources.ShimmerColorTokenResourceKeys}"/>
-
-        <Style Selector="^:is(atom|AbstractSkeleton).semantic-preview-owner">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="MaxWidth" Value="{x:Static system:Double.PositiveInfinity}" />
-        </Style>
     </Style>
 </ControlTheme>

@@ -41,8 +41,8 @@ Skeleton 主控件公开 `root`、`header`、`section`、`avatar`、`title`、`p
 | `SkeletonNode` | `root` | owner | `SkeletonNode` | `Single` | `Root` | `false` | `false` |
 | `SkeletonNode` | `content` | `.semantic-content` | `Border` | `Multiple` | `Selector` | `false` | `false` |
 
-当前模板中每个元素 owner 只有一个 `content` target：`PART_ContentLayer`，普通与激活状态共用，始终可见；激活时微光在它之上
-绘制。`content` 的 Cardinality 保持 `Multiple`，descriptor 契约不变。
+每个元素的默认模板只有一个 `PART_ContentLayer`。静止与激活共用同一 Border，激活时由合成层绘制背景。
+`Multiple` 允许替换模板提供多个内容块。
 
 ## 2. Selector 用法
 
@@ -70,8 +70,8 @@ Skeleton 主控件公开 `root`、`header`、`section`、`avatar`、`title`、`p
 - 主控件的 `header`、`section`、`avatar`、`title` 和 `paragraph` marker 静态写在 Skeleton 的 `PlaceholderTemplate` 中，
   只在加载时存在；`header` 和 `section` 是同一两列布局的 sibling，分别对应左侧头像 cell 和右侧内容 cell。
 - 元素 owner 的 `content` marker 位于唯一的静态内容层；不扫描 `SkeletonLine` 运行时集合，也不公开 `PART_*` 名称。
-- `SkeletonParagraph` 是运行时 `SkeletonLine` 背景的唯一状态 owner：创建行时写入当前 Background，
-  Paragraph Background 变化时直接同步已创建的行。该路径不使用字符串绑定，不把行节点提升为独立的 Semantic Part owner。
+- 段落生成行通过行主题的编译绑定读取 `SkeletonParagraph.Background`，行本身不提供额外的语义入口。
+  微光期间合成层使用当前作用域的渐变色。要调整活动填色，请设置 [微光 Token](token.md)。
 - `SkeletonImage` 的内部图标、`SkeletonNode` 的用户 ContentPresenter、标题/段落的内部 line 和微光的合成层视觉均不属于
   `content` Part。
 - 激活与否不改变 descriptor、marker 身份或数量；模板重套用后由新模板重新提供同一 marker 契约。
@@ -87,8 +87,9 @@ Height 替代这些完整分支。
 现有 Token 与模板负责。Paragraph 的 Background 由 Paragraph owner 投影到运行时行，避免 Gallery 示例通过像素偏移或 VisualTree
 扫描伪造段落定制效果。
 
-Gallery 的五个元素预览会把带有 `semantic-preview-owner` 标记的 owner root 铺满预览 stage；`content` 层仍按元素自身尺寸
-测量并从 root 左侧对齐。该预览专用布局会解除图片元素的 `MaxWidth` 约束，但不改变控件直接使用时的尺寸 Token 或调用方显式尺寸。
+Gallery 中的独立元素按自身自然尺寸预览。按钮和输入框采用块级布局时，`content` 随实际宽度伸展；
+圆形按钮保持直径。图片与自定义节点的内容层覆盖整个内容盒，图标和自定义内容仍居中。
+头像的显式 `Size` 清除后恢复当前档位，Custom 的基础尺寸与 Middle 一致。
 
 ## 5. 验证不变量
 
@@ -97,6 +98,5 @@ Gallery 的五个元素预览会把带有 `semantic-preview-owner` 标记的 own
 - 主控件的 Part 只在 `IsLoading` 为真时存在；Gallery Semantic Preview 的 owner 设置 `IsLoading="True"`。
 - Desktop 所有叶子 Skeleton 主题均声明静态 `Classes.semantic-*="True"`，不使用 Binding 或 `False` marker。
 - 默认主题不消费 `.semantic-*` selector；Semantic Part 只增加静态 class、descriptor 和生成 Style。
-- Gallery Semantic Parts Tab 延迟创建主控件和元素 owner Preview；Examples Tab 的既有示例树保持不变。
-- Semantic 示例标题使用 `Custom Semantic Part styling`，文案只描述 AtomUI owner-scoped Style；Tag 使用当前版本
-  `GalleryVersionInfo.DisplayVersion`（`v6.1.3`）。
+- 切换五个元素预览时，专用 `*ContentStyle` 均应命中当前内容层。替换占位后，旧部件可回收，新部件重新命中。
+- Gallery 版本标记读取 `GalleryVersionInfo.DisplayVersion`。

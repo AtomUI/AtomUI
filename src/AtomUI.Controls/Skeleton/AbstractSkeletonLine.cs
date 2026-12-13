@@ -1,24 +1,21 @@
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base of a single skeleton bar, such as a title or one line of a paragraph. A template provides
-/// <c>PART_RootLayout</c>, which is arranged to <see cref="LineWidth" /> inside the control.
+/// Base of a single skeleton bar, such as a title or one line of a paragraph. The template root
+/// is arranged to <see cref="LineWidth" /> inside the control.
 /// </summary>
 public abstract class AbstractSkeletonLine : AbstractSkeleton
 {
-    internal const string RootLayoutPart = "PART_RootLayout";
-
     #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="LineWidth" /> property.
     /// </summary>
     public static readonly StyledProperty<Dimension> LineWidthProperty =
-        AvaloniaProperty.Register<AbstractSkeletonLine, Dimension>(nameof(LineWidth), new Dimension(100.0, DimensionUnitType.Percentage));
+        AvaloniaProperty.Register<AbstractSkeletonLine, Dimension>(nameof(LineWidth), new Dimension(100.0, DimensionUnitType.Percentage),
+            validate: IsValidLineWidth);
 
     /// <summary>
     /// Identifies the <see cref="IsRound" /> property.
@@ -27,7 +24,7 @@ public abstract class AbstractSkeletonLine : AbstractSkeleton
         AvaloniaProperty.Register<AbstractSkeletonLine, bool>(nameof(IsRound));
 
     /// <summary>
-    /// Width of the bar. A pixel value is an exact width in DIPs; a percentage is taken of the width offered to the
+    /// Width of the bar. A pixel width must be finite and nonnegative; a percentage is taken of the width offered to the
     /// control and never exceeds it. The default fills the offered width.
     /// </summary>
     public Dimension LineWidth
@@ -47,7 +44,12 @@ public abstract class AbstractSkeletonLine : AbstractSkeleton
 
     #endregion
 
-    private Control? _rootLayout;
+    #region 内部协作 API
+
+    internal static bool IsValidLineWidth(Dimension width) =>
+        width.IsPercentage || (width.IsAbsolute && double.IsFinite(width.Value) && width.Value >= 0);
+
+    #endregion
 
     static AbstractSkeletonLine()
     {
@@ -63,35 +65,21 @@ public abstract class AbstractSkeletonLine : AbstractSkeleton
         var actualWidth = availableSize.Width;
         if (LineWidth.IsAbsolute)
         {
-            actualWidth = LineWidth.Value;
+            actualWidth = Math.Min(actualWidth, LineWidth.Value);
         }
-        var actualSize = new Size(actualWidth, availableSize.Height);
-        return base.MeasureOverride(actualSize);
+        var measured = base.MeasureOverride(new Size(actualWidth, availableSize.Height));
+        // A fixed bar has an intrinsic width even when its template contains only an empty border.
+        return LineWidth.IsAbsolute ? measured.WithWidth(actualWidth) : measured;
     }
 
     /// <summary>
-    /// Arranges <c>PART_RootLayout</c> to the resolved <see cref="LineWidth" />, capped at the width the control was
+    /// Arranges the template root to the resolved <see cref="LineWidth" />, capped at the width the control was
     /// given; the control itself keeps the full size it was given. Overrides must call the base member.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var size        = base.ArrangeOverride(finalSize);
-        var actualWidth = Math.Min(finalSize.Width, LineWidth.Resolve(finalSize.Width));
-
-        if (_rootLayout != null)
-        {
-            _rootLayout.Arrange(new Rect(0, 0, actualWidth, finalSize.Height));
-        }
-        return size;
-    }
-
-    /// <summary>
-    /// Locates <c>PART_RootLayout</c>, the element that is arranged to <see cref="LineWidth" />. Overrides must call
-    /// the base member.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _rootLayout = e.NameScope.Find<Control>(RootLayoutPart);
+        var width = Math.Min(finalSize.Width, LineWidth.Resolve(finalSize.Width));
+        base.ArrangeOverride(new Size(width, finalSize.Height));
+        return finalSize;
     }
 }

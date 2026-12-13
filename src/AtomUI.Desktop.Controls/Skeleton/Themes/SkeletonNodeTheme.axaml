@@ -8,27 +8,22 @@
         <ControlTheme.BasedOn>
             <themes:SkeletonImageTheme TargetType="atom:SkeletonNode" />
         </ControlTheme.BasedOn>
-        
+
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:SkeletonNode">
-                <Panel Name="PART_RootLayout">
-                    <Panel Name="PART_ContentLayout"
-                           Width="{TemplateBinding Height}"
-                           Height="{TemplateBinding Height}"
-                           HorizontalAlignment="Left">
-                        <Border Name="PART_ContentLayer"
-                                Classes.semantic-content="True"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{TemplateBinding CornerRadius}"
-                                atom:AbstractSkeleton.IsShimmerBlock="True" />
-                        <ContentPresenter Name="ContentPresenter"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}"/>
-                    </Panel>
+                <Panel Name="PART_ContentLayout">
+                    <Border Name="PART_ContentLayer"
+                            Classes.semantic-content="True"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            atom:AbstractSkeleton.IsShimmerBlock="True" />
+                    <ContentPresenter Name="ContentPresenter"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"/>
                 </Panel>
             </ControlTemplate>
         </Setter>

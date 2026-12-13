@@ -162,7 +162,7 @@ AtomUI 对应审计与映射：
   `ItemTemplate`）、`rowKey`（Avalonia selection 语义）、`onScroll`（ScrollViewer 事件）均有直接对应；`group`、
   `sticky`、`scrollTo` 不适用或不在本轮范围。
 - 排除范围：selection（`SelectedIndicator`）、filter 高亮（`HighlightableTextBlock` 与
-  `FilterHighlightForeground` / `FilterHighlightStrategy`）、empty 展示节点，均不发布为 Part。
+  `FilterHighlightForeground` / `FilterHighlightMode`）、empty 展示节点，均不发布为 Part。
 
 重新评估触发条件：ListBox 新增分组能力时，重新评估 `groupHeader` 映射；上游新稳定版调整语义键时重新核对契约。
 
@@ -281,7 +281,7 @@ ListBox 不通过反射访问模板内部结构。模板接入依赖稳定 part 
 - `ListBoxItem.cs` 保持容器角色，不承载业务数据源请求、排序、分页或跨列表全局状态。
 - `PrepareContainerForItemOverride` 新增状态同步时，必须在 `ClearContainerForItemOverride` 或条目离开列表的路径 对称清理。
 - `FilterValueSelector` 是复杂数据项的过滤值入口，不应在 ListBox 内部硬编码业务数据类型。
-- `FilterHighlightStrategy` 只控制过滤展示，不改变 selection model。
+- `FilterHighlightMode` 只控制过滤展示，不改变 selection model。
 - 选中指示器可见性只能由 `IsShowSelectedIndicator && IsSelected` 推导。
 - `ItemClicked` 派发顺序必须允许 CandidateList 在 public event 前执行 `NotifyListBoxItemClicked`。
 - `IsBorderless` 只影响边框厚度，不改变 root padding、corner radius 或 scroll behavior。

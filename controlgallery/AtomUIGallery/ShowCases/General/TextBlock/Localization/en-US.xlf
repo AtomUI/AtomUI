@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.TextBlockShowCaseLangResourceKind">
+    <unit id="Allow">
+      <segment>
+        <source>Allow bookmarks</source>
+      </segment>
+    </unit>
+    <unit id="BasicDescription">
+      <segment>
+        <source>Text inherits its font and color from the surrounding layout.</source>
+      </segment>
+    </unit>
+    <unit id="BasicTitle">
+      <segment>
+        <source>Plain text</source>
+      </segment>
+    </unit>
+    <unit id="CommandDescription">
+      <segment>
+        <source>Activate the link with a click, Enter or Space. The counter updates once.</source>
+      </segment>
+    </unit>
+    <unit id="CommandTitle">
+      <segment>
+        <source>Link command</source>
+      </segment>
+    </unit>
+    <unit id="ComponentCategory">
+      <segment>
+        <source>General</source>
+      </segment>
+    </unit>
+    <unit id="ComponentStatusStable">
+      <segment>
+        <source>Stable</source>
+      </segment>
+    </unit>
+    <unit id="CopyDescription">
+      <segment>
+        <source>Drag to select. Copy from the context menu or use the system shortcut.</source>
+      </segment>
+    </unit>
+    <unit id="CopyTitle">
+      <segment>
+        <source>Select and copy</source>
+      </segment>
+    </unit>
+    <unit id="Count">
+      <segment>
+        <source>Bookmarks</source>
+      </segment>
+    </unit>
+    <unit id="DirectionDescription">
+      <segment>
+        <source>Read mixed scripts in either direction and compare the link label style.</source>
+      </segment>
+    </unit>
+    <unit id="DirectionTitle">
+      <segment>
+        <source>Reading direction and link styles</source>
+      </segment>
+    </unit>
+    <unit id="EnabledDescription">
+      <segment>
+        <source>Toggle the command and use Tab to check keyboard focus.</source>
+      </segment>
+    </unit>
+    <unit id="EnabledTitle">
+      <segment>
+        <source>Command availability</source>
+      </segment>
+    </unit>
+    <unit id="FontsDescription">
+      <segment>
+        <source>Compare weight, size, decoration and the secondary text color.</source>
+      </segment>
+    </unit>
+    <unit id="FontsTitle">
+      <segment>
+        <source>Type and emphasis</source>
+      </segment>
+    </unit>
+    <unit id="Invoke">
+      <segment>
+        <source>Add a bookmark</source>
+      </segment>
+    </unit>
+    <unit id="LongText">
+      <segment>
+        <source>A few minutes before the library opens, sunlight reaches the long wooden tables and the shelves by the windows.</source>
+      </segment>
+    </unit>
+    <unit id="Matches">
+      <segment>
+        <source>Matches</source>
+      </segment>
+    </unit>
+    <unit id="ModeDescription">
+      <segment>
+        <source>Highlight just the match or the entire matching line.</source>
+      </segment>
+    </unit>
+    <unit id="ModeTitle">
+      <segment>
+        <source>Highlight ranges</source>
+      </segment>
+    </unit>
+    <unit id="MultiDescription">
+      <segment>
+        <source>Select across the bold text and line break without changing the typography.</source>
+      </segment>
+    </unit>
+    <unit id="MultiTitle">
+      <segment>
+        <source>Select across lines</source>
+      </segment>
+    </unit>
+    <unit id="Note">
+      <segment>
+        <source>Reading list</source>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Explore typography, selection, search matches and keyboard-accessible links.</source>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Display, find and select text.</source>
+      </segment>
+    </unit>
+    <unit id="RichDescription">
+      <segment>
+        <source>Combine different text styles in a single paragraph.</source>
+      </segment>
+    </unit>
+    <unit id="RichTitle">
+      <segment>
+        <source>Inline formatting</source>
+      </segment>
+    </unit>
+    <unit id="RootHint">
+      <segment>
+        <source>The link owns keyboard focus and the command.</source>
+      </segment>
+    </unit>
+    <unit id="Sample">
+      <segment>
+        <source>A quiet morning at the library</source>
+      </segment>
+    </unit>
+    <unit id="SearchDescription">
+      <segment>
+        <source>Edit the query to update the matches and their count.</source>
+      </segment>
+    </unit>
+    <unit id="SearchText">
+      <segment>
+        <source>AtomUI controls and AtomUI themes</source>
+      </segment>
+    </unit>
+    <unit id="SearchTitle">
+      <segment>
+        <source>Live search</source>
+      </segment>
+    </unit>
+    <unit id="SpacingDescription">
+      <segment>
+        <source>Compare the same two lines with different spacing.</source>
+      </segment>
+    </unit>
+    <unit id="SpacingTitle">
+      <segment>
+        <source>Line and letter spacing</source>
+      </segment>
+    </unit>
+    <unit id="TextHint">
+      <segment>
+        <source>The text element displays the link label.</source>
+      </segment>
+    </unit>
+    <unit id="WrapDescription">
+      <segment>
+        <source>The first paragraph wraps. The second stops at one line.</source>
+      </segment>
+    </unit>
+    <unit id="WrapTitle">
+      <segment>
+        <source>Wrap and trim</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -38,7 +38,7 @@ public delegate object? DefaultFilterValueSelector(object? value);
 | `FilterValueSelector` | item 到比较 value 的转换 |
 | `IsFilterEnabled` | 搜索 UI 和过滤路径的用户意图开关 |
 
-Control 可以增加 `FilterStrategy`、`FilterHighlightStrategy`、`FilterHighlightForeground` 或结果计数，但不能改变
+Control 可以增加 `FilterStrategy`、`FilterHighlightMode`、`FilterHighlightForeground` 或结果计数，但不能改变
 基础谓词的两参数语义。
 
 ## 数据流

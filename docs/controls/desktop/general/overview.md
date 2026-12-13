@@ -26,6 +26,11 @@
 - [SplitButton Semantic Part 契约](split-button/semantic-part.md)
 - [SplitButton Changelog](split-button/changelog.md)
 
-- [TextBlock 主题边界](text-block/overview.md)
+- [TextBlock 桌面版设计](text-block/overview.md)
+- [TextBlock 实现原理](text-block/implementation.md)
+- [TextBlock 语义部件](text-block/semantic-part.md)
+- [TextBlock 高亮设计](text-block/highlight-design.md)
+- [TextBlock 选择与复制设计](text-block/selection-design.md)
+- [TextBlock 链接设计](text-block/hyperlink-design.md)
 - [TextBlock Token 设计](text-block/token.md)
 - [TextBlock Changelog](text-block/changelog.md)

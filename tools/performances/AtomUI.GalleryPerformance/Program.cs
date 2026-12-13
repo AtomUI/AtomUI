@@ -517,6 +517,12 @@ internal static class Program
                 "AtomUIGallery.ShowCases.Watermark.WatermarkShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Feedback/Watermark/Views/WatermarkShowCase.axaml",
                 stats => stats.VisualCount > 0),
+            ["textblock"] = new(
+                "TextBlockShowCase",
+                AtomUIGallery.ShowCases.TextBlocks.TextBlockViewModel.ID,
+                "AtomUIGallery.ShowCases.TextBlocks.TextBlockShowCase",
+                "controlgallery/AtomUIGallery/ShowCases/General/TextBlock/Views/TextBlockShowCase.axaml",
+                stats => stats.ShowCaseItemCount == 12 && stats.TextBlockCount >= 4),
             ["separator"] = new(
                 "SeparatorShowCase",
                 AtomUIGallery.ShowCases.Separator.SeparatorViewModel.ID,

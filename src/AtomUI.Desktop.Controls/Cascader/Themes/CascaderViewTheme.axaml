@@ -65,7 +65,9 @@
                             <DataTemplate x:DataType="atom:CascaderViewFilterListItemData">
                                 <atom:HighlightableTextBlock Text="{Binding Path}"
                                                              HighlightForeground="{Binding FilterHighlightForeground, RelativeSource={RelativeSource AncestorType=atom:CascaderView}}"
-                                                             HighlightWords="{Binding FilterValue, RelativeSource={RelativeSource AncestorType=atom:CascaderView}}" />
+                                                             HighlightMode="{CompiledBinding $parent[atom:CascaderView].FilterHighlightMode}"
+                                                             IsHighlightBoldEnabled="{CompiledBinding $parent[atom:CascaderView].IsFilterHighlightBoldEnabled}"
+                                                             HighlightQuery="{CompiledBinding $parent[atom:CascaderView].FilterValue}" />
                             </DataTemplate>
                         </atom:CascaderViewFilterList.ItemTemplate>
                     </atom:CascaderViewFilterList>

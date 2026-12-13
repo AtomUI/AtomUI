@@ -33,9 +33,10 @@
                                               VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                                               IsVisible="{TemplateBinding IsFiltering, Converter={x:Static BoolConverters.Not}}"/>
                             <atom:HighlightableTextBlock HighlightForeground="{TemplateBinding FilterHighlightForeground}"
-                                                         HighlightStrategy="{TemplateBinding FilterHighlightStrategy}"
+                                                         HighlightMode="{TemplateBinding FilterHighlightMode}"
+                                                         IsHighlightBoldEnabled="{TemplateBinding IsFilterHighlightBoldEnabled}"
                                                          IsVisible="{TemplateBinding IsFiltering}"
-                                                         HighlightWords="{TemplateBinding FilterHighlightWords}"
+                                                         HighlightQuery="{TemplateBinding FilterHighlightQuery}"
                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                                          Text="{TemplateBinding ContentText}"/>
@@ -55,7 +56,8 @@
         <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:ListBox].SizeType}" />
         <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsMotionEnabled}" />
         <Style Selector="^[IsFiltering=True]">
-            <Setter Property="FilterHighlightStrategy" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightStrategy}" />
+            <Setter Property="FilterHighlightMode" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightMode}" />
+            <Setter Property="IsFilterHighlightBoldEnabled" Value="{CompiledBinding $parent[atom:ListBox].IsFilterHighlightBoldEnabled}" />
             <Setter Property="FilterHighlightForeground" Value="{CompiledBinding $parent[atom:ListBox].FilterHighlightForeground}" />
         </Style>
         <Style Selector="^:selected">

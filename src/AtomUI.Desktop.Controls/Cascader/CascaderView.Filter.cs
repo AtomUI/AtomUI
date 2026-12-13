@@ -43,7 +43,7 @@ public partial class CascaderView
     /// Runs the candidate option paths through <see cref="Filter" /> with the current <see cref="FilterValue" /> and
     /// sets the matching paths as the filter result, with <see cref="FilterResultCount" /> as their number.
     /// Calls <see cref="ClearFilter" /> instead when <see cref="Filter" /> is <see langword="null" />, when the value
-    /// is <see langword="null" /> or blank, or when the view is not loaded.
+    /// is <see langword="null" /> or blank. A query supplied before loading is applied on load.
     /// </summary>
     /// <remarks>
     /// A path is the chain of headers from a root option down to an option, joined with "/". Only leaves are
@@ -52,13 +52,20 @@ public partial class CascaderView
     /// </remarks>
     public void FilterItems()
     {
+        if (!IsLoaded)
+        {
+            // Drop references to the previous options, but keep the query for OnLoaded.
+            ClearFilterResults();
+            return;
+        }
+
         var hasFilterValue = FilterValue switch
         {
             null        => false,
             string text => !string.IsNullOrWhiteSpace(text),
             _           => true
         };
-        if (Filter != null && hasFilterValue && IsLoaded)
+        if (Filter != null && hasFilterValue)
         {
             if (_allPathInfos == null)
             {
@@ -160,12 +167,8 @@ public partial class CascaderView
     /// </remarks>
     public void ClearFilter()
     {
-        _filterList?.ClearCandidate();
-        IsFiltering       = false;
-        FilterResultCount = 0;
+        ClearFilterResults();
         SetCurrentValue(FilterValueProperty, null);
-        FilteredPathInfos = null;
-        _allPathInfos     = null;
     }
 
     #region 内部协作 API
@@ -234,5 +237,14 @@ public partial class CascaderView
         }
         CloseRequested?.Invoke(this, EventArgs.Empty);
         return true;
+    }
+
+    private void ClearFilterResults()
+    {
+        _filterList?.ClearCandidate();
+        IsFiltering       = false;
+        FilterResultCount = 0;
+        FilteredPathInfos = null;
+        _allPathInfos     = null;
     }
 }

@@ -757,7 +757,7 @@ public class CandidateList : ListBox, ICandidateList
             ClearActiveCandidateIfUnavailable();
         }
 
-        if (change.Property == FilterValueSelectorProperty || change.Property == FilterHighlightStrategyProperty)
+        if (change.Property == FilterValueSelectorProperty || change.Property == IsUnmatchedItemHiddenProperty)
         {
             ClearActiveCandidateIfUnavailable();
         }

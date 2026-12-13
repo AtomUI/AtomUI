@@ -1,5 +1,12 @@
 # TextBlock Changelog
 
+## 2026-12-13
+
+- 将 HighlightWords 改为 HighlightQuery。用 TextHighlightMode 和 IsHighlightBoldEnabled 取代 TextBlockHighlightStrategy。新增 HighlightComparison、HasMatch 与 MatchCount。高亮保留源 Inlines。
+- ListBox 单独使用 IsUnmatchedItemHidden 控制过滤。ListBox 与 Cascader 的样式选项迁移为 FilterHighlightMode 和 IsFilterHighlightBoldEnabled。
+- SelectableTextBlock 基于 Avalonia 的可选文本实现，保留 Form 和异步复制入口，新增 Select、HasSelection 和 SelectionLength。
+- HyperLinkTextBlock 基于 Avalonia Button，使用框架命令和 Click 路由，正文公开 text 语义部件。重新编译使用上述类型的 AXAML。
+
 ## 2026-12-01
 
 - 修复 SelectableTextBlock 在 RTL 段落中拖动选区时的命中位置，保持混排文本复制后的原始字符顺序。

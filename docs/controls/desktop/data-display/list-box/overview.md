@@ -58,7 +58,8 @@ ListBox 核心 API：
 | `IsMotionEnabled` | 是否启用条目背景和前景过渡动效。 |
 | `EmptyIndicator` / `EmptyIndicatorTemplate` / `EmptyIndicatorPadding` / `IsShowEmptyIndicator` | 空状态展示入口。 |
 | `Filter` / `FilterValue` / `FilterValueSelector` | 文本过滤入口。 |
-| `FilterHighlightStrategy` | 过滤文本高亮和隐藏未命中项的策略入口。 |
+| `FilterHighlightMode`、`IsFilterHighlightBoldEnabled` | 过滤匹配范围与加粗选项，默认 Match 并加粗。 |
+| `IsUnmatchedItemHidden` | 过滤期间隐藏未命中行，默认为 true。 |
 | `FilterResultCount` | 当前过滤命中数量。 |
 | `IsFiltering` | 当前是否处于过滤状态。 |
 | `FilterHighlightForeground` | 过滤高亮前景色入口。 |
@@ -118,7 +119,7 @@ ListBox 的状态模型由选择状态、交互状态、过滤状态、空状态
 过滤行为：
 
 - `Filter`、`FilterValue` 和 `FilterValueSelector` 共同决定条目是否命中。
-- `IsFiltering=true` 时条目进入过滤展示状态，并通过 `FilterHighlightStrategy` 决定高亮和隐藏未命中项。
+- `IsFiltering=true` 时条目进入过滤展示状态，并分别通过 `FilterHighlightMode` 和 `IsUnmatchedItemHidden` 决定高亮范围与未命中行的可见性。
 - `FilterResultCount` 表示命中数量；启用 `HideUnMatched` 且零命中时显示过滤空态。仅高亮模式保持非空列表可见。
 - 过滤展示主要面向文本内容。复杂自定义 `ItemTemplate` 需要维护者明确处理过滤态展示入口，避免过滤态绕过用户模板。
 
@@ -212,7 +213,7 @@ ListBox 不实现 ListView 的分组、排序、分页和 collection view 管理
 
 ListBox 的过滤模型面向简单文本列表和候选项列表。`FilterValueSelector` 优先从 item 数据中提取过滤值；未提供 selector 时，`IListItemData.Content` 和字符串内容是默认文本来源。
 
-`FilterHighlightStrategy` 控制过滤文本展示策略。使用隐藏未命中项策略时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
+`FilterHighlightMode` 与 `IsFilterHighlightBoldEnabled` 控制匹配文字的外观。`IsUnmatchedItemHidden` 开启时，行的业务可见性与匹配结果共同决定可见性；过滤期间仍接受绑定更新，清除过滤后恢复最新业务值。
 
 ### 8.2 选中指示器模型
 

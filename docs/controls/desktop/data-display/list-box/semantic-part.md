@@ -174,7 +174,7 @@ Semantic Style 覆盖 `item` 的 `BorderThickness` 底部值时作用于分割�
 以下区域明确不属于 ListBox Semantic Part：
 
 - `SelectedIndicator`、选中指示图标与选中状态视觉。
-- 过滤高亮节点（`HighlightableTextBlock`）、`FilterHighlightForeground` 与 `FilterHighlightStrategy`。
+- 过滤高亮节点（`HighlightableTextBlock`）、`FilterHighlightForeground` 与 `FilterHighlightMode`。
 - `EmptyIndicator` 与空状态节点。
 - 用户 `ItemTemplate` 创建的子树。
 - `SplitLineFrame` 节点本身：分割线通过 `ListBoxItem` 的 `BorderThickness` / `BorderBrush` 与状态机表达，模板节点

@@ -1,190 +1,313 @@
-using System.Diagnostics;
+using System.Globalization;
 using AtomUI.Controls.Primitives;
 using AtomUI.Media;
 using AtomUI.Theme;
 using Avalonia;
-using Avalonia.Data;
-using Avalonia.VisualTree;
 using Avalonia.Controls.Documents;
+using Avalonia.Data;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Selects how a <see cref="HighlightableTextBlock" /> marks the parts of its text that match its highlight
-/// words. The values can be combined; <see cref="HighlightedMatch" /> takes precedence over
-/// <see cref="HighlightedWhole" />.
+/// Which part of the text receives the highlight style when the query matches.
 /// </summary>
-[Flags]
-public enum TextBlockHighlightStrategy
+public enum TextHighlightMode
 {
     /// <summary>
-    /// Gives each occurrence of the highlight words in the text its own highlighted run.
+    /// Show the original text and still report matches.
     /// </summary>
-    HighlightedMatch = 0x01,
+    None,
     /// <summary>
-    /// Highlights the whole text as one run when it contains the highlight words. Ignored when
-    /// <see cref="HighlightedMatch" /> is also set.
+    /// Style each non-overlapping match.
     /// </summary>
-    HighlightedWhole = 0x02,
+    Match,
     /// <summary>
-    /// Also renders the highlighted runs in bold. Has no effect unless <see cref="HighlightedMatch" /> or
-    /// <see cref="HighlightedWhole" /> is set.
+    /// Style the entire text if at least one match exists.
     /// </summary>
-    BoldedMatch = 0x04,
-    /// <summary>
-    /// Has no effect: <see cref="HighlightableTextBlock" /> never reads this flag, and text that does not match
-    /// is always shown.
-    /// </summary>
-    HideUnMatched = 0x8,
-    /// <summary>
-    /// Combines <see cref="HighlightedMatch" />, <see cref="BoldedMatch" /> and <see cref="HideUnMatched" />.
-    /// This is the default of <see cref="HighlightableTextBlock.HighlightStrategy" />.
-    /// </summary>
-    All = HighlightedMatch | BoldedMatch | HideUnMatched
+    WholeText
 }
 
 /// <summary>
-/// A <see cref="TextBlock" /> that highlights the occurrences of <see cref="HighlightWords" /> in its text,
-/// for example to show why an item matched a filter. The highlighting works by replacing the inherited
-/// <c>Inlines</c>, so <c>Inlines</c> set directly are lost whenever the highlighting is rebuilt.
+/// Displays literal search matches without modifying Text or the caller's inlines.
 /// </summary>
 public class HighlightableTextBlock : TextBlock
 {
     #region 公共属性定义
+
     /// <summary>
-    /// Identifies the <see cref="HighlightStrategy" /> property.
+    /// Identifies the <see cref="HighlightQuery" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextBlockHighlightStrategy> HighlightStrategyProperty =
-        AvaloniaProperty.Register<HighlightableTextBlock, TextBlockHighlightStrategy>(nameof(HighlightStrategy), TextBlockHighlightStrategy.All);
-    
+    public static readonly StyledProperty<string?> HighlightQueryProperty =
+        AvaloniaProperty.Register<HighlightableTextBlock, string?>(nameof(HighlightQuery));
+
     /// <summary>
-    /// Identifies the <see cref="HighlightWords" /> property.
+    /// Identifies the <see cref="HighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> HighlightWordsProperty =
-        AvaloniaProperty.Register<HighlightableTextBlock, string?>(nameof(HighlightWords));
-    
+    public static readonly StyledProperty<TextHighlightMode> HighlightModeProperty =
+        AvaloniaProperty.Register<HighlightableTextBlock, TextHighlightMode>(nameof(HighlightMode), TextHighlightMode.Match);
+
+    /// <summary>
+    /// Identifies the <see cref="HighlightComparison" /> property.
+    /// </summary>
+    public static readonly StyledProperty<StringComparison> HighlightComparisonProperty =
+        AvaloniaProperty.Register<HighlightableTextBlock, StringComparison>(nameof(HighlightComparison),
+            StringComparison.OrdinalIgnoreCase, validate: value => value is StringComparison.Ordinal or StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Identifies the <see cref="IsHighlightBoldEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsHighlightBoldEnabledProperty =
+        AvaloniaProperty.Register<HighlightableTextBlock, bool>(nameof(IsHighlightBoldEnabled), true);
+
     /// <summary>
     /// Identifies the <see cref="HighlightForeground" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
         AvaloniaProperty.Register<HighlightableTextBlock, IBrush?>(nameof(HighlightForeground));
-    
+
     /// <summary>
     /// Identifies the <see cref="HighlightBackground" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> HighlightBackgroundProperty =
         AvaloniaProperty.Register<HighlightableTextBlock, IBrush?>(nameof(HighlightBackground));
-    
+
     /// <summary>
-    /// Gets or sets which highlighting is applied to the text. The default is
-    /// <see cref="TextBlockHighlightStrategy.All" />. Changing the value rebuilds the highlighting; a value
-    /// that sets neither <see cref="TextBlockHighlightStrategy.HighlightedMatch" /> nor
-    /// <see cref="TextBlockHighlightStrategy.HighlightedWhole" /> leaves the text unstyled.
+    /// Identifies the <see cref="HasMatch" /> property.
     /// </summary>
-    public TextBlockHighlightStrategy HighlightStrategy
-    {
-        get => GetValue(HighlightStrategyProperty);
-        set => SetValue(HighlightStrategyProperty, value);
-    }
-    
+    public static readonly DirectProperty<HighlightableTextBlock, bool> HasMatchProperty =
+        AvaloniaProperty.RegisterDirect<HighlightableTextBlock, bool>(nameof(HasMatch), block => block.HasMatch);
+
     /// <summary>
-    /// Gets or sets the text to highlight in <c>Text</c>. The whole string is one search term, matched
-    /// against the text ignoring case; it is not split into words. When <see langword="null" /> or empty, the
-    /// inherited <c>Inlines</c> are cleared and the text is shown plain.
+    /// Identifies the <see cref="MatchCount" /> property.
     /// </summary>
-    public string? HighlightWords
-    {
-        get => GetValue(HighlightWordsProperty);
-        set => SetValue(HighlightWordsProperty, value);
-    }
-    
+    public static readonly DirectProperty<HighlightableTextBlock, int> MatchCountProperty =
+        AvaloniaProperty.RegisterDirect<HighlightableTextBlock, int>(nameof(MatchCount), block => block.MatchCount);
+
     /// <summary>
-    /// Gets or sets the foreground of the highlighted runs. When <see langword="null" />, the runs use the
-    /// foreground of the text block.
+    /// A single literal search term. Null and empty strings clear the matches.
+    /// </summary>
+    public string? HighlightQuery
+    {
+        get => GetValue(HighlightQueryProperty);
+        set => SetValue(HighlightQueryProperty, value);
+    }
+
+    /// <summary>
+    /// The extent of the style. Defaults to individual matches.
+    /// </summary>
+    public TextHighlightMode HighlightMode
+    {
+        get => GetValue(HighlightModeProperty);
+        set => SetValue(HighlightModeProperty, value);
+    }
+
+    /// <summary>
+    /// Ordinal or OrdinalIgnoreCase (default). Ordinal matching keeps the source length of a match fixed.
+    /// </summary>
+    public StringComparison HighlightComparison
+    {
+        get => GetValue(HighlightComparisonProperty);
+        set => SetValue(HighlightComparisonProperty, value);
+    }
+
+    /// <summary>
+    /// Whether to make highlighted text at least bold. Defaults to true.
+    /// </summary>
+    public bool IsHighlightBoldEnabled
+    {
+        get => GetValue(IsHighlightBoldEnabledProperty);
+        set => SetValue(IsHighlightBoldEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Brush for matches. An explicit application brush takes precedence over contrast correction.
+    /// Null preserves each original foreground unless a solid highlight fill calls for a contrast adjustment.
     /// </summary>
     public IBrush? HighlightForeground
     {
         get => GetValue(HighlightForegroundProperty);
         set => SetValue(HighlightForegroundProperty, value);
     }
-    
+
     /// <summary>
-    /// Gets or sets the background of the highlighted runs. When <see langword="null" />, no background is
-    /// painted behind them.
+    /// Background of highlighted spans. Null keeps the original run background.
     /// </summary>
     public IBrush? HighlightBackground
     {
         get => GetValue(HighlightBackgroundProperty);
         set => SetValue(HighlightBackgroundProperty, value);
     }
-    #endregion
 
     /// <summary>
-    /// Rebuilds the highlighting when <see cref="HighlightStrategy" />, <see cref="HighlightWords" />,
-    /// <see cref="HighlightForeground" />, <see cref="HighlightBackground" /> or the inherited <c>Text</c>
-    /// changes. The base method is called first; call it from an override.
+    /// Whether the current text contains at least one complete match.
     /// </summary>
+    public bool HasMatch => MatchCount > 0;
+
+    private List<(int Start, int End)>? _matches;
+
+    /// <summary>
+    /// The number of non-overlapping matches, independent of the display mode.
+    /// </summary>
+    public int MatchCount => _matches?.Count ?? 0;
+
+    #endregion
+
+    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver s_highlightResolver = new();
+    private int _textLength;
+    private InstanceSurfaceTracker? _highlightTracker;
+    private IDisposable? _highlightFillSubscription;
+    private bool _attached;
+    private InlineTextObserver? _inlineObserver;
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == HighlightBackgroundProperty)
+        if (change.Property == InlinesProperty)
         {
-            UpdateHighlightFillObservation();
+            _inlineObserver?.Replace(change.OldValue as InlineCollection, null);
+            if (!string.IsNullOrEmpty(HighlightQuery))
+            {
+                ObserveInlines();
+            }
+            UpdateMatches();
         }
-        if (change.Property == HighlightStrategyProperty ||
-            change.Property == HighlightWordsProperty ||
-            change.Property == HighlightBackgroundProperty ||
-            change.Property == HighlightForegroundProperty ||
-            change.Property == TextProperty)
+        else if (change.Property == HighlightQueryProperty || change.Property == HighlightComparisonProperty ||
+                 change.Property == TextProperty)
         {
-            NotifyBuildFilterHighlightRuns();
+            if (change.Property == HighlightQueryProperty)
+            {
+                if (string.IsNullOrEmpty(HighlightQuery))
+                {
+                    _inlineObserver?.Replace(Inlines, null);
+                    _inlineObserver = null;
+                }
+                else if (_inlineObserver is null)
+                {
+                    ObserveInlines();
+                }
+            }
+            UpdateMatches();
         }
-        else if (change.Property == ForegroundProperty && HighlightBackground is not null && HighlightForeground is null)
+        else if (change.Property == HighlightBackgroundProperty || change.Property == HighlightForegroundProperty ||
+                 change.Property == HighlightModeProperty || change.Property == IsHighlightBoldEnabledProperty)
         {
-            // The highlighted text follows the inherited foreground; the runs are recolored, not rebuilt, so a color
-            // transition of an ancestor does not rebuild the inlines on every frame.
-            RefreshHighlightRunForegrounds();
+            if (change.Property == HighlightBackgroundProperty || change.Property == HighlightModeProperty)
+            {
+                UpdateObservation();
+            }
+            if (HasMatch)
+            {
+                InvalidateTextLayout();
+            }
         }
     }
 
-    private bool _isAttached;
-    private readonly List<Run> _highlightRuns = new();
-    private InstanceSurfaceTracker? _highlightTracker;
-    private IDisposable? _highlightFillSubscription;
-    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver s_highlightResolver = new();
-
-    /// <summary>
-    /// Follows the theme and a mutable highlight brush while a highlight background is shown.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _isAttached = true;
-        UpdateHighlightFillObservation();
+        _attached = true;
+        UpdateObservation();
     }
 
-    /// <summary>
-    /// Releases the theme tracking and the brush subscription of the highlight background.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        // The visual root is still reachable while this runs, so the release does not ask whether the block is attached.
-        _isAttached = false;
-        _highlightFillSubscription?.Dispose();
-        _highlightFillSubscription = null;
-        _highlightTracker?.Dispose();
+        _attached = false;
+        UpdateObservation();
         base.OnDetachedFromVisualTree(e);
     }
 
-    // The highlight background is always the application's; its text follows the theme inks and the brush's color.
-    private void UpdateHighlightFillObservation()
+    /// <inheritdoc />
+    protected override TextLayout CreateTextLayout(string? text)
+    {
+        if (_matches is null || HighlightMode == TextHighlightMode.None)
+        {
+            return base.CreateTextLayout(text);
+        }
+
+        IReadOnlyList<(int, int)> ranges = HighlightMode == TextHighlightMode.WholeText
+            ? [(0, _textLength)] : _matches;
+        return TextRangeSource.CreateLayout(this, GetMaxSizeFromConstraint(), text, _textRuns, ranges,
+            HighlightText(), HighlightBackground, IsHighlightBoldEnabled ? FontWeight.Bold : null);
+    }
+
+    private void ObserveInlines()
+    {
+        _inlineObserver ??= new InlineTextObserver(UpdateMatches);
+        _inlineObserver.Replace(null, Inlines);
+    }
+
+    private void UpdateMatches()
+    {
+        var oldCount = MatchCount;
+        var query = HighlightQuery;
+        var text = string.IsNullOrEmpty(query) ? null : Inlines is { Count: > 0 } ? Inlines.Text : Text;
+        _textLength = text?.Length ?? 0;
+        _matches = string.IsNullOrEmpty(text) ? null : FindMatches(text, query!, HighlightComparison);
+
+        if (oldCount == 0 && !HasMatch)
+        {
+            return;
+        }
+        InvalidateTextLayout();
+        if ((oldCount != 0) != HasMatch)
+        {
+            UpdateObservation();
+            RaisePropertyChanged(HasMatchProperty, oldCount != 0, HasMatch);
+        }
+        if (oldCount != MatchCount)
+        {
+            RaisePropertyChanged(MatchCountProperty, oldCount, MatchCount);
+        }
+    }
+
+    private static List<(int, int)>? FindMatches(string text, string query, StringComparison comparison)
+    {
+        List<(int, int)>? matches = null;
+        var index = text.IndexOf(query, comparison);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        // ASCII has no multi-code-unit graphemes except CRLF. Pay for the
+        // boundary table only when a match exists and the text needs it.
+        var boundaries = text.Contains("\r\n", StringComparison.Ordinal) || !System.Text.Ascii.IsValid(text)
+            ? StringInfo.ParseCombiningCharacters(text) : null;
+        while (index >= 0)
+        {
+            var end = index + query.Length;
+            if (boundaries is null || (Array.BinarySearch(boundaries, index) >= 0 &&
+                (end == text.Length || Array.BinarySearch(boundaries, end) >= 0)))
+            {
+                (matches ??= new()).Add((index, end));
+                index = text.IndexOf(query, end, comparison);
+            }
+            else
+            {
+                index = text.IndexOf(query, index + 1, comparison);
+            }
+        }
+        return matches;
+    }
+
+    private void UpdateObservation()
     {
         _highlightFillSubscription?.Dispose();
-        var fill = _isAttached ? HighlightBackground as ISolidColorBrush : null;
-        _highlightFillSubscription = fill is null ? null : SolidFillObserver.OnChanged([fill], NotifyBuildFilterHighlightRuns);
-        _highlightTracker ??= new InstanceSurfaceTracker(this, NotifyBuildFilterHighlightRuns);
-        _highlightTracker.Track(fill is not null);
+        _highlightFillSubscription = null;
+        if (!_attached || !HasMatch || HighlightMode == TextHighlightMode.None ||
+            HighlightBackground is not ISolidColorBrush fill)
+        {
+            _highlightTracker?.Dispose();
+            return;
+        }
+        _highlightFillSubscription = SolidFillObserver.OnChanged([fill], InvalidateTextLayout);
+        _highlightTracker ??= new InstanceSurfaceTracker(this, InvalidateTextLayout);
+        _highlightTracker.Track(true);
     }
 
     // The text of a highlighted run on the highlight background: kept where it reads, otherwise fitted by the
@@ -195,18 +318,6 @@ public class HighlightableTextBlock : TextBlock
         HighlightForeground is not null &&
         Avalonia.Diagnostics.AvaloniaObjectExtensions.GetDiagnostic(this, HighlightForegroundProperty).Priority is
             BindingPriority.LocalValue or BindingPriority.StyleTrigger or BindingPriority.Style;
-
-    private void RefreshHighlightRunForegrounds()
-    {
-        var foreground = HighlightText();
-        foreach (var run in _highlightRuns)
-        {
-            if (!Equals(run.Foreground, foreground))
-            {
-                run.Foreground = foreground;
-            }
-        }
-    }
 
     private IBrush? HighlightText()
     {
@@ -226,140 +337,5 @@ public class HighlightableTextBlock : TextBlock
         var readable = InstanceSurface.Resolve(snapshot, SurfaceUsage.LabelOnFill, inks, new SurfaceColor(fillColor, true),
             []).Foreground;
         return readable == preferred ? HighlightForeground : new Avalonia.Media.Immutable.ImmutableSolidColorBrush(readable);
-    }
-
-    /// <summary>
-    /// Rebuilds the inherited <c>Inlines</c> from <c>Text</c>, <see cref="HighlightWords" />,
-    /// <see cref="HighlightStrategy" /> and the two highlight brushes. Clears <c>Inlines</c> when
-    /// <see cref="HighlightWords" /> is <see langword="null" /> or empty, and leaves them untouched while
-    /// <c>Text</c> is null or white space. Call the base method from an override to keep the highlighting up
-    /// to date.
-    /// </summary>
-    protected virtual void NotifyBuildFilterHighlightRuns()
-    {
-        _highlightRuns.Clear();
-        if (string.IsNullOrEmpty(HighlightWords))
-        {
-            Inlines = null;
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(Text))
-        {
-            return;
-        }
-
-        Debug.Assert(Text != null);
-
-        var strategy        = HighlightStrategy;
-        var highlightMatch  = (strategy & TextBlockHighlightStrategy.HighlightedMatch) == TextBlockHighlightStrategy.HighlightedMatch;
-        var highlightWhole  = !highlightMatch && (strategy & TextBlockHighlightStrategy.HighlightedWhole) == TextBlockHighlightStrategy.HighlightedWhole;
-        var bold            = (strategy & TextBlockHighlightStrategy.BoldedMatch) == TextBlockHighlightStrategy.BoldedMatch;
-
-        // HideUnMatched is not read here and was not read by the implementation this one replaced, so unmatched
-        // text is always shown.
-        if (highlightWhole)
-        {
-            var single = new InlineCollection { CreateRun(Text, isHighlighted: true, bold) };
-            Inlines = single;
-            return;
-        }
-
-        var firstHighlightIndex = Text.IndexOf(HighlightWords, StringComparison.OrdinalIgnoreCase);
-        if (firstHighlightIndex == -1)
-        {
-            var plainRuns = new InlineCollection();
-            plainRuns.Add(CreateRun(Text, isHighlighted: false, bold: false));
-            Inlines = plainRuns;
-            return;
-        }
-
-        var highlightRanges = CalculateHighlightRanges(HighlightWords, Text, firstHighlightIndex);
-        var runs            = new InlineCollection();
-
-        var cursor = 0;
-        foreach (var (start, end) in highlightRanges)
-        {
-            if (start > cursor)
-            {
-                runs.Add(CreateRun(Text.Substring(cursor, start - cursor), isHighlighted: false, bold: false));
-            }
-            runs.Add(CreateRun(Text.Substring(start, end - start), isHighlighted: highlightMatch, bold: highlightMatch && bold));
-            cursor = end;
-        }
-        if (cursor < Text.Length)
-        {
-            runs.Add(CreateRun(Text.Substring(cursor), isHighlighted: false, bold: false));
-        }
-
-        Inlines = runs;
-    }
-
-    private Run CreateRun(string segment, bool isHighlighted, bool bold)
-    {
-        var run = new Run(segment);
-        if (isHighlighted)
-        {
-            run.Foreground = HighlightText();
-            run.Background = HighlightBackground;
-            _highlightRuns.Add(run);
-            if (bold)
-            {
-                run.FontWeight = FontWeight.Bold;
-            }
-        }
-        return run;
-    }
-    
-    /// <summary>
-    /// Returns whether the character position <paramref name="pos" /> lies inside one of the half-open
-    /// character ranges in <paramref name="ranges" />. This class does not call it.
-    /// </summary>
-    protected bool IsNeedHighlight(int pos, in List<(int, int)> ranges)
-    {
-        foreach (var range in ranges)
-        {
-            if (pos >= range.Item1 && pos < range.Item2)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-    
-    /// <summary>
-    /// Returns the half-open character ranges (start index, exclusive end index) of the occurrences of
-    /// <paramref name="highlightWords" /> in <paramref name="text" />, in order of appearance. Matching ignores
-    /// case, occurrences do not overlap, and each range has the length of <paramref name="highlightWords" />.
-    /// </summary>
-    /// <param name="highlightWords">
-    /// The text to find.
-    /// </param>
-    /// <param name="text">
-    /// The text to search.
-    /// </param>
-    /// <param name="firstIndex">
-    /// The index of the first occurrence. It is added as a range without being checked; the search for further
-    /// occurrences starts after it. Pass -1 to get an empty list.
-    /// </param>
-    protected List<(int, int)> CalculateHighlightRanges(string highlightWords, string text, int firstIndex = 0)
-    {
-        var ranges          = new List<(int, int)>(1);
-        var highlightLength = highlightWords.Length;
-        var foundIndex      = firstIndex;
-        
-        while (true)
-        {
-            if (foundIndex == -1) // Nothing found, exit the loop.
-            {
-                break;
-            }
-                
-            var currentIndex = foundIndex + highlightLength;
-            ranges.Add((foundIndex, currentIndex));
-            foundIndex = text.IndexOf(highlightWords, currentIndex, StringComparison.OrdinalIgnoreCase);
-        }
-        return ranges;
     }
 }

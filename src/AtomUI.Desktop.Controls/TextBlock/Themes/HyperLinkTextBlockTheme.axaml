@@ -7,29 +7,34 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <atom:TextBlock Name="PART_Text"
-                           Background="{TemplateBinding Background}"
-                           FontWeight="{TemplateBinding FontWeight}"
-                           FontStyle="{TemplateBinding FontStyle}"
-                           FontSize="{TemplateBinding FontSize}"
-                           Text="{TemplateBinding Text}"/>
+                                Classes.semantic-text="True"
+                                Background="{TemplateBinding Background}"
+                                FontWeight="{TemplateBinding FontWeight}"
+                                FontStyle="{TemplateBinding FontStyle}"
+                                FontSize="{TemplateBinding FontSize}"
+                                Text="{TemplateBinding Text}"/>
             </ControlTemplate>
         </Setter>
-        
+
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="IsMotionEnabled" Value="{atom:HyperLinkTextBlockTokenResource EnableMotion}" />
-        
-        <Style Selector="^[IsEnabled=True]">
+
+        <Style Selector="^:not(:disabled)">
             <Setter Property="Foreground" Value="{atom:HyperLinkTextBlockTokenResource ColorLink}" />
-            
+
             <Style Selector="^:pointerover">
                 <Setter Property="Foreground" Value="{atom:HyperLinkTextBlockTokenResource ColorLinkHover}" />
             </Style>
-            
+
             <Style Selector="^:pressed">
                 <Setter Property="Foreground" Value="{atom:HyperLinkTextBlockTokenResource ColorLinkActive}" />
             </Style>
+        </Style>
+
+        <Style Selector="^:focus-visible /template/ atom|TextBlock#PART_Text">
+            <Setter Property="TextDecorations" Value="Underline" />
         </Style>
 
         <Style Selector="^:disabled">

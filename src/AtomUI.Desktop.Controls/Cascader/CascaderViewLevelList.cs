@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Reactive.Disposables;
 using AtomUI.Controls;
+using AtomUI.Data;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
@@ -74,19 +76,19 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
     {
         base.ContainerForItemPreparedOverride(container, item, index);
         Debug.Assert(OwnerView != null);
-        if (container is CascaderViewItem cascaderViewItem)
+        if (container is CascaderViewItem row)
         {
             if (this is IListVirtualizingContextAware listVirtualizingContextAwareControl && 
-                cascaderViewItem is IListItemVirtualizingContextAware virtualListItem)
+                row is IListItemVirtualizingContextAware virtualListItem)
             {
                 if (item is ICascaderOption option)
                 {
-                    NotifyRestoreDefaultContext(cascaderViewItem, option);
+                    NotifyRestoreDefaultContext(row, option);
                 }
 
                 if (_virtualRestoreContext.TryGetValue(index, out var context))
                 {
-                    listVirtualizingContextAwareControl.RestoreVirtualizingContext(cascaderViewItem, context);
+                    listVirtualizingContextAwareControl.RestoreVirtualizingContext(row, context);
                     _virtualRestoreContext.Remove(index);
                 }
                 virtualListItem.VirtualIndex = index;
@@ -95,29 +97,34 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
             {
                 if (item is ICascaderOption option)
                 {
-                    NotifyRestoreDefaultContext(cascaderViewItem, option);
+                    NotifyRestoreDefaultContext(row, option);
                 }
             }
             
-            OwnerView.UpdateKeyboardCandidateContainer(cascaderViewItem);
+            OwnerView.UpdateKeyboardCandidateContainer(row);
 
-            // Containers are prepared/recycled before their ancestor theme bindings are attached.
-            // These owner bindings must share the preparation lifetime and local-value priority.
-            if (ItemTemplate != null)
+            // Preparation precedes attachment to the ancestor theme. These local relays
+            // must already be active when a recycled row first measures its header.
+            row.LevelBindings?.Dispose();
+            var bindings = new CompositeDisposable(7);
+            row.LevelBindings = bindings;
+            if (ItemTemplate is not null)
             {
-                cascaderViewItem[!CascaderViewItem.HeaderTemplateProperty] = this[!ItemTemplateProperty];
+                bindings.Add(BindUtils.RelayBind(this, ItemTemplateProperty,
+                    row, CascaderViewItem.HeaderTemplateProperty));
             }
-
-            cascaderViewItem[!CascaderViewItem.LoadingIconProperty] = OwnerView[!CascaderView.LoadingIconProperty];
-            cascaderViewItem[!CascaderViewItem.ExpandIconProperty]  = OwnerView[!CascaderView.ExpandIconProperty];
-            cascaderViewItem[!CascaderViewItem.IsMotionEnabledProperty] =
-                OwnerView[!CascaderView.IsMotionEnabledProperty];
-            cascaderViewItem[!CascaderViewItem.ToggleTypeProperty] =
-                OwnerView[!CascaderView.EffectiveToggleTypeProperty];
-            cascaderViewItem[!CascaderViewItem.HasItemAsyncDataLoaderProperty] =
-                OwnerView[!CascaderView.HasItemAsyncDataLoaderProperty];
-            cascaderViewItem[!CascaderViewItem.IsMaxSelectReachedProperty] =
-                OwnerView[!CascaderView.IsMaxSelectReachedProperty];
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.LoadingIconProperty,
+                row, CascaderViewItem.LoadingIconProperty));
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.ExpandIconProperty,
+                row, CascaderViewItem.ExpandIconProperty));
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.IsMotionEnabledProperty,
+                row, CascaderViewItem.IsMotionEnabledProperty));
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.EffectiveToggleTypeProperty,
+                row, CascaderViewItem.ToggleTypeProperty));
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.HasItemAsyncDataLoaderProperty,
+                row, CascaderViewItem.HasItemAsyncDataLoaderProperty));
+            bindings.Add(BindUtils.RelayBind(OwnerView, CascaderView.IsMaxSelectReachedProperty,
+                row, CascaderViewItem.IsMaxSelectReachedProperty));
         }
     }
     
@@ -156,6 +163,12 @@ internal class CascaderViewLevelList : SelectingItemsControl, IListVirtualizingC
             list.ClearContainerValues(element);
         }
         
+        if (element is CascaderViewItem row)
+        {
+            row.LevelBindings?.Dispose();
+            row.LevelBindings = null;
+            CascaderView.RetireGeneratedRow(row);
+        }
         base.ClearContainerForItemOverride(element);
     }
 

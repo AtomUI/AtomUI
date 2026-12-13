@@ -3,6 +3,11 @@
 本文档记录 Cascader 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 将 FilterHighlightStrategy 迁移为 FilterHighlightMode 与 IsFilterHighlightBoldEnabled。搜索结果模板读取路径显示选项，加载前输入的查询在加载时应用。
+- 修复离树换源时旧过滤结果、行绑定和回收池中的呈现器保留已替换选项的问题。
+
 ## 2026-11-21
 
 - Token：新增 `OptionMargin`（默认 0）与 `OptionBorderRadius`（默认 `BorderRadius`，此前主题直接读 `CascaderViewItem` 作用域的

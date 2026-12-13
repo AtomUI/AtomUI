@@ -3,6 +3,10 @@
 本文档记录 ListBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 将 FilterHighlightStrategy 迁移为 FilterHighlightMode 与 IsFilterHighlightBoldEnabled。用 IsUnmatchedItemHidden 控制未命中行的可见性，展示层更改不重新计算匹配结果。
+
 ## Unreleased
 
 - 修复直接提供的条目与旧列表通过属性绑定互相保留的问题。生成行重新实现时读取当前数据；直接提供的行保留内容、模板及可见性绑定。

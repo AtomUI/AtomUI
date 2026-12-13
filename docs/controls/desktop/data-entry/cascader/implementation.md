@@ -250,6 +250,14 @@ Pointer 路径：
 
 `FilterItems()` 首次过滤时收集所有叶子路径到 `_allPathInfos`，按路径文本排序并缓存。过滤值、过滤器或选项源变化时会重新过滤；`ClearFilter()` 清理过滤状态、结果和缓存。
 
+视图未加载时收到的查询保存在 `FilterValue`。这时更换源或查询只清除旧路径、候选和计数，待加载后按当前源执行。
+显示策略和加粗选项只影响结果中的文字。用户主动调用 `ClearFilter()` 同时清空查询词。
+
+生成的层级行在准备阶段就需要表头模板、加载与展开图标、动效、勾选方式、加载器状态和选择数量限制。
+此时祖先样式尚未接入，使用当前值优先级为 LocalValue 的单向绑定。行被复用或退役时统一释放。
+回收池可以比旧数据源存活更久。普通层级和过滤结果两种生成行均清除自己的数据上下文。
+离树后回收还要注销遗留滚动锚点，并清除内容已为空且仍引用旧数据的模板呈现器上下文。
+
 ### 7.8 绑定型选项资源宿主
 
 `BindableCascaderOption` 不持有容器或 ShowCase。容器准备时临时 attach 到 `CascaderView` 或当前 level list 的 `IResourceHost`，清理时释放 attach。动态资源查找使用 owner resource 优先，再 fallback 到 Application。

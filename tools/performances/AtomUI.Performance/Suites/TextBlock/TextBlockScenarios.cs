@@ -19,29 +19,29 @@ internal static partial class Program
             new PerfScenario("TextBlock.Highlightable.NoQuery", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightWords = string.Empty
+                HighlightQuery = string.Empty
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Short", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockShortText,
-                HighlightWords = TextBlockHighlightShortQ
+                HighlightQuery = TextBlockHighlightShortQ
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Medium", _ => new HighlightableTextBlock
             {
                 Text           = TextBlockMediumText,
-                HighlightWords = TextBlockHighlightMediumQ
+                HighlightQuery = TextBlockHighlightMediumQ
             }),
             new PerfScenario("TextBlock.Highlightable.Whole", _ => new HighlightableTextBlock
             {
-                Text              = TextBlockMediumText,
-                HighlightWords    = TextBlockHighlightMediumQ,
-                HighlightStrategy = TextBlockHighlightStrategy.HighlightedWhole
+                Text           = TextBlockMediumText,
+                HighlightQuery = TextBlockHighlightMediumQ,
+                HighlightMode  = TextHighlightMode.WholeText
             }),
             new PerfScenario("TextBlock.Highlightable.Match.Bold", _ => new HighlightableTextBlock
             {
-                Text              = TextBlockMediumText,
-                HighlightWords    = TextBlockHighlightMediumQ,
-                HighlightStrategy = TextBlockHighlightStrategy.HighlightedMatch | TextBlockHighlightStrategy.BoldedMatch
+                Text           = TextBlockMediumText,
+                HighlightQuery = TextBlockHighlightMediumQ,
+                IsHighlightBoldEnabled = true
             }),
 
             new PerfScenario("TextBlock.Selectable.Plain", _ => new SelectableTextBlock { Text = TextBlockMediumText }),

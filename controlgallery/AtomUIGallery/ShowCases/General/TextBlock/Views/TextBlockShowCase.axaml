@@ -1,0 +1,238 @@
+<UserControl
+    x:Class="AtomUIGallery.ShowCases.TextBlocks.TextBlockShowCase"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    xmlns:base="https://atomui.net/toolkits/gallery-base"
+    xmlns:gallery="https://atomui.net/oss-controls/gallery"
+    xmlns:vm="using:AtomUIGallery.ShowCases.TextBlocks"
+    x:DataType="vm:TextBlockViewModel"
+    x:CompileBindings="True">
+    <Grid Background="{atom:SharedTokenResource ColorBgLayout}">
+        <gallery:GalleryShowCaseHost StickyContentPadding="28,0,28,0">
+            <gallery:GalleryShowCaseHost.Header>
+                <gallery:GalleryShowCaseHeader
+                    Title="TextBlock"
+                    Category="{gallery:TextBlockShowCaseLangResource ComponentCategory}"
+                    Status="{gallery:TextBlockShowCaseLangResource ComponentStatusStable}"
+                    Subtitle="{gallery:TextBlockShowCaseLangResource PageSubtitle}"
+                    Description="{gallery:TextBlockShowCaseLangResource PageDescription}"
+                    Namespace="AtomUI.Desktop.Controls"
+                    Package="AtomUI.Desktop.Controls"
+                    BaseClass="Avalonia.Controls.TextBlock" />
+            </gallery:GalleryShowCaseHost.Header>
+
+            <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+                <DataTemplate x:DataType="vm:TextBlockViewModel">
+                    <gallery:SemanticPartPreview
+                        SemanticOwner="{Binding #LinkOwner}"
+                        SemanticOwnerType="{x:Type atom:HyperLinkTextBlock}">
+                        <gallery:SemanticPartPreview.PreviewContent>
+                            <atom:HyperLinkTextBlock x:Name="LinkOwner" Text="{gallery:TextBlockShowCaseLangResource Invoke}" />
+                        </gallery:SemanticPartPreview.PreviewContent>
+                        <gallery:SemanticPartPreview.PartDescriptions>
+                            <gallery:SemanticPartDescription Path="root" Description="{gallery:TextBlockShowCaseLangResource RootHint}" />
+                            <gallery:SemanticPartDescription Path="text" Description="{gallery:TextBlockShowCaseLangResource TextHint}" />
+                        </gallery:SemanticPartPreview.PartDescriptions>
+                    </gallery:SemanticPartPreview>
+                </DataTemplate>
+            </gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
+
+            <gallery:ShowCasePanel Name="ExamplesContent"
+                                   IsScrollEnabled="False"
+                                   IsDeferredLoadingEnabled="True"
+                                   InitialDeferredLoadItemCount="4"
+                                   DeferredLoadViewportBuffer="0"
+                                   DeferredLoadBatchSize="2"
+                                   ContentMargin="28,10,28,28">
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource BasicTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource BasicDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="6">
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Note}" Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Sample}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource FontsTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource FontsDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="6">
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Sample}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Note}" TextDecorations="Underline"
+                                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource WrapTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource WrapDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="12" MaxWidth="320" HorizontalAlignment="Left">
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource LongText}" TextWrapping="Wrap" />
+                                <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource LongText}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource SpacingTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource SpacingDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="12">
+                                <atom:TextBlock><Run Text="{gallery:TextBlockShowCaseLangResource Note}" /><LineBreak /><Run Text="{gallery:TextBlockShowCaseLangResource Sample}" /></atom:TextBlock>
+                                <atom:TextBlock LineSpacing="6" LetterSpacing="1" TextWrapping="Wrap">
+                                    <Run Text="{gallery:TextBlockShowCaseLangResource Note}" /><LineBreak /><Run Text="{gallery:TextBlockShowCaseLangResource Sample}" />
+                                </atom:TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource RichTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource RichDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <atom:TextBlock TextWrapping="Wrap">
+                                <Run Text="{gallery:TextBlockShowCaseLangResource Note}" FontWeight="Bold" />
+                                <Run Text="  /  " Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                <Run Text="{gallery:TextBlockShowCaseLangResource Sample}" FontStyle="Italic" />
+                            </atom:TextBlock>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource SearchTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource SearchDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="10">
+                                <atom:LineEdit x:Name="Query" Text="AtomUI" />
+                                <atom:HighlightableTextBlock x:Name="Results"
+                                                              Text="{gallery:TextBlockShowCaseLangResource SearchText}"
+                                                              TextWrapping="Wrap"
+                                                              HighlightQuery="{Binding #Query.Text}"
+                                                              HighlightBackground="{atom:SharedTokenResource ColorWarningBg}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Matches}" Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                    <atom:TextBlock Text="{Binding #Results.MatchCount}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource ModeTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource ModeDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="12">
+                                <atom:HighlightableTextBlock Text="{gallery:TextBlockShowCaseLangResource SearchText}" HighlightQuery="AtomUI"
+                                                              TextWrapping="Wrap" HighlightForeground="{atom:SharedTokenResource ColorPrimary}" />
+                                <atom:HighlightableTextBlock Text="{gallery:TextBlockShowCaseLangResource SearchText}" HighlightQuery="AtomUI"
+                                                              TextWrapping="Wrap" HighlightMode="WholeText"
+                                                              IsHighlightBoldEnabled="False"
+                                                              HighlightBackground="{atom:SharedTokenResource ColorPrimaryBg}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource CopyTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource CopyDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <base:GallerySelectableTextBlock Text="{gallery:TextBlockShowCaseLangResource LongText}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource MultiTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource MultiDescription}"
+                                      IsOccupyEntireRow="True"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <atom:SelectableTextBlock TextWrapping="Wrap" LineSpacing="4">
+                                <Run Text="{gallery:TextBlockShowCaseLangResource Sample}" FontWeight="Bold" /><LineBreak />
+                                <Run Text="{gallery:TextBlockShowCaseLangResource LongText}" />
+                            </atom:SelectableTextBlock>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource CommandTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource CommandDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="10">
+                                <atom:HyperLinkTextBlock Text="{gallery:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddBookmark}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Count}" />
+                                    <atom:TextBlock Text="{Binding $parent[vm:TextBlockShowCase].ViewModel.BookmarkCount}" FontWeight="Bold" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource EnabledTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource EnabledDescription}"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="10">
+                                <atom:CheckBox Content="{gallery:TextBlockShowCaseLangResource Allow}" IsChecked="{Binding $parent[vm:TextBlockShowCase].ViewModel.IsAllowed, Mode=TwoWay}" />
+                                <atom:HyperLinkTextBlock Text="{gallery:TextBlockShowCaseLangResource Invoke}" Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddWhenAllowed}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <atom:TextBlock Text="{gallery:TextBlockShowCaseLangResource Count}" />
+                                    <atom:TextBlock Text="{Binding $parent[vm:TextBlockShowCase].ViewModel.ConditionalCount}" FontWeight="Bold" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem Title="{gallery:TextBlockShowCaseLangResource DirectionTitle}"
+                                      Description="{gallery:TextBlockShowCaseLangResource DirectionDescription}"
+                                      IsOccupyEntireRow="True"
+                                      IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:TextBlockViewModel">
+                            <StackPanel Spacing="12">
+                                <StackPanel.Styles>
+                                    <Style Selector="atom|HyperLinkTextBlock.emphasis">
+                                        <atom:HyperLinkTextBlockTextStyle x:SetterTargetType="atom:TextBlock">
+                                            <Setter Property="TextDecorations" Value="Underline" />
+                                        </atom:HyperLinkTextBlockTextStyle>
+                                    </Style>
+                                </StackPanel.Styles>
+                                <atom:SelectableTextBlock Text="AtomUI 6 · 中文 · العربية · Português" FlowDirection="LeftToRight" />
+                                <atom:SelectableTextBlock Text="AtomUI 6 · 中文 · العربية · Português" FlowDirection="RightToLeft" />
+                                <atom:HyperLinkTextBlock Classes="emphasis" Text="{gallery:TextBlockShowCaseLangResource Invoke}"
+                                                         Command="{Binding $parent[vm:TextBlockShowCase].ViewModel.AddBookmark}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+            </gallery:ShowCasePanel>
+        </gallery:GalleryShowCaseHost>
+    </Grid>
+</UserControl>

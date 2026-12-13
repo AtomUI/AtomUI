@@ -16,6 +16,10 @@ public enum CaseNavigationLangResourceKind
     General_FloatButton,
     General_SplitButton,
     General_Separator,
+    /// <summary>
+    /// Navigation label for the desktop text controls.
+    /// </summary>
+    General_TextBlock,
     General_CustomizeTheme,
     General_Window,
     Layout,

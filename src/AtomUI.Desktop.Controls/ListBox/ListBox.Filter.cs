@@ -11,7 +11,6 @@ public partial class ListBox
     private List<bool>? _matches;
     private FilterPass _filterPass;
 
-    private bool HidesUnmatched => (FilterHighlightStrategy & TextBlockHighlightStrategy.HideUnMatched) != 0;
 
     private void UpdateFilter(NotifyCollectionChangedEventArgs? change = null)
     {
@@ -185,9 +184,9 @@ public partial class ListBox
     private void ApplyCurrentFilterState(ListBoxItem row, int index)
     {
         var active = _matches is not null && (uint)index < (uint)_matches.Count;
-        row.SetFilterState(active, active ? FilterValue : null, active && HidesUnmatched && !_matches![index]);
+        row.SetFilterState(active, active ? FilterValue : null, active && IsUnmatchedItemHidden && !_matches![index]);
     }
 
     private bool IsItemHiddenByFilter(int index) =>
-        HidesUnmatched && _matches is not null && (uint)index < (uint)_matches.Count && !_matches[index];
+        IsUnmatchedItemHidden && _matches is not null && (uint)index < (uint)_matches.Count && !_matches[index];
 }

@@ -397,6 +397,12 @@
         <target state="translated">調色板</target>
       </segment>
     </unit>
+    <unit id="General_TextBlock">
+      <segment>
+        <source>TextBlock</source>
+        <target state="translated">TextBlock 文字</target>
+      </segment>
+    </unit>
     <unit id="General_Separator">
       <segment>
         <source>Separator</source>

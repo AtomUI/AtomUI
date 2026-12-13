@@ -106,10 +106,16 @@ public partial class Cascader : AbstractSelect
         CascaderView.FilterProperty.AddOwner<Cascader>();
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightStrategy" /> property.
+    /// Identifies the <see cref="FilterHighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
-        CascaderView.FilterHighlightStrategyProperty.AddOwner<Cascader>();
+    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
+        CascaderView.FilterHighlightModeProperty.AddOwner<Cascader>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
+        CascaderView.IsFilterHighlightBoldEnabledProperty.AddOwner<Cascader>();
     
     /// <summary>
     /// Identifies the <see cref="FilterHighlightForeground" /> property.
@@ -266,14 +272,21 @@ public partial class Cascader : AbstractSelect
     }
     
     /// <summary>
-    /// Gets or sets how the text that matched the search is emphasized in the option paths of the filtered list.
-    /// It is a combination of the <see cref="TextBlockHighlightStrategy" /> flags; the default is <c>All</c>.
-    /// Set it on the Cascader; the theme forwards it to the drop-down view.
+    /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextBlockHighlightStrategy FilterHighlightStrategy
+    public TextHighlightMode FilterHighlightMode
     {
-        get => GetValue(FilterHighlightStrategyProperty);
-        set => SetValue(FilterHighlightStrategyProperty, value);
+        get => GetValue(FilterHighlightModeProperty);
+        set => SetValue(FilterHighlightModeProperty, value);
+    }
+
+    /// <summary>
+    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// </summary>
+    public bool IsFilterHighlightBoldEnabled
+    {
+        get => GetValue(IsFilterHighlightBoldEnabledProperty);
+        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
     }
     
     /// <summary>

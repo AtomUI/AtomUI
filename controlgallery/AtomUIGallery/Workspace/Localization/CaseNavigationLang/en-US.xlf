@@ -331,6 +331,11 @@
         <source>Palette</source>
       </segment>
     </unit>
+    <unit id="General_TextBlock">
+      <segment>
+        <source>TextBlock</source>
+      </segment>
+    </unit>
     <unit id="General_Separator">
       <segment>
         <source>Separator</source>

@@ -371,6 +371,7 @@ public class CascaderViewItem : TemplatedControl, ISelectable, IListItemVirtuali
     bool IListItemVirtualizingContextAware.VirtualContextOperating { get; set; }
     #endregion
     
+    internal IDisposable? LevelBindings { get; set; }
     internal bool AsyncLoaded;
     private static readonly Point s_invalidPoint = new (double.NaN, double.NaN);
     private Point _pointerDownPoint = s_invalidPoint;

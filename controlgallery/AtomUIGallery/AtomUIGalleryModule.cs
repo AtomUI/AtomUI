@@ -59,6 +59,7 @@ using AtomUIGallery.ShowCases.Result;
 using AtomUIGallery.ShowCases.Segmented;
 using AtomUIGallery.ShowCases.Select;
 using AtomUIGallery.ShowCases.Separator;
+using AtomUIGallery.ShowCases.TextBlocks;
 using AtomUIGallery.ShowCases.Skeleton;
 using AtomUIGallery.ShowCases.TextEffects;
 using AtomUIGallery.ShowCases.Slider;
@@ -164,6 +165,7 @@ public static class AtomUIGalleryModule
                   .AddPage(FloatButtonViewModel.ID, Nav(CaseNavigationLangResourceKind.General_FloatButton, "FloatButton"))
                   .AddPage(SplitButtonViewModel.ID, Nav(CaseNavigationLangResourceKind.General_SplitButton, "SplitButton"))
                   .AddPage(SeparatorViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Separator, "Separator"))
+                  .AddPage(TextBlockViewModel.ID, Nav(CaseNavigationLangResourceKind.General_TextBlock, "TextBlock"))
                   .AddPage(CustomizeThemeViewModel.ID, Nav(CaseNavigationLangResourceKind.General_CustomizeTheme, "CustomizeTheme"))
                   .AddPage(WindowViewModel.ID, Nav(CaseNavigationLangResourceKind.General_Window, "Window"));
 
@@ -272,6 +274,7 @@ public static class AtomUIGalleryModule
         routes.Map(FloatButtonViewModel.ID, screen => new FloatButtonViewModel(screen), () => new FloatButtonShowCase());
         routes.Map(SplitButtonViewModel.ID, screen => new SplitButtonViewModel(screen), () => new SplitButtonShowCase());
         routes.Map(SeparatorViewModel.ID, screen => new SeparatorViewModel(screen), () => new SeparatorShowCase());
+        routes.Map(TextBlockViewModel.ID, screen => new TextBlockViewModel(screen), () => new TextBlockShowCase());
         routes.Map(SplitterViewModel.ID, screen => new SplitterViewModel(screen), () => new SplitterShowCase());
         routes.Map(GridViewModel.ID, screen => new GridViewModel(screen), () => new GridShowCase());
         routes.Map(BreadcrumbViewModel.ID, screen => new BreadcrumbViewModel(screen), () => new BreadcrumbShowCase());

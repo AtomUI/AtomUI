@@ -16,12 +16,11 @@ public class TextBlock : AvaloniaTextBlock, IFormItemAware
     static TextBlock()
     {
         FontStyleProperty.OverrideDefaultValue<TextBlock>(FontStyle.Normal);
-        TextProperty.Changed.AddClassHandler<TextBlock>((block, args) => block.NotifyFormValueChanged(args.NewValue as string));
         ClipToBoundsProperty.OverrideDefaultValue<TextBlock>(false);
     }
-    
+
     #region 实现 FormItem 接口
-    
+
     private EventHandler? _formValueChanged;
     event EventHandler? IFormItemAware.ValueChanged
     {
@@ -34,7 +33,7 @@ public class TextBlock : AvaloniaTextBlock, IFormItemAware
     object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
     void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    
+
     /// <summary>
     /// Called after <c>Text</c> changed, with the new text. The base implementation raises the
     /// <see cref="IFormItemAware.ValueChanged" /> event, which makes the hosting form item publish the new value.
@@ -92,4 +91,14 @@ public class TextBlock : AvaloniaTextBlock, IFormItemAware
     {
     }
     #endregion
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == TextProperty)
+        {
+            NotifyFormValueChanged(change.GetNewValue<string?>());
+        }
+    }
 }

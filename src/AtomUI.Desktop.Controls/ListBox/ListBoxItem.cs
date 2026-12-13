@@ -107,13 +107,16 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
             o => o.FilterValue,
             (o, v) => o.FilterValue = v);
     
-    internal static readonly StyledProperty<TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
-        ListBox.FilterHighlightStrategyProperty.AddOwner<ListBoxItem>();
+    internal static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
+        ListBox.FilterHighlightModeProperty.AddOwner<ListBoxItem>();
+
+    internal static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
+        ListBox.IsFilterHighlightBoldEnabledProperty.AddOwner<ListBoxItem>();
     
-    internal static readonly DirectProperty<ListBoxItem, string?> FilterHighlightWordsProperty =
+    internal static readonly DirectProperty<ListBoxItem, string?> FilterHighlightQueryProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, string?>(
-            nameof(FilterHighlightWords), t => t.FilterHighlightWords, 
-            (t, v) => t.FilterHighlightWords = v);
+            nameof(FilterHighlightQuery), t => t.FilterHighlightQuery,
+            (t, v) => t.FilterHighlightQuery = v);
     
     internal static readonly DirectProperty<ListBoxItem, string?> ContentTextProperty =
         AvaloniaProperty.RegisterDirect<ListBoxItem, string?>(
@@ -214,28 +217,23 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         set => SetAndRaise(FilterValueProperty, ref _filterValue, value);
     }
     
-    /// <summary>
-    /// How the filter words are rendered in the text of the item while the list filters, as a combination of the
-    /// <see cref="TextBlockHighlightStrategy" /> values. <see cref="TextBlockHighlightStrategy.HighlightedMatch" />
-    /// colors the matches with <see cref="FilterHighlightForeground" /> and makes them bold when
-    /// <see cref="TextBlockHighlightStrategy.BoldedMatch" /> is also set;
-    /// <see cref="TextBlockHighlightStrategy.HighlightedWhole" /> colors the whole text instead when
-    /// <see cref="TextBlockHighlightStrategy.HighlightedMatch" /> is not set, and
-    /// <see cref="TextBlockHighlightStrategy.HideUnMatched" /> does not change the item text. The default is
-    /// <see cref="TextBlockHighlightStrategy.All" />. <see cref="ListBox" /> binds this property on its items to its
-    /// own <see cref="ListBox.FilterHighlightStrategy" />, so set the value on the list.
-    /// </summary>
-    public TextBlockHighlightStrategy FilterHighlightStrategy
+    internal TextHighlightMode FilterHighlightMode
     {
-        get => GetValue(FilterHighlightStrategyProperty);
-        set => SetValue(FilterHighlightStrategyProperty, value);
+        get => GetValue(FilterHighlightModeProperty);
+        set => SetValue(FilterHighlightModeProperty, value);
+    }
+
+    internal bool IsFilterHighlightBoldEnabled
+    {
+        get => GetValue(IsFilterHighlightBoldEnabledProperty);
+        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
     }
     
-    private string? _filterHighlightWords;
-    internal string? FilterHighlightWords
+    private string? _filterHighlightQuery;
+    internal string? FilterHighlightQuery
     {
-        get => _filterHighlightWords;
-        set => SetAndRaise(FilterHighlightWordsProperty, ref _filterHighlightWords, value);
+        get => _filterHighlightQuery;
+        set => SetAndRaise(FilterHighlightQueryProperty, ref _filterHighlightQuery, value);
     }
     
     private string? _contentText;
@@ -246,7 +244,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     }
     
     /// <summary>
-    /// Foreground of the filter matches that <see cref="FilterHighlightStrategy" /> highlights in the text of the item
+    /// Foreground of the filter matches that <see cref="FilterHighlightMode" /> highlights in the text of the item
     /// while the list filters. The default is <see langword="null" />, which leaves them in the foreground of the item,
     /// so they then stand out only through the bold weight. <see cref="ListBox" /> binds this property on its items to
     /// its own <see cref="ListBox.FilterHighlightForeground" />, whose theme value is
@@ -367,7 +365,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
     /// <summary>
     /// Keeps the derived item states in step with their sources: the visibility of the selection indicator follows
     /// <c>IsSelected</c> and <see cref="IsShowSelectedIndicator" />, <see cref="ContentText" /> follows
-    /// <c>Content</c> when it is a string or an <see cref="IListItemData" />, <see cref="FilterHighlightWords" />
+    /// <c>Content</c> when it is a string or an <see cref="IListItemData" />, <see cref="FilterHighlightQuery" />
     /// follows <see cref="FilterValue" />, and <see cref="EffectiveBorderThickness" /> with
     /// <see cref="IsSplitLineEffectiveVisible" /> follow <c>BorderThickness</c>, <see cref="SplitLineWidth" /> and
     /// <see cref="IsSplitLineVisible" />. An override that does not call the base method must still update them.
@@ -391,7 +389,7 @@ public class ListBoxItem : AvaloniaListBoxItem, ITransitionInitializationOwner
         }
         else if (change.Property == FilterValueProperty)
         {
-            FilterHighlightWords = FilterValue?.ToString();
+            FilterHighlightQuery = FilterValue?.ToString();
         }
         else if (change.Property == BorderThicknessProperty ||
                  change.Property == SplitLineWidthProperty ||

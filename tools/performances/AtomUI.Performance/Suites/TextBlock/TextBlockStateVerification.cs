@@ -1,5 +1,4 @@
 using AtomUI.Desktop.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
 namespace AtomUI.Performance;
@@ -9,8 +8,8 @@ internal static partial class Program
     private static bool RunTextBlockStateVerification()
     {
         var failures = new List<string>();
-        VerifyHighlightableInlineSegments(failures);
-        VerifyHighlightableEmptyQueryClearsInlines(failures);
+        VerifyHighlightableMatches(failures);
+        VerifyHighlightableEmptyQuery(failures);
         VerifyHighlightableWholeStrategy(failures);
         VerifySelectableTextBlockSelectionBrushes(failures);
         VerifySelectableTextBlockCursor(failures);
@@ -29,90 +28,46 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyHighlightableInlineSegments(ICollection<string> failures)
+    private static void VerifyHighlightableMatches(ICollection<string> failures)
     {
-        // "Lorem ipsum" with HighlightWords = "ipsum" → expected segments:
-        //   "Lorem " (unmatched) + "ipsum" (matched) = 2 Runs.
-        // The pre-optimization implementation produces one Run per character (11 Runs).
         var block = new HighlightableTextBlock
         {
-            Text           = "Lorem ipsum",
-            HighlightWords = "ipsum"
+            Text = "Lorem ipsum",
+            HighlightQuery = "ipsum"
         };
+        var original = block.Inlines;
         using var realized = RealizeControl(block);
         RefreshLayout(realized.Window);
-
-        var inlines = block.Inlines;
-        Expect(inlines is not null,
-            "HighlightableTextBlock should produce Inlines when HighlightWords is set.",
-            failures);
-        if (inlines is null)
-        {
-            return;
-        }
-        Expect(inlines.Count <= 4,
-            $"HighlightableTextBlock should emit segment-level Runs (got {inlines.Count} for an 11-char text with one match).",
-            failures);
-
-        var combined = string.Concat(inlines.OfType<Run>().Select(r => r.Text ?? string.Empty));
-        Expect(combined == "Lorem ipsum",
-            $"HighlightableTextBlock segments should round-trip to original text (got '{combined}').",
-            failures);
-
-        // Default HighlightStrategy is `All` which includes BoldedMatch — the matched segment(s) must be bolded.
-        var boldRuns = inlines.OfType<Run>().Where(r => r.FontWeight == FontWeight.Bold).ToList();
-        Expect(boldRuns.Count >= 1 && boldRuns.All(r => (r.Text ?? string.Empty).Equals("ipsum", StringComparison.OrdinalIgnoreCase)),
-            "HighlightableTextBlock matched runs should be bold and cover only the highlighted substring.",
-            failures);
+        Expect(block.HasMatch && block.MatchCount == 1 && block.IsHighlightBoldEnabled,
+            "The default mode should emphasize one match.", failures);
+        Expect(ReferenceEquals(original, block.Inlines) && block.Text == "Lorem ipsum",
+            "Highlighting should preserve the source content.", failures);
     }
 
-    private static void VerifyHighlightableEmptyQueryClearsInlines(ICollection<string> failures)
+    private static void VerifyHighlightableEmptyQuery(ICollection<string> failures)
     {
-        var block = new HighlightableTextBlock
-        {
-            Text           = "Lorem ipsum",
-            HighlightWords = "ipsum"
-        };
+        var block = new HighlightableTextBlock { Text = "Lorem ipsum", HighlightQuery = "ipsum" };
         using var realized = RealizeControl(block);
+        block.HighlightQuery = string.Empty;
         RefreshLayout(realized.Window);
-        Expect(block.Inlines is not null,
-            "HighlightableTextBlock should produce Inlines while HighlightWords is set.",
-            failures);
-
-        block.SetCurrentValue(HighlightableTextBlock.HighlightWordsProperty, string.Empty);
-        RefreshLayout(realized.Window);
-        Expect(block.Inlines is null,
-            "HighlightableTextBlock should clear Inlines when HighlightWords becomes empty.",
-            failures);
+        Expect(!block.HasMatch && block.MatchCount == 0 && block.Text == "Lorem ipsum",
+            "Clearing the search should restore the original text.", failures);
     }
 
     private static void VerifyHighlightableWholeStrategy(ICollection<string> failures)
     {
         var block = new HighlightableTextBlock
         {
-            Text              = "Lorem ipsum dolor",
-            HighlightWords    = "ipsum",
-            HighlightStrategy = TextBlockHighlightStrategy.HighlightedWhole
+            Text = "Lorem ipsum dolor",
+            HighlightQuery = "ipsum",
+            HighlightMode = TextHighlightMode.WholeText
         };
         using var realized = RealizeControl(block);
         RefreshLayout(realized.Window);
-
-        var inlines = block.Inlines;
-        Expect(inlines is not null,
-            "HighlightableTextBlock with HighlightedWhole should produce Inlines.",
-            failures);
-        if (inlines is null)
-        {
-            return;
-        }
-        Expect(inlines.Count == 1,
-            $"HighlightableTextBlock with HighlightedWhole should emit a single Run (got {inlines.Count}).",
-            failures);
-
-        var only = inlines.OfType<Run>().FirstOrDefault();
-        Expect(only?.Text == "Lorem ipsum dolor",
-            "HighlightableTextBlock HighlightedWhole single Run should carry the entire text.",
-            failures);
+        Expect(block.MatchCount == 1, "Whole-text styling should keep the actual match count.", failures);
+        block.HighlightQuery = "missing";
+        RefreshLayout(realized.Window);
+        Expect(!block.HasMatch, "Whole-text styling requires a match.", failures);
     }
 
     private static void VerifySelectableTextBlockSelectionBrushes(ICollection<string> failures)

@@ -122,10 +122,16 @@ public partial class CascaderView : TemplatedControl,
         AvaloniaProperty.Register<CascaderView, DefaultFilterValueSelector?>(nameof(FilterValueSelector));
     
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightStrategy" /> property.
+    /// Identifies the <see cref="FilterHighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
-        AvaloniaProperty.Register<CascaderView, TextBlockHighlightStrategy>(nameof(FilterHighlightStrategy), TextBlockHighlightStrategy.All);
+    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
+        AvaloniaProperty.Register<CascaderView, TextHighlightMode>(nameof(FilterHighlightMode), TextHighlightMode.Match);
+
+    /// <summary>
+    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
+        AvaloniaProperty.Register<CascaderView, bool>(nameof(IsFilterHighlightBoldEnabled), true);
     
     /// <summary>
     /// Identifies the <see cref="FilterResultCount" /> property.
@@ -323,14 +329,21 @@ public partial class CascaderView : TemplatedControl,
     }
     
     /// <summary>
-    /// A combination of the <c>TextBlockHighlightStrategy</c> flags that selects how matched text is emphasized in a
-    /// filter result. The default is <c>All</c>. The theme of the view does not apply this value to its result list,
-    /// so changing it only runs the filter again.
+    /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextBlockHighlightStrategy FilterHighlightStrategy
+    public TextHighlightMode FilterHighlightMode
     {
-        get => GetValue(FilterHighlightStrategyProperty);
-        set => SetValue(FilterHighlightStrategyProperty, value);
+        get => GetValue(FilterHighlightModeProperty);
+        set => SetValue(FilterHighlightModeProperty, value);
+    }
+
+    /// <summary>
+    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// </summary>
+    public bool IsFilterHighlightBoldEnabled
+    {
+        get => GetValue(IsFilterHighlightBoldEnabledProperty);
+        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
     }
     
     private int _filterResultCount;
@@ -644,6 +657,29 @@ public partial class CascaderView : TemplatedControl,
         return null;
     };
 
+    internal static void RetireGeneratedRow(TemplatedControl row)
+    {
+        var data = row.DataContext;
+        row.ClearValue(DataContextProperty);
+        if (row.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
+        // Off tree, the virtualizing panel has dropped its scroll host, and
+        // ContentPresenter removes its child without clearing its content data
+        // context. Neither reference should keep the old path alive in the pool.
+        row.FindAncestorOfType<Avalonia.Controls.ScrollViewer>()?.UnregisterAnchorCandidate(row);
+        foreach (var part in row.GetTemplateDescendants())
+        {
+            if (part is ContentPresenter { Content: null, DataContext: { } context } presenter &&
+                ReferenceEquals(context, data))
+            {
+                presenter.ClearValue(DataContextProperty);
+            }
+        }
+    }
+
     #endregion
 
     private readonly ItemCollection _options = new();
@@ -830,7 +866,7 @@ public partial class CascaderView : TemplatedControl,
     
     /// <summary>
     /// Calls the base member first, then keeps the view in step with the changed property: runs the filter again for
-    /// <see cref="Filter" />, <see cref="FilterValue" />, <see cref="FilterHighlightStrategy" />,
+    /// <see cref="Filter" />, <see cref="FilterValue" />,
     /// <see cref="OptionsSource" />, <see cref="IsCheckable" /> and <see cref="IsAllowSelectParent" />; refreshes the
     /// empty indicator for <see cref="IsShowEmptyIndicator" />, <see cref="OptionsSource" />,
     /// <see cref="FilterResultCount" />, <see cref="EmptyIndicator" /> and <see cref="EmptyIndicatorTemplate" />;
@@ -847,7 +883,6 @@ public partial class CascaderView : TemplatedControl,
             HasItemAsyncDataLoader = DataLoader != null;
         }
         else if (change.Property == FilterProperty ||
-                 change.Property == FilterHighlightStrategyProperty ||
                  change.Property == OptionsSourceProperty ||
                  change.Property == FilterValueProperty)
         {

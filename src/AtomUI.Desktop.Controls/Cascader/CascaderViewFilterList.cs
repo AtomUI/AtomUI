@@ -68,6 +68,15 @@ internal class CascaderViewFilterList : ListBox
         }
     }
 
+    protected override void ClearContainerForItemOverride(Control element)
+    {
+        base.ClearContainerForItemOverride(element);
+        if (element is CascaderViewFilterListItem row)
+        {
+            CascaderView.RetireGeneratedRow(row);
+        }
+    }
+
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-CN" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUIGallery.Localization.TextBlockShowCaseLangResourceKind">
+    <unit id="Allow">
+      <segment>
+        <source>Allow bookmarks</source>
+        <target state="translated">允许添加书签</target>
+      </segment>
+    </unit>
+    <unit id="BasicDescription">
+      <segment>
+        <source>Text inherits its font and color from the surrounding layout.</source>
+        <target state="translated">文本继承所在区域的字体和颜色。</target>
+      </segment>
+    </unit>
+    <unit id="BasicTitle">
+      <segment>
+        <source>Plain text</source>
+        <target state="translated">基础文本</target>
+      </segment>
+    </unit>
+    <unit id="CommandDescription">
+      <segment>
+        <source>Activate the link with a click, Enter or Space. The counter updates once.</source>
+        <target state="translated">点击链接或按 Enter、空格，每次激活计数一次。</target>
+      </segment>
+    </unit>
+    <unit id="CommandTitle">
+      <segment>
+        <source>Link command</source>
+        <target state="translated">链接命令</target>
+      </segment>
+    </unit>
+    <unit id="ComponentCategory">
+      <segment>
+        <source>General</source>
+        <target state="translated">通用</target>
+      </segment>
+    </unit>
+    <unit id="ComponentStatusStable">
+      <segment>
+        <source>Stable</source>
+        <target state="translated">稳定</target>
+      </segment>
+    </unit>
+    <unit id="CopyDescription">
+      <segment>
+        <source>Drag to select. Copy from the context menu or use the system shortcut.</source>
+        <target state="translated">拖动选择后用右键菜单或系统快捷键复制。</target>
+      </segment>
+    </unit>
+    <unit id="CopyTitle">
+      <segment>
+        <source>Select and copy</source>
+        <target state="translated">选择与复制</target>
+      </segment>
+    </unit>
+    <unit id="Count">
+      <segment>
+        <source>Bookmarks</source>
+        <target state="translated">书签数</target>
+      </segment>
+    </unit>
+    <unit id="DirectionDescription">
+      <segment>
+        <source>Read mixed scripts in either direction and compare the link label style.</source>
+        <target state="translated">比较两种阅读方向下的混排文本与链接正文样式。</target>
+      </segment>
+    </unit>
+    <unit id="DirectionTitle">
+      <segment>
+        <source>Reading direction and link styles</source>
+        <target state="translated">阅读方向与链接样式</target>
+      </segment>
+    </unit>
+    <unit id="EnabledDescription">
+      <segment>
+        <source>Toggle the command and use Tab to check keyboard focus.</source>
+        <target state="translated">切换命令可用性，用 Tab 查看键盘焦点。</target>
+      </segment>
+    </unit>
+    <unit id="EnabledTitle">
+      <segment>
+        <source>Command availability</source>
+        <target state="translated">命令可用性</target>
+      </segment>
+    </unit>
+    <unit id="FontsDescription">
+      <segment>
+        <source>Compare weight, size, decoration and the secondary text color.</source>
+        <target state="translated">比较字重、字号、装饰线与次要文本色。</target>
+      </segment>
+    </unit>
+    <unit id="FontsTitle">
+      <segment>
+        <source>Type and emphasis</source>
+        <target state="translated">字体与强调</target>
+      </segment>
+    </unit>
+    <unit id="Invoke">
+      <segment>
+        <source>Add a bookmark</source>
+        <target state="translated">添加书签</target>
+      </segment>
+    </unit>
+    <unit id="LongText">
+      <segment>
+        <source>A few minutes before the library opens, sunlight reaches the long wooden tables and the shelves by the windows.</source>
+        <target state="translated">图书馆开门前几分钟，阳光越过窗沿，落在长长的木桌和靠窗的一排书架上。</target>
+      </segment>
+    </unit>
+    <unit id="Matches">
+      <segment>
+        <source>Matches</source>
+        <target state="translated">匹配数</target>
+      </segment>
+    </unit>
+    <unit id="ModeDescription">
+      <segment>
+        <source>Highlight just the match or the entire matching line.</source>
+        <target state="translated">分别标记匹配片段和含有匹配的整行。</target>
+      </segment>
+    </unit>
+    <unit id="ModeTitle">
+      <segment>
+        <source>Highlight ranges</source>
+        <target state="translated">高亮范围</target>
+      </segment>
+    </unit>
+    <unit id="MultiDescription">
+      <segment>
+        <source>Select across the bold text and line break without changing the typography.</source>
+        <target state="translated">跨过粗体和换行选择，观察文字排版。</target>
+      </segment>
+    </unit>
+    <unit id="MultiTitle">
+      <segment>
+        <source>Select across lines</source>
+        <target state="translated">跨行选择</target>
+      </segment>
+    </unit>
+    <unit id="Note">
+      <segment>
+        <source>Reading list</source>
+        <target state="translated">阅读清单</target>
+      </segment>
+    </unit>
+    <unit id="PageDescription">
+      <segment>
+        <source>Explore typography, selection, search matches and keyboard-accessible links.</source>
+        <target state="translated">体验文本排版、选区、搜索高亮和键盘链接操作。</target>
+      </segment>
+    </unit>
+    <unit id="PageSubtitle">
+      <segment>
+        <source>Display, find and select text.</source>
+        <target state="translated">显示、查找和选择文本。</target>
+      </segment>
+    </unit>
+    <unit id="RichDescription">
+      <segment>
+        <source>Combine different text styles in a single paragraph.</source>
+        <target state="translated">用多个 Run 组合段落中的局部样式。</target>
+      </segment>
+    </unit>
+    <unit id="RichTitle">
+      <segment>
+        <source>Inline formatting</source>
+        <target state="translated">富文本</target>
+      </segment>
+    </unit>
+    <unit id="RootHint">
+      <segment>
+        <source>The link owns keyboard focus and the command.</source>
+        <target state="translated">链接负责键盘焦点与命令。</target>
+      </segment>
+    </unit>
+    <unit id="Sample">
+      <segment>
+        <source>A quiet morning at the library</source>
+        <target state="translated">图书馆的清晨</target>
+      </segment>
+    </unit>
+    <unit id="SearchDescription">
+      <segment>
+        <source>Edit the query to update the matches and their count.</source>
+        <target state="translated">输入关键词查看匹配位置与数量。</target>
+      </segment>
+    </unit>
+    <unit id="SearchText">
+      <segment>
+        <source>AtomUI controls and AtomUI themes</source>
+        <target state="translated">AtomUI 控件与 AtomUI 主题</target>
+      </segment>
+    </unit>
+    <unit id="SearchTitle">
+      <segment>
+        <source>Live search</source>
+        <target state="translated">实时搜索</target>
+      </segment>
+    </unit>
+    <unit id="SpacingDescription">
+      <segment>
+        <source>Compare the same two lines with different spacing.</source>
+        <target state="translated">比较同一段文字的两种行距和字间距。</target>
+      </segment>
+    </unit>
+    <unit id="SpacingTitle">
+      <segment>
+        <source>Line and letter spacing</source>
+        <target state="translated">行距与字间距</target>
+      </segment>
+    </unit>
+    <unit id="TextHint">
+      <segment>
+        <source>The text element displays the link label.</source>
+        <target state="translated">文本元素呈现链接正文。</target>
+      </segment>
+    </unit>
+    <unit id="WrapDescription">
+      <segment>
+        <source>The first paragraph wraps. The second stops at one line.</source>
+        <target state="translated">同一段文字分别按宽度换行和单行省略。</target>
+      </segment>
+    </unit>
+    <unit id="WrapTitle">
+      <segment>
+        <source>Wrap and trim</source>
+        <target state="translated">换行与省略</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

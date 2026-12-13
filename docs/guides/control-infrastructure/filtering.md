@@ -92,7 +92,7 @@ Selector 显式编码到 value。
 ## 层级和双栏 Control
 
 - TreeView 和 TreeSelect 使用 `FilterStrategy` 决定父链展开、隐藏和高亮。
-- Cascader、ListBox 和 ListView 可以使用 `FilterHighlightStrategy` 和 `FilterHighlightForeground`。
+- Cascader 和 ListBox 使用 `FilterHighlightMode`、`IsFilterHighlightBoldEnabled` 与 `FilterHighlightForeground` 设置匹配文本的外观。ListBox 通过 `IsUnmatchedItemHidden` 决定未命中行是否可见。
 - Transfer 使用左右独立的过滤值，但共享 Filter 和 FilterValueSelector。
 
 ```xml

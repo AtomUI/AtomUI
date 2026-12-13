@@ -149,10 +149,22 @@ public partial class ListBox : AvaloniaListBox,
         AvaloniaProperty.Register<ListBox, DefaultFilterValueSelector?>(nameof(FilterValueSelector));
 
     /// <summary>
-    /// Identifies the <see cref="FilterHighlightStrategy" /> property.
+    /// Identifies the <see cref="FilterHighlightMode" /> property.
     /// </summary>
-    public static readonly StyledProperty<TextBlockHighlightStrategy> FilterHighlightStrategyProperty =
-        AvaloniaProperty.Register<ListBox, TextBlockHighlightStrategy>(nameof(FilterHighlightStrategy), TextBlockHighlightStrategy.All);
+    public static readonly StyledProperty<TextHighlightMode> FilterHighlightModeProperty =
+        AvaloniaProperty.Register<ListBox, TextHighlightMode>(nameof(FilterHighlightMode), TextHighlightMode.Match);
+
+    /// <summary>
+    /// Identifies the <see cref="IsFilterHighlightBoldEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsFilterHighlightBoldEnabledProperty =
+        AvaloniaProperty.Register<ListBox, bool>(nameof(IsFilterHighlightBoldEnabled), true);
+
+    /// <summary>
+    /// Identifies the <see cref="IsUnmatchedItemHidden" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsUnmatchedItemHiddenProperty =
+        AvaloniaProperty.Register<ListBox, bool>(nameof(IsUnmatchedItemHidden), true);
     
     /// <summary>
     /// Identifies the <see cref="FilterResultCount" /> property.
@@ -338,15 +350,30 @@ public partial class ListBox : AvaloniaListBox,
     }
 
     /// <summary>
-    /// Gets or sets how a row presents the text of its item while filtering is active: whether the matched
-    /// text is painted in <see cref="FilterHighlightForeground" />, whether it is bold, and whether rows
-    /// that do not match are hidden. The value is forwarded to every row. The default,
-    /// <see cref="TextBlockHighlightStrategy.All" />, does all three.
+    /// How matched text is styled in the filtered result. Defaults to individual matches.
     /// </summary>
-    public TextBlockHighlightStrategy FilterHighlightStrategy
+    public TextHighlightMode FilterHighlightMode
     {
-        get => GetValue(FilterHighlightStrategyProperty);
-        set => SetValue(FilterHighlightStrategyProperty, value);
+        get => GetValue(FilterHighlightModeProperty);
+        set => SetValue(FilterHighlightModeProperty, value);
+    }
+
+    /// <summary>
+    /// Whether to emphasize filtered matches in bold. Defaults to true.
+    /// </summary>
+    public bool IsFilterHighlightBoldEnabled
+    {
+        get => GetValue(IsFilterHighlightBoldEnabledProperty);
+        set => SetValue(IsFilterHighlightBoldEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// Whether a filter hides unmatched rows. Defaults to true. Turning this off preserves business visibility.
+    /// </summary>
+    public bool IsUnmatchedItemHidden
+    {
+        get => GetValue(IsUnmatchedItemHiddenProperty);
+        set => SetValue(IsUnmatchedItemHiddenProperty, value);
     }
 
     private int _filterResultCount;
@@ -521,7 +548,7 @@ public partial class ListBox : AvaloniaListBox,
     /// filter state and result, and the empty indicator settings update the empty indicator flags;
     /// changes of <c>BorderThickness</c> and <see cref="IsBorderless" /> update the effective border
     /// thickness and the split lines. Changes of <see cref="Filter" />, <see cref="FilterValue" /> or
-    /// <see cref="FilterValueSelector" /> recompute matches. A change of <see cref="FilterHighlightStrategy" />
+    /// <see cref="FilterValueSelector" /> recompute matches. A change of <see cref="IsUnmatchedItemHidden" />
     /// updates their presentation. An override calls the base method to keep these updates.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -546,7 +573,7 @@ public partial class ListBox : AvaloniaListBox,
         {
             UpdateFilter();
         }
-        else if (change.Property == FilterHighlightStrategyProperty)
+        else if (change.Property == IsUnmatchedItemHiddenProperty)
         {
             RefreshFilterPresentation();
         }
@@ -619,7 +646,7 @@ public partial class ListBox : AvaloniaListBox,
     /// </summary>
     protected virtual void ConfigureEmptyIndicator()
     {
-        IsEffectiveEmptyVisible        = IsShowEmptyIndicator && (ItemCount == 0 || (IsFiltering && HidesUnmatched && FilterResultCount == 0));
+        IsEffectiveEmptyVisible        = IsShowEmptyIndicator && (ItemCount == 0 || (IsFiltering && IsUnmatchedItemHidden && FilterResultCount == 0));
         IsDefaultEmptyIndicatorVisible = IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null;
     }
     

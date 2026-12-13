@@ -34,7 +34,7 @@ Cascader 的设计语言来自输入框、路径选择和多列层级弹层的�
 | 勾选展示 | 多选结果可展示全部、父级或叶子节点。 | `ShowCheckedStrategy`、`EffectiveSelectedOptions`。 |
 | 父级可选 | 非叶子节点可作为选择结果。 | `IsAllowSelectParent`。 |
 | 异步加载 | 展开未加载节点时按节点加载子项。 | `DataLoader`、`LoadingIcon`、内部 `CascaderView.AsyncLoadTimeout`。 |
-| 搜索过滤 | 输入过滤值后展示完整路径结果。 | `Filter`、`FilterValue`、`FilterHighlightStrategy`。 |
+| 搜索过滤 | 输入过滤值后展示完整路径结果。 | `Filter`、`FilterValue`、`FilterHighlightMode`。 |
 | 输入表面 | 继承输入家族的尺寸、variant、status、Addon、清除和 Form feedback。 | `SizeType`、`StyleVariant`、`Status`、Addon、`SelectHandle`。 |
 
 `SizeType=Custom` 不是 Cascader 的第四套专属 Token。主题层把 `Custom` 归入 `Middle` 默认字体和 padding 分支；用户显式设置高度等尺寸属性时由 Avalonia 属性优先级决定最终布局。
@@ -80,7 +80,8 @@ Cascader 通过 `OptionsSource` 和 `Options` 接收 `ICascaderOption` 数据。
 | `CascaderView.AsyncLoadTimeout` | internal view API | 内部弹层 view 的异步加载超时边界，不是外层 `Cascader` 当前 public property。 |
 | `Filter` | `IValueFilter?` | 路径过滤器；为空时初始化为 contains 过滤。 |
 | `FilterValue` | inherited `object?` | 当前过滤输入值。 |
-| `FilterHighlightStrategy` | `TextBlockHighlightStrategy` | 过滤命中高亮策略。 |
+| `FilterHighlightMode` | `TextHighlightMode` | 路径命中的显示范围，默认 Match。 |
+| `IsFilterHighlightBoldEnabled` | `bool` | 是否加粗命中内容，默认为 true。 |
 | `FilterHighlightForeground` | `IBrush?` | 过滤命中高亮前景色。 |
 
 ### 3.4 输入表面 API

@@ -33,7 +33,7 @@
 - `TagToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 - `AbstractCheckableTag` / `CheckableTag`：以 ToggleButton 作为输入状态 owner，增加 Icon、动效和 Form 投影。
 - `AbstractCheckableTagGroup` / `CheckableTagGroup`：拥有 Options、模式、公开选择值、Default 初始化、事件和集合生命周期。
-- internal checkable items control：持有 SelectionModel、生成 CheckableTag 容器并同步 IsChecked；其 SelectedItem(s) 不对外暴露。
+- `CheckableTagItemsControl` 根据选项创建容器，投影勾选状态和动效配置，将实际操作交给 Group。
 
 核心协作规则：
 
@@ -58,7 +58,7 @@ Public API / ItemsSource / Command / Event
 
 - 内容与数据：`CloseIcon`、`Icon`、`Text`。
 - 交互与状态：`IsClosable`、`Variant`。
-- 视觉与布局：`TagColor`、颜色分类伪类和三种 Variant 视觉输出。
+- 视觉与布局：`TagColor`、颜色分类伪类和四种 Variant 视觉输出。
 
 维护要求：
 
@@ -76,11 +76,11 @@ CheckableTag input
 
 Options + IsMultiple + CheckedItem(s)
   -> Group normalized values
-  -> internal option wrappers + SelectionModel
+  -> ordered selection snapshot and option states
   -> CheckableTag.IsChecked
 ```
 
-Group 是业务值 owner。internal wrapper、SelectionModel 和容器状态只能作为实现投影，不能反向成为第二套公开状态。
+Group 持有业务选择值和有序快照。选项只保存显示所需的勾选状态，容器不保存另一份业务选择。
 
 ## 5. 生命周期与模板接入
 
@@ -94,12 +94,12 @@ Group 是业务值 owner。internal wrapper、SelectionModel 和容器状态只�
 
 稳定 template part 接入点：
 
-- `PART_CloseButton`：承载用户触发入口、导航或关闭动作。
+- `PART_CloseButton` 由桌面模板声明。模板绑定 `EffectiveCloseIcon`，该值在可关闭时取调用方的图标或实例专属的默认图标。清空或替换模板立即断开旧按钮事件。
 - `PART_CloseButtonHost`（可选，`Decorator`）：模板不含静态 `PART_CloseButton` 时，`IsClosable=true` 期间基类通过 `protected virtual CreateCloseButton()` 在其中按需创建关闭按钮，
   `IsClosable=false` 时移除。静态模板声明 `PART_CloseButton` 时保持原行为，不创建按需按钮。
-- `PART_CheckableTagItems`：CheckableTagGroup 的内部选择与容器宿主，part 类型为 `SelectingItemsControl`；默认 internal 派生类型封装受保护的 SelectionModel、`SelectedItems`、`SelectionMode` 和 CheckableTag 容器映射。
+- `PART_CheckableTagItems` 是内部 `ItemsControl`，负责内容、容器和布局。它从模板取得 `ItemTemplate`，不参与模式转换。
 
-Group 模板应用时先解除旧内部 host 的选择事件，再连接新 host 并根据公开值恢复选项、模板和选择状态。Group 不为普通 `ListBox` 提供选择 fallback。容器重新准备或回收时必须覆盖 Content、ContentTemplate、IsChecked 和 IsMotionEnabled，不能保留旧 option 状态。
+模板变更时 Group 清空旧宿主的数据源。新宿主取得当前选项，按每项的有效状态准备容器。回收时先解除勾选事件，再清除动效绑定与勾选值，由基类释放内容及内容模板。
 
 ### 5.1 Semantic Part 处置
 
@@ -133,7 +133,7 @@ AtomUI 对应审计与映射：
   `.semantic-scope-items` 跳点（静态声明在 `CheckableTagGroupTheme.axaml` 的
   `CheckableTagItemsControl#PART_CheckableTagItems` 节点上），再 `>` 一步到达容器（`Descriptions` 同款
   `/template/ .semantic-scope-items > .semantic-scope-item` 链模式）。`.semantic-item` marker 在
-  `CheckableTagItemsControl` 容器创建路径用生成常量一次性添加，prepare 幂等补齐；Part 声明
+  `CheckableTagItemsControl` 容器创建路径用生成常量一次性添加；Part 声明
   `RuntimeCreated=true`、`ContractType` 为公开 `CheckableTag`、`Cardinality` 为 `Multiple`。
 - 排除范围：`CheckableTag` 不持有独立 descriptor；`AbstractTag` / `AbstractCheckableTag` /
   `AbstractCheckableTagGroup` 基类与 internal `CheckableTagItemsControl` 不声明；`FocusVisual`、
@@ -171,9 +171,10 @@ TagColor + Variant + ThemeSnapshot
 颜色类别包括 `Default`、`Preset`、`Status` 和 `Custom`。`TagColor` 只改变颜色类别，`Variant` 只改变视觉形态。
 颜色解析不得通过副作用写回 Variant 或边框状态。
 
-预设色由 `TagColorTable` 提供，它按 `ThemeSnapshot` 构建一次并缓存在 `ConditionalWeakTable` 中，同一快照下的所有 Tag
-共享同一实例。`TagColor` 为空、空白或 `default` 时不订阅主题也不取快照；设置颜色时才订阅，每次挂树按
-`ThemeScope.ResolveContext` 重新解析，保证离树期间的主题切换在挂回后生效。
+输入变化时通过 `InstanceColor` 解析一次。空白、`default`、无效输入会清除实例画刷、颜色伪类和订阅。
+有效颜色在挂树时开始跟踪当前作用域，首次订阅同步解析，离树释放，重挂时按新作用域求值。
+预设色直接复用快照色板。实底需要调整对比度时才读取相邻色阶，透明自定义描边无需生成色板。
+只发布颜色发生改变的画刷。桌面边框厚度直接读取 `BorderThickness` Token，遵守样式和本地值的优先级。
 
 `Outline` 变体：有颜色时背景透明，边框和文字取该颜色的主色；无颜色时由 `TagTheme.axaml` 的样式提供透明背景与主色边框和文字。
 
@@ -204,12 +205,13 @@ external CheckedItem(s)
   -> child IsChecked
 
 child IsCheckedChanged
-  -> internal selection
+  -> group validates the changed option
   -> new public value snapshot via SetCurrentValue
   -> CheckedChanged + Form ValueChanged
 ```
 
-同步过程必须使用事务保护或暂时抑制内部回调，防止公开值、SelectionModel 和 IsChecked 形成循环更新。Options 与 CheckedItems 的集合替换和原地变化、Default 初始化、模式转换及失效值处理统一遵循选择模型专项文档，不能在 Theme 或容器类中再次解释。
+双向绑定先接收公开值，Group 随后读取当前模式和有效值，更新快照与选项，再投影到容器并发送事件。
+容器回报的状态与已记录选项一致时无需写回。事件处理器可同步修改选择，外层写入不会覆盖内层结果。
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
 
@@ -241,13 +243,12 @@ child IsCheckedChanged
 - Template part 名称、ControlTheme key、伪类和资源 key。
 - `IsBordered`、`bordered` 和 `color="xxx-inverse"` 不得重新成为 Tag 的兼容入口。
 - `TagVariant` 的数值（Filled 0、Solid 1、Outlined 2、Outline 3）是稳定契约，新成员只能追加。
-- 颜色表按快照共享、空颜色不订阅主题；按需关闭按钮的 `CreateCloseButton`、`PART_CloseButtonHost` 契约是 AtomUI.Mobile 依赖的扩展点。
+- 预设色板按快照共享、空颜色不订阅主题；按需关闭按钮的 `CreateCloseButton`、`PART_CloseButtonHost` 契约是 AtomUI.Mobile 依赖的扩展点。
 - CheckableTag 不继承 TagColor、Variant、IsClosable、CloseIcon 或 Closed；其二态选择由 ToggleButton.IsChecked 唯一表达。
-- CheckableTagGroup 默认可取消单选；CheckedItem(s) 始终表达 option Value，internal wrapper 和 SelectionModel 不得泄漏。
+- CheckableTagGroup 默认可取消单选；CheckedItem(s) 始终表达 option Value，内部选项和快照 不得泄漏。
 - PART_CheckableTagItems 重应用、Options/CheckedItems 替换和 detach 必须释放旧订阅，容器回收必须清除旧状态。
 - Semantic Part 边界：`Tag` 只发布 `root` / `icon` / `content` / `close`，`CheckableTagGroup` 只发布
-  `root` / `item`；Tag 三节点 marker 静态常驻、折叠节点 marker 不随数据状态增删；`item` 的 marker 在容器创建与
-  prepare 路径一次性幂等建立、不随 checked 切换、Options 集合变化或单选/多选模式转换增删，默认主题不消费
+  `root` / `item`；Tag 三节点 marker 静态常驻、折叠节点 marker 不随数据状态增删；`item` 的 marker 在容器创建时一次性建立、不随 checked 切换、Options 集合变化或单选/多选模式转换增删，默认主题不消费
   `.semantic-*` selector；颜色算法与 `FocusVisual` 不属于 Part。
 - 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
 - Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
@@ -259,13 +260,13 @@ child IsCheckedChanged
 
 - 纯文档改动运行 `git diff --check` 并检查相对链接。
 - 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- Tag 行为测试覆盖 Default、Preset、Status、Custom 四类颜色与 Filled、Solid、Outlined 三种 Variant 的完整矩阵。
+- Tag 行为测试覆盖 Default、Preset、Status、Custom 四类颜色与 Filled、Solid、Outlined、Outline 四种 Variant 的完整矩阵。
 - Tag 行为测试覆盖 `info/processing` 映射、`default`、颜色清除、Variant 动态切换和本地 Brush 优先级。
-- Tag 行为测试覆盖 `Outline` 变体、`primary`/`danger`、空颜色不解析快照、颜色表按快照共享、挂树与离树期间的主题切换，以及按需关闭按钮的创建、点击与移除。
+- Tag 行为测试覆盖 `Outline` 变体、`primary`/`danger`、空颜色不解析快照、预设色板按快照共享、挂树与离树期间的主题切换，以及按需关闭按钮的创建、点击与移除。
 - Tag 主题测试覆盖默认 Solid 文字对比度、Light/Dark 调色板更新、透明边框保持尺寸和 Icon/CloseIcon 颜色。
 - CheckableTag 测试覆盖 pointer、keyboard、command、disabled、IsChecked TwoWay、Icon、Form 和二态 null 归一。
 - CheckableTagGroup 测试覆盖 option 归一、可取消单选、多选顺序、Default、模式切换、集合通知、事件、Form、模板重应用、detach 和容器回收。
-- Tag Semantic Part 测试：Tag 各形态（默认 / 图标 / 可关闭）marker 稳定、折叠节点 marker 保留、`IsClosable` 切换不增删 marker、Group item marker 随容器创建/prepare 就位、checked 切换与模式转换不增删 marker、owner-scoped Semantic Style 命中对应最低 public 类型（进入 Gate B 落地）。
+- Tag Semantic Part 测试：Tag 各形态（默认 / 图标 / 可关闭）marker 稳定、折叠节点 marker 保留、`IsClosable` 切换不增删 marker、Group item marker 在创建容器时就位、checked 切换与模式转换不增删 marker、owner-scoped Semantic Style 命中对应最低 public 类型（进入 Gate B 落地）。
 - DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
 - Gallery 示例或源码片段变更临时验收对应页面。
 - AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。

@@ -9,8 +9,8 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Usage of basic Tag, and it could be IsClosable and customize close button by set closeIcon property,will display default close button when closeIcon is setting to true. IsClosable Tag supports onClose events.</source>
-        <target state="translated">基础 Tag 用法。可通过 IsClosable 设置为可关闭，并通过 closeIcon 属性自定义关闭按钮；closeIcon 设置为 true 时显示默认关闭按钮。IsClosable Tag 支持 onClose 事件。</target>
+        <source>Closed reports a close request. This example hides the first closable tag and keeps the tag with a custom close icon visible.</source>
+        <target state="translated">点击关闭图标触发 Closed 事件。示例隐藏第一个可关闭标签，保留使用自定义关闭图标的标签。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -154,13 +154,25 @@
     <unit id="P2ContentOutlined">
       <segment>
         <source>Outlined</source>
-        <target state="translated">描边</target>
+        <target state="translated">浅底描边</target>
       </segment>
     </unit>
-    <unit id="P2ContentPreventDefault">
+    <unit id="P2ContentOutline">
       <segment>
-        <source>Prevent Default</source>
-        <target state="translated">阻止默认行为</target>
+        <source>Outline</source>
+        <target state="translated">透明描边</target>
+      </segment>
+    </unit>
+    <unit id="ClosableTag">
+      <segment>
+        <source>Close me</source>
+        <target state="translated">可关闭</target>
+      </segment>
+    </unit>
+    <unit id="RestoreTag">
+      <segment>
+        <source>Restore tag</source>
+        <target state="translated">恢复标签</target>
       </segment>
     </unit>
     <unit id="P2ContentProcessing">
@@ -339,8 +351,8 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Tag displays short labels with preset, status and custom colors across Filled, Solid and Outlined variants.</source>
-        <target state="translated">Tag 用于展示短标签，支持预设、状态和自定义颜色，并可组合浅色填充、实色填充和描边形态。</target>
+        <source>Tag displays short labels in preset, status or custom colors with four visual variants.</source>
+        <target state="translated">Tag 用短标签展示分类和状态，支持四种外观，可搭配预设色、状态色或自定义颜色。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
@@ -417,8 +429,8 @@
     </unit>
     <unit id="VariantDescription">
       <segment>
-        <source>Use Filled, Solid, and Outlined variants independently of the selected color.</source>
-        <target state="translated">Filled、Solid 和 Outlined 三种形态可以与颜色独立组合。</target>
+        <source>Combine any color with Filled, Solid, Outlined or Outline. Outlined has a tinted fill and Outline has a transparent background.</source>
+        <target state="translated">四种外观可与颜色自由组合。Outlined 使用浅色背景，Outline 使用透明背景。</target>
       </segment>
     </unit>
     <unit id="VariantTitle">

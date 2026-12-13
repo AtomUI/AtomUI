@@ -12,7 +12,7 @@
 | Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/DataDisplay/Tag` |
 | 控件状态 | Stable |
 
-Tag 家族覆盖展示标签与选择标签。`Tag` 用于展示状态、分类、可关闭标记和预设色语义；`CheckableTag` 用标签视觉表达二态选择；`CheckableTagGroup` 在有限选项集合上提供可取消单选和多选。普通 Tag 的颜色模型由 `TagColor` 和 `TagVariant` 两个正交维度组成，按照当前三种变体规范的 `Color × Variant` 语义生成最终视觉。
+Tag 家族覆盖展示标签与选择标签。`Tag` 用于展示状态、分类、可关闭标记和预设色语义；`CheckableTag` 用标签视觉表达二态选择；`CheckableTagGroup` 在有限选项集合上提供可取消单选和多选。普通 Tag 的颜色模型由 `TagColor` 和 `TagVariant` 两个正交维度组成，默认、预设、状态和自定义颜色都可搭配四种外观。
 
 Tag 不负责复杂筛选器、按钮或徽标计数。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
 
@@ -44,7 +44,8 @@ Tag 的公共契约由 public/protected 类型成员、Avalonia 属性、事件�
 | 交互与状态 | `IsClosable`、`Variant` | 表达关闭能力和 Filled/Solid/Outlined/Outline 视觉形态；`Outline` 为透明背景、主色边框与文字。 |
 | 视觉与布局 | `TagColor` | 选择 Default、Preset、Status 或 Custom 颜色类别。 |
 
-稳定事件包括 `Closed`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
+`IsClosable` 控制关闭入口。`CloseIcon` 为 `null` 时按钮显示默认图标，读取属性仍返回 `null`，绑定可随时提供新图标。
+点击时 `Closed` 冒泡一次。控件保持可见，应用决定是否隐藏或删除标签。Gallery 的基础示例演示了隐藏、恢复和保留标签三种处理。
 
 主要公开类型与枚举：
 
@@ -91,7 +92,7 @@ TagColor + Variant + ThemeSnapshot
 - `TagColor` 只负责颜色类别，`Variant` 只负责视觉形态；颜色解析不得反向修改 Variant。
 - `default`、`null`、空值和无效颜色必须恢复 Default 颜色状态，不能残留之前的 Brush 或伪类。
 - `info` 和 `processing` 使用同一组 Info 语义 Token；`default` 使用 Tag 基础 Token。
-- 所有 Variant 保持相同边框厚度，Filled 和部分 Solid 通过透明边框表达无可见边界。
+- 桌面主题通过 Setter 提供默认边框厚度，样式和本地值可覆盖。所有 Variant 保持相同边框厚度，Filled 和部分 Solid 通过透明边框表达无可见边界。
 - 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
 
 CheckableTag 家族的状态流保持独立：
@@ -103,11 +104,11 @@ CheckableTag.IsChecked
 
 Options + IsMultiple + CheckedItem(s)
   -> Group value normalization
-  -> internal SelectionModel
+  -> ordered snapshot of matching values
   -> CheckableTag.IsChecked
 ```
 
-Group 的内部 SelectedItem(s) 只保存归一后的 option wrapper，不是 public state；子项交互必须先回到 Group，再由 Group 通过 `SetCurrentValue` 更新公开值。
+子项交互由 Group 统一通过 `SetCurrentValue` 更新公开值。切回单选保留第一个有效值，`RemovedItems` 按原顺序列出其余值。
 
 ## 5. 视觉与主题模型
 
@@ -117,7 +118,7 @@ Tag 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控�
 | --- | --- |
 | `TagTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
 | `CheckableTagTheme.axaml` | 提供二态标签的内容结构以及 checked、focus、disabled 等状态视觉。 |
-| `CheckableTagGroupTheme.axaml` | 组合内部选择控件、ItemsPresenter 和 WrapPanel。 |
+| `CheckableTagGroupTheme.axaml` | 组合内部容器宿主、ItemsPresenter 和 WrapPanel。 |
 
 Tag 使用 `TagToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 input/value、visual option 运行时状态。
 
@@ -151,7 +152,7 @@ Tag 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规
 - `TagToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
 - `AbstractCheckableTag` / `CheckableTag`：复用 ToggleButton 输入语义并提供标签选择视觉。
 - `AbstractCheckableTagGroup` / `CheckableTagGroup`：拥有 Options、模式、公开选择值、Form 和集合生命周期。
-- internal checkable items control：拥有 SelectionModel、容器生成和 IsChecked 投影，不进入 public surface。
+- 内部 `CheckableTagItemsControl` 生成容器并将交互交给 Group。容器复用时按当前选项恢复选中状态。
 
 集成关系：
 
@@ -181,7 +182,7 @@ Tag 的视觉选项通过 `TagColor` 和 `Variant` 归一为颜色类别、Brush
 
 ### 8.2 CheckableTag 选择模型
 
-CheckableTag 使用 ToggleButton 的二态状态；CheckableTagGroup 将 `Options`、`IsMultiple` 和 `CheckedItem(s)` 归一为内部 SelectionModel，并把选择状态单向投影到子项。完整 Public API、模式矩阵、Template、同步算法、Form、生命周期与 AOT 边界见 [CheckableTag 与 CheckableTagGroup 选择模型设计](checkable-tag-design.md)。
+CheckableTag 使用 ToggleButton 的二态状态；CheckableTagGroup 将 `Options`、`IsMultiple` 和 `CheckedItem(s)` 归一为当前模式下的有序选择快照，并把选择状态单向投影到子项。完整 Public API、模式矩阵、Template、同步算法、Form、生命周期与 AOT 边界见 [CheckableTag 与 CheckableTagGroup 选择模型设计](checkable-tag-design.md)。
 
 ## 9. 文档导航与验证策略
 
@@ -201,6 +202,6 @@ CheckableTag 使用 ToggleButton 的二态状态；CheckableTagGroup 将 `Option
 | Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
 | 状态模型 | 覆盖 `TagColor × Variant`、CheckableTag 二态、Group 单选/多选、Default、集合变化和主题切换。 |
 | AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Semantic Part | `Tag` descriptor 只含 `root`/`icon`/`content`/`close`，`CheckableTagGroup` descriptor 只含 `root`/`item`；Tag 三节点 marker 静态常驻、折叠节点 marker 保留；Group item marker 随容器创建/prepare 幂等就位，选择变化与模式转换不增删 marker；owner-scoped Semantic Style 命中最低 public 类型。 |
+| Semantic Part | `Tag` descriptor 只含 `root`/`icon`/`content`/`close`，`CheckableTagGroup` descriptor 只含 `root`/`item`；Tag 三节点 marker 静态常驻、折叠节点 marker 保留；Group item marker 在创建容器时就位，选择变化与模式转换不增删 marker；owner-scoped Semantic Style 命中最低 public 类型。 |
 | Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
 | Gallery | 走查对应 ShowCase 示例和源码片段入口。 |

@@ -50,6 +50,8 @@ public abstract class AbstractCheckableTag : ToggleButton,
 
     #endregion
 
+    private EventHandler? _formValueChanged;
+
     static AbstractCheckableTag()
     {
         AffectsMeasure<AbstractCheckableTag>(IconProperty);
@@ -60,8 +62,6 @@ public abstract class AbstractCheckableTag : ToggleButton,
     }
 
     #region 实现 FormItem 接口
-
-    private EventHandler? _formValueChanged;
 
     event EventHandler IFormItemAware.ValueChanged
     {

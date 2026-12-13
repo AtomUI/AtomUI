@@ -28,17 +28,6 @@ namespace AtomUI.Controls.Commons;
 [TemplatePart(CloseButtonHostPartName, typeof(Decorator), IsRequired = false)]
 public abstract class AbstractTag : TemplatedControl
 {
-    /// <summary>
-    /// Name of the close button. Declared by the template, or created on demand into the host.
-    /// </summary>
-    protected const string CloseButtonPartName = "PART_CloseButton";
-
-    /// <summary>
-    /// Optional name of a <see cref="Decorator" /> in the template that hosts the close button. When the template
-    /// has no <c>PART_CloseButton</c> but has this host, the button is created while <see cref="IsClosable" /> is true.
-    /// </summary>
-    protected const string CloseButtonHostPartName = "PART_CloseButtonHost";
-
     #region 公共属性定义
 
     /// <summary>
@@ -132,10 +121,8 @@ public abstract class AbstractTag : TemplatedControl
     }
 
     /// <summary>
-    /// Gets or sets the icon of the close button. While <see cref="IsClosable" /> is <see langword="true" />,
-    /// <see langword="null" /> is replaced by the default <see cref="CloseOutlined" /> icon. This happens when the
-    /// template is applied, when this property changes, and when <see cref="IsClosable" /> changes while the tag is
-    /// attached to the visual tree.
+    /// Gets or sets the close icon. A <see langword="null" /> value displays the default
+    /// <see cref="CloseOutlined" /> while the tag is closable, leaving the binding and its value intact.
     /// </summary>
     public PathIcon? CloseIcon
     {
@@ -172,7 +159,7 @@ public abstract class AbstractTag : TemplatedControl
         add => AddHandler(ClosedEvent, value);
         remove => RemoveHandler(ClosedEvent, value);
     }
-    
+
     #endregion
 
     #region 内部属性定义
@@ -184,6 +171,9 @@ public abstract class AbstractTag : TemplatedControl
         AvaloniaProperty.RegisterDirect<AbstractTag, Thickness>(nameof(RenderScaleAwareBorderThickness),
             o => o.RenderScaleAwareBorderThickness,
             (o, v) => o.RenderScaleAwareBorderThickness = v);
+
+    internal static readonly DirectProperty<AbstractTag, PathIcon?> EffectiveCloseIconProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTag, PathIcon?>(nameof(EffectiveCloseIcon), tag => tag.EffectiveCloseIcon);
 
     // Runtime palette colors are projected by untriggered ControlTheme setters (unset = the Token defaults the theme
     // gives these inputs). Keeping them in internal inputs instead of writing Background/Foreground/BorderBrush lets
@@ -202,6 +192,40 @@ public abstract class AbstractTag : TemplatedControl
     /// </summary>
     internal static readonly StyledProperty<bool> IsFilledStatusSolidProperty =
         AvaloniaProperty.Register<AbstractTag, bool>(nameof(IsFilledStatusSolid));
+
+    /// <summary>
+    /// Gets or sets the padding around the text of the tag, inside the <see cref="TemplatedControl.Padding" />
+    /// of the tag. The theme sets the value from the <c>TagTextPaddingInline</c> token and binds it to the
+    /// <c>Padding</c> of the text label. Without a value the label has no padding of its own.
+    /// </summary>
+    internal Thickness TagTextPaddingInline
+    {
+        get => GetValue(TagTextPaddingInlineProperty);
+        set => SetValue(TagTextPaddingInlineProperty, value);
+    }
+
+    private Thickness _renderScaleAwareBorderThickness;
+
+    /// <summary>
+    /// Supplies the scaled border thickness for templates that compute it separately, including mobile tags.
+    /// Desktop themes set <see cref="TemplatedControl.BorderThickness" /> directly.
+    /// </summary>
+    internal Thickness RenderScaleAwareBorderThickness
+    {
+        get => _renderScaleAwareBorderThickness;
+        set => SetAndRaise(RenderScaleAwareBorderThicknessProperty, ref _renderScaleAwareBorderThickness, value);
+    }
+
+    private PathIcon? _effectiveCloseIcon;
+
+    /// <summary>
+    /// The icon for the current button, including the per-tag default when the caller supplies none.
+    /// </summary>
+    internal PathIcon? EffectiveCloseIcon
+    {
+        get => _effectiveCloseIcon;
+        private set => SetAndRaise(EffectiveCloseIconProperty, ref _effectiveCloseIcon, value);
+    }
 
     /// <summary>
     /// Gets or sets the brush that the theme binds to <see cref="TemplatedControl.Background" />, which paints
@@ -273,34 +297,25 @@ public abstract class AbstractTag : TemplatedControl
         set => SetValue(IsFilledStatusSolidProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the padding around the text of the tag, inside the <see cref="TemplatedControl.Padding" />
-    /// of the tag. The theme sets the value from the <c>TagTextPaddingInline</c> token and binds it to the
-    /// <c>Padding</c> of the text label. Without a value the label has no padding of its own.
-    /// </summary>
-    internal Thickness TagTextPaddingInline
-    {
-        get => GetValue(TagTextPaddingInlineProperty);
-        set => SetValue(TagTextPaddingInlineProperty, value);
-    }
-
-    private Thickness _renderScaleAwareBorderThickness;
-
-    /// <summary>
-    /// Gets or sets the border thickness of the frame of the tag in device-independent pixels. The theme sets
-    /// the value from the <c>BorderThickness</c> token. The control applies it to
-    /// <see cref="TemplatedControl.BorderThickness" /> through a held value when the template is applied and
-    /// whenever this property changes, so the frame follows Token changes.
-    /// </summary>
-    internal Thickness RenderScaleAwareBorderThickness
-    {
-        get => _renderScaleAwareBorderThickness;
-        set => SetAndRaise(RenderScaleAwareBorderThicknessProperty, ref _renderScaleAwareBorderThickness, value);
-    }
-
     #endregion
-    
+
+    /// <summary>
+    /// Name of the close button. Declared by the template, or created on demand into the host.
+    /// </summary>
+    protected const string CloseButtonPartName = "PART_CloseButton";
+
+    /// <summary>
+    /// Optional name of a <see cref="Decorator" /> in the template that hosts the close button. When the template
+    /// has no <c>PART_CloseButton</c> but has this host, the button is created while <see cref="IsClosable" /> is true.
+    /// </summary>
+    protected const string CloseButtonHostPartName = "PART_CloseButtonHost";
+
     private static readonly ThemeTokenResolver s_themeTokenResolver = new();
+
+    // The input is parsed once. Colors and contrast are resolved again for each effective theme.
+    private InstanceColor? _color;
+    private object? _instanceLabelTokenKey;
+
     /// <summary>
     /// The close button in use: the <c>PART_CloseButton</c> of the template, or the button created into
     /// <c>PART_CloseButtonHost</c> while <see cref="IsClosable" /> is true. <see langword="null" />
@@ -308,16 +323,10 @@ public abstract class AbstractTag : TemplatedControl
     /// </summary>
     protected AbstractIconButton? CloseButton;
     private Decorator? _closeButtonHost;
-    private bool _closeButtonCreatedOnDemand;
     private IDisposable? _closeIconBinding;
     private InstanceSurfaceTracker? _colorTracker;
     private (Color Background, Color Foreground, Color Border)? _calculatedColors;
     private IDisposable? _borderThicknessValue;
-    private TagColorTable? _colorTable;
-
-    // Null while the tag has no color to resolve: tags without a color never touch the theme snapshot.
-    internal TagColorTable? ColorTable => _colorTable;
-    internal bool IsThemeTracked => _colorTracker?.IsTracking == true;
 
     static AbstractTag()
     {
@@ -333,7 +342,7 @@ public abstract class AbstractTag : TemplatedControl
 
     /// <summary>
     /// Creates the close button for a template that hosts it in <c>PART_CloseButtonHost</c>. The base class
-    /// names it <c>PART_CloseButton</c>, binds its icon to <see cref="CloseIcon" /> and handles its click;
+    /// names it <c>PART_CloseButton</c>, binds the effective close icon and handles its click;
     /// the subclass adds classes and other configuration. Not called for templates that declare the button.
     /// </summary>
     protected virtual AbstractIconButton? CreateCloseButton()
@@ -342,81 +351,35 @@ public abstract class AbstractTag : TemplatedControl
     }
 
     /// <summary>
-    /// Resolves the color table for the current theme and applies the colors of <see cref="TagColor" />. A derived
-    /// override must call the base method, otherwise the colors of <see cref="TagColor" /> are not applied.
+    /// Resolves the current theme again after changes outside the visual tree.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        // Subscriptions do not survive a detach and do not fire on subscribe, so the table is re-resolved here.
         RefreshThemeTracking();
-        UpdateTagColorVisualState();
     }
 
     /// <summary>
-    /// Releases the theme subscription and the color table of the tag. A derived override must call the base method,
-    /// otherwise the tag stays subscribed to the theme while it is detached.
+    /// Stops listening to theme changes while the tag is detached.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ReleaseThemeTracking();
+        _colorTracker?.Dispose();
         base.OnDetachedFromVisualTree(e);
     }
 
-    private static bool IsColorEmpty(string? color)
-    {
-        var span = color.AsSpan().Trim();
-        return span.IsEmpty || span.Equals("default".AsSpan(), StringComparison.OrdinalIgnoreCase);
-    }
-
     /// <summary>
-    /// Keeps the theme subscription and color table in line with the current color: a tag without a color
-    /// holds neither, and a colored tag resolves the table of the snapshot that applies to it right now.
-    /// </summary>
-    private void RefreshThemeTracking()
-    {
-        // An unparsable name falls back to the theme default: there is no instance color to track.
-        if (!this.IsAttachedToVisualTree() || IsColorEmpty(TagColor) || !InstanceColor.TryParse(TagColor, out _))
-        {
-            ReleaseThemeTracking();
-            return;
-        }
-
-        _colorTable = ThemeScope.ResolveContext(this) is { } context ? TableFor(context.Snapshot) : null;
-        _colorTracker ??= new InstanceSurfaceTracker(this, HandleThemeChanged);
-        _colorTracker.Track(true);
-    }
-
-    private void ReleaseThemeTracking()
-    {
-        _colorTracker?.Dispose();
-        _colorTable = null;
-    }
-
-    // The table of the tag's own appearance, which a control configuration can fix apart from its scope.
-    private TagColorTable TableFor(ThemeSnapshot snapshot) => TagColorTable.For(snapshot, ViewAppearance(snapshot));
-
-    private ThemeAppearance ViewAppearance(ThemeSnapshot snapshot) =>
-        SurfaceInks.ControlSlot(snapshot, this) is { } slot ? snapshot.Controls[slot].Appearance : snapshot.Appearance;
-
-    private void HandleThemeChanged()
-    {
-        _colorTable = ThemeScope.ResolveContext(this) is { } context ? TableFor(context.Snapshot) : null;
-        UpdateTagColorVisualState();
-    }
-
-    /// <summary>
-    /// Connects the close button of the new template, prepares the default close icon, and updates the colors and the
-    /// border thickness of the tag. A derived override must call the base method first, before it uses
-    /// <see cref="CloseButton" />.
+    /// Connects the close button of the new template. A derived override can use <see cref="CloseButton" />
+    /// after calling the base method.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
 
         ReleaseCloseButton();
+        _closeButtonHost = null;
         CloseButton = e.NameScope.Find<AbstractIconButton>(CloseButtonPartName);
-        if (CloseButton != null)
+        if (CloseButton is not null)
         {
             CloseButton.Click += HandleCloseRequest;
         }
@@ -424,11 +387,8 @@ public abstract class AbstractTag : TemplatedControl
         {
             _closeButtonHost = e.NameScope.Find<Decorator>(CloseButtonHostPartName);
         }
-        SetupDefaultCloseIcon();
+        UpdateCloseIcon();
         SyncCloseButton();
-        RefreshThemeTracking();
-        UpdateTagColorVisualState();
-        ConfigureBorderThickness();
     }
 
     /// <summary>
@@ -441,128 +401,39 @@ public abstract class AbstractTag : TemplatedControl
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == CloseIconProperty)
+        if (change.Property == TemplateProperty)
         {
-            SetupDefaultCloseIcon();
+            // A null template has no subsequent OnApplyTemplate to disconnect the old button.
+            ReleaseCloseButton();
+            _closeButtonHost = null;
+            EffectiveCloseIcon = null;
+        }
+        else if (change.Property == CloseIconProperty)
+        {
+            UpdateCloseIcon();
         }
         else if (change.Property == IsClosableProperty)
         {
-            if (this.IsAttachedToVisualTree())
-            {
-                SetupDefaultCloseIcon();
-            }
+            UpdateCloseIcon();
             SyncCloseButton();
-        }
-        else if (change.Property == ColorFit.ModeProperty)
-        {
-            UpdateTagColorVisualState();
         }
         else if (change.Property == TagColorProperty)
         {
+            _color = InstanceColor.TryParse(TagColor, out var color) ? color : null;
             RefreshThemeTracking();
-            if (this.IsAttachedToVisualTree())
+        }
+        else if (change.Property == ColorFit.ModeProperty || change.Property == VariantProperty ||
+                 change.Property == IsFilledStatusSolidProperty)
+        {
+            if (_colorTracker?.IsTracking == true)
             {
                 UpdateTagColorVisualState();
             }
         }
-        else if ((change.Property == VariantProperty || change.Property == IsFilledStatusSolidProperty) &&
-                 this.IsAttachedToVisualTree())
-        {
-            UpdateTagColorVisualState();
-        }
         else if (change.Property == RenderScaleAwareBorderThicknessProperty)
         {
-            // The theme's BorderThickness Token reaches the border through this input; follow Token changes.
-            ConfigureBorderThickness();
+            this.SetHeldValue(BorderThicknessProperty, RenderScaleAwareBorderThickness, ref _borderThicknessValue);
         }
-    }
-
-    // Written on every template application. The hold handle is replaced instead of stacked, so property frames
-    // do not pile up.
-    private void ConfigureBorderThickness() =>
-        this.SetHeldValue(BorderThicknessProperty, RenderScaleAwareBorderThickness, ref _borderThicknessValue);
-
-    private void UpdateTagColorVisualState()
-    {
-        if (!TryApplyTagColor() && _calculatedColors is not null)
-        {
-            // Fall back to the ControlTheme Token defaults of the Calculated* inputs.
-            _calculatedColors = null;
-            ClearValue(CalculatedBackgroundProperty);
-            ClearValue(CalculatedForegroundProperty);
-            ClearValue(CalculatedBorderBrushProperty);
-            InvalidateVisual();
-        }
-    }
-
-    private bool TryApplyTagColor()
-    {
-        PseudoClasses.Set(TagPseudoClass.PresetColor, false);
-        PseudoClasses.Set(TagPseudoClass.StatusColor, false);
-        PseudoClasses.Set(TagPseudoClass.CustomColor, false);
-
-        var colorSpan = TagColor.AsSpan().Trim();
-        if (IsColorEmpty(TagColor) || _colorTable is not { } table)
-        {
-            // Off-tree tags get their colors once the theme subscription attaches a context.
-            return false;
-        }
-
-        // Status and solid text colors are the Tag's effective global Tokens, so Controls[Tag] and scoped overrides
-        // reach them; preset palettes belong to the snapshot. A subclass without a registered Token identity reads the
-        // snapshot's globals.
-        var snapshot    = s_themeTokenResolver.Capture(this);
-        var controlSlot = SurfaceInks.ControlSlot(snapshot, this);
-        Color Global(SharedTokenKind kind) => controlSlot is { } slot
-            ? s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, slot, (int)kind)
-            : s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)kind);
-
-        // The solid label starts from the tag's ColorTextLightSolid, kept as given when it is set explicitly.
-        var preferredInk = SurfaceInks.ReadPreferred(
-            OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid), null, this);
-        var inks = new SolidTagInks(snapshot, SurfaceInks.Read(s_themeTokenResolver, snapshot, this, preferredInk));
-        // One parser names the colors of every control: presets, statuses with their aliases, then color values.
-        if (!InstanceColor.TryParse(colorSpan, out var named))
-        {
-            return false;
-        }
-
-        if (named.Preset is { } preset)
-        {
-            if (!table.TryGetPreset(preset, out var presetColor))
-            {
-                return false;
-            }
-            ApplyPresetColor(presetColor, inks);
-            PseudoClasses.Set(TagPseudoClass.PresetColor, true);
-            return true;
-        }
-
-        if (named.Status is { } status)
-        {
-            var actual = ResolveEffectiveStatusColor(status, Global, controlSlot is { } own
-                ? tagStatus => s_themeTokenResolver.GetOwn<Color>(snapshot, own, StatusColorTokenKey(tagStatus)!)
-                : null) ?? table.GetStatus(status);
-            // A solid status fill moves along the darker side of the scale of the status color the tag shows; a status
-            // color the tag's own token sets explicitly is kept.
-            var statusShades = SurfaceScale.Resolve(s_themeTokenResolver, snapshot, controlSlot,
-                InstanceColor.FromValue(actual.Color)).Shades;
-            // A status color the tag's own token sets explicitly is fixed: the solid fill does not move, and the
-            // tinted and outline text keeps it.
-            var statusTokenKey = ToTagStatus(status) is { } parsed ? StatusColorTokenKey(parsed) : null;
-            var fixedStatus = statusTokenKey is not null &&
-                              ThemeTokenResourceProvider.FindSource(this, statusTokenKey).IsFixed;
-            ApplyStatusColor(actual, inks, statusShades, fixedStatus, statusTokenKey);
-            PseudoClasses.Set(TagPseudoClass.StatusColor, true);
-            return true;
-        }
-
-        // antd lightens a custom color to a fixed HSL lightness, which stays near-white under a dark theme; the
-        // palette algorithm of the snapshot's appearance gives the same step 1 color preset tags use.
-        var color = named.Value;
-        ApplyCustomColor(color, PresetColorPalette.ResolveCustom(color, ViewAppearance(snapshot)), inks);
-        PseudoClasses.Set(TagPseudoClass.CustomColor, true);
-        return true;
     }
 
     /// <summary>
@@ -579,9 +450,6 @@ public abstract class AbstractTag : TemplatedControl
     /// </summary>
     private protected virtual object? DefaultLabelTokenKey(TagVariant variant) => null;
 
-    // The token the current label comes from; null for a label computed from a palette.
-    private object? _instanceLabelTokenKey;
-
     /// <summary>
     /// The foreground token the current label comes from, which keeps an explicitly set label on an application
     /// background: <c>ColorTextLightSolid</c> for a colored solid tag, the tag's own status color token for tinted and
@@ -591,127 +459,158 @@ public abstract class AbstractTag : TemplatedControl
     // The computed colors are recorded before they are published, so the binding reads the key of the colors it sees.
     internal object? LabelTokenKey => _calculatedColors is not null ? _instanceLabelTokenKey : DefaultLabelTokenKey(Variant);
 
-    private TagStatusCalcColor? ResolveEffectiveStatusColor(InstanceStatusColor parsed, Func<SharedTokenKind, Color> global,
-        Func<TagStatus, Color>? own)
+    private void RefreshThemeTracking()
     {
-        (SharedTokenKind Color, SharedTokenKind Background, SharedTokenKind Border)? kinds = parsed switch
+        if (_color is null)
         {
-            InstanceStatusColor.Success => (SharedTokenKind.ColorSuccess, SharedTokenKind.ColorSuccessBg, SharedTokenKind.ColorSuccessBorder),
-            InstanceStatusColor.Info => (SharedTokenKind.ColorInfo, SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder),
-            InstanceStatusColor.Warning => (SharedTokenKind.ColorWarning, SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder),
-            InstanceStatusColor.Error => (SharedTokenKind.ColorError, SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder),
-            InstanceStatusColor.Primary => (SharedTokenKind.ColorPrimary, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder),
-            _ => null
-        };
-        if (kinds is not { } k)
+            _colorTracker?.Dispose();
+            ClearCalculatedColors();
+            return;
+        }
+        if (!this.IsAttachedToVisualTree())
         {
-            return null;
+            return;
         }
 
-        var status = k.Color switch
+        // Track publishes the first snapshot synchronously, including on reattach.
+        _colorTracker ??= new InstanceSurfaceTracker(this, UpdateTagColorVisualState);
+        if (_colorTracker.IsTracking)
         {
-            SharedTokenKind.ColorSuccess => TagStatus.Success,
-            SharedTokenKind.ColorInfo    => TagStatus.Info,
-            SharedTokenKind.ColorWarning => TagStatus.Warning,
-            _                            => TagStatus.Error
-        };
-        return new TagStatusCalcColor
-        {
-            Color       = k.Color != SharedTokenKind.ColorPrimary && own is not null && StatusColorTokenKey(status) is not null
-                ? own(status) : global(k.Color),
-            Background  = global(k.Background),
-            BorderColor = global(k.Border)
-        };
-    }
-
-    // Outline: transparent background, the main color for border and text.
-    private void ApplyPresetColor(TagCalcColor colorInfo, SolidTagInks inks)
-    {
-        var (background, foreground, border) = Variant switch
-        {
-            TagVariant.Solid    => (colorInfo.DarkColor, inks.Preferred, colorInfo.DarkColor),
-            TagVariant.Outlined => (colorInfo.LightColor, colorInfo.TextColor, colorInfo.LightBorderColor),
-            TagVariant.Outline  => (Colors.Transparent, colorInfo.DarkColor, colorInfo.DarkColor),
-            _                   => (colorInfo.LightColor, colorInfo.TextColor, Colors.Transparent)
-        };
-        ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
-            SolidShades(inks, colorInfo.DarkColor));
-    }
-
-    private static TagStatus? ToTagStatus(InstanceStatusColor status) => status switch
-    {
-        InstanceStatusColor.Success => TagStatus.Success,
-        InstanceStatusColor.Info => TagStatus.Info,
-        InstanceStatusColor.Warning => TagStatus.Warning,
-        InstanceStatusColor.Error => TagStatus.Error,
-        _ => null
-    };
-
-    private void ApplyStatusColor(TagStatusCalcColor colorInfo, SolidTagInks inks, ReadOnlySpan<Color> shades,
-        bool fixedStatus, object? statusTokenKey)
-    {
-        var (background, foreground, border) = Variant switch
-        {
-            TagVariant.Solid    => (colorInfo.Color, inks.Preferred, colorInfo.Color),
-            TagVariant.Outlined => (colorInfo.Background, colorInfo.Color, colorInfo.BorderColor),
-            TagVariant.Outline  => (Colors.Transparent, colorInfo.Color, colorInfo.Color),
-            _ when IsFilledStatusSolid => (colorInfo.Color, inks.Preferred, Colors.Transparent),
-            _                   => (colorInfo.Background, colorInfo.Color, Colors.Transparent)
-        };
-        ApplyCalculatedColors(background, foreground, border, inks,
-            Variant == TagVariant.Solid || (Variant == TagVariant.Filled && IsFilledStatusSolid), shades, fixedStatus,
-            statusTokenKey);
-    }
-
-    private void ApplyCustomColor(Color color, PresetColorSet palette, SolidTagInks inks)
-    {
-        var (background, foreground, border) = Variant switch
-        {
-            TagVariant.Solid    => (color, inks.Preferred, Colors.Transparent),
-            TagVariant.Outlined => (palette.LightColor, color, color),
-            TagVariant.Outline  => (Colors.Transparent, color, color),
-            _                   => (palette.LightColor, color, Colors.Transparent)
-        };
-        ApplyCalculatedColors(background, foreground, border, inks, Variant == TagVariant.Solid,
-            SolidShades(inks, color));
-    }
-
-    // The shades a solid fill may move to: the darker neighbors in the scale of the named color, in either appearance.
-    private Color[] SolidShades(SolidTagInks inks, Color fill)
-    {
-        if (!InstanceColor.TryParse(TagColor.AsSpan(), out var named) || named.Status is not null)
-        {
-            return [];
+            UpdateTagColorVisualState();
         }
-        var color = named.Preset is not null ? named : InstanceColor.FromValue(fill);
-        return SurfaceScale.Resolve(s_themeTokenResolver, inks.Snapshot,
-            SurfaceInks.ControlSlot(inks.Snapshot, this), color).Shades;
+        else
+        {
+            _colorTracker.Track(true);
+        }
     }
 
-    // The snapshot whose language supplies the contrast rule, and the inks of the tag's control view.
-    private readonly record struct SolidTagInks(ThemeSnapshot Snapshot, SurfaceInks Inks)
+    private void ClearCalculatedColors()
     {
-        public Color Preferred => Inks.Preferred.Color;
-        public Color Surface => Inks.Backdrop;
+        if (_calculatedColors is null)
+        {
+            return;
+        }
+        _calculatedColors = null;
+        _instanceLabelTokenKey = null;
+        SetColorClasses(null);
+        ClearValue(CalculatedBackgroundProperty);
+        ClearValue(CalculatedForegroundProperty);
+        ClearValue(CalculatedBorderBrushProperty);
     }
 
-    private void ApplyCalculatedColors(Color background, Color foreground, Color border, SolidTagInks inks, bool solid,
-        ReadOnlySpan<Color> adjacentShades, bool fixedStatus = false, object? textTokenKey = null)
+    private void SetColorClasses(InstanceColor? color)
     {
-        _instanceLabelTokenKey = solid
+        PseudoClasses.Set(TagPseudoClass.PresetColor, color?.Preset is not null);
+        PseudoClasses.Set(TagPseudoClass.StatusColor, color?.Status is not null);
+        PseudoClasses.Set(TagPseudoClass.CustomColor, color is { IsNamed: false });
+    }
+
+    private void UpdateTagColorVisualState()
+    {
+        if (_color is not { } color || ThemeScope.ResolveContext(this) is not { } context)
+        {
+            ClearCalculatedColors();
+            return;
+        }
+
+        var snapshot = context.Snapshot;
+        var slot = SurfaceInks.ControlSlot(snapshot, this);
+        var appearance = slot is { } index ? snapshot.Controls[index].Appearance : snapshot.Appearance;
+        var preferred = SurfaceInks.ReadPreferred(
+            OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid), null, this);
+        var inks = SurfaceInks.Read(s_themeTokenResolver, snapshot, this, preferred);
+
+        if (color.Preset is { } preset)
+        {
+            // The snapshot already owns the preset scales. Reuse the same sequence for solid label fitting.
+            if (!PresetColorPalette.TryResolveSequence(snapshot, preset, appearance, out var sequence) || sequence.Count < 8)
+            {
+                ClearCalculatedColors();
+                return;
+            }
+            var palette = PresetColorSet.From(sequence);
+            var (background, foreground, border) = Variant switch
+            {
+                TagVariant.Solid    => (palette.DarkColor, inks.Preferred.Color, palette.DarkColor),
+                TagVariant.Outlined => (palette.LightColor, palette.TextColor, palette.LightBorderColor),
+                TagVariant.Outline  => (Colors.Transparent, palette.DarkColor, palette.DarkColor),
+                _                   => (palette.LightColor, palette.TextColor, Colors.Transparent)
+            };
+            ApplyCalculatedColors(background, foreground, border, snapshot, inks,
+                Variant == TagVariant.Solid ? SurfaceScale.FromSequence(sequence, palette.DarkColor) : null);
+        }
+        else if (color.Status is { } status)
+        {
+            ApplyStatusColor(status, snapshot, slot, inks);
+        }
+        else
+        {
+            var value = color.Value;
+            var background = Variant switch
+            {
+                TagVariant.Solid   => value,
+                TagVariant.Outline => Colors.Transparent,
+                _                  => PresetColorPalette.ResolveCustom(value, appearance).LightColor
+            };
+            var border = Variant is TagVariant.Outlined or TagVariant.Outline ? value : Colors.Transparent;
+            ApplyCalculatedColors(background, Variant == TagVariant.Solid ? inks.Preferred.Color : value, border,
+                snapshot, inks, Variant == TagVariant.Solid ? SurfaceScale.Resolve(s_themeTokenResolver, snapshot, slot, color) : null);
+        }
+        SetColorClasses(color);
+    }
+
+    private void ApplyStatusColor(InstanceStatusColor status, ThemeSnapshot snapshot, int? slot, SurfaceInks inks)
+    {
+        Color Global(SharedTokenKind kind) => slot is { } index
+            ? s_themeTokenResolver.GetEffectiveGlobal<Color>(snapshot, index, (int)kind)
+            : s_themeTokenResolver.GetGlobal<Color>(snapshot, (int)kind);
+
+        var (tokenKey, tint, outline) = status switch
+        {
+            InstanceStatusColor.Success => (StatusColorTokenKey(TagStatus.Success), SharedTokenKind.ColorSuccessBg, SharedTokenKind.ColorSuccessBorder),
+            InstanceStatusColor.Info => (StatusColorTokenKey(TagStatus.Info), SharedTokenKind.ColorInfoBg, SharedTokenKind.ColorInfoBorder),
+            InstanceStatusColor.Warning => (StatusColorTokenKey(TagStatus.Warning), SharedTokenKind.ColorWarningBg, SharedTokenKind.ColorWarningBorder),
+            InstanceStatusColor.Error => (StatusColorTokenKey(TagStatus.Error), SharedTokenKind.ColorErrorBg, SharedTokenKind.ColorErrorBorder),
+            _ => (null, SharedTokenKind.ColorPrimaryBg, SharedTokenKind.ColorPrimaryBorder)
+        };
+        var main = tokenKey is not null && slot is { } own
+            ? s_themeTokenResolver.GetOwn<Color>(snapshot, own, tokenKey)
+            : Global(SurfaceScale.StatusToken(status));
+        var fixedStatus = tokenKey is not null && ThemeTokenResourceProvider.FindSource(this, tokenKey).IsFixed;
+        var solid = Variant == TagVariant.Solid || (Variant == TagVariant.Filled && IsFilledStatusSolid);
+        var background = solid ? main : Variant == TagVariant.Outline ? Colors.Transparent : Global(tint);
+        var border = Variant switch
+        {
+            TagVariant.Solid or TagVariant.Outline => main,
+            TagVariant.Outlined => Global(outline),
+            _ => Colors.Transparent
+        };
+        SurfaceScale? scale = null;
+        if (solid)
+        {
+            scale = fixedStatus ? SurfaceScale.Fixed(main)
+                : SurfaceScale.Resolve(s_themeTokenResolver, snapshot, slot, InstanceColor.FromValue(main));
+        }
+        ApplyCalculatedColors(background, solid ? inks.Preferred.Color : main, border, snapshot, inks, scale,
+            fixedStatus, tokenKey);
+    }
+
+    private void ApplyCalculatedColors(Color background, Color foreground, Color border, ThemeSnapshot snapshot,
+        SurfaceInks inks, SurfaceScale? solidScale, bool fixedStatus = false, object? textTokenKey = null)
+    {
+        _instanceLabelTokenKey = solidScale.HasValue
             ? OwnerTokenBinding.GetResourceKey(ThemeScope.GetTokenOwner(this), SharedTokenKind.ColorTextLightSolid)
             : textTokenKey;
-        var fill = background.A == byte.MaxValue || inks.Surface.A != byte.MaxValue
+        var fill = background.A == byte.MaxValue || inks.Backdrop.A != byte.MaxValue
             ? background
-            : ColorUtils.OnBackground(background, inks.Surface);
-        if (solid && fill.A == byte.MaxValue)
+            : ColorUtils.OnBackground(background, inks.Backdrop);
+        if (solidScale is { } scale && fill.A == byte.MaxValue)
         {
             // ColorFit.Mode = Preserve, or a status color the tag's own token sets explicitly, keeps the fill; only the
             // label is chosen. The solid label keeps the explicit identity of ColorTextLightSolid.
-            var preferred = foreground == inks.Preferred ? inks.Inks.Preferred : (SurfaceColor)foreground;
-            var paint = InstanceSurface.Resolve(inks.Snapshot, SurfaceUsage.SolidLabel,
-                inks.Inks with { Preferred = preferred }, new SurfaceColor(fill, ColorFit.Preserves(this) || fixedStatus),
-                adjacentShades);
+            var paint = InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel,
+                inks, new SurfaceColor(fill, ColorFit.Preserves(this) || fixedStatus),
+                scale.Shades);
             if (paint.Rest != fill)
             {
                 if (border == background)
@@ -725,34 +624,32 @@ public abstract class AbstractTag : TemplatedControl
         else
         {
             // Tinted and outline text: an explicit own status color is the text and is kept.
-            foreground = InstanceSurface.Resolve(inks.Snapshot, SurfaceUsage.LabelOnFill,
-                inks.Inks with { Preferred = new SurfaceColor(foreground, fixedStatus) }, fill, []).Foreground;
+            foreground = InstanceSurface.Resolve(snapshot, SurfaceUsage.LabelOnFill,
+                inks with { Preferred = new SurfaceColor(foreground, fixedStatus) }, fill, []).Foreground;
         }
 
-        // Theme publications and variant refreshes re-run this projection; unchanged colors keep their brushes and
-        // raise no property change.
-        if (_calculatedColors == (background, foreground, border))
+        var previous = _calculatedColors;
+        _calculatedColors = (background, foreground, border);
+        if (previous?.Background != background)
         {
-            return;
+            CalculatedBackground = new ImmutableSolidColorBrush(background);
         }
-        _calculatedColors     = (background, foreground, border);
-        CalculatedBackground  = new ImmutableSolidColorBrush(background);
-        CalculatedForeground  = new ImmutableSolidColorBrush(foreground);
-        CalculatedBorderBrush = new ImmutableSolidColorBrush(border);
-        InvalidateVisual();
+        if (previous?.Foreground != foreground)
+        {
+            CalculatedForeground = new ImmutableSolidColorBrush(foreground);
+        }
+        if (previous?.Border != border)
+        {
+            CalculatedBorderBrush = new ImmutableSolidColorBrush(border);
+        }
     }
 
-    private void SetupDefaultCloseIcon()
+    private void UpdateCloseIcon()
     {
-        if (!IsClosable)
-        {
-            return;
-        }
-        if (CloseIcon is null)
-        {
-            ClearValue(CloseIconProperty);
-            SetValue(CloseIconProperty, new CloseOutlined());
-        }
+        // A PathIcon belongs to one visual parent. Keep the fallback on the tag, never in a shared style value.
+        EffectiveCloseIcon = IsClosable && (CloseButton is not null || _closeButtonHost is not null)
+            ? CloseIcon ?? new CloseOutlined()
+            : null;
     }
 
     // Creates the close button into the template host while closable, removes it otherwise.
@@ -765,7 +662,7 @@ public abstract class AbstractTag : TemplatedControl
 
         if (!IsClosable)
         {
-            ReleaseCloseButton(keepHost: true);
+            ReleaseCloseButton();
             return;
         }
 
@@ -776,22 +673,22 @@ public abstract class AbstractTag : TemplatedControl
 
         button.Name = CloseButtonPartName;
         button.SetTemplatedParent(this);
-        _closeIconBinding = button.Bind(AbstractIconButton.IconProperty, this.GetObservable(CloseIconProperty));
+        // The host creates this button outside the AXAML template. Its binding ends with the button.
+        _closeIconBinding = button.Bind(AbstractIconButton.IconProperty, this.GetObservable(EffectiveCloseIconProperty));
         button.Click += HandleCloseRequest;
         CloseButton = button;
-        _closeButtonCreatedOnDemand = true;
         _closeButtonHost.Child = button;
     }
 
-    private void ReleaseCloseButton(bool keepHost = false)
+    private void ReleaseCloseButton()
     {
         if (CloseButton is { } button)
         {
             button.Click -= HandleCloseRequest;
-            if (_closeButtonCreatedOnDemand)
+            if (_closeButtonHost is not null)
             {
                 _closeIconBinding?.Dispose();
-                if (ReferenceEquals(_closeButtonHost?.Child, button))
+                if (ReferenceEquals(_closeButtonHost.Child, button))
                 {
                     _closeButtonHost.Child = null;
                 }
@@ -800,11 +697,6 @@ public abstract class AbstractTag : TemplatedControl
         }
         CloseButton = null;
         _closeIconBinding = null;
-        _closeButtonCreatedOnDemand = false;
-        if (!keepHost)
-        {
-            _closeButtonHost = null;
-        }
     }
 
     private void HandleCloseRequest(object? sender, EventArgs e)

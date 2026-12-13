@@ -12,13 +12,4 @@ internal class CheckableTagItemsControl : AbstractCheckableTagItemsControl
         checkableTag.Classes.Add(CheckableTagGroupSemanticParts.ItemClass);
         return checkableTag;
     }
-
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (container is CheckableTag checkableTag)
-        {
-            checkableTag.Classes.Add(CheckableTagGroupSemanticParts.ItemClass);
-        }
-    }
 }

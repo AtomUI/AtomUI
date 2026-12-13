@@ -74,9 +74,8 @@ public class CheckableTagGroupCheckedChangedEventArgs : RoutedEventArgs
     public IList AddedItems { get; }
 
     /// <summary>
-    /// The values that became unchecked with the change. When <see cref="IsMultiple" /> is
-    /// <see langword="false" />, the list contains <see cref="OldCheckedItem" /> when that is not
-    /// <see langword="null" />, and is empty otherwise.
+    /// All values that became unchecked, in their previous order. Switching to single mode keeps the first
+    /// effective value and reports every other previously checked value here.
     /// </summary>
     public IList RemovedItems { get; }
 }

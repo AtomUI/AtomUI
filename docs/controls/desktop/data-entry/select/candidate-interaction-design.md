@@ -4,6 +4,8 @@
 
 ## 1. 设计定位
 
+`IsDefaultActiveFirstOption` 默认为 false。启用后，打开弹层或改变过滤条件会高亮首个可用项。高亮不会写入选择属性。
+
 候选列表使用 active candidate 表达用户在候选弹层中的当前操作目标。active candidate 可以由鼠标移动或键盘导航产生，是 `Enter` 提交、切换选择或继续展开的唯一候选目标。
 
 该模型覆盖：

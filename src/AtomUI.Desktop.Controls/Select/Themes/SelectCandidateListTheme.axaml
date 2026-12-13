@@ -8,6 +8,7 @@
             <atom:ListViewTheme TargetType="atom:SelectCandidateList" />
         </ControlTheme.BasedOn>
 
+        <Setter Property="atom:SelectTag.OptionFontSize" Value="{atom:SelectTokenResource OptionFontSize}" />
         <Setter Property="IsShowSelectedIndicator" Value="False" />
         <Style Selector="^[SelectionMode=Multiple]">
             <Setter Property="IsShowSelectedIndicator" Value="True" />

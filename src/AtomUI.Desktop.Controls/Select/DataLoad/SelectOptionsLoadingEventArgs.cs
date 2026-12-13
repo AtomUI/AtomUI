@@ -3,8 +3,8 @@ using System.ComponentModel;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Context and cancellation request for a load started by a derived <see cref="Select" /> through
-/// <see cref="Select.NotifyOptionsLoading" />.
+/// Context of a pending options request. Set <see cref="CancelEventArgs.Cancel" /> to prevent the loader
+/// from running and leave the dropdown closed.
 /// </summary>
 public class SelectOptionsLoadingEventArgs : CancelEventArgs
 {

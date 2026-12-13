@@ -48,7 +48,7 @@
         </Setter>
 
         <Style Selector="^:is(atom|SelectCandidateListItem)">
-            <Setter Property="FontSize" Value="{atom:SelectTokenResource OptionFontSize}"/>
+            <Setter Property="FontSize" Value="{CompiledBinding $self.(atom:SelectTag.OptionFontSize)}"/>
             <Setter Property="Foreground" Value="{atom:SelectTokenResource ColorText}" />
             <Setter Property="Background" Value="Transparent" />
 

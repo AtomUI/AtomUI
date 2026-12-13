@@ -3,6 +3,16 @@
 本文档记录 Select 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-13
+
+- 新增 `SelectToken.FilledMultipleItemBg`，区分 Filled 输入框和标签的底色。PrimeNG 与 Shadcn 在浅色和深色主题下分别取值。
+- 移除 `AbstractSelect.IsDefaultOpen` 和注册字段。Select、TreeSelect、Cascader 的初始展开统一使用 `IsDropDownOpen="True"`。
+- `Select.Filter` 默认使用忽略大小写的子串匹配。需要服务端独立筛选时显式设置 `Filter="{x:Null}"`。多选和标签搜索默认在选中后清空，设 `IsAutoClearSearchValue="False"` 可保留查询。
+- 启用 `IsDefaultActiveFirstOption` 后高亮首个可用项。支持覆盖 `OptionFontSize`、`EmptyIndicatorPadding` 和 `MaxTagPlaceholder`。固定数量折叠只创建需要显示的标签。
+- 内置加载器调用前触发可取消的 `OptionsLoading`。取消或替换请求时忽略过期结果。仅当前选择模式的变化通知表单和 `SelectionChanged`。
+- 同键换源优先保留原实例，依序匹配其余条目。修正数量上限、响应式折叠、键盘开关、弹层跟宽和重复展开通知。
+- `SelectInputStyle` 同时命中单选与多选搜索框。Gallery 补齐下划线样式。
+
 ## 2026-12-10
 
 - 普通 Select 的鼠标、键盘及程序打开请求共用异步加载流程。当前请求成功且有候选时打开，失败后可重试，超时或失效的请求不能覆盖新数据。

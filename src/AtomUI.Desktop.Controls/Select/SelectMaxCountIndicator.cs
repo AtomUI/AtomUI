@@ -5,10 +5,15 @@ namespace AtomUI.Desktop.Controls;
 
 internal class SelectMaxCountIndicator : TemplatedControl
 {
+    #region 公共属性定义
+
     public static readonly DirectProperty<SelectMaxCountIndicator, string?> TextProperty =
         AvaloniaProperty.RegisterDirect<SelectMaxCountIndicator, string?>(nameof(Text),
             o => o.Text,
             (o, v) => o.Text = v);
+    #endregion
+
+    #region 内部属性定义
 
     internal static readonly DirectProperty<SelectMaxCountIndicator, int> MaxCountProperty =
         AvaloniaProperty.RegisterDirect<SelectMaxCountIndicator, int>(nameof(MaxCount),
@@ -43,6 +48,7 @@ internal class SelectMaxCountIndicator : TemplatedControl
         get => _selectedCount;
         set => SetAndRaise(SelectedCountProperty, ref _selectedCount, value);
     }
+    #endregion
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

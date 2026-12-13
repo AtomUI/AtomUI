@@ -367,6 +367,12 @@
         <target state="translated">Sem borda</target>
       </segment>
     </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
+        <target state="translated">Sublinhado</target>
+      </segment>
+    </unit>
     <unit id="P2PlaceholderTextFilled">
       <segment>
         <source>Filled</source>
@@ -615,8 +621,8 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Variants of Select, there are four variants: outlined filled borderless and underlined.</source>
-        <target state="translated">Variantes de Selecionar, há são four variantes: contornado preenchido sem borda e underlined.</target>
+        <source>Compare outlined, filled, borderless and underlined styles in single and multiple selection.</source>
+        <target state="translated">Compare os estilos com contorno, preenchido, sem borda e sublinhado na seleção simples e múltipla.</target>
       </segment>
     </unit>
     <unit id="VariantsTitle">

@@ -2,7 +2,7 @@
 
 本文档描述 Select 桌面版的输入壳体、选项集合、选择同步、过滤、Tags 动态选项、候选弹层、异步加载、Form 和 Token 资源边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，公共设计与 API 契约见 [Select 桌面版架构设计](overview.md)，鼠标与键盘的统一候选状态见 [Select 候选交互设计](candidate-interaction-design.md)，Token 语义见 [Select Token 设计](token.md)，变化记录见 [Select Changelog](changelog.md)。
 
-Popup 接入边界：`AbstractSelect` 负责业务状态和内容准备，`PART_Popup` 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
+Popup 接入边界：`AbstractSelect` 负责业务状态和内容准备，`PART_Popup` 负责实际显示。钉住状态由模板绑定传递，模板替换时释放旧 Popup 的事件和可见性订阅；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
 
 ## 1. 实现定位
 
@@ -37,7 +37,8 @@ Tags 模式的动态选项必须作为 Select 自身运行时状态维护。用�
 
 `SelectCandidateList` 是候选选择边界。它继承 `ListView`，拥有唯一 active candidate，负责把鼠标移动和键盘导航映射到同一候选状态，并处理过滤、分组、虚拟化容器、最大选择数禁用和 `Commit/Cancel` 事件。完整交互不变量见 [Select 候选交互设计](candidate-interaction-design.md)。
 
-`SelectResultOptionsBox` 是多选结果边界。它根据 `SelectedOptions` 创建 `SelectTag`，并在过滤启用时插入 `SelectFilterTextBox`。`SelectTag` 的底色（宿主主题的 `MultipleItemBg`，经 `SelectTag.TagBackground` 继承）作为 Tag 的计算底色投射，文字保持主题配对，不在运行期求值；只有应用样式为标签设置的 `Background` 才求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+`SelectResultOptionsBox` 是多选结果边界。它按选项引用保留未变化的标签前缀和后缀，只替换中间发生变化的部分。搜索编辑框留在面板内，外部写值不抢焦点。
+固定上限仅创建可见标签。响应式面板先检查标签和编辑框能否完整排入一行，发生溢出时才测量实际提示文字并腾出位置。`SelectTag` 的底色（Filled 使用 `FilledMultipleItemBg`，其余外观使用 `MultipleItemBg`，经 `SelectTag.TagBackground` 继承）作为 Tag 的计算底色投射，文字保持主题配对，不在运行期求值；只有应用样式为标签设置的 `Background` 才求值。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
 
 预设尺寸下，多选和 Tags 模式用同一个首行高度预算。标签高于该尺寸的文本行高时，
 `SelectAddOnDecoratedBox` 从上下内边距中扣除可容纳的差值。只要标签和过滤输入能放在一行，
@@ -105,7 +106,7 @@ SelectFilterTextBox.TextChanged
   → CandidateList filters by Filter + FilterValue + FilterValueSelector
   → Tags mode may create runtime dynamic option
   → update the dynamic tail of the effective options
-  → Dispatcher.Post(SyncSelectionToCandidateList)
+  → project the active candidate without resubmitting the selection
 ```
 
 Form 流：
@@ -133,7 +134,7 @@ FeedbackControl
 
 - 重新计算 popup 最大高度。
 - 解除旧 `Popup.Opened` / `Popup.Closed` 订阅。
-- 获取新的 `PART_Popup` 和 `PART_InputControlFrame`（具体类型为 `SelectAddOnDecoratedBox`）。
+- 获取新的 `PART_Popup` 和 `PART_AddOnDecoratedBox`（具体类型为 `SelectAddOnDecoratedBox`）。
 - 订阅新 popup 的 opened / closed。
 
 `Select.OnApplyTemplate()` 在基类接入前调用 `ClearPopupContent()`，确保旧候选列表及其绑定和事件订阅被释放。基类接入后，Select 获取 `PART_SingleFilterInput`，设置 `Popup.OverlayInputPassThroughElement`，并重新配置 placeholder、选择空状态、单选结果、伪类、过滤输入和有效搜索状态。
@@ -144,9 +145,9 @@ FeedbackControl
 
 替换或清空模板、控件卸载时，`ClearPopupContent()` 先使旧列表失效，再解除选择、提交、取消事件和宿主属性绑定，清空列表的 `ItemsSource`、`TemplatedParent` 和外壳的 `Child`。多选勾选指示由候选列表自己的主题依据 `SelectionMode` 设置。
 
-空候选状态由 `EnsurePopupContent()` 中的绑定驱动：`AbstractSelect.IsShowEmptyIndicator`、`EmptyIndicator` 和 `EmptyIndicatorTemplate` 绑定到候选列表的对应 `ListView` 属性。`SelectCandidateList.ConfigureEmptyIndicator()` 覆写必须同时维护 `IsEffectiveEmptyVisible` 与 `IsDefaultEmptyIndicatorVisible`：未提供自定义 `EmptyIndicator` / `EmptyIndicatorTemplate` 时显示主题内置的默认 `Empty`（`PresetImage=Simple`，对应 Ant Design 的 No data）；`EmptyIndicatorPadding` 不在此处接线，由 `ListViewTheme` 按尺寸提供默认值。
+空候选状态由 `EnsurePopupContent()` 中的绑定驱动：`AbstractSelect.IsShowEmptyIndicator`、`EmptyIndicator` 和 `EmptyIndicatorTemplate` 绑定到候选列表的对应 `ListView` 属性。`SelectCandidateList.ConfigureEmptyIndicator()` 覆写必须同时维护 `IsEffectiveEmptyVisible` 与 `IsDefaultEmptyIndicatorVisible`：未提供自定义 `EmptyIndicator` / `EmptyIndicatorTemplate` 时显示主题内置的默认 `Empty`（`PresetImage=Simple`，对应 Ant Design 的 No data）；显式设置的 `EmptyIndicatorPadding` 传给当前候选列表，清除后恢复 `ListViewTheme` 按尺寸提供的默认值。
 
-Popup 打开期间，`AbstractSelect.PopupOpened()` 创建 `SubscriptionsOnOpen`，订阅自身和祖先可见性变化；Popup 关闭时清空这些订阅。控件 detach 时释放 TopLevel deactivation 订阅，窗口失活时关闭弹层。
+Popup 打开期间，`AbstractSelect.PopupOpened()` 通过 `SubscriptionsOnOpen` 订阅自身和祖先的可见性变化；Popup 关闭时清空这些订阅。控件 detach 时释放 TopLevel deactivation 订阅，窗口失活时关闭弹层。
 
 ## 6. 交互与事件处理
 
@@ -154,10 +155,9 @@ Popup 打开期间，`AbstractSelect.PopupOpened()` 创建 `SubscriptionsOnOpen`
 
 键盘路径：
 
-- `Select.OnKeyDown()` 先让已打开的 `_candidateList.HandleKeyDown()` 处理候选导航、提交和取消。
-- `Up/Down` 在当前有效候选视图中迁移 active candidate，并在候选变化后滚动到可见区域。
+- `Select.OnKeyDown()` 优先处理 `F4` 和 `Alt+Up/Down`。弹层打开时，其余候选导航、提交和取消由 `SelectCandidateList.HandleKeyDown()` 处理。
+- `Up/Down` 从当前视图位置按方向查找下一项，跳过组头、禁用项和隐藏项。一次最多遍历一圈，找到目标就停止，候选变化后滚动到可见区域。
 - `Enter` 提交或切换当前 active candidate，不能从鼠标或键盘之外的视觉状态推导提交目标。
-- `F4`、`Alt+Up/Down` 切换弹层。
 - 弹层关闭时 `Up/Down`、`Enter`、`Space` 打开弹层。
 - 弹层打开时 `Escape` 关闭弹层。
 - `SelectResultOptionsBox.KeyDownEvent` 在 tunnel / bubble 阶段进入 `HandleFilterInputKeyDown()`，用于多选删除最后一个 tag。
@@ -236,11 +236,11 @@ Tags 模式下，搜索文本非空且当前候选列表没有结果时，控件
 
 删除 tag 时，如果被删除选项是动态选项，只更新 `SelectedOptions`、运行时动态选项集合和有效候选选项。不得修改用户 `OptionsSource`，也不得向 XAML 内容子项 `Options` 执行 `Add` / `Remove`。
 
-`OptionsSource` 替换或异步加载结果到达后，Select 先按 `ItemKey`，再按 `Content` 建立新旧 option identity 映射。已选动态选项在用户选项源中找到等价正式选项时应映射为正式选项，并清理对应动态选项；找不到时保留已选动态选项，保证用户已经创建的 tag 不因外部数据刷新丢失。
+`OptionsSource` 替换或异步加载结果到达后，Select 优先保留原实例，再使用非空 `ItemKey` 或回退的 `Content` 文本按源顺序匹配。多选换源时，同键的新条目各自只供一次替换。已选动态选项在用户选项源中找到等价正式选项时应映射为正式选项，并清理对应动态选项；找不到时保留已选动态选项，保证用户已经创建的 tag 不因外部数据刷新丢失。
 
 ### 7.4 最大选择数
 
-`SelectCandidateList.ConfigureOptionsForMaxCount()` 在 `SelectedItems.Count >= MaxCount` 时禁用所有未选候选项，已选候选项保持启用以允许取消。未达到上限时，容器启用状态回到 `ISelectOption.IsEnabled`。
+多选上限以宿主的 `SelectedOptions` 为准，包括外部绑定的禁用项和被过滤项。达到上限时仅允许取消可用的已选项。上限改变时更新已实现的容器，新建与回收后复用的行在恢复数据后应用相同规则。原本禁用的选项始终禁用。
 
 ### 7.5 弹层尺寸
 
@@ -252,7 +252,7 @@ MaxPopupHeight = ItemHeight * DisplayPageSize
                + PopupContentPadding.Bottom
 ```
 
-`ConfigurePopupMinWith()` 在 `IsPopupMatchSelectWidth=true` 时把 `EffectivePopupWidth` 设置为 Select 当前宽度，否则设置为 `0`。
+`ConfigurePopupMinWith()` 在 `IsPopupMatchSelectWidth=true` 时把 `EffectivePopupWidth` 设置为 Select 排列后的宽度，展开期间随宽度变更更新。关闭宽度匹配后最小宽度恢复为 `0`。
 
 ### 7.6 右侧内容和 handle binding
 
@@ -277,7 +277,7 @@ Select 不依赖运行时反射发现模板结构。模板协作通过固定 tem
 - `_candidateList` 的事件订阅和 `ItemsSource` 必须在 `ClearPopupContent()` 中释放。
 - active candidate 在 popup 关闭、popup 内容释放、detach、过滤上下文变化和候选失效时清除；容器回收只清理本地投影。
 - `SelectHandle` 订阅 `FormFeedback.ValidateStatus` 时必须在 feedback 变化和 logical detach 时释放，并在 logical attach 时按当前 feedback 状态重新建立。
-- 每个异步打开请求持有独立的取消令牌。控件等待可取消的任务；换源、关闭、重套模板或卸载后立即结束等待。回到 UI 线程提交时，在写入数据和发送通知后都再次核对当前请求，防止用户回调中的新状态被覆盖。
+- 每个异步打开请求持有独立的取消令牌。调用加载器前触发 `OptionsLoading`，检查取消决定和请求身份。控件等待可取消的任务；换源、关闭、重套模板或卸载后立即结束等待。回到 UI 线程提交时，在写入数据和发送通知后都再次核对当前请求，防止用户回调中的新状态被覆盖。
 
 AOT 边界：
 
@@ -305,7 +305,7 @@ AOT 边界：
 - `CandidateSelectedIndex`、`CandidateSelectedItem` 和已准备容器的 `IsCandidateSelected` 必须指向同一候选。
 - `:pointerover` 只能产生鼠标候选迁移请求，不能独立决定 Select 候选背景或 `Enter` 提交目标。
 - active candidate 迁移不能提前修改 public selection，selected 视觉必须继续覆盖候选 active 视觉。
-- `IgnorePropertyChange` 只用于内部恢复下拉开关状态，必须通过成对 helper 恢复，不能影响下一次外部 `IsDropDownOpen` 变化。
+- 打开或关闭被取消时，恢复的请求值与弹层当前状态一致，不触发反向事件。模板接入、首次展开和回调内关闭都按此规则处理。
 - `Tags` 动态选项只在 `Tags` 模式创建和清理，生命周期由 Select 内部运行时动态选项集合拥有。
 - 单选过滤输入在弹层关闭时显示已选项文本，弹层打开且可过滤时清空为搜索输入。
 - 多选搜索输入关闭弹层时只读并清空。

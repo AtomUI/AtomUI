@@ -1,13 +1,13 @@
-using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 
 namespace AtomUI.Desktop.Controls;
 
 internal class SelectMaxTagAwarePanel : StackPanel
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<int?> MaxTagCountProperty =
         AvaloniaProperty.Register<SelectMaxTagAwarePanel, int?>(nameof(MaxTagCount));
 
@@ -16,11 +16,9 @@ internal class SelectMaxTagAwarePanel : StackPanel
         get => GetValue(MaxTagCountProperty);
         set => SetValue(MaxTagCountProperty, value);
     }
+    #endregion
 
-    private SelectRemainInfoTag? _infoTag;
-    private SelectFilterTextBox? _searchTextBox;
-
-    private int _remainCount = 0;
+    private int _visibleCount;
 
     static SelectMaxTagAwarePanel()
     {
@@ -30,170 +28,80 @@ internal class SelectMaxTagAwarePanel : StackPanel
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        _remainCount = 0;
-        var maxTagCount    = MaxTagCount ?? int.MaxValue;
-        var effectiveWidth = 0d;
-        if (Children.Count > 0)
+        // Both hosts place the summary and editor after the option tags. Only reserve the summary
+        // when the uncollapsed row exceeds either limit.
+        if (Children.Count < 2 || Children[^2] is not SelectRemainInfoTag summary ||
+            Children[^1] is not SelectFilterTextBox editor)
         {
-            // Count how many tags must be hidden.
-            var i            = 0;
-            var tagInfoWidth = _infoTag?.DesiredSize.Width ?? 0d;
-            var offsetX      = tagInfoWidth;
-            for (; i < Children.Count; i++)
-            {
-                var child = Children[i];
-                if (child != _infoTag)
-                {
-                    offsetX += child.DesiredSize.Width + Spacing;
-                }
-
-                if (offsetX > availableSize.Width || i > maxTagCount - 1)
-                {
-                    break;
-                }
-                effectiveWidth += child.DesiredSize.Width + Spacing;
-            }
-
-            if (offsetX > availableSize.Width || i > maxTagCount - 1)
-            {
-                _remainCount = Math.Max(0, Children.Count - 2 - i);
-                if (_remainCount > 0)
-                {
-                    _infoTag?.SetRemainText(_remainCount);
-                }
-
-                effectiveWidth += tagInfoWidth;
-            }
+            return size;
         }
 
-        return size.WithWidth(effectiveWidth);
+        var count = Children.Count - 2;
+        var limit = Math.Clamp(MaxTagCount ?? count, 0, count);
+        var inputWidth = editor.IsVisible ? editor.DesiredSize.Width : 0;
+        var width = 0d;
+        _visibleCount = 0;
+        while (_visibleCount < limit)
+        {
+            var next = width + Children[_visibleCount].DesiredSize.Width;
+            if (next + (editor.IsVisible ? Spacing + inputWidth : 0) > availableSize.Width)
+            {
+                break;
+            }
+            width = next + Spacing;
+            _visibleCount++;
+        }
+
+        if (_visibleCount == count)
+        {
+            var naturalWidth = editor.IsVisible ? width + inputWidth : Math.Max(0, width - Spacing);
+            return size.WithWidth(naturalWidth);
+        }
+
+        // Removing a tag can change the number of digits in the summary. Measure the actual text
+        // before accepting the last visible tag.
+        var constraint = new Size(double.PositiveInfinity, availableSize.Height);
+        while (true)
+        {
+            summary.SetRemainText(count - _visibleCount);
+            summary.Measure(constraint);
+            var collapsed = width + summary.DesiredSize.Width + (editor.IsVisible ? Spacing + inputWidth : 0);
+            if (_visibleCount == 0 || collapsed <= availableSize.Width)
+            {
+                return size.WithWidth(collapsed);
+            }
+            _visibleCount--;
+            width -= Children[_visibleCount].DesiredSize.Width + Spacing;
+        }
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (Children.Count == 2)
+        if (Children.Count < 2 || Children[^2] is not SelectRemainInfoTag summary ||
+            Children[^1] is not SelectFilterTextBox editor)
         {
-            // Only the info tag and the search box remain; move the info tag off-screen so it
-            // does not keep the bounds of a previous overflow arrange.
-            _infoTag?.Arrange(new Rect(int.MaxValue, 0, _infoTag.DesiredSize.Width, _infoTag.DesiredSize.Height));
-            _searchTextBox?.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
+            return base.ArrangeOverride(finalSize);
         }
-        else
+
+        var x = 0d;
+        var count = Children.Count - 2;
+        for (var i = 0; i <= count; i++)
         {
-            var      children          = Children;
-            bool     fHorizontal       = (Orientation == Orientation.Horizontal);
-            Rect     rcChild           = new Rect(finalSize);
-            double   previousChildSize = 0.0;
-            var      spacing           = Spacing;
-            Control? latestChild       = null;
-
-            for (int i = 0, count = children.Count; i < count; ++i)
+            var child = Children[i];
+            var visible = child == summary ? _visibleCount < count : i < _visibleCount;
+            if (visible)
             {
-                var child = children[i];
-
-                if (!child.IsVisible)
-                {
-                    continue;
-                }
-                if (child is SelectRemainInfoTag)
-                {
-                    continue;
-                }
-
-                if (_remainCount > 0)
-                {
-                    if (i > count - _remainCount - 3)
-                    {
-                        child.Arrange(new Rect(int.MaxValue, 0, child.DesiredSize.Width, child.DesiredSize.Height));
-                        continue;
-                    }
-                }
-
-                if (fHorizontal)
-                {
-                    rcChild           =  rcChild.WithX(rcChild.X + previousChildSize);
-                    previousChildSize =  child.DesiredSize.Width;
-                    rcChild           =  rcChild.WithWidth(previousChildSize);
-                    rcChild           =  rcChild.WithHeight(Math.Max(finalSize.Height, child.DesiredSize.Height));
-                    previousChildSize += spacing;
-                }
-                else
-                {
-                    rcChild           =  rcChild.WithY(rcChild.Y + previousChildSize);
-                    previousChildSize =  child.DesiredSize.Height;
-                    rcChild           =  rcChild.WithHeight(previousChildSize);
-                    rcChild           =  rcChild.WithWidth(Math.Max(finalSize.Width, child.DesiredSize.Width));
-                    previousChildSize += spacing;
-                }
-                child.Arrange(rcChild);
-                latestChild = child;
-            }
-
-            if (_remainCount > 0)
-            {
-                if (_infoTag != null)
-                {
-                    if (latestChild != null) {
-                        _infoTag.Arrange(new Rect(latestChild.Bounds.Right + Spacing, latestChild.Bounds.Y, _infoTag.DesiredSize.Width, _infoTag.DesiredSize.Height));
-                    }
-                    else
-                    {
-                        _infoTag.Arrange(new Rect(0, 0, _infoTag.DesiredSize.Width, _infoTag.DesiredSize.Height));
-                    }
-                    var offsetX              =  _infoTag.Bounds.Right + Spacing;
-                    var searchBoxBoundsWidth = Math.Max(0, finalSize.Width - offsetX);
-                    _searchTextBox?.Arrange(new Rect(offsetX, _infoTag.Bounds.Y, searchBoxBoundsWidth, finalSize.Height));
-                }
+                var width = Math.Min(child.DesiredSize.Width, Math.Max(0, finalSize.Width - x));
+                child.Arrange(new Rect(x, 0, width, finalSize.Height));
+                x += width + Spacing;
             }
             else
             {
-                _infoTag?.Arrange(new Rect(int.MaxValue, 0, _infoTag.DesiredSize.Width, _infoTag.DesiredSize.Height));
-                if (latestChild != null)
-                {
-                    var offsetX              =  latestChild.Bounds.Right - Spacing;
-                    var searchBoxBoundsWidth = Math.Max(0, finalSize.Width - offsetX);
-                    _searchTextBox?.Arrange(new Rect(offsetX, latestChild.Bounds.Y, searchBoxBoundsWidth, finalSize.Height));
-                }
+                child.Arrange(new Rect(finalSize.Width, 0, 0, 0));
             }
-
-            RaiseEvent(new RoutedEventArgs(Orientation == Orientation.Horizontal ? HorizontalSnapPointsChangedEvent : VerticalSnapPointsChangedEvent));
         }
-
+        editor.Arrange(new Rect(x, 0, Math.Max(0, finalSize.Width - x), finalSize.Height));
+        RaiseEvent(new RoutedEventArgs(HorizontalSnapPointsChangedEvent));
         return finalSize;
-    }
-
-    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        base.ChildrenChanged(sender, e);
-        if (e.OldItems != null)
-        {
-            foreach (var oldItem in e.OldItems)
-            {
-                if (oldItem is SelectRemainInfoTag)
-                {
-                    _infoTag = null;
-                }
-                if (oldItem is SelectFilterTextBox)
-                {
-                    _searchTextBox = null;
-                }
-            }
-        }
-
-        if (e.NewItems != null)
-        {
-            foreach (var newItem in e.NewItems)
-            {
-                if (newItem is SelectRemainInfoTag selectTag)
-                {
-                    _infoTag = selectTag;
-                    _infoTag.SetRemainText(0);
-                }
-                if (newItem is SelectFilterTextBox searchTextBox)
-                {
-                    _searchTextBox = searchTextBox;
-                }
-            }
-        }
     }
 }

@@ -139,7 +139,6 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     static SelectCandidateList()
     {
-        AffectsArrange<SelectCandidateList>(IsHideSelectedOptionsProperty);
         SelectedItemProperty.Changed.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectItemChanged(args));
         SelectionChangedEvent.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectionChanged(args));
         ItemsPanelProperty.OverrideDefaultValue<SelectCandidateList>(DefaultPanel);
@@ -148,6 +147,11 @@ internal class SelectCandidateList : ListView, ICandidateList
     protected override void NotifyFilterContextChanged()
     {
         ClearActiveCandidate();
+        ConfigureHasAnyVisibleItem();
+        if (TemplatedParent is Select { IsDropDownOpen: true, IsDefaultActiveFirstOption: true })
+        {
+            ActivateFirstOption();
+        }
     }
 
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
@@ -165,10 +169,20 @@ internal class SelectCandidateList : ListView, ICandidateList
     protected override void PrepareListViewItem(ListViewItem listItem, object? item, int index)
     {
         base.PrepareListViewItem(listItem, item, index);
-        listItem[!SelectCandidateListItem.IsHideSelectedOptionsProperty] = this[!IsHideSelectedOptionsProperty];
+        listItem.SetCurrentValue(SelectCandidateListItem.IsHideSelectedOptionsProperty, IsHideSelectedOptions);
         listItem.SetCurrentValue(
             SelectCandidateListItem.IsCandidateSelectedProperty,
             IsCandidateForViewIndex(index, item));
+    }
+
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        base.PrepareContainerForItemOverride(container, item, index);
+        // The base restores the option state after PrepareListViewItem, including for recycled rows.
+        if (item is ISelectOption option && IsAtLimit && TryGetSourceIndexFromViewIndex(index, out var sourceIndex))
+        {
+            SetContainerEnabledIfChanged(container, option.IsEnabled && Selection.IsSelected(sourceIndex));
+        }
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -280,33 +294,20 @@ internal class SelectCandidateList : ListView, ICandidateList
             ClearActiveCandidate();
         }
 
-        if (change.Property == MaxCountProperty ||
-            change.Property == SelectedItemsProperty)
-        {
-            ConfigureOptionsForMaxCount();
-        }
-
-        if (change.Property == SelectedItemsProperty ||
+        if (change.Property == MaxCountProperty || change.Property == SelectionModeProperty ||
             change.Property == IsHideSelectedOptionsProperty ||
-            change.Property == ItemsSourceProperty ||
-            change.Property == IsEmptyDataSourceProperty)
+            (change.Property == SelectedItemsProperty && MaxCount != int.MaxValue && TemplatedParent is not Select))
         {
-            if (IsHideSelectedOptions)
-            {
-                ConfigureHasAnyVisibleItem();
-            }
-        }
-
-        if (change.Property == MaxCountProperty ||
-            change.Property == SelectedItemsProperty ||
-            change.Property == IsHideSelectedOptionsProperty)
-        {
+            UpdateRealizedOptions();
             ClearActiveCandidateIfUnavailable();
         }
 
-        if (change.Property == HasAnyVisibleItemProperty ||
-            change.Property == IsHideSelectedOptionsProperty ||
-            change.Property == SelectedItemsProperty)
+        if (change.Property == SelectedItemsProperty || change.Property == TotalItemCountProperty ||
+            change.Property == IsHideSelectedOptionsProperty || change.Property == ItemsSourceProperty)
+        {
+            ConfigureHasAnyVisibleItem();
+        }
+        if (change.Property == HasAnyVisibleItemProperty || change.Property == IsHideSelectedOptionsProperty)
         {
             ConfigureEmptyIndicator();
         }
@@ -410,24 +411,6 @@ internal class SelectCandidateList : ListView, ICandidateList
             IsEffectiveEmptyVisible && EmptyIndicator is null && EmptyIndicatorTemplate is null);
     }
 
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        if (IsHideSelectedOptions)
-        {
-            var hasAnyVisibleItem = false;
-            foreach (var child in LogicalChildren)
-            {
-                if (child is Control control && control.IsVisible)
-                {
-                    hasAnyVisibleItem = true;
-                }
-            }
-            HasAnyVisibleItem = hasAnyVisibleItem;
-        }
-
-        return base.ArrangeOverride(finalSize);
-    }
-
     #region 虚拟化上下文管理
 
     protected override void NotifyClearContainerForVirtualizingContext(ListViewItem item)
@@ -436,12 +419,35 @@ internal class SelectCandidateList : ListView, ICandidateList
         if (item is SelectCandidateListItem listItem)
         {
             listItem.ClearValue(SelectCandidateListItem.IsCandidateSelectedProperty);
+            listItem.IsHideSelectedOptions = false;
         }
     }
 
     #endregion
 
     #region 内部协作 API
+
+    internal void UpdateSelectionLimit()
+    {
+        if (MaxCount != int.MaxValue)
+        {
+            UpdateRealizedOptions();
+            ClearActiveCandidateIfUnavailable();
+        }
+    }
+
+    internal void ActivateFirstOption()
+    {
+        var first = FindNextEnabledIndex(-1, 1);
+        if (first >= 0)
+        {
+            TrySetCandidateItemSelected(first);
+        }
+        else
+        {
+            ClearActiveCandidate();
+        }
+    }
 
     internal void ClearActiveCandidateIfUnavailable()
     {
@@ -564,12 +570,6 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     private void HandleSelectionChanged(ListViewSelectionChangedEventArgs args)
     {
-        if (!IsSingleMode())
-        {
-            ConfigureOptionsForMaxCount();
-            ConfigureHasAnyVisibleItem();
-        }
-
         CandidateSelectionChanged?.Invoke(
             this,
             new SelectionChangedEventArgs(
@@ -624,44 +624,20 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     private int FindNextEnabledIndex(int startSourceIndex, int delta)
     {
-        var visibleCandidates = EnumerateCurrentViewSourceIndexes()
-                                .Select(sourceIndex =>
-                                {
-                                    var hasViewIndex = TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex);
-                                    return (SourceIndex: sourceIndex, ViewIndex: hasViewIndex ? viewIndex : -1);
-                                })
-                                .Where(candidate => candidate.ViewIndex >= 0)
-                                .ToArray();
-        if (visibleCandidates.Length == 0)
+        var count = ItemCount;
+        var viewIndex = startSourceIndex >= 0 && TryGetViewIndexFromSourceIndex(startSourceIndex, out var current)
+            ? current
+            : delta > 0 ? -1 : count;
+        for (var step = 0; step < count; step++)
         {
-            return -1;
-        }
-
-        var currentCandidateIndex = startSourceIndex >= 0
-            ? Array.FindIndex(visibleCandidates, candidate => candidate.SourceIndex == startSourceIndex)
-            : -1;
-        if (currentCandidateIndex == -1 && delta < 0)
-        {
-            currentCandidateIndex = visibleCandidates.Length;
-        }
-
-        for (var step = 0; step < visibleCandidates.Length; step++)
-        {
-            var candidateIndex = currentCandidateIndex + delta * (step + 1);
-            candidateIndex %= visibleCandidates.Length;
-            if (candidateIndex < 0)
-            {
-                candidateIndex += visibleCandidates.Length;
-            }
-
-            var (sourceIndex, viewIndex) = visibleCandidates[candidateIndex];
-            if (TryGetSourceItem(sourceIndex, out var candidateItem) &&
+            viewIndex = (viewIndex + delta + count) % count;
+            if (TryGetSourceIndexFromViewIndex(viewIndex, out var sourceIndex) &&
+                TryGetSourceItem(sourceIndex, out var candidateItem) &&
                 IsCandidateAvailable(sourceIndex, candidateItem, ContainerFromIndex(viewIndex) as SelectCandidateListItem))
             {
                 return sourceIndex;
             }
         }
-
         return -1;
     }
 
@@ -670,27 +646,22 @@ internal class SelectCandidateList : ListView, ICandidateList
         return (SelectionMode & SelectionMode.Multiple) != SelectionMode.Multiple;
     }
 
-    private void ConfigureOptionsForMaxCount()
+    // An externally selected disabled or filtered option still counts towards the limit, even when
+    // the list selection model cannot represent it.
+    private bool IsAtLimit => !IsSingleMode() && MaxCount != int.MaxValue &&
+                              (TemplatedParent is Select select ? select.SelectedOptions?.Count ?? 0 : SelectedItems.Count) >= MaxCount;
+
+    private void UpdateRealizedOptions()
     {
-        if (SelectedItems.Count >= MaxCount)
+        var atLimit = IsAtLimit;
+        foreach (var container in GetRealizedContainers())
         {
-            for (var i = 0; i < ItemCount; i++)
+            if (container is SelectCandidateListItem row && row.Content is ISelectOption option)
             {
-                var container = ContainerFromIndex(i);
-                var selected = TryGetSourceIndexFromViewIndex(i, out var sourceIndex) && Selection.IsSelected(sourceIndex);
-                SetContainerEnabledIfChanged(container, selected);
-            }
-        }
-        else
-        {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                var item      = Items[i];
-                var container = ContainerFromIndex(i);
-                if (item is ISelectOption selectOption)
-                {
-                    SetContainerEnabledIfChanged(container, selectOption.IsEnabled);
-                }
+                row.IsHideSelectedOptions = IsHideSelectedOptions;
+                var enabled = option.IsEnabled &&
+                              (!atLimit || (TryGetSourceIndexFromContainer(row, out var index) && Selection.IsSelected(index)));
+                SetContainerEnabledIfChanged(row, enabled);
             }
         }
     }
@@ -710,15 +681,9 @@ internal class SelectCandidateList : ListView, ICandidateList
             return;
         }
 
-        for (var i = 0; i < ItemCount; i++)
+        foreach (var sourceIndex in EnumerateCurrentViewSourceIndexes())
         {
-            var item = Items[i];
-            if (item is IGroupListItemData groupListItemData && groupListItemData.IsGroupItem)
-            {
-                continue;
-            }
-
-            if (TryGetSourceIndexFromViewIndex(i, out var sourceIndex) && !Selection.IsSelected(sourceIndex))
+            if (!Selection.IsSelected(sourceIndex))
             {
                 HasAnyVisibleItem = true;
                 return;
@@ -810,7 +775,7 @@ internal class SelectCandidateList : ListView, ICandidateList
             return false;
         }
 
-        if (!IsSingleMode() && SelectedItems.Count >= MaxCount && !Selection.IsSelected(sourceIndex))
+        if (IsAtLimit && !Selection.IsSelected(sourceIndex))
         {
             return false;
         }

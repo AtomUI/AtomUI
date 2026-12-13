@@ -2,7 +2,7 @@
 
 本文档定义 `AtomUI.Desktop.Controls.TreeSelect` 的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [TreeSelect 桌面版实现原理](implementation.md)，TreeSelect Token 的专项设计见 [TreeSelect Token 设计](token.md)，设计和契约变化记录见 [TreeSelect Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `AbstractSelect`，其 internal `IsPopupPinnedOpen` 只供测试和内部诊断使用；设置为 true 时保持 `IsDropDownOpen` 并 relay 到 `PART_Popup`，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。公开属性 `AbstractSelect.IsPopupPinnedOpen` 通过模板绑定传给 `PART_Popup`。设为 true 时保持展开，设为 false 时解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
 
 TreeSelect 公开 13 个 Semantic Part（`root`、`prefix`、`content`、`placeholder`、`input`、`suffix`、`clear`、`item`、`itemContent`、`itemRemove`、`popup.root`、`popup.list`、`popup.listItem`），与 Ant Design TreeSelect 的 Semantic Part 语义对齐（弹层树节点内部槽位由 `TreeViewItem` 契约承载）；完整 Part 表、单选/多选存在条件、Selector 用法与定制边界见 [TreeSelect Semantic Part 契约](semantic-part.md)。
 

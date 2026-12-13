@@ -120,7 +120,9 @@ public partial class Select : AbstractSelect
     /// Identifies the <see cref="OptionFontSize" /> property.
     /// </summary>
     public static readonly StyledProperty<double> OptionFontSizeProperty =
-        AvaloniaProperty.Register<Select, double>(nameof(OptionFontSize));
+        AvaloniaProperty.Register<Select, double>(nameof(OptionFontSize),
+            defaultValue: Avalonia.Controls.Documents.TextElement.FontSizeProperty.GetDefaultValue(typeof(Select)),
+            validate: static value => double.IsFinite(value) && value > 0);
 
     /// <summary>
     /// Identifies the <see cref="AutoScrollToSelectedOptions" /> property.
@@ -157,7 +159,7 @@ public partial class Select : AbstractSelect
     /// Identifies the <see cref="Filter" /> property.
     /// </summary>
     public static readonly StyledProperty<IValueFilter?> FilterProperty =
-        AvaloniaProperty.Register<Select, IValueFilter?>(nameof(Filter));
+        AvaloniaProperty.Register<Select, IValueFilter?>(nameof(Filter), ValueFilterFactory.BuildFilter(ValueFilterMode.Contains));
 
     /// <summary>
     /// Identifies the <see cref="FilterValueSelector" /> property.
@@ -191,8 +193,8 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Has no effect: the select registers the property, but nothing reads it. The default is
-    /// <see langword="false" />.
+    /// Whether opening the dropdown or changing the filter highlights the first available option.
+    /// The default is false. Highlighting an option does not select it.
     /// </summary>
     public bool IsDefaultActiveFirstOption
     {
@@ -303,10 +305,8 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Font size of the options. The theme sets it from the <c>FontSize</c> token, but the select does not read
-    /// it: the option items of the dropdown and the tags take their font size from the <c>OptionFontSize</c> token
-    /// directly, the tags through the attached <c>SelectTag.OptionFontSize</c>. The registered default is
-    /// <c>0</c>.
+    /// Font size of option rows and selected tags. The current theme supplies the default from
+    /// the <c>OptionFontSize</c> token. Changing it can resize the rows and tags.
     /// </summary>
     public double OptionFontSize
     {
@@ -361,7 +361,7 @@ public partial class Select : AbstractSelect
     /// <summary>
     /// The filter that decides which options the dropdown shows for the filter text. It receives the value that
     /// <see cref="FilterValueSelector" /> returns for an option. The value is passed to the list view of the
-    /// dropdown. The default is <see langword="null" />, which leaves the filtering to that list.
+    /// dropdown. The default is a case-insensitive substring match. Set <see langword="null" /> to disable local filtering.
     /// </summary>
     public IValueFilter? Filter
     {
@@ -384,8 +384,8 @@ public partial class Select : AbstractSelect
     #region 公共事件定义
 
     /// <summary>
-    /// Raised by <see cref="NotifyOptionsLoading" /> when a derived control signals the start of its own load.
-    /// For automatic loading through <see cref="OptionsLoader" />, observe <see cref="AbstractSelect.IsLoading" />.
+    /// Raised once before invoking the loader. Canceling skips the loader and the completion event.
+    /// The next open request may try again.
     /// </summary>
     public event EventHandler<SelectOptionsLoadingEventArgs>? OptionsLoading;
     /// <summary>
@@ -395,9 +395,9 @@ public partial class Select : AbstractSelect
     /// </summary>
     public event EventHandler<SelectOptionsLoadedEventArgs>? OptionsLoaded;
     /// <summary>
-    /// Raised after a selection change is committed: when <see cref="SelectedOption" /> or
-    /// <see cref="SelectedOptions" /> was replaced, when the selection of the dropdown list changed, or when an
-    /// option was added to or removed from the <see cref="SelectedOptions" /> list.
+    /// Raised after the active mode commits a change to <see cref="SelectedOption" /> in single mode
+    /// or <see cref="SelectedOptions" /> in multiple and tags modes. While attached, the control also
+    /// reports in-place changes to an observable selection list.
     /// </summary>
     public event EventHandler<SelectSelectionChangedEventArgs>? SelectionChanged;
 
@@ -545,6 +545,7 @@ public partial class Select : AbstractSelect
         }
         ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
         ConfigureSelectionValueState();
+        _selectedOptionsBox?.RefreshSelectedOptions();
     }
 
     /// <summary>
@@ -582,25 +583,11 @@ public partial class Select : AbstractSelect
         ConfigurePlaceholderVisible();
         ConfigureSelectionIsEmpty();
         UpdatePseudoClasses();
-        ConfigureSingleFilterTextBox();
         ConfigureEffectiveSearchEnabled();
+        ConfigureSingleFilterTextBox();
         if (IsDropDownOpen)
         {
             EnsurePopupContent();
-        }
-    }
-
-    private void SetupSelectedOptionsBoxSearchInputSubscription(TemplateAppliedEventArgs e)
-    {
-        _selectedOptionsBoxSearchInputSubscription?.Dispose();
-        _selectedOptionsBoxSearchInputSubscription = null;
-
-        _selectedOptionsBox = e.NameScope.Find<SelectResultOptionsBox>("SelectedOptionsBox");
-        if (_selectedOptionsBox is not null)
-        {
-            _selectedOptionsBoxSearchInputSubscription =
-                _selectedOptionsBox.GetObservable(SelectResultOptionsBox.IsSearchInputEmptyProperty)
-                                   .Subscribe(_ => ConfigurePlaceholderVisible());
         }
     }
 
@@ -631,6 +618,7 @@ public partial class Select : AbstractSelect
             var bindings = new CompositeDisposable();
             try
             {
+                bindings.Add(list.Bind(SelectTag.OptionFontSizeProperty, this[!OptionFontSizeProperty]));
                 bindings.Add(list.Bind(ListView.IsShowEmptyIndicatorProperty, this[!IsShowEmptyIndicatorProperty]));
                 bindings.Add(list.Bind(ListView.EmptyIndicatorProperty, this[!EmptyIndicatorProperty]));
                 bindings.Add(list.Bind(ListView.EmptyIndicatorTemplateProperty, this[!EmptyIndicatorTemplateProperty]));
@@ -653,10 +641,10 @@ public partial class Select : AbstractSelect
             }
             _candidateBindings = bindings;
             _candidateList = list;
+            ConfigureEmptyIndicatorPadding();
             ((ICandidateList)list).SelectionChanged += HandleCandidateListSelectionChanged;
             list.Commit += HandleCandidateListComplete;
             list.Cancel += HandleCandidateListCanceled;
-            ConfigureOptionsBoxSelectionMode();
             SyncSelectionToCandidateList();
         }
 
@@ -688,8 +676,6 @@ public partial class Select : AbstractSelect
             _selectedOptionsBox = null;
             _singleFilterInput = null;
             ReleasePopupTemplateParts();
-            SubscriptionsOnOpen.Clear();
-            PopupHasOpened = false;
         }
         if (change.Property == OptionsLoaderProperty || change.Property == OptionsAsyncLoadContextProperty ||
             (change.Property == OptionsSourceProperty && !IsCommittingOptions(change.NewValue)))
@@ -703,12 +689,15 @@ public partial class Select : AbstractSelect
         }
         else if (change.Property == IsPopupMatchSelectWidthProperty)
         {
-            ConfigurePopupMinWith(DesiredSize.Width);
+            ConfigurePopupMinWith(Bounds.Width);
         }
-        else if (change.Property == StyleVariantProperty ||
-                 change.Property == StatusProperty)
+        else if (change.Property == EmptyIndicatorPaddingProperty)
         {
-            UpdatePseudoClasses();
+            ConfigureEmptyIndicatorPadding();
+        }
+        else if (change.Property == IsDefaultActiveFirstOptionProperty && IsDefaultActiveFirstOption && IsDropDownOpen)
+        {
+            _candidateList?.ActivateFirstOption();
         }
         if (change.Property == SelectedOptionsProperty ||
             change.Property == SelectedOptionProperty)
@@ -718,22 +707,31 @@ public partial class Select : AbstractSelect
             {
                 ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
             }
-            CommitSelectionChange(change.OldValue, change.NewValue, multiple);
+            if (multiple == (Mode != SelectMode.Single))
+            {
+                CommitSelectionChange(change.OldValue, change.NewValue);
+            }
         }
         else if (change.Property == ModeProperty)
         {
-            if (Mode != SelectMode.Tags)
+            _candidateList?.ClearActiveCandidate();
+            ConfigureEffectiveSearchEnabled();
+            ConfigureSelectedOptionsCollectionChangedSource(SelectedOptions);
+            if (change.GetOldValue<SelectMode>() == SelectMode.Tags)
             {
                 ClearRuntimeDynamicOptions();
+                if (SelectedOptions is { Count: > 0 } selected && selected.Any(option => option.IsDynamicAdded))
+                {
+                    SelectedOptions = selected.Where(option => !option.IsDynamicAdded).ToList();
+                }
             }
-            ConfigureOptionsBoxSelectionMode();
             ConfigureSelectionValueState();
             SyncSelectionToCandidateList();
         }
         else if (change.Property == FilterValueProperty)
         {
             ConfigurePlaceholderVisible();
-            if (!IsDropDownOpen)
+            if (Mode == SelectMode.Single && IsDropDownOpen && IsEffectiveFilterEnabled)
             {
                 ConfigureSingleFilterTextBox();
             }
@@ -743,8 +741,7 @@ public partial class Select : AbstractSelect
             ConfigureSingleFilterTextBox();
         }
 
-        if (change.Property == IsFilterEnabledProperty ||
-            change.Property == ModeProperty)
+        if (change.Property == IsFilterEnabledProperty)
         {
             ConfigureEffectiveSearchEnabled();
             ConfigureSingleFilterTextBox();
@@ -752,10 +749,8 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Handles the keyboard of the dropdown after the base method ran, and returns when the base method already
-    /// handled the event. While the dropdown is open, the candidate list gets the key first. Then F4 without Alt
-    /// and Alt+Up or Alt+Down toggle <see cref="AbstractSelect.IsDropDownOpen" />; Down, Up, Enter and Space open
-    /// a closed dropdown; Escape closes an open one. Each of these keys is marked handled.
+    /// Handles F4 without Alt and Alt+Up or Alt+Down before forwarding navigation to the open list.
+    /// Down, Up, Enter and Space open a closed dropdown. Escape closes it or cancels a pending load.
     /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -765,23 +760,15 @@ public partial class Select : AbstractSelect
             return;
         }
 
-        if (IsDropDownOpen)
-        {
-            if (_candidateList != null)
-            {
-                _candidateList.HandleKeyDown(e);
-                if (e.Handled)
-                {
-                    return;
-                }
-            }
-        }
-
         if ((e.Key == Key.F4 && e.KeyModifiers.HasAllFlags(KeyModifiers.Alt) == false) ||
             ((e.Key == Key.Down || e.Key == Key.Up) && e.KeyModifiers.HasAllFlags(KeyModifiers.Alt)))
         {
             SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
             e.Handled = true;
+        }
+        else if (IsDropDownOpen && _candidateList is not null)
+        {
+            _candidateList.HandleKeyDown(e);
         }
         else if (!IsDropDownOpen && (e.Key == Key.Down || e.Key == Key.Up))
         {
@@ -809,7 +796,7 @@ public partial class Select : AbstractSelect
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if(!e.Handled && e.Source is Visual source)
+        if (!e.Handled && e.Source is Visual source)
         {
             if (Popup?.IsInsidePopup(source) == true)
             {
@@ -883,43 +870,44 @@ public partial class Select : AbstractSelect
     }
 
     /// <summary>
-    /// Called after the popup closed. In <see cref="SelectMode.Single" /> mode it clears the filter text and
-    /// updates the filter text box. It clears the active option of the dropdown list and calls the base method
-    /// last.
+    /// Clears the search and active candidate before reporting that the dropdown has closed.
     /// </summary>
     protected override void PopupClosed(object? sender, EventArgs e)
     {
-        if (Mode == SelectMode.Single)
-        {
-            FilterValue = null;
-            ConfigureSingleFilterTextBox();
-        }
-
-        _candidateList?.ClearActiveCandidate();
         _candidateListActivated = false;
+        _candidateList?.ClearActiveCandidate();
+        SetCurrentValue(FilterValueProperty, null);
         base.PopupClosed(sender, e);
     }
 
     /// <summary>
     /// Called after the popup opened. It marks the dropdown list as active and copies the selection into it: the
-    /// selected option, or a copy of <see cref="SelectedOptions" />. In <see cref="SelectMode.Single" /> mode it
-    /// focuses the filter text box when filtering is in effect. The base method is called last.
+    /// selected option, or a copy of <see cref="SelectedOptions" />. It then activates the first available
+    /// candidate if requested and focuses the active search input.
     /// </summary>
     protected override void PopupOpened(object? sender, EventArgs e)
     {
         _candidateListActivated = true;
         SyncSelectionToCandidateList();
 
+        if (IsDefaultActiveFirstOption)
+        {
+            _candidateList?.ActivateFirstOption();
+        }
         if (Mode == SelectMode.Single && IsEffectiveFilterEnabled)
         {
             _singleFilterInput?.Focus();
+        }
+        else
+        {
+            _selectedOptionsBox?.FocusSearchInput();
         }
         base.PopupOpened(sender, e);
     }
 
     /// <summary>
-    /// Sets <see cref="AbstractSelect.IsLoading" /> and raises <see cref="OptionsLoading" /> for a load
-    /// started by a derived control. The caller can inspect the event arguments for cancellation.
+    /// Sets <see cref="AbstractSelect.IsLoading" /> and raises <see cref="OptionsLoading" /> before
+    /// invoking the loader. Handlers can cancel the request.
     /// </summary>
     protected virtual void NotifyOptionsLoading(SelectOptionsLoadingEventArgs e)
     {
@@ -988,9 +976,23 @@ public partial class Select : AbstractSelect
     }
     #endregion
 
+    private void SetupSelectedOptionsBoxSearchInputSubscription(TemplateAppliedEventArgs e)
+    {
+        _selectedOptionsBoxSearchInputSubscription?.Dispose();
+        _selectedOptionsBoxSearchInputSubscription = null;
+
+        _selectedOptionsBox = e.NameScope.Find<SelectResultOptionsBox>("SelectedOptionsBox");
+        if (_selectedOptionsBox is not null)
+        {
+            _selectedOptionsBoxSearchInputSubscription =
+                _selectedOptionsBox.GetObservable(SelectResultOptionsBox.IsSearchInputEmptyProperty)
+                                   .Subscribe(_ => ConfigurePlaceholderVisible());
+        }
+    }
+
     private void ConfigureSelectedOptionsCollectionChangedSource(IList<ISelectOption>? selectedOptions)
     {
-        var publisher = this.IsAttachedToVisualTree() ? selectedOptions as INotifyCollectionChanged : null;
+        var publisher = Mode != SelectMode.Single && this.IsAttachedToVisualTree() ? selectedOptions as INotifyCollectionChanged : null;
         if (ReferenceEquals(_selectedOptionsCollectionChangedSource, publisher))
         {
             return;
@@ -1024,25 +1026,24 @@ public partial class Select : AbstractSelect
         var oldSnapshot = _selectedOptionsSnapshot;
         var newSnapshot = SelectedOptions?.ToList();
         _selectedOptionsSnapshot = newSnapshot;
-        CommitSelectionChange(oldSnapshot, newSnapshot, true);
+        _selectedOptionsBox?.RefreshSelectedOptions();
+        CommitSelectionChange(oldSnapshot, newSnapshot);
     }
 
-    private void CommitSelectionChange(object? oldValue, object? newValue, bool multiple)
+    private void CommitSelectionChange(object? oldValue, object? newValue)
     {
         var revision = ++_selectionRevision;
+        var mode = Mode;
         ConfigureSelectionValueState();
-        if (multiple == (Mode != SelectMode.Single))
+        SyncSelectionToCandidateList();
+        if (revision != _selectionRevision || mode != Mode)
         {
-            SyncSelectionToCandidateList();
-            if (revision != _selectionRevision)
-            {
-                return;
-            }
-            NotifyFormValueChanged(multiple ? SelectedOptions : SelectedOption);
+            return;
         }
-        if (revision == _selectionRevision)
+        NotifyFormValueChanged(NotifyGetFormValue());
+        if (revision == _selectionRevision && mode == Mode)
         {
-            SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(Mode, oldValue, newValue));
+            SelectionChanged?.Invoke(this, new SelectSelectionChangedEventArgs(mode, oldValue, newValue));
         }
     }
 
@@ -1160,6 +1161,10 @@ public partial class Select : AbstractSelect
             }
         }
         SetSelectedOptionsIfChanged(next);
+        if (IsAutoClearSearchValue && e.AddedItems.Count > 0 && ReferenceEquals(sender, _candidateList))
+        {
+            _selectedOptionsBox?.ClearSearchInput();
+        }
     }
 
     private void SetSelectedOptionsIfChanged(List<ISelectOption> next)
@@ -1180,6 +1185,7 @@ public partial class Select : AbstractSelect
         ++_candidateUpdateDepth;
         try
         {
+            ConfigureOptionsBoxSelectionMode();
             int revision;
             do
             {
@@ -1191,6 +1197,7 @@ public partial class Select : AbstractSelect
                 else
                 {
                     list.SelectedItems = SelectedOptions as IList ?? SelectedOptions?.ToList();
+                    _candidateList?.UpdateSelectionLimit();
                 }
             }
             while (revision != _selectionRevision && ReferenceEquals(list, _candidateList));
@@ -1198,6 +1205,23 @@ public partial class Select : AbstractSelect
         finally
         {
             --_candidateUpdateDepth;
+        }
+    }
+
+    private void ConfigureEmptyIndicatorPadding()
+    {
+        if (_candidateList is not { } list)
+        {
+            return;
+        }
+        // The lazy list owns its size-dependent default. Only an explicit host value should replace it.
+        if (IsSet(EmptyIndicatorPaddingProperty))
+        {
+            list.SetValue(ListView.EmptyIndicatorPaddingProperty, EmptyIndicatorPadding);
+        }
+        else
+        {
+            list.ClearValue(ListView.EmptyIndicatorPaddingProperty);
         }
     }
 
@@ -1236,7 +1260,6 @@ public partial class Select : AbstractSelect
         SetCurrentValue(SelectedCountProperty, Mode == SelectMode.Single ? (SelectedOption is null ? 0 : 1) : SelectedOptions?.Count ?? 0);
         CleanRuntimeDynamicOptions();
         ConfigureSingleFilterTextBox();
-        _selectedOptionsBox?.RefreshSelectedOptions();
     }
 
     private void ConfigureSelectionIsEmpty()
@@ -1279,8 +1302,10 @@ public partial class Select : AbstractSelect
         {
             _singleFilterInput.IsReadOnly           = false;
             _singleFilterInput.PlaceholderText      = selectedText ?? PlaceholderText;
-            SetSingleFilterInputText(string.Empty);
-            ResetSingleFilterInputCaret();
+            if (!string.Equals(_singleFilterInput.Text?.Trim(), FilterValue?.ToString(), StringComparison.Ordinal))
+            {
+                SetSingleFilterInputText(FilterValue?.ToString() ?? string.Empty);
+            }
         }
         else
         {
@@ -1321,22 +1346,25 @@ public partial class Select : AbstractSelect
 
     private void HandleSearchInputTextChanged(TextChangedEventArgs e)
     {
-        if (_candidateList != null)
+        if (_candidateList is { } list)
         {
             if (e.Source is AbstractTextInput textInput)
             {
                 if (ReferenceEquals(textInput, _singleFilterInput) &&
-                    Mode == SelectMode.Single &&
-                    (_syncingSingleFilterInputText || !IsDropDownOpen || !IsEffectiveFilterEnabled))
+                    (Mode != SelectMode.Single || _syncingSingleFilterInputText || !IsDropDownOpen || !IsEffectiveFilterEnabled))
                 {
                     e.Handled = true;
                     return;
                 }
 
                 var searchText = textInput.Text?.Trim();
-                FilterValue = string.IsNullOrEmpty(searchText) ? null : searchText;
+                SetCurrentValue(FilterValueProperty, string.IsNullOrEmpty(searchText) ? null : searchText);
             }
 
+            if (!ReferenceEquals(list, _candidateList))
+            {
+                return;
+            }
             var filterValue = FilterValue?.ToString();
             if (_addNewOption != null)
             {
@@ -1348,14 +1376,12 @@ public partial class Select : AbstractSelect
                 }
                 else if (!isSelected && isCurrentInput)
                 {
-                    ActivateCandidateOption(_addNewOption);
+                    _candidateList.TrySetCandidateItemSelected(_addNewOption);
                 }
             }
             ConfigurePlaceholderVisible();
 
-            // Only allow "create from search text" in Tags mode.
-            // For Single/Multiple, when data is empty (or filter results are empty),
-            // the dropdown should show the empty indicator instead of adding a temporary option.
+            // The temporary tag belongs to the query and must stay out of the caller's source.
             if (Mode == SelectMode.Tags &&
                 _candidateList.TotalItemCount == 0 &&
                 !string.IsNullOrWhiteSpace(filterValue))
@@ -1367,24 +1393,10 @@ public partial class Select : AbstractSelect
                     IsDynamicAdded = true
                 };
                 AddRuntimeDynamicOption(_addNewOption);
-                ActivateCandidateOption(_addNewOption);
+                _candidateList.TrySetCandidateItemSelected(_addNewOption);
             }
-            Dispatcher.Post(SyncSelectionToCandidateList);
         }
         e.Handled = true;
-    }
-
-    private void ActivateCandidateOption(ISelectOption option)
-    {
-        if (_candidateList == null)
-        {
-            return;
-        }
-
-        if (!_candidateList.TrySetCandidateItemSelected(option))
-        {
-            Dispatcher.Post(() => _candidateList?.TrySetCandidateItemSelected(option));
-        }
     }
 
     private void HandleTagCloseRequest(RoutedEventArgs e)
@@ -1420,14 +1432,7 @@ public partial class Select : AbstractSelect
 
     private void ConfigureEffectiveSearchEnabled()
     {
-        if (Mode == SelectMode.Tags)
-        {
-            SetCurrentValue(IsEffectiveFilterEnabledProperty, true);
-        }
-        else
-        {
-            SetCurrentValue(IsEffectiveFilterEnabledProperty, IsFilterEnabled);
-        }
+        IsEffectiveFilterEnabled = Mode == SelectMode.Tags || IsFilterEnabled;
     }
 
 }

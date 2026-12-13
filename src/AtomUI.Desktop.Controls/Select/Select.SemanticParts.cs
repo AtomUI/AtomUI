@@ -36,7 +36,7 @@ namespace AtomUI.Desktop.Controls;
 [SemanticPart(
     "input",
     SelectorClass = "semantic-input",
-    SelectorRoute = "/template/ .semantic-content > .semantic-input",
+    SelectorRoute = "/template/ .semantic-content >> .semantic-input",
     ContractType = typeof(TextBox),
     Since = "6.2.0")]
 // The suffix area behind the selection. It holds the max-count indicator, the right add-on and the handle with

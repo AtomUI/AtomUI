@@ -3,6 +3,7 @@
 <ControlTheme xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:atom="https://atomui.net"
+              xmlns:icons="https://atomui.net/icons/antdesign"
               xmlns:atomc="https://atomui.net/common-controls"
               xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
               x:Class="AtomUI.Desktop.Controls.Themes.AbstractCircleProgressTheme"
@@ -38,16 +39,12 @@
                     Value="{TemplateBinding EffectiveStrokeThickness}" />
             <Setter Property="StrokeLineCap"
                     Value="{TemplateBinding ShapeStrokeLineCap}" />
-        </Style>
 
-        <Style Selector="^[IsDrawingIndeterminate=True] /template/ Path#PART_ProgressTrack">
             <Setter Property="StrokeDashArray"
                     Value="{TemplateBinding IndeterminateDashArray}" />
             <Setter Property="StrokeDashOffset"
                     Value="{TemplateBinding IndeterminateDashOffset}" />
-        </Style>
 
-        <Style Selector="^[IsDrawingIndeterminate=True][StepCount=1] /template/ Path#PART_ProgressTrack">
             <Setter Property="Opacity" Value="{TemplateBinding IndeterminateArcOpacity}" />
         </Style>
 
@@ -60,11 +57,19 @@
                     Value="{TemplateBinding ShapeStrokeLineCap}" />
         </Style>
 
-        <Style Selector="^ /template/ atom|IconPresenter">
-            <Setter Property="Width"
-                    Value="{Binding ExtraInfoIconSize, RelativeSource={RelativeSource TemplatedParent}}" />
-            <Setter Property="Height"
-                    Value="{Binding ExtraInfoIconSize, RelativeSource={RelativeSource TemplatedParent}}" />
-        </Style>
+    </Style>
+    <Style Selector="^[InfoKind=Exception]">
+        <Setter Property="ExceptionCompletedIcon">
+            <Template>
+                <icons:CloseOutlined />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="^[InfoKind=Success]">
+        <Setter Property="SuccessCompletedIcon">
+            <Template>
+                <icons:CheckOutlined />
+            </Template>
+        </Setter>
     </Style>
 </ControlTheme>

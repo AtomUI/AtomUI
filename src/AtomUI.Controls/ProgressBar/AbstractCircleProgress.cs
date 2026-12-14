@@ -1,5 +1,4 @@
 using System.Globalization;
-using AtomUI.Icons.AntDesign;
 using AtomUI.Media;
 using AtomUI.Theme.Resources;
 using AtomUI.Utils;
@@ -18,40 +17,10 @@ namespace AtomUI.Controls.Commons;
 
 /// <summary>
 /// Base class of the circular progress controls. It lays out the circle, derives the stroke thickness and the
-/// sizes of the centered info text and icon from the circle size, provides the step mode, and caches the
-/// geometries that derived types build.
+/// sizes of the centered information, and shares track geometry between templates and direct drawing.
 /// </summary>
-/// <remarks>
-/// Derived types implement <see cref="BuildRailGeometry" />, <see cref="BuildTrackGeometry" /> and
-/// <see cref="BuildSuccessGeometry" />. A template that contains the path parts <c>PART_ProgressRail</c>,
-/// <c>PART_ProgressTrack</c> and <c>PART_ProgressSuccess</c> renders the geometries itself; without all three
-/// parts <see cref="AbstractProgressBar.RenderGroove" /> and <see cref="AbstractProgressBar.RenderIndicatorBar" /> draw them.
-/// </remarks>
 public abstract class AbstractCircleProgress : AbstractProgressBar
 {
-    /// <summary>
-    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Large and neither <see cref="Layoutable.Width" />
-    /// nor <see cref="Layoutable.Height" /> is set.
-    /// </summary>
-    protected const double LARGE_CIRCLE_SIZE = 120;
-    /// <summary>
-    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Middle and neither <see cref="Layoutable.Width"
-    /// /> nor <see cref="Layoutable.Height" /> is set. A circle of this size is drawn with <see
-    /// cref="AbstractProgressBar.MIDDLE_STROKE_THICKNESS" />, and other sizes scale that thickness in proportion to
-    /// their diameter.
-    /// </summary>
-    protected const double MIDDLE_CIRCLE_SIZE = 90;
-    /// <summary>
-    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Small and neither <see cref="Layoutable.Width" />
-    /// nor <see cref="Layoutable.Height" /> is set.
-    /// </summary>
-    protected const double SMALL_CIRCLE_SIZE = 60;
-    /// <summary>
-    /// Smallest stroke thickness, in DIPs, the circle is drawn with. An <see
-    /// cref="AbstractProgressBar.IndicatorThickness" /> below this value is raised to it.
-    /// </summary>
-    protected const double CIRCLE_MIN_STROKE_THICKNESS = 3;
-
     #region 公共属性定义
 
     /// <summary>
@@ -64,7 +33,15 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// Identifies the <see cref="StepGap" /> property.
     /// </summary>
     public static readonly StyledProperty<double> StepGapProperty =
-        AvaloniaProperty.Register<AbstractCircleProgress, double>(nameof(StepGap), 2, coerce: (o, v) => Math.Max(v, 0));
+        AvaloniaProperty.Register<AbstractCircleProgress, double>(nameof(StepGap), 2, validate: double.IsFinite, coerce: (o, v) => Math.Max(v, 0));
+
+    /// <summary>
+    /// Identifies the <see cref="ShapeStrokeLineCap" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractCircleProgress, PenLineCap> ShapeStrokeLineCapProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, PenLineCap>(
+            nameof(ShapeStrokeLineCap),
+            owner => owner.ShapeStrokeLineCap);
 
     /// <summary>
     /// Number of equal steps the circle is divided into. Steps are drawn only while this value and
@@ -82,9 +59,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     }
 
     /// <summary>
-    /// Width of the gap between adjacent steps, in degrees. Steps are drawn only while this value and
-    /// <see cref="StepCount" /> are both greater than zero, so a value of zero or less draws a continuous arc
-    /// even when <see cref="StepCount" /> is set. The default is 2.
+    /// Finite gap between adjacent steps in degrees, defaulting to 2. A nonpositive gap or zero
+    /// <see cref="StepCount" /> draws a continuous arc.
     /// </summary>
     public double StepGap
     {
@@ -92,22 +68,11 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         set => SetValue(StepGapProperty, value);
     }
 
-    /// <summary>
-    /// Identifies the <see cref="ShapeStrokeLineCap" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractCircleProgress, PenLineCap> ShapeStrokeLineCapProperty =
-        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, PenLineCap>(
-            nameof(ShapeStrokeLineCap),
-            owner => owner.ShapeStrokeLineCap,
-            (owner, value) => owner.ShapeStrokeLineCap = value);
-
     private PenLineCap _shapeStrokeLineCap;
 
     /// <summary>
-    /// The line cap that the circle arcs are drawn with: <see cref="AbstractProgressBar.StrokeLineCap" />, or
-    /// <see cref="PenLineCap.Flat" /> in step mode. The control writes it when the template is applied and when the
-    /// progress value, the value range, the stroke, the cap or the step settings change. The themes pass it to the
-    /// template paths as their line cap.
+    /// The effective cap is <see cref="PenLineCap.Flat" /> for steps and
+    /// <see cref="AbstractProgressBar.StrokeLineCap" /> for a continuous arc.
     /// </summary>
     public PenLineCap ShapeStrokeLineCap
     {
@@ -118,9 +83,6 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     #endregion
 
     #region 内部属性定义
-
-    internal static readonly StyledProperty<double> IndicatorAngleProperty =
-        AvaloniaProperty.Register<AbstractCircleProgress, double>(nameof(IndicatorAngle));
 
     internal static readonly StyledProperty<double> CircleMinimumTextFontSizeProperty =
         AvaloniaProperty.Register<AbstractCircleProgress, double>(
@@ -143,11 +105,26 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     internal static readonly StyledProperty<double> ExtraInfoIconSizeProperty =
         AvaloniaProperty.Register<AbstractCircleProgress, double>(nameof(ExtraInfoIconSize));
 
-    internal double IndicatorAngle
-    {
-        get => GetValue(IndicatorAngleProperty);
-        set => SetValue(IndicatorAngleProperty, value);
-    }
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateDashArray" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, AvaloniaList<double>?> IndeterminateDashArrayProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, AvaloniaList<double>?>(nameof(IndeterminateDashArray),
+            owner => owner.IndeterminateDashArray);
+
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateDashOffset" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateDashOffsetProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateDashOffset),
+            owner => owner.IndeterminateDashOffset);
+
+    /// <summary>
+    /// Identifies the <see cref="IndeterminateArcOpacity" /> property consumed by the track theme.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateArcOpacityProperty =
+        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateArcOpacity),
+            owner => owner.IndeterminateArcOpacity);
 
     internal double CircleMinimumTextFontSize
     {
@@ -193,8 +170,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// <summary>
     /// The side length of the centered status icon, in DIPs. The control calculates it from the circle size as the
     /// diameter divided by 4.5, raised to the minimum described at <see cref="UseExtraInfoSizeTokenResources" />,
-    /// at the same times as <see cref="ExtraInfoFontSize" />. The theme projects it to the size of the icon
-    /// presenters through a Setter. The status icon is shown only while this size fits into the circle.
+    /// at the same times as <see cref="ExtraInfoFontSize" />. The template binds both icon dimensions
+    /// to this value. The icon is hidden when it would exceed the inner diameter.
     /// </summary>
     internal double ExtraInfoIconSize
     {
@@ -202,12 +179,69 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         set => SetValue(ExtraInfoIconSizeProperty, value);
     }
 
+    private AvaloniaList<double>? _indeterminateDashArray;
+
+    /// <summary>
+    /// Gets the segment and gap lengths in stroke-width units for the continuous indicator, or
+    /// <see langword="null" /> when the track draws discrete steps.
+    /// </summary>
+    internal AvaloniaList<double>? IndeterminateDashArray => _indeterminateDashArray;
+
+    private double _indeterminateDashOffset;
+    /// <summary>
+    /// Gets the position of the continuous indicator along the centerline in stroke-width units.
+    /// </summary>
+    internal double IndeterminateDashOffset => _indeterminateDashOffset;
+
+    private double _indeterminateArcOpacity = 1d;
+    /// <summary>
+    /// Gets the pulse opacity for a single-step indeterminate arc.
+    /// </summary>
+    internal double IndeterminateArcOpacity => _indeterminateArcOpacity;
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal Rect GetCircleProgressPathRect(Size size)
+    {
+        var strokeThickness = double.IsFinite(EffectiveStrokeThickness)
+            ? Math.Max(0, EffectiveStrokeThickness)
+            : 0;
+        // Keep both radii equal when the parent arranges the control into a rectangular slot.
+        var diameter = Math.Floor(Math.Max(0, Math.Min(size.Width, size.Height) - strokeThickness));
+        return new Rect(size).CenterRect(new Rect(new Size(diameter, diameter)));
+    }
+
+    #endregion
+
+    /// <summary>
+    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Large and neither <see cref="Layoutable.Width" />
+    /// nor <see cref="Layoutable.Height" /> is set.
+    /// </summary>
+    protected const double LARGE_CIRCLE_SIZE = 120;
+    /// <summary>
+    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Middle and neither <see cref="Layoutable.Width"
+    /// /> nor <see cref="Layoutable.Height" /> is set. A circle of this size is drawn with <see
+    /// cref="AbstractProgressBar.MIDDLE_STROKE_THICKNESS" />, and other sizes scale that thickness in proportion to
+    /// their diameter.
+    /// </summary>
+    protected const double MIDDLE_CIRCLE_SIZE = 90;
+    /// <summary>
+    /// Circle diameter, in DIPs, used when <see cref="SizeType" /> is Small and neither <see cref="Layoutable.Width" />
+    /// nor <see cref="Layoutable.Height" /> is set.
+    /// </summary>
+    protected const double SMALL_CIRCLE_SIZE = 60;
+    /// <summary>
+    /// Smallest stroke thickness, in DIPs, the circle is drawn with. An <see
+    /// cref="AbstractProgressBar.IndicatorThickness" /> below this value is raised to it.
+    /// </summary>
+    protected const double CIRCLE_MIN_STROKE_THICKNESS = 3;
+
     /// <summary>
     /// Keeps explicit arc angles and the clockwise sweep in physical coordinates.
     /// </summary>
     protected override bool BypassFlowDirectionPolicies => true;
-
-    #endregion
 
     private OwnerTokenSet? _circleMinimumTokens;
     private (double Text, double Icon) _circleMinimums;
@@ -222,69 +256,29 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// </remarks>
     private protected virtual (object Text, object Icon)? ExtraInfoSizeTokenResourceKeys => null;
 
-    /// <summary>
-    /// Identifies the <see cref="IndeterminateDashArray" /> property consumed by the track theme.
-    /// </summary>
-    internal static readonly DirectProperty<AbstractCircleProgress, AvaloniaList<double>?> IndeterminateDashArrayProperty =
-        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, AvaloniaList<double>?>(nameof(IndeterminateDashArray),
-            owner => owner.IndeterminateDashArray);
-
-    /// <summary>
-    /// Identifies the <see cref="IndeterminateDashOffset" /> property consumed by the track theme.
-    /// </summary>
-    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateDashOffsetProperty =
-        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateDashOffset),
-            owner => owner.IndeterminateDashOffset);
-
-    /// <summary>
-    /// Identifies the <see cref="IndeterminateArcOpacity" /> property consumed by the track theme.
-    /// </summary>
-    internal static readonly DirectProperty<AbstractCircleProgress, double> IndeterminateArcOpacityProperty =
-        AvaloniaProperty.RegisterDirect<AbstractCircleProgress, double>(nameof(IndeterminateArcOpacity),
-            owner => owner.IndeterminateArcOpacity);
-
-    private AvaloniaList<double>? _indeterminateDashArray;
-    private double _indeterminateDashOffset;
-    private double _indeterminateArcOpacity = 1d;
-
-    /// <summary>
-    /// Gets the segment and gap lengths in stroke-width units for the continuous indicator, or
-    /// <see langword="null" /> when the track draws discrete steps.
-    /// </summary>
-    internal AvaloniaList<double>? IndeterminateDashArray => _indeterminateDashArray;
-
-    /// <summary>
-    /// Gets the position of the continuous indicator along the centerline in stroke-width units.
-    /// </summary>
-    internal double IndeterminateDashOffset => _indeterminateDashOffset;
-
-    /// <summary>
-    /// Gets the pulse opacity for a single-step indeterminate arc.
-    /// </summary>
-    internal double IndeterminateArcOpacity => _indeterminateArcOpacity;
-
     /// <inheritdoc />
     private protected override TimeSpan IndeterminateCycleDuration => TimeSpan.FromMilliseconds(1600);
 
     /// <summary>
-    /// Gets the start angle of the indeterminate track, in degrees.
+    /// The physical start angle of the track in degrees.
     /// </summary>
-    private protected virtual double IndeterminateArcStart => -90d;
-
+    private protected abstract double ArcStart { get; }
     /// <summary>
-    /// Gets the sweep angle of the available indeterminate track, in degrees.
+    /// The available clockwise sweep, in degrees, excluding any gap.
     /// </summary>
-    private protected virtual double IndeterminateArcSpan => 360d;
-
+    private protected abstract double ArcSpan { get; }
     /// <summary>
-    /// Gets whether the indeterminate indicator travels across the track's join.
+    /// Whether the moving indicator wraps across the start of the track.
     /// </summary>
-    private protected virtual bool WrapsIndeterminateTrack => true;
-
+    private protected abstract bool WrapsIndeterminateTrack { get; }
     /// <summary>
-    /// Gets the default fraction of the available arc occupied by a moving indicator.
+    /// The fraction of the arc used when the segment length is unset.
     /// </summary>
-    private protected virtual double DefaultIndeterminateArcRatio => 0.28d;
+    private protected abstract double DefaultIndeterminateArcRatio { get; }
+
+    private IPen? _groovePen;
+    private IPen? _indicatorPen;
+    private IPen? _successPen;
 
     private (Rect Rect, double Start, double Span)? _indeterminateCenterlineKey;
     private Geometry? _indeterminateCenterline;
@@ -296,46 +290,16 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     private ProgressPath? _progressSuccess;
     private RailGeometryKey? _railGeometryKey;
     private Geometry? _railGeometry;
-    private SuccessGeometryKey? _successGeometryKey;
+    private (RailGeometryKey Rail, double End)? _successGeometryKey;
     private Geometry? _successGeometry;
-    private StepTrackGeometryKey? _stepTrackGeometryKey;
-    private Geometry? _stepTrackGeometry;
+    private (RailGeometryKey Rail, double End)? _trackGeometryKey;
+    private Geometry? _trackGeometry;
     private FullTextSizeKey? _fullTextSizeKey;
     private Size _fullTextSize;
 
-    // The rail geometry depends only on the groove rect, the step settings, the stroke and the line cap; a
-    // progress change does not rebuild it
-    private readonly record struct RailGeometryKey(
-        Rect GrooveRect,
-        int StepCount,
-        double StepGap,
-        double StrokeThickness,
-        PenLineCap LineCap);
-
-    // The success arc depends only on the rail parameters, the threshold and the value range; in step mode it
-    // also depends on the number of filled steps
-    private readonly record struct SuccessGeometryKey(
-        RailGeometryKey Rail,
-        double Threshold,
-        double Minimum,
-        double Maximum,
-        int FilledSteps);
-
-    private readonly record struct StepTrackGeometryKey(RailGeometryKey Rail, int FilledSteps);
+    private readonly record struct RailGeometryKey(Rect Bounds, double Start, double Span, int Steps, double Gap);
 
     private readonly record struct FullTextSizeKey(string Format, double FontSize, FontFamily FontFamily);
-
-    /// <summary>
-    /// Number of times the rail geometry has been built. The template paths and the self-drawn rendering share
-    /// one cache, so tests and benchmarks read this value to tell whether the cache was hit.
-    /// </summary>
-    internal int RailGeometryBuildCount { get; private set; }
-
-    /// <summary>
-    /// Number of times the size of the "100%" text has been measured. Tests and benchmarks read this value to
-    /// tell whether the size cache was hit.
-    /// </summary>
-    internal int FullTextMeasureCount { get; private set; }
 
     /// <summary>
     /// Whether the applied template supplied all three path parts <c>PART_ProgressRail</c>,
@@ -348,11 +312,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
     static AbstractCircleProgress()
     {
-        AffectsMeasure<AbstractCircleProgress>(StepCountProperty,
-            StepGapProperty);
-        // Switching the info layer leaves the circle size unchanged, so its centered placement needs its own arrange invalidation.
-        AffectsArrange<AbstractCircleProgress>(IsProgressInfoPresentedProperty);
-        AffectsRender<AbstractCircleProgress>(IndicatorAngleProperty);
+        AffectsRender<AbstractCircleProgress>(StepCountProperty, StepGapProperty);
     }
 
     /// <summary>
@@ -398,37 +358,13 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// size type. The side never exceeds the smaller available dimension, and with stretch alignment it takes that
     /// dimension even when the circle would be smaller.
     /// </summary>
-    /// <remarks>
-    /// The base implementation is measured first and its result is discarded.
-    /// </remarks>
     protected override Size MeasureOverride(Size availableSize)
     {
+        var diameter = Math.Min(availableSize.Width, availableSize.Height);
+        var requested = CalculateCircleSize();
+        var size = IsStretchAlignment() && double.IsFinite(diameter) ? diameter : Math.Min(requested, diameter);
         base.MeasureOverride(availableSize);
-        var targetSize = CalculateCircleSize();
-        if (!double.IsInfinity(availableSize.Width) && !double.IsInfinity(availableSize.Height))
-        {
-            var minSize = Math.Min(availableSize.Width, availableSize.Height);
-            if (minSize < targetSize || IsStretchAlignment())
-            {
-                targetSize = minSize;
-            }
-        }
-        else if (!double.IsInfinity(availableSize.Width) && double.IsInfinity(availableSize.Height))
-        {
-            if (availableSize.Width < targetSize || IsStretchAlignment())
-            {
-                targetSize = availableSize.Width;
-            }
-        }
-        else if (!double.IsInfinity(availableSize.Height) && double.IsInfinity(availableSize.Width))
-        {
-            if (availableSize.Height < targetSize || IsStretchAlignment())
-            {
-                targetSize = availableSize.Height;
-            }
-        }
-
-        return new Size(targetSize, targetSize);
+        return new Size(size, size);
     }
 
     private bool IsStretchAlignment()
@@ -438,75 +374,29 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
     private double CalculateCircleSize()
     {
-        var targetSize           = 0d;
-        var sizeTypeDefaultValue = GetSizeTypeDefaultValue(EffectiveSizeType);
-        if (double.IsNaN(Width) && double.IsNaN(Height))
-        {
-            targetSize = sizeTypeDefaultValue;
-        }
-        else if (double.IsNaN(Width) && !double.IsNaN(Height))
-        {
-            targetSize = Height;
-        }
-        else if (!double.IsNaN(Width) && double.IsNaN(Height))
-        {
-            targetSize = Width;
-        }
-        else
-        {
-            targetSize = Math.Min(Width, Height);
-        }
-
-        return targetSize;
+        var width = double.IsNaN(Width) ? double.PositiveInfinity : Width;
+        var height = double.IsNaN(Height) ? double.PositiveInfinity : Height;
+        var diameter = Math.Min(width, height);
+        return double.IsFinite(diameter) ? diameter : GetSizeTypeDefaultValue(EffectiveSizeType);
     }
 
-    /// <summary>
-    /// Called after <see cref="AbstractProgressBar.ProgressInfoContent" /> is set or cleared. It calls the base
-    /// implementation and invalidates the arrangement, because the centered info area is sized and positioned in <see
-    /// cref="ArrangeOverride" />.
-    /// </summary>
-    protected override void NotifyProgressInfoContentChanged()
+    /// <inheritdoc />
+    private protected override bool CanPresentInfo(ProgressInfoKind kind)
     {
-        base.NotifyProgressInfoContentChanged();
-        InvalidateArrange();
-    }
-
-    /// <summary>
-    /// Recalculates the stroke thickness for the current circle size and records whether the info elements fit into the
-    /// circle, each while its template part exists: <see cref="AbstractProgressBar.IsPercentLabelVisible" /> when the
-    /// "100%" text fits into the square inside the stroke, and <see cref="AbstractProgressBar.IsStatusIconVisible" />
-    /// when the status icon does.
-    /// </summary>
-    /// <remarks>
-    /// The base class calls it from <see cref="AbstractProgressBar.NotifyUpdateProgress" /> while the progress info is
-    /// visible, and when <see cref="Layoutable.Width" /> or <see cref="Layoutable.Height" /> change while the control
-    /// is attached to the visual tree.
-    /// </remarks>
-    protected override void NotifyHandleExtraInfoVisibility()
-    {
-        var circleSize = CalculateCircleSize();
-        CalculateStrokeThickness(circleSize);
-        var extraInfoSize = circleSize - EffectiveStrokeThickness - 1; // A fixed padding of 1 DIP
-        var extraInfo     = GetFullTextSize();
-
-        // The percent label and the status icons are treated as alternatives: each one alone is checked against the
-        // whole inner size
-        if (LayoutTransformLabel is not null)
+        var diameter = CalculateCircleSize();
+        if (Bounds.Width > 0 && Bounds.Height > 0)
         {
-            if (extraInfo.Width > extraInfoSize || extraInfo.Height > extraInfoSize)
-            {
-                IsPercentLabelVisible = false;
-            }
-            else
-            {
-                IsPercentLabelVisible = true;
-            }
+            diameter = Math.Min(diameter, Math.Min(Bounds.Width, Bounds.Height));
         }
 
-        if (ExceptionCompletedIconPresenter is not null || SuccessCompletedIconPresenter is not null)
+        var innerSize = diameter - 2 * EffectiveStrokeThickness;
+        if (kind != ProgressInfoKind.Percent)
         {
-            IsStatusIconVisible = ExtraInfoIconSize <= extraInfoSize;
+            return ExtraInfoIconSize <= innerSize;
         }
+
+        var text = GetFullTextSize();
+        return text.Width <= innerSize && text.Height <= innerSize;
     }
 
     // Every progress update checks whether the full text fits into the circle, so its size is cached by format
@@ -518,25 +408,12 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         {
             _fullTextSize    = TextUtils.CalculateTextSize(string.Format(ProgressTextFormat, 100), FontSize, FontFamily);
             _fullTextSizeKey = key;
-            FullTextMeasureCount++;
         }
 
         return _fullTextSize;
     }
 
-    /// <summary>
-    /// Calls the base implementation, then keeps the circle in step with property changes. While the control is
-    /// attached to the logical tree, a change of <see cref="UseExtraInfoSizeTokenResources" /> renews the Token
-    /// subscription of the info sizes. While it is attached to the visual tree, a change of <see
-    /// cref="Layoutable.Width" />, <see cref="Layoutable.Height" />, <see cref="CircleMinimumTextFontSize" /> or <see
-    /// cref="CircleMinimumIconSize" /> recalculates the stroke thickness and the info sizes.
-    /// </summary>
-    /// <remarks>
-    /// A change of <see cref="IndicatorAngle" /> refreshes only the track data of the template paths. A change of
-    /// the value, the value range, <see cref="AbstractProgressBar.SuccessThreshold" />, the step settings, the stroke
-    /// thickness or <see cref="AbstractProgressBar.StrokeLineCap" /> also updates <see cref="ShapeStrokeLineCap" /> and
-    /// refreshes the rail, track and success data.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.NotifyPropertyChanged(change);
@@ -548,35 +425,37 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
         if (this.IsAttachedToVisualTree())
         {
-            if (change.Property == WidthProperty || change.Property == HeightProperty ||
+            if (change.Property == IndicatorThicknessProperty ||
+                change.Property == WidthProperty || change.Property == HeightProperty ||
                 change.Property == CircleMinimumTextFontSizeProperty ||
                 change.Property == CircleMinimumIconSizeProperty)
             {
                 UpdateCircleMetrics();
             }
+            else if (change.Property == FontSizeProperty || change.Property == FontFamilyProperty ||
+                     change.Property == ExtraInfoIconSizeProperty || change.Property == BoundsProperty)
+            {
+                NotifyUpdateProgress();
+            }
         }
 
-        if (change.Property == IsDrawingIndeterminateProperty)
+        if (change.Property == IsDrawingIndeterminateProperty && !IsDrawingIndeterminate)
         {
-            RefreshTemplateProgressVisuals();
+            SetAndRaise(IndeterminateDashArrayProperty, ref _indeterminateDashArray, null);
+            SetAndRaise(IndeterminateDashOffsetProperty, ref _indeterminateDashOffset, 0d);
+            SetAndRaise(IndeterminateArcOpacityProperty, ref _indeterminateArcOpacity, 1d);
         }
-        else if (change.Property == IndicatorAngleProperty && !IsDrawingIndeterminate)
-        {
-            // An angle change alone, for example during a theme transition, rebuilds only the filled arc
-            RefreshTemplateTrackVisual();
-        }
-        else if (change.Property == ValueProperty ||
-            change.Property == MinimumProperty ||
-            change.Property == MaximumProperty ||
-            change.Property == SuccessThresholdProperty ||
-            change.Property == StepCountProperty ||
-            change.Property == StepGapProperty ||
-            change.Property == EffectiveStrokeThicknessProperty ||
+
+        if (change.Property == StepCountProperty || change.Property == StepGapProperty ||
             change.Property == StrokeLineCapProperty)
         {
-            ShapeStrokeLineCap = StepCount > 0 && StepGap > 0
-                ? PenLineCap.Flat
-                : StrokeLineCap;
+            ShapeStrokeLineCap = IsStepMode ? PenLineCap.Flat : StrokeLineCap;
+            RefreshTemplateProgressVisuals();
+        }
+        else if (change.Property == IsDrawingIndeterminateProperty || change.Property == EffectiveStrokeThicknessProperty ||
+                 !IsDrawingIndeterminate && (change.Property == ValueProperty || change.Property == MinimumProperty ||
+                                            change.Property == MaximumProperty || change.Property == SuccessThresholdProperty))
+        {
             RefreshTemplateProgressVisuals();
         }
     }
@@ -611,11 +490,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_circleMinimumTokens is not null)
-        {
-            // A reused template may have picked up a new resource scope before visual attachment.
-            SetupExtraInfoSize(CalculateCircleSize());
-        }
+        UpdateCircleMetrics();
     }
 
     private void UpdateExtraInfoSizeTokenSubscription()
@@ -702,105 +577,12 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         ExtraInfoIconSize = Math.Max(circleSize / 4.5, iconMinimum);
     }
 
-    /// <summary>
-    /// Centers the percent label, the status icon presenters and the custom info content, each in a band that
-    /// spans the width of the arranged area and is as high as the visible content. The base implementation
-    /// arranges the template; the template path data is then refreshed for the arranged size and the info
-    /// panel is arranged into the band.
-    /// </summary>
+    /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        Rect progressIndicatorRect = default;
-        if (IsProgressInfoPresented)
-        {
-            var contentSize = GetVisibleProgressIndicatorContentSize();
-            progressIndicatorRect = new Rect(
-                0,
-                (finalSize.Height - contentSize.Height) / 2,
-                finalSize.Width,
-                contentSize.Height);
-
-            if (LayoutTransformLabel is not null)
-            {
-                var labelSize = LayoutTransformLabel.DesiredSize;
-                var offsetX = (progressIndicatorRect.Width - labelSize.Width) / 2;
-                var offsetY = (progressIndicatorRect.Height - labelSize.Height) / 2;
-                Canvas.SetLeft(LayoutTransformLabel, offsetX);
-                Canvas.SetTop(LayoutTransformLabel, offsetY);
-            }
-
-            if (SuccessCompletedIconPresenter is not null)
-            {
-                var size    = SuccessCompletedIconPresenter.DesiredSize;
-                var offsetX = (progressIndicatorRect.Width - size.Width) / 2;
-                var offsetY = (progressIndicatorRect.Height - size.Height) / 2;
-                Canvas.SetLeft(SuccessCompletedIconPresenter, offsetX);
-                Canvas.SetTop(SuccessCompletedIconPresenter, offsetY);
-            }
-
-            if (ExceptionCompletedIconPresenter is not null)
-            {
-                var size    = ExceptionCompletedIconPresenter.DesiredSize;
-                var offsetX = (progressIndicatorRect.Width - size.Width) / 2;
-                var offsetY = (progressIndicatorRect.Height - size.Height) / 2;
-                Canvas.SetLeft(ExceptionCompletedIconPresenter, offsetX);
-                Canvas.SetTop(ExceptionCompletedIconPresenter, offsetY);
-            }
-
-            if (ProgressInfoContentPresenter is not null && ProgressInfoContent is not null)
-            {
-                var size    = ProgressInfoContentPresenter.DesiredSize;
-                var offsetX = (progressIndicatorRect.Width - size.Width) / 2;
-                var offsetY = (progressIndicatorRect.Height - size.Height) / 2;
-                Canvas.SetLeft(ProgressInfoContentPresenter, offsetX);
-                Canvas.SetTop(ProgressInfoContentPresenter, offsetY);
-            }
-        }
-
-        var arrangedSize = base.ArrangeOverride(finalSize);
+        var size = base.ArrangeOverride(finalSize);
         UpdateTemplateProgressVisuals(finalSize);
-        ArrangeProgressIndicator(progressIndicatorRect);
-        return arrangedSize;
-    }
-
-    private Size GetVisibleProgressIndicatorContentSize()
-    {
-        if (MeasureProgressInfoContent() is { } contentSize &&
-            contentSize.Width > 0 && contentSize.Height > 0)
-        {
-            return contentSize;
-        }
-
-        if (LayoutTransformLabel?.IsVisible == true)
-        {
-            LayoutTransformLabel.Measure(Size.Infinity);
-            if (LayoutTransformLabel.DesiredSize.Width > 0 && LayoutTransformLabel.DesiredSize.Height > 0)
-            {
-                return LayoutTransformLabel.DesiredSize;
-            }
-        }
-
-        if (SuccessCompletedIconPresenter?.IsVisible == true)
-        {
-            SuccessCompletedIconPresenter.Measure(Size.Infinity);
-            if (SuccessCompletedIconPresenter.DesiredSize.Width > 0 &&
-                SuccessCompletedIconPresenter.DesiredSize.Height > 0)
-            {
-                return SuccessCompletedIconPresenter.DesiredSize;
-            }
-        }
-
-        if (ExceptionCompletedIconPresenter?.IsVisible == true)
-        {
-            ExceptionCompletedIconPresenter.Measure(Size.Infinity);
-            if (ExceptionCompletedIconPresenter.DesiredSize.Width > 0 &&
-                ExceptionCompletedIconPresenter.DesiredSize.Height > 0)
-            {
-                return ExceptionCompletedIconPresenter.DesiredSize;
-            }
-        }
-
-        return new Size(0, Math.Max(FontSize, 1));
+        return size;
     }
 
     /// <summary>
@@ -869,20 +651,21 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         var circleSize = CalculateCircleSize();
         CalculateStrokeThickness(circleSize);
         SetupExtraInfoSize(circleSize);
+        NotifyUpdateProgress();
     }
 
-    /// <summary>
-    /// Clears the template part references and the geometry cache, calls the base implementation, then looks up
-    /// the template paths <c>PART_ProgressRail</c>, <c>PART_ProgressTrack</c> and <c>PART_ProgressSuccess</c>,
-    /// fills their data and installs the default completed icons: a close icon for the exception state and a check
-    /// icon for the success state, each only when no icon is set.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    /// <inheritdoc />
+    private protected override void ReleaseTemplateParts()
     {
         _progressRail = null;
         _progressTrack = null;
         _progressSuccess = null;
-        InvalidateGeometryCache();
+        base.ReleaseTemplateParts();
+    }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
         base.OnApplyTemplate(e);
         _progressRail = e.NameScope.Find<ProgressPath>(ProgressRailPart);
         _progressTrack = e.NameScope.Find<ProgressPath>(ProgressTrackPart);
@@ -891,148 +674,84 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             ? PenLineCap.Flat
             : StrokeLineCap;
         RefreshTemplateProgressVisuals();
-        SetupDefaultCompletedIcons(static () => new CloseOutlined(), static () => new CheckOutlined());
     }
 
-    /// <summary>
-    /// Builds the geometry of the rail, the background of the ring, inside <paramref name="grooveRect" />.
-    /// </summary>
-    /// <param name="grooveRect">
-    /// Square the ring is drawn in, deflated by half the stroke thickness so that the stroke is centered on
-    /// its edge.
-    /// </param>
-    /// <remarks>
-    /// It is requested through <see cref="GetRailGeometry" /> when no cached rail matches
-    /// <see cref="RailGeometryKey" />, for the template part <c>PART_ProgressRail</c> and for the rail that a
-    /// derived <see cref="AbstractProgressBar.RenderGroove" /> draws. The result is cached, so it may depend
-    /// only on the groove rectangle, the step settings, the stroke thickness and the line cap. A rail that
-    /// depends on another property requires <see cref="InvalidateGeometryCache" /> on a change of that property.
-    /// </remarks>
-    private protected abstract Geometry BuildRailGeometry(Rect grooveRect);
-    /// <summary>
-    /// Builds the geometry of the track, the filled part of the ring, inside <paramref name="grooveRect" />.
-    /// </summary>
-    /// <param name="grooveRect">
-    /// Square the ring is drawn in, deflated by half the stroke thickness so that the stroke is centered on
-    /// its edge.
-    /// </param>
-    /// <remarks>
-    /// It is requested through <see cref="GetTrackGeometry" /> for the template part <c>PART_ProgressTrack</c>
-    /// and for the indicator that a derived <see cref="AbstractProgressBar.RenderIndicatorBar" /> draws. Outside
-    /// step mode it is built on every request and may follow <see cref="IndicatorAngle" />. In step mode it is
-    /// cached by <see cref="FilledStepCount" />, so there it must not depend on the angle.
-    /// </remarks>
-    private protected abstract Geometry BuildTrackGeometry(Rect grooveRect);
-    /// <summary>
-    /// Builds the geometry of the success arc, the part of the ring from its start up to the angle of
-    /// <see cref="AbstractProgressBar.SuccessThreshold" />, inside <paramref name="grooveRect" />.
-    /// </summary>
-    /// <param name="grooveRect">
-    /// Square the ring is drawn in, deflated by half the stroke thickness so that the stroke is centered on
-    /// its edge.
-    /// </param>
-    /// <remarks>
-    /// It is requested only while <see cref="AbstractProgressBar.SuccessThreshold" /> is not
-    /// <see langword="NaN" />: through <see cref="GetSuccessGeometry" />, for the template part
-    /// <c>PART_ProgressSuccess</c> and for the success arc that a derived
-    /// <see cref="AbstractProgressBar.RenderIndicatorBar" /> draws. The result is cached, so it may depend only
-    /// on the inputs of the rail geometry, the threshold, <see cref="RangeBase.Minimum" />,
-    /// <see cref="RangeBase.Maximum" /> and, in step mode, the number of filled steps.
-    /// </remarks>
-    private protected abstract Geometry BuildSuccessGeometry(Rect grooveRect);
+    /// <inheritdoc />
+    protected override void RenderGroove(DrawingContext context)
+    {
+        PenUtils.TryModifyOrCreate(ref _groovePen, GrooveBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+        context.DrawGeometry(null, _groovePen, GetRailGeometry(GetCircleProgressPathRect(Bounds.Size)));
+    }
+
+    /// <inheritdoc />
+    protected override void RenderIndicatorBar(DrawingContext context)
+    {
+        var bounds = GetCircleProgressPathRect(Bounds.Size);
+        PenUtils.TryModifyOrCreate(ref _indicatorPen, StrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+        if (IsDrawingIndeterminate)
+        {
+            DrawIndeterminateArc(context, _indicatorPen, bounds);
+            return;
+        }
+
+        context.DrawGeometry(null, _indicatorPen, GetTrackGeometry(bounds));
+        if (!double.IsNaN(SuccessThreshold))
+        {
+            PenUtils.TryModifyOrCreate(ref _successPen, SuccessStrokeBrush, EffectiveStrokeThickness, lineCap: ShapeStrokeLineCap);
+            context.DrawGeometry(null, _successPen, GetSuccessGeometry(bounds));
+        }
+    }
 
     private protected void RefreshTemplateProgressVisuals()
     {
         UpdateTemplateProgressVisuals(Bounds.Size);
     }
 
-    /// <summary>
-    /// Drops the cached rail, success and step geometries, so they are rebuilt the next time they are requested.
-    /// A derived type calls it when a parameter its geometries depend on changes, such as the gap of the
-    /// dashboard.
-    /// </summary>
-    private protected void InvalidateGeometryCache()
+    private bool IsStepMode => StepCount > 0 && StepGap > 0;
+
+    private RailGeometryKey CreateRailGeometryKey(Rect bounds) => new(bounds, ArcStart, ArcSpan, StepCount, StepGap);
+
+    private Geometry GetRailGeometry(Rect bounds)
     {
-        _railGeometryKey      = null;
-        _railGeometry         = null;
-        _successGeometryKey   = null;
-        _successGeometry      = null;
-        _stepTrackGeometryKey = null;
-        _stepTrackGeometry    = null;
-        _indeterminateCenterlineKey = null;
-        _indeterminateCenterline = null;
-        _indeterminateStepsKey = null;
-        _indeterminateSteps = null;
-    }
-
-    private protected bool IsStepMode => StepCount > 0 && StepGap > 0;
-
-    private protected int FilledStepCount => (int)Math.Round(StepCount * Percentage / 100);
-
-    private RailGeometryKey CreateRailGeometryKey(Rect grooveRect)
-    {
-        return new RailGeometryKey(grooveRect, StepCount, StepGap, EffectiveStrokeThickness, ShapeStrokeLineCap);
-    }
-
-    /// <summary>
-    /// Returns the rail geometry for <paramref name="grooveRect" />, reusing the object built last while
-    /// <see cref="RailGeometryKey" /> is unchanged.
-    /// </summary>
-    private protected Geometry GetRailGeometry(Rect grooveRect)
-    {
-        var key = CreateRailGeometryKey(grooveRect);
+        var key = CreateRailGeometryKey(bounds);
         if (_railGeometry is null || _railGeometryKey != key)
         {
-            _railGeometry    = BuildRailGeometry(grooveRect);
+            _railGeometry = BuildGeometry(bounds, IsStepMode ? StepCount : 1d);
             _railGeometryKey = key;
-            RailGeometryBuildCount++;
         }
-
         return _railGeometry;
     }
 
-    /// <summary>
-    /// Returns the success arc geometry for <paramref name="grooveRect" />, reusing the object built last while
-    /// the key is unchanged. The caller makes sure that <see cref="AbstractProgressBar.SuccessThreshold" /> is not
-    /// <see langword="NaN" />.
-    /// </summary>
-    private protected Geometry GetSuccessGeometry(Rect grooveRect)
+    // In step mode two consecutive values may occupy exactly the same steps.
+    private double GetEnd(double ratio) => IsStepMode ? Math.Round(StepCount * ratio) : ratio;
+
+    private Geometry GetSuccessGeometry(Rect bounds)
     {
-        var key = new SuccessGeometryKey(CreateRailGeometryKey(grooveRect),
-            SuccessThreshold,
-            Minimum,
-            Maximum,
-            IsStepMode ? FilledStepCount : -1);
+        var end = GetEnd(SuccessRatio);
+        var key = (CreateRailGeometryKey(bounds), end);
         if (_successGeometry is null || _successGeometryKey != key)
         {
-            _successGeometry    = BuildSuccessGeometry(grooveRect);
+            _successGeometry = BuildGeometry(bounds, end);
             _successGeometryKey = key;
         }
-
         return _successGeometry;
     }
 
-    /// <summary>
-    /// Returns the geometry of the filled part for <paramref name="grooveRect" />. Outside step mode it is built
-    /// on every call because it follows <see cref="IndicatorAngle" />; in step mode it is cached by the number of
-    /// filled steps, so an angle transition does not rebuild it.
-    /// </summary>
-    private protected Geometry GetTrackGeometry(Rect grooveRect)
+    private Geometry GetTrackGeometry(Rect bounds)
     {
-        if (!IsStepMode)
+        var end = GetEnd(Percentage / 100d);
+        var key = (CreateRailGeometryKey(bounds), end);
+        if (_trackGeometry is null || _trackGeometryKey != key)
         {
-            return BuildTrackGeometry(grooveRect);
+            _trackGeometry = BuildGeometry(bounds, end);
+            _trackGeometryKey = key;
         }
-
-        var key = new StepTrackGeometryKey(CreateRailGeometryKey(grooveRect), FilledStepCount);
-        if (_stepTrackGeometry is null || _stepTrackGeometryKey != key)
-        {
-            _stepTrackGeometry    = BuildTrackGeometry(grooveRect);
-            _stepTrackGeometryKey = key;
-        }
-
-        return _stepTrackGeometry;
+        return _trackGeometry;
     }
+
+    private Geometry BuildGeometry(Rect bounds, double end) => IsStepMode
+        ? BuildStepGeometry(bounds, 0, (int)end)
+        : CommonShapeBuilder.BuildArc(bounds, ArcStart, ArcSpan * end);
 
     /// <inheritdoc />
     private protected override void RefreshIndeterminateVisual()
@@ -1056,7 +775,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
     /// <param name="grooveRect">
     /// The bounds of the arc's centerline.
     /// </param>
-    private protected void DrawIndeterminateArc(DrawingContext context, IPen? pen, Rect grooveRect)
+    private void DrawIndeterminateArc(DrawingContext context, IPen? pen, Rect grooveRect)
     {
         if (IsStepMode)
         {
@@ -1093,8 +812,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             end = Math.Clamp(end, 0d, 1d);
         }
         return end > start && grooveRect.Width > 0d
-            ? CommonShapeBuilder.BuildArc(grooveRect, IndeterminateArcStart + IndeterminateArcSpan * start,
-                IndeterminateArcSpan * (end - start))
+            ? CommonShapeBuilder.BuildArc(grooveRect, ArcStart + ArcSpan * start,
+                ArcSpan * (end - start))
             : null;
     }
 
@@ -1107,19 +826,24 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
             return _indeterminateSteps;
         }
 
+        _indeterminateSteps = BuildStepGeometry(grooveRect, start, count);
+        _indeterminateStepsKey = key;
+        return _indeterminateSteps;
+    }
+
+    private Geometry BuildStepGeometry(Rect grooveRect, int start, int count)
+    {
         var geometry = new GeometryGroup();
-        var stride = IndeterminateArcSpan / StepCount;
+        var stride = ArcSpan / StepCount;
         var sweep = stride - StepGap;
         if (sweep > 0d)
         {
             for (var offset = 0; offset < count; offset++)
             {
                 var index = ((long)start + offset) % StepCount;
-                geometry.Children.Add(CommonShapeBuilder.BuildArc(grooveRect, IndeterminateArcStart + index * stride, sweep));
+                geometry.Children.Add(CommonShapeBuilder.BuildArc(grooveRect, ArcStart + index * stride, sweep));
             }
         }
-        _indeterminateStepsKey = key;
-        _indeterminateSteps = geometry;
         return geometry;
     }
 
@@ -1149,7 +873,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
         // A stable path with a moving dash window lets Shape invalidate rendering without measuring the arc on every tick.
         var ratio = ResolveIndeterminateSegmentRatio(DefaultIndeterminateArcRatio);
-        var length = Math.PI * grooveRect.Width * IndeterminateArcSpan / 360d / strokeThickness;
+        var length = Math.PI * grooveRect.Width * ArcSpan / 360d / strokeThickness;
         var segment = ratio * length;
         var gap = WrapsIndeterminateTrack ? length - segment : length;
         if (_indeterminateDashArray is not { } current || current[0] != segment || current[1] != gap)
@@ -1172,7 +896,7 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
 
     private Geometry GetIndeterminateCenterline(Rect grooveRect)
     {
-        var key = (grooveRect, IndeterminateArcStart, IndeterminateArcSpan);
+        var key = (grooveRect, ArcStart, ArcSpan);
         if (_indeterminateCenterline is not null && _indeterminateCenterlineKey == key)
         {
             return _indeterminateCenterline;
@@ -1182,8 +906,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         var radius = grooveRect.Width / 2d;
         var radiusSize = new Size(radius, radius);
         var center = grooveRect.Center;
-        var start = IndeterminateArcStart;
-        var half = IndeterminateArcSpan / 2d;
+        var start = ArcStart;
+        var half = ArcSpan / 2d;
         // Two arcs also give a full circle an explicit start at the top.
         using (var path = arc.Open())
         {
@@ -1214,16 +938,6 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         UpdateTemplateTrack(new Rect(default, GetCircleProgressPathRect(size).Size));
     }
 
-    internal Rect GetCircleProgressPathRect(Size size)
-    {
-        var strokeThickness = double.IsFinite(EffectiveStrokeThickness)
-            ? Math.Max(0, EffectiveStrokeThickness)
-            : 0;
-        // Keep both radii equal when the parent arranges the control into a rectangular slot.
-        var diameter = Math.Floor(Math.Max(0, Math.Min(size.Width, size.Height) - strokeThickness));
-        return new Rect(size).CenterRect(new Rect(new Size(diameter, diameter)));
-    }
-
     private void UpdateTemplateProgressVisuals(Size size)
     {
         if (!HasTemplateProgressVisuals || size.Width <= 0 || size.Height <= 0)
@@ -1234,8 +948,8 @@ public abstract class AbstractCircleProgress : AbstractProgressBar
         var grooveRect = new Rect(default, GetCircleProgressPathRect(size).Size);
         _progressRail!.Data = GetRailGeometry(grooveRect);
         UpdateTemplateTrack(grooveRect);
-        _progressSuccess!.IsVisible = !double.IsNaN(SuccessThreshold);
-        _progressSuccess.Data = !IsDrawingIndeterminate && _progressSuccess.IsVisible
+        _progressSuccess!.IsVisible = !IsDrawingIndeterminate && !double.IsNaN(SuccessThreshold);
+        _progressSuccess.Data = _progressSuccess.IsVisible
             ? GetSuccessGeometry(grooveRect)
             : null;
     }

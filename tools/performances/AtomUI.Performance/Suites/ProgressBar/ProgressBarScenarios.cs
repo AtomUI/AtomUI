@@ -61,7 +61,7 @@ internal static partial class Program
                                                            SizeType sizeType = SizeType.Large,
                                                            Orientation orientation = Orientation.Horizontal,
                                                            LinePercentAlignment percentPosition = LinePercentAlignment.End,
-                                                           double chunkHeight = double.NaN,
+                                                           double indicatorThickness = double.NaN,
                                                            double chunkWidth = double.NaN,
                                                            List<IBrush>? stepsStrokeBrush = null)
     {
@@ -75,7 +75,7 @@ internal static partial class Program
             SizeType         = sizeType,
             Orientation      = orientation,
             PercentPosition  = percentPosition,
-            ChunkHeight      = chunkHeight,
+            IndicatorThickness = indicatorThickness,
             ChunkWidth       = chunkWidth,
             StepsStrokeBrush = stepsStrokeBrush
         };
@@ -298,8 +298,8 @@ internal static partial class Program
                     CreateStepsProgressBar(50, 3, sizeType: SizeType.Large),
                     CreateStepsProgressBar(50, 3, sizeType: SizeType.Middle),
                     CreateStepsProgressBar(50, 3, sizeType: SizeType.Small),
-                    CreateStepsProgressBar(50, 3, chunkHeight: 20, chunkWidth: 20),
-                    CreateStepsProgressBar(50, 3, chunkHeight: 30, chunkWidth: 20))),
+                    CreateStepsProgressBar(50, 3, indicatorThickness: 20, chunkWidth: 20),
+                    CreateStepsProgressBar(50, 3, indicatorThickness: 30, chunkWidth: 20))),
 
             CreateProgressVerticalPanel(
                 ConfigureProgressControl(CreateLineProgressBar(30, percentPosition: innerStart), progress => progress.Width = 300),

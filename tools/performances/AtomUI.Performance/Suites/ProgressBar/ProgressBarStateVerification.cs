@@ -1,3 +1,5 @@
+using AtomUI.Controls.Commons;
+using Avalonia;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls;
@@ -12,8 +14,8 @@ internal static partial class Program
     {
         var failures = new List<string>();
         VerifyProgressBarPseudoClasses(failures);
-        VerifyLineProgressStatusIconLifecycle(failures);
-        VerifyCircleProgressStatusIconLifecycle(failures);
+        VerifyProgressIconLifecycle(new AtomProgressBar(), failures);
+        VerifyProgressIconLifecycle(new CircleProgress(), failures);
         VerifyProgressBarRangeMath(failures);
         VerifyProgressBarInnerPositionRangeMath(failures);
         VerifyProgressBarReapplyTemplate(failures);
@@ -63,91 +65,39 @@ internal static partial class Program
             failures);
     }
 
-    private static void VerifyLineProgressStatusIconLifecycle(ICollection<string> failures)
+    private static void VerifyProgressIconLifecycle(AbstractProgressBar progressBar, ICollection<string> failures)
     {
-        var progressBar = new AtomProgressBar
-        {
-            Minimum         = 0,
-            Maximum         = 100,
-            Value           = 50,
-            IsMotionEnabled = false
-        };
-
+        progressBar.Value = 50;
+        progressBar.IsMotionEnabled = false;
         using var realized = RealizeControl(progressBar);
-        Expect(FindVisualByName<IconPresenter>(progressBar, "PART_ExceptionCompletedIconPresenter") == null,
-            "Normal line ProgressBar should not create exception icon presenter.",
-            failures);
-        Expect(FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter") == null,
-            "Normal incomplete line ProgressBar should not create success icon presenter.",
-            failures);
+        var exception = FindVisualByName<IconPresenter>(progressBar, "PART_ExceptionCompletedIconPresenter");
+        var success = FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter");
+        var name = progressBar.GetType().Name;
+
+        // The template owns both slots. Only the current result should materialize an icon.
+        Expect(exception is { IsEffectivelyVisible: false, Icon: null } &&
+               success is { IsEffectivelyVisible: false, Icon: null },
+            $"{name} should start with empty status slots.", failures);
 
         progressBar.Status = ProgressStatus.Exception;
         RefreshLayout(realized.Window);
-        var exceptionIcon = FindVisualByName<IconPresenter>(progressBar, "PART_ExceptionCompletedIconPresenter");
-        Expect(exceptionIcon != null,
-            "Exception line ProgressBar should create exception icon presenter.",
-            failures);
-        Expect(FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter") == null,
-            "Exception line ProgressBar should not create success icon presenter.",
-            failures);
+        var errorIcon = exception?.Icon;
+        Expect(exception is { IsEffectivelyVisible: true, Icon: not null } &&
+               success is { IsEffectivelyVisible: false, Icon: null },
+            $"{name} should show only the exception icon.", failures);
 
         progressBar.Status = ProgressStatus.Normal;
-        progressBar.Value  = 100;
+        progressBar.Value = 100;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter") != null,
-            "Completed line ProgressBar should create success icon presenter.",
-            failures);
-        Expect(exceptionIcon?.GetVisualParent() == null,
-            "Released exception icon presenter should not keep a visual parent.",
-            failures);
+        var successIcon = success?.Icon;
+        Expect(success is { IsEffectivelyVisible: true, Icon: not null } &&
+               exception is { IsEffectivelyVisible: false, Icon: null } && errorIcon?.GetVisualParent() is null,
+            $"{name} should replace the exception icon with the success icon.", failures);
 
-        var successIcon = FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter");
         progressBar.Value = 50;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(progressBar, "PART_SuccessCompletedIconPresenter") == null,
-            "Incomplete line ProgressBar should release success icon presenter.",
-            failures);
-        Expect(successIcon?.GetVisualParent() == null,
-            "Released success icon presenter should not keep a visual parent.",
-            failures);
-    }
-
-    private static void VerifyCircleProgressStatusIconLifecycle(ICollection<string> failures)
-    {
-        var circle = new CircleProgress
-        {
-            Minimum         = 0,
-            Maximum         = 100,
-            Value           = 50,
-            IsMotionEnabled = false
-        };
-
-        using var realized = RealizeControl(circle);
-        Expect(FindVisualByName<IconPresenter>(circle, "PART_ExceptionCompletedIconPresenter") == null,
-            "Normal CircleProgress should not create exception icon presenter.",
-            failures);
-        Expect(FindVisualByName<IconPresenter>(circle, "PART_SuccessCompletedIconPresenter") == null,
-            "Normal incomplete CircleProgress should not create success icon presenter.",
-            failures);
-
-        circle.Status = ProgressStatus.Exception;
-        RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(circle, "PART_ExceptionCompletedIconPresenter") != null,
-            "Exception CircleProgress should create exception icon presenter.",
-            failures);
-
-        circle.Status = ProgressStatus.Normal;
-        circle.Value  = 100;
-        RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(circle, "PART_SuccessCompletedIconPresenter") != null,
-            "Completed CircleProgress should create success icon presenter.",
-            failures);
-
-        circle.Value = 50;
-        RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(circle, "PART_SuccessCompletedIconPresenter") == null,
-            "Incomplete CircleProgress should release success icon presenter.",
-            failures);
+        Expect(success is { IsEffectivelyVisible: false, Icon: null } && successIcon?.GetVisualParent() is null,
+            $"{name} should release the success icon when progress decreases.", failures);
     }
 
     private static void VerifyProgressBarRangeMath(ICollection<string> failures)
@@ -185,9 +135,10 @@ internal static partial class Program
         using var realized = RealizeControl(progressBar);
         RefreshLayout(realized.Window);
         var labelHost = FindVisualByName<LayoutTransformControl>(progressBar, "PART_LayoutTransformControl");
-        var left      = labelHost is null ? double.NaN : Canvas.GetLeft(labelHost);
-        Expect(!double.IsNaN(left) && left < progressBar.Bounds.Width * 0.4,
-            $"Inner percent label should be positioned against calculated percentage for non-zero Minimum. Left: {left:0.###}.",
+        var center = labelHost?.TranslatePoint(new Point(labelHost.Bounds.Width / 2, 0), progressBar);
+        Expect(labelHost is { IsEffectivelyVisible: true } && center is { } point &&
+               Math.Abs(point.X - progressBar.Bounds.Width / 4) <= 1,
+            $"The label should be centered over the filled half of the bar. Actual center: {center}.",
             failures);
     }
 
@@ -200,6 +151,10 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(progressBar);
+        var template = progressBar.Template;
+        progressBar.Template = null;
+        progressBar.ApplyTemplate();
+        progressBar.Template = template;
         progressBar.ApplyTemplate();
         RefreshLayout(realized.Window);
         var successIcons = progressBar.GetSelfAndVisualDescendants()

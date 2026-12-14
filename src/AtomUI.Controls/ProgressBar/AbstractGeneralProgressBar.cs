@@ -51,6 +51,115 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     #endregion
 
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<CornerRadius> TrackRadiusProperty =
+        AvaloniaProperty.Register<AbstractGeneralProgressBar, CornerRadius>(nameof(TrackRadius));
+
+    internal static readonly StyledProperty<double> LabelOpacityProperty =
+        AvaloniaProperty.Register<AbstractGeneralProgressBar, double>(nameof(LabelOpacity), 1d);
+
+    internal static readonly StyledProperty<ITransform?> LabelTransformProperty =
+        AvaloniaProperty.Register<AbstractGeneralProgressBar, ITransform?>(nameof(LabelTransform));
+
+    internal static readonly DirectProperty<AbstractGeneralProgressBar, IBrush?> DefaultLabelBrushProperty =
+        AvaloniaProperty.RegisterDirect<AbstractGeneralProgressBar, IBrush?>(nameof(DefaultLabelBrush),
+            owner => owner.DefaultLabelBrush);
+
+    internal CornerRadius TrackRadius
+    {
+        get => GetValue(TrackRadiusProperty);
+        set => SetValue(TrackRadiusProperty, value);
+    }
+
+    internal double LabelOpacity
+    {
+        get => GetValue(LabelOpacityProperty);
+        set => SetValue(LabelOpacityProperty, value);
+    }
+
+    internal ITransform? LabelTransform
+    {
+        get => GetValue(LabelTransformProperty);
+        set => SetValue(LabelTransformProperty, value);
+    }
+
+    private IBrush? _defaultLabelBrush;
+    internal IBrush? DefaultLabelBrush => _defaultLabelBrush;
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal Rect GetLineProgressBarRect(Size size) => GetProgressBarRect(new Rect(size));
+
+    internal Rect GetSuccessTrackRect(Rect grooveRect) => GetLineTrackRectByRatio(grooveRect, SuccessRatio);
+
+    internal Rect GetLineTrackRectForRender(Rect grooveRect)
+    {
+        return IsDrawingIndeterminate
+            ? GetIndeterminateTrackRect(grooveRect)
+            : GetLineTrackRectByRatio(grooveRect, Percentage / 100d);
+    }
+
+    private Rect GetLineTrackRectByRatio(Rect grooveRect, double ratio)
+    {
+        var range = Orientation == Orientation.Horizontal ? grooveRect.Width : grooveRect.Height;
+        var deflateValue = range * (1 - ratio);
+        return Orientation == Orientation.Horizontal
+            ? grooveRect.Deflate(new Thickness(0, 0, deflateValue, 0))
+            : grooveRect.Deflate(new Thickness(0, 0, 0, deflateValue));
+    }
+
+    private Rect GetIndeterminateTrackRect(Rect grooveRect)
+    {
+        var extent = Orientation == Orientation.Horizontal ? grooveRect.Width : grooveRect.Height;
+        var thickness = Orientation == Orientation.Horizontal ? grooveRect.Height : grooveRect.Width;
+        var minimum = StrokeLineCap == PenLineCap.Round ? thickness / 2d : 1d;
+        if (extent <= 0d)
+        {
+            return new Rect(grooveRect.Position, default(Size));
+        }
+
+        var ratio = Math.Min(1d, Math.Max(ResolveIndeterminateSegmentRatio(DefaultIndeterminateSegmentRatio), minimum / extent));
+        var rawStart = (1d + ratio) * GetIndeterminatePosition() - ratio;
+        var start = Math.Clamp(rawStart, 0d, 1d);
+        var end = Math.Clamp(rawStart + ratio, 0d, 1d);
+        var length = end - start;
+
+        return Orientation == Orientation.Horizontal
+            ? new Rect(
+                grooveRect.X + grooveRect.Width * start,
+                grooveRect.Y,
+                grooveRect.Width * length,
+                grooveRect.Height)
+            : new Rect(
+                grooveRect.X,
+                grooveRect.Y + grooveRect.Height * start,
+                grooveRect.Width,
+                grooveRect.Height * length);
+    }
+
+    internal Rect GetLineProgressIndicatorRect(Size size)
+    {
+        return IsProgressInfoPresented
+            ? GetExtraInfoRect(new Rect(default, size))
+            : default;
+    }
+
+    internal bool IsLineTrackVisible(Rect rect)
+    {
+        return Orientation == Orientation.Horizontal
+            ? StrokeLineCap == PenLineCap.Round ? rect.Width >= rect.Height / 2 : rect.Width >= 1
+            : StrokeLineCap == PenLineCap.Round ? rect.Height >= rect.Width / 2 : rect.Height >= 1;
+    }
+
+    #endregion
+
+    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver LabelResolver = new();
+    /// <inheritdoc />
+    private protected override bool UsesInlinePercentage => PercentPosition.IsInner;
+
     private const double DefaultIndeterminateSegmentRatio = 0.35d;
 
     /// <inheritdoc />
@@ -145,88 +254,21 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         DrawProgressRectangle(context, GrooveBrush, _grooveRect);
     }
 
-    /// <summary>
-    /// Draws the indicator on the groove stored by <see cref="RenderGroove" />, over the filled fraction of the bar
-    /// given by <see cref="AbstractLineProgress.IndicatorRatio" />.
-    /// </summary>
-    /// <remarks>
-    /// When <see cref="AbstractProgressBar.SuccessThreshold" /> is not <see cref="double.NaN" />, the segment from
-    /// the start of the bar up to the threshold, clamped to the range, is painted with
-    /// <see cref="AbstractProgressBar.SuccessStrokeBrush" />, whether or not the indicator reaches the threshold. A
-    /// segment shorter than half the bar thickness with round line caps, or shorter than 1 without them, is not
-    /// drawn.
-    /// The base class calls it from <c>Render</c> only when the template has no progress body panel.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void RenderIndicatorBar(DrawingContext context)
     {
-        if (IsDrawingIndeterminate)
+        var fill = GetLineTrackRectForRender(_grooveRect);
+        if (IsLineTrackVisible(fill))
         {
-            var indeterminateRect = GetIndeterminateTrackRect(_grooveRect);
-            if (IsLineTrackVisible(indeterminateRect))
+            DrawProgressRectangle(context, StrokeBrush, fill);
+        }
+        if (!IsDrawingIndeterminate && !double.IsNaN(SuccessThreshold))
+        {
+            var success = GetSuccessTrackRect(_grooveRect);
+            if (IsLineTrackVisible(success))
             {
-                DrawProgressRectangle(context, StrokeBrush, indeterminateRect);
+                DrawProgressRectangle(context, SuccessStrokeBrush, success);
             }
-            return;
-        }
-
-        var deflateValue = 0d;
-        var range        = 0d;
-        if (Orientation == Orientation.Horizontal)
-        {
-            range = _grooveRect.Width;
-        }
-        else
-        {
-            range = _grooveRect.Height;
-        }
-
-        deflateValue = range * (1 - IndicatorRatio);
-        DrawIndicatorBar(context, deflateValue, StrokeBrush);
-
-        // A set success threshold paints the part of the bar up to the threshold with its own brush.
-        if (!double.IsNaN(SuccessThreshold))
-        {
-            var successThreshold             = Math.Clamp(SuccessThreshold, Minimum, Maximum);
-            var successThresholdDeflateValue = range * (1 - CalculateProgressRatio(successThreshold));
-            DrawIndicatorBar(context, successThresholdDeflateValue, SuccessStrokeBrush);
-        }
-    }
-
-    private void DrawIndicatorBar(
-        DrawingContext context,
-        double deflateValue,
-        IBrush? fallbackBrush)
-    {
-        Rect indicatorRect = default;
-        bool isEmpty       = false;
-        if (Orientation == Orientation.Horizontal)
-        {
-            indicatorRect = _grooveRect.Deflate(new Thickness(0, 0, deflateValue, 0));
-            if (StrokeLineCap == PenLineCap.Round)
-            {
-                isEmpty = indicatorRect.Width < indicatorRect.Height / 2;
-            }
-            else
-            {
-                isEmpty = indicatorRect.Width < 1.0;
-            }
-        }
-        else
-        {
-            indicatorRect = _grooveRect.Deflate(new Thickness(0, 0, 0, deflateValue));
-            if (StrokeLineCap == PenLineCap.Round)
-            {
-                isEmpty = indicatorRect.Height < indicatorRect.Width / 2;
-            }
-            else
-            {
-                isEmpty = indicatorRect.Height < 1.0;
-            }
-        }
-
-        if (!isEmpty)
-        {
-            DrawProgressRectangle(context, fallbackBrush, indicatorRect);
         }
     }
 
@@ -251,50 +293,15 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         }
     }
 
-    /// <summary>
-    /// Updates <see cref="AbstractProgressBar.EffectiveStrokeThickness" /> with the line thickness preset of the
-    /// effective size type, or with <see cref="AbstractProgressBar.IndicatorThickness" /> when that is not <see
-    /// cref="double.NaN" />.
-    /// </summary>
-    /// <remarks>
-    /// When the progress info is presented inside the bar, the thickness becomes the minimum height of a
-    /// horizontal control or the width of the info area of a vertical one, ignoring the preset and the explicit
-    /// thickness.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void CalculateStrokeThickness()
     {
-        double strokeThickness = QueryLineStrokeThickness(EffectiveSizeType);
-
-        if (!double.IsNaN(IndicatorThickness))
-        {
-            strokeThickness = IndicatorThickness;
-        }
-
+        var thickness = double.IsNaN(IndicatorThickness) ? QueryLineStrokeThickness(EffectiveSizeType) : IndicatorThickness;
         if (IsProgressInfoPresented && PercentPosition.IsInner)
         {
-            if (Orientation == Orientation.Horizontal)
-            {
-                strokeThickness = MinHeight;
-            }
-            else
-            {
-                if (_extraInfoSize == Size.Infinity)
-                {
-                    _extraInfoSize = CalculateExtraInfoSize(FontSize);
-                }
-
-                if (PercentPosition.IsInner)
-                {
-                    strokeThickness = _extraInfoSize.Width;
-                }
-                else
-                {
-                    strokeThickness = MinWidth;
-                }
-            }
+            thickness = Math.Max(thickness, Orientation == Orientation.Horizontal ? MinHeight : MinWidth);
         }
-
-        EffectiveStrokeThickness = strokeThickness;
+        EffectiveStrokeThickness = thickness;
     }
 
     /// <summary>
@@ -303,12 +310,16 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        _progressBody = null;
-        CalculateSizeTypeThresholdValue();
-        CalculateMinBarThickness();
         base.OnApplyTemplate(e);
         _progressBody = e.NameScope.Find<LineProgressPanel>(ProgressBodyPart);
         _progressBody?.InvalidateArrange();
+    }
+
+    /// <inheritdoc />
+    private protected override void ReleaseTemplateParts()
+    {
+        _progressBody = null;
+        base.ReleaseTemplateParts();
     }
 
     /// <summary>
@@ -379,9 +390,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     /// <remarks>
     /// A threshold for info outside the bar is the larger of the line thickness preset and the extent of the
     /// built-in info across the bar; for info inside the bar it is that extent plus the info padding on both
-    /// sides. The small threshold uses the small font preset. <see cref="OnApplyTemplate" /> and
-    /// <see cref="NotifyLineMetricsChanged" /> call it, and <see cref="CalculateEffectiveSizeType" /> calls it
-    /// when the thresholds are not initialized yet.
+    /// sides. Explicit dimensions request these thresholds on demand.
     /// </remarks>
     protected void CalculateSizeTypeThresholdValue()
     {
@@ -419,240 +428,35 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         _sizeTypeThresholdValuesInitialized = true;
     }
 
-    /// <summary>
-    /// Returns the rectangle of the groove in control coordinates.
-    /// </summary>
-    /// <param name="controlRect">
-    /// The bounds of the control; the result uses the same coordinates.
-    /// </param>
-    /// <remarks>
-    /// The rectangle is as long as the control along the bar and as thick as <see
-    /// cref="AbstractProgressBar.EffectiveStrokeThickness" /> across it, centered. Info presented outside the bar
-    /// reserves its size and the info margin at the start or at the end of the bar, or its size across the bar when
-    /// centered.
-    /// </remarks>
-    protected override Rect GetProgressBarRect(Rect controlRect)
-    {
-        double deflateLeft     = 0;
-        double deflateTop      = 0;
-        double deflateRight    = 0;
-        double deflateBottom   = 0;
-        var    strokeThickness = EffectiveStrokeThickness;
-        if (Orientation == Orientation.Horizontal)
-        {
-            if (IsProgressInfoPresented)
-            {
-                if (!PercentPosition.IsInner)
-                {
-                    var percentLabelWidth  = _extraInfoSize.Width;
-                    var percentLabelHeight = _extraInfoSize.Height;
-                    if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                    {
-                        deflateLeft = percentLabelWidth + LineExtraInfoMargin;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                    {
-                        deflateBottom = percentLabelHeight;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                    {
-                        deflateRight = percentLabelWidth + LineExtraInfoMargin;
-                    }
-                }
-            }
-        }
-        else
-        {
-            if (IsProgressInfoPresented)
-            {
-                if (!PercentPosition.IsInner)
-                {
-                    var percentLabelWidth  = _extraInfoSize.Width;
-                    var percentLabelHeight = _extraInfoSize.Height;
-                    if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                    {
-                        deflateTop = percentLabelHeight + LineExtraInfoMargin;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                    {
-                        deflateRight = percentLabelWidth;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                    {
-                        deflateBottom = percentLabelHeight + LineExtraInfoMargin;
-                    }
-                }
-            }
-        }
+    /// <inheritdoc />
+    protected override Rect GetProgressBarRect(Rect controlRect) => GetTrackBounds(controlRect, PercentPosition.Alignment);
 
-        var deflatedControlRect =
-            controlRect.Deflate(new Thickness(deflateLeft, deflateTop, deflateRight, deflateBottom));
-        if (Orientation == Orientation.Horizontal)
-        {
-            return new Rect(new Point(deflatedControlRect.X, (deflatedControlRect.Height - strokeThickness) / 2),
-                new Size(deflatedControlRect.Width, strokeThickness));
-        }
-
-        return new Rect(new Point((deflatedControlRect.Width - strokeThickness) / 2, deflatedControlRect.Y),
-            new Size(strokeThickness, deflatedControlRect.Height));
-    }
-
-    /// <summary>
-    /// Returns the rectangle of the progress info in control coordinates.
-    /// </summary>
-    /// <param name="controlRect">
-    /// The bounds of the control; the result uses the same coordinates.
-    /// </param>
-    /// <remarks>
-    /// Info inside the bar is placed at the start, the center or the end of the filled part of the groove. Info
-    /// outside the bar is placed before the bar, after it, below a horizontal bar or beside a vertical one.
-    /// </remarks>
+    /// <inheritdoc />
     protected override Rect GetExtraInfoRect(Rect controlRect)
     {
-        double offsetX      = 0;
-        double offsetY      = 0;
-        double targetWidth  = 0;
-        double targetHeight = 0;
-        if (IsProgressInfoPresented)
+        var alignment = PercentPosition.Alignment;
+        if (!PercentPosition.IsInner)
         {
-            targetWidth  = _extraInfoSize.Width;
-            targetHeight = _extraInfoSize.Height;
+            return GetOuterInfoBounds(controlRect, alignment);
         }
 
-        if (Orientation == Orientation.Horizontal)
+        var horizontal = Orientation == Orientation.Horizontal;
+        var track = GetProgressBarRect(controlRect);
+        var extent = horizontal ? track.Width : track.Height;
+        var length = horizontal ? _extraInfoSize.Width : _extraInfoSize.Height;
+        var inset = horizontal ? LineProgressPadding * 2 : LineExtraInfoMargin;
+        var remaining = extent * Percentage / 100d - length;
+        var offset = alignment switch
         {
-            if (IsProgressInfoPresented)
-            {
-                if (PercentPosition.IsInner)
-                {
-                    var grooveRect = GetProgressBarRect(controlRect);
-                    offsetY = grooveRect.Y + (grooveRect.Height - targetHeight) / 2;
-                    var range         = grooveRect.Width;
-                    var deflateValue  = range * (1 - CalculateProgressRatio(Value));
-                    var indicatorRect = grooveRect.Deflate(new Thickness(0, 0, deflateValue, 0));
-                    if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                    {
-                        offsetX = LineProgressPadding * 2;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                    {
-                        offsetX = (indicatorRect.Width - targetWidth) / 2;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                    {
-                        offsetX = indicatorRect.Right - targetWidth - LineProgressPadding * 2;
-                    }
-                }
-                else
-                {
-                    if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                    {
-                        offsetX = 0;
-                        offsetY = (controlRect.Height - targetHeight) / 2;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                    {
-                        offsetX = (controlRect.Width - targetWidth) / 2;
-                        offsetY = controlRect.Bottom - targetHeight;
-                    }
-                    else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                    {
-                        offsetX = controlRect.Right - targetWidth;
-                        offsetY = (controlRect.Height - targetHeight) / 2;
-                    }
-                }
-            }
-        }
-        else
-        {
-            if (PercentPosition.IsInner)
-            {
-                var grooveRect = GetProgressBarRect(controlRect);
-                offsetX = grooveRect.X + (grooveRect.Width - targetWidth) / 2;
-                var range         = grooveRect.Height;
-                var deflateValue  = range * (1 - CalculateProgressRatio(Value));
-                var indicatorRect = grooveRect.Deflate(new Thickness(0, 0, 0, deflateValue));
-                if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                {
-                    offsetY = LineExtraInfoMargin;
-                }
-                else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                {
-                    offsetY = (indicatorRect.Height - targetHeight) / 2;
-                }
-                else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                {
-                    offsetY = indicatorRect.Bottom - targetHeight - LineExtraInfoMargin;
-                }
-            }
-            else
-            {
-                if (PercentPosition.Alignment == LinePercentAlignment.Start)
-                {
-                    offsetX = (controlRect.Width - targetWidth) / 2;
-                    offsetY = 0;
-                }
-                else if (PercentPosition.Alignment == LinePercentAlignment.Center)
-                {
-                    offsetX = controlRect.Right - targetWidth;
-                    offsetY = (controlRect.Height - targetHeight) / 2;
-                }
-                else if (PercentPosition.Alignment == LinePercentAlignment.End)
-                {
-                    offsetX = (controlRect.Width - targetWidth) / 2;
-                    offsetY = controlRect.Bottom - targetHeight;
-                }
-            }
-        }
-
-        return new Rect(new Point(offsetX, offsetY), _extraInfoSize);
-    }
-
-    /// <summary>
-    /// Returns the size needed by the progress info, or an empty size when no progress info is presented.
-    /// </summary>
-    /// <param name="fontSize">
-    /// The font size used to measure the percentage text.
-    /// </param>
-    /// <remarks>
-    /// Custom content uses its measured size. Otherwise, info outside the bar needs only the status icon when
-    /// the status is <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" /> or the
-    /// percentage is 100, and takes the icon size in both directions; all other info takes the size of the
-    /// formatted percentage text. For info inside a vertical bar the width and the height of the text size are
-    /// swapped.
-    /// </remarks>
-    protected override Size CalculateExtraInfoSize(double fontSize)
-    {
-        if (IsProgressInfoPresented)
-        {
-            if (MeasureProgressInfoContent() is { } contentSize)
-            {
-                return contentSize;
-            }
-
-            if ((Status == ProgressStatus.Exception ||
-                 Status == ProgressStatus.Success ||
-                 MathUtils.AreClose(Percentage, 100)) &&
-                !PercentPosition.IsInner)
-            {
-                // Only the status icon is shown, so the info area is a square of the icon size.
-                var iconSize = LineInfoIconSize;
-                return new Size(iconSize, iconSize);
-            }
-
-            var textSize = TextUtils.CalculateTextSize(string.Format(ProgressTextFormat, Percentage), fontSize, FontFamily);
-            if (PercentPosition.IsInner)
-            {
-                if (Orientation == Orientation.Vertical)
-                {
-                    textSize = new Size(textSize.Height, textSize.Width);
-                }
-            }
-
-            return textSize;
-        }
-
-        return default;
+            LinePercentAlignment.Start => inset,
+            LinePercentAlignment.Center => remaining / 2,
+            _ => remaining - inset
+        };
+        offset = Math.Clamp(offset, 0, Math.Max(0, extent - length));
+        var origin = horizontal
+            ? new Point(track.X + offset, track.Center.Y - _extraInfoSize.Height / 2)
+            : new Point(track.Center.X - _extraInfoSize.Width / 2, track.Y + offset);
+        return new Rect(origin, _extraInfoSize);
     }
 
     /// <summary>
@@ -683,7 +487,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     }
 
     /// <summary>
-    /// Calls the base member, then recomputes the size type thresholds, the minimum bar thickness and the
+    /// Calls the base member, then invalidates the size type thresholds and updates the minimum bar thickness and the
     /// stroke thickness, and arranges the progress body panel again.
     /// </summary>
     /// <remarks>
@@ -694,7 +498,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     private protected override void NotifyLineMetricsChanged()
     {
         base.NotifyLineMetricsChanged();
-        CalculateSizeTypeThresholdValue();
+        _sizeTypeThresholdValuesInitialized = false;
         CalculateMinBarThickness();
         CalculateStrokeThickness();
         _progressBody?.InvalidateArrange();
@@ -712,7 +516,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
             change.Property == GrooveBrushProperty ||
             change.Property == ThemeStrokeBrushProperty ||
             change.Property == ThemeGrooveBrushProperty ||
-            change.Property == ValueProperty ||
+            change.Property == PercentageProperty && PercentPosition.IsInner ||
             change.Property == ForegroundProperty ||
             change.Property == PercentPositionProperty)
         {
@@ -721,6 +525,8 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (change.Property == PercentPositionProperty)
         {
             UpdatePseudoClasses();
+            NotifyUpdateProgress();
+            NotifyLineMetricsChanged();
         }
 
         // An explicit indicator thickness (a host Token such as Upload.TextListProgressLineHeight) replaces the
@@ -730,36 +536,18 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
             CalculateStrokeThickness();
         }
 
-        if (change.Property == IsProgressInfoVisibleProperty ||
-            change.Property == ProgressInfoContentProperty)
-        {
-            CalculateMinBarThickness();
-        }
-
-        if (change.Property == ValueProperty ||
-            change.Property == MinimumProperty ||
-            change.Property == MaximumProperty ||
+        if ((change.Property == PercentageProperty && !IsDrawingIndeterminate) ||
             change.Property == IsDrawingIndeterminateProperty ||
             change.Property == SuccessThresholdProperty ||
+            change.Property == MinimumProperty ||
+            change.Property == MaximumProperty ||
             change.Property == OrientationProperty ||
             change.Property == EffectiveStrokeThicknessProperty ||
             change.Property == StrokeLineCapProperty ||
-            change.Property == IsProgressInfoVisibleProperty ||
             change.Property == ProgressInfoContentProperty ||
             change.Property == PercentPositionProperty)
         {
             _progressBody?.InvalidateArrange();
-        }
-
-        if ((change.Property == ProgressTextFormatProperty || change.Property == FontSizeProperty) &&
-            _progressBody is not null && this.IsAttachedToVisualTree())
-        {
-            InvalidateExtraInfoSize();
-        }
-
-        if (change.Property == IndicatorRatioProperty && !IsDrawingIndeterminate)
-        {
-            _progressBody?.SyncTrackToIndicatorRatio();
         }
     }
 
@@ -768,23 +556,6 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         base.RefreshIndeterminateVisual();
         _progressBody?.SyncTrackToIndicatorRatio();
-    }
-
-    /// <summary>
-    /// Recomputes the size of the info area and the minimum bar thickness, then invalidates the measurement and
-    /// the arrangement of the control.
-    /// </summary>
-    /// <remarks>
-    /// Call it when an input of the info size that only a derived class knows has changed. Changes of
-    /// <see cref="AbstractProgressBar.ProgressTextFormat" /> and <see cref="TemplatedControl.FontSize" /> are already
-    /// handled by this class.
-    /// </remarks>
-    protected void InvalidateExtraInfoSize()
-    {
-        _extraInfoSize = CalculateExtraInfoSize(FontSize);
-        CalculateMinBarThickness();
-        InvalidateMeasure();
-        InvalidateArrange();
     }
 
     /// <summary>
@@ -802,6 +573,8 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (previous != _extraInfoSize)
         {
             CalculateMinBarThickness();
+            CalculateStrokeThickness();
+            InvalidateMeasure();
             _progressBody?.InvalidateArrange();
         }
     }
@@ -837,21 +610,16 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
 
     private void SetupPercentLabelColor()
     {
-        if (!PercentPosition.IsInner)
+        if (!PercentPosition.IsInner || _innerLabelColors is not ({ } label, { } solid))
         {
             ObserveApplicationLabelFill(null);
-            SetPercentageLabelColorIfChanged(Foreground);
+            SetAndRaise(DefaultLabelBrushProperty, ref _defaultLabelBrush, Foreground);
             return;
         }
-        if (_innerLabelColors is not ({ } label, { } solid))
-        {
-            ObserveApplicationLabelFill(null);
-            return;
-        }
-        // The label sits on the groove at value zero and on the indicator otherwise. The base value is the brush the
+        // The label sits on the groove at zero progress and on the indicator otherwise. The base value is the brush the
         // bar settles on, not a frame of its color transition. Only solid brushes are supported; with a gradient brush
-        // the color is not changed.
-        var onGroove = MathUtils.AreClose(Value, 0);
+        // the label follows the foreground.
+        var onGroove = MathUtils.AreClose(Percentage, 0);
         var (fillProperty, themeFill) = onGroove
             ? (GrooveBrushProperty, ThemeGrooveBrush)
             : (StrokeBrushProperty, ThemeStrokeBrush);
@@ -859,15 +627,20 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
         if (!fill.HasValue || fill.Value is not ISolidColorBrush brush)
         {
             ObserveApplicationLabelFill(null);
+            SetAndRaise(DefaultLabelBrushProperty, ref _defaultLabelBrush, Foreground);
             return;
         }
         var (preferred, other) = onGroove ? (label, solid) : (solid, label);
         var color = brush.Color.SetAlphaF(brush.Color.GetAlphaF() * brush.Opacity);
         var themeOwned = ReferenceEquals(brush, themeFill);
         ObserveApplicationLabelFill(themeOwned ? null : brush);
-        SetPercentageLabelColorIfChanged(themeOwned
+        var ink = themeOwned
             ? ThemeLabel(color, preferred.Color, other.Color)
-            : ReadableLabel(color, preferred, label.Color, solid.Color));
+            : ReadableLabel(color, preferred, label.Color, solid.Color);
+        if (DefaultLabelBrush is not ISolidColorBrush current || current.Color != ink || current.Opacity != 1)
+        {
+            SetAndRaise(DefaultLabelBrushProperty, ref _defaultLabelBrush, new SolidColorBrush(ink));
+        }
     }
 
     // A label fitted on an application bar follows the theme (inks and backdrop) and a mutable brush's color; a theme
@@ -882,8 +655,11 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
             _labelFillSubscription = observed is null ? null : SolidFillObserver.OnChanged([observed], SetupPercentLabelColor);
         }
         // Starting re-enters SetupPercentLabelColor once; the fill is already recorded, so that pass changes nothing.
-        _labelTracker ??= new InstanceSurfaceTracker(this, SetupPercentLabelColor);
-        _labelTracker.Track(observed is not null);
+        if (observed is not null)
+        {
+            _labelTracker ??= new InstanceSurfaceTracker(this, SetupPercentLabelColor);
+        }
+        _labelTracker?.Track(observed is not null);
     }
 
     // The theme's own bar keeps the pairing the tokens declare: the label candidate for the bar while it reads,
@@ -892,7 +668,7 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         if (fill.A < byte.MaxValue && ThemeScope.ResolveContext(this)?.Snapshot is { } snapshot)
         {
-            fill = ColorUtils.OnBackground(fill, SurfaceInks.Read(s_labelResolver, snapshot, this).Backdrop);
+            fill = ColorUtils.OnBackground(fill, SurfaceInks.Read(LabelResolver, snapshot, this).Backdrop);
         }
         return SurfaceSolvers.ThemeCandidate(fill, preferred, other);
     }
@@ -903,30 +679,9 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     {
         var snapshot = ThemeScope.ResolveContext(this)?.Snapshot;
         var inks = snapshot is not null
-            ? SurfaceInks.Read(s_labelResolver, snapshot, this, preferred)
+            ? SurfaceInks.Read(LabelResolver, snapshot, this, preferred)
             : new SurfaceInks(preferred, solid, label, Colors.Transparent);
         return InstanceSurface.Resolve(snapshot, SurfaceUsage.SolidLabel, inks, new SurfaceColor(fill, true), []).Foreground;
-    }
-
-    private static readonly AtomUI.Theme.Resources.ThemeTokenResolver s_labelResolver = new();
-
-    private void SetPercentageLabelColorIfChanged(IBrush? brush)
-    {
-        if (!Equals(PercentageLabelColor, brush))
-        {
-            SetCurrentValue(PercentageLabelColorProperty, brush);
-        }
-    }
-
-    private void SetPercentageLabelColorIfChanged(Color color)
-    {
-        if (PercentageLabelColor is ISolidColorBrush solidColorBrush &&
-            solidColorBrush.Color == color)
-        {
-            return;
-        }
-
-        SetCurrentValue(PercentageLabelColorProperty, new SolidColorBrush(color));
     }
 
     private void UpdatePseudoClasses()
@@ -953,79 +708,10 @@ public abstract class AbstractGeneralProgressBar : AbstractLineProgress
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _labelTracker?.Dispose();
+        _labelTracker = null;
         _labelFillSubscription?.Dispose();
         _labelFillSubscription = null;
         _observedLabelFill = null;
         base.OnDetachedFromVisualTree(e);
-    }
-
-    internal Rect GetLineProgressBarRect(Size size)
-    {
-        _grooveRect = GetProgressBarRect(new Rect(default, size));
-        return _grooveRect;
-    }
-
-    internal Rect GetLineTrackRect(Rect grooveRect, double value)
-    {
-        return GetLineTrackRectByRatio(grooveRect, CalculateProgressRatio(value));
-    }
-
-    internal Rect GetLineTrackRectForRender(Rect grooveRect)
-    {
-        return IsDrawingIndeterminate
-            ? GetIndeterminateTrackRect(grooveRect)
-            : GetLineTrackRectByRatio(grooveRect, IndicatorRatio);
-    }
-
-    internal Rect GetLineTrackRectByRatio(Rect grooveRect, double ratio)
-    {
-        var range = Orientation == Orientation.Horizontal ? grooveRect.Width : grooveRect.Height;
-        var deflateValue = range * (1 - ratio);
-        return Orientation == Orientation.Horizontal
-            ? grooveRect.Deflate(new Thickness(0, 0, deflateValue, 0))
-            : grooveRect.Deflate(new Thickness(0, 0, 0, deflateValue));
-    }
-
-    internal Rect GetIndeterminateTrackRect(Rect grooveRect)
-    {
-        var extent = Orientation == Orientation.Horizontal ? grooveRect.Width : grooveRect.Height;
-        var thickness = Orientation == Orientation.Horizontal ? grooveRect.Height : grooveRect.Width;
-        var minimum = StrokeLineCap == PenLineCap.Round ? thickness / 2d : 1d;
-        if (extent <= 0d)
-        {
-            return new Rect(grooveRect.Position, default(Size));
-        }
-
-        var ratio = Math.Min(1d, Math.Max(ResolveIndeterminateSegmentRatio(DefaultIndeterminateSegmentRatio), minimum / extent));
-        var rawStart = (1d + ratio) * GetIndeterminatePosition() - ratio;
-        var start = Math.Clamp(rawStart, 0d, 1d);
-        var end = Math.Clamp(rawStart + ratio, 0d, 1d);
-        var length = end - start;
-
-        return Orientation == Orientation.Horizontal
-            ? new Rect(
-                grooveRect.X + grooveRect.Width * start,
-                grooveRect.Y,
-                grooveRect.Width * length,
-                grooveRect.Height)
-            : new Rect(
-                grooveRect.X,
-                grooveRect.Y + grooveRect.Height * start,
-                grooveRect.Width,
-                grooveRect.Height * length);
-    }
-
-    internal Rect GetLineProgressIndicatorRect(Size size)
-    {
-        return IsProgressInfoPresented
-            ? GetExtraInfoRect(new Rect(default, size))
-            : default;
-    }
-
-    internal bool IsLineTrackVisible(Rect rect)
-    {
-        return Orientation == Orientation.Horizontal
-            ? StrokeLineCap == PenLineCap.Round ? rect.Width >= rect.Height / 2 : rect.Width >= 1
-            : StrokeLineCap == PenLineCap.Round ? rect.Height >= rect.Width / 2 : rect.Height >= 1;
     }
 }

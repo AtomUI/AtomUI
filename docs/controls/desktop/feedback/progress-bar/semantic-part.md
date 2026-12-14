@@ -71,7 +71,7 @@ Selector、类型约束、数量语义和定制边界。ProgressBar 的整体设
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 未完成轨道盒视觉 |
 | 职责 | 表达线形进度的完整剩余轨道。 |
-| 相关 API | `TrailColor`、`StrokeLineCap`、`IndicatorThickness` |
+| 相关 API | `GrooveBrush`、`StrokeLineCap`、`IndicatorThickness` |
 | 相关 Token | `RemainingColor` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -173,7 +173,7 @@ Selector、类型约束、数量语义和定制边界。ProgressBar 的整体设
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 全部步骤块 |
 | 职责 | 表达全部步骤单元；完成状态只决定每个 target 使用进度色还是 rail 色。 |
-| 相关 API | `Value`、`Steps`、`StepsStrokeBrush`、`StrokeBrush`、`TrailColor` |
+| 相关 API | `Value`、`Steps`、`StepsStrokeBrush`、`StrokeBrush`、`GrooveBrush` |
 | 相关 Token | `DefaultColor`、`RemainingColor`、SharedToken 状态色 |
 | 稳定性 | stable since 6.2.0 |
 
@@ -255,7 +255,7 @@ Selector、类型约束、数量语义和定制边界。ProgressBar 的整体设
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 圆形未完成轨道几何 |
 | 职责 | 表达连续圆或分段圆的完整剩余轨道。 |
-| 相关 API | `TrailColor`、`IndicatorThickness`、`StepCount`、`StepGap` |
+| 相关 API | `GrooveBrush`、`IndicatorThickness`、`StepCount`、`StepGap` |
 | 相关 Token | `RemainingColor` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -357,7 +357,7 @@ Selector、类型约束、数量语义和定制边界。ProgressBar 的整体设
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 仪表盘未完成轨道几何 |
 | 职责 | 表达带指定缺口的连续或分段剩余轨道。 |
-| 相关 API | `TrailColor`、`IndicatorThickness`、`DashboardGapPosition`、`GapDegree`、`StepCount`、`StepGap` |
+| 相关 API | `GrooveBrush`、`IndicatorThickness`、`DashboardGapPosition`、`GapDegree`、`StepCount`、`StepGap` |
 | 相关 Token | `RemainingColor` |
 | 稳定性 | stable since 6.2.0 |
 
@@ -426,19 +426,19 @@ body 是每个 owner 唯一的主体 `Panel`，统一承载该 owner 已声明�
 
 rail 表示未完成轨道。普通线形有一个静态 `Border`，圆形和仪表盘各有一个静态 `Shape`；圆形分段和仪表盘分段由同一个 Shape 的组合几何表达，
 不因 `StepCount` 增加视觉 target 数量。`StepsProgressBar` 不声明 rail；其未完成颜色仍由每个 track target 的状态和
-`TrailColor` / `RemainingColor` 决定。
+`GrooveBrush` / `RemainingColor` 决定。
 
 普通线形 target 是直接绘制剩余轨道的可见 `Border`，使用 `Background` 和 `CornerRadius` 定制；圆形与仪表盘 target 是直接绘制完整轨道 Geometry 的可见 Shape，使用 `Stroke` 定制。
 Semantic Style 直接作用于最终可见节点，不经过 owner 绘制代理。
 Circle 与 Dashboard 的 rail Shape Bounds 按 `body size - EffectiveStrokeThickness` 内缩，并与 body 共享中心；该边界对应 Ant Design SVG 中
 `radius = 50 - strokeWidth / 2` 的圆几何范围。不得让 Shape 铺满 body，也不得按 Geometry 的原始坐标从左上角偏移。
 几何尺寸、方向、圆弧角度和步骤数量仍由 owner API 计算；Semantic Style 不替代 `IndicatorThickness`、`ChunkWidth`、
-`ChunkHeight`、`StepCount`、`StepGap`、`GapDegree` 或 `DashboardGapPosition`。
+`StepCount`、`StepGap`、`GapDegree` 或 `DashboardGapPosition`。
 
 ### 2.4 `track`
 
 track 表示当前进度填充。普通线形有一个静态 `Border`，圆形和仪表盘各有一个静态 `Shape`；步骤线形进度为每个步骤提供一个 runtime
-Rectangle，所以 track 为 `Multiple` 且数量始终等于 `Steps`。已完成步骤消费 `StepsStrokeBrush` 或 `StrokeBrush`，未完成
+Rectangle，所以 track 为 `Multiple` 且数量始终等于 `Steps`。已完成步骤优先使用成功段画刷，其余使用 `StepsStrokeBrush` 或 `StrokeBrush`，未完成
 步骤消费 rail 色；所有步骤 target 都响应同一个 track Semantic Style，与上游 steps 的实际 Semantic DOM 一致。
 
 普通线形 target 是直接绘制当前填充区域的可见 `Border`；步骤形态使用真实 runtime `Rectangle`；圆形与仪表盘 target
@@ -449,8 +449,8 @@ Circle 与 Dashboard 的 track Shape 与 rail 使用同一个内缩 viewport 和
 
 ### 2.5 `indicator`
 
-indicator 是每个 owner 唯一的信息 `Panel`，统一包裹百分比 label、成功图标和异常图标。内部三个呈现节点按状态切换可见性，
-但不改变 indicator target 身份。`IsProgressInfoVisible=false` 时 indicator 隐藏但不销毁，因此 cardinality 保持 `Single`。
+indicator 是每个 owner 唯一的信息 `Panel`，承载百分比、状态图标和自定义内容。显示内容切换时保持同一节点。
+`IsProgressInfoPresented=false` 时信息区隐藏但保留，数量始终为 `Single`。
 
 普通 line 和 steps 的 indicator Bounds 等于当前百分比文本或状态图标区域；circle 和 dashboard 的 indicator 是穿过圆心、
 高度跟随当前文本或图标的水平信息带。它不再使用覆盖整个 owner 的布局 Canvas Bounds，因此 Gallery 高亮对应实际信息区域。
@@ -503,15 +503,15 @@ indicator 是每个 owner 唯一的信息 `Panel`，统一包裹百分比 label�
 
 | 场景 | body | rail | track | indicator |
 | --- | --- | --- | --- | --- |
-| `ProgressBar` 任意值或状态 | 1 | 1 | 1 | 1，按 `IsProgressInfoVisible` 显隐 |
+| `ProgressBar` 任意值或状态 | 1 | 1 | 1 | 1，按 `IsProgressInfoPresented` 显隐 |
 | `StepsProgressBar`，0 个完成步骤 | 1 | 不适用 | `Steps`，全部使用 rail 色 | 1 |
 | `StepsProgressBar`，部分完成 | 1 | 不适用 | `Steps`，按完成状态选择 Brush | 1 |
-| `StepsProgressBar`，全部完成 | 1 | 不适用 | `Steps`，全部使用进度色 | 1 |
+| `StepsProgressBar`，全部完成 | 1 | 不适用 | `Steps`，使用成功段或进度画刷 | 1 |
 | `CircleProgress.StepCount=0` | 1 | 1，连续几何 | 1，连续几何 | 1 |
-| `CircleProgress.StepCount>0` | 1 | 1，组合分段几何 | 1，组合分段几何 | 1 |
+| `CircleProgress.StepCount>0` 且 `StepGap>0` | 1 | 1，组合分段几何 | 1，组合分段几何 | 1 |
 | `DashboardProgress.StepCount=0` | 1 | 1，连续缺口几何 | 1，连续缺口几何 | 1 |
-| `DashboardProgress.StepCount>0` | 1 | 1，组合分段缺口几何 | 1，组合分段缺口几何 | 1 |
-| `IsProgressInfoVisible=false` | 1 | 不变 | 不变 | 1，隐藏 |
+| `DashboardProgress.StepCount>0` 且 `StepGap>0` | 1 | 1，组合分段缺口几何 | 1，组合分段缺口几何 | 1 |
+| `IsProgressInfoPresented=false` | 1 | 不变 | 不变 | 1，隐藏 |
 | status/completed 切换 | 1 | 不变 | 不变 | 1，内部呈现切换 |
 | 模板重套用 | 1 个新 target | 已声明 rail 的 owner 各有 1 个新 target | 静态 owner 为 1；Steps 重建 `Steps` 个 target | 1 个新 target |
 
@@ -522,14 +522,12 @@ indicator 是每个 owner 唯一的信息 `Panel`，统一包裹百分比 label�
 
 | Owner | 默认尺寸含义 | 自动尺寸映射 | 显式覆盖 | Semantic 布局约束 |
 | --- | --- | --- | --- | --- |
-| `ProgressBar` | `SizeType=Large` | Large/Middle/Small track thickness 为 `8/6/4` | `IndicatorThickness`；横向 Height 或纵向 Width 可影响 effective size | body、rail、track Setter 不得破坏外部/内嵌 indicator 的预留空间 |
-| `StepsProgressBar` | `SizeType=Large` | 自动 `ChunkWidth` 为 `14/6/2`；默认 `ChunkHeight=8` | `ChunkWidth`、`ChunkHeight`、`IndicatorThickness` | 自动宽度不得写回 public `ChunkWidth`，尺寸档切换必须重新计算；runtime Rectangle 间距保持 2 |
+| `ProgressBar` | `SizeType=Large` | Ant Design 的 Large/Middle/Small 轨道厚度为 `8/6/4` | `IndicatorThickness`；横向 Height 或纵向 Width 可影响 effective size | body、rail、track Setter 不得破坏外部/内嵌 indicator 的预留空间 |
+| `StepsProgressBar` | `SizeType=Large` | 自动 `ChunkWidth` 为 `14/6/2`；默认厚度为 8 DIP | `ChunkWidth`、`IndicatorThickness` | 自动宽度不得写回 public `ChunkWidth`，尺寸档切换必须重新计算；间距由当前 Token 决定 |
 | `CircleProgress` | `SizeType=Large` | Large/Middle/Small 直径为 `120/90/60`；thickness 按实际直径计算且最小 3 | `Width`、`Height`、`IndicatorThickness` | rail/track 的正方形视口以 `floor(max(0, min(body.Width, body.Height) - EffectiveStrokeThickness))` 为边长，与 body 同心；Geometry 在该局部视口内绘制圆弧 |
 | `DashboardProgress` | `SizeType=Large` | 与 Circle 相同，弧跨度再扣除 `GapDegree` | `Width`、`Height`、`IndicatorThickness`、`GapDegree` | rail/track 使用相同内缩视口和中心点，Geometry 共享缺口方向与起始角 |
 
-最小尺寸失败回归是 `StepsProgressBar` 在 `ChunkWidth=NaN` 时从 Large 切换到 Middle/Small：当前实现把首次计算结果写回
-`ChunkWidth`，导致后续尺寸档仍使用 Large 的 14。实现必须保留 `NaN` 作为“自动”状态，并从 `EffectiveSizeType` 计算
-`14/6/2`；不得通过 Gallery 固定 `ChunkWidth`、Width、Height 或 Margin 绕过该回归。
+`ChunkWidth=NaN` 表示自动取值。切换尺寸档时，控件按当前档位和 Token 下限重新计算长度，保留调用方的自动设置。
 
 ## 6. 上游 Gallery 映射
 
@@ -564,7 +562,7 @@ AtomUI 使用 owner-scoped AXAML Style 和生成的 Semantic Style Type 表达�
 
 - `PART_LayoutTransformControl`、`PART_PercentageLabel`、两个完成状态 `IconPresenter` 及其内部 Icon。
 - 成功阈值的附加视觉、Geometry、Pen、PathFigure、ArcSegment 和步骤索引。
-- `EffectiveSizeType`、`EffectiveStrokeThickness`、`GrooveBrush`、`IndicatorAngle` 和文本尺寸缓存。
+- `EffectiveSizeType`、`EffectiveStrokeThickness`、`GrooveBrush`、弧段角度 和文本尺寸缓存。
 - 进度 Token、Global Token 读取、transition 与 pseudo-class 同步。
 - runtime 步骤 Rectangle 的容器类型、回收策略、索引和内部 Brush precedence。
 

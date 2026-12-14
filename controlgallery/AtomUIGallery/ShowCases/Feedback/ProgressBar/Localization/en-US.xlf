@@ -13,12 +13,12 @@
     </unit>
     <unit id="CircularStepsDescription">
       <segment>
-        <source>A circular progress bar that support steps and color segments, default gap is 2px.</source>
+        <source>StepCount sets the number of segments. StepGap sets the gap in degrees and defaults to 2°.</source>
       </segment>
     </unit>
     <unit id="CircularStepsTitle">
       <segment>
-        <source>Circular progress bar whit steps</source>
+        <source>Segmented rings and dashboards</source>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -203,7 +203,7 @@
     </unit>
     <unit id="StepsPercentPositionDescription">
       <segment>
-        <source>Change the position of the progress value, you can use percentPosition to adjust it so that the progress bar value is inside, outside or at the bottom of the progress bar.</source>
+        <source>Use PercentPosition to place the label before, below or after the row of steps.</source>
       </segment>
     </unit>
     <unit id="StepsPercentPositionTitle">
@@ -218,7 +218,7 @@
     </unit>
     <unit id="StrokeLinecapDescription">
       <segment>
-        <source>By setting strokeLinecap='butt', you can change the linecaps from round to butt, see stroke-linecap for more information.</source>
+        <source>Set StrokeLineCap to Square for square ends.</source>
       </segment>
     </unit>
     <unit id="StrokeLinecapTitle">
@@ -264,6 +264,26 @@
     <unit id="VerticalStepsTitle">
       <segment>
         <source>Vertical progress bar</source>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesTitle">
+      <segment>
+        <source>Sizes and thickness</source>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesDescription">
+      <segment>
+        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
+      </segment>
+    </unit>
+    <unit id="CustomRangeTitle">
+      <segment>
+        <source>Nonzero minimum</source>
+      </segment>
+    </unit>
+    <unit id="CustomRangeDescription">
+      <segment>
+        <source>On a scale from 20 to 120, a value of 70 fills 50% of the track. A success threshold of 50 marks the first 30% as successful.</source>
       </segment>
     </unit>
   </file>

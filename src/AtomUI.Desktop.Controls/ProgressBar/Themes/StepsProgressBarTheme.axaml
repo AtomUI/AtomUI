@@ -10,6 +10,7 @@
             <themes:AbstractLineProgressTheme TargetType="atom:StepsProgressBar" />
         </ControlTheme.BasedOn>
 
+        <Setter Property="PercentageLabelColor" Value="{CompiledBinding $self.Foreground}" />
         <Setter Property="LineSizeTokenResourceMode" Value="FontAndStepPresets" />
         <Setter Property="ThemeGrooveBrush" Value="{atom:StepsProgressBarTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:StepsProgressBarTokenResource DefaultColor}" />
@@ -37,8 +38,11 @@
                     <Canvas Name="PART_ProgressIndicator"
                             Classes.semantic-indicator="True"
                             IsVisible="{TemplateBinding IsProgressInfoPresented}">
-                        <LayoutTransformControl Name="PART_LayoutTransformControl">
+                        <LayoutTransformControl Name="PART_LayoutTransformControl"
+                                                IsVisible="{TemplateBinding ProgressText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <Label Name="PART_PercentageLabel"
+                                   Content="{TemplateBinding ProgressText}"
+                                   Foreground="{TemplateBinding PercentageLabelColor}"
                                    Padding="0"
                                    Margin="0"
                                    VerticalContentAlignment="Center"
@@ -47,15 +51,25 @@
 
                         <atom:IconPresenter
                             Name="PART_ExceptionCompletedIconPresenter"
+                            Width="{TemplateBinding LineInfoIconSize}"
+                            Height="{TemplateBinding LineInfoIconSize}"
                             Icon="{TemplateBinding ExceptionCompletedIcon}"
+                            IconBrush="{TemplateBinding ExceptionIconBrush}"
+                            IsVisible="{TemplateBinding InfoKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static atomc:ProgressInfoKind.Exception}}"
                             HorizontalAlignment="Left" />
 
                         <atom:IconPresenter
                             Name="PART_SuccessCompletedIconPresenter"
+                            Width="{TemplateBinding LineInfoIconSize}"
+                            Height="{TemplateBinding LineInfoIconSize}"
                             Icon="{TemplateBinding SuccessCompletedIcon}"
+                            IconBrush="{TemplateBinding SuccessIconBrush}"
+                            IsVisible="{TemplateBinding InfoKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static atomc:ProgressInfoKind.Success}}"
                             HorizontalAlignment="Left" />
                         <atomc:ProgressInfoPresenter Name="PART_ProgressInfoContentPresenter"
-                                          IsVisible="False" />
+                                                     Content="{TemplateBinding ProgressInfoContent}"
+                                                     ContentTemplate="{TemplateBinding ProgressInfoContentTemplate}"
+                                                     IsVisible="{TemplateBinding ProgressInfoContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </Canvas>
                 </atomc:StepsProgressPanel>
             </ControlTemplate>
@@ -67,48 +81,6 @@
 
         <Style Selector="^[Orientation=Vertical]">
             <Setter Property="VerticalAlignment" Value="Top" />
-        </Style>
-
-        <Style Selector="^[IsProgressInfoVisible=True]">
-            <Style Selector="^[Orientation=Horizontal]">
-                <Style Selector="^[PercentPosition=Start]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Right" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^[PercentPosition=Center]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Center" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^[PercentPosition=End]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Left" />
-                    </Style>
-                </Style>
-            </Style>
-
-            <Style Selector="^[Orientation=Vertical]">
-                <Style Selector="^[PercentPosition=Start]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Bottom" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^[PercentPosition=Center]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Center" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^[PercentPosition=End]">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Top" />
-                    </Style>
-                </Style>
-            </Style>
         </Style>
 
     </ControlTheme>

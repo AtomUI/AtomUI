@@ -38,6 +38,22 @@ public enum ProgressBarShowCaseLangResourceKind
     StepsDescription,
     CircularStepsTitle,
     CircularStepsDescription,
+    /// <summary>
+    /// Introduces progress presets and explicit sizes.
+    /// </summary>
+    ProgressSizesTitle,
+    /// <summary>
+    /// Describes the dimensions of tracks and steps.
+    /// </summary>
+    ProgressSizesDescription,
+    /// <summary>
+    /// Introduces progress with a nonzero minimum.
+    /// </summary>
+    CustomRangeTitle,
+    /// <summary>
+    /// Explains the current and successful fractions of the sample range.
+    /// </summary>
+    CustomRangeDescription,
     PercentPositionTitle,
     PercentPositionDescription,
     StepsPercentPositionTitle,

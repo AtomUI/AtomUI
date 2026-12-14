@@ -27,8 +27,8 @@ CircleProgress 的默认进度色，`Controls[ProgressBar].Tokens[DefaultColor]`
 - `Value`、`Minimum`、`Maximum`、`Percentage` 等实例进度值。
 - `Status`、`IsIndeterminate`、completed、disabled 等运行时状态。
 - `PercentPosition`、`Orientation`、`StepCount`、`Steps`、`DashboardGapPosition` 等布局或形态状态。
-- `StrokeBrush`、`SuccessStrokeBrush`、`TrailColor` 等实例画刷覆盖。
-- `IndicatorThickness`、`ChunkWidth`、`ChunkHeight`、显式 `Width` / `Height` 等实例尺寸覆盖。
+- `StrokeBrush`、`SuccessStrokeBrush`、`GrooveBrush` 等实例画刷覆盖。
+- `IndicatorThickness`、`ChunkWidth`、显式 `Width` / `Height` 等实例尺寸覆盖。
 
 这些状态分别由 public API、internal effective state、主题 selector 和模板几何布局逻辑处理。
 
@@ -41,6 +41,10 @@ CircleProgress 的默认进度色，`Controls[ProgressBar].Tokens[DefaultColor]`
 
 状态色不在进度 Token 中重复定义：成功色使用 `ColorSuccess`，异常色使用 `ColorError`，disabled 使用
 `ColorBgContainerDisabled`、`ControlItemBgActiveDisabled` 与 `ColorTextDisabled`。
+
+线形 `ProgressBar` 的默认填充按各语言规则取值。Ant Design 使用 `ColorInfo`，PrimeNG 使用预设的进度色，
+Shadcn 使用其基础色板的 `Primary` 与 `Muted`。改变品牌种子不保证每种语言的默认填充都会改变。
+要固定单个进度条的填充色或轨道色，可设置 `StrokeBrush` 或 `GrooveBrush`。
 
 ### 2.2 线形 Token（ProgressBar、StepsProgressBar）
 
@@ -56,7 +60,7 @@ CircleProgress 的默认进度色，`Controls[ProgressBar].Tokens[DefaultColor]`
   硬编码 `CornerRadius=1000`，对高度小于 200px 的进度条两者都是胶囊）。
 - `LineProgressPadding`：内嵌百分比文本和进度条边缘之间的内部 padding，默认 `UniformlyPaddingXXS / 2`。
 - `InnerLabelColor`：内嵌百分比文本的候选色，默认 `ColorTextLabel`。文本在 `InnerLabelColor` 与 `ColorTextLightSolid`
-  中取在进度条（值为 0 时为轨道）上可读性更高的一个；主题把它设为 `ColorTextLightSolid` 即固定使用对比色
+  中取在进度条（进度比例为 0 时为轨道）上可读性更高的一个；主题把它设为 `ColorTextLightSolid` 即固定使用对比色
   （PrimeNG 预设：PrimeUIX `progressbar.label.color` = `primary.contrast.color`）。
 - `ProgressActiveMotionDuration`：Reserved，类型 `TimeSpan`，默认 2.4s（antd `progressActiveMotionDuration: '2.4s'`）。
   Active 状态的轨道闪光动画尚未实现，Active 与 Normal 渲染相同；类型先与 antd 对齐，激活时不再是破坏性变更。
@@ -96,8 +100,8 @@ direct render + template part layout
 | 默认颜色 | 各控件主题设置默认 `StrokeBrush` 和 `GrooveBrush`。 |
 | 线形间距 | 普通和分段进度条通过资源读取组读取各自的 `LineExtraInfoMargin`，普通进度条还读取 `LineProgressPadding`。 |
 | 线形状态图标 | `ProgressBarTheme.axaml` 和 `StepsProgressBarTheme.axaml` 按 `EffectiveSizeType` 将对应的尺寸 Token 写入 `LineInfoIconSize`。信息区测量与图标宽高都使用该有效值。 |
-| 步骤间距 | `StepsProgressBarTheme.axaml` 设置内部 `ChunkSpace` 和 `MinChunkWidth`。 |
-| 圆形内部信息 | 圆形控件主题设置文本颜色并启用两项尺寸下限的资源读取。计算出的字号和图标尺寸经内部属性由 `AbstractCircleProgressTheme.axaml` 投射到 `FontSize` 和状态图标。 |
+| 步骤间距 | 分步主题启用步骤预设，控件读取 `ProgressStepMarginInlineEnd` 和 `ProgressStepMinWidth` 作为间距与长度下限。 |
+| 圆形内部信息 | 圆形控件主题设置文本颜色并启用两项尺寸下限的资源读取。计算出的字号和图标尺寸经内部属性由圆形共享主题和具体模板分别投射到 `FontSize` 和状态图标。 |
 | 状态色 | `AbstractProgressBarTheme.axaml` 以 `OwnerTokenResource` 读取成功、错误、disabled 颜色；状态图标画刷先写入进度控件的内部画刷再向下绑定（IconPresenter 有自己的 identity）。 |
 | 动效 | `AbstractProgressBarTheme.axaml` 的 `Value`、`StrokeBrush`、`Foreground` 过渡以 `atom:TokenTransitions` 声明，按接收的进度控件解析。 |
 

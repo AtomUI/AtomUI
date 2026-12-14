@@ -10,224 +10,101 @@ ProgressBar 的实现基于 Avalonia `RangeBase`。AtomUI 负责把 `Minimum`、
 
 ## 2. 源码文件结构
 
-共享实现位于 `src/AtomUI.Controls/ProgressBar/`：
+共享实现位于 `src/AtomUI.Controls/ProgressBar/`。基类处理数值、呈现状态和绘制计算，三个面板负责默认模板的布局。
+`ProgressBarEnums.cs` 和 `ProgressBarPseudoClass.cs` 定义调用方和主题使用的状态。
 
-- `ProgressBarEnums.cs`：`ProgressStatus`、`DashboardGapPosition`、`PercentPosition`、`LinePercentAlignment`。
-- `ProgressBarPseudoClass.cs`：ProgressBar 家族使用的伪类常量。
-- `AbstractProgressBar.cs`：RangeBase 集成、共享 public API、百分比计算、状态伪类、模板 part、动效入口和 visual invalidation 调度。
-- `AbstractLineProgress.cs`：线形方向、线形 extra info 测量、方向伪类、线形默认状态图标。
-- `AbstractGeneralProgressBar.cs`：普通线形进度的测量、布局、rail/track/success rect、内外百分比位置和百分比文字颜色。
-- `LineProgressPanel.cs`：普通线形 rail/track/success `Border` 与 indicator 的唯一布局所有者。
-- `AbstractGeneralStepsProgressBar.cs`：线形步骤进度的 chunk 尺寸、步骤视觉同步和百分比文本布局。
-- `StepsProgressPanel.cs`：步骤 runtime Rectangle 的数量同步、Brush 投影、track/indicator 布局和 owner 订阅生命周期。
-- `AbstractCircleProgress.cs`：圆形尺寸、圆形文本和状态图标布局、圆形 thickness 计算。
-- `CircleProgressPanel.cs`：圆形与仪表盘 Path viewport 的统一 Measure/Arrange owner。
-- `AbstractGeneralCircleProgress.cs`：圆形 rail/track/success 的连续或分段 Geometry。
-- `AbstractGeneralDashboardProgress.cs`：仪表盘缺口角度和 rail/track/success Geometry。
-
-桌面具体控件位于 `src/AtomUI.Desktop.Controls/ProgressBar/`：
-
-- `ProgressBar.cs`：普通线形控件入口，Own Token 为 `ProgressBarToken`。
-- `StepsProgressBar.cs`：注册 token scope 的步骤线形控件入口。
-- `CircleProgress.cs`：注册 token scope 的圆形控件入口。
-- `DashboardProgress.cs`：注册 token scope 的仪表盘控件入口。
-- `*.SemanticParts.cs`：四个 public owner 的静态 Semantic Part 声明。
-- `AbstractProgressToken.cs`、`AbstractLineProgressToken.cs`、`AbstractCircleProgressToken.cs`：进度 Token 抽象层；`ProgressBarToken.cs`、`StepsProgressBarToken.cs`、`CircleProgressToken.cs`、`DashboardProgressToken.cs`：各控件终端 Token（见 token.md）。
-- `Themes/*.axaml`：共享主题、线形主题、圆形共享 style、具体 leaf Template 和静态 Semantic marker。
-
+桌面入口位于 `src/AtomUI.Desktop.Controls/ProgressBar/`。四个具体类提供各自的 Token 键和语义部件声明，
+`Themes/` 包含共享样式与四个具体模板。设计语言在各自取值包的 `ProgressBar/` 目录中计算 Token。
 Gallery 示例位于 `controlgallery/AtomUIGallery/ShowCases/Feedback/ProgressBar/`。
 
 ## 3. 核心类职责
 
-`AbstractProgressBar` 是状态 owner。它持有共享 public API、`Percentage` direct property、`EffectiveSizeType`、`EffectiveStrokeThickness`、body/indicator 与状态图标 template part，并调度几何或步骤视觉刷新。所有值到比例的计算都应经过 `CalculateProgressRatio`。
-
-`AbstractLineProgress` 负责线形进度的方向和文本测量基础。它同步 `:horizontal` / `:vertical`，并根据宽高变化重新计算 effective size type。
-
-`AbstractGeneralProgressBar` 负责普通线形进度条。它根据 orientation 和 `PercentPosition` 计算 rail、track、success 和额外信息 rect，
-并在内嵌文本模式下选择可读文本颜色。`LineProgressPanel` 消费这些计算结果，将静态 `Border` target 和 indicator 排列到最终 Bounds；
-owner 不直接对子节点调用 `Measure` 或 `Arrange`。
-
-`AbstractGeneralStepsProgressBar` 负责步骤线形进度。它以 `Steps`、`ChunkWidth`、`ChunkHeight` 和固定间距计算总尺寸，并把每个步骤投影为 runtime track `Rectangle`。全部步骤 target 始终保留 track marker，完成状态只切换 Brush，逐项完成色继续消费 `StepsStrokeBrush`。
-`StepsProgressPanel` 消费步骤轨道和额外信息 rect，并作为 track 与 indicator 的唯一布局所有者；owner 不在自身
-`ArrangeOverride` 中再次排列 indicator。Steps 百分比始终位于轨道外部，标签直接继承 owner 的 `Foreground`；
-只有支持内嵌百分比的普通 line 使用 `PercentageLabelColor` 做背景可读性计算。
-
-`AbstractCircleProgress` 负责圆形尺寸与中心信息布局。它根据 `SizeType`、`Width`、`Height` 和 `IndicatorThickness` 计算圆形实际尺寸和 stroke thickness，并设置圆形内部文本 / 图标大小。Circle 与 Dashboard 模板中的 `CircleProgressPanel` 是 rail、track、success `Path` 的唯一布局所有者；三个 Path 使用 `body size - EffectiveStrokeThickness` 的居中视口，Geometry 只描述该局部视口内部的连续或分段圆弧。owner 不直接对子 Path 调用 `Measure` 或 `Arrange`。
-
-`AbstractGeneralCircleProgress` 和 `AbstractGeneralDashboardProgress` 负责圆弧 Geometry。它们把进度比例转换为角度，并根据 `StepCount` / `StepGap` 决定连续 PathGeometry 或组合分段 Geometry，再投影到静态 Shape。
-
-四个桌面 public 控件的 C# 主类只注册 token scope，不持有额外运行时状态；`*.SemanticParts.cs` 只提供生成期公共主题元数据。
+| 类型 | 职责 |
+| --- | --- |
+| `AbstractProgressBar` | 从范围和状态推导百分比、信息类型、伪类，管理不确定进度的播放与停止。 |
+| `AbstractLineProgress` | 测量文字、图标和自定义内容，确定方向、档位与外置标签的空间。 |
+| `AbstractGeneralProgressBar` | 计算线形填充、内嵌标签位置和默认文字颜色。 |
+| `AbstractGeneralStepsProgressBar` | 计算单格尺寸、亮格区间与画刷，观察可通知的画刷列表。 |
+| `AbstractCircleProgress` | 计算圆形尺寸、中心信息、连续与分段圆弧，复用几何。 |
+| `AbstractGeneralCircleProgress` | 定义从正上方起始的闭合轨道和循环方式。 |
+| `AbstractGeneralDashboardProgress` | 从缺口大小和方向计算开口轨道的起点、跨度与循环方式。 |
+| `LineProgressPanel`、`StepsProgressPanel`、`CircleProgressPanel` | 各自排列轨道和信息区。分步面板还管理运行时创建的矩形。 |
 
 ## 4. 状态与数据流
 
-共享数据流：
+`RangeBase` 管理范围和业务值。`CalculateProgressRatio` 将范围内的值转换为比例，
+`Percentage` 发布对应百分比。空轨、完成和标签颜色使用同一基准。动画相位只驱动绘制，不写入业务属性。
+显式成功或异常压过不确定模式，数值到顶仍保留 `:completed`。
 
-```text
-RangeBase.Minimum / Maximum / Value
-      ↓
-AbstractProgressBar.CalculateProgressRatio(value)
-      ↓
-Percentage
-      ↓
-NotifyUpdateProgress()
-      ↓
-text / angle / step visual / geometry invalidation
-```
-
-`CalculateProgressRatio` 是进度归一化的唯一共享入口。维护线形长度、成功阈值、圆形角度、仪表盘角度和步骤数量时，必须使用该比例或已由该比例计算出的 `Percentage`。
-
-状态流：
-
-```text
-Value change
-  ↓
-UpdateProgress()
-  ↓
-Percentage + NotifyUpdateProgress()
-  ↓
-IsCompleted + pseudo classes
-```
-
-`IsCompleted` 是 internal visual state，按 `Value == Maximum` 更新。它驱动 completed 主题 selector、状态图标显示和测量刷新。
-
-`TrailColor` 是 public 覆盖入口。设置后写入 internal `GrooveBrush`；清空后释放该 local value，让主题资源重新生效。
-
-`SizeType` 写入 `EffectiveSizeType`。线形控件还会根据显式宽高在模板应用时重新计算 effective size type。圆形控件则用 `SizeType` 推导默认圆形尺寸。
+`InfoKind` 选择一种信息内容。自定义内容优先，默认信息关闭或正在绘制未知进度时隐藏内置信息。
+确定进度在线形内嵌模式保留百分比，其余情况按状态选择异常图标、成功图标或百分比。
+每个选项还受对应的可见性开关和可用空间约束。控件只在需要百分比时格式化 `ProgressText`。
+`IsProgressInfoPresented` 决定是否预留空间，测量与排列使用相同条件。
 
 ## 5. 生命周期与模板接入
 
-`AbstractProgressBar.OnApplyTemplate` 获取共享信息 template part：
+四个模板都通过模板绑定取得百分比、自定义内容及其模板、图标和画刷。线形和圆形主题用
+`InfoKind` 选择对应的图标模板。普通进度只保留空的图标呈现器，退出结果状态时释放由主题提供的图标。
+应用显式设置的图标由应用持有。信息内容、状态和默认值均遵循属性优先级。
 
-- `PART_LayoutTransformControl`
-- `PART_PercentageLabel`
-- `PART_ExceptionCompletedIconPresenter`
-- `PART_SuccessCompletedIconPresenter`
+根节点移除时，`ReleaseTemplateParts` 逐层释放面板、路径和信息区引用。清空模板可能没有后续的
+`OnApplyTemplate`。动态样式在控件上计算有效值，再由模板绑定投射给子节点，避免旧部件继续监听控件状态。
+重新挂载时重新读取方向、尺寸和当前资源。默认模板缺少必要绘制部件时，控件直接绘制对应形态，
+计算比例和几何时复用相同入口。
 
-普通线形和圆形抽象实现分别获取 concrete leaf Template 中的 body、rail、track、success target；Steps 获取
-`StepsProgressPanel` body。获取 part 后立即调用 `NotifyEffectSizeTypeChanged()`、`UpdateProgress()` 或对应 visual refresh，保证模板创建后
-尺寸、文本、状态和 Geometry 同步。
-
-默认 concrete Template 中的 rail、track 和内部 success target 是最终绘制节点：普通线形使用 `Border`，圆形和仪表盘使用
-`Path`，步骤形态使用 runtime `Rectangle`。`AbstractProgressBar.Render` 只在旧自定义模板没有提供对应模板视觉时执行兼容回退；
-默认模板不会同时执行 owner 直接绘制和模板 target 绘制。Semantic Style 与 Gallery 高亮因此共享同一个可见目标，不存在透明样式代理或额外属性桥接。
-
-`AbstractLineProgress.OnApplyTemplate` 在共享模板接入后：
-
-- 根据显式 `Height` 或 `Width` 计算线形 effective size type。
-- 计算 `_extraInfoSize`。
-- 同步方向伪类。
-- 为线形状态图标设置默认 `CloseCircleFilled` 和 `CheckCircleFilled`。
-
-`AbstractCircleProgress.OnApplyTemplate` 获取 rail/track/success Path，刷新 Geometry，并为圆形状态图标设置默认
-`CloseOutlined` 和 `CheckOutlined`。
-
-圆形主题采用 concrete leaf Template ownership：`AbstractCircleProgressTheme` 只维护共享 Token 和按 `PART_*` Name 命中的
-Shape/Icon selector；`CircleProgressTheme` 与 `DashboardProgressTheme` 各自声明完整 `ControlTemplate` 和静态 Semantic marker。
-生成器据此直接验证每个 public owner 的模板契约，不依赖抽象 Theme 中可继承但无法归属到 concrete owner 的模板。修改圆形主体结构时
-必须同步两个 leaf Template，并保持同名 body/rail/track/indicator route 一致。`CircleProgressPanel` 根据最终 body size 与
-`EffectiveStrokeThickness` 计算居中的 Path viewport；Geometry 使用从 `(0, 0)` 开始的局部坐标。不得改回由 `Canvas` 按 Geometry DesiredSize
-从左上角排列，也不得由 owner 重复排列 Path，否则 rail/track 的内缩量或中心会与 body 分离。
-
-构造阶段的 `TransitionInitializationSession` 通过公开属性覆盖抑制自动过渡，`OnLoaded` 在当前基线提交后完成初始化；
-detach 复位会话，重挂载仍直接呈现当前进度并恢复最新 Transitions 来源。此路径不调用框架私有开关或投递开启任务。
-
-普通线形、圆形和仪表盘只重新获取静态模板 target，不建立事件订阅或 C# relay binding。Steps 在模板应用、`Steps`、`Value`、
-尺寸和方向变化时同步 runtime Rectangle；重套模板或 detach 时从旧 body 清理步骤节点及其 logical/visual parent。
-
-ProgressBar 家族没有 popup、async 或外部资源 host 生命周期。Semantic marker 由静态 AXAML 或 concrete owner 生成常量建立，
-不扫描 VisualTree，不查询运行时 registry，也不组装 selector 字符串。
+| 资源 | 建立与释放 |
+| --- | --- |
+| 尺寸 Token | 进入逻辑树后按模式创建 `OwnerTokenSet`，模式切换或离开逻辑树时释放。 |
+| 内嵌文本底色 | 只跟踪当前实例的实色画刷。画刷替换、退出内嵌或离树时停止旧跟踪。 |
+| 逐格画刷 | 进入视觉树后监听 `INotifyCollectionChanged`，换源先解绑旧集合，离树时解除。普通列表通过替换触发更新。 |
+| 步块 | 面板挂载时同步个数和语义标记，离树时解除对控件的属性订阅并清空步块。 |
+| 动画 | 每个活动实例只保留一个循环。失去有效可见性或活动状态时暂停，离树或退出模式时释放订阅和 `MotionGate`。 |
 
 ## 6. 交互与事件处理
 
-ProgressBar 是展示型控件，没有 pointer、keyboard、focus 编辑、选择、拖拽、popup 或集合事件模型。
-
-可观察行为来自属性变化：
-
-- `Value`、`Minimum`、`Maximum`、`ProgressTextFormat` 改变时刷新 `Percentage` 和文本。
-- `Value` 改变时同步 completed 伪类和 internal completed 状态。
-- `IsIndeterminate` 改变时同步 `:indeterminate`，并结合 `Status` 更新实际绘制模式。
-- `Width` / `Height` 改变时触发额外信息可见性和圆形尺寸刷新。
-- `PercentPosition` 改变时同步内嵌文本伪类。
-- `Orientation` 改变时同步方向伪类并重新计算最小厚度。
+进度控件展示外部计算的值。Gallery 的增减按钮、模式切换和 Upload 的上传回调都只更新输入属性。
+进度控件本身不处理任务、键盘选择或表单提交。值更新不依赖重新创建模板或切换页面。
 
 ## 7. 内部算法与关键流程
 
 ### 7.1 进度归一化
 
-确定进度几何使用同一个归一化公式：
+比例为 `(value - Minimum) / (Maximum - Minimum)`，限制在 0 到 1。上下限相等时按完成处理。
+`SuccessThreshold` 为 `NaN` 表示关闭成功段，否则将终点限定到已完成部分再归一化。分段显示将比例乘以格数，
+用 `Math.Round` 取整，恰好在两个整数中间时取偶数。成功段、填充和轨道共用此坐标系。
 
-```text
-ratio = (value - Minimum) / (Maximum - Minimum)
-Percentage = ratio * 100
-```
+### 7.2 线形布局
 
-当 `Maximum` 和 `Minimum` 几乎相等时，比例退化为 1.0。成功阈值绘制前会裁剪到 `[Minimum, Maximum]`，再进入同一比例计算。
+`GetTrackBounds` 从可用矩形中扣除外置信息和间距，并将轨道沿厚度方向居中。
+`GetOuterInfoBounds` 给出外置标签的位置。内嵌模式按填充长度计算起点、中心或终点偏移，
+短进度时将偏移限制在轨道范围内。竖向内嵌文本旋转 90°，自定义内容保留自己的方向。
+`ProgressInfoPresenter` 将自定义内容的尺寸变化报告给控件，避免父级 Canvas 忽略子项尺寸变化。
 
-### 7.2 线形进度盒视觉
+`LineProgressPanel` 只排列当前轨道、填充、成功段和信息区。数值本身不强制控件重新测量。
+标签尺寸、信息类型或有效厚度变化时才更新对应的布局约束。显式尺寸使用当前 Token 计算档位阈值，
+主题提供的最小尺寸可由调用方覆盖。
 
-`AbstractGeneralProgressBar` 提供 groove、track、success 和 indicator 的纯几何计算。模板 body 使用 `LineProgressPanel`，由它在自己的
-`ArrangeOverride` 中把 rail、track、success `Border` 和 indicator 排列到这些 rect。线形模板只有这一处子节点布局入口；owner
-只在值、范围、方向、尺寸、文本位置、成功阈值或线帽变化时失效 panel，不在自身布局阶段二次测量或排列模板子节点。
+### 7.3 步骤线形
 
-rail/track/success 使用 `Border.Background` 绘制盒视觉，圆角由 `Border.CornerRadius` 表达。它们不是 Avalonia `Shape`，因此不使用
-`Stretch` 或 `RenderedGeometry`，也不会在 Bounds 之外再次执行几何缩放。track 根据 groove 长度和当前比例得到最终 Bounds；过小的
-track 仍按 `StrokeLineCap` 阈值隐藏，避免显示不可见的小块。
+单格长度取 `ChunkWidth` 或当前档位预设，并受 `ProgressStepMinWidth` 约束。
+厚度取 `IndicatorThickness` 或默认厚度，横竖方向共用这两个量。总长度为
+`Steps × 单格长度 + (Steps - 1) × 间距`，再加外置信息占用的空间。
 
-当 `SuccessThreshold` 有效时，panel 按同一轨道基线排列内部 success `Border`。该节点不带公开 Semantic marker，
-`SuccessStrokeBrush` 继续是唯一颜色入口。`StrokeLineCap=Round` 时 rail/track/success 使用半厚度圆角，其他线帽使用直角。
+`StepsProgressPanel` 在数量变化时只增减尾部矩形。进度变化只改写亮格区间差集。
+画刷来源、范围、阈值或模式变化会重新投射画刷。成功画刷优先，其余已完成格按索引读取
+`StepsStrokeBrush`，列表不足时回落到 `StrokeBrush`。未完成格使用 `GrooveBrush`。
 
-### 7.3 线形百分比布局
+### 7.4 圆环和仪表盘
 
-普通线形控件使用 `GetProgressBarRect` 和 `GetExtraInfoRect` 配合计算进度条区域和文本区域。
+`CircleProgressPanel` 用短边减去描边厚度，得到三个路径共用的正方形视口，信息区单独居中。
+圆环从 −90° 开始，跨度为 360°。仪表盘从缺口中心角加一半缺口角开始，跨度为 `360° - GapDegree`。
+角度始终按物理坐标顺时针计算。连续轨道的填充角等于当前跨度乘以比例，更新缺口无需再改一次进度。
 
-外部百分比模式会为 label 或状态图标预留起点、中间或终点空间。内嵌模式会先计算当前 indicator rect，再把文本放在已完成进度区域内。垂直内嵌模式会交换文本尺寸，并通过主题旋转文本。
+轨道几何的键包含视口、起点、跨度、分段数和间隔。填充及成功段还区分归一化终点或取整后的格数。
+连续进度、分段进度和移动窗口共用弧段参数。每格可绘制角度为 `跨度 / StepCount - StepGap`，
+小于等于零时没有可绘制的弧段。每个缓存只保留当前结果。
 
-line 和 steps 的 indicator Panel 分别由 `LineProgressPanel` 和 `StepsProgressPanel` 直接排列到 `GetExtraInfoRect`；circle 和 dashboard 的 indicator Panel 使用 owner 宽度并按当前
-文本或状态图标高度垂直居中。Panel 的 Bounds 表达可见信息区域，不承担整个 owner 的坐标容器职责。
-
-内嵌文本颜色由当前背景色可读性决定。当前实现只对 solid brush 进行可读性计算；渐变画刷不会参与该颜色推导。
-
-### 7.4 步骤线形视觉
-
-`AbstractGeneralStepsProgressBar` 使用固定 `DEFAULT_CHUNK_SPACE` 作为步骤间距。步骤视觉数量由 `Steps` 决定，已完成数量按
-`Math.Round(Steps * Percentage / 100)` 计算。每个 runtime Rectangle 创建时加入生成的 track marker；完成状态只切换 Brush，
-不切换 Part 身份。`StepsProgressBar` 不创建或声明 rail target。
-
-`StepsProgressPanel.ArrangeOverride` 在同一轮布局中排列全部 track 和 indicator。不得在 owner 再增加 indicator 的手动
-`Measure` / `Arrange`，否则延迟内容首次加入已附着 VisualTree 时会因父子排列顺序产生不同结果，并在后续 Tab 往返或二次布局后
-才偶然恢复。Steps label 不绑定普通 line 专用的 `PercentageLabelColor`，而是从 owner 继承 `Foreground`，保证默认、禁用和
-主题覆盖状态下都具有可见文字颜色。
-
-`StepsStrokeBrush` 可以为已完成 chunk 提供逐项画刷。索引超出提供数量时回退到 `StrokeBrush`。
-
-`ChunkWidth=NaN` 表示自动宽度，必须始终从 `EffectiveSizeType` 读取 `14/6/2`，不能把计算值写回 public property。
-`ChunkHeight` 缺省时使用 `EffectiveStrokeThickness`。`ChunkHeight` 和 `IndicatorThickness` 双向同步是当前兼容行为，维护时不得用
-suppression flag 打断该状态流。
-
-### 7.5 圆形进度 Geometry
-
-圆形进度计算当前圆形 rect，并向内 deflate 半个 stroke thickness。普通模式为 rail Shape 生成完整椭圆 Geometry；分段模式按
-`(360 - StepGap * StepCount) / StepCount` 生成组合分段 Geometry。两种状态始终复用同一个 rail target。
-
-`NotifyUpdateProgress` 把当前 `Value` 转换成 `IndicatorAngle`。普通 track Geometry 从 -90 度开始；分段 track Geometry 按已完成段
-数量组合多个 arc。两种状态始终复用同一个 track target。
-
-成功阈值投影到内部 success Shape；普通模式使用单一 arc，分段模式使用组合成功段 Geometry。
-
-### 7.6 仪表盘 Geometry
-
-仪表盘使用 `DashboardGapPosition` 和 `GapDegree` 计算起始角和总跨度：
-
-- Bottom：从底部缺口两侧开始。
-- Left / Top / Right：按对应方向旋转缺口。
-- 总跨度为 `360 - GapDegree`。
-
-普通模式生成一个带缺口的 arc Geometry。分段模式按 `(360 - GapDegree - StepGap * StepCount) / StepCount` 计算每段角度并
-生成组合 Geometry。rail/track/success target 数量保持稳定。
-
-`GapDegree` 改变和 `DashboardGapPosition` 改变时重新计算角度 pair。`Value` 改变时只更新 `IndicatorAngle`。
-
-### 7.7 不确定进度
+### 7.5 不确定进度
 
 `AbstractProgressBar` 以一个内部线性相位驱动四种形态。实际绘制时先通过 `IndeterminateEasing` 映射相位，再按
 `IndeterminateSegmentRatio` 计算轨道窗口。线形和仪表盘将窗口裁到开口轨道内，环形将窗口沿整周推进。
@@ -241,50 +118,16 @@ suppression flag 打断该状态流。
 
 ## 8. 资源、性能与 AOT 边界
 
-ProgressBar 不依赖运行时反射、字符串 binding、动态类型扫描或 C# relay binding。模板状态主要通过 template part、
-`TemplateBinding`、style selector、线形盒布局、Shape Geometry 和有界的步骤视觉同步完成。
-
-资源边界：
-
-- 默认颜色来自各进度控件自己的终端 Token 与其有效 Global Token。
-- `TrailColor` 会写入 `GrooveBrush` local value；清空后恢复主题资源。
-- 状态图标由 `IconPresenter` 承载，默认图标在模板应用后以 template priority 设置。
-- 线形控件的主题按有效档位选择状态图标尺寸，信息区测量与 `IconPresenter` 的宽高共用 `LineInfoIconSize`。
-
-性能边界：
-
-- 普通线形、圆形和仪表盘始终复用固定数量模板 target，不按 Value 或 StepCount 创建节点。
-- 圆形和仪表盘复用 Geometry/Path target，只在尺寸、角度、分段或颜色相关状态变化时更新。
-- 只有 `StepsProgressBar` 按 `Steps` 建立有界 runtime Rectangle；Value 变化复用节点，不重建整个列表。
-- 文本尺寸通过 `_extraInfoSize` 缓存，尺寸、状态或文本相关属性变化时刷新。
-- 动效只绑定 `Value`、`StrokeBrush` 和 `Foreground` transition。
-
-AOT 边界：
-
-- 不新增反射读取 public API、token 或 template part。
-- 新增 Token 必须放在正确的进度 Token 层（抽象层或终端），并走 generator 支持的 token kind。
-- API 与 Token 契约应在控件文档、源码 public surface、Token 类型或生成数据中维护，不依赖运行时扫描。
+具体主题使用各自的 Token 键，共享主题通过当前控件获得全局 Token。线形、分步和圆形复用一种状态模型，
+保留各语言的轨道厚度、圆角和配色。主题内使用类型化模板绑定及生成的语义样式，过渡声明在样式 Setter 中。
+运行时矩形使用生成的标记，无需反射发现类型。
 
 ## 9. 维护不变量
 
-内部重构必须保持以下不变量：
-
-- `AbstractProgressBar` 是进度比例、状态伪类、completed 状态和共享 template part 的 owner。
-- 所有 value-to-geometry 算法必须使用 `CalculateProgressRatio` 或 `Percentage`。
-- 线形和圆形成功阈值必须与普通进度使用同一个 `Minimum` / `Maximum` 坐标系。
-- 不确定进度循环只更新内部相位。业务 `Value`、`Percentage` 和 `:completed` 继续由实际进度决定。
-- `IsProgressInfoVisible=false` 不影响进度绘制。
-- `Status=Exception` 非内嵌线形场景显示异常图标，不格式化百分比文本。
-- 确定进度使用 completed 状态的文本、图标和成功色样式。不确定模式继续采用进度色。
-- 线形方向伪类和内嵌 label 伪类必须跟随属性变化同步。
-- 圆形控件显式 `Width` / `Height` 和 stretch alignment 仍参与最终圆形尺寸计算。
-- `StepCount=0` 的圆形和仪表盘必须保持连续圆弧模式。
-- `StepsProgressBar.Steps` 最小值为 1，chunk 尺寸最小值为 1。
-- `ChunkWidth=NaN` 必须保持自动状态；运行期 SizeType 变化不能遗留首次 Large 计算值。
-- 四个 owner 已声明的 body/rail/track/indicator marker 必须与 descriptor route、ContractType 和 cardinality 一致。
-- rail/track marker 必须位于直接绘制最终视觉的可见 target：普通线形使用 `Border`，圆形和仪表盘使用 `Shape`；indicator marker 必须保持非零的实际信息 Bounds。
-- 成功阈值附加视觉、label、状态 IconPresenter 和几何实现类型不得提升为额外公开 Part。
-- 新增 binding、event handler 或 resource host 时必须定义释放位置。
+- 数值、状态和未知进度的相位分别更新。禁止将视觉进度写回任务值。
+- 模板和直接绘制使用相同的可用弧段、完成格数和成功段上限。
+- 信息开关属于调用方。空间变化只能改变有效呈现，不能清除绑定。
+- 每个部件由其面板负责排列。模板移除后旧节点应可回收，重新挂载只建立一份订阅。
 
 ## 10. Semantic Part 映射
 
@@ -304,34 +147,16 @@ body 是 owner 模板 target；已声明的 rail、track 和 indicator 是 body 
 
 ## 11. 测试与验证
 
-现有验证入口：
+状态工具 `AtomUI.Performance --verify-progressbar-states` 检查范围、伪类、内嵌标签坐标、结果图标及重套模板。
+`--suite progressbar` 提供四种形态的实例化与布局测量。Gallery 使用 `AtomUI.GalleryPerformance --showcase progressbar`
+验证真实页面导航。主题资产由 `MigratedFamilyAnalyzerGateTests` 检查。
 
-- 具体控件按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)临时验收。
-
-重点验证场景：
-
-- `Minimum != 0` 时 `Percentage`、线形成功段、内嵌百分比位置、圆形角度和仪表盘角度。
-- `IsIndeterminate` 运行期切换后的 `:indeterminate` 伪类。
-- `Status=Normal/Active/Success/Exception` 与 completed 状态的图标和颜色。
-- `IsProgressInfoVisible=false` 下文本和图标隐藏但进度仍绘制。
-- `Orientation=Horizontal/Vertical` 下线形和步骤布局。
-- `PercentPosition` 内外、起点、中间、终点布局。
-- `Steps`、`StepCount`、`StepGap`、`ChunkWidth`、`ChunkHeight`。
-- `DashboardGapPosition` 和 `GapDegree`。
-- `StrokeLineCap`、渐变 `StrokeBrush`、`TrailColor`、`SuccessStrokeBrush`。
-- `SizeType`、显式 `IndicatorThickness`、显式圆形宽高。
-- `StepsProgressBar.ChunkWidth=NaN` 时 Large/Middle/Small 自动宽度为 `14/6/2`，运行期切换不会写回 public property。
-- Steps 示例延迟加入已附着 VisualTree 后，水平/垂直 Start、Center、End indicator 在第一轮布局即位于正确轨道外侧或中间位置，不依赖 Tab 往返触发二次布局。
-- Steps 百分比 label 在水平/垂直 Start、Center、End 下具有格式化文本、非零布局和非透明 owner `Foreground`。
-- 四个 descriptor、十五个生成 Style Type、静态 marker、Steps runtime track marker 和 selector 命中。
-- body/rail/track/indicator 的布局型 Setter 不破坏 owner Measure/Arrange、内嵌 indicator 或圆形中心点。
-- 默认 line 的 root/body 覆盖轨道与 indicator，rail 只覆盖完整轨道，track 只覆盖完成区域，indicator 只覆盖百分比或状态信息。
-- 线形 rail、track、success 必须是 `Border`，其 Bounds 在初次布局、状态变化和 resize 后与 owner 几何计算一致；模板中不得重新引入 `Shape.Stretch`，owner 不得手动布局 panel 子节点。
-- 上游官方 Semantic Preview 的四种类型、80%、5 steps、Gradient 开关、toolbar 交叉轴居中和 Semantic custom 六个百分比值。
-- disabled 状态和 `IsMotionEnabled=false`。
-
-文档改动至少运行 `git diff --check`，并检查 `overview.md`、`implementation.md`、`token.md`、`changelog.md` 之间的相对链接存在。
+行为变更需要覆盖非零起点、跨零和零跨度、动态厚度和缺口、集合替换、业务值在未知模式中的变化及恢复、
+隐藏祖先、暂停、重挂和实际样式命中。跨语言验收同时核对当前主题、有效 Token 与最终渲染。
 
 ## 配色与对比度
 
-内嵌百分比标签位于进度条上时首选 `ColorTextLightSolid`，位于零值轨道上时首选 `InnerLabelColor`。主题把进度条与轨道画刷发布在内部属性 `ThemeStrokeBrush`、`ThemeGrooveBrush` 并投射到 `StrokeBrush`、`GrooveBrush`；以不含过渡帧的基础值判定来源。底色是主题画刷时使用 Token 声明的配对（`SurfaceSolvers.ThemeCandidate`）：首选候选可读则保留，否则取两个候选中较可读者，不改写为候选以外的颜色。应用设置的 `StrokeBrush`、`GrooveBrush` 或 `TrailColor` 按 `SolidLabel`（底色固定）求值：首选色可读则保留，否则取语言的 `ColorWhite` 或 `ColorBlack`；候选 Token 被显式设置时原样保留。半透明轨道先与 `ColorBgContainer` 合成；渐变画刷不求值。数值进入或离开 0 时标签随所在底色重新求值。标签位于应用画刷上时，控件以 `InstanceSurfaceTracker` 跟随主题，并订阅可变画刷的颜色变化。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
+内嵌标签在空轨上首选 `InnerLabelColor`，在进度段上首选 `ColorTextLightSolid`。控件以画刷基础值区分主题与应用设置。
+主题画刷从两种候选色中选择可读颜色。应用提供的实色画刷按当前背景和调色板求解，显式设置的候选色按原值使用。
+渐变画刷回落到前景色。主题把计算结果作为 `PercentageLabelColor` 的默认值，调用方的样式和局部值仍然生效。
+详见[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)。

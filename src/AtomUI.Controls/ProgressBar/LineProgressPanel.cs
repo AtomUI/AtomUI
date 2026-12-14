@@ -103,8 +103,7 @@ internal sealed class LineProgressPanel : Panel
             return;
         }
 
-        var threshold = Math.Clamp(owner.SuccessThreshold, owner.Minimum, owner.Maximum);
-        var trackRect = owner.GetLineTrackRect(grooveRect, threshold);
+        var trackRect = owner.GetSuccessTrackRect(grooveRect);
         track.IsVisible = owner.IsLineTrackVisible(trackRect);
         track.Arrange(trackRect);
     }

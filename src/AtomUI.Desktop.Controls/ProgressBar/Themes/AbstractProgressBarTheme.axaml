@@ -12,15 +12,19 @@
     <Setter Property="Template">
         <ControlTemplate TargetType="atomc:AbstractProgressBar">
             <Canvas>
-                <LayoutTransformControl Name="PART_LayoutTransformControl">
+                <LayoutTransformControl Name="PART_LayoutTransformControl"
+                                                IsVisible="{TemplateBinding ProgressText, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Label Name="PART_PercentageLabel"
+                           Content="{TemplateBinding ProgressText}"
                            Padding="0"
                            Margin="0"
                            VerticalContentAlignment="Center"
                            IsEnabled="{TemplateBinding IsEnabled}" />
                 </LayoutTransformControl>
                 <atomc:ProgressInfoPresenter Name="PART_ProgressInfoContentPresenter"
-                                  IsVisible="False" />
+                                             Content="{TemplateBinding ProgressInfoContent}"
+                                             ContentTemplate="{TemplateBinding ProgressInfoContentTemplate}"
+                                             IsVisible="{TemplateBinding ProgressInfoContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </Canvas>
         </ControlTemplate>
     </Setter>
@@ -53,79 +57,11 @@
             <Setter Property="SuccessStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
         </Style>
 
-        <Style Selector="^[IsCompleted=True], ^[IsIndeterminate=True], ^[Status=Success], ^[Status=Exception]">
-            <Style Selector="^ /template/ LayoutTransformControl#PART_LayoutTransformControl">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
+        <Style Selector="^[Status=Success], ^:completed:not(:indeterminate)">
+            <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
         </Style>
-
-        <!-- Normal and Active keep the StrokeBrush of the control theme (the control's DefaultColor). -->
-        <Style Selector="^[Status=Normal]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
-                <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-                <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                    <Setter Property="IsVisible" Value="True" />
-                </Style>
-            </Style>
-        </Style>
-
-        <Style Selector="^[Status=Active]">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^[IsCompleted=True][IsDrawingIndeterminate=False]">
-                <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-                <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                    <Setter Property="IsVisible" Value="True" />
-                </Style>
-            </Style>
-        </Style>
-
         <Style Selector="^[Status=Exception]">
             <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorError}" />
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[Status=Success]">
-            <Setter Property="ThemeStrokeBrush" Value="{atom:OwnerTokenResource ColorSuccess}" />
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </Style>
-
-        <Style Selector="^ /template/ atom|IconPresenter#PART_ExceptionCompletedIconPresenter">
-            <Setter Property="IconBrush"
-                    Value="{Binding ExceptionIconBrush, RelativeSource={RelativeSource TemplatedParent}}" />
-        </Style>
-
-        <Style Selector="^ /template/ atom|IconPresenter#PART_SuccessCompletedIconPresenter">
-            <Setter Property="IconBrush"
-                    Value="{Binding SuccessIconBrush, RelativeSource={RelativeSource TemplatedParent}}" />
         </Style>
 
         <Style Selector="^:disabled">

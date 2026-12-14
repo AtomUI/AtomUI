@@ -10,6 +10,7 @@
             <themes:AbstractLineProgressTheme TargetType="atom:ProgressBar" />
         </ControlTheme.BasedOn>
 
+        <Setter Property="PercentageLabelColor" Value="{CompiledBinding $self.DefaultLabelBrush}" />
         <Setter Property="LineSizeTokenResourceMode" Value="FontAndStrokePresets" />
         <Setter Property="ThemeGrooveBrush" Value="{atom:ProgressBarTokenResource RemainingColor}" />
         <Setter Property="ThemeStrokeBrush" Value="{atom:ProgressBarTokenResource DefaultColor}" />
@@ -31,109 +32,69 @@
                     <Canvas Name="PART_ProgressIndicator"
                             Classes.semantic-indicator="True"
                             IsVisible="{TemplateBinding IsProgressInfoPresented}">
-                        <LayoutTransformControl Name="PART_LayoutTransformControl">
+                        <LayoutTransformControl Name="PART_LayoutTransformControl"
+                                                LayoutTransform="{TemplateBinding LabelTransform}"
+                                                IsVisible="{TemplateBinding ProgressText, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <Label Name="PART_PercentageLabel"
+                                   Content="{TemplateBinding ProgressText}"
                                    Padding="0"
                                    Margin="0"
                                    VerticalContentAlignment="Center"
                                    Foreground="{TemplateBinding PercentageLabelColor}"
+                                   Opacity="{TemplateBinding LabelOpacity}"
                                    IsEnabled="{TemplateBinding IsEnabled}" />
                         </LayoutTransformControl>
 
                         <atom:IconPresenter
                             Name="PART_ExceptionCompletedIconPresenter"
+                            Width="{TemplateBinding LineInfoIconSize}"
+                            Height="{TemplateBinding LineInfoIconSize}"
                             Icon="{TemplateBinding ExceptionCompletedIcon}"
+                            IconBrush="{TemplateBinding ExceptionIconBrush}"
+                            IsVisible="{TemplateBinding InfoKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static atomc:ProgressInfoKind.Exception}}"
                             HorizontalAlignment="Left" />
 
                         <atom:IconPresenter
                             Name="PART_SuccessCompletedIconPresenter"
+                            Width="{TemplateBinding LineInfoIconSize}"
+                            Height="{TemplateBinding LineInfoIconSize}"
                             Icon="{TemplateBinding SuccessCompletedIcon}"
+                            IconBrush="{TemplateBinding SuccessIconBrush}"
+                            IsVisible="{TemplateBinding InfoKind, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static atomc:ProgressInfoKind.Success}}"
                             HorizontalAlignment="Left" />
                         <atomc:ProgressInfoPresenter Name="PART_ProgressInfoContentPresenter"
-                                          IsVisible="False" />
+                                                     Content="{TemplateBinding ProgressInfoContent}"
+                                                     ContentTemplate="{TemplateBinding ProgressInfoContentTemplate}"
+                                                     IsVisible="{TemplateBinding ProgressInfoContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </Canvas>
                 </atomc:LineProgressPanel>
             </ControlTemplate>
         </Setter>
 
         <Style Selector="^ /template/ Border#PART_ProgressRail">
+            <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
                     Value="{TemplateBinding GrooveBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_ProgressTrack">
+            <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
                     Value="{TemplateBinding StrokeBrush}" />
         </Style>
         <Style Selector="^ /template/ Border#PART_ProgressSuccess">
+            <Setter Property="CornerRadius" Value="{TemplateBinding TrackRadius}" />
             <Setter Property="Background"
                     Value="{TemplateBinding SuccessStrokeBrush}" />
         </Style>
 
         <Style Selector="^[StrokeLineCap=Round]">
-            <Style Selector="^ /template/ Border#PART_ProgressRail, ^ /template/ Border#PART_ProgressTrack, ^ /template/ Border#PART_ProgressSuccess">
-                <Setter Property="CornerRadius" Value="{atom:ProgressBarTokenResource LineBorderRadius}" />
-            </Style>
+            <Setter Property="TrackRadius" Value="{atom:ProgressBarTokenResource LineBorderRadius}" />
         </Style>
-        
-        <Style Selector="^[IsProgressInfoVisible=True]">
-            <Style Selector="^[Orientation=Horizontal]">
-                <Style Selector="^:labelinner-start">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Right" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^:labelinner-end">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Left" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^:labelinner-center">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="HorizontalAlignment" Value="Center" />
-                    </Style>
-                </Style>
-            </Style>
-
-            <Style Selector="^[Orientation=Vertical]">
-                <Style Selector="^:labelinner-start">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Top" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^:labelinner-end">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Bottom" />
-                    </Style>
-                </Style>
-
-                <Style Selector="^:labelinner-center">
-                    <Style Selector="^ /template/ atom|IconPresenter">
-                        <Setter Property="VerticalAlignment" Value="Center" />
-                    </Style>
-                </Style>
-            </Style>
+        <Style Selector="^:labelinner:value-zero">
+            <Setter Property="LabelOpacity" Value="{atom:ProgressBarTokenResource InnerLabelEmptyOpacity}" />
         </Style>
-
-        <!-- At 0 the inner label sits on the empty track; InnerLabelEmptyOpacity (1 by default) can hide it. -->
-        <Style Selector="^:labelinner:value-zero /template/ Label#PART_PercentageLabel">
-            <Setter Property="Opacity" Value="{atom:ProgressBarTokenResource InnerLabelEmptyOpacity}" />
-        </Style>
-
-        <Style Selector="^:labelinner">
-            <!-- In Inner mode the success icon is not shown in the success state -->
-            <Style Selector="^ /template/ atom|IconPresenter">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-
-            <Style Selector="^[Orientation=Vertical]">
-                <Style Selector="^ /template/ LayoutTransformControl">
-                    <Setter Property="IsVisible" Value="True" />
-                    <Setter Property="LayoutTransform" Value="rotate(90deg)" />
-                </Style>
-            </Style>
+        <Style Selector="^:labelinner[Orientation=Vertical]">
+            <Setter Property="LabelTransform" Value="rotate(90deg)" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

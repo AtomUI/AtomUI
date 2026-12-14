@@ -1,5 +1,5 @@
+using System.Collections.Specialized;
 using AtomUI.Animations;
-using AtomUI.Data;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Animation;
@@ -17,40 +17,33 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
+internal enum ProgressInfoKind
+{
+    None,
+    Percent,
+    Success,
+    Exception,
+    Custom
+}
+
 /// <summary>
 /// Base class of the progress controls. It computes <see cref="Percentage" /> from the value and the range,
 /// owns the properties that style the groove and the indicator, and drives the progress info (percentage text,
 /// status icon or custom content). Derived classes provide the geometry and the drawing through the abstract
 /// members of this class.
 /// </summary>
-[PseudoClasses(ProgressBarPseudoClass.Indeterminate, ProgressBarPseudoClass.Completed)]
+[PseudoClasses(ProgressBarPseudoClass.Indeterminate, ProgressBarPseudoClass.Completed, ProgressBarPseudoClass.ValueZero)]
 public abstract class AbstractProgressBar : RangeBase,
                                             ISizeTypeAware,
                                             IMotionAwareControl
 {
-    /// <summary>
-    /// Stroke thickness, in DIPs, of the large size type. A line progress bar draws with it when its effective size
-    /// type is <see cref="SizeType.Large" />.
-    /// </summary>
-    protected const double LARGE_STROKE_THICKNESS = 8;
-    /// <summary>
-    /// Stroke thickness, in DIPs, of the middle size type. A line progress bar draws with it when its effective size
-    /// type is <see cref="SizeType.Middle" />.
-    /// </summary>
-    protected const double MIDDLE_STROKE_THICKNESS = 6;
-    /// <summary>
-    /// Stroke thickness, in DIPs, of the small size type. A line progress bar draws with it when its effective size
-    /// type is <see cref="SizeType.Small" />.
-    /// </summary>
-    protected const double SMALL_STROKE_THICKNESS = 4;
-
     #region 公共属性定义
     /// <summary>
     /// Identifies the <see cref="IsIndeterminate" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsIndeterminateProperty =
         AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsIndeterminate));
-    
+
     /// <summary>
     /// Identifies the <see cref="IndeterminateSegmentRatio" /> property.
     /// </summary>
@@ -69,33 +62,26 @@ public abstract class AbstractProgressBar : RangeBase,
     /// </summary>
     public static readonly StyledProperty<bool> IsProgressInfoVisibleProperty =
         AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsProgressInfoVisible), true);
-    
+
     /// <summary>
     /// Identifies the <see cref="ProgressTextFormat" /> property.
     /// </summary>
     public static readonly StyledProperty<string> ProgressTextFormatProperty =
         AvaloniaProperty.Register<AbstractProgressBar, string>(nameof(ProgressTextFormat), "{0:0}%");
-    
+
     /// <summary>
     /// Identifies the <see cref="Percentage" /> property.
     /// </summary>
     public static readonly DirectProperty<AbstractProgressBar, double> PercentageProperty =
         AvaloniaProperty.RegisterDirect<AbstractProgressBar, double>(
             nameof(Percentage),
-            o => o.Percentage,
-            (o, v) => o.Percentage = v);
-    
+            o => o.Percentage);
+
     /// <summary>
     /// Identifies the <see cref="StrokeBrush" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> StrokeBrushProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(StrokeBrush));
-
-    /// <summary>
-    /// Identifies the <see cref="TrailColor" /> property.
-    /// </summary>
-    public static readonly StyledProperty<Color?> TrailColorProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, Color?>(nameof(TrailColor));
 
     /// <summary>
     /// Identifies the <see cref="StrokeLineCap" /> property.
@@ -119,7 +105,8 @@ public abstract class AbstractProgressBar : RangeBase,
     /// Identifies the <see cref="IndicatorThickness" /> property.
     /// </summary>
     public static readonly StyledProperty<double> IndicatorThicknessProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndicatorThickness), double.NaN);
+        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndicatorThickness), double.NaN,
+            validate: value => double.IsNaN(value) || double.IsFinite(value) && value >= 0);
 
     /// <summary>
     /// Identifies the <see cref="SuccessThreshold" /> property.
@@ -138,13 +125,13 @@ public abstract class AbstractProgressBar : RangeBase,
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractProgressBar>();
-    
+
     /// <summary>
     /// Identifies the <see cref="ExceptionCompletedIcon" /> property.
     /// </summary>
     public static readonly StyledProperty<PathIcon?> ExceptionCompletedIconProperty =
         AvaloniaProperty.Register<AbstractProgressBar, PathIcon?>(nameof(ExceptionCompletedIcon));
-    
+
     /// <summary>
     /// Identifies the <see cref="SuccessCompletedIcon" /> property.
     /// </summary>
@@ -162,6 +149,38 @@ public abstract class AbstractProgressBar : RangeBase,
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> ProgressInfoContentTemplateProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IDataTemplate?>(nameof(ProgressInfoContentTemplate));
+
+    /// <summary>
+    /// Identifies the <see cref="IsProgressInfoPresented" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractProgressBar, bool> IsProgressInfoPresentedProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, bool>(nameof(IsProgressInfoPresented),
+            o => o.IsProgressInfoPresented);
+
+    /// <summary>
+    /// Identifies the <see cref="EffectiveStrokeThickness" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractProgressBar, double> EffectiveStrokeThicknessProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, double>(nameof(EffectiveStrokeThickness),
+            o => o.EffectiveStrokeThickness);
+
+    /// <summary>
+    /// Identifies the <see cref="GrooveBrush" /> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> GrooveBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(GrooveBrush));
+
+    /// <summary>
+    /// Identifies the <see cref="IsPercentLabelVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPercentLabelVisibleProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsPercentLabelVisible), true);
+
+    /// <summary>
+    /// Identifies the <see cref="IsStatusIconVisible" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsStatusIconVisibleProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsStatusIconVisible), true);
 
     /// <summary>
     /// Gets or sets a value indicating whether the progress bar shows the actual value or a generic, continuous
@@ -217,7 +236,22 @@ public abstract class AbstractProgressBar : RangeBase,
         get => GetValue(ProgressTextFormatProperty);
         set => SetValue(ProgressTextFormatProperty, value);
     }
-    
+
+    private double _percentage;
+
+    /// <summary>
+    /// Gets the progress from 0 to 100. A range with equal endpoints is complete.
+    /// </summary>
+    /// <remarks>
+    /// This read-only property is automatically calculated using the current <see cref="RangeBase.Value" /> and
+    /// the effective range (<see cref="RangeBase.Maximum" /> - <see cref="RangeBase.Minimum" />).
+    /// </remarks>
+    public double Percentage
+    {
+        get => _percentage;
+        private set => SetAndRaise(PercentageProperty, ref _percentage, value);
+    }
+
     /// <summary>
     /// Brush of the indicator, the filled part of the bar. The control theme sets it from <see cref="Status" /> and
     /// shows the success color once the progress is complete. A value set here replaces those colors for every
@@ -227,16 +261,6 @@ public abstract class AbstractProgressBar : RangeBase,
     {
         get => GetValue(StrokeBrushProperty);
         set => SetValue(StrokeBrushProperty, value);
-    }
-
-    /// <summary>
-    /// Color of the groove, the unfilled part of the bar. Setting it replaces the groove brush of the theme with a
-    /// solid brush of this color; clearing it restores the theme brush.
-    /// </summary>
-    public Color? TrailColor
-    {
-        get => GetValue(TrailColorProperty);
-        set => SetValue(TrailColorProperty, value);
     }
 
     /// <summary>
@@ -261,10 +285,9 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Status the progress bar presents, <see cref="ProgressStatus.Normal" /> by default. The theme derives the
-    /// indicator color and the status icon from it. <see cref="ProgressStatus.Exception" /> shows the error color
-    /// and the exception icon in place of the percentage text, while <see cref="ProgressStatus.Success" /> shows the
-    /// success color and the success icon in place of the percentage text. Normal and Active keep the default color.
+    /// The default is <see cref="ProgressStatus.Normal" />. Normal and Active use the success color at
+    /// completion. Explicit success and exception states take precedence over indeterminate progress.
+    /// Inline labels keep the percentage when an outer label would switch to a status icon.
     /// </summary>
     public ProgressStatus Status
     {
@@ -272,30 +295,25 @@ public abstract class AbstractProgressBar : RangeBase,
         set => SetValue(StatusProperty, value);
     }
 
-    private double _percentage;
-
     /// <summary>
-    /// Gets the overall percentage complete of the progress
-    /// </summary>
-    /// <remarks>
-    /// This read-only property is automatically calculated using the current <see cref="RangeBase.Value" /> and
-    /// the effective range (<see cref="RangeBase.Maximum" /> - <see cref="RangeBase.Minimum" />).
-    /// </remarks>
-    public double Percentage
-    {
-        get => _percentage;
-        private set => SetAndRaise(PercentageProperty, ref _percentage, value);
-    }
-
-    /// <summary>
-    /// Thickness of the indicator stroke, in DIPs. <see cref="double.NaN" />, the default, uses the thickness of
-    /// the effective size type. A circle progress bar raises a smaller value to its minimum stroke thickness, and a
-    /// steps progress bar keeps <c>ChunkHeight</c> equal to this value.
+    /// Nonnegative finite stroke thickness in DIPs, or <see cref="double.NaN" /> for automatic sizing.
+    /// Steps use at least 1 DIP and arcs at least 3 DIPs. Inline text can increase the line thickness.
     /// </summary>
     public double IndicatorThickness
     {
         get => GetValue(IndicatorThicknessProperty);
         set => SetValue(IndicatorThicknessProperty, value);
+    }
+
+    /// <summary>
+    /// Value, in the unit of <see cref="RangeBase.Value" />, up to which the indicator is overpainted with
+    /// <see cref="SuccessStrokeBrush" />. <see cref="double.NaN" />, the default, adds no such segment. A value
+    /// outside the completed portion is clamped to that portion.
+    /// </summary>
+    public double SuccessThreshold
+    {
+        get => GetValue(SuccessThresholdProperty);
+        set => SetValue(SuccessThresholdProperty, value);
     }
 
     /// <summary>
@@ -309,17 +327,6 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Value, in the unit of <see cref="RangeBase.Value" />, up to which the indicator is overpainted with
-    /// <see cref="SuccessStrokeBrush" />. <see cref="double.NaN" />, the default, adds no such segment. A value
-    /// outside the range is clamped to it.
-    /// </summary>
-    public double SuccessThreshold
-    {
-        get => GetValue(SuccessThresholdProperty);
-        set => SetValue(SuccessThresholdProperty, value);
-    }
-
-    /// <summary>
     /// Enables the transitions the theme applies to <see cref="RangeBase.Value" />, <see cref="StrokeBrush" />
     /// and the foreground brush. The theme sets it from the <c>EnableMotion</c> Token; a local value overrides
     /// the Token, and clearing the local value returns to it.
@@ -329,11 +336,10 @@ public abstract class AbstractProgressBar : RangeBase,
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Icon shown in place of the percentage text while <see cref="Status" /> is
-    /// <see cref="ProgressStatus.Exception" />. When this property is <see langword="null" />, the derived control
-    /// installs its built-in default icon.
+    /// <see cref="ProgressStatus.Exception" />. The theme supplies a default while the icon is shown.
     /// </summary>
     public PathIcon? ExceptionCompletedIcon
     {
@@ -342,8 +348,7 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Icon shown in place of the percentage text once the progress is complete. When this property is
-    /// <see langword="null" />, the derived control installs its built-in default icon.
+    /// Icon shown upon success. The theme supplies a default while the icon is shown.
     /// </summary>
     public PathIcon? SuccessCompletedIcon
     {
@@ -372,83 +377,6 @@ public abstract class AbstractProgressBar : RangeBase,
         set => SetValue(ProgressInfoContentTemplateProperty, value);
     }
 
-    /// <summary>
-    /// Identifies the <see cref="IsProgressInfoPresented" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractProgressBar, bool> IsProgressInfoPresentedProperty =
-        AvaloniaProperty.RegisterDirect<AbstractProgressBar, bool>(nameof(IsProgressInfoPresented),
-            o => o.IsProgressInfoPresented);
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveStrokeThickness" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractProgressBar, double> EffectiveStrokeThicknessProperty =
-        AvaloniaProperty.RegisterDirect<AbstractProgressBar, double>(nameof(EffectiveStrokeThickness),
-            o => o.EffectiveStrokeThickness,
-            (o, v) => o.EffectiveStrokeThickness = v);
-
-    /// <summary>
-    /// Identifies the <see cref="GrooveBrush" /> property.
-    /// </summary>
-    public static readonly StyledProperty<IBrush?> GrooveBrushProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(GrooveBrush));
-
-    // The theme publishes its indicator and groove brushes here and projects the same instances onto StrokeBrush and
-    // GrooveBrush: the bar is the theme's own while the base value of the public property is that very brush.
-    internal static readonly StyledProperty<IBrush?> ThemeStrokeBrushProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeStrokeBrush));
-
-    internal static readonly StyledProperty<IBrush?> ThemeGrooveBrushProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeGrooveBrush));
-
-    internal IBrush? ThemeStrokeBrush
-    {
-        get => GetValue(ThemeStrokeBrushProperty);
-        set => SetValue(ThemeStrokeBrushProperty, value);
-    }
-
-    internal IBrush? ThemeGrooveBrush
-    {
-        get => GetValue(ThemeGrooveBrushProperty);
-        set => SetValue(ThemeGrooveBrushProperty, value);
-    }
-
-    /// <summary>
-    /// Identifies the <see cref="IsPercentLabelVisible" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsPercentLabelVisibleProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsPercentLabelVisible), true);
-
-    /// <summary>
-    /// Identifies the <see cref="IsStatusIconVisible" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsStatusIconVisibleProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsStatusIconVisible), true);
-
-    /// <summary>
-    /// Identifies the <see cref="IsDrawingIndeterminate" /> property used by progress themes.
-    /// </summary>
-    internal static readonly DirectProperty<AbstractProgressBar, bool> IsDrawingIndeterminateProperty =
-        AvaloniaProperty.RegisterDirect<AbstractProgressBar, bool>(nameof(IsDrawingIndeterminate),
-            owner => owner.IsDrawingIndeterminate);
-
-    internal static readonly StyledProperty<double> IndeterminatePhaseProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndeterminatePhase), 0.5d);
-
-    private bool _isDrawingIndeterminate;
-
-    /// <summary>
-    /// Gets whether the control currently draws an indeterminate indicator after explicit result states take precedence.
-    /// </summary>
-    internal bool IsDrawingIndeterminate => _isDrawingIndeterminate;
-
-    private double IndeterminatePhase => GetValue(IndeterminatePhaseProperty);
-
-    /// <summary>
-    /// Gets the duration of the indeterminate cycle. A zero duration leaves the shared playback disabled.
-    /// </summary>
-    private protected virtual TimeSpan IndeterminateCycleDuration => TimeSpan.Zero;
-
     private bool _isProgressInfoPresented;
 
     /// <summary>
@@ -476,9 +404,6 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <summary>
     /// Brush of the groove, the unfilled part of the bar. The built-in themes set it from the <c>RemainingColor</c>
     /// Token of the progress control and, while the control is disabled, from <c>ColorBgContainerDisabled</c>.
-    /// Setting <see cref="TrailColor" /> replaces the theme value with a solid brush of that color; clearing
-    /// <see cref="TrailColor" /> clears this property as well, so the theme value applies again. The default is
-    /// <see langword="null" />.
     /// </summary>
     public IBrush? GrooveBrush
     {
@@ -487,9 +412,7 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Whether the percentage text of the progress info is shown, <see langword="true" /> by default. The circle
-    /// progress bar (<c>AbstractCircleProgress</c>) sets it to whether the "100%" text fits into the square inside
-    /// the stroke. The circle and dashboard themes bind the visibility of the percentage text to it.
+    /// Allows the percentage label when the progress is known and there is room for it. Defaults to true.
     /// </summary>
     public bool IsPercentLabelVisible
     {
@@ -498,8 +421,7 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Whether the status icon of the progress info is shown, <see langword="true" /> by default. Themes bind the
-    /// visibility of the success and exception icons to it.
+    /// Allows a success or exception icon when the layout has room for it. Defaults to true.
     /// </summary>
     public bool IsStatusIconVisible
     {
@@ -512,11 +434,13 @@ public abstract class AbstractProgressBar : RangeBase,
 
     internal static readonly DirectProperty<AbstractProgressBar, SizeType> EffectiveSizeTypeProperty =
         AvaloniaProperty.RegisterDirect<AbstractProgressBar, SizeType>(nameof(EffectiveSizeType),
-            o => o.EffectiveSizeType,
-            (o, v) => o.EffectiveSizeType = v);
+            o => o.EffectiveSizeType);
 
-    internal static readonly StyledProperty<bool> IsCompletedProperty =
-        AvaloniaProperty.Register<AbstractProgressBar, bool>(nameof(IsCompleted));
+    internal static readonly DirectProperty<AbstractProgressBar, ProgressInfoKind> InfoKindProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, ProgressInfoKind>(nameof(InfoKind), o => o.InfoKind);
+
+    internal static readonly DirectProperty<AbstractProgressBar, string?> ProgressTextProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, string?>(nameof(ProgressText), o => o.ProgressText);
 
     // Status icon brushes resolved by the control theme from the progress control's own Tokens. The icon presenters are
     // registered controls with an identity of their own, so their brushes are read on the progress control and bound down.
@@ -525,6 +449,24 @@ public abstract class AbstractProgressBar : RangeBase,
 
     internal static readonly StyledProperty<IBrush?> SuccessIconBrushProperty =
         AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(SuccessIconBrush));
+
+    // The theme publishes its indicator and groove brushes here and projects the same instances onto StrokeBrush and
+    // GrooveBrush: the bar is the theme's own while the base value of the public property is that very brush.
+    internal static readonly StyledProperty<IBrush?> ThemeStrokeBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeStrokeBrush));
+
+    internal static readonly StyledProperty<IBrush?> ThemeGrooveBrushProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, IBrush?>(nameof(ThemeGrooveBrush));
+
+    /// <summary>
+    /// Identifies the <see cref="IsDrawingIndeterminate" /> property used by progress themes.
+    /// </summary>
+    internal static readonly DirectProperty<AbstractProgressBar, bool> IsDrawingIndeterminateProperty =
+        AvaloniaProperty.RegisterDirect<AbstractProgressBar, bool>(nameof(IsDrawingIndeterminate),
+            owner => owner.IsDrawingIndeterminate);
+
+    internal static readonly StyledProperty<double> IndeterminatePhaseProperty =
+        AvaloniaProperty.Register<AbstractProgressBar, double>(nameof(IndeterminatePhase), 0.5d);
 
     private SizeType _effectiveSizeType;
 
@@ -541,17 +483,11 @@ public abstract class AbstractProgressBar : RangeBase,
         set => SetAndRaise(EffectiveSizeTypeProperty, ref _effectiveSizeType, value);
     }
 
-    /// <summary>
-    /// Whether <see cref="RangeBase.Value" /> has reached <see cref="RangeBase.Maximum" />, <see langword="false" />
-    /// by default. The control updates it whenever the value changes, but not when only the range changes. A change
-    /// invalidates the measure. The theme selects on it to hide the percentage text and, for the Normal and Active
-    /// statuses, to switch to the success color and show the success icon.
-    /// </summary>
-    internal bool IsCompleted
-    {
-        get => GetValue(IsCompletedProperty);
-        set => SetValue(IsCompletedProperty, value);
-    }
+    private ProgressInfoKind _infoKind;
+    internal ProgressInfoKind InfoKind => _infoKind;
+
+    private string? _progressText;
+    internal string? ProgressText => _progressText;
 
     /// <summary>
     /// Brush of the exception status icon. The theme of the progress bar binds the <c>IconBrush</c> of
@@ -577,6 +513,27 @@ public abstract class AbstractProgressBar : RangeBase,
         set => SetValue(SuccessIconBrushProperty, value);
     }
 
+    internal IBrush? ThemeStrokeBrush
+    {
+        get => GetValue(ThemeStrokeBrushProperty);
+        set => SetValue(ThemeStrokeBrushProperty, value);
+    }
+
+    internal IBrush? ThemeGrooveBrush
+    {
+        get => GetValue(ThemeGrooveBrushProperty);
+        set => SetValue(ThemeGrooveBrushProperty, value);
+    }
+
+    private bool _isDrawingIndeterminate;
+
+    /// <summary>
+    /// Gets whether the track shows an indeterminate indicator after explicit result states take precedence.
+    /// </summary>
+    internal bool IsDrawingIndeterminate => _isDrawingIndeterminate;
+
+    private double IndeterminatePhase => GetValue(IndeterminatePhaseProperty);
+
     #endregion
 
     #region 内部协作 API
@@ -592,7 +549,89 @@ public abstract class AbstractProgressBar : RangeBase,
     internal const string SuccessCompletedIconPresenterPart = "PART_SuccessCompletedIconPresenter";
     internal const string ProgressInfoContentPresenterPart = "PART_ProgressInfoContentPresenter";
 
+    // A measure started here already feeds the current size into the caller. A size change found by the layout pass
+    // itself (content resized after it was set) invalidates this control, whose next measure and arrange read the
+    // presenter's current desired size. Recalculating here would re-enter the presenter's own measure.
+    internal void HandleProgressInfoContentResized()
+    {
+        if (!_isMeasuringProgressInfoContent && ProgressInfoContent is not null)
+        {
+            InvalidateMeasure();
+            InvalidateArrange();
+        }
+    }
+
+    internal double ResolveIndeterminateSegmentRatio(double defaultRatio)
+    {
+        var ratio = IndeterminateSegmentRatio;
+        return double.IsNaN(ratio) ? defaultRatio : ratio;
+    }
+
+    internal double GetIndeterminatePosition(bool wraps = false)
+    {
+        if (_indeterminateMotionGate?.ShouldRun != true)
+        {
+            return wraps ? 0d : 0.5d;
+        }
+
+        var phase = IndeterminatePhase;
+        var eased = IndeterminateEasing?.Ease(phase) ?? phase;
+        return double.IsFinite(eased) ? Math.Clamp(eased, 0d, 1d) : phase;
+    }
+
+    internal (int Start, int Count) GetIndeterminateStepRange(int stepCount, double defaultRatio, bool wraps = false)
+    {
+        if (stepCount == 1)
+        {
+            return (0, 1);
+        }
+
+        var count = Math.Clamp((int)Math.Round(stepCount * ResolveIndeterminateSegmentRatio(defaultRatio),
+            MidpointRounding.AwayFromZero), 1, stepCount - 1);
+        var position = GetIndeterminatePosition(wraps);
+        if (wraps)
+        {
+            return ((int)Math.Floor(stepCount * position) % stepCount, count);
+        }
+
+        var first = (int)Math.Floor((stepCount + (double)count) * position - count);
+        var start = Math.Max(0, first);
+        var end = (int)Math.Min(stepCount, (long)first + count);
+        return (start, Math.Max(0, end - start));
+    }
+
+    internal double GetIndeterminatePulseOpacity()
+    {
+        if (_indeterminateMotionGate?.ShouldRun != true)
+        {
+            return 1d;
+        }
+
+        return 0.45d + 0.55d * (1d - Math.Abs(2d * GetIndeterminatePosition() - 1d));
+    }
+
     #endregion
+
+    /// <summary>
+    /// Stroke thickness, in DIPs, of the large size type. A line progress bar draws with it when its effective size
+    /// type is <see cref="SizeType.Large" />.
+    /// </summary>
+    protected const double LARGE_STROKE_THICKNESS = 8;
+    /// <summary>
+    /// Stroke thickness, in DIPs, of the middle size type. A line progress bar draws with it when its effective size
+    /// type is <see cref="SizeType.Middle" />.
+    /// </summary>
+    protected const double MIDDLE_STROKE_THICKNESS = 6;
+    /// <summary>
+    /// Stroke thickness, in DIPs, of the small size type. A line progress bar draws with it when its effective size
+    /// type is <see cref="SizeType.Small" />.
+    /// </summary>
+    protected const double SMALL_STROKE_THICKNESS = 4;
+
+    /// <summary>
+    /// Gets the duration of the indeterminate cycle. A zero duration leaves the shared playback disabled.
+    /// </summary>
+    private protected virtual TimeSpan IndeterminateCycleDuration => TimeSpan.Zero;
 
     /// <summary>
     /// The <c>PART_LayoutTransformControl</c> part of the template, which hosts <see cref="PercentageLabel" />.
@@ -605,12 +644,6 @@ public abstract class AbstractProgressBar : RangeBase,
     /// <see cref="ProgressTextFormat" />. <see langword="null" /> when the template has no such part.
     /// </summary>
     protected Label? PercentageLabel;
-    /// <summary>
-    /// The <c>PART_ProgressIndicator</c> part of the template: the panel that
-    /// <see cref="ArrangeProgressIndicator" /> places and sizes with a given rectangle.
-    /// <see langword="null" /> when the template has no such part.
-    /// </summary>
-    private protected Panel? ProgressIndicator;
     /// <summary>
     /// The <c>PART_SuccessCompletedIconPresenter</c> part of the template, which shows
     /// <see cref="SuccessCompletedIcon" />. <see langword="null" /> when the template has no such part.
@@ -629,9 +662,6 @@ public abstract class AbstractProgressBar : RangeBase,
     protected ContentPresenter? ProgressInfoContentPresenter;
     private readonly TransitionInitializationSession _transitionInitialization;
     private bool _isMeasuringProgressInfoContent;
-    private IDisposable?[]? _infoContentVisibilityOverrides;
-    private IDisposable? _defaultExceptionCompletedIconValue;
-    private IDisposable? _defaultSuccessCompletedIconValue;
     private MotionGate? _indeterminateMotionGate;
     private IDisposable? _indeterminateAnimation;
 
@@ -640,11 +670,11 @@ public abstract class AbstractProgressBar : RangeBase,
         AffectsMeasure<AbstractProgressBar>(EffectiveSizeTypeProperty,
             IsProgressInfoVisibleProperty,
             ProgressInfoContentProperty,
-            ProgressTextFormatProperty,
-            ValueProperty);
+            ProgressInfoContentTemplateProperty,
+            InfoKindProperty);
         AffectsRender<AbstractProgressBar>(StrokeBrushProperty,
             StrokeLineCapProperty,
-            TrailColorProperty,
+            GrooveBrushProperty,
             EffectiveStrokeThicknessProperty,
             SuccessStrokeBrushProperty,
             SuccessThresholdProperty);
@@ -653,22 +683,19 @@ public abstract class AbstractProgressBar : RangeBase,
         SizeTypeProperty.OverrideDefaultValue<AbstractProgressBar>(SizeType.Large);
     }
 
+    /// <summary>
+    /// Initializes the progress state and tracks removal of the active template.
+    /// </summary>
     public AbstractProgressBar()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
-        // A derived class can override the default value of IsProgressInfoVisible, so the flag starts from the actual
-        // default instead of waiting for the first change.
-        _isProgressInfoPresented = ComputeIsProgressInfoPresented();
         _effectiveSizeType = SizeType;
+        _isProgressInfoPresented = IsProgressInfoVisible;
+        // Clearing a template can remove the root without a subsequent OnApplyTemplate.
+        VisualChildren.CollectionChanged += HandleTemplateRootChanged;
     }
 
-    /// <summary>
-    /// Reacts to property changes with the derived state of the progress bar. It recalculates
-    /// <see cref="Percentage" /> and the progress info, refreshes the pseudo classes, updates the visuals of
-    /// <see cref="ProgressInfoContent" />, assigns <see cref="SizeType" /> to <see cref="EffectiveSizeType" />,
-    /// updates <see cref="IsCompleted" />, and forwards every change to <see cref="NotifyPropertyChanged" />.
-    /// Derived overrides must call the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -699,89 +726,73 @@ public abstract class AbstractProgressBar : RangeBase,
             RefreshIndeterminateVisual();
         }
 
-        if (change.Property == ValueProperty ||
-            change.Property == MinimumProperty ||
-            change.Property == MaximumProperty ||
-            change.Property == IsIndeterminateProperty ||
-            change.Property == ProgressTextFormatProperty ||
-            change.Property == IsProgressInfoVisibleProperty ||
-            change.Property == StatusProperty)
+        var rangeChanged = change.Property == ValueProperty || change.Property == MinimumProperty ||
+                           change.Property == MaximumProperty;
+        if (rangeChanged)
         {
-            // The info can be turned on at runtime and the status can leave Exception; both refresh the text and the
-            // visibility of the info elements.
-            UpdateProgress();
-        }
-
-        if (change.Property == IsIndeterminateProperty ||
-            change.Property == ValueProperty ||
-            change.Property == MinimumProperty ||
-            change.Property == MaximumProperty)
-        {
-            // Completed and ValueZero follow the value and the range, so the pseudo classes are refreshed on each such
-            // change; the theme values follow them.
-            UpdatePseudoClasses();
-        }
-
-        if (change.Property == IsProgressInfoVisibleProperty ||
-            change.Property == ProgressInfoContentProperty ||
-            change.Property == IsIndeterminateProperty ||
-            change.Property == StatusProperty)
-        {
-            IsProgressInfoPresented = ComputeIsProgressInfoPresented();
-        }
-
-        if (change.Property == ProgressInfoContentProperty ||
-            change.Property == ProgressInfoContentTemplateProperty)
-        {
-            UpdateProgressInfoContentVisuals();
-            if (change.Property == ProgressInfoContentProperty)
+            Percentage = CalculateProgressRatio(Value) * 100;
+            if (!HasTemplateProgressVisuals && !IsDrawingIndeterminate)
             {
-                if (ProgressInfoContent is null)
-                {
-                    // Restores the percentage text once the custom content is cleared.
-                    UpdateProgress();
-                }
-
-                NotifyProgressInfoContentChanged();
+                InvalidateVisual();
             }
         }
-
-        HandlePropertyChangedForStyle(change);
+        if (rangeChanged || change.Property == IsIndeterminateProperty || change.Property == StatusProperty)
+        {
+            UpdatePseudoClasses();
+        }
+        if (rangeChanged || change.Property == IsIndeterminateProperty || change.Property == StatusProperty ||
+            change.Property == IsProgressInfoVisibleProperty || change.Property == IsPercentLabelVisibleProperty ||
+            change.Property == IsStatusIconVisibleProperty || change.Property == ProgressTextFormatProperty ||
+            change.Property == ProgressInfoContentProperty)
+        {
+            NotifyUpdateProgress();
+        }
+        if (change.Property == ProgressInfoContentProperty)
+        {
+            NotifyProgressInfoContentChanged();
+        }
+        else if (change.Property == SizeTypeProperty)
+        {
+            EffectiveSizeType = SizeType;
+        }
+        else if (change.Property == EffectiveSizeTypeProperty && this.IsAttachedToVisualTree())
+        {
+            NotifyEffectSizeTypeChanged();
+        }
+        NotifyPropertyChanged(change);
     }
 
-    /// <summary>
-    /// Releases the custom info content from the presenter of the previous template, calls the base member, looks up
-    /// the template parts into fields such as <see cref="PercentageLabel" />, and then refreshes the info visuals,
-    /// the stroke thickness and the progress. Derived overrides must call the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        // The presenter of the previous template is still the visual parent of the custom content. It must release the
-        // content before the new presenter takes it over, otherwise the content gets two visual parents.
-        if (ProgressInfoContentPresenter is not null)
-        {
-            ProgressInfoContentPresenter.Content         = null;
-            ProgressInfoContentPresenter.ContentTemplate = null;
-        }
-
-        ReleaseInfoContentVisibilityOverrides();
-        LayoutTransformLabel = null;
-        PercentageLabel = null;
-        ProgressIndicator = null;
-        ExceptionCompletedIconPresenter = null;
-        SuccessCompletedIconPresenter = null;
-        ProgressInfoContentPresenter = null;
         base.OnApplyTemplate(e);
         LayoutTransformLabel = e.NameScope.Find<LayoutTransformControl>(LayoutTransformControlPart);
         PercentageLabel = e.NameScope.Find<Label>(PercentageLabelPart);
-        ProgressIndicator = e.NameScope.Find<Panel>(ProgressIndicatorPart);
         ExceptionCompletedIconPresenter = e.NameScope.Find<IconPresenter>(ExceptionCompletedIconPresenterPart);
         SuccessCompletedIconPresenter = e.NameScope.Find<IconPresenter>(SuccessCompletedIconPresenterPart);
         ProgressInfoContentPresenter = e.NameScope.Find<ContentPresenter>(ProgressInfoContentPresenterPart);
-        UpdateProgressInfoContentVisuals();
-        // The parts have just been created, so the size-dependent state is updated once here.
         NotifyEffectSizeTypeChanged();
-        UpdateProgress();
+        NotifyUpdateProgress();
+    }
+
+    private void HandleTemplateRootChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (VisualChildren.Count == 0)
+        {
+            ReleaseTemplateParts();
+        }
+    }
+
+    /// <summary>
+    /// Releases references owned by the template root when Avalonia removes it.
+    /// </summary>
+    private protected virtual void ReleaseTemplateParts()
+    {
+        LayoutTransformLabel = null;
+        PercentageLabel = null;
+        ExceptionCompletedIconPresenter = null;
+        SuccessCompletedIconPresenter = null;
+        ProgressInfoContentPresenter = null;
     }
 
     /// <summary>
@@ -794,7 +805,7 @@ public abstract class AbstractProgressBar : RangeBase,
         UpdatePseudoClasses();
         UpdateIndeterminatePlayback();
     }
-    
+
     /// <summary>
     /// Maps a layout size, in DIPs, to the size type it belongs to, for example the thickness of a line progress bar
     /// to the size type of its stroke. The base class does not call it; a derived class calls it when that size
@@ -866,30 +877,8 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Places <see cref="ProgressIndicator" /> at the given rectangle and sizes it to that rectangle. Does nothing
-    /// when the template has no such part.
-    /// </summary>
-    /// <param name="bounds">
-    /// The rectangle to place the indicator panel at.
-    /// </param>
-    private protected void ArrangeProgressIndicator(Rect bounds)
-    {
-        if (ProgressIndicator is null)
-        {
-            return;
-        }
-
-        Canvas.SetLeft(ProgressIndicator, bounds.X);
-        Canvas.SetTop(ProgressIndicator, bounds.Y);
-        ProgressIndicator.Width = bounds.Width;
-        ProgressIndicator.Height = bounds.Height;
-        ProgressIndicator.Measure(bounds.Size);
-        ProgressIndicator.Arrange(bounds);
-    }
-
-    /// <summary>
     /// Returns the position of a value in the range of <see cref="RangeBase.Minimum" /> and
-    /// <see cref="RangeBase.Maximum" />, as a ratio that is not clamped.
+    /// <see cref="RangeBase.Maximum" />, as a fraction of the full track.
     /// </summary>
     /// <param name="value">
     /// The value to locate in the range.
@@ -900,52 +889,62 @@ public abstract class AbstractProgressBar : RangeBase,
     private protected double CalculateProgressRatio(double value)
     {
         var range = Maximum - Minimum;
-        return Math.Abs(range) < double.Epsilon ? 1.0 : (value - Minimum) / range;
-    }
-
-    private bool ComputeIsProgressInfoPresented()
-    {
-        var hideInfo = IndeterminateCycleDuration > TimeSpan.Zero ? IsDrawingIndeterminate : IsIndeterminate;
-        return ProgressInfoContent is not null || (IsProgressInfoVisible && !hideInfo);
-    }
-
-    private void UpdateProgress()
-    {
-        Percentage = CalculateProgressRatio(Value) * 100;
-        NotifyUpdateProgress();
+        return range == 0 ? 1d : Math.Clamp((value - Minimum) / range, 0d, 1d);
     }
 
     /// <summary>
-    /// Called after <see cref="Percentage" /> has been recalculated: when the value, the range,
-    /// <see cref="IsIndeterminate" />, <see cref="ProgressTextFormat" />,
-    /// <see cref="IsProgressInfoVisible" /> or <see cref="Status" /> changes, when
-    /// <see cref="ProgressInfoContent" /> is cleared and after the template has been applied. While the progress
-    /// info is visible it writes the formatted percentage into <see cref="PercentageLabel" />, unless
-    /// <see cref="Status" /> is <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" />,
-    /// and then calls <see cref="NotifyHandleExtraInfoVisibility" />. Derived overrides must call the base member.
+    /// The success segment ends at the earlier of the threshold and current value.
+    /// </summary>
+    private protected double SuccessRatio => CalculateProgressRatio(Math.Min(SuccessThreshold, Value));
+
+    /// <summary>
+    /// Whether the label stays inside the track in place of a status icon.
+    /// </summary>
+    private protected virtual bool UsesInlinePercentage => false;
+
+    /// <summary>
+    /// Whether the requested label or icon fits the available space.
+    /// </summary>
+    private protected virtual bool CanPresentInfo(ProgressInfoKind kind) => true;
+
+    private ProgressInfoKind ResolveInfoKind()
+    {
+        if (ProgressInfoContent is not null)
+        {
+            return ProgressInfoKind.Custom;
+        }
+        if (!IsProgressInfoVisible || IsDrawingIndeterminate)
+        {
+            return ProgressInfoKind.None;
+        }
+
+        var kind = ProgressInfoKind.Percent;
+        if (!UsesInlinePercentage)
+        {
+            if (Status == ProgressStatus.Exception)
+            {
+                kind = ProgressInfoKind.Exception;
+            }
+            else if (Status == ProgressStatus.Success || MathUtils.AreClose(Percentage, 100))
+            {
+                kind = ProgressInfoKind.Success;
+            }
+        }
+
+        var enabled = kind == ProgressInfoKind.Percent ? IsPercentLabelVisible : IsStatusIconVisible;
+        return enabled && CanPresentInfo(kind) ? kind : ProgressInfoKind.None;
+    }
+
+    /// <summary>
+    /// Selects one information layer for the template and its layout.
     /// </summary>
     protected virtual void NotifyUpdateProgress()
     {
-        if (IsProgressInfoVisible && PercentageLabel != null)
-        {
-            if (Status != ProgressStatus.Exception && Status != ProgressStatus.Success)
-            {
-                PercentageLabel.Content = string.Format(ProgressTextFormat, _percentage);
-            }
-
-            NotifyHandleExtraInfoVisibility();
-        }
-    }
-
-    /// <summary>
-    /// Lets a derived class update the visibility of the progress info elements. The base class calls it while
-    /// <see cref="IsProgressInfoVisible" /> is <see langword="true" /> and the template provides
-    /// <see cref="PercentageLabel" />, once from <see cref="NotifyUpdateProgress" /> and once when
-    /// <see cref="Avalonia.Layout.Layoutable.Width" /> or <see cref="Avalonia.Layout.Layoutable.Height" /> changes
-    /// while the control is attached to a visual tree.
-    /// </summary>
-    protected virtual void NotifyHandleExtraInfoVisibility()
-    {
+        var kind = ResolveInfoKind();
+        IsProgressInfoPresented = kind != ProgressInfoKind.None;
+        SetAndRaise(InfoKindProperty, ref _infoKind, kind);
+        var text = kind == ProgressInfoKind.Percent ? string.Format(ProgressTextFormat, Percentage) : null;
+        SetAndRaise(ProgressTextProperty, ref _progressText, text);
     }
 
     /// <summary>
@@ -954,70 +953,6 @@ public abstract class AbstractProgressBar : RangeBase,
     /// </summary>
     protected virtual void NotifyProgressInfoContentChanged()
     {
-    }
-
-    // While custom content is present, the percentage label and the status icons are hidden; clearing the content
-    // hands them back to the styles and the default logic.
-    // The content is written into the presenter directly here, so a following measure reads the latest content.
-    // The label and the icons are hidden at a disposable Animation priority: it outranks local values and bindings
-    // without replacing them. The value is released when the content is cleared or the template changes, which
-    // restores the local IsVisible values and bindings a custom template had set.
-    private void UpdateProgressInfoContentVisuals()
-    {
-        var hasContent = ProgressInfoContent is not null;
-        if (ProgressInfoContentPresenter is not null)
-        {
-            ProgressInfoContentPresenter.Content         = ProgressInfoContent;
-            ProgressInfoContentPresenter.ContentTemplate = ProgressInfoContentTemplate;
-            ProgressInfoContentPresenter.IsVisible       = hasContent;
-        }
-
-        if (hasContent)
-        {
-            _infoContentVisibilityOverrides ??=
-            [
-                HideForInfoContent(LayoutTransformLabel),
-                HideForInfoContent(ExceptionCompletedIconPresenter),
-                HideForInfoContent(SuccessCompletedIconPresenter)
-            ];
-            return;
-        }
-
-        ReleaseInfoContentVisibilityOverrides();
-    }
-
-    // The default icon is written at template priority, so a theme icon or a local icon replaces it. Applying the
-    // template again replaces the held handle, so that value frames do not accumulate.
-    private protected void SetupDefaultCompletedIcons(Func<PathIcon> createExceptionIcon, Func<PathIcon> createSuccessIcon)
-    {
-        if (ExceptionCompletedIcon == null)
-        {
-            this.SetHeldValue(ExceptionCompletedIconProperty, createExceptionIcon(), ref _defaultExceptionCompletedIconValue);
-        }
-
-        if (SuccessCompletedIcon == null)
-        {
-            this.SetHeldValue(SuccessCompletedIconProperty, createSuccessIcon(), ref _defaultSuccessCompletedIconValue);
-        }
-    }
-
-    private static IDisposable? HideForInfoContent(Control? part)
-    {
-        return part?.SetValue(IsVisibleProperty, false, BindingPriority.Animation);
-    }
-
-    private void ReleaseInfoContentVisibilityOverrides()
-    {
-        if (_infoContentVisibilityOverrides is not { } overrides)
-        {
-            return;
-        }
-
-        _infoContentVisibilityOverrides = null;
-        foreach (var handle in overrides)
-        {
-            handle?.Dispose();
-        }
     }
 
     /// <summary>
@@ -1045,102 +980,11 @@ public abstract class AbstractProgressBar : RangeBase,
         return ProgressInfoContentPresenter.DesiredSize;
     }
 
-    // A measure started here already feeds the current size into the caller. A size change found by the layout pass
-    // itself (content resized after it was set) invalidates this control, whose next measure and arrange read the
-    // presenter's current desired size. Recalculating here would re-enter the presenter's own measure.
-    internal void HandleProgressInfoContentResized()
-    {
-        if (!_isMeasuringProgressInfoContent && ProgressInfoContent is not null)
-        {
-            InvalidateMeasure();
-            InvalidateArrange();
-        }
-    }
-
-    private void HandlePropertyChangedForStyle(AvaloniaPropertyChangedEventArgs change)
-    {
-        if (change.Property == SizeTypeProperty)
-        {
-            EffectiveSizeType = change.GetNewValue<SizeType>();
-        }
-        else if (change.Property == ValueProperty || change.Property == MaximumProperty)
-        {
-            IsCompleted = MathUtils.AreClose(Value, Maximum);
-            UpdatePseudoClasses();
-        }
-        else if (change.Property == IsCompletedProperty)
-        {
-            InvalidateMeasure();
-        }
-
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == WidthProperty || change.Property == HeightProperty)
-            {
-                NotifyHandleExtraInfoVisibility();
-            }
-            else if (change.Property == EffectiveSizeTypeProperty)
-            {
-                NotifyEffectSizeTypeChanged();
-            }
-        }
-        NotifyPropertyChanged(change);
-    }
-
     private void UpdatePseudoClasses()
     {
-        PseudoClasses.Set(ProgressBarPseudoClass.Indeterminate, IsIndeterminate);
-        PseudoClasses.Set(ProgressBarPseudoClass.Completed, MathUtils.AreClose(Value, Maximum));
-        PseudoClasses.Set(ProgressBarPseudoClass.ValueZero, MathUtils.AreClose(Value, 0d));
-    }
-
-    internal double ResolveIndeterminateSegmentRatio(double defaultRatio)
-    {
-        var ratio = IndeterminateSegmentRatio;
-        return double.IsNaN(ratio) ? defaultRatio : ratio;
-    }
-
-    internal double GetIndeterminatePosition(bool wraps = false)
-    {
-        if (_indeterminateMotionGate?.ShouldRun != true)
-        {
-            return wraps ? 0d : 0.5d;
-        }
-
-        var phase = IndeterminatePhase;
-        var eased = IndeterminateEasing?.Ease(phase) ?? phase;
-        return double.IsFinite(eased) ? Math.Clamp(eased, 0d, 1d) : phase;
-    }
-
-    internal (int Start, int Count) GetIndeterminateStepRange(int stepCount, double defaultRatio, bool wraps = false)
-    {
-        if (stepCount == 1)
-        {
-            return (0, 1);
-        }
-
-        var count = Math.Clamp((int)Math.Round(stepCount * ResolveIndeterminateSegmentRatio(defaultRatio),
-            MidpointRounding.AwayFromZero), 1, stepCount - 1);
-        var position = GetIndeterminatePosition(wraps);
-        if (wraps)
-        {
-            return ((int)Math.Floor(stepCount * position) % stepCount, count);
-        }
-
-        var first = (int)Math.Floor((stepCount + (double)count) * position - count);
-        var start = Math.Max(0, first);
-        var end = (int)Math.Min(stepCount, (long)first + count);
-        return (start, Math.Max(0, end - start));
-    }
-
-    internal double GetIndeterminatePulseOpacity()
-    {
-        if (_indeterminateMotionGate?.ShouldRun != true)
-        {
-            return 1d;
-        }
-
-        return 0.45d + 0.55d * (1d - Math.Abs(2d * GetIndeterminatePosition() - 1d));
+        PseudoClasses.Set(ProgressBarPseudoClass.Indeterminate, IsDrawingIndeterminate);
+        PseudoClasses.Set(ProgressBarPseudoClass.Completed, MathUtils.AreClose(Percentage, 100));
+        PseudoClasses.Set(ProgressBarPseudoClass.ValueZero, MathUtils.AreClose(Percentage, 0));
     }
 
     /// <summary>
@@ -1225,22 +1069,10 @@ public abstract class AbstractProgressBar : RangeBase,
     }
 
     /// <summary>
-    /// Called at the end of <see cref="OnPropertyChanged" /> for every property change. The base member applies
-    /// <see cref="TrailColor" /> to <see cref="GrooveBrush" />. Derived overrides must call the base member.
+    /// Lets a derived control react after the progress state has been updated.
     /// </summary>
     protected virtual void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == TrailColorProperty)
-        {
-            if (TrailColor.HasValue)
-            {
-                GrooveBrush = new SolidColorBrush(TrailColor.Value);
-            }
-            else
-            {
-                ClearValue(GrooveBrushProperty);
-            }
-        }
     }
 
     /// <summary>

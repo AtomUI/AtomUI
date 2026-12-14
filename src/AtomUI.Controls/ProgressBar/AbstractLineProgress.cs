@@ -1,5 +1,4 @@
 using System.Globalization;
-using AtomUI.Icons.AntDesign;
 using AtomUI.Media;
 using AtomUI.Theme.Resources;
 using AtomUI.Utils;
@@ -38,8 +37,7 @@ internal readonly struct SizeTypeThresholdValue
 /// <summary>
 /// Base class of the line progress bars and the common root of
 /// <see cref="AbstractGeneralProgressBar" /> and <see cref="AbstractGeneralStepsProgressBar" />. It owns the
-/// orientation, the fill ratio, the size of the progress info area and the subscription to the size presets
-/// that the control theme provides.
+/// orientation, info area size and subscription to the theme size presets.
 /// </summary>
 [PseudoClasses(ProgressBarPseudoClass.Vertical, ProgressBarPseudoClass.Horizontal)]
 public abstract class AbstractLineProgress : AbstractProgressBar
@@ -77,7 +75,7 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         set => SetValue(PercentageLabelColorProperty, value);
     }
     #endregion
-    
+
     #region 内部属性定义
 
     internal static readonly StyledProperty<double> LineProgressPaddingProperty =
@@ -95,13 +93,6 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     internal static readonly StyledProperty<LineSizeTokenMode> LineSizeTokenResourceModeProperty =
         AvaloniaProperty.Register<AbstractLineProgress, LineSizeTokenMode>(nameof(LineSizeTokenResourceMode));
 
-    /// <summary>
-    /// Fill ratio from 0 to 1, updated whenever <see cref="AbstractProgressBar.Percentage" /> changes. It only
-    /// affects rendering and the arrangement of the fill part and does not invalidate measure, so a control theme
-    /// can transition it directly.
-    /// </summary>
-    internal static readonly StyledProperty<double> IndicatorRatioProperty =
-        AvaloniaProperty.Register<AbstractLineProgress, double>(nameof(IndicatorRatio));
     // Text-geometry minimum computed at runtime. The control theme projects it to MinWidth / MinHeight with a theme
     // Setter, so local values and application Styles keep their native precedence over this fallback.
     internal static readonly StyledProperty<double> FallbackMinWidthProperty =
@@ -147,12 +138,6 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     {
         get => GetValue(LineSizeTokenResourceModeProperty);
         set => SetValue(LineSizeTokenResourceModeProperty, value);
-    }
-
-    internal double IndicatorRatio
-    {
-        get => GetValue(IndicatorRatioProperty);
-        set => SetValue(IndicatorRatioProperty, value);
     }
 
     /// <summary>
@@ -318,44 +303,85 @@ public abstract class AbstractLineProgress : AbstractProgressBar
 
     static AbstractLineProgress()
     {
-        AffectsRender<AbstractLineProgress>(IndicatorRatioProperty);
         AffectsMeasure<AbstractLineProgress>(LineProgressPaddingProperty,
             LineExtraInfoMarginProperty,
             LineInfoIconSizeProperty);
     }
 
     /// <summary>
-    /// Calculates the size of the progress info area from the current state: the desired size of the custom info
-    /// content presenter when custom content is set and the template provides the presenter, a square of
-    /// <see cref="LineInfoIconSize" /> when the status is exception or success or the bar has reached 100 percent,
-    /// and otherwise the size of the percentage text. The result is empty when no progress info is presented.
+    /// Measures the active content, icon or percentage. Vertical inline text exchanges width and height.
+    /// Hidden information occupies no space.
     /// </summary>
     /// <param name="fontSize">
     /// Font size used to measure the percentage text.
     /// </param>
     protected virtual Size CalculateExtraInfoSize(double fontSize)
     {
-        if (IsProgressInfoPresented)
+        if (!IsProgressInfoPresented)
         {
-            if (MeasureProgressInfoContent() is { } contentSize)
-            {
-                return contentSize;
-            }
-
-            if (Status == ProgressStatus.Exception ||
-                Status == ProgressStatus.Success ||
-                MathUtils.AreClose(Percentage, 100))
-            {
-                // Only the status icon is shown in this state, not the percentage text.
-                var iconSize = LineInfoIconSize;
-                return new Size(iconSize, iconSize);
-            }
-
-            return TextUtils.CalculateTextSize(string.Format(ProgressTextFormat, Percentage), fontSize, FontFamily);
+            return default;
         }
-        return default;
+        if (ProgressInfoContent is not null)
+        {
+            return MeasureProgressInfoContent() ?? default;
+        }
+        if (InfoKind is ProgressInfoKind.Exception or ProgressInfoKind.Success)
+        {
+            return new Size(LineInfoIconSize, LineInfoIconSize);
+        }
+
+        var text = ProgressText ?? string.Format(ProgressTextFormat, Percentage);
+        var size = TextUtils.CalculateTextSize(text, fontSize, FontFamily);
+        return UsesInlinePercentage && Orientation == Orientation.Vertical ? new Size(size.Height, size.Width) : size;
     }
-    
+
+    /// <summary>
+    /// Reserves space for an outer label and centers the track in the remaining area.
+    /// </summary>
+    private protected Rect GetTrackBounds(Rect bounds, LinePercentAlignment alignment)
+    {
+        var horizontal = Orientation == Orientation.Horizontal;
+        if (IsProgressInfoPresented && !UsesInlinePercentage)
+        {
+            var width = _extraInfoSize.Width + LineExtraInfoMargin;
+            var height = _extraInfoSize.Height + LineExtraInfoMargin;
+            var inset = alignment switch
+            {
+                LinePercentAlignment.Start => horizontal ? new Thickness(width, 0, 0, 0) : new Thickness(0, height, 0, 0),
+                LinePercentAlignment.End => horizontal ? new Thickness(0, 0, width, 0) : new Thickness(0, 0, 0, height),
+                _ => horizontal ? new Thickness(0, 0, 0, height) : new Thickness(0, 0, width, 0)
+            };
+            bounds = bounds.Deflate(inset);
+        }
+
+        var size = horizontal ? new Size(bounds.Width, EffectiveStrokeThickness) : new Size(EffectiveStrokeThickness, bounds.Height);
+        return bounds.CenterRect(new Rect(size));
+    }
+
+    /// <summary>
+    /// Positions the information area outside the track for the current orientation.
+    /// </summary>
+    private protected Rect GetOuterInfoBounds(Rect bounds, LinePercentAlignment alignment)
+    {
+        if (!IsProgressInfoPresented)
+        {
+            return default;
+        }
+
+        var size = _extraInfoSize;
+        var x = Math.Max(0, bounds.Width - size.Width);
+        var y = Math.Max(0, bounds.Height - size.Height);
+        var origin = (Orientation, alignment) switch
+        {
+            (Orientation.Horizontal, LinePercentAlignment.Start) => new Point(0, y / 2),
+            (Orientation.Horizontal, LinePercentAlignment.End) => new Point(x, y / 2),
+            (Orientation.Vertical, LinePercentAlignment.Start) => new Point(x / 2, 0),
+            (Orientation.Vertical, LinePercentAlignment.Center) => new Point(x, y / 2),
+            _ => new Point(x / 2, y)
+        };
+        return new Rect(origin, size);
+    }
+
     /// <summary>
     /// The height the built-in info takes across a horizontal bar: the taller of the percentage text and the status
     /// icon, so the bar keeps one height whether it shows a value or an icon (antd gives both one line box) and stacked
@@ -379,21 +405,10 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         PseudoClasses.Set(ProgressBarPseudoClass.Horizontal, Orientation == Orientation.Horizontal);
     }
 
-    /// <summary>
-    /// Extends the property change handling of the base class: mirrors
-    /// <see cref="AbstractProgressBar.Percentage" /> into <see cref="IndicatorRatio" />, rebuilds the size
-    /// Token subscription when <see cref="LineSizeTokenResourceMode" /> changes in a logical tree, and, once
-    /// attached to a visual tree, updates the size type and stroke thickness, the info area size and the
-    /// orientation state in response to the related properties. Derived overrides must call the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void NotifyPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.NotifyPropertyChanged(change);
-
-        if (change.Property == PercentageProperty)
-        {
-            IndicatorRatio = Math.Clamp(Percentage / 100, 0, 1);
-        }
 
         if (change.Property == LineSizeTokenResourceModeProperty && ((ILogical)this).IsAttachedToLogicalTree)
         {
@@ -405,27 +420,26 @@ public abstract class AbstractLineProgress : AbstractProgressBar
             if ((change.Property == WidthProperty && Orientation == Orientation.Vertical) ||
                 (change.Property == HeightProperty && Orientation == Orientation.Horizontal))
             {
-                EffectiveSizeType = CalculateEffectiveSizeType(change.GetNewValue<double>());
+                UpdateEffectiveSizeTypeFromExplicitDimension();
                 CalculateStrokeThickness();
-            }
-            else if (change.Property == EffectiveSizeTypeProperty ||
-                     change.Property == IsProgressInfoVisibleProperty ||
-                     change.Property == ProgressInfoContentTemplateProperty)
-            {
-                _extraInfoSize = CalculateExtraInfoSize(FontSize);
             }
             else if (change.Property == OrientationProperty)
             {
                 NotifyOrientationChanged();
+                NotifyLineMetricsChanged();
+                UpdateEffectiveSizeTypeFromExplicitDimension();
             }
-            else if (change.Property == IsProgressInfoPresentedProperty ||
+            else if (change.Property == ProgressTextProperty && InfoKind == ProgressInfoKind.Percent)
+            {
+                RefreshProgressInfoContentSize();
+            }
+            else if (change.Property == InfoKindProperty ||
+                     change.Property == ProgressInfoContentTemplateProperty ||
+                     change.Property == FontFamilyProperty ||
                      change.Property == LineInfoIconSizeProperty ||
                      change.Property == LineProgressPaddingProperty ||
                      change.Property == LineExtraInfoMarginProperty ||
-                     change.Property == FontSizeProperty ||
-                     (change.Property == StatusProperty && IsProgressInfoPresented &&
-                      (Status is ProgressStatus.Exception or ProgressStatus.Success ||
-                       change.GetOldValue<ProgressStatus>() is ProgressStatus.Exception or ProgressStatus.Success)))
+                     change.Property == FontSizeProperty)
             {
                 NotifyLineMetricsChanged();
             }
@@ -438,11 +452,8 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     /// template was applied.
     /// </summary>
     /// <remarks>
-    /// The base class calls it only while the control is attached to a visual tree: when the info icon size, the
-    /// bar padding, the info margin or the font size changes, when the status switches to or from
-    /// <see cref="ProgressStatus.Exception" /> or <see cref="ProgressStatus.Success" /> while progress info is
-    /// presented, when a change of the line-size Token set changed the preset font sizes, and on attachment to a
-    /// visual tree whose template supplies the progress visuals. Derived overrides must call the base member.
+    /// Changes to the active information, orientation, font or theme metrics can affect the space
+    /// available for the track. Derived overrides must call the base member.
     /// </remarks>
     private protected virtual void NotifyLineMetricsChanged()
     {
@@ -517,16 +528,14 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         base.OnAttachedToVisualTree(e);
         if (HasTemplateProgressVisuals)
         {
-            // Reused template parts may have received new scope resources before visual attachment.
+            // Orientation and dimensions may have changed while this tree was detached.
+            NotifyOrientationChanged();
             NotifyLineMetricsChanged();
+            UpdateEffectiveSizeTypeFromExplicitDimension();
         }
     }
 
-    /// <summary>
-    /// Locates the exception and success icon presenters of the applied template, sets the default completed icons
-    /// when the icon properties are <see langword="null" />, and refreshes the size type, the info area size and
-    /// the orientation state from the current property values. Derived overrides must call the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -534,19 +543,12 @@ public abstract class AbstractLineProgress : AbstractProgressBar
         UpdateEffectiveSizeTypeFromExplicitDimension();
         _extraInfoSize = CalculateExtraInfoSize(FontSize);
         NotifyOrientationChanged();
-        
-        ExceptionCompletedIconPresenter = e.NameScope.Find<IconPresenter>(ExceptionCompletedIconPresenterPart);
-        SuccessCompletedIconPresenter   = e.NameScope.Find<IconPresenter>(SuccessCompletedIconPresenterPart);
-        SetupDefaultCompletedIcons(static () => new CloseCircleFilled(), static () => new CheckCircleFilled());
     }
 
     private protected void UpdateEffectiveSizeTypeFromExplicitDimension()
     {
         var size = Orientation == Orientation.Horizontal ? Height : Width;
-        if (!double.IsNaN(size))
-        {
-            EffectiveSizeType = CalculateEffectiveSizeType(size);
-        }
+        EffectiveSizeType = double.IsNaN(size) ? SizeType : CalculateEffectiveSizeType(size);
     }
 
     /// <summary>
@@ -598,33 +600,5 @@ public abstract class AbstractLineProgress : AbstractProgressBar
     protected virtual void NotifyOrientationChanged()
     {
         UpdatePseudoClasses();
-    }
-
-    private bool _lastCompletedStatus;
-
-    /// <summary>
-    /// Recalculates the info area size when the bar switches between complete and incomplete, because the complete
-    /// state shows a status icon instead of the percentage text. The base class calls it when the value is updated
-    /// while the percentage label is shown, and when the width or height changes in a visual tree. Derived
-    /// overrides must call the base member.
-    /// </summary>
-    protected override void NotifyHandleExtraInfoVisibility()
-    {
-        base.NotifyHandleExtraInfoVisibility();
-        var currentStatus = false;
-        if (MathUtils.AreClose(Value, Maximum))
-        {
-            currentStatus = true;
-        }
-        else
-        {
-            currentStatus = false;
-        }
-
-        if (currentStatus != _lastCompletedStatus)
-        {
-            _lastCompletedStatus = currentStatus;
-            _extraInfoSize       = CalculateExtraInfoSize(FontSize);
-        }
     }
 }

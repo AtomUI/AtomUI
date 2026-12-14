@@ -474,12 +474,12 @@
     </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource CircularStepsTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource CircularStepsDescription}"
+        Title="{gallery:ProgressBarShowCaseLangResource ProgressSizesTitle}"
+        Description="{gallery:ProgressBarShowCaseLangResource ProgressSizesDescription}"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:ProgressBarViewModel">
-        <StackPanel Orientation="Vertical" Spacing="5" x:Name="CircleWithStep">
+        <StackPanel Orientation="Vertical" Spacing="5">
             <StackPanel Orientation="Vertical" Spacing="5">
                 <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Width="300">
                     <atom:ProgressBar Value="50" Minimum="0" Maximum="100" SizeType="Large" />
@@ -504,9 +504,9 @@
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Large" />
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Middle" />
                     <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" SizeType="Small" />
-                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" ChunkHeight="20"
+                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" IndicatorThickness="20"
                                            ChunkWidth="20" />
-                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" ChunkHeight="30"
+                    <atom:StepsProgressBar Value="50" Minimum="0" Maximum="100" Steps="3" IndicatorThickness="30"
                                            ChunkWidth="20" />
                 </WrapPanel>
             </StackPanel>
@@ -626,29 +626,26 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
-    <gallery:ShowCaseItem
-        Title="{gallery:ProgressBarShowCaseLangResource VerticalStepsTitle}"
-        Description="{gallery:ProgressBarShowCaseLangResource VerticalStepsDescription}"
-        IsDeferredContentEnabled="True">
-        <gallery:ShowCaseItem.DeferredContentTemplate>
-            <DataTemplate x:DataType="vm:ProgressBarViewModel">
-        <StackPanel Orientation="Horizontal" Spacing="10" Height="300">
-            <atom:StepsProgressBar Value="100" Minimum="0" Maximum="100" Steps="10" Orientation="Vertical"
-                                   PercentPosition="End" />
-            <atom:StepsProgressBar Value="55" Minimum="0" Maximum="100" Steps="5" Orientation="Vertical" />
-            <atom:StepsProgressBar Value="55" Minimum="0" Maximum="100" Steps="10" Orientation="Vertical"
-                                   SizeType="Small" />
-            <atom:StepsProgressBar Value="55" Minimum="0" Maximum="100" Steps="6" Orientation="Vertical"
-                                   PercentPosition="Start" />
-            <atom:StepsProgressBar Value="55" Minimum="0" Maximum="100" Steps="6" Orientation="Vertical"
-                                   PercentPosition="Center" />
-            <atom:StepsProgressBar Value="100" Minimum="0" Maximum="100" Steps="6" Orientation="Vertical"
-                                   PercentPosition="Start" />
-        </StackPanel>
-
-            </DataTemplate>
-        </gallery:ShowCaseItem.DeferredContentTemplate>
-    </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem
+                    Title="{gallery:ProgressBarShowCaseLangResource CustomRangeTitle}"
+                    Description="{gallery:ProgressBarShowCaseLangResource CustomRangeDescription}"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:ProgressBarViewModel">
+                            <StackPanel Spacing="12">
+                                <atom:ProgressBar Minimum="20" Maximum="120" Value="70" SuccessThreshold="50" />
+                                <atom:StepsProgressBar Minimum="20" Maximum="120" Value="70" Steps="10"
+                                                       SuccessThreshold="50" />
+                                <WrapPanel>
+                                    <atom:CircleProgress Minimum="20" Maximum="120" Value="70"
+                                                         SuccessThreshold="50" SizeType="Middle" />
+                                    <atom:DashboardProgress Minimum="20" Maximum="120" Value="70"
+                                                            SuccessThreshold="50" SizeType="Middle" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
 
     <gallery:ShowCaseItem
         Title="{gallery:ProgressBarShowCaseLangResource ToggleDisabledStatusTitle}"
@@ -704,7 +701,7 @@
                     Description="{gallery:ProgressBarShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="progress-bar-semantic-part"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:ProgressBarViewModel">

@@ -7,6 +7,20 @@
 - 只记录会影响 ProgressBar 设计理解、兼容边界、实现架构或维护方式的变化。
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 
+## 2026-12-14
+
+- 删除 `TrailColor`，用 `GrooveBrush` 设置轨道画刷。AXAML 可直接填写颜色，C# 可用 `new SolidColorBrush(color)`。
+- 删除 `StepsProgressBar.ChunkHeight`，改用 `IndicatorThickness`。沿进度方向的长度仍用 `ChunkWidth`。
+  厚度接受非负有限值或表示自动值的 `NaN`。圆弧的 `GapDegree` 和 `StepGap` 只接受有限值。
+- `StepsStrokeBrush` 改为 `IReadOnlyList<IBrush>?`。需要就地增删时可绑定 `ObservableCollection<IBrush>`。
+  成功段上限为当前进度，分步与圆弧使用相同的取整规则。
+- `Percentage`、`EffectiveStrokeThickness` 和 `ShapeStrokeLineCap` 的注册属性改为只读。
+  `:value-zero` 表示进度为零，`:indeterminate` 反映当前呈现模式。
+- 默认图标由主题在显示对应结果时提供。自定义模板通过信息区、标签和图标的有效状态决定可见性。
+  继承控件可在 `NotifyUpdateProgress` 调用基类后响应信息变化，移除原有 `NotifyHandleExtraInfoVisibility` 重写。
+  线形子类不再调用 `InvalidateExtraInfoSize()`，自定义信息通过 `ProgressInfoContent` 或其模板参与测量。
+- 圆环与仪表盘共用圆弧计算。更新缺口会同步刷新轨道、填充和成功段。
+
 ## 2026-12-03
 
 - 四种进度条共用不确定进度的循环和启停机制。新增 `IndeterminateSegmentRatio`、`IndeterminateEasing`，显式成功或异常优先显示结果。

@@ -15,14 +15,14 @@
     </unit>
     <unit id="CircularStepsDescription">
       <segment>
-        <source>A circular progress bar that support steps and color segments, default gap is 2px.</source>
-        <target state="translated">支持步骤和颜色分段的环形进度条，默认间隔为 2px。</target>
+        <source>StepCount sets the number of segments. StepGap sets the gap in degrees and defaults to 2°.</source>
+        <target state="translated">StepCount 设置分段数，StepGap 设置段间夹角，默认为 2°。</target>
       </segment>
     </unit>
     <unit id="CircularStepsTitle">
       <segment>
-        <source>Circular progress bar whit steps</source>
-        <target state="translated">带步骤的环形进度条</target>
+        <source>Segmented rings and dashboards</source>
+        <target state="translated">分段圆环与仪表盘</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -243,8 +243,8 @@
     </unit>
     <unit id="StepsPercentPositionDescription">
       <segment>
-        <source>Change the position of the progress value, you can use percentPosition to adjust it so that the progress bar value is inside, outside or at the bottom of the progress bar.</source>
-        <target state="translated">改变步骤进度值的位置，可使用 percentPosition 将进度值调整到进度条内部、外部或底部。</target>
+        <source>Use PercentPosition to place the label before, below or after the row of steps.</source>
+        <target state="translated">用 PercentPosition 将标签放在分步进度条的起点、下方或终点。</target>
       </segment>
     </unit>
     <unit id="StepsPercentPositionTitle">
@@ -261,8 +261,8 @@
     </unit>
     <unit id="StrokeLinecapDescription">
       <segment>
-        <source>By setting strokeLinecap='butt', you can change the linecaps from round to butt, see stroke-linecap for more information.</source>
-        <target state="translated">设置 strokeLinecap='butt' 可以将线帽从 round 改为 butt，更多信息请参考 stroke-linecap。</target>
+        <source>Set StrokeLineCap to Square for square ends.</source>
+        <target state="translated">将 StrokeLineCap 设为 Square，使用方形端点。</target>
       </segment>
     </unit>
     <unit id="StrokeLinecapTitle">
@@ -317,6 +317,30 @@
       <segment>
         <source>Vertical progress bar</source>
         <target state="translated">垂直步骤进度条</target>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesTitle">
+      <segment>
+        <source>Sizes and thickness</source>
+        <target state="translated">尺寸与厚度</target>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesDescription">
+      <segment>
+        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
+        <target state="translated">对比三档预设尺寸。分步进度条用 IndicatorThickness 设置每格厚度，用 ChunkWidth 设置每格长度。</target>
+      </segment>
+    </unit>
+    <unit id="CustomRangeTitle">
+      <segment>
+        <source>Nonzero minimum</source>
+        <target state="translated">非零起点</target>
+      </segment>
+    </unit>
+    <unit id="CustomRangeDescription">
+      <segment>
+        <source>On a scale from 20 to 120, a value of 70 fills 50% of the track. A success threshold of 50 marks the first 30% as successful.</source>
+        <target state="translated">进度范围为 20 到 120。当前值 70 对应 50%，成功阈值 50 将轨道的前 30% 标为成功。</target>
       </segment>
     </unit>
   </file>

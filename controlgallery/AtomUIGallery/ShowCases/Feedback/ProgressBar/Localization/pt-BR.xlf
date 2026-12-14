@@ -15,14 +15,14 @@
     </unit>
     <unit id="CircularStepsDescription">
       <segment>
-        <source>A circular progress bar that support steps and color segments, default gap is 2px.</source>
-        <target state="translated">Uma barra de progresso circular que oferece suporte a etapas e segmentos de cores; o espaçamento padrão é de 2px.</target>
+        <source>StepCount sets the number of segments. StepGap sets the gap in degrees and defaults to 2°.</source>
+        <target state="translated">StepCount define o número de segmentos. StepGap define o intervalo em graus, com valor padrão de 2°.</target>
       </segment>
     </unit>
     <unit id="CircularStepsTitle">
       <segment>
-        <source>Circular progress bar whit steps</source>
-        <target state="translated">Circular progresso barra whit etapas</target>
+        <source>Segmented rings and dashboards</source>
+        <target state="translated">Anéis e painéis segmentados</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -243,8 +243,8 @@
     </unit>
     <unit id="StepsPercentPositionDescription">
       <segment>
-        <source>Change the position of the progress value, you can use percentPosition to adjust it so that the progress bar value is inside, outside or at the bottom of the progress bar.</source>
-        <target state="translated">Alterar o posição de o progresso valor, você pode usar percentPosition para adjust isso so que o progresso barra valor é inside, outside ou at o inferior de o progresso barra.</target>
+        <source>Use PercentPosition to place the label before, below or after the row of steps.</source>
+        <target state="translated">Use PercentPosition para exibir o rótulo antes, abaixo ou depois dos segmentos.</target>
       </segment>
     </unit>
     <unit id="StepsPercentPositionTitle">
@@ -261,8 +261,8 @@
     </unit>
     <unit id="StrokeLinecapDescription">
       <segment>
-        <source>By setting strokeLinecap='butt', you can change the linecaps from round to butt, see stroke-linecap for more information.</source>
-        <target state="translated">Por configuração strokeLinecap='butt', você pode alterar o linecaps de arredondado para butt, see stroke-linecap para mais informação.</target>
+        <source>Set StrokeLineCap to Square for square ends.</source>
+        <target state="translated">Defina StrokeLineCap como Square para usar extremidades quadradas.</target>
       </segment>
     </unit>
     <unit id="StrokeLinecapTitle">
@@ -317,6 +317,30 @@
       <segment>
         <source>Vertical progress bar</source>
         <target state="translated">Vertical progresso barra</target>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesTitle">
+      <segment>
+        <source>Sizes and thickness</source>
+        <target state="translated">Tamanhos e espessura</target>
+      </segment>
+    </unit>
+    <unit id="ProgressSizesDescription">
+      <segment>
+        <source>Compare the three presets. IndicatorThickness sets the thickness of a step and ChunkWidth sets its length.</source>
+        <target state="translated">Compare os três tamanhos. IndicatorThickness define a espessura de cada segmento e ChunkWidth define seu comprimento.</target>
+      </segment>
+    </unit>
+    <unit id="CustomRangeTitle">
+      <segment>
+        <source>Nonzero minimum</source>
+        <target state="translated">Valor mínimo diferente de zero</target>
+      </segment>
+    </unit>
+    <unit id="CustomRangeDescription">
+      <segment>
+        <source>On a scale from 20 to 120, a value of 70 fills 50% of the track. A success threshold of 50 marks the first 30% as successful.</source>
+        <target state="translated">Na escala de 20 a 120, o valor 70 preenche 50% da barra. O limite de sucesso de 50 marca os primeiros 30% como concluídos com êxito.</target>
       </segment>
     </unit>
   </file>

@@ -6,7 +6,7 @@ namespace AtomUI.Controls;
 public static class ProgressBarPseudoClass
 {
     /// <summary>
-    /// Set while the progress bar is indeterminate.
+    /// Set while the control draws the indeterminate indicator.
     /// </summary>
     public const string Indeterminate = ":indeterminate";
     /// <summary>
@@ -14,7 +14,7 @@ public static class ProgressBarPseudoClass
     /// </summary>
     public const string Completed = ":completed";
     /// <summary>
-    /// Set while <c>Value</c> is close to 0. The minimum of the range does not matter.
+    /// Set while the normalized progress is zero.
     /// </summary>
     public const string ValueZero = ":value-zero";
     /// <summary>

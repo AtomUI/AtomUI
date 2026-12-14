@@ -30,11 +30,15 @@ internal sealed class CircleProgressPanel : Panel
         var pathRect = owner.GetCircleProgressPathRect(finalSize);
         foreach (var child in Children)
         {
-            child.Arrange(child.Name is AbstractProgressBar.ProgressRailPart or
-                                      AbstractProgressBar.ProgressTrackPart or
-                                      AbstractProgressBar.ProgressSuccessPart
-                ? pathRect
-                : new Rect(finalSize));
+            var slot = child.Name switch
+            {
+                AbstractProgressBar.ProgressRailPart or AbstractProgressBar.ProgressTrackPart or
+                    AbstractProgressBar.ProgressSuccessPart => pathRect,
+                AbstractProgressBar.ProgressIndicatorPart =>
+                    new Rect(finalSize).CenterRect(new Rect(0, 0, finalSize.Width, child.DesiredSize.Height)),
+                _ => new Rect(finalSize)
+            };
+            child.Arrange(slot);
         }
 
         return finalSize;

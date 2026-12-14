@@ -16,6 +16,7 @@ from test_transfer_performance import transfer_profile, transfer_samples
 
 try:
     from affected.evidence import read_trx, output_fingerprint
+    from affected.performance import BENCHMARK, compare_rounds, runtime_hashes
     from affected.runner import run_verification, RunLock, run_specialist_check
 except ImportError:
     read_trx = output_fingerprint = run_verification = RunLock = run_specialist_check = None
@@ -53,6 +54,11 @@ elif args[0]=="test":
  if mode=="output-changes": (state/"bin/Debug/net10.0/UI.Tests.dll").write_text("untested replacement assembly")
  if mode=="fixture-output": (state/"bin/Debug/net10.0/FixtureModule.dll").write_text("independent integration fixture")
 '''
+
+
+def generic_profile():
+    policy = json.loads((Path(__file__).resolve().parents[1] / "test-policy.json").read_text())
+    return next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == "performance")
 
 
 class RunnerTests(RepositoryCase):
@@ -158,7 +164,6 @@ class RunnerTests(RepositoryCase):
 
     def measurement_fixture(self, profile, rounds, products):
         from affected.evidence import fingerprint
-        from affected.performance import compare_rounds, runtime_hashes
 
         suite = profile["suite"]
         # Only the external process boundary is a fixture. The runner still executes, checks
@@ -167,7 +172,7 @@ class RunnerTests(RepositoryCase):
 shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
 """)
         bin_dir = self.root / ".artifacts/bin/Debug/net10.0"
-        dlls = ["AtomUI.Performance.dll", *products]
+        dlls = set(products) | {BENCHMARK + ".dll"}
         for name in dlls:
             self.write(str((bin_dir / name).relative_to(self.root)), name)
         deps = {"runtimeTarget": {"name": "target"}, "targets": {"target": {
@@ -177,13 +182,96 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         artifacts = runtime_hashes(bin_dir)
         data = {"profile": profile, "stateVerified": True, "sdk": "10.0.300",
                 "toolchain": fingerprint("SDK 10.0.300 test boundary\n"),
-                "candidateArtifacts": artifacts, "baselineProducts": {n: artifacts[n] for n in dlls[1:]},
+                "candidateArtifacts": artifacts, "baselineProducts": {n: artifacts[n] for n in products},
                 "rounds": rounds, "comparison": compare_rounds(profile, rounds)}
         payload = self.root / f".artifacts/{suite}-output.json"
         payload.write_text(json.dumps(data))
         check = {"id": "performance-" + profile["control"].lower(), "measurement": profile,
                  "verifier": [sys.executable, f"{suite}_verifier.py"]}
         return check, payload, data
+
+    def test_comparable_workload_reports_increases_without_relabelling_them_as_improvements(self):
+        profile = generic_profile()
+        rounds = samples(profile)
+        for index, pair in enumerate(rounds):
+            row = pair["candidate"]["scenarios"][0]
+            row.update(allocatedBytes=(100001, 100002, 140000)[index], elapsedTicks=(300, 200, 10)[index])
+        result = compare_rounds(profile, rounds)[profile["scenarios"][0]]
+        self.assertTrue(result["allocationIncreased"])
+        self.assertEqual(2 / profile["count"], result["deltaBytesPerInstance"])
+        self.assertEqual(200, result["candidateMedianTicks"])
+        self.assertEqual(100, result["baselineMedianTicks"])
+        self.assertNotIn("passed", result)
+
+    def test_generic_comparison_rejects_invalid_or_different_workloads(self):
+        profile = generic_profile()
+        for side in ("baseline", "candidate"):
+            for defect in ("order", "nodes", "zero", "ticks", "count", "runtime", "missing", "round"):
+                with self.subTest(side=side, defect=defect):
+                    rounds = samples(profile)
+                    run = rounds[1][side]
+                    rows = run["scenarios"]
+                    if defect == "order":
+                        rows.reverse()
+                    elif defect == "nodes":
+                        rows[0]["visualNodesPerRoot"] += 1
+                    elif defect == "zero":
+                        rows[0]["visualNodesPerRoot"] = 0
+                    elif defect == "ticks":
+                        rows[0]["elapsedTicks"] = 0
+                    elif defect == "count":
+                        rows[0]["count"] -= 1
+                    elif defect == "runtime":
+                        run["runtime"] = "different"
+                    elif defect == "missing":
+                        rows.pop()
+                    else:
+                        rounds.pop()
+                    with self.assertRaises(ValueError):
+                        compare_rounds(profile, rounds)
+
+    def test_generic_receipt_cannot_cover_a_different_scope_or_survive_a_failed_replacement(self):
+        profile = generic_profile()
+        products = [p["project"] + ".dll" for p in profile["products"]]
+        check, path, data = self.measurement_fixture(profile, samples(profile), products)
+        check["id"] = "performance"
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        args = (planner.repo, check, check["verifier"], self.report_dir)
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        with patch.dict(os.environ, SHLVL="2"):
+            self.assertEqual("passed", run_specialist_check(*args)["status"])
+        with patch.dict(os.environ, SHLVL="1"):
+            self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        unrelated = dict(plan, obligations=[{"id": "performance"}])
+        self.assertEqual("pending", self.run_plan(unrelated)["status"])
+        proof = self.report_dir / "specialist.json"
+        saved = proof.read_text()
+        changed = json.loads(saved)
+        changed["performance"]["command"] = ["other-verifier"]
+        proof.write_text(json.dumps(changed))
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        proof.write_text(saved)
+        binary = self.root / ".artifacts/bin/Debug/net10.0" / (BENCHMARK + ".dll")
+        original = binary.read_bytes()
+        binary.write_bytes(b"other host")
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        binary.write_bytes(original)
+        for defect in ("nodes", "summary", "partial"):
+            with self.subTest(defect=defect):
+                bad = copy.deepcopy(data)
+                if defect == "nodes":
+                    bad["rounds"][1]["candidate"]["scenarios"][0]["visualNodesPerRoot"] = 0
+                elif defect == "summary":
+                    bad["comparison"][profile["scenarios"][0]]["allocationIncreased"] = True
+                else:
+                    bad["rounds"].pop()
+                path.write_text(json.dumps(bad))
+                self.assertEqual("failed", run_specialist_check(*args)["status"])
+                self.assertEqual("pending", self.run_plan(plan)["status"])
+                path.write_text(json.dumps(data))
+                self.assertEqual("passed", run_specialist_check(*args)["status"])
 
     def test_form_receipt_reuse_and_invalidation(self):
         check, _, _ = self.form_measurement_fixture()

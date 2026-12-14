@@ -111,10 +111,10 @@ def write_settings(path, classes, excluded_methods=()):
 def specialist_environment(check):
     env = dict(os.environ)
     if check.get("measurement"):
-        # Invocation metadata varies between two CLI calls, even in the same terminal.
-        # Strip it from the measured process too, so it cannot affect the benchmark.
-        env.pop("CODEX_TOOL_CALL_ID", None)
-        env.pop("ATOMUI_MEASUREMENT_REPORT", None)
+        # A shell can exec the last command or fork it at a different nesting level.
+        # Remove invocation metadata from both the fingerprint and the measured process.
+        for key in ("CODEX_TOOL_CALL_ID", "SHLVL", "ATOMUI_MEASUREMENT_REPORT"):
+            env.pop(key, None)
     return env
 
 
@@ -187,6 +187,8 @@ def matching_specialist_checks(repo, plan, output, configuration, framework, inf
     results = []
     for check in plan["obligations"]:
         receipt = evidence.get(check["id"], {})
+        if not check.get("verifier") or receipt.get("command") != check["verifier"]:
+            continue
         if receipt.get("status") != "passed" or receipt.get("check") != check or receipt.get("context") != specialist_context(repo, check, source):
             continue
         if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration, framework, info):

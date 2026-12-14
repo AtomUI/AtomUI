@@ -139,6 +139,26 @@ class Planner:
             for path in self.repo.tests:
                 selected[path].add("Explicit full baseline")
         choose(extra_tests or [], "Explicit additional tests")
+        for rule in self.policy.get("obligations", []):
+            triggered = [path for path in changes if any(matches(path, g) for g in rule["changes"])
+                         and not any(matches(path, g) for g in rule.get("exclude_changes", []))]
+            if not triggered:
+                continue
+            check = {k: v for k, v in rule.items() if k not in ("changes", "exclude_changes")}
+            measurement = check.get("measurement", {})
+            if measurement.get("mode") == "compare-workload":
+                coverage = measurement.get("coverage", [])
+                # An unrelated suite or a shared host change cannot be certified by a narrower comparison.
+                missing = sorted(set(triggered) - set(coverage))
+                if missing:
+                    check.pop("verifier", None)
+                    check.pop("measurement")
+                    warnings.append("No registered performance comparison for: " + ", ".join(missing))
+                else:
+                    # A verifier-only change still needs the benchmark's toolchain and output fingerprints.
+                    builds.update(owner for path in coverage if (owner := self.repo.owner(path)))
+            obligations[rule["id"]] = check
+
         for path in changes:
             handled = False
             for reader in self.file_readers.get(Path(path).name, set()):
@@ -150,10 +170,6 @@ class Planner:
                 if any(matches(path, g) for g in rule["changes"]):
                     choose(rule.get("tests", []), rule["id"] + ": " + path)
                     handled = True
-            for obligation in self.policy.get("obligations", []):
-                if (any(matches(path, g) for g in obligation["changes"]) and
-                        not any(matches(path, g) for g in obligation.get("exclude_changes", []))):
-                    obligations[obligation["id"]] = {k: v for k, v in obligation.items() if k not in ("changes", "exclude_changes")}
             if any(matches(path, g) for g in self.policy.get("tooling", [])):
                 tooling = handled = True
             owner = self.repo.owner(path)

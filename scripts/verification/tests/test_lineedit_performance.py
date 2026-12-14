@@ -39,6 +39,8 @@ class LineEditComparisonTests(unittest.TestCase):
         self.assertEqual([
             {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"]},
             {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
+             "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs",
+                             "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
              "references": ["AtomUI.Controls"]},
         ], profile["products"])
 
@@ -96,6 +98,22 @@ class LineEditComparisonTests(unittest.TestCase):
                         rows[6]["allocatedBytes"] = False
                     with self.assertRaises(ValueError):
                         compare_rounds(self.profile, rounds)
+
+    def test_search_host_uses_the_same_addon_contract_on_both_sides(self):
+        desktop = self.profile["products"][1]
+        commit = self.profile["baseline"]
+        shared = ["src/AtomUI.Desktop.Controls/" + path for path in desktop["sharedFiles"]]
+        editor = "src/AtomUI.Desktop.Controls/Input/LineEdit.cs"
+        tracked = "\0".join([*shared, editor]).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            with patch("performance.paired.git", side_effect=[
+                commit.encode(), tracked, b"", tracked, b"historical",
+            ]):
+                baseline_imports(temp, commit, [desktop])
+            targets = ET.parse(temp / "base.targets")
+            self.assertEqual(["Input/LineEdit.cs"], [item.get("Remove") for item in targets.findall(".//Compile[@Remove]")])
+            self.assertEqual(b"historical", (temp / "inputs" / editor).read_bytes())
 
     def test_historical_catalog_replaces_both_msbuild_inputs(self):
         controls, desktop = self.profile["products"]

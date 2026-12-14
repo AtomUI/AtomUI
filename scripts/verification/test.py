@@ -118,6 +118,8 @@ def main(argv=None):
             raise ValueError("Unknown specialist check ID: " + args.id)
         check = {k: v for k, v in candidates[0].items() if k not in ("changes", "exclude_changes")}
         print(check["description"], file=sys.stderr)
+        if check.get("measurement", {}).get("coverage"):
+            print("Registered workload: " + check["measurement"]["suite"], file=sys.stderr)
         argv = args.argv[1:] if args.argv and args.argv[0] == "--" else args.argv
         result = run_specialist_check(repository, check, argv, output, timeout=args.timeout,
                                       announce=lambda message: print(message, file=sys.stderr, flush=True))
@@ -156,6 +158,15 @@ def main(argv=None):
         print(json.dumps(report, indent=2))
     else:
         print("Verification: " + report["status"] + " (" + str(report["timings"]["total"]) + "s)")
+        for result in report.get("specialist_results", []):
+            measurement = result.get("measurement", {})
+            if measurement.get("profile", {}).get("mode") == "compare-workload":
+                rows = measurement["comparison"]
+                increases = [name for name, row in rows.items() if row["allocationIncreased"]]
+                print(f"Compared {len(rows)} {measurement['profile']['suite']} scenarios. "
+                      f"Higher median allocations: {len(increases)}.")
+                for name in increases:
+                    print(f"  {name}: +{rows[name]['deltaBytesPerInstance']:.2f} bytes per instance")
         for error in report["errors"]:
             print(error, file=sys.stderr)
         for check in report.get("remaining_obligations", []):

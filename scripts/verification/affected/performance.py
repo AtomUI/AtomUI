@@ -70,15 +70,20 @@ def compare_rounds(profile, rounds):
     """Compare exact total bytes at equal counts; rounding per-instance values is only for display."""
     names = profile["scenarios"]
     count = profile["count"]
-    if not names or len(names) != len(set(names)) or count <= 0 or profile["rounds"] <= 0:
+    if (not names or len(names) != len(set(names)) or type(count) is not int or count <= 0 or
+            type(profile["rounds"]) is not int or profile["rounds"] <= 0):
         raise ValueError("Invalid measurement profile")
-    order = profile.get("scenarioOrder")
+    # A generic comparison certifies matched work and reports deltas. Dedicated
+    # allocation budgets still fail independently on any increase.
+    compare_workload = profile.get("mode") == "compare-workload"
+    order = names if compare_workload else profile.get("scenarioOrder")
     expected = set(names if order is None else order)
     if not expected.issuperset(names) or (order is not None and len(order) != len(expected)):
         raise ValueError("Invalid suite scenario order")
     if len(rounds) != profile["rounds"]:
         raise ValueError("Incomplete measurement rounds")
     samples = {name: {"baseline": [], "candidate": []} for name in names}
+    times = {name: {"baseline": [], "candidate": []} for name in names} if compare_workload else {}
     failures = {name: [] for name in names}
     runtimes = set()
     workloads = {}
@@ -87,15 +92,14 @@ def compare_rounds(profile, rounds):
             raise ValueError("Missing or repeated round " + str(number))
         for side in ("baseline", "candidate"):
             run = pair[side]
-            if run["version"] != 1 or run["suite"] != profile["suite"]:
+            if type(run["version"]) is not int or run["version"] != 1 or run["suite"] != profile["suite"]:
                 raise ValueError(f"Wrong measurement format or suite in round {number} ({side})")
             if profile["suite"] == "listview" and run.get("frameProtocol") != profile["frameProtocol"]:
                 raise ValueError("Wrong ListView frame protocol")
             if not isinstance(run["runtime"], str) or not run["runtime"]:
                 raise ValueError("Missing runtime version")
             runtimes.add(run["runtime"])
-            # Input warms and measures the entire suite. Verify the surrounding scenarios
-            # before selecting the rows that have an allocation gate.
+            # Warm-up and measurement order affect the observed workload.
             if order is not None and [row["name"] for row in run["scenarios"]] != order:
                 raise ValueError(f"Wrong scenario sequence in round {number} ({side})")
             seen = set()
@@ -111,6 +115,10 @@ def compare_rounds(profile, rounds):
                     raise ValueError(f"Invalid allocated bytes for {name} ({side})")
                 if type(ticks) is not int or ticks < 0 or type(nodes) not in (float, int) or not math.isfinite(nodes) or nodes < 0:
                     raise ValueError(f"Invalid diagnostic metrics for {name} ({side})")
+                if compare_workload:
+                    if not ticks or not nodes or workloads.setdefault(name, nodes) != nodes:
+                        raise ValueError(f"Missing timing or unequal visual workload for {name} in round {number} ({side})")
+                    times[name][side].append(ticks)
                 if profile["suite"] == "listview":
                     work = listview_workload(profile, row)
                     if workloads.setdefault(name, work) != work:
@@ -130,11 +138,24 @@ def compare_rounds(profile, rounds):
         baseline = median(sides["baseline"])
         candidate = median(sides["candidate"])
         comparison[name] = {"baselineMedianBytes": baseline, "candidateMedianBytes": candidate,
-                            "deltaBytesPerInstance": (candidate - baseline) / count,
-                            "passed": candidate <= baseline and not failures[name]}
+                            "deltaBytesPerInstance": (candidate - baseline) / count}
+        if compare_workload:
+            comparison[name].update(visualNodesPerRoot=workloads[name], allocationIncreased=candidate > baseline,
+                                    baselineMedianTicks=median(times[name]["baseline"]),
+                                    candidateMedianTicks=median(times[name]["candidate"]))
+        else:
+            comparison[name]["passed"] = candidate <= baseline and not failures[name]
         if failures[name]:
             comparison[name]["failedChecks"] = failures[name]
     return comparison
+
+
+def failed_scenarios(profile, comparison):
+    if profile.get("mode") == "compare-workload":
+        # compare_rounds already rejects different work. The generic obligation
+        # has no allocation budget, so increases remain explicit in the report.
+        return {name: row for name, row in comparison.items() if row.get("failedChecks")}
+    return {name: row for name, row in comparison.items() if not row["passed"]}
 
 
 def validate_measurement(profile, data):
@@ -149,7 +170,7 @@ def validate_measurement(profile, data):
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError(f"Invalid historical product SHA-256 for {dll}")
     comparison = compare_rounds(profile, data["rounds"])
-    if comparison != data["comparison"] or not all(row["passed"] for row in comparison.values()):
+    if fingerprint(comparison) != fingerprint(data["comparison"]) or failed_scenarios(profile, comparison):
         raise ValueError("Raw measurements do not support a passing comparison")
 
 

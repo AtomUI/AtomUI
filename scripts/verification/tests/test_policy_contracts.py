@@ -1,5 +1,6 @@
 """Guard real cross-project boundaries that have caused selection omissions."""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -14,6 +15,41 @@ class RealPolicyContracts(unittest.TestCase):
     def setUpClass(cls):
         cls.root = Path(__file__).resolve().parents[3]
         cls.planner = Planner(Repository(cls.root), json.loads((cls.root / "scripts/verification/test-policy.json").read_text()))
+
+    def test_generic_performance_only_certifies_the_registered_workload(self):
+        root = "tools/performances/AtomUI.Performance/"
+        suite = root + "Suites/DatePicker/"
+        inputs = [suite + "DatePickerScenarios.cs", suite + "DatePickerStateVerification.cs"]
+        verifier = "scripts/verification/performance/verify_performance.py"
+        for paths in (inputs, inputs[:1], inputs[1:], [verifier]):
+            with self.subTest(paths=paths):
+                plan = self.planner.plan(paths, scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance", check["id"])
+                self.assertEqual(["python3", verifier], check.get("verifier"))
+                self.assertEqual("datepicker", check["measurement"]["suite"])
+                self.assertIn(root + "AtomUI.Performance.csproj", plan["builds"])
+        profile = check["measurement"]
+        self.assertEqual("22e12e74331767fead18e1686ac0d8f8d39a1761", profile["baseline"])
+        self.assertEqual((3, 20), (profile["rounds"], profile["count"]))
+        source = (self.root / inputs[0]).read_text()
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', source), profile["scenarios"])
+        host = profile["products"][-1]
+        self.assertEqual("AtomUI.Performance", host["project"])
+        self.assertEqual([], host["inputs"])
+        self.assertEqual(["AtomUI.Desktop.Controls", "AtomUI.Desktop.Controls.Themes.AntDesign"], host["references"])
+        mixed = self.planner.plan([*inputs, root + "Suites/Form/FormScenarios.cs"], scope="iterate")
+        self.assertEqual({"performance", "performance-form"}, {o["id"] for o in mixed["obligations"]})
+        self.assertTrue(all(o.get("verifier") for o in mixed["obligations"]))
+        for unknown in (root + "Program.cs", root + "Suites/TimePicker/TimePickerStateVerification.cs",
+                        suite + "AnotherBenchmark.cs", "tools/performances/AtomUI.GalleryPerformance/Program.cs"):
+            for paths in ([unknown], [unknown, *inputs], [*inputs, unknown]):
+                with self.subTest(paths=paths):
+                    check, = self.planner.plan(paths, scope="iterate")["obligations"]
+                    self.assertEqual("performance", check["id"])
+                    self.assertNotIn("verifier", check)
+                    self.assertNotIn("measurement", check)
 
     def test_form_measurement_does_not_cover_other_performance_inputs(self):
         form = "tools/performances/AtomUI.Performance/Suites/Form/FormStateVerification.cs"
@@ -31,7 +67,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -40,7 +76,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

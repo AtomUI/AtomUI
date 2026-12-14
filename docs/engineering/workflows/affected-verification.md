@@ -139,9 +139,35 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 脚本只在系统临时目录中构建一次性项目，覆盖连续增量构建、中断、并发删除引用、检查前与检查和复制之间的改写、未来时间
 输出和 `publish --no-build`；toolchain 任务程序集旧于其源码时脚本拒绝运行，背景见[Avalonia XAML 编译增量完整性案例](../case-studies/2026-12-09-avalonia-xaml-incremental-integrity.md)。
 
+### 通用性能对照
+
+`performance` 负责核验可比的实测结果。`test-policy.json` 的 `measurement.coverage` 列出已登记的输入文件。
+当前覆盖日期选择器的 `DatePickerScenarios.cs`、`DatePickerStateVerification.cs` 和对应的核验脚本。
+仅当本次触发通用对照的文件全部在覆盖清单内，计划才提供以下命令。
+
+```bash
+python3 scripts/verification/test.py check --id performance -- python3 scripts/verification/performance/verify_performance.py
+python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/DatePicker
+```
+
+在同一工作区和构建环境执行。若还有控件改动，第二步带上原来的全部模块路径。
+基线固定为 InfoPickerInput 重构前的 `22e12e74331767fead18e1686ac0d8f8d39a1761`。使用 Debug/net10.0，
+保留当前测量代码，恢复基线版本的日期、时间、共享输入、输入外框及 Ant Design 对应取值规则。
+两版 Token 结构不同，基线宿主需针对基线控件和主题包重新生成启动映像。核验器检查两层编译引用、
+两侧产物身份以及其余运行依赖的哈希，执行候选的 `--verify-datepicker-states`，再交替运行三轮，每轮每侧 11 个场景、每场景 20 份。
+
+`compare-workload` 要求场景顺序、份数、运行时和每个场景的视觉节点数一致，分配量、耗时和节点数都必须有效。
+验证器根据原始轮次复算分配和耗时中位数。缺轮次、状态检查失败、工作量不同或汇总与原始数据不符时，核验失败。
+通过表示对照有效。命令行逐项列出分配增加的场景，完整数据见 `.artifacts/verification/specialist.json` 中的
+`performance.measurement`。是否有性能收益需要按实际差额判断。下列四个专项仍各自要求分配不增加。
+
+共享测量宿主或未登记的性能文件即使与日期场景一起改动，也会保留 `pending` 并列出未覆盖路径。
+扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
+修改共用的配对构建或比较逻辑会同时触发通用对照和下列四个专项，需要逐一取得匹配的回执。
+
 ### Form 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其余性能工具触发通用 `performance`，混合变更保留各自的义务。
+`tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其他性能工具按[通用性能对照](#通用性能对照)处理，混合变更保留各自的义务。
 
 在仓库根目录依次运行：
 
@@ -154,11 +180,11 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 测量工具通过 `--json <文件>` 输出每个场景的原始分配字节、实例数、耗时和每份视觉节点数。对相同实例数逐场景比较三轮总字节的中位数，任一候选中位数高于基线即失败。报告中的 `deltaBytesPerInstance` 是中位数差除以实例数。耗时和视觉节点仅供诊断。缺场景、缺轮次或比较条件不一致同样导致 `check` 失败。
 
-`.artifacts/verification/specialist.json` 的 `performance-form` 条目保存测量规则、基线 SHA、源码与工具链指纹、程序集哈希、原始轮次及逐项差额。终端的单次调用编号从测量进程的环境和指纹中一并移除；构建及运行环境仍参与匹配。注册命令成功并且证据仍匹配时，原定向 `run` 返回 `iteration-passed`。测量失败或回执失效时，`run` 保留 `pending` 并列出重测命令。其他配置不能复用 Debug 的测量结果。
+`.artifacts/verification/specialist.json` 的 `performance-form` 条目保存测量规则、基线 SHA、源码与工具链指纹、程序集哈希、原始轮次及逐项差额。单次调用编号、shell 嵌套层级 `SHLVL` 和调用方提供的临时报告路径从性能测量的环境与指纹中一并移除。验证器分配独立报告路径，构建及运行参数仍参与匹配。注册命令成功并且证据仍匹配时，原定向 `run` 返回 `iteration-passed`。测量失败或回执失效时，`run` 保留 `pending` 并列出重测命令。其他配置不能复用 Debug 的测量结果。
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发 Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发通用对照、Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py
@@ -185,7 +211,7 @@ python3 scripts/verification/test.py check --id performance-listview -- python3 
 python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Controls.Shared/Data/ListCollectionViews --path src/AtomUI.Desktop.Controls/ListView --path tools/performances/AtomUI.Performance/Suites/ListView
 ```
 
-基线固定为 `19631e65bfdd13ba114b902cb3cd7d000cd56885`。配对构建先还原 Shared 中的集合视图和虚拟化接口，再还原 Desktop 中的 ListView 和 `SelectCandidateList.cs`。构建时核对 Desktop 编译器实际引用的 Shared 路径，并核对测量目录中的两个历史程序集哈希。候选须通过 `--verify-listview-states`。
+基线固定为 `19631e65bfdd13ba114b902cb3cd7d000cd56885`。配对构建先还原 Shared 中的集合视图和虚拟化接口，再还原 Desktop 中的 ListView。`SelectCandidateList` 是未参与这九个场景的派生控件，两侧使用同一份当前实现，与当前 Select 和候选列表接口配套。构建时核对 Desktop 编译器实际引用的 Shared 路径，并核对测量目录中的两个历史程序集哈希。候选须通过 `--verify-listview-states`。
 
 两侧使用同一 Debug/net10.0 宿主，每侧运行三轮独立进程，每轮交替先后顺序。每个场景预热 5 份，实测 12 份。九个场景覆盖默认列表、选中指示、禁用行、空列表、分组、过滤、排序、2,000 行分页和 Gallery 组合。每项候选总分配字节的中位数都须小于或等于该项基线；耗时和每根视觉节点数随原始轮次记录。回执的失效与复测遵循上文 Form 的规则。
 
@@ -206,7 +232,7 @@ python3 scripts/verification/test.py run --scope iterate \
 
 基线固定为 `ee66e18d46b86e53838e80d357351194f5f96a70`。先还原 Controls 的 Input 和 Localization/Common，核对
 `AtomUILanguage` 与编译器 `AdditionalFiles` 中的历史 XLIFF，再还原 Desktop 的 Input 和 `Tooltip/OverflowTip.cs`，
-核对 Desktop 的编译引用指向基线 Controls。候选必须通过 `--verify-input-states`。
+核对 Desktop 的编译引用指向基线 Controls。两侧使用同一套当前 SearchEdit 宿主、装饰框和装饰框模板，以匹配 AddOnDecoratedBox 的边框契约。LineEdit 主体、模板、公共文本输入、OverflowTip 和语言资源仍按固定基线还原。候选必须通过 `--verify-input-states`。
 
 两侧使用同一 Debug/net10.0 宿主执行 `--suite input --count 12`。每个进程按原顺序预热全部 27 项（每项 5 份），
 再按相同顺序实测全部 27 项（每项 12 份）。共三轮，每轮交替先后顺序。回执保留双方的完整结果并校验场景顺序。

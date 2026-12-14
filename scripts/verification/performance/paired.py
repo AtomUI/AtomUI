@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/verification"))
 from affected.evidence import fingerprint, write_json
-from affected.performance import BENCHMARK, compare_rounds, runtime_hashes
+from affected.performance import BENCHMARK, compare_rounds, failed_scenarios, runtime_hashes
 
 PROJECT = "tools/performances/AtomUI.Performance/AtomUI.Performance.csproj"
 
@@ -24,6 +24,10 @@ def git(*args):
 
 def file_list(data):
     return [os.fsdecode(item) for item in data.split(b"\0") if item]
+
+
+def project_directory(product):
+    return Path(product.get("directory", "src/" + product["project"]))
 
 
 def baseline_imports(temp, baseline, products):
@@ -46,16 +50,27 @@ def baseline_imports(temp, baseline, products):
     languages = {}
     for product in products:
         name = product["project"]
-        project_dir = Path("src") / name
+        project_dir = project_directory(product)
         scopes = [(project_dir / path).as_posix() for path in product["inputs"]]
-        changed = set(file_list(git("diff", "--no-renames", "--name-only", "-z", baseline, "--", *scopes)))
-        changed.update(file_list(git("ls-files", "--others", "--exclude-standard", "-z", "--", *scopes)))
-        originals = set(file_list(git("ls-tree", "-r", "--name-only", "-z", baseline, "--", *scopes)))
+        # A linked startup image must be rebuilt against its own token schema. Both builds
+        # compile the current benchmark sources, without importing historical scenarios.
+        if name == BENCHMARK and (scopes or not product.get("references")):
+            raise ValueError("The benchmark must use current sources and verified baseline references")
+        changed, originals = set(), set()
+        if scopes:
+            changed.update(file_list(git("diff", "--no-renames", "--name-only", "-z", baseline, "--", *scopes)))
+            changed.update(file_list(git("ls-files", "--others", "--exclude-standard", "-z", "--", *scopes)))
+            originals = set(file_list(git("ls-tree", "-r", "--name-only", "-z", baseline, "--", *scopes)))
+        elif name != BENCHMARK:
+            raise ValueError("Missing baseline inputs for " + name)
         condition = f"'$(MSBuildProjectName)' == '{name}'"
         inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
         catalogs = {}
         for path in sorted(changed):
             relative = Path(path).relative_to(project_dir).as_posix()
+            # Keep dependent adapters paired with the same current infrastructure on both sides.
+            if relative in product.get("sharedFiles", []):
+                continue
             original = temp / "inputs" / path if path in originals else None
             if original is not None:
                 original.parent.mkdir(parents=True, exist_ok=True)
@@ -137,7 +152,8 @@ def measure(profile, temp):
     built_products = {}
     for project in projects:
         name = project["project"]
-        subprocess.run(["dotnet", "build", f"src/{name}/{name}.csproj", *build, "--no-restore",
+        subprocess.run(["dotnet", "build", str(project_directory(project) / (name + ".csproj")), *build, "--no-restore",
+                        "-p:EmitCompilerGeneratedFiles=false",
                         "-p:BuildProjectReferences=false", f"-p:DirectoryBuildPropsPath={temp / 'base.props'}",
                         f"-p:DirectoryBuildTargetsPath={temp / 'base.targets'}"], cwd=ROOT, check=True)
         dll = name + ".dll"
@@ -181,23 +197,23 @@ def measure(profile, temp):
 
 
 def main(suite):
-    check_id = "performance-" + suite
+    check_id = "performance-" + suite if suite else "performance"
     if "ATOMUI_MEASUREMENT_REPORT" not in os.environ:
         raise ValueError(f"Use test.py check --id {check_id} with the registered verifier command")
     report_path = Path(os.environ["ATOMUI_MEASUREMENT_REPORT"])
     policy = json.loads((ROOT / "scripts/verification/test-policy.json").read_text())
     profile = next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == check_id)
-    with tempfile.TemporaryDirectory(prefix=f"atomui-{suite}-performance-") as directory:
+    with tempfile.TemporaryDirectory(prefix=f"atomui-{profile['suite']}-performance-") as directory:
         report = measure(profile, Path(directory))
     write_json(report_path, report)
-    failures = {name: row for name, row in report["comparison"].items() if not row["passed"]}
+    failures = failed_scenarios(profile, report["comparison"])
     if failures:
         raise ValueError("Performance gates failed: " + json.dumps(failures, sort_keys=True))
     return 0
 
 
-def run(suite):
+def run(suite=None):
     try:
         sys.exit(main(suite))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-        sys.exit(f"{suite} performance verification failed: {error}")
+        sys.exit(f"{suite or 'Generic'} performance verification failed: {error}")

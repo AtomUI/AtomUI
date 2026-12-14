@@ -1,16 +1,11 @@
-using AtomUI.Theme.Resources;
-using Avalonia.LogicalTree;
-using Avalonia.VisualTree;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Metadata;
-using SkiaSharp;
+using Avalonia.VisualTree;
 using SkiaSharp.QrCode;
 
 namespace AtomUI.Controls.Commons;
@@ -26,8 +21,8 @@ public abstract class AbstractQRCode : TemplatedControl
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> ValueProperty =
-        AvaloniaProperty.Register<AbstractQRCode, string>(nameof(Value));
+    public static readonly StyledProperty<string?> ValueProperty =
+        AvaloniaProperty.Register<AbstractQRCode, string?>(nameof(Value));
 
     /// <summary>
     /// Identifies the <see cref="IsBordered" /> property.
@@ -36,28 +31,30 @@ public abstract class AbstractQRCode : TemplatedControl
         AvaloniaProperty.Register<AbstractQRCode, bool>(nameof(IsBordered), true);
 
     /// <summary>
-    /// Identifies the <see cref="Color" /> property.
+    /// Identifies the <see cref="ModuleBrush" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> ColorProperty =
-        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(Color));
+    public static readonly StyledProperty<IBrush?> ModuleBrushProperty =
+        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(ModuleBrush));
 
     /// <summary>
     /// Identifies the <see cref="EccLevel" /> property.
     /// </summary>
     public static readonly StyledProperty<QRCodeEccLevel> EccLevelProperty =
-        AvaloniaProperty.Register<AbstractQRCode, QRCodeEccLevel>(nameof(EccLevel), QRCodeEccLevel.M);
+        AvaloniaProperty.Register<AbstractQRCode, QRCodeEccLevel>(nameof(EccLevel), QRCodeEccLevel.M,
+            validate: static level => level is >= QRCodeEccLevel.L and <= QRCodeEccLevel.H);
 
     /// <summary>
     /// Identifies the <see cref="Size" /> property.
     /// </summary>
     public static readonly StyledProperty<int> SizeProperty =
-        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(Size), 160);
+        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(Size), 160, coerce: static (_, value) => Math.Max(1, value));
 
     /// <summary>
     /// Identifies the <see cref="IconSize" /> property.
     /// </summary>
     public static readonly StyledProperty<int> IconSizeProperty =
-        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(IconSize), 40);
+        AvaloniaProperty.Register<AbstractQRCode, int>(nameof(IconSize), 40,
+            coerce: static (owner, value) => Math.Clamp(value, 0, ((AbstractQRCode)owner).Size / 3));
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
@@ -66,16 +63,17 @@ public abstract class AbstractQRCode : TemplatedControl
         AvaloniaProperty.Register<AbstractQRCode, IImage?>(nameof(Icon));
 
     /// <summary>
-    /// Identifies the <see cref="IconBgColor" /> property.
+    /// Identifies the <see cref="IconBackground" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> IconBgColorProperty =
-        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(IconBgColor));
+    public static readonly StyledProperty<IBrush?> IconBackgroundProperty =
+        AvaloniaProperty.Register<AbstractQRCode, IBrush?>(nameof(IconBackground));
 
     /// <summary>
     /// Identifies the <see cref="Status" /> property.
     /// </summary>
     public static readonly StyledProperty<QRCodeStatus> StatusProperty =
-        AvaloniaProperty.Register<AbstractQRCode, QRCodeStatus>(nameof(Status));
+        AvaloniaProperty.Register<AbstractQRCode, QRCodeStatus>(nameof(Status),
+            validate: static status => status is >= QRCodeStatus.Active and <= QRCodeStatus.Scanned);
 
     /// <summary>
     /// Identifies the <see cref="LoadingContent" /> property.
@@ -114,20 +112,18 @@ public abstract class AbstractQRCode : TemplatedControl
         AvaloniaProperty.Register<AbstractQRCode, IDataTemplate?>(nameof(ScannedContentTemplate));
 
     /// <summary>
-    /// The text encoded in the QR code. Changing it regenerates the code.
-    /// When it is empty or <see langword="null" />, no code is generated and a code drawn for an earlier value stays
-    /// visible.
+    /// Text to encode verbatim. An empty string, <see langword="null" /> or text exceeding the selected
+    /// error correction level's capacity clears the code and icon. The frame and status remain in place.
     /// </summary>
-    public string Value
+    public string? Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
     /// <summary>
-    /// Controls whether the theme frames the code and insets it with a padding. <see langword="true" /> draws a border
-    /// in the split-line color and insets the code by a small padding; <see langword="false" /> draws the code without
-    /// a visible border, filling the whole frame.
+    /// When <see langword="true" /> (the default), applies the theme's border, padding and corner radius.
+    /// The borderless theme uses a transparent border, square corners and no padding.
     /// </summary>
     public bool IsBordered
     {
@@ -136,24 +132,13 @@ public abstract class AbstractQRCode : TemplatedControl
     }
 
     /// <summary>
-    /// The solid brush that paints the modules of the code. Changing it regenerates the code.
-    /// The theme sets it to its QR code text color. When the value is <see langword="null" /> or not a solid brush,
-    /// the code is painted in the text color of the current theme instead.
+    /// Paints the QR modules independently of the status text. The default comes from the QR code text token.
+    /// An explicit <see langword="null" /> uses the current scope's text color.
     /// </summary>
-    public IBrush? Color
+    public IBrush? ModuleBrush
     {
-        get => GetValue(ColorProperty);
-        set => SetValue(ColorProperty, value);
-    }
-
-    /// <summary>
-    /// The edge length of the square code area in device-independent units. It sets the width and height of the
-    /// control and the resolution of the generated image, which is scaled uniformly into the area left by the padding.
-    /// </summary>
-    public int Size
-    {
-        get => GetValue(SizeProperty);
-        set => SetValue(SizeProperty, value);
+        get => GetValue(ModuleBrushProperty);
+        set => SetValue(ModuleBrushProperty, value);
     }
 
     /// <summary>
@@ -167,9 +152,19 @@ public abstract class AbstractQRCode : TemplatedControl
     }
 
     /// <summary>
-    /// The side length of the centered icon area, in the same units as <see cref="Size" />. It sizes the frame that
-    /// shows <see cref="Icon" /> and the square cut out of the code for it; changing it regenerates the code.
-    /// A square is cut only when an icon is set and the value is greater than zero.
+    /// Side of the square frame in device-independent units, including border and padding. Defaults to 160.
+    /// Values below one are coerced to one.
+    /// </summary>
+    public int Size
+    {
+        get => GetValue(SizeProperty);
+        set => SetValue(SizeProperty, value);
+    }
+
+    /// <summary>
+    /// Side of the centered icon in the unpadded coordinate system of <see cref="Size" />. The default is 40.
+    /// The effective size is limited to one third of the side to keep the three finder patterns clear.
+    /// Zero or a negative value hides the icon and restores the full code.
     /// </summary>
     public int IconSize
     {
@@ -178,9 +173,8 @@ public abstract class AbstractQRCode : TemplatedControl
     }
 
     /// <summary>
-    /// The image shown in the center of the code, stretched to the square given by <see cref="IconSize" />.
-    /// Setting it cuts a square of that size out of the code so that the image does not cover its modules, and
-    /// regenerates the code. <see langword="null" /> shows no icon and leaves the code complete.
+    /// Image centered in the matching cutout of the code. The image and code scale together inside the padding.
+    /// A <see langword="null" /> image leaves the full code visible. The caller retains ownership of the image.
     /// </summary>
     public IImage? Icon
     {
@@ -189,15 +183,13 @@ public abstract class AbstractQRCode : TemplatedControl
     }
 
     /// <summary>
-    /// The brush painted behind <see cref="Icon" />, over the square cut out of the code.
-    /// The theme sets it to transparent, so the cut-out square shows the control background.
+    /// Background of the center icon. The default is transparent so the frame background shows through.
     /// </summary>
-    public IBrush? IconBgColor
+    public IBrush? IconBackground
     {
-        get => GetValue(IconBgColorProperty);
-        set => SetValue(IconBgColorProperty, value);
+        get => GetValue(IconBackgroundProperty);
+        set => SetValue(IconBackgroundProperty, value);
     }
-
 
     /// <summary>
     /// The status presented over the code. <see cref="QRCodeStatus.Active" /> shows the code alone.
@@ -279,7 +271,7 @@ public abstract class AbstractQRCode : TemplatedControl
     /// <summary>
     /// Raised when the refresh button is clicked. The theme shows that button only in its default presentation of
     /// <see cref="QRCodeStatus.Expired" />, so the event occurs only while <see cref="Status" /> has that value and
-    /// <see cref="ExpiredContent" /> is <see langword="null" />. The control takes no action itself; the handler is
+    /// <see cref="ExpiredContent" /> is <see langword="null" />. The handler is
     /// expected to provide a fresh <see cref="Value" />.
     /// </summary>
     public event EventHandler? RefreshRequested;
@@ -288,168 +280,199 @@ public abstract class AbstractQRCode : TemplatedControl
 
     #region 内部属性定义
 
-    internal static readonly StyledProperty<Bitmap?> BitmapProperty =
-        AvaloniaProperty.Register<AbstractQRCode, Bitmap?>(nameof(Bitmap));
-    
-    /// <summary>
-    /// The generated code, shown by the image of the theme template. The control writes it whenever it generates the
-    /// code: a square bitmap of <see cref="Size" /> by <see cref="Size" /> pixels with a transparent background.
-    /// It is <see langword="null" /> until the first code is generated, and the bitmap it replaces is disposed.
-    /// </summary>
-    internal Bitmap? Bitmap
-    {
-        get => GetValue(BitmapProperty);
-        set => SetValue(BitmapProperty, value);
-    }
+    internal static readonly DirectProperty<AbstractQRCode, Geometry?> ModuleGeometryProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, Geometry?>(nameof(ModuleGeometry), owner => owner.ModuleGeometry);
+
+    internal static readonly DirectProperty<AbstractQRCode, Geometry?> IconClipProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, Geometry?>(nameof(IconClip), owner => owner.IconClip);
+
+    internal static readonly DirectProperty<AbstractQRCode, object?> StatusContentProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, object?>(nameof(StatusContent), owner => owner.StatusContent);
+
+    internal static readonly DirectProperty<AbstractQRCode, IDataTemplate?> StatusContentTemplateProperty =
+        AvaloniaProperty.RegisterDirect<AbstractQRCode, IDataTemplate?>(
+            nameof(StatusContentTemplate), owner => owner.StatusContentTemplate);
+
+    private Geometry? _moduleGeometry;
+    internal Geometry? ModuleGeometry => _moduleGeometry;
+
+    private Geometry? _iconClip;
+    internal Geometry? IconClip => _iconClip;
+
+    private object? _statusContent;
+    internal object? StatusContent => _statusContent;
+
+    private IDataTemplate? _statusContentTemplate;
+    internal IDataTemplate? StatusContentTemplate => _statusContentTemplate;
 
     #endregion
 
-    private static readonly ThemeTokenResolver TokenResolver = new();
-    private IDisposable? _themeSubscription;
-    private Button? _refreshButton;
-
     static AbstractQRCode()
     {
-        AffectsMeasure<AbstractQRCode>(BitmapProperty);
-    }
-    
-    /// <summary>
-    /// Subscribes to theme changes after the base member is called, so that a theme change regenerates the code
-    /// while <see cref="Color" /> is <see langword="null" /> and the fallback color comes from the theme.
-    /// An override must call the base member to keep such a code in step with the theme.
-    /// </summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        _themeSubscription?.Dispose();
-        // The raster fallback is computed at runtime when an application explicitly clears Color; a ControlTheme
-        // cannot replace that local null value. Rebuild only this fallback on a theme/context change.
-        _themeSubscription = TokenResolver.Subscribe(this, _ =>
+        Button.ClickEvent.AddClassHandler<AbstractQRCode>(static (owner, args) =>
         {
-            if (Color is null)
+            if (args.Source is Button { Name: "PART_RefreshButton", IsEffectivelyVisible: true, IsEffectivelyEnabled: true } button &&
+                button.TemplatedParent == owner && owner.IsAttachedToVisualTree() &&
+                owner.Status == QRCodeStatus.Expired && owner.ExpiredContent is null)
             {
-                SetupQRCode();
+                owner.RefreshRequested?.Invoke(owner, EventArgs.Empty);
             }
         });
     }
 
     /// <summary>
-    /// Disposes the theme subscription made by <see cref="OnAttachedToLogicalTree" /> before the base member is
-    /// called, so that a detached control no longer regenerates its code on theme changes.
-    /// An override must call the base member, or the subscription made on attachment is not released.
-    /// </summary>
-    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        _themeSubscription?.Dispose();
-        _themeSubscription = null;
-        base.OnDetachedFromLogicalTree(e);
-    }
-
-    /// <summary>
-    /// Generates the code after the base member is called when the control joins a visual tree while
-    /// <see cref="Color" /> is <see langword="null" />. The fallback color is read from the themed tree, so such a
-    /// code is not generated before this point. An override must call the base member for that case to work.
+    /// Encodes the latest inputs on first attachment or after an off-tree edit. Overrides must call base.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (Color is null)
+        if (ModuleGeometry is null)
         {
-            SetupQRCode();
+            UpdateModules();
         }
     }
 
     /// <summary>
-    /// Wires the template's <c>PART_RefreshButton</c> to <see cref="RefreshRequested" />, detaching the handler of
-    /// the button found by an earlier template first, and then regenerates the code. An override must call the base
-    /// member, or the refresh button stays inactive.
+    /// Invalidates the encoded modules only when their data changes. Overrides must call base to keep
+    /// the icon and its cutout aligned when the frame is resized.
     /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnApplyTemplate(e);
-
-        if (_refreshButton != null)
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == EccLevelProperty)
         {
-            _refreshButton.Click -= HandleRefreshButtonClicked;
+            UpdateModules();
         }
-        
-        _refreshButton = e.NameScope.Find<Button>("PART_RefreshButton");
-        if (_refreshButton != null)
+        else if (change.Property == SizeProperty)
         {
-            _refreshButton.Click += HandleRefreshButtonClicked;
+            var previous = IconSize;
+            CoerceValue(IconSizeProperty);
+            if (IconSize == previous)
+            {
+                UpdateIconClip();
+            }
         }
-        SetupQRCode();
+        else if (change.Property == IconSizeProperty ||
+                 (change.Property == IconProperty && (change.OldValue is null || change.NewValue is null)))
+        {
+            UpdateIconClip();
+        }
+        else if (change.Property == StatusProperty ||
+                 change.Property == LoadingContentProperty || change.Property == LoadingContentTemplateProperty ||
+                 change.Property == ExpiredContentProperty || change.Property == ExpiredContentTemplateProperty ||
+                 change.Property == ScannedContentProperty || change.Property == ScannedContentTemplateProperty)
+        {
+            UpdateStatusContent();
+        }
     }
 
-    private void HandleRefreshButtonClicked(object? sender, RoutedEventArgs args)
+    private void UpdateStatusContent()
     {
-        RefreshRequested?.Invoke(this, EventArgs.Empty);
+        // Switching TemplateBinding setters for both properties can present the previous child with the next
+        // template and allocates bindings even for default states. Keep a single pair of bindings on the presenter.
+        var (content, template) = Status switch
+        {
+            QRCodeStatus.Loading => (LoadingContent, LoadingContentTemplate),
+            QRCodeStatus.Expired => (ExpiredContent, ExpiredContentTemplate),
+            QRCodeStatus.Scanned => (ScannedContent, ScannedContentTemplate),
+            _ => (null, null)
+        };
+        if (content is null)
+        {
+            template = null;
+        }
+        if (_statusContentTemplate != template)
+        {
+            SetAndRaise(StatusContentProperty, ref _statusContent, null);
+            SetAndRaise(StatusContentTemplateProperty, ref _statusContentTemplate, template);
+        }
+        SetAndRaise(StatusContentProperty, ref _statusContent, content);
     }
 
-    private void SetupQRCode()
+    private void UpdateModules()
     {
-        if (string.IsNullOrEmpty(Value) || (Color is null && !this.IsAttachedToVisualTree()))
-        { 
-            return;
+        var modules = this.IsAttachedToVisualTree() && !string.IsNullOrEmpty(Value)
+            ? Encode(Value, EccLevel)
+            : null;
+        SetAndRaise(ModuleGeometryProperty, ref _moduleGeometry, modules);
+        if ((modules is not null && Icon is not null && IconSize > 0) != (IconClip is not null))
+        {
+            UpdateIconClip();
         }
-        var eccLevel = EccLevel switch
+    }
+
+    private static Geometry? Encode(string value, QRCodeEccLevel level)
+    {
+        var correction = level switch
         {
             QRCodeEccLevel.L => ECCLevel.L,
             QRCodeEccLevel.M => ECCLevel.M,
             QRCodeEccLevel.Q => ECCLevel.Q,
             QRCodeEccLevel.H => ECCLevel.H,
-            _                => ECCLevel.M
+            _ => throw new ArgumentOutOfRangeException(nameof(level))
         };
-        var       qrcode  = QRCodeGenerator.CreateQrCode(Value, eccLevel, quietZoneSize: 0);
-        var       info    = new SKImageInfo(Size, Size);
-        using var surface = SKSurface.Create(info);
-        var       canvas  = surface.Canvas;
-        var       color   = ((ISolidColorBrush?)Color)?.Color ??
-                            ControlTokenAccessor.Capture(this).GetEffectiveGlobal<Color>(SharedTokenKind.ColorText);
 
-        canvas.Render(
-            qrcode,
-            info.Width,
-            info.Height,
-            SKColor.Empty,
-            new SKColor(color.R, color.G, color.B, color.A),
-            SKColors.Transparent
-        );
-
-        if (Icon is not null && IconSize > 0)
+        QRCodeData matrix;
+        try
         {
-            var iconOffset = (Size - IconSize) / 2f;
-            using var clearPaint = new SKPaint
-            {
-                BlendMode = SKBlendMode.Clear,
-                IsAntialias = false
-            };
-            canvas.DrawRect(iconOffset, iconOffset, IconSize, IconSize, clearPaint);
+            matrix = QRCodeGenerator.CreateQrCode(value, correction, quietZoneSize: 0);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.StartsWith("Data too large for QR code", StringComparison.Ordinal))
+        {
+            // The encoder has no distinct capacity exception. Other failures must remain observable.
+            return null;
         }
 
-        using var image     = surface.Snapshot();
-        using var data      = image.Encode(SKEncodedImageFormat.Png, 100);
-        var       oldBitmap = Bitmap;
-        Bitmap = new Bitmap(data.AsStream());
-        oldBitmap?.Dispose();
+        // One figure per horizontal run keeps the path independent of the output resolution and brush.
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        for (var row = 0; row < matrix.Size; row++)
+        {
+            var column = 0;
+            while (column < matrix.Size)
+            {
+                if (!matrix[row, column])
+                {
+                    column++;
+                    continue;
+                }
+
+                var start = column;
+                do
+                {
+                    column++;
+                } while (column < matrix.Size && matrix[row, column]);
+
+                AddRectangle(context, new Rect(start, row, column - start, 1));
+            }
+        }
+
+        return geometry;
     }
 
-    /// <summary>
-    /// Regenerates the code after the base member is called whenever <see cref="Value" />, <see cref="Color" />,
-    /// <see cref="EccLevel" />, <see cref="Size" />, <see cref="Icon" /> or <see cref="IconSize" /> changes.
-    /// An override must call the base member, or the code no longer follows those properties.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    private void UpdateIconClip()
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == ValueProperty || 
-            change.Property == ColorProperty || 
-            change.Property == EccLevelProperty || 
-            change.Property == SizeProperty ||
-            change.Property == IconProperty ||
-            change.Property == IconSizeProperty)
+        StreamGeometry? clip = null;
+        if (ModuleGeometry is not null && Icon is not null && IconSize > 0)
         {
-            SetupQRCode();
+            // The viewbox scales the clip and the icon together. An even-odd hole keeps translucent backgrounds intact.
+            var offset = (Size - IconSize) / 2.0;
+            clip = new StreamGeometry();
+            using var context = clip.Open();
+            context.SetFillRule(FillRule.EvenOdd);
+            AddRectangle(context, new Rect(0, 0, Size, Size));
+            AddRectangle(context, new Rect(offset, offset, IconSize, IconSize));
         }
+
+        SetAndRaise(IconClipProperty, ref _iconClip, clip);
+    }
+
+    private static void AddRectangle(StreamGeometryContext context, Rect rect)
+    {
+        context.BeginFigure(rect.TopLeft);
+        context.LineTo(rect.TopRight);
+        context.LineTo(rect.BottomRight);
+        context.LineTo(rect.BottomLeft);
+        context.EndFigure(true);
     }
 }

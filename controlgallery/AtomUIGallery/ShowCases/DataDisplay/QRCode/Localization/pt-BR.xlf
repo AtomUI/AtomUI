@@ -21,8 +21,8 @@
     </unit>
     <unit id="BasicUsageDescription">
       <segment>
-        <source>Basic usage example.</source>
-        <target state="translated">Básico uso exemplo.</target>
+        <source>Edit the text to update the code. Clear the input to remove it.</source>
+        <target state="translated">Edite o texto para atualizar o código. Limpe o campo para removê-lo.</target>
       </segment>
     </unit>
     <unit id="BasicUsageTitle">
@@ -57,8 +57,8 @@
     </unit>
     <unit id="CustomSizeDescription">
       <segment>
-        <source>Custom size.</source>
-        <target state="translated">Personalizado tamanho.</target>
+        <source>Adjust the frame from 48 to 300. The icon scales with the code.</source>
+        <target state="translated">Ajuste o tamanho de 48 a 300. O ícone acompanha o código.</target>
       </segment>
     </unit>
     <unit id="CustomSizeTitle">
@@ -69,8 +69,8 @@
     </unit>
     <unit id="CustomStatusRendererDescription">
       <segment>
-        <source>Use LoadingTemplate, ExpiredTemplate and ScannedTemplate to control rendering for different QR code states.</source>
-        <target state="translated">Usar LoadingTemplate, ExpiredTemplate e ScannedTemplate para controle rendering para diferente QR code states.</target>
+        <source>Set LoadingContent, ExpiredContent or ScannedContent. A custom refresh button handles its own click.</source>
+        <target state="translated">Use LoadingContent, ExpiredContent ou ScannedContent. O botão de atualização personalizado trata o próprio clique.</target>
       </segment>
     </unit>
     <unit id="CustomStatusRendererTitle">
@@ -81,8 +81,8 @@
     </unit>
     <unit id="DifferentStatusDescription">
       <segment>
-        <source>The QR code status can be controlled by Status. Active, Expired, Loading and Scanned are supported.</source>
-        <target state="translated">O QR code status pode ser controlled por Status. Active, Expired, Carregando e Scanned são supported.</target>
+        <source>Refresh the expired code to replace its value and return to Active.</source>
+        <target state="translated">Atualize o código expirado para substituir o valor e voltar ao estado Active.</target>
       </segment>
     </unit>
     <unit id="DifferentStatusTitle">
@@ -93,14 +93,14 @@
     </unit>
     <unit id="ErrorLevelDescription">
       <segment>
-        <source>Set errorLevel to adjust different error correction levels.</source>
-        <target state="translated">Definir errorLevel para adjust diferente erro correction levels.</target>
+        <source>Use EccLevel to choose the error correction level.</source>
+        <target state="translated">Use EccLevel para escolher o nível de correção de erros.</target>
       </segment>
     </unit>
     <unit id="ErrorLevelTitle">
       <segment>
         <source>Error correction level</source>
-        <target state="translated">Erro correction level</target>
+        <target state="translated">Nível de correção de erros</target>
       </segment>
     </unit>
     <unit id="P2ContentClickToRefresh">
@@ -111,26 +111,26 @@
     </unit>
     <unit id="P2ContentHoverMe">
       <segment>
-        <source>Hover me</source>
-        <target state="translated">Sobreposição me</target>
+        <source>Hover here</source>
+        <target state="translated">Passe o mouse</target>
       </segment>
     </unit>
     <unit id="P2ContentLarger">
       <segment>
         <source>Larger</source>
-        <target state="translated">Larger</target>
+        <target state="translated">Aumentar</target>
       </segment>
     </unit>
     <unit id="P2ContentSmaller">
       <segment>
         <source>Smaller</source>
-        <target state="translated">Smaller</target>
+        <target state="translated">Diminuir</target>
       </segment>
     </unit>
     <unit id="P2TextLoading">
       <segment>
-        <source>Loading...</source>
-        <target state="translated">Carregando...</target>
+        <source>Loading…</source>
+        <target state="translated">Carregando…</target>
       </segment>
     </unit>
     <unit id="P2TextQRCodeExpired">
@@ -165,14 +165,14 @@
     </unit>
     <unit id="SemanticCoverDescription">
       <segment>
-        <source>Cover element, set absolute positioning, z-index, background color and loading state overlay styles</source>
-        <target state="translated">Elemento de cobertura que define posicionamento absoluto, camada, cor de fundo e estilos de sobreposição do estado de carregamento</target>
+        <source>The overlay contains the loading, expired or scanned content.</source>
+        <target state="translated">A sobreposição exibe o conteúdo de carregamento, expiração ou leitura.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped style selectors to customize QRCode's published Semantic Parts.</source>
-        <target state="translated">Use seletores de estilo com escopo do proprietário para personalizar as Semantic Parts publicadas do QRCode.</target>
+        <source>Style the frame and use QRCodeCoverStyle to customize the status overlay.</source>
+        <target state="translated">Estilize a moldura e use QRCodeCoverStyle para personalizar a sobreposição.</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -183,8 +183,14 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element, set flex layout, padding, background color, border, border radius and relative positioning styles</source>
-        <target state="translated">Elemento raiz que define layout flexível, preenchimento, cor de fundo, borda, raio da borda e estilos de posicionamento relativo</target>
+        <source>The frame controls the background, border, corner radius and padding.</source>
+        <target state="translated">A moldura controla o fundo, a borda, os cantos e o espaçamento interno.</target>
+      </segment>
+    </unit>
+    <unit id="ShowCover">
+      <segment>
+        <source>Show the scanned overlay</source>
+        <target state="translated">Exibir sobreposição de leitura</target>
       </segment>
     </unit>
     <unit id="WithIconDescription">

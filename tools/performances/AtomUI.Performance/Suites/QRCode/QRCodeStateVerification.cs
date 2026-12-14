@@ -1,24 +1,20 @@
-using System.Reflection;
 using AtomUI.Controls;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Interactivity;
-using Avalonia.Media.Imaging;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using AtomQRCode = AtomUI.Desktop.Controls.QRCode;
+using ModulePath = Avalonia.Controls.Shapes.Path;
 
 namespace AtomUI.Performance;
 
 internal static partial class Program
 {
-    private static readonly PropertyInfo QRCodeBitmapProperty =
-        typeof(AtomQRCode).BaseType?.GetProperty("Bitmap", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("QRCode Bitmap property was not found.");
-
     private static bool RunQRCodeStateVerification()
     {
         var failures = new List<string>();
-        VerifyQRCodeBitmapLifecycle(failures);
+        VerifyQRCodeModules(failures);
         VerifyQRCodeStatusLayerLifecycle(failures);
         VerifyQRCodeCustomStatusContentLifecycle(failures);
         VerifyQRCodeIconLayerLifecycle(failures);
@@ -38,199 +34,116 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyQRCodeBitmapLifecycle(ICollection<string> failures)
+    private static void VerifyQRCodeModules(ICollection<string> failures)
     {
-        var qrCode = new AtomQRCode
-        {
-            Value = "https://atomui.net"
-        };
+        var code = CreateQRCode();
+        using var realized = RealizeControl(code);
+        var path = FindVisualByName<ModulePath>(code, "Modules");
+        var initial = path?.Data;
+        Expect(initial is not null, "Non-empty input should produce a module path.", failures);
 
-        using var realized = RealizeControl(qrCode);
-        var firstBitmap = GetQRCodeBitmap(qrCode);
-        Expect(firstBitmap != null,
-            "QRCode should create a bitmap when Value is non-empty.",
-            failures);
-
-        qrCode.ApplyTemplate();
+        code.ModuleBrush = Brushes.Blue;
+        code.Size = 200;
         RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(firstBitmap, GetQRCodeBitmap(qrCode)),
-            "QRCode should not regenerate the bitmap when the render key did not change.",
-            failures);
+        Expect(path?.Data == initial && path?.Fill == Brushes.Blue,
+            "Resizing and recoloring should reuse the encoded modules.", failures);
 
-        qrCode.Value = string.Empty;
+        code.Value = string.Empty;
         RefreshLayout(realized.Window);
-        Expect(GetQRCodeBitmap(qrCode) == null,
-            "QRCode should clear its bitmap when Value becomes empty.",
-            failures);
+        Expect(path?.Data is null, "Clearing the input should remove the old code.", failures);
 
-        qrCode.Value = "https://atomui.net/changed";
+        code.Value = "https://atomui.net/changed";
         RefreshLayout(realized.Window);
-        Expect(GetQRCodeBitmap(qrCode) != null,
-            "QRCode should recreate the bitmap after Value becomes non-empty again.",
-            failures);
+        Expect(path?.Data is not null && path.Data != initial,
+            "New input should restore the code with new modules.", failures);
     }
 
     private static void VerifyQRCodeStatusLayerLifecycle(ICollection<string> failures)
     {
-        var qrCode = new AtomQRCode
+        var code = CreateQRCode();
+        using var realized = RealizeControl(code);
+        var cover = FindVisualByName<Border>(code, "Cover");
+        var loading = FindVisualByName<AtomUI.Desktop.Controls.Spin>(code, "LoadingIndicator");
+        var expired = FindVisualByName<Button>(code, "PART_RefreshButton");
+        var scanned = FindVisualByName<TextBlock>(code, "ScannedText");
+
+        foreach (var status in new[] { QRCodeStatus.Loading, QRCodeStatus.Expired, QRCodeStatus.Scanned, QRCodeStatus.Active })
         {
-            Value = "https://atomui.net"
-        };
-
-        using var realized = RealizeControl(qrCode);
-        Expect(FindVisualByName<Panel>(qrCode, "LoadingLayout") == null,
-            "Active QRCode should not create the default loading layer.",
-            failures);
-        Expect(FindVisualByName<Panel>(qrCode, "ExpiredLayout") == null,
-            "Active QRCode should not create the default expired layer.",
-            failures);
-        Expect(FindVisualByName<Panel>(qrCode, "ScannedLayout") == null,
-            "Active QRCode should not create the default scanned layer.",
-            failures);
-
-        qrCode.Status = QRCodeStatus.Loading;
-        RefreshLayout(realized.Window);
-        var loadingLayer = FindVisualByName<Panel>(qrCode, "LoadingLayout");
-        Expect(loadingLayer != null,
-            "Loading QRCode should create the loading layer.",
-            failures);
-        Expect(qrCode.GetSelfAndVisualDescendants().Any(visual =>
-                   IsQRCodeTypeOrDerived(visual.GetType(), "AtomUI.Desktop.Controls.Spin")),
-            "Default loading QRCode should create a Spin only while loading.",
-            failures);
-
-        qrCode.Status = QRCodeStatus.Scanned;
-        RefreshLayout(realized.Window);
-        Expect(loadingLayer?.GetVisualParent() == null,
-            "Released loading layer should not keep a visual parent.",
-            failures);
-        Expect(FindVisualByName<Panel>(qrCode, "ScannedLayout") != null,
-            "Scanned QRCode should create the scanned layer.",
-            failures);
-
-        qrCode.Status = QRCodeStatus.Active;
-        RefreshLayout(realized.Window);
-        Expect(FindVisualByName<Panel>(qrCode, "ScannedLayout") == null,
-            "Active QRCode should release the scanned layer.",
-            failures);
+            code.Status = status;
+            RefreshLayout(realized.Window);
+            Expect(cover == FindVisualByName<Border>(code, "Cover") &&
+                   cover?.IsEffectivelyVisible == (status != QRCodeStatus.Active),
+                $"The same cover should reflect {status}.", failures);
+            Expect(loading?.IsEffectivelyVisible == (status == QRCodeStatus.Loading) &&
+                   expired?.IsEffectivelyVisible == (status == QRCodeStatus.Expired) &&
+                   scanned?.IsEffectivelyVisible == (status == QRCodeStatus.Scanned),
+                $"Only the default content of {status} should be visible.", failures);
+        }
     }
 
     private static void VerifyQRCodeCustomStatusContentLifecycle(ICollection<string> failures)
     {
-        var loadingContent = new StackPanel
-        {
-            Name = "CustomLoadingContent"
-        };
-        var qrCode = new AtomQRCode
-        {
-            Value          = "https://atomui.net",
-            LoadingContent = loadingContent
-        };
+        var content = new StackPanel();
+        var code = CreateQRCode();
+        code.LoadingContent = content;
+        using var realized = RealizeControl(code);
+        Expect(content.GetVisualParent() is null, "Inactive loading content should be unparented.", failures);
 
-        using var realized = RealizeControl(qrCode);
-        Expect(loadingContent.GetVisualParent() == null,
-            "Inactive custom loading content should not be parented.",
-            failures);
-
-        qrCode.Status = QRCodeStatus.Loading;
+        code.Status = QRCodeStatus.Loading;
         RefreshLayout(realized.Window);
-        Expect(loadingContent.GetVisualParent() is ContentPresenter,
-            "Custom loading content should be parented by a ContentPresenter while loading.",
-            failures);
+        Expect(content.GetVisualParent() is ContentPresenter &&
+               FindVisualByName<Control>(code, "LoadingIndicator")?.IsEffectivelyVisible == false,
+            "Custom content should replace the loading indicator.", failures);
 
-        qrCode.Status = QRCodeStatus.Active;
+        code.Status = QRCodeStatus.Active;
         RefreshLayout(realized.Window);
-        Expect(loadingContent.GetVisualParent() == null,
-            "Custom loading content should be released when QRCode returns to Active.",
-            failures);
+        Expect(content.GetVisualParent() is null, "Leaving Loading should release the custom child.", failures);
     }
 
     private static void VerifyQRCodeIconLayerLifecycle(ICollection<string> failures)
     {
-        var qrCode = new AtomQRCode
-        {
-            Value = "https://atomui.net"
-        };
+        var code = CreateQRCode();
+        using var realized = RealizeControl(code);
+        var frame = FindVisualByName<Border>(code, "ImageFrame");
+        var path = FindVisualByName<ModulePath>(code, "Modules");
+        Expect(frame?.IsEffectivelyVisible == false && path?.Clip is null,
+            "A plain code should have no visible icon or cutout.", failures);
 
-        using var realized = RealizeControl(qrCode);
-        Expect(FindVisualByName<Border>(qrCode, "ImageFrame") == null,
-            "QRCode without Icon should not create ImageFrame.",
-            failures);
-
-        qrCode.Icon = QRCodeDemoIcon;
+        code.Icon = QRCodeDemoIcon;
         RefreshLayout(realized.Window);
-        var imageFrame = FindVisualByName<Border>(qrCode, "ImageFrame");
-        Expect(imageFrame != null,
-            "QRCode should create ImageFrame when Icon is set.",
-            failures);
+        Expect(frame?.IsEffectivelyVisible == true && frame.Child is Image { Source: not null } && path?.Clip is not null,
+            "Setting an icon should show the image and cut out the center.", failures);
 
-        qrCode.Icon = null;
+        code.Icon = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<Border>(qrCode, "ImageFrame") == null,
-            "QRCode should release ImageFrame when Icon is cleared.",
-            failures);
-        Expect(imageFrame?.GetVisualParent() == null,
-            "Released ImageFrame should not keep a visual parent.",
-            failures);
+        Expect(frame?.IsEffectivelyVisible == false && frame.Child is Image { Source: null } && path?.Clip is null,
+            "Clearing the icon should release the image and restore the modules.", failures);
     }
 
     private static void VerifyQRCodeRefreshSubscriptionLifecycle(ICollection<string> failures)
     {
-        var qrCode = new AtomQRCode
-        {
-            Value  = "https://atomui.net",
-            Status = QRCodeStatus.Expired
-        };
-        var refreshCount = 0;
-        qrCode.RefreshRequested += (_, _) => refreshCount++;
+        var code = CreateQRCode(status: QRCodeStatus.Expired);
+        var requests = 0;
+        code.RefreshRequested += (_, _) => requests++;
+        using var realized = RealizeControl(code);
+        var old = FindVisualByName<Button>(code, "PART_RefreshButton");
+        old?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Expect(requests == 1, "The default refresh button should raise one request.", failures);
 
-        using var realized = RealizeControl(qrCode);
-        ClickRefreshButton(qrCode);
-        Expect(refreshCount == 1,
-            $"Expired QRCode refresh button should raise RefreshRequested once. Actual: {refreshCount}.",
-            failures);
-
-        qrCode.ApplyTemplate();
+        var template = code.Template;
+        code.Template = null;
         RefreshLayout(realized.Window);
-        ClickRefreshButton(qrCode);
-        Expect(refreshCount == 2,
-            $"QRCode should not duplicate RefreshRequested subscriptions after re-template. Actual: {refreshCount}.",
-            failures);
-
-        var expiredLayer = FindVisualByName<Panel>(qrCode, "ExpiredLayout");
-        qrCode.Status = QRCodeStatus.Active;
+        code.Template = template;
         RefreshLayout(realized.Window);
-        Expect(expiredLayer?.GetVisualParent() == null,
-            "Released expired layer should not keep a visual parent.",
-            failures);
-    }
+        var current = FindVisualByName<Button>(code, "PART_RefreshButton");
+        old?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Expect(current != old && requests == 1, "A removed refresh button must be inactive.", failures);
+        current?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Expect(requests == 2, "The replacement refresh button should raise one request.", failures);
 
-    private static Bitmap? GetQRCodeBitmap(AtomQRCode qrCode)
-    {
-        return (Bitmap?)QRCodeBitmapProperty.GetValue(qrCode);
-    }
-
-    private static bool IsQRCodeTypeOrDerived(Type type, string fullName)
-    {
-        while (true)
-        {
-            if (type.FullName == fullName)
-            {
-                return true;
-            }
-
-            if (type.BaseType is null)
-            {
-                return false;
-            }
-
-            type = type.BaseType;
-        }
-    }
-
-    private static void ClickRefreshButton(AtomQRCode qrCode)
-    {
-        var refreshButton = FindVisualByName<Button>(qrCode, "PART_RefreshButton");
-        refreshButton?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        code.Status = QRCodeStatus.Active;
+        RefreshLayout(realized.Window);
+        current?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Expect(requests == 2, "A hidden button must not request a refresh.", failures);
     }
 }

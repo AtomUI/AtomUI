@@ -18,7 +18,7 @@
     </unit>
     <unit id="BasicUsageDescription">
       <segment>
-        <source>Basic usage example.</source>
+        <source>Edit the text to update the code. Clear the input to remove it.</source>
       </segment>
     </unit>
     <unit id="BasicUsageTitle">
@@ -48,7 +48,7 @@
     </unit>
     <unit id="CustomSizeDescription">
       <segment>
-        <source>Custom size.</source>
+        <source>Adjust the frame from 48 to 300. The icon scales with the code.</source>
       </segment>
     </unit>
     <unit id="CustomSizeTitle">
@@ -58,7 +58,7 @@
     </unit>
     <unit id="CustomStatusRendererDescription">
       <segment>
-        <source>Use LoadingTemplate, ExpiredTemplate and ScannedTemplate to control rendering for different QR code states.</source>
+        <source>Set LoadingContent, ExpiredContent or ScannedContent. A custom refresh button handles its own click.</source>
       </segment>
     </unit>
     <unit id="CustomStatusRendererTitle">
@@ -68,7 +68,7 @@
     </unit>
     <unit id="DifferentStatusDescription">
       <segment>
-        <source>The QR code status can be controlled by Status. Active, Expired, Loading and Scanned are supported.</source>
+        <source>Refresh the expired code to replace its value and return to Active.</source>
       </segment>
     </unit>
     <unit id="DifferentStatusTitle">
@@ -78,7 +78,7 @@
     </unit>
     <unit id="ErrorLevelDescription">
       <segment>
-        <source>Set errorLevel to adjust different error correction levels.</source>
+        <source>Use EccLevel to choose the error correction level.</source>
       </segment>
     </unit>
     <unit id="ErrorLevelTitle">
@@ -93,7 +93,7 @@
     </unit>
     <unit id="P2ContentHoverMe">
       <segment>
-        <source>Hover me</source>
+        <source>Hover here</source>
       </segment>
     </unit>
     <unit id="P2ContentLarger">
@@ -108,7 +108,7 @@
     </unit>
     <unit id="P2TextLoading">
       <segment>
-        <source>Loading...</source>
+        <source>Loading…</source>
       </segment>
     </unit>
     <unit id="P2TextQRCodeExpired">
@@ -138,12 +138,12 @@
     </unit>
     <unit id="SemanticCoverDescription">
       <segment>
-        <source>Cover element, set absolute positioning, z-index, background color and loading state overlay styles</source>
+        <source>The overlay contains the loading, expired or scanned content.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped style selectors to customize QRCode's published Semantic Parts.</source>
+        <source>Style the frame and use QRCodeCoverStyle to customize the status overlay.</source>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -153,7 +153,12 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element, set flex layout, padding, background color, border, border radius and relative positioning styles</source>
+        <source>The frame controls the background, border, corner radius and padding.</source>
+      </segment>
+    </unit>
+    <unit id="ShowCover">
+      <segment>
+        <source>Show the scanned overlay</source>
       </segment>
     </unit>
     <unit id="WithIconDescription">

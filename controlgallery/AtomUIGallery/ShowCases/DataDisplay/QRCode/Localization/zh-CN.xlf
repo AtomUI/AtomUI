@@ -21,8 +21,8 @@
     </unit>
     <unit id="BasicUsageDescription">
       <segment>
-        <source>Basic usage example.</source>
-        <target state="translated">基础用法示例。</target>
+        <source>Edit the text to update the code. Clear the input to remove it.</source>
+        <target state="translated">输入文字更新二维码，清空输入后移除码图。</target>
       </segment>
     </unit>
     <unit id="BasicUsageTitle">
@@ -57,8 +57,8 @@
     </unit>
     <unit id="CustomSizeDescription">
       <segment>
-        <source>Custom size.</source>
-        <target state="translated">自定义尺寸。</target>
+        <source>Adjust the frame from 48 to 300. The icon scales with the code.</source>
+        <target state="translated">在 48 到 300 之间调整边长，图标随二维码缩放。</target>
       </segment>
     </unit>
     <unit id="CustomSizeTitle">
@@ -69,8 +69,8 @@
     </unit>
     <unit id="CustomStatusRendererDescription">
       <segment>
-        <source>Use LoadingTemplate, ExpiredTemplate and ScannedTemplate to control rendering for different QR code states.</source>
-        <target state="translated">可以通过 LoadingTemplate、ExpiredTemplate、ScannedTemplate 的值控制二维码不同状态的渲染逻辑。</target>
+        <source>Set LoadingContent, ExpiredContent or ScannedContent. A custom refresh button handles its own click.</source>
+        <target state="translated">用 LoadingContent、ExpiredContent 和 ScannedContent 自定义状态内容。自定义刷新按钮需自行处理点击。</target>
       </segment>
     </unit>
     <unit id="CustomStatusRendererTitle">
@@ -81,8 +81,8 @@
     </unit>
     <unit id="DifferentStatusDescription">
       <segment>
-        <source>The QR code status can be controlled by Status. Active, Expired, Loading and Scanned are supported.</source>
-        <target state="translated">可以通过 Status 的值控制二维码的状态，提供了 Active、Expired、Loading、Scanned 四个值。</target>
+        <source>Refresh the expired code to replace its value and return to Active.</source>
+        <target state="translated">点击过期码上的刷新按钮，更新内容并恢复 Active 状态。</target>
       </segment>
     </unit>
     <unit id="DifferentStatusTitle">
@@ -93,14 +93,14 @@
     </unit>
     <unit id="ErrorLevelDescription">
       <segment>
-        <source>Set errorLevel to adjust different error correction levels.</source>
-        <target state="translated">通过设置 errorLevel 调整不同的容错等级。</target>
+        <source>Use EccLevel to choose the error correction level.</source>
+        <target state="translated">用 EccLevel 选择纠错等级。</target>
       </segment>
     </unit>
     <unit id="ErrorLevelTitle">
       <segment>
         <source>Error correction level</source>
-        <target state="translated">纠错比例</target>
+        <target state="translated">纠错等级</target>
       </segment>
     </unit>
     <unit id="P2ContentClickToRefresh">
@@ -111,26 +111,26 @@
     </unit>
     <unit id="P2ContentHoverMe">
       <segment>
-        <source>Hover me</source>
-        <target state="translated">Hover me</target>
+        <source>Hover here</source>
+        <target state="translated">悬停查看</target>
       </segment>
     </unit>
     <unit id="P2ContentLarger">
       <segment>
         <source>Larger</source>
-        <target state="translated">Larger</target>
+        <target state="translated">放大</target>
       </segment>
     </unit>
     <unit id="P2ContentSmaller">
       <segment>
         <source>Smaller</source>
-        <target state="translated">Smaller</target>
+        <target state="translated">缩小</target>
       </segment>
     </unit>
     <unit id="P2TextLoading">
       <segment>
-        <source>Loading...</source>
-        <target state="translated">Loading...</target>
+        <source>Loading…</source>
+        <target state="translated">加载中…</target>
       </segment>
     </unit>
     <unit id="P2TextQRCodeExpired">
@@ -165,14 +165,14 @@
     </unit>
     <unit id="SemanticCoverDescription">
       <segment>
-        <source>Cover element, set absolute positioning, z-index, background color and loading state overlay styles</source>
-        <target state="translated">遮罩层元素，设置绝对定位、层级、背景色和加载状态覆盖样式</target>
+        <source>The overlay contains the loading, expired or scanned content.</source>
+        <target state="translated">遮罩承载加载中、已过期或已扫描的内容。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleDescription">
       <segment>
-        <source>Use owner-scoped style selectors to customize QRCode's published Semantic Parts.</source>
-        <target state="translated">使用所有者作用域样式选择器自定义 QRCode 发布的 Semantic Part。</target>
+        <source>Style the frame and use QRCodeCoverStyle to customize the status overlay.</source>
+        <target state="translated">设置外框样式，用 QRCodeCoverStyle 定制状态遮罩。</target>
       </segment>
     </unit>
     <unit id="SemanticPartStyleTitle">
@@ -183,8 +183,14 @@
     </unit>
     <unit id="SemanticRootDescription">
       <segment>
-        <source>Root element, set flex layout, padding, background color, border, border radius and relative positioning styles</source>
-        <target state="translated">根元素，设置flex布局、内边距、背景色、边框、圆角和相对定位样式</target>
+        <source>The frame controls the background, border, corner radius and padding.</source>
+        <target state="translated">外框控制背景、边框、圆角和内边距。</target>
+      </segment>
+    </unit>
+    <unit id="ShowCover">
+      <segment>
+        <source>Show the scanned overlay</source>
+        <target state="translated">显示已扫描遮罩</target>
       </segment>
     </unit>
     <unit id="WithIconDescription">

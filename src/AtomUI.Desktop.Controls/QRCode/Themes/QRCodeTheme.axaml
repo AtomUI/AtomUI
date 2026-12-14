@@ -15,130 +15,108 @@
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          CornerRadius="{TemplateBinding CornerRadius}"
                                          ClipContentToCornerRadius="True">
-                    <Grid>
-                        <Border Name="ContentFrame" Padding="{TemplateBinding Padding}">
-                            <Viewbox Name="QRCodeSurfaceScaler" Stretch="Uniform">
-                                <Grid Width="{TemplateBinding Size}"
-                                      Height="{TemplateBinding Size}">
-                                    <Image Source="{TemplateBinding Bitmap}"
-                                           Stretch="Fill" />
-                                    <Border Name="ImageFrame"
-                                            Width="{TemplateBinding IconSize}"
-                                            Height="{TemplateBinding IconSize}"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Background="{TemplateBinding IconBgColor}"
-                                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                        <Image Source="{TemplateBinding Icon}"
-                                               Stretch="Fill" />
-                                    </Border>
-                                </Grid>
-                            </Viewbox>
-                        </Border>
+                    <Panel>
+                        <Viewbox Margin="{TemplateBinding Padding}" Stretch="Uniform">
+                            <Panel Width="{TemplateBinding Size}" Height="{TemplateBinding Size}">
+                                <Path Name="Modules"
+                                      Data="{TemplateBinding ModuleGeometry}"
+                                      Fill="{TemplateBinding ModuleBrush}"
+                                      Classes.fallback="{TemplateBinding ModuleBrush, Converter={x:Static ObjectConverters.IsNull}}"
+                                      Clip="{TemplateBinding IconClip}"
+                                      RenderOptions.EdgeMode="Aliased"
+                                      Stretch="Fill" />
+                                <Border Name="ImageFrame"
+                                        Width="{TemplateBinding IconSize}"
+                                        Height="{TemplateBinding IconSize}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Background="{TemplateBinding IconBackground}"
+                                        IsVisible="{TemplateBinding IconClip, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <Image Source="{TemplateBinding Icon}" Stretch="Fill" />
+                                </Border>
+                            </Panel>
+                        </Viewbox>
 
                         <Border Name="Cover"
                                 Classes.semantic-cover="True"
                                 IsVisible="False">
                             <Panel>
-                                <Panel Name="LoadingLayout" IsVisible="False">
-                                    <atom:Spin IsSpinning="True"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               IsVisible="{TemplateBinding LoadingContent, Converter={x:Static ObjectConverters.IsNull}}" />
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Content="{TemplateBinding LoadingContent}"
-                                                      ContentTemplate="{TemplateBinding LoadingContentTemplate}"
-                                                      IsVisible="{TemplateBinding LoadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                </Panel>
-
-                                <Panel Name="ExpiredLayout" IsVisible="False">
-                                    <StackPanel Orientation="Vertical"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                IsVisible="{TemplateBinding ExpiredContent, Converter={x:Static ObjectConverters.IsNull}}">
-                                        <atom:TextBlock HorizontalAlignment="Center"
-                                                        Text="{atom:QRCodeLangResource Expired}" />
-                                        <atom:Button Name="PART_RefreshButton"
-                                                     HorizontalAlignment="Center"
-                                                     Icon="{antdicons:AntDesignIconProvider Kind=ReloadOutlined}"
-                                                     ButtonType="Link"
-                                                     Content="{atom:QRCodeLangResource Refresh}" />
-                                    </StackPanel>
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Content="{TemplateBinding ExpiredContent}"
-                                                      ContentTemplate="{TemplateBinding ExpiredContentTemplate}"
-                                                      IsVisible="{TemplateBinding ExpiredContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                </Panel>
-
-                                <Panel Name="ScannedLayout" IsVisible="False">
+                                <atom:Spin Name="LoadingIndicator"
+                                           Classes.default-content="{TemplateBinding LoadingContent, Converter={x:Static ObjectConverters.IsNull}}"
+                                           IsSpinning="True"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsVisible="False" />
+                                <StackPanel Name="ExpiredLayout"
+                                            Classes.default-content="{TemplateBinding ExpiredContent, Converter={x:Static ObjectConverters.IsNull}}"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            IsVisible="False">
                                     <atom:TextBlock HorizontalAlignment="Center"
+                                                    Text="{atom:QRCodeLangResource Expired}" />
+                                    <atom:Button Name="PART_RefreshButton"
+                                                 HorizontalAlignment="Center"
+                                                 Icon="{antdicons:AntDesignIconProvider Kind=ReloadOutlined}"
+                                                 ButtonType="Link"
+                                                 Content="{atom:QRCodeLangResource Refresh}" />
+                                </StackPanel>
+                                <Panel Name="ScannedLayout" IsVisible="False">
+                                    <atom:TextBlock Name="ScannedText"
+                                                    HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
                                                     IsVisible="{TemplateBinding ScannedContent, Converter={x:Static ObjectConverters.IsNull}}"
                                                     Text="{atom:QRCodeLangResource Scanned}" />
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      Content="{TemplateBinding ScannedContent}"
-                                                      ContentTemplate="{TemplateBinding ScannedContentTemplate}"
-                                                      IsVisible="{TemplateBinding ScannedContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </Panel>
+                                <ContentPresenter Name="StatusContent"
+                                                  ContentTemplate="{TemplateBinding StatusContentTemplate}"
+                                                  Content="{TemplateBinding StatusContent}"
+                                                  IsVisible="{TemplateBinding StatusContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
                             </Panel>
                         </Border>
-                    </Grid>
+                    </Panel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>
 
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Color" Value="{atom:QRCodeTokenResource QRCodeTextColor}" />
+        <Setter Property="ModuleBrush" Value="{atom:QRCodeTokenResource QRCodeTextColor}" />
         <Setter Property="Foreground" Value="{atom:QRCodeTokenResource QRCodeTextColor}" />
         <Setter Property="Background" Value="Transparent" />
-        
-        <Setter Property="IconBgColor" Value="Transparent" />
-        <Setter Property="BorderThickness"
-                Value="{atom:QRCodeTokenResource BorderThickness}" />
+        <Setter Property="IconBackground" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{atom:QRCodeTokenResource BorderThickness}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="{atom:QRCodeTokenResource BorderRadiusLG}" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Padding" Value="0" />
 
         <Style Selector="^[IsBordered=True]">
             <Setter Property="BorderBrush" Value="{atom:QRCodeTokenResource ColorSplit}" />
+            <Setter Property="CornerRadius" Value="{atom:QRCodeTokenResource BorderRadiusLG}" />
             <Setter Property="Padding" Value="{atom:QRCodeTokenResource PaddingSM}" />
         </Style>
 
+        <Style Selector="^ /template/ Path#Modules.fallback">
+            <Setter Property="Fill" Value="{atom:QRCodeTokenResource ColorText}" />
+        </Style>
+
         <Style Selector="^ /template/ Border#Cover">
-            <Setter Property="Background"
-                    Value="{atom:QRCodeTokenResource QRCodeMaskBackgroundColor}" />
+            <Setter Property="Background" Value="{atom:QRCodeTokenResource QRCodeMaskBackgroundColor}" />
         </Style>
 
-        <Style Selector="^[Status=Active]">
-            <Style Selector="^ /template/ Border#Cover">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
+        <Style Selector="^:not(^[Status=Active]) /template/ Border#Cover">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
 
-        <Style Selector="^:not(^[Status=Active])">
-            <Style Selector="^ /template/ Border#Cover">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
+        <Style Selector="^[Status=Loading] /template/ atom|Spin#LoadingIndicator.default-content">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
-
-        <Style Selector="^[Status=Loading]">
-            <Style Selector="^ /template/ Panel#LoadingLayout">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
+        <Style Selector="^[Status=Expired] /template/ StackPanel#ExpiredLayout.default-content">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^[Status=Expired]">
-            <Style Selector="^ /template/ Panel#ExpiredLayout">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </Style>
-        <Style Selector="^[Status=Scanned]">
-            <Style Selector="^ /template/ Panel#ScannedLayout">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
+        <Style Selector="^[Status=Scanned] /template/ Panel#ScannedLayout">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

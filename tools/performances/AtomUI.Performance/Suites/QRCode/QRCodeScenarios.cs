@@ -42,7 +42,7 @@ internal static partial class Program
             Value      = value,
             Status     = status,
             Icon       = icon,
-            Color      = color,
+            ModuleBrush = color,
             Background = background,
             Size       = size,
             IconSize   = Math.Max(16, size / 4)

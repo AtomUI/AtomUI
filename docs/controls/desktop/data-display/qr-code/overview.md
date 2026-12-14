@@ -1,169 +1,77 @@
 # QRCode 桌面版架构设计
 
-本文档定义 `QRCode` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见
-[控件研发标准](../../../../engineering/development/control-development-guidelines.md)，公开主题区域见
-[QRCode Semantic Part 契约](semantic-part.md)，内部实现原理见 [QRCode 桌面版实现原理](implementation.md)，QRCode Token 的专项设计见
-[QRCode Token 设计](token.md)，设计和契约变化记录见 [QRCode Changelog](changelog.md)。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/DataDisplay/QRCode` |
-| 控件状态 | Stable |
-
-QRCode 是 AtomUI 桌面控件体系中的二维码控件，用于把文本或业务字符串渲染为可扫描二维码。
-
-QRCode 不负责条码识别器、扫码硬件接口或业务短链服务。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-主要源码入口：
-
-- `src/AtomUI.Desktop.Controls/QRCode`
-- `src/AtomUI.Controls/QRCode`
+`AtomUI.Desktop.Controls.QRCode` 将文本或 URL 显示为二维码，适用于登录、分享等需要展示扫码状态的场景。
+宿主负责提供内容、判定是否过期、处理扫码结果和刷新请求。控件不访问 URL，也不采集摄像头输入。
 
 ## 2. 设计语言
 
-QRCode 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | QRCode 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | QRCode 是 AtomUI 桌面控件体系中的二维码控件，用于把文本或业务字符串渲染为可扫描二维码。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `ExpiredContent`、`ExpiredContentTemplate`、`Icon`、`IconBgColor`、`IconSize`、`LoadingContent`、`LoadingContentTemplate`、`ScannedContent` 等 10 项。 |
-| 状态反馈 | public API、内部状态和模板节点如何形成用户可感知反馈。 | `Active`、`Loading`、`Expired`、`Scanned` 与刷新请求。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | QRCode Token + ControlTheme。 |
+Ant Design、PrimeNG 和 Shadcn 共用一个方形码面和一套交互契约。边线、内距、圆角、码色及遮罩随作用域变化。
+外框大小由实例决定，紧凑密度可以改变框内可用空间。刷新按钮和加载指示器沿用所在设计语言的反馈。
 
 ## 3. API 与契约模型
 
-QRCode 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
+| 入口 | 契约 |
+| --- | --- |
+| `Value`、`EccLevel` | 原样编码可空文本，包括空格。纠错等级为 L、M、Q、H，默认 M。 |
+| `Size`、`IsBordered` | 外框默认边长 160 DIP，最小 1。默认有边框，无边框模式下默认边线透明、内距和圆角为零。 |
+| `ModuleBrush`、`Background` | 前者填充码点，后者绘制整个底面。两者均接受画刷。底面默认透明。 |
+| `Icon`、`IconSize`、`IconBackground` | 图像由调用方持有。默认边长 40，在 0 与外框边长的三分之一向下取整之间取值。图标背景默认透明。 |
+| `Status`、`RefreshRequested` | 由宿主写入状态。默认过期按钮激活时通知宿主一次。 |
 
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
-| --- | --- | --- |
-| 内容与数据 | `ExpiredContent`、`ExpiredContentTemplate`、`Icon`、`IconBgColor`、`IconSize`、`LoadingContent`、`LoadingContentTemplate`、`ScannedContent`、`ScannedContentTemplate`、`Value` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsBordered`、`Status`、`RefreshRequested` | 表达边框模式、状态遮罩和过期状态下的刷新请求。 |
-| 视觉与布局 | `Color`、`Size` 及继承的 root 表面属性 | `Size` 统一拥有二维码方形边长；颜色、背景、边框、圆角和 Padding 形成 root 视觉。 |
-| 其他稳定入口 | `EccLevel` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
-
-`RefreshRequested` 是 QRCode 的控件专属 public 事件，由默认过期状态中的 `PART_RefreshButton` 触发。自定义
-`ExpiredContent` 不会自动转发该事件，调用方需要在自定义内容中显式处理自己的命令或事件。
-
-主要公开类型与枚举：
-
-- 类型：`AbstractQRCode`、`QRCode`。
-- 枚举：`QRCodeEccLevel`、`QRCodeStatus`。
-- 本地化 Catalog：`QRCodeLangResourceKind`。
-
-稳定 template part：
-
-| Template Part | 类型 | 职责 |
-| --- | --- | --- |
-| `PART_RefreshButton` | `Button` | 承载用户触发入口、导航或关闭动作。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
-
-QRCode 公开 `root` 和 `cover` 两个 Semantic Part。`root` 是 QRCode owner；`cover` 是状态遮罩与状态内容共同占用的静态 overlay
-区域。完整 Selector、ContractType、cardinality 和定制边界见 [QRCode Semantic Part 契约](semantic-part.md)。二维码 bitmap、中心图标、
-刷新按钮和各状态内部内容不单独公开为 Semantic Part。
+```xml
+<atom:QRCode Value="{Binding LoginUrl}"
+             EccLevel="H"
+             Size="192"
+             Icon="{Binding Logo}"
+             IconSize="40"
+             Status="{Binding LoginStatus}"
+             RefreshRequested="HandleRefreshRequested" />
+```
 
 ## 4. 行为与状态模型
 
-QRCode 的状态流按以下路径收敛：
+`null`、空串或超过当前纠错等级容量的输入立即清除码图与图标，外框和状态保持不变。再次提供有效值即可恢复。
+切换纠错等级可能改变给定文本能否编码。未定义的状态和等级不能作为属性值。
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
+| Status | 默认显示 | 自定义入口 |
+| --- | --- | --- |
+| Active（默认） | 仅码面 | 无遮罩 |
+| Loading | 加载指示器 | `LoadingContent`、`LoadingContentTemplate` |
+| Expired | 本地化过期提示和刷新按钮 | `ExpiredContent`、`ExpiredContentTemplate` |
+| Scanned | 本地化已扫描提示 | `ScannedContent`、`ScannedContentTemplate` |
 
-状态维护规则：
-
-- `Active` 隐藏 cover；`Loading`、`Expired`、`Scanned` 显示同一个 cover 节点，并在节点内部切换对应状态内容。
-- `Value`、`Color`、`EccLevel` 或 `Size` 变化时重新生成透明背景 bitmap，不替换 Semantic target；`Background` 只更新 root 表面。
-- `Icon` 只控制二维码中心图标内容，不增加 Semantic Part，也不改变 root/cover 数量。
-- 模板重套用时重新接入 `PART_RefreshButton`，先移除旧按钮订阅，再回放当前 public API 状态。
-- `Size` 是二维码外框与绘制源的统一边长；Semantic Style 不建立第二套 Width/Height 尺寸 owner。
+只呈现当前状态的非空内容。单独提供内容模板时沿用默认内容。退出状态会卸下自定义子节点，属性仍保留其值。
+默认按钮支持鼠标和键盘操作。禁用、隐藏、离树或已移除的按钮无法请求刷新。自定义过期内容自行处理交互。
+刷新处理程序负责更新 `Value` 和 `Status`。
 
 ## 5. 视觉与主题模型
 
-QRCode 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `QRCodeTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-QRCode 使用 `QRCodeToken` 作为控件 Token scope。Token 只表达文字色和 cover 背景色等视觉语义，不承载 `Status`、`Value` 或 bitmap
-运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+控件以 `{x:Type atom:QRCode}` 为主题键。`Foreground` 控制默认状态文字，单设 `ModuleBrush` 只改变码点。
+显式空画刷回退到作用域文字色，清除本地值后重新应用样式和主题。外框与遮罩分别通过 `root` 和
+`cover` 定制，详见 [Semantic Part 契约](semantic-part.md) 和 [Token 设计](token.md)。
 
 ## 6. 控件家族或集成关系
 
-QRCode 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `AbstractQRCode`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `QRCode`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `QRCodeToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `QRCodeLangResourceKind`：稳定的本地化 Catalog enum；内置翻译由同目录三种语言 XLIFF 提供并在编译期生成。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+[共享基类](../../../../../src/AtomUI.Controls/QRCode/AbstractQRCode.cs) 定义数据和状态。
+[桌面控件](../../../../../src/AtomUI.Desktop.Controls/QRCode/QRCode.cs) 提供主题身份。
+[Gallery](../../../../../controlgallery/AtomUIGallery/ShowCases/DataDisplay/QRCode) 演示输入、纠错、图标、刷新、语义样式和浮层中的无边框用法。
 
 ## 7. 兼容性不变量
 
-维护 QRCode 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级；Semantic 示例必须保持与对应公开上游示例一致。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+同一模板的 `cover` 始终只有一个，位于内容内距之外。替换模板只更换遮罩目标。
+可选的 `PART_RefreshButton` 类型为 Avalonia `Button`。模板省略该部件时不提供内置刷新入口。
+控件未定义专属伪类。设计语言切换不改变已提交的业务值或触发刷新。
 
 ## 8. 专项模型
 
-### 8.1 方形尺寸与绘制模型
-
-`Size` 同时决定二维码 bitmap 的像素边长和控件 root 的方形边长。root 的 Border、Padding 与 CornerRadius 位于该固定方形内部，二维码
-图像在扣除边框与 Padding 后的内容区域内缩放。调用方通过 `Size` 改变整体尺寸，不通过 Semantic Style 的 Width/Height 建立另一套尺寸源。
-
-### 8.2 状态 cover 模型
-
-cover 是一个静态、单一的 overlay 区域。`Active` 状态下它保留在模板中但不可见；其他状态下它覆盖完整 root，并承载 Loading、Expired
-或 Scanned 内容。该结构避免状态切换时创建或销毁 Visual，也保证 Semantic marker 身份稳定。
+二维码与图标按同一比例缩入边框和内距所留的方形区域。图标为零或未提供时不挖孔。
+用图标覆盖数据会降低可读性，建议选择 H，并用最终背景、尺寸和目标扫码设备验证。无边框时由宿主留足四周空白。
+Gallery 允许缩到 48 DIP 以展示布局边界，这一档带图标时不能保证可读。用于扫码时应优先增大边长并保证前景与底色有足够对比。
+复杂渐变和反色显示也可能影响识别。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
-
-- [QRCode 桌面版实现原理](implementation.md)
-- [QRCode Semantic Part 契约](semantic-part.md)
-- [QRCode Token 设计](token.md)
-- [QRCode Changelog](changelog.md)
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 Active/Loading/Expired/Scanned、刷新事件、三组自定义状态内容、bitmap 更新和 re-template。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
-| Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
+见[实现原理](implementation.md)和[迁移记录](changelog.md)。验证应从最终渲染图读回原文，并覆盖清空、超容量恢复、
+主题切换、图标挖孔、四态、自定义内容替换和重复挂载。

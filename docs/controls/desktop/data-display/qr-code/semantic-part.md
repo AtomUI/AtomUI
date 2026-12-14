@@ -6,7 +6,7 @@
 
 ## 1. Semantic Parts
 
-QRCode 公开 `root` 和 `cover` 两个 Semantic Part。二维码 bitmap、中心图标、刷新按钮和状态内容内部节点不属于公共 Part。
+QRCode 公开 `root` 和 `cover` 两个 Semantic Part。二维码路径、中心图标、刷新按钮和状态内容内部节点不属于公共 Part。
 
 ### 1.1 `QRCode`
 
@@ -57,7 +57,7 @@ QRCode 公开 `root` 和 `cover` 两个 Semantic Part。二维码 bitmap、中�
 `root` 是 QRCode 控件实例本身，不增加 `.semantic-root` marker。它适合定制 `Background`、`BorderBrush`、`BorderThickness`、
 `CornerRadius`、`Padding`、`Margin`、对齐、透明度和整体可见性。
 
-`Size` 同时拥有 root 外框和二维码 bitmap 的方形边长。Semantic Style 可以改变 root 表面和内容内边距，但不得通过 Width/Height
+`Size` 同时拥有 root 外框和码面的方形边长。Semantic Style 可以改变 root 表面和内容内边距，但不得通过 Width/Height
 建立与 `Size` 竞争的第二套尺寸来源。边框和 Padding 都位于固定 `Size × Size` 方形内部。
 
 ### 2.2 `cover`
@@ -96,10 +96,10 @@ root 直接在 owner Style 中定制：
 不得使用以下写法：
 
 - `.semantic-root`、`PixelAlignedBorder#Frame` 或内部布局 Panel selector。
-- `Border#Cover`、`Panel#LoadingLayout`、`Panel#ExpiredLayout`、`Panel#ScannedLayout`。
+- `Border#Cover`、`StackPanel#ExpiredLayout`、`Panel#ScannedLayout`。
 - `Border.semantic-cover`、`:is(Border).semantic-cover` 等类型前缀。
 - 复制 `/template/ .semantic-cover` 完整 route 作为主要用户写法。
-- 把二维码 Image、中心图标、刷新按钮或用户状态内容当作 QRCode Semantic Part。
+- 把二维码 Path、中心图标、刷新按钮或用户状态内容当作 QRCode Semantic Part。
 
 ## 4. 状态与数量语义
 
@@ -110,23 +110,23 @@ root 直接在 owner Style 中定制：
 | `Expired` | 1 | 1，可见，展示 expired 内容 |
 | `Scanned` | 1 | 1，可见，展示 scanned 内容 |
 | 自定义状态内容 | 1 | 1，target 不变 |
-| Icon 有/无或 IconSize 更新 | 1 | 1；bitmap 重建中心透明挖空区域，Part target 不变。 |
-| Value/Color/Background/EccLevel/Size 更新 | 1 | 1；Background 只更新 root，不替换 bitmap。 |
-| 模板重套用 | 1 个新 root owner | 1 个新 target |
+| Icon 有/无或 IconSize 更新 | 1 | 1；中心裁剪路径随有效图标区域变化，部件身份保持稳定。 |
+| Value/ModuleBrush/Background/EccLevel/Size 更新 | 1 | 1；仅 Value 和 EccLevel 影响编码。 |
+| 模板重套用 | 原控件实例 | 1 个新 target |
 
 Static marker 表达稳定模板职责。状态与内容存在性通过 `IsVisible` 和 ContentPresenter 表达，不在属性变化时创建、删除或重新标记 cover。
 
 ## 5. 尺寸、布局与绘制边界
 
-`Size` 是 root 和 bitmap 的统一方形基线。模板按以下顺序分配空间：
+`Size` 是 root 和码面 的统一方形基线。模板按以下顺序分配空间：
 
 1. root 保持 `Size × Size`。
 2. BorderThickness 占用 root 边缘。
 3. Padding 缩进二维码与中心图标内容区。
-4. bitmap 在剩余内容区内等比显示。
+4. 码面在剩余内容区内等比显示。
 5. cover 忽略内容 Padding，覆盖完整 root 内部区域。
 
-Semantic Style 可以改变 Border、Padding 和 cover 视觉，但不能改变二维码编码数据、纠错等级、bitmap 像素内容或 IconSize。设置过大的
+Semantic Style 可以改变 Border、Padding 和 cover 视觉，但不能改变二维码编码数据、纠错等级、码点矩阵或 IconSize。设置过大的
 Padding 会减少二维码可用绘制面积，调用方负责保证最终二维码仍可扫描。
 
 ## 6. 定制边界
@@ -134,10 +134,10 @@ Padding 会减少二维码可用绘制面积，调用方负责保证最终二维
 以下区域明确不属于 QRCode Semantic Part：
 
 - 私有 root 表面 `PixelAlignedBorder`、内容 Padding 容器和内部布局 Panel。
-- bitmap `Image`、中心 Icon frame 及其 Image。
+- 码点 `Path`、中心 Icon frame 及其 Image。
 - Loading、Expired、Scanned 的默认或用户自定义内容子树。
 - `PART_RefreshButton`、Spin、状态文本和状态图标。
-- Skia QRCode 生成器、`Bitmap` internal property 和 TokenResourceBinder。
+- 二维码编码器、内部几何和裁剪路径。
 
 QRCode 不提供 Semantic Part Theme 替换，也不跨 VisualRoot。默认 ControlTheme 不得消费 `.semantic-cover` 作为自身样式机制。
 
@@ -154,7 +154,7 @@ QRCode 不提供 Semantic Part Theme 替换，也不跨 VisualRoot。默认 Cont
 - Active/Loading/Expired/Scanned 切换不改变 cover target 身份。
 - 默认与自定义状态内容、刷新事件及 re-template 生命周期正确。
 - root 的 Background、BorderBrush、BorderThickness、CornerRadius、Padding 均投影到真实表面。
-- `Size` 同时约束 root 与 bitmap 方形基线，布局 Setter 不建立第二套尺寸 owner。
+- `Size` 同时约束 root 与码面 方形基线，布局 Setter 不建立第二套尺寸 owner。
 - Gallery Semantic Preview 只在首次选择 Semantic Parts Tab 后创建。
-- Gallery Semantic Style 示例逐项保持公开上游示例的双二维码布局、数值、颜色、图标和文案。
+- Gallery 双码示例通过复选框切换 Scanned，验证 `QRCodeCoverStyle` 的背景、内距与圆角实际生效。
 - 默认主题不消费 `.semantic-cover`，未声明用户 Semantic Style 时不增加 VisualTree 搜索、反射或运行时 selector 组装。

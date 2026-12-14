@@ -23,6 +23,10 @@ public enum QRCodeShowCaseLangResourceKind
     SemanticPartStyleDescription,
     SemanticRootDescription,
     SemanticCoverDescription,
+    /// <summary>
+    /// Toggles the styled scanned overlay on the two example codes.
+    /// </summary>
+    ShowCover,
     P2TextLoading,
     P2TextQRCodeExpired,
     P2ContentClickToRefresh,

@@ -1,11 +1,12 @@
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Publishes the empty viewport when the last content is removed from a scroll viewer.
+/// Keeps empty content and disabled axes out of the physical scroll range.
 /// </summary>
 internal sealed class ScrollViewportPresenter : ScrollContentPresenter
 {
@@ -22,6 +23,37 @@ internal sealed class ScrollViewportPresenter : ScrollContentPresenter
             SetViewport(this, size);
         }
         return size;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        // Fixed-size children can exceed their constraint. Normalize the physical range before
+        // the base presenter publishes it to the viewer, including when only the axis mode changes.
+        if ((change.Property == ExtentProperty || change.Property == CanHorizontallyScrollProperty ||
+             change.Property == CanVerticallyScrollProperty || change.Property == ViewportProperty) &&
+            Child is not ILogicalScrollable { IsLogicalScrollEnabled: true })
+        {
+            var extent = Extent;
+            if (extent.Width > Viewport.Width && !CanHorizontallyScroll)
+            {
+                extent = extent.WithWidth(Viewport.Width);
+            }
+            if (extent.Height > Viewport.Height && !CanVerticallyScroll)
+            {
+                extent = extent.WithHeight(Viewport.Height);
+            }
+            if (extent != Extent)
+            {
+                SetExtent(this, extent);
+                if (change.Property == ExtentProperty)
+                {
+                    // The corrected extent has already been published by the setter.
+                    return;
+                }
+            }
+        }
+
+        base.OnPropertyChanged(change);
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Extent")]

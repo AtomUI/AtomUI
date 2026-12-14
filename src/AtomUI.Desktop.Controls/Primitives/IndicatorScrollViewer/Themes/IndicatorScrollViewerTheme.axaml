@@ -2,16 +2,67 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
-    >
-    <ControlTheme x:Key="{x:Type atom:IndicatorScrollViewer}"
-                  TargetType="atom:IndicatorScrollViewer">
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:IndicatorScrollViewer}" TargetType="atom:IndicatorScrollViewer">
+        <ControlTheme.Resources>
+            <ControlTheme x:Key="IndicatorThumbTheme" TargetType="Thumb">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="{atom:ScrollViewerTokenResource IndicatorThumbCornerRadius}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="IndicatorBarTheme" TargetType="atom:ScrollBar">
+                <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbBg}" />
+                <Setter Property="Width" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <!-- The transparent strip keeps wheel input over the empty track on this scroll bar. -->
+                        <Border Background="Transparent" UseLayoutRounding="False">
+                            <Track Name="PART_Track"
+                                   Orientation="{TemplateBinding Orientation}"
+                                   IsDirectionReversed="True"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                                   ViewportSize="{TemplateBinding ViewportSize}">
+                                <Track.Thumb>
+                                    <Thumb Name="PART_Thumb"
+                                           Theme="{StaticResource IndicatorThumbTheme}"
+                                           Background="{TemplateBinding Background}"
+                                           MinHeight="{TemplateBinding Width}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^[IsMotionEnabled=True]">
+                    <Setter Property="Transitions">
+                        <atom:TokenTransitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                                <atom:SolidColorBrushTransition Property="Background"
+                                                                Easing="LinearEasing"
+                                                                atom:TokenTransitions.Easing="StateTransitionEasingOverride"
+                                                                atom:TokenTransitions.Duration="StateTransitionDuration" />
+                            </Transitions>
+                        </atom:TokenTransitions>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+        </ControlTheme.Resources>
+
         <Setter Property="Template">
             <ControlTemplate>
-                <DockPanel Name="RootLayout" LastChildFill="True">
-                    <atom:IndicatorScrollBar Name="VerticalScrollBar"
-                                             Orientation="Vertical"
-                                             Opacity="{TemplateBinding ScrollBarOpacity}"
-                                             DockPanel.Dock="Right"/>
+                <DockPanel>
+                    <atom:ScrollBar Name="PART_VerticalScrollBar"
+                                    Theme="{StaticResource IndicatorBarTheme}"
+                                    Orientation="Vertical"
+                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                    DockPanel.Dock="Right" />
                     <atom:ScrollViewportPresenter x:Name="PART_ContentPresenter"
                                                   ContentTemplate="{TemplateBinding ContentTemplate}"
                                                   Background="{TemplateBinding Background}"
@@ -32,19 +83,9 @@
             </ControlTemplate>
         </Setter>
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
-        <Setter Property="ScrollBarOpacity" Value="1" />
-        <Style Selector="^[IsScrollBarDragging=False]:not(:pointerover)">
-            <Setter Property="ScrollBarOpacity" Value="0" />
-        </Style>
-        <Style Selector="^[IsMotionEnabled=True]">
-            <Setter Property="Transitions">
-                <atom:TokenTransitions>
-                    <Transitions>
-                        <DoubleTransition Property="ScrollBarOpacity" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                    </Transitions>
-                </atom:TokenTransitions>
-            </Setter>
+        <Setter Property="IsMotionEnabled" Value="{atom:ScrollViewerTokenResource EnableMotion}" />
+        <Style Selector="^[AllowAutoHide=True][IsScrollBarDragging=False]:not(:pointerover) /template/ atom|ScrollBar#PART_VerticalScrollBar">
+            <Setter Property="Opacity" Value="0" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

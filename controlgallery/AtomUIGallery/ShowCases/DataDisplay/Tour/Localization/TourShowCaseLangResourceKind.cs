@@ -64,5 +64,41 @@ public enum TourShowCaseLangResourceKind
     SemanticStylesTitle,
     SemanticStylesDescription,
     SemanticStylesObjectButton,
-    SemanticStylesFunctionButton
+    SemanticStylesFunctionButton,
+    /// <summary>
+    /// Heading for the data template example.
+    /// </summary>
+    SourceTitle,
+    /// <summary>
+    /// Explains how the item template receives the original step.
+    /// </summary>
+    SourceDescription,
+    /// <summary>
+    /// Heading for the controlled navigation example.
+    /// </summary>
+    DynamicTitle,
+    /// <summary>
+    /// Describes how adding and removing steps affects the active index.
+    /// </summary>
+    DynamicDescription,
+    /// <summary>
+    /// Label for adding or removing the final step.
+    /// </summary>
+    ToggleLast,
+    /// <summary>
+    /// Heading for the target interaction example.
+    /// </summary>
+    InteractionTitle,
+    /// <summary>
+    /// Explains which step allows clicks through the mask.
+    /// </summary>
+    InteractionDescription,
+    /// <summary>
+    /// Heading for the scrolling example.
+    /// </summary>
+    ScrollTitle,
+    /// <summary>
+    /// Describes scrolling each target into view.
+    /// </summary>
+    ScrollDescription
 }

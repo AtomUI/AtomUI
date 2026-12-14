@@ -22,8 +22,15 @@ public interface ITourAction
     TourStyleType StyleType { get; set; }
 
     /// <summary>
-    /// Called with the tour that shows the control whenever the tour passes its custom actions to its steps view.
-    /// It lets the control reach that tour. The default implementation does nothing.
+    /// Called when the action enters the footer.
     /// </summary>
-    public void NotifyAttached(Tour tour) {}
+    /// <param name="tour">
+    /// The tour that owns the footer.
+    /// </param>
+    void NotifyAttached(Tour tour);
+
+    /// <summary>
+    /// Called when the action leaves the footer. Release references to the tour here.
+    /// </summary>
+    void NotifyDetached();
 }

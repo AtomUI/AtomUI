@@ -25,7 +25,9 @@ Token 按控件语义分类维护：
 
 ## 3. 控件专项模型中的 Token 使用
 
-Tour 的控件专项模型通过 Theme 消费 Token：
+卡片、标题、导航按钮和指示器跟随当前步骤的有效 `StyleType`。步骤没有设置 `MaskColor` 时，遮罩跟随 Tour 的画刷，默认取 `ColorBgMask`。切换主题不会把默认画刷写入步骤。
+
+左右放置时，弹层间距为 `PopupMarginToAnchor` 加 `GapOffsetX`。上下放置时加 `GapOffsetY`。居中时不叠加开孔间距。
 
 - C# 控件负责状态归一和伪类同步。
 - AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。

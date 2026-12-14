@@ -1,9 +1,7 @@
+using System.Collections;
 using System.Collections.Specialized;
-using System.Diagnostics;
-using System.Reactive.Disposables;
+using System.ComponentModel;
 using AtomUI.Controls;
-using AtomUI.Data;
-using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Theme;
 using Avalonia;
 using Avalonia.Controls;
@@ -51,7 +49,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// </summary>
     public static readonly StyledProperty<IEnumerable<ITourStepOption>?> StepsSourceProperty =
         AvaloniaProperty.Register<Tour, IEnumerable<ITourStepOption>?>(nameof(StepsSource));
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemTemplate" /> property.
     /// </summary>
@@ -63,79 +61,79 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<Tour>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsArrowVisible" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsArrowVisibleProperty =
         AvaloniaProperty.Register<Tour, bool>(nameof(IsArrowVisible), true);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsPointAtCenter" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsPointAtCenterProperty =
         AvaloniaProperty.Register<Tour, bool>(nameof(IsPointAtCenter), false);
-    
+
     /// <summary>
     /// Identifies the <see cref="CloseIcon" /> property.
     /// </summary>
     public static readonly StyledProperty<IIconTemplate?> CloseIconProperty =
         AvaloniaProperty.Register<Tour, IIconTemplate?>(nameof(CloseIcon));
-    
+
     /// <summary>
-    /// Identifies the <see cref="IsDisabledInteraction" /> property.
+    /// Identifies the <see cref="IsTargetInteractionEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsDisabledInteractionProperty =
-        AvaloniaProperty.Register<Tour, bool>(nameof(IsDisabledInteraction));
-    
+    public static readonly StyledProperty<bool> IsTargetInteractionEnabledProperty =
+        AvaloniaProperty.Register<Tour, bool>(nameof(IsTargetInteractionEnabled), true);
+
     /// <summary>
     /// Identifies the <see cref="GapOffsetX" /> property.
     /// </summary>
     public static readonly StyledProperty<double> GapOffsetXProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetX), 6);
-    
+        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetX), 6, validate: IsValidGap);
+
     /// <summary>
     /// Identifies the <see cref="GapOffsetY" /> property.
     /// </summary>
     public static readonly StyledProperty<double> GapOffsetYProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetY), 6);
-    
+        AvaloniaProperty.Register<Tour, double>(nameof(GapOffsetY), 6, validate: IsValidGap);
+
     /// <summary>
     /// Identifies the <see cref="GapRadius" /> property.
     /// </summary>
     public static readonly StyledProperty<double> GapRadiusProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(GapRadius), 2);
-    
+        AvaloniaProperty.Register<Tour, double>(nameof(GapRadius), 2, validate: IsValidGap);
+
     /// <summary>
     /// Identifies the <see cref="Placement" /> property.
     /// </summary>
     public static readonly StyledProperty<TourPlacementMode> PlacementProperty =
         AvaloniaProperty.Register<Tour, TourPlacementMode>(nameof(Placement));
-    
+
     /// <summary>
-    /// Identifies the <see cref="IsShowMask" /> property.
+    /// Identifies the <see cref="IsMaskVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowMaskProperty =
-        AvaloniaProperty.Register<Tour, bool>(nameof(IsShowMask), true);
-    
+    public static readonly StyledProperty<bool> IsMaskVisibleProperty =
+        AvaloniaProperty.Register<Tour, bool>(nameof(IsMaskVisible), true);
+
     /// <summary>
     /// Identifies the <see cref="MaskColor" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> MaskColorProperty =
         AvaloniaProperty.Register<Tour, IBrush?>(nameof(MaskColor));
-    
+
     /// <summary>
     /// Identifies the <see cref="StyleType" /> property.
     /// </summary>
     public static readonly StyledProperty<TourStyleType> StyleTypeProperty =
         AvaloniaProperty.Register<Tour, TourStyleType>(nameof(StyleType));
-    
+
     /// <summary>
-    /// Identifies the <see cref="IsScrollIntoView" /> property.
+    /// Identifies the <see cref="IsScrollIntoViewEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsScrollIntoViewProperty =
-        AvaloniaProperty.Register<Tour, bool>(nameof(IsScrollIntoView), true);
-    
+    public static readonly StyledProperty<bool> IsScrollIntoViewEnabledProperty =
+        AvaloniaProperty.Register<Tour, bool>(nameof(IsScrollIntoViewEnabled), true);
+
     /// <summary>
     /// Identifies the <see cref="IsOpen" /> property.
     /// </summary>
@@ -143,52 +141,53 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         AvaloniaProperty.Register<Tour, bool>(
             nameof(IsOpen),
             defaultBindingMode: BindingMode.TwoWay);
-    
+
     /// <summary>
     /// Identifies the <see cref="CurrentIndex" /> property.
     /// </summary>
-    public static readonly DirectProperty<Tour, int> CurrentIndexProperty =
-        AvaloniaProperty.RegisterDirect<Tour, int>(
-            nameof(CurrentIndex),
-            o => o.CurrentIndex,
-            (o, v) => o.CurrentIndex = v,
-            unsetValue: -1,
-            defaultBindingMode: BindingMode.TwoWay);
-    
+    public static readonly StyledProperty<int> CurrentIndexProperty =
+        AvaloniaProperty.Register<Tour, int>(nameof(CurrentIndex), 0,
+            defaultBindingMode: BindingMode.TwoWay,
+            coerce: static (sender, index) => ((Tour)sender).NormalizeIndex(index));
+
     /// <summary>
     /// Identifies the <see cref="StepCount" /> property.
     /// </summary>
     public static readonly DirectProperty<Tour, int> StepCountProperty =
         AvaloniaProperty.RegisterDirect<Tour, int>(nameof(StepCount), o => o.StepCount);
-    
+
     /// <summary>
     /// Identifies the <see cref="Indicator" /> property.
     /// </summary>
     public static readonly StyledProperty<TourIndicator?> IndicatorProperty =
         AvaloniaProperty.Register<Tour, TourIndicator?>(nameof(Indicator));
-    
+
     /// <summary>
-    /// The steps of the tour as data. Assigning it closes the tour, replaces the content of <see cref="Steps" />
-    /// with the items of the source and returns to the first step; <see langword="null" /> leaves no steps. Items
-    /// that are plain data objects are presented with <see cref="ItemTemplate" />.
+    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
+        Popup.IsPopupPinnedOpenProperty.AddOwner<Tour>();
+
+    /// <summary>
+    /// Data for the tour. Replacing an existing source closes the tour and resets its index.
+    /// A list that implements INotifyCollectionChanged supports live edits. Clearing the source restores direct steps.
     /// </summary>
     public IEnumerable<ITourStepOption>? StepsSource
     {
         get => GetValue(StepsSourceProperty);
         set => SetValue(StepsSourceProperty, value);
     }
-    
+
     /// <summary>
-    /// Template that builds the content of the step card for a step item that is a plain data object. The data
-    /// context is the step item. A <c>TourStep</c> carries its own content and does not use the template.
+    /// Template for the description area of data steps. It receives the original item. With no template,
+    /// the step uses its description and description template. A declared TourStep keeps its own content.
     /// </summary>
-    [InheritDataTypeFromItems(nameof(StepsSource))]
     public IDataTemplate? ItemTemplate
     {
         get => GetValue(ItemTemplateProperty);
         set => SetValue(ItemTemplateProperty, value);
     }
-    
+
     /// <summary>
     /// Whether changes are animated, such as the mask cutout moving to the target of the next step. The value is
     /// passed on to the step cards and the indicator. The theme sets it from the <c>EnableMotion</c> token.
@@ -198,7 +197,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Whether the popup shows an arrow that points at the target of the current step. A step overrides it with
     /// <see cref="ITourStepOption.IsArrowVisible" />; a step that has no target shows no arrow.
@@ -210,15 +209,15 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     }
 
     /// <summary>
-    /// Default for the <see cref="ITourStepOption.IsPointAtCenter" /> of steps that do not set their own value.
-    /// The tour passes the value on to the step cards; nothing in the tour evaluates it.
+    /// Whether an edge-aligned arrow points at the target center. Defaults to false.
+    /// A non-null step setting takes precedence.
     /// </summary>
     public bool IsPointAtCenter
     {
         get => GetValue(IsPointAtCenterProperty);
         set => SetValue(IsPointAtCenterProperty, value);
     }
-    
+
     /// <summary>
     /// The icon of the close button in the step card. The theme sets the <c>CloseOutlined</c> icon.
     /// </summary>
@@ -227,16 +226,17 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(CloseIconProperty);
         set => SetValue(CloseIconProperty, value);
     }
-    
+
     /// <summary>
-    /// Not evaluated. Neither the tour nor its themes read this value, so setting it changes no behavior.
+    /// Whether pointer input can reach the target through the mask opening. The default is true.
+    /// A tour without a mask leaves the underlying page interactive.
     /// </summary>
-    public bool IsDisabledInteraction
+    public bool IsTargetInteractionEnabled
     {
-        get => GetValue(IsDisabledInteractionProperty);
-        set => SetValue(IsDisabledInteractionProperty, value);
+        get => GetValue(IsTargetInteractionEnabledProperty);
+        set => SetValue(IsTargetInteractionEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// The horizontal distance between the target of the current step and the edge of the mask cutout around it,
     /// in device-independent units. For a step placed to the left or right of its target it also sets the gap
@@ -247,7 +247,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(GapOffsetXProperty);
         set => SetValue(GapOffsetXProperty, value);
     }
-    
+
     /// <summary>
     /// The vertical distance between the target of the current step and the edge of the mask cutout around it, in
     /// device-independent units. For a step placed above or below its target it also sets the gap between the
@@ -258,7 +258,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(GapOffsetYProperty);
         set => SetValue(GapOffsetYProperty, value);
     }
-    
+
     /// <summary>
     /// The corner radius of the mask cutout around the target of the current step, in device-independent units.
     /// </summary>
@@ -267,7 +267,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(GapRadiusProperty);
         set => SetValue(GapRadiusProperty, value);
     }
-    
+
     /// <summary>
     /// Where the popup is placed relative to the target of a step. It is the default for every step; a step
     /// overrides it with <see cref="ITourStepOption.Placement" />. A step that has no target is placed with
@@ -278,17 +278,17 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(PlacementProperty);
         set => SetValue(PlacementProperty, value);
     }
-    
+
     /// <summary>
     /// Whether the mask covers the area around the target of the current step. A step overrides it with
-    /// <see cref="ITourStepOption.IsShowMask" />. Without the mask the popup is still shown.
+    /// <see cref="ITourStepOption.IsMaskVisible" />. Without the mask the popup is still shown.
     /// </summary>
-    public bool IsShowMask
+    public bool IsMaskVisible
     {
-        get => GetValue(IsShowMaskProperty);
-        set => SetValue(IsShowMaskProperty, value);
+        get => GetValue(IsMaskVisibleProperty);
+        set => SetValue(IsMaskVisibleProperty, value);
     }
-    
+
     /// <summary>
     /// The brush that paints the mask. A step overrides it with <see cref="ITourStepOption.MaskColor" />. The
     /// theme sets the <c>ColorBgMask</c> token; a <see langword="null" /> value leaves the mask layer without a
@@ -299,7 +299,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(MaskColorProperty);
         set => SetValue(MaskColorProperty, value);
     }
-    
+
     /// <summary>
     /// The visual style of the tour. A step overrides it with <see cref="ITourStepOption.StyleType" />.
     /// </summary>
@@ -308,43 +308,37 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => GetValue(StyleTypeProperty);
         set => SetValue(StyleTypeProperty, value);
     }
-    
+
     /// <summary>
-    /// Default for the <see cref="ITourStepOption.IsScrollIntoView" /> of steps that do not set their own value.
-    /// The tour passes the value on to the step cards; nothing in the tour evaluates it.
+    /// Whether opening or changing steps brings the target into view. Defaults to true.
+    /// A non-null step setting takes precedence.
     /// </summary>
-    public bool IsScrollIntoView
+    public bool IsScrollIntoViewEnabled
     {
-        get => GetValue(IsScrollIntoViewProperty);
-        set => SetValue(IsScrollIntoViewProperty, value);
+        get => GetValue(IsScrollIntoViewEnabledProperty);
+        set => SetValue(IsScrollIntoViewEnabledProperty, value);
     }
-    
+
     /// <summary>
-    /// Whether the tour is shown. <see langword="true" /> opens it at <see cref="CurrentIndex" /> and
-    /// <see langword="false" /> closes it and returns to the first step. The property is two-way by default, so
-    /// a binding is updated when the tour closes itself. Nothing is shown while <see cref="Steps" /> is empty,
-    /// and <see langword="false" /> is reverted while <see cref="IsPopupPinnedOpen" /> is
-    /// <see langword="true" />.
+    /// Requests an open tour at the current index. The request can precede loading or adding the first step.
+    /// Closing resets the index. A pinned tour ignores ordinary close requests. Binds two-way by default.
     /// </summary>
     public bool IsOpen
     {
         get => GetValue(IsOpenProperty);
         set => SetValue(IsOpenProperty, value);
     }
-    
-    private int _currentIndex;
+
     /// <summary>
-    /// The index of the current step in <see cref="Steps" />, or -1 when there are no steps. While the tour is
-    /// open, setting it shows that step, and the navigation of the step card changes it. The tour returns to the
-    /// first step when it closes. Any other value outside the steps throws
-    /// <see cref="ArgumentOutOfRangeException" /> while the tour is open.
+    /// Zero-based step to show. The index is clamped to the available steps and reads as -1 for an empty tour.
+    /// The default binding mode is two-way. Closing a tour returns to its first step.
     /// </summary>
     public int CurrentIndex
     {
-        get => _currentIndex;
-        private set => SetAndRaise(CurrentIndexProperty, ref _currentIndex, value);
+        get => GetValue(CurrentIndexProperty);
+        set => SetValue(CurrentIndexProperty, value);
     }
-    
+
     private int _stepCount;
     /// <summary>
     /// The number of steps in <see cref="Steps" />. It is read-only and is passed on to the
@@ -355,7 +349,7 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         get => _stepCount;
         private set => SetAndRaise(StepCountProperty, ref _stepCount, value);
     }
-    
+
     /// <summary>
     /// The control that shows the position of the current step. When no indicator is set when the control is
     /// initialized, a <c>DefaultTourIndicator</c> is created. The tour keeps the step count, the active index,
@@ -365,127 +359,6 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
     {
         get => GetValue(IndicatorProperty);
         set => SetValue(IndicatorProperty, value);
-    }
-    
-    /// <summary>
-    /// The steps of the tour, set as the content of the control or in code. Put <c>TourStep</c> instances here
-    /// or any object that implements <see cref="ITourStepOption" />. Assigning <see cref="StepsSource" />
-    /// replaces the content of this collection.
-    /// </summary>
-    [Content]
-    public ItemCollection Steps { get; } = new();
-    /// <summary>
-    /// Controls that the step card shows in its footer in front of the built-in navigation buttons. Each item
-    /// must be a <see cref="Control" />. An item that implements <see cref="ITourAction" /> receives this tour
-    /// through its <c>NotifyAttached</c> method before it is shown.
-    /// </summary>
-    public ItemCollection CustomActions { get; } = new();
-    
-    #endregion
-
-    #region 内部属性定义
-
-    // The popup's Token gap to the target (TourToken.PopupMarginToAnchor), projected by the theme so it follows theme and
-    // Control-level changes; the open popup's margin is the gap offset of the step placement plus this value.
-    internal static readonly StyledProperty<double> PopupMarginToAnchorProperty =
-        AvaloniaProperty.Register<Tour, double>(nameof(PopupMarginToAnchor));
-    internal static readonly DirectProperty<Tour, Rect> TargetClipBoundsProperty =
-        AvaloniaProperty.RegisterDirect<Tour, Rect>(nameof(TargetClipBounds),
-            o => o.TargetClipBounds,
-            (o, v) => o.TargetClipBounds = v);
-    
-    internal static readonly DirectProperty<Tour, bool> IsPopupHorizontalFlippedProperty =
-        AvaloniaProperty.RegisterDirect<Tour, bool>(nameof(IsPopupHorizontalFlipped),
-            o => o.IsPopupHorizontalFlipped,
-            (o, v) => o.IsPopupHorizontalFlipped = v);
-
-    internal static readonly DirectProperty<Tour, bool> IsPopupVerticalFlippedProperty =
-        AvaloniaProperty.RegisterDirect<Tour, bool>(nameof(IsPopupVerticalFlipped),
-            o => o.IsPopupVerticalFlipped,
-            (o, v) => o.IsPopupVerticalFlipped = v);
-    
-    internal static readonly StyledProperty<ArrowPosition> ArrowPositionProperty =
-        ArrowDecoratedBox.ArrowPositionProperty.AddOwner<Tour>();
-    
-    internal static readonly DirectProperty<Tour, TourStyleType> CurrentStyleTypeProperty =
-        AvaloniaProperty.RegisterDirect<Tour, TourStyleType>(nameof(CurrentStyleType),
-            o => o.CurrentStyleType,
-            (o, v) => o.CurrentStyleType = v);
-    
-    internal static readonly DirectProperty<Tour, bool> CurrentArrowVisibleProperty =
-        AvaloniaProperty.RegisterDirect<Tour, bool>(nameof(CurrentArrowVisible),
-            o => o.CurrentArrowVisible,
-            (o, v) => o.CurrentArrowVisible = v);
-    
-    internal static readonly DirectProperty<Tour, IBrush?> CurrentMaskColorProperty =
-        AvaloniaProperty.RegisterDirect<Tour, IBrush?>(nameof(CurrentMaskColor),
-            o => o.CurrentMaskColor,
-            (o, v) => o.CurrentMaskColor = v);
-
-    /// <summary>
-    /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
-    /// </summary>
-    public static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
-        Popup.IsPopupPinnedOpenProperty.AddOwner<Tour>();
-
-    internal double PopupMarginToAnchor
-    {
-        get => GetValue(PopupMarginToAnchorProperty);
-        set => SetValue(PopupMarginToAnchorProperty, value);
-    }
-    
-    private Rect _targetClipBounds;
-
-    internal Rect TargetClipBounds
-    {
-        get => _targetClipBounds;
-        set => SetAndRaise(TargetClipBoundsProperty, ref _targetClipBounds, value);
-    }
-    
-    private bool _isPopupHorizontalFlipped;
-
-    internal bool IsPopupHorizontalFlipped
-    {
-        get => _isPopupHorizontalFlipped;
-        private set => SetAndRaise(IsPopupHorizontalFlippedProperty, ref _isPopupHorizontalFlipped, value);
-    }
-
-    private bool _isPopupVerticalFlipped;
-
-    internal bool IsPopupVerticalFlipped
-    {
-        get => _isPopupVerticalFlipped;
-        private set => SetAndRaise(IsPopupVerticalFlippedProperty, ref _isPopupVerticalFlipped, value);
-    }
-    
-    internal ArrowPosition ArrowPosition
-    {
-        get => GetValue(ArrowPositionProperty);
-        set => SetValue(ArrowPositionProperty, value);
-    }
-    
-    private TourStyleType _currentStyleType;
-
-    internal TourStyleType CurrentStyleType
-    {
-        get => _currentStyleType;
-        private set => SetAndRaise(CurrentStyleTypeProperty, ref _currentStyleType, value);
-    }
-
-    private bool _currentArrowVisible;
-
-    internal bool CurrentArrowVisible
-    {
-        get => _currentArrowVisible;
-        private set => SetAndRaise(CurrentArrowVisibleProperty, ref _currentArrowVisible, value);
-    }
-    
-    private IBrush? _currentMaskColor;
-
-    internal IBrush? CurrentMaskColor
-    {
-        get => _currentMaskColor;
-        private set => SetAndRaise(CurrentMaskColorProperty, ref _currentMaskColor, value);
     }
 
     /// <summary>
@@ -501,579 +374,695 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
 
-    #endregion
-
-    #region ISemanticPartCrossRootProvider 实现
+    /// <summary>
+    /// The steps of the tour, set as the content of the control or in code. Put <c>TourStep</c> instances here
+    /// or any object that implements <see cref="ITourStepOption" />. Assigning <see cref="StepsSource" />
+    /// replaces the content of this collection.
+    /// </summary>
+    [Content]
+    public IList Steps => _steps;
 
     /// <summary>
-    /// Returns the mask layer while it is visible, or an empty list otherwise. The layer is the shared tour layer
-    /// of the visual layer manager of the top level, which lies outside the visual tree of this control; an open
-    /// tour attaches it as its logical child so that semantic styles reach it. The semantic preview follows this
-    /// list to refresh when the tour opens or closes.
+    /// Controls that the step card shows in its footer in front of the built-in navigation buttons. Each item
+    /// must be a <see cref="Control" />. An item that implements <see cref="ITourAction" /> receives this tour
+    /// through its <c>NotifyAttached</c> method before it is shown.
     /// </summary>
-    public IReadOnlyList<Visual> GetCrossRoots()
-    {
-        return _layer is { } layer && layer.IsVisible
-            ? new Visual[] { layer }
-            : Array.Empty<Visual>();
-    }
+    public Avalonia.Collections.AvaloniaList<Control> CustomActions { get; } = new();
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>
+    /// Raised after navigation to a different index in an open tour, including programmatic navigation.
+    /// Opening and resetting on close do not raise this event.
+    /// </summary>
+    public event EventHandler? StepChanged;
+
+    /// <summary>
+    /// Raised once when the user accepts the final step, before the tour closes.
+    /// </summary>
+    public event EventHandler? Finished;
+
+    /// <summary>
+    /// Raised after a displayed tour has closed and its index has been reset.
+    /// </summary>
+    public event EventHandler? Closed;
 
     /// <inheritdoc />
     public event EventHandler? CrossRootsChanged;
 
-    private void RaiseCrossRootsChanged()
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<double> PopupMarginToAnchorProperty =
+        AvaloniaProperty.Register<Tour, double>(nameof(PopupMarginToAnchor));
+
+    internal static readonly StyledProperty<ArrowPosition> ArrowPositionProperty =
+        ArrowDecoratedBox.ArrowPositionProperty.AddOwner<Tour>();
+
+    internal static readonly DirectProperty<Tour, TourStyleType> CurrentStyleTypeProperty =
+        AvaloniaProperty.RegisterDirect<Tour, TourStyleType>(nameof(CurrentStyleType), o => o.CurrentStyleType);
+
+    internal static readonly DirectProperty<Tour, bool> CurrentArrowVisibleProperty =
+        AvaloniaProperty.RegisterDirect<Tour, bool>(nameof(CurrentArrowVisible), o => o.CurrentArrowVisible);
+
+    internal static readonly DirectProperty<Tour, bool> IsPinActiveProperty =
+        AvaloniaProperty.RegisterDirect<Tour, bool>(nameof(IsPinActive), o => o.IsPinActive);
+
+    internal double PopupMarginToAnchor
     {
-        CrossRootsChanged?.Invoke(this, EventArgs.Empty);
+        get => GetValue(PopupMarginToAnchorProperty);
+        set => SetValue(PopupMarginToAnchorProperty, value);
+    }
+
+    internal ArrowPosition ArrowPosition
+    {
+        get => GetValue(ArrowPositionProperty);
+        set => SetValue(ArrowPositionProperty, value);
+    }
+
+    private TourStyleType _currentStyleType;
+
+    internal TourStyleType CurrentStyleType
+    {
+        get => _currentStyleType;
+        private set => SetAndRaise(CurrentStyleTypeProperty, ref _currentStyleType, value);
+    }
+
+    private bool _currentArrowVisible;
+
+    internal bool CurrentArrowVisible
+    {
+        get => _currentArrowVisible;
+        private set => SetAndRaise(CurrentArrowVisibleProperty, ref _currentArrowVisible, value);
+    }
+
+    private bool _isPinActive;
+
+    internal bool IsPinActive
+    {
+        get => _isPinActive;
+        private set => SetAndRaise(IsPinActiveProperty, ref _isPinActive, value);
     }
 
     #endregion
-    
-    private bool _ignorePropertyChanged;
-    private bool _isReallyOpened;
+
+    private readonly StepCollection _steps;
     private Popup? _popup;
-    private TourLayer? _layer;
-    private Control? _observedTarget;
     private TourStepsView? _stepsView;
-    private CompositeDisposable? _indicatorDisposables;
-    private Control? _scrollBlockedTarget;
-    private IDisposable? _popupPinnedOpenBinding;
+    private TourLayer? _layer;
+    private Control? _target;
+    private ITourStepOption? _activeStep;
+    private TopLevel? _host;
+    private IInputElement? _previousFocus;
 
-    static Tour()
-    {
-        StepsSourceProperty.Changed.AddClassHandler<Tour>((tour, e) => tour.HandleStepsSourcePropertyChanged(e));
-    }
-
+    /// <summary>
+    /// Creates an empty tour. Its own collections remain editable while it is detached.
+    /// </summary>
     public Tour()
     {
-        Steps.CollectionChanged         += HandleItemsViewCollectionChanged;
+        _steps = new StepCollection(this);
         CustomActions.CollectionChanged += HandleCustomActionsChanged;
+        CoerceValue(CurrentIndexProperty);
     }
 
     /// <summary>
-    /// Creates a <c>DefaultTourIndicator</c> when no <see cref="Indicator" /> is set, and copies the tour level
-    /// step options into every step that leaves its own value unset. An override must call the base member first.
+    /// Requests the current step, waiting for a loaded template and at least one step.
+    /// </summary>
+    public void ShowTour() => SetCurrentValue(IsOpenProperty, true);
+
+    /// <summary>
+    /// Closes the tour and returns to the first step unless pinned.
+    /// </summary>
+    public void HideTour()
+    {
+        if (!IsPopupPinnedOpen)
+        {
+            SetCurrentValue(IsOpenProperty, false);
+        }
+    }
+
+    /// <summary>
+    /// Returns to the first step and closes an unpinned tour.
+    /// </summary>
+    public void ResetState()
+    {
+        HideTour();
+        SetCurrentValue(CurrentIndexProperty, 0);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<Visual> GetCrossRoots() =>
+        _layer is { IsVisible: true } layer ? new Visual[] { layer } : Array.Empty<Visual>();
+
+    /// <summary>
+    /// Supplies the default indicator if none was provided. Overrides must call the base member.
     /// </summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (Indicator == null)
+        if (Indicator is null)
         {
             SetCurrentValue(IndicatorProperty, new DefaultTourIndicator());
         }
-        ConfigureDefaultValues();
-    }
-
-    private void HandleItemsViewCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        StepCount = Steps.Count;
-        if (IsInitialized)
-        {
-            ConfigureDefaultValues();
-        }
-    }
-
-    private void HandleCustomActionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (_stepsView != null)
-        {
-            _stepsView.CustomActions = PrepareCustomActions();
-        }
-    }
-
-    private Control[] PrepareCustomActions()
-    {
-        var actions = new Control[CustomActions.Count];
-        var index   = 0;
-        foreach (var item in CustomActions)
-        {
-            var action = (Control)item!;
-            if (action is ITourAction tourAction)
-            {
-                tourAction.NotifyAttached(this);
-            }
-            actions[index++] = action;
-        }
-
-        return actions;
-    }
-
-    private void ConfigureDefaultValues()
-    {
-        foreach (var item in Steps)
-        {
-            if (item is ITourStepOption stepOption)
-            {
-                stepOption.IsArrowVisible      ??= IsArrowVisible;
-                stepOption.IsPointAtCenter  ??= IsPointAtCenter;
-                stepOption.IsShowMask       ??= IsShowMask;
-                stepOption.StyleType        ??= StyleType;
-                stepOption.Placement        ??= Placement;
-                stepOption.IsScrollIntoView ??= IsScrollIntoView;
-                // MaskColor is not copied: its default is the Tour's theme value (ColorBgMask), resolved when a step shows
-                // so theme and Control-level changes keep reaching the mask.
-            }
-        }
+        UpdateIndicator();
     }
 
     /// <summary>
-    /// Reacts to property changes while the control is attached to the visual tree: <see cref="IsOpen" /> shows
-    /// or hides the tour, the gap properties recalculate the mask cutout, <see cref="CurrentIndex" /> shows that
-    /// step while the tour is open, and a new <see cref="Indicator" /> is bound to the state of the tour.
-    /// An override must call the base member first.
+    /// Retires the old host before detaching its template closes the popup. The open request belongs
+    /// to this control and is replayed by the next template. Overrides must call the base member.
     /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == IsOpenProperty)
-            {
-                if (!_ignorePropertyChanged)
-                {
-                    if (!change.GetNewValue<bool>() && IsPopupPinnedOpen)
-                    {
-                        using (BeginIgnoringPropertyChanged())
-                        {
-                            SetCurrentValue(IsOpenProperty, true);
-                        }
-                    }
-                    else if (change.GetNewValue<bool>())
-                    {
-                        ShowTour();
-                    }
-                    else
-                    {
-                        HideTour();
-                    }
-                }
-            }
-            else if (change.Property == IsPopupPinnedOpenProperty &&
-                     change.GetNewValue<bool>() &&
-                     !IsOpen)
-            {
-                SetCurrentValue(IsOpenProperty, true);
-            }
-            else if (change.Property == GapRadiusProperty ||
-                     change.Property == GapOffsetXProperty ||
-                     change.Property == GapOffsetYProperty)
-            {
-                CalculateTargetClipBounds();
-            }
-        }
-        
-        // The popup margin belongs to the open popup only: ShowTour configures it for the current step, so a closed or
-        // detached Tour does not reconfigure it when its gap inputs or the Token gap change (borrowed 9c01e0cc7).
-        if (_isReallyOpened &&
-            (change.Property == GapOffsetXProperty ||
-             change.Property == GapOffsetYProperty ||
-             change.Property == PopupMarginToAnchorProperty))
-        {
-            ConfigurePopupOffset(GetCurrentPlacement());
-        }
-        if (change.Property == MaskColorProperty && _layer != null && _isReallyOpened &&
-            CurrentIndex >= 0 && CurrentIndex < Steps.Count && Steps[CurrentIndex] is ITourStepOption maskStep)
-        {
-            CurrentMaskColor = maskStep.MaskColor ?? MaskColor;
-        }
-        if (change.Property == IsMotionEnabledProperty && _layer != null && _isReallyOpened)
-        {
-            _layer.SetCurrentValue(TourLayer.IsMotionEnabledProperty, change.GetNewValue<bool>());
-        }
-        if (change.Property == CurrentIndexProperty)
-        {
-            if (!_ignorePropertyChanged)
-            {
-                HandleCurrentStepChanged();
-            }
-        }
-
-        if (change.Property == IndicatorProperty)
-        {
-            if (change.OldValue is TourIndicator)
-            {
-                _indicatorDisposables?.Dispose();
-                _indicatorDisposables = null;
-            }
-
-            if (change.NewValue is TourIndicator newIndicator)
-            {
-                _indicatorDisposables = new CompositeDisposable();
-                _indicatorDisposables.Add(BindUtils.RelayBind(this, StepCountProperty, newIndicator, TourIndicator.StepCountProperty));
-                _indicatorDisposables.Add(BindUtils.RelayBind(this, CurrentIndexProperty, newIndicator, TourIndicator.ActiveIndexProperty));
-                _indicatorDisposables.Add(BindUtils.RelayBind(this, CurrentStyleTypeProperty, newIndicator, TourIndicator.StyleTypeProperty));
-                _indicatorDisposables.Add(BindUtils.RelayBind(this, IsMotionEnabledProperty, newIndicator, TourIndicator.IsMotionEnabledProperty));
-            }
-        }
-    }
-    
-    private void ConfigureArrowPosition(bool isHorizontalFlipped = false, bool isVerticalFlipped = false)
-    {
-        var requestedPlacement = _popup?.RequestedPlacement;
-        if (requestedPlacement == null)
-        {
-            return;
-        }
-
-        ConfigureArrowPosition(requestedPlacement.Value, isHorizontalFlipped, isVerticalFlipped);
-    }
-
-    private void ConfigureArrowPosition(
-        PlacementMode requestedPlacement,
-        bool isHorizontalFlipped = false,
-        bool isVerticalFlipped = false)
-    {
-        var arrowPosition = PopupUtils.CalculateArrowPosition(requestedPlacement, null, null);
-        if (arrowPosition.HasValue)
-        {
-            SetCurrentValue(ArrowPositionProperty,
-                ArrowPositionUtils.FlipArrowPosition(arrowPosition.Value, isHorizontalFlipped, isVerticalFlipped));
-        }
-    }
-
-    private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
-    {
-        ConfigureArrowPosition(args.HorizontalFlipped, args.VerticalFlipped);
-    }
-
-    private void HandleStepsSourcePropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        ResetState();
-        if (!Steps.IsReadOnly)
-        {
-            Steps.Clear();
-        }
-        Steps.SetItemsSource(change.GetNewValue<IEnumerable<ITourStepOption>?>());
-    }
-    
-    /// <summary>
-    /// Closes the tour and returns to the first step: sets <see cref="IsOpen" /> to <see langword="false" /> and
-    /// <see cref="CurrentIndex" /> to 0, or to -1 when <see cref="Steps" /> is empty. It is called when
-    /// <see cref="StepsSource" /> changes.
-    /// </summary>
-    public void ResetState()
-    {
-        SetCurrentValue(IsOpenProperty, false);
-        SetCurrentValue(CurrentIndexProperty, Steps.Count > 0 ? 0 : -1);
+        ReleasePresentation();
+        base.OnTemplateChanged(e);
     }
 
     /// <summary>
-    /// Locates the popup and the steps view of the template, relays the pinned open state and the flipped state
-    /// of the popup, and subscribes to the close and navigation requests of the steps view. An override must call
-    /// the base member first.
+    /// Releases the previous popup and presents the requested step in the new template.
+    /// Overrides must call the base member.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        base.OnApplyTemplate(e);
-        if (_popup != null)
+        ReleasePresentation();
+        if (_popup is not null)
         {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding = null;
             _popup.PositionFlipped -= HandlePositionFlipped;
+            _popup.Closed -= HandlePopupClosed;
         }
-        _popup = e.NameScope.Find<Popup>("PART_Popup");
-        if (_popup != null)
-        {
-            _popupPinnedOpenBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _popup,
-                Popup.IsPopupPinnedOpenProperty);
-            this[!IsPopupHorizontalFlippedProperty] = _popup[!Popup.IsHorizontalFlippedProperty];
-            this[!IsPopupVerticalFlippedProperty] = _popup[!Popup.IsVerticalFlippedProperty];
-            _popup.PositionFlipped += HandlePositionFlipped;
-        }
-        if (_stepsView != null)
-        {
-            _stepsView.CloseRequest -= HandleCloseRequest;
-            _stepsView.NavRequest   -= HandleNavRequest;
-        }
+        _stepsView?.ReleaseItems();
+        base.OnApplyTemplate(e);
+        _popup     = e.NameScope.Find<Popup>("PART_Popup");
         _stepsView = e.NameScope.Find<TourStepsView>("StepsView");
-        if (_stepsView != null)
+        if (_popup is not null)
         {
-            _stepsView.CloseRequest  += HandleCloseRequest;
-            _stepsView.NavRequest    += HandleNavRequest;
-            _stepsView.CustomActions = PrepareCustomActions();
+            _popup.PositionFlipped += HandlePositionFlipped;
+            _popup.Closed += HandlePopupClosed;
         }
-    }
-
-    private void HandleCloseRequest(object? sender, EventArgs args)
-    {
-        HideTour();
-    }
-
-    private void HandleNavRequest(object? sender, TourStepNavRequestEventArgs args)
-    {
-        SetCurrentValue(CurrentIndexProperty, args.Index);
+        Present();
     }
 
     /// <summary>
-    /// Opens the tour at <see cref="CurrentIndex" />: it shows the mask layer, sets <see cref="IsOpen" /> to
-    /// <see langword="true" /> and opens the popup. It does nothing when the tour is already open, when
-    /// <see cref="Steps" /> is empty or when the template has not been applied. An index outside the steps is
-    /// reset to 0.
-    /// </summary>
-    public void ShowTour()
-    {
-        if (_isReallyOpened || _popup == null || Steps.Count == 0)
-        {
-            return;
-        }
-
-        PrepareTourLayer();
-        using (BeginIgnoringPropertyChanged())
-        {
-            SetCurrentValue(IsOpenProperty, true);
-            if (CurrentIndex < 0 || CurrentIndex >= Steps.Count)
-            {
-                SetCurrentValue(CurrentIndexProperty, 0);
-            }
-        }
-        HandleCurrentStepChanged();
-        _popup.IsOpen = true;
-        _isReallyOpened = true;
-        _layer?.SetCurrentValue(TourLayer.IsMotionEnabledProperty, IsMotionEnabled);
-    }
-
-    private void PrepareTourLayer()
-    {
-        _layer = TourLayer.GetTourLayer(this);
-        if (_layer != null)
-        {
-            _layer.SetCurrentValue(TourLayer.IsMotionEnabledProperty, false);
-            _layer[!TourLayer.BackgroundProperty]               = this[!CurrentMaskColorProperty];
-            _layer[!TourLayer.TargetRegionCornerRadiusProperty] = this[!GapRadiusProperty];
-            _layer[!TourLayer.TargetRegionProperty]             = this[!TargetClipBoundsProperty];
-            AttachMaskLayer(_layer);
-        }
-    }
-
-    private void AttachMaskLayer(TourLayer layer)
-    {
-        if (!layer.Classes.Contains(TourSemanticParts.PopupMaskClass))
-        {
-            layer.Classes.Add(TourSemanticParts.PopupMaskClass);
-        }
-
-        if (ReferenceEquals(layer.Parent, this))
-        {
-            return;
-        }
-
-        // VisualLayerManager.AddLayer attaches the shared layer to itself as a logical child. A change from one
-        // non-null logical parent to another throws, so the current parent is detached before the layer is attached
-        // to this Tour. As a logical child of the Tour, the mask is matched across visual roots by the semantic
-        // styles of the owner scope (">>" descendant selectors follow the logical tree).
-        if (layer.Parent != null)
-        {
-            ((ISetLogicalParent)layer).SetParent(null);
-        }
-
-        ((ISetLogicalParent)layer).SetParent(this);
-        RaiseCrossRootsChanged();
-    }
-
-    private void DetachMaskLayer(TourLayer layer)
-    {
-        if (layer.Parent == null)
-        {
-            return;
-        }
-
-        // The shared layer belongs to the tour that opened it and is released when that tour closes: it is detached
-        // from the current Tour so that the next tour that opens can attach it.
-        ((ISetLogicalParent)layer).SetParent(null);
-        RaiseCrossRootsChanged();
-    }
-    
-    /// <summary>
-    /// Closes the tour: it hides the mask layer, closes the popup, sets <see cref="IsOpen" /> to
-    /// <see langword="false" /> and returns to the first step. It does nothing while
-    /// <see cref="IsPopupPinnedOpen" /> is <see langword="true" /> or when the tour is not open.
-    /// </summary>
-    public void HideTour()
-    {
-        if (IsPopupPinnedOpen)
-        {
-            return;
-        }
-
-        if (!_isReallyOpened || _popup == null)
-        {
-            return;
-        }
-        ObserveTargetLayout(null);
-        BlockTargetScroll(null);
-        if (_layer != null)
-        {
-            _layer.SetCurrentValue(TourLayer.IsMotionEnabledProperty, false);
-            _layer.IsVisible = false;
-            DetachMaskLayer(_layer);
-        }
-        _popup.IsOpen = false;
-        using (BeginIgnoringPropertyChanged())
-        {
-            SetCurrentValue(CurrentIndexProperty, 0);
-            SetCurrentValue(IsOpenProperty, false);
-            _isReallyOpened =  false;
-        }
-    }
-
-    /// <summary>
-    /// Opens the tour when <see cref="IsPopupPinnedOpen" /> or <see cref="IsOpen" /> is
-    /// <see langword="true" /> and hides it otherwise; it then returns to the first step when the tour has
-    /// steps. An override must call the base member first.
+    /// Honors a pending open request and the initial index. Overrides must call the base member.
     /// </summary>
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-
-        if (IsPopupPinnedOpen || IsOpen)
+        if (IsPopupPinnedOpen && !IsOpen)
         {
             ShowTour();
         }
         else
         {
-            HideTour();
-        }
-
-        if (Steps.Count > 0)
-        {
-            SetCurrentValue(CurrentIndexProperty, 0);
+            Present();
         }
     }
 
-    private void CloseTourForLifecycle()
+    /// <summary>
+    /// Releases the popup, target and mask even when pinned. Overrides must call the base member.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ObserveTargetLayout(null);
-        BlockTargetScroll(null);
-        if (_layer != null)
-        {
-            _layer.SetCurrentValue(TourLayer.IsMotionEnabledProperty, false);
-            _layer.IsVisible = false;
-            DetachMaskLayer(_layer);
-        }
+        EndPresentation();
+        base.OnDetachedFromVisualTree(e);
+    }
 
-        _popup?.CloseForLifecycle();
-        using (BeginIgnoringPropertyChanged())
+    /// <summary>
+    /// Applies the effective step options when the source, index or owner settings change.
+    /// Overrides must call the base member.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        var property = change.Property;
+        if (property == StepsSourceProperty)
         {
-            SetCurrentValue(CurrentIndexProperty, 0);
-            SetCurrentValue(IsOpenProperty, false);
-            _isReallyOpened = false;
+            if (change.OldValue is not null || Steps.Count != 0)
+            {
+                ResetState();
+            }
+            if (!Steps.IsReadOnly)
+            {
+                Steps.Clear();
+            }
+            _steps.SetItemsSource(StepsSource);
+            UpdateSteps();
+        }
+        else if (property == IsOpenProperty)
+        {
+            if (IsOpen)
+            {
+                Present();
+            }
+            else if (IsPinActive)
+            {
+                ShowTour();
+            }
+            else
+            {
+                EndPresentation();
+            }
+        }
+        else if (property == IsPopupPinnedOpenProperty)
+        {
+            IsPinActive = IsPopupPinnedOpen && _layer is not null;
+            if (IsPopupPinnedOpen)
+            {
+                ShowTour();
+            }
+        }
+        else if (property == CurrentIndexProperty)
+        {
+            var previous = _activeStep;
+            Present();
+            if (previous is not null && _activeStep is not null)
+            {
+                StepChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        else if (property == IndicatorProperty)
+        {
+            UpdateIndicator();
+        }
+        else if (property == GapOffsetXProperty || property == GapOffsetYProperty ||
+                 property == GapRadiusProperty || property == PopupMarginToAnchorProperty ||
+                 property == MaskColorProperty || property == IsMaskVisibleProperty ||
+                 property == IsTargetInteractionEnabledProperty || property == StyleTypeProperty ||
+                 property == IsArrowVisibleProperty || property == IsPointAtCenterProperty ||
+                 property == IsScrollIntoViewEnabledProperty || property == PlacementProperty ||
+                 property == IsMotionEnabledProperty || property == CloseIconProperty ||
+                 property == ItemTemplateProperty)
+        {
+            Present();
         }
     }
 
-    private void HandleCurrentStepChanged()
+    #region 内部协作 API
+
+    internal void Navigate(TourStepNavType action)
     {
-        if (CurrentIndex == -1 || _popup == null || !IsOpen || !this.IsAttachedToVisualTree())
+        if (_activeStep is null)
+        {
+            return;
+        }
+        var hadFocus = _stepsView?.IsKeyboardFocusWithin == true;
+        switch (action)
+        {
+            case TourStepNavType.Previous when CurrentIndex > 0:
+                SetCurrentValue(CurrentIndexProperty, CurrentIndex - 1);
+                break;
+            case TourStepNavType.Next when CurrentIndex + 1 < StepCount:
+                SetCurrentValue(CurrentIndexProperty, CurrentIndex + 1);
+                break;
+            case TourStepNavType.Finished when !IsPopupPinnedOpen && CurrentIndex == StepCount - 1:
+                Finished?.Invoke(this, EventArgs.Empty);
+                HideTour();
+                return;
+        }
+        if (hadFocus && IsOpen && _stepsView is { } view)
+        {
+            view.FocusNavigation();
+        }
+    }
+
+    #endregion
+
+    private static bool IsValidGap(double value) => double.IsFinite(value) && value >= 0;
+
+    private int NormalizeIndex(int index) => StepCount == 0 ? -1 : Math.Clamp(index, 0, StepCount - 1);
+
+    private void UpdateSteps()
+    {
+        StepCount = Steps.Count;
+        if (StepCount == 0)
+        {
+            if (_activeStep is not null)
+            {
+                EndPresentation();
+            }
+            _stepsView?.ClearCurrent();
+        }
+
+        var index = CurrentIndex;
+        if (_activeStep is not null && (index < 0 || index >= StepCount || !ReferenceEquals(Steps[index], _activeStep)))
+        {
+            var retained = NormalizeIndex(index);
+            for (var i = 0; i < StepCount; ++i)
+            {
+                if (ReferenceEquals(Steps[i], _activeStep))
+                {
+                    retained = i;
+                    break;
+                }
+            }
+            SetCurrentValue(CurrentIndexProperty, retained);
+        }
+        else
+        {
+            CoerceValue(CurrentIndexProperty);
+        }
+        if (index == CurrentIndex)
+        {
+            Present();
+        }
+    }
+
+    private void HandleCustomActionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _stepsView?.UpdateActions();
+    }
+
+    private void UpdateIndicator()
+    {
+        // The indicator is supplied by the caller and can be replaced independently of the template.
+        // Project values without leaving a binding from a retired indicator back to this tour.
+        if (Indicator is { } indicator)
+        {
+            indicator.SetCurrentValue(TourIndicator.StepCountProperty, StepCount);
+            indicator.SetCurrentValue(TourIndicator.ActiveIndexProperty, CurrentIndex);
+            indicator.SetCurrentValue(TourIndicator.StyleTypeProperty, CurrentStyleType);
+            indicator.SetCurrentValue(TourIndicator.IsMotionEnabledProperty, IsMotionEnabled);
+        }
+    }
+
+    private void Present()
+    {
+        if (!IsOpen || !IsLoaded || _popup is null || _stepsView is null ||
+            CurrentIndex < 0 || CurrentIndex >= Steps.Count)
+        {
+            UpdateIndicator();
+            return;
+        }
+
+        if (Steps[CurrentIndex] is not ITourStepOption step)
+        {
+            throw new InvalidOperationException("Each tour step must implement ITourStepOption.");
+        }
+
+        var target = step.Target;
+        var host = TopLevel.GetTopLevel(this);
+        if (host is null || !IsEffectivelyEnabled || !IsEffectivelyVisible ||
+            (target is not null && (!target.IsEffectivelyVisible || TopLevel.GetTopLevel(target) != host)))
+        {
+            EndPresentation();
+            return;
+        }
+
+        var opening = _layer is null;
+        if (opening)
+        {
+            var layer = TourLayer.GetTourLayer(this);
+            if (layer is null)
+            {
+                return;
+            }
+            if (layer.Parent is Tour previous && previous != this)
+            {
+                previous.EndPresentation();
+            }
+            _host = host;
+            host.SizeChanged += HandleHostSizeChanged;
+            UpdateAvailableWidth(host);
+            _previousFocus = host.FocusManager?.GetFocusedElement();
+            host.AddHandler(KeyDownEvent, HandleHostKeyDown, RoutingStrategies.Bubble);
+            _layer = layer;
+            layer.Attach(this);
+        }
+
+        var stepChanged = !ReferenceEquals(step, _activeStep);
+        ObserveStep(step);
+        var targetChanged = !ReferenceEquals(target, _target);
+        ObserveTarget(target);
+        if ((stepChanged || targetChanged) && (step.IsScrollIntoViewEnabled ?? IsScrollIntoViewEnabled))
+        {
+            target?.BringIntoView();
+        }
+
+        CurrentStyleType = step.StyleType ?? StyleType;
+        UpdateIndicator();
+        _stepsView.Present(this, step);
+        if (_layer is not { } activeLayer || !ReferenceEquals(_activeStep, step))
         {
             return;
         }
 
-        if (CurrentIndex < 0 || CurrentIndex >= Steps.Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(CurrentIndex));
-        }
-        
-        var target = GetCurrentTarget();
-
-        var      step   = Steps[CurrentIndex];
-        if (step is ITourStepOption stepOption)
-        {
-            var stepPlacement = stepOption.Placement ?? Placement;
-            var popupPlacement = target == null
-                ? GetPopupPlacement(TourPlacementMode.Center)
-                : GetPopupPlacement(stepPlacement);
-
-            CurrentStyleType    = stepOption.StyleType ?? StyleType;
-            CurrentArrowVisible = stepOption.IsArrowVisible ?? IsArrowVisible;
-            if (_layer != null)
-            {
-                CurrentMaskColor = stepOption.MaskColor ?? MaskColor;
-                _layer.IsVisible = stepOption.IsShowMask ?? IsShowMask;
-            }
-
-            if (target == null)
-            {
-                CurrentArrowVisible = false;
-            }
-
-            ConfigurePopupOffset(stepPlacement);
-            ConfigureArrowPosition(popupPlacement);
-            _popup.RequestedPlacement = popupPlacement;
-        }
-
-        _popup.PlacementTarget = target;
-        ObserveTargetLayout(target);
-        BlockTargetScroll(target);
-        CalculateTargetClipBounds();
-    }
-
-    private Control? GetCurrentTarget()
-    {
-        var      step   = Steps[CurrentIndex];
-        Control? target = null;
-        if (step is ITourStepOption stepOption)
-        {
-            target = stepOption.Target;
-        }
-        return target;
-    }
-
-    private TourPlacementMode GetCurrentPlacement()
-    {
-        if (CurrentIndex >= 0 &&
-            CurrentIndex < Steps.Count &&
-            Steps[CurrentIndex] is ITourStepOption stepOption)
-        {
-            return stepOption.Placement ?? Placement;
-        }
-
-        return Placement;
-    }
-
-    private void ObserveTargetLayout(Control? target)
-    {
-        if (ReferenceEquals(_observedTarget, target))
+        // BringIntoView changes the scroll offset before layout moves the target. Popup closes immediately
+        // when given an off-screen anchor. Use its centered presentation until the target enters the viewport.
+        ConfigurePlacement(_popup, step, VisibleTarget());
+        if (!ReferenceEquals(activeLayer, _layer))
         {
             return;
         }
-
-        if (_observedTarget is not null)
+        UpdateMask(activeLayer, step);
+        IsPinActive = IsPopupPinnedOpen;
+        if (opening && ReferenceEquals(activeLayer, _layer))
         {
-            _observedTarget.LayoutUpdated -= HandleTargetLayoutUpdated;
+            _popup.IsOpen = true;
+            if (!IsPopupPinnedOpen && _popup.IsOpen)
+            {
+                _stepsView.FocusNavigation();
+            }
         }
+    }
 
-        _observedTarget = target;
-        if (_observedTarget is not null)
+    private void ObserveStep(ITourStepOption? step)
+    {
+        if (ReferenceEquals(step, _activeStep))
         {
-            _observedTarget.LayoutUpdated += HandleTargetLayoutUpdated;
+            return;
         }
+        if (_activeStep is INotifyPropertyChanged old)
+        {
+            old.PropertyChanged -= HandleStepChanged;
+        }
+        _activeStep = step;
+        if (step is INotifyPropertyChanged current)
+        {
+            current.PropertyChanged += HandleStepChanged;
+        }
+    }
+
+    private void HandleStepChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not TourStep || e.PropertyName is nameof(TourStep.Target) or nameof(TourStep.Placement)
+            or nameof(TourStep.StyleType) or nameof(TourStep.IsMaskVisible) or nameof(TourStep.IsArrowVisible)
+            or nameof(TourStep.IsPointAtCenter) or nameof(TourStep.IsTargetInteractionEnabled)
+            or nameof(TourStep.IsScrollIntoViewEnabled) or nameof(TourStep.CloseIcon) or nameof(TourStep.MaskColor))
+        {
+            Present();
+        }
+    }
+
+    private void ObserveTarget(Control? target)
+    {
+        if (ReferenceEquals(target, _target))
+        {
+            return;
+        }
+        if (_target is not null)
+        {
+            _target.LayoutUpdated -= HandleTargetLayoutUpdated;
+            _target.DetachedFromVisualTree -= HandleTargetDetached;
+        }
+        _target = target;
+        if (target is not null)
+        {
+            target.LayoutUpdated += HandleTargetLayoutUpdated;
+            target.DetachedFromVisualTree += HandleTargetDetached;
+        }
+    }
+
+    private void HandleTargetDetached(object? sender, VisualTreeAttachmentEventArgs e) => EndPresentation();
+
+    private Control? VisibleTarget()
+    {
+        if (_target is { } target && target.GetTransformedBounds() is { } bounds &&
+            bounds.Bounds.TransformToAABB(bounds.Transform).Intersects(bounds.Clip))
+        {
+            return target;
+        }
+        return null;
     }
 
     private void HandleTargetLayoutUpdated(object? sender, EventArgs e)
     {
-        CalculateTargetClipBounds();
+        if (_target is { IsEffectivelyVisible: false } || !IsEffectivelyVisible)
+        {
+            EndPresentation();
+        }
+        else if (_popup is { } popup && _activeStep is { } step)
+        {
+            var target = VisibleTarget();
+            if (popup.PlacementTarget != (target ?? _host))
+            {
+                ConfigurePlacement(popup, step, target);
+            }
+            if (_layer is { IsVisible: true } layer)
+            {
+                UpdateTargetRegion(layer);
+            }
+        }
     }
 
-    private void CalculateTargetClipBounds()
+    private void UpdateMask(TourLayer layer, ITourStepOption step)
     {
-        var target = CurrentIndex >= 0 && CurrentIndex < Steps.Count ? GetCurrentTarget() : null;
-        if (target is null)
+        var visible = step.IsMaskVisible ?? IsMaskVisible;
+        var changed = visible != layer.IsVisible;
+        layer.IsTargetInteractionEnabled = step.IsTargetInteractionEnabled ?? IsTargetInteractionEnabled;
+        layer.IsVisible = visible;
+        layer.SetCurrentValue(TourLayer.BackgroundProperty, step.MaskColor ?? MaskColor);
+        layer.TargetRegionCornerRadius = GapRadius;
+        UpdateTargetRegion(layer);
+        layer.IsMotionEnabled = visible && IsMotionEnabled;
+        if (changed)
         {
-            TargetClipBounds = default;
+            CrossRootsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void UpdateTargetRegion(TourLayer layer)
+    {
+        var region = default(Rect);
+        if (_target is { } target && target.GetTransformedBounds() is { } bounds &&
+            layer.GetTransformedBounds() is { } mask && mask.Transform.TryInvert(out var inverse))
+        {
+            var visible = bounds.Bounds.TransformToAABB(bounds.Transform).Intersect(bounds.Clip);
+            if (visible.Width > 0 && visible.Height > 0)
+            {
+                region = visible.TransformToAABB(inverse).Inflate(new Thickness(GapOffsetX, GapOffsetY));
+            }
+        }
+        layer.SetRegion(region);
+    }
+
+    private void HandleHostSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is TopLevel host)
+        {
+            UpdateAvailableWidth(host);
+        }
+    }
+
+    private void UpdateAvailableWidth(TopLevel host)
+    {
+        if (_popup is { } popup)
+        {
+            popup.MaxWidth = Math.Max(0, host.ClientSize.Width - 2 * PopupMarginToAnchor);
+        }
+    }
+
+    private void HandleHostKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && !IsPopupPinnedOpen)
+        {
+            e.Handled = true;
+            HideTour();
+        }
+    }
+
+    private void HandlePopupClosed(object? sender, EventArgs e)
+    {
+        if (_layer is not null)
+        {
+            EndPresentation();
+        }
+    }
+
+    private void EndPresentation()
+    {
+        var wasOpen = _layer is not null;
+        ReleasePresentation();
+        if (IsOpen)
+        {
+            SetCurrentValue(IsOpenProperty, false);
+        }
+        if (wasOpen)
+        {
+            SetCurrentValue(CurrentIndexProperty, 0);
+            Closed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void ReleasePresentation()
+    {
+        if (_layer is not { } layer)
+        {
             return;
         }
-        // Translate the whole target rectangle, since a mirrored target's local origin is at its far edge.
-        // Before the layer attaches, use the top-level frame and recalculate when the layer becomes available.
-        var topLevel = TopLevel.GetTopLevel(target);
-        var transform = (_layer is { } layer ? target.TransformToVisual(layer) : null)
-                        ?? (topLevel is not null ? target.TransformToVisual(topLevel) : null);
-        TargetClipBounds = transform is { } matrix
-            ? new Rect(target.Bounds.Size).TransformToAABB(matrix).Inflate(new Thickness(GapOffsetX, GapOffsetY))
-            : default;
+        _layer = null;
+        IsPinActive = false;
+        ObserveStep(null);
+        ObserveTarget(null);
+        var restoreFocus = _stepsView?.IsKeyboardFocusWithin == true;
+        if (_host is { } host)
+        {
+            host.SizeChanged -= HandleHostSizeChanged;
+            host.RemoveHandler(KeyDownEvent, HandleHostKeyDown);
+        }
+        _host = null;
+        _popup?.CloseForLifecycle();
+        if (_popup is not null)
+        {
+            _popup.PlacementTarget = null;
+        }
+        var visible = layer.IsVisible;
+        layer.Release(this);
+        if (restoreFocus)
+        {
+            _previousFocus?.Focus();
+        }
+        _previousFocus = null;
+        if (visible)
+        {
+            CrossRootsChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    private PlacementMode GetPopupPlacement(TourPlacementMode placement)
+    private void HandlePositionFlipped(object? sender, PopupFlippedEventArgs args)
+    {
+        if (_popup?.RequestedPlacement is { } placement)
+        {
+            SetArrowPosition(placement, args.HorizontalFlipped, args.VerticalFlipped);
+        }
+    }
+
+    private void SetArrowPosition(PlacementMode placement, bool horizontal, bool vertical)
+    {
+        if (PopupUtils.CalculateArrowPosition(placement, null, null) is { } arrow)
+        {
+            ArrowPosition = ArrowPositionUtils.FlipArrowPosition(arrow, horizontal, vertical);
+        }
+    }
+
+    private void ConfigurePlacement(Popup popup, ITourStepOption step, Control? target)
+    {
+        var placement = target is null ? TourPlacementMode.Center : step.Placement ?? Placement;
+        var requested = GetPopupPlacement(placement);
+        var gap = placement switch
+        {
+            TourPlacementMode.Center => 0,
+            TourPlacementMode.Left or TourPlacementMode.LeftTop or TourPlacementMode.LeftBottom
+                or TourPlacementMode.Right or TourPlacementMode.RightTop or TourPlacementMode.RightBottom => GapOffsetX,
+            _ => GapOffsetY
+        };
+        var center = step.IsPointAtCenter ?? IsPointAtCenter;
+        var arrow = placement != TourPlacementMode.Center && (step.IsArrowVisible ?? IsArrowVisible);
+        var arrowChanged = popup.IsPointAtCenter != center || CurrentArrowVisible != arrow;
+        CurrentArrowVisible = arrow;
+        popup.IsPointAtCenter = center;
+        popup.MarginToAnchor = PopupMarginToAnchor + gap;
+        SetArrowPosition(requested, popup.IsHorizontalFlipped, popup.IsVerticalFlipped);
+        popup.RequestedPlacement = requested;
+        popup.PlacementTarget = target ?? _host;
+        if (arrowChanged && popup.IsOpen)
+        {
+            popup.HandlePositionChange();
+        }
+    }
+
+    private static PlacementMode GetPopupPlacement(TourPlacementMode placement)
     {
         return placement switch
         {
@@ -1094,92 +1083,14 @@ public partial class Tour : TemplatedControl, IMotionAwareControl, ISemanticPart
         };
     }
 
-    private void ConfigurePopupOffset(TourPlacementMode placement)
+    // The items presenter must process an edit before an open request can create its panel. Otherwise
+    // adding the first step realizes it from the initial snapshot and again from the same Add notification.
+    private sealed class StepCollection(Tour owner) : ItemCollection
     {
-        if (_popup == null)
+        internal override void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            return;
-        }
-        AdjustForGap(placement);
-        _popup.HorizontalOffset = 0;
-        _popup.VerticalOffset   = 0;
-    }
-
-    private void BlockTargetScroll(Control? target)
-    {
-        if (_scrollBlockedTarget != null)
-        {
-            _scrollBlockedTarget.RemoveHandler(PointerWheelChangedEvent, HandleTargetPointerWheelChanged);
-            _scrollBlockedTarget = null;
-        }
-        if (target != null)
-        {
-            target.AddHandler(PointerWheelChangedEvent, HandleTargetPointerWheelChanged, RoutingStrategies.Bubble);
-            _scrollBlockedTarget = target;
+            base.OnSourceCollectionChanged(sender, e);
+            owner.UpdateSteps();
         }
     }
-
-    private static void HandleTargetPointerWheelChanged(object? sender, PointerWheelEventArgs e)
-    {
-        e.Handled = true;
-    }
-
-    private void AdjustForGap(TourPlacementMode placement)
-    {
-        Debug.Assert(_popup != null);
-        var value = placement switch
-        {
-            TourPlacementMode.Left => GapOffsetX,
-            TourPlacementMode.LeftTop => GapOffsetX,
-            TourPlacementMode.LeftBottom => GapOffsetX,
-            TourPlacementMode.Right => GapOffsetX,
-            TourPlacementMode.RightTop => GapOffsetX,
-            TourPlacementMode.RightBottom => GapOffsetX,
-            TourPlacementMode.Top => GapOffsetY,
-            TourPlacementMode.TopLeft => GapOffsetY,
-            TourPlacementMode.TopRight => GapOffsetY,
-            TourPlacementMode.Bottom => GapOffsetY,
-            TourPlacementMode.BottomLeft => GapOffsetY,
-            TourPlacementMode.BottomRight => GapOffsetY,
-            _ => 0.0d
-        };
-        _popup.SetCurrentValue(Popup.MarginToAnchorProperty, value + PopupMarginToAnchor);
-    }
-    
-     /// <summary>
-     /// Closes the tour even while it is pinned open, then unsubscribes the handlers of the collections and of
-     /// the steps view and disposes the bindings of the indicator. An override must call the base member.
-     /// </summary>
-     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-     {
-         CloseTourForLifecycle();
-         base.OnDetachedFromVisualTree(e);
-
-         Steps.CollectionChanged -= HandleItemsViewCollectionChanged;
-         CustomActions.CollectionChanged -= HandleCustomActionsChanged;
-         
-         _indicatorDisposables?.Dispose();
-         _indicatorDisposables = null;
-         
-         if (_stepsView != null)
-         {
-             _stepsView.CloseRequest -= HandleCloseRequest;
-             _stepsView.NavRequest -= HandleNavRequest;
-         }
-     }
-     
-     private IgnorePropertyChangedScope BeginIgnoringPropertyChanged() => new IgnorePropertyChangedScope(this);
-     
-     private readonly struct IgnorePropertyChangedScope : IDisposable
-     {
-         private readonly Tour _owner;
-     
-         public IgnorePropertyChangedScope(Tour owner)
-         {
-             _owner                        = owner;
-             _owner._ignorePropertyChanged = true;
-         }
-     
-         public void Dispose() => _owner._ignorePropertyChanged = false;
-     }
 }

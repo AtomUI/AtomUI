@@ -9,6 +9,7 @@
             <ControlTemplate TargetType="atom:Tour">
                 <atom:Popup Name="PART_Popup"
                             WindowManagerAddShadowHint="False"
+                            IsPopupPinnedOpen="{TemplateBinding IsPinActive}"
                             IsLightDismissEnabled="False"
                             IsMotionEnabled="False"
                             ShouldUseOverlayLayer="True">
@@ -18,17 +19,7 @@
                                             ArrowPosition="{TemplateBinding ArrowPosition}">
                         <atom:TourStepsView Name="StepsView"
                                             ItemsSource="{Binding Steps, RelativeSource={RelativeSource TemplatedParent}}"
-                                            SelectedIndex="{TemplateBinding CurrentIndex, Mode=TwoWay}"
-                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                            StyleType="{TemplateBinding StyleType}"
-                                            IsArrowVisible="{TemplateBinding IsArrowVisible}"
-                                            IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
-                                            Placement="{TemplateBinding Placement}"
-                                            IsShowMask="{TemplateBinding IsShowMask}"
-                                            MaskColor="{TemplateBinding MaskColor}"
-                                            CloseIcon="{TemplateBinding CloseIcon}"
-                                            IsScrollIntoView="{TemplateBinding IsScrollIntoView}"
-                                            CurrentStyleType="{TemplateBinding CurrentStyleType}"
+                                            StyleType="{TemplateBinding CurrentStyleType}"
                                             Indicator="{TemplateBinding Indicator}"/>
                     </atom:ArrowDecoratedBox>
                 </atom:Popup>
@@ -46,7 +37,7 @@
             <Setter Property="Background" Value="{atom:TourTokenResource ColorBgElevated}" />
         </Style>
         
-        <Style Selector="^[StyleType=Primary]">
+        <Style Selector="^[CurrentStyleType=Primary]">
             <Style Selector="^ /template/ atom|ArrowDecoratedBox#PART_ArrowDecorator">
                 <Setter Property="Background" Value="{atom:TourTokenResource ColorPrimary}" />
             </Style>

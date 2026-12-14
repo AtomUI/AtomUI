@@ -22,15 +22,15 @@
                 -->
                 <StackPanel Name="DotsLayout"
                             Orientation="Horizontal"
-                            Margin="{TemplateBinding ItemSpacing}"
+                            HorizontalAlignment="Center"
                             Spacing="{TemplateBinding ItemSpacing}">
                     <StackPanel.Styles>
-                        <Style Selector="Ellipse.semantic-popup-indicator">
+                        <Style Selector="Ellipse">
                             <Setter Property="Width" Value="{Binding IndicatorSize, RelativeSource={RelativeSource AncestorType=atom:DefaultTourIndicator}}" />
                             <Setter Property="Height" Value="{Binding IndicatorSize, RelativeSource={RelativeSource AncestorType=atom:DefaultTourIndicator}}" />
                             <Setter Property="Fill" Value="{Binding IndicatorColor, RelativeSource={RelativeSource AncestorType=atom:DefaultTourIndicator}}" />
                         </Style>
-                        <Style Selector="Ellipse.semantic-popup-indicator.active">
+                        <Style Selector="Ellipse.active">
                             <Setter Property="Fill" Value="{Binding IndicatorActiveColor, RelativeSource={RelativeSource AncestorType=atom:DefaultTourIndicator}}" />
                         </Style>
                     </StackPanel.Styles>

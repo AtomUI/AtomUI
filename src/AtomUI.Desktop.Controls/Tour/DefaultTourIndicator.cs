@@ -21,25 +21,25 @@ public class DefaultTourIndicator : TourIndicator
     /// <summary>
     /// Identifies the <see cref="IndicatorSize" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> IndicatorSizeProperty = 
+    public static readonly StyledProperty<double> IndicatorSizeProperty =
         AvaloniaProperty.Register<DefaultTourIndicator, double>(nameof(IndicatorSize));
-    
+
     /// <summary>
     /// Identifies the <see cref="IndicatorColor" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> IndicatorColorProperty = 
+    public static readonly StyledProperty<IBrush?> IndicatorColorProperty =
         AvaloniaProperty.Register<DefaultTourIndicator, IBrush?>(nameof(IndicatorColor));
-    
+
     /// <summary>
     /// Identifies the <see cref="IndicatorActiveColor" /> property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> IndicatorActiveColorProperty = 
+    public static readonly StyledProperty<IBrush?> IndicatorActiveColorProperty =
         AvaloniaProperty.Register<DefaultTourIndicator, IBrush?>(nameof(IndicatorActiveColor));
-    
+
     /// <summary>
     /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> ItemSpacingProperty = 
+    public static readonly StyledProperty<double> ItemSpacingProperty =
         AvaloniaProperty.Register<DefaultTourIndicator, double>(nameof(ItemSpacing));
 
     /// <summary>
@@ -52,7 +52,7 @@ public class DefaultTourIndicator : TourIndicator
         get => GetValue(IndicatorSizeProperty);
         set => SetValue(IndicatorSizeProperty, value);
     }
-        
+
     /// <summary>
     /// Brush that fills the indicator dots of the steps that are not active. A <see langword="null" /> value leaves
     /// those dots unfilled. Clearing a local value falls back to the theme color, which comes from the <c>ColorFill</c>
@@ -64,7 +64,7 @@ public class DefaultTourIndicator : TourIndicator
         get => GetValue(IndicatorColorProperty);
         set => SetValue(IndicatorColorProperty, value);
     }
-    
+
     /// <summary>
     /// Brush that fills the indicator dot of the active step. A <see langword="null" /> value leaves that dot
     /// unfilled. Clearing a local value falls back to the theme color, which comes from the <c>ColorPrimary</c>
@@ -76,10 +76,10 @@ public class DefaultTourIndicator : TourIndicator
         get => GetValue(IndicatorActiveColorProperty);
         set => SetValue(IndicatorActiveColorProperty, value);
     }
-    
+
     /// <summary>
     /// Gap, in device-independent pixels, between adjacent indicator dots. The same amount is also the margin on
-    /// every side of the dot row, and a change re-measures the indicator. Clearing a local value falls back to the
+    /// either horizontal side of the dot row, and a change re-measures the indicator. Clearing a local value falls back to the
     /// theme value, the <c>SpacingXXS</c> token.
     /// </summary>
     public double ItemSpacing
@@ -89,6 +89,7 @@ public class DefaultTourIndicator : TourIndicator
     }
     #endregion
 
+    private const string ActiveClass = "active";
     private Panel? _dotsLayout;
 
     static DefaultTourIndicator()
@@ -105,7 +106,7 @@ public class DefaultTourIndicator : TourIndicator
     protected override Size MeasureOverride(Size availableSize)
     {
         var height = IndicatorSize;
-        var width  = StepCount * IndicatorSize + ItemSpacing * (StepCount + 1);
+        var width  = StepCount > 0 ? StepCount * IndicatorSize + ItemSpacing * (StepCount + 1) : 0;
         return new Size(width, height);
     }
 
@@ -129,7 +130,12 @@ public class DefaultTourIndicator : TourIndicator
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == StepCountProperty || change.Property == ActiveIndexProperty)
+        if (change.Property == ActiveIndexProperty)
+        {
+            SetActive(change.GetOldValue<int>(), false);
+            SetActive(ActiveIndex, true);
+        }
+        else if (change.Property == StepCountProperty)
         {
             SyncDots();
         }
@@ -142,7 +148,7 @@ public class DefaultTourIndicator : TourIndicator
             return;
         }
 
-        while (_dotsLayout.Children.Count > StepCount)
+        while (_dotsLayout.Children.Count > Math.Max(0, StepCount))
         {
             _dotsLayout.Children.RemoveAt(_dotsLayout.Children.Count - 1);
         }
@@ -154,20 +160,14 @@ public class DefaultTourIndicator : TourIndicator
             _dotsLayout.Children.Add(dot);
         }
 
-        for (var i = 0; i < _dotsLayout.Children.Count; i++)
-        {
-            var dot = (Ellipse)_dotsLayout.Children[i];
-            var isActive = i == ActiveIndex;
-            if (isActive && !dot.Classes.Contains(ActiveClass))
-            {
-                dot.Classes.Add(ActiveClass);
-            }
-            else if (!isActive && dot.Classes.Contains(ActiveClass))
-            {
-                dot.Classes.Remove(ActiveClass);
-            }
-        }
+        SetActive(ActiveIndex, true);
     }
 
-    private const string ActiveClass = "active";
+    private void SetActive(int index, bool active)
+    {
+        if (_dotsLayout is { } layout && index >= 0 && index < layout.Children.Count)
+        {
+            layout.Children[index].Classes.Set(ActiveClass, active);
+        }
+    }
 }

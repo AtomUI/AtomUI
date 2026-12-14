@@ -15,11 +15,13 @@
                             <DockPanel LastChildFill="True">
                                 <atom:DialogCaptionButton
                                     Name="CloseButton"
+                                    AutomationProperties.Name="{atom:DialogLangResource Close}"
                                     Classes.semantic-popup-close="True"
                                     DockPanel.Dock="Right"
-                                    NormalIcon="{TemplateBinding CloseIcon}"
+                                    NormalIcon="{TemplateBinding EffectiveCloseIcon}"
                                     IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                                 <ContentPresenter Name="Title"
+                                                  TextWrapping="Wrap"
                                                   Classes.semantic-popup-title="True"
                                                   Content="{TemplateBinding Title}"
                                                   ContentTemplate="{TemplateBinding TitleTemplate}" />
@@ -31,6 +33,7 @@
                                               Content="{TemplateBinding Cover}"
                                               ContentTemplate="{TemplateBinding CoverTemplate}" />
                             <ContentPresenter Name="DescriptionPresenter"
+                                              TextWrapping="Wrap"
                                               Classes.semantic-popup-description="True"
                                               Content="{TemplateBinding Description}"
                                               ContentTemplate="{TemplateBinding DescriptionTemplate}" />
@@ -53,7 +56,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
            
-        <Style Selector="^[StyleType=Primary]">
+        <Style Selector="^[EffectiveStyleType=Primary]">
             <Setter Property="Foreground" Value="{atom:TourTokenResource ColorTextLightSolid}" />
             
             <Style Selector="^ /template/ ContentPresenter#Title">
@@ -79,7 +82,7 @@
         </Style>
 
         <Setter Property="IsVisible" Value="False" />
-        <Style Selector="^[IsSelected=True]">
+        <Style Selector="^[IsCurrent=True]">
             <Setter Property="IsVisible" Value="True" />
         </Style>
 

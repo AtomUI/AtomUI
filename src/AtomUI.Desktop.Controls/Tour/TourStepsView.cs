@@ -1,9 +1,8 @@
-using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -22,95 +21,20 @@ internal enum TourStepNavType
     Finished,
 }
 
-internal class TourStepsView : SelectingItemsControl
+internal sealed class TourStepsView : ItemsControl
 {
     #region 公共属性定义
 
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<TourStepsView>();
-    
     public static readonly StyledProperty<TourStyleType> StyleTypeProperty =
         Tour.StyleTypeProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<bool> IsArrowVisibleProperty =
-        Tour.IsArrowVisibleProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<bool> IsPointAtCenterProperty =
-        Tour.IsPointAtCenterProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<TourPlacementMode> PlacementProperty =
-        Tour.PlacementProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<bool> IsShowMaskProperty =
-        Tour.IsShowMaskProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<IBrush?> MaskColorProperty =
-        Tour.MaskColorProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<bool> IsScrollIntoViewProperty =
-        Tour.IsScrollIntoViewProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<IIconTemplate?> CloseIconProperty =
-        Tour.CloseIconProperty.AddOwner<TourStepsView>();
-    
+
     public static readonly StyledProperty<TourIndicator?> IndicatorProperty =
         Tour.IndicatorProperty.AddOwner<TourStepsView>();
-    
-    public static readonly StyledProperty<IList<Control>?> CustomActionsProperty =
-        AvaloniaProperty.Register<TourStepsView, IList<Control>?>(nameof(CustomActions));
 
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-    
     public TourStyleType StyleType
     {
         get => GetValue(StyleTypeProperty);
         set => SetValue(StyleTypeProperty, value);
-    }
-
-    public bool IsArrowVisible
-    {
-        get => GetValue(IsArrowVisibleProperty);
-        set => SetValue(IsArrowVisibleProperty, value);
-    }
-
-    public bool IsPointAtCenter
-    {
-        get => GetValue(IsPointAtCenterProperty);
-        set => SetValue(IsPointAtCenterProperty, value);
-    }
-    
-    public TourPlacementMode Placement
-    {
-        get => GetValue(PlacementProperty);
-        set => SetValue(PlacementProperty, value);
-    }
-    
-    public bool IsShowMask
-    {
-        get => GetValue(IsShowMaskProperty);
-        set => SetValue(IsShowMaskProperty, value);
-    }
-    
-    public IBrush? MaskColor
-    {
-        get => GetValue(MaskColorProperty);
-        set => SetValue(MaskColorProperty, value);
-    }
-    
-    public bool IsScrollIntoView
-    {
-        get => GetValue(IsScrollIntoViewProperty);
-        set => SetValue(IsScrollIntoViewProperty, value);
-    }
-        
-    public IIconTemplate? CloseIcon
-    {
-        get => GetValue(CloseIconProperty);
-        set => SetValue(CloseIconProperty, value);
     }
 
     public TourIndicator? Indicator
@@ -118,210 +42,182 @@ internal class TourStepsView : SelectingItemsControl
         get => GetValue(IndicatorProperty);
         set => SetValue(IndicatorProperty, value);
     }
-    
-    public IList<Control>? CustomActions
-    {
-        get => GetValue(CustomActionsProperty);
-        set => SetValue(CustomActionsProperty, value);
-    }
-    #endregion
 
-    #region 公共事件定义
-
-    public event EventHandler? CloseRequest;
-    public event EventHandler<TourStepNavRequestEventArgs>? NavRequest;
     #endregion
 
     #region 内部属性定义
 
     internal static readonly StyledProperty<TourStepPosition> IndexPositionProperty =
         AvaloniaProperty.Register<TourStepsView, TourStepPosition>(nameof(IndexPosition));
-    
-    internal static readonly DirectProperty<TourStepsView, TourStyleType> CurrentStyleTypeProperty =
-        AvaloniaProperty.RegisterDirect<TourStepsView, TourStyleType>(nameof(CurrentStyleType),
-            o => o.CurrentStyleType,
-            (o, v) => o.CurrentStyleType = v);
 
     internal TourStepPosition IndexPosition
     {
         get => GetValue(IndexPositionProperty);
-        set => SetValue(IndexPositionProperty, value);
+        private set => SetValue(IndexPositionProperty, value);
     }
-    
-    private TourStyleType _currentStyleType;
 
-    internal TourStyleType CurrentStyleType
-    {
-        get => _currentStyleType;
-        private set => SetAndRaise(CurrentStyleTypeProperty, ref _currentStyleType, value);
-    }
     #endregion
-    
-    private Panel? _customActionsPanel;
+
+    private Panel? _actionsPanel;
+    private Button? _next;
+    private Button? _finish;
+    private int _actionCount;
+    private TourStep? _current;
 
     static TourStepsView()
     {
-        SelectionModeProperty.OverrideDefaultValue<TourStepsView>(SelectionMode.Single);
-        Button.ClickEvent.AddClassHandler<TourStepsView>((view, args) => view.HandleButtonClick(args));
+        Button.ClickEvent.AddClassHandler<TourStepsView>((view, e) => view.HandleButtonClick(e));
     }
 
-    private void HandleButtonClick(RoutedEventArgs args)
-    {
-        if (args.Source is DialogCaptionButton)
-        {
-            CloseRequest?.Invoke(this, EventArgs.Empty);
-        }
-        else if (args.Source is Button button && button.Tag is TourStepNavType navType)
-        {
-            if (navType == TourStepNavType.Finished)
-            {
-                CloseRequest?.Invoke(this, EventArgs.Empty);
-            }
-            else if (navType == TourStepNavType.Previous)
-            {
-                NavRequest?.Invoke(this, new TourStepNavRequestEventArgs(SelectedIndex - 1));
-            }
-            else if (navType == TourStepNavType.Next)
-            {
-                NavRequest?.Invoke(this, new TourStepNavRequestEventArgs(SelectedIndex + 1));
-            }
-        }
-    }
-    
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
         return NeedsContainer<TourStep>(item, out recycleKey);
     }
-    
+
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
         return new TourStep();
     }
-    
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
     {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (container is TourStep tourStep)
+        base.ContainerForItemPreparedOverride(container, item, index);
+        if (TemplatedParent is Tour owner && index == owner.CurrentIndex && item is ITourStepOption option)
         {
-            if (item != null && item is not Visual)
-            {
-                tourStep.SetCurrentValue(TourStep.ContentProperty, item);
-                tourStep[!TourStep.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-            tourStep[!TourStep.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            tourStep[!TourStep.CloseIconTemplateProperty] = this[!CloseIconProperty];
-            if (!ReferenceEquals(tourStep, item))
-            {
-                tourStep[~TourStep.StyleTypeProperty] = this[!StyleTypeProperty];
-                tourStep[~TourStep.IsArrowVisibleProperty] = this[!IsArrowVisibleProperty];
-                tourStep[~TourStep.IsPointAtCenterProperty] = this[!IsPointAtCenterProperty];
-                tourStep[~TourStep.PlacementProperty] = this[!PlacementProperty];
-                tourStep[~TourStep.IsShowMaskProperty] = this[!IsShowMaskProperty];
-                tourStep[~TourStep.IsScrollIntoViewProperty] = this[!IsScrollIntoViewProperty];
-                tourStep[~TourStep.MaskColorProperty] = this[!MaskColorProperty];
-            }
-            PrepareStepItem(tourStep, item, index);
+            ShowStep(owner, (TourStep)container, option);
         }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type TourStep.");
-        }
-    }
-    
-    protected virtual void PrepareStepItem(TourStep tourStep, object? item, int index)
-    {
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        ClearActions();
         base.OnApplyTemplate(e);
-        _customActionsPanel = e.NameScope.Find<StackPanel>("ActionsLayout");
-        if (_customActionsPanel != null)
+        _actionsPanel = e.NameScope.Find<Panel>("ActionsLayout");
+        _next         = e.NameScope.Find<Button>("NextButton");
+        _finish       = e.NameScope.Find<Button>("FinishButton");
+        UpdateActions();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateActions();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ClearActions();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    #region 内部协作 API
+
+    internal void ReleaseItems()
+    {
+        ClearActions();
+        ClearCurrent();
+        ItemsSource = null;
+        Indicator = null;
+    }
+
+    internal void FocusNavigation()
+    {
+        var button = IndexPosition is TourStepPosition.Last or TourStepPosition.OnePage ? _finish : _next;
+        button?.Focus();
+    }
+
+    internal void ClearCurrent()
+    {
+        if (_current is not null)
         {
-            if (CustomActions != null)
+            _current.IsCurrent = false;
+            _current = null;
+        }
+    }
+
+    internal void Present(Tour owner, ITourStepOption step)
+    {
+        var index = owner.CurrentIndex;
+        IndexPosition = owner.StepCount == 1 ? TourStepPosition.OnePage :
+            index == 0 ? TourStepPosition.First :
+            index == owner.StepCount - 1 ? TourStepPosition.Last : TourStepPosition.Middle;
+
+        if (ContainerFromIndex(index) is TourStep card)
+        {
+            ShowStep(owner, card, step);
+        }
+        SyncActions(owner);
+    }
+
+    internal void UpdateActions()
+    {
+        if (_actionsPanel is null || TemplatedParent is not Tour owner || !this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+        ClearActions();
+        foreach (var control in owner.CustomActions)
+        {
+            _actionsPanel.Children.Insert(_actionCount++, control);
+            if (control is ITourAction action)
             {
-                foreach (Control customAction in CustomActions)
-                {
-                    if (customAction is ITourAction tourAction)
-                    {
-                        SyncActionProperties(tourAction);
-                    }
-                    _customActionsPanel.Children.Insert(0, customAction);
-                }
+                action.NotifyAttached(owner);
+            }
+        }
+        SyncActions(owner);
+    }
+
+    #endregion
+
+    private void ShowStep(Tour owner, TourStep card, ITourStepOption step)
+    {
+        if (_current is not null && !ReferenceEquals(_current, card))
+        {
+            _current.IsCurrent = false;
+        }
+        _current = card;
+        card.Present(owner, step);
+    }
+
+    private void ClearActions()
+    {
+        while (_actionsPanel is not null && _actionCount > 0)
+        {
+            var control = _actionsPanel.Children[--_actionCount];
+            _actionsPanel.Children.RemoveAt(_actionCount);
+            if (control is ITourAction action)
+            {
+                action.NotifyDetached();
             }
         }
     }
 
-    private void SyncActionProperties(ITourAction customAction)
+    private void SyncActions(Tour owner)
     {
-        customAction.StyleType   = CurrentStyleType;
-        customAction.ActiveIndex = SelectedIndex;
-        customAction.StepCount   = ItemCount;
+        for (var i = 0; i < _actionCount; ++i)
+        {
+            if (_actionsPanel!.Children[i] is ITourAction action)
+            {
+                action.StyleType   = owner.CurrentStyleType;
+                action.ActiveIndex = owner.CurrentIndex;
+                action.StepCount   = owner.StepCount;
+            }
+        }
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    private void HandleButtonClick(RoutedEventArgs args)
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == SelectedIndexProperty ||
-            change.Property == ItemCountProperty)
+        if (TemplatedParent is not Tour owner)
         {
-            if (ItemCount == 1)
-            {
-                IndexPosition = TourStepPosition.OnePage;
-            }
-            else if (ItemCount > 1)
-            {
-                if (SelectedIndex == 0)
-                {
-                    IndexPosition = TourStepPosition.First;
-                }
-                else if (SelectedIndex == ItemCount - 1)
-                {
-                    IndexPosition = TourStepPosition.Last;
-                }
-                else
-                {
-                    IndexPosition = TourStepPosition.Middle;
-                }
-            }
+            return;
         }
-        else if (change.Property == CustomActionsProperty)
+        if (args.Source is DialogCaptionButton)
         {
-            if (change.OldValue is IList<Control> oldCustomActions)
-            {
-                foreach (Control customAction in oldCustomActions)
-                {
-                    _customActionsPanel?.Children.Remove(customAction);
-                }
-            }
-
-            if (change.NewValue is IList<Control> newCustomActions)
-            {
-                foreach (Control customAction in newCustomActions)
-                {
-                    if (customAction is ITourAction tourAction)
-                    {
-                        SyncActionProperties(tourAction);
-                    }
-                    _customActionsPanel?.Children.Insert(0, customAction);
-                }
-            }
+            owner.HideTour();
         }
-
-        if (change.Property == SelectedIndexProperty ||
-            change.Property == ItemCountProperty ||
-            change.Property == CurrentStyleTypeProperty)
+        else if (args.Source is Button { Tag: TourStepNavType action })
         {
-            if (CustomActions != null)
-            {
-                foreach (Control customAction in CustomActions)
-                {
-                    if (customAction is ITourAction tourAction)
-                    {
-                        SyncActionProperties(tourAction);
-                    }
-                }
-            }
+            owner.Navigate(action);
         }
     }
 }

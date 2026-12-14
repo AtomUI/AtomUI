@@ -7,7 +7,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="Frame"
-                        ClipToBounds="True" 
+                        ClipToBounds="True"
                         Padding="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}">
                     <DockPanel Name="RootLayout" LastChildFill="True">
@@ -20,67 +20,66 @@
                                                   DockPanel.Dock="Left"
                                                   VerticalAlignment="Center"
                                                   Content="{TemplateBinding Indicator}"/>
-                                <Panel>
-                                    <StackPanel Orientation="Horizontal" Name="ActionsLayout"
-                                                Classes.semantic-popup-actions="True"
-                                                HorizontalAlignment="Right">
-                                        <atom:Button SizeType="Small"
-                                                     Name="PreviousButton"
-                                                     IsVisible="False"
-                                                     Tag="{x:Static atom:TourStepNavType.Previous}"
-                                                     Classes="previous-btn"
-                                                     Content="{atom:TourLangResource Previous}"/>
-                                        <atom:Button SizeType="Small" 
-                                                     ButtonType="Primary" 
-                                                     Name="NextButton" 
-                                                     Classes="next-btn"
-                                                     IsVisible="False"
-                                                     Tag="{x:Static atom:TourStepNavType.Next}"
-                                                     Content="{atom:TourLangResource Next}"/>
-                                        <atom:Button SizeType="Small"
-                                                     ButtonType="Primary"
-                                                     Name="FinishButton"
-                                                     IsVisible="False"
-                                                     Classes="next-btn"
-                                                     Tag="{x:Static atom:TourStepNavType.Finished}"
-                                                     Content="{atom:TourLangResource Finish}"/>
-                                    </StackPanel>
-                                </Panel>
+                                <StackPanel Orientation="Horizontal" Name="ActionsLayout"
+                                            Classes.semantic-popup-actions="True"
+                                            HorizontalAlignment="Right">
+                                    <atom:Button SizeType="Small"
+                                                 Name="PreviousButton"
+                                                 IsVisible="False"
+                                                 Tag="{x:Static atom:TourStepNavType.Previous}"
+                                                 Classes="previous-btn"
+                                                 Content="{atom:TourLangResource Previous}"/>
+                                    <atom:Button SizeType="Small"
+                                                 ButtonType="Primary"
+                                                 Name="NextButton"
+                                                 Classes="next-btn"
+                                                 IsVisible="False"
+                                                 Tag="{x:Static atom:TourStepNavType.Next}"
+                                                 Content="{atom:TourLangResource Next}"/>
+                                    <atom:Button SizeType="Small"
+                                                 ButtonType="Primary"
+                                                 Name="FinishButton"
+                                                 IsVisible="False"
+                                                 Classes="next-btn"
+                                                 Tag="{x:Static atom:TourStepNavType.Finished}"
+                                                 Content="{atom:TourLangResource Finish}"/>
+                                </StackPanel>
                             </DockPanel>
                         </Border>
-                        <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
                     </DockPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
 
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
         <Setter Property="MinWidth" Value="{atom:TourTokenResource TourViewMinWidth}" />
         <Setter Property="MinHeight" Value="{atom:TourTokenResource TourViewMinHeight}" />
         <Setter Property="Padding" Value="{atom:TourTokenResource PaddingXXS}" />
         <Style Selector="^ /template/ DockPanel#RootLayout">
             <Setter Property="VerticalSpacing" Value="{atom:TourTokenResource SpacingXXS}" />
         </Style>
-        
+
         <Style Selector="^ /template/ StackPanel#ActionsLayout">
             <Setter Property="Spacing" Value="{atom:TourTokenResource SpacingXS}" />
         </Style>
-        
+
         <Style Selector="^[IndexPosition=OnePage]">
             <Style Selector="^ /template/ atom|Button#FinishButton">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
-                    
+
             <Style Selector="^ /template/ ContentPresenter#IndicatorPresenter">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[IndexPosition=First]">
             <Style Selector="^ /template/ atom|Button#NextButton">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[IndexPosition=Middle]">
             <Style Selector="^ /template/ atom|Button#PreviousButton">
                 <Setter Property="IsVisible" Value="True" />
@@ -89,7 +88,7 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
-        
+
         <Style Selector="^[IndexPosition=Last]">
             <Style Selector="^ /template/ atom|Button#PreviousButton">
                 <Setter Property="IsVisible" Value="True" />
@@ -112,7 +111,7 @@
                 <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Style>
-            
+
             <Style Selector="^ /template/ atom|Button.next-btn">
                 <Setter Property="Foreground" Value="{atom:TourTokenResource ColorPrimary}" />
                 <Setter Property="ThemeFill" Value="{atom:TourTokenResource ColorWhite}" />
@@ -122,8 +121,8 @@
                 <Setter Property="ThemeFill" Value="{atom:TourTokenResource PrimaryNextBtnHoverBg}" />
                 <Setter Property="Background" Value="{CompiledBinding $self.ThemeFill}" />
             </Style>
-            
+
         </Style>
-        
+
     </ControlTheme>
 </ResourceDictionary>

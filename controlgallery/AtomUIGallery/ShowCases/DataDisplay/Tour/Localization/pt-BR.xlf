@@ -373,5 +373,59 @@
         <target state="translated">Estilo personalizado de Semantic Part</target>
       </segment>
     </unit>
+    <unit id="SourceTitle">
+      <segment>
+        <source>Data and templates</source>
+        <target state="translated">Dados e modelos</target>
+      </segment>
+    </unit>
+    <unit id="SourceDescription">
+      <segment>
+        <source>The description template receives each step from StepsSource.</source>
+        <target state="translated">O modelo de descrição recebe cada etapa de StepsSource.</target>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Controlled navigation</source>
+        <target state="translated">Navegação controlada</target>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove the last step during the tour. The index follows the current step.</source>
+        <target state="translated">Adicione ou remova a última etapa. O índice acompanha a etapa atual.</target>
+      </segment>
+    </unit>
+    <unit id="ToggleLast">
+      <segment>
+        <source>Add or remove last step</source>
+        <target state="translated">Adicionar ou remover a última etapa</target>
+      </segment>
+    </unit>
+    <unit id="InteractionTitle">
+      <segment>
+        <source>Target interaction</source>
+        <target state="translated">Interação com o alvo</target>
+      </segment>
+    </unit>
+    <unit id="InteractionDescription">
+      <segment>
+        <source>The first step allows clicks on the target. The second blocks them.</source>
+        <target state="translated">A primeira etapa permite clicar no alvo. A segunda bloqueia o clique.</target>
+      </segment>
+    </unit>
+    <unit id="ScrollTitle">
+      <segment>
+        <source>Scroll to the target</source>
+        <target state="translated">Rolar até o alvo</target>
+      </segment>
+    </unit>
+    <unit id="ScrollDescription">
+      <segment>
+        <source>Move between the two targets to bring each one into view.</source>
+        <target state="translated">Alterne entre os alvos para exibir o atual na área visível.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

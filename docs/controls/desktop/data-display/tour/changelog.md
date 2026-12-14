@@ -2,6 +2,17 @@
 
 本文档记录 Tour 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- 将 `IsShowMask` 迁移为 `IsMaskVisible`，将 `IsScrollIntoView` 迁移为 `IsScrollIntoViewEnabled`。
+  将 `IsDisabledInteraction` 迁移为 `IsTargetInteractionEnabled` 时需反转布尔值。
+- `CurrentIndex` 改为可写的双向 StyledProperty。`Steps` 通过 `IList` 公开，绑定集合请用 `StepsSource`。
+  `CustomActions` 改为 `AvaloniaList<Control>`。`ITourAction` 实现需提供 `NotifyAttached` 和 `NotifyDetached`。
+- `ITourStepOption` 的配置只要求读取，增加 `CoverTemplate` 和 `IsTargetInteractionEnabled`。
+  步骤的 `CloseIcon` 使用 `IIconTemplate`。数据步骤使用 `ItemTemplate` 呈现说明，源对象保留自己的可空设置。
+- 移除 `TourStepNavRequestEventArgs`。业务代码可以监听 `StepChanged`、`Finished` 和 `Closed`。
+- 修复重新挂载、动态增删、焦点转移、目标滚入视口及共享遮罩接管。步骤样式同时作用于卡片、导航和指示器。
+
 ## 2026-12-01
 
 - 引导遮罩使用当前目标变换后的窗口矩形，滚动与局部换向时镂空持续跟随原目标。

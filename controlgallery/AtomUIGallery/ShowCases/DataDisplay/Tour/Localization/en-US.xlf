@@ -332,5 +332,50 @@
         <target state="translated">Custom Semantic Part styling</target>
       </segment>
     </unit>
+    <unit id="SourceTitle">
+      <segment>
+        <source>Data and templates</source>
+      </segment>
+    </unit>
+    <unit id="SourceDescription">
+      <segment>
+        <source>The description template receives each step from StepsSource.</source>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Controlled navigation</source>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove the last step during the tour. The index follows the current step.</source>
+      </segment>
+    </unit>
+    <unit id="ToggleLast">
+      <segment>
+        <source>Add or remove last step</source>
+      </segment>
+    </unit>
+    <unit id="InteractionTitle">
+      <segment>
+        <source>Target interaction</source>
+      </segment>
+    </unit>
+    <unit id="InteractionDescription">
+      <segment>
+        <source>The first step allows clicks on the target. The second blocks them.</source>
+      </segment>
+    </unit>
+    <unit id="ScrollTitle">
+      <segment>
+        <source>Scroll to the target</source>
+      </segment>
+    </unit>
+    <unit id="ScrollDescription">
+      <segment>
+        <source>Move between the two targets to bring each one into view.</source>
+      </segment>
+    </unit>
   </file>
 </xliff>

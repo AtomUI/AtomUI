@@ -76,9 +76,9 @@ marker 类，无 TemplatedParent），内置主题不使用 `.semantic-*` select
 | CrossVisualRoot | `true` |
 | CrossNestedOwners | `true` |
 | RuntimeCreated | `true` |
-| AtomUI 节点 | TopLevel `VisualLayerManager` 中的共享 `TourLayer`（internal；marker 类由 `Tour` 代码经生成常量 `TourSemanticParts.PopupMaskClass` 注入） |
+| AtomUI 节点 | TopLevel `VisualLayerManager` 中的共享 `TourLayer`（internal；marker 类由 `TourLayer` 代码经生成常量 `TourSemanticParts.PopupMaskClass` 注入） |
 | 职责 | 遮罩层：覆盖目标区域以外的整屏、镂空高亮当前步骤目标并阻挡交互（对齐上游 mask 的全屏覆盖与指针事件语义） |
-| 相关 API | `IsShowMask`、`MaskColor`、`GapRadius`、`GapOffsetX/Y` |
+| 相关 API | `IsMaskVisible`、`IsTargetInteractionEnabled`、`MaskColor`、`GapRadius`、`GapOffsetX/Y` |
 | 相关 Token | 遮罩色默认 `ColorBgMask`（经 `MaskColor` 中继） |
 | 稳定性 | stable since 6.2.0 |
 
@@ -308,7 +308,7 @@ marker），路由经 owner 模板的 `.semantic-popup-root` 锚点加第二段 
 
 - `root` 是流程 owner：静止态无视觉，只承载状态；语义预览中描边 owner 本体。
 - `popup.root` 是卡片容器：`Popup` overlay 宿主打开时存在；`IsPopupPinnedOpen=true`（public，见 §4）时钉住常开。
-- `popup.mask` 仅遮罩可见时存在（`IsShowMask` 为真且引导打开）；`Optional`，关闭释放逻辑父后不残留。
+- `popup.mask` 仅遮罩可见时存在（当前步骤的有效 `IsMaskVisible` 为真且引导打开）；`Optional`，关闭释放逻辑父后不残留。
 - `popup.section` 随 `popup.root` 存在：共享 `ArrowDecoratedBox` 模板的 `PART_ContentDecorator`。
 - `popup.cover` 仅当前步骤设置 `Cover` 时有内容（presenter 恒在，未设置时 `Optional` 语义按实例数 0 处理）。
 - `popup.close`/`popup.header`/`popup.title`/`popup.description` 由 `TourStepsView` 的 ItemsControl 按步骤物化，

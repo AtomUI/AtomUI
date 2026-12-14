@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using AtomUI.Controls;
+using Avalonia;
 using AtomUI.Desktop.Controls;
 using ReactiveUI;
 
@@ -18,46 +20,6 @@ public class TourViewModel : ReactiveObject, IRoutableViewModel
     {
         get => _basicCaseTourOpened;
         set => this.RaiseAndSetIfChanged(ref _basicCaseTourOpened, value);
-    }
-
-    private bool _nonMaskTourOpened;
-
-    public bool NonMaskTourOpened
-    {
-        get => _nonMaskTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _nonMaskTourOpened, value);
-    }
-
-    private bool _placementTourOpened;
-
-    public bool PlacementTourOpened
-    {
-        get => _placementTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _placementTourOpened, value);
-    }
-
-    private bool _customIndicatorTourOpened;
-
-    public bool CustomIndicatorTourOpened
-    {
-        get => _customIndicatorTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _customIndicatorTourOpened, value);
-    }
-
-    private bool _customMaskTourOpened;
-
-    public bool CustomMaskTourOpened
-    {
-        get => _customMaskTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _customMaskTourOpened, value);
-    }
-
-    private bool _customGapTourOpened;
-
-    public bool CustomGapTourOpened
-    {
-        get => _customGapTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _customGapTourOpened, value);
     }
 
     private double _customGapRadius = 2;
@@ -84,41 +46,57 @@ public class TourViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _customGapOffsetY, value);
     }
 
-    private IList<ITourStepOption>? _basicCaseSteps;
+    private int _dynamicIndex;
 
-    public IList<ITourStepOption>? BasicCaseSteps
+    /// <summary>
+    /// Zero-based index bound to the editable tour.
+    /// </summary>
+    public int DynamicIndex
     {
-        get => _basicCaseSteps;
-        set => this.RaiseAndSetIfChanged(ref _basicCaseSteps, value);
+        get => _dynamicIndex;
+        set => this.RaiseAndSetIfChanged(ref _dynamicIndex, value);
     }
 
-    private bool _customActionTourOpened;
+    /// <summary>
+    /// Localized items used by the custom description template.
+    /// </summary>
+    public IReadOnlyList<TourStepOption> DataSteps { get; }
 
-    public bool CustomActionTourOpened
-    {
-        get => _customActionTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _customActionTourOpened, value);
-    }
-
-    private bool _semanticStylesObjectTourOpened;
-
-    public bool SemanticStylesObjectTourOpened
-    {
-        get => _semanticStylesObjectTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _semanticStylesObjectTourOpened, value);
-    }
-
-    private bool _semanticStylesFunctionTourOpened;
-
-    public bool SemanticStylesFunctionTourOpened
-    {
-        get => _semanticStylesFunctionTourOpened;
-        set => this.RaiseAndSetIfChanged(ref _semanticStylesFunctionTourOpened, value);
-    }
+    /// <summary>
+    /// Live steps for the controlled navigation example.
+    /// </summary>
+    public ObservableCollection<TourStepOption> DynamicSteps { get; }
 
     public TourViewModel(IScreen screen)
     {
         HostScreen = screen;
+        DataSteps =
+        [
+            Step(TourShowCaseLangResourceKind.P2TitleUploadFile, TourShowCaseLangResourceKind.P2DescriptionPutYourFilesHere),
+            Step(TourShowCaseLangResourceKind.P2TitleSave, TourShowCaseLangResourceKind.P2DescriptionSaveYourChanges),
+            Step(TourShowCaseLangResourceKind.P2TitleOtherActions, TourShowCaseLangResourceKind.P2DescriptionClickToSeeOtherActions)
+        ];
+        DynamicSteps = [DataSteps[0], DataSteps[1]];
     }
 
+    /// <summary>
+    /// Adds or removes the final step without replacing the collection.
+    /// </summary>
+    public void ToggleLastStep()
+    {
+        if (DynamicSteps.Count == DataSteps.Count)
+        {
+            DynamicSteps.RemoveAt(DynamicSteps.Count - 1);
+        }
+        else
+        {
+            DynamicSteps.Add(DataSteps[^1]);
+        }
+    }
+
+    private static TourStepOption Step(TourShowCaseLangResourceKind title, TourShowCaseLangResourceKind description)
+    {
+        var localizer = global::AtomUI.ApplicationExtensions.GetLocalizer(Application.Current!);
+        return new TourStepOption { Title = localizer?.Get(title), Description = localizer?.Get(description) };
+    }
 }

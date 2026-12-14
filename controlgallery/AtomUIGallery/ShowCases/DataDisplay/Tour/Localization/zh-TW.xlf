@@ -373,5 +373,59 @@
         <target state="translated">自訂語義結構的樣式</target>
       </segment>
     </unit>
+    <unit id="SourceTitle">
+      <segment>
+        <source>Data and templates</source>
+        <target state="translated">資料來源與範本</target>
+      </segment>
+    </unit>
+    <unit id="SourceDescription">
+      <segment>
+        <source>The description template receives each step from StepsSource.</source>
+        <target state="translated">說明範本接收 StepsSource 中的原始步驟資料。</target>
+      </segment>
+    </unit>
+    <unit id="DynamicTitle">
+      <segment>
+        <source>Controlled navigation</source>
+        <target state="translated">受控導覽</target>
+      </segment>
+    </unit>
+    <unit id="DynamicDescription">
+      <segment>
+        <source>Add or remove the last step during the tour. The index follows the current step.</source>
+        <target state="translated">導覽時可以增刪最後一步，索引隨目前步驟更新。</target>
+      </segment>
+    </unit>
+    <unit id="ToggleLast">
+      <segment>
+        <source>Add or remove last step</source>
+        <target state="translated">增刪最後一步</target>
+      </segment>
+    </unit>
+    <unit id="InteractionTitle">
+      <segment>
+        <source>Target interaction</source>
+        <target state="translated">目標互動</target>
+      </segment>
+    </unit>
+    <unit id="InteractionDescription">
+      <segment>
+        <source>The first step allows clicks on the target. The second blocks them.</source>
+        <target state="translated">第一步允許點擊目標，第二步阻擋點擊。</target>
+      </segment>
+    </unit>
+    <unit id="ScrollTitle">
+      <segment>
+        <source>Scroll to the target</source>
+        <target state="translated">捲動至目標</target>
+      </segment>
+    </unit>
+    <unit id="ScrollDescription">
+      <segment>
+        <source>Move between the two targets to bring each one into view.</source>
+        <target state="translated">切換兩個目標，目前目標會自動捲入可見區域。</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

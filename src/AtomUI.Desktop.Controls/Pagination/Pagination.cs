@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using System.Reactive.Disposables;
-using AtomUI.Data;
 using AtomUI.Desktop.Controls.Localization;
 using AtomUI.Icons.AntDesign;
 using AtomUI.Localization;
@@ -10,7 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -96,6 +92,18 @@ public partial class Pagination : AbstractPagination
         AvaloniaProperty.Register<Pagination, string?>(nameof(TotalInfoTemplate));
     
     /// <summary>
+    /// Identifies the <see cref="PageText" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> PageTextProperty =
+        AvaloniaProperty.Register<Pagination, string?>(nameof(PageText));
+
+    /// <summary>
+    /// Identifies the <see cref="TotalInfoText" /> property.
+    /// </summary>
+    public static readonly DirectProperty<Pagination, string?> TotalInfoTextProperty =
+        AvaloniaProperty.RegisterDirect<Pagination, string?>(nameof(TotalInfoText), pager => pager.TotalInfoText);
+
+    /// <summary>
     /// Shows a page-size changer after the page items when set to <see langword="true" />. The changer is the
     /// default page-size ComboBox, or the content built by <see cref="SizeChangerTemplate" /> when that is set.
     /// Setting the property to <see langword="false" /> removes the changer.
@@ -165,8 +173,8 @@ public partial class Pagination : AbstractPagination
     }
 
     /// <summary>
-    /// Shows an ellipsis item at each end of the page list, where pages are hidden. It jumps five pages
-    /// backward or forward. Setting the property to <see langword="false" /> leaves the jump items out.
+    /// Shows jump buttons where pages are hidden. A jump moves three pages when
+    /// <see cref="IsShowLessItems" /> is enabled and five pages otherwise.
     /// </summary>
     public bool IsShowPrevNextJumpers
     {
@@ -179,9 +187,8 @@ public partial class Pagination : AbstractPagination
     /// <c>${Total}</c>, <c>${RangeStart}</c> and <c>${RangeEnd}</c>.
     /// </summary>
     /// <remarks>
-    /// <c>${RangeStart}</c> is <c>(CurrentPage - 1) * PageSize</c> and <c>${RangeEnd}</c> is
-    /// <c>CurrentPage * PageSize</c>, limited to the total. The theme supplies a localized default. While this
-    /// property is <see langword="null" />, <see cref="TotalInfoText" /> is not refreshed.
+    /// The range is inclusive and starts at 1. The theme supplies a localized default.
+    /// An explicit <see langword="null" /> clears the total text.
     /// </remarks>
     public string? TotalInfoTemplate
     {
@@ -189,140 +196,67 @@ public partial class Pagination : AbstractPagination
         set => SetValue(TotalInfoTemplateProperty, value);
     }
 
+    /// <summary>
+    /// The localized page label used in the size selector, quick jumper and accessible page names.
+    /// Clear an override to restore the current language.
+    /// </summary>
+    public string? PageText
+    {
+        get => GetValue(PageTextProperty);
+        set => SetValue(PageTextProperty, value);
+    }
+
+    private string? _totalInfoText;
+
+    /// <summary>
+    /// Formatted text for the current range, or <see langword="null" /> when the text is hidden,
+    /// the data is empty or no format is set.
+    /// </summary>
+    public string? TotalInfoText => _totalInfoText;
+
     #endregion
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<Pagination, ComboBox?> SizeChangerProperty =
-        AvaloniaProperty.RegisterDirect<Pagination, ComboBox?>(nameof(SizeChanger),
-            o => o.SizeChanger,
-            (o, v) => o.SizeChanger = v);
-
     internal static readonly DirectProperty<Pagination, object?> EffectiveSizeChangerContentProperty =
         AvaloniaProperty.RegisterDirect<Pagination, object?>(
-            nameof(EffectiveSizeChangerContent),
-            o => o.EffectiveSizeChangerContent,
-            (o, v) => o.EffectiveSizeChangerContent = v);
-
-    internal static readonly DirectProperty<Pagination, IDataTemplate?> EffectiveSizeChangerTemplateProperty =
-        AvaloniaProperty.RegisterDirect<Pagination, IDataTemplate?>(
-            nameof(EffectiveSizeChangerTemplate),
-            o => o.EffectiveSizeChangerTemplate,
-            (o, v) => o.EffectiveSizeChangerTemplate = v);
-
-    internal static readonly DirectProperty<Pagination, QuickJumperBar?> QuickJumperBarProperty =
-        AvaloniaProperty.RegisterDirect<Pagination, QuickJumperBar?>(nameof(QuickJumperBar),
-            o => o.QuickJumperBar,
-            (o, v) => o.QuickJumperBar = v);
-
-    internal static readonly DirectProperty<Pagination, string?> PageTextProperty =
-        AvaloniaProperty.RegisterDirect<Pagination, string?>(nameof(PageText),
-            o => o.PageText,
-            (o, v) => o.PageText = v);
-
-    internal static readonly DirectProperty<Pagination, string?> TotalInfoTextProperty =
-        AvaloniaProperty.RegisterDirect<Pagination, string?>(nameof(TotalInfoText),
-            o => o.TotalInfoText,
-            (o, v) => o.TotalInfoText = v);
-
-    private ComboBox? _sizeChanger;
-
-    internal ComboBox? SizeChanger
-    {
-        get => _sizeChanger;
-        set => SetAndRaise(SizeChangerProperty, ref _sizeChanger, value);
-    }
+            nameof(EffectiveSizeChangerContent), pager => pager.EffectiveSizeChangerContent);
 
     private object? _effectiveSizeChangerContent;
 
     internal object? EffectiveSizeChangerContent
     {
         get => _effectiveSizeChangerContent;
-        set => SetAndRaise(EffectiveSizeChangerContentProperty, ref _effectiveSizeChangerContent, value);
-    }
-
-    private IDataTemplate? _effectiveSizeChangerTemplate;
-
-    internal IDataTemplate? EffectiveSizeChangerTemplate
-    {
-        get => _effectiveSizeChangerTemplate;
-        set => SetAndRaise(EffectiveSizeChangerTemplateProperty, ref _effectiveSizeChangerTemplate, value);
-    }
-
-    private QuickJumperBar? _quickJumperBar;
-
-    internal QuickJumperBar? QuickJumperBar
-    {
-        get => _quickJumperBar;
-        set => SetAndRaise(QuickJumperBarProperty, ref _quickJumperBar, value);
-    }
-
-    private string? _pageText;
-
-    /// <summary>
-    /// The word for "page" used by the default page-size changer and by the automation name of a page item.
-    /// </summary>
-    /// <remarks>
-    /// The theme sets the localized default. A page-size item reads "{page size} / {PageText}" and the
-    /// automation name of a page item reads "{PageText} {page number}". Changing the value rebuilds the
-    /// page-size items.
-    /// </remarks>
-    public string? PageText
-    {
-        get => _pageText;
-        set => SetAndRaise(PageTextProperty, ref _pageText, value);
-    }
-
-    private string? _totalInfoText;
-
-    /// <summary>
-    /// The text shown as the total info while <see cref="IsShowTotalInfo" /> is <see langword="true" />.
-    /// </summary>
-    /// <remarks>
-    /// The control sets it from <see cref="TotalInfoTemplate" /> each time it configures the navigation items,
-    /// and only while <see cref="IsShowTotalInfo" /> is <see langword="true" /> and the template is set.
-    /// Otherwise the previous value is kept.
-    /// </remarks>
-    public string? TotalInfoText
-    {
-        get => _totalInfoText;
-        set => SetAndRaise(TotalInfoTextProperty, ref _totalInfoText, value);
+        private set => SetAndRaise(EffectiveSizeChangerContentProperty, ref _effectiveSizeChangerContent, value);
     }
 
     #endregion
 
     #region 内部协作 API
 
-    internal const int MaxNavItemCount = 9;
+    internal ComboBox? SizeChanger => EffectiveSizeChangerContent as ComboBox;
+
+    internal void InitializeNavigation(PaginationNav nav)
+    {
+        var previous = nav.GetItem(0);
+        previous.PaginationItemType = PaginationItemType.Previous;
+        previous.Icon = new LeftOutlined();
+        var next = nav.GetItem(nav.ItemCount - 1);
+        next.PaginationItemType = PaginationItemType.Next;
+        next.Icon = new RightOutlined();
+        AutomationProperties.SetName(previous, GetAutomationName(previous));
+        AutomationProperties.SetName(next, GetAutomationName(next));
+        UpdateNavigation();
+    }
 
     #endregion
 
     private static readonly int[] DefaultPageSizeOptions = [10, 20, 50, 100];
 
     private PaginationNav? _paginationNav;
-    private PaginationNavItem? _previousPageItem;
-    private PaginationNavItem? _nextPageItem;
-    private int _nextPushItemIndex = 1;
-    private int _selectedNavItemIndex = -1;
-    private IDisposable? _sizeChangerDisposable;
-    private IDisposable? _quickJumperDisposable;
     private ILanguageManager? _subscribedLanguageManager;
-    private readonly PaginationSizeChangerContext _sizeChangerContext;
 
-    public Pagination()
-    {
-        _sizeChangerContext = new PaginationSizeChangerContext(this);
-        SynchronizeSizeChangerContext();
-    }
-
-    /// <summary>
-    /// Builds the size changer for the current property values, subscribes to language changes and refreshes the
-    /// automation names when the control is attached to a rooted visual tree.
-    /// </summary>
-    /// <remarks>
-    /// The size changer is not built for property changes raised before attachment. Overrides must call the base
-    /// implementation to get this setup.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -331,212 +265,131 @@ public partial class Pagination : AbstractPagination
         RefreshAutomationNames();
     }
 
-    /// <summary>
-    /// Ends the language change subscription when the control is detached from the visual tree.
-    /// </summary>
-    /// <remarks>
-    /// The base implementation is called first. Overrides must call the base implementation to get this cleanup.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnDetachedFromVisualTree(e);
         DetachLanguageListener();
+        base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// Connects the template parts after the template was applied: subscribes the navigation list to its
-    /// container and page navigation handlers, then applies the quick jumper and the size changer settings.
-    /// </summary>
-    /// <remarks>
-    /// The handlers of the previous template are detached first. Overrides must call the base implementation to
-    /// get this setup. The template must provide a <c>PART_Nav</c> element of type <see cref="PaginationNav" />;
-    /// it is used without a null check.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        if (_paginationNav is not null)
-        {
-            _paginationNav.ContainerPrepared   -= HandleContainerPrepared;
-            _paginationNav.PageNavigateRequest -= HandlePageNavRequest;
-        }
-
         _paginationNav = e.NameScope.Find<PaginationNav>("PART_Nav");
-        Debug.Assert(_paginationNav is not null);
-        _paginationNav.ContainerPrepared   -= HandleContainerPrepared;
-        _paginationNav.PageNavigateRequest -= HandlePageNavRequest;
-        _paginationNav.ContainerPrepared   += HandleContainerPrepared;
-        _paginationNav.PageNavigateRequest += HandlePageNavRequest;
-        if (IsShowQuickJumper)
-        {
-            SetupQuickJumper();
-        }
-
-        SetupSizeChanger();
+        UpdateNavigation();
     }
 
-    private void HandleContainerPrepared(object? sender, ContainerPreparedEventArgs args)
+    /// <inheritdoc />
+    protected override void OnPageStateChanged()
     {
-        Debug.Assert(_paginationNav is not null);
-        var count = _paginationNav.ItemCount;
-        if (args.Container is PaginationNavItem navItem)
+        UpdateNavigation();
+        UpdateTotalInfo();
+        if (EffectiveSizeChangerContent is PaginationSizeChangerContext context)
         {
-            if (0 == args.Index)
-            {
-                navItem.PaginationItemType = PaginationItemType.Previous;
-                _previousPageItem          = navItem;
-                // Each generated item owns its icon. Avalonia mirrors it with the item in RTL.
-                _previousPageItem.Icon = new LeftOutlined();
-                AutomationProperties.SetName(_previousPageItem,
-                    GetLocalizedText(PaginationLangResourceKind.PreviousPageText, "Previous Page"));
-            }
-            else if (count - 1 == args.Index)
-            {
-                navItem.PaginationItemType = PaginationItemType.Next;
-                _nextPageItem              = navItem;
-                _nextPageItem.Icon = new RightOutlined();
-                AutomationProperties.SetName(_nextPageItem,
-                    GetLocalizedText(PaginationLangResourceKind.NextPageText, "Next Page"));
-            }
-            else
-            {
-                navItem.PaginationItemType = PaginationItemType.PageIndicator;
-            }
-        }
-        TemplateConfigured = true;
-        if (HasRealizedContainerCount(_paginationNav, count))
-        {
-            HandlePageConditionChanged();
+            context.Synchronize(EffectivePageSize, SizeType);
         }
     }
 
-    private static bool HasRealizedContainerCount(ItemsControl itemsControl, int expectedCount)
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        var realizedCount = 0;
-        foreach (var _ in itemsControl.GetRealizedContainers())
+        if (change.Property == PageSizeProperty && SizeChanger is { } selector)
         {
-            ++realizedCount;
-            if (realizedCount > expectedCount)
+            SyncSizeChangerItems(selector);
+        }
+        base.OnPropertyChanged(change);
+        if (change.Property == IsShowSizeChangerProperty || change.Property == SizeChangerTemplateProperty)
+        {
+            if (this.IsAttachedToVisualTree() || EffectiveSizeChangerContent is not null)
             {
-                return false;
+                SetupSizeChanger();
             }
         }
-
-        return realizedCount == expectedCount;
-    }
-
-    /// <summary>
-    /// Updates the previous and next items, the page items and the total text for the new page condition, then
-    /// calls the base implementation.
-    /// </summary>
-    /// <param name="currentPage">
-    /// The clamped current page; 1 when there are no pages.
-    /// </param>
-    /// <param name="pageCount">
-    /// The new number of pages; 0 while <see cref="AbstractPagination.Total" /> is 0.
-    /// </param>
-    /// <param name="pageSize">
-    /// The page size used for the calculation; <see cref="AbstractPagination.DefaultPageSize" /> while
-    /// <see cref="AbstractPagination.PageSize" /> is 0.
-    /// </param>
-    /// <param name="total">
-    /// The item count used for the calculation; never negative.
-    /// </param>
-    /// <remarks>
-    /// The parts are updated only after the template was applied. The base implementation is called at the end and
-    /// raises <see cref="AbstractPagination.CurrentPageChanged" />.
-    /// </remarks>
-    protected override void NotifyPageConditionChanged(int currentPage, int pageCount, int pageSize, long total)
-    {
-        ConfigureNavigationItems(currentPage, pageCount);
-        base.NotifyPageConditionChanged(currentPage, pageCount, pageSize, total);
-    }
-
-    private void ConfigureNavigationItems(int currentPage, int pageCount)
-    {
-        if (TemplateConfigured)
+        else if (change.Property == IsShowLessItemsProperty || change.Property == IsShowPrevNextJumpersProperty)
         {
-            Debug.Assert(_paginationNav != null);
-            Debug.Assert(_previousPageItem != null);
-            Debug.Assert(_nextPageItem != null);
-            var count = _paginationNav.ItemCount;
-            _paginationNav.SelectedIndex = -1;
-            _selectedNavItemIndex        = -1;
-
-            _previousPageItem.IsEnabled  = currentPage > 1;
-            _previousPageItem.PageNumber = Math.Max(1, CurrentPage - 1);
-            _nextPageItem.IsEnabled      = currentPage < pageCount;
-            _nextPageItem.PageNumber     = Math.Min(pageCount, CurrentPage + 1);
-            _nextPushItemIndex           = 1;
-
-            foreach (var item in CreateNavigationItems(currentPage, pageCount))
+            UpdateNavigation();
+            if (change.Property == IsShowLessItemsProperty)
             {
-                SetupNextNavigationItem(item);
+                RefreshAutomationNames();
             }
-
-            for (var index = _nextPushItemIndex; index < count - 1; index++)
+        }
+        else if (change.Property == IsShowTotalInfoProperty || change.Property == TotalInfoTemplateProperty)
+        {
+            UpdateTotalInfo();
+        }
+        else if (change.Property == PageTextProperty || change.Property == PageSizeOptionsProperty)
+        {
+            if (SizeChanger is { } combo)
             {
-                if (_paginationNav.ContainerFromIndex(index) is PaginationNavItem navItem)
+                SyncSizeChangerItems(combo);
+            }
+            if (change.Property == PageTextProperty)
+            {
+                RefreshAutomationNames();
+            }
+        }
+        else if (change.Property == SizeTypeProperty && EffectiveSizeChangerContent is PaginationSizeChangerContext context)
+        {
+            context.Synchronize(EffectivePageSize, SizeType);
+        }
+    }
+
+    private void UpdateNavigation()
+    {
+        if (_paginationNav is not { ItemCount: > 0 } nav)
+        {
+            return;
+        }
+
+        nav.GetItem(0).SetNavigationTarget(CurrentPage, PageCount);
+        nav.GetItem(nav.ItemCount - 1).SetNavigationTarget(CurrentPage, PageCount);
+        Span<PaginationNavigationItem> items = stackalloc PaginationNavigationItem[PaginationNavigationModel.MaxItems];
+        var count = PaginationNavigationModel.Build(items, CurrentPage, PageCount, IsShowLessItems, IsShowPrevNextJumpers);
+        for (var index = 0; index < count; index++)
+        {
+            var item = items[index];
+            var slot = nav.GetItem(index + 1);
+            if (slot.PageNumber != item.PageNumber || slot.PaginationItemType != item.ItemType)
+            {
+                slot.PaginationItemType = item.ItemType;
+                slot.PageNumber = item.PageNumber;
+                if (item.ItemType == PaginationItemType.PageIndicator)
                 {
-                    ClearNavigationItem(navItem);
+                    slot.Content = item.PageNumber.ToString();
+                    slot.Icon = null;
+                    slot.JumpIcon = null;
                 }
+                else
+                {
+                    slot.Content = null;
+                    slot.Icon ??= new EllipsisOutlined();
+                    slot.JumpIcon = GetOrCreateJumpIcon(slot.JumpIcon, item.ItemType);
+                }
+                AutomationProperties.SetName(slot, GetAutomationName(slot));
+                slot.IsVisible = true;
             }
-
-            _paginationNav.SelectedIndex = _selectedNavItemIndex;
-            SetupTotalInfoText();
+            if (slot.IsSelected != item.IsActive)
+            {
+                slot.IsSelected = item.IsActive;
+            }
         }
-    }
 
-    internal IReadOnlyList<PaginationNavigationItem> CreateNavigationItems(int currentPage, int pageCount)
-    {
-        return PaginationNavigationModel.Build(
-            currentPage,
-            pageCount,
-            IsShowLessItems,
-            IsShowPrevNextJumpers);
-    }
-
-    private void HandlePageNavRequest(object? sender, PageNavRequestArgs args)
-    {
-        if (args.PageNumber != CurrentPage)
+        for (var index = count + 1; index < nav.ItemCount - 1; index++)
         {
-            SetCurrentValue(CurrentPageProperty, args.PageNumber);
+            var slot = nav.GetItem(index);
+            if (slot.IsVisible)
+            {
+                slot.IsVisible = false;
+                slot.IsSelected = false;
+                slot.PageNumber = 0;
+                slot.PaginationItemType = PaginationItemType.PageIndicator;
+                slot.Content = null;
+                slot.Icon = null;
+                slot.JumpIcon = null;
+                slot.ClearValue(AutomationProperties.NameProperty);
+            }
         }
-    }
-
-    private void SetupNextNavigationItem(PaginationNavigationItem item)
-    {
-        if (_nextPushItemIndex <= 0 || _nextPushItemIndex >= MaxNavItemCount - 1)
-        {
-            throw new ArgumentException("Invalid next push item index");
-        }
-
-        Debug.Assert(_paginationNav != null);
-        var navItem = _paginationNav.ContainerFromIndex(_nextPushItemIndex++) as PaginationNavItem;
-
-        if (item.IsActive)
-        {
-            _selectedNavItemIndex = _nextPushItemIndex - 1;
-        }
-
-        Debug.Assert(navItem != null);
-        navItem.PaginationItemType = item.ItemType;
-        navItem.PageNumber         = item.PageNumber;
-        if (item.ItemType == PaginationItemType.PageIndicator)
-        {
-            navItem.Content  = $"{item.PageNumber}";
-            navItem.Icon     = null;
-            navItem.JumpIcon = null;
-        }
-        else
-        {
-            navItem.Content  = null;
-            navItem.Icon   ??= new EllipsisOutlined();
-            navItem.JumpIcon = GetOrCreateJumpIcon(navItem.JumpIcon, item.ItemType);
-        }
-
-        navItem.SetValue(AutomationProperties.NameProperty, GetAutomationName(item));
-        navItem.IsVisible = true;
     }
 
     private static PathIcon GetOrCreateJumpIcon(PathIcon? currentIcon, PaginationItemType itemType) => itemType switch
@@ -546,85 +399,48 @@ public partial class Pagination : AbstractPagination
         _ => throw new ArgumentOutOfRangeException(nameof(itemType), itemType, null)
     };
 
-    private static void ClearNavigationItem(PaginationNavItem navItem)
+    private void UpdateTotalInfo()
     {
-        navItem.IsVisible          = false;
-        navItem.PaginationItemType = PaginationItemType.PageIndicator;
-        navItem.Content            = null;
-        navItem.Icon               = null;
-        navItem.JumpIcon           = null;
-        navItem.ClearValue(AutomationProperties.NameProperty);
-    }
-
-    private void RefreshNavigationItems()
-    {
-        if (TemplateConfigured)
+        string? text = null;
+        if (IsShowTotalInfo && TotalInfoTemplate is { } format && Total > 0)
         {
-            ConfigureNavigationItems(CurrentPage, PageCount);
+            var size = EffectivePageSize;
+            var end = (long)Math.Min(CurrentPage, PageCount) * size;
+            text = format.Replace("${Total}", Total.ToString())
+                         .Replace("${RangeStart}", (end - size + 1).ToString())
+                         .Replace("${RangeEnd}", Math.Min(end, Total).ToString());
         }
+        SetAndRaise(TotalInfoTextProperty, ref _totalInfoText, text);
     }
 
-    /// <summary>
-    /// Rebuilds the part that a changed property affects. The size changer and the quick jumper are rebuilt only
-    /// while the control is attached; the page items and the direction-dependent previous and next icons only
-    /// after the template was applied. The default page-size items follow <see cref="PageText" />,
-    /// <see cref="PageSizeOptions" /> and <see cref="AbstractPagination.PageSize" />.
-    /// </summary>
-    /// <remarks>
-    /// The base implementation is called first.
-    /// </remarks>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    private void RefreshAutomationNames()
     {
-        base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        if (_paginationNav is not { ItemCount: > 0 } nav)
         {
-            if (change.Property == IsShowSizeChangerProperty ||
-                change.Property == SizeChangerTemplateProperty)
+            return;
+        }
+        for (var index = 0; index < nav.ItemCount; index++)
+        {
+            var slot = nav.GetItem(index);
+            if (slot.IsVisible)
             {
-                SetupSizeChanger();
-            }
-            else if (change.Property == IsShowQuickJumperProperty)
-            {
-                SetupQuickJumper();
+                AutomationProperties.SetName(slot, GetAutomationName(slot));
             }
         }
-
-        if (change.Property == IsShowLessItemsProperty ||
-            change.Property == IsShowPrevNextJumpersProperty)
-        {
-            RefreshNavigationItems();
-        }
-
-        if (change.Property == PageTextProperty ||
-            change.Property == PageSizeOptionsProperty)
-        {
-            SyncSizeChangerItems();
-        }
-        else if (change.Property == PageSizeProperty)
-        {
-            SyncSizeChangerSelection();
-            SynchronizeSizeChangerContext();
-        }
-        else if (change.Property == SizeTypeProperty)
-        {
-            SynchronizeSizeChangerContext();
-        }
     }
 
-    private string? GetAutomationName(PaginationNavigationItem item)
+    private string GetAutomationName(PaginationNavItem item)
     {
-        return item.ItemType switch
+        var step = IsShowLessItems ? 3 : 5;
+        return item.PaginationItemType switch
         {
-            PaginationItemType.PageIndicator => $"{PageText} {item.PageNumber}",
-            PaginationItemType.JumpPrevious => GetLocalizedText(
-                PaginationLangResourceKind.PreviousPagesTextFormat,
-                $"Previous {(IsShowLessItems ? 3 : 5)} Pages",
-                IsShowLessItems ? 3 : 5),
-            PaginationItemType.JumpNext => GetLocalizedText(
-                PaginationLangResourceKind.NextPagesTextFormat,
-                $"Next {(IsShowLessItems ? 3 : 5)} Pages",
-                IsShowLessItems ? 3 : 5),
-            _ => null
+            PaginationItemType.Previous => GetLocalizedText(PaginationLangResourceKind.PreviousPageText, "Previous Page"),
+            PaginationItemType.Next => GetLocalizedText(PaginationLangResourceKind.NextPageText, "Next Page"),
+            PaginationItemType.JumpPrevious => GetLocalizedText(PaginationLangResourceKind.PreviousPagesTextFormat,
+                $"Previous {step} Pages", step),
+            PaginationItemType.JumpNext => GetLocalizedText(PaginationLangResourceKind.NextPagesTextFormat,
+                $"Next {step} Pages", step),
+            _ => $"{PageText} {item.PageNumber}"
         };
     }
 
@@ -681,120 +497,77 @@ public partial class Pagination : AbstractPagination
         RefreshAutomationNames();
     }
 
-    private void RefreshAutomationNames()
+    private void SetupSizeChanger()
     {
-        if (_previousPageItem != null)
+        if (SizeChanger is { } previous)
         {
-            AutomationProperties.SetName(_previousPageItem,
-                GetLocalizedText(PaginationLangResourceKind.PreviousPageText, "Previous Page"));
-        }
-
-        if (_nextPageItem != null)
-        {
-            AutomationProperties.SetName(_nextPageItem,
-                GetLocalizedText(PaginationLangResourceKind.NextPageText, "Next Page"));
-        }
-
-        RefreshNavigationItems();
-    }
-
-    private void SyncSizeChangerItems()
-    {
-        if (SizeChanger != null)
-        {
-            SizeChanger.SelectionChanged -= HandlePageSizeChanged;
-            try
+            if (IsShowSizeChanger && SizeChangerTemplate is null)
             {
-                SizeChanger.SelectedIndex = -1;
-                SizeChanger.Items.Clear();
-                foreach (var pageSize in GetEffectivePageSizeOptions())
-                {
-                    SizeChanger.Items.Add(new PageSizeComboBoxItem
-                    {
-                        Content  = $"{pageSize} / {PageText}",
-                        PageSize = pageSize
-                    });
-                }
-
-                var selectedPageSize = PageSize <= 0 ? DefaultPageSize : PageSize;
-                SizeChanger.SelectedIndex = -1;
-                if (TryFindSizeChangerItemIndex(selectedPageSize, out var index))
-                {
-                    SizeChanger.SelectedIndex = index;
-                }
+                return;
             }
-            finally
-            {
-                SizeChanger.SelectionChanged += HandlePageSizeChanged;
-            }
+            previous.SelectionChanged -= HandlePageSizeChanged;
         }
-    }
-
-    private void SyncSizeChangerSelection()
-    {
-        if (SizeChanger == null)
+        if (!IsShowSizeChanger)
         {
-            return;
+            EffectiveSizeChangerContent = null;
         }
-
-        var selectedPageSize = PageSize <= 0 ? DefaultPageSize : PageSize;
-        if (TryFindSizeChangerItemIndex(selectedPageSize, out var index))
+        else if (SizeChangerTemplate is not null)
         {
-            SetSizeChangerSelectedIndex(index);
+            var context = new PaginationSizeChangerContext(this);
+            context.Synchronize(EffectivePageSize, SizeType);
+            EffectiveSizeChangerContent = context;
         }
         else
         {
-            SyncSizeChangerItems();
+            var combo = new ComboBox { VerticalAlignment = VerticalAlignment.Center };
+            combo.Classes.Add("pagination-size-changer");
+            SyncSizeChangerItems(combo);
+            EffectiveSizeChangerContent = combo;
         }
     }
 
-    private bool TryFindSizeChangerItemIndex(int pageSize, out int index)
+    private void SyncSizeChangerItems(ComboBox combo)
     {
-        index = -1;
-        if (SizeChanger == null)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < SizeChanger.Items.Count; i++)
-        {
-            if (SizeChanger.Items.GetAt(i) is PageSizeComboBoxItem pageSizeItem &&
-                pageSizeItem.PageSize == pageSize)
-            {
-                index = i;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private void SetSizeChangerSelectedIndex(int index)
-    {
-        Debug.Assert(SizeChanger != null);
-        if (SizeChanger.SelectedIndex == index)
-        {
-            return;
-        }
-
-        SizeChanger.SelectionChanged -= HandlePageSizeChanged;
+        combo.SelectionChanged -= HandlePageSizeChanged;
         try
         {
-            SizeChanger.SelectedIndex = index;
+            var selected = EffectivePageSize;
+            var index = 0;
+            var selectedIndex = -1;
+            foreach (var size in GetEffectivePageSizeOptions())
+            {
+                if (index >= combo.Items.Count || combo.Items.GetAt(index) is not PageSizeComboBoxItem item ||
+                    item.PageSize != size)
+                {
+                    item = new PageSizeComboBoxItem { PageSize = size };
+                    combo.Items.Insert(index, item);
+                }
+                item.Content = $"{size} / {PageText}";
+                if (size == selected)
+                {
+                    selectedIndex = index;
+                }
+                index++;
+            }
+            while (combo.Items.Count > index)
+            {
+                combo.Items.RemoveAt(combo.Items.Count - 1);
+            }
+            combo.SelectedIndex = selectedIndex;
         }
         finally
         {
-            SizeChanger.SelectionChanged += HandlePageSizeChanged;
+            combo.SelectionChanged += HandlePageSizeChanged;
         }
     }
 
     private IEnumerable<int> GetEffectivePageSizeOptions()
     {
-        var selectedPageSize = PageSize <= 0 ? DefaultPageSize : PageSize;
+        var selectedPageSize = EffectivePageSize;
         var pageSizeOptions  = PageSizeOptions ?? DefaultPageSizeOptions;
         var emittedPageSizes = new HashSet<int>();
 
-        if (selectedPageSize > 0 && !pageSizeOptions.Contains(selectedPageSize))
+        if (!pageSizeOptions.Contains(selectedPageSize))
         {
             emittedPageSizes.Add(selectedPageSize);
             yield return selectedPageSize;
@@ -809,116 +582,11 @@ public partial class Pagination : AbstractPagination
         }
     }
 
-    private void SetupTotalInfoText()
-    {
-        if (IsShowTotalInfo && TotalInfoTemplate != null)
-        {
-            TotalInfoText = TotalInfoTemplate.Replace("${Total}", $"{Total}")
-                                             .Replace("${RangeStart}", $"{(CurrentPage - 1) * PageSize}")
-                                             .Replace("${RangeEnd}", $"{Math.Min(CurrentPage * PageSize, Total)}");
-        }
-    }
-
-    private void SetupSizeChanger()
-    {
-        SynchronizeSizeChangerContext();
-        if (!IsShowSizeChanger)
-        {
-            ClearSizeChanger();
-            return;
-        }
-
-        if (SizeChangerTemplate is not null)
-        {
-            ClearDefaultSizeChanger();
-            EffectiveSizeChangerContent = _sizeChangerContext;
-            EffectiveSizeChangerTemplate = SizeChangerTemplate;
-            return;
-        }
-
-        EffectiveSizeChangerTemplate = null;
-        if (SizeChanger == null)
-        {
-            var sizeChanger = new ComboBox();
-            sizeChanger.VerticalAlignment = VerticalAlignment.Center;
-            _sizeChangerDisposable?.Dispose();
-            _sizeChangerDisposable = BindUtils.RelayBind(this, SizeTypeProperty, sizeChanger, ComboBox.SizeTypeProperty);
-            SizeChanger                  =  sizeChanger;
-            SyncSizeChangerItems();
-        }
-
-        EffectiveSizeChangerContent = SizeChanger;
-    }
-
-    private void ClearSizeChanger()
-    {
-        EffectiveSizeChangerTemplate = null;
-        ClearDefaultSizeChanger();
-        EffectiveSizeChangerContent = null;
-    }
-
-    private void ClearDefaultSizeChanger()
-    {
-        if (SizeChanger is not null)
-        {
-            SizeChanger.SelectionChanged -= HandlePageSizeChanged;
-            SizeChanger = null;
-        }
-
-        _sizeChangerDisposable?.Dispose();
-        _sizeChangerDisposable = null;
-    }
-
-    private void SynchronizeSizeChangerContext()
-    {
-        _sizeChangerContext.Synchronize(PageSize, SizeType);
-    }
-
-    private void SetupQuickJumper()
-    {
-        if (!IsShowQuickJumper)
-        {
-            ClearQuickJumper();
-            return;
-        }
-
-        if (QuickJumperBar == null)
-        {
-            QuickJumperBar = new QuickJumperBar();
-            QuickJumperBar.JumpRequest += HandleQuickJumpRequested;
-            _quickJumperDisposable?.Dispose();
-            _quickJumperDisposable = new CompositeDisposable(
-                BindUtils.RelayBind(this, SizeTypeProperty, QuickJumperBar, QuickJumperBar.SizeTypeProperty),
-                QuickJumperBar.Bind(QuickJumperBar.QuickJumperSpacingProperty, this.GetObservable(QuickJumperSpacingProperty)),
-                QuickJumperBar.Bind(QuickJumperBar.QuickJumperInputWidthProperty, this.GetObservable(QuickJumperInputWidthProperty)));
-        }
-    }
-
-    private void ClearQuickJumper()
-    {
-        if (QuickJumperBar is not null)
-        {
-            QuickJumperBar.JumpRequest -= HandleQuickJumpRequested;
-            QuickJumperBar = null;
-        }
-
-        _quickJumperDisposable?.Dispose();
-        _quickJumperDisposable = null;
-    }
-
-    private void HandleQuickJumpRequested(object? sender, QuickJumpArgs args)
-    {
-        var total     = Math.Max(0, Total);
-        var pageSize  = PageSize <= 0 ? DefaultPageSize : PageSize;
-        var pageCount = (int)Math.Ceiling(total / (double)pageSize);
-        SetCurrentValue(CurrentPageProperty, Math.Max(1, Math.Min(pageCount, args.PageNumber)));
-    }
-
     private void HandlePageSizeChanged(object? sender, SelectionChangedEventArgs? args)
     {
         if (args?.AddedItems.Count >= 1 && args.AddedItems[0] is PageSizeComboBoxItem comboBoxItem)
         {
-            SetCurrentValue(PageSizeProperty, Math.Max(comboBoxItem.PageSize, 1));
+            SetCurrentValue(PageSizeProperty, comboBoxItem.PageSize);
         }
     }
 

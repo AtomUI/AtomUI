@@ -2,12 +2,14 @@ using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
-using Avalonia.Media;
 using Avalonia.Controls;
 using Avalonia.Controls.Mixins;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -91,19 +93,6 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
 
     #endregion
 
-    #region 公共事件定义
-
-    public static readonly RoutedEvent<RoutedEventArgs> ClickEvent =
-        RoutedEvent.Register<PaginationNavItem, RoutedEventArgs>(nameof(Click), RoutingStrategies.Bubble);
-
-    public event EventHandler<RoutedEventArgs>? Click
-    {
-        add => AddHandler(ClickEvent, value);
-        remove => RemoveHandler(ClickEvent, value);
-    }
-
-    #endregion
-
     #region 内部属性定义
 
     // The icon size and the jump / ellipsis icon brushes: read from the host's effective Tokens by this item's theme (the
@@ -116,24 +105,6 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
 
     internal static readonly StyledProperty<IBrush?> EllipsisIconBrushProperty =
         AvaloniaProperty.Register<PaginationNavItem, IBrush?>(nameof(EllipsisIconBrush));
-
-    internal double ItemIconSize
-    {
-        get => GetValue(ItemIconSizeProperty);
-        set => SetValue(ItemIconSizeProperty, value);
-    }
-
-    internal IBrush? JumpIconBrush
-    {
-        get => GetValue(JumpIconBrushProperty);
-        set => SetValue(JumpIconBrushProperty, value);
-    }
-
-    internal IBrush? EllipsisIconBrush
-    {
-        get => GetValue(EllipsisIconBrushProperty);
-        set => SetValue(EllipsisIconBrushProperty, value);
-    }
 
     // The pager's item inputs: forwarded by the nav, or template-bound by the simple pager.
     internal static readonly StyledProperty<double> ItemSizeProperty =
@@ -156,6 +127,24 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
 
     internal static readonly StyledProperty<CornerRadius> ItemBorderRadiusProperty =
         AbstractPagination.ItemBorderRadiusProperty.AddOwner<PaginationNavItem>();
+
+    internal double ItemIconSize
+    {
+        get => GetValue(ItemIconSizeProperty);
+        set => SetValue(ItemIconSizeProperty, value);
+    }
+
+    internal IBrush? JumpIconBrush
+    {
+        get => GetValue(JumpIconBrushProperty);
+        set => SetValue(JumpIconBrushProperty, value);
+    }
+
+    internal IBrush? EllipsisIconBrush
+    {
+        get => GetValue(EllipsisIconBrushProperty);
+        set => SetValue(EllipsisIconBrushProperty, value);
+    }
 
     internal double ItemSize
     {
@@ -199,7 +188,18 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
         set => SetValue(ItemBorderRadiusProperty, value);
     }
 
-    internal int PageNumber { get; set; } = -1;
+    #endregion
+
+    #region 内部协作 API
+
+    internal int PageNumber { get; set; }
+
+    internal void SetNavigationTarget(int currentPage, int pageCount)
+    {
+        var previous = PaginationItemType == PaginationItemType.Previous;
+        IsEnabled = previous ? currentPage > 1 : currentPage < pageCount;
+        PageNumber = IsEnabled ? currentPage + (previous ? -1 : 1) : currentPage;
+    }
 
     #endregion
     
@@ -208,16 +208,9 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
     static PaginationNavItem()
     {
         SelectableMixin.Attach<PaginationNavItem>(IsSelectedProperty);
-        PressedMixin.Attach<PaginationNavItem>();
         FocusableProperty.OverrideDefaultValue<PaginationNavItem>(true);
         AffectsMeasure<PaginationNavItem>(BorderThicknessProperty);
         AffectsRender<PaginationNavItem>(BackgroundProperty, BorderBrushProperty);
-    }
-
-    protected virtual void OnClick()
-    {
-        var e = new RoutedEventArgs(ClickEvent);
-        RaiseEvent(e);
     }
 
     public PaginationNavItem()
@@ -239,6 +232,7 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        IsPressed = false;
         _transitionInitialization.Reset();
         base.OnDetachedFromVisualTree(e);
     }
@@ -271,10 +265,18 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
         }
     }
 
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // A semantic style can change the height independently of the size token. The template cannot
+        // derive an automatic width from the constrained height and the measured label width.
+        var size = LayoutHelper.ApplyLayoutConstraints(this, base.MeasureOverride(availableSize));
+        return double.IsNaN(Width) ? size.WithWidth(Math.Max(size.Width, size.Height)) : size;
+    }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (IsEffectivelyEnabled && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             IsPressed = true;
             e.Handled = true;
@@ -291,7 +293,7 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
             e.Handled = true;
             if (this.ContainsSelfOrDescendantAt(e.GetPosition(this)))
             {
-                OnClick();
+                Navigate();
             }
         }
     }
@@ -300,9 +302,9 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
     {
         base.OnKeyDown(e);
 
-        if (IsEnabled && e.Key == Key.Enter)
+        if (IsEffectivelyEnabled && e.Key is Key.Enter or Key.Space)
         {
-            OnClick();
+            Navigate();
             e.Handled = true;
         }
     }
@@ -319,6 +321,14 @@ internal partial class PaginationNavItem : ContentControl, ISelectable
         base.OnPointerCaptureLost(e);
 
         IsPressed = false;
+    }
+
+    private void Navigate()
+    {
+        if (IsEffectivelyEnabled && IsEffectivelyVisible && PageNumber > 0)
+        {
+            this.FindAncestorOfType<AbstractPagination>()?.NavigateTo(PageNumber);
+        }
     }
 
     private void UpdatePseudoClasses()

@@ -21,8 +21,9 @@
             </ControlTemplate>
         </Setter>
         
-        <Style Selector="^[SizeType=Large], ^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="ItemSpacing" Value="{atom:PaginationTokenResource UniformlyMarginXS}"/>
+        <Setter Property="ItemSpacing" Value="{atom:PaginationTokenResource UniformlyMarginXS}" />
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="ItemSpacing" Value="0" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

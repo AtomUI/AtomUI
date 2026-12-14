@@ -3,10 +3,8 @@ using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
-// One entry of the page navigation strip: the previous or next button, a page number, or a button that
-// jumps several pages back or forward. The items are created at runtime, one per page or button, once
-// the pager's template is applied.
-// PaginationItemStyle applies to every item.
+// A slot acquires the item style while it represents a page number or a previous/next button.
+// Jump buttons use a separate visual state and do not participate in this style.
 [SemanticPart(
     "item",
     SelectorClass = "semantic-item",

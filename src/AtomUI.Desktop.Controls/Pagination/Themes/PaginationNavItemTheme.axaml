@@ -3,7 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center" />
     <ControlTheme x:Key="{x:Type atom:PaginationNavItem}" TargetType="atom:PaginationNavItem">
         <Setter Property="Template">
             <ControlTemplate>
@@ -13,27 +12,9 @@
                                              CornerRadius="{TemplateBinding CornerRadius}"
                                              BorderThickness="{TemplateBinding BorderThickness}" />
                     <atom:IconPresenter Name="IconPresenter"
-                                         IsVisible="False"
-                                         HorizontalAlignment="Center"
-                                         VerticalAlignment="Center"
-                                         Icon="{TemplateBinding Icon}"
-                                         IsEnabled="{TemplateBinding IsEnabled}" />
-                    <atom:IconPresenter Name="JumpIconPresenter"
-                                         IsVisible="False"
-                                         Opacity="0"
-                                         HorizontalAlignment="Center"
-                                         VerticalAlignment="Center"
-                                         Icon="{TemplateBinding JumpIcon}"
-                                         IsEnabled="{TemplateBinding IsEnabled}" />
-                    <!-- The inline padding (PaginationItemPaddingInline) keeps wide page numbers off the item border. -->
-                    <ContentPresenter Name="ContentPresenter"
-                                      Padding="{TemplateBinding Padding}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"
-                                      HorizontalContentAlignment="Center"
-                                      VerticalContentAlignment="Center"
-                                      Content="{TemplateBinding Content, Mode=Default, Converter={StaticResource StringToTextBlockConverter}}"
-                                      IsVisible="False" />
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Icon="{TemplateBinding Icon}" />
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -47,8 +28,6 @@
         <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
         <!-- The icon presenters are registered parts (owner reads on them resolve to IconPresenter): the item reads its
              host's icon size and brushes and the presenters bind them. -->
-        <Setter Property="JumpIconBrush" Value="{atom:OwnerTokenResource ColorPrimary}" />
-        <Setter Property="EllipsisIconBrush" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
         <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
             <Setter Property="IconBrush" Value="{TemplateBinding Foreground}" />
             <Setter Property="Width" Value="{TemplateBinding ItemIconSize}" />
@@ -61,25 +40,63 @@
         </Style>
 
         <Style Selector="^[PaginationItemType=PageIndicator]">
-            <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </Style>
-        <Style Selector="^[PaginationItemType=Previous], ^[PaginationItemType=Next]">
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <atom:PixelAlignedBorder Background="{TemplateBinding Background}"
+                                                 BorderBrush="{TemplateBinding BorderBrush}"
+                                                 CornerRadius="{TemplateBinding CornerRadius}"
+                                                 BorderThickness="{TemplateBinding BorderThickness}" />
+                        <TextBlock Name="PART_ContentTextBlock"
+                                   IsHitTestVisible="False"
+                                   Padding="{TemplateBinding Padding}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Text="{TemplateBinding Content}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
         </Style>
 
         <Style Selector="^[PaginationItemType=JumpPrevious], ^[PaginationItemType=JumpNext]">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <atom:PixelAlignedBorder Background="{TemplateBinding Background}"
+                                                 BorderBrush="{TemplateBinding BorderBrush}"
+                                                 CornerRadius="{TemplateBinding CornerRadius}"
+                                                 BorderThickness="{TemplateBinding BorderThickness}" />
+                        <atom:IconPresenter Name="IconPresenter"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Icon="{TemplateBinding Icon}" />
+                        <atom:IconPresenter Name="JumpIconPresenter"
+                                            Opacity="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Icon="{TemplateBinding JumpIcon}" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="JumpIconBrush" Value="{atom:OwnerTokenResource ColorPrimary}" />
+            <Setter Property="EllipsisIconBrush" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
             <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IsVisible" Value="True" />
                 <Setter Property="IconBrush" Value="{TemplateBinding EllipsisIconBrush}" />
                 <Setter Property="Opacity" Value="1" />
             </Style>
             <Style Selector="^ /template/ atom|IconPresenter#JumpIconPresenter">
-                <Setter Property="IsVisible" Value="True" />
                 <Setter Property="Opacity" Value="0" />
+            </Style>
+            <Style Selector="^[IsMotionEnabled=True]">
+                <Style Selector="^ /template/ atom|IconPresenter#IconPresenter, ^ /template/ atom|IconPresenter#JumpIconPresenter">
+                    <Setter Property="Transitions">
+                        <atom:TokenTransitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                            </Transitions>
+                        </atom:TokenTransitions>
+                    </Setter>
+                </Style>
             </Style>
             <Style Selector="^:pointerover, ^:focus-visible">
                 <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
@@ -143,20 +160,12 @@
             </Style>
         </Style>
 
+        <Setter Property="Height" Value="{CompiledBinding $self.ItemSize}" />
+        <Setter Property="ItemIconSize" Value="{atom:OwnerTokenResource IconSize}" />
         <Style Selector="^[SizeType=Large]">
-            <Setter Property="Height" Value="{CompiledBinding $self.ItemSize}" />
-            <Setter Property="MinWidth" Value="{CompiledBinding $self.ItemSize}" />
             <Setter Property="ItemIconSize" Value="{atom:OwnerTokenResource IconSizeLG}" />
-
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="Height" Value="{CompiledBinding $self.ItemSize}" />
-            <Setter Property="MinWidth" Value="{CompiledBinding $self.ItemSize}" />
-            <Setter Property="ItemIconSize" Value="{atom:OwnerTokenResource IconSize}" />
         </Style>
         <Style Selector="^[SizeType=Small]">
-            <Setter Property="Height" Value="{CompiledBinding $self.ItemSize}" />
-            <Setter Property="MinWidth" Value="{CompiledBinding $self.ItemSize}" />
             <Setter Property="ItemIconSize" Value="{atom:OwnerTokenResource IconSizeSM}" />
         </Style>
 
@@ -191,15 +200,6 @@
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter, ^ /template/ atom|IconPresenter#JumpIconPresenter">
-                <Setter Property="Transitions">
-                    <atom:TokenTransitions>
-                        <Transitions>
-                            <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration" />
-                        </Transitions>
-                    </atom:TokenTransitions>
-                </Setter>
-            </Style>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

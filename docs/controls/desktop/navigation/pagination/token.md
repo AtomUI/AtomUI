@@ -8,7 +8,7 @@ Pagination Token 只表达组件级视觉变量，例如尺寸、间距、颜色
 
 当前 Token scope：
 
-- `PaginationToken`，scope id 为 `Pagination`，源码位于 `src/AtomUI.Desktop.Controls/Pagination/PaginationToken.cs`。
+- `PaginationToken` 与 `SimplePaginationToken` 分别属于完整和简洁分页器，共用 `AbstractPaginationToken` 的尺寸和颜色定义。
 
 ## 2. Token 分类
 
@@ -24,6 +24,10 @@ Token 按控件语义分类维护：
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
 
 ## 3. 控件专项模型中的 Token 使用
+
+- `Middle` 使用 `ItemSize`，`Small` 使用 `ItemSizeSM`。`Custom` 从基础尺寸开始，允许通过专用 Style 覆盖尺寸。页码自动宽度取内容宽度与有效高度的较大值。
+  `Large` 统一使用当前分页器作用域的 `ControlHeightLG`，将导航项、内置条数选择器和快速跳转输入框对齐。
+  `SizeChangerTemplate` 的用户内容不匹配默认选择器样式。
 
 - `ItemLinkBg` 与 `InputOutlineOffset` 是保留 Token（`[ReservedToken]`）：前者对应 antd Pagination `itemLinkBg`，只绘制 bordered 变体的
   上一页/下一页按钮，AtomUI 没有该变体；后者对应 antd 内部 `inputOutlineOffset`（简洁模式输入框焦点阴影的 x 偏移），这里简洁模式输入框
@@ -51,7 +55,7 @@ Pagination 的控件专项模型通过 Theme 消费 Token：
 调整 Pagination Token 时必须评估以下范围：
 
 - `Pagination`
-- `MiniPagination`
+- `SimplePagination`
 - `AbstractPagination`
 - 对应 Gallery ShowCase 的示例和源码片段。
 - Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。

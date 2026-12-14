@@ -51,16 +51,10 @@ public sealed class PaginationSizeChangerContext : AvaloniaObject
 
     #endregion
 
-    private readonly WeakReference<Pagination> _ownerReference;
+    #region 内部协作 API
 
-    internal PaginationSizeChangerContext(Pagination owner)
+    internal void Synchronize(int effectivePageSize, CustomizableSizeType sizeType)
     {
-        _ownerReference = new WeakReference<Pagination>(owner);
-    }
-
-    internal void Synchronize(int pageSize, CustomizableSizeType sizeType)
-    {
-        var effectivePageSize = pageSize <= 0 ? AbstractPagination.DefaultPageSize : pageSize;
         if (_pageSize != effectivePageSize)
         {
             SetAndRaise(PageSizeProperty, ref _pageSize, effectivePageSize);
@@ -72,6 +66,15 @@ public sealed class PaginationSizeChangerContext : AvaloniaObject
         }
     }
 
+    #endregion
+
+    private readonly WeakReference<Pagination> _ownerReference;
+
+    internal PaginationSizeChangerContext(Pagination owner)
+    {
+        _ownerReference = new WeakReference<Pagination>(owner);
+    }
+
     private void RequestPageSizeChange(int pageSize)
     {
         if (pageSize <= 0)
@@ -79,7 +82,8 @@ public sealed class PaginationSizeChangerContext : AvaloniaObject
             return;
         }
 
-        if (_ownerReference.TryGetTarget(out var owner) && owner.PageSize != pageSize)
+        if (_ownerReference.TryGetTarget(out var owner) && ReferenceEquals(owner.EffectiveSizeChangerContent, this) &&
+            owner.EffectivePageSize != pageSize)
         {
             owner.SetCurrentValue(AbstractPagination.PageSizeProperty, pageSize);
         }

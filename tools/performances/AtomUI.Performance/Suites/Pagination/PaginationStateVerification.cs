@@ -13,7 +13,6 @@ internal static partial class Program
         VerifySimplePaginationQuickJumperLifecycle(failures);
         VerifyPaginationFeatureLifecycle(failures);
         VerifyPaginationNavItemSlots(failures);
-        VerifyQuickJumperBarLineEditLifecycle(failures);
 
         if (failures.Count == 0)
         {
@@ -53,8 +52,8 @@ internal static partial class Program
         Expect(quickJumper != null,
             "Editable SimplePagination should create QuickJumpEdit.",
             failures);
-        Expect(quickJumper?.GetVisualParent() is Panel,
-            "Editable SimplePagination QuickJumpEdit should be attached to the root panel.",
+        Expect(quickJumper?.IsEffectivelyVisible == true && quickJumper.Text == pagination.CurrentPage.ToString(),
+            "The active editor should display the current page.",
             failures);
         Expect(quickJumper is null || quickJumper.MinWidth > 0,
             "Editable SimplePagination QuickJumpEdit should keep template width styling.",
@@ -87,12 +86,12 @@ internal static partial class Program
 
         using var realized = RealizeControl(pagination);
         var sizeChanger = pagination.SizeChanger;
-        var quickJumper = pagination.QuickJumperBar;
+        var quickJumper = FindVisualByName<QuickJumpEdit>(pagination, "PART_PageLineEdit");
         Expect(sizeChanger != null,
             "Pagination should create SizeChanger when IsShowSizeChanger is true.",
             failures);
         Expect(quickJumper != null,
-            "Pagination should create QuickJumperBar when IsShowQuickJumper is true.",
+            "Pagination should create the quick jumper editor when IsShowQuickJumper is true.",
             failures);
 
         pagination.IsShowSizeChanger = false;
@@ -101,14 +100,14 @@ internal static partial class Program
         Expect(pagination.SizeChanger == null,
             "Pagination should release SizeChanger when IsShowSizeChanger is false.",
             failures);
-        Expect(pagination.QuickJumperBar == null,
-            "Pagination should release QuickJumperBar when IsShowQuickJumper is false.",
+        Expect(FindVisualByName<QuickJumpEdit>(pagination, "PART_PageLineEdit") == null,
+            "Pagination should release the quick jumper editor when IsShowQuickJumper is false.",
             failures);
         Expect(sizeChanger?.GetVisualParent() == null,
             "Released Pagination SizeChanger should not keep a visual parent.",
             failures);
-        Expect(quickJumper?.GetVisualParent() == null,
-            "Released Pagination QuickJumperBar should not keep a visual parent.",
+        Expect(quickJumper?.IsAttachedToVisualTree() == false,
+            "The hidden quick jumper should leave the visual tree.",
             failures);
 
         pagination.IsShowSizeChanger = true;
@@ -117,8 +116,8 @@ internal static partial class Program
         Expect(pagination.SizeChanger != null,
             "Pagination should recreate SizeChanger after re-enabling IsShowSizeChanger.",
             failures);
-        Expect(pagination.QuickJumperBar != null,
-            "Pagination should recreate QuickJumperBar after re-enabling IsShowQuickJumper.",
+        Expect(FindVisualByName<QuickJumpEdit>(pagination, "PART_PageLineEdit") != null,
+            "Pagination should recreate the quick jumper editor after re-enabling IsShowQuickJumper.",
             failures);
     }
 
@@ -163,21 +162,6 @@ internal static partial class Program
                 "Previous item should not create a text slot.",
                 failures);
         }
-    }
-
-    private static void VerifyQuickJumperBarLineEditLifecycle(ICollection<string> failures)
-    {
-        var quickJumperBar = new QuickJumperBar();
-        using (var _ = RealizeControl(quickJumperBar))
-        {
-            Expect(GetPrivateField(quickJumperBar, "AtomUI.Desktop.Controls.QuickJumperBar", "_lineEdit") != null,
-                "QuickJumperBar should keep the active LineEdit while attached.",
-                failures);
-        }
-
-        Expect(GetPrivateField(quickJumperBar, "AtomUI.Desktop.Controls.QuickJumperBar", "_lineEdit") == null,
-            "QuickJumperBar should release LineEdit after detach.",
-            failures);
     }
 
     private static int PaginationCountVisualByTypeName(Control root, string typeName)

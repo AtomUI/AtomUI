@@ -7,7 +7,10 @@ internal readonly record struct PaginationNavigationItem(
 
 internal static class PaginationNavigationModel
 {
-    public static IReadOnlyList<PaginationNavigationItem> Build(
+    internal const int MaxItems = 7;
+
+    public static int Build(
+        Span<PaginationNavigationItem> items,
         int currentPage,
         int pageCount,
         bool showLessItems,
@@ -15,26 +18,26 @@ internal static class PaginationNavigationModel
     {
         if (pageCount <= 0)
         {
-            return [];
+            return 0;
         }
 
         currentPage = Math.Clamp(currentPage, 1, pageCount);
         var pageBufferSize = showLessItems ? 1 : 2;
-        var items = new List<PaginationNavigationItem>();
+        var count = 0;
 
         if (pageCount <= 3 + pageBufferSize * 2)
         {
             for (var page = 1; page <= pageCount; page++)
             {
-                items.Add(Page(page, currentPage));
+                items[count++] = Page(page, currentPage);
             }
 
-            return items;
+            return count;
         }
 
         var jumpSize = showLessItems ? 3 : 5;
         var left = Math.Max(1, currentPage - pageBufferSize);
-        var right = Math.Min(currentPage + pageBufferSize, pageCount);
+        var right = (int)Math.Min((long)currentPage + pageBufferSize, pageCount);
 
         if (currentPage - 1 <= pageBufferSize)
         {
@@ -48,10 +51,10 @@ internal static class PaginationNavigationModel
 
         var hasJumpPrevious = showPrevNextJumpers &&
                               currentPage - 1 >= pageBufferSize * 2 &&
-                              currentPage != 3;
+                              left > 2;
         var hasJumpNext = showPrevNextJumpers &&
                           pageCount - currentPage >= pageBufferSize * 2 &&
-                          currentPage != pageCount - 2;
+                          right < pageCount - 1;
 
         if (!showLessItems && hasJumpPrevious && right != pageCount)
         {
@@ -65,34 +68,35 @@ internal static class PaginationNavigationModel
 
         if (left != 1)
         {
-            items.Add(Page(1, currentPage));
+            items[count++] = Page(1, currentPage);
         }
 
         if (hasJumpPrevious)
         {
-            items.Add(new PaginationNavigationItem(
+            items[count++] = new PaginationNavigationItem(
                 PaginationItemType.JumpPrevious,
-                Math.Max(1, currentPage - jumpSize)));
+                Math.Max(1, currentPage - jumpSize));
         }
 
-        for (var page = left; page <= right; page++)
+        // Increment the offset so the last page can be int.MaxValue.
+        for (var offset = 0; offset <= right - left; offset++)
         {
-            items.Add(Page(page, currentPage));
+            items[count++] = Page(left + offset, currentPage);
         }
 
         if (hasJumpNext)
         {
-            items.Add(new PaginationNavigationItem(
+            items[count++] = new PaginationNavigationItem(
                 PaginationItemType.JumpNext,
-                Math.Min(pageCount, currentPage + jumpSize)));
+                (int)Math.Min(pageCount, (long)currentPage + jumpSize));
         }
 
         if (right != pageCount)
         {
-            items.Add(Page(pageCount, currentPage));
+            items[count++] = Page(pageCount, currentPage);
         }
 
-        return items;
+        return count;
     }
 
     private static PaginationNavigationItem Page(int pageNumber, int currentPage)

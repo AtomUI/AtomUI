@@ -100,8 +100,8 @@ marker 被动态移除；该单元格后续被复用为页码项时 marker 重�
 
 `item` 是运行时创建的语义标记。`PaginationTheme.axaml` 在 `PART_Nav`（`PaginationNav`）上声明
 `Classes.semantic-scope-nav="True"` 作为路由作用域；marker 由 `PaginationNavItem` 在初始化与
-`PaginationItemType` 变化时同步，不依赖静态模板 marker。`PaginationNav` 固定预建
-`Pagination.MaxNavItemCount`（9）个 `PaginationNavItem` 容器，未进入显示区间的容器保持隐藏但仍携带
+`PaginationItemType` 变化时同步，不依赖静态模板 marker。`PaginationNav` 在首次应用模板时建立
+9 个 `PaginationNavItem` 容器，未进入显示区间的容器保持隐藏但仍携带
 marker；有效可见 item 数量由当前显示区间决定。
 
 `ContractType` 为 `ContentControl`：`PaginationNavItem` 是 internal 类型，不能作为公共 Setter 依赖的最低类型，
@@ -252,8 +252,9 @@ selector 表达；Semantic Style 的 Setter 以 trigger 优先级同时覆盖主
   必须兼容 `ContentControl`；不得在应用样式中依赖 `PaginationNavItem` 类型。
 - `info` 的定制通过生成的 `SimplePaginationInfoStyle` 表达，`x:SetterTargetType` 必须兼容 `TextBlock`；适合
   字体、颜色、对齐等文本样式，不得依赖 `PART_InfoIndicator` 节点身份以外的模板结构。
-- 布局型 Setter（`Margin`、`Padding`、`Width`）作用于条目的 Measure/Arrange，需按显示区间变化验证 owner 尺寸
-  与裁剪边界。
+- 通过专用 Style 仅设置 `Height` 时，自动宽度至少取约束后的高度。例如高度为 46、圆角为 17 时，短页码的
+  占位是 46 × 46 DIP，长页码可以按实际文字和内边距加宽。显式 `Width` 可以单独指定横向尺寸。
+  `Margin` 位于命中区域之外。
 - 快速跳页项、`PART_QuickJumper`、`PART_InfoIndicator`、`PART_TotalInfoPresenter`、
   `PART_SizeChangerPresenter`、`PART_QuickJumperBarPresenter` 明确不属于 `item`，不能通过 Semantic Style 承诺样式。
 - `PaginationNav` 上的 `semantic-scope-nav` 是路由作用域标记，不是公开 Semantic Part，应用不应直接依赖。

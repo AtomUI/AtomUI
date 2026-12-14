@@ -3,7 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
-    <atom:StringToTextBlockConverter x:Key="StringToTextBlockConverter" VerticalAlignment="Center"/>
     <ControlTheme x:Key="{x:Type atom:Pagination}" TargetType="atom:Pagination">
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="ItemSize" Value="{atom:PaginationTokenResource ItemSize}" />
@@ -18,6 +17,9 @@
 
         <Setter Property="QuickJumperSpacing" Value="{atom:PaginationTokenResource PaginationLayoutSpacing}" />
 
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="ItemSize" Value="{atom:PaginationTokenResource ControlHeightLG}" />
+        </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ItemSize" Value="{atom:PaginationTokenResource ItemSizeSM}" />
             <Setter Property="LayoutSpacing" Value="{atom:PaginationTokenResource PaginationLayoutMiniSpacing}" />
@@ -37,9 +39,10 @@
                     <StackPanel Name="PART_RootLayout"
                                 Orientation="Horizontal"
                                 IsVisible="{TemplateBinding IsEffectiveVisible}">
-                        <ContentPresenter Name="PART_TotalInfoPresenter"
-                                          IsVisible="{TemplateBinding IsShowTotalInfo}"
-                                          Content="{TemplateBinding TotalInfoText, Mode=Default, Converter={StaticResource StringToTextBlockConverter}}" />
+                        <TextBlock Name="PART_TotalInfoPresenter"
+                                   VerticalAlignment="Center"
+                                   IsVisible="{TemplateBinding IsShowTotalInfo}"
+                                   Text="{TemplateBinding TotalInfoText}" />
                         <atom:PaginationNav
                             Name="PART_Nav"
                             Classes.semantic-scope-nav="True"
@@ -54,11 +57,18 @@
                             ItemBorderRadius="{TemplateBinding ItemBorderRadius}" />
                         <ContentPresenter Name="PART_SizeChangerPresenter"
                                           IsVisible="{TemplateBinding IsShowSizeChanger}"
-                                          Content="{TemplateBinding EffectiveSizeChangerContent}"
-                                          ContentTemplate="{TemplateBinding EffectiveSizeChangerTemplate}" />
+                                          Content="{TemplateBinding EffectiveSizeChangerContent}">
+                            <ContentPresenter.Styles>
+                                <Style Selector="atom|ComboBox.pagination-size-changer">
+                                    <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:Pagination].SizeType}" />
+                                    <Style Selector="^[SizeType=Large]">
+                                        <Setter Property="Height" Value="{CompiledBinding $parent[atom:Pagination].ItemSize}" />
+                                    </Style>
+                                </Style>
+                            </ContentPresenter.Styles>
+                        </ContentPresenter>
                         <ContentPresenter Name="PART_QuickJumperBarPresenter"
-                                          IsVisible="{TemplateBinding IsShowQuickJumper}"
-                                          Content="{TemplateBinding QuickJumperBar}" />
+                                          IsVisible="{TemplateBinding IsShowQuickJumper}" />
                     </StackPanel>
                 </atom:DashedBorder>
             </ControlTemplate>
@@ -78,6 +88,36 @@
             <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
         
+        <Style Selector="^[IsShowSizeChanger=True] /template/ ContentPresenter#PART_SizeChangerPresenter">
+            <Setter Property="ContentTemplate" Value="{TemplateBinding SizeChangerTemplate}" />
+        </Style>
+        <Style Selector="^[IsShowQuickJumper=True] /template/ ContentPresenter#PART_QuickJumperBarPresenter">
+            <Setter Property="ContentTemplate">
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal"
+                                x:DataType="atom:Pagination"
+                                DataContext="{CompiledBinding $parent[atom:Pagination]}"
+                                Spacing="{CompiledBinding QuickJumperSpacing}">
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="{atom:PaginationLangResource JumpToText}" />
+                        <atom:QuickJumpEdit Name="PART_PageLineEdit"
+                                            SizeType="{CompiledBinding SizeType}"
+                                            IsMotionEnabled="{CompiledBinding IsMotionEnabled}"
+                                            Width="{CompiledBinding QuickJumperInputWidth}"
+                                            AutomationProperties.Name="{atom:PaginationLangResource JumpToText}">
+                            <atom:QuickJumpEdit.Styles>
+                                <Style Selector="atom|LineEdit[SizeType=Large]">
+                                    <Setter Property="Height" Value="{CompiledBinding $parent[atom:Pagination].ItemSize}" />
+                                </Style>
+                            </atom:QuickJumpEdit.Styles>
+                        </atom:QuickJumpEdit>
+                        <TextBlock VerticalAlignment="Center"
+                                   Text="{CompiledBinding PageText}" />
+                    </StackPanel>
+                </DataTemplate>
+            </Setter>
+        </Style>
+
         <!-- Every size type reads the spacing its root setters chose. -->
         <Style Selector="^ /template/ StackPanel#PART_RootLayout">
             <Setter Property="Spacing" Value="{TemplateBinding LayoutSpacing}"/>

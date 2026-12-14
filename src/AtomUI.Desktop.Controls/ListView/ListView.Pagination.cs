@@ -24,6 +24,8 @@ public partial class ListView
         AvaloniaProperty.Register<ListView, int>(
             nameof(PageSize), 0);
     
+    private int _pageIndex = -1;
+
     /// <summary>
     /// Gets the zero-based page index, or -1 when the view has no current page.
     /// </summary>
@@ -47,7 +49,6 @@ public partial class ListView
     
     #endregion
     
-    private int _pageIndex = -1;
     private IDisposable? _viewPageSize;
     private bool _syncingPagination;
     private CompositeDisposable? _topPaginationDisposables;
@@ -105,10 +106,15 @@ public partial class ListView
 
     private void HandlePageChangeRequest(object? sender, PageChangedEventArgs args)
     {
-        if (!_syncingPagination)
+        if (_syncingPagination || _collectionView is not { } view)
         {
-            _collectionView?.MoveToPage(args.PageIndex - 1);
+            return;
         }
+        if (view.PageSize != args.PageSize)
+        {
+            SetCurrentValue(PageSizeProperty, args.PageSize);
+        }
+        view.MoveToPage(args.PageIndex - 1);
     }
 
     private void ClearViewPageSize()
@@ -163,9 +169,10 @@ public partial class ListView
     {
         if (pager is not null)
         {
-            pager.Total = _collectionView?.TotalItemCount ?? 0;
-            pager.PageSize = PageSize;
-            pager.CurrentPage = PageIndex < 0 ? AbstractPagination.DefaultCurrentPage : PageIndex + 1;
+            pager.SetCurrentValue(AbstractPagination.TotalProperty, _collectionView?.TotalItemCount ?? 0);
+            pager.SetCurrentValue(AbstractPagination.PageSizeProperty, PageSize);
+            pager.SetCurrentValue(AbstractPagination.CurrentPageProperty,
+                PageIndex < 0 ? AbstractPagination.DefaultCurrentPage : PageIndex + 1);
         }
     }
 }

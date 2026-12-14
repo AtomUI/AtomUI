@@ -7,23 +7,11 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Base class of the pagers. It holds the page condition (<see cref="Total" />, <see cref="PageSize" />
-/// and <see cref="CurrentPage" />), derives <see cref="PageCount" /> from it, decides whether the pager
-/// content is shown, and raises <see cref="CurrentPageChanged" /> when the condition was recalculated.
-/// A derived pager builds and updates its own items from these values.
+/// Holds the page and page size shared by the numbered and simple pagers.
 /// </summary>
 public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTypeAware, IMotionAwareControl
 {
     #region 公共属性定义
-
-    /// <summary>
-    /// Page size used to calculate <see cref="PageCount" /> while <see cref="PageSize" /> is 0.
-    /// </summary>
-    public const int DefaultPageSize = 10;
-    /// <summary>
-    /// Number of the first page; page numbers start at 1.
-    /// </summary>
-    public const int DefaultCurrentPage = 1;
 
     /// <summary>
     /// Identifies the <see cref="IsHideOnSinglePage" /> property.
@@ -63,7 +51,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
             nameof(CurrentPage),
             DefaultCurrentPage,
             defaultBindingMode: BindingMode.TwoWay,
-            validate:v => v > 0);
+            validate: v => v > 0);
     
     /// <summary>
     /// Identifies the <see cref="PageSize" /> property.
@@ -73,13 +61,13 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
             nameof(PageSize),
             DefaultPageSize,
             defaultBindingMode: BindingMode.TwoWay,
-            validate:PageSizeValidator);
+            validate: v => v >= 0);
     
     /// <summary>
     /// Identifies the <see cref="Total" /> property.
     /// </summary>
     public static readonly StyledProperty<int> TotalProperty =
-        AvaloniaProperty.Register<AbstractPagination, int>(nameof(Total), validate:v => v >= 0);
+        AvaloniaProperty.Register<AbstractPagination, int>(nameof(Total), validate: v => v >= 0);
     
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -92,8 +80,7 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     /// </summary>
     public static readonly DirectProperty<AbstractPagination, int> PageCountProperty =
         AvaloniaProperty.RegisterDirect<AbstractPagination, int>(nameof(PageCount),
-            o => o.PageCount,
-            (o, v) => o.PageCount = v);
+            o => o.PageCount);
     
     /// <summary>
     /// Set to <see langword="true" /> to hide the pager content while <see cref="PageCount" /> is not greater
@@ -138,9 +125,9 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     }
 
     /// <summary>
-    /// Size preset of the pager. <c>Small</c> switches the page items, the gaps between the pager's elements
-    /// and the quick jumper input to their small values. The value is passed down to the page items and the
-    /// quick jumper, so they follow the size of the pager.
+    /// The size of the page items and editors. The default is <c>Middle</c>. <c>Small</c> also reduces
+    /// spacing. <c>Large</c> aligns the items and editors to the large control height. <c>Custom</c>
+    /// leaves the base dimensions available for application styles to override.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -149,8 +136,9 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     }
     
     /// <summary>
-    /// Number of the page that is shown, counted from 1. A value beyond <see cref="PageCount" /> is replaced
-    /// by the last page, which is 1 while there are no pages; 0 and negative values are rejected.
+    /// The one-based page number. Zero and negative values are rejected. During initialization the requested
+    /// value is preserved until the page size and total are known. The page is then limited to the last page,
+    /// or 1 for an empty result.
     /// </summary>
     public int CurrentPage
     {
@@ -195,20 +183,16 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
     /// 0 while there are no items. It is updated before <see cref="CurrentPageChanged" /> is raised, and
     /// callers can only read it.
     /// </summary>
-    public int PageCount
-    {
-        get => _pageCount;
-        internal set => SetAndRaise(PageCountProperty, ref _pageCount, value);
-    }
+    public int PageCount => _pageCount;
     
     #endregion
     
     #region 公共事件定义
 
     /// <summary>
-    /// Raised after the page layout has been recalculated and committed: whenever <see cref="Total" />,
-    /// <see cref="PageSize" /> or <see cref="CurrentPage" /> changes, and when the pager's template is applied.
-    /// <see cref="PageCount" /> then holds the new value and <see cref="CurrentPage" /> is already clamped.
+    /// Raised once after initialization when the effective page or page size changes. A page size change
+    /// that also moves the current page reports both final values in one event. Updating the total alone
+    /// only raises the event if the page moves.
     /// </summary>
     public event EventHandler<PageChangedEventArgs>? CurrentPageChanged;
 
@@ -222,13 +206,6 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
             o => o.IsEffectiveVisible,
             (o, v) => o.IsEffectiveVisible = v);
     
-    private bool _isEffectiveVisible = false;
-    internal bool IsEffectiveVisible
-    {
-        get => _isEffectiveVisible;
-        set => SetAndRaise(IsEffectiveVisibleProperty, ref _isEffectiveVisible, value);
-    }
-
     // Presentation inputs set from the terminal's own Tokens by its ControlTheme. They are read by the root
     // template and passed to the nav items and the quick jumper explicitly, so they do not inherit through
     // the whole pager tree.
@@ -261,6 +238,13 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
 
     internal static readonly StyledProperty<CornerRadius> ItemBorderRadiusProperty =
         AvaloniaProperty.Register<AbstractPagination, CornerRadius>(nameof(ItemBorderRadius));
+
+    private bool _isEffectiveVisible;
+    internal bool IsEffectiveVisible
+    {
+        get => _isEffectiveVisible;
+        private set => SetAndRaise(IsEffectiveVisibleProperty, ref _isEffectiveVisible, value);
+    }
 
     internal double ItemSize
     {
@@ -324,119 +308,99 @@ public abstract class AbstractPagination : TemplatedControl, ICustomizableSizeTy
 
     #endregion
     
+    #region 内部协作 API
+
+    internal int EffectivePageSize => PageSize == 0 ? DefaultPageSize : PageSize;
+
+    internal void NavigateTo(int page)
+    {
+        if (PageCount > 0 && IsEffectivelyEnabled)
+        {
+            SetCurrentValue(CurrentPageProperty, Math.Clamp(page, 1, PageCount));
+        }
+    }
+
+    #endregion
+
     /// <summary>
-    /// Whether the template of the derived pager is applied, so that it may update its items. This class
-    /// only stores the value; the derived pagers set and read it.
+    /// Page size used to calculate <see cref="PageCount" /> while <see cref="PageSize" /> is 0.
     /// </summary>
-    protected bool TemplateConfigured = false;
-    
+    public const int DefaultPageSize = 10;
+    /// <summary>
+    /// Number of the first page; page numbers start at 1.
+    /// </summary>
+    public const int DefaultCurrentPage = 1;
+
+    private (int Page, int Size) _lastNavigation;
+
     static AbstractPagination()
     {
         AffectsMeasure<AbstractPagination>(SizeTypeProperty);
     }
 
     /// <summary>
-    /// Called by Avalonia when a property of the pager changes. The base implementation recalculates the page
-    /// layout after <see cref="Total" />, <see cref="PageSize" /> or <see cref="CurrentPage" /> changed, and
-    /// the effective visibility after <see cref="IsHideOnSinglePage" />, <see cref="PageCount" /> or
-    /// <see cref="Total" /> changed. Overrides must call the base member to keep both current.
+    /// Resolves the initial page after all three inputs have been supplied, in any order.
     /// </summary>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _lastNavigation = (Math.Clamp(CurrentPage, 1, Math.Max(1, PageCount)), EffectivePageSize);
+        UpdatePageState();
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == TotalProperty ||
-            change.Property == PageSizeProperty ||
+        if (change.Property == TotalProperty || change.Property == PageSizeProperty ||
             change.Property == CurrentPageProperty)
         {
-            HandlePageConditionChanged();
+            UpdatePageState();
         }
-        if (change.Property == IsHideOnSinglePageProperty ||
-            change.Property == PageCountProperty ||
-            change.Property == TotalProperty)
+        else if (change.Property == IsHideOnSinglePageProperty)
         {
-            if (Total > 0)
-            {
-                if (IsHideOnSinglePage)
-                {
-                    SetValue(IsEffectiveVisibleProperty, PageCount > 1);
-                }
-                else
-                {
-                    SetValue(IsEffectiveVisibleProperty, true);
-                }
-            }
-            else
-            {
-                SetValue(IsEffectiveVisibleProperty, false);
-            }
+            UpdateVisibility();
         }
     }
 
     /// <summary>
-    /// Recalculates <see cref="PageCount" /> from <see cref="Total" /> and <see cref="PageSize" />, and
-    /// clamps <see cref="CurrentPage" /> into the range of existing pages. When the page had to be clamped,
-    /// the method returns early and the resulting <see cref="CurrentPage" /> change runs it a second time,
-    /// which then stores <see cref="PageCount" /> and calls <see cref="NotifyPageConditionChanged" />.
-    /// A derived pager calls it once its template is applied so that its items show the initial state.
+    /// Updates the pager presentation before listeners receive the new page and page size.
     /// </summary>
-    protected void HandlePageConditionChanged()
+    protected abstract void OnPageStateChanged();
+
+    private void UpdatePageState()
     {
-        var total       = Math.Max(0, Total);
-        var pageSize    = PageSize <= 0 ? DefaultPageSize : PageSize;
-        var pageCount   = (int)Math.Ceiling(total / (double)pageSize);
-        var currentPage = Math.Max(1, Math.Min(CurrentPage, pageCount));
-        if (CurrentPage != currentPage)
+        var size = EffectivePageSize;
+        var count = Total == 0 ? 0 : 1 + (Total - 1) / size;
+        var page = Math.Min(CurrentPage, Math.Max(1, count));
+        if (page != CurrentPage && IsInitialized)
         {
-            SetCurrentValue(CurrentPageProperty, currentPage);
+            // The current-page write re-enters with the final values and preserves a two-way binding.
+            SetCurrentValue(CurrentPageProperty, page);
             return;
         }
 
-        PageCount = pageCount;
-        NotifyPageConditionChanged(currentPage, pageCount, pageSize, total);
+        SetAndRaise(PageCountProperty, ref _pageCount, count);
+        UpdateVisibility();
+        if (!IsInitialized)
+        {
+            return;
+        }
+
+        OnPageStateChanged();
+
+        // PageCount or a presentation binding may have changed the page synchronously.
+        // Publish only the final pair, including when the nested update already notified its listeners.
+        var navigation = (Page: CurrentPage, Size: EffectivePageSize);
+        if (_lastNavigation != navigation)
+        {
+            _lastNavigation = navigation;
+            CurrentPageChanged?.Invoke(this, new PageChangedEventArgs(navigation.Page, PageCount, navigation.Size));
+        }
     }
 
-    /// <summary>
-    /// Called by <see cref="HandlePageConditionChanged" /> once <see cref="CurrentPage" /> is clamped and
-    /// <see cref="PageCount" /> is stored. The base implementation raises <see cref="CurrentPageChanged" />;
-    /// an override must call it to keep the event.
-    /// </summary>
-    /// <param name="currentPage">
-    /// The clamped current page; 1 when there are no pages.
-    /// </param>
-    /// <param name="pageCount">
-    /// The new number of pages; 0 while <see cref="Total" /> is 0.
-    /// </param>
-    /// <param name="pageSize">
-    /// The page size used for the calculation; <see cref="DefaultPageSize" /> while
-    /// <see cref="PageSize" /> is 0.
-    /// </param>
-    /// <param name="total">
-    /// The item count used for the calculation; never negative.
-    /// </param>
-    protected virtual void NotifyPageConditionChanged(int currentPage, int pageCount, int pageSize, long total)
+    private void UpdateVisibility()
     {
-        EmitCurrentPageChanged(CurrentPage, pageCount, pageSize);
-    }
-
-    /// <summary>
-    /// Raises <see cref="CurrentPageChanged" /> with the given page layout.
-    /// </summary>
-    /// <param name="currentPage">
-    /// The current page, counted from 1.
-    /// </param>
-    /// <param name="pageCount">
-    /// The number of pages.
-    /// </param>
-    /// <param name="pageSize">
-    /// The number of items on a page.
-    /// </param>
-    protected void EmitCurrentPageChanged(int currentPage, int pageCount, int pageSize)
-    {
-        CurrentPageChanged?.Invoke(this, new PageChangedEventArgs(currentPage, pageCount, pageSize));
-    }
-
-    private static bool PageSizeValidator(int pageSize)
-    {
-        return pageSize >= 0;
+        IsEffectiveVisible = PageCount > (IsHideOnSinglePage ? 1 : 0);
     }
 }

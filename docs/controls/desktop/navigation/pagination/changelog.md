@@ -2,6 +2,18 @@
 
 本文档记录 Pagination 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- `CurrentPageChanged` 只在初始化后有效页码或每页条数改变时通知。依赖首次套用模板加载数据的调用方需显式加载。
+  `TotalInfoTemplate` 的 `${RangeStart}` 改为从 1 开始，去掉业务侧原有的加一补偿。
+- `PageText` 的注册改为公开 StyledProperty。`TotalInfoText` 和 `PageCount` 是公开只读 DirectProperty。
+  设置总数文案请使用 `TotalInfoTemplate`。
+- 派生控件实现 `OnPageStateChanged()` 更新部件。删除 `TemplateConfigured`、`HandlePageConditionChanged`、
+  `NotifyPageConditionChanged` 和 `EmitCurrentPageChanged`，计算和通知统一由基类完成。
+- 快速跳转与简洁编辑改用按需应用的 DataTemplate，移除 `QuickJumperBar`。页码、前后按钮和跨页按钮分别使用文本、
+  单图标、双图标模板。大号应用 `ControlHeightLG`，专用样式只设高度时，自动宽度跟随有效高度，长页码按需加宽。
+- 修复空数据输入递归、超大页码溢出、重新挂载后按键失效、旧选项残留、同步回调重复通知和 ListView 每页条数不同步。
+
 ## 2026-11-30
 
 - 普通和简版分页随 RTL 视觉树镜像导航箭头。简版的前后翻页按钮使用本地化的无障碍名称。

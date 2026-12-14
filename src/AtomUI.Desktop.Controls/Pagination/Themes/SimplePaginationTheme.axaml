@@ -15,7 +15,9 @@
         <Setter Property="LayoutSpacing" Value="{atom:SimplePaginationTokenResource PaginationLayoutSpacing}" />
         <Setter Property="QuickJumperInputWidth" Value="{atom:SimplePaginationTokenResource PaginationQuickJumperInputWidth}" />
 
-
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="ItemSize" Value="{atom:SimplePaginationTokenResource ControlHeightLG}" />
+        </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ItemSize" Value="{atom:SimplePaginationTokenResource ItemSizeSM}" />
             <Setter Property="LayoutSpacing" Value="{atom:SimplePaginationTokenResource PaginationLayoutMiniSpacing}" />
@@ -48,21 +50,9 @@
                                                 ItemHoverColor="{TemplateBinding ItemHoverColor}"
                                                 ItemHoverBg="{TemplateBinding ItemHoverBg}"
                                                 ItemBorderRadius="{TemplateBinding ItemBorderRadius}"
-                                                IsEnabled="{TemplateBinding IsEnabled}"
                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
-                        <atom:QuickJumpEdit Name="PART_QuickJumper"
-                                            IsVisible="{TemplateBinding IsReadOnly, Mode=Default, Converter={x:Static BoolConverters.Not}}"
-                                            SizeType="{TemplateBinding SizeType}"
-                                            IsEnabled="{TemplateBinding IsEnabled}"
-                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                            Minimum="1">
-                            <atom:QuickJumpEdit.Styles>
-                                <!-- Scoped to this editor's subtree: its decorated box follows the editor's SizeType. -->
-                                <Style Selector="atom|AddOnDecoratedBox#PART_AddOnDecoratedBox[SizeType=Small] /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
-                                    <Setter Property="Padding" Value="{atom:SimplePaginationTokenResource InputPaddingSM}" />
-                                </Style>
-                            </atom:QuickJumpEdit.Styles>
-                        </atom:QuickJumpEdit>
+                        <ContentPresenter Name="PART_QuickJumperPresenter"
+                                          IsVisible="{TemplateBinding IsReadOnly, Converter={x:Static BoolConverters.Not}}" />
                         <atom:TextBlock Name="PART_InfoIndicator"
                                         Classes.semantic-info="True"
                                         VerticalAlignment="Center"
@@ -80,7 +70,6 @@
                                                 ItemHoverColor="{TemplateBinding ItemHoverColor}"
                                                 ItemHoverBg="{TemplateBinding ItemHoverBg}"
                                                 ItemBorderRadius="{TemplateBinding ItemBorderRadius}"
-                                                IsEnabled="{TemplateBinding IsEnabled}"
                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
                     </StackPanel>
                 </atom:DashedBorder>
@@ -104,18 +93,32 @@
             <Setter Property="Spacing" Value="{TemplateBinding LayoutSpacing}" />
         </Style>
 
-        <!-- The simple pager input (antd itemInputBg / quickJumperInputWidth, paginationMiniQuickJumperInputWidth when small). -->
-        <Style Selector="^ /template/ atom|LineEdit#PART_QuickJumper">
-            <Setter Property="Background"
-                    Value="{atom:SimplePaginationTokenResource ItemInputBg}" />
-            <Setter Property="MinWidth"
-                    Value="{TemplateBinding QuickJumperInputWidth}" />
+        <Style Selector="^[IsReadOnly=False] /template/ ContentPresenter#PART_QuickJumperPresenter">
+            <Setter Property="ContentTemplate">
+                <DataTemplate>
+                    <atom:QuickJumpEdit Name="PART_QuickJumper"
+                                        x:DataType="atom:SimplePagination"
+                                        DataContext="{CompiledBinding $parent[atom:SimplePagination]}"
+                                        AutomationProperties.Name="{atom:PaginationLangResource PageText}"
+                                        Text="{CompiledBinding CurrentPage, Mode=OneWay}"
+                                        SizeType="{CompiledBinding SizeType}"
+                                        IsMotionEnabled="{CompiledBinding IsMotionEnabled}"
+                                        Background="{atom:SimplePaginationTokenResource ItemInputBg}"
+                                        MinWidth="{CompiledBinding QuickJumperInputWidth}">
+                        <atom:QuickJumpEdit.Styles>
+                            <Style Selector="atom|LineEdit[SizeType=Large]">
+                                <Setter Property="Height" Value="{CompiledBinding $parent[atom:SimplePagination].ItemSize}" />
+                            </Style>
+                            <Style Selector="atom|LineEdit[SizeType=Small]">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                            <Style Selector="atom|AddOnDecoratedBox#PART_AddOnDecoratedBox[SizeType=Small] /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+                                <Setter Property="Padding" Value="{atom:SimplePaginationTokenResource InputPaddingSM}" />
+                            </Style>
+                        </atom:QuickJumpEdit.Styles>
+                    </atom:QuickJumpEdit>
+                </DataTemplate>
+            </Setter>
         </Style>
-        <Style Selector="^[SizeType=Small] /template/ atom|LineEdit#PART_QuickJumper">
-            <Setter Property="MinWidth"
-                    Value="{TemplateBinding QuickJumperInputWidth}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
     </ControlTheme>
 </ResourceDictionary>

@@ -1,79 +1,38 @@
-using Avalonia;
+using System.Globalization;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class QuickJumpEdit : LineEdit
+internal sealed class QuickJumpEdit : LineEdit
 {
-    #region 公共属性定义
-
-    public static readonly StyledProperty<int> MinimumProperty =
-        AvaloniaProperty.Register<QuickJumpEdit, int>(nameof(Minimum), 1);
-    
-    public static readonly StyledProperty<int> MaximumProperty =
-        AvaloniaProperty.Register<QuickJumpEdit, int>(nameof(Maximum),  int.MaxValue);
-    
-    public int Minimum
-    {
-        get => GetValue(MinimumProperty);
-        set => SetValue(MinimumProperty, value);
-    }
-
-    public int Maximum
-    {
-        get => GetValue(MaximumProperty);
-        set => SetValue(MaximumProperty, value);
-    }
-
-    #endregion
-    
     protected override Type StyleKeyOverride => typeof(LineEdit);
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    protected override void OnKeyUp(KeyEventArgs e)
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == TextProperty)
+        base.OnKeyUp(e);
+        if (e.Handled || e.Key != Key.Enter || !IsEffectivelyEnabled || !IsEffectivelyVisible ||
+            this.FindAncestorOfType<AbstractPagination>() is not { } pager)
         {
-            if (int.TryParse(Text, out var pageNumber))
-            {
-                if (pageNumber < Minimum)
-                {
-                    SetCurrentValue(TextProperty, Minimum.ToString());
-                }
-
-                if (pageNumber > Maximum)
-                {
-                    SetCurrentValue(TextProperty, Maximum.ToString());
-                }
-            }
+            return;
         }
+
+        // Validate the complete edit, including pasted text, only on commit. An empty data set has no target.
+        if (int.TryParse(Text.AsSpan().Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var page))
+        {
+            pager.NavigateTo(page);
+        }
+        SetCurrentValue(TextProperty, pager is SimplePagination ? pager.CurrentPage.ToString() : null);
+        e.Handled = true;
     }
-    
+
     protected override void OnTextInput(TextInputEventArgs e)
     {
-        if (e.Text is { } text && IsDigitSpan(text.AsSpan().Trim()))
-        {
-            base.OnTextInput(e);
-        }
-        else
+        if (string.IsNullOrEmpty(e.Text) || e.Text.AsSpan().ContainsAnyExceptInRange('0', '9'))
         {
             e.Handled = true;
+            return;
         }
-    }
-
-    private static bool IsDigitSpan(ReadOnlySpan<char> text)
-    {
-        if (text.IsEmpty)
-        {
-            return false;
-        }
-        foreach (var c in text)
-        {
-            if (!char.IsDigit(c))
-            {
-                return false;
-            }
-        }
-        return true;
+        base.OnTextInput(e);
     }
 }

@@ -11,10 +11,6 @@
         <Setter Property="IsShowColon" Value="{CompiledBinding $self.OwnerForm.IsShowColon}" />
         <Setter Property="LabelWrapping" Value="{CompiledBinding $self.OwnerForm.LabelWrapping}" />
         <Setter Property="StyleVariant" Value="{CompiledBinding $self.OwnerForm.StyleVariant}" />
-        <Setter Property="CustomRequireMark" Value="{CompiledBinding $self.OwnerForm.CustomRequireMark}" />
-        <Setter Property="CustomRequireMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomRequireMarkTemplate}" />
-        <Setter Property="CustomOptionalMark" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMark}" />
-        <Setter Property="CustomOptionalMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMarkTemplate}" />
         <Setter Property="LabelColInfo" Value="{CompiledBinding $self.OwnerForm.LabelColInfo}" />
         <Setter Property="WrapperColInfo" Value="{CompiledBinding $self.OwnerForm.WrapperColInfo}" />
         <Setter Property="FeedbackTemplate" Value="{CompiledBinding $self.OwnerForm.FeedbackTemplate}" />
@@ -46,13 +42,11 @@
                                            DockPanel.Dock="Right"
                                            IsVisible="{TemplateBinding IsColonVisible}"
                                            VerticalAlignment="Center" />
-                                <TextBlock Text="{atom:CommonLangResource Optional}"
-                                           Name="OptionalMark"
+                                <TextBlock Name="OptionalMark"
                                            DockPanel.Dock="Right"
                                            IsVisible="False"
                                            VerticalAlignment="Center" />
-                                <TextBlock Text="{atom:CommonLangResource Required}"
-                                           Name="RequiredTextMark"
+                                <TextBlock Name="RequiredTextMark"
                                            DockPanel.Dock="Right"
                                            IsVisible="False"
                                            VerticalAlignment="Center" />
@@ -65,14 +59,10 @@
                                                     IsVisible="{TemplateBinding Tooltip, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <ContentPresenter Name="CustomRequiredMarkPresenter"
                                                   DockPanel.Dock="Left"
-                                                  Content="{TemplateBinding CustomRequireMark}"
-                                                  ContentTemplate="{TemplateBinding CustomRequireMarkTemplate}"
                                                   IsVisible="False"
                                                   VerticalAlignment="Center" />
                                 <ContentPresenter Name="CustomOptionalMarkPresenter"
                                                   DockPanel.Dock="Left"
-                                                  Content="{TemplateBinding CustomOptionalMark}"
-                                                  ContentTemplate="{TemplateBinding CustomOptionalMarkTemplate}"
                                                   IsVisible="False"
                                                   VerticalAlignment="Center" />
                                 <TextBlock Text="*"
@@ -253,6 +243,7 @@
 
         <Style Selector="^[RequiredMark=RequiredText][IsRequired=True][IsValueItem=True]">
             <Style Selector="^ /template/ TextBlock#RequiredTextMark">
+                <Setter Property="Text" Value="{atom:CommonLangResource Required}" />
                 <Setter Property="IsVisible" Value="True" />
                 <Setter Property="Foreground" Value="{atom:FormTokenResource ColorTextTertiary}" />
             </Style>
@@ -260,18 +251,30 @@
 
         <Style Selector="^[RequiredMark=Optional][IsRequired=False][IsValueItem=True]">
             <Style Selector="^ /template/ TextBlock#OptionalMark">
+                <Setter Property="Text" Value="{atom:CommonLangResource Optional}" />
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
+        <Style Selector="^[RequiredMark=Customize][IsValueItem=True]">
+            <Setter Property="CustomRequireMark" Value="{CompiledBinding $self.OwnerForm.CustomRequireMark}" />
+            <Setter Property="CustomRequireMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomRequireMarkTemplate}" />
+            <Setter Property="CustomOptionalMark" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMark}" />
+            <Setter Property="CustomOptionalMarkTemplate" Value="{CompiledBinding $self.OwnerForm.CustomOptionalMarkTemplate}" />
+        </Style>
+
         <Style Selector="^[RequiredMark=Customize][HasCustomRequireMark=True][IsValueItem=True][IsRequired=True]">
             <Style Selector="^ /template/ ContentPresenter#CustomRequiredMarkPresenter">
+                <Setter Property="ContentTemplate" Value="{TemplateBinding CustomRequireMarkTemplate}" />
+                <Setter Property="Content" Value="{TemplateBinding CustomRequireMark}" />
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>
 
         <Style Selector="^[RequiredMark=Customize][HasCustomOptionalMark=True][IsValueItem=True][IsRequired=False]">
             <Style Selector="^ /template/ ContentPresenter#CustomOptionalMarkPresenter">
+                <Setter Property="ContentTemplate" Value="{TemplateBinding CustomOptionalMarkTemplate}" />
+                <Setter Property="Content" Value="{TemplateBinding CustomOptionalMark}" />
                 <Setter Property="IsVisible" Value="True" />
             </Style>
         </Style>

@@ -6,32 +6,28 @@
     <ControlTheme x:Key="{x:Type atom:OptionButton}" TargetType="atom:OptionButton">
         <Setter Property="Template">
             <ControlTemplate>
-                <Panel>
-                    <atom:PixelAlignedBorder Name="PART_Frame"
-                                             Background="{TemplateBinding Background}"
-                                             BorderBrush="{TemplateBinding BorderBrush}"
-                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                             CornerRadius="{TemplateBinding EffectiveCornerRadius}"
-                                             BackgroundSizing="InnerBorderEdge" />
-                    <DockPanel Name="ContentLayout"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Margin="{TemplateBinding Padding}"
-                               LastChildFill="True">
-                        <atom:IconPresenter Name="IconPresenter"
-                                            DockPanel.Dock="Left"
-                                            VerticalAlignment="Center"
-                                            IconBrush="{TemplateBinding Foreground}"
-                                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            Icon="{TemplateBinding Icon}" />
-                        <atom:TextBlock Padding="0"
+                <DockPanel Name="ContentLayout"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="{TemplateBinding Padding}"
+                           LastChildFill="True">
+                    <atom:IconPresenter Name="IconPresenter"
+                                        DockPanel.Dock="Left"
                                         VerticalAlignment="Center"
-                                        Text="{TemplateBinding Content}" />
-                    </DockPanel>
-                </Panel>
+                                        IconBrush="{TemplateBinding Foreground}"
+                                        IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        Icon="{TemplateBinding Icon}" />
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </DockPanel>
             </ControlTemplate>
         </Setter>
 
+        <Setter Property="SizeType" Value="{CompiledBinding $parent[atom:OptionButtonGroup].SizeType}" />
+        <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:OptionButtonGroup].IsMotionEnabled}" />
+        <Setter Property="IsInteractionEffectEnabled" Value="{CompiledBinding $parent[atom:OptionButtonGroup].IsInteractionEffectEnabled}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="FontSize" Value="{atom:OptionButtonTokenResource ContentFontSize}" />
@@ -214,7 +210,6 @@
         </Style>
 
         <Style Selector="^:disabled">
-            <Setter Property="BorderBrush" Value="{atom:OptionButtonTokenResource ColorBorder}" />
             <Setter Property="Foreground"
                     Value="{atom:OptionButtonTokenResource ColorTextDisabled}" />
             <Setter Property="Background"
@@ -228,16 +223,14 @@
             </Style>
 
             <!-- Reserve the group stroke inside the fill layer. The group already paints it behind the options. -->
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
-                <Setter Property="BorderBrush" Value="{x:Null}" />
-                <Setter Property="BorderThickness">
-                    <MultiBinding x:CompileBindings="True" Converter="{x:Static atom:OptionButtonThemeBindings.DisabledBackgroundInset}">
-                        <Binding Path="$parent[atom:OptionButtonGroup].BorderThickness" />
-                        <Binding Path="$parent[atom:OptionButton].GroupOrientation" />
-                        <Binding Path="$parent[atom:OptionButton].GroupPositionTrait" />
-                    </MultiBinding>
-                </Setter>
-            </Style>
+            <Setter Property="BorderBrush" Value="{x:Null}" />
+            <Setter Property="BorderThickness">
+                <MultiBinding x:CompileBindings="True" Converter="{x:Static atom:OptionButtonThemeBindings.DisabledBackgroundInset}">
+                    <Binding Path="$parent[atom:OptionButtonGroup].BorderThickness" />
+                    <Binding Path="$self.GroupOrientation" />
+                    <Binding Path="$self.GroupPositionTrait" />
+                </MultiBinding>
+            </Setter>
         </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -35,7 +35,7 @@ public static readonly StyledProperty<Orientation> OrientationProperty =
 public Orientation Orientation { get; set; }
 ```
 
-`Orientation` 默认值为 `Orientation.Horizontal`。不增加方向专属枚举，也不改变 `OptionButtonStyle` 和 `OptionButtonPositionTrait` 的值。
+`Orientation` 默认值为 `Orientation.Horizontal`。`OptionButtonStyle` 决定选中效果，内部位置枚举由组根据索引计算。
 
 方向语义矩阵：
 
@@ -104,11 +104,9 @@ OptionButtonGroup
               -> OptionButton...
 
 OptionButton
-  -> Panel
-     -> PixelAlignedBorder#PART_Frame
-     -> DockPanel#ContentLayout
-        -> IconPresenter#IconPresenter
-        -> TextBlock
+  -> DockPanel#ContentLayout
+     -> IconPresenter#IconPresenter
+     -> ContentPresenter#PART_ContentPresenter
 ```
 
 - `PART_GroupChrome` 在选项下方绘制外框、分隔线和选中描边。`PART_ItemsPresenter` 承载选项。
@@ -116,7 +114,7 @@ OptionButton
 - 默认 ItemsPanel 将 `Orientation` 单向绑定到 Group。
 - 横向 `ContentLayout` 保持居中。
 - 纵向 `ContentLayout` 在 Item 内 Stretch，图标与文本从内容起始侧按 Padding 对齐。
-- `PART_Frame` 按 `EffectiveCornerRadius` 绘制单项底色。禁用项按组的 `BorderThickness` 将底色限制在边框内侧，不重复描边。
+- 按钮本身按 `EffectiveCornerRadius` 绘制单项底色。自定义模板声明 `PART_Frame` 时接管该职责。禁用项按组的 `BorderThickness` 将底色限制在边框内侧，不重复描边。
   首项和单项保留四侧。横向中间项和末项省去左侧内缩，纵向省去上侧内缩，因为前一项的末端已为共享分隔线留出空间。
   这项内缩只作用于背景层，标签布局、选项尺寸和命中范围保持不变。
 - 自定义 ControlTheme 必须继续传递 ItemsPanel、方向和有效圆角所需状态；否则方向布局结果由自定义主题负责。
@@ -134,7 +132,7 @@ index == count - 1     -> Last
 otherwise              -> Middle
 ```
 
-集合增删、移动、Reset、容器索引变化和重新实现容器时都必须重放位置。算法通过 `ContainerFromIndex()` 访问容器，不能假设 `Items[index]` 本身是 `OptionButton`。
+容器准备和索引变更时按当前位置计算。追加或删除尾项时，原末项或新末项的索引可能保持不变，组按新旧长度中的较小值定位并更新该项。方向改变时更新全部已实现容器。
 
 ### 7.2 有效圆角
 
@@ -180,9 +178,8 @@ OptionButtonGroup.Orientation
 
 - Orientation 在模板应用前设置也必须在容器生成后正确投影。
 - 运行时切换 Orientation 使 Group 和 Item 重新测量，并使 Group、Item 和 Wave 重新绘制。
-- ChildIndex 订阅在 visual attach 时获取、detach 时释放；重新 attach 后重新获取。
-- 清理或回收生成容器时释放 Group 建立的 relay binding、事件和 ContentTemplate，并重置 GroupOrientation 和 GroupPositionTrait。
-- 直接声明的 OptionButton 从 Items 移除或 Reset 时也必须释放 Group 建立的 binding、事件和组合状态；不能依赖只覆盖生成容器的清理回调。
+- 尺寸、动效和反馈由按钮主题读取，样式由组继承。清理生成容器时释放组提供的内容、模板、图标和数据状态。
+- 移除直接声明的按钮和清理生成容器都通过逻辑父级变化重置方向和位置。
 - 不为每个 Item 建立 Group 方向 observable、timer、异步任务或全局事件。
 - 方向变化不改变 `SelectedIndex`、`SelectedItem`、`SelectionMode`、`OptionCheckedChanged` 或 Form value。
 
@@ -201,7 +198,7 @@ OptionButtonGroup.Orientation
 
 - `Orientation` 默认保持 Horizontal。
 - Horizontal 的选项顺序、自然宽度、Group 高度、圆角、分隔线、选中边框、动效和事件语义保持不变。
-- `OptionButtonStyle`、`OptionButtonPositionTrait`、ControlTheme key、template part 和 Token 名称保持稳定。
+- 通过 `OptionButtonStyle` 和 `Orientation` 指定表现，应用可读取 `GroupOrientation` 和 `EffectiveCornerRadius`。
 - 未显式定制的 `Custom` 使用 Middle 基础视觉，但 Theme 不通过 Custom selector 阻止实例和 owner-scoped Style 接管。
 - 自定义 ItemsPanel、ControlTheme 或 ItemContainerTheme 必须保持方向、尺寸和有效圆角协作契约。
 

@@ -65,6 +65,7 @@ def parser():
     sub.add_parser("metrics", help="Show the last 100 compact verification timing records")
     check = sub.add_parser("check", help="Execute a specialist verifier and attach its evidence to current inputs")
     check.add_argument("--id", required=True, help="Obligation ID from the plan")
+    check.add_argument("--configuration", choices=("Debug", "Release"), help="Select an explicitly registered measurement configuration")
     check.add_argument("--timeout", type=int, default=3600)
     check.add_argument("argv", nargs=argparse.REMAINDER, help="-- executable argument ... (a script must verify all steps of the obligation)")
     return result
@@ -92,12 +93,14 @@ def verification_changes(args, repository):
 
 
 def configured_check(rule, configuration):
-    """A second build configuration needs its own registered command and independent receipt."""
+    """Resolve a registered command variant or a shared verifier with configuration-specific evidence."""
     check = {k: v for k, v in rule.items() if k != "configurations"}
     variant = rule.get("configurations", {}).get(configuration)
     if variant:
         check.update(id=variant["id"], verifier=variant["verifier"],
                      measurement=dict(rule["measurement"], configuration=configuration))
+    elif configuration in rule.get("measurement", {}).get("configurations", []):
+        check["measurement"] = dict(rule["measurement"], configuration=configuration)
     return check
 
 
@@ -130,6 +133,10 @@ def main(argv=None):
         if len(candidates) != 1:
             raise ValueError("Unknown specialist check ID: " + args.id)
         check = {k: v for k, v in candidates[0].items() if k not in ("changes", "exclude_changes")}
+        if args.configuration:
+            if args.configuration not in check.get("measurement", {}).get("configurations", []):
+                raise ValueError("No registered measurement configuration for " + args.id + ": " + args.configuration)
+            check = configured_check(check, args.configuration)
         print(check["description"], file=sys.stderr)
         if check.get("measurement", {}).get("coverage"):
             print("Registered workload: " + check["measurement"]["suite"], file=sys.stderr)
@@ -187,7 +194,10 @@ def main(argv=None):
             print(error, file=sys.stderr)
         for check in report.get("remaining_obligations", []):
             if check.get("verifier"):
-                command = ["python3", "scripts/verification/test.py", "check", "--id", check["id"], "--"] + check["verifier"]
+                command = ["python3", "scripts/verification/test.py", "check", "--id", check["id"]]
+                if check.get("measurement", {}).get("configurations"):
+                    command += ["--configuration", args.configuration]
+                command += ["--"] + check["verifier"]
                 print("Verify: " + subprocess.list2cmdline(command))
         print("Report: " + str(output / "latest.json"))
     return 0 if report["status"] in ("passed", "reused", "iteration-passed", "tests-passed", "no-changes") else 2 if report["status"] in ("blocked", "pending") else 1

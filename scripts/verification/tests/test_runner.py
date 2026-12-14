@@ -56,9 +56,9 @@ elif args[0]=="test":
 '''
 
 
-def generic_profile():
+def generic_profile(check_id="performance"):
     policy = json.loads((Path(__file__).resolve().parents[1] / "test-policy.json").read_text())
-    return next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == "performance")
+    return next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == check_id)
 
 
 class RunnerTests(RepositoryCase):
@@ -172,14 +172,15 @@ class RunnerTests(RepositoryCase):
 shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT_REPORT"])
 """)
         bin_dir = self.root / ".artifacts/bin/Debug/net10.0"
-        dlls = set(products) | {BENCHMARK + ".dll"}
+        host = profile.get("benchmark", BENCHMARK)
+        dlls = set(products) | {host + ".dll"}
         for name in dlls:
             self.write(str((bin_dir / name).relative_to(self.root)), name)
         deps = {"runtimeTarget": {"name": "target"}, "targets": {"target": {
             "fixture": {"runtime": {name: {} for name in dlls}}}}}
-        (bin_dir / "AtomUI.Performance.deps.json").write_text(json.dumps(deps))
-        (bin_dir / "AtomUI.Performance.runtimeconfig.json").write_text("{}")
-        artifacts = runtime_hashes(bin_dir)
+        (bin_dir / (host + ".deps.json")).write_text(json.dumps(deps))
+        (bin_dir / (host + ".runtimeconfig.json")).write_text("{}")
+        artifacts = runtime_hashes(bin_dir, host)
         data = {"profile": profile, "stateVerified": True, "sdk": "10.0.300",
                 "toolchain": fingerprint("SDK 10.0.300 test boundary\n"),
                 "candidateArtifacts": artifacts, "baselineProducts": {n: artifacts[n] for n in products},
@@ -310,6 +311,66 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                 path.write_text(json.dumps(bad))
                 self.assertEqual("failed", run_specialist_check(*args)["status"])
                 self.assertEqual("pending", self.run_plan(plan)["status"])
+
+    def test_gallery_receipt_binds_to_gallery_host_and_recomputes_navigation_data(self):
+        profile = generic_profile("performance-gallery")
+        rounds = samples(profile)
+        for pair in rounds:
+            for side in ("baseline", "candidate"):
+                run = pair[side]
+                run.update(showcase="radiobutton", warmup=5)
+                row = run["scenarios"][0]
+                row.update(allocatedBytes=3000, elapsedTicks=300, visualNodesPerRoot=1016)
+                row["samples"] = [dict(iteration=i, trigger="SideNavLeafClick", allocatedBytes=100,
+                                       elapsedTicks=10, stats=[1016, 3] + [9] * (profile["shapeFields"] - 2))
+                                  for i in range(1, 31)]
+        check, _, data = self.measurement_fixture(profile, rounds, ["AtomUI.Toolkits.GalleryBase.dll"])
+        self.assertEqual(10, data["comparison"]["RadioButtonShowCase"]["candidateP95Ticks"])
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        self.assertEqual("passed", run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"])
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        release = copy.deepcopy(check)
+        release["measurement"]["configuration"] = "Release"
+        self.assertEqual("pending", self.run_plan(dict(plan, obligations=[release]))["status"])
+        (self.root / ".artifacts/bin/Debug/net10.0/AtomUI.GalleryPerformance.dll").write_bytes(b"changed")
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+
+        for defect in ("shape", "route", "trigger", "sequence", "total", "warmup", "count"):
+            with self.subTest(defect=defect):
+                wrong = copy.deepcopy(rounds)
+                run = wrong[-1]["baseline"]
+                row = run["scenarios"][0]
+                sample = row["samples"][-1]
+                if defect == "shape":
+                    sample["stats"][-1] += 1
+                elif defect == "route":
+                    run["showcase"] = "button"
+                elif defect == "trigger":
+                    sample["trigger"] = "NavigateToCommand"
+                elif defect == "sequence":
+                    sample["iteration"] = 1
+                elif defect == "total":
+                    sample["elapsedTicks"] += 1
+                elif defect == "warmup":
+                    run["warmup"] = 0
+                else:
+                    row["samples"].pop()
+                with self.assertRaises(ValueError):
+                    compare_rounds(profile, wrong)
+
+    def test_icon_receipt_requires_both_state_checks(self):
+        profile = generic_profile("performance-icon")
+        check, path, data = self.measurement_fixture(profile, samples(profile), ["AtomUI.Controls.dll"])
+        planner = self.planner()
+        args = (planner.repo, check, check["verifier"], self.report_dir)
+        for missing in profile["stateChecks"]:
+            partial = {k: v for k, v in profile["stateChecks"].items() if k != missing}
+            path.write_text(json.dumps(dict(data, stateChecks=partial)))
+            self.assertEqual("failed", run_specialist_check(*args)["status"])
+        path.write_text(json.dumps(dict(data, stateChecks=profile["stateChecks"])))
+        self.assertEqual("passed", run_specialist_check(*args)["status"])
 
     def test_generic_receipt_cannot_cover_a_different_scope_or_survive_a_failed_replacement(self):
         profile = generic_profile()

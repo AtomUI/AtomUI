@@ -4,6 +4,12 @@
 
 ## 2026-12-14
 
+- `OptionButtonGroup` 初始选择按组值、预选按钮、首个可用项的顺序确定。显式空选和表单清空不再自动选回首项。监听清空请用 `SelectionChanged`。
+- `AbstractOptionButton` 改为继承 `ToggleButton`。依赖 Avalonia `RadioButton` 的类型判断改用 `AbstractOptionButton`，以 `OptionButtonGroup` 划分互斥范围，移除 `GroupName` 设置。自动化仍提供单选语义。
+- 移除 `OptionButtonPointerEventArgs`，指针交互使用标准路由事件。`OptionButtonPositionTrait` 改为内部枚举，外部定制可读取 `GroupOrientation` 和 `EffectiveCornerRadius`。
+- 默认按钮模板支持数据标题、内容控件和 `ItemTemplate`。单项直接绘制底色与描边，依赖默认 `PART_Frame` 的选择器改为设置按钮本身。自定义模板仍可提供该部件接管绘制。
+- 单项尺寸和样式允许局部覆盖。组按变化的容器更新位置，释放已替换模板的绘制部件。
+
 - `OptionButtonGroup` 的 Solid 和 Outline 禁用项保留组外框和共享分隔线，背景不再覆盖描边。
 - `RadioButtonGroup.CheckedChanged` 改为在已生成容器同步后触发。回调需要旧值时读取 `OldCheckedItem`。
 - `CheckedItem` 采用实际数据项或直接声明的按钮。显式空值也会覆盖预选。删除当前项或换源后没有匹配项时清空选择。需要动态更改选择的应用应绑定 `CheckedItem`。

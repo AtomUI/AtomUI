@@ -1,19 +1,18 @@
 using System.Collections.Specialized;
-using System.Reactive.Disposables;
 using AtomUI.Controls.Utils;
-using AtomUI.Data;
 using AtomUI.Media;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Selection;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.LogicalTree;
 using Avalonia.Media;
 
 namespace AtomUI.Controls.Commons;
@@ -49,7 +48,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     /// Identifies the <see cref="ButtonStyle" /> property.
     /// </summary>
     public static readonly StyledProperty<OptionButtonStyle> ButtonStyleProperty =
-        AvaloniaProperty.Register<AbstractOptionButtonGroup, OptionButtonStyle>(nameof(ButtonStyle));
+        AvaloniaProperty.Register<AbstractOptionButtonGroup, OptionButtonStyle>(nameof(ButtonStyle), inherits: true);
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -78,7 +77,8 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         AvaloniaProperty.Register<AbstractOptionButtonGroup, IBrush?>(nameof(SelectedOptionBorderColor));
 
     /// <summary>
-    /// Size preset of the group and of every option, <see cref="CustomizableSizeType.Middle" /> by default.
+    /// Size preset of the group, <see cref="CustomizableSizeType.Middle" /> by default.
+    /// The theme uses this preset for options without their own size.
     /// It drives the height, the corner radius, the font size, the padding and the icon size.
     /// <see cref="CustomizableSizeType.Custom" /> has no preset of its own here and renders like
     /// <see cref="CustomizableSizeType.Middle" />.
@@ -102,7 +102,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
 
     /// <summary>
     /// Visual variant of the options, <see cref="OptionButtonStyle.Outline" /> by default.
-    /// Every option follows the value set on the group.
+    /// Options inherit the group value unless they provide their own style.
     /// </summary>
     public OptionButtonStyle ButtonStyle
     {
@@ -122,7 +122,7 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     }
 
     /// <summary>
-    /// Whether an option plays interaction feedback when a press on it ends; this also needs
+    /// Whether an option plays interaction feedback when a press on it ends. Feedback also requires
     /// <see cref="IsMotionEnabled" /> to be <see langword="true" />. The theme sets it from the shared
     /// <c>EnableInteractionEffect</c> token, and every option follows the value set on the group.
     /// </summary>
@@ -154,10 +154,11 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         get => GetValue(SelectedOptionBorderColorProperty);
         set => SetValue(SelectedOptionBorderColorProperty, value);
     }
-    
+
     #endregion
 
     #region 公共事件定义
+
     /// <summary>
     /// Identifies the <see cref="OptionCheckedChanged" /> routed event.
     /// </summary>
@@ -165,109 +166,69 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         RoutedEvent.Register<AbstractOptionButtonGroup, OptionCheckedChangedEventArgs>(
             nameof(OptionCheckedChanged),
             RoutingStrategies.Bubble);
-    
+
     /// <summary>
-    /// Raised after an option became the checked one and the selection of the group was moved to it:
-    /// when the <c>IsChecked</c> of an option changes to <see langword="true" />, and when an option that is
-    /// already checked, such as one declared with <c>IsChecked="True"</c>, is prepared. The event bubbles
-    /// up from the group.
+    /// Raised when selection moves to an option, including the initial choice. If the container
+    /// is not available yet, the event waits for its preparation. Clearing selection or applying
+    /// the template again does not raise this event.
     /// </summary>
     public event EventHandler<OptionCheckedChangedEventArgs>? OptionCheckedChanged
     {
         add => AddHandler(OptionCheckedChangedEvent, value);
         remove => RemoveHandler(OptionCheckedChangedEvent, value);
     }
-    #endregion
 
-    #region 内部属性定义
+    #endregion
 
     private static readonly FuncTemplate<Panel?> DefaultPanel =
-        new(() => new StackPanel
-        {
-            Orientation = Orientation.Horizontal
-        });
-
-    #endregion
+        new(() => new StackPanel { Orientation = Orientation.Horizontal });
 
     private readonly BorderRenderHelper _borderRenderHelper = new();
-    private readonly Dictionary<AbstractOptionButton, CompositeDisposable> _optionButtonOwnerStateBindings = new();
     private OptionButtonGroupChrome? _groupChrome;
     private IPen? _separatorPen;
+    private EventHandler? _formValueChanged;
+    private bool _checkedNotificationPending;
 
     static AbstractOptionButtonGroup()
     {
-        SelectionModeProperty.OverrideDefaultValue<AbstractOptionButtonGroup>(SelectionMode.Single | SelectionMode.AlwaysSelected);
         AutoScrollToSelectedItemProperty.OverrideDefaultValue<AbstractOptionButtonGroup>(false);
         ItemsPanelProperty.OverrideDefaultValue<AbstractOptionButtonGroup>(DefaultPanel);
         OrientationProperty.OverrideDefaultValue<AbstractOptionButtonGroup>(Orientation.Horizontal);
-        AffectsRender<AbstractOptionButtonGroup>(SelectionModeProperty);
-
         AffectsMeasure<AbstractOptionButtonGroup>(SizeTypeProperty, OrientationProperty);
-        AffectsRender<AbstractOptionButtonGroup>(
-            OrientationProperty,
-            SelectedOptionBorderColorProperty,
-            ButtonStyleProperty,
-            SelectedIndexProperty,
-            SelectedItemProperty,
-            BorderBrushProperty,
-            BorderThicknessProperty,
-            CornerRadiusProperty,
-            UseLayoutRoundingProperty);
-        SelectedItemProperty.Changed.AddClassHandler<AbstractOptionButtonGroup>((group, args) => group.NotifyFormValueChanged(args.NewValue));
-    }
-
-    protected AbstractOptionButtonGroup()
-    {
-        ItemsView.CollectionChanged += HandleItemsCollectionChanged;
-    }
-
-    private void HandleChildIndexChanged(object? sender, EventArgs args)
-    {
-        UpdateRealizedOptionButtonsState();
-        InvalidateGroupChrome();
-    }
-
-    private void HandleSelectionChanged(object? sender, SelectionChangedEventArgs args)
-    {
-        SyncSelectedOptionButton();
-        InvalidateGroupChrome();
-    }
-
-    private void HandleItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
-    {
-        if (args.Action == NotifyCollectionChangedAction.Reset)
-        {
-            foreach (var container in GetRealizedContainers())
-            {
-                ReleaseDirectOptionButton(container as AbstractOptionButton);
-            }
-        }
-        else if (args.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace &&
-                 args.OldItems is not null)
-        {
-            foreach (var oldItem in args.OldItems)
-            {
-                ReleaseDirectOptionButton(oldItem as AbstractOptionButton);
-            }
-        }
-
-        InvalidateGroupChrome();
+        AbstractOptionButton.IsCheckedChangedEvent.AddClassHandler<AbstractOptionButtonGroup>(
+            static (group, args) => group.HandleCheckedChanged(args), handledEventsToo: true);
+        SelectionChangedEvent.AddClassHandler<AbstractOptionButtonGroup>(
+            static (group, args) => group.HandleSelectionChanged(args));
     }
 
     /// <summary>
-    /// Resolves the optional <c>PART_GroupChrome</c> template part and requests an initial chrome paint.
-    /// Overrides must call the base method.
+    /// Creates a single-selection group. A collection move preserves the selected occurrence.
+    /// </summary>
+    protected AbstractOptionButtonGroup()
+    {
+        Selection = new OptionSelectionModel();
+    }
+
+    /// <summary>
+    /// Releases the previous template's drawing surface. Overrides must call the base method.
+    /// </summary>
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
+    {
+        _groupChrome = null;
+        base.OnTemplateChanged(e);
+    }
+
+    /// <summary>
+    /// Resolves the optional group drawing surface. Overrides must call the base method.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _groupChrome = e.NameScope.Find<OptionButtonGroupChrome>("PART_GroupChrome");
-        InvalidateGroupChrome();
     }
 
     /// <summary>
-    /// Arranges the option buttons and invalidates <c>PART_GroupChrome</c> so separators and the selected-option
-    /// outline match the updated option bounds. Overrides must call the base method.
+    /// Invalidates the separators and selected outline after the items move. Overrides must call the base method.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -277,348 +238,260 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
     }
 
     /// <summary>
-    /// Gives every realized option button the new orientation when <see cref="Orientation" /> changes and
-    /// invalidates <c>PART_GroupChrome</c> whenever visual group properties change. Overrides must call the base
-    /// method.
+    /// Updates the realized options and the drawing surface when group state changes.
+    /// Overrides must call the base method.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == OrientationProperty)
+        if (change.Property == SelectedItemProperty)
         {
-            UpdateRealizedOptionButtonsState();
+            NotifyFormValueChanged(change.NewValue);
+        }
+        else if (change.Property == OrientationProperty)
+        {
+            foreach (var container in GetRealizedContainers())
+            {
+                if (container is AbstractOptionButton button)
+                {
+                    button.GroupOrientation = Orientation;
+                }
+            }
+        }
+        else if (change.Property == ItemCountProperty)
+        {
+            // A change at the end leaves the previous or the new last item at the same index.
+            var (oldCount, newCount) = change.GetOldAndNewValue<int>();
+            var index = Math.Min(oldCount, newCount) - 1;
+            if (index >= 0 && ContainerFromIndex(index) is AbstractOptionButton button)
+            {
+                button.GroupPositionTrait = GetPositionTrait(index, newCount);
+            }
         }
 
-        if (change.Property == SelectionModeProperty ||
-            change.Property == OrientationProperty ||
+        if (change.Property == OrientationProperty ||
             change.Property == SelectedOptionBorderColorProperty ||
             change.Property == ButtonStyleProperty ||
             change.Property == SelectedIndexProperty ||
-            change.Property == SelectedItemProperty ||
+            change.Property == ItemCountProperty ||
             change.Property == BackgroundProperty ||
             change.Property == BorderBrushProperty ||
             change.Property == BorderThicknessProperty ||
             change.Property == CornerRadiusProperty ||
-            change.Property == IsEnabledProperty ||
+            change.Property == IsEffectivelyEnabledProperty ||
             change.Property == UseLayoutRoundingProperty)
         {
             InvalidateGroupChrome();
         }
     }
 
-    internal void InvalidateGroupChrome()
-    {
-        _groupChrome?.InvalidateVisual();
-    }
-
     /// <summary>
-    /// Subscribes to index changes of the options and to selection changes, then brings the realized
-    /// options in line with the orientation and the selection. Overrides must call the base method.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        if (this is IChildIndexProvider childIndexProvider)
-        {
-            childIndexProvider.ChildIndexChanged += HandleChildIndexChanged;
-        }
-
-        SelectionChanged += HandleSelectionChanged;
-        UpdateRealizedOptionButtonsState();
-        SyncSelectedOptionButton();
-    }
-
-    /// <summary>
-    /// Unsubscribes the handlers that <see cref="OnAttachedToVisualTree" /> added. Overrides must call the
-    /// base method.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        if (this is IChildIndexProvider childIndexProvider)
-        {
-            childIndexProvider.ChildIndexChanged -= HandleChildIndexChanged;
-        }
-        SelectionChanged -= HandleSelectionChanged;
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>
-    /// Selects the option button that received focus through directional navigation and, when that
-    /// selection is accepted, marks the focus event handled. Overrides must call the base method.
+    /// Selects a direct option when directional focus enters it. Overrides must call the base method.
     /// </summary>
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-
-        if (e.NavigationMethod == NavigationMethod.Directional && e.Source is AbstractOptionButton optionButton)
+        if (e.NavigationMethod == NavigationMethod.Directional &&
+            e.Source is AbstractOptionButton button && button.Parent == this)
         {
-            e.Handled = UpdateSelectionFromEvent(optionButton, e);
+            e.Handled = UpdateSelectionFromEvent(button, e);
         }
     }
 
     /// <summary>
-    /// Prepares an option button for an item and binds it to the size, style and motion settings of the
-    /// group. An item that implements <c>IOptionButtonData</c>, such as <see cref="OptionButtonData" />,
-    /// also provides the content, the icon and the enabled state of the generated option button; an
-    /// option button used as the item keeps its own content, icon and enabled state. Ends by calling
-    /// <see cref="PrepareOptionButton" />. Overrides must call the base method.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="container" /> is not an <see cref="AbstractOptionButton" />.
-    /// </exception>
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        if (container is not AbstractOptionButton optionButton)
-        {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type AbstractOptionButton.");
-        }
-
-        ReleaseOptionButtonOwnerState(optionButton);
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (item != null && item is not Visual)
-        {
-            {
-                if (!optionButton.IsSet(AbstractOptionButton.ContentProperty))
-                {
-                    if (ItemTemplate != null)
-                    {
-                        optionButton.SetCurrentValue(AbstractOptionButton.ContentProperty, item);
-                    }
-                    else
-                    {
-                        if (item is IOptionButtonData optionButtonData)
-                        {
-                            optionButton.SetCurrentValue(AbstractOptionButton.ContentProperty, optionButtonData.Header);
-                        }
-                    }
-                }
-            }
-
-            {
-                if (item is IOptionButtonData optionButtonData)
-                {
-                    if (!optionButton.IsSet(IsEnabledProperty))
-                    {
-                        optionButton.SetCurrentValue(IsEnabledProperty, optionButtonData.IsEnabled);
-                    }
-
-                    if (!optionButton.IsSet(AbstractOptionButton.IconProperty))
-                    {
-                        optionButton.SetCurrentValue(AbstractOptionButton.IconProperty, optionButtonData.Icon);
-                    }
-                }
-            }
-        }
-
-        BindOptionButtonOwnerState(optionButton, !ReferenceEquals(container, item));
-        optionButton.GroupOrientation = Orientation;
-
-        PrepareOptionButton(optionButton, item, index);
-    }
-    
-    /// <summary>
-    /// Called for each option button after its content and its bindings to the group are in place, both
-    /// for generated option buttons and for option buttons used directly as items. The base method does
-    /// nothing.
-    /// </summary>
-    protected virtual void PrepareOptionButton(AbstractOptionButton optionButton, object? item, int index)
-    {
-    }
-
-    /// <summary>
-    /// Refreshes the position of every realized option button and keeps the prepared one in line with the
-    /// selection: an option button at <c>SelectedIndex</c> that is not checked becomes checked, and an
-    /// option button that is already checked becomes the selected option and raises
-    /// <see cref="OptionCheckedChanged" />. Overrides must call the base method.
-    /// </summary>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
-    {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        if (container is AbstractOptionButton optionButton)
-        {
-            UpdateRealizedOptionButtonsState();
-            InvalidateGroupChrome();
-            if (index == SelectedIndex && optionButton.IsChecked != true)
-            {
-                optionButton.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
-                return;
-            }
-
-            if (optionButton.IsChecked.HasValue && optionButton.IsChecked.Value)
-            {
-                var containerIndex = IndexFromContainer(optionButton);
-                if (containerIndex != -1)
-                {
-                    Selection.Select(containerIndex);
-                }
-                RaiseEvent(new OptionCheckedChangedEventArgs(OptionCheckedChangedEvent, optionButton,
-                    index));
-            }
-        }
-    }
-
-    private void HandleOptionButtonChecked(object? sender, RoutedEventArgs args)
-    {
-        if (sender is AbstractOptionButton optionButton && optionButton.IsChecked.HasValue && optionButton.IsChecked.Value)
-        {
-            var index = IndexFromContainer(optionButton);
-            if (index != -1)
-            {
-                Selection.Select(index);
-            }
-            RaiseEvent(new OptionCheckedChangedEventArgs(OptionCheckedChangedEvent, optionButton,
-                SelectedIndex));
-        }
-    }
-
-    /// <summary>
-    /// Releases what the group attached to an option button before its container is reused or removed:
-    /// the bindings to the group, the checked handler, the group orientation and the position in the group.
+    /// Moves focus and selection along the group axis, following the physical order of mirrored rows.
     /// Overrides must call the base method.
     /// </summary>
-    protected override void ClearContainerForItemOverride(Control container)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (container is AbstractOptionButton optionButton)
+        if (!e.Handled && e.Source is AbstractOptionButton button && button.Parent == this)
         {
-            ReleaseOptionButtonOwnerState(optionButton);
-        }
-        base.ClearContainerForItemOverride(container);
-        InvalidateGroupChrome();
-    }
-
-    private void ReleaseDirectOptionButton(AbstractOptionButton? optionButton)
-    {
-        if (optionButton is not null)
-        {
-            ReleaseOptionButtonOwnerState(optionButton);
-        }
-    }
-
-    private void ReleaseOptionButtonOwnerState(AbstractOptionButton optionButton)
-    {
-        if (_optionButtonOwnerStateBindings.Remove(optionButton, out var bindings))
-        {
-            bindings.Dispose();
-        }
-
-        optionButton.GroupOrientation   = Orientation.Horizontal;
-        optionButton.GroupPositionTrait = OptionButtonPositionTrait.OnlyOne;
-    }
-
-    private void BindOptionButtonOwnerState(AbstractOptionButton optionButton, bool isGeneratedContainer)
-    {
-        var bindings = new CompositeDisposable(isGeneratedContainer ? 6 : 5);
-        _optionButtonOwnerStateBindings.Add(optionButton, bindings);
-        try
-        {
-            if (isGeneratedContainer && ItemTemplate is not null)
+            var rtl = FlowDirection == FlowDirection.RightToLeft;
+            var direction = (Orientation, e.Key) switch
             {
-                bindings.Add(BindUtils.RelayBind(
-                    this,
-                    ItemTemplateProperty,
-                    optionButton,
-                    AbstractOptionButton.ContentTemplateProperty,
-                    BindingMode.OneWay));
+                (Orientation.Horizontal, Key.Left) => rtl ? NavigationDirection.Next : NavigationDirection.Previous,
+                (Orientation.Horizontal, Key.Right) => rtl ? NavigationDirection.Previous : NavigationDirection.Next,
+                (Orientation.Vertical, Key.Up) => NavigationDirection.Previous,
+                (Orientation.Vertical, Key.Down) => NavigationDirection.Next,
+                _ => (NavigationDirection?)null
+            };
+            if (direction is { } value)
+            {
+                e.Handled = MoveSelection(button, value, wrap: true);
             }
-
-            bindings.Add(BindUtils.RelayBind(
-                this,
-                IsMotionEnabledProperty,
-                optionButton,
-                AbstractOptionButton.IsMotionEnabledProperty,
-                BindingMode.OneWay));
-            bindings.Add(BindUtils.RelayBind(
-                this,
-                SizeTypeProperty,
-                optionButton,
-                AbstractOptionButton.SizeTypeProperty,
-                BindingMode.OneWay));
-            bindings.Add(BindUtils.RelayBind(
-                this,
-                IsInteractionEffectEnabledProperty,
-                optionButton,
-                AbstractOptionButton.IsInteractionEffectEnabledProperty,
-                BindingMode.OneWay));
-            bindings.Add(BindUtils.RelayBind(
-                this,
-                ButtonStyleProperty,
-                optionButton,
-                AbstractOptionButton.ButtonStyleProperty,
-                BindingMode.OneWay));
-
-            optionButton.IsCheckedChanged += HandleOptionButtonChecked;
-            bindings.Add(Disposable.Create(() =>
-                optionButton.IsCheckedChanged -= HandleOptionButtonChecked));
         }
-        catch
-        {
-            ReleaseOptionButtonOwnerState(optionButton);
-            throw;
-        }
+        base.OnKeyDown(e);
     }
 
-    /// <summary>
-    /// Reports whether the group has to create an option button for an item.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when <paramref name="item" /> is not an <see cref="AbstractOptionButton" />;
-    /// an option button used directly as an item is its own container.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
         return NeedsContainer<AbstractOptionButton>(item, out recycleKey);
     }
 
     /// <summary>
-    /// Gives an option button the position that belongs to its new index, so that its corner radius
-    /// follows a move within the group.
+    /// Prepares the content and position before calling <see cref="PrepareOptionButton" />.
+    /// An explicit item template or display binding receives the original item. Overrides must call the base method.
+    /// </summary>
+    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+    {
+        if (container is not AbstractOptionButton button)
+        {
+            throw new ArgumentOutOfRangeException(nameof(container), "Expected an option button container.");
+        }
+
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (item is OptionButtonData data)
+        {
+            if (ItemTemplate is null && DisplayMemberBinding is null)
+            {
+                button.SetCurrentValue(AbstractOptionButton.ContentProperty, data.Header);
+            }
+            button.SetCurrentValue(AbstractOptionButton.IconProperty, data.Icon);
+            button.SetCurrentValue(IsEnabledProperty, data.IsEnabled);
+        }
+        button.GroupOrientation   = Orientation;
+        button.GroupPositionTrait = GetPositionTrait(index, ItemCount);
+        PrepareOptionButton(button, item, index);
+    }
+
+    /// <summary>
+    /// Lets a derived group configure an option after content preparation and before selection is resolved.
+    /// </summary>
+    protected virtual void PrepareOptionButton(AbstractOptionButton optionButton, object? item, int index)
+    {
+    }
+
+    /// <summary>
+    /// Resolves initial selection once, giving a group binding or selection precedence over a checked option.
+    /// Overrides must call the base method.
+    /// </summary>
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        var button = (AbstractOptionButton)container;
+        var preselected = button.IsChecked == true;
+        if (button.IsSet(IsSelectedProperty))
+        {
+            button.SetCurrentValue(IsSelectedProperty, index == SelectedIndex);
+        }
+        base.ContainerForItemPreparedOverride(container, item, index);
+
+        if ((preselected || index == ItemCount - 1) &&
+            Selection is OptionSelectionModel { IsSelectionExplicit: false } &&
+            SelectedIndex < 0 && !HasSelectionBinding())
+        {
+            SetCurrentValue(SelectedIndexProperty, preselected ? index : FirstAvailableIndex());
+        }
+
+        button.SetChecked(index == SelectedIndex);
+        if (_checkedNotificationPending && index == SelectedIndex)
+        {
+            RaiseOptionChecked(button, index);
+        }
+    }
+
+    /// <summary>
+    /// Keeps selection and rounded corners aligned with a moved option. Overrides must call the base method.
     /// </summary>
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
-        if (container is AbstractOptionButton optionButton)
+        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
+        if (container is AbstractOptionButton button)
         {
-            optionButton.GroupOrientation   = Orientation;
-            optionButton.GroupPositionTrait = GetPositionTrait(newIndex, ItemCount);
+            button.GroupPositionTrait = GetPositionTrait(newIndex, ItemCount);
         }
     }
 
-    private void UpdateRealizedOptionButtonsState()
+    /// <summary>
+    /// Clears the data and state supplied to a generated option. Overrides must call the base method.
+    /// </summary>
+    protected override void ClearContainerForItemOverride(Control container)
     {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is AbstractOptionButton button)
-            {
-                button.GroupOrientation   = Orientation;
-                button.GroupPositionTrait = GetPositionTrait(i, ItemCount);
-            }
-        }
+        base.ClearContainerForItemOverride(container);
+        container.ClearValue(ToggleButton.IsCheckedProperty);
+        container.ClearValue(AbstractOptionButton.IconProperty);
+        container.ClearValue(IsEnabledProperty);
+        container.ClearValue(DataContextProperty);
     }
 
-    private static OptionButtonPositionTrait GetPositionTrait(int index, int count)
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new OptionGroupAutomationPeer(this);
+
+    #region 实现 FormItem 接口
+
+    event EventHandler? IFormItemAware.ValueChanged
     {
-        if (count <= 1)
-        {
-            return OptionButtonPositionTrait.OnlyOne;
-        }
-
-        if (index == 0)
-        {
-            return OptionButtonPositionTrait.First;
-        }
-
-        return index == count - 1
-            ? OptionButtonPositionTrait.Last
-            : OptionButtonPositionTrait.Middle;
+        add => _formValueChanged += value;
+        remove => _formValueChanged -= value;
     }
 
-    private void SyncSelectedOptionButton()
+    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
+
+    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
+    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
+    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
+
+    /// <summary>
+    /// Notifies the form item that the value of the group changed. The base method raises the
+    /// <see cref="IFormItemAware.ValueChanged" /> event.
+    /// </summary>
+    /// <param name="value">
+    /// The new selected item.
+    /// </param>
+    protected virtual void NotifyFormValueChanged(object? value)
     {
-        if (SelectedIndex >= 0 &&
-            ContainerFromIndex(SelectedIndex) is AbstractOptionButton optionButton &&
-            optionButton.IsChecked != true)
-        {
-            optionButton.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
-        }
+        _formValueChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Applies a value that the form item assigns to the group. The base method makes it the
+    /// <see cref="SelectingItemsControl.SelectedItem" />.
+    /// </summary>
+    /// <param name="value">
+    /// The item to select.
+    /// </param>
+    protected virtual void NotifySetFormValue(object? value)
+    {
+        SetCurrentValue(SelectedItemProperty, value);
+    }
+
+    /// <summary>
+    /// Returns the value of the group for the form item. The base method returns
+    /// <see cref="SelectingItemsControl.SelectedItem" />.
+    /// </summary>
+    /// <returns>
+    /// The selected item, or <see langword="null" /> when nothing is selected.
+    /// </returns>
+    protected virtual object? NotifyGetFormValue()
+    {
+        return SelectedItem;
+    }
+
+    /// <summary>
+    /// Clears selection, including when the data contains a Boolean false value.
+    /// </summary>
+    protected virtual void NotifyClearFormValue()
+    {
+        SetCurrentValue(SelectedIndexProperty, -1);
+    }
+
+    /// <summary>
+    /// Passes the validation status that the form item reports. The base method does nothing.
+    /// </summary>
+    /// <param name="status">
+    /// The validation status of the form item.
+    /// </param>
+    protected virtual void NotifyValidateStatus(FormValidateStatus status)
+    {
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void InvalidateGroupChrome()
+    {
+        _groupChrome?.InvalidateVisual();
     }
 
     internal void RenderGroupChrome(DrawingContext context, Control chrome)
@@ -641,6 +514,9 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         }
 
         var selectedIndex = SelectedIndex;
+        var selectedStyle = selectedIndex >= 0 && ContainerFromIndex(selectedIndex) is AbstractOptionButton selected
+            ? selected.ButtonStyle
+            : ButtonStyle;
         for (var i = 0; i < ItemCount; ++i)
         {
             if (ContainerFromIndex(i) is not AbstractOptionButton optionButton ||
@@ -652,16 +528,15 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
             if (i != ItemCount - 1)
             {
                 var isAdjacentToSelection = i == selectedIndex || i + 1 == selectedIndex;
-                if (ButtonStyle != OptionButtonStyle.Solid || !isAdjacentToSelection)
+                if (selectedStyle != OptionButtonStyle.Solid || !isAdjacentToSelection)
                 {
                     DrawSeparator(context, chrome.Bounds.Size, optionBounds, renderBorderThickness);
                 }
             }
 
-            if (ButtonStyle == OptionButtonStyle.Outline &&
+            if (selectedStyle == OptionButtonStyle.Outline &&
                 i == selectedIndex &&
-                IsEnabled &&
-                optionButton.IsEnabled)
+                optionButton.IsEffectivelyEnabled)
             {
                 DrawSelectedOptionBorder(
                     context,
@@ -671,6 +546,89 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
                     optionButton.OutlineCheckedFill);
             }
         }
+    }
+
+    #endregion
+
+    private bool HasSelectionBinding()
+    {
+        return BindingOperations.GetBindingExpressionBase(this, SelectedIndexProperty) is not null ||
+               BindingOperations.GetBindingExpressionBase(this, SelectedItemProperty) is not null ||
+               BindingOperations.GetBindingExpressionBase(this, SelectedValueProperty) is not null;
+    }
+
+    private int FirstAvailableIndex()
+    {
+        for (var i = 0; i < ItemCount; i++)
+        {
+            if (ContainerFromIndex(i) is { IsVisible: true, IsEnabled: true })
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void HandleCheckedChanged(RoutedEventArgs args)
+    {
+        if (args.Source is not AbstractOptionButton button || button.Parent != this ||
+            GetIsSelected(button) == (button.IsChecked == true))
+        {
+            return;
+        }
+
+        var index = IndexFromContainer(button);
+        if (index < 0 || index >= ItemCount)
+        {
+            return;
+        }
+
+        if (button.IsChecked == true)
+        {
+            Selection.Select(index);
+        }
+        else if (index == SelectedIndex)
+        {
+            Selection.Clear();
+        }
+    }
+
+    private void HandleSelectionChanged(SelectionChangedEventArgs args)
+    {
+        if (args.Source != this)
+        {
+            return;
+        }
+
+        // A value can be committed before the corresponding container exists. The event carries that container.
+        _checkedNotificationPending = args.AddedItems.Count > 0 && SelectedIndex >= 0;
+        if (_checkedNotificationPending && ContainerFromIndex(SelectedIndex) is AbstractOptionButton button)
+        {
+            RaiseOptionChecked(button, SelectedIndex);
+        }
+    }
+
+    private void RaiseOptionChecked(AbstractOptionButton button, int index)
+    {
+        _checkedNotificationPending = false;
+        RaiseEvent(new OptionCheckedChangedEventArgs(OptionCheckedChangedEvent, button, index));
+    }
+
+    private static OptionButtonPositionTrait GetPositionTrait(int index, int count)
+    {
+        if (count <= 1)
+        {
+            return OptionButtonPositionTrait.OnlyOne;
+        }
+
+        if (index == 0)
+        {
+            return OptionButtonPositionTrait.First;
+        }
+
+        return index == count - 1
+            ? OptionButtonPositionTrait.Last
+            : OptionButtonPositionTrait.Middle;
     }
 
     private static bool TryGetChromeLocalBounds(Control container, Control chrome, out Rect bounds)
@@ -755,105 +713,61 @@ public abstract class AbstractOptionButtonGroup : SelectingItemsControl,
         _borderRenderHelper.Render(context,
             selectedBounds.Size,
             renderBorderThickness,
-            BuildSelectedCornerRadius(selectedIndex),
+            AbstractOptionButton.BuildEffectiveCornerRadius(GetPositionTrait(selectedIndex, ItemCount), Orientation, CornerRadius),
             BackgroundSizing.InnerBorderEdge,
             fill,
             SelectedOptionBorderColor);
     }
 
-    private CornerRadius BuildSelectedCornerRadius(int selectedIndex)
+    private sealed class OptionGroupAutomationPeer(AbstractOptionButtonGroup owner) : SelectingItemsControlAutomationPeer(owner)
     {
-        var position = GetPositionTrait(selectedIndex, ItemCount);
-        if (position == OptionButtonPositionTrait.OnlyOne)
+    }
+
+    // The default model processes a move as removal and insertion. A moved selection must follow
+    // its position, including when several items have the same value.
+    private sealed class OptionSelectionModel : SelectionModel<object?>, ISelectionModel
+    {
+        // An explicit -1 or null is a choice even when it does not change the default value.
+        // Observable bindings also write through ISelectionModel without a binding expression.
+        public bool IsSelectionExplicit { get; private set; }
+
+        int ISelectionModel.SelectedIndex
         {
-            return CornerRadius;
+            get => SelectedIndex;
+            set
+            {
+                IsSelectionExplicit = true;
+                SelectedIndex = value;
+            }
         }
 
-        if (position == OptionButtonPositionTrait.Middle)
+        object? ISelectionModel.SelectedItem
         {
-            return default;
+            get => SelectedItem;
+            set
+            {
+                IsSelectionExplicit = true;
+                if (value is null)
+                {
+                    SelectedIndex = -1;
+                }
+                else
+                {
+                    SelectedItem = value;
+                }
+            }
         }
 
-        if (Orientation == Orientation.Horizontal)
+        protected override void OnSourceCollectionChanged(NotifyCollectionChangedEventArgs e)
         {
-            return position == OptionButtonPositionTrait.First
-                ? new CornerRadius(CornerRadius.TopLeft, 0, 0, CornerRadius.BottomLeft)
-                : new CornerRadius(0, CornerRadius.TopRight, CornerRadius.BottomRight, 0);
+            if (e.Action == NotifyCollectionChangedAction.Move &&
+                e.OldStartingIndex >= 0 && e.NewStartingIndex >= 0 && e.OldItems is { } items &&
+                SelectedIndex >= e.OldStartingIndex && SelectedIndex < e.OldStartingIndex + items.Count)
+            {
+                SelectedIndex = e.NewStartingIndex + (SelectedIndex - e.OldStartingIndex);
+                return;
+            }
+            base.OnSourceCollectionChanged(e);
         }
-
-        return position == OptionButtonPositionTrait.First
-            ? new CornerRadius(CornerRadius.TopLeft, CornerRadius.TopRight, 0, 0)
-            : new CornerRadius(0, 0, CornerRadius.BottomRight, CornerRadius.BottomLeft);
     }
-    
-    #region 实现 FormItem 接口
-    
-    private EventHandler? _formValueChanged;
-    event EventHandler? IFormItemAware.ValueChanged
-    {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
-    }
-
-    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value);
-
-    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
-    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
-    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    
-    /// <summary>
-    /// Notifies the form item that the value of the group changed. The base method raises the
-    /// <see cref="IFormItemAware.ValueChanged" /> event.
-    /// </summary>
-    /// <param name="value">
-    /// The new selected item.
-    /// </param>
-    protected virtual void NotifyFormValueChanged(object? value)
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// Applies a value that the form item assigns to the group. The base method makes it the
-    /// <see cref="SelectingItemsControl.SelectedItem" />.
-    /// </summary>
-    /// <param name="value">
-    /// The item to select.
-    /// </param>
-    protected virtual void NotifySetFormValue(object? value)
-    {
-        SetCurrentValue(SelectedItemProperty, value);
-    }
-
-    /// <summary>
-    /// Returns the value of the group for the form item. The base method returns
-    /// <see cref="SelectingItemsControl.SelectedItem" />.
-    /// </summary>
-    /// <returns>
-    /// The selected item, or <see langword="null" /> when nothing is selected.
-    /// </returns>
-    protected virtual object? NotifyGetFormValue()
-    {
-        return SelectedItem;
-    }
-
-    /// <summary>
-    /// Called when the form item clears its value. The base method assigns <see langword="false" /> to
-    /// <see cref="SelectingItemsControl.SelectedItem" />, a value that equals no item.
-    /// </summary>
-    protected virtual void NotifyClearFormValue()
-    {
-        SetCurrentValue(SelectedItemProperty, false);
-    }
-
-    /// <summary>
-    /// Passes the validation status that the form item reports. The base method does nothing.
-    /// </summary>
-    /// <param name="status">
-    /// The validation status of the form item.
-    /// </param>
-    protected virtual void NotifyValidateStatus(FormValidateStatus status)
-    {
-    }
-    #endregion
 }

@@ -114,7 +114,7 @@ def specialist_environment(check):
     if check.get("measurement"):
         # A shell can exec the last command or fork it at a different nesting level.
         # Remove invocation metadata from both the fingerprint and the measured process.
-        for key in ("CODEX_TOOL_CALL_ID", "SHLVL", "ATOMUI_MEASUREMENT_REPORT"):
+        for key in ("CODEX_TOOL_CALL_ID", "SHLVL", "ATOMUI_MEASUREMENT_REPORT", "ATOMUI_MEASUREMENT_CONFIGURATION"):
             env.pop(key, None)
     return env
 
@@ -141,6 +141,14 @@ def validate_companion(root, profile, data):
             raise ValueError("Invalid historical companion identity")
 
 
+def specialist_key(check):
+    """Keep evidence for explicitly supported build configurations independent."""
+    profile = check.get("measurement", {})
+    if profile.get("configurations"):
+        return check["id"] + ":" + profile["configuration"]
+    return check["id"]
+
+
 def run_specialist_check(repo, check, command, output, timeout=3600, announce=None):
     """Record actual specialist commands; the command must implement the stated check.
 
@@ -164,13 +172,15 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
             evidence = {}
         if check.get("measurement"):
             # An interrupted replacement must not leave the previous measurement marked as current.
-            evidence.pop(check["id"], None)
+            evidence.pop(specialist_key(check), None)
             write_json(path, evidence)
             result["source_fingerprint"] = source
         with tempfile.TemporaryDirectory(prefix="atomui-specialist-") as temporary:
             log = Path(temporary) / "check.log"
             measured = Path(temporary) / "measurement.json"
             env = dict(specialist_environment(check), ATOMUI_MEASUREMENT_REPORT=str(measured)) if check.get("measurement") else None
+            if check.get("measurement", {}).get("configurations"):
+                env["ATOMUI_MEASUREMENT_CONFIGURATION"] = check["measurement"]["configuration"]
             try:
                 result["seconds"] = execute(command, repo.root, log, timeout, announce, env)
                 if specialist_context(repo, check) != context:
@@ -191,7 +201,7 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
                         result["measurement"] = json.loads(measured.read_text())
                     except (OSError, ValueError):
                         pass
-        evidence[check["id"]] = result
+        evidence[specialist_key(check)] = result
         write_json(path, evidence)
         return result
 
@@ -206,7 +216,7 @@ def matching_specialist_checks(repo, plan, output, configuration, framework, inf
     source = repo.snapshot()
     results = []
     for check in plan["obligations"]:
-        receipt = evidence.get(check["id"], {})
+        receipt = evidence.get(specialist_key(check), {})
         if not check.get("verifier") or receipt.get("command") != check["verifier"]:
             continue
         if receipt.get("status") != "passed" or receipt.get("check") != check or receipt.get("context") != specialist_context(repo, check, source):

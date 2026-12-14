@@ -1,44 +1,43 @@
 using AtomUI.Controls.Commons;
+using Avalonia;
+using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Desktop option button: one option of an <see cref="OptionButtonGroup" />. It adds nothing to
-/// <see cref="AbstractOptionButton" /> and is the type that the desktop theme targets.
+/// Presents an option and the theme's foreground and fill for its current state.
 /// </summary>
 public class OptionButton : AbstractOptionButton
 {
-    public OptionButton()
-    {
-    }
+    #region 内部属性定义
 
-    // The theme publishes the fill and the text of the current state here and projects the fill onto Background (and
-    // the Outline checked fill onto OutlineCheckedFill): the text keeps the theme pair, and only a fill the application
-    // supplies gets a fitted label.
-    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeBackgroundProperty =
-        Avalonia.AvaloniaProperty.Register<OptionButton, Avalonia.Media.IBrush?>(nameof(ThemeBackground));
+    // Keep the theme pair separate so contrast fitting applies only to an application-supplied fill.
+    internal static readonly StyledProperty<IBrush?> ThemeBackgroundProperty =
+        AvaloniaProperty.Register<OptionButton, IBrush?>(nameof(ThemeBackground));
 
-    internal Avalonia.Media.IBrush? ThemeBackground
+    internal static readonly StyledProperty<IBrush?> ThemeOutlineCheckedFillProperty =
+        AvaloniaProperty.Register<OptionButton, IBrush?>(nameof(ThemeOutlineCheckedFill));
+
+    internal static readonly StyledProperty<IBrush?> ThemeLabelProperty =
+        AvaloniaProperty.Register<OptionButton, IBrush?>(nameof(ThemeLabel));
+
+    internal IBrush? ThemeBackground
     {
         get => GetValue(ThemeBackgroundProperty);
         set => SetValue(ThemeBackgroundProperty, value);
     }
 
-    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeOutlineCheckedFillProperty =
-        Avalonia.AvaloniaProperty.Register<OptionButton, Avalonia.Media.IBrush?>(nameof(ThemeOutlineCheckedFill));
-
-    internal static readonly Avalonia.StyledProperty<Avalonia.Media.IBrush?> ThemeLabelProperty =
-        Avalonia.AvaloniaProperty.Register<OptionButton, Avalonia.Media.IBrush?>(nameof(ThemeLabel));
-
-    internal Avalonia.Media.IBrush? ThemeOutlineCheckedFill
+    internal IBrush? ThemeOutlineCheckedFill
     {
         get => GetValue(ThemeOutlineCheckedFillProperty);
         set => SetValue(ThemeOutlineCheckedFillProperty, value);
     }
 
-    internal Avalonia.Media.IBrush? ThemeLabel
+    internal IBrush? ThemeLabel
     {
         get => GetValue(ThemeLabelProperty);
         set => SetValue(ThemeLabelProperty, value);
     }
+
+    #endregion
 }

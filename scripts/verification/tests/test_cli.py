@@ -31,6 +31,16 @@ class VerificationCliTests(unittest.TestCase):
         other = next(r for r in policy["obligations"] if r["id"] == "performance-form")
         self.assertEqual(other, CLI.configured_check(other, "Release"))
 
+    def test_select_configuration_only_for_workloads_that_register_it(self):
+        args = self.parse("check", "--id", "performance-icon", "--configuration", "Release",
+                          "--", "python3", "scripts/verification/performance/verify_performance.py", "icon")
+        check = {"measurement": {"configuration": "Debug", "configurations": ["Debug", "Release"]}}
+        release = CLI.configured_check(check, args.configuration)
+        self.assertEqual("Release", release["measurement"]["configuration"])
+        self.assertEqual("Debug", check["measurement"]["configuration"])
+        fixed = {"measurement": {"configuration": "Debug"}}
+        self.assertEqual(fixed, CLI.configured_check(fixed, args.configuration))
+
     def test_iterate_run_requires_explicit_bug_module_paths(self):
         args = self.parse("run", "--scope", "iterate")
 

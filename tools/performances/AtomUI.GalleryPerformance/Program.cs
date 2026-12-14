@@ -761,6 +761,10 @@ internal static class Program
             }
 
             var result = NavigationResult.Create(options.Label, coldRuns, samples);
+            if (options.JsonOutputPath is { } jsonPath)
+            {
+                WriteNavigationJson(jsonPath, options, showCase, samples);
+            }
             var output = RenderResult(result, options, showCase);
             Console.WriteLine(output);
 
@@ -1779,6 +1783,42 @@ internal static class Program
         return builder.ToString();
     }
 
+    // Keep full, unrounded samples for workload verification. Serialization is outside the measured interval.
+    private static void WriteNavigationJson(string path, PerfOptions options, ShowCaseSpec showCase,
+                                            IReadOnlyList<NavigationSample> samples)
+    {
+        var report = new
+        {
+            version = 1,
+            suite = "gallery",
+            runtime = Environment.Version.ToString(),
+            showcase = options.ShowCase,
+            warmup = options.Warmup,
+            scenarios = new[]
+            {
+                new
+                {
+                    name = showCase.Label,
+                    count = samples.Count,
+                    allocatedBytes = samples.Sum(sample => sample.AllocatedBytes),
+                    elapsedTicks = samples.Sum(sample => sample.Elapsed.Ticks),
+                    visualNodesPerRoot = samples[0].Stats.VisualCount,
+                    samples = samples.Select(sample => new
+                    {
+                        iteration = sample.Iteration,
+                        trigger = sample.Trigger,
+                        allocatedBytes = sample.AllocatedBytes,
+                        elapsedTicks = sample.Elapsed.Ticks,
+                        stats = RouteStatsSerializer.ToArray(sample.Stats)
+                    })
+                }
+            }
+        };
+        var fullPath = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        File.WriteAllText(fullPath, JsonSerializer.Serialize(report));
+    }
+
     private static string RenderSampleRow(string label, IReadOnlyList<NavigationSample> samples)
     {
         var ordered = samples.Select(sample => sample.Elapsed.TotalMilliseconds).Order().ToArray();
@@ -2109,6 +2149,7 @@ internal sealed record PerfOptions(
     string Label,
     string ShowCase,
     string? MarkdownOutputPath,
+    string? JsonOutputPath,
     TimeSpan Timeout,
     bool SpaceItems,
     bool SpaceItemsWithoutTreeCascader,
@@ -2129,6 +2170,7 @@ internal sealed record PerfOptions(
         var label      = "current";
         var showCase   = "lineedit";
         var markdown   = default(string);
+        var json       = default(string);
         var timeout    = TimeSpan.FromSeconds(10);
         var spaceItems = false;
         var spaceItemsWithoutTreeCascader = false;
@@ -2143,6 +2185,9 @@ internal sealed record PerfOptions(
         {
             switch (args[i])
             {
+                case "--json" when i + 1 < args.Length:
+                    json = args[++i];
+                    break;
                 case "--iterations" when i + 1 < args.Length &&
                                          int.TryParse(args[i + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedIterations):
                     iterations = parsedIterations;
@@ -2227,6 +2272,7 @@ internal sealed record PerfOptions(
             label,
             showCase,
             markdown,
+            json,
             timeout,
             spaceItems,
             spaceItemsWithoutTreeCascader,
@@ -2526,219 +2572,52 @@ internal sealed record RouteStats(
 
     public static RouteStats Collect(Control root)
     {
-        var visuals                 = root.GetSelfAndVisualDescendants().ToList();
-        var spaceCount              = 0;
-        var compactSpaceCount       = 0;
-        var compactSpaceItemCount   = 0;
-        var iconCount               = 0;
-        var iconPresenterCount      = 0;
-        var pathIconCount           = 0;
-        var avatarCount             = 0;
-        var avatarGroupCount        = 0;
-        var imageCount              = 0;
-        var svgCount                = 0;
-        var textBlockCount          = 0;
-        var flyoutHostCount         = 0;
-        var countBadgeCount         = 0;
-        var dotBadgeCount           = 0;
-        var ribbonBadgeCount        = 0;
-        var countBadgeAdornerCount  = 0;
-        var dotBadgeAdornerCount    = 0;
-        var ribbonBadgeAdornerCount = 0;
-        var dotBadgeIndicatorCount  = 0;
-        var motionTargetCount        = 0;
-        var labelCount              = 0;
-        var alertCount              = 0;
-        var marqueeLabelCount       = 0;
-        var lineEditCount           = 0;
-        var lineEditDirectCount     = 0;
-        var searchEditCount         = 0;
-        var textAreaCount           = 0;
-        var showCaseItemCount       = 0;
-        var iconGalleryCount        = 0;
-        var iconInfoItemCount       = 0;
-        var addOnDecoratedBoxCount  = 0;
-        var buttonCount             = 0;
-        var iconButtonCount         = 0;
-        var toggleIconButtonCount   = 0;
-        var buttonSpinnerCount      = 0;
-        var buttonSpinnerDecoratedBoxCount = 0;
-        var buttonSpinnerHandleCount       = 0;
-        var buttonSpinnerContentPanelCount = 0;
-        var cardCount                = 0;
-        var cardActionPanelCount     = 0;
-        var cardActionButtonCount    = 0;
-        var cardMetaContentCount     = 0;
-        var cardGridContentCount     = 0;
-        var cardGridItemCount        = 0;
-        var cardTabsContentCount     = 0;
-        var collapseCount            = 0;
-        var collapseItemCount        = 0;
-        var collapseContentViewportCount = 0;
-        var collapseExpandButtonCount       = 0;
-        var collapseAddOnPresenterCount     = 0;
-        var carouselCount            = 0;
-        var carouselPageCount        = 0;
-        var carouselPaginationCount  = 0;
-        var carouselPageIndicatorCount = 0;
-        var carouselNavButtonCount   = 0;
-        var carouselLayoutTransformCount = 0;
-        var carouselProgressBorderCount = 0;
-        var carouselPageTransitionFieldCount = 0;
-        var carouselAutoPlayTimerFieldCount = 0;
+        var typeCounts                           = new Dictionary<Type, int>();
+        var visualCount                          = 0;
+        var pathIconCount                        = 0;
+        var imageCount                           = 0;
+        var textBlockCount                       = 0;
+        var motionTargetCount                    = 0;
+        var labelCount                           = 0;
+        var lineEditDirectCount                  = 0;
+        var collapseContentViewportCount         = 0;
+        var collapseExpandButtonCount            = 0;
+        var collapseAddOnPresenterCount          = 0;
+        var carouselCount                        = 0;
+        var carouselPageIndicatorCount           = 0;
+        var carouselLayoutTransformCount         = 0;
+        var carouselProgressBorderCount          = 0;
+        var carouselPageTransitionFieldCount     = 0;
+        var carouselAutoPlayTimerFieldCount      = 0;
         var carouselIndicatorAnimationFieldCount = 0;
-        var skeletonCount            = 0;
-        var skeletonLineCount        = 0;
-        var statisticCount           = 0;
-        var timerStatisticCount      = 0;
-        var statisticCountUpCount    = 0;
-        var stepsCount               = 0;
-        var stepsItemCount           = 0;
-        var stepsItemIndicatorCount  = 0;
-        var calendarCount            = 0;
-        var calendarItemCount        = 0;
-        var calendarDayButtonCount   = 0;
-        var calendarButtonCount      = 0;
-        var selectCount             = 0;
-        var comboBoxCount           = 0;
-        var comboBoxItemCount       = 0;
-        var comboBoxHandleCount     = 0;
-        var comboBoxAccessoryHostCount = 0;
-        var colorPickerCount        = 0;
-        var gradientColorPickerCount = 0;
-        var datePickerCount         = 0;
-        var rangeDatePickerCount    = 0;
-        var infoPickerInputCount    = 0;
-        var pickerAccessoryHostCount = 0;
-        var datePickerPresenterCount = 0;
-        var rangeDatePickerPresenterCount = 0;
-        var datePickerCalendarCount = 0;
-        var datePickerCalendarItemCount = 0;
-        var datePickerCalendarDayButtonCount = 0;
-        var datePickerCalendarButtonCount = 0;
-        var timeViewCount           = 0;
-        var dateTimePickerPanelCount = 0;
-        var autoCompleteCount       = 0;
-        var autoCompleteSearchEditCount = 0;
-        var autoCompleteTextAreaCount   = 0;
-        var autoCompletePopupFieldCount = 0;
-        var autoCompleteCandidateListFieldCount = 0;
-        var mentionsCount          = 0;
-        var mentionTextAreaCount   = 0;
-        var mentionsPopupFieldCount = 0;
-        var mentionsCandidateListFieldCount = 0;
-        var candidateListCount      = 0;
-        var treeSelectCount         = 0;
-        var cascaderCount           = 0;
-        var menuCount               = 0;
-        var menuItemCount           = 0;
-        var navItemHeaderCount      = 0;
-        var checkBoxCount           = 0;
-        var checkBoxGroupCount      = 0;
-        var checkBoxIndicatorCount  = 0;
-        var checkBoxCheckedMarkCount  = 0;
-        var checkBoxTristateMarkCount = 0;
-        var radioButtonCount = 0;
-        var radioButtonGroupCount = 0;
-        var radioIndicatorCount = 0;
-        var waveSpiritDecoratorCount = 0;
-        var descriptionsCount = 0;
-        var descriptionDefaultItemCount = 0;
-        var descriptionBorderedItemLabelCount = 0;
-        var descriptionBorderedItemContentCount = 0;
-        var drawerCount = 0;
-        var dialogCount = 0;
-        var messageBoxCount = 0;
-        var overlayDialogPresenterCount = 0;
-        var dialogWindowCount = 0;
-        var dialogSurfaceCount = 0;
-        var dialogButtonBoxCount = 0;
-        var dialogButtonCount = 0;
-        var dialogCaptionButtonCount = 0;
-        var overlayDialogMaskCount = 0;
-        var overlayDialogResizerCount = 0;
-        var messageBoxContentCount = 0;
-        var groupBoxCount = 0;
-        var groupBoxHeaderIconPresenterCount = 0;
+        var autoCompleteCount                    = 0;
+        var autoCompletePopupFieldCount          = 0;
+        var autoCompleteCandidateListFieldCount  = 0;
+        var mentionsCount                        = 0;
+        var mentionsPopupFieldCount              = 0;
+        var mentionsCandidateListFieldCount      = 0;
+        var navItemHeaderCount                   = 0;
+        var checkBoxCheckedMarkCount             = 0;
+        var checkBoxTristateMarkCount            = 0;
+        var waveSpiritDecoratorCount             = 0;
+        var groupBoxHeaderIconPresenterCount     = 0;
 
-        foreach (var visual in visuals)
+        foreach (var visual in root.GetSelfAndVisualDescendants())
         {
             var type = visual.GetType();
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Space"))
-            {
-                spaceCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CompactSpace"))
-            {
-                compactSpaceCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CompactSpaceItem"))
-            {
-                compactSpaceItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Controls.Icon"))
-            {
-                iconCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Controls.IconPresenter"))
-            {
-                iconPresenterCount++;
-            }
+            visualCount++;
+            typeCounts[type] = typeCounts.GetValueOrDefault(type) + 1;
             if (visual is PathIcon)
             {
                 pathIconCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Avatar"))
-            {
-                avatarCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.AvatarGroup"))
-            {
-                avatarGroupCount++;
             }
             if (visual is Image)
             {
                 imageCount++;
             }
-            if (IsTypeOrDerived(type, "Avalonia.Svg.Svg"))
-            {
-                svgCount++;
-            }
             if (type.Name == "TextBlock")
             {
                 textBlockCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.FlyoutHost"))
-            {
-                flyoutHostCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CountBadge"))
-            {
-                countBadgeCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DotBadge"))
-            {
-                dotBadgeCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RibbonBadge"))
-            {
-                ribbonBadgeCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CountBadgeAdorner"))
-            {
-                countBadgeAdornerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DotBadgeAdorner"))
-            {
-                dotBadgeAdornerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RibbonBadgeAdorner"))
-            {
-                ribbonBadgeAdornerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Controls.Commons.DotBadgeIndicator"))
-            {
-                dotBadgeIndicatorCount++;
             }
             if (visual is Control motionTarget &&
                     (IsTypeOrDerived(type, "AtomUI.Controls.Primitives.ContentViewport") ||
@@ -2753,119 +2632,15 @@ internal sealed record RouteStats(
             {
                 labelCount++;
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Alert"))
-            {
-                alertCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.MarqueeLabel"))
-            {
-                marqueeLabelCount++;
-            }
             if (type.FullName == "AtomUI.Desktop.Controls.LineEdit")
             {
                 lineEditDirectCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.SearchEdit"))
-            {
-                searchEditCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.LineEdit"))
-            {
-                lineEditCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TextArea"))
-            {
-                textAreaCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Toolkits.GalleryBase.Controls.ShowCaseItem"))
-            {
-                showCaseItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Toolkits.GalleryBase.Controls.IconGallery"))
-            {
-                iconGalleryCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Toolkits.GalleryBase.Controls.IconInfoItem"))
-            {
-                iconInfoItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.AddOnDecoratedBox"))
-            {
-                addOnDecoratedBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Button"))
-            {
-                buttonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.IconButton"))
-            {
-                iconButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ToggleIconButton"))
-            {
-                toggleIconButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ButtonSpinner"))
-            {
-                buttonSpinnerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ButtonSpinnerDecoratedBox"))
-            {
-                buttonSpinnerDecoratedBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ButtonSpinnerHandle"))
-            {
-                buttonSpinnerHandleCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ButtonSpinnerContentPanel"))
-            {
-                buttonSpinnerContentPanelCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Card"))
-            {
-                cardCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardActionPanel"))
-            {
-                cardActionPanelCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardActionButton"))
-            {
-                cardActionButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardMetaContent"))
-            {
-                cardMetaContentCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardGridContent"))
-            {
-                cardGridContentCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardGridItem"))
-            {
-                cardGridItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CardTabsContent"))
-            {
-                cardTabsContentCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.GroupBox"))
-            {
-                groupBoxCount++;
             }
             if (visual is IconPresenter { Name: "PART_HeaderIconPresenter" } groupBoxIconPresenter &&
                 groupBoxIconPresenter.GetVisualAncestors().Any(ancestor =>
                     IsTypeOrDerived(ancestor.GetType(), "AtomUI.Desktop.Controls.GroupBox")))
             {
                 groupBoxHeaderIconPresenterCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Collapse"))
-            {
-                collapseCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CollapseItem"))
-            {
-                collapseItemCount++;
             }
             if (visual is Control { Name: "PART_ContentViewport" } contentViewport &&
                 contentViewport.GetVisualAncestors().Any(ancestor =>
@@ -2897,14 +2672,6 @@ internal sealed record RouteStats(
                     carouselAutoPlayTimerFieldCount++;
                 }
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CarouselPage"))
-            {
-                carouselPageCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CarouselPagination"))
-            {
-                carouselPaginationCount++;
-            }
             if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CarouselPageIndicator"))
             {
                 carouselPageIndicatorCount++;
@@ -2912,10 +2679,6 @@ internal sealed record RouteStats(
                 {
                     carouselIndicatorAnimationFieldCount++;
                 }
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CarouselNavButton"))
-            {
-                carouselNavButtonCount++;
             }
             if (visual is LayoutTransformControl { Name: "PaginationLayoutTransform" })
             {
@@ -2926,130 +2689,6 @@ internal sealed record RouteStats(
                     IsTypeOrDerived(ancestor.GetType(), "AtomUI.Desktop.Controls.CarouselPageIndicator")))
             {
                 carouselProgressBorderCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Skeleton"))
-            {
-                skeletonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.SkeletonLine"))
-            {
-                skeletonLineCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Statistic"))
-            {
-                statisticCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TimerStatistic"))
-            {
-                timerStatisticCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.StatisticCountUp"))
-            {
-                statisticCountUpCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Steps"))
-            {
-                stepsCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.StepsItem"))
-            {
-                stepsItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.StepsItemIndicator"))
-            {
-                stepsItemIndicatorCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Calendar"))
-            {
-                calendarCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CalendarItem"))
-            {
-                calendarItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.BaseCalendarDayButton"))
-            {
-                calendarDayButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.BaseCalendarButton"))
-            {
-                calendarButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Select"))
-            {
-                selectCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ComboBox"))
-            {
-                comboBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ComboBoxItem"))
-            {
-                comboBoxItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ComboBoxHandle"))
-            {
-                comboBoxHandleCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ComboBoxAccessoryHost"))
-            {
-                comboBoxAccessoryHostCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.ColorPicker"))
-            {
-                colorPickerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.GradientColorPicker"))
-            {
-                gradientColorPickerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DatePicker"))
-            {
-                datePickerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RangeDatePicker"))
-            {
-                rangeDatePickerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput"))
-            {
-                infoPickerInputCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Primitives.PickerAccessoryHost"))
-            {
-                pickerAccessoryHostCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DatePickerPresenter"))
-            {
-                datePickerPresenterCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RangeDatePickerPresenter"))
-            {
-                rangeDatePickerPresenterCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CalendarView.Calendar"))
-            {
-                datePickerCalendarCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CalendarView.CalendarItem"))
-            {
-                datePickerCalendarItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CalendarView.CalendarDayButton"))
-            {
-                datePickerCalendarDayButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CalendarView.CalendarButton"))
-            {
-                datePickerCalendarButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TimeView"))
-            {
-                timeViewCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TimePickerColumn"))
-            {
-                dateTimePickerPanelCount++;
             }
             if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.AbstractAutoComplete"))
             {
@@ -3063,14 +2702,6 @@ internal sealed record RouteStats(
                     autoCompleteCandidateListFieldCount++;
                 }
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.AutoCompleteSearchEdit"))
-            {
-                autoCompleteSearchEditCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.AutoCompleteTextArea"))
-            {
-                autoCompleteTextAreaCount++;
-            }
             if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Mentions"))
             {
                 mentionsCount++;
@@ -3083,48 +2714,12 @@ internal sealed record RouteStats(
                     mentionsCandidateListFieldCount++;
                 }
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.MentionTextArea"))
-            {
-                mentionTextAreaCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Primitives.CandidateList"))
-            {
-                candidateListCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TreeSelect"))
-            {
-                treeSelectCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Cascader"))
-            {
-                cascaderCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Menu"))
-            {
-                menuCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.MenuItem"))
-            {
-                menuItemCount++;
-            }
             // The headers of the navigation items: the header part of a SideNav item and a TopNav item, which is
             // its own header.
             if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.SideNavItemHeader") ||
                 IsTypeOrDerived(type, "AtomUI.Desktop.Controls.TopNavItem"))
             {
                 navItemHeaderCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CheckBox"))
-            {
-                checkBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.CheckBoxGroup"))
-            {
-                checkBoxGroupCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Controls.CheckBoxIndicator"))
-            {
-                checkBoxIndicatorCount++;
             }
             if (visual is Control { Name: "CheckedMark" })
             {
@@ -3134,223 +2729,163 @@ internal sealed record RouteStats(
             {
                 checkBoxTristateMarkCount++;
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RadioButton"))
-            {
-                radioButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.RadioButtonGroup"))
-            {
-                radioButtonGroupCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Controls.Commons.RadioIndicator"))
-            {
-                radioIndicatorCount++;
-            }
             if (type.Name == "WaveSpiritDecorator")
             {
                 waveSpiritDecoratorCount++;
             }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Descriptions"))
+        }
+
+        // A route contains many instances of the same controls. Count their base classes once per
+        // runtime type, keeping all instance checks above live on every stabilization pass.
+        var countsByName = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (type, count) in typeCounts)
+        {
+            for (var current = type; current is not null; current = current.BaseType)
             {
-                descriptionsCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DescriptionDefaultItem"))
-            {
-                descriptionDefaultItemCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DescriptionBorderedItemLabel"))
-            {
-                descriptionBorderedItemLabelCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DescriptionBorderedItemContent"))
-            {
-                descriptionBorderedItemContentCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Drawer"))
-            {
-                drawerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.Dialog"))
-            {
-                dialogCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.MessageBox"))
-            {
-                messageBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.OverlayDialogPresenter"))
-            {
-                overlayDialogPresenterCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DialogWindow"))
-            {
-                dialogWindowCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DialogSurface"))
-            {
-                dialogSurfaceCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DialogButtonBox"))
-            {
-                dialogButtonBoxCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DialogButton"))
-            {
-                dialogButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.DialogCaptionButton"))
-            {
-                dialogCaptionButtonCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.OverlayDialogMask"))
-            {
-                overlayDialogMaskCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.OverlayDialogResizer"))
-            {
-                overlayDialogResizerCount++;
-            }
-            if (IsTypeOrDerived(type, "AtomUI.Desktop.Controls.MessageBoxContent"))
-            {
-                messageBoxContentCount++;
+                if (current.FullName is { } name)
+                {
+                    countsByName[name] = countsByName.GetValueOrDefault(name) + count;
+                }
             }
         }
 
+        int Count(string fullName) => countsByName.GetValueOrDefault(fullName);
+
         return new RouteStats(
-            visuals.Count,
+            visualCount,
             root.GetSelfAndLogicalDescendants().Count(),
-            spaceCount,
-            compactSpaceCount,
-            compactSpaceItemCount,
-            iconCount,
-            iconPresenterCount,
+            Count("AtomUI.Desktop.Controls.Space"),
+            Count("AtomUI.Desktop.Controls.CompactSpace"),
+            Count("AtomUI.Desktop.Controls.CompactSpaceItem"),
+            Count("AtomUI.Controls.Icon"),
+            Count("AtomUI.Controls.IconPresenter"),
             pathIconCount,
-            avatarCount,
-            avatarGroupCount,
+            Count("AtomUI.Desktop.Controls.Avatar"),
+            Count("AtomUI.Desktop.Controls.AvatarGroup"),
             imageCount,
-            svgCount,
+            Count("Avalonia.Svg.Svg"),
             textBlockCount,
-            flyoutHostCount,
-            countBadgeCount,
-            dotBadgeCount,
-            ribbonBadgeCount,
-            countBadgeAdornerCount,
-            dotBadgeAdornerCount,
-            ribbonBadgeAdornerCount,
-            dotBadgeIndicatorCount,
+            Count("AtomUI.Desktop.Controls.FlyoutHost"),
+            Count("AtomUI.Desktop.Controls.CountBadge"),
+            Count("AtomUI.Desktop.Controls.DotBadge"),
+            Count("AtomUI.Desktop.Controls.RibbonBadge"),
+            Count("AtomUI.Desktop.Controls.CountBadgeAdorner"),
+            Count("AtomUI.Desktop.Controls.DotBadgeAdorner"),
+            Count("AtomUI.Desktop.Controls.RibbonBadgeAdorner"),
+            Count("AtomUI.Controls.Commons.DotBadgeIndicator"),
             motionTargetCount,
             labelCount,
-            alertCount,
-            marqueeLabelCount,
-            lineEditCount,
+            Count("AtomUI.Desktop.Controls.Alert"),
+            Count("AtomUI.Desktop.Controls.MarqueeLabel"),
+            Count("AtomUI.Desktop.Controls.LineEdit"),
             lineEditDirectCount,
-            searchEditCount,
-            textAreaCount,
-            showCaseItemCount,
-            iconGalleryCount,
-            iconInfoItemCount,
-            addOnDecoratedBoxCount,
-            buttonCount,
-            iconButtonCount,
-            toggleIconButtonCount,
-            buttonSpinnerCount,
-            buttonSpinnerDecoratedBoxCount,
-            buttonSpinnerHandleCount,
-            buttonSpinnerContentPanelCount,
-            cardCount,
-            cardActionPanelCount,
-            cardActionButtonCount,
-            cardMetaContentCount,
-            cardGridContentCount,
-            cardGridItemCount,
-            cardTabsContentCount,
-            collapseCount,
-            collapseItemCount,
+            Count("AtomUI.Desktop.Controls.SearchEdit"),
+            Count("AtomUI.Desktop.Controls.TextArea"),
+            Count("AtomUI.Toolkits.GalleryBase.Controls.ShowCaseItem"),
+            Count("AtomUI.Toolkits.GalleryBase.Controls.IconGallery"),
+            Count("AtomUI.Toolkits.GalleryBase.Controls.IconInfoItem"),
+            Count("AtomUI.Desktop.Controls.AddOnDecoratedBox"),
+            Count("AtomUI.Desktop.Controls.Button"),
+            Count("AtomUI.Desktop.Controls.IconButton"),
+            Count("AtomUI.Desktop.Controls.ToggleIconButton"),
+            Count("AtomUI.Desktop.Controls.ButtonSpinner"),
+            Count("AtomUI.Desktop.Controls.ButtonSpinnerDecoratedBox"),
+            Count("AtomUI.Desktop.Controls.ButtonSpinnerHandle"),
+            Count("AtomUI.Desktop.Controls.ButtonSpinnerContentPanel"),
+            Count("AtomUI.Desktop.Controls.Card"),
+            Count("AtomUI.Desktop.Controls.CardActionPanel"),
+            Count("AtomUI.Desktop.Controls.CardActionButton"),
+            Count("AtomUI.Desktop.Controls.CardMetaContent"),
+            Count("AtomUI.Desktop.Controls.CardGridContent"),
+            Count("AtomUI.Desktop.Controls.CardGridItem"),
+            Count("AtomUI.Desktop.Controls.CardTabsContent"),
+            Count("AtomUI.Desktop.Controls.Collapse"),
+            Count("AtomUI.Desktop.Controls.CollapseItem"),
             collapseContentViewportCount,
             collapseExpandButtonCount,
             collapseAddOnPresenterCount,
             carouselCount,
-            carouselPageCount,
-            carouselPaginationCount,
+            Count("AtomUI.Desktop.Controls.CarouselPage"),
+            Count("AtomUI.Desktop.Controls.CarouselPagination"),
             carouselPageIndicatorCount,
-            carouselNavButtonCount,
+            Count("AtomUI.Desktop.Controls.CarouselNavButton"),
             carouselLayoutTransformCount,
             carouselProgressBorderCount,
             carouselPageTransitionFieldCount,
             carouselAutoPlayTimerFieldCount,
             carouselIndicatorAnimationFieldCount,
-            skeletonCount,
-            skeletonLineCount,
-            statisticCount,
-            timerStatisticCount,
-            statisticCountUpCount,
-            stepsCount,
-            stepsItemCount,
-            stepsItemIndicatorCount,
-            calendarCount,
-            calendarItemCount,
-            calendarDayButtonCount,
-            calendarButtonCount,
-            selectCount,
-            comboBoxCount,
-            comboBoxItemCount,
-            comboBoxHandleCount,
-            comboBoxAccessoryHostCount,
-            colorPickerCount,
-            gradientColorPickerCount,
-            datePickerCount,
-            rangeDatePickerCount,
-            infoPickerInputCount,
-            pickerAccessoryHostCount,
-            datePickerPresenterCount,
-            rangeDatePickerPresenterCount,
-            datePickerCalendarCount,
-            datePickerCalendarItemCount,
-            datePickerCalendarDayButtonCount,
-            datePickerCalendarButtonCount,
-            timeViewCount,
-            dateTimePickerPanelCount,
+            Count("AtomUI.Desktop.Controls.Skeleton"),
+            Count("AtomUI.Desktop.Controls.SkeletonLine"),
+            Count("AtomUI.Desktop.Controls.Statistic"),
+            Count("AtomUI.Desktop.Controls.TimerStatistic"),
+            Count("AtomUI.Desktop.Controls.StatisticCountUp"),
+            Count("AtomUI.Desktop.Controls.Steps"),
+            Count("AtomUI.Desktop.Controls.StepsItem"),
+            Count("AtomUI.Desktop.Controls.StepsItemIndicator"),
+            Count("AtomUI.Desktop.Controls.Calendar"),
+            Count("AtomUI.Desktop.Controls.CalendarItem"),
+            Count("AtomUI.Desktop.Controls.BaseCalendarDayButton"),
+            Count("AtomUI.Desktop.Controls.BaseCalendarButton"),
+            Count("AtomUI.Desktop.Controls.Select"),
+            Count("AtomUI.Desktop.Controls.ComboBox"),
+            Count("AtomUI.Desktop.Controls.ComboBoxItem"),
+            Count("AtomUI.Desktop.Controls.ComboBoxHandle"),
+            Count("AtomUI.Desktop.Controls.ComboBoxAccessoryHost"),
+            Count("AtomUI.Desktop.Controls.ColorPicker"),
+            Count("AtomUI.Desktop.Controls.GradientColorPicker"),
+            Count("AtomUI.Desktop.Controls.DatePicker"),
+            Count("AtomUI.Desktop.Controls.RangeDatePicker"),
+            Count("AtomUI.Desktop.Controls.Primitives.InfoPickerInput"),
+            Count("AtomUI.Desktop.Controls.Primitives.PickerAccessoryHost"),
+            Count("AtomUI.Desktop.Controls.DatePickerPresenter"),
+            Count("AtomUI.Desktop.Controls.RangeDatePickerPresenter"),
+            Count("AtomUI.Desktop.Controls.CalendarView.Calendar"),
+            Count("AtomUI.Desktop.Controls.CalendarView.CalendarItem"),
+            Count("AtomUI.Desktop.Controls.CalendarView.CalendarDayButton"),
+            Count("AtomUI.Desktop.Controls.CalendarView.CalendarButton"),
+            Count("AtomUI.Desktop.Controls.TimeView"),
+            Count("AtomUI.Desktop.Controls.TimePickerColumn"),
             autoCompleteCount,
-            autoCompleteSearchEditCount,
-            autoCompleteTextAreaCount,
+            Count("AtomUI.Desktop.Controls.AutoCompleteSearchEdit"),
+            Count("AtomUI.Desktop.Controls.AutoCompleteTextArea"),
             autoCompletePopupFieldCount,
             autoCompleteCandidateListFieldCount,
             mentionsCount,
-            mentionTextAreaCount,
+            Count("AtomUI.Desktop.Controls.MentionTextArea"),
             mentionsPopupFieldCount,
             mentionsCandidateListFieldCount,
-            candidateListCount,
-            treeSelectCount,
-            cascaderCount,
-            menuCount,
-            menuItemCount,
+            Count("AtomUI.Desktop.Controls.Primitives.CandidateList"),
+            Count("AtomUI.Desktop.Controls.TreeSelect"),
+            Count("AtomUI.Desktop.Controls.Cascader"),
+            Count("AtomUI.Desktop.Controls.Menu"),
+            Count("AtomUI.Desktop.Controls.MenuItem"),
             navItemHeaderCount,
-            checkBoxCount,
-            checkBoxGroupCount,
-            checkBoxIndicatorCount,
+            Count("AtomUI.Desktop.Controls.CheckBox"),
+            Count("AtomUI.Desktop.Controls.CheckBoxGroup"),
+            Count("AtomUI.Controls.CheckBoxIndicator"),
             checkBoxCheckedMarkCount,
             checkBoxTristateMarkCount,
-            radioButtonCount,
-            radioButtonGroupCount,
-            radioIndicatorCount,
+            Count("AtomUI.Desktop.Controls.RadioButton"),
+            Count("AtomUI.Desktop.Controls.RadioButtonGroup"),
+            Count("AtomUI.Controls.Commons.RadioIndicator"),
             waveSpiritDecoratorCount,
-            descriptionsCount,
-            descriptionDefaultItemCount,
-            descriptionBorderedItemLabelCount,
-            descriptionBorderedItemContentCount,
-            drawerCount,
-            dialogCount,
-            messageBoxCount,
-            overlayDialogPresenterCount,
-            dialogWindowCount,
-            dialogSurfaceCount,
-            dialogButtonBoxCount,
-            dialogButtonCount,
-            dialogCaptionButtonCount,
-            overlayDialogMaskCount,
-            overlayDialogResizerCount,
-            messageBoxContentCount,
-            groupBoxCount,
+            Count("AtomUI.Desktop.Controls.Descriptions"),
+            Count("AtomUI.Desktop.Controls.DescriptionDefaultItem"),
+            Count("AtomUI.Desktop.Controls.DescriptionBorderedItemLabel"),
+            Count("AtomUI.Desktop.Controls.DescriptionBorderedItemContent"),
+            Count("AtomUI.Desktop.Controls.Drawer"),
+            Count("AtomUI.Desktop.Controls.Dialog"),
+            Count("AtomUI.Desktop.Controls.MessageBox"),
+            Count("AtomUI.Desktop.Controls.OverlayDialogPresenter"),
+            Count("AtomUI.Desktop.Controls.DialogWindow"),
+            Count("AtomUI.Desktop.Controls.DialogSurface"),
+            Count("AtomUI.Desktop.Controls.DialogButtonBox"),
+            Count("AtomUI.Desktop.Controls.DialogButton"),
+            Count("AtomUI.Desktop.Controls.DialogCaptionButton"),
+            Count("AtomUI.Desktop.Controls.OverlayDialogMask"),
+            Count("AtomUI.Desktop.Controls.OverlayDialogResizer"),
+            Count("AtomUI.Desktop.Controls.MessageBoxContent"),
+            Count("AtomUI.Desktop.Controls.GroupBox"),
             groupBoxHeaderIconPresenterCount);
     }
 

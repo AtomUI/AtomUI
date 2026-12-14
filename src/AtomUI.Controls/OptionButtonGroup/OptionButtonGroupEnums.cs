@@ -21,7 +21,7 @@ public enum OptionButtonStyle
 /// Position of an option within its group. The group assigns it to each option button, and it decides
 /// which corners of the option keep the corner radius.
 /// </summary>
-public enum OptionButtonPositionTrait
+internal enum OptionButtonPositionTrait
 {
     /// <summary>
     /// The first of at least two options; only the corners at the start of the group are rounded.

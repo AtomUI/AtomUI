@@ -11,9 +11,8 @@ from .evidence import fingerprint
 BENCHMARK = "AtomUI.Performance"
 
 
-def runtime_hashes(directory):
+def runtime_hashes(directory, name=BENCHMARK):
     """Hash the benchmark host and its resolved runtime assets, excluding other projects in the shared bin."""
-    name = BENCHMARK
     deps = name + ".deps.json"
     paths = {deps, name + ".dll", name + ".runtimeconfig.json"}
     if (directory / (name + ".runtimeconfig.dev.json")).is_file():
@@ -66,6 +65,34 @@ def listview_workload(profile, row):
     return counts + size
 
 
+def gallery_workload(profile, run, row):
+    """Reject partial routes, command fallbacks, shape changes and aggregates unsupported by the samples."""
+    if (run["showcase"] != profile["showcase"] or type(run["warmup"]) is not int or
+            run["warmup"] != profile["warmup"] or len(row["samples"]) != profile["count"]):
+        raise ValueError("Wrong Gallery route or navigation sequence")
+    shape = None
+    allocated = ticks = 0
+    for index, sample in enumerate(row["samples"], 1):
+        if (type(sample["iteration"]) is not int or sample["iteration"] != index or
+                sample["trigger"] != "SideNavLeafClick"):
+            raise ValueError("Gallery samples must be consecutive sidebar clicks")
+        for metric in ("allocatedBytes", "elapsedTicks"):
+            if type(sample[metric]) is not int or sample[metric] <= 0:
+                raise ValueError("Invalid Gallery sample " + metric)
+        stats = sample["stats"]
+        if (not isinstance(stats, list) or len(stats) != profile["shapeFields"] or
+                any(type(n) is not int or n < 0 for n in stats) or
+                stats[0] != row["visualNodesPerRoot"] or stats[1] <= 0 or
+                (shape is not None and stats != shape)):
+            raise ValueError("Missing or unstable Gallery route statistics")
+        shape = stats
+        allocated += sample["allocatedBytes"]
+        ticks += sample["elapsedTicks"]
+    if (allocated, ticks) != (row["allocatedBytes"], row["elapsedTicks"]):
+        raise ValueError("Gallery totals differ from measured navigation samples")
+    return shape
+
+
 def compare_rounds(profile, rounds):
     """Compare exact total bytes at equal counts; rounding per-instance values is only for display."""
     names = profile["scenarios"]
@@ -93,6 +120,8 @@ def compare_rounds(profile, rounds):
     failures = {name: [] for name in names}
     runtimes = set()
     workloads = {}
+    gallery_shape = None
+    navigation = {"baseline": [], "candidate": []}
     for number, pair in enumerate(rounds, 1):
         if type(pair["round"]) is not int or pair["round"] != number:
             raise ValueError("Missing or repeated round " + str(number))
@@ -130,6 +159,12 @@ def compare_rounds(profile, rounds):
                         raise ValueError(f"Missing timing or unequal visual workload for {name} in round {number} "
                                          f"({side}): {ticks} ticks, {nodes} nodes, expected {expected_nodes}")
                     times[name][side].append(ticks)
+                if profile["suite"] == "gallery":
+                    shape = gallery_workload(profile, run, row)
+                    if gallery_shape is not None and shape != gallery_shape:
+                        raise ValueError("Gallery workloads differ between runs")
+                    gallery_shape = shape
+                    navigation[side].extend(item["elapsedTicks"] for item in row["samples"])
                 if profile["suite"] == "listview":
                     work = listview_workload(profile, row)
                     if workloads.setdefault(name, work) != work:
@@ -157,6 +192,9 @@ def compare_rounds(profile, rounds):
                                     candidateMedianTicks=median(times[name]["candidate"]))
         else:
             comparison[name]["passed"] = candidate <= baseline and not failures[name]
+        if profile["suite"] == "gallery":
+            for side, elapsed in navigation.items():
+                comparison[name][side + "P95Ticks"] = sorted(elapsed)[math.ceil(len(elapsed) * 0.95) - 1]
         if failures[name]:
             comparison[name]["failedChecks"] = failures[name]
     return comparison
@@ -173,10 +211,13 @@ def failed_scenarios(profile, comparison):
 def validate_measurement(profile, data):
     if data["profile"] != profile or data["stateVerified"] is not True:
         raise ValueError("Measurement profile or state verification does not match the obligation")
+    if profile.get("stateChecks") and data.get("stateChecks") != profile["stateChecks"]:
+        raise ValueError("Missing candidate state checks")
+    benchmark = profile.get("benchmark", BENCHMARK)
     products = {product["project"] + ".dll" for product in profile["products"]}
     if (not data["sdk"] or not data["toolchain"] or not isinstance(data["baselineProducts"], dict) or
             data["baselineProducts"].keys() != products or not isinstance(data["candidateArtifacts"], dict) or
-            not products.union({BENCHMARK + ".dll"}).issubset(data["candidateArtifacts"])):
+            not products.union({benchmark + ".dll"}).issubset(data["candidateArtifacts"])):
         raise ValueError("Missing toolchain, host or product identities in measurement")
     for dll, digest in data["baselineProducts"].items():
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
@@ -195,6 +236,6 @@ def measurement_matches(root, profile, receipt, configuration, framework, info):
             return False
         validate_measurement(profile, data)
         directory = root / ".artifacts/bin" / configuration / framework
-        return runtime_hashes(directory) == data["candidateArtifacts"]
+        return runtime_hashes(directory, profile.get("benchmark", BENCHMARK)) == data["candidateArtifacts"]
     except (OSError, KeyError, TypeError, ValueError):
         return False

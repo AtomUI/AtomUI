@@ -4,35 +4,33 @@ using AtomUI.Controls.Primitives;
 using AtomUI.Controls.Utils;
 using AtomUI.Utils;
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
-using AvaloniaRadioButton = Avalonia.Controls.RadioButton;
-
 /// <summary>
 /// Base class of one option of an <see cref="AbstractOptionButtonGroup" />, which must be its parent.
-/// The button presents its background and border through <c>PART_Frame</c> (falling back to root rendering when a
-/// custom template omits <c>PART_Frame</c>) with the corner radius that its position in the group allows; the group
-/// supplies the size, the style, the orientation and the motion settings.
+/// The button paints its background and border using the corners exposed by its position in the group.
+/// A custom template can take over drawing by providing <c>PART_Frame</c>.
 /// </summary>
 [TemplatePart("PART_Frame", typeof(Control))]
-public abstract class AbstractOptionButton : AvaloniaRadioButton
+public abstract class AbstractOptionButton : ToggleButton
 {
     #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
-    public static readonly StyledProperty<PathIcon?> IconProperty = AvaloniaProperty.Register<AbstractOptionButton, PathIcon?>(nameof (Icon));
+    public static readonly StyledProperty<PathIcon?> IconProperty =
+        AvaloniaProperty.Register<AbstractOptionButton, PathIcon?>(nameof(Icon));
 
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
@@ -44,7 +42,7 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     /// Identifies the <see cref="ButtonStyle" /> property.
     /// </summary>
     public static readonly StyledProperty<OptionButtonStyle> ButtonStyleProperty =
-        AvaloniaProperty.Register<AbstractOptionButton, OptionButtonStyle>(nameof(ButtonStyle));
+        AbstractOptionButtonGroup.ButtonStyleProperty.AddOwner<AbstractOptionButton>();
 
     /// <summary>
     /// Identifies the <see cref="GroupOrientation" /> property.
@@ -83,8 +81,8 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     }
 
     /// <summary>
-    /// Size step of the option, <c>Middle</c> by default. The group binds it one-way to its own
-    /// <see cref="AbstractOptionButtonGroup.SizeType" />, so the value of the group applies to every option. The
+    /// Size step of the option, <c>Middle</c> by default. The default theme takes it from
+    /// <see cref="AbstractOptionButtonGroup.SizeType" />, unless a local value overrides it. The
     /// theme selects on it to take the font size, padding, corner radius and icon size from the Tokens of that
     /// step, and in a vertical group the height of the option as well. A change invalidates the measure of the
     /// option.
@@ -96,11 +94,9 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     }
 
     /// <summary>
-    /// Visual style of the option, <c>Outline</c> by default. The group binds it one-way to its own
-    /// <see cref="AbstractOptionButtonGroup.ButtonStyle" />, so the value of the group applies to every option. For
-    /// <c>Solid</c> the theme fills a checked option with its own colors and animates their changes while motion is
-    /// enabled; for <c>Outline</c> the group marks the checked option with a border of its own and with
-    /// <see cref="OutlineCheckedFill" />. A change invalidates the measure of the option.
+    /// Inherits <see cref="AbstractOptionButtonGroup.ButtonStyle" /> unless overridden on the option.
+    /// In <c>Outline</c>, the default, the group paints the selected border and <see cref="OutlineCheckedFill" />.
+    /// In <c>Solid</c> the selected button paints its own fill.
     /// </summary>
     public OptionButtonStyle ButtonStyle
     {
@@ -139,8 +135,8 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
 
     /// <summary>
     /// Fill of the checked option in the <see cref="OptionButtonStyle.Outline" /> style. The option button
-    /// does not paint it: the group chrome draws the fill inside a border of its own over the checked option and
-    /// the separators next to it, and only while the group and the option are enabled. The theme takes the
+    /// leaves this fill to the group, which draws it inside the selected border behind the enabled option.
+    /// The theme takes the
     /// value from the <c>ButtonOutlineCheckedBackground</c> token, which is transparent by default;
     /// <see langword="null" /> paints no fill.
     /// </summary>
@@ -167,9 +163,17 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
         InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<AbstractOptionButton>();
 
+    private OptionButtonPositionTrait _groupPositionTrait = OptionButtonPositionTrait.OnlyOne;
+
+    internal OptionButtonPositionTrait GroupPositionTrait
+    {
+        get => _groupPositionTrait;
+        set => SetAndRaise(GroupPositionTraitProperty, ref _groupPositionTrait, value);
+    }
+
     /// <summary>
-    /// Whether the option animates. The group binds it one-way to
-    /// <see cref="AbstractOptionButtonGroup.IsMotionEnabled" />, so the value of the group applies to every option.
+    /// Whether the option animates. The default theme takes it from
+    /// <see cref="AbstractOptionButtonGroup.IsMotionEnabled" />, unless a local value overrides it.
     /// While it is <see langword="true" />, the theme of the <c>Solid</c> style animates the color changes of the
     /// option.
     /// </summary>
@@ -180,10 +184,9 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     }
 
     /// <summary>
-    /// Whether the option may play interaction feedback. The group binds it one-way to
-    /// <see cref="AbstractOptionButtonGroup.IsInteractionEffectEnabled" />, so the value of the group applies to
-    /// every option. Feedback plays when a press ends while <see cref="IsMotionEnabled" /> is
-    /// <see langword="true" />.
+    /// Whether the option may play interaction feedback. The default theme takes it from
+    /// <see cref="AbstractOptionButtonGroup.IsInteractionEffectEnabled" /> unless overridden.
+    /// Feedback also requires <see cref="IsMotionEnabled" />.
     /// </summary>
     internal bool IsInteractionEffectEnabled
     {
@@ -191,19 +194,9 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
         set => SetValue(IsInteractionEffectEnabledProperty, value);
     }
 
-    private OptionButtonPositionTrait _groupPositionTrait = OptionButtonPositionTrait.OnlyOne;
-
-    internal OptionButtonPositionTrait GroupPositionTrait
-    {
-        get => _groupPositionTrait;
-        set => SetAndRaise(GroupPositionTraitProperty, ref _groupPositionTrait, value);
-    }
-
-    internal event EventHandler<OptionButtonPointerEventArgs>? OptionButtonPointerEvent;
-
     #endregion
 
-    private readonly BorderRenderHelper _borderRenderHelper;
+    private BorderRenderHelper? _borderRenderHelper;
     private readonly TransitionInitializationSession _transitionInitialization;
     private bool _hasTemplateFrame;
 
@@ -220,10 +213,12 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
             UseLayoutRoundingProperty);
     }
 
-    public AbstractOptionButton()
+    /// <summary>
+    /// Initializes the drawing and transition state for one option.
+    /// </summary>
+    protected AbstractOptionButton()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
-        _borderRenderHelper = new BorderRenderHelper();
     }
 
     /// <summary>
@@ -268,19 +263,28 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
     }
 
     /// <summary>
-    /// Rebuilds <c>EffectiveCornerRadius</c> when <c>CornerRadius</c>, the group position or the group
-    /// orientation changes, plays the click wave when a press ends while <c>IsMotionEnabled</c> and
-    /// <c>IsWaveSpiritEnabled</c> are <see langword="true" />, and asks the group to repaint when
-    /// <c>OutlineCheckedFill</c> changes. Overrides must call the base method.
+    /// Projects the selection of the owning group onto the button and updates its corner geometry.
+    /// Overrides must call the base method.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == OutlineCheckedFillProperty ||
-            change.Property == IsEnabledProperty)
+        if (change.Property == SelectingItemsControl.IsSelectedProperty && Parent is AbstractOptionButtonGroup)
         {
-            // The group chrome paints the outline fill and enabled state of the checked option.
-            this.FindAncestorOfType<AbstractOptionButtonGroup>()?.InvalidateGroupChrome();
+            SetChecked(SelectingItemsControl.GetIsSelected(this));
+        }
+        else if (change.Property == ParentProperty && Parent is null)
+        {
+            // Inline options also leave their group without a generated-container cleanup callback.
+            GroupOrientation   = Orientation.Horizontal;
+            GroupPositionTrait = OptionButtonPositionTrait.OnlyOne;
+            ClearValue(SelectingItemsControl.IsSelectedProperty);
+        }
+        else if (change.Property == OutlineCheckedFillProperty ||
+                 change.Property == ButtonStyleProperty ||
+                 change.Property == IsEffectivelyEnabledProperty)
+        {
+            (Parent as AbstractOptionButtonGroup)?.InvalidateGroupChrome();
         }
 
         if (change.Property == CornerRadiusProperty ||
@@ -294,7 +298,59 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
         }
     }
 
-    private static CornerRadius BuildEffectiveCornerRadius(
+    /// <summary>
+    /// A click selects this option. Repeated activation keeps it selected.
+    /// </summary>
+    protected override void Toggle()
+    {
+        SetChecked(true);
+    }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new OptionAutomationPeer(this);
+
+    /// <summary>
+    /// Paints the option independently of content layout unless a custom template supplies <c>PART_Frame</c>.
+    /// Overrides must call the base method.
+    /// </summary>
+    public override void Render(DrawingContext context)
+    {
+        if (_hasTemplateFrame)
+        {
+            return;
+        }
+
+        (_borderRenderHelper ??= new BorderRenderHelper()).Render(context,
+            Bounds.Size,
+            BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness),
+            EffectiveCornerRadius,
+            BackgroundSizing.InnerBorderEdge,
+            Background,
+            BorderBrush);
+    }
+
+    /// <summary>
+    /// Checks whether the template declares <c>PART_Frame</c> and completes transition initialization.
+    /// Overrides must call the base method.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _hasTemplateFrame = e.NameScope.Find<Control>("PART_Frame") is not null;
+        _transitionInitialization.CompleteInitialization();
+    }
+
+    #region 内部协作 API
+
+    internal void SetChecked(bool value)
+    {
+        if (IsChecked != value)
+        {
+            SetCurrentValue(IsCheckedProperty, value);
+        }
+    }
+
+    internal static CornerRadius BuildEffectiveCornerRadius(
         OptionButtonPositionTrait positionTrait,
         Orientation orientation,
         CornerRadius cornerRadius)
@@ -321,93 +377,36 @@ public abstract class AbstractOptionButton : AvaloniaRadioButton
         return cornerRadius;
     }
 
-    /// <summary>
-    /// Reports the press through <c>OptionButtonPointerEvent</c> with <c>IsPressed</c> and
-    /// <c>IsHovering</c> set to <see langword="true" />. Overrides must call the base method.
-    /// </summary>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        OptionButtonPointerEvent?.Invoke(this, new OptionButtonPointerEventArgs(this)
-        {
-            IsHovering = true,
-            IsPressed  = true
-        });
-    }
+    #endregion
 
-    /// <summary>
-    /// Reports the release through <c>OptionButtonPointerEvent</c> with <c>IsPressed</c> set to
-    /// <see langword="false" /> and <c>IsHovering</c> to <see langword="true" />. Overrides must call the
-    /// base method.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    private sealed class OptionAutomationPeer(AbstractOptionButton owner) : ToggleButtonAutomationPeer(owner), ISelectionItemProvider
     {
-        base.OnPointerReleased(e);
-        OptionButtonPointerEvent?.Invoke(this, new OptionButtonPointerEventArgs(this)
-        {
-            IsHovering = true,
-            IsPressed  = false
-        });
-    }
+        public bool IsSelected => Owner.IsChecked == true;
 
-    /// <summary>
-    /// Reports the pointer entry through <c>OptionButtonPointerEvent</c> with <c>IsHovering</c> set to
-    /// <see langword="true" /> and <c>IsPressed</c> to <see langword="false" />. Overrides must call the
-    /// base method.
-    /// </summary>
-    protected override void OnPointerEntered(PointerEventArgs e)
-    {
-        base.OnPointerEntered(e);
-        OptionButtonPointerEvent?.Invoke(this, new OptionButtonPointerEventArgs(this)
-        {
-            IsHovering = true,
-            IsPressed  = false
-        });
-    }
+        public ISelectionProvider? SelectionContainer => Owner.Parent is AbstractOptionButtonGroup group
+            ? CreatePeerForElement(group) as ISelectionProvider
+            : null;
 
-    /// <summary>
-    /// Reports the pointer exit through <c>OptionButtonPointerEvent</c> with <c>IsHovering</c> and
-    /// <c>IsPressed</c> set to <see langword="false" />. Overrides must call the base method.
-    /// </summary>
-    protected override void OnPointerExited(PointerEventArgs e)
-    {
-        base.OnPointerExited(e);
-        OptionButtonPointerEvent?.Invoke(this, new OptionButtonPointerEventArgs(this)
-        {
-            IsHovering = false,
-            IsPressed  = false
-        });
-    }
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.RadioButton;
 
-    /// <summary>
-    /// Paints <c>Background</c> and <c>BorderBrush</c> within <c>EffectiveCornerRadius</c> as a fallback when the
-    /// applied template does not declare <c>PART_Frame</c>. Overrides must call the base method.
-    /// </summary>
-    public override void Render(DrawingContext context)
-    {
-        if (_hasTemplateFrame)
+        public void Select()
         {
-            return;
+            EnsureEnabled();
+            Owner.SetCurrentValue(IsCheckedProperty, true);
         }
 
-        _borderRenderHelper.Render(context,
-            Bounds.Size,
-            BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness),
-            EffectiveCornerRadius,
-            BackgroundSizing.InnerBorderEdge,
-            Background,
-            BorderBrush);
-    }
+        public void AddToSelection()
+        {
+            if (!IsSelected)
+            {
+                throw new InvalidOperationException("Use Select to change the selected option.");
+            }
+        }
 
-    /// <summary>
-    /// Checks whether the template declares <c>PART_Frame</c> and completes transition initialization.
-    /// Overrides must call the base method.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _hasTemplateFrame = e.NameScope.Find<Control>("PART_Frame") is not null;
-        _transitionInitialization.CompleteInitialization();
+        public void RemoveFromSelection()
+        {
+            EnsureEnabled();
+            Owner.SetCurrentValue(IsCheckedProperty, false);
+        }
     }
-
 }

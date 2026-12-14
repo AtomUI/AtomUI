@@ -30,6 +30,8 @@
 - `src/AtomUI.Controls/OptionButtonGroup/AbstractOptionButton.cs`
 - `src/AtomUI.Controls/OptionButtonGroup/AbstractOptionButtonGroup.cs`
 - `src/AtomUI.Controls/OptionButtonGroup/OptionButtonData.cs`
+- `src/AtomUI.Controls/OptionButtonGroup/OptionButtonGroupChrome.cs`
+- `src/AtomUI.Desktop.Controls/OptionButtonGroup/Themes/OptionButtonThemeBindings.cs`
 - `src/AtomUI.Controls/OptionButtonGroup/OptionButtonGroupEnums.cs`
 - `src/AtomUI.Controls/OptionButtonGroup/OptionCheckedChangedEventArgs.cs`
 
@@ -72,7 +74,15 @@
 - 组监听自身 `ItemsView` 的集合变化。面板更新前，按增删或移动区间换算位置。移除当前项时，即使还有相等值也应清空。换源和重置按值重新匹配。
 - 默认主题允许 `ItemsControl` 管理内容模板。没有 `ItemTemplate` 和 `DisplayMemberBinding` 时，选项使用 `Content`。自定义模板接收完整数据项。
 
-`AbstractOptionButtonGroup` 复用 `SelectingItemsControl` 的选择状态。用户勾选、方向键导航、Form value 和外部 `SelectedIndex` / `SelectedItem` 必须通过同一 Selection 收敛。组级 renderer 使用 `SelectedIndex` 定位容器，避免 ItemsSource 模式下把数据项和生成容器进行对象比较。
+`AbstractOptionButtonGroup` 通过 `SelectingItemsControl` 管理单选。选择模型区分未提供初值和显式空选，
+按移动前的位置保留同值数据中的选中项。组接收直属按钮的勾选变化，按容器索引提交选择。
+容器把框架的 `IsSelected` 投影到 `IsChecked`。两个状态一致时无需向组写回。
+`AbstractOptionButton` 继承 `ToggleButton`，再次激活保持选中，互斥只由组管理。
+自动化接口将组公开为单选容器，将按钮公开为单选项。
+
+在选中容器生成之前提交的选择，等对应容器准备好再发出 `OptionCheckedChanged`。
+表单值通知来自 `SelectedItem`，清空使用空索引，布尔值 `false` 可作为正常数据。
+默认内容由 `ContentPresenter` 呈现。组只在没有模板和显示绑定时把 `OptionButtonData.Header` 用作内容。
 
 方向状态按以下路径单向流动：
 
@@ -94,9 +104,10 @@ OptionButtonGroup.Orientation
 - 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
 - DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
 - Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
-- OptionButtonGroup 的 ChildIndex 订阅在 visual attach 时建立、detach 时解除，重新 attach 后重新建立。
-- 生成的 OptionButton 容器清理或回收时释放 Group 建立的 relay binding、事件和 ContentTemplate，并重置 GroupOrientation 和 GroupPositionTrait。
-- 直接声明的 OptionButton 从 Items 移除或 Reset 时通过集合生命周期释放 Group 建立的 binding、事件和组合状态，不能依赖生成容器清理回调。
+- `ButtonStyle` 在组和按钮之间继承。默认主题通过编译绑定读取组的尺寸、动效和交互反馈开关。
+- 生成容器清理时由基类释放内容和模板，组清除勾选、图标、启用状态和数据上下文。
+- 两种容器离开逻辑父级时都重置方向、位置和容器选择标记。直接声明的按钮保留自身内容和绑定。
+- 组更换模板时放开旧绘制部件。旧模板卸载后断开呈现器与原面板的连接，普通卸载保留可重挂的模板。
 
 普通组和按钮组均通过 `PART_ItemsPresenter` 展示选项。普通组使用 `WrapPanel`，按钮组使用绑定方向的
 `StackPanel`。生成的普通组容器由基类清理内容和模板，组清除选中状态、启用状态和数据上下文。
@@ -124,7 +135,7 @@ Radio.Group 不提供 Semantic API，`RadioIndicator` 是 internal 类型，上�
 
 ## 6. 交互与事件处理
 
-按钮保留 Avalonia 的点击、键盘和分组逻辑。按下事件可继续冒泡给行选择等父级交互。单项表单通知来自按钮自身
+普通单选按钮保留 Avalonia 的点击、键盘和分组逻辑。按下事件可继续冒泡给行选择等父级交互。单项表单通知来自按钮自身
 `IsChecked` 的有效变化。组收到直属容器的选中事件后维护 `CheckedItem`，已处理的事件也能同步，内容中的嵌套按钮不会改写外组。
 容器状态同步后，组依次发出 `CheckedChanged` 和表单值变化通知。表单写值和清空使用 `SetCurrentValue` 保留绑定。
 
@@ -140,7 +151,7 @@ Radio.Group 不提供 Semantic API，`RadioIndicator` 是 internal 类型，上�
 - 内容、命令和视觉状态在模板节点之间的同步。
 - `CheckedItem` 的 ViewModel 更新、用户选择、Form set/get/clear 和 `CheckedChanged` 事件通知。
 - 动效启停、初始加载阶段 transition 抑制和卸载取消。
-- OptionButtonGroup 根据容器总数和索引投影 OnlyOne/First/Middle/Last，集合结构变化后使用 `ContainerFromIndex()` 重放所有已实现容器。
+- OptionButtonGroup 在容器准备和索引改变时计算当前项的位置。集合长度变化时还要更新索引未变的尾项。
 - OptionButton 根据 Orientation、位置和 nominal CornerRadius 计算 EffectiveCornerRadius，不修改 public CornerRadius 保存派生值。
 - OptionButtonGroup renderer 使用 Group 本地容器矩形；Horizontal 使用 `DesiredSize` 保留既有自然内容外边框，Vertical 使用 `Bounds.Size` 覆盖 Stretch 或显式宽度；Horizontal 绘制纵向分隔线，Vertical 绘制横向分隔线。
 - Solid 模式隐藏与选中项相邻的分隔线；Outline 模式沿主轴起始侧覆盖前一条共享边界。
@@ -164,7 +175,7 @@ Radio.Group 不提供 Semantic API，`RadioIndicator` 是 internal 类型，上�
 - 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
 - 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
 - 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-- OptionButtonGroup 的方向和容器位置更新为 O(realized item count)，只在方向或集合结构变化时执行。
+- OptionButtonGroup 切换方向时遍历已实现容器。单项准备时只计算该项的位置，避免逐项重复扫描全组。
 - Group renderer 保持 O(item count)，不得在 Render 热路径创建容器列表、事件订阅或方向策略对象。
 - 标准 StackPanel 负责横向自然宽度与纵向等宽排列，不为方向能力新增 VisualTree 层级。
 

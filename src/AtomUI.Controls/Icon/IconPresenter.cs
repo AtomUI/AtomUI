@@ -1,5 +1,5 @@
 using System.Reactive.Disposables;
-using AtomUI.Data;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -67,36 +67,16 @@ public class IconPresenter : Control
         IconProperty.Changed.AddClassHandler<IconPresenter>((x, e) => x.HandleIconChanged(e));
     }
     
-    private void HandleIconChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        var oldChild = (Control?)change.OldValue;
-        var newChild = (Control?)change.NewValue;
-        if (oldChild != null)
-        {
-            _disposables?.Dispose();
-            _disposables = null;
-            ((ISetLogicalParent)oldChild).SetParent(null);
-            LogicalChildren.Remove(oldChild);
-            VisualChildren.Remove(oldChild);
-        }
-
-        if (newChild is PathIcon pathIcon)
-        {
-            AddIcon(pathIcon);
-        }
-    }
-
     /// <summary>
-    /// Rebinds the current icon to the presenter's size and brush when the presenter is attached to the visual tree,
-    /// replacing the bindings created when the icon was assigned. An override has to call the base member to keep
-    /// this behavior.
+    /// Restores the current icon's size and brush bindings after a detach. The first attachment keeps the
+    /// bindings created when the icon was assigned. Overrides must call the base method.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (Icon != null)
+        if (_disposables is null && Icon is { } icon)
         {
-            ConfigureIcon(Icon);
+            ConfigureIcon(icon);
         }
     }
 
@@ -111,6 +91,30 @@ public class IconPresenter : Control
         _disposables = null;
     }
 
+    private void HandleIconChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.OldValue is PathIcon oldChild)
+        {
+            _disposables?.Dispose();
+            _disposables = null;
+            ((ISetLogicalParent)oldChild).SetParent(null);
+            LogicalChildren.Remove(oldChild);
+            VisualChildren.Remove(oldChild);
+
+            // The first icon may inherit the outer template owner during template construction.
+            // Removing it from both trees leaves that reference intact.
+            if (oldChild.TemplatedParent is { } owner && ReferenceEquals(owner, TemplatedParent))
+            {
+                oldChild.SetTemplatedParent(null);
+            }
+        }
+
+        if (change.NewValue is PathIcon pathIcon)
+        {
+            AddIcon(pathIcon);
+        }
+    }
+
     private void AddIcon(PathIcon pathIcon)
     {
         ConfigureIcon(pathIcon);
@@ -122,21 +126,26 @@ public class IconPresenter : Control
 
     private void ConfigureIcon(PathIcon pathIcon)
     {
-        _disposables?.Dispose();
-        _disposables = new CompositeDisposable(7);
-        _disposables.Add(BindUtils.RelayBind(this, WidthProperty, pathIcon, WidthProperty));
-        _disposables.Add(BindUtils.RelayBind(this, HeightProperty, pathIcon, HeightProperty));
+        // A ControlTheme cannot target the caller-supplied icon as a template part. These bindings
+        // belong to the current child and are released on replacement or visual detachment.
+        var bindings = new CompositeDisposable(pathIcon is Icon ? 7 : 3);
+        _disposables = bindings;
+        bindings.Add(pathIcon.Bind(WidthProperty, this.GetObservable(WidthProperty)));
+        bindings.Add(pathIcon.Bind(HeightProperty, this.GetObservable(HeightProperty)));
+
+        // Share one source across all brush slots. Template priority preserves local icon brushes.
+        var brush = this.GetObservable(IconBrushProperty);
         if (pathIcon is Icon icon)
         {
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, icon, IconControl.StrokeBrushProperty, BindingMode.Default, BindingPriority.Template));
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, icon, IconControl.FillBrushProperty, BindingMode.Default, BindingPriority.Template));
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, icon, IconControl.SecondaryStrokeBrushProperty, BindingMode.Default, BindingPriority.Template));
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, icon, IconControl.SecondaryFillBrushProperty, BindingMode.Default, BindingPriority.Template));
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, icon, IconControl.FallbackBrushProperty, BindingMode.Default, BindingPriority.Template));
+            bindings.Add(icon.Bind(IconControl.StrokeBrushProperty, brush, BindingPriority.Template));
+            bindings.Add(icon.Bind(IconControl.FillBrushProperty, brush, BindingPriority.Template));
+            bindings.Add(icon.Bind(IconControl.SecondaryStrokeBrushProperty, brush, BindingPriority.Template));
+            bindings.Add(icon.Bind(IconControl.SecondaryFillBrushProperty, brush, BindingPriority.Template));
+            bindings.Add(icon.Bind(IconControl.FallbackBrushProperty, brush, BindingPriority.Template));
         }
         else
         {
-            _disposables.Add(BindUtils.RelayBind(this, IconBrushProperty, pathIcon, PathIcon.ForegroundProperty, BindingMode.Default, BindingPriority.Template));
+            bindings.Add(pathIcon.Bind(PathIcon.ForegroundProperty, brush, BindingPriority.Template));
         }
     }
 }

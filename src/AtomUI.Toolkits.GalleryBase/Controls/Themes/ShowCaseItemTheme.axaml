@@ -50,7 +50,7 @@
                                              IconWidth="16"
                                              IconHeight="16"
                                              VerticalAlignment="Center"
-                                             IsVisible="{Binding IsZoomActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
+                                             IsVisible="{TemplateBinding IsZoomActionVisible}"
                                              atom:ToolTip.Tip="Zoom">
                                 <atom:IconButton.Icon>
                                     <antdicons:ExpandOutlined />
@@ -64,7 +64,7 @@
                                              IconWidth="16"
                                              IconHeight="16"
                                              VerticalAlignment="Center"
-                                             IsVisible="{Binding IsCodeActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
+                                             IsVisible="{TemplateBinding IsCodeActionVisible}"
                                              atom:ToolTip.Tip="View source">
                                 <atom:IconButton.Icon>
                                     <antdicons:CodeOutlined />

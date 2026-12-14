@@ -21,4 +21,21 @@
         <Compile Include="../../../tests/Shared/ThemeSnapshotDump.cs" Link="Theme/ThemeSnapshotDump.cs" />
     </ItemGroup>
 
+    <!-- The referenced desktop app has a private, adapted Avalonia.Base. This host shares its output
+         with unmodified benchmarks and must copy its own resolved runtime asset in every build order. -->
+    <Target Name="SelectGalleryBenchmarkRuntime" BeforeTargets="_CopyFilesMarkedCopyLocal"
+            Condition="'$(AtomUIEnableScopedControlThemes)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+        <ItemGroup>
+            <_GalleryAvaloniaBase Include="@(RuntimeCopyLocalItems)"
+                                  Condition="'%(RuntimeCopyLocalItems.Filename)%(RuntimeCopyLocalItems.Extension)' == 'Avalonia.Base.dll'" />
+        </ItemGroup>
+        <Error Condition="'@(_GalleryAvaloniaBase->Count())' != '1'"
+               Text="Expected exactly one Avalonia.Base.dll runtime asset for the Gallery benchmark." />
+        <ItemGroup>
+            <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                                     Condition="'%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)' == 'Avalonia.Base.dll'" />
+            <ReferenceCopyLocalPaths Include="@(_GalleryAvaloniaBase)" />
+        </ItemGroup>
+    </Target>
+
 </Project>

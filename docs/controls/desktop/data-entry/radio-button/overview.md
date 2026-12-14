@@ -52,13 +52,15 @@ RadioButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 主要公开类型与枚举：
 
 - 类型：`AbstractRadioButton`、`AbstractRadioButtonGroup`、`RadioButton`、`RadioButtonGroup`、`RadioButtonGroupCheckedChangedEventArgs`、`IRadioButtonOption`、`RadioButtonOption`、`AbstractOptionButton`、`AbstractOptionButtonGroup`、`OptionButton`、`OptionButtonGroup`、`OptionButtonData`、`OptionCheckedChangedEventArgs`。
-- 枚举：`OptionButtonStyle`、`OptionButtonPositionTrait`。`OptionButtonPositionTrait` 用于组合位置协作，不作为 Group 的方向配置入口。
+- 按钮样式使用 `OptionButtonStyle`，可选 `Outline` 和 `Solid`。
 
 稳定 template part：
 
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
 | `PART_ItemsPresenter` | `ItemsPresenter` | 承载 RadioButtonGroup 或 OptionButtonGroup 的集合容器。 |
+| `PART_GroupChrome` | `OptionButtonGroupChrome` | 绘制按钮组外框、分隔线和选中描边。自绘主题可省略。 |
+| `PART_Frame` | `Control` | 可选。自定义按钮模板提供它时，由模板绘制单项背景和边框。 |
 
 直接属于 `RadioButtonGroup` 的单选按钮带有 `:grouped` 伪类。默认主题据此读取组的动效设置。
 键盘焦点和点击反馈以指示器为目标。应用可以通过 [Semantic Part](semantic-part.md) 定制指示器和标签。
@@ -156,7 +158,24 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 
 RadioButton 的视觉选项通过 public API 归一为 theme variables、伪类或模板绑定。Token 保存组件语义值，不能保存实例运行时状态或业务色值。
 
-### 8.4 OptionButtonGroup 方向模型
+### 8.4 OptionButtonGroup 选择与内容
+
+一个 `OptionButtonGroup` 管理一组互斥按钮。`SelectedItem` 也是表单值。直接声明按钮时它返回按钮，
+使用 `ItemsSource` 时返回数据项。只需要选中位置时使用 `SelectedIndex`，同值选项也能按位置区分。
+
+| 操作 | 结果 |
+| --- | --- |
+| 首次显示或空组收到首批选项 | 组的选择值或绑定优先，显式 `-1` 和 `null` 表示空选。没有输入时，采用首个声明 `IsChecked="True"` 的按钮，再回退到首个可见且启用的选项。 |
+| 切换选项 | 选中容器就绪后触发 `OptionCheckedChanged`，从 `CheckedOption` 和 `Index` 读取按钮及位置。再次点击同一项或重套模板不重复触发。 |
+| 清空 | 将 `SelectedIndex` 设为 `-1` 或将 `SelectedItem` 设为 `null`。表单无初始值时重置也会清空。需要观察清空时使用 `SelectionChanged`。 |
+| 移动、删除或替换 | 选择跟随移动的项。移除或替换当前项后清空。 |
+| 键盘 | 横排按左右键、竖排按上下键，跳过不可选项并在端点循环。横排方向遵循实际显示顺序。空格和回车激活焦点项。 |
+
+`OptionButtonData` 提供 `Header`、`Icon` 和 `IsEnabled`。默认内容取自 `Header`，
+`ItemTemplate` 或 `DisplayMemberBinding` 的输入是完整数据项。直接声明的按钮可设置自己的内容、模板和图标。
+单项可覆盖组的 `SizeType` 和 `ButtonStyle`，清除覆盖后重新跟随组。
+
+### 8.5 OptionButtonGroup 方向模型
 
 `OptionButtonGroup` 使用同一个选择和容器模型支持 Horizontal 与 Vertical。Group 将 Orientation 和 First/Middle/Last/OnlyOne 位置投影给 Item，标准 StackPanel 负责测量排列，Group renderer 负责外边框、共享分隔线和选中边框，Item 根据方向和位置计算 `EffectiveCornerRadius`。
 

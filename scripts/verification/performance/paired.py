@@ -137,15 +137,16 @@ def verify_baseline_references(temp, project, config, framework):
 
 def measure(profile, temp):
     suite = profile["suite"]
-    state_control = profile.get("stateControl", profile["control"])
+    benchmark = profile.get("benchmark", BENCHMARK)
+    project_file = PROJECT if benchmark == BENCHMARK else f"tools/performances/{benchmark}/{benchmark}.csproj"
     projects = profile["products"]
     config, framework = profile["configuration"], profile["framework"]
     build = ["--configuration", config, "--framework", framework, "--nologo", "--verbosity", "minimal", "-m:1", "-nr:false"]
     languages = baseline_imports(temp, profile["baseline"], projects)
     info = subprocess.check_output(["dotnet", "--info"], cwd=ROOT, text=True)
-    subprocess.run(["dotnet", "build", PROJECT, *build], cwd=ROOT, check=True)
+    subprocess.run(["dotnet", "build", project_file, *build], cwd=ROOT, check=True)
     candidate = ROOT / ".artifacts/bin" / config / framework
-    assets = runtime_hashes(candidate)
+    assets = runtime_hashes(candidate, benchmark)
     baseline = temp / "bin" / framework
     products = {project["project"] + ".dll" for project in projects}
     # Leave baseline products absent until the historical sources have actually been built.
@@ -167,14 +168,20 @@ def measure(profile, temp):
         if name in languages:
             verify_baseline_languages(temp, name, languages[name])
 
-    baseline_assets = runtime_hashes(baseline)
+    baseline_assets = runtime_hashes(baseline, benchmark)
     if any(baseline_assets.get(dll) != digest for dll, digest in built_products.items()):
         raise ValueError("A later baseline build replaced an earlier historical product")
     if baseline_assets.keys() != assets.keys() or any(baseline_assets[n] != assets[n] for n in assets.keys() - products):
         raise ValueError("Benchmark host or runtime dependencies differ between the two sides")
-    state = subprocess.check_output(["dotnet", str(candidate / (BENCHMARK + ".dll")), f"--verify-{suite}-states"], cwd=ROOT, text=True)
-    if f"{state_control} state verification passed." not in state.splitlines():
-        raise ValueError(f"Candidate {state_control} state verification produced no passing evidence")
+    verified = {}
+    if suite != "gallery":
+        control = profile.get("stateControl", profile["control"])
+        checks = profile.get("stateChecks", {f"--verify-{suite}-states": f"{control} state verification passed."})
+        state = subprocess.check_output(["dotnet", str(candidate / (benchmark + ".dll")), *checks],
+                                        cwd=ROOT, text=True)
+        verified = {option: marker for option, marker in checks.items() if marker in state.splitlines()}
+        if not checks or verified != checks:
+            raise ValueError(f"Candidate {control} state verification produced incomplete evidence")
 
     rounds = []
     for number in range(1, profile["rounds"] + 1):
@@ -182,14 +189,20 @@ def measure(profile, temp):
         order = [("baseline", baseline), ("candidate", candidate)]
         for side, directory in (order if number % 2 else reversed(order)):
             path = temp / f"round-{number}-{side}.json"
-            args = ["dotnet", str(directory / (BENCHMARK + ".dll")), "--suite", suite,
-                    "--count", str(profile["count"]), "--json", str(path)]
+            args = ["dotnet", str(directory / (benchmark + ".dll"))]
+            if suite == "gallery":
+                # Gallery verifies readiness on every navigation. compare_rounds also checks each raw shape.
+                args += ["--showcase", profile["showcase"], "--warmup", str(profile["warmup"]),
+                         "--iterations", str(profile["count"]), "--cold-iterations", "1"]
+            else:
+                args += ["--suite", suite, "--count", str(profile["count"])]
+            args += ["--json", str(path)]
             if suite == "listview":
                 args.append("--listview-fixed-frames")
             subprocess.run(args, cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
             pair[side] = json.loads(path.read_text())
         rounds.append(pair)
-    if runtime_hashes(candidate) != assets or runtime_hashes(baseline) != baseline_assets:
+    if runtime_hashes(candidate, benchmark) != assets or runtime_hashes(baseline, benchmark) != baseline_assets:
         raise ValueError("Measured binaries changed during verification")
     if subprocess.check_output(["dotnet", "--info"], cwd=ROOT, text=True) != info:
         raise ValueError("Toolchain changed during performance verification")
@@ -197,7 +210,7 @@ def measure(profile, temp):
     return {"profile": profile, "toolchain": fingerprint(info), "sdk": subprocess.check_output(
                 ["dotnet", "--version"], cwd=ROOT, text=True).strip(),
             "candidateArtifacts": assets, "baselineProducts": built_products,
-            "stateVerified": True, "rounds": rounds, "comparison": comparison}
+            "stateVerified": True, "stateChecks": verified, "rounds": rounds, "comparison": comparison}
 
 
 def main(suite):
@@ -207,6 +220,11 @@ def main(suite):
     report_path = Path(os.environ["ATOMUI_MEASUREMENT_REPORT"])
     policy = json.loads((ROOT / "scripts/verification/test-policy.json").read_text())
     profile = next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == check_id)
+    if profile.get("configurations"):
+        config = os.environ.get("ATOMUI_MEASUREMENT_CONFIGURATION", profile["configuration"])
+        if config not in profile["configurations"]:
+            raise ValueError("Unregistered measurement configuration: " + config)
+        profile["configuration"] = config
     with tempfile.TemporaryDirectory(prefix=f"atomui-{profile['suite']}-performance-") as directory:
         report = measure(profile, Path(directory))
     write_json(report_path, report)

@@ -142,15 +142,44 @@ runner 用临时 solution 汇总选中项目，一次构建共享依赖；构建
 ### 通用性能对照
 
 `performance` 负责核验可比的实测结果。`test-policy.json` 的 `measurement.coverage` 列出已登记的输入文件。
-当前覆盖日期选择器的 `DatePickerScenarios.cs`、`DatePickerStateVerification.cs` 和对应的核验脚本。
-仅当本次触发通用对照的文件全部在覆盖清单内，计划才提供以下命令。
+通用核验按测量场景分别登记回执。混合改动需要每项命中的回执，未登记的文件仍返回 `pending`。
+同一个运行目录中的两个测量宿主按各自的依赖清单计算哈希。
+Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用的作用域主题适配版保留在桌面应用专属输出目录。
 
-```bash
+| 入口 | 文件 | 验证内容 |
+| --- | --- | --- |
+| `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
+| `performance-icon` | `AtomUI.Performance/Suites/Icon/IconVerifications.cs` | 14 个图标场景、图标显示及缓存两项状态检查 |
+| `performance-gallery` | `AtomUI.GalleryPerformance/Program.cs` 和同目录的项目文件 | 从 Overview 点击侧栏进入 RadioButton 页，核对每次导航和完整页面结构 |
+
+图标以 `3d80c786079707f305c49cf5696ed34e088e7bb5` 为固定基线，
+只还原 `AtomUI.Controls/Icon/IconPresenter.cs`，每个场景 60 份。
+Gallery 以 `98803871a69f5e795f78aef0c437e13fb6bae0e8` 为基线，
+与候选使用相同的 `IsBadgeVisible` 属性名，只还原 `AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml`，
+两侧均使用当前统计器和默认无界面绘图后端。各运行三轮，轮换先后顺序。每轮 Gallery 先进入一次，再预热 5 次、
+计时 30 次。核验逐次检查页面、触发方式、序号、结构和时长、分配总量，重算两侧各 90 次导航的 P95。
+P95 使用最近秩法，单位为 100 ns。该结果用于比较相同负载，原生窗口需另行实测。
+
+以下命令核验两个文件和卡片模板。两项均支持 Debug 和 Release，省略配置时默认 Debug。
+同一次核验的 `check` 和 `run` 使用同一配置。回执按配置分开保存，不能跨配置使用。
+
+```sh
+python3 scripts/verification/test.py check --id performance-icon --configuration Release -- python3 scripts/verification/performance/verify_performance.py icon
+python3 scripts/verification/test.py check --id performance-gallery --configuration Release -- python3 scripts/verification/performance/verify_performance.py gallery
+python3 scripts/verification/test.py run --scope iterate --configuration Release \
+  --path tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs \
+  --path tools/performances/AtomUI.GalleryPerformance/Program.cs \
+  --path src/AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml
+```
+
+日期选择器沿用固定 Debug 配置。
+
+```sh
 python3 scripts/verification/test.py check --id performance -- python3 scripts/verification/performance/verify_performance.py
 python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/DatePicker
 ```
 
-在同一工作区和构建环境执行。若还有控件改动，第二步带上原来的全部模块路径。
+在同一工作区和构建环境执行。若还有控件改动，最后一步带上原来的全部模块路径。
 基线固定为 InfoPickerInput 重构前的 `22e12e74331767fead18e1686ac0d8f8d39a1761`。使用 Debug/net10.0，
 保留当前测量代码，恢复基线版本的日期、时间、共享输入、输入外框及 Ant Design 对应取值规则。
 两版 Token 结构不同，基线宿主需针对基线控件和主题包重新生成启动映像。核验器检查两层编译引用、
@@ -159,11 +188,11 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 `compare-workload` 要求场景顺序、份数、运行时和每个场景的视觉节点数一致，分配量、耗时和节点数都必须有效。
 验证器根据原始轮次复算分配和耗时中位数。缺轮次、状态检查失败、工作量不同或汇总与原始数据不符时，核验失败。
 通过表示对照有效。命令行逐项列出分配增加的场景，完整数据见 `.artifacts/verification/specialist.json` 中的
-`performance.measurement`。按实测差额判断收益。Form、Transfer、ListView、LineEdit 和 NumericUpDown 仍各自要求分配不增加。
+日期选择器的 `performance.measurement`、图标的 `performance-icon:配置.measurement` 和 Gallery 的 `performance-gallery:配置.measurement`。按实测差额判断收益。Form、Transfer、ListView、LineEdit 和 NumericUpDown 仍各自要求分配不增加。
 
 通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
-修改共用的配对构建或比较逻辑会同时触发日期、对话框对照和五个分配专项，需要逐一取得匹配的回执。
+修改共用的配对构建或比较逻辑会同时触发日期、图标、Gallery、对话框、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
 
 ### Dialog 和 MessageBox 性能对照
 

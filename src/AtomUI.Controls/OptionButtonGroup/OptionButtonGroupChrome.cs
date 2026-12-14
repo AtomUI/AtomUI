@@ -1,6 +1,9 @@
 using AtomUI.Controls.Commons;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Controls;
 
@@ -11,6 +14,20 @@ namespace AtomUI.Controls;
 /// </summary>
 public sealed class OptionButtonGroupChrome : Control
 {
+    /// <summary>
+    /// Disconnects a retired template from the items presenter retained by its owner.
+    /// Normal window detachment leaves the reusable template intact.
+    /// </summary>
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        base.OnUnloaded(e);
+        if (TemplatedParent is null &&
+            this.GetVisualParent() is Panel { Children: [OptionButtonGroupChrome, ItemsPresenter presenter] } panel)
+        {
+            panel.Children.Remove(presenter);
+        }
+    }
+
     /// <summary>
     /// Delegates chrome rendering to the owning <see cref="AbstractOptionButtonGroup" /> when hosted inside its
     /// control template.

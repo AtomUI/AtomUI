@@ -1228,6 +1228,115 @@
       }
     },
     {
+      "id": "performance-icon",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
+        "scripts/verification/performance/verify_performance.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare the registered Icon workload and verify the candidate state against the pinned product inputs.",
+      "verifier": [
+        "python3",
+        "scripts/verification/performance/verify_performance.py",
+        "icon"
+      ],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
+          "scripts/verification/performance/verify_performance.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "icon",
+        "stateChecks": {
+          "--verify-icon-hidden-slots": "Icon hidden slot verification passed.",
+          "--verify-icon-provider-cache": "Icon provider cache verification passed."
+        },
+        "control": "Icon",
+        "products": [
+          {
+            "project": "AtomUI.Controls",
+            "inputs": [
+              "Icon/IconPresenter.cs"
+            ]
+          }
+        ],
+        "rounds": 3,
+        "count": 60,
+        "scenarios": [
+          "Icon.SearchOutlined.Direct",
+          "Icon.SearchOutlined.Presenter",
+          "Icon.SearchOutlined.Many10",
+          "Icon.LoadingOutlined.Spin",
+          "Icon.TwoTone.Bulb",
+          "Icon.Provider.SearchOutlined",
+          "Icon.HiddenSlots.SelectDefault",
+          "Icon.HiddenSlots.MenuItemLeaf",
+          "Icon.HiddenSlots.MenuItemSubmenu",
+          "Icon.HiddenSlots.ToggleIconButton",
+          "Icon.HiddenSlots.SideNavLeafHeader",
+          "Icon.HiddenSlots.SideNavParentHeader",
+          "Icon.HiddenSlots.ButtonDefault",
+          "Icon.HiddenSlots.ButtonLoading"
+        ]
+      }
+    },
+    {
+      "id": "performance-gallery",
+      "changes": [
+        "tools/performances/AtomUI.GalleryPerformance/Program.cs",
+        "tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj",
+        "scripts/verification/performance/verify_performance.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare the registered Gallery workload and verify the candidate state against the pinned product inputs.",
+      "verifier": [
+        "python3",
+        "scripts/verification/performance/verify_performance.py",
+        "gallery"
+      ],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.GalleryPerformance/Program.cs",
+          "tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj",
+          "scripts/verification/performance/verify_performance.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "98803871a69f5e795f78aef0c437e13fb6bae0e8",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "gallery",
+        "shapeFields": 135,
+        "control": "Gallery",
+        "products": [
+          {
+            "project": "AtomUI.Toolkits.GalleryBase",
+            "inputs": [
+              "Controls/Themes/ShowCaseItemTheme.axaml"
+            ]
+          }
+        ],
+        "rounds": 3,
+        "benchmark": "AtomUI.GalleryPerformance",
+        "showcase": "radiobutton",
+        "warmup": 5,
+        "count": 30,
+        "scenarios": [
+          "RadioButtonShowCase"
+        ]
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**",
@@ -1258,6 +1367,9 @@
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
         "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",
+        "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
+        "tools/performances/AtomUI.GalleryPerformance/Program.cs",
+        "tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj",
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",

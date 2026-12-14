@@ -7,4 +7,9 @@ from paired import run
 
 
 if __name__ == "__main__":
-    run()
+    if len(sys.argv) == 1:
+        run()
+    elif sys.argv[1:] in (["icon"], ["gallery"]):
+        run(sys.argv[1])
+    else:
+        sys.exit("Expected no arguments, icon or gallery")

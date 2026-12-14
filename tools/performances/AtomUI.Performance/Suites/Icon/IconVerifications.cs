@@ -1,10 +1,12 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -107,44 +109,45 @@ internal static partial class Program
     private static bool RunIconProviderCacheVerification()
     {
         var failures = new List<string>();
-        var cacheType = typeof(Icon).Assembly.GetType("AtomUI.Controls.IconProviderCache");
-        if (cacheType is null)
-        {
-            Console.Error.WriteLine("Icon provider cache verification failed: cache type not found.");
-            return false;
-        }
-
+        // Ant Design supplies a generated factory. Exercise the base provider separately so a
+        // cache hit is observable without depending on its private data structures.
+        var generated = new AntDesignIconProvider(AntDesignIconKind.SearchOutlined);
+        var search    = new CacheProbeProvider<CacheProbeKind>(CacheProbeKind.Search);
+        var close     = new CacheProbeProvider<CacheProbeKind>(CacheProbeKind.Close);
+        var other     = new CacheProbeProvider<AntDesignIconKind>(AntDesignIconKind.SearchOutlined);
         AntDesignIconProvider.ClearAllCache();
-        _ = new AntDesignIconProvider(AntDesignIconKind.SearchOutlined).ProvideValue(null!);
-
-        if (!ContainsCacheKey(cacheType, "TypeToCreator", typeof(SearchOutlined)))
+        try
         {
-            failures.Add("TypeToCreator did not cache SearchOutlined after provider creation.");
+            var first = generated.ProvideValue(null!);
+            Expect(first is SearchOutlined && generated.ProvideValue(null!) is SearchOutlined second &&
+                   !ReferenceEquals(first, second),
+                "The generated provider should create a fresh SearchOutlined for each request.", failures);
+
+            var cached = search.ProvideValue(null!);
+            var peer = new CacheProbeProvider<CacheProbeKind>(CacheProbeKind.Search);
+            Expect(cached is SearchOutlined && peer.ProvideValue(null!) is SearchOutlined next &&
+                   !ReferenceEquals(cached, next) && search.FactoryCount == 1 && peer.FactoryCount == 0,
+                "Providers of the same kind should share a factory but never an icon instance.", failures);
+            Expect(close.ProvideValue(null!) is CloseOutlined && close.FactoryCount == 1,
+                "A different kind should have its own factory.", failures);
+            Expect(other.ProvideValue(null!) is SearchOutlined && other.FactoryCount == 1,
+                "A different enumeration should have a separate cache.", failures);
+
+            CacheProbeProvider<CacheProbeKind>.ClearCache();
+            Expect(search.ProvideValue(null!) is SearchOutlined && search.FactoryCount == 2 &&
+                   close.ProvideValue(null!) is CloseOutlined && close.FactoryCount == 2,
+                "ClearCache should discard all creators for the selected enumeration.", failures);
+            Expect(other.ProvideValue(null!) is SearchOutlined && other.FactoryCount == 1,
+                "ClearCache should preserve creators for other enumerations.", failures);
+
+            AntDesignIconProvider.ClearAllCache();
+            Expect(search.ProvideValue(null!) is SearchOutlined && search.FactoryCount == 3 &&
+                   other.ProvideValue(null!) is SearchOutlined && other.FactoryCount == 2,
+                "ClearAllCache should discard creators across enumerations.", failures);
         }
-
-        if (!ContainsCacheKey(cacheType, "EnumTypeToIconTypes", typeof(AntDesignIconKind)))
+        finally
         {
-            failures.Add("EnumTypeToIconTypes did not track AntDesignIconKind after provider creation.");
-        }
-
-        AntDesignIconProvider.ClearCache();
-
-        if (ContainsCacheKey(cacheType, "TypeToCreator", typeof(SearchOutlined)))
-        {
-            failures.Add("ClearCache did not remove SearchOutlined creator from TypeToCreator.");
-        }
-
-        if (ContainsCacheKey(cacheType, "EnumTypeToIconTypes", typeof(AntDesignIconKind)))
-        {
-            failures.Add("ClearCache did not remove AntDesignIconKind from EnumTypeToIconTypes.");
-        }
-
-        _ = new AntDesignIconProvider(AntDesignIconKind.SearchOutlined).ProvideValue(null!);
-        AntDesignIconProvider.ClearAllCache();
-        if (GetCacheCount(cacheType, "TypeToCreator") != 0 ||
-            GetCacheCount(cacheType, "EnumTypeToIconTypes") != 0)
-        {
-            failures.Add("ClearAllCache did not empty provider creator tracking caches.");
+            AntDesignIconProvider.ClearAllCache();
         }
 
         if (failures.Count == 0)
@@ -161,20 +164,31 @@ internal static partial class Program
         return false;
     }
 
-    private static bool ContainsCacheKey(Type cacheType, string fieldName, object key)
+    private enum CacheProbeKind
     {
-        var field = cacheType.GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic);
-        var cache = field?.GetValue(null);
-        var containsKey = cache?.GetType().GetMethod("ContainsKey");
-        return containsKey != null && (bool)containsKey.Invoke(cache, [key])!;
+        Search,
+        Close
     }
 
-    private static int GetCacheCount(Type cacheType, string fieldName)
+    private sealed class CacheProbeProvider<TKind>(TKind kind) : IconProvider<TKind>(kind)
+        where TKind : Enum
     {
-        var field = cacheType.GetField(fieldName, BindingFlags.Static | BindingFlags.NonPublic);
-        var cache = field?.GetValue(null);
-        var count = cache?.GetType().GetProperty("Count")?.GetValue(cache);
-        return count is int value ? value : -1;
+        public int FactoryCount { get; private set; }
+
+        [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
+        protected override Type GetTypeForKind(TKind value) => value switch
+        {
+            CacheProbeKind.Search or AntDesignIconKind.SearchOutlined => typeof(SearchOutlined),
+            CacheProbeKind.Close => typeof(CloseOutlined),
+            _ => throw new ArgumentOutOfRangeException(nameof(value))
+        };
+
+        protected override Func<Icon> CreateFactory(
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type type)
+        {
+            FactoryCount++;
+            return base.CreateFactory(type);
+        }
     }
 
     private static T GetGeneratedMetadataProperty<T>(AntDesignIcon icon, string propertyName)
@@ -215,56 +229,44 @@ internal static partial class Program
             Header = "Leaf item"
         };
         using var realized = RealizeControl(menuItem);
-        var host = FindVisualByName<Panel>(menuItem, "PART_MenuIndicatorIconHost");
-        Expect(host != null, "MenuItem should create the indicator host.", failures);
-        Expect(FindVisualByName<RightOutlined>(menuItem, "MenuIndicatorIcon") == null,
-            "Leaf MenuItem should not create MenuIndicatorIcon.", failures);
-        Expect(host?.Children.Count == 0,
-            $"Leaf MenuItem indicator host should be empty, actual {host?.Children.Count}.", failures);
-
-        menuItem.Items.Add(new AtomUI.Desktop.Controls.MenuItem
-        {
-            Header = "Runtime child"
-        });
-        RefreshLayout(realized.Window);
         var indicator = FindVisualByName<RightOutlined>(menuItem, "MenuIndicatorIcon");
-        Expect(indicator != null, "MenuItem with submenu should create MenuIndicatorIcon.", failures);
-        Expect(host?.Children.OfType<RightOutlined>().SingleOrDefault() != null,
-            "MenuItem indicator should be attached to PART_MenuIndicatorIconHost.", failures);
+        Expect(indicator is { IsVisible: false } && !menuItem.HasSubMenu,
+            "A leaf MenuItem should hide its submenu arrow.", failures);
+
+        menuItem.Items.Add(new AtomUI.Desktop.Controls.MenuItem { Header = "Runtime child" });
+        RefreshLayout(realized.Window);
+        Expect(menuItem.HasSubMenu && indicator is { IsEffectivelyVisible: true } &&
+               indicator.Bounds.Width > 0 && indicator.Bounds.Height > 0,
+            "Adding a submenu should reveal the arrow and allocate space for it.", failures);
 
         menuItem.Items.Clear();
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<RightOutlined>(menuItem, "MenuIndicatorIcon") == null,
-            "MenuItem should remove MenuIndicatorIcon when submenu items are cleared.", failures);
-        Expect(host?.Children.Count == 0,
-            $"MenuItem indicator host should be empty after clearing submenu items, actual {host?.Children.Count}.",
-            failures);
-        Expect(indicator?.GetVisualParent() == null,
-            "Removed MenuIndicatorIcon should not keep a visual parent.", failures);
+        Expect(!menuItem.HasSubMenu && indicator is { IsVisible: false } &&
+               ReferenceEquals(indicator, FindVisualByName<RightOutlined>(menuItem, "MenuIndicatorIcon")),
+            "Clearing the submenu should hide the same template arrow.", failures);
     }
 
     private static void VerifyToggleIconButtonSlot(ICollection<string> failures)
     {
         var button = CreateToggleIconButton();
         using var realized = RealizeControl(button);
-        Expect(button.GetSelfAndVisualDescendants().OfType<IconPresenter>().Count() == 1,
-            "ToggleIconButton should create exactly one IconPresenter.", failures);
-        Expect(button.GetSelfAndVisualDescendants().OfType<EyeInvisibleOutlined>().SingleOrDefault() != null,
-            "Unchecked ToggleIconButton should show UnCheckedIcon.", failures);
-        Expect(button.GetSelfAndVisualDescendants().OfType<EyeOutlined>().SingleOrDefault() == null,
-            "Unchecked ToggleIconButton should not attach CheckedIcon.", failures);
+        var on = FindVisualByName<IconPresenter>(button, "PART_CheckedIconPresenter");
+        var off = FindVisualByName<IconPresenter>(button, "PART_UnCheckedIconPresenter");
 
-        var uncheckedIcon = button.UnCheckedIcon;
-        button.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
-        RefreshLayout(realized.Window);
-        Expect(button.GetSelfAndVisualDescendants().OfType<IconPresenter>().Count() == 1,
-            "Checked ToggleIconButton should keep a single IconPresenter.", failures);
-        Expect(button.GetSelfAndVisualDescendants().OfType<EyeOutlined>().SingleOrDefault() != null,
-            "Checked ToggleIconButton should show CheckedIcon.", failures);
-        Expect(button.GetSelfAndVisualDescendants().OfType<EyeInvisibleOutlined>().SingleOrDefault() == null,
-            "Checked ToggleIconButton should detach UnCheckedIcon.", failures);
-        Expect((uncheckedIcon as Visual)?.GetVisualParent() == null,
-            "Detached ToggleIconButton UnCheckedIcon should not keep a visual parent.", failures);
+        foreach (var isChecked in new[] { false, true, false })
+        {
+            button.SetCurrentValue(ToggleButton.IsCheckedProperty, isChecked);
+            RefreshLayout(realized.Window);
+            var active = isChecked ? on : off;
+            var hidden = isChecked ? off : on;
+            var expected = isChecked ? button.CheckedIcon : button.UnCheckedIcon;
+            Expect(active is { IsEffectivelyVisible: true } && hidden is { IsVisible: false } &&
+                   button.GetVisualDescendants().OfType<IconPresenter>().Count(p => p.IsEffectivelyVisible) == 1,
+                $"ToggleIconButton should show only the active presenter when IsChecked={isChecked}.", failures);
+            Expect(expected is { IsEffectivelyVisible: true } && ReferenceEquals(active?.Icon, expected) &&
+                   ReferenceEquals(expected.GetVisualParent(), active) && hidden?.Icon is { IsEffectivelyVisible: false },
+                $"ToggleIconButton should display the correct icon when IsChecked={isChecked}.", failures);
+        }
     }
 
     private static void VerifySelectHandleIndicatorSlots(ICollection<string> failures)
@@ -395,19 +397,21 @@ internal static partial class Program
             Content = "Button"
         };
         using var realized = RealizeControl(button);
-        Expect(FindVisualByName<LoadingOutlined>(button, "PART_LoadingIcon") == null,
-            "Non-loading Button should not create PART_LoadingIcon.", failures);
+        var host = FindVisualByName<ContentPresenter>(button, "PART_LoadingIcon");
+        Expect(host is { IsVisible: false, Child: null },
+            "An idle Button should have an empty, hidden loading presenter.", failures);
 
         button.SetCurrentValue(AtomUI.Desktop.Controls.Button.IsLoadingProperty, true);
         RefreshLayout(realized.Window);
-        var loadingIcon = FindVisualByName<LoadingOutlined>(button, "PART_LoadingIcon");
-        Expect(loadingIcon != null, "Loading Button should create PART_LoadingIcon.", failures);
+        var loadingIcon = host?.Child as LoadingOutlined;
+        Expect(host is { IsEffectivelyVisible: true } &&
+               loadingIcon is { IsEffectivelyVisible: true, LoadingAnimation: IconAnimation.Spin } &&
+               ReferenceEquals(loadingIcon.GetVisualParent(), host),
+            "A loading Button should present a visible spinning icon.", failures);
 
         button.SetCurrentValue(AtomUI.Desktop.Controls.Button.IsLoadingProperty, false);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<LoadingOutlined>(button, "PART_LoadingIcon") == null,
-            "Button should remove PART_LoadingIcon when loading ends.", failures);
-        Expect(loadingIcon?.GetVisualParent() == null,
-            "Removed Button loading icon should not keep a visual parent.", failures);
+        Expect(host is { IsVisible: false, Child: null } && loadingIcon?.GetVisualParent() is null,
+            "The loading presenter should hide and release its child when loading ends.", failures);
     }
 }

@@ -145,7 +145,7 @@ class Planner:
         for rule in rules:
             triggered = [path for path in changes if any(matches(path, g) for g in rule["changes"])
                          and not any(matches(path, g) for g in rule.get("exclude_changes", []))]
-            if rule["id"] == "performance":
+            if rule["id"] in ("performance", "performance-gallery"):
                 triggered = [path for path in triggered if path not in scoped]
             triggered.extend(path for path, owner in scoped.items() if owner == rule["id"])
             if not triggered:

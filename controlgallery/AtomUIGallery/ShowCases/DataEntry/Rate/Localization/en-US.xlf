@@ -3,7 +3,7 @@
   <file id="AtomUIGallery.Localization.RateShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest usage.</source>
+        <source>Click a star to rate.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -13,7 +13,7 @@
     </unit>
     <unit id="ClearStarDescription">
       <segment>
-        <source>Support set allow to clear star when click again.</source>
+        <source>Click the selected star again to try both settings.</source>
       </segment>
     </unit>
     <unit id="ClearStarTitle">
@@ -33,7 +33,7 @@
     </unit>
     <unit id="HalfStarDescription">
       <segment>
-        <source>Support select half star.</source>
+        <source>Click either side of a star to choose a half or whole point.</source>
       </segment>
     </unit>
     <unit id="HalfStarTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="OtherCharacterDescription">
       <segment>
-        <source>Replace the default star to other character like alphabet, digit, iconfont or even Chinese word.</source>
+        <source>Replace stars with icons or text.</source>
       </segment>
     </unit>
     <unit id="OtherCharacterTitle">
@@ -63,12 +63,12 @@
     </unit>
     <unit id="P2TextIsallowclearFalse">
       <segment>
-        <source>IsAllowClear: false</source>
+        <source>Keep the rating</source>
       </segment>
     </unit>
     <unit id="P2TextIsallowclearTrue">
       <segment>
-        <source>IsAllowClear: true</source>
+        <source>Allow clearing</source>
       </segment>
     </unit>
     <unit id="P2TooltipBad">
@@ -98,27 +98,37 @@
     </unit>
     <unit id="P2TwoWayValueSummaryFormat">
       <segment>
-        <source>Selected value: {0:0.#}</source>
+        <source>Rating {0:0.#}</source>
       </segment>
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Rate lets users express preference or quality on an ordered scale. It supports clearable values, half selection, read-only display, keyboard interaction, custom glyphs, and localized copywriting.</source>
+        <source>Hover to preview a rating. Click to select it or use the arrow keys when the control has focus.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect lightweight ratings with star, half-star, custom character, and tooltip support.</source>
+        <source>Collect ratings in whole or half stars.</source>
       </segment>
     </unit>
     <unit id="ReadOnlyDescription">
       <segment>
-        <source>Read only, can't use mouse to interact.</source>
+        <source>Neither rating accepts input. The read-only rating stays enabled.</source>
       </segment>
     </unit>
     <unit id="ReadOnlyTitle">
       <segment>
-        <source>Read only</source>
+        <source>Read-only and disabled</source>
+      </segment>
+    </unit>
+    <unit id="ReadOnlyLabel">
+      <segment>
+        <source>Read-only</source>
+      </segment>
+    </unit>
+    <unit id="DisabledLabel">
+      <segment>
+        <source>Disabled</source>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -128,17 +138,17 @@
     </unit>
     <unit id="ShowCopywritingDescription">
       <segment>
-        <source>Add copywriting in rate components.</source>
+        <source>Select a star to display its label below.</source>
       </segment>
     </unit>
     <unit id="ShowCopywritingTitle">
       <segment>
-        <source>Show copywriting</source>
+        <source>Rating labels</source>
       </segment>
     </unit>
     <unit id="TwoWayBindingDescription">
       <segment>
-        <source>Value uses TwoWay binding by default, so user selection and ViewModel updates stay synchronized.</source>
+        <source>Value binds both ways. Try the stars and the buttons.</source>
       </segment>
     </unit>
     <unit id="TwoWayBindingTitle">

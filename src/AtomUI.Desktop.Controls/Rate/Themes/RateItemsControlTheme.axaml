@@ -16,10 +16,19 @@
                 </ItemsPresenter>
             </ControlTemplate>
         </Setter>
-        
+
         <Style Selector="^ /template/ StackPanel#ItemsLayout">
             <Setter Property="Spacing" Value="{atom:RateTokenResource SpacingXS}"/>
         </Style>
         <Setter Property="ClipToBounds" Value="False"/>
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="StarSize" Value="{atom:RateTokenResource StarSizeSM}" />
+        </Style>
+        <Style Selector="^[SizeType=Middle]">
+            <Setter Property="StarSize" Value="{atom:RateTokenResource StarSize}" />
+        </Style>
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="StarSize" Value="{atom:RateTokenResource StarSizeLG}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

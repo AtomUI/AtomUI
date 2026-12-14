@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.RateShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest usage.</source>
-        <target state="translated">最简单的用法。</target>
+        <source>Click a star to rate.</source>
+        <target state="translated">点击星星打分。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -15,8 +15,8 @@
     </unit>
     <unit id="ClearStarDescription">
       <segment>
-        <source>Support set allow to clear star when click again.</source>
-        <target state="translated">支持设置再次点击时允许清除星级。</target>
+        <source>Click the selected star again to try both settings.</source>
+        <target state="translated">再点已选星，比较两种设置。</target>
       </segment>
     </unit>
     <unit id="ClearStarTitle">
@@ -39,8 +39,8 @@
     </unit>
     <unit id="HalfStarDescription">
       <segment>
-        <source>Support select half star.</source>
-        <target state="translated">支持选择半星。</target>
+        <source>Click either side of a star to choose a half or whole point.</source>
+        <target state="translated">点半颗星可选半分。</target>
       </segment>
     </unit>
     <unit id="HalfStarTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="OtherCharacterDescription">
       <segment>
-        <source>Replace the default star to other character like alphabet, digit, iconfont or even Chinese word.</source>
-        <target state="translated">将默认星形替换为其他字符，例如字母、数字、图标字体，甚至中文文字。</target>
+        <source>Replace stars with icons or text.</source>
+        <target state="translated">用图标或文字代替星星。</target>
       </segment>
     </unit>
     <unit id="OtherCharacterTitle">
@@ -75,14 +75,14 @@
     </unit>
     <unit id="P2TextIsallowclearFalse">
       <segment>
-        <source>IsAllowClear: false</source>
-        <target state="translated">允许清除：false</target>
+        <source>Keep the rating</source>
+        <target state="translated">保留评分</target>
       </segment>
     </unit>
     <unit id="P2TextIsallowclearTrue">
       <segment>
-        <source>IsAllowClear: true</source>
-        <target state="translated">允许清除：true</target>
+        <source>Allow clearing</source>
+        <target state="translated">可清空</target>
       </segment>
     </unit>
     <unit id="P2TooltipBad">
@@ -117,32 +117,44 @@
     </unit>
     <unit id="P2TwoWayValueSummaryFormat">
       <segment>
-        <source>Selected value: {0:0.#}</source>
-        <target state="translated">当前评分：{0:0.#}</target>
+        <source>Rating {0:0.#}</source>
+        <target state="translated">当前评分 {0:0.#}</target>
       </segment>
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Rate lets users express preference or quality on an ordered scale. It supports clearable values, half selection, read-only display, keyboard interaction, custom glyphs, and localized copywriting.</source>
-        <target state="translated">Rate 用于让用户按有序等级表达偏好或质量评价，支持清除、半选、只读、键盘交互、自定义图形和本地化文案。</target>
+        <source>Hover to preview a rating. Click to select it or use the arrow keys when the control has focus.</source>
+        <target state="translated">悬停预览，点击选定。聚焦后可用左右键调分。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect lightweight ratings with star, half-star, custom character, and tooltip support.</source>
-        <target state="translated">用星级、半星、自定义字符和提示文案收集轻量评分。</target>
+        <source>Collect ratings in whole or half stars.</source>
+        <target state="translated">用整星或半星评分。</target>
       </segment>
     </unit>
     <unit id="ReadOnlyDescription">
       <segment>
-        <source>Read only, can't use mouse to interact.</source>
-        <target state="translated">只读状态，不能使用鼠标交互。</target>
+        <source>Neither rating accepts input. The read-only rating stays enabled.</source>
+        <target state="translated">两者均不可改分，只读时仍启用。</target>
       </segment>
     </unit>
     <unit id="ReadOnlyTitle">
       <segment>
-        <source>Read only</source>
+        <source>Read-only and disabled</source>
+        <target state="translated">只读与禁用</target>
+      </segment>
+    </unit>
+    <unit id="ReadOnlyLabel">
+      <segment>
+        <source>Read-only</source>
         <target state="translated">只读</target>
+      </segment>
+    </unit>
+    <unit id="DisabledLabel">
+      <segment>
+        <source>Disabled</source>
+        <target state="translated">禁用</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -153,20 +165,20 @@
     </unit>
     <unit id="ShowCopywritingDescription">
       <segment>
-        <source>Add copywriting in rate components.</source>
-        <target state="translated">在评分组件中添加文案。</target>
+        <source>Select a star to display its label below.</source>
+        <target state="translated">选中后在下方显示评语。</target>
       </segment>
     </unit>
     <unit id="ShowCopywritingTitle">
       <segment>
-        <source>Show copywriting</source>
-        <target state="translated">显示文案</target>
+        <source>Rating labels</source>
+        <target state="translated">评分说明</target>
       </segment>
     </unit>
     <unit id="TwoWayBindingDescription">
       <segment>
-        <source>Value uses TwoWay binding by default, so user selection and ViewModel updates stay synchronized.</source>
-        <target state="translated">Value 默认使用 TwoWay 绑定，用户评分和 ViewModel 更新会保持同步。</target>
+        <source>Value binds both ways. Try the stars and the buttons.</source>
+        <target state="translated">点击星星或按钮，观察双向同步。</target>
       </segment>
     </unit>
     <unit id="TwoWayBindingTitle">

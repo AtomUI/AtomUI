@@ -1,5 +1,5 @@
-using Avalonia;
 using AtomUI.Controls.Commons;
+using Avalonia;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -9,9 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class Rate : AbstractRate
 {
-    public Rate()
-    {
-    }
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="ToolTips" /> property.
@@ -30,6 +28,8 @@ public class Rate : AbstractRate
         set => SetValue(ToolTipsProperty, value);
     }
 
+    #endregion
+
     /// <summary>
     /// Reapplies the star tooltips when <see cref="ToolTips" /> changes. The base method runs first; an override
     /// must call it to keep the tooltips in step.
@@ -44,29 +44,34 @@ public class Rate : AbstractRate
     }
 
     /// <summary>
-    /// Sets the tooltip of every star from <see cref="ToolTips" />: the star at index <c>i</c> gets entry <c>i</c>,
-    /// and a star without an entry has its tooltip removed. It is called after the stars were created and when
-    /// <see cref="ToolTips" /> changes, and it does nothing before the template that holds the stars is applied.
+    /// Applies the current labels to new and reused stars and closes any tooltip that lost its label.
     /// </summary>
     private protected override void OnRateItemsChanged()
     {
-        if (RateItems is not { } items)
+        if (RateItems is not { } host)
         {
             return;
         }
 
-        for (var index = 0; index < items.Items.Count; index++)
+        var tips = ToolTips;
+        for (var index = 0; index < host.Items.Count; index++)
         {
-            if (items.Items[index] is RateItem item)
+            if (host.Items[index] is not RateItem item)
             {
-                if (ToolTips is { } tips && index < tips.Count)
+                continue;
+            }
+
+            if (tips is not null && index < tips.Count && tips[index] is { } tip)
+            {
+                ToolTip.SetTip(item, tip);
+            }
+            else if (item.IsSet(ToolTip.TipProperty))
+            {
+                if (ToolTip.GetIsOpen(item))
                 {
-                    ToolTip.SetTip(item, tips[index]);
+                    item.SetCurrentValue(ToolTip.IsOpenProperty, false);
                 }
-                else
-                {
-                    item.ClearValue(ToolTip.TipProperty);
-                }
+                item.ClearValue(ToolTip.TipProperty);
             }
         }
     }

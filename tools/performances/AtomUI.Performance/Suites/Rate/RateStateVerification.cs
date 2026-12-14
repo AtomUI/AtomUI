@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using AtomRate = AtomUI.Desktop.Controls.Rate;
+using ToolTip = AtomUI.Desktop.Controls.ToolTip;
 
 namespace AtomUI.Performance;
 

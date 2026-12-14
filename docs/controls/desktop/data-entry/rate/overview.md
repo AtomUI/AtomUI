@@ -1,170 +1,75 @@
 # Rate 桌面版架构设计
 
-本文档定义 `Rate` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，内部实现原理见 [Rate 桌面版实现原理](implementation.md)，Rate Token 的专项设计见 [Rate Token 设计](token.md)，设计和契约变化记录见 [Rate Changelog](changelog.md)。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/DataEntry/Rate` |
-| 控件状态 | Stable |
+`AtomUI.Desktop.Controls.Rate` 用一排星形、图标或文字收集单个评分。应用负责评分文案、统计和持久化。
+使用 `AtomUI.Desktop.Controls` 包，AXAML 命名空间为 `https://atomui.net`。
 
-Rate 是 AtomUI 桌面控件体系中的评分控件，用于以图标序列表达评分、半选和只读展示。
-
-Rate 不负责进度条、投票系统或任意图标列表。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-主要源码入口：
-
-- `src/AtomUI.Controls/Rate`
-- `src/AtomUI.Desktop.Controls/Rate`
+```xml
+<atom:Rate Value="{Binding Rating}" IsAllowHalf="True" />
+<atom:Rate DefaultValue="3.5" IsAllowHalf="True" IsReadOnly="True" />
+```
 
 ## 2. 设计语言
 
-Rate 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | Rate 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Rate 是 AtomUI 桌面控件体系中的评分控件，用于以图标序列表达评分、半选和只读展示。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `DefaultValue`、`Value`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | selection/checked/active、input/value、motion、visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Rate Token + ControlTheme。 |
+所有内置设计语言共用评分规则、键盘方向和事件单位。AntDesign、PrimeNG 与 Shadcn 通过
+[Rate Token](token.md) 决定颜色、尺寸和悬停缩放。切换外观或密度不改动已提交评分。
 
 ## 3. API 与契约模型
 
-Rate 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
-
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
+| 入口 | 默认值 | 语义 |
 | --- | --- | --- |
-| 内容与数据 | `DefaultValue`、`Value` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 选择与集合 | `Count`、`SelectedState` | 维护选择、展开、过滤、分页、分组或集合状态。 |
-| 交互与状态 | `IsAllowClear`、`IsAllowHalf`、`IsKeyboardEnabled`、`IsMotionEnabled` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `Background`、`FontSize`、`FontStyle`、`Foreground`、`SizeType`、`StarBgColor`、`StarColor` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 其他稳定入口 | `Character`、`FontFamily`、`FontWeight` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
+| `Count` | 5 | 星数及评分上限。负数按零处理 |
+| `Value` | 0 | 以星为单位的 `double`，默认双向绑定，支持 Avalonia 数据验证 |
+| `DefaultValue` | 0 | 仅当初始化时未提供 `Value` 才作为起始评分。显式零分优先 |
+| `IsAllowHalf` | false | 开启后步长为 0.5，关闭时为 1 |
+| `IsAllowClear` | true | 再次点击已选分值时清零 |
+| `IsReadOnly` | false | 阻止用户打分，允许代码、绑定和表单改值 |
+| `IsHoverPreviewEnabled` | true | 控制指针预览，关闭后仍可点击 |
+| `IsKeyboardEnabled` | true | 控制左右方向键和星项键盘焦点标记 |
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
-
-主要公开类型与枚举：
-
-- 类型：`AbstractRate`、`Rate`、`RateCharacter`、`RateItem`、`RateItemsControl`、`RateValueChangedEventArgs`。
-- 枚举：无。
-
-稳定 template part：
-
-| Template Part | 类型 | 职责 |
-| --- | --- | --- |
-| `PART_ItemsPresenter` | `?` | 展示用户内容、文本、图标或模板化数据。 |
-| `PART_RateItems` | `ItemsControl` | 承载集合项、布局面板或虚拟化内容。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+`ValueChanged` 通知已提交评分的变化。`HoverValueChanged` 通知预览导致的显示变化，包括退出预览时恢复的评分。
+两者的 `RateValueChangedEventArgs.OldValue` 和 `NewValue` 均只读，使用实际分数。需要星项下标时，
+正分取 `(int)Math.Ceiling(value) - 1`，零分没有选中项。
 
 ## 4. 行为与状态模型
 
-`IsReadOnly` 保留当前评分与启用外观，并阻止指针或键盘改值。`IsHoverPreviewEnabled` 默认开启；关闭后仍可点击评分。Desktop `Rate` 提供 `ToolTips`。
+评分先限制在零到 `Count`，再按当前步长就近取值，中点向上。非数值 `NaN` 和负无穷取零，正无穷取上限。
+例如输入 2.5，整星模式显示 3，半星模式显示 2.5。改变上限或步长时重新计算有效值。
+若属性源仍保留原始输入，恢复限制前的配置可重新显示该输入。绑定源收到回写后的值以绑定源为准。
 
-Rate 的状态流按以下路径收敛：
-
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- selection/checked/active、input/value、motion、visual option 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- `Rate.Value` 是评分控件的外部值 owner，默认 `BindingMode.TwoWay` 并启用 Avalonia data validation；用户评分、键盘调整、Form value 和 ViewModel 更新必须收敛到同一份数值状态。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+- 悬停只预览。离开、移到星间空隙或关闭预览会恢复已提交值。没有预览时，程序赋值只发出评分通知。
+- 同一指针在同一颗星按下和释放才提交，半星取释放位置。移到另一颗星、被遮挡或释放在控件外都会取消。
+- 控件获得焦点且没有预览时，左右方向键沿屏幕上的星序调整一步。在从右向左的布局中，左键增加评分。
+- 只读状态保持正常配色。禁用状态遵循自身及祖先的有效启用状态。两种状态均不接受指针或键盘评分。
 
 ## 5. 视觉与主题模型
 
-Rate 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `RateItemTheme.axaml` | 定义集合项、容器项或局部单元的状态视觉。 |
-| `RateItemsControlTheme.axaml` | 定义集合项、容器项或局部单元的状态视觉。 |
-| `RateTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-Rate 使用 `RateToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 selection/checked/active、input/value、motion、visual option 运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+`Character` 默认为空，显示实心星。可传入 `Icon`、字符或字符串，字符串取首个文本元素。
+赋回 `null` 恢复星形。文字跟随当前字体族、字重与字形样式，字号随星项尺寸变化。
+`StarColor` 控制选中部分及键盘焦点框，`StarBgColor` 控制底色。清除本地画刷后恢复当前主题。
+`SizeType` 支持 Small、Middle、Large，默认 Middle。`IsMotionEnabled` 控制缩放过渡，关闭时直接到达目标比例。
 
 ## 6. 控件家族或集成关系
 
-Rate 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `AbstractRate`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `Rate`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `RateCharacter`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `RateItem`：集合项、节点或容器类型，承载单项状态和模板协作。
-- `RateItemsControl`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `RateToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`AbstractRate` 提供评分、输入及 `IFormItemAware`。表单读写 `double`，清空或写入空值恢复零分。
+预览不会回写表单或 ViewModel。桌面 `Rate.ToolTips` 接受按星序排列的字符串列表，
+缺失或空引用条目不显示提示。列表内容改变后应替换列表实例。
 
 ## 7. 兼容性不变量
 
-维护 Rate 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+所有输入路径共用同一评分范围和步长。重复提交相同有效值不会再次通知评分变化。
+主题通过 `PART_RateItems` 提供 `ItemsControl`，星项、画刷和布局节点是内部实现。
+公开用法依赖 Rate 本身的属性、事件与 Token。迁移要点见[变更记录](changelog.md)。
 
 ## 8. 专项模型
 
-### 8.1 选择与当前项模型
-
-Rate 的当前项状态必须由单一 owner 推导。public 选择属性、集合项容器和伪类之间只能做单向同步，集合替换、清空和模板重套用时必须回放当前状态。
-
-`Value` 作为 Form value 和受控评分值暴露给用户。控件从 `Value` 同步 `EffectiveValue` 与每个 `RateItem.SelectedState`，也会在 pointer 或 keyboard 交互后更新 `Value`，默认绑定模式负责把该值回写到 ViewModel。
-
-### 8.2 动效模型
-
-Rate 的动效只表达状态变化反馈，不应改变 public API 语义。初始加载、禁用态和卸载路径应能抑制或取消动效，避免保留旧控件实例。
-
-### 8.3 视觉选项模型
-
-Rate 的视觉选项通过 public API 归一为 theme variables、伪类或模板绑定。Token 保存组件语义值，不能保存实例运行时状态或业务色值。
+半星以评分起始方向为准。第一颗星在左侧时左半边代表 0.5，第一颗星在右侧时右半边代表 0.5。
+焦点虚线跟随当前评分所在的星，零分时指向第一颗，零星时没有焦点框。焦点、预览和已提交值分别维护。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
-
-- [Rate 桌面版实现原理](implementation.md)
-- [Rate Token 设计](token.md)
-- [Rate Changelog](changelog.md)
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 selection/checked/active、input/value、motion、visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
-| Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
+[实现原理](implementation.md) 说明模板、输入和资源所有权，[Token 设计](token.md) 说明各设计语言的取值。
+验收同时核对数值、星项着色、焦点、事件和表单回写。通过
+[Gallery 示例](../../../../../controlgallery/AtomUIGallery/ShowCases/DataEntry/Rate/Views/RateShowCase.axaml)
+核对双向绑定、提示翻译、只读与禁用、自定义字符及源码展示。

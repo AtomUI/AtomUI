@@ -1,60 +1,41 @@
 # Rate Token 设计
 
-本文档定义 Rate 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Rate 整体架构见 [Rate 桌面版架构设计](overview.md)，内部实现原理见 [Rate 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Rate Changelog](changelog.md)。
-
 ## 1. 定位
 
-Rate Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `RateToken`，scope id 为 `Rate`，源码位于 `src/AtomUI.Desktop.Controls/Rate/RateToken.cs`。
+`RateToken` 的作用域为 `Rate`。六个专属 Token 定义整行星项的尺寸、颜色和缩放。
+通用规则见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)，
+评分语义见[架构设计](overview.md)，视觉结构见[实现原理](implementation.md)，历史见[变更记录](changelog.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
-| --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `StarSize`、`StarSizeSM`、`StarSizeLG` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | 按源码 Token 语义维护 |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `StarColor`、`StarHoverScale`、`StarBg` |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
-
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+| Token | 用途 |
+| --- | --- |
+| `StarSizeSM`、`StarSize`、`StarSizeLG` | Small、Middle、Large 三档的单颗星宽高，单位为 DIP |
+| `StarColor` | 选中部分及当前键盘焦点虚线 |
+| `StarBg` | 星项底色，在空星和半星未选侧可见 |
+| `StarHoverScale` | 指针或键盘标记下的缩放倍数。1 表示保持当前大小 |
 
 ## 3. 控件专项模型中的 Token 使用
 
-Rate 的控件专项模型通过 Theme 消费 Token：
-
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
-- 无身份部件 `RateItemsControl`、`RateItem` 只属于 Rate，以 `RateTokenResource` 读取：星间距 `SpacingXS`、键盘焦点虚线框线宽
-  `BorderThickness`。Rate 的 `SizeType` 经模板传给星，`StarSizeSM` / `StarSizeLG` 对小号、大号生效。
+`RateTheme` 将颜色映射到可覆盖的 `StarColor` 和 `StarBgColor` 画刷，并把缩放值交给宿主。
+`RateItemsControlTheme` 按 `SizeType` 选择星项尺寸。宿主按尺寸创建两份共享字形，
+`RateItemTheme` 使用最终排列盒裁剪半星。星间距和焦点框线宽分别来自 Rate 作用域的
+`SpacingXS` 和 `BorderThickness`。动效开关和过渡时间分别使用 `EnableMotion` 和 `StateTransitionDuration`。
 
 ## 4. 控件家族影响
 
-调整 Rate Token 时必须评估以下范围：
-
-- `Rate`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+| 设计语言 | 尺寸与缩放 | 颜色 |
+| --- | --- | --- |
+| AntDesign | 各档控件高度 × 0.625，缩放 1.2 | 黄色调色板第六色与 `ColorFillContent` |
+| PrimeNG | Aura、Nora 中档 16，Lara 中档 18，小档与大档分别乘 0.8 和 1.2。缩放 1 | Nora 使用 `ColorText`，其余使用 `ColorPrimary`。底色为 `ColorTextSecondary` |
+| Shadcn | 由各样式对应档位的控件高度 × 0.625，缩放 1.2 | 当前调色板黄色第六色与 `ColorFillContent` |
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+三份主题共用 Rate 的 Token 身份。实例画刷覆盖主题默认值，清除后回落当前作用域。
+评分、预览与焦点位置独立于 Token。缩放改变时保留原有布局和评分。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+逐样式切换浅色、深色和标准、紧凑密度，比较三档实际尺寸、选中及底色画刷、半星像素与悬停比例。
+验证显式画刷恢复、关闭动效、焦点框跟随和移除、切换主题后重新打分，以及自定义图标和文字的显示。

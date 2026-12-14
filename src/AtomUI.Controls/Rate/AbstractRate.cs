@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using AtomUI.Icons.AntDesign;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,86 +5,81 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
-using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base class of rating controls. It creates one star per <see cref="Count" />, shows the rating of
-/// <see cref="Value" /> on them, and turns pointer and keyboard input into changes of <see cref="Value" />.
+/// Displays a rating as a row of stars and accepts pointer and keyboard input. The template supplies an
+/// <see cref="ItemsControl" /> named <c>PART_RateItems</c>.
 /// </summary>
-/// <remarks>
-/// The template must contain an <see cref="ItemsControl" /> named <c>PART_RateItems</c>. A derived class that
-/// rates through its own input returns <see langword="false" /> from <see cref="HandlesPointerRating" />.
-/// </remarks>
 [TemplatePart("PART_RateItems", typeof(ItemsControl))]
-public abstract class AbstractRate : TemplatedControl, 
-                                     IMotionAwareControl, 
+public abstract class AbstractRate : TemplatedControl,
+                                     IMotionAwareControl,
                                      ISizeTypeAware,
                                      IFormItemAware
 {
     #region 公共属性定义
-    
+
     /// <summary>
     /// Identifies the <see cref="IsAllowClear" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAllowClearProperty =
         AvaloniaProperty.Register<AbstractRate, bool>(nameof(IsAllowClear), true);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsAllowHalf" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAllowHalfProperty =
         AvaloniaProperty.Register<AbstractRate, bool>(nameof(IsAllowHalf));
-    
+
     /// <summary>
     /// Identifies the <see cref="Character" /> property.
     /// </summary>
     public static readonly StyledProperty<object?> CharacterProperty =
         AvaloniaProperty.Register<AbstractRate, object?>(nameof(Character));
-    
+
     /// <summary>
     /// Identifies the <see cref="StarColor" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> StarColorProperty =
         AvaloniaProperty.Register<AbstractRate, IBrush?>(nameof(StarColor));
-    
+
     /// <summary>
     /// Identifies the <see cref="StarBgColor" /> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> StarBgColorProperty =
         AvaloniaProperty.Register<AbstractRate, IBrush?>(nameof(StarBgColor));
-    
+
     /// <summary>
     /// Identifies the <see cref="Count" /> property.
     /// </summary>
     public static readonly StyledProperty<int> CountProperty =
-        AvaloniaProperty.Register<AbstractRate, int>(nameof(Count), 5);
-    
+        AvaloniaProperty.Register<AbstractRate, int>(nameof(Count), 5, coerce: static (_, count) => Math.Max(0, count));
+
     /// <summary>
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<AbstractRate, double>(
             nameof(Value),
-            double.NaN,
+            coerce: static (owner, value) => ((AbstractRate)owner).NormalizeValue(value),
             defaultBindingMode: BindingMode.TwoWay,
             enableDataValidation: true);
-    
+
     /// <summary>
     /// Identifies the <see cref="DefaultValue" /> property.
     /// </summary>
     public static readonly StyledProperty<double> DefaultValueProperty =
         AvaloniaProperty.Register<AbstractRate, double>(nameof(DefaultValue), 0);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsKeyboardEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsKeyboardEnabledProperty =
         AvaloniaProperty.Register<AbstractRate, bool>(nameof(IsKeyboardEnabled), true);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsReadOnly" /> property.
     /// </summary>
@@ -104,61 +97,53 @@ public abstract class AbstractRate : TemplatedControl,
     /// </summary>
     public static readonly StyledProperty<SizeType> SizeTypeProperty =
         SizeTypeControlProperty.SizeTypeProperty.AddOwner<AbstractRate>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractRate>();
-    
+
     /// <summary>
-    /// Lets the user clear the rating: when the pointer is released over the value that is already selected,
-    /// <see cref="Value" /> becomes 0 instead. With <see cref="IsAllowHalf" /> disabled, both values are rounded to
-    /// whole stars before they are compared.
+    /// Clears the rating to zero when the user clicks the selected rating again. Defaults to true.
     /// </summary>
     public bool IsAllowClear
     {
         get => GetValue(IsAllowClearProperty);
         set => SetValue(IsAllowClearProperty, value);
     }
-    
+
     /// <summary>
-    /// Enables half-star ratings: the left half of a star selects its index plus 0.5, the Left and Right keys step
-    /// <see cref="Value" /> by 0.5 instead of 1, and a half-selected star shows only its left half in
-    /// <see cref="StarColor" />.
+    /// Allows half-star steps. The leading half of a star selects half a point. Changing the step also
+    /// reevaluates the current rating.
     /// </summary>
     public bool IsAllowHalf
     {
         get => GetValue(IsAllowHalfProperty);
         set => SetValue(IsAllowHalfProperty, value);
     }
-    
+
     /// <summary>
-    /// The glyph of every star: an <see cref="Icon" />, a <see cref="char" />, or a <see cref="string" /> whose first
-    /// character is used. The glyph is painted with <see cref="StarColor" /> and <see cref="StarBgColor" />; the
-    /// brushes of an icon are ignored. <see langword="null" /> is replaced with a <see cref="StarFilled" /> icon
-    /// when the control is initialized; any other value paints nothing.
+    /// Glyph of each star. An <see cref="Icon" /> supplies its shape, a character or a string supplies the
+    /// first text element, and null restores the default star. Both colors come from the rate.
     /// </summary>
     public object? Character
     {
         get => GetValue(CharacterProperty);
         set => SetValue(CharacterProperty, value);
     }
-    
+
     /// <summary>
-    /// Brush of the glyph of the selected stars, of the left half of a half-selected star, and of the dashed outline
-    /// of a star that is marked as the start of keyboard stepping. Set it on the rate; it applies to every star.
-    /// Clearing the value restores the brush that the theme sets.
+    /// Brush of the selected portion of each star and the keyboard outline. Clear it to follow the theme.
     /// </summary>
     public IBrush? StarColor
     {
         get => GetValue(StarColorProperty);
         set => SetValue(StarColorProperty, value);
     }
-    
+
     /// <summary>
-    /// Brush of the glyph of the unselected stars and of the right half of a half-selected star. Set it on the rate;
-    /// it applies to every star. Clearing the value restores the brush that the theme sets.
+    /// Brush of the unselected stars and the unselected half of a star. Clear it to follow the theme.
     /// </summary>
     public IBrush? StarBgColor
     {
@@ -167,30 +152,28 @@ public abstract class AbstractRate : TemplatedControl,
     }
 
     /// <summary>
-    /// Number of stars. Pointer and keyboard input never produce a <see cref="Value" /> above it. Changing it while
-    /// the control is attached to a visual tree rebuilds the stars; 0 or less shows no star.
+    /// Number of stars and upper limit of the rating. Defaults to five. Negative counts become zero.
     /// </summary>
     public int Count
     {
         get => GetValue(CountProperty);
         set => SetValue(CountProperty, value);
     }
-    
+
     /// <summary>
-    /// Current rating in stars, with steps of 0.5 when <see cref="IsAllowHalf" /> is enabled. Binds two-way by default,
-    /// with data validation enabled for its binding. <see cref="double.NaN" /> marks a rating that is not set and is
-    /// replaced by <see cref="DefaultValue" /> when the control is initialized. A value that is set directly is not
-    /// clamped to <see cref="Count" />.
+    /// Rating in stars. Values are limited to the range from zero to <see cref="Count" /> and rounded to the
+    /// nearest permitted step, with ties rounded up. NaN maps to zero. The default binding is two-way and
+    /// reports data validation errors.
     /// </summary>
     public double Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
-    
+
     /// <summary>
-    /// Rating that <see cref="Value" /> takes when the control is initialized while <see cref="Value" /> is
-    /// <see cref="double.NaN" />. Changing it later does not change <see cref="Value" />.
+    /// Initial rating when <see cref="Value" /> has no supplied value at initialization. Defaults to zero.
+    /// Changing it later does not change the current rating.
     /// </summary>
     public double DefaultValue
     {
@@ -199,16 +182,14 @@ public abstract class AbstractRate : TemplatedControl,
     }
 
     /// <summary>
-    /// Lets the Left and Right keys change the rating while the control has focus. The keys are ignored while
-    /// <see cref="IsReadOnly" /> is <see langword="true" />, or while the pointer is inside the control and
-    /// <see cref="IsHoverPreviewEnabled" /> is <see langword="true" />.
+    /// Allows the focused control to respond to the Left and Right keys outside a pointer preview.
     /// </summary>
     public bool IsKeyboardEnabled
     {
         get => GetValue(IsKeyboardEnabledProperty);
         set => SetValue(IsKeyboardEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Blocks rating changes from pointer and keyboard input; <see cref="Value" /> can still be set by code or a
     /// binding. While it is <see langword="true" />, the stars show no hover preview and presses are not tracked.
@@ -221,16 +202,15 @@ public abstract class AbstractRate : TemplatedControl,
     }
 
     /// <summary>
-    /// Lets the stars preview the rating under the pointer without changing <see cref="Value" />; the preview ends
-    /// when the pointer leaves the control. While the pointer is inside the control, the Left and Right keys are
-    /// ignored. Changing this property ends the preview.
+    /// Previews the rating under the pointer without writing <see cref="Value" />. Turning this off ends
+    /// the preview and leaves clicking enabled.
     /// </summary>
     public bool IsHoverPreviewEnabled
     {
         get => GetValue(IsHoverPreviewEnabledProperty);
         set => SetValue(IsHoverPreviewEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Size of every star: <see cref="SizeType.Small" />, <see cref="SizeType.Middle" /> or
     /// <see cref="SizeType.Large" />. Set it on the rate; it applies to every star.
@@ -240,18 +220,16 @@ public abstract class AbstractRate : TemplatedControl,
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
-    /// Animates the scale change of a star that is hovered or marked as the start of keyboard stepping; when
-    /// disabled, the star scales at once. Set it on the rate; it applies to every star. Clearing the value returns to
-    /// the value of the theme.
+    /// Animates changes in star scale. Clearing the setting restores the theme preference.
     /// </summary>
     public bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     #endregion
 
     #region 公共事件定义
@@ -260,217 +238,157 @@ public abstract class AbstractRate : TemplatedControl,
     /// Raised after <see cref="Value" /> changed, with the previous and the new rating.
     /// </summary>
     public event EventHandler<RateValueChangedEventArgs>? ValueChanged;
+
     /// <summary>
-    /// Raised after the rating shown by the stars changed: during a hover preview, and when <see cref="Value" />
-    /// changes that rating as well, then before <see cref="ValueChanged" />. The arguments carry the zero-based index
-    /// of the last star covered by the previous and the new rating, or -1 for a rating of 0.
+    /// Raised when the preview changes the displayed rating, including the return to the committed rating
+    /// on exit. Both values are in stars. Setting a rating without a preview raises only <see cref="ValueChanged" />.
     /// </summary>
     public event EventHandler<RateValueChangedEventArgs>? HoverValueChanged;
 
     #endregion
-    
-    #region 内部属性定义
-    
-    internal static readonly DirectProperty<AbstractRate, double> EffectiveValueProperty =
-        AvaloniaProperty.RegisterDirect<AbstractRate, double>(
-            nameof(EffectiveValue),
-            o => o.EffectiveValue,
-            (o, v) => o.EffectiveValue = v);
-    
-    private double _effectiveValue;
 
-    internal double EffectiveValue
-    {
-        get => _effectiveValue;
-        set => SetAndRaise(EffectiveValueProperty, ref _effectiveValue, value);
-    }
-    #endregion
-    
-    private ItemsControl? _itemsControl;
-    private IDisposable? _pointerEventHandleDisposable;
-    private double? _pressedEffectiveValue;
-    private bool _isPointerInRate;
-    private RateItem? _focusStartItem;
-    
-    static AbstractRate()
-    {
-        AffectsMeasure<AbstractRate>(CountProperty, CharacterProperty);
-        AffectsRender<AbstractRate>(ValueProperty, StarColorProperty);
-        ValueProperty.Changed.AddClassHandler<AbstractRate>((rate, args) => rate.HandleValueChanged());
-    }
+    #region 内部协作 API
+
+    private protected ItemsControl? RateItems { get; private set; }
 
     /// <summary>
-    /// Replaces a <see langword="null" /> <see cref="Character" /> with a <see cref="StarFilled" /> icon and an unset
-    /// <see cref="Value" /> with <see cref="DefaultValue" />.
+    /// Called after the stars of the current template have been synchronized with the count.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first; it performs both replacements.
-    /// </remarks>
+    private protected virtual void OnRateItemsChanged()
+    {
+    }
+
+    #endregion
+
+    private double? _preview;
+    private IPointer? _pressedPointer;
+    private int _pressedIndex;
+    private int _focusIndex = -1;
+    private event EventHandler? _formValueChanged;
+
+    /// <summary>
+    /// Gets whether this class handles pointer input. A derived control with its own gesture handling
+    /// can override this to return false.
+    /// </summary>
+    protected virtual bool HandlesPointerRating => true;
+
+    /// <summary>
+    /// Applies the initial rating when the caller has supplied no value.
+    /// </summary>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        if (Character == null)
-        {
-            SetCurrentValue(CharacterProperty, new StarFilled());
-        }
-
-        if (double.IsNaN(Value))
+        if (!IsSet(ValueProperty) && DefaultValue != 0)
         {
             SetCurrentValue(ValueProperty, DefaultValue);
         }
     }
 
     /// <summary>
-    /// Rebuilds the stars when <see cref="Count" /> changes while the control is attached, shows a changed
-    /// <see cref="Value" /> on the stars, and resets the pointer state when <see cref="IsReadOnly" /> or
-    /// <see cref="IsHoverPreviewEnabled" /> changes or the control becomes disabled.
+    /// Releases the old gesture and builds the stars of the new template from the current rating.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first. It raises <see cref="HoverValueChanged" /> and <see cref="ValueChanged" />.
-    /// </remarks>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        ReleaseItems();
+        base.OnApplyTemplate(e);
+        RateItems = e.NameScope.Find<ItemsControl>("PART_RateItems");
+        if (RateItems is { } items)
+        {
+            items.PropertyChanged += OnItemsPropertyChanged;
+            UpdateItems();
+        }
+    }
+
+    /// <summary>
+    /// Cancels input before the control leaves its presentation source.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        CancelInteraction();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Updates the stars before notifying value observers and ends gestures whose input conditions changed.
+    /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == CountProperty)
-            {
-                HandleCountChanged();
-            }
-        }
-
         if (change.Property == ValueProperty)
         {
-            SetCurrentValue(EffectiveValueProperty, Value);
-            ValueChanged?.Invoke(this, new RateValueChangedEventArgs(change.GetOldValue<double>(), change.GetNewValue<double>()));
+            var oldValue = change.GetOldValue<double>();
+            var newValue = change.GetNewValue<double>();
+            var previous = _preview;
+            _preview = null;
+            UpdateSelection();
+            if (_focusIndex >= 0)
+            {
+                SetFocusIndex(CurrentIndex);
+            }
+            ValueChanged?.Invoke(this, new RateValueChangedEventArgs(oldValue, newValue));
+            _formValueChanged?.Invoke(this, EventArgs.Empty);
+            if (previous.HasValue && previous.Value != newValue)
+            {
+                HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previous.Value, newValue));
+            }
         }
-        else if (change.Property == EffectiveValueProperty)
+        else if (change.Property == CountProperty || change.Property == IsAllowHalfProperty)
         {
-            HandleEffectiveValueChanged();
-            var oldEffectiveValue = (int)(Math.Round(change.GetOldValue<double>(), MidpointRounding.AwayFromZero) - 1);
-            var newEffectiveValue = (int)(Math.Round(change.GetNewValue<double>(), MidpointRounding.AwayFromZero) - 1);
-            HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(oldEffectiveValue, newEffectiveValue));
+            CancelInteraction();
+            if (change.Property == CountProperty)
+            {
+                UpdateItems();
+            }
+            CoerceValue(ValueProperty);
         }
-        else if (change.Property == IsReadOnlyProperty || change.Property == IsHoverPreviewEnabledProperty ||
-                 change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled)
+        else if (change.Property == IsReadOnlyProperty || change.Property == FlowDirectionProperty ||
+                 change.Property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled ||
+                 change.Property == IsVisibleProperty && !IsVisible)
         {
-            ResetPointerState();
+            CancelInteraction();
+        }
+        else if (change.Property == IsHoverPreviewEnabledProperty)
+        {
+            SetPreview(null);
+        }
+        else if (change.Property == IsKeyboardEnabledProperty && !IsKeyboardEnabled)
+        {
+            SetFocusIndex(-1);
         }
     }
 
     /// <summary>
-    /// Subscribes to the raw pointer input of the input manager when <see cref="HandlesPointerRating" /> is enabled.
-    /// The subscription drives the press, release and hover tracking of the stars.
+    /// Reports errors of the rating binding through Avalonia data validation.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    protected override void UpdateDataValidation(AvaloniaProperty property, BindingValueType state, Exception? error)
     {
-        base.OnAttachedToVisualTree(e);
-        if (!HandlesPointerRating)
+        base.UpdateDataValidation(property, state, error);
+        if (property == ValueProperty)
         {
-            return;
+            DataValidationErrors.SetError(this, error);
         }
-        var inputManager = AvaloniaLocator.Current.GetService(typeof(IInputManager)) as IInputManager;
-        Debug.Assert(inputManager != null);
-        _pointerEventHandleDisposable = inputManager.Process.Subscribe(HandleGlobalPointerEvent);
     }
 
     /// <summary>
-    /// Disposes the raw pointer subscription that was made on attach and resets the pointer state.
+    /// Returns the rating at a control-relative position, or null outside a visible star.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    protected double? GetPointerValue(Point position)
     {
-        base.OnDetachedFromVisualTree(e);
-        _pointerEventHandleDisposable?.Dispose();
-        _pointerEventHandleDisposable = null;
-        ResetPointerState();
-    }
-    
-    private void HandleGlobalPointerEvent(RawInputEventArgs args)
-    {
-        if (!IsEffectivelyEnabled || IsReadOnly)
+        if (!new Rect(Bounds.Size).Contains(position) ||
+            this.GetPresentationSource()?.RootVisual is not IInputElement root ||
+            this.TranslatePoint(position, (Visual)root) is not { } point)
         {
-            return;
+            return null;
         }
-        if (args is RawPointerEventArgs pointerEventArgs &&
-            this.TryGetInputPosition(pointerEventArgs, out var position))
-        {
-            if (pointerEventArgs.Type is RawPointerEventType.LeaveWindow or RawPointerEventType.TouchCancel)
-            {
-                ResetPointerState();
-                return;
-            }
 
-            // The shared input-root check has already rejected events of other windows.
-            // The hit test still starts from the whole root so that covering elements and clipping are respected.
-            var root = this.GetPresentationSource()?.RootVisual;
-            var hit = new Rect(Bounds.Size).Contains(position)
-                ? (root as IInputElement)?.InputHitTest(pointerEventArgs.Position) as Visual
-                : null;
-            var isPointerInRate = hit is not null && (ReferenceEquals(hit, this) || this.IsVisualAncestorOf(hit));
-            if (pointerEventArgs.Type == RawPointerEventType.Move)
-            {
-                if (!isPointerInRate)
-                {
-                    _isPointerInRate = false;
-                    SetCurrentValue(EffectiveValueProperty, Value);
-                }
-                else
-                {
-                    _isPointerInRate = true;
-                }
-            }
-            else if (pointerEventArgs.Type == RawPointerEventType.LeftButtonDown)
-            {
-                _pressedEffectiveValue = isPointerInRate ? GetPointerValue(position) : null;
-            }
-            else if (pointerEventArgs.Type == RawPointerEventType.LeftButtonUp)
-            {
-                // Every release ends the current gesture, so a release outside the control or in another window
-                // leaves no pressed state behind.
-                // The pressed value is read and cleared before the value is committed, so a handler that re-enters
-                // cannot reuse the ended gesture.
-                var pressedValue = _pressedEffectiveValue;
-                _pressedEffectiveValue = null;
-                if (isPointerInRate && pressedValue is { } pressed && GetPointerValue(position) is { } released &&
-                    MathUtils.AreClose(Math.Round(pressed, MidpointRounding.AwayFromZero),
-                        Math.Round(released, MidpointRounding.AwayFromZero)))
-                {
-                    CommitPointerValue(released);
-                }
-            }
-        }
+        // The event source stays captured during a press. A fresh hit also accounts for an overlay
+        // that appeared after the press and for clipping by an ancestor.
+        return GetStarValue(root.InputHitTest(point) as Visual, position);
     }
 
     /// <summary>
-    /// Returns the rating under a position relative to this control, or <see langword="null" /> when the stars are not
-    /// available yet or the position lies in none of them.
+    /// Commits a pointer rating, applying the clear-on-repeat rule and preserving a binding on the rating.
     /// </summary>
-    /// <param name="position">
-    /// The position in the coordinates of this control.
-    /// </param>
-    /// <returns>
-    /// 0 left of the first star, <see cref="Count" /> from the right edge of the last star onwards, and otherwise the
-    /// index of the star plus 1, or plus 0.5 for its left half when <see cref="IsAllowHalf" /> is enabled.
-    /// </returns>
-    protected double? GetPointerValue(Point position) => _itemsControl is not null &&
-        this.TranslatePoint(position, _itemsControl) is { } itemPosition
-        ? CalculateEffectiveValue(itemPosition)
-        : null;
-
-    /// <summary>
-    /// Sets <see cref="Value" /> to a rating under the pointer, or to 0 when <see cref="IsAllowClear" /> is enabled and
-    /// the rating is already selected. Does nothing when <see cref="IsReadOnly" /> is enabled or the control is
-    /// disabled.
-    /// </summary>
-    /// <param name="value">
-    /// The rating to commit, for example the result of <see cref="GetPointerValue" />.
-    /// </param>
     protected void CommitPointerValue(double value)
     {
         if (IsReadOnly || !IsEffectivelyEnabled)
@@ -478,307 +396,290 @@ public abstract class AbstractRate : TemplatedControl,
             return;
         }
 
-        var wasSelected = IsAllowHalf ? MathUtils.AreClose(Value, value) :
-            MathUtils.AreClose(Math.Round(Value, MidpointRounding.AwayFromZero), Math.Round(value, MidpointRounding.AwayFromZero));
-        SetCurrentValue(ValueProperty, IsAllowClear && wasSelected ? 0d : value);
-    }
-
-    private void ResetPointerState()
-    {
-        _pressedEffectiveValue = null;
-        _isPointerInRate = false;
-        SetCurrentValue(EffectiveValueProperty, Value);
+        var rating = NormalizeValue(value);
+        SetCurrentValue(ValueProperty, IsAllowClear && rating == Value ? 0d : rating);
+        SetPreview(null);
     }
 
     /// <summary>
-    /// Resets the pointer state, finds the <c>PART_RateItems</c> items control, and brings its stars in step with
-    /// <see cref="Count" /> and <see cref="Value" />.
+    /// Previews the star under the pointer without changing the rating.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first. It assigns <see cref="RateItems" />, so an override can use that property only
-    /// after the call.
-    /// </remarks>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        ResetPointerState();
-        _itemsControl = e.NameScope.Find<ItemsControl>("PART_RateItems");
-        HandleCountChanged();
-        HandleEffectiveValueChanged();
-    }
-
-    private void HandleCountChanged()
-    {
-        if (_itemsControl != null)
-        {
-            _itemsControl.Items.Clear();
-            for (var i = 0; i < Count; i++)
-            {
-                var rateItem = new RateItem();
-                _itemsControl.Items.Add(rateItem);
-            }
-        }
-
-        HandleEffectiveValueChanged();
-        OnRateItemsChanged();
-    }
-
-    private void HandleEffectiveValueChanged()
-    {
-        if (_itemsControl != null)
-        {
-            for (var i = 0; i < Count; i++)
-            {
-                if (_itemsControl.Items[i] is RateItem rateItem)
-                {
-                    if (MathUtils.LessThan(i, EffectiveValue))
-                    {
-                        if (IsAllowHalf)
-                        {
-                            var delta = EffectiveValue - i;
-                            if (MathUtils.LessThanOrClose(delta, 0.5d))
-                            {
-                                rateItem.SelectedState = RateItemSelectedState.HalfSelected;
-                            }
-                            else
-                            {
-                                rateItem.SelectedState = RateItemSelectedState.FullSelected;
-                            }
-                        }
-                        else
-                        {
-                            rateItem.SelectedState = RateItemSelectedState.FullSelected;
-                        }
-                    }
-                    else
-                    {
-                        rateItem.SelectedState = RateItemSelectedState.None;
-                    }
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// Previews the rating under the pointer on the stars without changing <see cref="Value" />, when
-    /// <see cref="HandlesPointerRating" /> and <see cref="IsHoverPreviewEnabled" /> are enabled and the control is
-    /// neither read-only nor disabled.
-    /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (!HandlesPointerRating || IsReadOnly || !IsHoverPreviewEnabled || !IsEffectivelyEnabled)
+        if (!HandlesPointerRating || !IsHoverPreviewEnabled || IsReadOnly || !IsEffectivelyEnabled)
         {
             return;
         }
 
-        var point = e.GetPosition(_itemsControl);
-        var value = CalculateEffectiveValue(point);
-        if (value != null)
-        {
-            SetCurrentValue(EffectiveValueProperty, value);
-        }
+        var point = e.GetPosition(this);
+        SetPreview(e.Pointer.Captured is null
+            ? GetStarValue(e.Source as Visual, point)
+            : GetPointerValue(point));
     }
 
     /// <summary>
-    /// Remembers the star under the pointer as the start of keyboard stepping. <see cref="OnKeyDown" /> marks that star
-    /// when Left or Right is pressed while keyboard rating is allowed. Does nothing when
-    /// <see cref="HandlesPointerRating" /> is disabled, the control is read-only or the template has not been applied.
+    /// Restores the committed rating when the pointer leaves the control.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        SetPreview(null);
+    }
+
+    /// <summary>
+    /// Starts a gesture on a star. The input device captures the pressed visual until release.
+    /// </summary>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (HandlesPointerRating && !IsReadOnly && _itemsControl != null)
+        if (!HandlesPointerRating || IsReadOnly || !IsEffectivelyEnabled || _pressedPointer is not null ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            GetPointerValue(e.GetPosition(this)) is not { } rating)
         {
-            for (var i = 0; i < Count; i++)
-            {
-                if (_itemsControl.ContainerFromIndex(i) is RateItem rateItem)
-                {
-                    if (GetItemBounds(_itemsControl, i) is { } bounds && bounds.Contains(e.GetPosition(_itemsControl)))
-                    {
-                        _focusStartItem = rateItem;
-                    }
-                }
-            }
+            return;
+        }
+
+        SetFocusIndex(-1);
+        _pressedPointer = e.Pointer;
+        _pressedIndex = (int)Math.Ceiling(rating) - 1;
+    }
+
+    /// <summary>
+    /// Commits the half or whole rating under the release only if the same pointer pressed the same star.
+    /// </summary>
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (e.Pointer != _pressedPointer || e.InitialPressMouseButton != MouseButton.Left)
+        {
+            return;
+        }
+
+        _pressedPointer = null;
+        if (GetPointerValue(e.GetPosition(this)) is { } rating && (int)Math.Ceiling(rating) - 1 == _pressedIndex)
+        {
+            CommitPointerValue(rating);
+        }
+        else
+        {
+            SetPreview(null);
         }
     }
 
     /// <summary>
-    /// Removes the keyboard stepping mark from the star that was pressed when the control loses focus.
+    /// Cancels a press if another gesture takes the pointer.
     /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (e.Pointer == _pressedPointer)
+        {
+            _pressedPointer = null;
+            SetPreview(null);
+        }
+    }
+
+    /// <summary>
+    /// Marks the current star on keyboard focus.
+    /// </summary>
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional &&
+            IsKeyboardEnabled && !IsReadOnly)
+        {
+            SetFocusIndex(CurrentIndex);
+        }
+    }
+
+    /// <summary>
+    /// Removes the keyboard mark on focus loss.
+    /// </summary>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
         base.OnLostFocus(e);
-        if (_focusStartItem != null)
-        {
-            _focusStartItem.IsFocusStartItem = false;
-            _focusStartItem                  = null;
-        }
-    }
-
-    private double? CalculateEffectiveValue(Point point)
-    {
-        if (_itemsControl is not { } items || Count <= 0)
-        {
-            return null;
-        }
-
-        var first = GetItemBounds(items, 0);
-        var last = GetItemBounds(items, Count - 1);
-        var isMirrored = first is { } firstRect && last is { } lastRect && firstRect.Left > lastRect.Left;
-        var position = isMirrored ? -point.X : point.X;
-        if (first is { } start && position < (isMirrored ? -start.Right : start.Left))
-        {
-            return 0;
-        }
-        if (last is { } end && position >= (isMirrored ? -end.Left : end.Right))
-        {
-            return Count;
-        }
-
-        for (var index = 0; index < Count; index++)
-        {
-            if (GetItemBounds(items, index) is { } bounds)
-            {
-                var left = isMirrored ? -bounds.Right : bounds.Left;
-                var right = isMirrored ? -bounds.Left : bounds.Right;
-                if (MathUtils.GreaterThanOrClose(position, left) && MathUtils.LessThan(position, right))
-                {
-                    var center = isMirrored ? -bounds.Center.X : bounds.Center.X;
-                    return index + (IsAllowHalf && MathUtils.LessThanOrClose(position, center) ? .5 : 1);
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private static Rect? GetItemBounds(ItemsControl items, int index)
-    {
-        return items.ContainerFromIndex(index) is RateItem item && item.TransformToVisual(items) is { } transform
-            ? new Rect(item.Bounds.Size).TransformToAABB(transform)
-            : null;
+        SetFocusIndex(-1);
     }
 
     /// <summary>
-    /// Gives this class the pointer rating: the subscription to raw pointer input, the hover preview and the start
-    /// mark of keyboard stepping. Returns <see langword="true" /> by default. A derived class that rates through its
-    /// own input overrides it to return <see langword="false" /> and takes over all three. The subscription is decided
-    /// once, when the control is attached.
+    /// Steps the rating in the visual direction of the arrow key.
     /// </summary>
-    protected virtual bool HandlesPointerRating => true;
-
-    /// <summary>
-    /// The items control of the template that holds the stars, or <see langword="null" /> before the template is
-    /// applied.
-    /// </summary>
-    private protected ItemsControl? RateItems => _itemsControl;
-
-    /// <summary>
-    /// Called after the stars were created for the current <see cref="Count" />: when the template is applied and
-    /// when <see cref="Count" /> changes while the control is attached.
-    /// </summary>
-    /// <remarks>
-    /// The default implementation does nothing. <see cref="RateItems" /> is assigned when this method is called.
-    /// </remarks>
-    private protected virtual void OnRateItemsChanged()
-    {
-    }
-
-    /// <summary>
-    /// Changes <see cref="Value" /> by one step, 0.5 with <see cref="IsAllowHalf" /> and 1 without, when Left or Right
-    /// is pressed and keyboard rating is allowed (see <see cref="IsKeyboardEnabled" />). The result is kept between 0
-    /// and <see cref="Count" />.
-    /// </summary>
-    /// <remarks>
-    /// Call the base method first.
-    /// </remarks>
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key is not (Key.Left or Key.Right) || IsReadOnly || !IsKeyboardEnabled ||
-            (_isPointerInRate && IsHoverPreviewEnabled))
+        if (e.Handled || e.Key is not (Key.Left or Key.Right) || !IsEffectivelyEnabled ||
+            IsReadOnly || !IsKeyboardEnabled || _preview.HasValue || Count == 0)
         {
             return;
         }
 
         var increase = (e.Key == Key.Right) != (FlowDirection == FlowDirection.RightToLeft);
         var step = IsAllowHalf ? .5 : 1;
-        if (_focusStartItem != null)
-        {
-            _focusStartItem.IsFocusStartItem = true;
-        }
-        SetCurrentValue(ValueProperty, Math.Max(0, Math.Min(Value + (increase ? step : -step), Count)));
+        SetCurrentValue(ValueProperty, Math.Clamp(Value + (increase ? step : -step), 0, Count));
+        SetFocusIndex(CurrentIndex);
+        e.Handled = true;
     }
-    
-    #region 实现 FormItem 接口
-    private EventHandler? _formValueChanged;
+
+    #region 实现 IFormItemAware 接口
+
     event EventHandler? IFormItemAware.ValueChanged
     {
         add => _formValueChanged += value;
         remove => _formValueChanged -= value;
     }
 
-    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value as double?);
-
+    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue((double?)value);
     object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
     void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    
-    private void HandleValueChanged()
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
 
     /// <summary>
-    /// Assigns a rating that the form system sets on the control. The default writes it into <see cref="Value" /> with
-    /// <c>SetCurrentValue</c>, so a binding on the property is kept.
+    /// Applies a form rating, treating null as a cleared field.
     /// </summary>
-    /// <param name="value">
-    /// The rating to assign.
-    /// </param>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="value" /> is <see langword="null" />, because <see cref="Value" /> is not nullable.
-    /// </exception>
-    protected virtual void NotifySetFormValue(double? value)
-    {
-        SetCurrentValue(ValueProperty, value);
-    }
+    protected virtual void NotifySetFormValue(double? value) => SetCurrentValue(ValueProperty, value ?? 0);
 
     /// <summary>
-    /// Returns the rating that the form system reads from the control. The default returns <see cref="Value" />.
+    /// Returns the committed rating to the form.
     /// </summary>
-    protected virtual double? NotifyGetFormValue()
-    {
-        return Value;
-    }
+    protected virtual double? NotifyGetFormValue() => Value;
 
     /// <summary>
-    /// Resets the rating when the form system clears the value of the control. The default sets <see cref="Value" />
-    /// to 0.
+    /// Clears the field without removing its binding.
     /// </summary>
-    protected virtual void NotifyClearFormValue()
-    {
-        SetCurrentValue(ValueProperty, 0.0);
-    }
+    protected virtual void NotifyClearFormValue() => SetCurrentValue(ValueProperty, 0d);
 
     /// <summary>
-    /// Passes the validation status that the form system assigns to the control. The default does nothing.
+    /// Receives the validation status from the form. The default theme leaves feedback to the form item.
     /// </summary>
-    /// <param name="status">
-    /// The validation status of the form item that hosts the control.
-    /// </param>
     protected virtual void NotifyValidateStatus(FormValidateStatus status)
     {
     }
+
     #endregion
+
+    private int CurrentIndex => Count == 0 ? -1 : Math.Max(0, (int)Math.Ceiling(Value) - 1);
+
+    private double NormalizeValue(double value)
+    {
+        var bounded = double.IsNaN(value) ? 0 : Math.Clamp(value, 0, Count);
+        var ticks = IsAllowHalf ? 2 : 1;
+        return Math.Round(bounded * ticks, MidpointRounding.AwayFromZero) / ticks;
+    }
+
+    private void OnItemsPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        // A null template skips OnApplyTemplate. The parent change marks the actual removal of the old tree.
+        if (change.Property == TemplatedParentProperty && change.NewValue is null)
+        {
+            ReleaseItems();
+        }
+    }
+
+    private void ReleaseItems()
+    {
+        if (RateItems is { } items)
+        {
+            items.PropertyChanged -= OnItemsPropertyChanged;
+            RateItems = null;
+        }
+        CancelInteraction();
+    }
+
+    private void UpdateItems()
+    {
+        if (RateItems is not { } host)
+        {
+            return;
+        }
+
+        var items = host.Items;
+        while (items.Count > Count)
+        {
+            items.RemoveAt(items.Count - 1);
+        }
+        while (items.Count < Count)
+        {
+            items.Add(new RateItem());
+        }
+        UpdateSelection();
+        OnRateItemsChanged();
+    }
+
+    private void UpdateSelection()
+    {
+        if (RateItems is not { } host)
+        {
+            return;
+        }
+
+        var rating = _preview ?? Value;
+        for (var index = 0; index < host.Items.Count; index++)
+        {
+            if (host.Items[index] is RateItem item)
+            {
+                var state = rating >= index + 1 ? RateItemSelectedState.FullSelected :
+                    rating > index ? RateItemSelectedState.HalfSelected : RateItemSelectedState.None;
+                if (item.SelectedState != state)
+                {
+                    item.SelectedState = state;
+                }
+            }
+        }
+    }
+
+    private double? GetStarValue(Visual? hit, Point position)
+    {
+        if (RateItems is not { } items || hit?.FindAncestorOfType<RateItem>(includeSelf: true) is not { } item ||
+            item.Parent != items || this.TranslatePoint(position, item) is not { } local ||
+            !new Rect(item.Bounds.Size).Contains(local))
+        {
+            return null;
+        }
+
+        var index = items.IndexFromContainer(item);
+        return index < 0 ? null : index + (IsAllowHalf && MathUtils.LessThanOrClose(local.X, item.Bounds.Width / 2) ? .5 : 1);
+    }
+
+    private void SetPreview(double? value)
+    {
+        if (_preview == value)
+        {
+            return;
+        }
+
+        var previous = _preview ?? Value;
+        _preview = value;
+        var current = value ?? Value;
+        if (previous != current)
+        {
+            UpdateSelection();
+            HoverValueChanged?.Invoke(this, new RateValueChangedEventArgs(previous, current));
+        }
+    }
+
+    private void SetFocusIndex(int index)
+    {
+        if (_focusIndex == index)
+        {
+            return;
+        }
+
+        if (_focusIndex >= 0 && RateItems?.ContainerFromIndex(_focusIndex) is RateItem oldItem)
+        {
+            oldItem.IsKeyboardCurrent = false;
+        }
+        _focusIndex = index;
+        if (index >= 0 && RateItems?.ContainerFromIndex(index) is RateItem newItem)
+        {
+            newItem.IsKeyboardCurrent = true;
+        }
+    }
+
+    private void CancelInteraction()
+    {
+        _pressedPointer = null;
+        SetFocusIndex(-1);
+        SetPreview(null);
+    }
 }

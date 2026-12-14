@@ -16,11 +16,8 @@
                                             Character="{TemplateBinding Character}"
                                             StarColor="{TemplateBinding StarColor}"
                                             StarBgColor="{TemplateBinding StarBgColor}"
-                                            IsAllowClear="{TemplateBinding IsAllowClear}"
-                                            IsAllowHalf="{TemplateBinding IsAllowHalf}"
-                                            IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                             SizeType="{TemplateBinding SizeType}"
-                                            FontSize="{TemplateBinding FontSize}" />
+                                            HoverScale="{atom:RateTokenResource StarHoverScale}" />
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
         </Setter>

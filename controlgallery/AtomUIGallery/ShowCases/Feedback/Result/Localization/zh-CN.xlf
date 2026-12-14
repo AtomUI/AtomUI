@@ -189,14 +189,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Result presents success, warning, error, and empty-state style outcomes with optional follow-up actions.</source>
-        <target state="translated">Result 用于展示成功、警告、错误和空状态风格的结果，并可提供后续操作。</target>
+        <source>Show the outcome of an operation, a pending request or an HTTP error, with optional actions and details.</source>
+        <target state="translated">展示操作结果、待处理的请求或 HTTP 错误，可附加操作和详细说明。</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Feedback page for final operation outcomes.</source>
-        <target state="translated">用于反馈最终操作结果的页面。</target>
+        <source>Operation status and next steps</source>
+        <target state="translated">操作状态与后续步骤</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -275,6 +275,30 @@
       <segment>
         <source>Success</source>
         <target state="translated">成功</target>
+      </segment>
+    </unit>
+    <unit id="WaitingDescription">
+      <segment>
+        <source>Use a clock icon when the outcome is still pending.</source>
+        <target state="translated">结果尚未确定时，用时钟图标表示等待。</target>
+      </segment>
+    </unit>
+    <unit id="WaitingHeader">
+      <segment>
+        <source>Your request is under review</source>
+        <target state="translated">申请正在审核中</target>
+      </segment>
+    </unit>
+    <unit id="WaitingSubHeader">
+      <segment>
+        <source>We’ll email you when the review is complete.</source>
+        <target state="translated">审核完成后，我们会通过邮件通知你。</target>
+      </segment>
+    </unit>
+    <unit id="WaitingTitle">
+      <segment>
+        <source>Waiting</source>
+        <target state="translated">等待处理</target>
       </segment>
     </unit>
     <unit id="WarningDescription">

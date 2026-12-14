@@ -256,7 +256,8 @@ internal static class Program
                 ResultViewModel.ID,
                 "AtomUIGallery.ShowCases.Result.ResultShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Feedback/Result/Views/ResultShowCase.axaml",
-                stats => stats.ShowCaseItemCount >= 8 && stats.SvgCount >= 3 && stats.ButtonCount >= 10),
+                // The first deferred batch contains four Results, each with an SVG slot, and five action buttons.
+                stats => stats.ShowCaseItemCount >= 9 && stats.SvgCount >= 4 && stats.ButtonCount >= 5),
             ["progressbar"] = new(
                 "ProgressBarShowCase",
                 ProgressBarViewModel.ID,

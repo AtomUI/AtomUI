@@ -17,7 +17,7 @@ internal sealed class ResultTokenRule : IControlTokenRule<AntDesignToken, Result
         token.HeaderFontSize    = global.FontSizeHeading3;
         token.SubHeaderFontSize = global.FontSize;
         token.StatusIconSize    = global.FontSizeHeading3 * 3;
-        token.ExtraMargin       = new Thickness(0, global.UniformlyMargin, 0, 0);
+        token.ExtraMargin       = new Thickness(0, global.UniformlyPaddingLG, 0, 0);
 
         token.ImageWidth  = 250;
         token.ImageHeight = 295;
@@ -29,8 +29,8 @@ internal sealed class ResultTokenRule : IControlTokenRule<AntDesignToken, Result
 
         token.ContentPadding    = new Thickness(global.UniformlyPadding * 2.5, global.UniformlyPaddingLG);
         token.ContentMargin     = new Thickness(0, global.UniformlyPaddingLG, 0, 0);
-        token.StatusImageMargin = new Thickness(0, 0, 0, global.UniformlyMargin);
+        token.StatusImageMargin = new Thickness(0, 0, 0, global.UniformlyPaddingLG);
         token.HeaderMargin      = new Thickness(0, global.UniformlyMarginXS);
-        token.FramePadding      = new Thickness(global.UniformlyPaddingLG * 2, global.UniformlyMarginXL);
+        token.FramePadding      = new Thickness(global.UniformlyPaddingXL, global.UniformlyPaddingLG * 2);
     }
 }

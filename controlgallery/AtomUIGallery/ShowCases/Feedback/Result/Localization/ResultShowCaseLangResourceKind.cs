@@ -19,6 +19,22 @@ public enum ResultShowCaseLangResourceKind
     ErrorDescription,
     CustomIconTitle,
     CustomIconDescription,
+    /// <summary>
+    /// Title of the waiting example card.
+    /// </summary>
+    WaitingTitle,
+    /// <summary>
+    /// Explains when to use the waiting status.
+    /// </summary>
+    WaitingDescription,
+    /// <summary>
+    /// Title shown while the request is under review.
+    /// </summary>
+    WaitingHeader,
+    /// <summary>
+    /// Explains how the applicant will receive the outcome.
+    /// </summary>
+    WaitingSubHeader,
     SemanticPartStyleTitle,
     SemanticPartStyleDescription,
     SemanticRootDescription,

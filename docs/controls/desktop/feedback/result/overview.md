@@ -1,156 +1,81 @@
 # Result 桌面版架构设计
 
-本文档定义 `Result` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，公开主题区域见 [Result Semantic Part 契约](semantic-part.md)，内部实现原理见 [Result 桌面版实现原理](implementation.md)，Result Token 的专项设计见 [Result Token 设计](token.md)，设计和契约变化记录见 [Result Changelog](changelog.md)。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Feedback/Result` |
-| 控件状态 | Stable |
+`Result` 在页面中展示操作结果、等待处理的请求或 HTTP 错误。调用方提供状态、文案、可选操作和详情，
+并负责实际的业务处理。
 
-Result 是 AtomUI 桌面控件体系中的结果页控件，用于展示成功、失败、警告和信息结果状态。
-
-Result 不负责表单验证器、通知系统或异常处理框架。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-主要源码入口：
-
-- `src/AtomUI.Controls/Result`
-- `src/AtomUI.Desktop.Controls/Result`
+| 包 | 命名空间 | AXAML |
+| --- | --- | --- |
+| `AtomUI.Desktop.Controls` | `AtomUI.Desktop.Controls` | `xmlns:atom="https://atomui.net"` |
 
 ## 2. 设计语言
 
-Result 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | Result 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Result 是 AtomUI 桌面控件体系中的结果页控件，用于展示成功、失败、警告和信息结果状态。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `ExtraTemplate`、`Header`、`HeaderFontSize`、`HeaderTemplate`、`Icon`、`SubHeader`、`SubHeaderFontSize`、`SubHeaderTemplate`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | visual option。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Result Token + ControlTheme。 |
+Ant Design、PrimeNG 和 Shadcn 共用一个模板。状态图像位于顶部，下面依次是标题、副标题、操作和正文。
+标题和说明居中换行，正文使用独立的填充背景。每套设计语言从当前作用域取字体、状态色和间距。
+亮暗、风格和密度切换不改变操作、状态或用户内容。
 
 ## 3. API 与契约模型
 
-Result 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
-
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
+| 用途 | 入口 | 约定 |
 | --- | --- | --- |
-| 内容与数据 | `Header`、`HeaderTemplate`、`SubHeader`、`SubHeaderTemplate`、`Extra`、`ExtraTemplate`、`Content`、`ContentTemplate` | 定义标题、副标题、操作区域和正文内容入口。 |
-| 状态与图标 | `Status`、`Icon` | 选择普通反馈图标（含 `Waiting`）或 403/404/500 异常图；`Icon` 为 `object?`，普通状态可使用任意控件或对象作为自定义图标。 |
-| 排版 | `HeaderFontSize`、`SubHeaderFontSize` | 覆盖标题与副标题字号；行高仍由控件根据相对行高计算。 |
-| 根表面 | 继承的 `Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`Padding` 与 `StrokeDashArray` | 由根 owner Style 控制 Result 的背景、边框、圆角、内边距和虚线节奏。 |
+| 状态 | `Status`、`Icon` | 默认 `Info`。普通状态下 `Icon=null` 使用默认图标，异常状态固定显示插画。 |
+| 标题 | `Header`、`HeaderTemplate`、`HeaderFontSize` | 标题字号默认取主题值。 |
+| 说明 | `SubHeader`、`SubHeaderTemplate`、`SubHeaderFontSize` | 独立控制副标题内容和字号。 |
+| 操作 | `Extra`、`ExtraTemplate` | 操作区域横向铺满，内部居中。按钮组自行安排间距。 |
+| 正文 | `Content`、`ContentTemplate` | 继承 `ContentControl`，承载详情或纠错信息。 |
+| 外框 | `Padding`、`Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`StrokeDashArray` | 虚线数组为空时使用实线。 |
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
+四个内容属性默认为 `null`。空值隐藏对应区域及其间距。可以传入字符串、控件或搭配数据模板的对象。
+同一个控件实例只能由一个父级承载。
 
-主要公开类型与枚举：
-
-- 类型：`AbstractResult`、`Result`。
-- 枚举：`ResultStatus`。
-
-稳定 template part：
-
-| Template Part | 类型 | 职责 |
-| --- | --- | --- |
-| `PART_ErrorCodeImage` | `Svg` | 承载 403、404、500 的异常状态图像。 |
-| `PART_StatusIconPresenter` | `ContentPresenter` | 承载 Info、Success、Warning、Error、Waiting 的默认或自定义状态图标。 |
-
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+`PART_StatusIconPresenter`（`ContentPresenter`）和 `PART_ErrorCodeImage`（`Svg`）是默认模板的两个图像部件。
+应用样式通过 [Semantic Part](semantic-part.md) 定制。
 
 ## 4. 行为与状态模型
 
-Result 的状态流按以下路径收敛：
+| `ResultStatus` | 默认图像 | 颜色来源 |
+| --- | --- | --- |
+| `Info` | 感叹号圆标 | `ResultInfoIconColor` |
+| `Success` | 对勾圆标 | `ResultSuccessIconColor` |
+| `Warning` | 警告三角 | `ResultWarningIconColor` |
+| `Error` | 叉号圆标 | `ResultErrorIconColor` |
+| `Waiting` | 时钟 | `ResultSuccessIconColor` |
+| `ErrorCode403`、`ErrorCode404`、`ErrorCode500` | 权限不足、页面不存在、服务器错误插画 | 插画自带配色 |
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
+普通状态的 `Icon` 接受任意内容，清除后恢复当前状态的默认图标。切入异常状态会释放原图标的呈现关系，
+保留调用方设置的 `Icon`。返回普通状态时读取最新值。脱离视觉树期间也可以修改状态和内容。
 
-状态维护规则：
-
-- `Status` 是状态视觉的唯一 owner。Info、Success、Warning、Error、Waiting 显示普通图标 presenter，403、404、500 显示异常 SVG。
-- `Icon` 只替换五种普通反馈状态（Info、Success、Warning、Error、Waiting）的图标内容，不改变 `icon` Semantic Part 的 target 身份或数量。
-- `Header`、`SubHeader` 和 `Content` 的空值只改变对应 presenter 的可见性；`Extra` 为空时保留空 presenter。
-- 模板重套用时重新获取两个图标 template part，并把当前状态、图标尺寸、画刷和文本行高回放到新模板。
+`Waiting` 表示业务结果待定。调用方在业务完成后设置新状态。Result 没有专属事件、轮询、动画或焦点操作。
+`Extra` 和 `Content` 中的交互控件保留自身的命令、键盘和指针行为。
 
 ## 5. 视觉与主题模型
 
-Result 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `ResultTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-Result 使用 `ResultToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 visual option 运行时状态。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不删除或重命名 `root`、`icon`、`title`、`subTitle`、`extra`、`body`，不改变 selector class、ContractType 或 cardinality。
-- `DashedBorder#Frame` 必须继续投影 Result 的标准根表面属性；该内部 frame 不成为独立 Part。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+主题提供标题字号和行高比例。显式设置字号后，行高随字号重新计算。清除本地值会恢复当前主题默认值。
+普通图标的尺寸与状态色允许通过图标本地值及样式触发器覆盖。Result 没有独立的 `SizeType` 属性，
+紧凑密度通过有效 Token 影响尺寸和间距。具体映射见 [Token 设计](token.md)。
 
 ## 6. 控件家族或集成关系
 
-Result 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `AbstractResult`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `Result`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ResultIndicator`：内部 SVG source 提供者，只服务 403、404、500 异常图，不构成 public owner。
-- `ResultToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- Result 没有 ItemsSource、Popup、Flyout、Window host、独立 motion owner 或 SizeType 分支。
-- Gallery Semantic Preview 通过静态 descriptor 展示 Part，并保持首次选择 Semantic Parts Tab 前零 Preview 实例。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`AtomUI.Controls.Commons.AbstractResult` 声明共享属性和状态投影。`AtomUI.Desktop.Controls.Result` 负责桌面图标样式。
+业务控件和操作按钮沿用各自的主题。Gallery 通过延迟加载的示例卡片展示八种状态、自定义图标和语义样式。
 
 ## 7. 兼容性不变量
 
-维护 Result 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不破坏六个 Semantic Part 的名称、selector、ContractType、cardinality 和 marker 身份。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+- `Status` 决定显示图标还是插画，模板不反向写入 `Status` 和 `Icon`。
+- 切换状态时两个图像部件保持身份，只有当前部件持有呈现内容。更换模板后读取当前属性。
+- 主题、密度或局部 Token 变化不覆盖显式字号、图标本地值或用户内容。
 
 ## 8. Semantic Part
 
-Result 公开 `root`、`icon`、`title`、`subTitle`、`extra` 和 `body`。完整 Selector、Style Type、数量语义、状态矩阵与排除边界见
-[Result Semantic Part 契约](semantic-part.md)。
+`root` 表示 Result 本身。`icon` 覆盖两个图像部件。`title`、`subTitle`、`extra`、`body` 对应四个内容区域。
+详见 [生成样式和选择器](semantic-part.md)。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
+- [实现原理](implementation.md) 说明图像切换、模板复用、行高与资源释放。
+- [变更记录](changelog.md) 记录布局变化和迁移方式。
+- [Gallery 示例](../../../../../controlgallery/AtomUIGallery/ShowCases/Feedback/Result/Views/ResultShowCase.axaml) 展示实际用法。
 
-- [Result 桌面版实现原理](implementation.md)
-- [Result Semantic Part 契约](semantic-part.md)
-- [Result Token 设计](token.md)
-- [Result Changelog](changelog.md)
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 visual option、disabled、hover、pressed、focus 以及控件特有状态。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
-| Gallery | 走查 Semantic Preview、owner-scoped Style 示例、源码片段入口和延迟实例化。 |
+验证时在三套设计语言中分别切换明暗和密度，检查八种状态、内容为空、窄宽换行、按钮焦点、局部资源覆盖与清除。
+在同一实例上验证脱离重挂与重套模板，分别检查最终图像、语义样式和旧对象回收。

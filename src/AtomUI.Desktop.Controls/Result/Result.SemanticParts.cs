@@ -12,28 +12,28 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(Control),
     Cardinality = SemanticPartCardinality.Multiple,
     Since = "6.2.0")]
-// The title of the result, under the status image. Present only while Header is set.
+// The title of the result, under the status image. Hidden when Header is null.
 // ResultTitleStyle applies to it.
 [SemanticPart(
     "title",
     SelectorClass = "semantic-title",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The subtitle under the title. Present only while SubHeader is set. ResultSubTitleStyle applies to it.
+// The subtitle under the title. Hidden when SubHeader is null. ResultSubTitleStyle applies to it.
 [SemanticPart(
     "subTitle",
     SelectorClass = "semantic-sub-title",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The area for the extra content between the subtitle and the main content. It carries no content while Extra is
-// not set. ResultExtraStyle applies to it.
+// The area for the extra content between the subtitle and the main content. Hidden when Extra is
+// null. ResultExtraStyle applies to it.
 [SemanticPart(
     "extra",
     SelectorClass = "semantic-extra",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
-// The main content area below the subtitle and the extra area, with a filled background. Present only while
-// Content is set. ResultBodyStyle applies to it.
+// The main content area below the subtitle and the extra area, with a filled background. Hidden when
+// Content is null. ResultBodyStyle applies to it.
 [SemanticPart(
     "body",
     SelectorClass = "semantic-body",

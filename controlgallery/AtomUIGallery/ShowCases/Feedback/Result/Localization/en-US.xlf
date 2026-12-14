@@ -158,12 +158,12 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Result presents success, warning, error, and empty-state style outcomes with optional follow-up actions.</source>
+        <source>Show the outcome of an operation, a pending request or an HTTP error, with optional actions and details.</source>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Feedback page for final operation outcomes.</source>
+        <source>Operation status and next steps</source>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -229,6 +229,26 @@
     <unit id="SuccessTitle">
       <segment>
         <source>Success</source>
+      </segment>
+    </unit>
+    <unit id="WaitingDescription">
+      <segment>
+        <source>Use a clock icon when the outcome is still pending.</source>
+      </segment>
+    </unit>
+    <unit id="WaitingHeader">
+      <segment>
+        <source>Your request is under review</source>
+      </segment>
+    </unit>
+    <unit id="WaitingSubHeader">
+      <segment>
+        <source>We’ll email you when the review is complete.</source>
+      </segment>
+    </unit>
+    <unit id="WaitingTitle">
+      <segment>
+        <source>Waiting</source>
       </segment>
     </unit>
     <unit id="WarningDescription">

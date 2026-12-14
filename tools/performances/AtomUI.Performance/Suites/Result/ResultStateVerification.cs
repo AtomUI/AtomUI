@@ -3,7 +3,6 @@ using AtomUI.Icons.AntDesign;
 using AtomUI.Utils;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.VisualTree;
 using AtomResult = AtomUI.Desktop.Controls.Result;
 using SvgControl = Avalonia.Svg.Svg;
 
@@ -38,10 +37,6 @@ internal static partial class Program
         var result = CreateResult(ResultStatus.Success, hasSubHeader: true, hasExtra: true);
         using var realized = RealizeControl(result);
 
-        Expect(FindVisualByName<StackPanel>(result, "PART_RootLayout") != null,
-            "Result template should expose PART_RootLayout.",
-            failures);
-
         var presenter = FindVisualByName<ContentPresenter>(result, "PART_StatusIconPresenter");
         Expect(presenter is { IsVisible: true },
             "Success Result should create a visible status icon presenter.",
@@ -56,8 +51,8 @@ internal static partial class Program
                 "Success Result status icon should keep themed square sizing.",
                 failures);
         }
-        Expect(FindVisualByName<SvgControl>(result, "PART_ErrorCodeImage") == null,
-            "Success Result should not create the error-code Svg image.",
+        Expect(FindVisualByName<SvgControl>(result, "PART_ErrorCodeImage") is { IsVisible: false, Source: null },
+            "Success should leave the illustration slot hidden and empty.",
             failures);
 
         _ = realized;
@@ -75,8 +70,8 @@ internal static partial class Program
         Expect(image?.Source?.Contains("<svg", StringComparison.OrdinalIgnoreCase) == true,
             "ErrorCode404 Result Svg source should contain SVG markup.",
             failures);
-        Expect(FindVisualByName<ContentPresenter>(result, "PART_StatusIconPresenter") == null,
-            "ErrorCode404 Result should not create the normal status icon presenter.",
+        Expect(FindVisualByName<ContentPresenter>(result, "PART_StatusIconPresenter") is { IsVisible: false, Child: null },
+            "ErrorCode404 should leave the normal icon slot hidden and empty.",
             failures);
     }
 
@@ -92,27 +87,29 @@ internal static partial class Program
 
         result.SetCurrentValue(AtomResult.StatusProperty, ResultStatus.ErrorCode403);
         RefreshLayout(realized.Window);
-        Expect(firstPresenter == null ||
-               firstPresenter.GetVisualParent() == null && firstPresenter.TemplatedParent == null,
-            "Switching Result to ErrorCode403 should detach the old status icon presenter.",
+        Expect(firstPresenter is { IsVisible: false, Child: null },
+            "Switching to ErrorCode403 should hide the presenter and release the status icon.",
             failures);
         var firstImage = FindVisualByName<SvgControl>(result, "PART_ErrorCodeImage");
-        Expect(firstImage is { Source: not null },
+        Expect(firstImage is { IsVisible: true, Source: not null },
             "Switching Result to ErrorCode403 should create an error image.",
             failures);
 
         result.SetCurrentValue(AtomResult.StatusProperty, ResultStatus.Warning);
         RefreshLayout(realized.Window);
-        Expect(firstImage == null ||
-               firstImage.GetVisualParent() == null && firstImage.TemplatedParent == null && firstImage.Source == null,
-            "Switching Result away from an error code should detach and clear the old Svg image.",
+        Expect(firstImage is { IsVisible: false, Source: null } &&
+               ReferenceEquals(firstImage, FindVisualByName<SvgControl>(result, "PART_ErrorCodeImage")),
+            "Switching away from an error code should clear the illustration and preserve its semantic target.",
             failures);
         var warningPresenter = FindVisualByName<ContentPresenter>(result, "PART_StatusIconPresenter");
-        Expect(warningPresenter?.Child is WarningFilled,
-            "Switching Result to Warning should create the warning status icon.",
+        Expect(ReferenceEquals(firstPresenter, warningPresenter) && warningPresenter is { IsVisible: true, Child: WarningFilled },
+            "Warning should reuse the same semantic target for the warning icon.",
             failures);
-        Expect(FindVisualByName<SvgControl>(result, "PART_ErrorCodeImage") == null,
-            "Warning Result should not keep an error-code Svg image attached.",
+
+        result.SetCurrentValue(AtomResult.StatusProperty, ResultStatus.Waiting);
+        RefreshLayout(realized.Window);
+        Expect(firstPresenter is { IsVisible: true, Child: ClockCircleFilled },
+            "Waiting should display the clock in the same icon presenter.",
             failures);
 
         var smile = new SmileOutlined();

@@ -1,3 +1,4 @@
+using AtomUI.Media;
 using AtomUI.DesignLanguages.Shadcn;
 using AtomUI.Theme.Languages;
 using Avalonia;
@@ -17,20 +18,20 @@ internal sealed class SegmentedTokenRule : IControlTokenRule<ShadcnToken, Segmen
         var global = target.Global;
         token.TrackPadding      = new Thickness(global.LineWidthBold);
 
-        token.TrackBg                     = global.ColorBgLayout;
+        // Pair the label with the effective muted track, including an overridden track color.
+        token.TrackBg                     = context.Language.Muted;
         token.TrackBorderColor            = Colors.Transparent;
         token.TrackBorderThickness        = new Thickness(0);
         token.ItemSelectedBorderColor     = Colors.Transparent;
         token.ItemSelectedBorderThickness = new Thickness(0);
-        token.ItemColor         = global.ColorTextLabel;
+        token.ItemColor = context.SurfaceSolver(SurfaceUsage.LabelOnFill).OnFixedFill(global.ColorTextLabel,
+            token.TrackBg, global.ColorBgContainer, global.ColorWhite, global.ColorBlack);
         token.ItemHoverColor    = global.ColorText;
         token.ItemHoverBg       = global.ColorFillSecondary;
         token.ItemSelectedBg    = global.ColorBgElevated;
         token.ItemActiveBg      = global.ColorFill;
         token.ItemSelectedColor = global.ColorText;
         var lineWidth = global.LineWidth;
-        // shadcn has no segmented control: the item values keep the Ant formula. Only the track background takes a
-        // language value (--muted), at the end of the method.
         token.SegmentedItemPadding = new Thickness(
             Math.Max(global.ControlPaddingHorizontal - lineWidth, 0),
             0,
@@ -46,8 +47,5 @@ internal sealed class SegmentedTokenRule : IControlTokenRule<ShadcnToken, Segmen
         token.ItemMinHeightLG = global.ControlHeightLG - token.TrackPadding.Top - token.TrackPadding.Bottom;
         token.ItemMinHeight   = global.ControlHeight - token.TrackPadding.Top - token.TrackPadding.Bottom;
         token.ItemMinHeightSM = global.ControlHeightSM - token.TrackPadding.Top - token.TrackPadding.Bottom;
-        // The default track reads ColorBgLayout, which is the page itself under shadcn: use --muted, the gray the antd
-        // track renders in.
-        token.TrackBg = context.Language.Muted;
     }
 }

@@ -1,5 +1,6 @@
 using AtomUI.Animations;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Mixins;
@@ -33,7 +34,7 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
 
     /// <summary>
     /// Whether this item is the selected one of its owner. The owner keeps the value in sync with its selection,
-    /// and an item that declares <see langword="true" /> becomes the selected item of the owner.
+    /// and accepts an initial preselection when the group has no selection input.
     /// </summary>
     public bool IsSelected
     {
@@ -58,9 +59,6 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<AbstractSegmentedItem>();
 
-    internal static readonly StyledProperty<SegmentedShape> ShapeProperty =
-        AbstractSegmented.ShapeProperty.AddOwner<AbstractSegmentedItem>();
-    
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractSegmentedItem>();
 
@@ -71,9 +69,7 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
         AvaloniaProperty.Register<AbstractSegmentedItem, bool>(nameof(IsThumbMotionActive));
 
     /// <summary>
-    /// The size preset of the item. The owner binds it to its own <see cref="AbstractSegmented.SizeType" /> when it
-    /// prepares the item, so an item follows the owner; the theme selects on it, as in <c>^[SizeType=Large]</c>,
-    /// for the preset values.
+    /// Size preset supplied by the group theme.
     /// </summary>
     internal CustomizableSizeType SizeType
     {
@@ -82,19 +78,7 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
     }
 
     /// <summary>
-    /// The outline shape of the item. The owner binds it to its own <see cref="AbstractSegmented.Shape" /> when it
-    /// prepares the item; the theme selects on it, as in <c>^[Shape=Round]</c>, for the round shape.
-    /// </summary>
-    internal SegmentedShape Shape
-    {
-        get => GetValue(ShapeProperty);
-        set => SetValue(ShapeProperty, value);
-    }
-
-    /// <summary>
-    /// Whether the colors of the item fade when its state changes. The owner binds it to its own
-    /// <see cref="AbstractSegmented.IsMotionEnabled" /> when it prepares the item; the theme adds its transitions
-    /// under <c>^[IsMotionEnabled=True]</c>. With <see langword="false" /> the item changes at once.
+    /// Whether state changes animate in the group.
     /// </summary>
     internal bool IsMotionEnabled
     {
@@ -103,9 +87,7 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
     }
 
     /// <summary>
-    /// Whether the thumb of the owner is gliding to another item. The owner sets it on every item for the duration
-    /// of that motion; the theme uses it to suppress the hover and pressed overlays of the items that are not
-    /// selected. It is <see langword="false" /> while the thumb rests.
+    /// Whether the group is moving its selection indicator over this option.
     /// </summary>
     internal bool IsThumbMotionActive
     {
@@ -122,7 +104,6 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
         SelectableMixin.Attach<AbstractSegmentedItem>(IsSelectedProperty);
         PressedMixin.Attach<AbstractSegmentedItem>();
         FocusableProperty.OverrideDefaultValue<AbstractSegmentedItem>(true);
-        AffectsRender<AbstractSegmentedItem>(BackgroundProperty);
     }
 
     protected AbstractSegmentedItem()
@@ -191,26 +172,26 @@ public abstract class AbstractSegmentedItem : ContentControl, ISelectable
         }
     }
 
-    /// <summary>
-    /// Selects this item in the owner when the left mouse button is released over it, unless the event is already
-    /// handled; other buttons and pointer types are left to the base member. Overrides must call the base member.
-    /// </summary>
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new ListItemAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-
-        if (!e.Handled && ItemsControl.ItemsControlFromItemContainer(this) is AbstractSegmented owner)
+        if (!e.Handled && Parent is AbstractSegmented owner)
         {
-            var p = e.GetCurrentPoint(this);
+            owner.UpdateSelectionFromEvent(this, e);
+        }
+    }
 
-            if (p.Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonReleased)
-            {
-                if (p.Pointer.Type == PointerType.Mouse)
-                {
-                    // If the pressed point comes from a mouse, perform the selection immediately.
-                    e.Handled = owner.UpdateSelectionFromPointerEvent(this, e);
-                }
-            }
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && IsEffectivelyEnabled && e.Key is (Key.Space or Key.Enter) && Parent is AbstractSegmented owner)
+        {
+            owner.UpdateSelectionFromEvent(this, e);
         }
     }
 

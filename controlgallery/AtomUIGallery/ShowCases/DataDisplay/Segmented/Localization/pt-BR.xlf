@@ -225,8 +225,8 @@
     </unit>
     <unit id="ThreeSizesDescription">
       <segment>
-        <source>Segmented supports large (40px), default (32px), small (24px), and custom size.</source>
-        <target state="translated">Segmented oferece suporte grande (40px), padrão (32px), pequeno (24px), e personalizado tamanho.</target>
+        <source>Choose one of the three theme sizes or customize the dimensions of the options.</source>
+        <target state="translated">Escolha um dos três tamanhos do tema ou personalize as dimensões das opções.</target>
       </segment>
     </unit>
     <unit id="ThreeSizesTitle">
@@ -257,6 +257,30 @@
       <segment>
         <source>With Icon</source>
         <target state="translated">Com Ícone</target>
+      </segment>
+    </unit>
+    <unit id="SizeSmall">
+      <segment>
+        <source>Small</source>
+        <target state="translated">Pequeno</target>
+      </segment>
+    </unit>
+    <unit id="SizeMiddle">
+      <segment>
+        <source>Medium</source>
+        <target state="translated">Médio</target>
+      </segment>
+    </unit>
+    <unit id="SizeLarge">
+      <segment>
+        <source>Large</source>
+        <target state="translated">Grande</target>
+      </segment>
+    </unit>
+    <unit id="LoadMoreOptions">
+      <segment>
+        <source>Load more options</source>
+        <target state="translated">Carregar mais opções</target>
       </segment>
     </unit>
   </file>

@@ -42,7 +42,7 @@ AtomUI 四个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | Segmented owner（表面投影到 `Frame`） |
-| 职责 | Segmented root 是选项数据、选择状态、方向、形状与轨道表面样式的统一 owner。轨道背景由 owner `Render` 直接绘制，`Frame` 承载圆角、内边距与内容裁剪。 |
+| 职责 | Segmented root 是选项数据、选择状态、方向、形状与轨道表面样式的统一 owner。轨道外框绘制背景、边框与圆角，选项区域使用组内边距。 |
 | 相关 API | `ItemsSource`、`ItemTemplate`、`SelectedIndex`、`SelectedItem`、`SelectionChanged`、`SizeType`、`Orientation`、`Shape`、`IsExpanding`、`IsMotionEnabled` |
 | 相关 Token | `TrackBg`、`TrackPadding`、SharedToken |
 | 稳定性 | stable since 6.2.0 |
@@ -107,8 +107,8 @@ AtomUI 四个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 | 相关 Token | `SegmentedItemContentMargin` |
 | 稳定性 | stable since 6.2.0 |
 
-`root` 是隐式 Part，不声明 `.semantic-root` marker。`item` 的 marker `.semantic-item` 在 `SegmentedItem` 创建路径
-一次性添加，`PrepareContainerForItemOverride` 幂等补齐（覆盖回收容器与用户直接提供容器的路径）。`icon`、`label`
+`root` 是隐式 Part，不声明 `.semantic-root` marker。`item` 的 marker `.semantic-item` 在
+`PrepareSegmentedItem` 中为显式和生成容器幂等添加。`icon`、`label`
 的 marker 声明在 `SegmentedItemTheme.axaml` 模板内的 `IconPresenter#IconPresenter` 与 `ContentPresenter#Content`
 节点上，随容器模板实例化而存在；由于它们只在运行时随 item 容器创建，descriptor 声明为 `RuntimeCreated`，route 以
 `> .semantic-item` 为作用域跳点，再经 `/template/` 进入 item 模板。
@@ -125,13 +125,10 @@ AtomUI 四个 Part 随本次 Semantic Part 改造同时公开，descriptor 的 `
 它负责：
 
 - 承载 `ItemsSource`、`ItemTemplate`、选择状态、`SizeType`、`Orientation`、`Shape`、`IsExpanding` 等公共状态和 API。
-- 提供轨道表面视觉：背景（`TrackBg`）由 owner `Render` 直接绘制到自身，圆角、内边距（`TrackPadding`）与内容裁剪
-  投影到模板中的 `Frame`。
+- 默认模板外框绘制轨道背景、边框和圆角，裁剪内容。选项区域使用 `TrackPadding` 提供的内边距。
 - 作为 `item`、`icon`、`label` owner-scoped Selector 的作用域边界。
 
-选中滑块（selected thumb）不是 root 表面的一部分：它由 owner `Render` 在背景之上直接绘制，依赖
-`SelectedThumbPos` / `SelectedThumbSize` / `SelectedThumbBg` / `SelectedThumbCornerRadius` / `SelectedThumbBoxShadows`
-internal 状态，没有模板 Visual 节点，因此不属于任何 Part（见 6 节）。
+选中滑块由模板中的 `PART_SelectedThumb` 绘制。外观通过组的 `SelectedThumb*` 属性配置。
 
 适合通过 root 定制 Segmented 整体背景、圆角、padding 与对齐。需要根据状态改变根样式时，应在 owner Selector 上
 组合公开属性或伪类。
@@ -142,7 +139,7 @@ root 不表示模板中的 `Frame`、`PART_ItemsPresenter`、`SegmentedStackPane
 ### 2.2 item
 
 `item` 表示一个选项容器，每个 `SegmentedItem` 恰好一个 marker，cardinality 为 `Multiple`。marker `.semantic-item`
-在 `SegmentedItem` 创建路径一次性添加，prepare 幂等补齐；容器生命周期内不增删 marker。
+在 `PrepareSegmentedItem` 中建立；容器生命周期内不增删 marker。
 
 它负责：
 
@@ -152,8 +149,7 @@ root 不表示模板中的 `Frame`、`PART_ItemsPresenter`、`SegmentedStackPane
 - 承载 `:selected`、`:pointerover`、`:pressed`、`:disabled`、`:has-icon` 伪类与选择交互。
 
 适合定制 `Background`、`Foreground`、`CornerRadius`、`Padding`、`MinHeight`、`FontSize`、`Cursor`、`Opacity` 等
-属性。选项背景默认由选中滑块覆盖表达选中态：非选中项背景为 `Transparent`，选中项背景在滑块下方不可见，覆盖
-`item` 的 `Background` 不会改变滑块外观（滑块不属于任何 Part）。
+属性。选中项默认背景透明。选项绘制在滑块上方，设置不透明背景会遮挡滑块。
 
 item 不公开模板中的 `Frame`、`DockPanel` 布局节点，也不公开用户 `ItemTemplate` 生成的子树。
 
@@ -165,7 +161,7 @@ cardinality 为 `Multiple`（每个已实例化容器一个）。
 它负责：
 
 - 承载 `SegmentedItem.Icon` 的呈现（`PathIcon`）。
-- 设置图标画刷状态色：默认 `ItemColor`，hover `ItemHoverColor`，selected `ItemSelectedColor`，disabled
+- 设置图标画刷状态色：默认 `ItemColor`，hover `ItemHoverColor`，pressed 和 selected `ItemSelectedColor`，disabled
   `ColorTextDisabled`。
 - 设置图标尺寸：`IconSizeLG` / `IconSize` / `IconSizeSM` 按 SizeType 三档。
 
@@ -201,7 +197,7 @@ cardinality 为 `Multiple`（每个已实例化容器一个）。
         <atom:SegmentedItemStyle x:SetterTargetType="atom:SegmentedItem">
             <Setter Property="MinHeight" Value="40" />
         </atom:SegmentedItemStyle>
-        <atom:SegmentedIconStyle x:SetterTargetType="atom|IconPresenter">
+        <atom:SegmentedIconStyle x:SetterTargetType="atom:IconPresenter">
             <Setter Property="IconBrush" Value="#1677FF" />
         </atom:SegmentedIconStyle>
         <atom:SegmentedLabelStyle x:SetterTargetType="ContentPresenter">
@@ -227,7 +223,7 @@ cardinality 为 `Multiple`（每个已实例化容器一个）。
 - 直接复制 `> .semantic-item` 或 `> .semantic-item /template/ .semantic-icon` route 作为用户主路径；route 只属于
   descriptor 与生成 Style 的实现元数据。
 - 依赖 `PART_*`、internal 类型、Name 或视觉祖先顺序。
-- 试图通过任何 Part 定位选中滑块；滑块没有 Visual 节点，Semantic Style 无法触达。
+- 通过 Part 定位滑块。滑块由模板提供，通过根的公开属性定制。
 
 ## 4. 状态与数量语义
 
@@ -238,15 +234,15 @@ cardinality 为 `Multiple`（每个已实例化容器一个）。
 | --- | --- | --- | --- | --- |
 | 普通选项 N 个 | 1 | N | N / N | 每个 `SegmentedItem` 一个 `semantic-item`，模板内各一个 `semantic-icon`、`semantic-label`。 |
 | 空集合 | 1 | 0 | 0 / 0 | 不创建容器，也不实例化 item 模板。 |
-| 集合重置 / 增删 | 1 | 随容器数 | 随容器数 | 新容器创建时建 marker；容器释放时 marker 随之消失。 |
+| 集合重置 / 增删 | 1 | 随容器数 | 随容器数 | 新容器准备时建立 marker；容器释放时 marker 随之消失。 |
 | 纯图标选项 | 1 | N | N / N | `label` 节点折叠但 marker 保留。 |
 | 纯文本选项 | 1 | N | N / N | `icon` 节点折叠但 marker 保留。 |
 | hover / selected / pressed / disabled | 1 | N | N / N | 状态切换只改变有效视觉属性，不增删 marker。 |
-| 选中滑块移动 | 1 | N | N / N | 滑块是 owner `Render` 绘制层，不产生也不消耗 marker。 |
+| 选中滑块移动 | 1 | N | N / N | 滑块由独立呈现器绘制，不改变 marker。 |
 
 ## 5. 尺寸基线
 
-Segmented 通过 `SizeType` 提供 Large、Middle / Custom、Small 三档基线，`item`、`icon` 与 root 圆角同时分档：
+Segmented 通过 `SizeType` 提供 Large、Middle、Small 三档基线，`item`、`icon` 与 root 圆角同时分档：
 
 - root 圆角：`BorderRadiusLG` / `BorderRadius` / `BorderRadiusSM`；item 圆角：`BorderRadius` / `BorderRadiusSM` /
   `BorderRadiusXS`。
@@ -254,7 +250,9 @@ Segmented 通过 `SizeType` 提供 Large、Middle / Custom、Small 三档基线�
   `SegmentedItemPaddingSM`。
 - 图标尺寸：`IconSizeLG` / `IconSize` / `IconSizeSM`。
 
-`Shape=Round` 在三档之后统一覆盖 root 与 item 圆角为 `9999` 几何胶囊。`Orientation=Vertical` 与 `IsExpanding`
+选项默认从组的 `SelectedThumbCornerRadius` 读取圆角。Custom 使用可覆盖的基础值，显式选项圆角可影响当前滑块。
+
+`Shape=Round` 由组提供胶囊圆角，选项默认跟随。`Orientation=Vertical` 与 `IsExpanding`
 只影响布局度量，不改变 marker 数量与 Part 边界。
 
 Semantic Style 覆盖 `item` 的 `MinHeight`、`Padding`、`CornerRadius` 或 `icon` 尺寸时，应同时验证三档 SizeType、
@@ -265,9 +263,8 @@ Semantic Style 覆盖 `item` 的 `MinHeight`、`Padding`、`CornerRadius` 或 `i
 
 以下区域明确不属于 Segmented Semantic Part：
 
-- 选中滑块：由 owner `Render` 直接绘制（`SelectedThumbPos` / `SelectedThumbSize` / `SelectedThumbBg` /
-  `SelectedThumbCornerRadius` / `SelectedThumbBoxShadows`），没有 Visual 节点，上游也没有对应 Semantic key；滑块
-  视觉由 `IsMotionEnabled`、SizeType 与 Shape 状态机决定，Semantic Style 不能触达。
+- 选中滑块使用根的 `SelectedThumbBackground`、`SelectedThumbBoxShadows`、`SelectedThumbCornerRadius`、
+  `SelectedThumbBorderBrush` 和 `SelectedThumbBorderThickness`。
 - `SegmentedItem` 容器自身不作为独立 owner：它的公开职责全部由 `item` Part 表达。
 - `SegmentedStackPanel`（internal 方向感知 items panel）、`Frame`、`DockPanel`、`PART_ItemsPresenter` 等模板结构
   节点。
@@ -275,7 +272,7 @@ Semantic Style 覆盖 `item` 的 `MinHeight`、`Padding`、`CornerRadius` 或 `i
 - `AbstractSegmented` / `AbstractSegmentedItem` 跨平台基类与 internal 状态属性。
 
 `SegmentedItem` 显式作为 `Items` / `ItemsSource` 成员直接提供时（explicit items），同样走容器生成或直接容器路径，
-marker 由创建 / prepare 路径幂等补齐，descriptor 不因容器来源不同而变化。
+marker 由容器准备路径幂等建立，descriptor 不因容器来源不同而变化。
 
 Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证明目标属性已生效；如果最终布局仍被 owner 或中间
 节点的 Height、Min/Max、Padding、Margin 覆盖约束，应按跨节点布局约束排查，不能把它解释为 Semantic Style 优先级

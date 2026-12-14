@@ -1,32 +1,20 @@
-using AtomUI;
-using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
-
 namespace AtomUIGallery.ShowCases.Segmented;
 
+/// <summary>
+/// Demonstrates single selection, layout, sizing and semantic styles for Segmented.
+/// </summary>
 public partial class SegmentedShowCase : GalleryReactiveUserControl<SegmentedViewModel>
 {
+    /// <summary>
+    /// Identifies the resource catalog for this page.
+    /// </summary>
     public const string LanguageId = nameof(SegmentedShowCase);
 
+    /// <summary>
+    /// Initializes the deferred example templates.
+    /// </summary>
     public SegmentedShowCase()
     {
         InitializeComponent();
     }
-
-    public void HandleRoundShapeSizeSelectionChanged(object? sender, SelectionChangedEventArgs args)
-    {
-        if (sender is not SelectingItemsControl segmented ||
-            DataContext is not SegmentedViewModel viewModel)
-        {
-            return;
-        }
-
-        viewModel.RoundShapeSizeType = segmented.SelectedIndex switch
-        {
-            0 => CustomizableSizeType.Small,
-            2 => CustomizableSizeType.Large,
-            _ => CustomizableSizeType.Middle
-        };
-    }
-
 }

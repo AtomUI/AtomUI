@@ -60,7 +60,7 @@
         <Setter Property="MaxWidth" Value="{CompiledBinding $self.(atom:MenuPopupScrollHost.PopupMaxWidth)}" />
         <Setter Property="ItemHeight" Value="{CompiledBinding $self.(atom:MenuPopupScrollHost.ItemHeight)}" />
         <Setter Property="DisplayPageSize" Value="8" />
-        <Setter Property="ShouldUseOverlayPopup" Value="True" />
+        <Setter Property="IsOverlayPopupEnabled" Value="True" />
         <Setter Property="MotionDuration" Value="{atom:ContextMenuTokenResource MotionDurationMid}"/>
         <!-- Menus take their own popup frame (MenuPopupShadows; by default the Popup Token's BoxShadowsSecondary). -->
         <Setter Property="PopupRootShadow"

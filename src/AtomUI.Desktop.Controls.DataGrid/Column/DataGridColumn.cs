@@ -344,12 +344,12 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// dragging the column header.
     /// </summary>
     /// <returns>
-    /// true if the user can drag the column header to a new position; otherwise, false. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.CanUserReorderColumns" /> property value.
+    /// true if the user can drag the column header to a new position; otherwise, false. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnReorderingEnabled" /> property value.
     /// </returns>
     public bool CanUserReorder
     {
         get => CanUserReorderInternal ??
-               OwningGrid?.CanUserReorderColumns ??
+               OwningGrid?.IsUserColumnReorderingEnabled ??
                DataGrid.DefaultCanUserReorderColumns;
         set =>  CanUserReorderInternal = value;
     }
@@ -358,12 +358,12 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// Gets or sets a value that indicates whether the user can adjust the column width using the mouse.
     /// </summary>
     /// <returns>
-    /// true if the user can resize the column; false if the user cannot resize the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.CanUserResizeColumns" /> property value.
+    /// true if the user can resize the column; false if the user cannot resize the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnResizingEnabled" /> property value.
     /// </returns>
     public bool CanUserResize
     {
         get => CanUserResizeInternal ??
-               OwningGrid?.CanUserResizeColumns ??
+               OwningGrid?.IsUserColumnResizingEnabled ??
                DataGrid.DefaultCanUserResizeColumns;
         set
         {
@@ -434,7 +434,7 @@ public abstract partial class DataGridColumn : AvaloniaObject, IResourceHost, IT
     /// Gets or sets a value that indicates whether the user can sort the column by clicking the column header.
     /// </summary>
     /// <returns>
-    /// true if the user can sort the column; false if the user cannot sort the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.CanUserSortColumns" /> property value.
+    /// true if the user can sort the column; false if the user cannot sort the column. The default is the current <see cref="P:AtomUI.Desktop.Controls.DataGrid.IsUserColumnSortingEnabled" /> property value.
     /// </returns>
     public bool? CanUserSort
     {

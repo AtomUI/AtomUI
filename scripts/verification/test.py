@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+from affected.boolean_properties import audit_boolean_names
 from affected.planner import Planner
 from affected.repository import Repository
 from affected.runner import run_verification, run_specialist_check
@@ -113,7 +114,7 @@ def main(argv=None):
         print(history.read_text() if history.exists() else "No verification history yet.")
         return 0
     if args.command == "audit" and args.staged:
-        errors = audit_staged_tests(root) + audit_comments(root, staged=True)
+        errors = audit_staged_tests(root) + audit_comments(root, staged=True) + audit_boolean_names(root)
         if args.json:
             print(json.dumps({"errors": errors}, indent=2))
         else:
@@ -140,6 +141,7 @@ def main(argv=None):
     planner = Planner(repository, policy)
     audit = planner.audit()
     if args.command == "audit":
+        audit["errors"].extend(audit_boolean_names(root, repository.changes()))
         audit["comment_errors"] = audit_comments(root)
         print(json.dumps(audit, indent=2) if args.json else "Projects: {projects}; test files: {test_files}; classes: {classes}; source groups: {source_groups}".format(**audit))
         if not args.json:
@@ -156,7 +158,8 @@ def main(argv=None):
     if focused:
         plan["validates"] = "selected-paths"
     plan["base"] = repository.git("rev-parse", base).strip()
-    plan["gaps"] = sorted(set(plan["gaps"] + audit["errors"]))
+    names = audit_boolean_names(root, plan["changes"], base)
+    plan["gaps"] = sorted(set(plan["gaps"] + audit["errors"] + names))
     if args.command == "plan":
         print(json.dumps(plan, indent=2) if args.json else "", end="" if args.json else "")
         if not args.json:

@@ -4,6 +4,8 @@
 
 ## 2026-12-14
 
+- AbstractAutoComplete 的候选弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
+
 - 三种输入宿主以实际弹层事件发布打开和关闭通知。精确匹配后可直接提交，未匹配时不再误交旧值。卸载清理输入订阅、加载和防抖计时。
 
 ## 2026-11-21

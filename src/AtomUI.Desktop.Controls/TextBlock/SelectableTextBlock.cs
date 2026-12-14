@@ -18,10 +18,10 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="HasSelection" /> property.
+    /// Identifies the <see cref="IsTextSelected" /> property.
     /// </summary>
-    public static readonly DirectProperty<SelectableTextBlock, bool> HasSelectionProperty =
-        AvaloniaProperty.RegisterDirect<SelectableTextBlock, bool>(nameof(HasSelection), block => block.HasSelection);
+    public static readonly DirectProperty<SelectableTextBlock, bool> IsTextSelectedProperty =
+        AvaloniaProperty.RegisterDirect<SelectableTextBlock, bool>(nameof(IsTextSelected), block => block.IsTextSelected);
 
     /// <summary>
     /// Identifies the <see cref="SelectionLength" /> property.
@@ -32,7 +32,7 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
     /// <summary>
     /// Whether the current range contains text, in either selection direction.
     /// </summary>
-    public bool HasSelection => SelectionLength != 0;
+    public bool IsTextSelected => SelectionLength != 0;
 
     /// <summary>
     /// Number of selected UTF-16 code units. Zero means the selection is empty.
@@ -87,7 +87,7 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
     /// <inheritdoc />
     protected override TextLayout CreateTextLayout(string? text)
     {
-        if (!HasSelection || SelectionForegroundBrush is null)
+        if (!IsTextSelected || SelectionForegroundBrush is null)
         {
             return TextRangeSource.CreateLayout(this, GetMaxSizeFromConstraint(), text, _textRuns, [], null);
         }
@@ -118,7 +118,7 @@ public class SelectableTextBlock : Avalonia.Controls.SelectableTextBlock, IFormI
                 RaisePropertyChanged(SelectionLengthProperty, oldLength, length);
                 if (oldLength == 0 || length == 0)
                 {
-                    RaisePropertyChanged(HasSelectionProperty, oldLength != 0, length != 0);
+                    RaisePropertyChanged(IsTextSelectedProperty, oldLength != 0, length != 0);
                 }
             }
         }

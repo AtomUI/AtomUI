@@ -364,7 +364,7 @@ public partial class DataGrid
                     PopulateRowGroupHeadersTable();
                 }
 
-                if (AutoGenerateColumns)
+                if (IsAutoGenerateColumns)
                 {
                     //Column auto-generation refreshes the rows too
                     AutoGenerateColumnsPrivate();
@@ -899,7 +899,7 @@ public partial class DataGrid
 
     private void HandleCanUserReorderRowsChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (!CanUserReorderRows)
+        if (!IsUserRowReorderingEnabled)
         {
             CancelRowReorder();
         }

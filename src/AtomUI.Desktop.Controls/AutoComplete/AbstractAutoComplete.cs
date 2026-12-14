@@ -318,10 +318,10 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsPopupMatchSelectWidth), true);
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Motion that plays when the candidate popup opens. It is handed to the popup of the control and is used
@@ -743,10 +743,10 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     /// <summary>
     /// Shows the candidate popup in the overlay layer of the window. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>

@@ -75,8 +75,8 @@
     </unit>
     <unit id="ManualUploadDescription">
       <segment>
-        <source>Set AutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
-        <target state="translated">将 AutoUpload 设为 False，选中的文件停留在列表中，再由按钮调用 UploadAsync() 上传。IsUploading 为 true 时按钮禁用。</target>
+        <source>Set IsAutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+        <target state="translated">将 IsAutoUpload 设为 False，选中的文件停留在列表中，再由按钮调用 UploadAsync() 上传。IsUploading 为 true 时按钮禁用。</target>
       </segment>
     </unit>
     <unit id="ManualUploadTitle">

@@ -89,7 +89,7 @@ Badge 的整体设计见 [Badge 桌面版架构设计](overview.md)，真实 Ado
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 状态点区域 |
 | 职责 | DotBadge indicator 表示状态点视觉和统一动效边界，不包含独立模式的说明文本。 |
-| 相关 API | `Status`、`DotColor`、`Offset`、`BadgeIsVisible` |
+| 相关 API | `Status`、`DotColor`、`Offset`、`IsBadgeVisible` |
 | 相关 Token | DotBadgeToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -131,7 +131,7 @@ Badge 的整体设计见 [Badge 桌面版架构设计](overview.md)，真实 Ado
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 完整 Ribbon 区域 |
 | 职责 | RibbonBadge indicator 表示完整 Ribbon 视觉、定位和绘制边界。 |
-| 相关 API | `RibbonColor`、`Placement`、`Offset`、`BadgeIsVisible` |
+| 相关 API | `RibbonColor`、`Placement`、`Offset`、`IsBadgeVisible` |
 | 相关 Token | RibbonBadgeToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -274,7 +274,7 @@ Count/Dot 的 `.semantic-scope-indicator` 与 Ribbon 的完整 route，用户不
 | owner 未附加 | 1 | 0 | 0 | descriptor 可查询，runtime visual 尚未建立。 |
 | standalone 且可见 | 1 | 1 | 仅 Ribbon 为 1 | indicator 位于 owner 普通子树。 |
 | target mode 且可见 | 1 | 1 | 仅 Ribbon 为 1 | Count/Dot indicator 跨 VisualRoot；Ribbon 保持 inline。 |
-| `BadgeIsVisible=false` | 1 | 最终为 0 | 最终为 0 | Count/Dot 启用退出动效时可以短暂保留 indicator。 |
+| `IsBadgeVisible=false` | 1 | 最终为 0 | 最终为 0 | Count/Dot 启用退出动效时可以短暂保留 indicator。 |
 | Count 零值且不显示零 | 1 | 最终为 0 | 不适用 | `Count` 与 `IsZeroVisible` 共同决定可见性。 |
 | Dot standalone/target 切换 | 1 | 重建为 1 | 不适用 | 内部模板变化，公开 Part 名称和类型不变。 |
 | Ribbon Start/End 切换 | 1 | 1 | 1 | 只改变布局和绘制位置，不改变 Part 数量。 |

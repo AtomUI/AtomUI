@@ -109,7 +109,7 @@ internal class ImagePreviewRenderer : Control
         UpdateImageClip();
     }
 
-    // Same construction as DashedBorder.ClipContentToCornerRadius: the clip is applied directly to the
+    // Same construction as DashedBorder.IsClipContentToCornerRadius: the clip is applied directly to the
     // Clip geometry of the child Image. Pushing a geometry clip around _image.Render inside the Render
     // override does not work: the Image is a VisualChild, and after the parent's Render the renderer
     // walks the VisualChildren again and draws the Image once more without the clip.

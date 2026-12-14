@@ -38,8 +38,8 @@ Content 中普通 Today 日期的主色顶边、浅主色整格背景和主色�
 | MinDate / MaxDate | DateTime? / null | 包含式边界；与 DisabledDate 共同决定可选择周期。 |
 | DisabledDate | Func<DateTime, bool>? / null | 返回 true 表示禁用，不放宽边界。 |
 | FirstDayOfWeek | DayOfWeek? / null | 未指定时使用有效语言的周首。 |
-| ShowWeek | bool / false | 日期网格显示周号列；Week 单位保留整周选择反馈。 |
-| ShowHeader | bool / true | 显示独立导航 Header。 |
+| IsShowWeek | bool / false | 日期网格显示周号列；Week 单位保留整周选择反馈。 |
+| IsShowHeader | bool / true | 显示独立导航 Header。 |
 | HeaderTemplate | IDataTemplate? / null | DateViewerHeaderContext 强类型内容。 |
 | CellTemplate / FullCellTemplate | IDataTemplate? / null | DateViewerCellContext 强类型内容；FullCellTemplate 优先。 |
 

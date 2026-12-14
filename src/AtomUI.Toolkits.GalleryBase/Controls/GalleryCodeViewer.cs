@@ -42,10 +42,10 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
         AvaloniaProperty.Register<GalleryCodeViewer, string>(nameof(Language), "text");
 
     /// <summary>
-    /// Identifies the <see cref="ShowLineNumbers" /> property.
+    /// Identifies the <see cref="IsShowLineNumbers" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShowLineNumbersProperty =
-        AvaloniaProperty.Register<GalleryCodeViewer, bool>(nameof(ShowLineNumbers), true);
+    public static readonly StyledProperty<bool> IsShowLineNumbersProperty =
+        AvaloniaProperty.Register<GalleryCodeViewer, bool>(nameof(IsShowLineNumbers), true);
 
     /// <summary>
     /// Identifies the <see cref="LightSyntaxTheme" /> property.
@@ -130,10 +130,10 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     /// Whether the editor shows the line number gutter on the left. While the gutter is shown, the horizontal
     /// scrollbar starts at its right edge instead of below it.
     /// </summary>
-    public bool ShowLineNumbers
+    public bool IsShowLineNumbers
     {
-        get => GetValue(ShowLineNumbersProperty);
-        set => SetValue(ShowLineNumbersProperty, value);
+        get => GetValue(IsShowLineNumbersProperty);
+        set => SetValue(IsShowLineNumbersProperty, value);
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
 
     /// <summary>
     /// Called when a property of this viewer changes. Applies changes of <see cref="CodeText" />,
-    /// <see cref="Language" />, <see cref="ShowLineNumbers" />, <see cref="LightSyntaxTheme" /> and
+    /// <see cref="Language" />, <see cref="IsShowLineNumbers" />, <see cref="LightSyntaxTheme" /> and
     /// <see cref="DarkSyntaxTheme" /> to the editor; every other change is left to the base call.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -207,9 +207,9 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
         {
             ApplyGrammar();
         }
-        else if (change.Property == ShowLineNumbersProperty)
+        else if (change.Property == IsShowLineNumbersProperty)
         {
-            _editor.ShowLineNumbers = ShowLineNumbers;
+            _editor.ShowLineNumbers = IsShowLineNumbers;
             RequestScrollBarInsetUpdate();
         }
         else if (change.Property == LightSyntaxThemeProperty ||
@@ -404,7 +404,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
 
     private double GetTextAreaLeftMarginsRightEdge()
     {
-        if (!ShowLineNumbers || !_editor.ShowLineNumbers)
+        if (!IsShowLineNumbers || !_editor.ShowLineNumbers)
         {
             return 0;
         }

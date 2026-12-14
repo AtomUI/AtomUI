@@ -146,7 +146,7 @@
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
-                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
+                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}"
                                 RequestedPlacement="BottomEdgeAlignedLeft">
                         <Border
                             Name="PopupFrame"

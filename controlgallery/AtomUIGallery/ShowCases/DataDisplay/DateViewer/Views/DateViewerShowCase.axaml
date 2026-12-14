@@ -30,7 +30,7 @@
                         </gallery:SemanticPartPreview.Styles>
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:DateViewer x:Name="DateViewerSemanticOwner" Classes="semantic-footer-demo" HorizontalAlignment="Center"
-                                             DisplayDate="{Binding SampleDate, Mode=OneWay}" ShowWeek="True" />
+                                             DisplayDate="{Binding SampleDate, Mode=OneWay}" IsShowWeek="True" />
                         </gallery:SemanticPartPreview.PreviewContent>
                         <gallery:SemanticPartPreview.PartDescriptions>
                             <gallery:SemanticPartDescription Path="root" Description="{gallery:DateViewerShowCaseLangResource SemanticRootDescription}" />
@@ -80,8 +80,8 @@
                                     <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitQuarter}" />
                                     <atom:OptionButton Content="{gallery:DateViewerShowCaseLangResource UnitYear}" />
                                 </atom:OptionButtonGroup>
-                                <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" ShowWeek="True" />
-                                <atom:RangeDateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" ShowWeek="True" />
+                                <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
+                                <atom:RangeDateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}" SelectionUnit="{Binding SelectionUnit}" IsShowWeek="True" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -121,7 +121,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DateViewerViewModel">
                             <atom:DateViewer DisplayDate="{Binding SampleDate, Mode=OneWay}"
-                                             Presentation="Content" ShowWeek="True" FirstDayOfWeek="Monday"
+                                             Presentation="Content" IsShowWeek="True" FirstDayOfWeek="Monday"
                                              MinDate="{Binding MinDate}" MaxDate="{Binding MaxDate}" DisabledDate="{Binding DisableWeekends}">
                                 <atom:DateViewer.CellTemplate>
                                     <DataTemplate x:DataType="atom:DateViewerCellContext">

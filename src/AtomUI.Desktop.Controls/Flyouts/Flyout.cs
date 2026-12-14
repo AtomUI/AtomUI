@@ -95,10 +95,10 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         MotionAwareControlProperty.MotionDurationProperty.AddOwner<Flyout>();
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<Flyout, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<Flyout, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsLightDismissEnabled" /> property.
@@ -231,10 +231,10 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     /// shadow applies: <see cref="OverlayHostShadow" /> in the overlay layer and <see cref="PopupRootShadow" />
     /// in a native window. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -818,7 +818,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         popup[!PopupControl.MarginToAnchorProperty]         = this[!MarginToAnchorProperty];
         popup[!PopupControl.IsPointAtCenterProperty]        = this[!IsPointAtCenterProperty];
         popup[!PopupControl.IsPopupPinnedOpenProperty]      = this[!IsPopupPinnedOpenProperty];
-        popup[!PopupControl.ShouldUseOverlayLayerProperty]  = this[!ShouldUseOverlayPopupProperty];
+        popup[!PopupControl.ShouldUseOverlayLayerProperty]  = this[!IsOverlayPopupEnabledProperty];
         this[!IsPopupHorizontalFlippedProperty]             = popup[!PopupControl.IsHorizontalFlippedProperty];
         this[!IsPopupVerticalFlippedProperty]               = popup[!PopupControl.IsVerticalFlippedProperty];
         ApplyLightDismissConfiguration(popup);

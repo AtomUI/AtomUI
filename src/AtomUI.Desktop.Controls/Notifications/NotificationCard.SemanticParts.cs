@@ -16,7 +16,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-wrapper",
     ContractType = typeof(DockPanel),
     Since = "6.2.0")]
-// The status icon in front of the text. Present only while the card's Icon is not null.
+// The status icon in front of the text. Present only while a custom or severity icon is visible.
 // NotificationCardIconStyle applies to it.
 [SemanticPart(
     "icon",
@@ -59,7 +59,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(IconButton),
     Since = "6.2.0")]
 // The remaining-time bar along the bottom edge of the card. The card creates it at runtime, only while
-// IsShowProgress is set and the card has an expiration, so it is not a template node and needs an explicit
+// IsShowProgress is set and the card has a positive duration, so it is not a template node and needs an explicit
 // SelectorRoute.
 // NotificationCardProgressStyle applies to it.
 [SemanticPart(

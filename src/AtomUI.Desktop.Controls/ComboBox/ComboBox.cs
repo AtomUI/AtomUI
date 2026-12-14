@@ -143,10 +143,10 @@ public partial class ComboBox : AvaloniaComboBox,
         AvaloniaProperty.Register<ComboBox, int>(nameof (DropDownDisplayPageSize), 10);
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<ComboBox, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<ComboBox, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -403,10 +403,10 @@ public partial class ComboBox : AvaloniaComboBox,
     /// Value handed to the drop-down popup as <c>ShouldUseOverlayLayer</c>. When
     /// <see langword="true" />, the default, the popup is hosted in the overlay layer of the window.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>

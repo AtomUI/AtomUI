@@ -15,7 +15,7 @@ DateViewer 提供共享面板和独立默认资源；Calendar 通过完整产品
 | 分类 | ownership |
 | --- | --- |
 | 根与正文 | Calendar 背景、边界与正文视觉。 |
-| 周标题 | Fullscreen 周标题高度、右侧与底部内边距。 |
+| 周标题 | 完整模式 周标题高度、右侧与底部内边距。 |
 | Header | 年月选择和模式切换的尺寸与间距。 |
 | 日期内容 | Mini 内容高度、月份内容宽度、Fullscreen 最小内容区域与选中反馈。 |
 | 业务条 | 条高与 overlay metrics；单条颜色/高度属于实例。 |
@@ -29,9 +29,9 @@ LunarCalendarToken 持有双行内容尺寸、文字/标记颜色与范围条避
 
 | Token | 默认 | 语义 |
 | --- | --- | --- |
-| `Calendar.FullCellMargin` | 左右 `UniformlyMarginXS / 2`（4） | Fullscreen 单元左右外边距（antd `margin: 0 marginXS/2`）。 |
-| `Calendar.FullCellPadding` | `UniformlyPaddingXS, UniformlyPaddingXS / 2, UniformlyPaddingXS, 0`（8,4,8,0） | Fullscreen 单元内边距（antd `padding: paddingXS/2 paddingXS 0`）。 |
-| `Calendar.FullCellBorderThickness` | 顶边 `LineWidthBold`（2） | Fullscreen 单元顶部分隔线与键盘焦点顶边（antd `borderTop: lineWidthBold`）。 |
+| `Calendar.FullCellMargin` | 左右 `UniformlyMarginXS / 2`（4） | 完整模式 单元左右外边距（antd `margin: 0 marginXS/2`）。 |
+| `Calendar.FullCellPadding` | `UniformlyPaddingXS, UniformlyPaddingXS / 2, UniformlyPaddingXS, 0`（8,4,8,0） | 完整模式 单元内边距（antd `padding: paddingXS/2 paddingXS 0`）。 |
+| `Calendar.FullCellBorderThickness` | 顶边 `LineWidthBold`（2） | 完整模式 单元顶部分隔线与键盘焦点顶边（antd `borderTop: lineWidthBold`）。 |
 | `Calendar.RangeBarGap` | `UniformlyMarginXXS / 2`（2） | 同一单元内上下堆叠的范围条间距。 |
 | `Calendar.RangeBarLabelPadding` | 左右 `UniformlyPaddingXS`（8） | 范围条标签的水平内边距。 |
 | `LunarCalendar.MarkerSize` | `UniformlyMarginXXS`（4） | 节假日/调休标记圆点直径。 |
@@ -76,6 +76,6 @@ LunarCalendar 在浅色外观和紧凑月视图中的选中日期使用主色和
 
 ## 6. 验证策略
 
-覆盖 Month/Year × Mini/Fullscreen、普通/农历、ShowWeek、Cell/FullCell 模板与业务条。
+覆盖 Month/Year × Mini/Fullscreen、普通/农历、IsShowWeek、Cell/FullCell 模板与业务条。
 比较行列几何、文本与内容高度；验证局部资源覆盖/移除、主题更新、Style 生效及资源释放。
 按 Calendar/LunarCalendar 与公共面板实际消费验证 TypeMap 和主题资产保留。

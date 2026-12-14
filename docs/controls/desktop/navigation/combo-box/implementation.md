@@ -69,7 +69,7 @@ Public API / ItemsSource / Command / Event
 
 - 内容与数据：`ContentLeftAddOn`、`ContentLeftAddOnTemplate`、`ContentRightAddOn`、`ContentRightAddOnTemplate`、`FilterValue`、`FilterValueSelector`、`LeftAddOnTemplate`、`OptionFontSize`、`RightAddOnTemplate`。
 - 选择与集合：`SelectedItem`、`SelectedIndex`、`DropDownDisplayPageSize`、`Filter`、`IsFilterEnabled`。
-- 交互与状态：`IsAllowClear`、`IsMotionEnabled`、`ShouldUseOverlayPopup`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
+- 交互与状态：`IsAllowClear`、`IsMotionEnabled`、`IsOverlayPopupEnabled`、`Status`、`FormStatus`、`IsShowOverflowTip`、`OverflowTipDelay`、`OverflowTipPlacement`。
 - 视觉与布局：`SizeType`、`StyleVariant`。
 - 其他稳定入口：`LeftAddOn`、`RightAddOn`。
 

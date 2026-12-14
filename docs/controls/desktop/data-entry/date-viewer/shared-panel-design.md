@@ -65,10 +65,10 @@ LunarCalendar 在同一公历模型上增加农历呈现。DatePicker 与 RangeD
 | SelectionUnit | 枚举 / Date | 最终选择单位，独立使用时非日期选择输出单位起始日。 |
 | MinDate / MaxDate | `DateTime?` / `null` | 包含式边界，空值表示对应方向无界，按选择单位解释。 |
 | DisabledDate | `Func<DateTime, bool>?` / `null` | 增加业务禁用约束，不能放宽边界；异常向调用方传播。 |
-| ShowWeek | `bool` / `false` | 日期网格周序号；Week 选择仍必须显示周列与整周选择反馈。 |
+| IsShowWeek | `bool` / `false` | 日期网格周序号；Week 选择仍必须显示周列与整周选择反馈。 |
 | FirstDayOfWeek | `DayOfWeek?` / `null` | 空值跟随当前语言；周身份、周号和行首必须来自同一有效周规则。 |
 | Presentation | 枚举 / Compact | Compact 或 Content；改变布局与呈现，不改变单位及选择。 |
-| ShowHeader | `bool` / `true` | 显示内置导航 Header；Calendar 的业务 Header 由 Calendar 拥有。 |
+| IsShowHeader | `bool` / `true` | 显示内置导航 Header；Calendar 的业务 Header 由 Calendar 拥有。 |
 | HeaderTemplate | `IDataTemplate?` / `null` | 强类型上下文和导航命令，不暴露内部节点。 |
 | CellTemplate | `IDataTemplate?` / `null` | 替换默认日期值下面的内容。 |
 | FullCellTemplate | `IDataTemplate?` / `null` | 替换完整内部内容，优先于 CellTemplate。 |

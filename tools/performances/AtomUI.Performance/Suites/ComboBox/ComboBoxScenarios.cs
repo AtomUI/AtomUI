@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
-using System.Reflection;
 
 namespace AtomUI.Performance;
 
@@ -20,7 +19,7 @@ internal static partial class Program
             {
                 Width           = 300,
                 PlaceholderText = "Please select",
-                ShouldUseOverlayPopup = false,
+                IsOverlayPopupEnabled = false,
                 ItemsSource     = CreateComboBoxData(8),
                 ItemTemplate    = new FuncDataTemplate<ComboBoxOptionData>((item, _) =>
                     new TextBlock
@@ -41,7 +40,7 @@ internal static partial class Program
         {
             Width             = 300,
             PlaceholderText   = "Please select",
-            ShouldUseOverlayPopup = false,
+            IsOverlayPopupEnabled = false,
             ContentRightAddOn = contentRightAddOn
         };
 
@@ -66,24 +65,16 @@ internal static partial class Program
         return items;
     }
 
-    private static AtomComboBox MaterializeComboBoxPopupAfterLoaded(AtomComboBox comboBox)
+    private static Control MaterializeComboBoxPopupAfterLoaded(AtomComboBox comboBox)
     {
         void HandleLoaded(object? sender, RoutedEventArgs args)
         {
             comboBox.Loaded -= HandleLoaded;
-            MaterializeLazyComboBoxPopupContentForTest(comboBox);
+            comboBox.IsDropDownOpen = true;
         }
 
         comboBox.Loaded += HandleLoaded;
-        return comboBox;
-    }
-
-    private static void MaterializeLazyComboBoxPopupContentForTest(AtomComboBox comboBox)
-    {
-        var method = comboBox.GetType().GetMethod(
-            "EnsurePopupContent",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        method?.Invoke(comboBox, null);
+        return CreateOverlayScope(comboBox);
     }
 
     private sealed record ComboBoxOptionData(string Text);

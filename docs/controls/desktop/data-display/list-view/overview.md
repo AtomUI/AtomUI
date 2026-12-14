@@ -80,9 +80,9 @@ ListView public 分组模型是单层分组模型。`IsGroupEnabled=true` 时，
 | `SelectedItem` / `SelectedItems` | 从选中 entries 派生的只读 item 投影；结果允许包含重复引用或重复值。 |
 | `SelectedValue` / `SelectedValueBinding` | 从 `SelectedItem` 派生只读值，不按值反向查找条目。 |
 | `ItemKeySelector` | 可选的稳定 `EntityKey` 提取器，仅用于 Reset 或 ItemsSource 替换后的选择恢复。 |
-| `AutoScrollToSelectedItem` | 首次模板和视觉树就绪后滚动到 anchor 项。 |
+| `IsAutoScrollToSelectedItem` | 首次模板和视觉树就绪后滚动到 anchor 项。 |
 | `IsTextSearchEnabled` | 是否启用文本增量搜索。 |
-| `WrapSelection` | 键盘方向导航是否循环。 |
+| `IsWrapSelection` | 键盘方向导航是否循环。 |
 
 分页 API：
 
@@ -164,7 +164,7 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 键盘和文本搜索行为：
 
 - 键盘焦点与提交规则见 §8.5：条目是焦点目标；单选时选择跟随焦点，多选时方向键只移动焦点、Space / Enter 切换、`Shift`
-  范围选择；`WrapSelection` 控制边界循环。
+  范围选择；`IsWrapSelection` 控制边界循环。
 - `IsTextSearchEnabled=true` 时，文本输入按 `TextSearch.TextBinding` 或 `DisplayMemberBinding` 做前缀搜索，搜索词由短定时器清空。
 
 过滤行为：
@@ -207,7 +207,7 @@ ListView 主题按 root、分页、操作态、滚动内容、空状态和 item 
 
 ```text
 ListViewTheme
-  Frame（ClipContentToCornerRadius=True）
+  Frame（IsClipContentToCornerRadius=True）
   TopPaginationPresenter
   BottomPaginationPresenter
   Spin
@@ -225,7 +225,7 @@ ListViewItemTheme
 视觉规则：
 
 - root 外框由 `BorderBrush`、`BorderThickness`、`CornerRadius` 和 `IsBorderless` 共同决定。默认外框颜色是 `ColorSplit`，与条目分割线同色，表达“外框即列表闭合线”。
-- root `Frame` 开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目 hover / selected 背景等溢出圆角内边缘的内容被裁剪，不在圆角口袋区溢出；外框环由 `Frame` 自身一次绘制（`ColorSplit`），无叠加节点。
+- root `Frame` 开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目 hover / selected 背景等溢出圆角内边缘的内容被裁剪，不在圆角口袋区溢出；外框环由 `Frame` 自身一次绘制（`ColorSplit`），无叠加节点。
 - `SizeType` 控制 root 圆角、空状态 padding、条目最小高度和条目 padding。条目表面保持直角，主题不设置条目圆角。
 - 条目直接贴合 root 外框内边缘：`ContentPadding` 与 `ItemMargin` 均为 `Thickness(0)`，条目之间不留垂直间距，列表紧凑感由条目高度与分割线表达。
 - 条目底部分割线默认是 1 DIP `ColorSplit` 底边线，由条目 `BorderThickness` / `BorderBrush` 驱动。无 `BottomPagination` 时最后一项的底部分割线被抑制，由 root 外框下边缘承担闭合线；配置 `BottomPagination` 时最后一项保留分割线（分隔条目区与分页器）；`IsBorderless` 时也保留（外框消失后由分割线承担闭合线）。
@@ -279,7 +279,7 @@ ListView 与 ListBox 有相似条目视觉语义，但职责不同。ListBox 是
   cardinality 与根表面投影属于主题兼容契约，状态切换、容器复用/回收与模板重应用不得增删 marker；`item` 与
   `groupHeader` 的 marker 分别在 `ListViewItem` 与专用 `GroupHeaderItem` 容器构造时一次性建立，不随
   `IsGroupItem` 状态切换。
-- root 外框与条目分割线必须保持同一 `ColorSplit` 基线；root `Frame` 的 `ClipContentToCornerRadius` 圆角内容裁剪保证条目状态背景不溢出圆角内边缘。
+- root 外框与条目分割线必须保持同一 `ColorSplit` 基线；root `Frame` 的 `IsClipContentToCornerRadius` 圆角内容裁剪保证条目状态背景不溢出圆角内边缘。
 - 条目表面保持直角与贴边：不恢复条目圆角，不重新引入 `ContentPadding` / `ItemMargin` 垂直间距。
 - 最后一项分割线抑制规则由控件状态机决定：无 `BottomPagination` 时最后一项不显示底部分割线，由 root 外框下边缘
   闭合；`BottomPagination` 或 `IsBorderless` 时保留；集合追加、删除与分页配置变化后必须重新同步所有已实现容器，

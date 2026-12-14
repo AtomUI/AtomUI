@@ -28,7 +28,7 @@
 
         <Setter Property="ClipToBounds" Value="True" />
         <Style Selector="^[ClipToBounds=True]:not(^[CornerRadius=0]) /template/ atom|PixelAlignedBorder#Frame">
-            <Setter Property="ClipContentToCornerRadius" Value="True" />
+            <Setter Property="IsClipContentToCornerRadius" Value="True" />
         </Style>
         <Setter Property="HandleSize" Value="{atom:SplitterTokenResource SplitBarHandleSize}" />
         <Setter Property="LineThickness" Value="{atom:SplitterTokenResource HandleLineThickness}" />

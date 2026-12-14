@@ -6,6 +6,17 @@
              xmlns:viewModels="clr-namespace:AtomUIGallery.ShowCases.Notification"
              x:DataType="viewModels:NotificationViewModel">
     <UserControl.Resources>
+        <DataTemplate x:Key="NotificationActions" x:DataType="atom:WindowNotificationManager">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <atom:Button Content="{gallery:NotificationShowCaseLangResource P2ContentDestroyAll}"
+                             ButtonType="Link" SizeType="Small"
+                             Click="CloseAllNotifications" />
+                <atom:Button Content="{gallery:NotificationShowCaseLangResource P2ContentConfirm}"
+                             ButtonType="Link" SizeType="Small"
+                             CommandParameter="{CompiledBinding $parent[atom:NotificationCard]}"
+                             Click="CloseNotification" />
+            </StackPanel>
+        </DataTemplate>
         <!-- Default style example: light green card + 2px green border + corner radius 16 + hard shadow, with green
         icon / title / description text; the error branch turns the whole card red.
         -->
@@ -102,12 +113,7 @@
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
                 <DataTemplate x:DataType="viewModels:NotificationViewModel">
-                    <!-- One preview stage hosts the parts of two public owners, the "notification list host" and the
-                    "notification card", and the panel on the right lists all 11 parts in owner order.
-                    NotificationCard has no declarative construction entry (only the manager can create it), so the
-                    card instances are seeded inside the stage by the code-behind and attached to the Owner anchor
-                    below; the manager fills the stage without a host instance.
-                    -->
+                    <!-- The standalone card and inline manager expose all eleven semantic parts. -->
                     <gallery:SemanticPartPreview Name="NotificationSemanticPreview"
                                                  Title="Notification"
                                                  SemanticOwner="{Binding #NotificationSemanticAnchor}">
@@ -126,9 +132,6 @@
                                 <atom:WindowNotificationManager x:Name="NotificationManagerSemanticOwner"
                                                                MaxItems="3"
                                                                IsMotionEnabled="False" />
-                                <!-- Card anchors: NotificationCard has a public parameterless constructor, so two
-                                persistent cards can be instantiated declaratively.
-                                -->
                                 <StackPanel x:Name="NotificationSemanticAnchor"
                                             Orientation="Vertical"
                                             Spacing="16"

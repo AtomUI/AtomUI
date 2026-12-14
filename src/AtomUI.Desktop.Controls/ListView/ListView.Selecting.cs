@@ -16,10 +16,10 @@ public partial class ListView
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="AutoScrollToSelectedItem" /> property.
+    /// Identifies the <see cref="IsAutoScrollToSelectedItem" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> AutoScrollToSelectedItemProperty =
-        AvaloniaProperty.Register<ListView, bool>(nameof(AutoScrollToSelectedItem), true);
+    public static readonly StyledProperty<bool> IsAutoScrollToSelectedItemProperty =
+        AvaloniaProperty.Register<ListView, bool>(nameof(IsAutoScrollToSelectedItem), true);
 
     /// <summary>
     /// Identifies the <see cref="Selection" /> property.
@@ -96,10 +96,10 @@ public partial class ListView
         AvaloniaProperty.Register<ListView, bool>(nameof(IsTextSearchEnabled), false);
 
     /// <summary>
-    /// Identifies the <see cref="WrapSelection" /> property.
+    /// Identifies the <see cref="IsWrapSelection" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> WrapSelectionProperty =
-        AvaloniaProperty.Register<ListView, bool>(nameof(WrapSelection), false);
+    public static readonly StyledProperty<bool> IsWrapSelectionProperty =
+        AvaloniaProperty.Register<ListView, bool>(nameof(IsWrapSelection), false);
 
     /// <summary>
     /// Scrolls the selection anchor into view when the list is attached to a visual tree or its template is applied.
@@ -109,10 +109,10 @@ public partial class ListView
     /// <remarks>
     /// Setting the property to <see langword="true" /> later starts the same scroll attempt.
     /// </remarks>
-    public bool AutoScrollToSelectedItem
+    public bool IsAutoScrollToSelectedItem
     {
-        get => GetValue(AutoScrollToSelectedItemProperty);
-        set => SetValue(AutoScrollToSelectedItemProperty, value);
+        get => GetValue(IsAutoScrollToSelectedItemProperty);
+        set => SetValue(IsAutoScrollToSelectedItemProperty, value);
     }
 
     /// <summary>
@@ -210,10 +210,10 @@ public partial class ListView
     /// to the last one, instead of stopping at the ends.
     /// The default is <see langword="false" />.
     /// </summary>
-    public bool WrapSelection
+    public bool IsWrapSelection
     {
-        get => GetValue(WrapSelectionProperty);
-        set => SetValue(WrapSelectionProperty, value);
+        get => GetValue(IsWrapSelectionProperty);
+        set => SetValue(IsWrapSelectionProperty, value);
     }
 
     /// <summary>
@@ -298,7 +298,7 @@ public partial class ListView
 
     /// <summary>
     /// Calls the base implementation, then scrolls the selection anchor into view when
-    /// <see cref="AutoScrollToSelectedItem" /> is set.
+    /// <see cref="IsAutoScrollToSelectedItem" /> is set.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -310,15 +310,15 @@ public partial class ListView
     /// Applies the selection bookkeeping of this part to a property change and ignores every other property.
     /// </summary>
     /// <remarks>
-    /// <see cref="AutoScrollToSelectedItem" /> starts the scroll to the selection anchor and
-    /// <see cref="WrapSelection" /> is applied to keyboard navigation.
+    /// <see cref="IsAutoScrollToSelectedItem" /> starts the scroll to the selection anchor and
+    /// <see cref="IsWrapSelection" /> is applied to keyboard navigation.
     /// <see cref="SelectionMode" /> is passed to the selection model, and a changed
     /// <see cref="SelectedValueBinding" /> evaluates <see cref="SelectedValue" /> again.
     /// Call it from the <c>OnPropertyChanged</c> override.
     /// </remarks>
     protected void HandlePropertyChangedForSelecting(AvaloniaPropertyChangedEventArgs change)
     {
-        if (change.Property == AutoScrollToSelectedItemProperty)
+        if (change.Property == IsAutoScrollToSelectedItemProperty)
         {
             AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
         }
@@ -326,9 +326,9 @@ public partial class ListView
         {
             _selection.Mode = change.GetNewValue<SelectionMode>();
         }
-        else if (change.Property == WrapSelectionProperty)
+        else if (change.Property == IsWrapSelectionProperty)
         {
-            this.SetWrapFocus(WrapSelection);
+            this.SetWrapFocus(IsWrapSelection);
         }
         else if (change.Property == SelectedValueBindingProperty)
         {
@@ -841,7 +841,7 @@ public partial class ListView
 
     private void AutoScrollToSelectedItemIfNecessary(int sourceIndex)
     {
-        if (!AutoScrollToSelectedItem || _hasScrolledToSelectedItem || Presenter is null || sourceIndex < 0 || !this.IsAttachedToVisualTree())
+        if (!IsAutoScrollToSelectedItem || _hasScrolledToSelectedItem || Presenter is null || sourceIndex < 0 || !this.IsAttachedToVisualTree())
         {
             return;
         }

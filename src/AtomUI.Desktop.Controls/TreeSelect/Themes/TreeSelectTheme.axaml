@@ -156,7 +156,7 @@
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"
                                 RequestedPlacement="{TemplateBinding PopupPlacement}"
-                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}">
+                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}">
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"
                                 MaxHeight="{TemplateBinding MaxPopupHeight}"

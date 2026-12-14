@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- Flyout、FlyoutHost 和 InfoFlyout 的弹层宿主选项统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
+
 - PrimeNG 三个预设的 `FlyoutHost` 使用 `UniformlyMarginXXS` 作为默认锚点间距。箭头保留预设深度，显式 `MarginToAnchor` 仍优先。
 - 带框弹层支持通过 `FlyoutHostPopupArrowStyle` 的 `FilledColor` Setter 单独定制箭头填色，框体和箭头共用连续描边。
 

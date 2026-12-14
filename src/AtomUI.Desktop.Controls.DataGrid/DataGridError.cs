@@ -165,7 +165,7 @@ internal static class DataGridError
         
         public static NotSupportedException RowReorderNotAllowedException()
         {
-            return new NotSupportedException("DataGridRowReorderColumn is used but the DataGrid CanUserReorderRows property is false.");
+            return new NotSupportedException("DataGridRowReorderColumn is used but the DataGrid IsUserRowReorderingEnabled property is false.");
         }
         
         public static InvalidOperationException RowReorderColumnAlreadyExistException()

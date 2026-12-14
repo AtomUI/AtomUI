@@ -2,6 +2,10 @@
 
 本文档记录 DataGrid 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- DataGrid 的列生成、用户操作权限和 DataGridCell 的只读拖动状态统一采用 `Is` 前缀。`AutoGenerateColumns` → `IsAutoGenerateColumns`、`CanUserFilterColumns` → `IsUserColumnFilteringEnabled`、`CanUserReorderColumns` → `IsUserColumnReorderingEnabled`、`CanUserReorderRows` → `IsUserRowReorderingEnabled`、`CanUserResizeColumns` → `IsUserColumnResizingEnabled`、`CanUserSortColumns` → `IsUserColumnSortingEnabled`、`OwningColumnDragging` → `IsOwningColumnDragging`。
+
 ## 2026-12-01
 
 - 分组表头按可见列与显示索引布局。隐藏和拖动列时表头与正文同列，调整列宽使用实际表头的坐标和指针捕获，排序提示按主题延迟显示。

@@ -38,7 +38,7 @@ internal static partial class Program
         var original = block.Inlines;
         using var realized = RealizeControl(block);
         RefreshLayout(realized.Window);
-        Expect(block.HasMatch && block.MatchCount == 1 && block.IsHighlightBoldEnabled,
+        Expect(block.IsMatchFound && block.MatchCount == 1 && block.IsHighlightBoldEnabled,
             "The default mode should emphasize one match.", failures);
         Expect(ReferenceEquals(original, block.Inlines) && block.Text == "Lorem ipsum",
             "Highlighting should preserve the source content.", failures);
@@ -50,7 +50,7 @@ internal static partial class Program
         using var realized = RealizeControl(block);
         block.HighlightQuery = string.Empty;
         RefreshLayout(realized.Window);
-        Expect(!block.HasMatch && block.MatchCount == 0 && block.Text == "Lorem ipsum",
+        Expect(!block.IsMatchFound && block.MatchCount == 0 && block.Text == "Lorem ipsum",
             "Clearing the search should restore the original text.", failures);
     }
 
@@ -67,7 +67,7 @@ internal static partial class Program
         Expect(block.MatchCount == 1, "Whole-text styling should keep the actual match count.", failures);
         block.HighlightQuery = "missing";
         RefreshLayout(realized.Window);
-        Expect(!block.HasMatch, "Whole-text styling requires a match.", failures);
+        Expect(!block.IsMatchFound, "Whole-text styling requires a match.", failures);
     }
 
     private static void VerifySelectableTextBlockSelectionBrushes(ICollection<string> failures)

@@ -267,6 +267,50 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         self.assertEqual("failed", run_specialist_check(*args)["status"])
         self.assertEqual("pending", self.run_plan(plan)["status"])
 
+    def test_notification_requires_the_gallery_host_and_every_stack_measurement(self):
+        from affected.evidence import companion_hashes
+
+        policy = json.loads((Path(__file__).resolve().parents[1] / "test-policy.json").read_text())
+        profile = next(o["measurement"] for o in policy["obligations"] if o["id"] == "performance-notification")
+        products = [p["project"] + ".dll" for p in profile["products"]]
+        check, path, data = self.measurement_fixture(profile, samples(profile), products)
+        root = self.root / ".artifacts/bin/Debug/net10.0"
+        host = profile["companionProducts"][-1]["project"]
+        (root / f"{host}.dll").write_bytes(b"gallery benchmark")
+        (root / f"{host}.runtimeconfig.json").write_text("{}")
+        (root / f"{host}.deps.json").write_text(json.dumps({"targets": {"target": {
+            "fixture": {"runtime": {"AtomUIGallery.Desktop.dll": {}}}}}}))
+        (root / "AtomUIGallery.Desktop.dll").write_bytes(b"gallery app")
+        data["companionArtifacts"] = companion_hashes(root, host)
+        data["baselineCompanion"] = {p["project"] + ".dll": "a" * 64 for p in profile["companionProducts"]}
+        path.write_text(json.dumps(data))
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        args = (planner.repo, check, check["verifier"], self.report_dir)
+        self.assertEqual("passed", run_specialist_check(*args)["status"])
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        for name in (f"{host}.dll", "AtomUIGallery.Desktop.dll", "AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"):
+            dll = root / name
+            original = dll.read_bytes()
+            dll.write_bytes(b"replaced")
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+            dll.write_bytes(original)
+        for defect in ("companion", "old host", "missing operation", "different stack"):
+            with self.subTest(defect=defect):
+                bad = copy.deepcopy(data)
+                if defect == "companion":
+                    bad.pop("companionArtifacts")
+                elif defect == "old host":
+                    bad["baselineCompanion"]["AtomUIGallery.Desktop.dll"] = "invalid"
+                elif defect == "missing operation":
+                    bad["rounds"][0]["baseline"]["scenarios"].pop()
+                else:
+                    bad["rounds"][1]["candidate"]["scenarios"][-2]["visualNodesPerRoot"] += 1
+                path.write_text(json.dumps(bad))
+                self.assertEqual("failed", run_specialist_check(*args)["status"])
+                self.assertEqual("pending", self.run_plan(plan)["status"])
+
     def test_generic_receipt_cannot_cover_a_different_scope_or_survive_a_failed_replacement(self):
         profile = generic_profile()
         products = [p["project"] + ".dll" for p in profile["products"]]

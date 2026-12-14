@@ -10,6 +10,8 @@
 
 ## 2026-12-14
 
+- Mentions 的候选弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
+
 - 首次填充时才建立候选缓存。首个启用项成为初始活动候选，Enter 只提交有效目标。卸载时释放候选缓存并停止防抖计时。
 
 ## 2026-11-20

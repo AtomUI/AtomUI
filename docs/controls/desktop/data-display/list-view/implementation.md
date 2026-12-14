@@ -183,7 +183,7 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 
 `PrepareContainerForItemOverride` 是 root 状态同步到 item 的核心入口。它先确保 selection model 已创建，再根据 item 类型选择 `ItemTemplate` 或 `GroupItemTemplate`，使用 Avalonia `[!]` binding 将同生命周期状态绑定到 `ListViewItem`，然后从当前行读取内容和启用状态。它还按容器当前视图位置计算 `IsSplitLineVisible`，最后一项抑制与 `BottomPagination` / `IsBorderless` 例外见 7.8。
 
-root 模板的 `Frame`（`PixelAlignedBorder`）开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
+root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.8。
 
@@ -241,7 +241,7 @@ AtomUI 对应审计与映射：
   `LineWidth`）与分组标题背景（`ColorFillAlter` 叠加于 `ColorBgContainer`，同 Listy 的
   `backgroundColor: colorBgContainer` + `backgroundImage: linear-gradient(colorFillAlter, colorFillAlter)`）、字重
   （`FontWeightStrong`）与 padding；root 外框与分割线统一为
-  `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、root `Frame` 开启 `ClipContentToCornerRadius`
+  `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、root `Frame` 开启 `IsClipContentToCornerRadius`
   内容裁剪；最后一项分割线由 root 外框下边缘闭合（`BottomPagination` 或 `IsBorderless` 时保留）。内容裁剪对应 Listy
   style-class demo 的 `overflow: hidden`（背景不溢出圆角口袋区），最后项规则对应 antd `List` split 样式的
   `:last-child` 抑制（最后一项之后仍有内容时恢复分割线，映射为 `BottomPagination` 场景）；Gallery List 页面与既有
@@ -274,7 +274,7 @@ keyboard navigation（契约见 [overview §8.5](overview.md#85-键盘焦点模�
   不可聚焦（组标题）、禁用和不可见的容器，虚拟化面板实现并滚入目标。随后按提交策略调用 `UpdateSelection`（单选跟随、
   多选只在 `Shift` 时做范围选择），最后 `Focus(NavigationMethod.Directional)`。
 - `MoveSelection` 保留为派生控件可用的 protected 入口（移动并选择），默认按键路径不再使用它。
-- `WrapSelection=true` 时同步 Avalonia focus wrap 行为。
+- `IsWrapSelection=true` 时同步 Avalonia focus wrap 行为。
 - 多选且 `IsSelectable=true` 时，平台 select-all 手势调用 `Selection.SelectAll()`。
 - Space / Enter 只在事件源是本列表的非组标题条目时处理：多选切换，单选选中（已选中时不处理并继续冒泡）。
 - `ContainerForItemPreparedOverride` 只在选择锚点有效（`AnchorIndex >= 0`）时把对应容器设为 Tab-once 目标；组标题没有
@@ -370,7 +370,7 @@ Style 对容器 `BorderThickness` / `BorderBrush` 的覆盖直接作用到分割
 `BottomPagination` 与 `IsBorderless` 变化时，ListView 对所有已实现容器重新同步，保证追加条目后原最后一项恢复分割线、
 删除后新最后一项被抑制。
 
-圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `ClipContentToCornerRadius="True"`，
+圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `IsClipContentToCornerRadius="True"`，
 `DashedBorder` 按 `Frame` 自身的 `BorderThickness` / `CornerRadius` 用
 `RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI`（`BackgroundSizing.InnerBorderEdge`，即外框环的
 内边缘：边界缩小一个边框厚度、半径减半线宽）构建圆角矩形几何并赋给内容（`DockPanel`）的 `Visual.Clip`。裁剪几何在
@@ -433,7 +433,7 @@ ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part
   不得自行决定；集合变化、分页器与 borderless 变化必须重新同步已实现容器；Semantic Style 不能绕过最后一项抑制。
 - 条目模板保持 `SplitLineFrame` 绑定 `EffectiveBorderThickness` / `IsSplitLineEffectiveVisible`，默认分割线为 1 DIP
   `ColorSplit`；root 外框与分割线共享同一 `ColorSplit` 基线。
-- root 模板保持 `Frame` 开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
+- root 模板保持 `Frame` 开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
   口袋区；外框环由 `Frame` 自身一次绘制（`ColorSplit`，与分割线同色），不得再叠加任何覆盖节点。裁剪应用前必须通过
   `SupportsGeometryClipHitTesting` 探测平台几何命中能力，无法正确判定圆角几何包含的平台降级为不应用裁剪。
 - 条目表面保持直角与贴边：不恢复条目圆角，`ContentPadding` / `ItemMargin` 保持 `Thickness(0)`。

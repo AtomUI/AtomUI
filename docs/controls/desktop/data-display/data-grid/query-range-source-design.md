@@ -232,7 +232,7 @@ public DataGridColumnSortState SortState { get; }
 
 ```text
 effectiveCanSort =
-    (column.CanUserSort ?? grid.CanUserSortColumns)
+    (column.CanUserSort ?? grid.IsUserColumnSortingEnabled)
     && column.FieldId is valid
     && source.Schema contains field
     && intersection(column directions, schema directions) is not empty
@@ -331,7 +331,7 @@ Schema 在 Source 生命周期内不可变。`Type` 只作为显式 metadata 和
 - Filter operator 满足 `0 <= MinimumValueCount <= MaximumValueCount <= 1024`，并明确 accepted scalar kinds。
 - display-only field 可以声明不支持 sort、filter 或 group；DataGrid 在请求前拒绝超出 schema 的 Query。
 
-`AutoGenerateColumns=true` 只为带 `DisplayAccessor` 的字段创建列。生成结果使用 compiled binding，不把 FieldId 解析成
+`IsAutoGenerateColumns=true` 只为带 `DisplayAccessor` 的字段创建列。生成结果使用 compiled binding，不把 FieldId 解析成
 CLR path；没有 accessor 的远端字段继续使用显式 Column/Binding。`PropertyChangedName=null` 表示任何
 `INotifyPropertyChanged` 通知都刷新该字段；显式名称只监听匹配成员。binding 回收时必须同步解除订阅。
 

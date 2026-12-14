@@ -2,6 +2,22 @@
 
 本文档记录 Notification 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+### 破坏性调整与迁移
+
+- 使用 `new Notification(title, content) { Type = ..., Expiration = ..., IsShowProgress = ... }`。
+  其余可选参数同样移到对象初始化器。`Notification` 为密封类型，移除 `INotifyPropertyChanged`。
+  自定义描述实现 `INotification` 时需提供 `Actions` 和 `ActionsTemplate`，无操作区时返回空值。
+- 独立卡片使用无参构造。窗口通知由管理器的 `Show` 创建。`NotificationCard` 保持 `IsShowProgress`。
+  `INotification` 与 `Notification` 的 `ShowProgress` 改为 `IsShowProgress`，自定义实现与初始化器同步更新。
+  `Expiration` 表示总时长。进度更新不再写入这个属性。非正时长关闭进度显示。
+- 通过 `Close()` 请求关闭，`IsClosed` 改为只读。`Icon` 只返回用户输入，默认图标由模板呈现。
+  `OnClick` 改在有效主指针点击完成时调用，右键、拖动和子按钮不会触发外层点击。
+- 嵌套通知的关闭事件不再误关宿主。进度条在显隐和重挂后恢复剩余比例，主题接管画刷和高度。
+- PrimeNG 状态背景与通知底色预先合成，防止叠卡透字。关闭堆叠时保留过渡中的背层裁剪，
+  消除异高卡片先向上露出再向下移动的现象。
+
 ## 2026-12-01
 
 - 通知在 RTL 下继续使用指定的物理角落。入场和退场与该角落使用同一方向。

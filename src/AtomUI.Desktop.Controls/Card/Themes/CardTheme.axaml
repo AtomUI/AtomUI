@@ -76,7 +76,7 @@
 
         <Style Selector="^[IsInnerMode=True]:not(^[EffectiveCornerRadius=0]) /template/ atom|PixelAlignedBorder#Frame,
                          ^[ContentType=Grid]:not(^[EffectiveCornerRadius=0]) /template/ atom|PixelAlignedBorder#Frame">
-            <Setter Property="ClipContentToCornerRadius" Value="True" />
+            <Setter Property="IsClipContentToCornerRadius" Value="True" />
         </Style>
 
         <Style Selector="^:headerless">

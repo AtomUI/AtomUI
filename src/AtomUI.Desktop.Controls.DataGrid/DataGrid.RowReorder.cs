@@ -86,7 +86,7 @@ public partial class DataGrid
         CancelRowReorder();
 
         if (!IsEnabled ||
-            !CanUserReorderRows ||
+            !IsUserRowReorderingEnabled ||
             !ReferenceEquals(handle.OwningGrid, this) ||
             !ReferenceEquals(handle.OwningRow, row) ||
             !ReferenceEquals(row.OwningGrid, this) ||
@@ -415,7 +415,7 @@ public partial class DataGrid
     {
         return ReferenceEquals(_rowReorderSession, session) &&
                IsEnabled &&
-               CanUserReorderRows &&
+               IsUserRowReorderingEnabled &&
                ReferenceEquals(RowsPresenter, session.RowsPresenter) &&
                IsRangeMoveSemanticallyAllowed &&
                ReferenceEquals(ItemsSource, session.RangeSource) &&

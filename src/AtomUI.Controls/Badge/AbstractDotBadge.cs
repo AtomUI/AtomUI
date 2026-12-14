@@ -87,10 +87,10 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
         AvaloniaProperty.Register<AbstractDotBadge, bool>(nameof(IsBordered));
 
     /// <summary>
-    /// Identifies the <see cref="BadgeIsVisible" /> property.
+    /// Identifies the <see cref="IsBadgeVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> BadgeIsVisibleProperty =
-        AvaloniaProperty.Register<AbstractDotBadge, bool>(nameof(BadgeIsVisible), true);
+    public static readonly StyledProperty<bool> IsBadgeVisibleProperty =
+        AvaloniaProperty.Register<AbstractDotBadge, bool>(nameof(IsBadgeVisible), true);
     
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -183,10 +183,10 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     /// attached and visible. Without a target the whole badge, including <see cref="Text" />, is hidden instead.
     /// The default is <see langword="true" />.
     /// </summary>
-    public bool BadgeIsVisible
+    public bool IsBadgeVisible
     {
-        get => GetValue(BadgeIsVisibleProperty);
-        set => SetValue(BadgeIsVisibleProperty, value);
+        get => GetValue(IsBadgeVisibleProperty);
+        set => SetValue(IsBadgeVisibleProperty, value);
     }
     
     /// <summary>
@@ -300,7 +300,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     {
         if (_dotBadgeAdorner is { IsAdornerMode: true } && _adornerLayer is not null)
         {
-            _dotBadgeAdorner.SetCurrentValue(IsVisibleProperty, IsEffectivelyVisible && BadgeIsVisible);
+            _dotBadgeAdorner.SetCurrentValue(IsVisibleProperty, IsEffectivelyVisible && IsBadgeVisible);
         }
     }
 
@@ -384,7 +384,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
 
     /// <summary>
     /// Called when the badge attaches to the visual tree. It attaches <see cref="DecoratedTarget" />, shows the
-    /// dot when <see cref="BadgeIsVisible" /> is set, and starts the motion binding, the ancestor visibility
+    /// dot when <see cref="IsBadgeVisible" /> is set, and starts the motion binding, the ancestor visibility
     /// tracking and the theme subscription of <see cref="DotColor" />. Derived overrides must call the base
     /// method; <see cref="OnDetachedFromVisualTree" /> releases what it starts.
     /// </summary>
@@ -394,10 +394,10 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
         _motionBinding?.Dispose();
         _motionBinding = this.ConfigureMotionBindingStyle();
         _adornerLayerRetryCount = 0;
-        // The target is attached regardless of dot visibility: it must also be attached when BadgeIsVisible is
+        // The target is attached regardless of dot visibility: it must also be attached when IsBadgeVisible is
         // initially false.
         SyncDecoratedTargetChild(null);
-        if (BadgeIsVisible)
+        if (IsBadgeVisible)
         {
             PrepareAdorner();
         }
@@ -508,7 +508,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
 
         _adornerLayerRetryScheduled = false;
         if (!this.IsAttachedToVisualTree() ||
-            !BadgeIsVisible ||
+            !IsBadgeVisible ||
             DecoratedTarget is null)
         {
             return;
@@ -694,12 +694,12 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     /// </param>
     /// <remarks>
     /// Without a target the indicator leaves adorner mode and the adorner layer without motion, and it becomes a
-    /// standalone child of the badge while <see cref="BadgeIsVisible" /> is <see langword="true" />.
+    /// standalone child of the badge while <see cref="IsBadgeVisible" /> is <see langword="true" />.
     /// With a target the indicator is removed from the standalone host, enters adorner mode and the target is
     /// attached as a child of the badge. The indicator is placed in the target's adorner layer later, when it is
     /// prepared.
     /// The base class calls it without an argument when <see cref="DecoratedTarget" /> changes while the badge is
-    /// attached to a visual tree, and prepares the indicator again afterwards when <see cref="BadgeIsVisible" /> is
+    /// attached to a visual tree, and prepares the indicator again afterwards when <see cref="IsBadgeVisible" /> is
     /// <see langword="true" />. An override of <see cref="CreateDotBadgeAdorner" /> calls it for a new instance, as
     /// <c>DotBadge</c> does. Overrides must call the base member, which performs the switch.
     /// </remarks>
@@ -712,7 +712,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
             {
                 _dotBadgeAdorner.IsAdornerMode = false;
                 DetachLayerAdorner();
-                if (BadgeIsVisible)
+                if (IsBadgeVisible)
                 {
                     AttachStandaloneAdorner(_dotBadgeAdorner);
                 }
@@ -727,7 +727,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     }
 
     /// <summary>
-    /// Called when a property of the badge changes. It shows or hides the dot when <see cref="BadgeIsVisible" />
+    /// Called when a property of the badge changes. It shows or hides the dot when <see cref="IsBadgeVisible" />
     /// or the badge's own <c>IsVisible</c> changes, rebuilds the dot for a changed
     /// <see cref="DecoratedTarget" />, and applies a changed <see cref="DotColor" /> while the badge is attached.
     /// Derived overrides must call the base method.
@@ -736,7 +736,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsVisibleProperty ||
-            change.Property == BadgeIsVisibleProperty)
+            change.Property == IsBadgeVisibleProperty)
         {
             var badgeIsVisible = change.GetNewValue<bool>();
             if (badgeIsVisible)
@@ -765,7 +765,7 @@ public abstract class AbstractDotBadge : Control, IMotionAwareControl
                     ResetDotBadgeAdorner();
                 }
                 NotifyDecoratedTargetChanged();
-                if (BadgeIsVisible)
+                if (IsBadgeVisible)
                 {
                     PrepareAdorner();
                 }

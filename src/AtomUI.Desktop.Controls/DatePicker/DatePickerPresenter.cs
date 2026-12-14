@@ -482,7 +482,7 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
             Today = DateTime.Today,
             Culture = _culture,
             FirstDayOfWeek = firstDay,
-            ShowWeek = unit == DateViewerSelectionUnit.Week,
+            IsShowWeek = unit == DateViewerSelectionUnit.Week,
             PanelCount = PanelCount,
             IsRangeSelection = IsRangeEditor,
             SelectedDate = IsRangeEditor ? null : EditSession.SelectedDateForDisplay,

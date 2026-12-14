@@ -391,7 +391,7 @@ Popup 单向消费配置 owner 的有效 OpenMotion/CloseMotion，拥有真实�
 
 实机验证状态为 Windows、macOS 已测试；Linux X11、原生 Wayland 仅验证窗口型 Popup 阴影输入穿透（见下）。
 
-窗口型 Popup 阴影输入穿透（macOS，Avalonia.Native，Gallery InfoFlyout“三种触发方式”示例，`ShouldUseOverlayPopup=False`）：
+窗口型 Popup 阴影输入穿透（macOS，Avalonia.Native，Gallery InfoFlyout“三种触发方式”示例，`IsOverlayPopupEnabled=False`）：
 CGEvent 驱动真实指针，`CGWindowList` 读取 Popup 窗口 frame（288×188 pt，内容约 215×115），临时日志记录原始输入与状态切换：
 
 - 修复前（路由 `PointerMoved` 版本）：从内容移入右侧阴影，原始 Move 的命中为空、无路由事件，窗口不穿透，Hover 浮层一直保持打开。
@@ -404,7 +404,7 @@ CGEvent 驱动真实指针，`CGWindowList` 读取 Popup 窗口 frame（288×188
 
 未覆盖：禁用内容（与 Windows 共用 `enabledElementsOnly: false` 判定）、多显示器、Intel x64 实机、动效中途交互的逐帧录制。
 
-窗口型 Popup 阴影输入穿透（X11，XWayland，100% 缩放）：临时探针应用以 X11 后端打开 `ShouldUseOverlayPopup=False` 的
+窗口型 Popup 阴影输入穿透（X11，XWayland，100% 缩放）：临时探针应用以 X11 后端打开 `IsOverlayPopupEnabled=False` 的
 FlyoutHost，用 `XShapeGetRectangles(ShapeInput)` 读取 Popup 窗口实际输入形状：窗口 288×188 px，输入区域为 216×116 内容主体
 （圆角逐行内缩，面积约 46%），箭头显示时顶部为三角形逐行 1/3/5/7… px；打开动效约 230ms 内与关闭动效期间为空区域，
 关闭后窗口销毁且无 SHAPE 错误。Hover 交互（XTest 驱动指针，`Trigger=Hover` 窗口型浮层，阴影盖住按钮）：
@@ -413,7 +413,7 @@ exit/enter 并关闭；映射前置空后不再产生越界事件，浮层保持
 未覆盖：鼠标实际穿透到下方窗口的交互录制、非整数缩放、GNOME/KDE 原生 X11 会话。
 
 窗口型 Popup 阴影输入穿透（原生 Wayland，GNOME Mutter，166.7% 分数缩放）：临时探针应用以 Wayland 后端打开
-`Trigger=Hover`、`ShouldUseOverlayPopup=False` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
+`Trigger=Hover`、`IsOverlayPopupEnabled=False` 的 FlyoutHost（compositor 翻转到 trigger 上方，箭头朝下，trigger 位于浮层底部阴影下，
 相邻按钮位于左侧阴影下），经 Mutter RemoteDesktop D-Bus 驱动真实指针，`WAYLAND_DEBUG=client` 记录协议：
 
 - 修复前：指针停在 trigger 上时浮层反复“打开→trigger exit→关闭→trigger enter”。

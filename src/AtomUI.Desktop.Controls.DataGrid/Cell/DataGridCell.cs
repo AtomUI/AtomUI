@@ -73,11 +73,11 @@ public class DataGridCell : ContentControl
             o => o.IsSorting, 
             (o, v) => o.IsSorting = v);
     
-    internal static readonly DirectProperty<DataGridCell, bool> OwningColumnDraggingProperty =
+    internal static readonly DirectProperty<DataGridCell, bool> IsOwningColumnDraggingProperty =
         AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
-            nameof(OwningColumnDragging),
-            o => o.OwningColumnDragging, 
-            (o, v) => o.OwningColumnDragging = v);
+            nameof(IsOwningColumnDragging),
+            o => o.IsOwningColumnDragging,
+            (o, v) => o.IsOwningColumnDragging = v);
 
     internal static readonly DirectProperty<DataGridCell, bool> IsFrozenProperty =
         AvaloniaProperty.RegisterDirect<DataGridCell, bool>(
@@ -117,10 +117,10 @@ public class DataGridCell : ContentControl
     /// keeps this value bound to the drag mode of that header; <see langword="true" /> lets the theme
     /// paint the cell with the column reorder background.
     /// </summary>
-    public bool OwningColumnDragging
+    public bool IsOwningColumnDragging
     {
         get => _owningColumnDragging;
-        internal set => SetAndRaise(OwningColumnDraggingProperty, ref _owningColumnDragging, value);
+        internal set => SetAndRaise(IsOwningColumnDraggingProperty, ref _owningColumnDragging, value);
     }
     
     bool _isFrozen = false;
@@ -220,7 +220,7 @@ public class DataGridCell : ContentControl
     /// <summary>
     /// Called when the template of the control is applied. Besides building the visual tree, it drops
     /// the subscription to the previous column header, updates the pseudo-classes, shows or hides the
-    /// right grid line and binds <see cref="OwningColumnDragging" /> to the drag mode of the owning
+    /// right grid line and binds <see cref="IsOwningColumnDragging" /> to the drag mode of the owning
     /// column header.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -257,7 +257,7 @@ public class DataGridCell : ContentControl
 
         var headerCell = OwningColumn.HeaderCell;
         _headerDragModeSubscription = this.Bind(
-            OwningColumnDraggingProperty,
+            IsOwningColumnDraggingProperty,
             headerCell.GetObservable(
                 DataGridColumnHeader.HeaderDragModeProperty,
                 IsReorderDragModeConverter),
@@ -287,7 +287,7 @@ public class DataGridCell : ContentControl
 
     /// <summary>
     /// Called when the cell is attached to a visual tree. Calls the base implementation and binds
-    /// <see cref="OwningColumnDragging" /> to the drag mode of the owning column header again when the
+    /// <see cref="IsOwningColumnDragging" /> to the drag mode of the owning column header again when the
     /// template has already been applied and no subscription exists.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

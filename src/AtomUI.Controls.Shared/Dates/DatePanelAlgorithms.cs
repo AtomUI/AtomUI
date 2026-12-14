@@ -205,7 +205,7 @@ internal static class DatePanelAlgorithms
     private static DatePanelModel BuildDatePanel(DatePanelInput input, DateTime anchor, DayOfWeek firstDay,
         Func<DateTime, bool> isDateEnabled, Func<DateUnitRange, bool> isPeriodEnabled)
     {
-        var showWeek = input.ShowWeek || input.SelectionUnit == DateViewerSelectionUnit.Week;
+        var showWeek = input.IsShowWeek || input.SelectionUnit == DateViewerSelectionUnit.Week;
         var columns = showWeek ? 8 : 7;
         var layout = GetMonthLayout(DateOnly.FromDateTime(anchor), firstDay);
         var startTicks = anchor.Ticks - layout.LeadingDays * TimeSpan.TicksPerDay;

@@ -201,8 +201,8 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when ShowHeader is false.</source>
-        <target state="translated">Navegação ou cabeçalho personalizado; oculto quando ShowHeader é false.</target>
+        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
+        <target state="translated">Navegação ou cabeçalho personalizado; oculto quando IsShowHeader é false.</target>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

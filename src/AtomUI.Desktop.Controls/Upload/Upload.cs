@@ -88,10 +88,10 @@ public partial class Upload : ContentControl,
         AvaloniaProperty.Register<Upload, int>(nameof(MaxConcurrentUploads), 3, validate: value => value >= 1);
 
     /// <summary>
-    /// Identifies the <see cref="AutoUpload" /> property.
+    /// Identifies the <see cref="IsAutoUpload" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> AutoUploadProperty =
-        AvaloniaProperty.Register<Upload, bool>(nameof(AutoUpload), true);
+    public static readonly StyledProperty<bool> IsAutoUploadProperty =
+        AvaloniaProperty.Register<Upload, bool>(nameof(IsAutoUpload), true);
 
     /// <summary>
     /// Identifies the <see cref="ListType" /> property.
@@ -310,10 +310,10 @@ public partial class Upload : ContentControl,
     /// <see cref="UploadFileStatus.Ready" /> until <see cref="UploadAsync(CancellationToken)" /> is called. Turning it
     /// on later does not queue the files that are already in the list.
     /// </summary>
-    public bool AutoUpload
+    public bool IsAutoUpload
     {
-        get => GetValue(AutoUploadProperty);
-        set => SetValue(AutoUploadProperty, value);
+        get => GetValue(IsAutoUploadProperty);
+        set => SetValue(IsAutoUploadProperty, value);
     }
 
     /// <summary>
@@ -644,7 +644,7 @@ public partial class Upload : ContentControl,
 
     /// <summary>
     /// Runs files through the same admission, file type and count checks as files the user picked, and adds the
-    /// accepted ones to the list. An accepted file is queued for upload at once while <see cref="AutoUpload" /> is
+    /// accepted ones to the list. An accepted file is queued for upload at once while <see cref="IsAutoUpload" /> is
     /// <see langword="true" /> and a transport is set. The task completes when the batch has been processed and
     /// <see cref="BatchCompleted" /> was raised; it does not wait for the uploads.
     /// </summary>
@@ -1116,7 +1116,7 @@ public partial class Upload : ContentControl,
         AddToList(created);
         RaiseListChanged(leaving, ref errors);
 
-        if (AutoUpload && UploadTransport is not null)
+        if (IsAutoUpload && UploadTransport is not null)
         {
             foreach (var file in created)
             {

@@ -3,6 +3,10 @@
 本文档记录 ListView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- ListView 的选中项滚动和循环导航开关统一采用 `Is` 前缀。`AutoScrollToSelectedItem` → `IsAutoScrollToSelectedItem`、`WrapSelection` → `IsWrapSelection`。
+
 ## Unreleased
 
 - 集合视图将源身份、有序记录、组成员和分页投影分开维护，ListView 独立处理可见行。多组归属按成员分页，跨组选择按源身份去重。

@@ -51,7 +51,7 @@ flowchart TD
 | `TextReveal` | `Trigger` | `OnAttached` 默认，在首次有效布局且可呈现时播放一次。另有 `OnEnterViewport`、`Manual` |
 | `TextReveal` | `Mode`、`Granularity` | 模式为 `Slide`（默认）、`Fade`、`Wipe`。粒度为 `Auto`（默认）、`WholeText`、`Line`、`Word`。粒度适用于 Slide 和 Fade，Wipe 对整块文本按排版方向推进 |
 | `TextReveal` | `Delay`、`StaggerDelay`、`MotionDuration` | 默认 `0 ms`、`35 ms`、`420 ms`。启用 AtomUI 适配后，默认动画时长取当前作用域的 `MotionDurationEnter`。错峰总量封顶 `250 ms` |
-| `TextReveal` | `ViewportThreshold`、`RepeatOnViewportEntry`、`Replay()` | 阈值默认 `0.45`，仅用于视口触发。部分可见但低于阈值时，视口保持静止 600 ms 后仍会播放，避免文字因阈值不可达而一直隐藏。默认每次挂载一次。显式重播从头启动，前提是已有有效布局、确认可见且允许动效 |
+| `TextReveal` | `ViewportThreshold`、`IsRepeatOnViewportEntry`、`Replay()` | 阈值默认 `0.45`，仅用于视口触发。部分可见但低于阈值时，视口保持静止 600 ms 后仍会播放，避免文字因阈值不可达而一直隐藏。默认每次挂载一次。显式重播从头启动，前提是已有有效布局、确认可见且允许动效 |
 | `TextMorph` | `MotionDuration` | 首次赋值静态显示。此后可见时用上一标签与当前标签交接。默认 `200 ms`，启用 AtomUI 适配后取 `MotionDurationMid`。多行和富文本使用原生静态呈现 |
 | `TextShimmer` | `IsActive`、`SweepDuration`、`HighlightBrush` | 默认 `false`，扫过一次默认 `1.8 s`，每轮可有短暂静止间隔。亮带画刷可绑定，未显式赋值时以前景的完整强度绘制。复杂前景可提供独立画刷或保留原生绘制 |
 

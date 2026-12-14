@@ -63,7 +63,7 @@ CountBadge 和 RibbonBadge 的标签从 Adorner 的 `Foreground` 直接绘制。
 预设色和自定义色读取色阶中第 6 号色在较暗一侧的两个相邻色（浅色色板为第 7、8 号，暗色色板为第 5、4 号），状态色读取对应的 Hover、Active 色；底色或相邻色能让浅色文字达到正文对比度时取该色，
 色阶中没有这样的颜色时底色保持不变。Adorner 的 `ContrastAwareForegroundBinding` 随后按有效底色选取文字：浅色文字可读时保留，否则取深色文字。
 显式文字按当前资源作用域原样保留，禁用状态保留主题前景。自定义色同样随主题快照重新求值。
-- `BadgeIsVisible`、Count 零值规则和 `DecoratedTarget` nullability 决定运行时宿主是否存在以及采用 standalone 还是 target mode。
+- `IsBadgeVisible`、Count 零值规则和 `DecoratedTarget` nullability 决定运行时宿主是否存在以及采用 standalone 还是 target mode。
 - Semantic descriptor 不参与状态计算；marker 不随状态反复增删。
 - Count owner 另把 `Content`、`IsBordered` 绑定到 Adorner；Adorner 的 `PresentedContent`（`Content ?? CountText`）是模板文本入口。非空 `Content` 使徽标始终显示，空字符串隐藏，`null` 沿用 Count 零值规则。Dot owner 把 `IsBordered` 转发给 Adorner。
 - 颜色名称（预设色与状态名）通过 `BadgeColorUtils.CalculateColor(owner, name)` 在 owner 所属主题快照上解析：预设色取调色板第 6 色，状态名取对应语义 Token；无快照时预设色回退固定浅色表，状态名不解析。
@@ -183,7 +183,7 @@ Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Ad
 
 ### 6.2 隐藏与退出动效
 
-- Count 在 `Count=0 && !IsZeroVisible` 时归一 `BadgeIsVisible=false`。为保证退出动效仍显示旧数值，Adorner 可以暂存 `CountText`，动效结束后再移除。
+- Count 在 `Count=0 && !IsZeroVisible` 时归一 `IsBadgeVisible=false`。为保证退出动效仍显示旧数值，Adorner 可以暂存 `CountText`，动效结束后再移除。
 - Count/Dot 启用动效且已加载时，隐藏流程等待退出动效完成再从 owner 或 AdornerLayer 移除；禁用动效或 owner detach 时立即拆除。
 - Count/Dot 共用 `BadgeMotionSession` 管理就绪、请求版本和物理移除，Core Motion 管理真实播放及连续替代。
   新显示意图使旧隐藏完成失效；同一 adorned element 和 layer 保持挂载，不通过重挂载制造反向。
@@ -194,7 +194,7 @@ Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Ad
 
 - Count 在 standalone 与 target mode 间移动同一 Adorner，并重新建立正确宿主关系。
 - Dot 在 `DecoratedTarget` 的 nullability 变化时释放旧 Adorner 并重建；同一模式内替换目标不改变公开 Part identity。
-- Ribbon 替换目标时先移除旧 target，再按 `BadgeIsVisible` 决定是否同时附加 Ribbon。
+- Ribbon 替换目标时先移除旧 target，再按 `IsBadgeVisible` 决定是否同时附加 Ribbon。
 - owner detach 时取消 retry、Loaded 回调、motion binding 和 pending motion，从视觉宿主移除 Adorner，并清除 logical parent、`AdornedElement` 和 owner 引用。
 - 重新附加时按当前 public 属性重新建立运行时视觉，不复用失效的跨根关系。
 

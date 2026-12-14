@@ -44,7 +44,7 @@ internal static partial class Program
     private static DataGrid CreateFilterDataGrid(bool hierarchical)
     {
         var grid = CreateDataGridShell(8);
-        grid.CanUserFilterColumns = true;
+        grid.IsUserColumnFilteringEnabled = true;
         var nameFilters = new List<DataGridFilterItem>
         {
             new() { Text = "Joe", Value = "Joe" },
@@ -138,7 +138,7 @@ internal static partial class Program
     private static DataGrid CreateColumnGroupDataGrid()
     {
         var grid = CreateDataGridShell(8);
-        grid.CanUserResizeColumns = true;
+        grid.IsUserColumnResizingEnabled = true;
         grid.LeftFrozenColumnCount = 1;
         grid.RightFrozenColumnCount = 1;
 

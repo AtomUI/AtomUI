@@ -14,7 +14,7 @@ HighlightableTextBlock 保留原始 Text 与 Inlines，查询为单个字面量�
 | Match | 按先后顺序标出所有非重叠的命中 |
 | WholeText | 至少一次命中时标出全文 |
 
-HasMatch 等价于 MatchCount 大于零。全文模式下 MatchCount 记录实际次数。IsHighlightBoldEnabled
+IsMatchFound 等价于 MatchCount 大于零。全文模式下 MatchCount 记录实际次数。IsHighlightBoldEnabled
 默认开启，关闭时保留每段原字重。HighlightForeground 与 HighlightBackground 的优先级见 [Token 设计](token.md)。
 
 ## 2. 数据流与布局

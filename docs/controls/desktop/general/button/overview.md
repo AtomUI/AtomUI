@@ -45,6 +45,8 @@ Button 的兼容类型映射、`Color + Variant` 状态矩阵、控件 Token 派
 
 ## 3. API 与契约模型
 
+`IsEffectiveIconVisible` 是只读状态。按钮有可用图标、允许显示图标且未处于加载状态时为真，模板按此值决定图标区域的可见性。
+
 Button 的公共 API 是控件最重要的稳定契约。公共属性、事件和方法集中在 `Button.cs`，内部主题变量和实现细节不得替代公共 API。
 
 基础与兼容 API：

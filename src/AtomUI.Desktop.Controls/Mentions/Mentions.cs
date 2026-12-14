@@ -128,10 +128,10 @@ public partial class Mentions : TemplatedControl,
         AvaloniaProperty.Register<Mentions, string?>(nameof(Split));
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<Mentions, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<Mentions, bool>(nameof(IsOverlayPopupEnabled), true);
     
     /// <summary>
     /// Identifies the <see cref="ContentLeftAddOn" /> property.
@@ -426,10 +426,10 @@ public partial class Mentions : TemplatedControl,
     /// so that no ancestor clips or covers it. <see langword="false" /> renders it inside the control's own
     /// visual tree.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
     
     /// <summary>

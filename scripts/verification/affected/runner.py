@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .evidence import fingerprint, output_fingerprint, output_manifest, read_trx, write_json
+from .evidence import companion_hashes, fingerprint, output_fingerprint, output_manifest, read_trx, write_json
 from .gallery_performance import validate_gallery
 from .performance import measurement_matches, validate_measurement
 
@@ -124,6 +124,23 @@ def specialist_context(repo, check, source=None):
                         "python": sys.version, "platform": platform.platform()})
 
 
+def validate_companion(root, profile, data):
+    projects = profile.get("companionProducts")
+    if not projects:
+        return
+    directory = root / ".artifacts/bin" / profile["configuration"] / profile["framework"]
+    actual = companion_hashes(directory, projects[-1]["project"])
+    if actual != data["companionArtifacts"]:
+        raise ValueError("Companion measurement artifacts changed")
+    expected = {item["project"] + ".dll" for item in projects}
+    baseline = data["baselineCompanion"]
+    if not isinstance(baseline, dict) or set(baseline) != expected or not expected.issubset(actual):
+        raise ValueError("Missing companion host or startup image")
+    for digest in baseline.values():
+        if not isinstance(digest, str) or len(digest) != 64 or len(bytes.fromhex(digest)) != 32:
+            raise ValueError("Invalid historical companion identity")
+
+
 def run_specialist_check(repo, check, command, output, timeout=3600, announce=None):
     """Record actual specialist commands; the command must implement the stated check.
 
@@ -162,6 +179,7 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
                     data = json.loads(measured.read_text())
                     validate_measurement(check["measurement"], data)
                     validate_gallery(repo, check["measurement"], data)
+                    validate_companion(repo.root, check["measurement"], data)
                     result["measurement"] = data
                     result["measurement_sha256"] = fingerprint(data)
                 result["log_sha256"] = hashlib.sha256(log.read_bytes()).hexdigest()
@@ -195,9 +213,10 @@ def matching_specialist_checks(repo, plan, output, configuration, framework, inf
             continue
         if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration, framework, info):
             continue
-        if "gallery" in check.get("measurement", {}):
+        if check.get("measurement"):
             try:
                 validate_gallery(repo, check["measurement"], receipt["measurement"])
+                validate_companion(repo.root, check["measurement"], receipt["measurement"])
             except (OSError, ValueError, KeyError, TypeError):
                 continue
         results.append(receipt)

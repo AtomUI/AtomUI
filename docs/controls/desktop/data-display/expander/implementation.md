@@ -128,11 +128,11 @@ Expander owner，因此路由保持单一 `/template/` 边界，不穿越 `Layou
 
 ### 4.2 圆角裁剪（Part 背景不溢出圆角）
 
-`PART_Frame` 同时声明 `ClipToBounds="True"` 与 `ClipContentToCornerRadius="True"`。后者是**必需**的，不是可选优化：
+`PART_Frame` 同时声明 `ClipToBounds="True"` 与 `IsClipContentToCornerRadius="True"`。后者是**必需**的，不是可选优化：
 
 - `PART_Frame` 自己绘制圆角（`CornerRadius` 来自 `ExpanderBorderRadius`），但 `PART_HeaderDecorator` 与
   `PART_ContentPresenter` 是它的子节点，且各自带背景。
-- `ClipToBounds` 只做**矩形**裁剪，不做圆角裁剪。缺少 `ClipContentToCornerRadius` 时，子节点的不透明背景会平铺到方形
+- `ClipToBounds` 只做**矩形**裁剪，不做圆角裁剪。缺少 `IsClipContentToCornerRadius` 时，子节点的不透明背景会平铺到方形
   边界，覆盖父节点画出的圆弧，两个上角（以及展开态的下角）视觉上变成方角。
 - 默认主题 `HeaderBg = ColorFillAlter` 实测 alpha≈2%，但内容区背景 `ContentBg`（`ColorBgContainer`）完全不透明；通过 Semantic Part
   设置不透明的头部背景时同样会显形。
@@ -145,7 +145,7 @@ Expander owner，因此路由保持单一 `/template/` 边界，不穿越 `Layou
 
 测试限制：headless 测试平台的几何包含性无法表示圆角图形，`DashedBorder.UpdateClip` 会按设计把裁剪降级为**不应用**
 。因此自动化
-测试只能断言模板契约（`ClipContentToCornerRadius` 为 `true`、`CornerRadius` 非零）与几何前置条件（header 位于角落圆角
+测试只能断言模板契约（`IsClipContentToCornerRadius` 为 `true`、`CornerRadius` 非零）与几何前置条件（header 位于角落圆角
 区域内），**实际裁剪效果必须在真实 Skia 后端做视觉验证**。
 
 ## 5. 生命周期与模板接入
@@ -319,7 +319,7 @@ AOT 边界：
   `header` 与 `body` 的单一 `/template/` 路由不得因模板结构调整而退化为宽泛 logical descendant。`body` 的
   `Optional` cardinality 与 `PART_ContentViewport` 的 `IsVisible` 语义绑定：不得把 `semantic-body` 移到 actor 自身
   （会失去 `Padding` / `Background` 的承载节点），也不得为规避 0/1 差异而改变 actor 的可见性模型。
-- 圆角裁剪：`PART_Frame` 的 `ClipContentToCornerRadius="True"` 属于维护不变量，不得移除。移除后 header/body 的不透明
+- 圆角裁剪：`PART_Frame` 的 `IsClipContentToCornerRadius="True"` 属于维护不变量，不得移除。移除后 header/body 的不透明
   背景会重新覆盖 `PART_Frame` 的圆角（默认外观因 `HeaderBg` alpha≈2% 而不易察觉，但任何不透明 Part 背景都会显形）。
   也不要改用「给子节点各自设圆角」之外的方式绕过——若将来改为 Collapse 式的逐 corner 绑定，必须同步更新 §4.2 与
   对应测试断言。

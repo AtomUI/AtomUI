@@ -132,7 +132,7 @@ marker 位于共享的 `Themes/ColorBlockTheme.axaml`（ColorBlock 自身模板�
   颜色预览）不带 `semantic-body`，selector 链不会误命中。
 - `popup.root` 采用静态包裹层而非弹层 View 内节点的原因：弹层 View 由 `CreatePresenter()` 在打开时
   动态创建，其模板节点的 `TemplatedParent` 链断在 View 上，`/template/` route 与 `>>` 视觉步进均无法
-  从 owner 可达；owner 模板内的静态 `Border` 在 overlay 弹层（`ShouldUseOverlayPopup=true`）下经
+  从 owner 可达；owner 模板内的静态 `Border` 在 overlay 弹层（`IsOverlayPopupEnabled=true`）下经
   `TemplatedParent` 传播保持可达。`PART_Popup` 直接子节点是 `ColorPickerPopupRootFrame`（`Border`
   子类，向内容层 `ArrowDecoratedBox` 转发 `IArrowAwareShadowMaskInfoProvider`，共享 Popup 的箭头
   布局与阴影遮罩机制只识别直接 Child，见 §5），语义边框贴合弹层外沿（对齐上游 popup root）；

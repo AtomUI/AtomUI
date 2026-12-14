@@ -1,5 +1,9 @@
 # TextBlock Changelog
 
+## 2026-12-14
+
+- HighlightableTextBlock 的匹配状态及 SelectableTextBlock 的选区状态统一采用 `Is` 前缀。`HasMatch` → `IsMatchFound`、`HasSelection` → `IsTextSelected`。
+
 ## 2026-12-13
 
 - 将 HighlightWords 改为 HighlightQuery。用 TextHighlightMode 和 IsHighlightBoldEnabled 取代 TextBlockHighlightStrategy。新增 HighlightComparison、HasMatch 与 MatchCount。高亮保留源 Inlines。

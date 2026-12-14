@@ -14,22 +14,22 @@ internal sealed class LunarCalendarCellContent : TemplatedControl
         AvaloniaProperty.Register<LunarCalendarCellContent, LunarCalendarCellContext?>(nameof(Context));
     public static readonly StyledProperty<DateViewerPresentation> PresentationProperty =
         AtomUI.Desktop.Controls.DateViewer.PresentationProperty.AddOwner<LunarCalendarCellContent>();
-    public static readonly StyledProperty<bool> HighlightWeekendsProperty =
-        LunarCalendar.HighlightWeekendsProperty.AddOwner<LunarCalendarCellContent>();
+    public static readonly StyledProperty<bool> IsHighlightWeekendsProperty =
+        LunarCalendar.IsHighlightWeekendsProperty.AddOwner<LunarCalendarCellContent>();
     public static readonly DirectProperty<LunarCalendarCellContent, bool> ShowMarkerProperty =
         AvaloniaProperty.RegisterDirect<LunarCalendarCellContent, bool>(nameof(ShowMarker), content => content.ShowMarker);
 
     public LunarCalendarCellContext? Context { get => GetValue(ContextProperty); set => SetValue(ContextProperty, value); }
     public DateViewerPresentation Presentation { get => GetValue(PresentationProperty); set => SetValue(PresentationProperty, value); }
-    public bool HighlightWeekends { get => GetValue(HighlightWeekendsProperty); set => SetValue(HighlightWeekendsProperty, value); }
+    public bool IsHighlightWeekends { get => GetValue(IsHighlightWeekendsProperty); set => SetValue(IsHighlightWeekendsProperty, value); }
     public bool ShowMarker => Context is { IsHoliday: true } or { IsAdjustedWorkday: true };
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ContextProperty || change.Property == HighlightWeekendsProperty)
+        if (change.Property == ContextProperty || change.Property == IsHighlightWeekendsProperty)
         {
-            PseudoClasses.Set(":weekend", HighlightWeekends && Context?.IsWeekend == true);
+            PseudoClasses.Set(":weekend", IsHighlightWeekends && Context?.IsWeekend == true);
             PseudoClasses.Set(":holiday", Context?.IsHoliday == true);
             PseudoClasses.Set(":workday", Context?.IsAdjustedWorkday == true);
             PseudoClasses.Set(":selected", Context?.IsSelected == true);

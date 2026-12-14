@@ -168,7 +168,7 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when ShowHeader is false.</source>
+        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

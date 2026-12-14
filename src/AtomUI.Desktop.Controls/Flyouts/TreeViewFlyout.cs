@@ -94,7 +94,7 @@ public class TreeViewFlyout : Flyout
 
     static TreeViewFlyout()
     {
-        ShouldUseOverlayPopupProperty.OverrideDefaultValue<TreeViewFlyout>(true);
+        IsOverlayPopupEnabledProperty.OverrideDefaultValue<TreeViewFlyout>(true);
     }
 
     public TreeViewFlyout()

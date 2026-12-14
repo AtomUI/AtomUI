@@ -43,7 +43,7 @@ Menu 的公共契约由 public/protected 类型成员、Avalonia 属性、事件
 | --- | --- | --- |
 | 内容与数据 | `Items`、`MenuItem`、`MenuItemData`、`MenuSeparatorData` | 定义菜单项集合、数据驱动菜单项和分割项入口。 |
 | 选择与集合 | `DisplayPageSize`、`IsScrollEnabled` | 维护弹层显示页数上限、滚动开关、选择、展开和集合状态。 |
-| 交互与状态 | `IsMotionEnabled`、`ShouldUseOverlayPopup`、`MenuItem.IsDanger`、`MenuItemData.IsDanger` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
+| 交互与状态 | `IsMotionEnabled`、`IsOverlayPopupEnabled`、`MenuItem.IsDanger`、`MenuItemData.IsDanger` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
 | 视觉与布局 | `LineWidth`、`Orientation`、`OverlayHostShadow`、`PopupRootShadow`、`SizeType` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 子菜单/独立浮层动效 | MenuItem 的 `OpenMotion` / `CloseMotion`，ContextMenu / MenuFlyout 的既有同名入口 | 配置所在项或根浮层；Menu 本体不增加整树配置。 |
 

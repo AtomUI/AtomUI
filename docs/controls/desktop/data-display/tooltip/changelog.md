@@ -2,6 +2,10 @@
 
 本文档记录 Tooltip 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- ToolTip 附加属性及对应的 Get、Set 访问器统一采用 `Is` 前缀。`ShowOnDisabled` → `IsShowOnDisabled`、`ServiceEnabled` → `IsServiceEnabled`。 例如原 `SetShowOnDisabled` 现为 `SetIsShowOnDisabled`。
+
 ## 2026-12-12
 
 - API

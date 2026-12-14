@@ -79,7 +79,7 @@ Public API / ItemsSource / Command / Event
 
 - 内容与数据：`Content`、`ItemContainerTheme`、`ItemTemplate`、`ItemsSource`。
 - 选择与集合：`DisplayPageSize`。
-- 交互与状态：`IsArrowVisible`、`IsLightDismissEnabled`、`IsMotionEnabled`、`IsPointAtCenter`、`ShouldUseOverlayPopup`。
+- 交互与状态：`IsArrowVisible`、`IsLightDismissEnabled`、`IsMotionEnabled`、`IsPointAtCenter`、`IsOverlayPopupEnabled`。
 - 视觉与布局：`ArrowPosition`、`MarginToAnchor`、`OverlayHostShadow`、`Placement`、`PlacementAnchor`、`PlacementGravity`、`PopupRootShadow`、`RequestedPlacement`、`SizeType`。
 - 弹层与窗口：`Flyout`、`FlyoutPresenterTheme`。
 - 动效与异步：`CloseMotion`、`MotionDuration`、`MouseEnterDelay`、`MouseLeaveDelay`、`OpenMotion`。

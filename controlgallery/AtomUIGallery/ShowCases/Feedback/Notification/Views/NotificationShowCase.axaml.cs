@@ -8,12 +8,18 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using AtomUINumericUpDown = AtomUI.Desktop.Controls.NumericUpDown;
 using Avalonia.Styling;
-using Avalonia.VisualTree;
+using Avalonia.Controls.Templates;
 
 namespace AtomUIGallery.ShowCases.Notification;
 
+/// <summary>
+/// Demonstrates window notifications, including stack interaction, timed progress and scoped card styles.
+/// </summary>
 public partial class NotificationShowCase : GalleryReactiveUserControl<NotificationViewModel>
 {
+    /// <summary>
+    /// Identifies the resource group used by this page.
+    /// </summary>
     public const string LanguageId = nameof(NotificationShowCase);
 
     private WindowNotificationManager? _basicManager;
@@ -28,7 +34,6 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     private bool _isStackEnabled = true;
     private int _stackThreshold = 3;
     private int _stackNotificationIndex;
-    private WindowNotificationManager? _semanticStylesOwner;
 
     public NotificationShowCase()
     {
@@ -45,9 +50,17 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         }
     }
 
+    /// <summary>
+    /// Removes the page's style resource and releases its window managers. Overrides must call the base implementation.
+    /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        if (_basicManager is not null &&
+            Resources.TryGetResource("NotificationSemanticStyleStyles", null, out var value) && value is Styles styles)
+        {
+            _basicManager.Styles.Remove(styles);
+        }
         DisposeManager(ref _basicManager);
         DisposeManager(ref _topLeftManager);
         DisposeManager(ref _topManager);
@@ -106,51 +119,56 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     private void ShowNeverCloseNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            expiration: TimeSpan.Zero,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationNeverCloseContent,
-                "I will never close automatically. This is a purposely very very long description that has many many characters and words.")
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationNeverCloseContent,
+                "I will never close automatically. This is a purposely very very long description that has many many characters and words."))
+        {
+            Expiration = TimeSpan.Zero
+        });
     }
 
     private void ShowSuccessNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            type: NotificationType.Success,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification.")
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Type = NotificationType.Success
+        });
     }
 
     private void ShowInfoNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            type: NotificationType.Information,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification.")
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Type = NotificationType.Information
+        });
     }
 
     private void ShowWarningNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            type: NotificationType.Warning,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification.")
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Type = NotificationType.Warning
+        });
     }
 
     private void ShowErrorNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            type: NotificationType.Error,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification.")
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Type = NotificationType.Error
+        });
     }
 
     private void ShowTopNotification(object? sender, RoutedEventArgs e)
@@ -206,20 +224,22 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         GetBasicManager()?.Show(new AtomUINotification(
             Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
             Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification."),
-            icon: new SettingOutlined()
-        ));
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Icon = new SettingOutlined()
+        });
     }
 
     private void ShowProgressNotification(object? sender, RoutedEventArgs e)
     {
         GetBasicManager()?.Show(new AtomUINotification(
-            type: NotificationType.Information,
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
-                "This is the content of the notification. This is the content of the notification. This is the content of the notification."),
-            showProgress: true
-        ));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationContent,
+                "This is the content of the notification. This is the content of the notification. This is the content of the notification."))
+        {
+            Type = NotificationType.Information,
+            IsShowProgress = true
+        });
     }
 
     private void HandleStackEnabledChanged(object? sender, RoutedEventArgs e)
@@ -267,10 +287,10 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
                 "Notification {0}: This is a stacked notification.",
                 index);
 
-        GetStackManager()?.Show(new AtomUINotification(
-            title: title,
-            content: content,
-            expiration: TimeSpan.Zero));
+        GetStackManager()?.Show(new AtomUINotification(title, content)
+        {
+            Expiration = TimeSpan.Zero
+        });
     }
 
     private void DestroyStackNotifications(object? sender, RoutedEventArgs e)
@@ -301,65 +321,39 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         return _stackManager;
     }
 
-    // Actions example: two buttons at the bottom right of the card close this notification and all
-    // notifications.
     private void ShowActionsNotification(object? sender, RoutedEventArgs e)
     {
         var manager = GetBasicManager();
-        if (manager is null)
+        if (manager is null || !Resources.TryGetResource("NotificationActions", null, out var value) ||
+            value is not IDataTemplate template)
         {
             return;
         }
-
-        var actions = new StackPanel
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing     = 8
-        };
-        actions.Children.Add(CreateActionButton(
-            Lang(NotificationShowCaseLangResourceKind.P2ContentDestroyAll, "Destroy All"),
-            button => CloseHostNotifications(button)));
-        actions.Children.Add(CreateActionButton(
-            Lang(NotificationShowCaseLangResourceKind.P2ContentConfirm, "Confirm"),
-            button => button.GetVisualAncestors().OfType<NotificationCard>().FirstOrDefault()?.Close()));
 
         manager.Show(new AtomUINotification(
-            title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-            content: Lang(NotificationShowCaseLangResourceKind.P2NotificationActionsContent,
-                "A function will be called after the notification is closed (automatically after the \"duration\" time or manually)."),
-            expiration: TimeSpan.Zero,
-            actions: actions));
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+            Lang(NotificationShowCaseLangResourceKind.P2NotificationActionsContent,
+                "A function will be called after the notification is closed (automatically after the \"duration\" time or manually)."))
+        {
+            Expiration = TimeSpan.Zero,
+            Actions = manager,
+            ActionsTemplate = template
+        });
     }
 
-    private static AtomUIButton CreateActionButton(string content, Action<AtomUIButton> onClick)
+    private void CloseNotification(object? sender, RoutedEventArgs e)
     {
-        var button = new AtomUIButton
-        {
-            Content  = content,
-            ButtonType = ButtonType.Link,
-            SizeType   = CustomizableSizeType.Small
-        };
-        button.Click += (sender, _) =>
-        {
-            if (sender is AtomUIButton source)
-            {
-                onClick(source);
-            }
-        };
-        return button;
-    }
-
-    private static void CloseHostNotifications(AtomUIButton button)
-    {
-        var host = button.GetVisualAncestors().OfType<WindowNotificationManager>().FirstOrDefault();
-        if (host is null)
-        {
-            return;
-        }
-
-        foreach (var card in host.GetVisualDescendants().OfType<NotificationCard>().ToArray())
+        if (sender is AtomUIButton { CommandParameter: NotificationCard card })
         {
             card.Close();
+        }
+    }
+
+    private void CloseAllNotifications(object? sender, RoutedEventArgs e)
+    {
+        if (sender is AtomUIButton { DataContext: WindowNotificationManager manager })
+        {
+            manager.DestroyAll();
         }
     }
 
@@ -390,11 +384,13 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
         ApplySemanticStyleStyles(manager);
         manager.Show(
             new AtomUINotification(
-                type: type,
-                title: Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
-                content: Lang(NotificationShowCaseLangResourceKind.P2NotificationDescription,
-                    "This is a notification description."),
-                expiration: TimeSpan.FromSeconds(3)),
+                Lang(NotificationShowCaseLangResourceKind.P2NotificationTitle, "Notification Title"),
+                Lang(NotificationShowCaseLangResourceKind.P2NotificationDescription,
+                    "This is a notification description."))
+            {
+                Type = type,
+                Expiration = TimeSpan.FromSeconds(3)
+            },
             [styleClass]);
     }
 
@@ -405,18 +401,10 @@ public partial class NotificationShowCase : GalleryReactiveUserControl<Notificat
     // property is rewritten.
     private void ApplySemanticStyleStyles(WindowNotificationManager manager)
     {
-        // Deduplicates by manager instance: a manager is attached only once, and a new manager created after
-        // the page detaches is attached again.
-        if (ReferenceEquals(_semanticStylesOwner, manager))
+        if (Resources.TryGetResource("NotificationSemanticStyleStyles", null, out var value) &&
+            value is Styles styles && !manager.Styles.Contains(styles))
         {
-            return;
-        }
-
-        if (Resources.TryGetResource("NotificationSemanticStyleStyles", null, out var styles) &&
-            styles is Styles semanticStyles)
-        {
-            manager.Styles.Add(semanticStyles);
-            _semanticStylesOwner = manager;
+            manager.Styles.Add(styles);
         }
     }
 

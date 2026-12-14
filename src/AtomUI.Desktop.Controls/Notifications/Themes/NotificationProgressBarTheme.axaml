@@ -4,6 +4,8 @@
     xmlns:atom="https://atomui.net"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:NotificationProgressBar}" TargetType="atom:NotificationProgressBar">
-        <Setter Property="UseProgressBarTokenResources" Value="True"/>
+        <Setter Property="Height" Value="{atom:NotificationCardTokenResource NotificationProgressHeight}" />
+        <Setter Property="Background" Value="{atom:NotificationCardTokenResource NotificationProgressTrackBg}" />
+        <Setter Property="Foreground" Value="{atom:NotificationCardTokenResource NotificationProgressBg}" />
     </ControlTheme>
 </ResourceDictionary>

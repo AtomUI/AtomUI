@@ -100,7 +100,7 @@ Cascader 继承 `AbstractSelect` 的输入表面契约：
 | `OverflowTipPlacement` | 溢出 tooltip 相对单选路径或多选 tag 的位置，默认 `TopEdgeAlignedLeft`。 |
 | `IsAllowClear` / `SuffixIcon` / `SuffixLoadingIcon` | 清除、展开指示和 loading 指示入口。 |
 | `LeftAddOn` / `RightAddOn` / `ContentLeftAddOn` / `ContentRightAddOn` | 外部和内部 AddOn 内容。 |
-| `IsDropDownOpen` / `PopupPlacement` / `ShouldUseOverlayPopup` / `IsPopupMatchSelectWidth` | popup 打开、定位、宿主和宽度匹配契约。 |
+| `IsDropDownOpen` / `PopupPlacement` / `IsOverlayPopupEnabled` / `IsPopupMatchSelectWidth` | popup 打开、定位、宿主和宽度匹配契约。 |
 | `DropDownOpening` / `DropDownOpened` / `DropDownClosing` / `DropDownClosed` | 继承自 `AbstractSelect` 的 popup 生命周期事件。 |
 
 ### 3.5 内部 view 事件契约

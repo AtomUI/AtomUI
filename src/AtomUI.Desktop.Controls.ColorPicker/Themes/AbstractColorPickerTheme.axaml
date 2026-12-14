@@ -20,7 +20,7 @@
         <Setter Property="TriggerPadding" Value="{CompiledBinding $self.(atom:ColorPickerAttachedProperties.TriggerPadding)}" />
         <Setter Property="EmptyColorText" Value="{atom:ColorPickerLangResource EmptyColorText}" />
         <Setter Property="IsArrowVisible" Value="True" />
-        <Setter Property="ShouldUseOverlayPopup" Value="True" />
+        <Setter Property="IsOverlayPopupEnabled" Value="True" />
         <Setter Property="MarginToAnchor" Value="{atom:OwnerTokenResource UniformlyMarginXXS}" />
 
 

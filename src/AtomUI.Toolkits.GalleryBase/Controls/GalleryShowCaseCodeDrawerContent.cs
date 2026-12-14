@@ -76,7 +76,7 @@ internal sealed class GalleryShowCaseCodeDrawerContent : UserControl, IDisposabl
         _pendingSnippets.Remove(tabItem);
         var viewer = new GalleryCodeViewer(snippet.Text, snippet.Language)
         {
-            ShowLineNumbers = true,
+            IsShowLineNumbers = true,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch
         };

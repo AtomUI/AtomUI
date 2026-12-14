@@ -66,7 +66,7 @@ AtomUI 扩展契约：
 
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
-| `PART_Frame` | `PixelAlignedBorder` | 根边框、矩形裁剪与圆角裁剪（`ClipToBounds` + `ClipContentToCornerRadius`）和整体布局承载。 |
+| `PART_Frame` | `PixelAlignedBorder` | 根边框、矩形裁剪与圆角裁剪（`ClipToBounds` + `IsClipContentToCornerRadius`）和整体布局承载。 |
 | `PART_MainLayout` | `DockPanel` | Header 与 Content 的 dock 布局。 |
 | `PART_HeaderLayoutTransform` | `LayoutTransformControl` | 横向展开方向下旋转 Header。 |
 | `PART_HeaderDecorator` | `PixelAlignedBorder` | Header 背景和 padding 承载，也是 Header 点击范围；不绘制 Header/Content 分隔线。 |
@@ -295,7 +295,7 @@ Header/Content 分隔线由未命名的 Content `PixelAlignedBorder` 拥有，�
 | 状态行为 | Header/Icon 触发差异、禁用状态、展开方向、嵌套 Expander、动画中状态切换、模板重套用和 detach。 |
 | 内容动效设计 | 四方向逐帧验证尺寸、文字排版、锚定边及分隔线；覆盖首尾 tick、反转、关动效、方向切换和原有滚动约束。 |
 | AXAML / Template | 稳定 template part、方向 selector、padding 伪类、图标位置 selector、禁用前景和 Header/Content padding。 |
-| 圆角裁剪 | `PART_Frame` 的 `ClipContentToCornerRadius` 开启且圆角非零，header 位于角落圆角区域内；不透明 Part 背景不溢出圆角。headless 宿主会把裁剪降级为不应用，实际效果需在真实 Skia 后端（Gallery 桌面宿主）视觉验证，见 [implementation.md §4.2](implementation.md#42-圆角裁剪part-背景不溢出圆角)。 |
+| 圆角裁剪 | `PART_Frame` 的 `IsClipContentToCornerRadius` 开启且圆角非零，header 位于角落圆角区域内；不透明 Part 背景不溢出圆角。headless 宿主会把裁剪降级为不应用，实际效果需在真实 Skia 后端（Gallery 桌面宿主）视觉验证，见 [implementation.md §4.2](implementation.md#42-圆角裁剪part-背景不溢出圆角)。 |
 | Token | Header/Content padding、背景、圆角、展开图标 margin 与 Token 类型、生成数据和 token.md 语义说明一致。 |
 | Semantic Part | 检查 descriptor 数量/顺序/字段、marker 数量与类型、五个 Part 在状态切换下的命中数量，见 [semantic-part.md §7](semantic-part.md#7-兼容性与验证)。 |
 | Gallery | Basic、Size、Borderless、Ghost、Custom Padding、Direction、Nested、No Arrow、Icon Position、Trigger 示例。 |

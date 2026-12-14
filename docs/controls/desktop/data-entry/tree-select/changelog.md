@@ -5,6 +5,8 @@
 
 ## 2026-12-14
 
+- TreeSelect 从 AbstractSelect 继承的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。 复用 Avalonia 注册的 `AutoScrollToSelectedItem` 保留原名。
+
 - Changed
   - TreeSelect 与 Cascader 共用 `HierarchicalSelectDecoratedBox` 和多选布局主题。下拉打开时，边框颜色按各自宿主的 Token 作用域解析。
 

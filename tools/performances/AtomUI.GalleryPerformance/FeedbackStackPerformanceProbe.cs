@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls;
@@ -35,6 +36,11 @@ internal static class FeedbackStackPerformanceProbe
             notificationSamples[i] = MeasureNotification();
         }
 
+        if (Environment.GetEnvironmentVariable("ATOMUI_FEEDBACK_MEASUREMENT") is { Length: > 0 } output)
+        {
+            WriteMeasurement(output, messageSamples, notificationSamples);
+        }
+
         var builder = new StringBuilder();
         builder.AppendLine($"# Feedback stack performance - {label}");
         builder.AppendLine();
@@ -49,6 +55,42 @@ internal static class FeedbackStackPerformanceProbe
         AppendRows(builder, "Message", messageSamples);
         AppendRows(builder, "Notification", notificationSamples);
         return builder.ToString();
+    }
+
+    private static void WriteMeasurement(string path, FeedbackProbeSample[] messages, FeedbackProbeSample[] notifications)
+    {
+        using var stream = File.Create(path);
+        using var writer = new Utf8JsonWriter(stream);
+        writer.WriteStartObject();
+        writer.WriteString("runtime", Environment.Version.ToString());
+        writer.WriteString("AtomUI.Controls", typeof(IconPresenter).Assembly.Location);
+        writer.WriteString("AtomUI.Desktop.Controls", typeof(NotificationCard).Assembly.Location);
+        writer.WriteNumber("items", ItemCount);
+        writer.WriteNumber("cycles", ToggleCount);
+        writer.WriteStartArray("scenarios");
+        WriteSamples("Message", messages);
+        WriteSamples("Notification", notifications);
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+
+        void WriteSamples(string control, FeedbackProbeSample[] samples)
+        {
+            WriteRow($"Show{ItemCount}", static sample => sample.Show);
+            WriteRow($"Toggle{ToggleCount}", static sample => sample.Toggle);
+            WriteRow($"Destroy{ItemCount}", static sample => sample.Destroy);
+
+            void WriteRow(string operation, Func<FeedbackProbeSample, ProbeMeasurement> select)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("name", $"{control}.Stack.{operation}");
+                writer.WriteNumber("count", samples.Length);
+                writer.WriteNumber("allocatedBytes", samples.Sum(sample => select(sample).AllocatedBytes));
+                writer.WriteNumber("elapsedTicks", samples.Sum(sample => select(sample).ElapsedTicks));
+                // All three operations act on the same realized stack, including the batch removed by DestroyAll.
+                writer.WriteNumber("visualNodesPerRoot", samples.Select(sample => sample.VisualNodes).Distinct().Single());
+                writer.WriteEndObject();
+            }
+        }
     }
 
     private static FeedbackProbeSample MeasureMessage()
@@ -71,14 +113,7 @@ internal static class FeedbackStackPerformanceProbe
                 Pump(window);
             });
 
-            var visibleCount = manager.GetVisualDescendants()
-                                      .OfType<MessageCard>()
-                                      .Count(card => card.IsHitTestVisible);
-            if (visibleCount != 1)
-            {
-                throw new InvalidOperationException($"Message collapsed projection expected 1 visible card, actual {visibleCount}.");
-            }
-
+            var nodes = InspectStack<MessageCard>(manager, 1);
             var toggle = Measure(() =>
             {
                 for (var i = 0; i < ToggleCount; i++)
@@ -95,7 +130,7 @@ internal static class FeedbackStackPerformanceProbe
                 Pump(window);
             });
             EnsureDestroyed<MessageCard>(manager);
-            return new FeedbackProbeSample(show, toggle, destroy);
+            return new FeedbackProbeSample(show, toggle, destroy, nodes);
         }
         finally
         {
@@ -119,22 +154,15 @@ internal static class FeedbackStackPerformanceProbe
             {
                 for (var i = 0; i < ItemCount; i++)
                 {
-                    manager.Show(new Notification(
-                        $"Notification {i}",
-                        "Content",
-                        expiration: TimeSpan.Zero));
+                    manager.Show(new Notification($"Notification {i}", "Content")
+                    {
+                        Expiration = TimeSpan.Zero
+                    });
                 }
                 Pump(window);
             });
 
-            var visibleCount = manager.GetVisualDescendants()
-                                      .OfType<NotificationCard>()
-                                      .Count(card => card.IsHitTestVisible);
-            if (visibleCount != 3)
-            {
-                throw new InvalidOperationException($"Notification collapsed projection expected 3 visible cards, actual {visibleCount}.");
-            }
-
+            var nodes = InspectStack<NotificationCard>(manager, 3);
             var toggle = Measure(() =>
             {
                 for (var i = 0; i < ToggleCount; i++)
@@ -151,13 +179,25 @@ internal static class FeedbackStackPerformanceProbe
                 Pump(window);
             });
             EnsureDestroyed<NotificationCard>(manager);
-            return new FeedbackProbeSample(show, toggle, destroy);
+            return new FeedbackProbeSample(show, toggle, destroy, nodes);
         }
         finally
         {
             window.Close();
             Dispatcher.UIThread.RunJobs();
         }
+    }
+
+    private static int InspectStack<TCard>(Control manager, int expectedVisible) where TCard : Control
+    {
+        var cards = manager.GetVisualDescendants().OfType<TCard>().ToArray();
+        var visible = cards.Count(card => card.IsHitTestVisible);
+        if (cards.Length != ItemCount || visible != expectedVisible)
+        {
+            throw new InvalidOperationException(
+                $"{typeof(TCard).Name} expected {expectedVisible}/{ItemCount} visible cards, actual {visible}/{cards.Length}.");
+        }
+        return manager.GetSelfAndVisualDescendants().Count();
     }
 
     private static AvaloniaWindow CreateWindow(Control content)
@@ -195,7 +235,7 @@ internal static class FeedbackStackPerformanceProbe
         action();
         stopwatch.Stop();
         return new ProbeMeasurement(
-            stopwatch.Elapsed.TotalMilliseconds,
+            stopwatch.Elapsed.Ticks,
             GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
     }
 
@@ -257,7 +297,11 @@ internal static class FeedbackStackPerformanceProbe
     private readonly record struct FeedbackProbeSample(
         ProbeMeasurement Show,
         ProbeMeasurement Toggle,
-        ProbeMeasurement Destroy);
+        ProbeMeasurement Destroy,
+        int VisualNodes);
 
-    private readonly record struct ProbeMeasurement(double ElapsedMilliseconds, long AllocatedBytes);
+    private readonly record struct ProbeMeasurement(long ElapsedTicks, long AllocatedBytes)
+    {
+        internal double ElapsedMilliseconds => TimeSpan.FromTicks(ElapsedTicks).TotalMilliseconds;
+    }
 }

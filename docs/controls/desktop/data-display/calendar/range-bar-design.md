@@ -56,5 +56,5 @@ overlay 不保存共享日期引擎的业务状态，不增加独立选择 Token
 ## 8. 验证
 
 验证单日/跨周/跨月、多个 lane、同起点稳定顺序、集合替换/重复引用/Reset、主题动态更新和 detach。
-验证共享几何与实际渲染一致，ShowWeek 不偏移业务日期，农历不重叠，overlay 不命中，嵌套内容滚动保留。
+验证共享几何与实际渲染一致，IsShowWeek 不偏移业务日期，农历不重叠，overlay 不命中，嵌套内容滚动保留。
 AOT 验证 generated resource host 和 Calendar 消费；独立 DateViewer 不保留业务条资源。

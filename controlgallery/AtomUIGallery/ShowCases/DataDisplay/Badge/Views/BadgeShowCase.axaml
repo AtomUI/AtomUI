@@ -257,13 +257,13 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:CountBadge BadgeIsVisible="{Binding DynamicDotBadgeVisible}" Count="9">
+                <atom:CountBadge IsBadgeVisible="{Binding DynamicDotBadgeVisible}" Count="9">
                     <Border Width="40"
                             Height="40"
                             Background="{atom:SharedTokenResource ColorFillSecondary}"
                             CornerRadius="8" />
                 </atom:CountBadge>
-                <atom:DotBadge BadgeIsVisible="{Binding DynamicDotBadgeVisible}">
+                <atom:DotBadge IsBadgeVisible="{Binding DynamicDotBadgeVisible}">
                     <Border Width="40"
                             Height="40"
                             Background="{atom:SharedTokenResource ColorFillSecondary}"

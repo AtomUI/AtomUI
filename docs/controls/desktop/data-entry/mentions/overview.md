@@ -72,7 +72,7 @@ Mentions 的公共 API 由文本值、触发符、候选数据、过滤、弹层
 | --- | --- | --- |
 | `Placement` | `MentionsPlacementMode` | 候选弹层相对触发位置的展开方向，默认 `Bottom`。 |
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
-| `ShouldUseOverlayPopup` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
+| `IsOverlayPopupEnabled` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
 | `AsyncLoadDebounce` | `TimeSpan` | 异步加载前的防抖时间，默认 `TimeSpan.Zero`，值必须非负。 |
 | `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |
 | `IsLoading` | `bool` | 异步或事件填充过程中的内部 loading 状态，只读公开。 |
@@ -203,7 +203,7 @@ Mentions 属于 Data Entry 文本输入控件家族，与 LineEdit/TextArea 共�
 集成关系：
 
 - `MentionTextArea` 继承 `TextArea`，复用多行输入能力，并增加 trigger scan、过滤值同步和候选插入。
-- `Popup` 提供候选弹层宿主，可通过 `ShouldUseOverlayPopup` 选择 overlay 宿主。
+- `Popup` 提供候选弹层宿主，可通过 `IsOverlayPopupEnabled` 选择 overlay 宿主。
 - `CandidateList` 提供候选项展示、键盘导航、提交和取消。
 - `AsyncSearchLoadCoordinator` 协调异步加载、跳过过期结果、取消和超时。
 - `IFormItemAware` / `IFormItemFeedbackAware` 将 `Value`、Form 扩展状态和 feedback 接入 Form；error 由 `DataValidationErrors` 投射到 shared `InputControlFrame` 和内部输入框。

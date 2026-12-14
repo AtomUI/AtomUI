@@ -130,7 +130,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
     static MenuFlyout()
     {
-        ShouldUseOverlayPopupProperty.OverrideDefaultValue<MenuFlyout>(true);
+        IsOverlayPopupEnabledProperty.OverrideDefaultValue<MenuFlyout>(true);
     }
 
     public MenuFlyout()
@@ -204,8 +204,8 @@ public class MenuFlyout : Flyout, IScrollAwareControl
             BindUtils.RelayBind(this, IsScrollEnabledProperty, Presenter,
                 MenuFlyoutPresenter.IsScrollEnabledProperty));
         _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ShouldUseOverlayPopupProperty, Presenter,
-                MenuFlyoutPresenter.ShouldUseOverlayPopupProperty));
+            BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, Presenter,
+                MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, ArrowPositionProperty, Presenter,
                 MenuFlyoutPresenter.ArrowPositionProperty));

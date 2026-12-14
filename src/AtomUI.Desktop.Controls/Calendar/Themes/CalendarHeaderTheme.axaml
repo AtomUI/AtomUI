@@ -22,7 +22,7 @@
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0"
                             Width="{atom:OwnerTokenResource UniformlyPaddingXS}"
-                            IsVisible="{TemplateBinding Fullscreen, Converter={x:Static BoolConverters.Not}}" />
+                            IsVisible="{TemplateBinding IsFullScreen, Converter={x:Static BoolConverters.Not}}" />
                     <StackPanel Orientation="Horizontal"
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
@@ -41,7 +41,7 @@
                     </StackPanel>
                     <Border Grid.Column="3"
                             Width="{atom:OwnerTokenResource UniformlyPaddingXS}"
-                            IsVisible="{TemplateBinding Fullscreen, Converter={x:Static BoolConverters.Not}}" />
+                            IsVisible="{TemplateBinding IsFullScreen, Converter={x:Static BoolConverters.Not}}" />
                 </Grid>
             </DockPanel>
         </ControlTemplate>

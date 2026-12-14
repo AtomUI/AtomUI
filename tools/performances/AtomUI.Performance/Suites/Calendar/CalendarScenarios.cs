@@ -7,8 +7,6 @@ namespace AtomUI.Performance;
 
 internal static partial class Program
 {
-    // Calendar API 演进：DisplayDate/DisplayMode/SelectionMode/SelectedDates/BlackoutDates 已移除，
-    // 由 Value/Mode/ValidRange/DisabledDate/RangeBars 取代；CalendarMode 仅剩 Month/Year。
     private static IReadOnlyList<PerfScenario> CreateCalendarScenarios()
     {
         return
@@ -36,10 +34,10 @@ internal static partial class Program
     {
         var calendar = new AtomCalendar
         {
-            Mode        = mode,
-            ShowWeek    = showWeek,
-            Fullscreen  = fullscreen,
-            ValidRange  = validRange
+            Mode         = mode,
+            IsShowWeek   = showWeek,
+            IsFullScreen = fullscreen,
+            ValidRange   = validRange
         };
 
         if (selectedDate.HasValue)

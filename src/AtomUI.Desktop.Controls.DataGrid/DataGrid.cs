@@ -70,34 +70,34 @@ public partial class DataGrid : TemplatedControl,
         AvaloniaProperty.Register<DataGrid, bool>(nameof(IsFrameBorderVisible), false);
 
     /// <summary>
-    /// Identifies the <see cref="CanUserReorderColumns" /> property.
+    /// Identifies the <see cref="IsUserColumnReorderingEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> CanUserReorderColumnsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserReorderColumns));
+    public static readonly StyledProperty<bool> IsUserColumnReorderingEnabledProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnReorderingEnabled));
     
     /// <summary>
-    /// Identifies the <see cref="CanUserResizeColumns" /> property.
+    /// Identifies the <see cref="IsUserColumnResizingEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> CanUserResizeColumnsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserResizeColumns));
+    public static readonly StyledProperty<bool> IsUserColumnResizingEnabledProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnResizingEnabled));
     
     /// <summary>
-    /// Identifies the <see cref="CanUserSortColumns" /> property.
+    /// Identifies the <see cref="IsUserColumnSortingEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> CanUserSortColumnsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserSortColumns), false);
+    public static readonly StyledProperty<bool> IsUserColumnSortingEnabledProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnSortingEnabled), false);
     
     /// <summary>
-    /// Identifies the <see cref="CanUserFilterColumns" /> property.
+    /// Identifies the <see cref="IsUserColumnFilteringEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> CanUserFilterColumnsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserFilterColumns), false);
+    public static readonly StyledProperty<bool> IsUserColumnFilteringEnabledProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserColumnFilteringEnabled), false);
     
     /// <summary>
-    /// Identifies the <see cref="CanUserReorderRows" /> property.
+    /// Identifies the <see cref="IsUserRowReorderingEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> CanUserReorderRowsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserReorderRows), false);
+    public static readonly StyledProperty<bool> IsUserRowReorderingEnabledProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsUserRowReorderingEnabled), false);
     
     /// <summary>
     /// Identifies the <see cref="IsSorterTooltipVisible" /> property.
@@ -272,10 +272,10 @@ public partial class DataGrid : TemplatedControl,
             defaultValue: DataGridClipboardCopyMode.ExcludeHeader);
 
     /// <summary>
-    /// Identifies the <see cref="AutoGenerateColumns" /> property.
+    /// Identifies the <see cref="IsAutoGenerateColumns" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> AutoGenerateColumnsProperty =
-        AvaloniaProperty.Register<DataGrid, bool>(nameof(AutoGenerateColumns));
+    public static readonly StyledProperty<bool> IsAutoGenerateColumnsProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(IsAutoGenerateColumns));
 
     /// <summary>
     /// Identifies the <see cref="ItemsSource" /> property.
@@ -578,47 +578,47 @@ public partial class DataGrid : TemplatedControl,
     /// Gets or sets a value that indicates whether the user can change
     /// the column display order by dragging column headers with the mouse.
     /// </summary>
-    public bool CanUserReorderColumns
+    public bool IsUserColumnReorderingEnabled
     {
-        get => GetValue(CanUserReorderColumnsProperty);
-        set => SetValue(CanUserReorderColumnsProperty, value);
+        get => GetValue(IsUserColumnReorderingEnabledProperty);
+        set => SetValue(IsUserColumnReorderingEnabledProperty, value);
     }
 
     /// <summary>
     /// Gets or sets a value that indicates whether the user can adjust column widths using the mouse.
     /// </summary>
-    public bool CanUserResizeColumns
+    public bool IsUserColumnResizingEnabled
     {
-        get => GetValue(CanUserResizeColumnsProperty);
-        set => SetValue(CanUserResizeColumnsProperty, value);
+        get => GetValue(IsUserColumnResizingEnabledProperty);
+        set => SetValue(IsUserColumnResizingEnabledProperty, value);
     }
 
     /// <summary>
     /// Gets or sets a value that indicates whether the user can sort columns by clicking the column header.
     /// </summary>
-    public bool CanUserSortColumns
+    public bool IsUserColumnSortingEnabled
     {
-        get => GetValue(CanUserSortColumnsProperty);
-        set => SetValue(CanUserSortColumnsProperty, value);
+        get => GetValue(IsUserColumnSortingEnabledProperty);
+        set => SetValue(IsUserColumnSortingEnabledProperty, value);
     }
 
     /// <summary>
     /// Gets or sets a value that indicates whether the user can filter columns by clicking the column filter indicator.
     /// </summary>
-    public bool CanUserFilterColumns
+    public bool IsUserColumnFilteringEnabled
     {
-        get => GetValue(CanUserFilterColumnsProperty);
-        set => SetValue(CanUserFilterColumnsProperty, value);
+        get => GetValue(IsUserColumnFilteringEnabledProperty);
+        set => SetValue(IsUserColumnFilteringEnabledProperty, value);
     }
     
     /// <summary>
     /// Gets or sets a value that indicates whether the user can change
     /// the row order by dragging row reorder handle with the mouse.
     /// </summary>
-    public bool CanUserReorderRows
+    public bool IsUserRowReorderingEnabled
     {
-        get => GetValue(CanUserReorderRowsProperty);
-        set => SetValue(CanUserReorderRowsProperty, value);
+        get => GetValue(IsUserRowReorderingEnabledProperty);
+        set => SetValue(IsUserRowReorderingEnabledProperty, value);
     }
 
     /// <summary>
@@ -853,10 +853,10 @@ public partial class DataGrid : TemplatedControl,
     /// Gets or sets a value that indicates whether columns are created
     /// automatically from the source schema.
     /// </summary>
-    public bool AutoGenerateColumns
+    public bool IsAutoGenerateColumns
     {
-        get => GetValue(AutoGenerateColumnsProperty);
-        set => SetValue(AutoGenerateColumnsProperty, value);
+        get => GetValue(IsAutoGenerateColumnsProperty);
+        set => SetValue(IsAutoGenerateColumnsProperty, value);
     }
 
     private IDataGridSource? _source;
@@ -1329,7 +1329,7 @@ public partial class DataGrid : TemplatedControl,
     /// <summary>
     /// Occurs one time for each public, non-static property in the bound data type when the
     /// source schema is changed and the
-    /// <see cref="P:DataGrid.AutoGenerateColumns" /> property is true.
+    /// <see cref="P:DataGrid.IsAutoGenerateColumns" /> property is true.
     /// </summary>
     public event EventHandler<DataGridAutoGeneratingColumnEventArgs>? AutoGeneratingColumn;
 
@@ -1526,11 +1526,11 @@ public partial class DataGrid : TemplatedControl,
 
         SizeTypeProperty.OverrideDefaultValue<DataGrid>(CustomizableSizeType.Large);
 
-        CanUserReorderRowsProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
+        IsUserRowReorderingEnabledProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
             x.HandleCanUserReorderRowsChanged(e));
-        CanUserResizeColumnsProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
+        IsUserColumnResizingEnabledProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
             x.HandleCanUserResizeColumnsChanged(e));
-        CanUserFilterColumnsProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
+        IsUserColumnFilteringEnabledProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
             x.HandleCanUserFilterColumnsChanged(e));
         IsPopupPinnedOpenProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
             x.HandlePopupPinnedOpenChanged(e));
@@ -1554,7 +1554,7 @@ public partial class DataGrid : TemplatedControl,
         RowHeaderContentTemplateProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleRowHeaderContentTemplateChanged(e));
         RowDetailsVisibilityModeProperty.Changed.AddClassHandler<DataGrid>((x, e) =>
             x.HandleRowDetailsVisibilityModeChanged(e));
-        AutoGenerateColumnsProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleAutoGenerateColumnsChanged(e));
+        IsAutoGenerateColumnsProperty.Changed.AddClassHandler<DataGrid>((x, e) => x.HandleAutoGenerateColumnsChanged(e));
 
         FocusableProperty.OverrideDefaultValue<DataGrid>(true);
     }
@@ -1822,7 +1822,7 @@ public partial class DataGrid : TemplatedControl,
             // Source attachment owns initial row materialization.
             if (IsRangePresentationActive)
             {
-                if (AutoGenerateColumns)
+                if (IsAutoGenerateColumns)
                 {
                     AutoGenerateColumnsPrivate();
                 }
@@ -2383,8 +2383,8 @@ public partial class DataGrid : TemplatedControl,
             refreshDisplayedRowsGridLines = true;
         }
 
-        if (change.Property == CanUserSortColumnsProperty ||
-            change.Property == CanUserFilterColumnsProperty)
+        if (change.Property == IsUserColumnSortingEnabledProperty ||
+            change.Property == IsUserColumnFilteringEnabledProperty)
         {
             RefreshColumnSortCapabilities();
         }

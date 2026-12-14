@@ -28,8 +28,8 @@ Calendar 不提供日期输入、时间编辑、范围选择或复杂日程排�
 | --- | --- |
 | Value | 创建时的今天，TwoWay，日期规范化；Calendar 自己决定提交。 |
 | Mode | Month 默认；Month 显示日期，Year 显示月份。 |
-| Fullscreen | true；完整内容布局或 Mini。 |
-| ShowWeek | false；日期面板周号列。 |
+| IsFullScreen | true；完整内容布局或 Mini。 |
+| IsShowWeek | false；日期面板周号列。 |
 | ValidRange | null；首尾包含，范围对象拒绝反向端点。 |
 | DisabledDate | null；增加业务禁用，异常传播。 |
 | HeaderTemplate | null；业务 Header 的强类型上下文与提交命令。 |

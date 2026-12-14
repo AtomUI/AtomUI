@@ -73,7 +73,7 @@
         <Setter Property="FontWeight" Value="{atom:OwnerTokenResource FontWeightStrong}" />
         <Setter Property="atom:ToolTip.Placement" Value="Top" />
         <Setter Property="atom:ToolTip.ShowDelay" Value="1000" />
-        <Setter Property="atom:ToolTip.ServiceEnabled" Value="False" />
+        <Setter Property="atom:ToolTip.IsServiceEnabled" Value="False" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="ClipToBounds" Value="False" />
@@ -90,7 +90,7 @@
         </Style>
 
         <Style Selector="^[IsSorterTooltipVisible=True]">
-            <Setter Property="atom:ToolTip.ServiceEnabled" Value="True" />
+            <Setter Property="atom:ToolTip.IsServiceEnabled" Value="True" />
         </Style>
 
         <Style Selector="^[SizeType=Large]">

@@ -16,10 +16,10 @@ LunarCalendar 是 Calendar 的公历日期状态上的农历呈现，归属 Cale
 | API | 默认与语义 |
 | --- | --- |
 | SupportedRange | 1900-01-01 至 2100-12-31，两端包含。 |
-| ShowSolarTerms | true，节气可进入次级内容。 |
-| ShowTraditionalFestivals | true，内置传统节日可进入次级内容。 |
-| ShowHolidays | true，允许应用 Provider 数据。 |
-| HighlightWeekends | true，调休工作日覆盖普通周末。 |
+| IsShowSolarTerms | true，节气可进入次级内容。 |
+| IsShowTraditionalFestivals | true，内置传统节日可进入次级内容。 |
+| IsShowHolidays | true，允许应用 Provider 数据。 |
+| IsHighlightWeekends | true，调休工作日覆盖普通周末。 |
 | HolidayProvider | null，同步提供面板节假日/调休，不内置政策日历。 |
 | SelectedLunarDateInfo | 只读，从宿主公历 Value 投影。 |
 | RefreshHolidayData | 增加 Provider 数据 revision，失效当前面板投影。 |
@@ -32,12 +32,12 @@ Value 规范化并收敛支持范围；ValidRange 保持原值，与支持范围
 
 | 模式 | 呈现 |
 | --- | --- |
-| Fullscreen Month | 公历日期、农历次级行、业务模板，RangeBars 在次级行后。 |
+| 完整模式 Month | 公历日期、农历次级行、业务模板，RangeBars 在次级行后。 |
 | Mini Month | 公历/农历双行，按次级行与 Cell 尺寸分配六周空间。 |
-| Fullscreen Year | 公历月份与该月农历月范围，业务内容。 |
+| 完整模式 Year | 公历月份与该月农历月范围，业务内容。 |
 | Mini Year | 紧凑公历月份与农历月范围。 |
 
-ShowWeek 只增加周号，不改变日期列内容尺寸、算法或选择。
+IsShowWeek 只增加周号，不改变日期列内容尺寸、算法或选择。
 公开 Header 使用 Calendar 的业务选择规则，农历年月文案由呈现投影提供。
 
 ## 4. 架构与 ownership

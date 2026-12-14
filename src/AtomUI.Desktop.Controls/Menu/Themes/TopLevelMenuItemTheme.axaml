@@ -51,7 +51,7 @@
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="False"
                                 RequestedPlacement="BottomEdgeAlignedLeft"
-                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}">
+                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}">
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"
                                 MaxHeight="{TemplateBinding MaxPopupHeight}"
@@ -159,7 +159,7 @@
                         Value="{CompiledBinding $self.(atom:MenuPopupScrollHost.PopupShadows)}" />
             </Style>
 
-            <Style Selector="^[ShouldUseOverlayPopup=False] /template/ atom|Popup#PART_Popup">
+            <Style Selector="^[IsOverlayPopupEnabled=False] /template/ atom|Popup#PART_Popup">
                 <Setter Property="MarginToAnchor" Value="1" />
             </Style>
 

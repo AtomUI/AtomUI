@@ -136,7 +136,7 @@ public partial class TransferListView : ListView, ITransferView
         SelectionChangedEvent.AddClassHandler<TransferListView>((view, args) => view.HandleSelectionChanged(args));
         TransferRemoveItemButton.ClickEvent.AddClassHandler<TransferListView>((view, args) => view.HandleRemoveButtonClicked(args));
         CheckBox.ClickEvent.AddClassHandler<TransferListView>((view, args) => view.HandleCheckBoxClicked(args));
-        AutoScrollToSelectedItemProperty.OverrideDefaultValue<TransferListView>(false);
+        IsAutoScrollToSelectedItemProperty.OverrideDefaultValue<TransferListView>(false);
     }
 
     /// <summary>

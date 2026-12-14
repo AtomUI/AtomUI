@@ -52,7 +52,7 @@
                                         VerticalAlignment="Center"
                                         Icon="{TemplateBinding Icon}"
                                         DockPanel.Dock="Left"
-                                        IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                                        IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                                     <ContentPresenter
                                         Name="PART_ContentPresenter"
                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"

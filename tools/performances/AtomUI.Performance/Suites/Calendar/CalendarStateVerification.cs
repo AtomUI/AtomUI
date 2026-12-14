@@ -1,5 +1,6 @@
 using System.Reflection;
 using Avalonia.Controls;
+using AtomUI.Desktop.Controls.Internal.DateViewer;
 using Avalonia.VisualTree;
 using AtomCalendar = AtomUI.Desktop.Controls.Calendar;
 using AtomCalendarMode = AtomUI.Desktop.Controls.CalendarMode;
@@ -39,7 +40,7 @@ internal static partial class Program
 
         var showWeekCalendar = CreateCalendar(selectedDate: new DateTime(2024, 1, 20), showWeek: true);
         using var weekRealized = RealizeControl(showWeekCalendar);
-        ExpectCalendarShape(showWeekCalendar, dateCells: 42, monthCells: 0, weekCells: 6, "ShowWeek Calendar", failures);
+        ExpectCalendarShape(showWeekCalendar, dateCells: 42, monthCells: 0, weekCells: 6, "Calendar with week numbers", failures);
     }
 
     private static void VerifyCalendarModeSwitching(ICollection<string> failures)
@@ -91,7 +92,9 @@ internal static partial class Program
         var calendar = CreateCalendarWithDisabledDates();
 
         using var realized = RealizeControl(calendar);
-        var disabledCells = FindCalendarCells(calendar, ":disabled");
+        // A six-week grid can also contain days 5, 6 and 7 of the adjacent month.
+        var disabledCells = FindCalendarCells(calendar, ":disabled")
+            .Where(cell => !cell.Classes.Contains(":outside")).ToList();
         Expect(disabledCells.Count == 3,
             $"Calendar should mark the three DisabledDate days as disabled, actual {disabledCells.Count}.",
             failures);
@@ -127,7 +130,7 @@ internal static partial class Program
     {
         return root.GetSelfAndVisualDescendants()
                    .OfType<Control>()
-                   .Count(control => control.GetType().Name == "CalendarViewCell" &&
+                   .Count(control => control is DateViewerCell &&
                                      control.Classes.Contains(pseudoClass));
     }
 
@@ -135,7 +138,7 @@ internal static partial class Program
     {
         return root.GetSelfAndVisualDescendants()
                    .OfType<Control>()
-                   .Where(control => control.GetType().Name == "CalendarViewCell" &&
+                   .Where(control => control is DateViewerCell &&
                                      control.Classes.Contains(pseudoClass))
                    .ToList();
     }

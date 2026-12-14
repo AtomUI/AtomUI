@@ -279,8 +279,8 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting ShowWeek to True.</source>
-        <target state="translated">Mostrar semana numbers em completo-tela e cartão calendários por configuração ShowWeek para True.</target>
+        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
+        <target state="translated">Mostrar semana numbers em completo-tela e cartão calendários por configuração IsShowWeek para True.</target>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

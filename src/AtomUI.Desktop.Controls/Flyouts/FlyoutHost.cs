@@ -123,10 +123,10 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         Popup.CloseMotionProperty.AddOwner<FlyoutHost>();
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Flyout.ShouldUseOverlayPopupProperty.AddOwner<FlyoutHost>();
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        Flyout.IsOverlayPopupEnabledProperty.AddOwner<FlyoutHost>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -292,10 +292,10 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
     /// layer is also used on platforms without native popup windows. <see cref="OverlayHostShadow" /> applies in the
     /// overlay layer and <see cref="PopupRootShadow" /> in a native window. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -365,7 +365,7 @@ public partial class FlyoutHost : ContentControl, IMotionAwareControl
         (CloseMotionProperty, FlyoutControl.CloseMotionProperty),
         (PopupRootShadowProperty, FlyoutControl.PopupRootShadowProperty),
         (OverlayHostShadowProperty, FlyoutControl.OverlayHostShadowProperty),
-        (ShouldUseOverlayPopupProperty, FlyoutControl.ShouldUseOverlayPopupProperty),
+        (IsOverlayPopupEnabledProperty, FlyoutControl.IsOverlayPopupEnabledProperty),
         (IsPopupPinnedOpenProperty, FlyoutControl.IsPopupPinnedOpenProperty)
     ];
 

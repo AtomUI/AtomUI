@@ -261,7 +261,7 @@ internal sealed class DatePanel : TemplatedControl
                 }
 
                 header.Text = model.ColumnHeaders[index];
-                var automationName = index == 0 && model.ColumnHeaders[index].Length == 0 && session.Input.ShowWeek
+                var automationName = index == 0 && model.ColumnHeaders[index].Length == 0 && session.Input.IsShowWeek
                     ? GetWeekAutomationName() : null;
                 AutomationProperties.SetName(_headers.Children[index], automationName);
                 AvaloniaGrid.SetColumn(_headers.Children[index], index);

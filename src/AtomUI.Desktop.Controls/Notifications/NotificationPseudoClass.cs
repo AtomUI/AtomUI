@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
@@ -31,4 +33,14 @@ public static class NotificationPseudoClass
     /// Set while the stack is anchored at the middle of the bottom edge of the window.
     /// </summary>
     public const string BottomCenter = ":bottomcenter";
+
+    internal static void SetPosition(IPseudoClasses classes, NotificationPosition position)
+    {
+        classes.Set(TopLeft, position == NotificationPosition.TopLeft);
+        classes.Set(TopRight, position == NotificationPosition.TopRight);
+        classes.Set(BottomLeft, position == NotificationPosition.BottomLeft);
+        classes.Set(BottomRight, position == NotificationPosition.BottomRight);
+        classes.Set(TopCenter, position == NotificationPosition.TopCenter);
+        classes.Set(BottomCenter, position == NotificationPosition.BottomCenter);
+    }
 }

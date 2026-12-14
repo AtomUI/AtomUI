@@ -39,6 +39,8 @@ ColorPicker 的设计语言围绕控件职责、可观察状态和主题契约�
 
 ## 3. API 与契约模型
 
+`IsOverlayPopupEnabled` 默认为真，纯色和渐变选择器均可设置。关闭时优先使用平台弹窗，平台不支持时仍可使用覆盖层。
+
 ColorPicker 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
 核心 public surface 按语义分组维护：

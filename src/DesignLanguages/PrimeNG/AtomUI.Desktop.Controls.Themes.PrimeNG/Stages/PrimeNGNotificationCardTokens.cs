@@ -1,4 +1,5 @@
 using AtomUI.DesignLanguages.PrimeNG;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using AtomUI.Theme.DesignTokens;
 using Avalonia;
@@ -57,8 +58,10 @@ internal static class PrimeNGNotificationCardTokens
             token.ErrorDescriptionColor, token.ErrorCloseIconColor, token.ErrorCloseIconHoverColor) =
             Severity(effectiveGlobal.ColorErrorBg, effectiveGlobal.ColorErrorText);
 
+        // A toast can cover another toast or arbitrary window content. Resolve the tint against the
+        // notification surface once so the underlying text cannot show through the stack.
         (Color, Color, Color, Color, Color, Color) Severity(Color background, Color text) =>
-            (background, text, text, nora ? text : detail, text, text);
+            (ColorUtils.OnBackground(background, token.NotificationBg), text, text, nora ? text : detail, text, text);
 
         // Shadows. Aura: a 1px ring (content.border.color; a severity its 200 stop, see AuraSeverityFrame) ahead of the
         // toast shadow. Lara and Nora: the 6px start bar (toast border.width 0 0 0 6px) in content.border.color, a

@@ -199,10 +199,10 @@ public abstract class AbstractColorPicker : AvaloniaButton,
         AvaloniaProperty.Register<AbstractColorPicker, int>(nameof(MouseLeaveDelay), 200);
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<AbstractColorPicker, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<AbstractColorPicker, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -478,10 +478,10 @@ public abstract class AbstractColorPicker : AvaloniaButton,
     /// Shows the popup in the overlay layer of the window instead of a native popup window. The value is
     /// forwarded to the popup. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>

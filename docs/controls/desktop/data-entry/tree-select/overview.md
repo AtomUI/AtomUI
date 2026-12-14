@@ -38,6 +38,8 @@ TreeSelect 的设计语言来自输入框、树形候选弹层和已选结果的
 
 ## 3. API 与契约模型
 
+`IsOverlayPopupEnabled` 选择下拉弹层的宿主。树中的选中项自动滚动沿用 Avalonia 的 `AutoScrollToSelectedItem`。
+
 TreeSelect 继承 `AbstractSelect` 的输入壳体、弹层、清除、状态、尺寸、Addon、Form 和 CompactSpace 契约；自身提供树数据、树选择、过滤和勾选策略契约。
 
 树数据 API：

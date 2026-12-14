@@ -162,10 +162,10 @@ public partial class SplitButton : ContentControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<SplitButton>();
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Flyout.ShouldUseOverlayPopupProperty.AddOwner<SplitButton>();
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        Flyout.IsOverlayPopupEnabledProperty.AddOwner<SplitButton>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -404,10 +404,10 @@ public partial class SplitButton : ContentControl,
     /// is relayed to the flyout, which also uses the overlay layer on platforms without native popup windows. The
     /// default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -975,7 +975,7 @@ public partial class SplitButton : ContentControl,
             Relay(IsPointAtCenterProperty);
             Relay(GutterToFlyoutProperty, Flyout.MarginToAnchorProperty);
             Relay(IsMotionEnabledProperty);
-            Relay(ShouldUseOverlayPopupProperty);
+            Relay(IsOverlayPopupEnabledProperty);
             Relay(IsPopupPinnedOpenProperty);
         }
         catch

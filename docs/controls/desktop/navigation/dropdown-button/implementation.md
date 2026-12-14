@@ -53,7 +53,7 @@ Public API / ItemsSource / Command / Event
 源码中的状态入口按以下语义维护：
 
 - 内容与数据：继承 Button 的 `Content`、`Icon`、`Command` 等动作入口。
-- 交互与状态：`IsArrowVisible`、`IsPointAtCenter`、`IsShowOpenIndicator`、`ShouldUseOverlayPopup`。
+- 交互与状态：`IsArrowVisible`、`IsPointAtCenter`、`IsShowOpenIndicator`、`IsOverlayPopupEnabled`。
 - 视觉与布局：继承 Button 的 `IconWidth`、`IconHeight`，并扩展 `MarginToAnchor`、`Placement`、`PlacementAnchor`、`PlacementGravity`。
 - 弹层与窗口：`DropdownFlyout`。
 - 动效与异步：`MouseEnterDelay`、`MouseLeaveDelay`。

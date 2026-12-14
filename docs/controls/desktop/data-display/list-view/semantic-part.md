@@ -92,7 +92,7 @@ public 基类），因为 `GroupHeaderItem` 是 internal 类型，不能作为�
 - 作为 `item`、`groupHeader` owner-scoped Selector 的作用域边界。
 
 root 表面投影到模板中的 `Frame` / `ScrollViewer`：root 外框默认使用 `ColorSplit`（与条目分割线同色），表达“外框即
-列表闭合线”；root `Frame` 开启 `ClipContentToCornerRadius`，条目 hover / selected 背景等溢出圆角内边缘的内容被
+列表闭合线”；root `Frame` 开启 `IsClipContentToCornerRadius`，条目 hover / selected 背景等溢出圆角内边缘的内容被
 裁剪，不在圆角口袋区溢出。
 
 适合通过 root 定制 ListView 整体背景、外框颜色与宽度、圆角、padding、字体和对齐状态。需要根据状态改变根样式时，
@@ -243,7 +243,7 @@ Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证�
 - descriptor 中只有 `root`、`item`、`groupHeader`，字段值与本文表格一致。
 - N 个条目时 `semantic-item` 共 N 个、`semantic-group-header` 等于组数；空集合为 0。
 - 分组开关、容器复用 / 回收与 items 变化不增删既有容器的 marker。
-- root 表面投影生效：外框使用 `ColorSplit`，hover / selected 背景被 `Frame` 的 `ClipContentToCornerRadius` 圆角内容裁剪约束在圆角内边缘内。
+- root 表面投影生效：外框使用 `ColorSplit`，hover / selected 背景被 `Frame` 的 `IsClipContentToCornerRadius` 圆角内容裁剪约束在圆角内边缘内。
 - 分割线规则：无 `BottomPagination` 时最后一项无分割线且外框下边缘为单一闭合线；`BottomPagination` 或
   `IsBorderless` 时最后一项保留分割线；追加 / 删除条目后原最后一项恢复、新最后一项抑制；组标题无分割线。
 - 三档 SizeType 下条目直角、贴边与分割线规则一致。

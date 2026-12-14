@@ -48,7 +48,7 @@
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="{TemplateBinding IsLightDismissEnabled}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
+                                ShouldUseOverlayLayer="{TemplateBinding IsOverlayPopupEnabled}"
                                 RequestedPlacement="{TemplateBinding Placement}"
                                 PlacementAnchor="{TemplateBinding PlacementAnchor}"
                                 PlacementGravity="{TemplateBinding PlacementGravity}"

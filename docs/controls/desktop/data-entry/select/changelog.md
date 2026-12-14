@@ -5,6 +5,8 @@
 
 ## 2026-12-14
 
+- AbstractSelect 的弹层开关和 Select 的自动滚动选项统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`、`AutoScrollToSelectedOptions` → `IsAutoScrollToSelectedOptions`。
+
 - 候选列表在提交前重新检查当前视图、分组、禁用状态和限选条件。没有活动候选时，Enter 不再复用旧选择。
 
 ## 2026-12-13

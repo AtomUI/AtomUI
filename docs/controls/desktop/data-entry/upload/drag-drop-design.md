@@ -452,7 +452,7 @@ StorageFile lease
   -> AdmissionPolicy
   -> CountOverflowBehavior
   -> UploadFile
-  -> UploadScheduler（AutoUpload 且有 transport）
+  -> UploadScheduler（IsAutoUpload 且有 transport）
 ```
 
 UI 线程快照不可变的 filename pattern、MIME 规则、`MaxFileSize`、AdmissionPolicy 引用、`IsMultipleEnabled`、数量策略和 MaxCount。StorageItem worker 先应用顶层输入限制，再展开目录和执行准入；程序化文件批次跳过顶层 StorageItem 限制。Worker 不读取调用方可变的规则集合；当前文件数不进入 worker snapshot，而是在 UI commit 紧邻列表变更时读取。准入成功或 `RejectInList` 后，文件 source lease 继续由批次持有，直到 UI commit；其他准入拒绝由批次立即释放。

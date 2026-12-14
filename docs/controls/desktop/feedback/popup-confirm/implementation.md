@@ -45,7 +45,7 @@
 
 ## 6. 生命周期与模板接入
 
-`FlyoutHost` 单独负责转发 `ShouldUseOverlayPopup`。首次显示前只配置 Flyout，修改外点关闭策略时只同步已经存在的 Popup。
+`FlyoutHost` 单独负责转发 `IsOverlayPopupEnabled`。首次显示前只配置 Flyout，修改外点关闭策略时只同步已经存在的 Popup。
 `CreatePopup` 会在创建时读取最新配置。两种宿主下的逻辑路径都从容器经 presenter、Popup、锚点回到 `PopupConfirm`。
 
 关闭时，模板中的正文呈现器只有在仍连接逻辑树时才能随内容变化释放数据上下文。容器在自己的

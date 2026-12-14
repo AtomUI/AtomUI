@@ -2,6 +2,10 @@
 
 本文记录 DateViewer 家族的设计、API、主题与文档变化，不替代发布说明。
 
+## 2026-12-14
+
+- DateViewer 和 RangeDateViewer 的周号与导航栏开关统一采用 `Is` 前缀。`ShowWeek` → `IsShowWeek`、`ShowHeader` → `IsShowHeader`。
+
 ## 2026-11-30
 
 - 日期和日期范围视图按屏幕方向解释左右键。RTL 下向左移动一格前进，向右移动一格后退，跨月时使用同一日期模型。

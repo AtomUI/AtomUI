@@ -19,15 +19,14 @@ internal static partial class Program
             new PerfScenario("WindowNotificationManager.Empty.Closed", _ => CreateWindowNotificationManager()),
             new PerfScenario("WindowNotificationManager.Show.Single.NoMotion", _ => new NotificationManagerShowHost(1)),
             new PerfScenario("WindowNotificationManager.Show.Single.Expiring.NoProgress.NoMotion", _ => new NotificationManagerShowHost(1, expiration: TimeSpan.FromSeconds(5))),
-            new PerfScenario("WindowNotificationManager.Show.Single.Progress.NoMotion", _ => new NotificationManagerShowHost(1, showProgress: true, expiration: TimeSpan.FromSeconds(5))),
+            new PerfScenario("WindowNotificationManager.Show.Single.Progress.NoMotion", _ => new NotificationManagerShowHost(1, isShowProgress: true, expiration: TimeSpan.FromSeconds(5))),
             new PerfScenario("WindowNotificationManager.Show.MaxItems.NoMotion", _ => new NotificationManagerShowHost(12))
         ];
     }
 
     private static NotificationCard CreateNotificationCard(NotificationType type, bool isShowProgress)
     {
-        var manager = CreateWindowNotificationManager();
-        return new NotificationCard(manager)
+        return new NotificationCard()
         {
             Title            = "Notification Title",
             Content          = "Hello, AtomUI/Avalonia!",
@@ -50,15 +49,15 @@ internal static partial class Program
     private sealed class NotificationManagerShowHost : Border
     {
         private readonly int _notificationCount;
-        private readonly bool _showProgress;
+        private readonly bool _isShowProgress;
         private readonly TimeSpan _expiration;
         private WindowNotificationManager? _notificationManager;
         private bool _isShown;
 
-        public NotificationManagerShowHost(int notificationCount, bool showProgress = false, TimeSpan? expiration = null)
+        public NotificationManagerShowHost(int notificationCount, bool isShowProgress = false, TimeSpan? expiration = null)
         {
             _notificationCount = notificationCount;
-            _showProgress      = showProgress;
+            _isShowProgress    = isShowProgress;
             _expiration        = expiration ?? TimeSpan.Zero;
             _notificationManager = new WindowNotificationManager(null)
             {
@@ -91,12 +90,12 @@ internal static partial class Program
             _isShown = true;
             for (var i = 0; i < _notificationCount; i++)
             {
-                _notificationManager.Show(new Notification(
-                    type: i % 2 == 0 ? NotificationType.Information : NotificationType.Success,
-                    title: $"Notification {i}",
-                    content: "Hello, AtomUI/Avalonia!",
-                    expiration: _expiration,
-                    showProgress: _showProgress));
+                _notificationManager.Show(new Notification($"Notification {i}", "Hello, AtomUI/Avalonia!")
+                {
+                    Type = i % 2 == 0 ? NotificationType.Information : NotificationType.Success,
+                    Expiration = _expiration,
+                    IsShowProgress = _isShowProgress
+                });
             }
         }
     }

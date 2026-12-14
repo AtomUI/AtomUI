@@ -179,7 +179,7 @@ surface 时才能显式提供非空 Brush，否则由 content Presenter 拥有�
   `SurfaceBackground=null`；专用控件继续由既有 Presenter / `PopupFrame` 绘制表面。
 - 显式非空 `SurfaceBackground` 只启用 Popup frame fill，不改变其他层级、输入和几何契约。
 - surface ownership 不改变 host/Child bounds、corner radius、shadow thickness、Padding、placement 或 z-order。
-- `ShouldUseOverlayPopup=false` 的 native popup 路径仍必须满足同一 TopLevel 所有权；Headless 无法证明的原生窗口行为在
+- `IsOverlayPopupEnabled=false` 的 native popup 路径仍必须满足同一 TopLevel 所有权；Headless 无法证明的原生窗口行为在
   对应桌面平台做实机验证，不通过强制 overlay 替代原有契约。
 
 ### 10.5 失败处理边界

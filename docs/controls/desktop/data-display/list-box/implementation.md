@@ -126,7 +126,7 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 
 `PrepareContainerForItemOverride` 处理当前槽位的数据启用态、分割线和过滤状态。外观由条目主题从逻辑祖先获取；选中标记、悬停配色和过滤高亮只在对应状态取值。退休模板失去模板父级时结束旧 ItemsPresenter 和 ScrollViewer 的注册。
 
-root 模板的 `Frame`（`PixelAlignedBorder`）开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
+root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.6。
 
@@ -149,7 +149,7 @@ AtomUI 对应审计与映射：
 - `item` Part → 每个 `ListBoxItem` 容器。已有 `ItemPadding*` 三档、`ItemHoverBg` / `ItemSelectedBg` 与
   `IsMotionEnabled` 背景过渡；与 Listy 基线的差距是条目底部分割线（`borderBottom: colorSplit`），默认视觉对齐与
   ListView 的同一决策一并批准：外框与分割线统一 `ColorSplit`、条目表面直角、`ContentPadding` / `ItemMargin` 归零、
-  root `Frame` 开启 `ClipContentToCornerRadius` 内容裁剪、最后一项分割线由 root 外框下边缘闭合（`IsBorderless` 时
+  root `Frame` 开启 `IsClipContentToCornerRadius` 内容裁剪、最后一项分割线由 root 外框下边缘闭合（`IsBorderless` 时
   保留）。marker `.semantic-item`
   在 `PrepareContainerForItemOverride` 中用生成常量幂等设置
   （覆盖用户直接提供容器与 `CandidateListItem` 派生容器的路径，与 Collapse `.semantic-scope-item` 的建立纪律一致；
@@ -248,7 +248,7 @@ context request：
 （`Items.CollectionChanged`）与 `IsBorderless` 变化时，ListBox 对所有已实现容器重新同步，保证追加条目后原最后一项
 恢复分割线、删除后新最后一项被抑制。
 
-圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `ClipContentToCornerRadius="True"`，
+圆角闭合由内容裁剪承担：root 模板的 `Frame`（`PixelAlignedBorder`）设置 `IsClipContentToCornerRadius="True"`，
 `DashedBorder` 按 `Frame` 自身的 `BorderThickness` / `CornerRadius` 用
 `RoundRectGeometryBuilder.CalculateRoundedCornersRectangleWinUI`（`BackgroundSizing.InnerBorderEdge`，即外框环的
 内边缘：边界缩小一个边框厚度、半径减半线宽）构建圆角矩形几何并赋给内容的 `Visual.Clip`。裁剪几何在子内容坐标系
@@ -294,7 +294,7 @@ ListBox 不通过反射访问模板内部结构。模板接入依赖稳定 part 
   与 borderless 变化必须重新同步已实现容器；Semantic Style 不能绕过最后一项抑制。
 - 条目模板保持 `SplitLineFrame` 绑定 `EffectiveBorderThickness` / `IsSplitLineEffectiveVisible`，默认分割线为 1 DIP
   `ColorSplit`；root 外框与分割线共享同一 `ColorSplit` 基线。
-- root 模板保持 `Frame` 开启 `ClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
+- root 模板保持 `Frame` 开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角内边缘，条目状态背景不溢出圆角
   口袋区；外框环由 `Frame` 自身一次绘制（`ColorSplit`，与分割线同色），不得再叠加任何覆盖节点。裁剪应用前必须通过
   `SupportsGeometryClipHitTesting` 探测平台几何命中能力，无法正确判定圆角几何包含的平台降级为不应用裁剪。
 - 条目表面保持直角与贴边：不恢复条目圆角，`ContentPadding` / `ItemMargin` 保持 `Thickness(0)`。

@@ -34,8 +34,8 @@ internal sealed partial class CalendarHeader : TemplatedControl
     public static readonly StyledProperty<CultureInfo?> CultureProperty =
         AvaloniaProperty.Register<CalendarHeader, CultureInfo?>(nameof(Culture));
 
-    public static readonly StyledProperty<bool> FullscreenProperty =
-        AvaloniaProperty.Register<CalendarHeader, bool>(nameof(Fullscreen), true);
+    public static readonly StyledProperty<bool> IsFullScreenProperty =
+        AvaloniaProperty.Register<CalendarHeader, bool>(nameof(IsFullScreen), true);
 
     public DateTime Value
     {
@@ -61,10 +61,10 @@ internal sealed partial class CalendarHeader : TemplatedControl
         set => SetValue(CultureProperty, value);
     }
 
-    public bool Fullscreen
+    public bool IsFullScreen
     {
-        get => GetValue(FullscreenProperty);
-        set => SetValue(FullscreenProperty, value);
+        get => GetValue(IsFullScreenProperty);
+        set => SetValue(IsFullScreenProperty, value);
     }
 
     // Minimum widths of the year and month Selects. The hosting Calendar or LunarCalendar theme assigns its own
@@ -166,7 +166,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == FullscreenProperty)
+        if (change.Property == IsFullScreenProperty)
         {
             UpdateControlSizes();
         }
@@ -360,7 +360,7 @@ internal sealed partial class CalendarHeader : TemplatedControl
 
     private void UpdateControlSizes()
     {
-        var sizeType = Fullscreen ? CustomizableSizeType.Middle : CustomizableSizeType.Small;
+        var sizeType = IsFullScreen ? CustomizableSizeType.Middle : CustomizableSizeType.Small;
         if (_yearSelect is not null)
         {
             _yearSelect.SizeType = sizeType;

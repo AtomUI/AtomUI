@@ -160,21 +160,21 @@ public partial class ToolTip : ContentControl,
         AvaloniaProperty.RegisterAttached<ToolTip, Control, int>("BetweenShowDelay", 100);
 
     /// <summary>
-    /// Identifies the ShowOnDisabled attached property: when true, a disabled element still gets its
+    /// Identifies the IsShowOnDisabled attached property: when true, a disabled element still gets its
     /// tooltip from the tooltip service. The value is inherited, so it can be set on a container for all
     /// of its descendants.
     /// </summary>
-    public static readonly AttachedProperty<bool> ShowOnDisabledProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("ShowOnDisabled", defaultValue: false,
+    public static readonly AttachedProperty<bool> IsShowOnDisabledProperty =
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("IsShowOnDisabled", defaultValue: false,
             inherits: true);
 
     /// <summary>
-    /// Identifies the ServiceEnabled attached property: when false, the tooltip service does not show
+    /// Identifies the IsServiceEnabled attached property: when false, the tooltip service does not show
     /// tooltips for the element. The value is inherited, so setting it on a container disables the
     /// tooltips of the descendants that do not set their own.
     /// </summary>
-    public static readonly AttachedProperty<bool> ServiceEnabledProperty =
-        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("ServiceEnabled", defaultValue: true, inherits: true);
+    public static readonly AttachedProperty<bool> IsServiceEnabledProperty =
+        AvaloniaProperty.RegisterAttached<ToolTip, Control, bool>("IsServiceEnabled", defaultValue: true, inherits: true);
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -826,7 +826,7 @@ public partial class ToolTip : ContentControl,
     }
 
     /// <summary>
-    /// Reads <see cref="ShowOnDisabledProperty" /> from <paramref name="element" />.
+    /// Reads <see cref="IsShowOnDisabledProperty" /> from <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -835,13 +835,13 @@ public partial class ToolTip : ContentControl,
     /// Whether a disabled element still gets its tooltip. The value is inherited from the nearest
     /// ancestor that sets it; <see langword="false" /> when none does.
     /// </returns>
-    public static bool GetShowOnDisabled(Control element)
+    public static bool GetIsShowOnDisabled(Control element)
     {
-        return element.GetValue(ShowOnDisabledProperty);
+        return element.GetValue(IsShowOnDisabledProperty);
     }
 
     /// <summary>
-    /// Writes <see cref="ShowOnDisabledProperty" /> on <paramref name="element" />.
+    /// Writes <see cref="IsShowOnDisabledProperty" /> on <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -850,13 +850,13 @@ public partial class ToolTip : ContentControl,
     /// <see langword="true" /> to let a disabled element still get its tooltip. The value is inherited by
     /// the descendants that do not set their own.
     /// </param>
-    public static void SetShowOnDisabled(Control element, bool value)
+    public static void SetIsShowOnDisabled(Control element, bool value)
     {
-        element.SetValue(ShowOnDisabledProperty, value);
+        element.SetValue(IsShowOnDisabledProperty, value);
     }
 
     /// <summary>
-    /// Reads <see cref="ServiceEnabledProperty" /> from <paramref name="element" />.
+    /// Reads <see cref="IsServiceEnabledProperty" /> from <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -865,13 +865,13 @@ public partial class ToolTip : ContentControl,
     /// Whether the tooltip service shows tooltips for the element. The value is inherited from the nearest
     /// ancestor that sets it; <see langword="true" /> when none does.
     /// </returns>
-    public static bool GetServiceEnabled(Control element)
+    public static bool GetIsServiceEnabled(Control element)
     {
-        return element.GetValue(ServiceEnabledProperty);
+        return element.GetValue(IsServiceEnabledProperty);
     }
 
     /// <summary>
-    /// Writes <see cref="ServiceEnabledProperty" /> on <paramref name="element" />.
+    /// Writes <see cref="IsServiceEnabledProperty" /> on <paramref name="element" />.
     /// </summary>
     /// <param name="element">
     /// The element that carries the value.
@@ -880,9 +880,9 @@ public partial class ToolTip : ContentControl,
     /// <see langword="false" /> to stop the tooltip service from showing tooltips for the element and for the
     /// descendants that inherit the value.
     /// </param>
-    public static void SetServiceEnabled(Control element, bool value)
+    public static void SetIsServiceEnabled(Control element, bool value)
     {
-        element.SetValue(ServiceEnabledProperty, value);
+        element.SetValue(IsServiceEnabledProperty, value);
     }
 
     /// <summary>

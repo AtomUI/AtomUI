@@ -215,7 +215,7 @@ internal sealed class GalleryThemeMenu : IDisposable
         {
             // A disabled parent cannot open, so the hint is carried by its tooltip. A theme without a design language
             // has no language whose brand color could be fixed, so it gets its own hint.
-            AtomUI.Desktop.Controls.ToolTip.SetShowOnDisabled(_brandColorItem, true);
+            AtomUI.Desktop.Controls.ToolTip.SetIsShowOnDisabled(_brandColorItem, true);
             var tip = new Avalonia.Controls.TextBlock();
             tip.Bind(Avalonia.Controls.TextBlock.TextProperty,
                 new DynamicResourceExtension(_viewModel.CurrentDesignLanguage is null
@@ -262,7 +262,7 @@ internal sealed class GalleryThemeMenu : IDisposable
         _neutralColorItem.IsEnabled = canChoose;
         if (!canChoose || _viewModel.CurrentDesignLanguage is not { } language)
         {
-            AtomUI.Desktop.Controls.ToolTip.SetShowOnDisabled(_neutralColorItem, true);
+            AtomUI.Desktop.Controls.ToolTip.SetIsShowOnDisabled(_neutralColorItem, true);
             var tip = new Avalonia.Controls.TextBlock();
             tip.Bind(Avalonia.Controls.TextBlock.TextProperty,
                 new DynamicResourceExtension(_viewModel.CurrentDesignLanguage is null

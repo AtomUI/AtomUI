@@ -1,6 +1,5 @@
 using AtomUI.Desktop.Controls;
 using AtomUI.Icons.AntDesign;
-using System.Collections;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -59,7 +58,7 @@ internal static partial class Program
     private static void VerifyNotificationCardCustomIcon(ICollection<string> failures)
     {
         var customIcon = new GithubOutlined();
-        var card = new NotificationCard(CreateWindowNotificationManager())
+        var card = new NotificationCard()
         {
             Icon               = customIcon,
             Title              = "Custom icon",
@@ -82,6 +81,15 @@ internal static partial class Program
 
     private static void VerifyNotificationProgressBarLifecycle(ICollection<string> failures)
     {
+        var host = new NotificationManagerShowHost(1, isShowProgress: true, expiration: TimeSpan.FromSeconds(30));
+        using (var managed = RealizeControl(host))
+        {
+            RefreshLayout(managed.Window);
+            var card = host.GetVisualDescendants().OfType<NotificationCard>().Single();
+            Expect(card.IsShowProgress && FindVisualByName<NotificationProgressBar>(card, "ProgressBar") is not null,
+                "The manager should copy IsShowProgress from the notification to its timed card.", failures);
+        }
+
         var normalCard = CreateNotificationCard(NotificationType.Information, isShowProgress: false);
         normalCard.Expiration = TimeSpan.FromSeconds(5);
         using (RealizeControl(normalCard))
@@ -120,14 +128,14 @@ internal static partial class Program
 
     private static void VerifyNotificationManagerPreTemplateShow(ICollection<string> failures)
     {
-        var manager = CreateWindowNotificationManager();
+        using var manager = CreateWindowNotificationManager();
         manager.IsMotionEnabled = false;
 
-        manager.Show(new Notification(
-            type: NotificationType.Success,
-            title: "Immediate notification",
-            content: "Immediate content",
-            expiration: TimeSpan.Zero));
+        manager.Show(new Notification("Immediate notification", "Immediate content")
+        {
+            Type = NotificationType.Success,
+            Expiration = TimeSpan.Zero
+        });
 
         using var realized = RealizeControl(manager);
         RefreshLayout(realized.Window);
@@ -139,54 +147,48 @@ internal static partial class Program
 
     private static void VerifyNotificationManagerTimerLifecycle(ICollection<string> failures)
     {
-        var manager = CreateWindowNotificationManager();
-        manager.IsMotionEnabled = false;
+        using var manager = CreateWindowNotificationManager();
         using var realized = RealizeControl(manager);
-
-        manager.Show(new Notification(
-            type: NotificationType.Information,
-            title: "Never close",
-            content: "No timer needed",
-            expiration: TimeSpan.Zero));
-        RefreshLayout(realized.Window);
-        Expect(GetNotificationExpiredTimer(manager) is not { IsEnabled: true },
-            "WindowNotificationManager should not run the expiration timer for never-close notifications.",
-            failures);
-
-        manager.Show(new Notification(
-            type: NotificationType.Information,
-            title: "Auto close",
-            content: "Timer needed",
-            expiration: TimeSpan.FromSeconds(30)));
-        RefreshLayout(realized.Window);
-        Expect(GetNotificationExpiredTimer(manager) is { IsEnabled: true },
-            "WindowNotificationManager should start the expiration timer when an expiring notification exists.",
-            failures);
-
-        foreach (var card in manager.GetSelfAndVisualDescendants().OfType<NotificationCard>().ToList())
+        var closed = 0;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        manager.Show(new Notification("Permanent", null) { Expiration = TimeSpan.Zero });
+        manager.Show(new Notification("Timed", null)
         {
-            card.Close();
-        }
+            Expiration = TimeSpan.FromMilliseconds(100),
+            OnClose = () =>
+            {
+                closed++;
+                timeout.Cancel();
+            }
+        });
         RefreshLayout(realized.Window);
-        Expect(GetNotificationExpiredTimer(manager) is not { IsEnabled: true },
-            "WindowNotificationManager should stop the expiration timer after expiring notifications close.",
-            failures);
+        // A real dispatcher loop advances the deadline timer even when no layout jobs are queued.
+        Dispatcher.UIThread.MainLoop(timeout.Token);
+        Expect(closed == 1,
+            "A timed notification should close automatically.", failures);
+        RefreshLayout(realized.Window);
+        Expect(manager.GetVisualDescendants().OfType<NotificationCard>().Select(card => card.Title).SequenceEqual(["Permanent"]),
+            "Only the permanent notification should remain.", failures);
+        manager.DestroyAll();
+        RefreshLayout(realized.Window);
+        Expect(closed == 1 && CountNotificationCards(manager) == 0,
+            "DestroyAll should clear the remaining card without repeating the expiry callback.", failures);
     }
 
     private static void VerifyNotificationManagerMaxItemsConverges(ICollection<string> failures)
     {
-        var manager = CreateWindowNotificationManager();
+        using var manager = CreateWindowNotificationManager();
         manager.IsMotionEnabled = false;
         manager.MaxItems        = 3;
         using var realized = RealizeControl(manager);
 
         for (var i = 0; i < 8; i++)
         {
-            manager.Show(new Notification(
-                type: NotificationType.Information,
-                title: $"Notification {i}",
-                content: "MaxItems content",
-                expiration: TimeSpan.Zero));
+            manager.Show(new Notification($"Notification {i}", "MaxItems content")
+            {
+                Type = NotificationType.Information,
+                Expiration = TimeSpan.Zero
+            });
         }
 
         RefreshLayout(realized.Window);
@@ -198,59 +200,30 @@ internal static partial class Program
 
     private static void VerifyNotificationManagerDisposeWithoutTopLevel(ICollection<string> failures)
     {
+        var closed = 0;
+        var notification = new Notification("Pending", null) { OnClose = () => closed++ };
         var pendingManager = CreateWindowNotificationManager();
-        pendingManager.Show(new Notification(
-            type: NotificationType.Information,
-            title: "Pending notification",
-            content: "Pending content",
-            expiration: TimeSpan.Zero));
+        pendingManager.Show(notification);
         pendingManager.Dispose();
-        Expect(GetPendingNotificationCount(pendingManager) == 0,
-            "WindowNotificationManager.Dispose should clear pending notifications when no TopLevel is installed.",
-            failures);
+        using var pending = RealizeControl(pendingManager);
+        Expect(CountNotificationCards(pendingManager) == 0,
+            "A disposed manager should discard notifications submitted before attach.", failures);
 
-        var manager = CreateWindowNotificationManager();
-        manager.IsMotionEnabled = false;
+        using var manager = CreateWindowNotificationManager();
         using var realized = RealizeControl(manager);
-
-        manager.Show(new Notification(
-            type: NotificationType.Success,
-            title: "Dispose notification",
-            content: "Dispose content",
-            expiration: TimeSpan.FromSeconds(30)));
+        manager.Show(notification);
         RefreshLayout(realized.Window);
-        Expect(GetNotificationExpiredTimer(manager) != null,
-            "WindowNotificationManager should have an expiration timer before dispose.",
-            failures);
-
+        Expect(CountNotificationCards(manager) == 1, "Expected one active notification before disposal.", failures);
         manager.Dispose();
-        Expect(GetNotificationExpiredTimer(manager) == null,
-            "WindowNotificationManager.Dispose should release the expiration timer even without a TopLevel.",
-            failures);
-        Expect(GetNotificationCleanupTimer(manager) == null,
-            "WindowNotificationManager.Dispose should release the cleanup timer even without a TopLevel.",
-            failures);
+        manager.Show(notification);
+        manager.DestroyAll();
+        RefreshLayout(realized.Window);
+        Expect(closed == 0 && CountNotificationCards(manager) == 0,
+            "Disposal should discard cards without callbacks and reject subsequent shows.", failures);
     }
 
     private static int CountNotificationCards(Control root)
     {
         return root.GetSelfAndVisualDescendants().OfType<NotificationCard>().Count();
-    }
-
-    private static DispatcherTimer? GetNotificationExpiredTimer(WindowNotificationManager manager)
-    {
-        return GetPrivateField(manager, "AtomUI.Desktop.Controls.WindowNotificationManager", "_cardExpiredTimer") as DispatcherTimer;
-    }
-
-    private static DispatcherTimer? GetNotificationCleanupTimer(WindowNotificationManager manager)
-    {
-        return GetPrivateField(manager, "AtomUI.Desktop.Controls.WindowNotificationManager", "_cleanupTimer") as DispatcherTimer;
-    }
-
-    private static int GetPendingNotificationCount(WindowNotificationManager manager)
-    {
-        return GetPrivateField(manager, "AtomUI.Desktop.Controls.WindowNotificationManager", "_pendingNotifications") is ICollection pendingNotifications
-            ? pendingNotifications.Count
-            : 0;
     }
 }

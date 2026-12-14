@@ -125,6 +125,21 @@ internal sealed class FeedbackLifetimeScheduler : IDisposable
         ScheduleNext(now);
     }
 
+    // A progress visual may be created or uncovered while its deadline is paused.
+    internal TimeSpan? GetRemaining(IFeedbackLifetimeItem item)
+    {
+        if (!_entries.TryGetValue(item, out var entry))
+        {
+            return null;
+        }
+        if (_isAllPaused || entry.IsItemPaused)
+        {
+            return entry.Remaining;
+        }
+        var remaining = entry.Deadline - _clock.Now;
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+    }
+
     internal void Refresh()
     {
         if (_isDisposed)

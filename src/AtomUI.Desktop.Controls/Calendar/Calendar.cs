@@ -48,16 +48,16 @@ public partial class Calendar : TemplatedControl
             nameof(Mode), CalendarMode.Month, defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary>
-    /// Identifies the <see cref="Fullscreen" /> property.
+    /// Identifies the <see cref="IsFullScreen" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> FullscreenProperty =
-        AvaloniaProperty.Register<Calendar, bool>(nameof(Fullscreen), true);
+    public static readonly StyledProperty<bool> IsFullScreenProperty =
+        AvaloniaProperty.Register<Calendar, bool>(nameof(IsFullScreen), true);
 
     /// <summary>
-    /// Identifies the <see cref="ShowWeek" /> property.
+    /// Identifies the <see cref="IsShowWeek" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShowWeekProperty =
-        AvaloniaProperty.Register<Calendar, bool>(nameof(ShowWeek));
+    public static readonly StyledProperty<bool> IsShowWeekProperty =
+        AvaloniaProperty.Register<Calendar, bool>(nameof(IsShowWeek));
 
     /// <summary>
     /// Identifies the <see cref="ValidRange" /> property.
@@ -122,19 +122,19 @@ public partial class Calendar : TemplatedControl
     /// <c>true</c> shows the full-size layout with the complete cell content, <c>false</c> the compact layout.
     /// Range bars are drawn only when it is <c>true</c>. The default is <c>true</c>.
     /// </summary>
-    public bool Fullscreen
+    public bool IsFullScreen
     {
-        get => GetValue(FullscreenProperty);
-        set => SetValue(FullscreenProperty, value);
+        get => GetValue(IsFullScreenProperty);
+        set => SetValue(IsFullScreenProperty, value);
     }
 
     /// <summary>
     /// <c>true</c> shows a column with the week numbers beside the date grid. The default is <c>false</c>.
     /// </summary>
-    public bool ShowWeek
+    public bool IsShowWeek
     {
-        get => GetValue(ShowWeekProperty);
-        set => SetValue(ShowWeekProperty, value);
+        get => GetValue(IsShowWeekProperty);
+        set => SetValue(IsShowWeekProperty, value);
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public partial class Calendar : TemplatedControl
 
     /// <summary>
     /// The range bars drawn above the date grid, one per continuous range of dates.
-    /// They are shown only while <see cref="Fullscreen" /> is <c>true</c>, <see cref="Mode" /> is
+    /// They are shown only while <see cref="IsFullScreen" /> is <c>true</c>, <see cref="Mode" /> is
     /// <see cref="CalendarMode.Month" /> and the collection is not empty.
     /// Setting <c>null</c> replaces the collection with an empty one.
     /// </summary>
@@ -284,7 +284,7 @@ public partial class Calendar : TemplatedControl
     internal IDataTemplate? DefaultDateCellTemplate { get => GetValue(DefaultDateCellTemplateProperty); set => SetValue(DefaultDateCellTemplateProperty, value); }
     internal static readonly DirectProperty<Calendar, DateViewerPresentation> DatePresentationProperty =
         AvaloniaProperty.RegisterDirect<Calendar, DateViewerPresentation>(nameof(DatePresentation), calendar => calendar.DatePresentation);
-    internal DateViewerPresentation DatePresentation => Fullscreen ? DateViewerPresentation.Content : DateViewerPresentation.Compact;
+    internal DateViewerPresentation DatePresentation => IsFullScreen ? DateViewerPresentation.Content : DateViewerPresentation.Compact;
 
     internal static readonly DirectProperty<Calendar, DateViewer?> EffectiveDateViewerProperty =
         AvaloniaProperty.RegisterDirect<Calendar, DateViewer?>(nameof(EffectiveDateViewer), calendar => calendar.EffectiveDateViewer);
@@ -572,7 +572,7 @@ public partial class Calendar : TemplatedControl
     {
         if (_rangeBarPanel is not null)
         {
-            _rangeBarPanel.IsVisible = Mode == CalendarMode.Month && Fullscreen && RangeBars.Count > 0;
+            _rangeBarPanel.IsVisible = Mode == CalendarMode.Month && IsFullScreen && RangeBars.Count > 0;
         }
     }
 
@@ -696,7 +696,7 @@ public partial class Calendar : TemplatedControl
 
     /// <summary>
     /// Refreshes the date panel, the headers, the range bar panel and the root pseudo classes after
-    /// <see cref="Mode" />, <see cref="Value" />, <see cref="Fullscreen" />, <see cref="ShowWeek" />,
+    /// <see cref="Mode" />, <see cref="Value" />, <see cref="IsFullScreen" />, <see cref="IsShowWeek" />,
     /// <see cref="ValidRange" />, <see cref="DisabledDate" /> or <see cref="HeaderTemplate" /> changed.
     /// A <see cref="Value" /> with a time of day is replaced by its date part.
     /// Derived overrides must call the base member for these updates.
@@ -723,8 +723,8 @@ public partial class Calendar : TemplatedControl
             RefreshCustomHeaderContent();
             _dateViewer?.RefreshHost();
         }
-        else if (change.Property == FullscreenProperty ||
-                 change.Property == ShowWeekProperty)
+        else if (change.Property == IsFullScreenProperty ||
+                 change.Property == IsShowWeekProperty)
         {
             RaisePropertyChanged(DatePresentationProperty, default, DatePresentation);
             _dateViewer?.RefreshHost();
@@ -743,11 +743,11 @@ public partial class Calendar : TemplatedControl
 
     private void UpdateRootPseudoClasses()
     {
-        PseudoClasses.Set(CalendarRootPseudoClass.Fullscreen, Fullscreen);
-        PseudoClasses.Set(CalendarRootPseudoClass.Mini, !Fullscreen);
+        PseudoClasses.Set(CalendarRootPseudoClass.Fullscreen, IsFullScreen);
+        PseudoClasses.Set(CalendarRootPseudoClass.Mini, !IsFullScreen);
         PseudoClasses.Set(CalendarRootPseudoClass.Month, Mode == CalendarMode.Month);
         PseudoClasses.Set(CalendarRootPseudoClass.Year, Mode == CalendarMode.Year);
-        PseudoClasses.Set(CalendarRootPseudoClass.ShowWeek, ShowWeek);
+        PseudoClasses.Set(CalendarRootPseudoClass.ShowWeek, IsShowWeek);
     }
 
     /// <summary>

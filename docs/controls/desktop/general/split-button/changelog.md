@@ -2,6 +2,10 @@
 
 本文档记录 SplitButton 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- SplitButton 的菜单弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
+
 ## 2026-12-13
 
 - 按设计语言区分实心副按钮的悬停反馈。Ant Design 的副按钮使用默认分隔色高亮，

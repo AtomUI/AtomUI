@@ -233,7 +233,7 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting ShowWeek to True.</source>
+        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

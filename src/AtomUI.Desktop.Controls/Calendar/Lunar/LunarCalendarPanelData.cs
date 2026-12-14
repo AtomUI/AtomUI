@@ -39,10 +39,10 @@ internal sealed class LunarCalendarPanelDataKey
         Year = year;
         Month = month;
         CultureName = cultureName;
-        ShowSolarTerms = showSolarTerms;
-        ShowTraditionalFestivals = showTraditionalFestivals;
-        ShowHolidays = showHolidays;
-        HighlightWeekends = highlightWeekends;
+        IsShowSolarTerms = showSolarTerms;
+        IsShowTraditionalFestivals = showTraditionalFestivals;
+        IsShowHolidays = showHolidays;
+        IsHighlightWeekends = highlightWeekends;
         Provider = provider;
         ProviderRevision = providerRevision;
     }
@@ -53,10 +53,10 @@ internal sealed class LunarCalendarPanelDataKey
     private int Year { get; }
     private int Month { get; }
     private string CultureName { get; }
-    private bool ShowSolarTerms { get; }
-    private bool ShowTraditionalFestivals { get; }
-    private bool ShowHolidays { get; }
-    private bool HighlightWeekends { get; }
+    private bool IsShowSolarTerms { get; }
+    private bool IsShowTraditionalFestivals { get; }
+    private bool IsShowHolidays { get; }
+    private bool IsHighlightWeekends { get; }
     private ILunarCalendarHolidayProvider? Provider { get; }
     private long ProviderRevision { get; }
 
@@ -75,10 +75,10 @@ internal sealed class LunarCalendarPanelDataKey
                VisibleStart == other.VisibleStart &&
                VisibleEnd == other.VisibleEnd &&
                CultureName == other.CultureName &&
-               ShowSolarTerms == other.ShowSolarTerms &&
-               ShowTraditionalFestivals == other.ShowTraditionalFestivals &&
-               ShowHolidays == other.ShowHolidays &&
-               HighlightWeekends == other.HighlightWeekends &&
+               IsShowSolarTerms == other.IsShowSolarTerms &&
+               IsShowTraditionalFestivals == other.IsShowTraditionalFestivals &&
+               IsShowHolidays == other.IsShowHolidays &&
+               IsHighlightWeekends == other.IsHighlightWeekends &&
                ReferenceEquals(Provider, other.Provider) &&
                ProviderRevision == other.ProviderRevision;
     }

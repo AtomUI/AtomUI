@@ -81,10 +81,10 @@ public abstract class AbstractSelect : TemplatedControl,
         AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsPopupMatchSelectWidth), true);
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<AbstractSelect, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsFilterEnabled" /> property.
@@ -377,10 +377,10 @@ public abstract class AbstractSelect : TemplatedControl,
     /// the ancestors of the control cannot clip it. When <see langword="false" />, it stays in the visual tree
     /// of the control. The value is passed to the popup. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>

@@ -275,7 +275,7 @@ public class GalleryCodeViewer : TemplatedControl
 {
     public string? CodeText { get; set; }
     public string Language { get; set; }
-    public bool ShowLineNumbers { get; set; }
+    public bool IsShowLineNumbers { get; set; }
 }
 ```
 

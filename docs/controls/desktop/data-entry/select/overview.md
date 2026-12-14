@@ -69,7 +69,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `OptionFontSize` | `double` | 候选行与已选标签字号，默认取同名 Token。 |
 | `EmptyIndicatorPadding` | `Thickness` | 空内容内边距，未覆盖时由列表尺寸主题提供。 |
 | `IsHideSelectedOptions` | `bool` | 多选候选列表中隐藏已选项。 |
-| `AutoScrollToSelectedOptions` | `bool` | 候选列表打开或选择同步时滚动到已选项。 |
+| `IsAutoScrollToSelectedOptions` | `bool` | 候选列表打开或选择同步时滚动到已选项。 |
 | `DisplayPageSize` | `int` | 候选弹层可视行数，用于计算最大高度，默认 `10`。 |
 | `MaxCount` | `int` | 多选最大可选数量，默认 `int.MaxValue`。 |
 
@@ -86,7 +86,7 @@ Select 的公共 API 分布在 `AbstractSelect` 和 `Select` 两层。`AbstractS
 | `IsDropDownOpen` | `bool` | 候选弹层打开状态。 |
 | `Placement` | `SelectPopupPlacement` | 候选弹层展开位置。省略此属性时沿阅读起始边向下展开，属性默认值为 `BottomEdgeAlignedLeft`。显式位置的 Left 和 Right 指物理边。 |
 | `IsPopupMatchSelectWidth` | `bool` | 弹层最小宽度是否匹配 Select 宽度，默认 `true`。 |
-| `ShouldUseOverlayPopup` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
+| `IsOverlayPopupEnabled` | `bool` | 是否使用 overlay popup 宿主，默认 `true`。 |
 | `OptionsLoader` | `ISelectOptionsAsyncLoader?` | 异步候选加载器。 |
 | `OptionsAsyncLoadContext` | `object?` | 传给异步 loader 的上下文。 |
 | `AsyncLoadTimeout` | `TimeSpan` | 异步加载超时时间，默认 `10` 秒。 |

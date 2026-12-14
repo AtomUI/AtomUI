@@ -235,7 +235,7 @@
                                     BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}"
                                     BorderThickness="{atom:SharedTokenResource BorderThickness}"
                                     CornerRadius="{atom:SharedTokenResource BorderRadiusLG}">
-                                <atom:Calendar Value="{Binding SampleDate}" Fullscreen="False" />
+                                <atom:Calendar Value="{Binding SampleDate}" IsFullScreen="False" />
                             </Border>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -247,10 +247,10 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:CalendarViewModel">
                             <atom:LunarCalendar Value="{Binding LunarCalendarSampleDate}"
-                                                 ShowSolarTerms="True"
-                                                 ShowTraditionalFestivals="True"
-                                                 ShowHolidays="True"
-                                                 HighlightWeekends="False"
+                                                 IsShowSolarTerms="True"
+                                                 IsShowTraditionalFestivals="True"
+                                                 IsShowHolidays="True"
+                                                 IsHighlightWeekends="False"
                                                  HolidayProvider="{Binding LunarCalendarHolidayProvider}"
                                                  MinWidth="640"
                                                  HorizontalAlignment="Stretch" />
@@ -269,11 +269,11 @@
                                     BorderThickness="{atom:SharedTokenResource BorderThickness}"
                                     CornerRadius="{atom:SharedTokenResource BorderRadiusLG}">
                                 <atom:LunarCalendar Value="{Binding LunarCalendarSampleDate}"
-                                                     Fullscreen="False"
-                                                     ShowSolarTerms="True"
-                                                     ShowTraditionalFestivals="True"
-                                                     ShowHolidays="True"
-                                                     HighlightWeekends="False" />
+                                                     IsFullScreen="False"
+                                                     IsShowSolarTerms="True"
+                                                     IsShowTraditionalFestivals="True"
+                                                     IsShowHolidays="True"
+                                                     IsHighlightWeekends="False" />
                             </Border>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -303,8 +303,8 @@
                         <DataTemplate x:DataType="vm:CalendarViewModel">
                             <StackPanel Spacing="16">
                                 <atom:Calendar Value="{Binding SampleDate}"
-                                               Fullscreen="True"
-                                               ShowWeek="True"
+                                               IsFullScreen="True"
+                                               IsShowWeek="True"
                                                MinWidth="640"
                                                HorizontalAlignment="Stretch" />
                                 <Border Width="300"
@@ -313,8 +313,8 @@
                                         BorderThickness="{atom:SharedTokenResource BorderThickness}"
                                         CornerRadius="{atom:SharedTokenResource BorderRadiusLG}">
                                     <atom:Calendar Value="{Binding SampleDate}"
-                                                   Fullscreen="False"
-                                                   ShowWeek="True" />
+                                                   IsFullScreen="False"
+                                                   IsShowWeek="True" />
                                 </Border>
                             </StackPanel>
                         </DataTemplate>
@@ -332,7 +332,7 @@
                                     BorderThickness="{atom:SharedTokenResource BorderThickness}"
                                     CornerRadius="{atom:SharedTokenResource BorderRadiusLG}">
                                 <atom:Calendar Value="{Binding SampleDate}"
-                                               Fullscreen="False">
+                                               IsFullScreen="False">
                                     <atom:Calendar.HeaderTemplate>
                                         <DataTemplate x:DataType="atom:CalendarHeaderContext">
                                             <StackPanel Margin="8"
@@ -387,7 +387,7 @@
                                         Spacing="12">
                                 <StackPanel.Styles>
                                     <Style Selector="atom|Calendar.semantic-object">
-                                        <Setter Property="Fullscreen" Value="False" />
+                                        <Setter Property="IsFullScreen" Value="False" />
                                         <Setter Property="Width" Value="600" />
                                         <Setter Property="HorizontalAlignment" Value="Left" />
                                         <Setter Property="CornerRadius" Value="8" />

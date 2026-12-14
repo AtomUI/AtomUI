@@ -221,7 +221,7 @@ internal class DataGridFilterIndicator : IconButton
             {
                 IsArrowVisible             = false,
                 Placement                 = PlacementMode.BottomEdgeAlignedRight,
-                ShouldUseOverlayPopup     = true
+                IsOverlayPopupEnabled     = true
             };
             _flyoutMotionBinding = menuFlyout.Bind(
                 MotionAwareControlProperty.IsMotionEnabledProperty,
@@ -243,7 +243,7 @@ internal class DataGridFilterIndicator : IconButton
             {
                 IsArrowVisible             = false,
                 Placement                 = PlacementMode.BottomEdgeAlignedRight,
-                ShouldUseOverlayPopup     = true
+                IsOverlayPopupEnabled     = true
             };
             _flyoutMotionBinding = treeFlyout.Bind(
                 MotionAwareControlProperty.IsMotionEnabledProperty,

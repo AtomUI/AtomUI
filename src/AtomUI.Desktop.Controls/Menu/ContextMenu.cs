@@ -64,10 +64,10 @@ public class ContextMenu : AvaloniaContextMenu,
         Menu.DisplayPageSizeProperty.AddOwner<ContextMenu>();
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Menu.ShouldUseOverlayPopupProperty.AddOwner<ContextMenu>();
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        Menu.IsOverlayPopupEnabledProperty.AddOwner<ContextMenu>();
 
     /// <summary>
     /// Identifies the <see cref="MotionDuration" /> property.
@@ -89,7 +89,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Shadow around the frame of the popup of the menu while the popup is not hosted in the overlay layer, which
-    /// is the case while <see cref="ShouldUseOverlayPopup" /> is <see langword="false" />. The value is handed to
+    /// is the case while <see cref="IsOverlayPopupEnabled" /> is <see langword="false" />. The value is handed to
     /// the popup through a binding. The theme sets it from the <c>MenuPopupShadows</c> token of the context menu,
     /// the same value as <see cref="OverlayHostShadow" />.
     /// </summary>
@@ -101,7 +101,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     /// <summary>
     /// Shadow around the frame of the popup of the menu while the popup is hosted in the overlay layer of the
-    /// window, which is the case while <see cref="ShouldUseOverlayPopup" /> is <see langword="true" />. The value
+    /// window, which is the case while <see cref="IsOverlayPopupEnabled" /> is <see langword="true" />. The value
     /// is handed to the popup through a binding. The theme sets it from the <c>MenuPopupShadows</c> token of the
     /// context menu, the same value as <see cref="PopupRootShadow" />.
     /// </summary>
@@ -163,10 +163,10 @@ public class ContextMenu : AvaloniaContextMenu,
     /// outside it (<see langword="false" />). The theme sets it to <see langword="true" />. The value is handed to
     /// the popup and bound through to every <see cref="MenuItem" />, which hands it to its own popup.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -300,7 +300,7 @@ public class ContextMenu : AvaloniaContextMenu,
     /// while it has no value set, and an item that is an <see cref="IMenuItemData" /> also supplies the icon, the
     /// key, the enabled state, the input gesture and the danger flag, each only while it is not set on the item.
     /// The header template, <see cref="IsMotionEnabled" />, <see cref="SizeType" />,
-    /// <see cref="DisplayPageSize" /> and <see cref="ShouldUseOverlayPopup" /> are bound through to it, and
+    /// <see cref="DisplayPageSize" /> and <see cref="IsOverlayPopupEnabled" /> are bound through to it, and
     /// <see cref="PrepareMenuItem" /> is called last. A <see cref="MenuSeparator" /> is laid out vertically.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -357,7 +357,7 @@ public class ContextMenu : AvaloniaContextMenu,
             menuItem[!ItemTemplateProperty]                   = this[!ItemTemplateProperty];
             menuItem[!SizeTypeProperty]                       = this[!SizeTypeProperty];
             menuItem[!MenuItem.DisplayPageSizeProperty]       = this[!DisplayPageSizeProperty];
-            menuItem[!MenuItem.ShouldUseOverlayPopupProperty] = this[!ShouldUseOverlayPopupProperty];
+            menuItem[!MenuItem.IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
 
             PrepareMenuItem(menuItem, item, index);
         }
@@ -467,7 +467,7 @@ public class ContextMenu : AvaloniaContextMenu,
         _popup[!Popup.OpenMotionProperty]            = this[!OpenMotionProperty];
         _popup[!Popup.CloseMotionProperty]           = this[!CloseMotionProperty];
         _popup[!Popup.IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-        _popup[!Popup.ShouldUseOverlayLayerProperty] = this[!ShouldUseOverlayPopupProperty];
+        _popup[!Popup.ShouldUseOverlayLayerProperty] = this[!IsOverlayPopupEnabledProperty];
         _popup[!Popup.IsPopupPinnedOpenProperty]     = this[!IsPopupPinnedOpenProperty];
 
         this.SetPopup(_popup);

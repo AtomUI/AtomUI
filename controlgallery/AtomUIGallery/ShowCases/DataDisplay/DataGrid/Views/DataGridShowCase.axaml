@@ -224,7 +224,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
 
-        <atom:DataGrid x:Name="DragResizeColumn" IsHideOnSinglePage="True" CanUserResizeColumns="True"
+        <atom:DataGrid x:Name="DragResizeColumn" IsHideOnSinglePage="True" IsUserColumnResizingEnabled="True"
                                    x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
@@ -358,7 +358,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
 
-        <atom:DataGrid x:Name="FilterAndSortGrid" CanUserFilterColumns="True"
+        <atom:DataGrid x:Name="FilterAndSortGrid" IsUserColumnFilteringEnabled="True"
                                    x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
@@ -396,7 +396,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
 
-        <atom:DataGrid x:Name="FilterInTreeGrid" CanUserFilterColumns="True"
+        <atom:DataGrid x:Name="FilterInTreeGrid" IsUserColumnFilteringEnabled="True"
                                    x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
@@ -434,7 +434,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:DataGridViewModel">
 
-        <atom:DataGrid x:Name="MultiSorterDataGrid" CanUserFilterColumns="True"
+        <atom:DataGrid x:Name="MultiSorterDataGrid" IsUserColumnFilteringEnabled="True"
                                    x:DataType="vm:MultiSorterDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
             <atom:DataGrid.Columns>
@@ -473,7 +473,7 @@
                 <atom:Button ButtonType="Default" x:Name="ClearFiltersBtn" Click="HandleClearFiltersBtnClick" Content="{gallery:DataGridShowCaseLangResource P2ContentClearFilters}" />
                 <atom:Button ButtonType="Default" x:Name="ClearFiltersAndSortersBtn" Click="HandleClearFiltersAndSortersBtnClick" Content="{gallery:DataGridShowCaseLangResource P2ContentClearFiltersAndSorters}" />
             </StackPanel>
-            <atom:DataGrid x:Name="ResetFilterAndSortGrid" CanUserFilterColumns="True"
+            <atom:DataGrid x:Name="ResetFilterAndSortGrid" IsUserColumnFilteringEnabled="True"
                                    x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
@@ -642,7 +642,7 @@
         <StackPanel>
             <atom:DataGrid Name="GroupHeaderDataGrid" LeftFrozenColumnCount="2"
                            RightFrozenColumnCount="2"
-                           CanUserResizeColumns="True"
+                           IsUserColumnResizingEnabled="True"
                            x:DataType="vm:GroupHeaderDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.ColumnGroups>
@@ -882,7 +882,7 @@
             <atom:Separator Title="{gallery:DataGridShowCaseLangResource P2TitleNormal}" TitlePosition="Left"
                             FontWeight="Bold" />
             <atom:DataGrid x:Name="DragColumnDataGrid1"
-                           CanUserReorderColumns="True"
+                           IsUserColumnReorderingEnabled="True"
                            x:DataType="vm:DragColumnDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
@@ -897,7 +897,7 @@
             <atom:Separator Title="{gallery:DataGridShowCaseLangResource P2TitleManyColumns}" TitlePosition="Left" Margin="0, 20, 0, 0"
                             FontWeight="Bold" />
             <atom:DataGrid x:Name="DragColumnDataGrid2"
-                           CanUserReorderColumns="True"
+                           IsUserColumnReorderingEnabled="True"
                            x:DataType="vm:DragColumnDataType"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
@@ -921,7 +921,7 @@
             <atom:Separator Title="{gallery:DataGridShowCaseLangResource P2TitleDragReorderWithFrozenColumns}" TitlePosition="Left" Margin="0, 20, 0, 0"
                             FontWeight="Bold" />
             <atom:DataGrid x:Name="DragColumnDataGrid3"
-                           CanUserReorderColumns="True"
+                           IsUserColumnReorderingEnabled="True"
                            LeftFrozenColumnCount="2"
                            RightFrozenColumnCount="2"
                            x:DataType="vm:DragColumnDataType"
@@ -959,7 +959,7 @@
             <atom:Separator Title="{gallery:DataGridShowCaseLangResource P2TitleNormal}" TitlePosition="Left"
                             FontWeight="Bold" />
             <atom:DataGrid x:Name="DragRowDataGrid1"
-                           CanUserReorderRows="True"
+                           IsUserRowReorderingEnabled="True"
                            x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>
@@ -974,7 +974,7 @@
                             FontWeight="Bold"
                             Margin="0, 20, 0, 0" />
             <atom:DataGrid x:Name="DragRowDataGrid2"
-                           CanUserReorderRows="True"
+                           IsUserRowReorderingEnabled="True"
                            Height="400"
                            x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
@@ -1003,7 +1003,7 @@
                 <atom:Button ButtonType="Primary" Click="HandleToggleLoadingState" Content="{gallery:DataGridShowCaseLangResource P2ContentToggleLoading}" />
             </StackPanel>
             <atom:DataGrid x:Name="CustomEmptyDataGrid"
-                           CanUserReorderRows="True"
+                           IsUserRowReorderingEnabled="True"
                            x:DataType="vm:DataGridBaseInfo"
                            AttachedToVisualTree="HandleExampleDataGridAttached">
                 <atom:DataGrid.Columns>

@@ -102,8 +102,8 @@ internal static partial class Program
         Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") != null,
             "Zero CountBadge should create _badgeAdorner after IsZeroVisible becomes true.",
             failures);
-        Expect(countBadge.BadgeIsVisible,
-            "Zero CountBadge should restore BadgeIsVisible after IsZeroVisible becomes true.",
+        Expect(countBadge.IsBadgeVisible,
+            "Zero CountBadge should restore IsBadgeVisible after IsZeroVisible becomes true.",
             failures);
 
         countBadge.SetCurrentValue(CountBadge.IsZeroVisibleProperty, false);
@@ -111,8 +111,8 @@ internal static partial class Program
         Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_adornerLayer") == null,
             "Zero CountBadge should clear _adornerLayer after IsZeroVisible becomes false.",
             failures);
-        Expect(!countBadge.BadgeIsVisible,
-            "Zero CountBadge should clear BadgeIsVisible after IsZeroVisible becomes false.",
+        Expect(!countBadge.IsBadgeVisible,
+            "Zero CountBadge should clear IsBadgeVisible after IsZeroVisible becomes false.",
             failures);
     }
 
@@ -130,13 +130,13 @@ internal static partial class Program
                 "Visible CountBadge should create _badgeAdorner.",
                 failures);
 
-            countBadge.SetCurrentValue(CountBadge.BadgeIsVisibleProperty, false);
+            countBadge.SetCurrentValue(CountBadge.IsBadgeVisibleProperty, false);
             RefreshLayout(realized.Window);
             Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_adornerLayer") == null,
                 "Hidden CountBadge should clear _adornerLayer.",
                 failures);
 
-            countBadge.SetCurrentValue(CountBadge.BadgeIsVisibleProperty, true);
+            countBadge.SetCurrentValue(CountBadge.IsBadgeVisibleProperty, true);
             RefreshLayout(realized.Window);
             Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") != null,
                 "Re-shown CountBadge should recreate or reuse _badgeAdorner.",
@@ -183,7 +183,7 @@ internal static partial class Program
             "Visible standalone RibbonBadge should create RibbonBadgeAdorner.",
             failures);
 
-        ribbonBadge.SetCurrentValue(RibbonBadge.BadgeIsVisibleProperty, false);
+        ribbonBadge.SetCurrentValue(RibbonBadge.IsBadgeVisibleProperty, false);
         RefreshLayout(realized.Window);
         Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 0,
             "Hidden standalone RibbonBadge should detach RibbonBadgeAdorner.",
@@ -192,7 +192,7 @@ internal static partial class Program
             "Hidden standalone RibbonBadge should clear IsVisible.",
             failures);
 
-        ribbonBadge.SetCurrentValue(RibbonBadge.BadgeIsVisibleProperty, true);
+        ribbonBadge.SetCurrentValue(RibbonBadge.IsBadgeVisibleProperty, true);
         RefreshLayout(realized.Window);
         Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 1,
             "Re-shown standalone RibbonBadge should reattach RibbonBadgeAdorner.",
@@ -300,9 +300,18 @@ internal static partial class Program
         var target = CreateRibbonTarget();
         ribbonBadge.SetCurrentValue(RibbonBadge.DecoratedTargetProperty, target);
         RefreshLayout(realized.Window);
-        Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 0,
-            "Target RibbonBadge should detach standalone RibbonBadgeAdorner before using AdornerLayer.",
-            failures);
+        var ribbon = ribbonBadge.GetVisualChildren().OfType<RibbonBadgeAdorner>().SingleOrDefault();
+        Expect(ribbon is not null && CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 1,
+            "The target and a single ribbon should be direct children of the same badge.", failures);
+        ribbonBadge.IsBadgeVisible = false;
+        RefreshLayout(realized.Window);
+        Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 0 &&
+               target.GetVisualParent() == ribbonBadge,
+            "Hiding the ribbon should preserve the decorated target.", failures);
+        ribbonBadge.IsBadgeVisible = true;
+        RefreshLayout(realized.Window);
+        Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 1,
+            "Restoring the ribbon should not duplicate it.", failures);
         Expect(target.GetVisualParent() == ribbonBadge,
             "Target RibbonBadge should attach DecoratedTarget under itself.",
             failures);

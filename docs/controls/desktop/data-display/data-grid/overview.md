@@ -35,15 +35,17 @@ DataGrid 的设计语言围绕控件职责、可观察状态和主题契约组�
 
 ## 3. API 与契约模型
 
+`IsAutoGenerateColumns` 控制是否根据数据生成列。用户列操作分别受 `IsUserColumnReorderingEnabled`、`IsUserColumnResizingEnabled`、`IsUserColumnSortingEnabled` 和 `IsUserColumnFilteringEnabled` 控制。行拖动由 `IsUserRowReorderingEnabled` 启用。单元格的 `IsOwningColumnDragging` 仅报告所在列的拖动状态。
+
 DataGrid 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
 核心 public surface 按语义分组维护：
 
 | 契约组 | 代表成员 | 维护含义 |
 | --- | --- | --- |
-| 内容与数据 | `ItemsSource`、`Query`、`AppliedQuery`、`GroupExpansion`、`TotalItemCount`、`TotalEntryCount`、`AutoGenerateColumns`、`CellTemplate`、`CellEditingTemplate` | 定义数据输入、查询、范围 presentation、模板和业务对象入口；`ItemsSource` 的类型是 `IDataGridSource?`。 |
+| 内容与数据 | `ItemsSource`、`Query`、`AppliedQuery`、`GroupExpansion`、`TotalItemCount`、`TotalEntryCount`、`IsAutoGenerateColumns`、`CellTemplate`、`CellEditingTemplate` | 定义数据输入、查询、范围 presentation、模板和业务对象入口；`ItemsSource` 的类型是 `IDataGridSource?`。 |
 | 选择与当前项 | `SelectionMode`、`SelectTriggerType`、`Selection`、`CurrentRowKey`、`SelectionChanged`、`ClipboardCopyMode` | 以稳定 row key、query scope 和 index interval 维护可跨 range/page 的声明式状态。 |
-| 交互与加载 | `CanUserFilterColumns`、`CanUserReorderRows`、`CanUserResizeColumns`、`CanUserSortColumns`、`QueryChanged`、`LoadState`、`LoadError`、`IsDataStale`、`Reload()` | 表达用户查询意图、异步生命周期、错误与可提交能力。 |
+| 交互与加载 | `IsUserColumnFilteringEnabled`、`IsUserRowReorderingEnabled`、`IsUserColumnResizingEnabled`、`IsUserColumnSortingEnabled`、`QueryChanged`、`LoadState`、`LoadError`、`IsDataStale`、`Reload()` | 表达用户查询意图、异步生命周期、错误与可提交能力。 |
 | 视觉与布局 | `BottomPaginationAlign`、`ColumnWidth`、`HorizontalAlignment`、`HorizontalScrollBarVisibility`、`IsShowPageSizeSelector`、`MaxColumnWidth`、`MinColumnWidth`、`RowHeight`、`RowSpacing`、`BodyPadding`、`SeparatorBrush`、`SizeType`、`SublevelIndent` 等 | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
 | 分页面板扩展 | `TopPaginationExtraContent`、`TopPaginationExtraContentTemplate`、`BottomPaginationExtraContent`、`BottomPaginationExtraContentTemplate` | 在顶部/底部分页区域提供与 Pagination 相反一侧的独立 Extra Content；默认均为 `null`，不拥有分页状态。 |
 | 列查询契约 | `FieldId`、`CanUserSort`、`SupportedSortDirections`、只读 `SortState`、过滤候选展示属性 | 让列声明协议字段与能力覆盖，显示 Binding 不参与查询 identity。 |
@@ -54,7 +56,7 @@ DataGrid 的公共契约由 public/protected 类型成员、Avalonia 属性、�
 
 稳定事件包括 `QueryChanged`、`SelectionChanged`、`RowReordering` 和 `RowReordered`。`QueryChanged` 是不可取消的观察事件，在 Query 的内存提交与视觉投影之后、对应 Source 请求之前触发；其他事件的参数和触发顺序同样属于契约。
 
-行拖动重排由 `CanUserReorderRows`、`DataGridRowReorderColumn`、`RowReordering`、`RowReordered` 和可选
+行拖动重排由 `IsUserRowReorderingEnabled`、`DataGridRowReorderColumn`、`RowReordering`、`RowReordered` 和可选
 `IDataGridMovableSource` 共同表达。DataGrid 使用 source row key 与目标 before/after key 提交移动，不把 view、window 或 display
 索引解释为 Source 集合索引。Source 不支持移动、当前 Query 语义禁止移动、编辑未能提交或 snapshot 失效时，handle 不进入
 可提交状态，也不发布 `RowReordered`。
@@ -325,7 +327,7 @@ PointerPressed
 每个 `DataGrid` 同时最多拥有一个行拖动会话。会话跟踪 Pointer、源 handle、源 row、Source identity、snapshot、
 源 RowKey、目标邻接 key 和拖动几何。Pointer capture 由 RowsPresenter 持有，而不是源行内的 handle：源行可能在拖动中被
 滚出视口并回收。超过拖动阈值前源行必须仍在显示；进入 Dragging 后，会话以源 RowKey 在其已提交 slot 上的数据身份判定，
-源行回收不取消会话。Pointer 不匹配、capture 丢失、控件禁用、`CanUserReorderRows=false`、
+源行回收不取消会话。Pointer 不匹配、capture 丢失、控件禁用、`IsUserRowReorderingEnabled=false`、
 Source、Query 或 snapshot 替换、源 slot 不再对应源 RowKey、重排列移除、模板重建或 DataGrid detach
 都会取消会话。取消和完成共用同一个清理边界，必须移除 ghost row、恢复动效、释放 capture 并清除会话引用。
 

@@ -125,11 +125,11 @@ public partial class Select : AbstractSelect
             validate: static value => double.IsFinite(value) && value > 0);
 
     /// <summary>
-    /// Identifies the <see cref="AutoScrollToSelectedOptions" /> property.
+    /// Identifies the <see cref="IsAutoScrollToSelectedOptions" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> AutoScrollToSelectedOptionsProperty =
+    public static readonly StyledProperty<bool> IsAutoScrollToSelectedOptionsProperty =
         AvaloniaProperty.Register<Select, bool>(
-            nameof(AutoScrollToSelectedOptions),
+            nameof(IsAutoScrollToSelectedOptions),
             defaultValue: false);
 
     /// <summary>
@@ -316,13 +316,13 @@ public partial class Select : AbstractSelect
 
     /// <summary>
     /// Whether the dropdown list scrolls the selected option into view when its template is applied. The value
-    /// is passed to <see cref="ListView.AutoScrollToSelectedItem" /> of that list. The default is
+    /// is passed to <see cref="ListView.IsAutoScrollToSelectedItem" /> of that list. The default is
     /// <see langword="false" />, which switches the scroll off.
     /// </summary>
-    public bool AutoScrollToSelectedOptions
+    public bool IsAutoScrollToSelectedOptions
     {
-        get => GetValue(AutoScrollToSelectedOptionsProperty);
-        set => SetValue(AutoScrollToSelectedOptionsProperty, value);
+        get => GetValue(IsAutoScrollToSelectedOptionsProperty);
+        set => SetValue(IsAutoScrollToSelectedOptionsProperty, value);
     }
 
     private object? _optionsAsyncLoadContext;
@@ -630,7 +630,7 @@ public partial class Select : AbstractSelect
                 bindings.Add(list.Bind(ListView.IsMotionEnabledProperty, this[!IsMotionEnabledProperty]));
                 bindings.Add(list.Bind(SelectCandidateList.IsHideSelectedOptionsProperty, this[!IsHideSelectedOptionsProperty]));
                 bindings.Add(list.Bind(SelectCandidateList.MaxCountProperty, this[!MaxCountProperty]));
-                bindings.Add(list.Bind(ListView.AutoScrollToSelectedItemProperty, this[!AutoScrollToSelectedOptionsProperty]));
+                bindings.Add(list.Bind(ListView.IsAutoScrollToSelectedItemProperty, this[!IsAutoScrollToSelectedOptionsProperty]));
                 bindings.Add(list.Bind(ItemsControl.ItemTemplateProperty, this[!OptionTemplateProperty]));
             }
             catch

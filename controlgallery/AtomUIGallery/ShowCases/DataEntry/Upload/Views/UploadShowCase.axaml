@@ -27,7 +27,7 @@
                                                  SemanticOwnerType="{x:Type atom:Upload}">
                         <gallery:SemanticPartPreview.PreviewContent>
                             <atom:Upload x:Name="UploadSemanticOwner"
-                                         AutoUpload="False"
+                                         IsAutoUpload="False"
                                          Loaded="HandleRestoredUploadLoaded"
                                          DefaultFiles="{Binding SemanticOwnerFiles}"
                                          HorizontalAlignment="Stretch"
@@ -400,7 +400,7 @@
                         <DataTemplate x:DataType="vm:UploadViewModel">
                             <StackPanel Orientation="Vertical" Spacing="16">
                                 <atom:Upload Name="ManualUpload"
-                                             AutoUpload="False"
+                                             IsAutoUpload="False"
                                              IsMultipleEnabled="True"
                                              UploadTransport="{Binding UploadTransport}"
                                              FileStatusChanged="HandleFileStatusChanged">
@@ -519,7 +519,7 @@
                                     </Style>
                                 </StackPanel.Styles>
                                 <atom:Upload Name="SemanticStyleUpload"
-                                             AutoUpload="False"
+                                             IsAutoUpload="False"
                                              Classes="semantic-style-demo-object"
                                              DefaultFiles="{Binding SemanticStyleFiles}"
                                              Loaded="HandleRestoredUploadLoaded"
@@ -543,7 +543,7 @@
                                         BorderThickness="1"
                                         Padding="12">
                                     <atom:Upload Name="SemanticStyleFramedUpload"
-                                                 AutoUpload="False"
+                                                 IsAutoUpload="False"
                                                  Classes="semantic-style-demo-object"
                                                  DefaultFiles="{Binding SemanticStyleFramedFiles}"
                                                  Loaded="HandleRestoredUploadLoaded"

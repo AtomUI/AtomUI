@@ -85,7 +85,7 @@
                 <ControlTemplate TargetType="{x:Type gallery:ShowCaseItem}">
                     <atom:RibbonBadge Text="{TemplateBinding BadgeText}"
                                       RibbonColor="{TemplateBinding BadgeColor}"
-                                      BadgeIsVisible="True">
+                                      IsBadgeVisible="True">
                         <Border x:Name="PART_RootBorder"
                                 Background="{gallery:ShowCaseItemTokenResource ColorBgContainer}"
                                 BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"

@@ -2,6 +2,10 @@
 
 本文档记录 Badge 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- CountBadge、DotBadge 和 RibbonBadge 共用的显示开关统一采用 `Is` 前缀。`BadgeIsVisible` → `IsBadgeVisible`。
+
 ## 2026-12-01
 
 - RibbonBadge 的 Start 和 End 继续随阅读方向换边。Offset 的正 X 在两种方向下都把彩带向屏幕右侧移动。

@@ -53,7 +53,7 @@ public sealed record LunarCalendarCellContext : CalendarCellContext
     public IReadOnlyList<LunarCalendarMonthInfo> LunarMonths { get; }
     /// <summary>
     /// The holiday or adjusted workday that <see cref="LunarCalendar.HolidayProvider" /> reported for the date of a
-    /// date cell, or <see langword="null" />. It is set only while <see cref="LunarCalendar.ShowHolidays" /> is
+    /// date cell, or <see langword="null" />. It is set only while <see cref="LunarCalendar.IsShowHolidays" /> is
     /// <see langword="true" />, and only for dates inside <see cref="LunarCalendar.SupportedRange" />.
     /// </summary>
     public LunarCalendarHoliday? Holiday { get; }
@@ -71,7 +71,7 @@ public sealed record LunarCalendarCellContext : CalendarCellContext
     public LunarCalendarSecondaryContentKind SecondaryContentKind { get; }
     /// <summary>
     /// Whether the cell is a date cell on a Saturday or Sunday that is not an adjusted workday. It drives the
-    /// weekend state of the cell content while <see cref="LunarCalendar.HighlightWeekends" /> is
+    /// weekend state of the cell content while <see cref="LunarCalendar.IsHighlightWeekends" /> is
     /// <see langword="true" />.
     /// </summary>
     public bool IsWeekend { get; }

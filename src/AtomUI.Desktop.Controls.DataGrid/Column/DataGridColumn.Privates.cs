@@ -39,7 +39,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
     {
         get
         {
-            if (OwningGrid == null || OwningGrid.CanUserResizeColumns == false || this is DataGridFillerColumn)
+            if (OwningGrid == null || OwningGrid.IsUserColumnResizingEnabled == false || this is DataGridFillerColumn)
             {
                 return false;
             }
@@ -137,7 +137,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
             }
 
             if (OwningGrid.ItemsSource is not { } source ||
-                !(CanUserSortInternal ?? OwningGrid.CanUserSortColumns) ||
+                !(CanUserSortInternal ?? OwningGrid.IsUserColumnSortingEnabled) ||
                 FieldId is not { IsValid: true } queryField ||
                 !source.Schema.TryGetField(queryField, out var schemaField) ||
                 (SupportedSortDirections & schemaField.SortDirections) == DataGridSortDirections.None ||
@@ -172,7 +172,7 @@ public abstract partial class DataGridColumn : IDataGridColumnGroupItemInternal
                 return false;
             }
             return OwningGrid.ItemsSource is { } source &&
-                   (CanUserFilterInternal ?? OwningGrid.CanUserFilterColumns) &&
+                   (CanUserFilterInternal ?? OwningGrid.IsUserColumnFilteringEnabled) &&
                    FieldId is { IsValid: true } queryField &&
                    source.Schema.TryGetField(queryField, out var schemaField) &&
                    !schemaField.FilterOperators.IsEmpty &&

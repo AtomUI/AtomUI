@@ -14,7 +14,7 @@
                                          BorderBrush="{TemplateBinding BorderBrush}"
                                          BorderThickness="{TemplateBinding BorderThickness}"
                                          CornerRadius="{TemplateBinding CornerRadius}"
-                                         ClipContentToCornerRadius="True">
+                                         IsClipContentToCornerRadius="True">
                     <Panel>
                         <Viewbox Margin="{TemplateBinding Padding}" Stretch="Uniform">
                             <Panel Width="{TemplateBinding Size}" Height="{TemplateBinding Size}">

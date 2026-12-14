@@ -35,6 +35,8 @@ AutoComplete 的设计语言围绕控件职责、可观察状态和主题契约�
 
 ## 3. API 与契约模型
 
+`IsOverlayPopupEnabled` 控制候选列表是否使用当前窗口的覆盖层。输入框、搜索框和多行输入的候选模板读取同一属性。
+
 AutoComplete 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
 核心 public surface 按语义分组维护：

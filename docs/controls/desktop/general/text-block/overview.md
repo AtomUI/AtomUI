@@ -16,8 +16,8 @@
 | 类型 | 输入 | 默认与输出 |
 | --- | --- | --- |
 | TextBlock | Text 或 Inlines | FontStyle 为 Normal，ClipToBounds 为 false。Form 读写 Text |
-| HighlightableTextBlock | HighlightQuery、HighlightMode、HighlightComparison、IsHighlightBoldEnabled | 默认 Match、OrdinalIgnoreCase、加粗。HasMatch 与 MatchCount 报告实际命中 |
-| SelectableTextBlock | SelectionStart、SelectionEnd、Select、SelectAll、ClearSelection | 初始空选区。通过 SelectedText、HasSelection、SelectionLength 和 CanCopy 读取结果 |
+| HighlightableTextBlock | HighlightQuery、HighlightMode、HighlightComparison、IsHighlightBoldEnabled | 默认 Match、OrdinalIgnoreCase、加粗。IsMatchFound 与 MatchCount 报告实际命中 |
+| SelectableTextBlock | SelectionStart、SelectionEnd、Select、SelectAll、ClearSelection | 初始空选区。通过 SelectedText、IsTextSelected、SelectionLength 和 CanCopy 读取结果 |
 | HyperLinkTextBlock | Text、Command、CommandParameter、ClickMode | 默认释放激活，支持 Tab。Click 已处理时跳过命令 |
 
 ## 4. 行为与状态

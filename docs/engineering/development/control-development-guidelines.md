@@ -38,6 +38,21 @@ API 和主题契约包括但不限于：
 | 由所有者定义，由另一种元素承载的配置 | 声明 `AttachedProperty<T>`，注册时限定适用元素 | `<TextBlock Grid.Row="1" />`，Grid 从子元素读取行号 |
 | 需要 Avalonia 属性通知的直接状态，且无需 Style Setter | 按契约声明 `DirectProperty<TOwner, T>` | 控件计算并通知的只读状态 |
 
+### 布尔属性必须以 Is 开头
+
+**强制执行。** 控件、控件接口及配套数据模型自有的布尔属性必须使用 `Is` 前缀，适用于所有访问级别、
+可空布尔值、普通 CLR 属性以及 Styled、Direct 和 Attached 属性。注册名与包装属性同名，字段追加 `Property`。
+例如 `IsShowWeek` 对应 `IsShowWeekProperty`。附加属性 `IsShowOnDisabled` 的访问器为
+`GetIsShowOnDisabled` 和 `SetIsShowOnDisabled`。同一选项在接口、模型、控件和 AXAML 中使用同一个名称。
+
+先追溯所有者。Avalonia 已定义的继承、重写、接口或共享注册保留外部契约，不建立同义属性。
+字段、局部变量、方法和伪类常量按各自规范命名。新增或改名不得沿用存量不符合项。
+公开名称调整需取得相应授权，连同选择器、绑定、示例、文档和验证入口一起迁移。
+
+`python3 scripts/verification/test.py audit --staged` 核对暂存内容，`audit`、`plan` 和 `run` 核对相应源码范围。
+新增违规命中 `BOOL001` 时阻止通过。项目检查按声明所有者比较现有输入与基线，已有名称不抵消其他类型的新违规。
+类型别名、生成声明和外部契约仍需在审查时核实，漏检不构成豁免。
+
 ### 定义和命名
 
 - 调用方需要设置且控件愿意长期支持的值，作为控件的标准可设置属性公开。`public static readonly StyledProperty<T> XxxProperty` 和 `public` 可读写 CLR 属性 `Xxx` 归入注册所有者主声明的公共属性区，遵循[控件成员排列建议](#控件成员排列建议)。记录类型、默认值、允许值和生效条件。

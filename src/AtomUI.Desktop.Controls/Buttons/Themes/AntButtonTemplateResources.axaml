@@ -36,7 +36,7 @@
                         VerticalAlignment="Center"
                         Icon="{TemplateBinding Icon}"
                         IconBrush="{TemplateBinding Foreground}"
-                        IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                        IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Classes.semantic-content="True"
@@ -85,7 +85,7 @@
                         VerticalAlignment="Center"
                         Icon="{TemplateBinding Icon}"
                         IconBrush="{TemplateBinding Foreground}"
-                        IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                        IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Classes.semantic-content="True"
@@ -133,7 +133,7 @@
                         VerticalAlignment="Center"
                         Icon="{TemplateBinding Icon}"
                         IconBrush="{TemplateBinding Foreground}"
-                        IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                        IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                     <ContentPresenter
                         Name="PART_ContentPresenter"
                         Classes.semantic-content="True"

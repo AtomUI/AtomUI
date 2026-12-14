@@ -88,7 +88,7 @@ Public API / ItemsSource / Command / Event
 
 - 内容与数据：`Items`、`MenuItem`、`MenuItemData` 和 `MenuSeparatorData`。
 - 选择与集合：`DisplayPageSize`、`IsScrollEnabled`。
-- 交互与状态：`IsMotionEnabled`、`ShouldUseOverlayPopup`。
+- 交互与状态：`IsMotionEnabled`、`IsOverlayPopupEnabled`。
 - 视觉与布局：`LineWidth`、`Orientation`、`OverlayHostShadow`、`PopupRootShadow`、`SizeType`。
 - 子菜单/独立浮层动效：由 MenuItem、ContextMenu、MenuFlyout 的实际配置入口提供，不广播根 Menu 的空值。
 

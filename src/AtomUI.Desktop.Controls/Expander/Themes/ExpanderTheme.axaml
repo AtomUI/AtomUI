@@ -9,7 +9,7 @@
     <ControlTheme x:Key="{x:Type atom:Expander}" TargetType="atom:Expander">
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- ClipContentToCornerRadius is required, not an optional optimization. PART_Frame paints the rounded
+                <!-- IsClipContentToCornerRadius is required, not an optional optimization. PART_Frame paints the rounded
                 corners itself, but header and body are its child nodes and each has its own background.
                 ClipToBounds only clips to a rectangle, not to the corner radius, so without it the opaque
                 backgrounds of the children tile out to the square bounds and cover the corners, and the radius
@@ -20,7 +20,7 @@
                 -->
                 <atom:PixelAlignedBorder Name="PART_Frame"
                                          ClipToBounds="True"
-                                         ClipContentToCornerRadius="True"
+                                         IsClipContentToCornerRadius="True"
                                          BorderThickness="{TemplateBinding EffectiveBorderThickness}">
                     <DockPanel Name="PART_MainLayout"
                                LastChildFill="True">

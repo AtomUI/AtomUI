@@ -42,7 +42,7 @@ internal sealed class BrowserGalleryView : GalleryBrowserShellView
             WorkspaceWindowLangResourceKind.MenuItemLayoutDirectionRightToLeft));
         return new DesktopMenu
         {
-            ShouldUseOverlayPopup = true,
+            IsOverlayPopupEnabled = true,
             Items = { directionMenu }
         };
 

@@ -110,10 +110,10 @@ public partial class DropdownButton : Button
         AvaloniaProperty.Register<DropdownButton, PathIcon?>(nameof(OpenIndicator));
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<DropdownButton, bool>(nameof(ShouldUseOverlayPopup), true);
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<DropdownButton, bool>(nameof(IsOverlayPopupEnabled), true);
 
     /// <summary>
     /// Identifies the <see cref="IsPopupMatchSelectWidth" /> property.
@@ -279,10 +279,10 @@ public partial class DropdownButton : Button
     /// Shows the flyout in the overlay layer of the button's window instead of a native popup window. The value is
     /// forwarded to the flyout. The default is <see langword="true" />.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -463,7 +463,7 @@ public partial class DropdownButton : Button
             Bind(() => BindUtils.RelayBind(this, IsPointAtCenterProperty, menuFlyout));
             Bind(() => BindUtils.RelayBind(this, MarginToAnchorProperty, menuFlyout));
             Bind(() => BindUtils.RelayBind(this, IsMotionEnabledProperty, menuFlyout));
-            Bind(() => BindUtils.RelayBind(this, ShouldUseOverlayPopupProperty, menuFlyout, MenuFlyout.ShouldUseOverlayPopupProperty));
+            Bind(() => BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, menuFlyout, MenuFlyout.IsOverlayPopupEnabledProperty));
             Bind(() => BindUtils.RelayBind(this, IsPopupPinnedOpenProperty, menuFlyout, FlyoutControl.IsPopupPinnedOpenProperty));
             if (!registration.IsDisposed && IsPopupPinnedOpen && this.IsAttachedToVisualTree())
             {

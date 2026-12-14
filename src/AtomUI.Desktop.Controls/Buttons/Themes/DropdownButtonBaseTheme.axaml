@@ -44,7 +44,7 @@
                                     VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -96,7 +96,7 @@
                                     VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -147,7 +147,7 @@
                                     VerticalAlignment="Center"
                                     Icon="{TemplateBinding Icon}"
                                     IconBrush="{TemplateBinding Foreground}"
-                                    IsVisible="{TemplateBinding EffectiveIconVisible}" />
+                                    IsVisible="{TemplateBinding IsEffectiveIconVisible}" />
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
                                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"

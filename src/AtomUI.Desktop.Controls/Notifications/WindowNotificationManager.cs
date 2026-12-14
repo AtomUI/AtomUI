@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
@@ -145,6 +144,8 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
 
     #region 内部协作 API
 
+    internal TimeSpan? GetRemaining(NotificationCard card) => _stack.GetRemaining(card);
+
     internal void RefreshProgress() => _stack.RefreshProgress();
 
     internal void SetItemPaused(IFeedbackStackItem item, bool isPaused) => _stack.SetItemPaused(item, isPaused);
@@ -186,7 +187,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         _stack.SetPresenter(null);
         base.OnApplyTemplate(e);
         _stack.SetPresenter(e.NameScope.Find<FeedbackStackPresenter>("PART_Items"));
-        UpdatePseudoClasses(Position);
+        NotificationPseudoClass.SetPosition(PseudoClasses, Position);
     }
 
     /// <summary>
@@ -215,7 +216,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         base.OnPropertyChanged(change);
         if (change.Property == PositionProperty)
         {
-            UpdatePseudoClasses(Position);
+            NotificationPseudoClass.SetPosition(PseudoClasses, Position);
             _stack.UpdateCards(this, PositionProperty, NotificationCard.PositionProperty);
         }
         else if (change.Property == IsMotionEnabledProperty)
@@ -259,8 +260,8 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
             IsMotionEnabled = IsMotionEnabled,
             Icon = notification.Icon,
             NotificationType = notification.Type,
-            Expiration = expiration == TimeSpan.Zero ? null : expiration,
-            IsShowProgress = notification.ShowProgress,
+            Expiration = expiration <= TimeSpan.Zero ? null : expiration,
+            IsShowProgress = notification.IsShowProgress,
             OnClick = notification.OnClick,
             OnClose = notification.OnClose,
             Actions = notification.Actions,
@@ -274,7 +275,6 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
             }
         }
 
-        card.PointerPressed += OnNotificationPointerPressed;
         card.NotificationClosed += OnNotificationClosed;
         _stack.Add(card, expiration, MaxItems, _host);
     }
@@ -300,17 +300,9 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         _host?.Dispose();
     }
 
-    private static void OnNotificationPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (sender is NotificationCard card)
-        {
-            card.OnClick?.Invoke();
-        }
-    }
-
     private void OnNotificationClosed(object? sender, RoutedEventArgs e)
     {
-        if (sender is NotificationCard card)
+        if (sender is NotificationCard card && ReferenceEquals(e.Source, card))
         {
             _stack.CompleteClose(card);
         }
@@ -318,20 +310,9 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
 
     private Action? ReleaseCard(NotificationCard card)
     {
-        card.PointerPressed -= OnNotificationPointerPressed;
         card.NotificationClosed -= OnNotificationClosed;
         var callback = card.OnClose;
         card.ReleaseOwner();
         return callback;
-    }
-
-    private void UpdatePseudoClasses(NotificationPosition position)
-    {
-        PseudoClasses.Set(NotificationPseudoClass.TopLeft, position == NotificationPosition.TopLeft);
-        PseudoClasses.Set(NotificationPseudoClass.TopRight, position == NotificationPosition.TopRight);
-        PseudoClasses.Set(NotificationPseudoClass.BottomLeft, position == NotificationPosition.BottomLeft);
-        PseudoClasses.Set(NotificationPseudoClass.BottomRight, position == NotificationPosition.BottomRight);
-        PseudoClasses.Set(NotificationPseudoClass.TopCenter, position == NotificationPosition.TopCenter);
-        PseudoClasses.Set(NotificationPseudoClass.BottomCenter, position == NotificationPosition.BottomCenter);
     }
 }

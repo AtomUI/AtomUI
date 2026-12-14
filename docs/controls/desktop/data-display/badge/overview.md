@@ -50,7 +50,7 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | 外观 | `BadgeColor`、`Size`、`IsBordered` | `BadgeColor` 接受预设色名、状态名（`primary`、`success`、`info`、`processing`、`warning`、`error`、`danger`）或可解析颜色字符串，名称随主题解析，底色与数字颜色按设计语言的对比度规则求值（见下文）；`Size` 默认为 `Default`，另支持 `Small`；`IsBordered` 默认 `true`，为 `false` 时去除白色描边。 |
 | 自定义内容 | `Content` | 默认 `null`；非空时替代计数文本且始终显示，空字符串隐藏徽标。 |
 | 定位 | `Offset` | 调整指示器相对目标或独立布局位置；默认 `(0,0)`。 |
-| 状态 | `BadgeIsVisible`、`IsMotionEnabled` | 控制徽标可见性与动效；`BadgeIsVisible` 默认 `true`。 |
+| 状态 | `IsBadgeVisible`、`IsMotionEnabled` | 控制徽标可见性与动效；`IsBadgeVisible` 默认 `true`。 |
 | 动效 | `ShowMotion`、`HideMotion`（`CountBadge`、`DotBadge`） | 指示器出现与消失的动效；未设置时取设计语言的 `BadgeShow` / `BadgeHide` 槽位（AntDesign 同 antd：缩放与淡入淡出，`MotionDurationSlow`、`motionEaseOutBack`；PrimeNG 与 Shadcn 的徽标没有动效，声明为关闭），设为 `null` 时立即出现或消失。 |
 
 #### DotBadge
@@ -58,7 +58,7 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | 契约组 | 成员 | 语义与默认值 |
 | --- | --- | --- |
 | 内容 | `DecoratedTarget`、`Text` | `DecoratedTarget` 是可选 XAML content property；`Text` 只在独立模式显示；二者默认 `null`。 |
-| 状态 | `Status`、`BadgeIsVisible`、`IsMotionEnabled` | `Status` 可选，支持 `Default`、`Success`、`Processing`、`Error`、`Warning`；`BadgeIsVisible` 默认 `true`。 |
+| 状态 | `Status`、`IsBadgeVisible`、`IsMotionEnabled` | `Status` 可选，支持 `Default`、`Success`、`Processing`、`Error`、`Warning`；`IsBadgeVisible` 默认 `true`。 |
 | 外观 | `DotColor`、`IsBordered` | `DotColor` 接受预设色名、状态名或可解析颜色字符串，名称随主题解析；显式颜色作为状态色之外的实例颜色入口；`IsBordered` 默认 `false`，是主题 selector 钩子，Desktop 默认模板不绘制描边。 |
 | 定位 | `Offset` | 调整状态点相对目标的位置；默认 `(0,0)`。 |
 
@@ -69,7 +69,7 @@ Semantic Part 表达跨版本稳定的产品职责，不等同于内部 Adorner�
 | 内容 | `DecoratedTarget`、`Text` | `DecoratedTarget` 是可选 XAML content property；`Text` 为 Ribbon 文本；二者默认 `null`。 |
 | 外观 | `RibbonColor` | 接受预设色名、状态名或可解析颜色字符串；底色与文字颜色按设计语言的对比度规则求值（见下文）。 |
 | 定位 | `Placement`、`Offset` | `Placement` 默认为 `End`，另支持 `Start`；`Offset` 默认 `(0,0)`。 |
-| 状态 | `BadgeIsVisible` | 控制 Ribbon 是否存在；默认 `true`。 |
+| 状态 | `IsBadgeVisible` | 控制 Ribbon 是否存在；默认 `true`。 |
 
 Badge 家族没有控件专属 public 事件；状态变化通过 Avalonia 属性、继承事件和绑定系统表达。
 

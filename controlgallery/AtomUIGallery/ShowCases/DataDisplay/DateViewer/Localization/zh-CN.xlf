@@ -201,8 +201,8 @@
     </unit>
     <unit id="SemanticHeaderDescription">
       <segment>
-        <source>Navigation or custom header content; hidden when ShowHeader is false.</source>
-        <target state="translated">导航或自定义页头，ShowHeader 为 false 时隐藏。</target>
+        <source>Navigation or custom header content; hidden when IsShowHeader is false.</source>
+        <target state="translated">导航或自定义页头，IsShowHeader 为 false 时隐藏。</target>
       </segment>
     </unit>
     <unit id="SemanticBodyDescription">

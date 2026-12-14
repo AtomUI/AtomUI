@@ -279,8 +279,8 @@
     </unit>
     <unit id="ShowWeekDescription">
       <segment>
-        <source>Show week numbers in full-screen and card calendars by setting ShowWeek to True.</source>
-        <target state="translated">通过将 ShowWeek 设置为 True，在完整模式和卡片模式日历中显示周数。</target>
+        <source>Show week numbers in full-screen and card calendars by setting IsShowWeek to True.</source>
+        <target state="translated">通过将 IsShowWeek 设置为 True，在完整模式和卡片模式日历中显示周数。</target>
       </segment>
     </unit>
     <unit id="ShowWeekTitle">

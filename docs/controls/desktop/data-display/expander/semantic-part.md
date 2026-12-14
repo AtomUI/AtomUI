@@ -166,7 +166,7 @@ root 的根边框经主题模板投影到 `PART_Frame`：`BorderThickness` 由 o
 `ColorBorder` / `ExpanderBorderRadius` 提供，`Background` 与 `Padding` 未在根表面设置，也**不从 owner 属性投影**——这是
 Expander 与 Collapse 的一处真实差异，见 [§6 定制边界](#6-定制边界)。
 
-`PART_Frame` 同时开启 `ClipToBounds` 与 `ClipContentToCornerRadius`。后者不是可选优化：`PART_Frame` 自己绘制圆角，
+`PART_Frame` 同时开启 `ClipToBounds` 与 `IsClipContentToCornerRadius`。后者不是可选优化：`PART_Frame` 自己绘制圆角，
 而 header/body 是它的子节点且各自带背景，`ClipToBounds` 只做矩形裁剪，缺少圆角裁剪时子节点的不透明背景会平铺到方形边界、
 覆盖掉父节点画出的圆角。默认主题的 `HeaderBg` 是 alpha≈2% 的 `ColorFillAlter`，因此该缺陷在默认外观下几乎不可见；一旦
 通过 Semantic Part 或 `IsGhostStyle` 设置不透明背景就会显形。裁剪由 `PART_Frame` 统一施加于整棵子树，与展开状态、
@@ -414,7 +414,7 @@ Semantic Style 服从 Avalonia 原生属性优先级。Part Setter 命中只证�
   一个节点（不是 0 个、也不是多个）。
 - root 边框投影生效：`BorderThickness` 与 `IsBorderless` / `IsGhostStyle` 驱动 `PART_Frame` 的有效边框厚度；未声明用户
   Semantic Style 时不增加 selector activator。
-- 圆角裁剪生效：`PART_Frame.ClipContentToCornerRadius` 为 `true` 且 `CornerRadius` 非零；header 节点位于 `PART_Frame` 的
+- 圆角裁剪生效：`PART_Frame.IsClipContentToCornerRadius` 为 `true` 且 `CornerRadius` 非零；header 节点位于 `PART_Frame` 的
   左上角圆角方形区域内（即该裁剪确实承担了遮挡职责）。注意 headless 测试平台的几何包含性无法表示圆角图形，
   `DashedBorder` 会按设计把裁剪降级为不应用，因此该平台只能断言模板契约与几何前置条件，**实际裁剪效果必须在真实 Skia
   后端（Gallery 桌面宿主）做视觉验证**。

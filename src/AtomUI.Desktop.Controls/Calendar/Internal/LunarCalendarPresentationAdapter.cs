@@ -148,20 +148,20 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             return (string.Empty, LunarCalendarSecondaryContentKind.LunarDay);
         }
 
-        if (_owner.ShowHolidays && holiday is not null && !string.IsNullOrEmpty(holiday.Name))
+        if (_owner.IsShowHolidays && holiday is not null && !string.IsNullOrEmpty(holiday.Name))
         {
             return (holiday.Name, holiday.Kind == LunarCalendarHolidayKind.Holiday
                 ? LunarCalendarSecondaryContentKind.Holiday
                 : LunarCalendarSecondaryContentKind.Workday);
         }
 
-        if (_owner.ShowTraditionalFestivals && dateInfo.TraditionalFestivals.Count > 0)
+        if (_owner.IsShowTraditionalFestivals && dateInfo.TraditionalFestivals.Count > 0)
         {
             return (LunarCalendarFormatter.FormatFestival(dateInfo.TraditionalFestivals[0]),
                 LunarCalendarSecondaryContentKind.TraditionalFestival);
         }
 
-        if (_owner.ShowSolarTerms && dateInfo.SolarTerm is { } solarTerm)
+        if (_owner.IsShowSolarTerms && dateInfo.SolarTerm is { } solarTerm)
         {
             return (LunarCalendarFormatter.FormatSolarTerm(solarTerm),
                 LunarCalendarSecondaryContentKind.SolarTerm);
@@ -178,8 +178,8 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
             panelKind == DateViewerPanelKind.Date ? displayDate.Month : 0,
             visibleDates.Count > 0 ? visibleDates[0] : null,
             visibleDates.Count > 0 ? visibleDates[^1] : null,
-            culture.Name, _owner.ShowSolarTerms, _owner.ShowTraditionalFestivals, _owner.ShowHolidays,
-            _owner.HighlightWeekends, _owner.HolidayProvider, _providerRevision);
+            culture.Name, _owner.IsShowSolarTerms, _owner.IsShowTraditionalFestivals, _owner.IsShowHolidays,
+            _owner.IsHighlightWeekends, _owner.HolidayProvider, _providerRevision);
         if (_panelData is not null && _panelDataKey?.Matches(key) == true)
         {
             return _panelData;
@@ -206,7 +206,7 @@ internal sealed class LunarCalendarPresentationAdapter : ICalendarPresentationAd
         }
 
         var holidays = new Dictionary<DateTime, LunarCalendarHoliday>();
-        if (_owner.ShowHolidays && _owner.HolidayProvider is { } provider && supportedDates.Length > 0)
+        if (_owner.IsShowHolidays && _owner.HolidayProvider is { } provider && supportedDates.Length > 0)
         {
             var visibleRange = new CalendarDateRange(supportedDates[0], supportedDates[^1]);
             if (provider.TryGetHolidays(visibleRange, culture, out var providerRows))

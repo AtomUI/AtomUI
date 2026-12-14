@@ -25,10 +25,9 @@ Token 按控件语义分类维护：
 
 ### 阴影按 severity 分槽
 
-卡片阴影由与当前 `NotificationType` 对应的自有槽位提供；`NotificationType.Default`（无 severity）用 `RestingShadows`
-兜底，四个 severity 各有槽位。Ant Design 基线下五个槽位同为全局 `BoxShadows`，渲染与引入槽位前一致；设计语言算法
-（如 `PrimeNGNotificationCardTokens`）可按 severity 覆盖（PrimeNG：`RestingShadows` 取 `overlay.popover.shadow`，
-severity 为 `0 4 8 0` 彩色 4%，官方 `secondary` / `contrast` 无对应 `NotificationType`，不映射）。
+默认卡片使用 `RestingShadows`，四种状态分别使用各自的阴影槽位。AntDesign 的五个槽位均取全局
+`BoxShadows`。PrimeNG Aura 的状态卡使用同色系描边与彩色阴影，Lara 和 Nora 使用弹层阴影。
+前缘色条通过内阴影绘制，保留边框四边等宽时的外阴影。
 
 ### 类型表面
 
@@ -39,15 +38,16 @@ severity 为 `0 4 8 0` 彩色 4%，官方 `secondary` / `contrast` 无对应 `No
 `ColorIcon`（悬停与按下 `ColorIconHover`），图标取 `ColorPrimary` / `ColorSuccess` / `ColorWarning` / `ColorError`。
 设计语言算法据此绘制着色或实底的类型卡片与左侧色条（PrimeNG Lara / Nora 的 `border.width: 0 0 0 6px`）。
 
+PrimeNG Aura 和 Lara 的类型色带有透明度。通知处于任意窗口内容上方，折叠时还会覆盖其他通知。
+语言规则用 `ColorUtils.OnBackground` 将状态色与 `NotificationBg` 合成后写入四个类型的背景槽位。
+明暗切换时按当前主题重新计算。这样既保留色调，又阻止后层文字和操作按钮透出。
+Nora 的不透明填充保持原色。应用主动设置的背景仍由原生样式优先级决定。
+
 ### 主题读取与裁决
 
-- NotificationCard 主题的全局 Token 一律经 `NotificationCardTokenResource` 读取，包括关闭按钮（注册控件 IconButton，保留
-  自身 identity）的圆角、图标尺寸与默认 / 悬停 / 按下颜色；WindowNotificationManager 的 `EnableMotion` 读
-  `WindowNotificationManagerTokenResource`，宿主安全区外边距以 `SetCurrentValue` 写入。
-- 描述文本的行高 `FontHeight` 现在生效：字符串内容转换出的 SelectableTextBlock 不再写入本地 `LineHeight = NaN`，继承描述
-  presenter 的行高。
-- `NotificationCloseButtonPadding`（删除）：关闭按钮宽高固定为 `NotificationCloseButtonSize`、图标固定为 `IconSizeSM` 且居中，
-  对称内边距没有任何可见效果（生效测试证实），antd Notification 也没有对应 Token。
+卡片、关闭按钮和进度条使用 `NotificationCardTokenResource`。关闭按钮的尺寸由
+`NotificationCloseButtonSize` 决定，图标使用 `IconSizeSM`。正文继承描述区域的 `FontHeight`。
+管理器从 `WindowNotificationManagerTokenResource` 读取 `EnableMotion`。
 
 ## 3. 控件专项模型中的 Token 使用
 
@@ -55,7 +55,7 @@ Notification 的控件专项模型通过 Theme 消费 Token：
 
 - C# 控件负责状态归一和伪类同步。
 - AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- 进度条实际创建时，绘制部件成组读取高度、底槽和剩余时间填色。高度变化重新测量，画刷变化只触发重绘。
+- 进度条主题将高度、底槽和剩余时间填色分别绑定到 `Height`、`Background` 和 `Foreground`。高度变化重新测量，比例和画刷变化只触发重绘。
 - Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
 - Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
 
@@ -84,7 +84,7 @@ hover 和 pressed 背景由 SharedToken 的文本背景状态色在主题 select
 底部为 `(marginLG, 0, marginLG, marginLG)`。模板把 Padding 绑定到 presenter.Margin，应用的显式 Padding
 可覆盖默认值。`NotificationPadding` 只控制卡片 `ContentBox` 内边距。
 
-Stack 的展开 gap 16 与折叠 offset 8 来自 SharedToken 的统一 margin 尺度，由内部 presenter/panel 管理，
+展开间距 16 DIP 与折叠偏移 8 DIP 由共享布局面板管理，
 不作为 `ItemsControl` 类型的 `listContent` 的公开 Setter。三层 scale 是共享布局行为，不属于
 `NotificationCardToken`。Stack 状态、层索引、可见项数和剩余时长均是运行时状态，不能写入 Token。
 
@@ -113,4 +113,4 @@ Stack 的展开 gap 16 与折叠 offset 8 来自 SharedToken 的统一 margin �
 | Token 文档 | `git diff --check`，检查相对链接存在。 |
 | Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
 | Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+| 主题映射 | 检查关闭按钮的悬停与按下状态、进度画刷热切换，以及展开和折叠前卡内容区的一致性。 |

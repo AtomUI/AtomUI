@@ -50,7 +50,7 @@ public class ScopeAwareOverlayLayer : Canvas
     /// <see langword="true" /> from the assignment of <see cref="LayerHost" /> until the injection has finished, and
     /// it is reset even when adding the layer throws.
     /// </summary>
-    public bool Injecting { get; private set; }
+    public bool IsInjecting { get; private set; }
     
     /// <summary>
     /// Returns the overlay layer of the scope that <paramref name="visual" /> is in, injecting one into the scope
@@ -118,7 +118,7 @@ public class ScopeAwareOverlayLayer : Canvas
         };
         try
         {
-            layer.Injecting = true;
+            layer.IsInjecting = true;
             layer.LayerHost = layerHost;
             if (layerHost is VisualLayerManager or ScopeAwareOverlayLayerPanel)
             {
@@ -129,7 +129,7 @@ public class ScopeAwareOverlayLayer : Canvas
         }
         finally
         {
-            layer.Injecting = false;
+            layer.IsInjecting = false;
         }
     }
      

@@ -74,7 +74,7 @@
 
 弹层默认相对副按钮右下对齐，`PlacementAnchor` 和 `PlacementGravity` 可细化方向。
 `IsArrowVisible` 默认为假，`IsPointAtCenter` 在显示箭头时调整指向。`GutterToFlyout` 以 DIP 表示间距。
-`ShouldUseOverlayPopup` 默认启用窗口覆盖层。
+`IsOverlayPopupEnabled` 默认启用窗口覆盖层。
 
 `IsPopupPinnedOpen` 供语义预览和诊断使用。设为真会在锚点可用时请求打开，设回假只解除关闭拦截。
 生命周期关闭与普通关闭的区别见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。

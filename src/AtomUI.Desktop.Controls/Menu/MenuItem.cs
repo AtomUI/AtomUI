@@ -206,8 +206,8 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     internal static readonly StyledProperty<Thickness> PopupPaddingProperty =
         AvaloniaProperty.Register<MenuItem, Thickness>(nameof(PopupPadding));
 
-    internal static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        AvaloniaProperty.Register<MenuItem, bool>(nameof(ShouldUseOverlayPopup));
+    internal static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        AvaloniaProperty.Register<MenuItem, bool>(nameof(IsOverlayPopupEnabled));
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<MenuItem>();
@@ -259,10 +259,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         set => SetValue(PopupPaddingProperty, value);
     }
 
-    internal bool ShouldUseOverlayPopup
+    internal bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     internal bool IsPopupPinnedOpen
@@ -427,7 +427,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     /// <c>Visual</c>, the header of a <see cref="MenuItem" /> container is set to the item while it has no
     /// value set, and an item that is an <see cref="IMenuItemData" /> also supplies the icon, the key, the
     /// enabled state, the input gesture and the danger flag, each only while it is not set on the entry.
-    /// <c>ItemTemplate</c>, <see cref="SizeType" />, <c>IsMotionEnabled</c> and <c>ShouldUseOverlayPopup</c>
+    /// <c>ItemTemplate</c>, <see cref="SizeType" />, <c>IsMotionEnabled</c> and <c>IsOverlayPopupEnabled</c>
     /// are bound through to it, and <see cref="PrepareMenuItem" /> is called last. A <see cref="MenuSeparator" />
     /// is laid out horizontally.
     /// </summary>
@@ -485,7 +485,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
             menuItem[!ItemTemplateProperty]          = this[!ItemTemplateProperty];
             menuItem[!SizeTypeProperty]              = this[!SizeTypeProperty];
             menuItem[!IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-            menuItem[!ShouldUseOverlayPopupProperty] = this[!ShouldUseOverlayPopupProperty];
+            menuItem[!IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
             PrepareMenuItem(menuItem, item, index);
         }
         else if (container is MenuSeparator menuSeparator)

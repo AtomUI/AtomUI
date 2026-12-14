@@ -608,6 +608,7 @@
     "scripts/verification/affected/**",
     "scripts/verification/performance/**",
     "scripts/verification/tests/**",
+    "scripts/verification/browser-gallery/**",
     "scripts/verification/test.py",
     "scripts/verification/test-policy.json",
     ".github/workflows/verify-affected.yml"
@@ -682,7 +683,20 @@
       "description": "Validate actual package assets with scripts/verification/verify-package-layout.ps1 and verify-build-task-isolation.ps1 for the affected package configuration."
     },
     {
+      "id": "platform-browser-menu",
+      "changes": [
+        "controlgallery/AtomUIGallery.Browser/BrowserGalleryView.cs",
+        "scripts/verification/browser-gallery/**"
+      ],
+      "description": "Publish the browser Gallery and exercise the toolbar overlay and all three layout directions in Chromium.",
+      "verifier": [
+        "python3",
+        "scripts/verification/browser-gallery/verify_menu.py"
+      ]
+    },
+    {
       "id": "platform-interaction",
+      "exclude_changes": ["controlgallery/AtomUIGallery.Browser/BrowserGalleryView.cs"],
       "changes": [
         "src/AtomUI.Native/**",
         "controlgallery/AtomUIGallery.Browser/**",
@@ -925,6 +939,295 @@
       }
     },
     {
+      "id": "performance-notification",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
+        "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",
+        "scripts/verification/performance/verify_notification.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare notification cards and the Message and Notification feedback stacks with the pre-refactor controls.",
+      "verifier": ["python3", "scripts/verification/performance/verify_notification.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
+          "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",
+          "scripts/verification/performance/verify_notification.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "notification",
+        "control": "Notification",
+        "count": 20,
+        "rounds": 3,
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Feedback/FeedbackLifetimeScheduler.cs"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Notifications", "Primitives/FeedbackStack"],
+           "references": ["AtomUI.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]}
+        ],
+        "companionProducts": [
+          {"project": "AtomUIGallery.Desktop", "directory": "controlgallery/AtomUIGallery.Desktop",
+           "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls"]},
+          {"project": "AtomUI.GalleryPerformance", "directory": "tools/performances/AtomUI.GalleryPerformance",
+           "references": ["AtomUI.Controls", "AtomUI.Desktop.Controls", "AtomUIGallery.Desktop"]}
+        ],
+        "scenarios": [
+          "NotificationCard.Information.NoMotion", "NotificationCard.Success.NoMotion",
+          "NotificationCard.Warning.NoMotion", "NotificationCard.Error.NoMotion", "NotificationCard.Progress.NoMotion",
+          "WindowNotificationManager.Empty.Closed", "WindowNotificationManager.Show.Single.NoMotion",
+          "WindowNotificationManager.Show.Single.Expiring.NoProgress.NoMotion",
+          "WindowNotificationManager.Show.Single.Progress.NoMotion", "WindowNotificationManager.Show.MaxItems.NoMotion",
+          "Message.Stack.Show24", "Message.Stack.Toggle20", "Message.Stack.Destroy24",
+          "Notification.Stack.Show24", "Notification.Stack.Toggle20", "Notification.Stack.Destroy24"
+        ]
+      }
+    },
+    {
+      "id": "performance-control-properties",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Badge/BadgeStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/TextBlock/TextBlockStateVerification.cs",
+        "scripts/verification/performance/verify_control_properties.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Validate the eight affected control suites against the pre-rename API, with equal workloads and explicit allocation deltas.",
+      "verifier": [
+        "python3",
+        "scripts/verification/performance/verify_control_properties.py"
+      ],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Badge/BadgeStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/TextBlock/TextBlockStateVerification.cs",
+          "scripts/verification/performance/verify_control_properties.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "control-properties",
+        "control": "ControlProperties",
+        "count": 3,
+        "rounds": 3,
+        "products": [
+          {
+            "project": "AtomUI.Controls.Shared",
+            "inputs": [
+              "Dates"
+            ]
+          },
+          {
+            "project": "AtomUI.Controls",
+            "inputs": [
+              "Badge",
+              "Primitives/DashedBorder.cs",
+              "Primitives/VisualLayers/ScopeAwareOverlayLayer.cs",
+              "TextEffects/Reveal/TextReveal.cs"
+            ],
+            "references": [
+              "AtomUI.Controls.Shared"
+            ]
+          },
+          {
+            "project": "AtomUI.Desktop.Controls",
+            "inputs": [
+              "AutoComplete",
+              "Avatar",
+              "Buttons",
+              "Calendar",
+              "Card",
+              "Cascader",
+              "ComboBox",
+              "DatePicker",
+              "DateViewer",
+              "Descriptions",
+              "DropdownButton",
+              "Expander",
+              "Flyouts",
+              "ImagePreviewer",
+              "ListBox",
+              "ListView",
+              "Mentions",
+              "Menu",
+              "Nav",
+              "PopupConfirm",
+              "QRCode",
+              "Select",
+              "SplitButton",
+              "Splitter",
+              "TextBlock",
+              "Tooltip",
+              "Transfer",
+              "TreeSelect",
+              "Upload"
+            ],
+            "references": [
+              "AtomUI.Controls.Shared",
+              "AtomUI.Controls"
+            ]
+          },
+          {
+            "project": "AtomUI.Desktop.Controls.DataGrid",
+            "inputs": [
+              "DataGrid.cs",
+              "DataGrid.Privates.cs",
+              "DataGrid.RowReorder.cs",
+              "DataGridError.cs",
+              "Cell",
+              "Column",
+              "Themes"
+            ],
+            "references": [
+              "AtomUI.Controls.Shared",
+              "AtomUI.Controls",
+              "AtomUI.Desktop.Controls"
+            ]
+          },
+          {
+            "project": "AtomUI.Desktop.Controls.ColorPicker",
+            "inputs": [
+              "AbstractColorPicker.cs",
+              "Themes"
+            ],
+            "references": [
+              "AtomUI.Controls",
+              "AtomUI.Desktop.Controls"
+            ]
+          },
+          {
+            "project": "AtomUI.Performance",
+            "directory": "tools/performances/AtomUI.Performance",
+            "inputs": [],
+            "references": [
+              "AtomUI.Controls.Shared",
+              "AtomUI.Controls",
+              "AtomUI.Desktop.Controls",
+              "AtomUI.Desktop.Controls.DataGrid",
+              "AtomUI.Desktop.Controls.ColorPicker"
+            ]
+          }
+        ],
+        "suites": {
+          "badge": "Badge",
+          "calendar": "Calendar",
+          "combobox": "ComboBox",
+          "datagrid": "DataGrid",
+          "flyouts": "Flyouts",
+          "infoflyout": "InfoFlyout",
+          "popupconfirm": "PopupConfirm",
+          "textblock": "TextBlock"
+        },
+        "historicalNames": {
+          "IsAutoGenerateColumns": "AutoGenerateColumns",
+          "IsBadgeVisible": "BadgeIsVisible",
+          "IsUserColumnFilteringEnabled": "CanUserFilterColumns",
+          "IsUserColumnResizingEnabled": "CanUserResizeColumns",
+          "IsFullScreen": "Fullscreen",
+          "IsMatchFound": "HasMatch",
+          "IsOverlayPopupEnabled": "ShouldUseOverlayPopup",
+          "IsShowWeek": "ShowWeek"
+        },
+        "scenarios": [
+          "Badge.Count.Target",
+          "Badge.Count.ZeroHiddenTarget",
+          "Badge.Count.StandaloneZeroHidden",
+          "Badge.Count.StandaloneVisible",
+          "Badge.Dot.TargetNoText",
+          "Badge.Dot.StandaloneStatus",
+          "Badge.Dot.StandaloneText",
+          "Badge.Ribbon.Target",
+          "Badge.GalleryShape",
+          "Calendar.Default",
+          "Calendar.SingleDate.Selected",
+          "Calendar.ShowWeek",
+          "Calendar.YearMode",
+          "Calendar.DisabledDate",
+          "Calendar.RangeRestricted",
+          "Calendar.RangeBars",
+          "Calendar.Mini",
+          "Calendar.Batch4",
+          "ComboBox.FourItems.Closed",
+          "ComboBox.FortyItems.Closed",
+          "ComboBox.ItemsSource.Template.Closed",
+          "ComboBox.ContentRightAddOn.Closed",
+          "ComboBox.FourItems.PopupMaterialized",
+          "ComboBox.FortyItems.PopupMaterialized",
+          "DataGrid.Basic",
+          "DataGrid.Filter.Menu.Closed",
+          "DataGrid.Filter.Tree.Closed",
+          "DataGrid.RowHeaders",
+          "DataGrid.RowDetails.Collapsed",
+          "DataGrid.GroupHeaders",
+          "DataGrid.RowGroups",
+          "DataGrid.RemoteMillion",
+          "DataGrid.GalleryShape",
+          "FlyoutHost.Hover.Closed",
+          "FlyoutHost.Click.Closed",
+          "FlyoutHost.Focus.Closed",
+          "PopupConfirm.Closed",
+          "DropdownButton.MenuFlyout.Closed",
+          "SplitButton.MenuFlyout.Closed",
+          "Flyouts.GalleryShape",
+          "InfoFlyout.Hover.Closed",
+          "InfoFlyout.Click.Closed",
+          "InfoFlyout.Focus.Closed",
+          "InfoFlyout.Arrow.Closed",
+          "InfoFlyout.PlacementGrid.Closed",
+          "InfoFlyout.GalleryShape",
+          "PopupConfirm.Closed.Basic",
+          "PopupConfirm.Closed.TitleOnly",
+          "PopupConfirm.Closed.NoCancel",
+          "PopupConfirm.Closed.CustomIcon",
+          "PopupConfirm.HostedContainer.Basic",
+          "PopupConfirm.HostedContainer.TitleOnly",
+          "PopupConfirm.HostedContainer.NoCancel",
+          "PopupConfirm.GalleryShape.PopupConfirmShowCase",
+          "TextBlock.Plain.Short",
+          "TextBlock.Plain.Medium",
+          "TextBlock.Highlightable.NoQuery",
+          "TextBlock.Highlightable.Match.Short",
+          "TextBlock.Highlightable.Match.Medium",
+          "TextBlock.Highlightable.Whole",
+          "TextBlock.Highlightable.Match.Bold",
+          "TextBlock.Selectable.Plain",
+          "TextBlock.Selectable.Selected",
+          "TextBlock.HyperLink.Default"
+        ]
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**",
@@ -938,13 +1241,28 @@
         "tools/performances/AtomUI.Performance/Suites/Dialog/Regression.md",
         "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Badge/BadgeStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Calendar/CalendarStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/ComboBox/ComboBoxStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/DataGrid/DataGridStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Flyouts/FlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/InfoFlyout/InfoFlyoutStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/PopupConfirm/PopupConfirmScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/TextBlock/TextBlockStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
+        "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
-        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs",
-        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownScenarios.cs",
-        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownStateVerification.cs"
+        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs"
       ],
       "description": "Run the changed performance scenario with a comparable baseline; unit tests do not establish performance.",
       "verifier": ["python3", "scripts/verification/performance/verify_performance.py"],

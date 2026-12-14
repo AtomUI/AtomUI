@@ -50,7 +50,7 @@ Ant Design、PrimeNG 和 Shadcn 使用相同的触发器、消息和事件模型
 
 标题与正文共用消息区，图标靠近首行，操作区在下方靠右。只有标题与正文同时显示时才有两者之间的间距。
 操作区与消息之间的间距独立计算。位置默认在上方，`IsPointAtCenter` 默认开启，边缘对齐时箭头仍指向锚点中心。
-位置受可用空间约束。默认使用 Overlay，可通过 `ShouldUseOverlayPopup` 选择平台支持的独立弹层。
+位置受可用空间约束。默认使用 Overlay，可通过 `IsOverlayPopupEnabled` 选择平台支持的独立弹层。
 
 ## 6. 控件家族或集成关系
 

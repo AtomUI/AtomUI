@@ -50,13 +50,13 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// </summary>
     public static readonly StyledProperty<DayOfWeek?> FirstDayOfWeekProperty = DateViewer.FirstDayOfWeekProperty.AddOwner<RangeDateViewer>();
     /// <summary>
-    /// Identifies the <see cref="ShowWeek" /> property.
+    /// Identifies the <see cref="IsShowWeek" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShowWeekProperty = DateViewer.ShowWeekProperty.AddOwner<RangeDateViewer>();
+    public static readonly StyledProperty<bool> IsShowWeekProperty = DateViewer.IsShowWeekProperty.AddOwner<RangeDateViewer>();
     /// <summary>
-    /// Identifies the <see cref="ShowHeader" /> property.
+    /// Identifies the <see cref="IsShowHeader" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShowHeaderProperty = DateViewer.ShowHeaderProperty.AddOwner<RangeDateViewer>();
+    public static readonly StyledProperty<bool> IsShowHeaderProperty = DateViewer.IsShowHeaderProperty.AddOwner<RangeDateViewer>();
     /// <summary>
     /// Identifies the <see cref="HeaderTemplate" /> property.
     /// </summary>
@@ -131,12 +131,12 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     /// <summary>
     /// Shows a column of week numbers in front of each date panel. The default is <see langword="false" />.
     /// </summary>
-    public bool ShowWeek { get => GetValue(ShowWeekProperty); set => SetValue(ShowWeekProperty, value); }
+    public bool IsShowWeek { get => GetValue(IsShowWeekProperty); set => SetValue(IsShowWeekProperty, value); }
     /// <summary>
     /// Shows the headers above the panels, whether they show the default navigation or the content of
     /// <see cref="HeaderTemplate" />. The default is <see langword="true" />.
     /// </summary>
-    public bool ShowHeader { get => GetValue(ShowHeaderProperty); set => SetValue(ShowHeaderProperty, value); }
+    public bool IsShowHeader { get => GetValue(IsShowHeaderProperty); set => SetValue(IsShowHeaderProperty, value); }
     /// <summary>
     /// A template for custom header content. It replaces the default navigation of both panels while it is set.
     /// Each header passes its own <see cref="DateViewerHeaderContext" />, which exposes the state and the
@@ -262,7 +262,7 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
 
         if (change.Property == ValueProperty || change.Property == DisplayDateProperty || change.Property == SelectionUnitProperty ||
             change.Property == MinDateProperty || change.Property == MaxDateProperty || change.Property == DisabledDateProperty ||
-            change.Property == FirstDayOfWeekProperty || change.Property == ShowWeekProperty)
+            change.Property == FirstDayOfWeekProperty || change.Property == IsShowWeekProperty)
         {
             _session?.UpdateInput();
         }
@@ -365,7 +365,7 @@ public partial class RangeDateViewer : TemplatedControl, IDatePanelHost
     {
         DisplayDate = DisplayDate, PanelKind = _panelKind, SelectionUnit = SelectionUnit,
         Range = Value, ActiveRangePart = _activePart, PanelCount = 2, IsRangeSelection = true,
-        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek, ShowWeek = ShowWeek,
+        Today = DateTime.Today, Culture = _culture, FirstDayOfWeek = FirstDayOfWeek, IsShowWeek = IsShowWeek,
         MinDate = MinDate, MaxDate = MaxDate, DisabledDate = DisabledDate
     };
 

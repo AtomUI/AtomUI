@@ -76,7 +76,7 @@ public sealed class ToolTipService : IDisposable
             {
                 continue;
             }
-            if (!ToolTip.GetServiceEnabled(control) || ToolTip.GetIsCustomShowAndHide(control))
+            if (!ToolTip.GetIsServiceEnabled(control) || ToolTip.GetIsCustomShowAndHide(control))
             {
                 break;
             }
@@ -173,7 +173,7 @@ public sealed class ToolTipService : IDisposable
         visual?.GetPresentationSource() as IInputRoot;
 
     private static bool CanShow(Control host) =>
-        host.IsEffectivelyVisible && (host.IsEffectivelyEnabled || ToolTip.GetShowOnDisabled(host));
+        host.IsEffectivelyVisible && (host.IsEffectivelyEnabled || ToolTip.GetIsShowOnDisabled(host));
 
     private void SetTipControl(Control? control)
     {
@@ -220,10 +220,10 @@ public sealed class ToolTipService : IDisposable
         {
             SetTipControl(null);
         }
-        else if (e.Property == ToolTip.ServiceEnabledProperty || e.Property == InputElement.IsEffectivelyEnabledProperty ||
-                 e.Property == Visual.IsVisibleProperty || e.Property == ToolTip.ShowOnDisabledProperty)
+        else if (e.Property == ToolTip.IsServiceEnabledProperty || e.Property == InputElement.IsEffectivelyEnabledProperty ||
+                 e.Property == Visual.IsVisibleProperty || e.Property == ToolTip.IsShowOnDisabledProperty)
         {
-            if (!ToolTip.GetServiceEnabled(host) || !CanShow(host))
+            if (!ToolTip.GetIsServiceEnabled(host) || !CanShow(host))
             {
                 Dismiss();
             }
@@ -245,7 +245,7 @@ public sealed class ToolTipService : IDisposable
 
     private static void Open(Control host)
     {
-        if (host.IsAttachedToVisualTree() && CanShow(host) && ToolTip.GetServiceEnabled(host) &&
+        if (host.IsAttachedToVisualTree() && CanShow(host) && ToolTip.GetIsServiceEnabled(host) &&
             !ToolTip.GetIsCustomShowAndHide(host) && ToolTip.GetTip(host) is not null)
         {
             host.SetCurrentValue(ToolTip.IsOpenProperty, true);

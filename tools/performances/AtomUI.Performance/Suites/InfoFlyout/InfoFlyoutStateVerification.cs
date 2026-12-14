@@ -8,7 +8,8 @@ using AtomFlyout = AtomUI.Desktop.Controls.Flyout;
 
 internal static partial class Program
 {
-    private const int InfoFlyoutHostBindingCount = 13;
+    // A single registration owns the complete set of host bindings.
+    private const int InfoFlyoutRegistrationCount = 1;
 
     private static readonly FieldInfo InfoFlyoutHostDisposablesField =
         typeof(FlyoutHost).GetField("_flyoutDisposables", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -62,10 +63,12 @@ internal static partial class Program
         Expect(ReferenceEquals(GetInfoFlyoutRegisteredFlyout(host), firstFlyout),
             "Attached InfoFlyout should register the current Flyout.",
             failures);
-        Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutHostBindingCount,
-            $"Attached InfoFlyout should create {InfoFlyoutHostBindingCount} host-to-flyout bindings. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
+        Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutRegistrationCount,
+            $"Attached InfoFlyout should create {InfoFlyoutRegistrationCount} registration. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
             failures);
 
+        host.IsOverlayPopupEnabled = true;
+        Expect(firstFlyout.IsOverlayPopupEnabled, "The current flyout should receive the overlay setting.", failures);
         host.Placement = PlacementMode.Bottom;
         host.IsArrowVisible = true;
         RefreshLayout(realized.Window);
@@ -82,12 +85,14 @@ internal static partial class Program
         Expect(ReferenceEquals(GetInfoFlyoutRegisteredFlyout(host), secondFlyout),
             "Replacing InfoFlyout.Flyout should register the new Flyout.",
             failures);
-        Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutHostBindingCount,
-            $"Replacing InfoFlyout.Flyout should keep exactly {InfoFlyoutHostBindingCount} active host-to-flyout bindings. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
+        Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutRegistrationCount,
+            $"Replacing InfoFlyout.Flyout should keep exactly {InfoFlyoutRegistrationCount} active registration. Actual: {GetInfoFlyoutBindingDisposableCount(host)}.",
             failures);
 
+        host.IsOverlayPopupEnabled = false;
         host.IsArrowVisible = false;
         RefreshLayout(realized.Window);
+        Expect(!secondFlyout.IsOverlayPopupEnabled, "The replacement should receive the overlay setting.", failures);
         Expect(!secondFlyout.IsArrowVisible,
             "Replacement InfoFlyout should receive subsequent host property changes.",
             failures);
@@ -95,7 +100,7 @@ internal static partial class Program
         host.Flyout = null;
         RefreshLayout(realized.Window);
         Expect(GetInfoFlyoutBindingDisposableCount(host) == 0,
-            $"Setting InfoFlyout.Flyout to null should release all {InfoFlyoutHostBindingCount} host-to-flyout bindings.",
+            "Clearing InfoFlyout.Flyout should release the host registration.",
             failures);
         Expect(GetInfoFlyoutRegisteredFlyout(host) == null,
             "Setting InfoFlyout.Flyout to null should clear the registered Flyout reference.",
@@ -121,8 +126,8 @@ internal static partial class Program
         var realized = RealizeControl(host);
         try
         {
-            Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutHostBindingCount,
-                $"Attached InfoFlyout should have {InfoFlyoutHostBindingCount} active host-to-flyout bindings before detach.",
+            Expect(GetInfoFlyoutBindingDisposableCount(host) == InfoFlyoutRegistrationCount,
+                $"Attached InfoFlyout should have {InfoFlyoutRegistrationCount} active registration before detach.",
                 failures);
         }
         finally

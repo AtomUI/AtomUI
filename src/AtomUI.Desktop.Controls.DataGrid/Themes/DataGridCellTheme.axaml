@@ -72,7 +72,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^[OwningColumnDragging=True]">
+        <Style Selector="^[IsOwningColumnDragging=True]">
             <Setter Property="Background" Value="{atom:DataGridTokenResource ColumnReorderActiveBg}"/>
         </Style>
     </ControlTheme>

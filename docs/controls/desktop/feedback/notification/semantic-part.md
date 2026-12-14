@@ -41,7 +41,7 @@ WindowNotificationManager (root，对应上游 list)
                                 │         │         └─ ContentPresenter#Content (description)
                                 │         └─ ContentPresenter#ActionsContainer (actions)
                                 ├─ IconButton#PART_CloseButton (close，右上角覆盖)
-                                └─ NotificationProgressBar#ProgressBar (progress，运行时创建、跨列贴底)
+                                └─ NotificationProgressBar#ProgressBar (progress，运行时创建、独占底行)
 ```
 
 上游 `root` 就是 notification notice 本身，因此映射到 `NotificationCard` owner；上游 `list` 是承载全部 notice 的
@@ -66,7 +66,7 @@ WindowNotificationManager (root，对应上游 list)
 - `Notification`（`INotification` 的实现）是服务调用的数据对象，不是 Control。
 - `INotification` / `INotificationManager` 是服务契约接口。
 - `NotificationPseudoClass`、`NotificationPosition`、`NotificationType` 是状态与枚举类型。
-- `NotificationCardToken`、`NotificationProgressBar`、`NotificationProgressBarVisibleConverter` 与各 Motion 类型是
+- `NotificationCardToken`、`NotificationProgressBar` 与各 Motion 类型是
   Token scope、内部进度绘制与动效实现；Semantic Part 不产生 Token identity。
 
 ### 1.1 `NotificationCard`
@@ -330,13 +330,13 @@ WindowNotificationManager (root，对应上游 list)
   文本之间的间距。适合定制 `Padding`、`Margin`、`HorizontalAlignment` 等布局属性。
 - `icon` 承载 `IconPresenter#IconPresenter`：`Icon` 为空且 `NotificationType` 为默认时隐藏；设置类型或自定义
   `Icon` 时显示。适合定制 `Width`、`Height`、`Margin`、`IconBrush`。
-- `section` 承载 `StackPanel#Section`：标题与描述的共同父级，`NotificationSectionSpacing` 提供两者纵向间距。
+- `section` 承载 `StackPanel#Section`：标题与描述的共同父级，正文为空时隐藏描述，`NotificationSectionSpacing` 提供两者纵向间距。
   适合定制 `Spacing`、`Orientation` 等布局属性。
 - `title` 承载 `atom:SelectableTextBlock#HeaderTitle`：`Title` 文本呈现，支持文本选择。适合定制 `Foreground`、
   `FontSize`、`LineHeight`、`Padding`。
 - `description` 承载 `ContentPresenter#Content`：`Content` 呈现，支持 `ContentTemplate` 与文本换行。适合定制
   `Foreground`、`FontSize`、`LineHeight`、`Padding`。
-- `actions` 承载 `ContentPresenter#ActionsContainer`：`Actions` 为空时整体隐藏；非空时按默认右上角对齐显示。
+- `actions` 承载 `ContentPresenter#ActionsContainer`：`Actions` 为空时整体隐藏；非空时在正文下方靠右显示。
   适合定制 `Margin`、`HorizontalAlignment` 与内容模板。
 
 `icon` 的可见性由 `Icon` / `NotificationType` 数据状态驱动；Semantic Style 覆盖 `IsVisible` 会绕过数据状态机，属于
@@ -344,12 +344,12 @@ WindowNotificationManager (root，对应上游 list)
 
 ### 2.3 close / progress
 
-两个 Part 是覆盖层，cardinality 均为 `Single`：
+关闭按钮覆盖内容右上角，进度部件按需出现在底行。两个部件的描述符均声明为 `Single`。
 
 - `close` 承载 `IconButton#PART_CloseButton`，放在 `Grid#PART_Layout` 上并以右上角对齐，因此不占用 `wrapper` /
   `actions` 的排版空间，对齐上游 absolute top-right。适合定制位置（`Margin`）、尺寸、圆角与交互色。
 - `progress` 由 `ConfigureProgressBar` 运行时创建 `NotificationProgressBar#ProgressBar` 并注入
-  `semantic-progress` class，只在 `IsShowProgress` 为真且 `Expiration` 非空时存在；节点贴卡片底边、左右内缩
+  `semantic-progress` class，只在 `IsShowProgress` 为真且 `Expiration` 为正时存在；节点贴卡片底边、左右内缩
   `BorderRadiusLG`，对齐上游 absolute bottom。`IsShowProgress` 关闭或 `Expiration` 清空时节点与 marker 一起释放。
   适合定制 `Margin`、`Height`（通过 `NotificationProgressHeight`）与进度画刷。
 
@@ -429,7 +429,7 @@ WindowNotificationManager (root，对应上游 list)
 | Stack 折叠 / 展开 | 已实例化卡片的 marker 数量保持 | 各 1 | 隐藏层仍属于卡片集合；可见性影响高亮与命中，不销毁 marker。 |
 | 自定义 `Icon` | `icon` marker 保留 | — | 自定义图标不新增节点。 |
 | `Actions` 为空 | `actions` marker 保留，节点 `IsVisible=false` | — | 提供操作后节点显示，不新增节点。 |
-| `IsShowProgress=false` 或 `Expiration` 为空 | `progress` 节点与 marker 都不存在 | — | `Optional` 语义由运行时创建路径表达。 |
+| `IsShowProgress=false` 或 `Expiration` 为空或非正 | `progress` 节点与 marker 都不存在 | — | `Optional` 语义由运行时创建路径表达。 |
 | 显示进度 | `progress` 恰 1 | — | 节点贴底覆盖，不改变其它 Part 数量。 |
 | 超时自动关闭 | 关闭后随卡片移除 | 各 1 | `NotificationClosed` 后 manager 从稳定卡片集合移除卡片。 |
 | 手动 `Close()` | 同上 | 各 1 | 与超时走同一关闭动效状态流。 |
@@ -439,7 +439,7 @@ WindowNotificationManager (root，对应上游 list)
 
 ## 5. 尺寸基线
 
-Notification 没有 `SizeType` 分档，视觉基线由 `NotificationCardToken` 与全局 Token 常量表达：
+Notification 没有 `SizeType` 分档。以下为 AntDesign 基线。其他设计语言通过卡片 Token 和控件级全局 Token 指定各自的边距、圆角、状态表面和阴影。
 
 - 卡片背景 `NotificationBg`（`ColorBgElevated`），内边距 `NotificationPadding`
   （垂直 `UniformlyPaddingMD`，水平 `UniformlyPaddingLG`，上下左右对称），严格取上游
@@ -502,15 +502,9 @@ Application 之一。Gallery 的 `Custom Semantic Part styling` 示例把生成�
 `UserControl.Resources` 里（声明式、类型安全），再由 code-behind 挂到 manager 的 `Styles`；挂载是唯一的代码步骤，
 不涉及任何部件属性改写。
 
-资源查找必须走声明该 `Styles` 的资源宿主。写在 `UserControl.Resources` 的样式只有该页面自己的
-`Resources.TryGetResource(...)` 能看到；用 `Application.Current.TryGetResource(...)` 查找会返回 false，样式被静默跳过、
-卡片回落默认外观（本页最初即因此失效，已由
-`Notification_Semantic_Style_Buttons_Produce_Styled_Cards` 端到端锁定）。若把 `Styles` 放到 `Application.Resources`，
-才改用 `Application.Current` 查找，二者不能混用。
-
-状态分支（如 `semantic-error-style-demo:error`）要求卡片的 `NotificationType` 伪类成立。`NotificationCard` 在挂到视觉树
-后由 `SetupNotificationTypePseudoClasses` 设置 `:error` / `:success` 等伪类，因此按类型分支的样式只在类型伪类生效后
-命中；`Show` 路径会把 `NotificationType` 传给卡片，满足该前提。
+页面通过自身的 `Resources.TryGetResource` 取得样式资源并附加到管理器，离开页面时移除。
+按类型限定的样式依赖 `NotificationType` 对应的伪类，设置类型时立即更新。
+自定义图标不改变通知类型，也不会使类型限定的样式失效。
 
 ## 6. 定制边界
 
@@ -520,15 +514,15 @@ Application 之一。Gallery 的 `Custom Semantic Part styling` 示例把生成�
   行为状态，不是 Part。
 - `Border#Frame`、`Grid#PART_Layout`、`Border#ContentBox`、`StackPanel` 是模板结构节点：`root` 的表面投影到 `Frame`，
   内边距投影到 `ContentBox`，但节点名称、数量与层级不属于 `root` 契约。
-- 稳定卡片集合、`FeedbackLifetimeScheduler`、`MaxHostLayerRetryCount` 重试与宿主层
+- 稳定卡片集合、`FeedbackLifetimeScheduler`、窗口安装重试与宿主层
   安装/卸载是 manager 的行为实现，不是 Part。
-- `NotificationCard` 的默认图标选择（`SetupDefaultNotificationIcon`）与 `NotificationType` 伪类是行为状态；
+- `NotificationCard` 的默认图标选择与 `NotificationType` 伪类是行为状态；
   `icon` Part 只表达图标元素的视觉。
 - `NotificationProgressBar` 的绘制算法（剩余时间比例、`Render` 矩形）是实现细节；`progress` Part 只表达该覆盖
   元素的视觉区域。
 - `Notification`、`INotification`、`INotificationManager` 数据/契约类型。
 
-Semantic Style 服从 Avalonia 原生属性优先级。Notification 没有用户可见的颜色状态机入口：卡片状态色由
+Semantic Style 服从 Avalonia 原生属性优先级。卡片状态色由
 `NotificationType` 属性 Selector 在主题内设置，用户 Semantic Style setter 覆盖主题 setter，样式移除后主题恢复。
 
 ## 7. 兼容性与验证
@@ -559,6 +553,6 @@ Semantic Style 服从 Avalonia 原生属性优先级。Notification 没有用户
 ### 7.1 堆叠与动态部件验证
 
 - standalone `NotificationCard` 与 manager 创建的卡片均初始化 motion coordinator，模板应用和属性修改不依赖 host。
-- 正文、关闭按钮和 runtime progress 使用同一模板 owner；进度条跨列、贴底且可获得有限测量宽度。
+- 正文、关闭按钮和 runtime progress 使用同一模板 owner；进度条在底行沿内容宽度伸展并保持圆角内缩。
 - render-only Frame 负责进出场，外层卡片负责队列投影；折叠快照的完成、取消和卸载均释放位图与旧节点引用。
 - 六种 `Position`、运行时切换、非默认 `Padding` 与 Stack 配置不改变 Part 身份；可见数量由活动卡片和堆叠状态决定。

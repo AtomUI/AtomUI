@@ -275,15 +275,17 @@ internal sealed class FeedbackStackPanel : Panel
     {
         if (!useStackClip)
         {
-            if (child.Clip is not null)
-            {
-                child.Clip = null;
-            }
             projection.HasClipGeometryState = false;
             if (isMotionEnabled)
             {
                 projection.IsClipMotionEnabled = true;
                 SetStackClipProgress(child, projection, 0);
+                // A tall back card can start above the front card. Keep its crop until the
+                // expansion has moved it out from behind the stack.
+                if (projection.ClipGeometry is not null && child.GetValue(StackClipProgressProperty) > 0)
+                {
+                    return;
+                }
             }
             else
             {
@@ -293,6 +295,10 @@ internal sealed class FeedbackStackPanel : Panel
                 {
                     child.SetValue(StackClipProgressProperty, 0);
                 }
+            }
+            if (child.Clip is not null && ReferenceEquals(child.Clip, projection.ClipGeometry))
+            {
+                child.Clip = null;
             }
             return;
         }
@@ -386,6 +392,11 @@ internal sealed class FeedbackStackPanel : Panel
             return;
         }
 
+        if (progress == 0 && control.Parent is FeedbackStackPresenter { IsStackEnabled: false })
+        {
+            control.Clip = null;
+            return;
+        }
         geometry.Rect = CreateStackClipRect(
             control.Bounds.Size,
             control.GetValue(StackClipIsBottomProperty),
@@ -395,15 +406,13 @@ internal sealed class FeedbackStackPanel : Panel
     private static Rect CreateStackClipRect(Size size, bool isBottom, double progress)
     {
         var interpolation = Math.Clamp(progress, 0, 0.5) * 2;
-        var fullTop = -CollapsedClipOverflow;
-        var fullBottom = size.Height + CollapsedClipOverflow;
-        var collapsedEdge = size.Height / 2;
-        var top = isBottom
-            ? fullTop
-            : fullTop + (collapsedEdge - fullTop) * interpolation;
-        var bottom = isBottom
-            ? fullBottom + (collapsedEdge - fullBottom) * interpolation
-            : fullBottom;
+        // Reveal the covered half of the card first, then its shadow. Interpolating the fixed
+        // shadow allowance together with the content makes the crop outrun short cards.
+        var inset = interpolation >= 0.5
+            ? size.Height * (interpolation - 0.5)
+            : CollapsedClipOverflow * (2 * interpolation - 1);
+        var top = isBottom ? -CollapsedClipOverflow : inset;
+        var bottom = size.Height - (isBottom ? inset : -CollapsedClipOverflow);
         return new Rect(
             -CollapsedClipOverflow,
             top,

@@ -96,10 +96,10 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         AvaloniaProperty.Register<AbstractCountBadge, bool>(nameof(IsBordered), true);
 
     /// <summary>
-    /// Identifies the <see cref="BadgeIsVisible" /> property.
+    /// Identifies the <see cref="IsBadgeVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> BadgeIsVisibleProperty =
-        AvaloniaProperty.Register<AbstractCountBadge, bool>(nameof(BadgeIsVisible), true);
+    public static readonly StyledProperty<bool> IsBadgeVisibleProperty =
+        AvaloniaProperty.Register<AbstractCountBadge, bool>(nameof(IsBadgeVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
@@ -223,10 +223,10 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     /// <see cref="Count" /> or <see cref="IsZeroVisible" /> changes, so an explicit value does not survive those
     /// updates.
     /// </summary>
-    public bool BadgeIsVisible
+    public bool IsBadgeVisible
     {
-        get => GetValue(BadgeIsVisibleProperty);
-        set => SetValue(BadgeIsVisibleProperty, value);
+        get => GetValue(IsBadgeVisibleProperty);
+        set => SetValue(IsBadgeVisibleProperty, value);
     }
 
     /// <summary>
@@ -344,7 +344,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     {
         if (_badgeAdorner is { IsAdornerMode: true } && _adornerLayer is not null)
         {
-            _badgeAdorner.SetCurrentValue(IsVisibleProperty, IsEffectivelyVisible && BadgeIsVisible);
+            _badgeAdorner.SetCurrentValue(IsVisibleProperty, IsEffectivelyVisible && IsBadgeVisible);
         }
     }
 
@@ -427,7 +427,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     }
 
     /// <summary>
-    /// Attaches <see cref="DecoratedTarget" /> as a child, derives <see cref="BadgeIsVisible" /> from the count and
+    /// Attaches <see cref="DecoratedTarget" /> as a child, derives <see cref="IsBadgeVisible" /> from the count and
     /// content, creates and shows the indicator while that value is <see langword="true" />, and starts the theme and
     /// ancestor-visibility subscriptions. An override must call the base member first.
     /// </summary>
@@ -438,10 +438,10 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         _motionBinding = this.ConfigureMotionBindingStyle();
         _adornerLayerRetryCount = 0;
         // The target is attached regardless of the indicator. It must be attached even while the badge starts hidden,
-        // by a zero count, empty content or BadgeIsVisible=false.
+        // by a zero count, empty content or IsBadgeVisible=false.
         SyncDecoratedTargetChild(null);
         SetupShowZero();
-        if (BadgeIsVisible)
+        if (IsBadgeVisible)
         {
             PrepareAdorner();
         }
@@ -553,7 +553,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
 
         _adornerLayerRetryScheduled = false;
         if (!this.IsAttachedToVisualTree() ||
-            !BadgeIsVisible ||
+            !IsBadgeVisible ||
             DecoratedTarget is null)
         {
             return;
@@ -720,7 +720,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     /// <summary>
     /// Moves the existing indicator to the mode that matches the current <see cref="DecoratedTarget" />. With a
     /// target the indicator is switched to adorner mode and the target becomes a child of the badge. Without one it
-    /// leaves the adorner layer and is attached as the badge's own content while <see cref="BadgeIsVisible" /> is
+    /// leaves the adorner layer and is attached as the badge's own content while <see cref="IsBadgeVisible" /> is
     /// <see langword="true" />. It does nothing while no indicator exists.
     /// </summary>
     /// <param name="oldDecoratedTarget">
@@ -735,7 +735,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
             {
                 DetachLayerAdorner();
                 _badgeAdorner.IsAdornerMode = false;
-                if (BadgeIsVisible)
+                if (IsBadgeVisible)
                 {
                     AttachStandaloneAdorner(_badgeAdorner);
                 }
@@ -750,10 +750,10 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
     }
 
     /// <summary>
-    /// Keeps the indicator in step with the badge: <see cref="BadgeIsVisible" /> shows or hides it,
+    /// Keeps the indicator in step with the badge: <see cref="IsBadgeVisible" /> shows or hides it,
     /// <see cref="DecoratedTarget" /> swaps the attached child and the indicator mode, <see cref="BadgeColor" />
     /// recolours it, and <see cref="Content" />, <see cref="Count" /> and <see cref="IsZeroVisible" /> re-derive
-    /// <see cref="BadgeIsVisible" />. An override must call the base member first.
+    /// <see cref="IsBadgeVisible" />. An override must call the base member first.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -762,9 +762,9 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         {
             ConfigureDotColor(BadgeColor);
         }
-        if (change.Property == BadgeIsVisibleProperty)
+        if (change.Property == IsBadgeVisibleProperty)
         {
-            if (BadgeIsVisible)
+            if (IsBadgeVisible)
             {
                 SetupShowZero();
                 PrepareAdorner();
@@ -785,7 +785,7 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
             if (change.Property == DecoratedTargetProperty)
             {
                 NotifyDecoratedTargetChanged(change.GetOldValue<Control?>());
-                if (BadgeIsVisible)
+                if (IsBadgeVisible)
                 {
                     PrepareAdorner();
                 }
@@ -832,19 +832,19 @@ public abstract class AbstractCountBadge : Control, IMotionAwareControl
         // always shown whatever the count says. Null falls through to the count logic.
         if (Content is string { Length: 0 })
         {
-            BadgeIsVisible = false;
+            IsBadgeVisible = false;
         }
         else if (Content is not null)
         {
-            BadgeIsVisible = true;
+            IsBadgeVisible = true;
         }
         else if (Count == 0 && !IsZeroVisible)
         {
-            BadgeIsVisible = false;
+            IsBadgeVisible = false;
         }
         else if (Count > 0 || IsZeroVisible)
         {
-            BadgeIsVisible = true;
+            IsBadgeVisible = true;
         }
     }
     

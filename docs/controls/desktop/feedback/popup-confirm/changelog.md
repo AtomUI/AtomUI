@@ -4,6 +4,8 @@
 
 ## 2026-12-14
 
+- PopupConfirm 从 FlyoutHost 继承的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
+
 - Breaking Changes
   - `ConfirmContent` 改为 `Description`，`ConfirmContentTemplate` 改为 `DescriptionTemplate`，`IsShowCancelButton` 改为 `IsCancelButtonVisible`。AXAML、C# 及对应的 `Property` 字段一同迁移，无旧名别名。`Content` 仍用于触发控件。
   - 空标题不再占位。仅标题时采用常规字重。正文的默认外边距改为零，消息到按钮行的间距由 `ButtonContainerMargin` 提供。Ant Design 标题间距改用 `UniformlyMarginXXS`。

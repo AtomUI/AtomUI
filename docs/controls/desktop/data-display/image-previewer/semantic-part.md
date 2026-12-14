@@ -272,7 +272,7 @@ root 的几何由 `ImagePreviewerCover` 内部计算（`OwnerPadding` + `OwnerBo
 且控件默认 `ClipToBounds=false`（Avalonia `TemplatedControl` 类级默认为 `true`，已在 cover 静态构造覆盖）；
 覆盖 Margin/圆角或重新打开裁剪都会破坏"遮罩 = 整个 root（含 padding 环）"的上游对齐契约。同理，`image` 生成
 Style 可以定制 `CornerRadius`（这是上游 `styles.image.borderRadius` 的等价入口），但不应设置 `ClipToBounds`——封面
-图片的圆角由 `ImagePreviewRenderer` 以子 `Image` 的 `Clip` 几何施加（与 `DashedBorder.ClipContentToCornerRadius`
+图片的圆角由 `ImagePreviewRenderer` 以子 `Image` 的 `Clip` 几何施加（与 `DashedBorder.IsClipContentToCornerRadius`
 同一 WinUI 关键点算法），与 owner 根的裁剪职责互不重叠。
 
 `popup.*` 的生成 Style 由 `Nesting()` 经 owner logical parent 链命中 overlay 宿主节点（与 owner 同 TopLevel），无需在用户

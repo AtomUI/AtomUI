@@ -469,7 +469,7 @@ public class AvatarGroup : TemplatedControl, IMotionAwareControl
             _foldCountFlyout                       = new FlyoutHost();
             _foldCountFlyout.ZIndex                = Int32.MaxValue;
             _foldCountFlyout.Content               = foldCountAvatar;
-            _foldCountFlyout.ShouldUseOverlayPopup = true;
+            _foldCountFlyout.IsOverlayPopupEnabled = true;
 
             _foldCountStackPanel[!StackPanel.SpacingProperty] = this[!GroupSpaceProperty];
             _foldCountFlyout[!FlyoutHost.TriggerProperty]     = this[!FoldAvatarFlyoutTriggerTypeProperty];

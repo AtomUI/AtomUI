@@ -9,7 +9,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// A column whose cells show a handle for dragging their row to another position.
 /// The owning <see cref="DataGrid" /> has to allow row reordering through
-/// <see cref="DataGrid.CanUserReorderRows" /> and takes only one column of this type: attaching the column to
+/// <see cref="DataGrid.IsUserRowReorderingEnabled" /> and takes only one column of this type: attaching the column to
 /// a grid that does not allow reordering, or adding a second one, throws. The column never edits its cells.
 /// </summary>
 public sealed class DataGridRowReorderColumn : DataGridColumn
@@ -159,14 +159,14 @@ public sealed class DataGridRowReorderColumn : DataGridColumn
     /// </summary>
     /// <exception cref="NotSupportedException">
     /// <paramref name="owningGrid" /> is not <see langword="null" /> and its
-    /// <see cref="DataGrid.CanUserReorderRows" /> is <see langword="false" />.
+    /// <see cref="DataGrid.IsUserRowReorderingEnabled" /> is <see langword="false" />.
     /// </exception>
     protected override void NotifyOwningGridAttached(DataGrid? owningGrid)
     {
         base.NotifyOwningGridAttached(owningGrid);
         if (owningGrid != null)
         {
-            if (!owningGrid.CanUserReorderRows)
+            if (!owningGrid.IsUserRowReorderingEnabled)
             {
                 throw DataGridError.DataGridRow.RowReorderNotAllowedException();
             }

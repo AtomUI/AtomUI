@@ -62,7 +62,7 @@ public abstract class ScrollAwareControlProperty
 | `MenuFlyoutPresenter` | `MenuFlyout` 的实际菜单项 presenter 和模板 owner。 | `AddOwner<MenuFlyoutPresenter>()`，并公开 CLR wrapper。 |
 | `MenuPopupScrollHost` | 内部模板宿主。 | internal 控件，仅承载模板分支，不作为用户 API。 |
 
-`MenuFlyout` 与 `MenuFlyoutPresenter` 的生命周期不同，`MenuFlyout` 不在菜单项逻辑树中承载弹层模板，因此 `MenuFlyout` 的 `IsScrollEnabled` 需要在 `CreatePresenter()` 中中继给 `MenuFlyoutPresenter`。这个中继与现有 `ItemTemplate`、`IsMotionEnabled`、`ShouldUseOverlayPopup` 等 presenter 绑定属于同一类 owner-to-presenter 配置。
+`MenuFlyout` 与 `MenuFlyoutPresenter` 的生命周期不同，`MenuFlyout` 不在菜单项逻辑树中承载弹层模板，因此 `MenuFlyout` 的 `IsScrollEnabled` 需要在 `CreatePresenter()` 中中继给 `MenuFlyoutPresenter`。这个中继与现有 `ItemTemplate`、`IsMotionEnabled`、`IsOverlayPopupEnabled` 等 presenter 绑定属于同一类 owner-to-presenter 配置。
 
 ## 4. 状态策略
 

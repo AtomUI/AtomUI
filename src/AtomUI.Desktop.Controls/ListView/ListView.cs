@@ -1279,7 +1279,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         // The virtualizing panel realizes (scrolls into view) the target; non-navigable items are skipped.
         // PageUp / PageDown find no target (Avalonia's VirtualizingStackPanel has no page navigation): they bubble
         // to the ScrollViewer, which scrolls the viewport and leaves the focus where it is.
-        if (GetNextControl(panel, direction, from, WrapSelection) is not Control next)
+        if (GetNextControl(panel, direction, from, IsWrapSelection) is not Control next)
         {
             return false;
         }

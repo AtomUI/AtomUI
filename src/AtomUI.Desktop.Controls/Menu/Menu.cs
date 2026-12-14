@@ -50,10 +50,10 @@ public partial class Menu : AvaloniaMenu,
         AvaloniaProperty.Register<Menu, int>(nameof(DisplayPageSize), 10);
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Flyout.ShouldUseOverlayPopupProperty.AddOwner<Menu>();
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        Flyout.IsOverlayPopupEnabledProperty.AddOwner<Menu>();
 
     /// <summary>
     /// Identifies the <see cref="IsPopupPinnedOpen" /> property.
@@ -115,10 +115,10 @@ public partial class Menu : AvaloniaMenu,
     /// the visual tree of its entry (<see langword="false" />). The theme sets it to <see langword="true" />.
     /// The value is bound through to every first-level <see cref="MenuItem" />, which hands it to its popup.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public partial class Menu : AvaloniaMenu,
     /// already set, and an <see cref="IMenuItemData" /> item also supplies its icon, key, enabled state, input
     /// gesture and danger flag the same way. <see cref="DisplayPageSize" />, <c>ItemTemplate</c> (also as the
     /// header template when one is set), <see cref="SizeType" />, <see cref="IsMotionEnabled" /> and
-    /// <see cref="ShouldUseOverlayPopup" /> are bound through to it. <see cref="PrepareMenuItem" /> is then
+    /// <see cref="IsOverlayPopupEnabled" /> are bound through to it. <see cref="PrepareMenuItem" /> is then
     /// called, and the container is pinned open when a pinned-open request is still unfulfilled.
     /// A <see cref="MenuSeparator" /> is laid out vertically and a <see cref="MenuItemGroup" /> gets the top
     /// semantic level.
@@ -264,7 +264,7 @@ public partial class Menu : AvaloniaMenu,
             menuItem[!MenuItem.ItemTemplateProperty]           = this[!ItemTemplateProperty];
             menuItem[!SizeTypeProperty]                        = this[!SizeTypeProperty];
             menuItem[!IsMotionEnabledProperty]                 = this[!IsMotionEnabledProperty];
-            menuItem[!MenuItem.ShouldUseOverlayPopupProperty]  = this[!ShouldUseOverlayPopupProperty];
+            menuItem[!MenuItem.IsOverlayPopupEnabledProperty]  = this[!IsOverlayPopupEnabledProperty];
 
             PrepareMenuItem(menuItem, item, index);
             EnsurePinnedOpenMenuItemForContainer(menuItem, index);

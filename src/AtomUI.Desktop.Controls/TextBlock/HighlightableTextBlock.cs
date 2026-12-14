@@ -74,10 +74,10 @@ public class HighlightableTextBlock : TextBlock
         AvaloniaProperty.Register<HighlightableTextBlock, IBrush?>(nameof(HighlightBackground));
 
     /// <summary>
-    /// Identifies the <see cref="HasMatch" /> property.
+    /// Identifies the <see cref="IsMatchFound" /> property.
     /// </summary>
-    public static readonly DirectProperty<HighlightableTextBlock, bool> HasMatchProperty =
-        AvaloniaProperty.RegisterDirect<HighlightableTextBlock, bool>(nameof(HasMatch), block => block.HasMatch);
+    public static readonly DirectProperty<HighlightableTextBlock, bool> IsMatchFoundProperty =
+        AvaloniaProperty.RegisterDirect<HighlightableTextBlock, bool>(nameof(IsMatchFound), block => block.IsMatchFound);
 
     /// <summary>
     /// Identifies the <see cref="MatchCount" /> property.
@@ -143,7 +143,7 @@ public class HighlightableTextBlock : TextBlock
     /// <summary>
     /// Whether the current text contains at least one complete match.
     /// </summary>
-    public bool HasMatch => MatchCount > 0;
+    public bool IsMatchFound => MatchCount > 0;
 
     private List<(int Start, int End)>? _matches;
 
@@ -198,7 +198,7 @@ public class HighlightableTextBlock : TextBlock
             {
                 UpdateObservation();
             }
-            if (HasMatch)
+            if (IsMatchFound)
             {
                 InvalidateTextLayout();
             }
@@ -249,15 +249,15 @@ public class HighlightableTextBlock : TextBlock
         _textLength = text?.Length ?? 0;
         _matches = string.IsNullOrEmpty(text) ? null : FindMatches(text, query!, HighlightComparison);
 
-        if (oldCount == 0 && !HasMatch)
+        if (oldCount == 0 && !IsMatchFound)
         {
             return;
         }
         InvalidateTextLayout();
-        if ((oldCount != 0) != HasMatch)
+        if ((oldCount != 0) != IsMatchFound)
         {
             UpdateObservation();
-            RaisePropertyChanged(HasMatchProperty, oldCount != 0, HasMatch);
+            RaisePropertyChanged(IsMatchFoundProperty, oldCount != 0, IsMatchFound);
         }
         if (oldCount != MatchCount)
         {
@@ -299,7 +299,7 @@ public class HighlightableTextBlock : TextBlock
     {
         _highlightFillSubscription?.Dispose();
         _highlightFillSubscription = null;
-        if (!_attached || !HasMatch || HighlightMode == TextHighlightMode.None ||
+        if (!_attached || !IsMatchFound || HighlightMode == TextHighlightMode.None ||
             HighlightBackground is not ISolidColorBrush fill)
         {
             _highlightTracker?.Dispose();

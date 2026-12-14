@@ -159,7 +159,7 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 `compare-workload` 要求场景顺序、份数、运行时和每个场景的视觉节点数一致，分配量、耗时和节点数都必须有效。
 验证器根据原始轮次复算分配和耗时中位数。缺轮次、状态检查失败、工作量不同或汇总与原始数据不符时，核验失败。
 通过表示对照有效。命令行逐项列出分配增加的场景，完整数据见 `.artifacts/verification/specialist.json` 中的
-`performance.measurement`。是否有性能收益需要按实际差额判断。下列五个专项仍各自要求分配不增加。
+`performance.measurement`。按实测差额判断收益。Form、Transfer、ListView、LineEdit 和 NumericUpDown 仍各自要求分配不增加。
 
 通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
@@ -206,6 +206,53 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 
 Gallery 在同一示例页上复用这两份控件产物，每侧三轮，每轮预热 5 次、实测 10 次。只比较侧栏点击触发的重复导航。控件、外框和示例卡片数量须达到下限且各次一致。每轮原始记录与中位数、Gallery 运行文件指纹一同保存，后续 `run` 重新校验。导航耗时用于诊断。
 
+### Notification 性能专项
+
+`performance-notification` 覆盖 `Suites/Notification/NotificationScenarios.cs`、
+`NotificationStateVerification.cs`、Gallery 的 `FeedbackStackPerformanceProbe.cs` 及对应核验脚本。
+修改共享执行器或未登记的其他场景时，保留它们各自的验证要求。
+
+```bash
+python3 scripts/verification/test.py check --id performance-notification -- python3 scripts/verification/performance/verify_notification.py
+python3 scripts/verification/test.py run --scope iterate \
+  --path tools/performances/AtomUI.Performance/Suites/Notification \
+  --path tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs
+```
+
+控件或验证工具同时改动时，将其路径追加到同一次 `run`。基线固定为重构前的
+`3d80c786079707f305c49cf5696ed34e088e7bb5`。核验器使用临时 MSBuild 导入恢复历史调度器、通知和共享堆叠，
+以两版控件分别编译当前的测量代码和 Gallery 启动映像。基线侧只在临时测量源码中将通知数据模型初始化器的 `IsShowProgress` 映射到旧名 `ShowProgress`，卡片属性始终为 `IsShowProgress`。
+两边使用同一 Gallery 运行依赖清单，核对编译引用、实际加载的控件路径和运行文件哈希。
+两个无头宿主共用输出目录。按照模块验证的构建顺序，先构建 GalleryPerformance，再构建 AtomUI.Performance，
+确保实测与最终验证使用同一个 Avalonia.Base。桌面 Gallery 的适配版本保留在独立输出目录。
+
+Debug/net10.0 先执行新版通知状态检查，再交替运行 3 轮。每轮每侧执行 10 个单卡和管理器场景，每个场景 20 份。
+另外在真实 Gallery 测量宿主中预热 5 次，测量 20 批 Message 和 Notification 的创建、收展与清空。
+每批创建和清空 24 张永久卡片，收展 20 轮，检查折叠可命中数和清空终态。
+这 6 项的单位是每批，节点数取该批排版后的视觉树。命令按 `compare-workload` 复核 16 项的顺序、样本数、
+耗时、分配及视觉节点，列出分配上升项。通过表示对照有效，收益按实际差值判断。
+两个宿主中任一产物变化均需重测。
+
+### 控件布尔属性迁移的性能与浏览器验证
+
+`performance-control-properties` 只登记此次迁移涉及的 Badge、Calendar、ComboBox、DataGrid、Flyouts、
+InfoFlyout、PopupConfirm、TextBlock 场景文件和状态检查。先通过当前控件的状态检查，再用相同的场景源码交替运行三轮。
+每轮每侧每场景 3 份，总计 64 个场景。核验器从 `3d80c786079707f305c49cf5696ed34e088e7bb5`
+恢复相关控件，在临时测量输入中映射旧 API，核实各层编译引用、运行依赖和节点数。分配增减按场景单列。
+共享对照工具改动时该专项与其他相关专项同时生效。
+
+`platform-browser-menu` 针对 BrowserGalleryView 的方向菜单。脚本临时指定浏览器入口，使用 Chrome 或 Chromium
+加载实际发布的 Gallery，确认菜单位于同一个顶层的覆盖层中，依次切换从右到左、从左到右和跟随语言，
+检查单选结果和收起。其余浏览器宿主改动仍触发相应的平台验证。
+
+```bash
+python3 scripts/verification/test.py check --id platform-browser-menu -- python3 scripts/verification/browser-gallery/verify_menu.py
+python3 scripts/verification/test.py check --id performance-control-properties -- python3 scripts/verification/performance/verify_control_properties.py
+```
+
+同一工作树内完成所有相关专项后，使用原有全部 `--path` 执行 `run --scope iterate`。
+浏览器验证须先于性能验证执行，防止平台构建替换已采样的运行依赖。
+
 ### Form 性能专项
 
 `tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其他性能工具按[通用性能对照](#通用性能对照)处理，混合变更保留各自的义务。
@@ -225,7 +272,7 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发日期、对话框对照、Form、Transfer、ListView、LineEdit 和 NumericUpDown。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发日期、对话框、通知、控件布尔属性对照、Form、Transfer、ListView、LineEdit 和 NumericUpDown。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py

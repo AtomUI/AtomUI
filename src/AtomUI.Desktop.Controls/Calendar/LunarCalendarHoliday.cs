@@ -5,7 +5,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// The source of the holidays and adjusted workdays that a <see cref="LunarCalendar" /> marks on its date cells.
 /// Assign an implementation to <see cref="LunarCalendar.HolidayProvider" />; the calendar asks for data only while
-/// <see cref="LunarCalendar.ShowHolidays" /> is <see langword="true" />.
+/// <see cref="LunarCalendar.IsShowHolidays" /> is <see langword="true" />.
 /// </summary>
 public interface ILunarCalendarHolidayProvider
 {

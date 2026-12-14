@@ -21,69 +21,65 @@
                 border, so that close and progress sit on the top right corner and on the bottom edge of the
                 border; otherwise the padding pushes them inward.
                 -->
-                    <Border Name="Frame"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            BoxShadow="{TemplateBinding BoxShadow}">
-                        <atom:FeedbackStackTransitionSnapshotHost Name="PART_StackTransitionSnapshotHost">
-                            <Grid Name="PART_Layout"
-                                  ColumnDefinitions="Auto, *"
-                                  RowDefinitions="Auto, *, Auto">
-                                <Border Name="ContentBox"
-                                        Padding="{TemplateBinding Padding}"
-                                        Grid.Row="0"
-                                        Grid.Column="0"
-                                        Grid.ColumnSpan="2">
-                                    <StackPanel>
-                                        <DockPanel Name="Wrapper"
-                                                   Classes.semantic-wrapper="True"
-                                                   LastChildFill="True">
-                                            <atom:IconPresenter
-                                                Name="IconPresenter"
-                                                Classes.semantic-icon="True"
-                                                DockPanel.Dock="Left"
-                                                IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                Icon="{TemplateBinding Icon}" />
-                                            <StackPanel Name="Section"
-                                                        Classes.semantic-section="True">
-                                                <atom:SelectableTextBlock
-                                                    Name="HeaderTitle"
-                                                    Classes.semantic-title="True"
-                                                    Text="{TemplateBinding Title}" />
-                                                <ContentPresenter
-                                                    Name="Content"
-                                                    Classes.semantic-description="True"
-                                                    TextWrapping="Wrap"
-                                                    Content="{TemplateBinding Content, Converter={StaticResource StringToSelectableTextBlockConverter}}"
-                                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                                            </StackPanel>
-                                        </DockPanel>
-                                        <ContentPresenter
-                                            Name="ActionsContainer"
-                                            Classes.semantic-actions="True"
-                                            HorizontalAlignment="Right"
-                                            IsVisible="{TemplateBinding Actions, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            Content="{TemplateBinding Actions}"
-                                            ContentTemplate="{TemplateBinding ActionsTemplate}" />
-                                    </StackPanel>
-                                </Border>
+                <Border Name="Frame"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        BoxShadow="{TemplateBinding BoxShadow}">
+                    <atom:FeedbackStackTransitionSnapshotHost Name="PART_StackTransitionSnapshotHost">
+                        <Grid Name="PART_Layout"
+                              RowDefinitions="Auto, Auto">
+                            <Border Name="ContentBox"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel>
+                                    <DockPanel Name="Wrapper"
+                                               Classes.semantic-wrapper="True"
+                                               LastChildFill="True">
+                                        <atom:IconPresenter
+                                            Name="IconPresenter"
+                                            Classes.semantic-icon="True"
+                                            DockPanel.Dock="Left"
+                                            IsVisible="{TemplateBinding EffectiveIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            Icon="{TemplateBinding EffectiveIcon}" />
+                                        <StackPanel Name="Section"
+                                                    Classes.semantic-section="True">
+                                            <atom:SelectableTextBlock
+                                                Name="HeaderTitle"
+                                                Classes.semantic-title="True"
+                                                TextWrapping="Wrap"
+                                                Text="{TemplateBinding Title}" />
+                                            <ContentPresenter
+                                                Name="Content"
+                                                Classes.semantic-description="True"
+                                                IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                TextWrapping="Wrap"
+                                                Content="{TemplateBinding Content, Converter={StaticResource StringToSelectableTextBlockConverter}}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ContentPresenter
+                                        Name="ActionsContainer"
+                                        Classes.semantic-actions="True"
+                                        HorizontalAlignment="Right"
+                                        IsVisible="{TemplateBinding Actions, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        Content="{TemplateBinding Actions}"
+                                        ContentTemplate="{TemplateBinding ActionsTemplate}" />
+                                </StackPanel>
+                            </Border>
 
-                                <!-- close is an overlay: it takes no part in the flow and is pinned to the top right
-                                corner of the card.
-                                -->
-                                <atom:IconButton
-                                    Name="PART_CloseButton"
-                                    Classes.semantic-close="True"
-                                    Icon="{antdicons:AntDesignIconProvider Kind=CloseOutlined}"
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top" />
-                            </Grid>
-                        </atom:FeedbackStackTransitionSnapshotHost>
-                    </Border>
+                            <!-- close is an overlay: it takes no part in the flow and is pinned to the top right
+                            corner of the card.
+                            -->
+                            <atom:IconButton
+                                Name="PART_CloseButton"
+                                Classes.semantic-close="True"
+                                Icon="{antdicons:AntDesignIconProvider Kind=CloseOutlined}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top" />
+                        </Grid>
+                    </atom:FeedbackStackTransitionSnapshotHost>
+                </Border>
             </ControlTemplate>
         </Setter>
 
@@ -92,7 +88,7 @@
         <Setter Property="OpenCloseMotionDuration"
                 Value="{atom:NotificationCardTokenResource MotionDurationMid}" />
         <Setter Property="ClipToBounds" Value="False" />
-<Setter Property="Transitions">
+        <Setter Property="Transitions">
             <atom:TokenTransitions>
                 <Transitions>
                     <TransformOperationsTransition Property="RenderTransform"
@@ -129,10 +125,6 @@
         <Setter Property="CornerRadius" Value="{atom:NotificationCardTokenResource BorderRadiusLG}" />
         <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource RestingShadows}" />
 
-        <Style Selector="^ /template/ Border#Frame">
-            <Setter Property="Margin" Value="0" />
-        </Style>
-
         <Style Selector="^[IsClosed=True]">
             <Setter Property="Margin" Value="0" />
         </Style>
@@ -150,38 +142,6 @@
                     Value="{atom:NotificationCardTokenResource NotificationIconSize}" />
             <Setter Property="Margin"
                     Value="{atom:NotificationCardTokenResource NotificationIconMargin}" />
-        </Style>
-
-        <Style Selector="^[NotificationType=Information]">
-            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource InformationShadows}" />
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IconBrush"
-                        Value="{atom:NotificationCardTokenResource InformationIconColor}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[NotificationType=Error]">
-            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource ErrorShadows}" />
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IconBrush"
-                        Value="{atom:NotificationCardTokenResource ErrorIconColor}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[NotificationType=Success]">
-            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource SuccessShadows}" />
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IconBrush"
-                        Value="{atom:NotificationCardTokenResource SuccessIconColor}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[NotificationType=Warning]">
-            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource WarningShadows}" />
-            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
-                <Setter Property="IconBrush"
-                        Value="{atom:NotificationCardTokenResource WarningIconColor}" />
-            </Style>
         </Style>
 
         <!-- ============================== section ============================== -->
@@ -262,10 +222,14 @@
                     Value="{atom:NotificationCardTokenResource NotificationProgressMargin}" />
         </Style>
 
-
         <!-- ========================= severity surfaces ========================= -->
         <!-- After the generic title, description and close rules so a severity keeps its colours, hover included. -->
         <Style Selector="^[NotificationType=Information]">
+            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource InformationShadows}" />
+            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
+                <Setter Property="IconBrush"
+                        Value="{atom:NotificationCardTokenResource InformationIconColor}" />
+            </Style>
             <Setter Property="Background" Value="{atom:NotificationCardTokenResource InformationBg}" />
             <Setter Property="BorderBrush" Value="{atom:NotificationCardTokenResource InformationBorderColor}" />
             <Style Selector="^ /template/ atom|SelectableTextBlock#HeaderTitle">
@@ -285,6 +249,11 @@
             </Style>
         </Style>
         <Style Selector="^[NotificationType=Success]">
+            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource SuccessShadows}" />
+            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
+                <Setter Property="IconBrush"
+                        Value="{atom:NotificationCardTokenResource SuccessIconColor}" />
+            </Style>
             <Setter Property="Background" Value="{atom:NotificationCardTokenResource SuccessBg}" />
             <Setter Property="BorderBrush" Value="{atom:NotificationCardTokenResource SuccessBorderColor}" />
             <Style Selector="^ /template/ atom|SelectableTextBlock#HeaderTitle">
@@ -304,6 +273,11 @@
             </Style>
         </Style>
         <Style Selector="^[NotificationType=Warning]">
+            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource WarningShadows}" />
+            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
+                <Setter Property="IconBrush"
+                        Value="{atom:NotificationCardTokenResource WarningIconColor}" />
+            </Style>
             <Setter Property="Background" Value="{atom:NotificationCardTokenResource WarningBg}" />
             <Setter Property="BorderBrush" Value="{atom:NotificationCardTokenResource WarningBorderColor}" />
             <Style Selector="^ /template/ atom|SelectableTextBlock#HeaderTitle">
@@ -323,6 +297,11 @@
             </Style>
         </Style>
         <Style Selector="^[NotificationType=Error]">
+            <Setter Property="BoxShadow" Value="{atom:NotificationCardTokenResource ErrorShadows}" />
+            <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
+                <Setter Property="IconBrush"
+                        Value="{atom:NotificationCardTokenResource ErrorIconColor}" />
+            </Style>
             <Setter Property="Background" Value="{atom:NotificationCardTokenResource ErrorBg}" />
             <Setter Property="BorderBrush" Value="{atom:NotificationCardTokenResource ErrorBorderColor}" />
             <Style Selector="^ /template/ atom|SelectableTextBlock#HeaderTitle">

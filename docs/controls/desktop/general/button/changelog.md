@@ -8,6 +8,10 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-14
+
+- Button 的只读图标显示状态统一采用 `Is` 前缀。`EffectiveIconVisible` → `IsEffectiveIconVisible`。
+
 ## 2026-11-30
 
 - 主色实底通过 `PrimaryColor`、`PrimaryHoverColor` 和 `PrimaryActiveColor` 按状态配对。只覆盖悬停底色时，常态保留原配色。相反明暗关系的前景与底色在同一帧切换。

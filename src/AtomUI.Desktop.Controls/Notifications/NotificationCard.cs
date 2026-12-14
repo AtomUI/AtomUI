@@ -10,7 +10,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -25,9 +24,9 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 [PseudoClasses(StdPseudoClass.Error, StdPseudoClass.Information, StdPseudoClass.Success, StdPseudoClass.Warning)]
 public partial class NotificationCard : ContentControl,
-                                IMotionAwareControl,
-                                IFeedbackStackItem,
-                                IFeedbackStackTransitionSnapshotItem
+    IMotionAwareControl,
+    IFeedbackStackItem,
+    IFeedbackStackTransitionSnapshotItem
 {
     #region 公共属性定义
 
@@ -40,8 +39,8 @@ public partial class NotificationCard : ContentControl,
     /// <summary>
     /// Identifies the <see cref="IsClosed" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsClosedProperty =
-        AvaloniaProperty.Register<NotificationCard, bool>(nameof(IsClosed));
+    public static readonly DirectProperty<NotificationCard, bool> IsClosedProperty =
+        AvaloniaProperty.RegisterDirect<NotificationCard, bool>(nameof(IsClosed), o => o.IsClosed);
 
     /// <summary>
     /// Identifies the <see cref="IsShowProgress" /> property.
@@ -124,20 +123,21 @@ public partial class NotificationCard : ContentControl,
         private set => SetAndRaise(IsClosingProperty, ref _isClosing, value);
     }
 
+    private bool _isClosed;
+
     /// <summary>
     /// Reports that the card has closed. The card sets it when the close motion has finished, then raises
     /// <see cref="NotificationClosed" />. The theme uses it to drop the card's margin.
     /// </summary>
     public bool IsClosed
     {
-        get => GetValue(IsClosedProperty);
-        set => SetValue(IsClosedProperty, value);
+        get => _isClosed;
+        private set => SetAndRaise(IsClosedProperty, ref _isClosed, value);
     }
 
     /// <summary>
-    /// Shows a progress bar along the bottom edge of the card that runs down while the card is shown. The bar exists
-    /// only while <see cref="Expiration" /> is not <see langword="null" />: its total is the <see cref="Expiration" />
-    /// value present when the bar is created, and later values are taken as the remaining time.
+    /// Displays remaining time at the bottom of a card with a positive <see cref="Expiration" />.
+    /// Off by default. Changing visibility does not reset the countdown.
     /// </summary>
     public bool IsShowProgress
     {
@@ -193,9 +193,8 @@ public partial class NotificationCard : ContentControl,
     }
 
     /// <summary>
-    /// Icon shown in front of the title and description. While the application sets none, the card supplies the
-    /// filled status icon of <see cref="NotificationType" /> (none for <c>Default</c>) and replaces it when the type
-    /// changes. Setting an icon here shows that one; setting <see langword="null" /> restores the status icon.
+    /// Custom icon in front of the text. When null, the template shows the current severity icon
+    /// without writing that fallback into this property. The default severity has no icon.
     /// </summary>
     public PathIcon? Icon
     {
@@ -234,8 +233,9 @@ public partial class NotificationCard : ContentControl,
     }
 
     /// <summary>
-    /// Gets the expiration time of the notification after which it will automatically close.
-    /// If the value is null then the notification will remain open until the user closes it.
+    /// Total duration displayed by the progress bar. A null or nonpositive duration hides the bar.
+    /// The manager owns automatic dismissal and copies the duration from the notification when shown.
+    /// A standalone card has no countdown.
     /// </summary>
     public TimeSpan? Expiration
     {
@@ -254,9 +254,8 @@ public partial class NotificationCard : ContentControl,
         RoutedEvent.Register<NotificationCard, RoutedEventArgs>(nameof(NotificationClosed), RoutingStrategies.Bubble);
 
     /// <summary>
-    /// Raised after <see cref="IsClosed" /> changes while the card is closing or closed, which is normally the end
-    /// of the close motion. The event bubbles and cannot be canceled; <see cref="WindowNotificationManager" />
-    /// handles it and invokes <see cref="OnClose" />.
+    /// Raised once after the card finishes closing. The event bubbles and cannot be canceled.
+    /// A manager removes only the card that originated the event, then invokes its close callback.
     /// </summary>
     public event EventHandler<RoutedEventArgs>? NotificationClosed
     {
@@ -279,6 +278,9 @@ public partial class NotificationCard : ContentControl,
             o => o.OpenCloseMotionDuration,
             (o, v) => o.OpenCloseMotionDuration = v);
 
+    internal static readonly DirectProperty<NotificationCard, PathIcon?> EffectiveIconProperty =
+        AvaloniaProperty.RegisterDirect<NotificationCard, PathIcon?>(nameof(EffectiveIcon), o => o.EffectiveIcon);
+
     private NotificationPosition _position;
 
     internal NotificationPosition Position
@@ -293,6 +295,14 @@ public partial class NotificationCard : ContentControl,
     {
         get => _openCloseMotionDuration;
         set => SetAndRaise(OpenCloseMotionDurationProperty, ref _openCloseMotionDuration, value);
+    }
+
+    private PathIcon? _effectiveIcon;
+
+    internal PathIcon? EffectiveIcon
+    {
+        get => _effectiveIcon;
+        private set => SetAndRaise(EffectiveIconProperty, ref _effectiveIcon, value);
     }
 
     #endregion
@@ -328,24 +338,15 @@ public partial class NotificationCard : ContentControl,
     private Grid? _layout;
     private IconButton? _closeButton;
     private NotificationProgressBar? _progressBar;
-    private PathIcon? _templateNotificationIcon;
-    private bool _isApplyingTemplateNotificationIcon;
-    private TimeSpan? _progressBarTotalExpiration;
     private Control? _motionTarget;
     private FeedbackStackTransitionSnapshotHost? _stackTransitionSnapshotHost;
     private Matrix _stackCollapseSnapshotTarget;
     private bool _isStackCollapseSnapshotArmed;
+    private (IPointer Pointer, Rect Area)? _press;
 
-    /// <summary>
-    /// Initializes a card that is hosted by a manager, so that it pauses while the pointer is over it.
-    /// </summary>
-    /// <param name="manager">
-    /// The manager that shows the card and pauses it while the pointer is over it.
-    /// </param>
-    public NotificationCard(WindowNotificationManager manager)
+    internal NotificationCard(WindowNotificationManager manager) : this()
     {
         _notificationManager = manager;
-        _motionCoordinator = new FeedbackCardMotionCoordinator(CompleteCloseMotion, SelectMotion);
     }
 
     /// <summary>
@@ -371,42 +372,35 @@ public partial class NotificationCard : ContentControl,
         }
 
         IsClosing = true;
+        ReleaseStackTransitionSnapshot();
+        InvalidateFeedbackStackMeasure();
+        _motionCoordinator.StartClose(IsClosed, IsMotionEnabled, Position, OpenCloseMotionDuration);
     }
 
     /// <summary>
-    /// When the card enters the visual tree, updates the pseudo-classes of <see cref="Position" /> and
-    /// <see cref="NotificationType" />, supplies the default status icon, sets the frame of the template as the target
-    /// of the close motion, restores progress and subscribes to the close button. An override must call this member.
+    /// Restores the motion target and any timed progress after entering the visual tree.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        SetupPositionPseudoClasses(Position);
-        SetupNotificationTypePseudoClasses();
-        SetupDefaultNotificationIcon();
+        NotificationPseudoClass.SetPosition(PseudoClasses, Position);
         ApplyMotionTarget();
         ConfigureProgressBar();
-        if (_closeButton != null)
-        {
-            _closeButton.Click += HandleCloseButtonClose;
-        }
     }
 
     /// <summary>
     /// When the card leaves the visual tree, releases the resources that depend on the template: the stack transition
-    /// snapshot, the motion target of the close motion, the close button subscription and the progress bar.
+    /// snapshot, the motion target of the close motion, and the progress bar.
     /// An override must call this member.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ReleaseStackTransitionSnapshot();
+        _press = null;
         _motionCoordinator.DetachTarget(IsClosing, IsClosed);
-        base.OnDetachedFromVisualTree(e);
-        if (_closeButton != null)
-        {
-            _closeButton.Click -= HandleCloseButtonClose;
-        }
         ClearProgressBar();
+        base.OnDetachedFromVisualTree(e);
     }
 
     /// <summary>
@@ -440,77 +434,34 @@ public partial class NotificationCard : ContentControl,
     }
 
     /// <summary>
-    /// Keeps the card in step with its properties after each change. It updates the pseudo-classes after
-    /// <see cref="Position" /> and <see cref="NotificationType" /> changes, the default status icon after
-    /// <see cref="NotificationType" /> and <see cref="Icon" /> changes, and the progress bar after
-    /// <see cref="IsShowProgress" /> and <see cref="Expiration" /> changes. It starts the close motion when
-    /// <see cref="IsClosing" /> becomes <see langword="true" />, raises <see cref="NotificationClosed" /> when
-    /// <see cref="IsClosed" /> changes while the card is closing or closed, and updates the motion configuration
-    /// and the stack transition snapshot after changes of <see cref="IsClosed" />, <see cref="Position" />,
-    /// <see cref="IsMotionEnabled" /> and <see cref="OpenCloseMotionDuration" />. An override must call this member.
+    /// Recomputes the effective icon and presentation when inputs change. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == NotificationTypeProperty || change.Property == IconProperty)
         {
             if (change.Property == NotificationTypeProperty)
             {
                 SetupNotificationTypePseudoClasses();
-                SetupDefaultNotificationIcon();
             }
+            EffectiveIcon = Icon ?? CreateDefaultNotificationIcon();
         }
-
-        if (change.Property == RenderTransformProperty)
+        else if (change.Property == RenderTransformProperty)
         {
             TryCompleteStackTransitionSnapshot(change.GetNewValue<ITransform?>());
-        }
-        else if (change.Property == IsClosedProperty)
-        {
-            ReleaseStackTransitionSnapshot();
-            UpdateMotionConfiguration();
-            if (!IsClosing && !IsClosed)
-            {
-                return;
-            }
-
-            RaiseEvent(new RoutedEventArgs(NotificationClosedEvent));
         }
         else if (change.Property == PositionProperty)
         {
             ReleaseStackTransitionSnapshot();
-            SetupPositionPseudoClasses(change.GetNewValue<NotificationPosition>());
+            NotificationPseudoClass.SetPosition(PseudoClasses, Position);
             UpdateMotionConfiguration();
         }
-        else if (change.Property == IsClosingProperty)
-        {
-            if (IsClosing)
-            {
-                ReleaseStackTransitionSnapshot();
-                InvalidateFeedbackStackMeasure();
-                _motionCoordinator.StartClose(IsClosed, IsMotionEnabled, Position, OpenCloseMotionDuration);
-            }
-        }
-        else if (change.Property == IconProperty)
-        {
-            if (!_isApplyingTemplateNotificationIcon &&
-                (Icon is null || ReferenceEquals(Icon, _templateNotificationIcon)))
-            {
-                SetupDefaultNotificationIcon();
-            }
-        }
-        else if (change.Property == IsShowProgressProperty)
-        {
-            ConfigureProgressBar();
-            _notificationManager?.RefreshProgress();
-        }
-        else if (change.Property == ExpirationProperty)
+        else if (change.Property == IsShowProgressProperty || change.Property == ExpirationProperty)
         {
             ConfigureProgressBar();
         }
-        else if (change.Property == IsMotionEnabledProperty ||
-                 change.Property == OpenCloseMotionDurationProperty)
+        else if (change.Property == IsMotionEnabledProperty || change.Property == OpenCloseMotionDurationProperty)
         {
             if (!IsMotionEnabled)
             {
@@ -537,7 +488,73 @@ public partial class NotificationCard : ContentControl,
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
+        _press = null;
         _notificationManager?.SetItemPaused(this, false);
+    }
+
+    /// <summary>
+    /// Starts tracking an unhandled primary press on this card without capturing the pointer.
+    /// Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        _press = null;
+        if (OnClick is null || IsClosing || e.Handled || !e.Properties.IsLeftButtonPressed ||
+            Application.Current?.PlatformSettings is not { } settings)
+        {
+            return;
+        }
+        for (var target = e.Source as Visual; target is not null; target = target.GetVisualParent())
+        {
+            if (ReferenceEquals(target, this))
+            {
+                var tolerance = settings.GetTapSize(e.Pointer.Type);
+                _press = (e.Pointer, new Rect(e.GetPosition(this), default(Size))
+                    .Inflate(new Thickness(tolerance.Width, tolerance.Height)));
+                return;
+            }
+            if (target is Avalonia.Controls.Button or NotificationCard)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Cancels a press when the pointer moves outside the platform tap area. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_press is { } press && press.Pointer == e.Pointer && !press.Area.Contains(e.GetPosition(this)))
+        {
+            _press = null;
+        }
+    }
+
+    /// <summary>
+    /// Invokes the card callback only for a completed primary click. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        var press = _press;
+        _press = null;
+        if (press is { } start && start.Pointer == e.Pointer && !IsClosing && !e.Handled &&
+            e.InitialPressMouseButton == MouseButton.Left && start.Area.Contains(e.GetPosition(this)))
+        {
+            OnClick?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Cancels any pending click when capture changes. Overrides must call the base implementation.
+    /// </summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        _press = null;
+        base.OnPointerCaptureLost(e);
     }
 
     #region 实现 IFeedbackStackItem 接口
@@ -551,11 +568,15 @@ public partial class NotificationCard : ContentControl,
             {
                 _isStackVisible = value;
                 PseudoClasses.Set(":stack-hidden", !value);
+                if (value)
+                {
+                    RestoreProgress();
+                }
             }
         }
     }
 
-    bool IFeedbackStackItem.IsProgressVisible => IsShowProgress;
+    bool IFeedbackStackItem.IsProgressVisible => _progressBar is not null;
 
     void IFeedbackLifetimeItem.RequestClose()
     {
@@ -564,7 +585,10 @@ public partial class NotificationCard : ContentControl,
 
     void IFeedbackLifetimeItem.UpdateRemaining(TimeSpan remaining)
     {
-        Expiration = remaining;
+        if (Expiration is { } duration)
+        {
+            _progressBar?.UpdateProgress(remaining, duration);
+        }
     }
 
     #endregion
@@ -618,6 +642,8 @@ public partial class NotificationCard : ContentControl,
     private void CompleteCloseMotion()
     {
         IsClosed = true;
+        UpdateMotionConfiguration();
+        RaiseEvent(new RoutedEventArgs(NotificationClosedEvent));
     }
 
     private void HandleCloseButtonClose(object? sender, EventArgs args)
@@ -697,10 +723,9 @@ public partial class NotificationCard : ContentControl,
 
     private void ConfigureProgressBar()
     {
-        if (!IsShowProgress || Expiration is null)
+        if (!IsShowProgress || Expiration is not { } duration || duration <= TimeSpan.Zero || IsClosing)
         {
             ClearProgressBar();
-            _progressBarTotalExpiration = default;
             return;
         }
         if (_layout is null || !this.IsAttachedToVisualTree())
@@ -710,26 +735,27 @@ public partial class NotificationCard : ContentControl,
 
         if (_progressBar is null)
         {
-            // Expiration already holds the remaining time when a presenter is reattached.
-            _progressBarTotalExpiration ??= Expiration.Value;
             _progressBar = new NotificationProgressBar
             {
                 Name = "ProgressBar"
             };
-            // progress is a runtime part over the card's bottom edge. Its semantic class is injected explicitly; it is
-            // created and released together with the bar.
+            // The optional runtime part has no template node until a timed card requests progress.
+            // Give it the template parent for owner styles and release it together with the part.
             _progressBar.Classes.Add(NotificationCardSemanticParts.ProgressClass);
             _progressBar.SetTemplatedParent(this);
-            // Column 0 is Auto: without a span the bar is measured with infinite width and Measure returns an invalid
-            // size. Spanning both columns aligns the bar with the card's content row.
             Grid.SetRow(_progressBar, 1);
-            Grid.SetColumn(_progressBar, 0);
-            Grid.SetColumnSpan(_progressBar, 2);
-            _progressBar.SetCurrentValue(NotificationProgressBar.ExpirationProperty, _progressBarTotalExpiration.Value);
             _layout.Children.Add(_progressBar);
+            _notificationManager?.RefreshProgress();
         }
+        RestoreProgress();
+    }
 
-        _progressBar.SetCurrentValue(NotificationProgressBar.CurrentExpirationProperty, Expiration.Value);
+    private void RestoreProgress()
+    {
+        if (_progressBar is not null && Expiration is { } duration)
+        {
+            _progressBar.UpdateProgress(_notificationManager?.GetRemaining(this) ?? duration, duration);
+        }
     }
 
     private void ClearProgressBar()
@@ -742,6 +768,7 @@ public partial class NotificationCard : ContentControl,
         _layout?.Children.Remove(_progressBar);
         _progressBar.SetTemplatedParent(null);
         _progressBar = null;
+        _notificationManager?.RefreshProgress();
     }
 
     private void SetupNotificationTypePseudoClasses()
@@ -752,70 +779,12 @@ public partial class NotificationCard : ContentControl,
         PseudoClasses.Set(StdPseudoClass.Warning, NotificationType == NotificationType.Warning);
     }
 
-    private void SetupDefaultNotificationIcon()
+    private PathIcon? CreateDefaultNotificationIcon() => NotificationType switch
     {
-        if (_isApplyingTemplateNotificationIcon)
-        {
-            return;
-        }
-
-        var currentIcon = Icon;
-        if (currentIcon is not null &&
-            !ReferenceEquals(currentIcon, _templateNotificationIcon))
-        {
-            return;
-        }
-
-        var icon = CreateDefaultNotificationIcon();
-        _isApplyingTemplateNotificationIcon = true;
-        try
-        {
-            if (currentIcon is null)
-            {
-                ClearValue(IconProperty);
-            }
-
-            _templateNotificationIcon = icon;
-            SetValue(IconProperty, icon, BindingPriority.Template);
-        }
-        finally
-        {
-            _isApplyingTemplateNotificationIcon = false;
-        }
-    }
-
-    private PathIcon? CreateDefaultNotificationIcon()
-    {
-        if (NotificationType == NotificationType.Information)
-        {
-            return new InfoCircleFilled();
-        }
-
-        if (NotificationType == NotificationType.Success)
-        {
-            return new CheckCircleFilled();
-        }
-
-        if (NotificationType == NotificationType.Error)
-        {
-            return new CloseCircleFilled();
-        }
-
-        if (NotificationType == NotificationType.Warning)
-        {
-            return new ExclamationCircleFilled();
-        }
-
-        return null;
-    }
-
-    private void SetupPositionPseudoClasses(NotificationPosition position)
-    {
-        PseudoClasses.Set(NotificationPseudoClass.TopLeft, position == NotificationPosition.TopLeft);
-        PseudoClasses.Set(NotificationPseudoClass.TopRight, position == NotificationPosition.TopRight);
-        PseudoClasses.Set(NotificationPseudoClass.BottomLeft, position == NotificationPosition.BottomLeft);
-        PseudoClasses.Set(NotificationPseudoClass.BottomRight, position == NotificationPosition.BottomRight);
-        PseudoClasses.Set(NotificationPseudoClass.TopCenter, position == NotificationPosition.TopCenter);
-        PseudoClasses.Set(NotificationPseudoClass.BottomCenter, position == NotificationPosition.BottomCenter);
-    }
+        NotificationType.Information => new InfoCircleFilled(),
+        NotificationType.Success => new CheckCircleFilled(),
+        NotificationType.Error => new CloseCircleFilled(),
+        NotificationType.Warning => new ExclamationCircleFilled(),
+        _ => null
+    };
 }

@@ -72,7 +72,7 @@ owner 的 `FlyoutHostTheme` 模板内。marker 的注入策略如下：
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `Flyout.CreatePresenter()` 创建的 `FlyoutPresenter`（`ArrowDecoratedBox`） |
 | 职责 | 弹层根节点，承载弹层背景、边框、内边距与箭头，对应上游 Popover `root` 槽位。 |
-| 相关 API | `Flyout`、`FlyoutPresenterTheme`、`ShouldUseOverlayPopup` |
+| 相关 API | `Flyout`、`FlyoutPresenterTheme`、`IsOverlayPopupEnabled` |
 | 相关 Token | FlyoutHostToken、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 

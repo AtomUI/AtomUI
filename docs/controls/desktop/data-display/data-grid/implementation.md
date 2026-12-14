@@ -322,7 +322,7 @@ DataGrid (DataGridTheme.axaml)
 | CellsPresenter | internal presenter | Row theme/C# | row container | columns、frozen、horizontal scroll | internal-observable | 继续拥有横向 virtualization。 |
 | EmptyIndicator | template node | `DataGridTheme.axaml` | DataGrid template | EmptyIndicator | internal-observable | 只由 committed empty state 控制。 |
 | ScrollBars | template nodes | `DataGridTheme.axaml` | DataGrid template | scrollbar visibility | template-stable | 与 PresentationIndex 的 extent/offset 同步。 |
-| DraggingOverIndicator | internal control | `DataGridTheme.axaml` | row reorder session | CanUserReorderRows | template-stable | 只绘制反馈，不提交数据。 |
+| DraggingOverIndicator | internal control | `DataGridTheme.axaml` | row reorder session | IsUserRowReorderingEnabled | template-stable | 只绘制反馈，不提交数据。 |
 | Filter Flyout / Popup | internal overlay chain | filter themes/C# | current header/indicator/flyout | column filter options、pinned state | internal-observable | relay Query intent，replacement 对称释放。 |
 
 ## 6. 生命周期与模板接入

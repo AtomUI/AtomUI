@@ -14,7 +14,7 @@ public partial class Calendar : IDatePanelHost
             AllowWeekActivation = true,
             PanelKind = Mode == CalendarMode.Year ? DateViewerPanelKind.Month : DateViewerPanelKind.Date,
             SelectionUnit = Mode == CalendarMode.Year ? DateViewerSelectionUnit.Month : DateViewerSelectionUnit.Date,
-            Culture = CurrentCulture, ShowWeek = ShowWeek, WeekNumbering = DateWeekNumbering.Culture,
+            Culture = CurrentCulture, IsShowWeek = IsShowWeek, WeekNumbering = DateWeekNumbering.Culture,
             MinDate = range.MinDate, MaxDate = range.MaxDate, DisabledDate = DisabledDate,
             ConstraintMode = DatePanelConstraintMode.Calendar, AbbreviatedWeekdays = true, DateNumberFormat = "D2"
         };

@@ -61,6 +61,6 @@ itemContent 位于 CalendarDateCellTheme 的 PART_CellContent。
 ## 6. 重建与验证
 
 专用 Style 与 descriptor 的 route 一致，由实际命中测试验证；HeaderTemplate 切换保持 header 有效区域。
-验证普通/农历四种布局、ShowWeek、HeaderTemplate、Cell/FullCell、RangeBars 及模板重建。
+验证普通/农历四种布局、IsShowWeek、HeaderTemplate、Cell/FullCell、RangeBars 及模板重建。
 关键 Setter 必须实际命中，容器池回收保持身份，样式示例不得有代码回退。
 还须验证命中区域、裁剪、嵌套滚动和对象释放，不能以 descriptor 存在证明产品体验。

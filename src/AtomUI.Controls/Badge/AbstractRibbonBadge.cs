@@ -64,10 +64,10 @@ public abstract class AbstractRibbonBadge : Control
             RibbonBadgePlacement.End);
 
     /// <summary>
-    /// Identifies the <see cref="BadgeIsVisible" /> property.
+    /// Identifies the <see cref="IsBadgeVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> BadgeIsVisibleProperty =
-        AvaloniaProperty.Register<AbstractRibbonBadge, bool>(nameof(BadgeIsVisible), true);
+    public static readonly StyledProperty<bool> IsBadgeVisibleProperty =
+        AvaloniaProperty.Register<AbstractRibbonBadge, bool>(nameof(IsBadgeVisible), true);
 
     /// <summary>
     /// The control that the ribbon decorates. It becomes the badge's child, receives the whole layout slot and decides
@@ -130,10 +130,10 @@ public abstract class AbstractRibbonBadge : Control
     /// <see langword="true" />. Without a target the badge hides and shows the whole control by writing its own
     /// <see cref="Visual.IsVisible" />, so that property is owned by the badge rather than by the application.
     /// </summary>
-    public bool BadgeIsVisible
+    public bool IsBadgeVisible
     {
-        get => GetValue(BadgeIsVisibleProperty);
-        set => SetValue(BadgeIsVisibleProperty, value);
+        get => GetValue(IsBadgeVisibleProperty);
+        set => SetValue(IsBadgeVisibleProperty, value);
     }
 
     #endregion
@@ -192,7 +192,7 @@ public abstract class AbstractRibbonBadge : Control
     private protected void HandleDecoratedTargetChanged(Control? oldDecoratedTarget = null)
     {
         DetachChild(oldDecoratedTarget);
-        if (BadgeIsVisible)
+        if (IsBadgeVisible)
         {
             PrepareAdorner();
         }
@@ -247,7 +247,7 @@ public abstract class AbstractRibbonBadge : Control
     }
 
     /// <summary>
-    /// Shows or removes the ribbon when <see cref="Visual.IsVisible" /> or <see cref="BadgeIsVisible" /> changes.
+    /// Shows or removes the ribbon when <see cref="Visual.IsVisible" /> or <see cref="IsBadgeVisible" /> changes.
     /// While the badge is attached to a visual tree, it reacts to a <see cref="DecoratedTarget" /> change by
     /// replacing the decorated child, and to a <see cref="RibbonColor" /> change by resolving the color again.
     /// Overrides must call the base member first.
@@ -260,7 +260,7 @@ public abstract class AbstractRibbonBadge : Control
             ConfigureRibbonColor();
         }
         if (change.Property == IsVisibleProperty ||
-            change.Property == BadgeIsVisibleProperty)
+            change.Property == IsBadgeVisibleProperty)
         {
             var badgeIsVisible = change.GetNewValue<bool>();
             if (badgeIsVisible)
@@ -337,7 +337,7 @@ public abstract class AbstractRibbonBadge : Control
     }
 
     /// <summary>
-    /// When the badge is attached to a visual tree, shows the ribbon if <see cref="BadgeIsVisible" /> is
+    /// When the badge is attached to a visual tree, shows the ribbon if <see cref="IsBadgeVisible" /> is
     /// <see langword="true" /> and removes it otherwise, resolves the ribbon color for the current theme, and
     /// subscribes to theme changes so that a preset <see cref="RibbonColor" /> follows the theme. Overrides must
     /// call the base member first.
@@ -345,7 +345,7 @@ public abstract class AbstractRibbonBadge : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (BadgeIsVisible)
+        if (IsBadgeVisible)
         {
             PrepareAdorner();
         }
@@ -399,7 +399,7 @@ public abstract class AbstractRibbonBadge : Control
         {
             DecoratedTarget.Measure(availableSize);
             var targetSize = DecoratedTarget.DesiredSize;
-            if (BadgeIsVisible && _ribbonBadgeAdorner is not null)
+            if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
             {
                 _ribbonBadgeAdorner.Measure(targetSize);
             }
@@ -407,7 +407,7 @@ public abstract class AbstractRibbonBadge : Control
             return targetSize;
         }
 
-        if (BadgeIsVisible && _ribbonBadgeAdorner is not null)
+        if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
         {
             _ribbonBadgeAdorner.Measure(availableSize);
             return _ribbonBadgeAdorner.DesiredSize;
@@ -425,7 +425,7 @@ public abstract class AbstractRibbonBadge : Control
         if (DecoratedTarget is not null)
         {
             DecoratedTarget.Arrange(new Rect(finalSize));
-            if (BadgeIsVisible && _ribbonBadgeAdorner is not null)
+            if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
             {
                 _ribbonBadgeAdorner.Arrange(new Rect(finalSize));
             }
@@ -433,7 +433,7 @@ public abstract class AbstractRibbonBadge : Control
             return finalSize;
         }
 
-        if (BadgeIsVisible && _ribbonBadgeAdorner is not null)
+        if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
         {
             _ribbonBadgeAdorner.Arrange(new Rect(finalSize));
         }

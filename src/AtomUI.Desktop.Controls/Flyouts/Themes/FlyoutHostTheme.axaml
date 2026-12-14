@@ -13,7 +13,7 @@
             </ControlTemplate>
         </Setter>
 
-        <Setter Property="ShouldUseOverlayPopup" Value="True"/>
+        <Setter Property="IsOverlayPopupEnabled" Value="True"/>
         <Setter Property="MarginToAnchor" Value="{atom:FlyoutHostTokenResource MarginToAnchor}"/>
         <Setter Property="MotionDuration" Value="{atom:FlyoutHostTokenResource MotionDurationMid}"/>
         <Setter Property="OpenMotion" Value="{atom:MotionResource PopoverOpen}" />

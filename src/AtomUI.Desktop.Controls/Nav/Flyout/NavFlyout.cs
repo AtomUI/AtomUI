@@ -176,8 +176,8 @@ internal sealed class NavFlyout : MenuFlyout
             BindUtils.RelayBind(this, IsScrollEnabledProperty, _navPresenter,
                 MenuFlyoutPresenter.IsScrollEnabledProperty));
         _presenterBindingDisposables.Add(
-            BindUtils.RelayBind(this, ShouldUseOverlayPopupProperty, _navPresenter,
-                MenuFlyoutPresenter.ShouldUseOverlayPopupProperty));
+            BindUtils.RelayBind(this, IsOverlayPopupEnabledProperty, _navPresenter,
+                MenuFlyoutPresenter.IsOverlayPopupEnabledProperty));
         _presenterBindingDisposables.Add(
             BindUtils.RelayBind(this, ArrowPositionProperty, _navPresenter,
                 MenuFlyoutPresenter.ArrowPositionProperty));

@@ -68,7 +68,7 @@
                     CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
                 <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="{TemplateBinding PanelSpacing}"
-                                IsVisible="{TemplateBinding ShowHeader}">
+                                IsVisible="{TemplateBinding IsShowHeader}">
                         <viewer:DateViewerHeader Classes.semantic-header="True"
                                                  Width="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}"
                                                  Context="{TemplateBinding HeaderContext}"
@@ -114,7 +114,7 @@
                                                  Width="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}"
                                                  Context="{TemplateBinding HeaderContext}"
                                                  HeaderTemplate="{TemplateBinding HeaderTemplate}"
-                                                 IsVisible="{TemplateBinding ShowHeader}" />
+                                                 IsVisible="{TemplateBinding IsShowHeader}" />
                         <Panel Classes.semantic-body="True">
                             <viewer:DatePanel Classes.semantic-content="True" Name="PART_PrimaryPanel"
                                               Session="{TemplateBinding PanelSession}"

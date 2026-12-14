@@ -6,7 +6,7 @@
 
 SelectableTextBlock 使用与 Avalonia 文本源一致的 UTF-16 坐标。SelectionStart、SelectionEnd 保留方向。
 读取范围按两端的较小值和较大值构成左闭右开区间，SelectionLength 为两者之差，
-HasSelection 和 CanCopy 反映有效非空选区。空选区的 SelectedText 为空字符串。
+IsTextSelected 和 CanCopy 反映有效非空选区。空选区的 SelectedText 为空字符串。
 
 ## 2. 操作、内容变化与命中
 

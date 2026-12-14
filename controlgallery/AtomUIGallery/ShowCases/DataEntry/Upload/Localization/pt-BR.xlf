@@ -75,8 +75,8 @@
     </unit>
     <unit id="ManualUploadDescription">
       <segment>
-        <source>Set AutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
-        <target state="translated">Defina AutoUpload como False para que os arquivos selecionados aguardem na lista e chame UploadAsync() a partir de um botão para enviá-los. O botão fica desabilitado enquanto IsUploading for true.</target>
+        <source>Set IsAutoUpload to False so that selected files wait in the list, and call UploadAsync() from a button to upload them. The button is disabled while IsUploading is true.</source>
+        <target state="translated">Defina IsAutoUpload como False para que os arquivos selecionados aguardem na lista e chame UploadAsync() a partir de um botão para enviá-los. O botão fica desabilitado enquanto IsUploading for true.</target>
       </segment>
     </unit>
     <unit id="ManualUploadTitle">

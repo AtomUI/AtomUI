@@ -2,6 +2,10 @@
 
 本文档记录 Calendar 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- Calendar 与 LunarCalendar 的布局、周号和农历显示选项统一采用 `Is` 前缀。`Fullscreen` → `IsFullScreen`、`ShowWeek` → `IsShowWeek`、`ShowSolarTerms` → `IsShowSolarTerms`、`ShowTraditionalFestivals` → `IsShowTraditionalFestivals`、`ShowHolidays` → `IsShowHolidays`、`HighlightWeekends` → `IsHighlightWeekends`。
+
 ## 2026-11-20
 
 - Performance

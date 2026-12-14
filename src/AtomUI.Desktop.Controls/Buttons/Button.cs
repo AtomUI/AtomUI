@@ -169,12 +169,12 @@ public partial class Button : AbstractButton,
         AbstractButton.VariantProperty.AddOwner<Button>();
 
     /// <summary>
-    /// Identifies the <see cref="EffectiveIconVisible" /> property.
+    /// Identifies the <see cref="IsEffectiveIconVisible" /> property.
     /// </summary>
-    public static readonly DirectProperty<Button, bool> EffectiveIconVisibleProperty =
+    public static readonly DirectProperty<Button, bool> IsEffectiveIconVisibleProperty =
         AvaloniaProperty.RegisterDirect<Button, bool>(
-            nameof(EffectiveIconVisible),
-            o => o.EffectiveIconVisible);
+            nameof(IsEffectiveIconVisible),
+            o => o.IsEffectiveIconVisible);
 
     /// <summary>
     /// Identifies the <see cref="EffectiveBorderThickness" /> property.
@@ -380,10 +380,10 @@ public partial class Button : AbstractButton,
     /// Whether the icon slot is shown: an AtomUI <see cref="AtomUI.Controls.Icon" /> is set, the icon is allowed
     /// and the button is not loading. Templates bind to it instead of a three-way MultiBinding.
     /// </summary>
-    public bool EffectiveIconVisible
+    public bool IsEffectiveIconVisible
     {
         get => _effectiveIconVisible;
-        private set => SetAndRaise(EffectiveIconVisibleProperty, ref _effectiveIconVisible, value);
+        private set => SetAndRaise(IsEffectiveIconVisibleProperty, ref _effectiveIconVisible, value);
     }
 
     /// <summary>
@@ -744,7 +744,7 @@ public partial class Button : AbstractButton,
             change.Property == IsLoadingProperty)
         {
             // Same rule as ButtonIconVisibleConverter, which the templates used before.
-            EffectiveIconVisible = Icon is AtomUI.Controls.Icon && IsIconVisible && !IsLoading;
+            IsEffectiveIconVisible = Icon is AtomUI.Controls.Icon && IsIconVisible && !IsLoading;
         }
 
         if (change.Property == FlyoutProperty)

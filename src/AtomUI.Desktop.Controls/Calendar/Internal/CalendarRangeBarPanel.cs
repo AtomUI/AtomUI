@@ -26,8 +26,8 @@ internal sealed class CalendarRangeBarPanel : Panel
     public static readonly StyledProperty<CalendarMode> ModeProperty =
         AvaloniaProperty.Register<CalendarRangeBarPanel, CalendarMode>(nameof(Mode));
 
-    public static readonly StyledProperty<bool> FullscreenProperty =
-        AvaloniaProperty.Register<CalendarRangeBarPanel, bool>(nameof(Fullscreen), true);
+    public static readonly StyledProperty<bool> IsFullScreenProperty =
+        AvaloniaProperty.Register<CalendarRangeBarPanel, bool>(nameof(IsFullScreen), true);
 
     public static readonly StyledProperty<CalendarRangeBarCollection?> RangeBarsProperty =
         AvaloniaProperty.Register<CalendarRangeBarPanel, CalendarRangeBarCollection?>(nameof(RangeBars));
@@ -59,10 +59,10 @@ internal sealed class CalendarRangeBarPanel : Panel
         set => SetValue(ModeProperty, value);
     }
 
-    public bool Fullscreen
+    public bool IsFullScreen
     {
-        get => GetValue(FullscreenProperty);
-        set => SetValue(FullscreenProperty, value);
+        get => GetValue(IsFullScreenProperty);
+        set => SetValue(IsFullScreenProperty, value);
     }
 
     public CalendarRangeBarCollection? RangeBars
@@ -144,7 +144,7 @@ internal sealed class CalendarRangeBarPanel : Panel
     private static readonly HashSet<AvaloniaProperty> LayoutTriggers = new()
     {
         ModeProperty,
-        FullscreenProperty,
+        IsFullScreenProperty,
         RangeBarsProperty,
         RangeBarHeightProperty,
         RangeBarTopOffsetProperty,
@@ -403,7 +403,7 @@ internal sealed class CalendarRangeBarPanel : Panel
     private bool CanRender(Size size)
     {
         return Mode == CalendarMode.Month &&
-               Fullscreen &&
+               IsFullScreen &&
                RangeBars is { Count: > 0 } &&
                size.Width > 0 &&
                size.Height > 0;

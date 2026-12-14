@@ -37,16 +37,37 @@ def output_manifest(repository, projects, configuration="Debug"):
                     files.add(path)
         for path in list(files):
             if path.name.endswith(".deps.json"):
-                deps = json.loads(path.read_text())
-                for target in deps.get("targets", {}).values():
-                    for library in target.values():
-                        for section in ("runtime", "native", "resources", "runtimeTargets"):
-                            for asset in library.get(section, {}):
-                                candidates = [path.parent / asset, path.parent / Path(asset).name]
-                                if section == "resources":
-                                    candidates.append(path.parent / Path(asset).parent.name / Path(asset).name)
-                                files.update(p for p in candidates if p.is_file())
+                files.update(runtime_assets(path))
     return sorted(p.relative_to(root).as_posix() for p in files)
+
+
+def runtime_assets(path, *, require_all=False):
+    deps = json.loads(path.read_text())
+    for target in deps.get("targets", {}).values():
+        for library in target.values():
+            for section in ("runtime", "native", "resources", "runtimeTargets"):
+                for asset in library.get(section, {}):
+                    relative = Path(asset)
+                    if relative.is_absolute() or ".." in relative.parts:
+                        raise ValueError("Invalid runtime asset path: " + asset)
+                    candidates = {path.parent / relative, path.parent / relative.name}
+                    if section == "resources":
+                        candidates.add(path.parent / relative.parent.name / relative.name)
+                    files = [candidate for candidate in candidates if candidate.is_file()]
+                    if require_all and not files:
+                        raise ValueError("Missing benchmark dependency: " + asset)
+                    yield from files
+
+
+def companion_hashes(directory, name):
+    """Bind measurements from a second executable to its own resolved runtime, including the host."""
+    deps = directory / (name + ".deps.json")
+    paths = {deps, directory / (name + ".dll"), directory / (name + ".runtimeconfig.json")}
+    dev = directory / (name + ".runtimeconfig.dev.json")
+    if dev.is_file():
+        paths.add(dev)
+    paths.update(runtime_assets(deps, require_all=True))
+    return {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
 def output_fingerprint(root, configuration="Debug", framework="net10.0", manifest=None):

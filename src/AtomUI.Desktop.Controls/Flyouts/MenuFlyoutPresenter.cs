@@ -63,10 +63,10 @@ public class MenuFlyoutPresenter : MenuBase,
         ScrollAwareControlProperty.IsScrollEnabledProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
-    /// Identifies the <see cref="ShouldUseOverlayPopup" /> property.
+    /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> ShouldUseOverlayPopupProperty =
-        Menu.ShouldUseOverlayPopupProperty.AddOwner<MenuFlyoutPresenter>();
+    public static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
+        Menu.IsOverlayPopupEnabledProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
     /// Gets or sets whether the popup shows its indicator arrow. The theme forwards the value to the
@@ -144,10 +144,10 @@ public class MenuFlyoutPresenter : MenuBase,
     /// relayed to every <see cref="MenuItem" /> container, and the hosting flyout relays its own value here.
     /// Without a value, the default that <c>Menu</c>, the owner of the property, gives it applies.
     /// </summary>
-    public bool ShouldUseOverlayPopup
+    public bool IsOverlayPopupEnabled
     {
-        get => GetValue(ShouldUseOverlayPopupProperty);
-        set => SetValue(ShouldUseOverlayPopupProperty, value);
+        get => GetValue(IsOverlayPopupEnabledProperty);
+        set => SetValue(IsOverlayPopupEnabledProperty, value);
     }
 
     /// <summary>
@@ -396,7 +396,7 @@ public class MenuFlyoutPresenter : MenuBase,
     /// <remarks>
     /// A <see cref="MenuItem" /> container gets <c>MenuSemanticLevel.None</c> and the item marker class of
     /// <c>DropdownButtonSemanticParts</c>, and is bound to <c>ItemTemplate</c>, <see cref="IsMotionEnabled" />,
-    /// <see cref="SizeType" />, <see cref="DisplayPageSize" /> and <see cref="ShouldUseOverlayPopup" /> of the
+    /// <see cref="SizeType" />, <see cref="DisplayPageSize" /> and <see cref="IsOverlayPopupEnabled" /> of the
     /// presenter. A <see cref="MenuSeparator" /> is laid out horizontally and a <see cref="MenuItemGroup" />
     /// gets <c>MenuSemanticLevel.None</c>.
     /// </remarks>
@@ -452,7 +452,7 @@ public class MenuFlyoutPresenter : MenuBase,
             menuItem[!MenuItem.ItemTemplateProperty]          = this[!ItemTemplateProperty];
             menuItem[!MenuItem.SizeTypeProperty]              = this[!SizeTypeProperty];
             menuItem[!MenuItem.DisplayPageSizeProperty]       = this[!DisplayPageSizeProperty];
-            menuItem[!MenuItem.ShouldUseOverlayPopupProperty] = this[!ShouldUseOverlayPopupProperty];
+            menuItem[!MenuItem.IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
 
             PrepareMenuItem(menuItem, item, index);
         }

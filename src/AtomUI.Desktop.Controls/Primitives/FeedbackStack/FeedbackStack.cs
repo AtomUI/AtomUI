@@ -79,6 +79,8 @@ internal sealed class FeedbackStack<TCard> : IDisposable where TCard : Control, 
         }
     }
 
+    internal TimeSpan? GetRemaining(TCard card) => _scheduler?.GetRemaining(card);
+
     internal void RefreshProgress() => _scheduler?.Refresh();
 
     internal void UpdateCards<T>(Control manager, StyledProperty<T> source, AvaloniaProperty<T> target)

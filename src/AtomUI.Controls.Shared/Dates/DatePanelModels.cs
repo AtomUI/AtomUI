@@ -22,7 +22,7 @@ internal sealed record DatePanelInput
     public DateViewerSelectionUnit SelectionUnit { get; init; }
     public CultureInfo Culture { get; init; } = CultureInfo.CurrentCulture;
     public DayOfWeek? FirstDayOfWeek { get; init; }
-    public bool ShowWeek { get; init; }
+    public bool IsShowWeek { get; init; }
     public bool AbbreviatedWeekdays { get; init; }
     public string? DateNumberFormat { get; init; }
     public int PanelCount { get; init; } = 1;

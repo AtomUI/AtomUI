@@ -16,7 +16,6 @@ internal static partial class Program
         VerifyClosedComboBoxCost(failures);
         VerifyComboBoxAccessoryLifecycle(failures);
         VerifyComboBoxPopupLifecycle(failures);
-        VerifyComboBoxWindowSubscriptionLifecycle(failures);
 
         if (failures.Count == 0)
         {
@@ -40,107 +39,64 @@ internal static partial class Program
         Expect(FindVisualByName<Popup>(comboBox, "PART_Popup") != null,
             "Closed ComboBox should keep the lightweight Popup shell.",
             failures);
-        Expect(GetPopupFrame(comboBox) == null,
-            "Closed default ComboBox should keep Popup child empty before first open.",
-            failures);
+        Expect(GetPopupFrame(comboBox) is { } frame && !frame.IsAttachedToVisualTree(),
+            "A closed ComboBox should keep its template frame outside the live popup tree.", failures);
         Expect(FindVisualByName<ItemsPresenter>(comboBox, "PART_ItemsPresenter") == null,
-            "Closed default ComboBox should not create dropdown ItemsPresenter.",
-            failures);
-        Expect(FindVisualByTypeName(comboBox, "ComboBoxAccessoryHost") == null,
-            "Closed default ComboBox should use lightweight ComboBoxHandle instead of ComboBoxAccessoryHost.",
-            failures);
+            "The dropdown presenter must not enter the closed control's visual tree.", failures);
         Expect(FindVisualByTypeName(comboBox, "ComboBoxHandle") != null,
-            "Closed default ComboBox should still show a lightweight ComboBoxHandle.",
-            failures);
+            "Closed ComboBox should show its handle.", failures);
     }
 
     private static void VerifyComboBoxAccessoryLifecycle(ICollection<string> failures)
     {
         var comboBox = CreateComboBoxWithItems(4);
         using var realized = RealizeControl(comboBox);
-        Expect(FindVisualByTypeName(comboBox, "ComboBoxAccessoryHost") == null,
-            "Default ComboBox should not create ComboBoxAccessoryHost.",
-            failures);
-
+        var presenter = FindVisualByName<ContentPresenter>(comboBox, "PART_ContentRightAddOnPresenter");
+        Expect(presenter is { Content: null }, "The right add-on slot should start empty.", failures);
         comboBox.SetCurrentValue(AtomComboBox.ContentRightAddOnProperty, "ms");
         RefreshLayout(realized.Window);
-        var accessoryHost = FindVisualByTypeName(comboBox, "ComboBoxAccessoryHost");
-        Expect(accessoryHost != null,
-            "ComboBox with ContentRightAddOn should create ComboBoxAccessoryHost.",
-            failures);
-        Expect(FindVisualByName<ContentPresenter>(comboBox, "PART_ContentRightAddOnPresenter") != null,
-            "ComboBoxAccessoryHost should create a content-right presenter when ContentRightAddOn is present.",
-            failures);
-
+        Expect(presenter is { Content: "ms", IsEffectivelyVisible: true },
+            "The right add-on slot should show the supplied unit.", failures);
         comboBox.SetCurrentValue(AtomComboBox.ContentRightAddOnProperty, null);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByTypeName(comboBox, "ComboBoxAccessoryHost") == null,
-            "Removing ContentRightAddOn should detach ComboBoxAccessoryHost.",
-            failures);
-        Expect(accessoryHost?.GetVisualParent() == null,
-            "Detached ComboBoxAccessoryHost should not keep a visual parent.",
-            failures);
-        Expect(FindVisualByTypeName(comboBox, "ComboBoxHandle") != null,
-            "Removing ContentRightAddOn should restore lightweight ComboBoxHandle.",
-            failures);
+        Expect(presenter is { Content: null } && FindVisualByTypeName(comboBox, "ComboBoxHandle") != null,
+            "Clearing the add-on should release its content and preserve the handle.", failures);
     }
 
     private static void VerifyComboBoxPopupLifecycle(ICollection<string> failures)
     {
         var comboBox = CreateComboBoxWithItems(4);
-        Border? firstPopupFrame;
-        ItemsPresenter? firstItemsPresenter;
-        using (var realized = RealizeControl(comboBox))
+        comboBox.IsMotionEnabled = false;
+        Border? frame;
+        ItemsPresenter? presenter;
+        using (var realized = RealizeControl(CreateOverlayScope(comboBox)))
         {
-            Expect(GetPopupFrame(comboBox) == null,
-                "Closed ComboBox should not create PopupFrame before first open.",
-                failures);
-
-            MaterializeLazyComboBoxPopupContentForTest(comboBox);
+            var popup = FindVisualByName<Popup>(comboBox, "PART_Popup");
+            frame = GetPopupFrame(comboBox);
+            foreach (var overlay in new[] { false, true })
+            {
+                comboBox.IsOverlayPopupEnabled = overlay;
+                RefreshLayout(realized.Window);
+                Expect(popup?.ShouldUseOverlayLayer == overlay, "Popup host selection must follow the control.", failures);
+            }
+            comboBox.IsDropDownOpen = true;
             RefreshLayout(realized.Window);
-            firstPopupFrame = GetPopupFrame(comboBox);
-            firstItemsPresenter = (firstPopupFrame?.Child as Avalonia.Controls.ScrollViewer)?.Content as ItemsPresenter;
-            Expect(firstPopupFrame != null,
-                "Opening ComboBox should lazily create PopupFrame.",
-                failures);
-            Expect(firstItemsPresenter != null,
-                "Opening ComboBox should lazily create dropdown ItemsPresenter.",
-                failures);
-
-            Expect(ReferenceEquals(firstPopupFrame, GetPopupFrame(comboBox)),
-                "ComboBox should keep lazy popup content after materialization.",
-                failures);
-
-            MaterializeLazyComboBoxPopupContentForTest(comboBox);
+            presenter = frame is null ? null : FindVisualByName<ItemsPresenter>(frame, "PART_ItemsPresenter");
+            Expect(popup is { IsOpen: true } && presenter is not null && presenter.IsAttachedToVisualTree(),
+                "Opening the dropdown should attach its items presenter.", failures);
+            comboBox.IsDropDownOpen = false;
             RefreshLayout(realized.Window);
-            var currentItemsPresenter = (firstPopupFrame?.Child as Avalonia.Controls.ScrollViewer)?.Content as ItemsPresenter;
-            Expect(ReferenceEquals(firstItemsPresenter, currentItemsPresenter),
-                "Second ComboBox popup materialization should reuse the first ItemsPresenter.",
-                failures);
+            Expect(popup is { IsOpen: false } && frame is not null && !frame.IsAttachedToVisualTree(),
+                "Closing the dropdown should detach the popup content.", failures);
+            comboBox.IsDropDownOpen = true;
+            RefreshLayout(realized.Window);
+            Expect(ReferenceEquals(frame, GetPopupFrame(comboBox)) && frame is not null &&
+                   ReferenceEquals(presenter, FindVisualByName<ItemsPresenter>(frame, "PART_ItemsPresenter")),
+                "Reopening should reuse the same frame and presenter.", failures);
         }
-
-        Expect(firstPopupFrame?.GetVisualParent() == null,
-            "Detached ComboBox should clear lazy PopupFrame visual parent.",
-            failures);
-        Expect(firstItemsPresenter?.GetVisualParent() == null,
-            "Detached ComboBox should clear lazy ItemsPresenter visual parent.",
-            failures);
-    }
-
-    private static void VerifyComboBoxWindowSubscriptionLifecycle(ICollection<string> failures)
-    {
-        var comboBox = CreateComboBoxWithItems(4);
-        using var realized = RealizeControl(comboBox);
-
-        Expect(GetPrivateField(comboBox, "AtomUI.Desktop.Controls.ComboBox", "_attachedWindow") == null,
-            "Closed ComboBox should not subscribe to Window.Deactivated.",
-            failures);
-
-        SetPrivateField(comboBox, "AtomUI.Desktop.Controls.ComboBox", "_attachedWindow", realized.Window);
-        InvokePrivateMethod(comboBox, "AtomUI.Desktop.Controls.ComboBox", "ClearWindowDeactivatedSubscription");
-        Expect(GetPrivateField(comboBox, "AtomUI.Desktop.Controls.ComboBox", "_attachedWindow") == null,
-            "ComboBox should clear Window.Deactivated subscription state when closed or detached.",
-            failures);
+        Expect(frame is not null && !frame.IsAttachedToVisualTree() &&
+               presenter is not null && !presenter.IsAttachedToVisualTree(),
+            "Detaching the control should release the entire popup tree.", failures);
     }
 
     private static void InvokePrivateMethod(object target, string declaringTypeName, string methodName)

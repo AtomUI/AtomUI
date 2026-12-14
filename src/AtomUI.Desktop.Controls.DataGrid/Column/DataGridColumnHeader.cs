@@ -522,7 +522,7 @@ internal partial class DataGridColumnHeader : ContentControl
     private bool CanReorderColumn(DataGridColumn column)
     {
         Debug.Assert(OwningGrid != null);
-        return OwningGrid.CanUserReorderColumns
+        return OwningGrid.IsUserColumnReorderingEnabled
                && !(column is DataGridFillerColumn)
                && !column.IsFrozen
                && column.CanUserReorderInternal.HasValue && column.CanUserReorderInternal.Value;
@@ -590,7 +590,7 @@ internal partial class DataGridColumnHeader : ContentControl
 
     private bool TrySetResizeColumn(DataGridColumn column, bool growsLeftward)
     {
-        // If datagrid.CanUserResizeColumns == false, then the column can still override it
+        // If datagrid.IsUserColumnResizingEnabled == false, then the column can still override it
         if (CanResizeColumn(column))
         {
             s_dragColumn = column;

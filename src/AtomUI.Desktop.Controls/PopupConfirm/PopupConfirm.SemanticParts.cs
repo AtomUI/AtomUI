@@ -65,7 +65,7 @@ namespace AtomUI.Desktop.Controls;
     RuntimeCreated = true,
     ContractType = typeof(ArrowIndicator),
     Since = "6.2.0")]
-// The confirmation icon at the leading side of the popup. Present only while the Icon property is not null.
+// The confirmation icon at the leading side of the popup. A null Icon uses the default glyph.
 // Runtime-created in another visual root.
 // PopupConfirmPopupIconStyle applies to the icon.
 [SemanticPart(
@@ -76,7 +76,7 @@ namespace AtomUI.Desktop.Controls;
     RuntimeCreated = true,
     ContractType = typeof(IconPresenter),
     Since = "6.2.0")]
-// The title text above the description. Runtime-created in another visual root.
+// The title above the description, hidden for null or empty text. It lives in the popup visual root.
 // PopupConfirmPopupTitleStyle applies to the title.
 [SemanticPart(
     "popup.title",
@@ -86,7 +86,7 @@ namespace AtomUI.Desktop.Controls;
     RuntimeCreated = true,
     ContractType = typeof(Avalonia.Controls.TextBlock),
     Since = "6.2.0")]
-// The description under the title. It presents ConfirmContent, so it is present only while that is not null.
+// The description under the title. It is hidden while Description is null.
 // It takes the upstream description slot, because popup.content is the content surface of the popup box.
 // Runtime-created in another visual root.
 // PopupConfirmPopupDescriptionStyle applies to the description.
@@ -99,7 +99,7 @@ namespace AtomUI.Desktop.Controls;
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The row of action buttons at the bottom of the popup, aligned to the right. It holds the cancel button, which
-// is visible only while IsShowCancelButton is set, and the OK button.
+// is visible only while IsCancelButtonVisible is set, and the OK button.
 // Runtime-created in another visual root.
 // PopupConfirmPopupActionsStyle applies to the row.
 [SemanticPart(

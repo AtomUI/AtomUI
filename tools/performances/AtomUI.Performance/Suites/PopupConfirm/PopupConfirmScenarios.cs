@@ -11,17 +11,17 @@ internal static partial class Program
         return
         [
             new PerfScenario("PopupConfirm.Closed.Basic", _ => CreatePopupConfirm()),
-            new PerfScenario("PopupConfirm.Closed.TitleOnly", _ => CreatePopupConfirm(confirmContent: null)),
+            new PerfScenario("PopupConfirm.Closed.TitleOnly", _ => CreatePopupConfirm(description: null)),
             new PerfScenario("PopupConfirm.Closed.NoCancel", _ => CreatePopupConfirm(showCancelButton: false)),
             new PerfScenario("PopupConfirm.Closed.CustomIcon", _ => CreatePopupConfirm(icon: new QuestionCircleOutlined(), status: PopupConfirmStatus.Error)),
-            new PerfScenario("PopupConfirm.Container.Basic", _ => CreatePopupConfirmContainer()),
-            new PerfScenario("PopupConfirm.Container.TitleOnly", _ => CreatePopupConfirmContainer(confirmContent: null)),
-            new PerfScenario("PopupConfirm.Container.NoCancel", _ => CreatePopupConfirmContainer(showCancelButton: false)),
+            new PerfScenario("PopupConfirm.HostedContainer.Basic", _ => CreateHostedPopupConfirmContainer()),
+            new PerfScenario("PopupConfirm.HostedContainer.TitleOnly", _ => CreateHostedPopupConfirmContainer(description: null)),
+            new PerfScenario("PopupConfirm.HostedContainer.NoCancel", _ => CreateHostedPopupConfirmContainer(showCancelButton: false)),
             new PerfScenario("PopupConfirm.GalleryShape.PopupConfirmShowCase", _ => CreatePopupConfirmShowCaseShape())
         ];
     }
 
-    private static PopupConfirm CreatePopupConfirm(string? confirmContent = DefaultConfirmContent,
+    private static PopupConfirm CreatePopupConfirm(string? description = DefaultDescription,
                                                    bool showCancelButton = true,
                                                    PathIcon? icon = null,
                                                    PopupConfirmStatus status = PopupConfirmStatus.Warning,
@@ -32,8 +32,8 @@ internal static partial class Program
         return new PopupConfirm
         {
             Title                 = "Delete the task",
-            ConfirmContent        = confirmContent,
-            IsShowCancelButton    = showCancelButton,
+            Description           = description,
+            IsCancelButtonVisible = showCancelButton,
             Icon                  = icon,
             ConfirmStatus         = status,
             OkText                = "Ok",
@@ -50,24 +50,13 @@ internal static partial class Program
         };
     }
 
-    private static PopupConfirmContainer CreatePopupConfirmContainer(string? confirmContent = DefaultConfirmContent,
-                                                                     bool showCancelButton = true,
-                                                                     PathIcon? icon = null,
-                                                                     PopupConfirmStatus status = PopupConfirmStatus.Warning)
+    private static PopupConfirm CreateHostedPopupConfirmContainer(string? description = DefaultDescription,
+                                                                   bool showCancelButton = true)
     {
-        var popupConfirm = CreatePopupConfirm(confirmContent, showCancelButton, icon, status);
-        var container = new PopupConfirmContainer(popupConfirm)
-        {
-            Title              = popupConfirm.Title,
-            ConfirmContent     = popupConfirm.ConfirmContent,
-            IsShowCancelButton = popupConfirm.IsShowCancelButton,
-            Icon               = popupConfirm.Icon,
-            ConfirmStatus      = popupConfirm.ConfirmStatus,
-            OkText             = popupConfirm.OkText,
-            CancelText         = popupConfirm.CancelText,
-            OkButtonType       = popupConfirm.OkButtonType
-        };
-        return container;
+        // Measure the static message subtree with its logical owner, without opening a platform popup.
+        var owner = CreatePopupConfirm(description, showCancelButton);
+        owner.Content = new PopupConfirmContainer();
+        return owner;
     }
 
     private static Control CreatePopupConfirmShowCaseShape()
@@ -89,5 +78,5 @@ internal static partial class Program
         return panel;
     }
 
-    private const string DefaultConfirmContent = "Are you sure to delete this task?";
+    private const string DefaultDescription = "Are you sure to delete this task?";
 }

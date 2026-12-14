@@ -177,7 +177,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | CrossVisualRoot | `true` |
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `PopupConfirmContainerTheme.axaml` 的 `TextBlock#PART_Title` |
-| 职责 | 确认框标题，对应上游 Popconfirm `title` 槽位；标题文字由 `SharedToken ColorTextHeading` 与 `FontWeight=SemiBold` 承载。 |
+| 职责 | 确认框标题，对应上游 Popconfirm `title` 槽位；标题使用 `ColorTextHeading`，有正文时取 `FontWeightStrong`，无正文时使用常规字重。 |
 | 相关 API | `Title` |
 | 相关 Token | PopupConfirmToken（`TitleMargin`）、SharedToken |
 | 稳定性 | stable since 6.2.0 |
@@ -198,7 +198,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `PopupConfirmContainerTheme.axaml` 的 `ContentPresenter#PART_Content` |
 | 职责 | 确认描述正文，对应上游 Popconfirm `content` 槽位（AtomUI 因 `popup.content` 已占用而改名为 `popup.description`）。 |
-| 相关 API | `ConfirmContent`、`ConfirmContentTemplate` |
+| 相关 API | `Description`、`DescriptionTemplate` |
 | 相关 Token | PopupConfirmToken（`ContentContainerMargin`）、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -218,7 +218,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 | RuntimeCreated | `true` |
 | AtomUI 节点 | `PopupConfirmContainerTheme.axaml` 的 `StackPanel#PART_ButtonLayout` |
 | 职责 | 确认/取消操作区，承载 `PART_CancelButton` 与 `PART_OkButton`；对齐 Alert `actions` 先例，上游未把按钮行发布为语义 key。 |
-| 相关 API | `OkText`、`CancelText`、`OkButtonType`、`IsShowCancelButton` |
+| 相关 API | `OkText`、`CancelText`、`OkButtonType`、`IsCancelButtonVisible` |
 | 相关 Token | PopupConfirmToken（`ButtonSpacing`、`ButtonContainerMargin`）、SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -229,22 +229,22 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
   `CrossVisualRoot=true` + `RuntimeCreated=true`，生成器豁免宿主模板 marker 校验，由控件行为测试兜底。
 - 四个弹层框体件的 marker 由共享 FlyoutHost 家族代码路径注入：`popup.root` 在 `Flyout.CreatePresenter()`
   创建 `FlyoutPresenter` 时注入，`popup.container` / `popup.content` / `popup.arrow` 在
-  `FlyoutPresenter.OnApplyTemplate` 注入到共享 `ArrowDecoratedBoxTheme` 的模板节点上。任何一次弹层重开或
-  模板重应用都必须重新注入，不能依赖上一次应用残留。
+  `FlyoutPresenter.OnApplyTemplate` 注入到共享 `ArrowDecoratedBoxTheme` 的模板节点上。重开可以复用原节点，模板重建时应给新节点注入标记。
 - 四个确认体件的 marker 静态声明在 `PopupConfirmContainerTheme.axaml` 的模板节点上，随容器模板实例化
   一次性设置。
 - **存在条件**：
-  - 弹层关闭时 8 个 `popup.*` 部件均不实例化。
+  - 首次创建弹层内容前，8 个 `popup.*` 部件尚未实例化。
   - 弹层打开时 8 者同时存在；`popup.arrow` 仅在 `IsArrowVisible=true` 时可见（节点仍在，仅可见性切换）；
-    `popup.description` 仅在 `ConfirmContent != null` 时可见（`:empty-content` 伪类驱动）；
-    `popup.actions` 内 `PART_CancelButton` 仅在 `IsShowCancelButton=true` 时可见。
+    `popup.icon` 在 `Icon` 为空时呈现默认感叹号。标题为 null 或空串时隐藏 `popup.title`。
+    `popup.description` 仅在 `Description != null` 时可见。
+    `popup.actions` 内 `PART_CancelButton` 仅在 `IsCancelButtonVisible=true` 时可见。
   - `root`（`PopupConfirm`）与弹层打开状态无关，恒存在。
 
 ## 3. 数量语义
 
 `root` 与 8 个 `popup.*` 均为 `Single`：每个 PopupConfirm 宿主在弹层打开时各实例化唯一一个对应节点。
-打开状态、`IsArrowVisible`、`ConfirmStatus`、`ConfirmContent` 的有无和主题切换只改变可见性或有效视觉值，
-不增删 marker；弹层关闭销毁 presenter 及其模板子树，重开重建，marker 身份与数量保持不变。
+打开状态、`IsArrowVisible`、`ConfirmStatus`、`Description` 的有无和主题切换只改变可见性或有效视觉值，
+不增删 marker。弹层关闭后 presenter 可以保留，跨根选择器在再次连接宿主的逻辑树后重新生效。
 
 ## 4. Selector 用法
 
@@ -273,7 +273,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 `PopupConfirmPopupActionsStyle` / `PopupConfirmPopupArrowStyle`。
 
 **标题前景色必须走 `PopupConfirmPopupTitleStyle`**：`PopupConfirmContainerTheme.axaml` 在
-`TextBlock#PART_Title` 上静态设置了 `SharedToken ColorTextHeading`，其优先级高于 `popup.root` 的
+`TextBlock#PART_Title` 上静态设置了 `PopupConfirmTokenResource ColorTextHeading`，其优先级高于 `popup.root` 的
 `Foreground` 继承。因此在深色弹层上改变标题颜色（例如改为浅色文字）时只设置 `popup.root` 的 `Foreground`
 不会生效，必须用 `PopupConfirmPopupTitleStyle` 显式覆盖；`popup.description` 无静态前景色，继续跟随
 `popup.root` 的 `Foreground` 继承。
@@ -283,7 +283,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
 - `.semantic-root`、`PART_*`、Name selector、internal 类型（含 `PopupConfirmContainer`）或视觉祖先顺序
   作为应用主题契约。
 - 把 `Border.semantic-popup-container` 等 `ContractType` 写入 Part 身份 selector。
-- 穿过 `ConfirmContent` / `ConfirmContentTemplate` 等用户内容模板继续匹配内部 Visual。
+- 穿过 `Description` / `DescriptionTemplate` 等用户内容模板继续匹配内部 Visual。
 - 把 `PART_OkButton` / `PART_CancelButton` 当作 PopupConfirm 的 Semantic Part；它们是 `popup.actions`
   内部的 Button 控件，属于嵌套 owner，PopupConfirm 不穿透其 descriptor。
 
@@ -295,7 +295,7 @@ PopupConfirm 的唯一 Semantic owner 是 `PopupConfirm`。`PopupConfirm` 继承
   属于 Button 自己的契约，由 Button 的 owner 隔离；PopupConfirm 只开放承载它们的 `popup.actions`。
 - **弹层 Popup 宿主与定位**：弹层 Popup 的定位、钉住打开、动画由共享 Popup 契约承担，`popup.root`
   只覆盖弹层内容根 `FlyoutPresenter` 的视觉。
-- **锚点、触发与动效**：`Content`（触发器）、`Trigger`、`TriggerType`、`Placement`、`IsArrowVisible`、
+- **锚点、触发与动效**：`Content`（触发器）、`Trigger`、`Placement`、`IsArrowVisible`、
   motion 相关属性由行为 API 承担，不以 semantic key 发布。
 - **内部布局 wrapper**：`PART_MainLayout`、`PART_ButtonLayout` 的父 `DockPanel` 等布局节点不进入公开
   Part；其中 `PART_ButtonLayout` 本身以 `popup.actions` 发布。

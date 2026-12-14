@@ -1,93 +1,37 @@
-﻿using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Interactivity;
-using Avalonia.Metadata;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class PopupConfirmContainer : TemplatedControl
+internal sealed class PopupConfirmContainer : TemplatedControl
 {
-    #region 内部属性定义
+    #region 公共属性定义
 
-    public static readonly StyledProperty<string> OkTextProperty =
-        PopupConfirm.OkTextProperty.AddOwner<PopupConfirmContainer>();
+    public static readonly DirectProperty<PopupConfirmContainer, PopupConfirm?> OwnerProperty =
+        AvaloniaProperty.RegisterDirect<PopupConfirmContainer, PopupConfirm?>(nameof(Owner), container => container.Owner);
 
-    public static readonly StyledProperty<string> CancelTextProperty =
-        PopupConfirm.CancelTextProperty.AddOwner<PopupConfirmContainer>();
-
-    public static readonly StyledProperty<ButtonType> OkButtonTypeProperty =
-        PopupConfirm.OkButtonTypeProperty.AddOwner<PopupConfirmContainer>();
-
-    public static readonly StyledProperty<bool> IsShowCancelButtonProperty =
-        PopupConfirm.IsShowCancelButtonProperty.AddOwner<PopupConfirmContainer>();
-
-    public static readonly StyledProperty<string> TitleProperty =
-        PopupConfirm.TitleProperty.AddOwner<PopupConfirmContainer>();
-    
-    public static readonly StyledProperty<object?> ConfirmContentProperty =
-        PopupConfirm.ConfirmContentProperty.AddOwner<PopupConfirmContainer>();
-
-    public static readonly StyledProperty<IDataTemplate?> ConfirmContentTemplateProperty =
-        PopupConfirm.ConfirmContentTemplateProperty.AddOwner<PopupConfirmContainer>();
-
-    public static readonly StyledProperty<PathIcon?> IconProperty =
-        PopupConfirm.IconProperty.AddOwner<PopupConfirmContainer>();
+    public static readonly StyledProperty<object?> DescriptionProperty =
+        PopupConfirm.DescriptionProperty.AddOwner<PopupConfirmContainer>();
 
     public static readonly StyledProperty<PopupConfirmStatus> ConfirmStatusProperty =
         PopupConfirm.ConfirmStatusProperty.AddOwner<PopupConfirmContainer>();
 
-    public string OkText
+    private PopupConfirm? _owner;
+
+    public PopupConfirm? Owner
     {
-        get => GetValue(OkTextProperty);
-        set => SetValue(OkTextProperty, value);
+        get => _owner;
+        private set => SetAndRaise(OwnerProperty, ref _owner, value);
     }
 
-    public string CancelText
+    public object? Description
     {
-        get => GetValue(CancelTextProperty);
-        set => SetValue(CancelTextProperty, value);
-    }
-
-    public ButtonType OkButtonType
-    {
-        get => GetValue(OkButtonTypeProperty);
-        set => SetValue(OkButtonTypeProperty, value);
-    }
-
-    public bool IsShowCancelButton
-    {
-        get => GetValue(IsShowCancelButtonProperty);
-        set => SetValue(IsShowCancelButtonProperty, value);
-    }
-
-    public string Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    [DependsOn(nameof(ConfirmContentTemplate))]
-    public object? ConfirmContent
-    {
-        get => GetValue(ConfirmContentProperty);
-        set => SetValue(ConfirmContentProperty, value);
-    }
-
-    public IDataTemplate? ConfirmContentTemplate
-    {
-        get => GetValue(ConfirmContentTemplateProperty);
-        set => SetValue(ConfirmContentTemplateProperty, value);
-    }
-
-    public PathIcon? Icon
-    {
-        get => GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
+        get => GetValue(DescriptionProperty);
+        set => SetValue(DescriptionProperty, value);
     }
 
     public PopupConfirmStatus ConfirmStatus
@@ -97,103 +41,57 @@ internal class PopupConfirmContainer : TemplatedControl
     }
 
     #endregion
-    
-    internal WeakReference<PopupConfirm> PopupConfirmRef { get; set; }
-    private Button? _okButton;
-    private Button? _cancelButton;
 
     static PopupConfirmContainer()
     {
         Button.ClickEvent.AddClassHandler<PopupConfirmContainer>(
-            (container, args) => container.HandleButtonClick(args));
+            static (container, args) => container.HandleButtonClick(args));
     }
 
-    public PopupConfirmContainer(PopupConfirm popupConfirm)
+    public PopupConfirmContainer()
     {
-        PopupConfirmRef = new WeakReference<PopupConfirm>(popupConfirm);
+        PseudoClasses.Set(PopupConfirmPseudoClass.EmptyContent, true);
     }
 
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
-        base.OnApplyTemplate(e);
-        SetupDefaultIcon();
-        _okButton     = e.NameScope.Find<Button>("PART_OkButton");
-        _cancelButton = e.NameScope.Find<Button>("PART_CancelButton");
-        if (_okButton is not null)
-        {
-            _okButton.Width  =  double.NaN;
-            _okButton.Height =  double.NaN;
-        }
+        base.OnAttachedToLogicalTree(e);
+        Owner = this.FindLogicalAncestorOfType<PopupConfirm>();
+    }
 
-        if (_cancelButton is not null)
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        // An ancestor binding can disappear after the description presenter has detached.
+        // End the scope while the presenter can still release its content and data context.
+        Owner = null;
+        base.OnDetachedFromLogicalTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == DescriptionProperty)
         {
-            _cancelButton.Width  =  double.NaN;
-            _cancelButton.Height =  double.NaN;
+            PseudoClasses.Set(PopupConfirmPseudoClass.EmptyContent, Description is null);
         }
-        UpdatePseudoClasses();
     }
 
     private void HandleButtonClick(RoutedEventArgs args)
     {
-        var isConfirmed = false;
-        if (ReferenceEquals(args.Source, _okButton))
-        {
-            isConfirmed = true;
-        }
-        else if (ReferenceEquals(args.Source, _cancelButton))
-        {
-            if (!IsShowCancelButton)
-            {
-                return;
-            }
-        }
-        else
+        if (Owner is not { } owner ||
+            args.Source is not Button { IsEffectivelyEnabled: true, IsEffectivelyVisible: true } button ||
+            !ReferenceEquals(button.TemplatedParent, this) || !button.IsAttachedToVisualTree())
         {
             return;
         }
 
-        if (PopupConfirmRef.TryGetTarget(out var popupConfirm))
+        if (button.Name == "PART_OkButton")
         {
-            var eventArgs = new RoutedEventArgs(isConfirmed
-                ? PopupConfirm.ConfirmedEvent
-                : PopupConfirm.CancelledEvent);
-            popupConfirm.RaiseEvent(eventArgs);
-
-            var popupEventArgs = new PopupConfirmClickEventArgs(PopupConfirm.PopupClickEvent, isConfirmed);
-            popupConfirm.RaiseEvent(popupEventArgs);
-            popupConfirm.HideFlyout(true);
+            owner.InvokeAction(this, PopupConfirm.ConfirmedEvent);
         }
-    }
-    
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        else if (button.Name == "PART_CancelButton" && owner.IsCancelButtonVisible)
         {
-            if (change.Property == IconProperty)
-            {
-                SetupDefaultIcon();
-            }
+            owner.InvokeAction(this, PopupConfirm.CancelledEvent);
         }
-
-        if (change.Property == ConfirmContentProperty ||
-            change.Property == ConfirmContentTemplateProperty)
-        {
-            UpdatePseudoClasses();
-        }
-    }
-
-    private void SetupDefaultIcon()
-    {
-        if (Icon == null)
-        {
-            ClearValue(IconProperty);
-            SetValue(IconProperty, new ExclamationCircleFilled(), BindingPriority.Template);
-        }
-    }
-    
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(PopupConfirmPseudoClass.EmptyContent, ConfirmContent == null);
     }
 }

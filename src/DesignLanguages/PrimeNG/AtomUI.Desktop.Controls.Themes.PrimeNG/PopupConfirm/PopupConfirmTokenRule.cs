@@ -5,7 +5,7 @@ using Avalonia;
 namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 
 /// <summary>
-/// The PrimeNG view of <see cref="PopupConfirmToken" />.
+/// Leaves the message-to-actions gap to the preset so the description adds no second margin.
 /// </summary>
 [ControlTokenRule]
 internal sealed class PopupConfirmTokenRule : IControlTokenRule<PrimeNGToken, PopupConfirmToken>
@@ -19,7 +19,7 @@ internal sealed class PopupConfirmTokenRule : IControlTokenRule<PrimeNGToken, Po
         PrimeNGPopupConfirmTokens.EvaluateGlobal(in context, global);
         token.ButtonSpacing          = global.UniformlyMarginXS;
         token.IconMargin             = new Thickness(0, global.UniformlyMarginXS / 2, global.UniformlyMarginXS, 0);
-        token.ContentContainerMargin = new Thickness(0, 0, 0, global.UniformlyMarginXS);
+        token.ContentContainerMargin = default;
         token.TitleMargin            = new Thickness(0, 0, 0, global.UniformlyMarginXS);
         token.ButtonContainerMargin  = new Thickness(0, global.UniformlyMarginXS, 0, 0);
         // PrimeNG: the preset's control values, over the formulas.

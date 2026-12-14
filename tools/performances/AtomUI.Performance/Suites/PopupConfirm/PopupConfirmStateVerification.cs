@@ -16,7 +16,6 @@ internal static partial class Program
         VerifyPopupConfirmClosedKeepsPopupLazy(failures);
         VerifyPopupConfirmContainerOptionalSlots(failures);
         VerifyPopupConfirmContainerSlotToggles(failures);
-        VerifyPopupConfirmContainerDetachReattach(failures);
         VerifyPopupConfirmContainerButtonLifecycle(failures);
 
         if (failures.Count == 0)
@@ -58,41 +57,41 @@ internal static partial class Program
 
     private static void VerifyPopupConfirmContainerOptionalSlots(ICollection<string> failures)
     {
-        using (var basicRealized = RealizeControl(CreatePopupConfirmContainer()))
+        using (var basicRealized = RealizeControl(CreateHostedPopupConfirmContainer()))
         {
-            var container = (PopupConfirmContainer)basicRealized.RootControls[0];
+            var container = basicRealized.RootControls[0];
             Expect(FindVisualByName<ContentPresenter>(container, "PART_Content") != null,
-                "PopupConfirmContainer with ConfirmContent should create PART_Content.",
+                "PopupConfirmContainer with Description should create PART_Content.",
                 failures);
             Expect(FindVisualByName<AvaloniaButton>(container, "PART_CancelButton") != null,
-                "PopupConfirmContainer with IsShowCancelButton=true should create PART_CancelButton.",
+                "PopupConfirmContainer with IsCancelButtonVisible=true should create PART_CancelButton.",
                 failures);
             Expect(FindVisualByName<AvaloniaButton>(container, "PART_OkButton") != null,
                 "PopupConfirmContainer should always create PART_OkButton.",
                 failures);
         }
 
-        using (var titleOnlyRealized = RealizeControl(CreatePopupConfirmContainer(confirmContent: null)))
+        using (var titleOnlyRealized = RealizeControl(CreateHostedPopupConfirmContainer(description: null)))
         {
-            var container = (PopupConfirmContainer)titleOnlyRealized.RootControls[0];
+            var container = titleOnlyRealized.RootControls[0];
             var contentPresenter = FindVisualByName<ContentPresenter>(container, "PART_Content");
             Expect(contentPresenter != null,
-                "PopupConfirmContainer without ConfirmContent should keep the static PART_Content slot.",
+                "PopupConfirmContainer without Description should keep the static PART_Content slot.",
                 failures);
             Expect(contentPresenter is { IsVisible: false, Content: null },
-                "PopupConfirmContainer without ConfirmContent should keep PART_Content hidden and empty.",
+                "PopupConfirmContainer without Description should keep PART_Content hidden and empty.",
                 failures);
         }
 
-        using (var noCancelRealized = RealizeControl(CreatePopupConfirmContainer(showCancelButton: false)))
+        using (var noCancelRealized = RealizeControl(CreateHostedPopupConfirmContainer(showCancelButton: false)))
         {
-            var container = (PopupConfirmContainer)noCancelRealized.RootControls[0];
+            var container = noCancelRealized.RootControls[0];
             var cancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
             Expect(cancelButton != null,
-                "PopupConfirmContainer with IsShowCancelButton=false should keep the static PART_CancelButton slot.",
+                "PopupConfirmContainer with IsCancelButtonVisible=false should keep the static PART_CancelButton slot.",
                 failures);
             Expect(cancelButton is { IsVisible: false },
-                "PopupConfirmContainer with IsShowCancelButton=false should keep PART_CancelButton hidden.",
+                "PopupConfirmContainer with IsCancelButtonVisible=false should keep PART_CancelButton hidden.",
                 failures);
             Expect(FindVisualByName<AvaloniaButton>(container, "PART_OkButton") != null,
                 "PopupConfirmContainer without cancel button should keep PART_OkButton.",
@@ -102,198 +101,118 @@ internal static partial class Program
 
     private static void VerifyPopupConfirmContainerSlotToggles(ICollection<string> failures)
     {
-        var container = CreatePopupConfirmContainer();
-        using var realized = RealizeControl(container);
+        var owner = CreateHostedPopupConfirmContainer();
+        using var realized = RealizeControl(owner);
 
-        var firstContent = FindVisualByName<ContentPresenter>(container, "PART_Content");
+        var firstContent = FindVisualByName<ContentPresenter>(owner, "PART_Content");
         Expect(firstContent is { IsVisible: true },
-            "PopupConfirmContainer should start with a visible content presenter when ConfirmContent is set.",
+            "PopupConfirmContainer should start with a visible content presenter when Description is set.",
             failures);
 
-        container.ConfirmContent = null;
+        owner.Description = null;
         RefreshLayout(realized.Window);
-        var hiddenContent = FindVisualByName<ContentPresenter>(container, "PART_Content");
+        var hiddenContent = FindVisualByName<ContentPresenter>(owner, "PART_Content");
         Expect(ReferenceEquals(firstContent, hiddenContent),
-            "PopupConfirmContainer should keep the static PART_Content slot after ConfirmContent is cleared.",
+            "PopupConfirmContainer should keep the static PART_Content slot after Description is cleared.",
             failures);
         Expect(hiddenContent is { IsVisible: false, Content: null },
-            "PopupConfirmContainer should hide and clear PART_Content after ConfirmContent is cleared.",
+            "PopupConfirmContainer should hide and clear PART_Content after Description is cleared.",
             failures);
 
-        container.ConfirmContent = "Restored content";
+        owner.Description = "Restored content";
         RefreshLayout(realized.Window);
-        var restoredContent = FindVisualByName<ContentPresenter>(container, "PART_Content");
+        var restoredContent = FindVisualByName<ContentPresenter>(owner, "PART_Content");
         Expect(ReferenceEquals(firstContent, restoredContent),
-            "PopupConfirmContainer should reuse the static PART_Content slot after ConfirmContent is restored.",
+            "PopupConfirmContainer should reuse the static PART_Content slot after Description is restored.",
             failures);
         Expect(restoredContent is { IsVisible: true, Content: "Restored content" },
-            "PopupConfirmContainer should show restored ConfirmContent in PART_Content.",
+            "PopupConfirmContainer should show restored Description in PART_Content.",
             failures);
 
-        var firstCancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
+        var firstCancelButton = FindVisualByName<AvaloniaButton>(owner, "PART_CancelButton");
         Expect(firstCancelButton is { IsVisible: true },
-            "PopupConfirmContainer should start with a visible cancel button when IsShowCancelButton=true.",
+            "PopupConfirmContainer should start with a visible cancel button when IsCancelButtonVisible=true.",
             failures);
 
-        container.IsShowCancelButton = false;
+        owner.IsCancelButtonVisible = false;
         RefreshLayout(realized.Window);
-        var hiddenCancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
+        var hiddenCancelButton = FindVisualByName<AvaloniaButton>(owner, "PART_CancelButton");
         Expect(ReferenceEquals(firstCancelButton, hiddenCancelButton),
-            "PopupConfirmContainer should keep the static PART_CancelButton slot when IsShowCancelButton=false.",
+            "PopupConfirmContainer should keep the static PART_CancelButton slot when IsCancelButtonVisible=false.",
             failures);
         Expect(hiddenCancelButton is { IsVisible: false },
-            "PopupConfirmContainer should hide PART_CancelButton when IsShowCancelButton=false.",
+            "PopupConfirmContainer should hide PART_CancelButton when IsCancelButtonVisible=false.",
             failures);
 
-        container.IsShowCancelButton = true;
+        owner.IsCancelButtonVisible = true;
         RefreshLayout(realized.Window);
-        var restoredCancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
+        var restoredCancelButton = FindVisualByName<AvaloniaButton>(owner, "PART_CancelButton");
         Expect(ReferenceEquals(firstCancelButton, restoredCancelButton),
-            "PopupConfirmContainer should reuse the static PART_CancelButton slot after IsShowCancelButton=true.",
+            "PopupConfirmContainer should reuse the static PART_CancelButton slot after IsCancelButtonVisible=true.",
             failures);
         Expect(restoredCancelButton is { IsVisible: true },
-            "PopupConfirmContainer should show PART_CancelButton after IsShowCancelButton=true.",
+            "PopupConfirmContainer should show PART_CancelButton after IsCancelButtonVisible=true.",
             failures);
     }
 
     private static void VerifyPopupConfirmContainerButtonLifecycle(ICollection<string> failures)
     {
-        var popupConfirm = CreatePopupConfirm();
-        var container = CreatePopupConfirmContainer();
-        container.PopupConfirmRef = new WeakReference<PopupConfirm>(popupConfirm);
+        var owner = CreatePopupConfirm();
+        owner.IsMotionEnabled = false;
+        var confirmed = 0;
+        var cancelled = 0;
+        var clicks = 0;
+        owner.Confirmed += (_, _) => confirmed++;
+        owner.Cancelled += (_, _) => cancelled++;
+        owner.PopupClick += (_, _) => clicks++;
 
-        var confirmedCount = 0;
-        var cancelledCount = 0;
-        var popupClickCount = 0;
-        popupConfirm.Confirmed += (_, _) => confirmedCount++;
-        popupConfirm.Cancelled += (_, _) => cancelledCount++;
-        popupConfirm.PopupClick += (_, _) => popupClickCount++;
-
-        AvaloniaButton? okButton;
-        AvaloniaButton? cancelButton;
-        using (var realized = RealizeControl(container))
+        var window = new AtomUI.Desktop.Controls.Window { Content = owner, ShowInTaskbar = false };
+        window.Show();
+        try
         {
-            okButton = FindVisualByName<AvaloniaButton>(container, "PART_OkButton");
-            cancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
-
-            Expect(okButton != null,
-                "PopupConfirmContainer should create PART_OkButton for button lifecycle verification.",
-                failures);
-            Expect(cancelButton != null,
-                "PopupConfirmContainer should create PART_CancelButton for button lifecycle verification.",
-                failures);
-
-            if (okButton != null && cancelButton != null)
+            RefreshLayout(window);
+            owner.ShowFlyout(true);
+            RefreshLayout(window);
+            if (owner.Flyout?.Popup.Child is not Control presenter ||
+                FindVisualByName<AvaloniaButton>(presenter, "PART_OkButton") is not { } ok ||
+                FindVisualByName<AvaloniaButton>(presenter, "PART_CancelButton") is not { } cancel)
             {
-                Expect(!GetLocalRoutedHandlerNames(okButton).Any(name => name.Contains("Click")),
-                    "PopupConfirm OK button should use the container class handler instead of a local Click handler.",
-                    failures);
-                Expect(!GetLocalRoutedHandlerNames(cancelButton).Any(name => name.Contains("Click")),
-                    "PopupConfirm cancel button should use the container class handler instead of a local Click handler.",
-                    failures);
+                failures.Add("PopupConfirm should present both action buttons on first open.");
+                return;
             }
 
-            okButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
+            Expect(!GetLocalRoutedHandlerNames(ok).Any(name => name.Contains("Click")) &&
+                   !GetLocalRoutedHandlerNames(cancel).Any(name => name.Contains("Click")),
+                "PopupConfirm should route actions through the container class handler.", failures);
+            owner.IsCancelButtonVisible = false;
+            cancel.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            Expect(cancelled == 0 && clicks == 0 && owner.Flyout.IsOpen,
+                "A hidden cancel button must not dismiss the popup or raise an event.", failures);
+            owner.IsCancelButtonVisible = true;
+            ok.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            Expect(confirmed == 1 && clicks == 1 && !owner.Flyout.IsOpen,
+                "OK should confirm once and close the popup.", failures);
+
+            window.Content = null;
+            RefreshLayout(window);
+            window.Content = owner;
+            RefreshLayout(window);
+            owner.ShowFlyout(true);
+            RefreshLayout(window);
+            if (owner.Flyout.Popup.Child is not Control reopened ||
+                FindVisualByName<AvaloniaButton>(reopened, "PART_CancelButton") is not { } restored)
             {
-                Source = okButton
-            });
-            cancelButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
-            {
-                Source = cancelButton
-            });
+                failures.Add("PopupConfirm should restore Cancel after reattachment.");
+                return;
+            }
 
-            Expect(confirmedCount == 1,
-                $"PopupConfirm OK click should raise Confirmed once. Actual: {confirmedCount}.",
-                failures);
-            Expect(cancelledCount == 1,
-                $"PopupConfirm Cancel click should raise Cancelled once. Actual: {cancelledCount}.",
-                failures);
-            Expect(popupClickCount == 2,
-                $"PopupConfirm button clicks should raise PopupClick twice. Actual: {popupClickCount}.",
-                failures);
-
-            container.IsShowCancelButton = false;
-            RefreshLayout(realized.Window);
-            cancelButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
-            {
-                Source = cancelButton
-            });
-
-            Expect(cancelledCount == 1,
-                "Hidden PopupConfirm cancel button should not raise Cancelled.",
-                failures);
-            Expect(popupClickCount == 2,
-                "Hidden PopupConfirm cancel button should not raise PopupClick.",
-                failures);
-
-            container.IsShowCancelButton = true;
-            RefreshLayout(realized.Window);
-            var restoredCancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
-            restoredCancelButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
-            {
-                Source = restoredCancelButton
-            });
-
-            Expect(cancelledCount == 2,
-                $"Re-enabled PopupConfirm cancel button should raise Cancelled once. Actual: {cancelledCount}.",
-                failures);
-            Expect(popupClickCount == 3,
-                $"Re-enabled PopupConfirm cancel button should raise PopupClick once. Actual: {popupClickCount}.",
-                failures);
+            restored.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
+            Expect(confirmed == 1 && cancelled == 1 && clicks == 2 && !owner.Flyout.IsOpen,
+                "Cancel should fire once after reattachment and close the popup.", failures);
         }
-    }
-
-    private static void VerifyPopupConfirmContainerDetachReattach(ICollection<string> failures)
-    {
-        var popupConfirm = CreatePopupConfirm();
-        var container = CreatePopupConfirmContainer();
-        container.PopupConfirmRef = new WeakReference<PopupConfirm>(popupConfirm);
-
-        var confirmedCount = 0;
-        var cancelledCount = 0;
-        popupConfirm.Confirmed += (_, _) => confirmedCount++;
-        popupConfirm.Cancelled += (_, _) => cancelledCount++;
-
-        using var realized = RealizeControl(container);
-        if (realized.Window.Content is not StackPanel host)
+        finally
         {
-            failures.Add("PopupConfirm detach/reattach verification could not find host panel.");
-            return;
+            window.Close();
         }
-
-        host.Children.Remove(container);
-        RefreshLayout(realized.Window);
-        host.Children.Add(container);
-        RefreshLayout(realized.Window);
-
-        var contentPresenter = FindVisualByName<ContentPresenter>(container, "PART_Content");
-        var okButton = FindVisualByName<AvaloniaButton>(container, "PART_OkButton");
-        var cancelButton = FindVisualByName<AvaloniaButton>(container, "PART_CancelButton");
-
-        Expect(contentPresenter != null,
-            "PopupConfirmContainer should keep PART_Content after detach and reattach.",
-            failures);
-        Expect(okButton != null,
-            "PopupConfirmContainer should keep PART_OkButton after detach and reattach.",
-            failures);
-        Expect(cancelButton != null,
-            "PopupConfirmContainer should keep PART_CancelButton after detach and reattach.",
-            failures);
-
-        okButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
-        {
-            Source = okButton
-        });
-        cancelButton?.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent)
-        {
-            Source = cancelButton
-        });
-
-        Expect(confirmedCount == 1,
-            $"PopupConfirm OK button should still work after detach and reattach. Actual: {confirmedCount}.",
-            failures);
-        Expect(cancelledCount == 1,
-            $"PopupConfirm cancel button should still work after detach and reattach. Actual: {cancelledCount}.",
-            failures);
     }
 }

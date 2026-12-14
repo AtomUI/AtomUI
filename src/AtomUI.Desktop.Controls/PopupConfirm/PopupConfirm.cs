@@ -33,19 +33,19 @@ public enum PopupConfirmStatus
 /// </summary>
 public partial class PopupConfirm : FlyoutHost
 {
-    #region 公共属性属性
+    #region 公共属性定义
 
     /// <summary>
     /// Identifies the <see cref="OkText" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> OkTextProperty =
-        AvaloniaProperty.Register<PopupConfirm, string>(nameof(OkText));
+    public static readonly StyledProperty<string?> OkTextProperty =
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(OkText));
 
     /// <summary>
     /// Identifies the <see cref="CancelText" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> CancelTextProperty =
-        AvaloniaProperty.Register<PopupConfirm, string>(nameof(CancelText));
+    public static readonly StyledProperty<string?> CancelTextProperty =
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(CancelText));
 
     /// <summary>
     /// Identifies the <see cref="OkButtonType" /> property.
@@ -54,28 +54,28 @@ public partial class PopupConfirm : FlyoutHost
         AvaloniaProperty.Register<PopupConfirm, ButtonType>(nameof(OkButtonType), ButtonType.Primary);
 
     /// <summary>
-    /// Identifies the <see cref="IsShowCancelButton" /> property.
+    /// Identifies the <see cref="IsCancelButtonVisible" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsShowCancelButtonProperty =
-        AvaloniaProperty.Register<PopupConfirm, bool>(nameof(IsShowCancelButton), true);
+    public static readonly StyledProperty<bool> IsCancelButtonVisibleProperty =
+        AvaloniaProperty.Register<PopupConfirm, bool>(nameof(IsCancelButtonVisible), true);
 
     /// <summary>
     /// Identifies the <see cref="Title" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> TitleProperty =
-        AvaloniaProperty.Register<PopupConfirm, string>(nameof(Title));
+    public static readonly StyledProperty<string?> TitleProperty =
+        AvaloniaProperty.Register<PopupConfirm, string?>(nameof(Title));
 
     /// <summary>
-    /// Identifies the <see cref="ConfirmContent" /> property.
+    /// Identifies the <see cref="Description" /> property.
     /// </summary>
-    public static readonly StyledProperty<object?> ConfirmContentProperty =
-        AvaloniaProperty.Register<PopupConfirm, object?>(nameof(ConfirmContent));
+    public static readonly StyledProperty<object?> DescriptionProperty =
+        AvaloniaProperty.Register<PopupConfirm, object?>(nameof(Description));
 
     /// <summary>
-    /// Identifies the <see cref="ConfirmContentTemplate" /> property.
+    /// Identifies the <see cref="DescriptionTemplate" /> property.
     /// </summary>
-    public static readonly StyledProperty<IDataTemplate?> ConfirmContentTemplateProperty =
-        AvaloniaProperty.Register<PopupConfirm, IDataTemplate?>(nameof(ConfirmContentTemplate));
+    public static readonly StyledProperty<IDataTemplate?> DescriptionTemplateProperty =
+        AvaloniaProperty.Register<PopupConfirm, IDataTemplate?>(nameof(DescriptionTemplate));
 
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
@@ -91,37 +91,19 @@ public partial class PopupConfirm : FlyoutHost
             PopupConfirmStatus.Warning);
 
     /// <summary>
-    /// Identifies the <see cref="Cancelled" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> CancelledEvent =
-        RoutedEvent.Register<PopupConfirm, RoutedEventArgs>(nameof(Cancelled), RoutingStrategies.Bubble);
-
-    /// <summary>
-    /// Identifies the <see cref="Confirmed" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> ConfirmedEvent =
-        RoutedEvent.Register<PopupConfirm, RoutedEventArgs>(nameof(Confirmed), RoutingStrategies.Bubble);
-
-    /// <summary>
-    /// Identifies the <see cref="PopupClick" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<PopupConfirmClickEventArgs> PopupClickEvent =
-        RoutedEvent.Register<PopupConfirm, PopupConfirmClickEventArgs>(nameof(PopupClick), RoutingStrategies.Bubble);
-
-    /// <summary>
     /// The text of the OK button of the popup. When no value is set, the theme supplies the localized text for OK.
     /// </summary>
-    public string OkText
+    public string? OkText
     {
         get => GetValue(OkTextProperty);
         set => SetValue(OkTextProperty, value);
     }
 
     /// <summary>
-    /// The text of the Cancel button of the popup, which is shown only while <see cref="IsShowCancelButton" /> is
+    /// The text of the Cancel button of the popup, which is shown only while <see cref="IsCancelButtonVisible" /> is
     /// <see langword="true" />. When no value is set, the theme supplies the localized text for Cancel.
     /// </summary>
-    public string CancelText
+    public string? CancelText
     {
         get => GetValue(CancelTextProperty);
         set => SetValue(CancelTextProperty, value);
@@ -140,41 +122,40 @@ public partial class PopupConfirm : FlyoutHost
     /// Whether the popup shows its Cancel button. <see langword="true" />, the default, shows the button;
     /// <see langword="false" /> hides it and leaves the OK button as the only action button.
     /// </summary>
-    public bool IsShowCancelButton
+    public bool IsCancelButtonVisible
     {
-        get => GetValue(IsShowCancelButtonProperty);
-        set => SetValue(IsShowCancelButtonProperty, value);
+        get => GetValue(IsCancelButtonVisibleProperty);
+        set => SetValue(IsCancelButtonVisibleProperty, value);
     }
 
     /// <summary>
-    /// The title shown above the description of the popup. With the default theme, a <see langword="null" /> or
-    /// empty value leaves the title element in the layout with its margin but without text.
+    /// The title above the description. A null or empty title takes no space.
     /// </summary>
-    public string Title
+    public string? Title
     {
         get => GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
     /// <summary>
-    /// The description shown under the title of the popup. While this is <see langword="null" />, the description
-    /// is hidden and the theme removes the margin around the action buttons. A string is shown as text.
+    /// The message below the title. A null value hides the description and shows the title at regular weight.
+    /// The inherited Content property supplies the trigger.
     /// </summary>
-    [DependsOn(nameof(ConfirmContentTemplate))]
-    public object? ConfirmContent
+    [DependsOn(nameof(DescriptionTemplate))]
+    public object? Description
     {
-        get => GetValue(ConfirmContentProperty);
-        set => SetValue(ConfirmContentProperty, value);
+        get => GetValue(DescriptionProperty);
+        set => SetValue(DescriptionProperty, value);
     }
 
     /// <summary>
-    /// The template that presents <see cref="ConfirmContent" /> in the popup. It applies only while that is not
+    /// The template that presents <see cref="Description" /> in the popup. It applies only while that is not
     /// <see langword="null" />; <see langword="null" /> leaves the choice of the template to the content presenter.
     /// </summary>
-    public IDataTemplate? ConfirmContentTemplate
+    public IDataTemplate? DescriptionTemplate
     {
-        get => GetValue(ConfirmContentTemplateProperty);
-        set => SetValue(ConfirmContentTemplateProperty, value);
+        get => GetValue(DescriptionTemplateProperty);
+        set => SetValue(DescriptionTemplateProperty, value);
     }
 
     /// <summary>
@@ -199,6 +180,28 @@ public partial class PopupConfirm : FlyoutHost
         get => GetValue(ConfirmStatusProperty);
         set => SetValue(ConfirmStatusProperty, value);
     }
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="Cancelled" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> CancelledEvent =
+        RoutedEvent.Register<PopupConfirm, RoutedEventArgs>(nameof(Cancelled), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Identifies the <see cref="Confirmed" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> ConfirmedEvent =
+        RoutedEvent.Register<PopupConfirm, RoutedEventArgs>(nameof(Confirmed), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Identifies the <see cref="PopupClick" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<PopupConfirmClickEventArgs> PopupClickEvent =
+        RoutedEvent.Register<PopupConfirm, PopupConfirmClickEventArgs>(nameof(PopupClick), RoutingStrategies.Bubble);
 
     /// <summary>
     /// Raised on this control when the user clicks the Cancel button of the popup, before <see cref="PopupClick" />.
@@ -235,19 +238,40 @@ public partial class PopupConfirm : FlyoutHost
 
     #endregion
 
-    public PopupConfirm()
+    #region 内部协作 API
+
+    internal void InvokeAction(PopupConfirmContainer source, RoutedEvent<RoutedEventArgs> action)
     {
+        if (!IsEffectivelyEnabled || Flyout is not PopupConfirmFlyout { IsOpen: true, Popup.IsOpen: true } flyout ||
+            !ReferenceEquals(flyout.Content, source) || !ReferenceEquals(flyout.Target, Content))
+        {
+            return;
+        }
+
+        var closeRequest = flyout.CloseRequestId;
+        RaiseEvent(new RoutedEventArgs(action));
+        RaiseEvent(new PopupConfirmClickEventArgs(PopupClickEvent, action == ConfirmedEvent));
+
+        // A handler can replace the flyout or open the same instance again.
+        if (ReferenceEquals(Flyout, flyout) && flyout.IsOpen && closeRequest == flyout.CloseRequestId)
+        {
+            HideFlyout(true);
+        }
     }
 
+    #endregion
+
     /// <summary>
-    /// Creates the flyout that shows the confirmation popup when this control is attached to the visual tree and
-    /// <c>Flyout</c> is <see langword="null" />, then calls the base member. An override that skips the base call
-    /// must set <c>Flyout</c> itself.
+    /// Attaches the trigger and supplies a confirmation flyout if none was provided.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Flyout ??= new PopupConfirmFlyout(this);
+        if (Flyout is null)
+        {
+            SetCurrentValue(FlyoutProperty, new PopupConfirmFlyout());
+        }
     }
 }
 

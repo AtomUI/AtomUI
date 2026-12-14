@@ -6,8 +6,7 @@ namespace AtomUI.Desktop.Controls;
 public class PopupConfirmPseudoClass
 {
     /// <summary>
-    /// Set on the popup content while its ConfirmContent is null. The theme removes the margin around the action
-    /// buttons in this state.
+    /// Set on the popup content when the description is null. The title then uses regular weight.
     /// </summary>
     public const string EmptyContent = ":empty-content";
 }

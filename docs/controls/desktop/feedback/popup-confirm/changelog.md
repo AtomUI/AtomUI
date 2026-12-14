@@ -2,6 +2,15 @@
 
 本文档记录 PopupConfirm 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- Breaking Changes
+  - `ConfirmContent` 改为 `Description`，`ConfirmContentTemplate` 改为 `DescriptionTemplate`，`IsShowCancelButton` 改为 `IsCancelButtonVisible`。AXAML、C# 及对应的 `Property` 字段一同迁移，无旧名别名。`Content` 仍用于触发控件。
+  - 空标题不再占位。仅标题时采用常规字重。正文的默认外边距改为零，消息到按钮行的间距由 `ButtonContainerMargin` 提供。Ant Design 标题间距改用 `UniformlyMarginXXS`。
+- Fix
+  - 过滤已卸载或禁用的操作，避免确认回调替换、关闭重开弹层后被原点击再次关闭。
+  - 在呈现器离树前释放正文引用，保留外部绑定和按钮主题尺寸。切换外点关闭策略时保持 Popup 延迟创建。
+
 ## 2026-11-21
 
 - Fix：原生弹窗模式下弹层右侧在边框与阴影之间有 1 物理像素的透明缝，白色页面上看起来像边框外多了一圈白底。原因是阴影裁切按 `PART_ContentDecorator` 的位置计算，而它可能在外层容器不重新排版的情况下单独重排（例如宽 259.5 DIP 时），阴影的裁切矩形停在旧的 260 DIP。`ShadowsAwareContainer` 现在在可见框体的 Bounds 变化时重新排版，阴影紧贴边框。InfoFlyout、ToolTip 等带箭头的弹层同样受益。

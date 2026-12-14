@@ -60,7 +60,7 @@ internal static partial class Program
         return new PopupConfirm
         {
             Title          = "Delete the task",
-            ConfirmContent = "Are you sure to delete this task?",
+            Description    = "Are you sure to delete this task?",
             OkText         = "Ok",
             CancelText     = "Cancel",
             Placement      = PlacementMode.Top,
@@ -136,7 +136,7 @@ internal static partial class Program
             Trigger        = FlyoutTriggerType.Click,
             Placement      = placement,
             Title          = "Delete the task",
-            ConfirmContent = "Are you sure to delete this task?",
+            Description    = "Are you sure to delete this task?",
             OkText         = "Ok",
             CancelText     = "Cancel",
             Content        = new AtomUI.Desktop.Controls.Button { Content = ShortPlacementLabel(placement) }

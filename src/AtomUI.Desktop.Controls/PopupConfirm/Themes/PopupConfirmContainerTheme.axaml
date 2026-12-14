@@ -2,8 +2,12 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:icons="using:AtomUI.Icons.AntDesign"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:PopupConfirmContainer}" TargetType="atom:PopupConfirmContainer">
+        <!-- The popup joins its trigger's logical tree only while it is open. Keep the inherited DataContext. -->
+        <Setter Property="Description" Value="{CompiledBinding $self.Owner.Description}" />
+        <Setter Property="ConfirmStatus" Value="{CompiledBinding $self.Owner.ConfirmStatus}" />
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Name="PART_MainLayout"
@@ -19,32 +23,31 @@
                         <atom:Button Name="PART_CancelButton"
                                      SizeType="Small"
                                      Margin="0"
-                                     Content="{TemplateBinding CancelText}"
-                                     IsVisible="{TemplateBinding IsShowCancelButton}"/>
+                                     Content="{CompiledBinding Owner.CancelText, RelativeSource={RelativeSource TemplatedParent}}"
+                                     IsVisible="{CompiledBinding Owner.IsCancelButtonVisible, RelativeSource={RelativeSource TemplatedParent}}"/>
                         <atom:Button Name="PART_OkButton"
                                      SizeType="Small"
                                      Margin="0"
-                                     Content="{TemplateBinding OkText}"
-                                     ButtonType="{TemplateBinding OkButtonType}"/>
+                                     Content="{CompiledBinding Owner.OkText, RelativeSource={RelativeSource TemplatedParent}}"
+                                     ButtonType="{CompiledBinding Owner.OkButtonType, RelativeSource={RelativeSource TemplatedParent}}"/>
                     </StackPanel>
                     <DockPanel LastChildFill="True">
                         <atom:IconPresenter
                             Name="PART_IconPresenter"
                             Classes.semantic-popup-icon="True"
-                            Icon="{TemplateBinding Icon}"
-                            IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Icon="{CompiledBinding Owner.Icon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=ExclamationCircleFilled}}"
                             DockPanel.Dock="Left" />
                         <StackPanel>
                             <atom:TextBlock Name="PART_Title"
                                             Classes.semantic-popup-title="True"
                                             VerticalAlignment="Center"
-                                            Text="{TemplateBinding Title}"
-                                            DockPanel.Dock="Top" />
+                                            Text="{CompiledBinding Owner.Title, RelativeSource={RelativeSource TemplatedParent}}"
+                                            IsVisible="{CompiledBinding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                             <ContentPresenter Name="PART_Content"
                                               Classes.semantic-popup-description="True"
-                                              Content="{TemplateBinding ConfirmContent}"
-                                              ContentTemplate="{TemplateBinding ConfirmContentTemplate}"
-                                              IsVisible="{TemplateBinding ConfirmContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                              Content="{TemplateBinding Description}"
+                                              ContentTemplate="{CompiledBinding Owner.DescriptionTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                              IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </StackPanel>
                     </DockPanel>
                 </DockPanel>
@@ -70,8 +73,9 @@
         </Style>
 
         <Style Selector="^:empty-content">
-            <Style Selector="^ /template/ StackPanel#PART_ButtonLayout">
+            <Style Selector="^ /template/ atom|TextBlock#PART_Title">
                 <Setter Property="Margin" Value="0" />
+                <Setter Property="FontWeight" Value="Normal" />
             </Style>
         </Style>
 

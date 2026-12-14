@@ -2,12 +2,9 @@ using System.Reflection;
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
-
-using AvaloniaButton = Avalonia.Controls.Button;
 
 internal static partial class Program
 {
@@ -31,7 +28,7 @@ internal static partial class Program
         VerifyClosedFlyoutsDoNotCreatePopup(failures);
         VerifyFlyoutTriggerLightDismissWithoutPopupCreation(failures);
         VerifyFlyoutPresenterMaterializationLifecycle(failures);
-        VerifyPopupConfirmClickLifecycle(failures);
+        VerifyPopupConfirmContainerButtonLifecycle(failures);
 
         if (failures.Count == 0)
         {
@@ -95,7 +92,7 @@ internal static partial class Program
         Expect(flyout is null || !GetPopupLazyState(flyout).IsCreated,
             "Closed Hover trigger setup should not create Popup shell.",
             failures);
-        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss");
+        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss", flyout);
         Expect(flyout is { IsLightDismissEnabled: false },
             "Hover FlyoutHost should disable light dismiss immediately before show.",
             failures);
@@ -105,7 +102,7 @@ internal static partial class Program
         Expect(flyout is null || !GetPopupLazyState(flyout).IsCreated,
             "Closed Click trigger setup should not create Popup shell.",
             failures);
-        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss");
+        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss", flyout);
         Expect(flyout is { IsLightDismissEnabled: true },
             "Click FlyoutHost should enable light dismiss immediately before show.",
             failures);
@@ -115,7 +112,7 @@ internal static partial class Program
         Expect(flyout is null || !GetPopupLazyState(flyout).IsCreated,
             "Closed Focus trigger setup should not create Popup shell.",
             failures);
-        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss");
+        InvokePrivateMethod(helper, "AtomUI.Desktop.Controls.FlyoutStateHelper", "ConfigureFlyoutLightDismiss", flyout);
         Expect(flyout is { IsLightDismissEnabled: false },
             "Focus FlyoutHost should disable light dismiss immediately before show.",
             failures);
@@ -195,46 +192,6 @@ internal static partial class Program
         }
 
         return null;
-    }
-
-    private static void VerifyPopupConfirmClickLifecycle(ICollection<string> failures)
-    {
-        var popupConfirm = CreatePopupConfirm();
-        var containerType = typeof(PopupConfirm).Assembly.GetType("AtomUI.Desktop.Controls.PopupConfirmContainer");
-        Expect(containerType is not null,
-            "PopupConfirmContainer type should exist for lifecycle verification.",
-            failures);
-        if (containerType is null)
-        {
-            return;
-        }
-
-        var confirmedCount = 0;
-        var popupClickCount = 0;
-        popupConfirm.Confirmed += (_, _) => confirmedCount++;
-        popupConfirm.PopupClick += (_, _) => popupClickCount++;
-
-        var container = (Control)Activator.CreateInstance(containerType, popupConfirm)!;
-        using var _ = RealizeControl(container);
-        var okButton = container.GetSelfAndVisualDescendants()
-                                .OfType<AvaloniaButton>()
-                                .FirstOrDefault(button => button.Name == "PART_OkButton");
-        Expect(okButton is not null,
-            "PopupConfirm should create PART_OkButton on first open.",
-            failures);
-        if (okButton is null)
-        {
-            return;
-        }
-
-        okButton.RaiseEvent(new RoutedEventArgs(AvaloniaButton.ClickEvent));
-
-        Expect(confirmedCount == 1,
-            $"PopupConfirm OK click should raise Confirmed once. Actual: {confirmedCount}.",
-            failures);
-        Expect(popupClickCount == 1,
-            $"PopupConfirm OK click should raise PopupClick once. Actual: {popupClickCount}.",
-            failures);
     }
 
     private static IReadOnlyList<PopupFlyoutBase> GetReferencedFlyouts(Control root)

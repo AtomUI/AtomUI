@@ -98,7 +98,7 @@
                 <atom:Button Icon="{antdicons:AntDesignIconProvider UploadOutlined}" Content="{gallery:SpaceShowCaseLangResource P2ContentClickToUpload}" />
                 <atom:PopupConfirm
                     Title="{gallery:SpaceShowCaseLangResource P2TitleDeleteTheTask}"
-                    ConfirmContent="{gallery:SpaceShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                    Description="{gallery:SpaceShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                     OkText="{gallery:SpaceShowCaseLangResource P2OkTextOk}"
                     CancelText="{gallery:SpaceShowCaseLangResource P2CancelTextCancel}"
                     Placement="Top"

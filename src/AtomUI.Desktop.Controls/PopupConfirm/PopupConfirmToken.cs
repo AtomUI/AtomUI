@@ -10,7 +10,6 @@ namespace AtomUI.Desktop.Controls;
 [ControlDesignToken]
 public sealed partial class PopupConfirmToken : AbstractControlDesignToken
 {
-
     /// <summary>
     /// Gap between the popup's action buttons.
     /// </summary>
@@ -22,18 +21,17 @@ public sealed partial class PopupConfirmToken : AbstractControlDesignToken
     public partial Thickness IconMargin { get; set; }
 
     /// <summary>
-    /// Margin around the main content container.
+    /// Margin around the description when it is visible.
     /// </summary>
     public partial Thickness ContentContainerMargin { get; set; }
 
     /// <summary>
-    /// Margin around the action button container. The theme uses 0 instead while ConfirmContent is null.
+    /// Space separating the action buttons from the message, including a title alone.
     /// </summary>
     public partial Thickness ButtonContainerMargin { get; set; }
 
     /// <summary>
-    /// Margin around the popup title.
+    /// Margin around the title when a description follows it.
     /// </summary>
     public partial Thickness TitleMargin { get; set; }
-    
 }

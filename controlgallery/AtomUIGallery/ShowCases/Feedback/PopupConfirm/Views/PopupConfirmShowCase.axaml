@@ -36,7 +36,7 @@
                                                IsArrowVisible="True"
                                                Placement="Bottom"
                                                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                                               ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                                                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                                                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                                 <atom:Button ButtonType="Primary"
@@ -83,7 +83,7 @@
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
             Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
             ShouldUseOverlayPopup="False"
             OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
             CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}"
@@ -104,7 +104,7 @@
         <atom:PopupConfirm
             ShouldUseOverlayPopup="False"
             Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}">
+            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}">
             <atom:Button ButtonType="Default" IsDanger="True" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentDelete}" />
         </atom:PopupConfirm>
             </DataTemplate>
@@ -143,7 +143,7 @@
             <atom:PopupConfirm
                 Grid.Row="1" Grid.Column="0" Trigger="Click" Placement="LeftEdgeAlignedTop"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLt}" />
@@ -152,7 +152,7 @@
             <atom:PopupConfirm
                 Grid.Row="2" Grid.Column="0" Trigger="Click" Placement="Left"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLeft}" />
@@ -161,7 +161,7 @@
             <atom:PopupConfirm
                 Grid.Row="3" Grid.Column="0" Trigger="Click" Placement="LeftEdgeAlignedBottom"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentLb}" />
@@ -170,7 +170,7 @@
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="1" Trigger="Click" Placement="TopEdgeAlignedLeft"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTl}" />
@@ -179,7 +179,7 @@
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="2" Trigger="Click" Placement="Top"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTop}" />
@@ -188,7 +188,7 @@
             <atom:PopupConfirm
                 Grid.Row="0" Grid.Column="3" Trigger="Click" Placement="TopEdgeAlignedRight"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentTr}" />
@@ -197,7 +197,7 @@
             <atom:PopupConfirm
                 Grid.Row="1" Grid.Column="4" Trigger="Click" Placement="RightEdgeAlignedTop"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRt}" />
@@ -206,7 +206,7 @@
             <atom:PopupConfirm
                 Grid.Row="2" Grid.Column="4" Trigger="Click" Placement="Right"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRight}" />
@@ -215,7 +215,7 @@
             <atom:PopupConfirm
                 Grid.Row="3" Grid.Column="4" Trigger="Click" Placement="RightEdgeAlignedBottom"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentRb}" />
@@ -224,7 +224,7 @@
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="1" Trigger="Click" Placement="BottomEdgeAlignedLeft"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBl}" />
@@ -233,7 +233,7 @@
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="2" Trigger="Click" Placement="Bottom"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBottom}" />
@@ -242,7 +242,7 @@
             <atom:PopupConfirm
                 Grid.Row="4" Grid.Column="3" Trigger="Click" Placement="BottomEdgeAlignedRight"
                 Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                 OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                 CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Default" Content="{gallery:PopupConfirmShowCaseLangResource P2ContentBr}" />
@@ -261,7 +261,7 @@
             <DataTemplate x:DataType="viewModels:PopupConfirmViewModel">
         <atom:PopupConfirm
             Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-            ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+            Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
             Icon="{antdicons:AntDesignIconProvider Kind=QuestionCircleOutlined}"
             ConfirmStatus="Error"
             OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
@@ -312,7 +312,7 @@
                                IsArrowVisible="False"
                                Placement="Top"
                                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                               ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button Content="{gallery:PopupConfirmShowCaseLangResource SemanticStyleObjectTrigger}" />
@@ -324,7 +324,7 @@
                                IsArrowVisible="False"
                                Placement="Top"
                                Title="{gallery:PopupConfirmShowCaseLangResource P2TitleDeleteTheTask}"
-                               ConfirmContent="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
+                               Description="{gallery:PopupConfirmShowCaseLangResource P2ConfirmContentAreYouSureToDeleteThisTask}"
                                OkText="{gallery:PopupConfirmShowCaseLangResource P2OkTextOk}"
                                CancelText="{gallery:PopupConfirmShowCaseLangResource P2CancelTextCancel}">
                 <atom:Button ButtonType="Primary"

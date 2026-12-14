@@ -5,7 +5,7 @@ using Avalonia;
 namespace AtomUI.Desktop.Controls.Themes.AntDesign;
 
 /// <summary>
-/// The AntDesign view of <see cref="PopupConfirmToken" />.
+/// Uses the smaller gap between the title and description and a single message-to-actions gap.
 /// </summary>
 [ControlTokenRule]
 internal sealed class PopupConfirmTokenRule : IControlTokenRule<AntDesignToken, PopupConfirmToken>
@@ -16,8 +16,8 @@ internal sealed class PopupConfirmTokenRule : IControlTokenRule<AntDesignToken, 
         var global = target.Global;
         token.ButtonSpacing          = global.UniformlyMarginXS;
         token.IconMargin             = new Thickness(0, global.UniformlyMarginXS / 2, global.UniformlyMarginXS, 0);
-        token.ContentContainerMargin = new Thickness(0, 0, 0, global.UniformlyMarginXS);
-        token.TitleMargin            = new Thickness(0, 0, 0, global.UniformlyMarginXS);
+        token.ContentContainerMargin = default;
+        token.TitleMargin            = new Thickness(0, 0, 0, global.UniformlyMarginXXS);
         token.ButtonContainerMargin  = new Thickness(0, global.UniformlyMarginXS, 0, 0);
     }
 }

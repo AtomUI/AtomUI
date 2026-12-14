@@ -522,6 +522,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     {
         var presenter = new FlyoutPresenter();
         presenter.Classes.Add(FlyoutHostSemanticParts.PopupRootClass);
+        // The flyout creates its presenter outside a ControlTemplate. Both share the popup lifetime.
         presenter[!FlyoutPresenter.ContentProperty]         = this[!ContentProperty];
         presenter[!FlyoutPresenter.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
         presenter[!FlyoutPresenter.IsArrowVisibleProperty]     = this[!IsArrowVisibleEffectiveProperty];
@@ -548,7 +549,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
         if ((change.Property == IsPopupPinnedOpenProperty ||
              change.Property == IsLightDismissEnabledProperty) &&
-            Popup is PopupControl popup)
+            _popupControl is { } popup)
         {
             ApplyLightDismissConfiguration(popup);
         }

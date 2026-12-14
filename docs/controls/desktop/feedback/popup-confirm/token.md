@@ -1,68 +1,47 @@
 # PopupConfirm Token 设计
 
-本文档定义 PopupConfirm 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。PopupConfirm 整体架构见 [PopupConfirm 桌面版架构设计](overview.md)，内部实现原理见 [PopupConfirm 桌面版实现原理](implementation.md)，设计和契约变化记录见 [PopupConfirm Changelog](changelog.md)。
-
 ## 1. 定位
 
-PopupConfirm Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `PopupConfirmToken`，scope id 为 `PopupConfirm`，源码位于 `src/AtomUI.Desktop.Controls/PopupConfirm/PopupConfirmToken.cs`。
+`PopupConfirmToken` 为[确认框](overview.md)提供消息区和操作区的间距。尺寸使用 DIP。
+全局值与控件值的归属见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 区域 | 控件 Token | 使用条件 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | 按源码 Token 语义维护 |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `IconMargin`、`ContentContainerMargin`、`ButtonContainerMargin`、`TitleMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
-
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
-
-### 主题读取与裁决
-
-- PopupConfirm 主题的动效时长与开关读 `PopupConfirmTokenResource`；确认框容器 `PopupConfirmContainer` 没有 Token 身份且只属于
-  PopupConfirm，以 `PopupConfirmTokenResource` 显式读取标题色、标题字重（`FontWeightStrong`，此前为字面量 SemiBold，值相同）、
-  图标尺寸与状态色。确认按钮是注册控件 Button，保留自身 identity。
-- 弹层阴影仍读 FlyoutHost Own Token（`FlyoutHostTokenResource PopupRootShadow/OverlayHostShadow`）、锚点间距读 Popup Own Token
-  （`PopupTokenResource MarginToAnchor`），与其他弹层控件一致。
-- `PopupMinWidth`、`PopupMinHeight`（删除）：注释与取值抄自菜单弹层，从未被消费；antd Popconfirm 只有 `zIndexPopup` 组件 Token，
-  接通会让确认框变成 240 × 80 的最小尺寸，属于无依据的外观变化。
+| 消息图标 | `IconMargin` | 影响首行对齐以及图标和文字之间的距离。 |
+| 标题 | `TitleMargin` | 仅在标题与正文同时可见时分隔两者。 |
+| 正文 | `ContentContainerMargin` | 正文可见时的独立外边距。内置规则默认为零。 |
+| 操作区 | `ButtonContainerMargin` | 消息区到按钮行的间距，只有标题时仍生效。 |
+| 按钮 | `ButtonSpacing` | 水平排列时两个可见按钮之间的间距。 |
 
 ## 3. 控件专项模型中的 Token 使用
 
-PopupConfirm 的控件专项模型通过 Theme 消费 Token：
+默认模板只在按钮行上计算消息到操作区的间隔，避免正文底边距与按钮顶边距叠加。
+应用显式设置正文外边距时，它会与按钮行的间距共同参与布局。
 
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
+| 设计语言 | 标题到正文 | 消息到操作区 | 按钮间距 |
+| --- | --- | --- | --- |
+| Ant Design | `UniformlyMarginXXS` | `UniformlyMarginXS` | `UniformlyMarginXS` |
+| PrimeNG Aura、Nora | `UniformlyMarginXS` | 10 | 6 |
+| PrimeNG Lara | `UniformlyMarginXS` | 14 | 8 |
+| Shadcn 各样式 | `UniformlyMarginXS` | `UniformlyMarginXS` | `UniformlyMarginXS` |
+
+图标读取 `IconSizeLG`。PrimeNG 对确认框提供 20 DIP 的局部值，Lara 图标后留 14 DIP，Aura、Nora 留 8 DIP。
+`Info`、`Warning`、`Error` 分别使用 `ColorPrimary`、`ColorWarning`、`ColorError`。
+标题取 `ColorTextHeading`，有正文时使用 `FontWeightStrong`。无正文时由 `:empty-content` 选择常规字重并清除标题间距。
 
 ## 4. 控件家族影响
 
-调整 PopupConfirm Token 时必须评估以下范围：
-
-- `PopupConfirm`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+`PopupConfirmTheme` 使用 FlyoutHost 的锚点间距与阴影，使用确认框作用域的 `MotionDurationMid` 与 `EnableMotion`。
+`PopupConfirmContainerTheme` 通过 `PopupConfirmTokenResource` 读取上表的有效值，按钮自身的 Small 尺寸由按钮主题决定。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+语言包负责为全部五个控件 Token 提供值。覆盖全局同名值时应限定在确认框作用域，避免影响邻近弹层。
+实例属性与[语义样式](semantic-part.md)的覆盖优先级由 Avalonia 属性系统决定。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+对每种样式分别验证明暗与密度。比较实际边距、图标尺寸和颜色与该实例的有效 Token，
+再切换正文、取消按钮和主题，核对布局回落及用户样式。模板与作用域的关系见[实现原理](implementation.md)。

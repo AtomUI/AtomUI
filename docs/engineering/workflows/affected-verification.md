@@ -172,6 +172,11 @@ python3 scripts/verification/test.py run --scope iterate --configuration Release
   --path src/AtomUI.Toolkits.GalleryBase/Controls/Themes/ShowCaseItemTheme.axaml
 ```
 
+历史源码与当前依赖的布尔属性名不一致时，按各基线产品的 `isPrefixProperties` 清单，
+仅在临时 C# 和 AXAML 输入中为指定属性及对应的 `Property` 字段补上 `Is` 前缀。
+Transfer 和 ListView 对齐自动滚动属性，ListView 还对齐循环选择和圆角裁剪属性，DatePicker 对齐周数显示属性。
+未命中的映射会使核验失败。历史提交、场景和分配预算保持不变。
+
 日期选择器沿用固定 Debug 配置。
 
 ```sh
@@ -350,8 +355,8 @@ python3 scripts/verification/test.py run --scope iterate \
 基线固定为 `ee66e18d46b86e53838e80d357351194f5f96a70`。先还原 Controls 的 Input 和 Localization/Common，核对
 `AtomUILanguage` 与编译器 `AdditionalFiles` 中的历史 XLIFF，再还原 Desktop 的 Input 和 `Tooltip/OverflowTip.cs`，
 核对 Desktop 的编译引用指向基线 Controls。两侧使用同一套当前 SearchEdit 宿主、装饰框和装饰框模板，
-以匹配 AddOnDecoratedBox 的边框契约。验证码控件位于 Desktop 的 Input 目录之外，两侧都使用当前
-`Input/AbstractOtpInput.cs`，使 `OtpLineEdit` 与它的基类配套。LineEdit 主体、模板、公共文本输入、
+以匹配 AddOnDecoratedBox 的边框契约。验证码和数值输入控件位于 Desktop 的 Input 目录之外，两侧都使用当前
+`Input/AbstractOtpInput.cs` 和 `Input/AbstractNumericUpDown.cs`，使这两个控件与各自的基类配套。LineEdit 主体、模板、公共文本输入、
 OverflowTip 和语言资源仍按固定基线还原。候选必须通过 `--verify-input-states`。
 
 两侧使用同一 Debug/net10.0 宿主执行 `--suite input --count 12`。每个进程按原顺序预热全部 27 项（每项 5 份），

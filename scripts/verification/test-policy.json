@@ -748,7 +748,10 @@
         "framework": "net10.0",
         "suite": "transfer",
         "control": "Transfer",
-        "products": [{"project": "AtomUI.Desktop.Controls", "inputs": ["Transfer"]}],
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Transfer"],
+           "isPrefixProperties": ["AutoScrollToSelectedItem"]}
+        ],
         "count": 1,
         "rounds": 3,
         "scenarios": ["Transfer.Move8Of128"],
@@ -778,7 +781,8 @@
         "renderedBatches": 2,
         "products": [
           {"project": "AtomUI.Controls.Shared", "inputs": ["Data/ListCollectionViews", "IListVirtualizingContextAware.cs"]},
-          {"project": "AtomUI.Desktop.Controls", "inputs": ["ListView"], "references": ["AtomUI.Controls.Shared"]}
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["ListView"], "references": ["AtomUI.Controls.Shared"],
+           "isPrefixProperties": ["AutoScrollToSelectedItem", "WrapSelection", "ClipContentToCornerRadius"]}
         ],
         "count": 12,
         "rounds": 3,
@@ -809,7 +813,7 @@
         "stateControl": "Input",
         "products": [
           {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
-           "sharedFiles": ["Input/AbstractOtpInput.cs"]},
+           "sharedFiles": ["Input/AbstractOtpInput.cs", "Input/AbstractNumericUpDown.cs"]},
           {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
            "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs", "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
            "references": ["AtomUI.Controls"]}
@@ -1395,7 +1399,7 @@
         "products": [
           {"project": "AtomUI.Desktop.Controls", "inputs": [
             "DatePicker", "TimePicker", "Primitives/InfoPickerInput", "Primitives/InputControlFrame.cs"
-          ]},
+          ], "isPrefixProperties": ["ShowWeek"]},
           {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
            "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
            "inputs": ["DatePicker", "TimePicker", "Primitives/InfoPickerInput"],

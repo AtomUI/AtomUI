@@ -38,7 +38,7 @@ class LineEditComparisonTests(unittest.TestCase):
         self.assertEqual([name for name in order if name.startswith("LineEdit.")], profile["scenarios"])
         self.assertEqual([
             {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
-             "sharedFiles": ["Input/AbstractOtpInput.cs"]},
+             "sharedFiles": ["Input/AbstractOtpInput.cs", "Input/AbstractNumericUpDown.cs"]},
             {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
              "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs",
                              "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
@@ -100,7 +100,7 @@ class LineEditComparisonTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         compare_rounds(self.profile, rounds)
 
-    def test_otp_and_search_dependencies_stay_current_while_line_edit_is_restored(self):
+    def test_unmeasured_input_dependencies_stay_current_while_line_edit_is_restored(self):
         commit = self.profile["baseline"]
         for product, editor in zip(self.profile["products"], ("Input/AbstractTextInput.cs", "Input/LineEdit.cs")):
             root = "src/" + product["project"] + "/"

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,8 @@ def baseline_imports(temp, baseline, products):
             ET.SubElement(host, "DefineConstants").text = "$(DefineConstants);" + product["baselineDefine"]
         inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
         catalogs = {}
+        boolean_names = {key.encode("ascii") for key in product.get("isPrefixProperties", [])}
+        matched = set()
         for path in sorted(changed):
             relative = Path(path).relative_to(project_dir).as_posix()
             # Keep dependent adapters paired with the same current infrastructure on both sides.
@@ -78,7 +81,16 @@ def baseline_imports(temp, baseline, products):
             original = temp / "inputs" / path if path in originals else None
             if original is not None:
                 original.parent.mkdir(parents=True, exist_ok=True)
-                original.write_bytes(git("show", baseline + ":" + path))
+                source = git("show", baseline + ":" + path)
+                # Only the linked historical sources need the current Boolean property spelling.
+                # Match the CLR property and its Avalonia field, leaving longer method names intact.
+                if boolean_names and path.endswith((".cs", ".axaml")):
+                    for key in boolean_names:
+                        token = rb"\b" + re.escape(key) + rb"(?=Property\b|\b)"
+                        source, count = re.subn(token, b"Is" + key, source)
+                        if count:
+                            matched.add(key)
+                original.write_bytes(source)
             if path.endswith(".xlf"):
                 # Supply historical catalogs before the localization targets propagate their
                 # metadata to Roslyn. Remove the originals from both lists after the normal glob.
@@ -92,6 +104,8 @@ def baseline_imports(temp, baseline, products):
             ET.SubElement(inputs, item, Remove=relative)
             if original is not None:
                 ET.SubElement(inputs, item, Include=str(original), Link=relative)
+        if matched != boolean_names:
+            raise ValueError(f"Unused Boolean property mappings for {name}: {sorted(boolean_names - matched)}")
         if catalogs:
             languages[name] = catalogs
             items = ET.SubElement(props, "ItemGroup", Condition=condition)

@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from test_form_performance import samples
 from affected.performance import compare_rounds
@@ -85,6 +86,31 @@ class ListViewComparisonTests(unittest.TestCase):
                         run["scenarios"][0][field] = value
                     with self.assertRaises(ValueError):
                         compare_rounds(self.profile, rounds)
+
+    def test_historical_input_renames_only_registered_boolean_members(self):
+        product = self.profile["products"][1]
+        commit = self.profile["baseline"]
+        folder = "src/AtomUI.Desktop.Controls/ListView/"
+        tracked = "\0".join(folder + name for name in ("View.cs", "View.axaml")).encode()
+        code = b"AutoScrollToSelectedItemProperty WrapSelection AutoScrollToSelectedItemIfNecessary IsWrapSelection"
+        template = b'<Panel ClipContentToCornerRadius="True" />'
+        for text in (template, b"<Panel />"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                # AXAML sorts before the C# file in the historical input list.
+                with patch("performance.paired.git", side_effect=[
+                    commit.encode(), tracked, b"", tracked, text, code,
+                ]):
+                    if text != template:
+                        with self.assertRaisesRegex(ValueError, "ClipContentToCornerRadius"):
+                            baseline_imports(temp, commit, [product])
+                        continue
+                    baseline_imports(temp, commit, [product])
+                linked = temp / "inputs" / folder
+                self.assertEqual(b"IsAutoScrollToSelectedItemProperty IsWrapSelection "
+                                 b"AutoScrollToSelectedItemIfNecessary IsWrapSelection",
+                                 (linked / "View.cs").read_bytes())
+                self.assertEqual(b'<Panel IsClipContentToCornerRadius="True" />', (linked / "View.axaml").read_bytes())
 
     def test_historical_build_requires_pinned_commit_and_historical_shared_reference(self):
         with tempfile.TemporaryDirectory() as directory:

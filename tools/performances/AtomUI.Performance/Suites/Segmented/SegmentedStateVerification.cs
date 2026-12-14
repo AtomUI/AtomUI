@@ -39,8 +39,9 @@ internal static partial class Program
         var segmented = CreateVerificationSegmented(item);
         using var realized = RealizeControl(segmented);
 
-        Expect(FindVisualByName<IconPresenter>(item, "PART_IconPresenter") == null,
-            "Text-only SegmentedItem should not create an IconPresenter.",
+        var presenter = FindVisualByName<IconPresenter>(item, "IconPresenter");
+        Expect(presenter is { IsVisible: false, Icon: null },
+            "Text-only SegmentedItem should keep the template icon slot hidden.",
             failures);
         Expect(FindVisualByName<ContentPresenter>(item, "Content") != null,
             "Text SegmentedItem should keep its ContentPresenter.",
@@ -49,21 +50,21 @@ internal static partial class Program
         var firstIcon = new BarsOutlined();
         item.SetCurrentValue(AtomSegmentedItem.IconProperty, firstIcon);
         RefreshLayout(realized.Window);
-        var firstPresenter = FindVisualByName<IconPresenter>(item, "PART_IconPresenter");
-        Expect(firstPresenter != null,
-            "SegmentedItem should create PART_IconPresenter when Icon is assigned.",
+        var firstPresenter = FindVisualByName<IconPresenter>(item, "IconPresenter");
+        Expect(firstPresenter is { IsVisible: true } && ReferenceEquals(firstPresenter, presenter),
+            "Assigning an icon should show the existing template slot.",
             failures);
         Expect(ReferenceEquals(firstPresenter?.Icon, firstIcon),
             "SegmentedItem icon presenter should bind to the item Icon property.",
             failures);
-        Expect((firstPresenter?.GetVisualParent() as Control)?.Name == "PART_ContentLayout",
-            "SegmentedItem icon presenter should be attached directly to PART_ContentLayout.",
+        Expect(ReferenceEquals(firstPresenter?.TemplatedParent, item),
+            "The icon slot should belong to the item template.",
             failures);
 
         var secondIcon = new AppstoreOutlined();
         item.SetCurrentValue(AtomSegmentedItem.IconProperty, secondIcon);
         RefreshLayout(realized.Window);
-        var currentPresenter = FindVisualByName<IconPresenter>(item, "PART_IconPresenter");
+        var currentPresenter = FindVisualByName<IconPresenter>(item, "IconPresenter");
         Expect(ReferenceEquals(currentPresenter, firstPresenter),
             "Changing SegmentedItem Icon should reuse the existing presenter.",
             failures);
@@ -76,14 +77,8 @@ internal static partial class Program
 
         item.SetCurrentValue(AtomSegmentedItem.IconProperty, null);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(item, "PART_IconPresenter") == null,
-            "Clearing SegmentedItem Icon should remove PART_IconPresenter.",
-            failures);
-        Expect(firstPresenter?.GetVisualParent() == null,
-            "Removed SegmentedItem icon presenter should not keep a visual parent.",
-            failures);
-        Expect(firstPresenter == null || firstPresenter.TemplatedParent == null,
-            "Removed SegmentedItem icon presenter should clear TemplatedParent.",
+        Expect(firstPresenter is { IsVisible: false, Icon: null },
+            "Clearing the icon should hide and empty its template slot.",
             failures);
         Expect(secondIcon.GetVisualParent() == null,
             "Clearing SegmentedItem Icon should detach the current PathIcon.",
@@ -91,9 +86,9 @@ internal static partial class Program
 
         item.SetCurrentValue(AtomSegmentedItem.IconProperty, new WindowsOutlined());
         RefreshLayout(realized.Window);
-        var recreatedPresenter = FindVisualByName<IconPresenter>(item, "PART_IconPresenter");
-        Expect(recreatedPresenter != null && !ReferenceEquals(recreatedPresenter, firstPresenter),
-            "SegmentedItem should recreate an icon presenter after Icon is assigned again.",
+        var restoredPresenter = FindVisualByName<IconPresenter>(item, "IconPresenter");
+        Expect(restoredPresenter is { IsVisible: true, Icon: WindowsOutlined } && ReferenceEquals(restoredPresenter, firstPresenter),
+            "Assigning a new icon should reuse the original slot.",
             failures);
     }
 
@@ -106,7 +101,7 @@ internal static partial class Program
         };
         var largeSegmented = CreateVerificationSegmented(CustomizableSizeType.Large, largeItem);
         using var _ = RealizeControl(largeSegmented);
-        var largePresenter = FindVisualByName<IconPresenter>(largeItem, "PART_IconPresenter");
+        var largePresenter = FindVisualByName<IconPresenter>(largeItem, "IconPresenter");
         Expect(largePresenter is { Width: > 0, Height: > 0 } &&
                MathUtils.AreClose(largePresenter.Width, largePresenter.Height),
             "Large SegmentedItem icon presenter should receive square themed sizing.",
@@ -119,7 +114,7 @@ internal static partial class Program
         };
         var smallSegmented = CreateVerificationSegmented(CustomizableSizeType.Small, smallItem);
         using var __ = RealizeControl(smallSegmented);
-        var smallPresenter = FindVisualByName<IconPresenter>(smallItem, "PART_IconPresenter");
+        var smallPresenter = FindVisualByName<IconPresenter>(smallItem, "IconPresenter");
         Expect(smallPresenter is { Width: > 0, Height: > 0 } &&
                MathUtils.AreClose(smallPresenter.Width, smallPresenter.Height),
             "Small SegmentedItem icon presenter should receive square themed sizing.",
@@ -139,7 +134,7 @@ internal static partial class Program
         };
         var disabledSegmented = CreateVerificationSegmented(disabledItem);
         using var ___ = RealizeControl(disabledSegmented);
-        var disabledPresenter = FindVisualByName<IconPresenter>(disabledItem, "PART_IconPresenter");
+        var disabledPresenter = FindVisualByName<IconPresenter>(disabledItem, "IconPresenter");
         ExpectBrush(disabledPresenter?.IconBrush, disabledItem.Foreground, "Disabled SegmentedItem icon brush", failures);
 
         var selectedItem = new AtomSegmentedItem
@@ -152,7 +147,7 @@ internal static partial class Program
             new AtomSegmentedItem { Content = "Default" },
             selectedItem);
         using var ____ = RealizeControl(selectedSegmented);
-        var selectedPresenter = FindVisualByName<IconPresenter>(selectedItem, "PART_IconPresenter");
+        var selectedPresenter = FindVisualByName<IconPresenter>(selectedItem, "IconPresenter");
         ExpectBrush(selectedPresenter?.IconBrush, selectedItem.Foreground, "Selected SegmentedItem icon brush", failures);
     }
 

@@ -225,8 +225,8 @@
     </unit>
     <unit id="ThreeSizesDescription">
       <segment>
-        <source>Segmented supports large (40px), default (32px), small (24px), and custom size.</source>
-        <target state="translated">Segmented 支持大號（40px）、默認（32px）、小號（24px）和自定義尺寸。</target>
+        <source>Choose one of the three theme sizes or customize the dimensions of the options.</source>
+        <target state="translated">可使用主題提供的大、中、小三種尺寸，也可自訂選項尺寸。</target>
       </segment>
     </unit>
     <unit id="ThreeSizesTitle">
@@ -257,6 +257,30 @@
       <segment>
         <source>With Icon</source>
         <target state="translated">帶圖標</target>
+      </segment>
+    </unit>
+    <unit id="SizeSmall">
+      <segment>
+        <source>Small</source>
+        <target state="translated">小</target>
+      </segment>
+    </unit>
+    <unit id="SizeMiddle">
+      <segment>
+        <source>Medium</source>
+        <target state="translated">中</target>
+      </segment>
+    </unit>
+    <unit id="SizeLarge">
+      <segment>
+        <source>Large</source>
+        <target state="translated">大</target>
+      </segment>
+    </unit>
+    <unit id="LoadMoreOptions">
+      <segment>
+        <source>Load more options</source>
+        <target state="translated">載入更多選項</target>
       </segment>
     </unit>
   </file>

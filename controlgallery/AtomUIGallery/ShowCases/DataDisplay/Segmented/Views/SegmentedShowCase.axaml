@@ -136,12 +136,17 @@
                                         Orientation="Vertical"
                                         Spacing="8"
                                         Margin="20">
-                                <atom:Segmented SelectionChanged="HandleRoundShapeSizeSelectionChanged">
-                                    <atom:SegmentedItem Content="small" />
-                                    <atom:SegmentedItem Content="medium" IsSelected="True" />
-                                    <atom:SegmentedItem Content="large" />
+                                <atom:Segmented Name="RoundSize"
+                                                SelectedIndex="1"
+                                                SelectedValueBinding="{CompiledBinding Tag, DataType={x:Type atom:SegmentedItem}}">
+                                    <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Small}"
+                                                        Content="{gallery:SegmentedShowCaseLangResource SizeSmall}" />
+                                    <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Middle}"
+                                                        Content="{gallery:SegmentedShowCaseLangResource SizeMiddle}" />
+                                    <atom:SegmentedItem Tag="{x:Static atom:CustomizableSizeType.Large}"
+                                                        Content="{gallery:SegmentedShowCaseLangResource SizeLarge}" />
                                 </atom:Segmented>
-                                <atom:Segmented SizeType="{Binding RoundShapeSizeType}"
+                                <atom:Segmented SizeType="{Binding #RoundSize.SelectedValue, FallbackValue=Middle, TargetNullValue=Middle}"
                                                 Shape="Round">
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=SunOutlined}" />
                                     <atom:SegmentedItem Icon="{antdicons:AntDesignIconProvider Kind=MoonOutlined}" />
@@ -191,7 +196,7 @@
                                              HorizontalAlignment="Left"
                                              IsEnabled="{Binding IsDynamicOptionsLoaded, Converter={x:Static BoolConverters.Not}}"
                                              Command="{Binding LoadMoreOptionsCommand}"
-                                             Content="Load more options" />
+                                             Content="{gallery:SegmentedShowCaseLangResource LoadMoreOptions}" />
                             </StackPanel>
                         </DataTemplate>
                     </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -231,28 +236,21 @@
                         <atom:Segmented SizeType="Custom"
                                         Margin="20"
                                         Padding="3"
-                                        CornerRadius="8">
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}"
-                                                MinHeight="36"
-                                                Padding="16,0"
-                                                FontSize="15"
-                                                CornerRadius="6" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}"
-                                                IsSelected="True"
-                                                MinHeight="36"
-                                                Padding="16,0"
-                                                FontSize="15"
-                                                CornerRadius="6" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}"
-                                                MinHeight="36"
-                                                Padding="16,0"
-                                                FontSize="15"
-                                                CornerRadius="6" />
-                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}"
-                                                MinHeight="36"
-                                                Padding="16,0"
-                                                FontSize="15"
-                                                CornerRadius="6" />
+                                        CornerRadius="8"
+                                        SelectedThumbCornerRadius="6">
+                            <atom:Segmented.Styles>
+                                <Style Selector="atom|Segmented">
+                                    <atom:SegmentedItemStyle x:SetterTargetType="atom:SegmentedItem">
+                                        <Setter Property="MinHeight" Value="36" />
+                                        <Setter Property="Padding" Value="16,0" />
+                                        <Setter Property="FontSize" Value="15" />
+                                    </atom:SegmentedItemStyle>
+                                </Style>
+                            </atom:Segmented.Styles>
+                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentDaily}" />
+                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentWeekly}" IsSelected="True" />
+                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentMonthly}" />
+                            <atom:SegmentedItem Content="{gallery:SegmentedShowCaseLangResource P2ContentQuarterly}" />
                         </atom:Segmented>
                     </StackPanel>
                         </DataTemplate>
@@ -314,7 +312,7 @@
                     Title="{gallery:SegmentedShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:SegmentedShowCaseLangResource SemanticPartStyleDescription}"
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:SegmentedViewModel">

@@ -188,7 +188,7 @@
     </unit>
     <unit id="ThreeSizesDescription">
       <segment>
-        <source>Segmented supports large (40px), default (32px), small (24px), and custom size.</source>
+        <source>Choose one of the three theme sizes or customize the dimensions of the options.</source>
       </segment>
     </unit>
     <unit id="ThreeSizesTitle">
@@ -214,6 +214,26 @@
     <unit id="WithIconTitle">
       <segment>
         <source>With Icon</source>
+      </segment>
+    </unit>
+    <unit id="SizeSmall">
+      <segment>
+        <source>Small</source>
+      </segment>
+    </unit>
+    <unit id="SizeMiddle">
+      <segment>
+        <source>Medium</source>
+      </segment>
+    </unit>
+    <unit id="SizeLarge">
+      <segment>
+        <source>Large</source>
+      </segment>
+    </unit>
+    <unit id="LoadMoreOptions">
+      <segment>
+        <source>Load more options</source>
       </segment>
     </unit>
   </file>

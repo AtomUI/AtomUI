@@ -18,6 +18,14 @@ public enum RateShowCaseLangResourceKind
     ShowCopywritingDescription,
     ReadOnlyTitle,
     ReadOnlyDescription,
+    /// <summary>
+    /// Label beside the enabled rating that does not accept user edits.
+    /// </summary>
+    ReadOnlyLabel,
+    /// <summary>
+    /// Label beside the disabled rating.
+    /// </summary>
+    DisabledLabel,
     ClearStarTitle,
     ClearStarDescription,
     OtherCharacterTitle,

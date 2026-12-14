@@ -13,13 +13,43 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     public string? UrlPathSegment => ID.ToString();
 
     private IList<string>? _tooltips;
+    private double _tooltipValue;
     private double _twoWayValue;
     private string? _twoWayValueSummary;
 
     public IList<string>? Tooltips
     {
         get => _tooltips;
-        set => this.RaiseAndSetIfChanged(ref _tooltips, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _tooltips, value);
+            this.RaisePropertyChanged(nameof(ActiveTooltip));
+        }
+    }
+
+    /// <summary>
+    /// Committed rating of the label example, preserved when the interface language changes.
+    /// </summary>
+    public double TooltipValue
+    {
+        get => _tooltipValue;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _tooltipValue, value);
+            this.RaisePropertyChanged(nameof(ActiveTooltip));
+        }
+    }
+
+    /// <summary>
+    /// Localized label of the selected star, or null when the rating is cleared.
+    /// </summary>
+    public string? ActiveTooltip
+    {
+        get
+        {
+            var index = (int)Math.Ceiling(TooltipValue) - 1;
+            return Tooltips is { } tips && index >= 0 && index < tips.Count ? tips[index] : null;
+        }
     }
 
     public double TwoWayValue
@@ -27,7 +57,7 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
         get => _twoWayValue;
         set
         {
-            if (Math.Abs(_twoWayValue - value) < double.Epsilon)
+            if (_twoWayValue == value)
             {
                 return;
             }
@@ -41,14 +71,6 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     {
         get => _twoWayValueSummary;
         set => this.RaiseAndSetIfChanged(ref _twoWayValueSummary, value);
-    }
-
-    private string? _activeTooltip;
-
-    public string? ActiveTooltip
-    {
-        get => _activeTooltip;
-        set => this.RaiseAndSetIfChanged(ref _activeTooltip, value);
     }
 
     public ReactiveCommand<Unit, Unit> SetFourStarsCommand { get; }
@@ -82,8 +104,7 @@ public class RateViewModel : ReactiveObject, IRoutableViewModel
     {
         TwoWayValueSummary = RateShowCaseLanguage.Format(
             RateShowCaseLangResourceKind.P2TwoWayValueSummaryFormat,
-            "Selected value: {0:0.#}",
+            "Rating {0:0.#}",
             TwoWayValue);
     }
-
 }

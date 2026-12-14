@@ -5,63 +5,49 @@
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atomc:RateItem}" TargetType="atomc:RateItem">
+        <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atom:Rate].IsMotionEnabled}" />
+        <Setter Property="IsReadOnly" Value="{CompiledBinding $parent[atom:Rate].IsReadOnly}" />
+        <Setter Property="Width" Value="{CompiledBinding $parent[atomc:RateItemsControl].StarSize}" />
+        <Setter Property="Height" Value="{CompiledBinding $parent[atomc:RateItemsControl].StarSize}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="RenderTransformOrigin" Value="{x:Static RelativePoint.Center}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- The Panel paints and hit-tests the background itself; a wrapping Border used to do it. -->
                 <Panel Background="{TemplateBinding Background}">
-                        <atom:DashedBorder BorderThickness="{atom:RateTokenResource BorderThickness}" BorderBrush="{TemplateBinding StarColor}" StrokeDashArray="4, 2"
-                                           IsVisible="{TemplateBinding IsFocusStartItem}"/>
-                        <Rectangle Fill="{TemplateBinding CharacterBgBrush}"
-                                   HorizontalAlignment="Stretch"
-                                   VerticalAlignment="Stretch"/>
-                        <Rectangle Name="ActiveItem"
-                                   HorizontalAlignment="Stretch"
-                                   VerticalAlignment="Stretch"
-                                   Clip="{TemplateBinding StarClip}"/>
+                    <Rectangle Name="InactiveItem" Fill="{CompiledBinding $parent[atomc:RateItemsControl].CharacterBgBrush}" />
+                    <Rectangle Name="ActiveItem" Clip="{TemplateBinding StarClip}"
+                               Fill="{CompiledBinding $parent[atomc:RateItemsControl].CharacterBrush}" />
                 </Panel>
             </ControlTemplate>
         </Setter>
-        
-        <Setter Property="ClipToBounds" Value="False"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Background" Value="Transparent"/>
-
+        <Style Selector="^[SelectedState=None] /template/ Rectangle#ActiveItem">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
                 <atom:TokenTransitions>
                     <Transitions>
-                        <TransformOperationsTransition Property="RenderTransform" atom:TokenTransitions.Duration="StateTransitionDuration" />
+                        <TransformOperationsTransition Property="RenderTransform"
+                                                       atom:TokenTransitions.Duration="StateTransitionDuration" />
                     </Transitions>
                 </atom:TokenTransitions>
             </Setter>
         </Style>
-        
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="Width" Value="{atom:RateTokenResource StarSizeLG}"/>
-            <Setter Property="Height" Value="{atom:RateTokenResource StarSizeLG}"/>
-        </Style>
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="Width" Value="{atom:RateTokenResource StarSize}"/>
-            <Setter Property="Height" Value="{atom:RateTokenResource StarSize}"/>
-        </Style>
-        <Style Selector="^[SizeType=Small]">
-            <Setter Property="Width" Value="{atom:RateTokenResource StarSizeSM}"/>
-            <Setter Property="Height" Value="{atom:RateTokenResource StarSizeSM}"/>
-        </Style>
-        <Style Selector="^:not(^[SelectedState=None])">
-            <Style Selector="^ /template/ Rectangle#ActiveItem">
-                <Setter Property="Fill" Value="{TemplateBinding CharacterBrush}"/>
+        <Style Selector="^[IsReadOnly=False]:not(:disabled)">
+            <Setter Property="Cursor" Value="Hand" />
+            <Style Selector="^:pointerover">
+                <Setter Property="RenderTransform" Value="{CompiledBinding $parent[atomc:RateItemsControl].HoverRenderTransform}" />
             </Style>
         </Style>
-        
-        <Setter Property="RenderTransformOrigin" Value="{x:Static RelativePoint.Center}"/>
-        <Setter Property="HoverScale" Value="{atom:RateTokenResource StarHoverScale}"/>
-        <Style Selector="^:pointerover">
-            <Setter Property="RenderTransform" Value="{Binding HoverRenderTransform, RelativeSource={RelativeSource Self}}"/> 
+        <Style Selector="^[IsKeyboardCurrent=True]">
+            <Setter Property="BorderThickness" Value="{atom:RateTokenResource BorderThickness}" />
+            <Setter Property="RenderTransform" Value="{CompiledBinding $parent[atomc:RateItemsControl].HoverRenderTransform}" />
+            <Style Selector="^ /template/ Rectangle#InactiveItem">
+                <Setter Property="Stroke" Value="{CompiledBinding $parent[atomc:RateItemsControl].StarColor}" />
+                <Setter Property="StrokeThickness" Value="{CompiledBinding $parent[atomc:RateItem].BorderThickness.Left}" />
+                <Setter Property="StrokeDashArray" Value="4, 2" />
+            </Style>
         </Style>
-        <Style Selector="^[IsFocusStartItem=True]">
-            <Setter Property="RenderTransform" Value="{Binding HoverRenderTransform, RelativeSource={RelativeSource Self}}"/> 
-        </Style>
-    
     </ControlTheme>
 </ResourceDictionary>

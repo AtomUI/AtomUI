@@ -3,8 +3,8 @@
   <file id="AtomUIGallery.Localization.RateShowCaseLangResourceKind">
     <unit id="BasicDescription">
       <segment>
-        <source>The simplest usage.</source>
-        <target state="translated">O simplest uso.</target>
+        <source>Click a star to rate.</source>
+        <target state="translated">Clique em uma estrela para avaliar.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -15,14 +15,14 @@
     </unit>
     <unit id="ClearStarDescription">
       <segment>
-        <source>Support set allow to clear star when click again.</source>
-        <target state="translated">Suporte definir permitir para limpar star quando clique novamente.</target>
+        <source>Click the selected star again to try both settings.</source>
+        <target state="translated">Clique de novo na estrela selecionada e compare as duas opções.</target>
       </segment>
     </unit>
     <unit id="ClearStarTitle">
       <segment>
         <source>Clear star</source>
-        <target state="translated">Limpar star</target>
+        <target state="translated">Limpar avaliação</target>
       </segment>
     </unit>
     <unit id="ComponentCategory">
@@ -39,26 +39,26 @@
     </unit>
     <unit id="HalfStarDescription">
       <segment>
-        <source>Support select half star.</source>
-        <target state="translated">Suporte selecionar half star.</target>
+        <source>Click either side of a star to choose a half or whole point.</source>
+        <target state="translated">Clique em uma das metades da estrela para escolher entre meio ponto e um ponto inteiro.</target>
       </segment>
     </unit>
     <unit id="HalfStarTitle">
       <segment>
         <source>Half star</source>
-        <target state="translated">Half star</target>
+        <target state="translated">Meia estrela</target>
       </segment>
     </unit>
     <unit id="OtherCharacterDescription">
       <segment>
-        <source>Replace the default star to other character like alphabet, digit, iconfont or even Chinese word.</source>
-        <target state="translated">Replace o padrão star para outro character like alphabet, digit, iconfont ou even Chinese word.</target>
+        <source>Replace stars with icons or text.</source>
+        <target state="translated">Use ícones ou texto no lugar das estrelas.</target>
       </segment>
     </unit>
     <unit id="OtherCharacterTitle">
       <segment>
         <source>Other Character</source>
-        <target state="translated">Outro Character</target>
+        <target state="translated">Ícones e caracteres</target>
       </segment>
     </unit>
     <unit id="P2ContentClear">
@@ -70,79 +70,91 @@
     <unit id="P2ContentSetFourStars">
       <segment>
         <source>Set 4 stars</source>
-        <target state="translated">Definir 4 stars</target>
+        <target state="translated">Definir 4 estrelas</target>
       </segment>
     </unit>
     <unit id="P2TextIsallowclearFalse">
       <segment>
-        <source>IsAllowClear: false</source>
-        <target state="translated">IsAllowClear: false</target>
+        <source>Keep the rating</source>
+        <target state="translated">Manter a nota</target>
       </segment>
     </unit>
     <unit id="P2TextIsallowclearTrue">
       <segment>
-        <source>IsAllowClear: true</source>
-        <target state="translated">IsAllowClear: true</target>
+        <source>Allow clearing</source>
+        <target state="translated">Permitir limpar</target>
       </segment>
     </unit>
     <unit id="P2TooltipBad">
       <segment>
         <source>bad</source>
-        <target state="translated">bad</target>
+        <target state="translated">Ruim</target>
       </segment>
     </unit>
     <unit id="P2TooltipGood">
       <segment>
         <source>good</source>
-        <target state="translated">good</target>
+        <target state="translated">Bom</target>
       </segment>
     </unit>
     <unit id="P2TooltipNormal">
       <segment>
         <source>normal</source>
-        <target state="translated">normal</target>
+        <target state="translated">Regular</target>
       </segment>
     </unit>
     <unit id="P2TooltipTerrible">
       <segment>
         <source>terrible</source>
-        <target state="translated">terrible</target>
+        <target state="translated">Péssimo</target>
       </segment>
     </unit>
     <unit id="P2TooltipWonderful">
       <segment>
         <source>wonderful</source>
-        <target state="translated">wonderful</target>
+        <target state="translated">Excelente</target>
       </segment>
     </unit>
     <unit id="P2TwoWayValueSummaryFormat">
       <segment>
-        <source>Selected value: {0:0.#}</source>
-        <target state="translated">Selecionado valor: {0:0.#}</target>
+        <source>Rating {0:0.#}</source>
+        <target state="translated">Avaliação {0:0.#}</target>
       </segment>
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Rate lets users express preference or quality on an ordered scale. It supports clearable values, half selection, read-only display, keyboard interaction, custom glyphs, and localized copywriting.</source>
-        <target state="translated">Avaliação lets usuários express preference ou quality em an ordered scale. Isso oferece suporte clearable values, half seleção, read-somente exibir, keyboard interaction, personalizado glyphs, e localized copywriting.</target>
+        <source>Hover to preview a rating. Click to select it or use the arrow keys when the control has focus.</source>
+        <target state="translated">Passe o mouse para ver a nota. Clique para selecionar ou use as setas quando o controle estiver em foco.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Collect lightweight ratings with star, half-star, custom character, and tooltip support.</source>
-        <target state="translated">Collect leve ratings com star, half-star, personalizado character, e tooltip suporte.</target>
+        <source>Collect ratings in whole or half stars.</source>
+        <target state="translated">Avalie com estrelas inteiras ou meias estrelas.</target>
       </segment>
     </unit>
     <unit id="ReadOnlyDescription">
       <segment>
-        <source>Read only, can't use mouse to interact.</source>
-        <target state="translated">Read somente, pode't usar mouse para interact.</target>
+        <source>Neither rating accepts input. The read-only rating stays enabled.</source>
+        <target state="translated">Nenhuma das notas pode ser alterada. A de somente leitura permanece habilitada.</target>
       </segment>
     </unit>
     <unit id="ReadOnlyTitle">
       <segment>
-        <source>Read only</source>
-        <target state="translated">Read somente</target>
+        <source>Read-only and disabled</source>
+        <target state="translated">Somente leitura e desabilitado</target>
+      </segment>
+    </unit>
+    <unit id="ReadOnlyLabel">
+      <segment>
+        <source>Read-only</source>
+        <target state="translated">Somente leitura</target>
+      </segment>
+    </unit>
+    <unit id="DisabledLabel">
+      <segment>
+        <source>Disabled</source>
+        <target state="translated">Desabilitado</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -153,26 +165,26 @@
     </unit>
     <unit id="ShowCopywritingDescription">
       <segment>
-        <source>Add copywriting in rate components.</source>
-        <target state="translated">Adicionar textos aos componentes de avaliação.</target>
+        <source>Select a star to display its label below.</source>
+        <target state="translated">Selecione uma estrela para exibir a descrição abaixo.</target>
       </segment>
     </unit>
     <unit id="ShowCopywritingTitle">
       <segment>
-        <source>Show copywriting</source>
-        <target state="translated">Mostrar copywriting</target>
+        <source>Rating labels</source>
+        <target state="translated">Rótulos da avaliação</target>
       </segment>
     </unit>
     <unit id="TwoWayBindingDescription">
       <segment>
-        <source>Value uses TwoWay binding by default, so user selection and ViewModel updates stay synchronized.</source>
-        <target state="translated">Valor usa TwoWay vinculação por padrão, so usuário seleção e ViewModel updates stay synchronized.</target>
+        <source>Value binds both ways. Try the stars and the buttons.</source>
+        <target state="translated">A vinculação de Value é bidirecional. Experimente as estrelas e os botões.</target>
       </segment>
     </unit>
     <unit id="TwoWayBindingTitle">
       <segment>
         <source>Two-way binding</source>
-        <target state="translated">Dois-way vinculação</target>
+        <target state="translated">Vinculação bidirecional</target>
       </segment>
     </unit>
   </file>

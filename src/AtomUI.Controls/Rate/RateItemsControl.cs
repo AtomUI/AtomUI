@@ -1,104 +1,168 @@
+using System.Globalization;
+using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 
 namespace AtomUI.Controls.Commons;
 
-internal class RateItemsControl : ItemsControl, ISizeTypeAware
+internal sealed class RateItemsControl : ItemsControl
 {
     #region 公共属性定义
-    
-    public static readonly StyledProperty<bool> IsAllowClearProperty =
-        AbstractRate.IsAllowClearProperty.AddOwner<RateItemsControl>();
-    
-    public static readonly StyledProperty<bool> IsAllowHalfProperty =
-        AbstractRate.IsAllowHalfProperty.AddOwner<RateItemsControl>();
-    
+
+    public static readonly StyledProperty<object?> CharacterProperty =
+        AbstractRate.CharacterProperty.AddOwner<RateItemsControl>();
+
     public static readonly StyledProperty<IBrush?> StarColorProperty =
         AbstractRate.StarColorProperty.AddOwner<RateItemsControl>();
-    
+
     public static readonly StyledProperty<IBrush?> StarBgColorProperty =
         AbstractRate.StarBgColorProperty.AddOwner<RateItemsControl>();
 
     public static readonly StyledProperty<SizeType> SizeTypeProperty =
         SizeTypeControlProperty.SizeTypeProperty.AddOwner<RateItemsControl>();
-    
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<RateItemsControl>();
-    
-    public bool IsAllowClear
+
+    public static readonly StyledProperty<double> StarSizeProperty =
+        AvaloniaProperty.Register<RateItemsControl, double>(nameof(StarSize));
+
+    public static readonly StyledProperty<double> HoverScaleProperty =
+        AvaloniaProperty.Register<RateItemsControl, double>(nameof(HoverScale), 1);
+
+    public static readonly DirectProperty<RateItemsControl, ITransform?> HoverRenderTransformProperty =
+        AvaloniaProperty.RegisterDirect<RateItemsControl, ITransform?>(nameof(HoverRenderTransform), o => o.HoverRenderTransform);
+
+    public static readonly DirectProperty<RateItemsControl, VisualBrush?> CharacterBrushProperty =
+        AvaloniaProperty.RegisterDirect<RateItemsControl, VisualBrush?>(nameof(CharacterBrush), o => o.CharacterBrush);
+
+    public static readonly DirectProperty<RateItemsControl, VisualBrush?> CharacterBgBrushProperty =
+        AvaloniaProperty.RegisterDirect<RateItemsControl, VisualBrush?>(nameof(CharacterBgBrush), o => o.CharacterBgBrush);
+
+    public object? Character
     {
-        get => GetValue(IsAllowClearProperty);
-        set => SetValue(IsAllowClearProperty, value);
+        get => GetValue(CharacterProperty);
+        set => SetValue(CharacterProperty, value);
     }
-    
-    public bool IsAllowHalf
-    {
-        get => GetValue(IsAllowHalfProperty);
-        set => SetValue(IsAllowHalfProperty, value);
-    }
-    
+
     public IBrush? StarColor
     {
         get => GetValue(StarColorProperty);
         set => SetValue(StarColorProperty, value);
     }
-    
+
     public IBrush? StarBgColor
     {
         get => GetValue(StarBgColorProperty);
         set => SetValue(StarBgColorProperty, value);
     }
-    
+
     public SizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
-    public bool IsMotionEnabled
+
+    public double StarSize
     {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
+        get => GetValue(StarSizeProperty);
+        set => SetValue(StarSizeProperty, value);
+    }
+
+    public double HoverScale
+    {
+        get => GetValue(HoverScaleProperty);
+        set => SetValue(HoverScaleProperty, value);
+    }
+
+    private ITransform? _hoverRenderTransform;
+
+    public ITransform? HoverRenderTransform
+    {
+        get => _hoverRenderTransform;
+        private set => SetAndRaise(HoverRenderTransformProperty, ref _hoverRenderTransform, value);
+    }
+
+    private VisualBrush? _characterBrush;
+
+    public VisualBrush? CharacterBrush
+    {
+        get => _characterBrush;
+        private set => SetAndRaise(CharacterBrushProperty, ref _characterBrush, value);
+    }
+
+    private VisualBrush? _characterBgBrush;
+
+    public VisualBrush? CharacterBgBrush
+    {
+        get => _characterBgBrush;
+        private set => SetAndRaise(CharacterBgBrushProperty, ref _characterBgBrush, value);
     }
 
     #endregion
 
-    #region 内部属性定义
-    
-    internal static readonly DirectProperty<RateItemsControl, object?> CharacterProperty =
-        AvaloniaProperty.RegisterDirect<RateItemsControl, object?>(
-            nameof(Character),
-            o => o.Character,
-            (o, v) => o.Character = v);
-    
-    private object? _character;
-
-    internal object? Character
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        get => _character;
-        set => SetAndRaise(CharacterProperty, ref _character, value);
-    }
-    
-    #endregion
-    
-    protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
-    {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (container is RateItem rateItem)
+        base.OnPropertyChanged(change);
+        var property = change.Property;
+        if (property == HoverScaleProperty)
         {
-            rateItem[!SizeTypeProperty]              = this[!SizeTypeProperty];
-            rateItem[!IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-            rateItem[!RateItem.CharacterProperty]    = this[!CharacterProperty];
-            rateItem[!RateItem.StarColorProperty]    = this[!StarColorProperty];
-            rateItem[!RateItem.StarBgColorProperty]  = this[!StarBgColorProperty];
-            rateItem[!RateItem.IsAllowClearProperty] = this[!IsAllowClearProperty];
-            rateItem[!RateItem.IsAllowHalfProperty]  = this[!IsAllowHalfProperty];
-            rateItem[!RateItem.FontSizeProperty]     = this[!FontSizeProperty];
+            var builder = TransformOperations.CreateBuilder(1);
+            builder.AppendScale(HoverScale, HoverScale);
+            HoverRenderTransform = builder.Build();
+        }
+        else if (property == CharacterProperty || property == StarSizeProperty ||
+                 Character is char or string && (property == FontFamilyProperty ||
+                     property == FontStyleProperty || property == FontWeightProperty))
+        {
+            CharacterBrush = CreateBrush(StarColor);
+            CharacterBgBrush = CreateBrush(StarBgColor);
+        }
+        else if (property == StarColorProperty)
+        {
+            CharacterBrush = CreateBrush(StarColor);
+        }
+        else if (property == StarBgColorProperty)
+        {
+            CharacterBgBrush = CreateBrush(StarBgColor);
+        }
+    }
+
+    private VisualBrush? CreateBrush(IBrush? brush)
+    {
+        var size = StarSize;
+        if (size <= 0 || brush is null)
+        {
+            return null;
+        }
+
+        // A VisualBrush owns an off-tree glyph. All stars in this row share its size and paint.
+        Control glyph;
+        if (Character is null or Icon)
+        {
+            var icon = Character is Icon prototype ? prototype.CreateInstance() : new StarFilled();
+            icon.FillBrush = brush;
+            icon.StrokeBrush = brush;
+            glyph = icon;
         }
         else
         {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type RateItem.");
+            var text = Character switch
+            {
+                char c => c.ToString(),
+                string { Length: > 0 } s => StringInfo.GetNextTextElement(s),
+                _ => null
+            };
+            if (text is null)
+            {
+                return null;
+            }
+
+            glyph = new RateCharacter(text, new Typeface(FontFamily, FontStyle, FontWeight), size, brush);
         }
+
+        glyph.Width = size;
+        glyph.Height = size;
+        glyph.Measure(Size.Infinity);
+        return new VisualBrush(glyph) { Stretch = Stretch.Fill };
     }
 }

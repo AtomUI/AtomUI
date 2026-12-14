@@ -1,6 +1,5 @@
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using AtomUI.Controls;
 using Avalonia;
 
 namespace AtomUIGallery.ShowCases.Rate;
@@ -35,7 +34,7 @@ public partial class RateShowCase : GalleryReactiveUserControl<RateViewModel>
         });
     }
 
-    private void ConfigureLocalizedTooltips(RateViewModel viewModel)
+    private static void ConfigureLocalizedTooltips(RateViewModel viewModel)
     {
         viewModel.Tooltips = new List<string>
         {
@@ -45,29 +44,7 @@ public partial class RateShowCase : GalleryReactiveUserControl<RateViewModel>
             RateShowCaseLanguage.Get(RateShowCaseLangResourceKind.P2TooltipGood, "good"),
             RateShowCaseLanguage.Get(RateShowCaseLangResourceKind.P2TooltipWonderful, "wonderful"),
         };
-        SyncActiveTooltip(viewModel, 0);
         viewModel.RefreshLocalizedState();
-    }
-
-    private void HandleValueChanged(object? sender, RateValueChangedEventArgs e)
-    {
-        if (DataContext is RateViewModel viewModel)
-        {
-            SyncActiveTooltip(viewModel, e.NewValue);
-        }
-    }
-
-    private static void SyncActiveTooltip(RateViewModel viewModel, double value)
-    {
-        var index = (int)Math.Round(value, MidpointRounding.AwayFromZero) - 1;
-        if (viewModel.Tooltips?.Count > 0 && index >= 0 && index < viewModel.Tooltips.Count)
-        {
-            viewModel.ActiveTooltip = viewModel.Tooltips[index];
-        }
-        else
-        {
-            viewModel.ActiveTooltip = null;
-        }
     }
 }
 

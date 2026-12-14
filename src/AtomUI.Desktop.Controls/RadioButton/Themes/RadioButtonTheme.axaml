@@ -21,15 +21,13 @@
                                               VerticalAlignment="Center"
                                               DockPanel.Dock="Left"
                                               IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                              IsInteractionEffectEnabled="{TemplateBinding IsInteractionEffectEnabled}"
-                                              IsEnabled="{TemplateBinding IsEnabled}"
                                               IsChecked="{TemplateBinding IsChecked}" />
                         <ContentPresenter Name="ContentPresenter"
                                           Classes.semantic-label="True"
                                           VerticalAlignment="Center"
                                           Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
-                                          IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                          IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </DockPanel>
                 </atom:PixelAlignedBorder>
             </ControlTemplate>
@@ -44,6 +42,10 @@
         <Setter Property="IsMotionEnabled" Value="{atom:RadioButtonTokenResource EnableMotion}" />
         <Setter Property="IsInteractionEffectEnabled"
                 Value="{atom:RadioButtonTokenResource EnableInteractionEffect}" />
+
+        <Style Selector="^:grouped">
+            <Setter Property="IsMotionEnabled" Value="{CompiledBinding $parent[atomc:AbstractRadioButtonGroup].IsMotionEnabled}" />
+        </Style>
 
         <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
             <Setter Property="Margin" Value="{atom:RadioButtonTokenResource TextMargin}" />

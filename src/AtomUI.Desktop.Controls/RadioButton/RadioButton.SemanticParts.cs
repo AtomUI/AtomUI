@@ -11,7 +11,7 @@ namespace AtomUI.Desktop.Controls;
     SelectorClass = "semantic-icon",
     ContractType = typeof(TemplatedControl),
     Since = "6.2.0")]
-// The content beside the indicator. Present only when Content is not null.
+// The label presenter remains in the template and is hidden when Content is null.
 // RadioButtonLabelStyle applies to it.
 [SemanticPart(
     "label",

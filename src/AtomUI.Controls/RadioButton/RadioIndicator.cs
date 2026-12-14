@@ -11,19 +11,15 @@ using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using Avalonia.Threading;
 
 namespace AtomUI.Controls.Commons;
 
-internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
+internal sealed class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
 {
     #region 公共属性定义
 
     public static readonly StyledProperty<bool?> IsCheckedProperty =
         ToggleButton.IsCheckedProperty.AddOwner<RadioIndicator>();
-
-    public static readonly StyledProperty<double> PaddingInlineProperty =
-        AvaloniaProperty.Register<RadioIndicator, double>(nameof(PaddingInline));
 
     public static readonly StyledProperty<IBrush?> RadioInnerBackgroundProperty =
         AvaloniaProperty.Register<RadioIndicator, IBrush?>(nameof(RadioInnerBackground));
@@ -35,12 +31,6 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
     {
         get => GetValue(IsCheckedProperty);
         set => SetValue(IsCheckedProperty, value);
-    }
-
-    public double PaddingInline
-    {
-        get => GetValue(PaddingInlineProperty);
-        set => SetValue(PaddingInlineProperty, value);
     }
 
     public IBrush? RadioInnerBackground
@@ -65,9 +55,6 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<RadioIndicator>();
 
-    internal static readonly StyledProperty<bool> IsInteractionEffectEnabledProperty =
-        InteractionEffectAwareControlProperty.IsInteractionEffectEnabledProperty.AddOwner<RadioIndicator>();
-
     /// <summary>
     /// The Token resource keys of the three sizes of the indicator: the size of the radio, the size of the dot and
     /// the padding around the dot. The theme sets it. While the indicator is attached to a visual tree, the values
@@ -81,9 +68,7 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
     }
 
     /// <summary>
-    /// Lets the indicator play the wave when it becomes checked; the wave needs this value and
-    /// <see cref="IsWaveSpiritEnabled" /> to be <see langword="true" />. The theme of the radio button passes its
-    /// own motion switch down to the indicator, and the theme of the indicator passes the value on to its template.
+    /// Enables the transitions declared by the indicator theme.
     /// </summary>
     internal bool IsMotionEnabled
     {
@@ -91,17 +76,6 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    /// <summary>
-    /// Lets the indicator play interaction feedback when its checked state changes; feedback needs this value and
-    /// <see cref="IsMotionEnabled" /> to be <see langword="true" />. The theme of the radio button passes its own
-    /// switch down to the indicator.
-    /// </summary>
-    internal bool IsInteractionEffectEnabled
-    {
-        get => GetValue(IsInteractionEffectEnabledProperty);
-        set => SetValue(IsInteractionEffectEnabledProperty, value);
-    }
-    
     #endregion
 
     private IPen? _cachedPen;
@@ -126,12 +100,7 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
     public RadioIndicator()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
-    }
-
-    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        _transitionInitialization?.Reset();
-        base.OnTemplateChanged(e);
+        UpdatePseudoClasses();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -152,34 +121,60 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
     {
         base.OnAttachedToVisualTree(e);
         UpdateGeometryTokenSubscription();
-        UpdatePseudoClasses();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsPointerOverProperty ||
-            change.Property == IsCheckedProperty ||
-            change.Property == IsEnabledProperty)
+        if (change.Property == IsCheckedProperty)
         {
             UpdatePseudoClasses();
-
-
+            UpdateDotSize();
         }
-
-        if (this.IsAttachedToVisualTree())
+        else if (change.Property == IsEffectivelyEnabledProperty)
         {
-            if (change.Property == DotGeometryTokenResourceKeysProperty)
-            {
-                UpdateGeometryTokenSubscription();
-            }
-            else if (change.Property == IsPointerOverProperty || change.Property == IsCheckedProperty ||
-                     change.Property == IsEnabledProperty)
-            {
-                RadioDotEffectSize = CalculateDotSize(IsEnabled, IsChecked == true);
-            }
+            UpdateDotSize();
+        }
+        else if (change.Property == DotGeometryTokenResourceKeysProperty && this.IsAttachedToVisualTree())
+        {
+            UpdateGeometryTokenSubscription();
         }
     }
+
+    /// <summary>
+    /// Paints the radio ring and, when checked, its inner dot. Explicit <c>CornerRadius</c> values are clamped
+    /// to half the rendered bounds so pill-sized radii stay symmetric.
+    /// </summary>
+    public override void Render(DrawingContext context)
+    {
+        var borderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness);
+        var penWidth        = borderThickness.Top;
+        PenUtils.TryModifyOrCreate(ref _cachedPen, BorderBrush, penWidth);
+        var targetRect  = new Rect(0, 0, Bounds.Width, Bounds.Height);
+        var borderRect  = targetRect.Deflate(penWidth / 2);
+        var roundedRect = IsSet(CornerRadiusProperty)
+            ? new RoundedRect(borderRect, CornerRadiusUtils.ClampToSize(CornerRadius, borderRect.Width, borderRect.Height))
+            : new RoundedRect(borderRect, Math.Min(borderRect.Width, borderRect.Height) / 2);
+        context.DrawRectangle(Background, _cachedPen, roundedRect);
+        if (IsChecked == true && RadioDotEffectSize > 0)
+        {
+            var radius = Math.Min(RadioDotEffectSize, Math.Min(Bounds.Width, Bounds.Height)) / 2;
+            context.DrawEllipse(RadioInnerBackground, null, targetRect.Center, radius, radius);
+        }
+    }
+
+    #region 实现 IFocusOutlineShapeProvider 接口
+
+    // Without an explicit CornerRadius the indicator renders as a circle.
+    CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius =>
+        IsSet(CornerRadiusProperty)
+            ? CornerRadiusUtils.ClampToSize(CornerRadius, Bounds.Width, Bounds.Height)
+            : new CornerRadius(Math.Min(Bounds.Width, Bounds.Height) / 2);
+
+    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness =>
+        IsSet(CornerRadiusProperty) ? BorderThickness : default;
+
+    #endregion
 
     private void UpdateGeometryTokenSubscription()
     {
@@ -187,6 +182,8 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
         _geometryTokens = null;
         if (DotGeometryTokenResourceKeys is { } keys)
         {
+            // The animated diameter combines three token values and the effective input state.
+            // Read them together so a theme change never animates a mix of old and new dimensions.
             _geometryTokens = new OwnerTokenSet(this, 3, RefreshGeometry);
             _geometryTokens.SetResourceKey(0, keys.RadioSize);
             _geometryTokens.SetResourceKey(1, keys.DotSize);
@@ -201,7 +198,7 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
             ReadNumber(_geometryTokens?.GetValue(0), _geometry.RadioSize),
             ReadNumber(_geometryTokens?.GetValue(1), _geometry.DotSize),
             ReadNumber(_geometryTokens?.GetValue(2), _geometry.DotPadding));
-        RadioDotEffectSize = CalculateDotSize(IsEnabled, IsChecked == true);
+        UpdateDotSize();
     }
 
     private static double ReadNumber(object? value, double previous)
@@ -226,76 +223,22 @@ internal class RadioIndicator : TemplatedControl, IFocusOutlineShapeProvider
 
     private void UpdatePseudoClasses()
     {
-        PseudoClasses.Set(StdPseudoClass.Checked, IsChecked.HasValue && IsChecked.Value);
-        PseudoClasses.Set(StdPseudoClass.UnChecked, (IsChecked.HasValue && !IsChecked.Value) || !IsChecked.HasValue);
+        var isChecked = IsChecked == true;
+        PseudoClasses.Set(StdPseudoClass.Checked, isChecked);
+        PseudoClasses.Set(StdPseudoClass.UnChecked, !isChecked);
     }
 
-
-    private double CalculateDotSize(bool isEnabled, bool isChecked)
+    private void UpdateDotSize()
     {
-        double targetValue;
-        if (isChecked)
-        {
-            if (isEnabled)
-            {
-                targetValue = _geometry.DotSize;
-            }
-            else
-            {
-                targetValue = _geometry.RadioSize - _geometry.DotPadding * 2;
-            }
-        }
-        else
-        {
-            targetValue = _geometry.DotSize * 0.6;
-        }
-
-        return targetValue;
+        RadioDotEffectSize = IsChecked != true
+            ? _geometry.DotSize * 0.6
+            : IsEffectivelyEnabled ? _geometry.DotSize : Math.Max(0, _geometry.RadioSize - _geometry.DotPadding * 2);
     }
-
-    // Without an explicit CornerRadius the indicator renders as a circle.
-    CornerRadius IFocusOutlineShapeProvider.FocusOutlineCornerRadius =>
-        IsSet(CornerRadiusProperty)
-            ? CornerRadiusUtils.ClampToSize(CornerRadius, Bounds.Width, Bounds.Height)
-            : new CornerRadius(Math.Min(Bounds.Width, Bounds.Height) / 2);
-
-    Thickness IFocusOutlineShapeProvider.FocusOutlineBorderThickness =>
-        IsSet(CornerRadiusProperty) ? BorderThickness : default;
-
-    /// <summary>
-    /// Paints the radio ring and, when checked, its inner dot. Explicit <c>CornerRadius</c> values are clamped
-    /// to half the rendered bounds so pill-sized radii stay symmetric.
-    /// </summary>
-    public override void Render(DrawingContext context)
-    {
-        var borderThickness = BorderUtils.BuildRenderScaleAwareThickness(this, BorderThickness);
-        var penWidth        = borderThickness.Top;
-        PenUtils.TryModifyOrCreate(ref _cachedPen, BorderBrush, penWidth);
-        var targetRect  = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var borderRect  = targetRect.Deflate(penWidth / 2);
-        var roundedRect = IsSet(CornerRadiusProperty)
-            ? new RoundedRect(borderRect, CornerRadiusUtils.ClampToSize(CornerRadius, borderRect.Width, borderRect.Height))
-            : new RoundedRect(borderRect, Math.Min(borderRect.Width, borderRect.Height) / 2);
-        context.DrawRectangle(Background, _cachedPen, roundedRect);
-        if (IsChecked.HasValue && IsChecked.Value)
-        {
-            var dotDiameter = RadioDotEffectSize / 2;
-            context.DrawEllipse(RadioInnerBackground, null, targetRect.Center, dotDiameter, dotDiameter);
-        }
-    }
-
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _transitionInitialization.CompleteInitialization();
-    }
-
 }
 
 /// <summary>
 /// The resource keys of the Tokens that size the radio indicator: the size of the radio, the size of the dot and
-/// the padding around the dot; <c>DotGeometryTokenResourceKeys</c> of the radio button in
-/// AtomUI.Desktop.Controls exposes them.
+/// the padding around the dot. The desktop theme supplies them through <c>RadioIndicatorResources</c>.
 /// </summary>
 /// <remarks>
 /// Each component is a Token resource key, not a size.

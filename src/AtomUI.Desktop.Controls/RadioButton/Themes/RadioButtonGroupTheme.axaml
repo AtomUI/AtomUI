@@ -30,11 +30,5 @@
 
         <Setter Property="ItemSpacing" Value="{atom:RadioButtonGroupTokenResource SpacingXS}" />
         <Setter Property="LineSpacing" Value="{atom:RadioButtonGroupTokenResource SpacingXS}" />
-
-        <Setter Property="ItemTemplate">
-            <DataTemplate x:DataType="atom:IRadioButtonOption">
-                <atom:TextBlock Text="{Binding Content}" />
-            </DataTemplate>
-        </Setter>
     </ControlTheme>
 </ResourceDictionary>

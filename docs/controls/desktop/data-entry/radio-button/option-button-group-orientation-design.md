@@ -97,24 +97,28 @@ public Orientation Orientation { get; set; }
 ```text
 OptionButtonGroup
   -> PixelAlignedBorder#Frame
-     -> ItemsPresenter#PART_ItemsPresenter
-        -> StackPanel
-           -> OptionButton...
+     -> Panel
+        -> OptionButtonGroupChrome#PART_GroupChrome
+        -> ItemsPresenter#PART_ItemsPresenter
+           -> StackPanel
+              -> OptionButton...
 
 OptionButton
   -> Panel
-     -> WaveSpiritDecorator#PART_WaveSpirit
+     -> PixelAlignedBorder#PART_Frame
      -> DockPanel#ContentLayout
         -> IconPresenter#IconPresenter
         -> TextBlock
 ```
 
-- `PART_ItemsPresenter` 和 `PART_WaveSpirit` 保持稳定。
+- `PART_GroupChrome` 在选项下方绘制外框、分隔线和选中描边。`PART_ItemsPresenter` 承载选项。
 - `Frame` 负责模板承载边界；Group renderer 负责组合外边框，不能让 Frame 重复绘制同一边框。
 - 默认 ItemsPanel 将 `Orientation` 单向绑定到 Group。
 - 横向 `ContentLayout` 保持居中。
 - 纵向 `ContentLayout` 在 Item 内 Stretch，图标与文本从内容起始侧按 Padding 对齐。
-- `WaveSpiritDecorator` 使用 Item 的 `EffectiveCornerRadius`，保证首项、尾项和单项 Wave 与组合外形一致。
+- `PART_Frame` 按 `EffectiveCornerRadius` 绘制单项底色。禁用项按组的 `BorderThickness` 将底色限制在边框内侧，不重复描边。
+  首项和单项保留四侧。横向中间项和末项省去左侧内缩，纵向省去上侧内缩，因为前一项的末端已为共享分隔线留出空间。
+  这项内缩只作用于背景层，标签布局、选项尺寸和命中范围保持不变。
 - 自定义 ControlTheme 必须继续传递 ItemsPanel、方向和有效圆角所需状态；否则方向布局结果由自定义主题负责。
 
 ## 7. 位置、圆角与渲染算法

@@ -42,14 +42,11 @@
 
 ## 3. 核心类职责
 
-- `AbstractRadioButton`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractRadioButtonGroup`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `RadioButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `RadioButtonGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `RadioButtonGroupManager`：数据、状态或行为协作类型，维护集合同步和事件路径。
-- `RadioButtonOption`：集合项、节点或容器类型，承载单项状态和模板协作。
-- `RadioButtonToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `RadioIndicator`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `AbstractRadioButton` 处理表单值通知、组内动效状态和反馈目标。桌面 `RadioButton` 提供主题与语义部件入口。
+- `AbstractRadioButtonGroup` 在数据项与按钮之间同步选择。桌面 `RadioButtonGroup` 为普通数据创建 `RadioButton`。
+- `IRadioButtonOption` 提供内容、启用状态和初选意图。`RadioButtonOption` 是默认实现。
+- `RadioIndicator` 绘制边框、填充与圆点，并向焦点轮廓提供实际圆角。
+- 同目录的 `RadioButtonGroupManager` 负责树节点的互斥，普通单选组直接管理自己的容器。
 - `AbstractOptionButtonGroup`：持有按钮组选择、Orientation 和容器组合位置，绘制外边框、共享分隔线和选中边框。
 - `OptionButtonGroup`：创建桌面 `OptionButton` 容器并接入桌面 ControlTheme。
 - `AbstractOptionButton`：持有单项内容、图标、checked 状态、GroupOrientation、GroupPositionTrait 和 EffectiveCornerRadius。
@@ -66,32 +63,14 @@
 
 ## 4. 状态与数据流
 
-RadioButton 的状态流遵循下面路径：
+`CheckedItem` 是组的双向绑定值和表单值。组只缓存选中位置，不持有容器或旧数据源。
+位置为 `-1` 时可能没有选择，也可能是绑定值已提供而数据尚未到达。
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
-
-源码中的状态入口按以下语义维护：
-
-- 内容与数据：`CheckedItem`、`DotSizeValue`、`ItemSpacing`。
-- 选择与集合：`IsChecked`。
-- 交互与状态：`IsMotionEnabled`、`IsInteractionEffectEnabled`。
-- 视觉与布局：`DotPadding`、`LineSpacing`、`Orientation`、`PaddingInline`、`Background`、`BorderBrush`、`BorderThickness`、`RadioDotEffectSize`、`RadioInnerBackground`、`RadioSize`。
-- OptionButtonGroup：`SelectedIndex` / `SelectedItem` 持有按钮组选中值，`Orientation` 持有排列与组合方向，`ButtonStyle` 持有 Outline/Solid 状态视觉。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
-
-`AbstractRadioButtonGroup.CheckedItem` 是单选组的 Form value 和当前项 source of truth。属性注册默认 `BindingMode.TwoWay` 并启用 Avalonia data validation；用户勾选容器会更新 `CheckedItem`，外部设置 `CheckedItem` 会通过 `SyncCheckedState()` 回放到已实现容器。
+- 用户操作只接受逻辑父级为本组、且能在当前面板定位的按钮。通过容器索引读取 `ItemsView`，允许项模板和应用独立设置 `DataContext`。
+- 外部赋值先检查当前位置，再通过集合查找匹配项。组只更新旧、新两个位置的已生成容器，未生成的容器在准备完成时读取当前索引。
+- 切换时先记录新位置，再取消旧按钮，避免把旧按钮的取消通知当成清空请求。回调内产生的新选择优先，外层操作不能再写回过期值。
+- 组监听自身 `ItemsView` 的集合变化。面板更新前，按增删或移动区间换算位置。移除当前项时，即使还有相等值也应清空。换源和重置按值重新匹配。
+- 默认主题允许 `ItemsControl` 管理内容模板。没有 `ItemTemplate` 和 `DisplayMemberBinding` 时，选项使用 `Content`。自定义模板接收完整数据项。
 
 `AbstractOptionButtonGroup` 复用 `SelectingItemsControl` 的选择状态。用户勾选、方向键导航、Form value 和外部 `SelectedIndex` / `SelectedItem` 必须通过同一 Selection 收敛。组级 renderer 使用 `SelectedIndex` 定位容器，避免 ItemsSource 模式下把数据项和生成容器进行对象比较。
 
@@ -119,12 +98,12 @@ OptionButtonGroup.Orientation
 - 生成的 OptionButton 容器清理或回收时释放 Group 建立的 relay binding、事件和 ContentTemplate，并重置 GroupOrientation 和 GroupPositionTrait。
 - 直接声明的 OptionButton 从 Items 移除或 Reset 时通过集合生命周期释放 Group 建立的 binding、事件和组合状态，不能依赖生成容器清理回调。
 
-稳定 template part 接入点：
+普通组和按钮组均通过 `PART_ItemsPresenter` 展示选项。普通组使用 `WrapPanel`，按钮组使用绑定方向的
+`StackPanel`。生成的普通组容器由基类清理内容和模板，组清除选中状态、启用状态和数据上下文。
+调用方提供的按钮保留自己的内容和绑定。`:grouped` 跟随逻辑父级，默认主题的编译绑定随该状态建立和撤销。
 
-- `PART_ItemsPresenter`：展示用户内容、文本、图标或模板化数据。
-- `PART_WaveSpirit`：稳定模板协作入口，重命名前必须同步主题和实现。
-
-OptionButtonGroup 的 `PART_ItemsPresenter` 使用绑定 Orientation 的标准 StackPanel。OptionButton 的 `PART_WaveSpirit` 使用 EffectiveCornerRadius；横向 ContentLayout 居中，纵向 ContentLayout Stretch 并从内容起始侧对齐。
+单选按钮重套模板时取消旧目标上的交互反馈，通过名称查找新的 `Indicator`。缺少该部件时以按钮自身为目标。
+`OptionButton` 的反馈目标为按钮自身。
 
 `RadioButtonTheme` 的模板根节点是一个 `PixelAlignedBorder#Frame`，内含一个 `DockPanel`，左停靠
 `RadioIndicator#Indicator`、剩余为 `ContentPresenter#ContentPresenter`。Semantic Part 节点映射如下：
@@ -132,8 +111,8 @@ OptionButtonGroup 的 `PART_ItemsPresenter` 使用绑定 Orientation 的标准 S
 `label`（`.semantic-label`），`root` 是 RadioButton owner 本身。两个 marker 使用静态
 `Classes.semantic-*="True"` 标记，不使用 Binding 或运行时赋值。
 
-checked 与 unchecked 不是两个替代实现节点：`RadioIndicator` 通过 `:checked` / `:unchecked` 伪类切换 `Render`
-绘制结果，模板中始终只有一个指示圆环节点，因此 `icon` 基数恒为 `Single`。`ContentPresenter` 的 `IsVisible`
+`RadioIndicator` 的同一绘制节点承载选中和未选中状态，`icon` 基数恒为 `Single`。
+`ContentPresenter` 的 `IsVisible`
 绑定到 `Content` 非空，`Content` 为空时节点隐藏但仍存在，因此 `label` 基数也恒为 `Single`。`RadioButtonGroup`
 创建/回收的每个 `RadioButton` 容器都套用同一 `RadioButtonTheme`，各自公开同一 `icon` / `label` marker 契约。
 
@@ -145,12 +124,9 @@ Radio.Group 不提供 Semantic API，`RadioIndicator` 是 internal 类型，上�
 
 ## 6. 交互与事件处理
 
-RadioButton 的交互事件应从输入源收敛到控件级语义事件：
-
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 没有弹层职责的路径不应引入额外 popup 或全局输入捕获。
-- 非集合控件不应通过隐藏集合状态模拟业务数据。
-- 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
+按钮保留 Avalonia 的点击、键盘和分组逻辑。按下事件可继续冒泡给行选择等父级交互。单项表单通知来自按钮自身
+`IsChecked` 的有效变化。组收到直属容器的选中事件后维护 `CheckedItem`，已处理的事件也能同步，内容中的嵌套按钮不会改写外组。
+容器状态同步后，组依次发出 `CheckedChanged` 和表单值变化通知。表单写值和清空使用 `SetCurrentValue` 保留绑定。
 
 `RadioButtonGroup.CheckedChanged` 和 `OptionButtonGroup.OptionCheckedChanged` 是两条独立的控件级通知路径。OptionButtonGroup 的方向切换不改变事件时序、SelectionMode 或当前选择；横向使用 Left/Right 导航，纵向使用 Up/Down 导航。
 
@@ -221,7 +197,9 @@ OptionButton 各样式各状态的底色与文字由主题发布在 `ThemeBackgr
 
 ## 状态动效初始化
 
-内部 `RadioIndicator` 构造时持有共享初始化会话，挂载后计算的圆点尺寸直接提交，加载后才恢复过渡。初始 checked 不创建波纹任务，待执行波纹在分离和模板变更时取消。
+`RadioIndicator` 挂入视觉树后成组读取三个几何 Token，更换资源键或脱离视觉树时释放原订阅。初始尺寸计算完成且加载后，初始化会话才恢复过渡。
+选中状态、有效启用状态和几何 Token 改变时更新直径。悬停由主题切换边框颜色，圆点大小不变。
+初始选中不创建波纹任务，分离或重套模板时取消正在播放的反馈。
 共享目标与生命周期契约见 [状态动效初始化架构](../../../../architecture/systems/control-infrastructure/transition-initialization.md)。
 
 `AbstractOptionButton` 同样持有会话，覆盖 `OptionButtonGroup` 在容器挂载后赋予的初始 checked 外观；父组的选择模型、按压反馈和后续状态切换保持原有语义。

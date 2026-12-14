@@ -51,7 +51,7 @@ RadioButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 
 主要公开类型与枚举：
 
-- 类型：`AbstractRadioButton`、`AbstractRadioButtonGroup`、`RadioButton`、`RadioButtonGroup`、`RadioButtonGroupCheckedChangedEventArgs`、`RadioButtonOption`、`RadioIndicator`、`AbstractOptionButton`、`AbstractOptionButtonGroup`、`OptionButton`、`OptionButtonGroup`、`OptionButtonData`、`OptionCheckedChangedEventArgs`。
+- 类型：`AbstractRadioButton`、`AbstractRadioButtonGroup`、`RadioButton`、`RadioButtonGroup`、`RadioButtonGroupCheckedChangedEventArgs`、`IRadioButtonOption`、`RadioButtonOption`、`AbstractOptionButton`、`AbstractOptionButtonGroup`、`OptionButton`、`OptionButtonGroup`、`OptionButtonData`、`OptionCheckedChangedEventArgs`。
 - 枚举：`OptionButtonStyle`、`OptionButtonPositionTrait`。`OptionButtonPositionTrait` 用于组合位置协作，不作为 Group 的方向配置入口。
 
 稳定 template part：
@@ -59,9 +59,9 @@ RadioButton 的公共契约由 public/protected 类型成员、Avalonia 属性�
 | Template Part | 类型 | 职责 |
 | --- | --- | --- |
 | `PART_ItemsPresenter` | `ItemsPresenter` | 承载 RadioButtonGroup 或 OptionButtonGroup 的集合容器。 |
-| `PART_WaveSpirit` | `WaveSpiritDecorator` | 承载 RadioButton 或 OptionButton 的点击 Wave，使用有效圆角。 |
 
-当前未抽取到控件专属伪类；主题主要依赖 Avalonia 标准伪类、模板绑定和内部 StyledProperty。
+直接属于 `RadioButtonGroup` 的单选按钮带有 `:grouped` 伪类。默认主题据此读取组的动效设置。
+键盘焦点和点击反馈以指示器为目标。应用可以通过 [Semantic Part](semantic-part.md) 定制指示器和标签。
 
 ## 4. 行为与状态模型
 
@@ -91,9 +91,9 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 
 | 主题文件 | 职责 |
 | --- | --- |
-| `RadioButtonGroupTheme.axaml` | 定义局部操作入口、按钮或 handle 的状态视觉。 |
-| `RadioButtonTheme.axaml` | 定义局部操作入口、按钮或 handle 的状态视觉。 |
-| `RadioIndicatorTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
+| `RadioButtonGroupTheme.axaml` | 通过 `WrapPanel` 设置方向、项间距和行间距。 |
+| `RadioButtonTheme.axaml` | 排列指示器与标签，按选中、悬停和禁用状态应用颜色。 |
+| `RadioIndicatorTheme.axaml` | 设置边框厚度以及边框、背景与圆点直径的过渡。 |
 | `OptionButtonGroupTheme.axaml` | 定义按钮组 ItemsPresenter、方向布局入口、尺寸和组级边框资源。 |
 | `OptionButtonTheme.axaml` | 定义按钮内容、Outline/Solid、checked/disabled、方向对齐和 Wave 视觉。 |
 
@@ -108,29 +108,11 @@ RadioButton 的视觉模型由控件模板、ControlTheme、SharedToken 和必�
 
 ## 6. 控件家族或集成关系
 
-RadioButton 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
+`RadioButton` 继承 Avalonia 的单选行为。独立按钮使用 `GroupName` 或同一逻辑父级实现互斥。
+`RadioButtonGroup` 向表单提供选中的数据项或按钮。单独作为表单字段的 `RadioButton` 提供可空布尔值。
+菜单、树节点、穿梭框树节点和 DataGrid 单选列也使用单选按钮，它们的选中值由各自的宿主管理。
 
-主要协作类型：
-
-- `AbstractRadioButton`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractRadioButtonGroup`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `RadioButton`：动作触发类型，负责点击、导航或局部操作状态。
-- `RadioButtonGroup`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `RadioButtonGroupManager`：数据、状态或行为协作类型，维护集合同步和事件路径。
-- `RadioButtonOption`：集合项、节点或容器类型，承载单项状态和模板协作。
-- `RadioButtonToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `RadioIndicator`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `AbstractOptionButtonGroup`：按钮组的方向、选择、容器位置和组级渲染 owner。
-- `OptionButtonGroup`：桌面 public Group，创建 `OptionButton` 容器并应用桌面主题。
-- `AbstractOptionButton`：单项 checked 状态、内容、图标、Wave 和有效圆角 owner。
-- `OptionButton`：桌面 public 按钮式单选项。
-- `OptionButtonToken`：按钮式选项的字体、Padding、背景、前景和状态颜色语义。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`OptionButtonGroup` 通过 `SelectedIndex` 和 `SelectedItem` 管理按钮式选项。它与普通单选组分别处理选择通知和排列。
 
 ## 7. 兼容性不变量
 
@@ -149,13 +131,26 @@ RadioButton 与同分类控件共享尺寸、状态、Token、Gallery 展示和�
 
 ### 8.1 选择与当前项模型
 
-RadioButton 的当前项状态必须由单一 owner 推导。public 选择属性、集合项容器和伪类之间只能做单向同步，集合替换、清空和模板重套用时必须回放当前状态。
+`CheckedItem` 默认双向绑定。通过 `Items` 或 `ItemsSource` 提供数据时，它返回数据项。直接声明
+`RadioButton` 时，它返回该按钮。使用 `null` 清空选择，空数据项不能被选中。
 
-`RadioButtonGroup.CheckedItem` 作为 Form value 和受控单选值暴露给用户。控件从 `CheckedItem` 同步容器 `IsChecked`，也会在用户勾选容器时更新 `CheckedItem`，默认绑定模式负责把该值回写到 ViewModel。
+| 操作 | 结果 |
+| --- | --- |
+| 未设置 `CheckedItem` | 首个准备完成且声明 `IsChecked="True"` 的选项或按钮提供初始选择。 |
+| 显式设置或绑定 `CheckedItem` | 组值优先，包括显式的 `null`。可以在数据到达前设置选中值。 |
+| 点击或按空格选中 | 选中实际操作的按钮。重复点击已选项不会再次触发 `CheckedChanged`。 |
+| 取消当前项、移除当前项或替换为不同的值 | 清空选择并回写绑定。 |
+| 插入、移动或删除其他项 | 选择跟随原项。多个相等值可按点击位置区分。 |
+| 替换数据源或重置集合 | 按集合的相等规则重新查找原值。原项已存在但新集合中没有匹配项时清空选择。 |
+| 重套模板或重新生成容器 | 按当前组值恢复状态。已清空的选择不会被预选标记重新选中。 |
+
+`CheckedChanged` 在已生成的容器同步后触发。回调可同时读取 `OldCheckedItem`、`NewCheckedItem` 和当前按钮状态。
+需要从外部改变当前选择时，请更新 `CheckedItem`。`RadioButtonOption.IsChecked` 仅用于初始化。
 
 ### 8.2 动效模型
 
-RadioButton 的动效只表达状态变化反馈，不应改变 public API 语义。初始加载、禁用态和卸载路径应能抑制或取消动效，避免保留旧控件实例。
+组的 `IsMotionEnabled` 为子项提供默认值，子项本地值优先。初始选中或程序设置选择不会触发点击反馈。
+按钮脱离原组后停止跟随该组的动效开关。
 
 ### 8.3 视觉选项模型
 

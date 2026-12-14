@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -19,99 +20,27 @@ internal enum FeedbackStackMode
 /// </summary>
 internal sealed class FeedbackStackPanel : Panel
 {
-    private const double CollapsedClipOverflow = 48;
-    private static readonly ITransform FullTransform = BuildTransform(1, 0);
+    #region 公共属性定义
 
     public static readonly AttachedProperty<double> StackClipProgressProperty =
         AvaloniaProperty.RegisterAttached<FeedbackStackPanel, Control, double>("StackClipProgress");
 
+    #endregion
+
+    private const double ExpandedGap = 16;
+    private const double CollapsedOffset = 8;
+    private const double CollapsedClipOverflow = 48;
+    private static readonly ITransform FullTransform = BuildTransform(1, 0);
+
     private static readonly AttachedProperty<bool> StackClipIsBottomProperty =
         AvaloniaProperty.RegisterAttached<FeedbackStackPanel, Control, bool>("StackClipIsBottom");
 
-    public static readonly StyledProperty<FeedbackStackMode> StackModeProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, FeedbackStackMode>(nameof(StackMode));
-
-    public static readonly StyledProperty<NotificationPosition> PositionProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, NotificationPosition>(
-            nameof(Position), NotificationPosition.TopCenter);
-
-    public static readonly StyledProperty<bool> IsStackEnabledProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, bool>(nameof(IsStackEnabled));
-
-    public static readonly StyledProperty<int> StackThresholdProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, int>(nameof(StackThreshold), 3);
-
-    public static readonly StyledProperty<bool> IsStackExpandedProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, bool>(nameof(IsStackExpanded));
-
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, bool>(nameof(IsMotionEnabled), true);
-
-    public static readonly StyledProperty<double> ExpandedGapProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, double>(nameof(ExpandedGap), 16);
-
-    public static readonly StyledProperty<double> CollapsedOffsetProperty =
-        AvaloniaProperty.Register<FeedbackStackPanel, double>(nameof(CollapsedOffset), 8);
-
-    private bool _isCollapsed;
-    private bool _hasArrangedProjection;
-    private bool _wasArrangedCollapsed;
-    private bool _hasActiveTransitionSnapshots;
-    private Size _collapsedCardSize;
-    private FeedbackStackPresenter? _owner;
     private readonly ConditionalWeakTable<Control, CachedProjection> _projections = new();
-
-    public FeedbackStackMode StackMode
-    {
-        get => GetValue(StackModeProperty);
-        set => SetValue(StackModeProperty, value);
-    }
-
-    public NotificationPosition Position
-    {
-        get => GetValue(PositionProperty);
-        set => SetValue(PositionProperty, value);
-    }
-
-    public bool IsStackEnabled
-    {
-        get => GetValue(IsStackEnabledProperty);
-        set => SetValue(IsStackEnabledProperty, value);
-    }
-
-    public int StackThreshold
-    {
-        get => GetValue(StackThresholdProperty);
-        set => SetValue(StackThresholdProperty, value);
-    }
-
-    public bool IsStackExpanded
-    {
-        get => GetValue(IsStackExpandedProperty);
-        set => SetValue(IsStackExpandedProperty, value);
-    }
-
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-
-    public double ExpandedGap
-    {
-        get => GetValue(ExpandedGapProperty);
-        set => SetValue(ExpandedGapProperty, value);
-    }
-
-    public double CollapsedOffset
-    {
-        get => GetValue(CollapsedOffsetProperty);
-        set => SetValue(CollapsedOffsetProperty, value);
-    }
-
-    public bool IsCollapsed => _isCollapsed;
-
-    public Size CollapsedCardSize => _collapsedCardSize;
+    private FeedbackStackPresenter? _owner;
+    private int _activeCount;
+    private int _collapsedLayers;
+    private bool? _lastArrangedCollapsed;
+    private bool _hasActiveTransitionSnapshots;
 
     static FeedbackStackPanel()
     {
@@ -122,209 +51,96 @@ internal sealed class FeedbackStackPanel : Panel
         StackClipIsBottomProperty.Changed.AddClassHandler<Control>(static (control, _) =>
             UpdateStackClipGeometry(control, control.GetValue(StackClipProgressProperty)));
 
-        AffectsMeasure<FeedbackStackPanel>(
-            StackModeProperty,
-            PositionProperty,
-            IsStackEnabledProperty,
-            StackThresholdProperty,
-            IsStackExpandedProperty,
-            ExpandedGapProperty,
-            CollapsedOffsetProperty);
-        AffectsArrange<FeedbackStackPanel>(
-            FlowDirectionProperty,
-            StackModeProperty,
-            PositionProperty,
-            IsStackEnabledProperty,
-            StackThresholdProperty,
-            IsStackExpandedProperty,
-            IsMotionEnabledProperty,
-            ExpandedGapProperty,
-            CollapsedOffsetProperty);
-    }
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var activeCount = 0;
-        _collapsedCardSize = default;
-        for (var i = 0; i < Children.Count; i++)
-        {
-            var child = Children[i];
-            child.Measure(availableSize);
-            if (IsActive(child))
-            {
-                activeCount++;
-                // Backplates track the latest card even while the stack is expanded.
-                _collapsedCardSize = child.DesiredSize;
-            }
-        }
-
-        _isCollapsed = IsStackEnabled && !IsStackExpanded && activeCount > Math.Max(1, StackThreshold);
-        if (activeCount == 0)
-        {
-            _owner?.ReportLayoutState(_isCollapsed, _collapsedCardSize, activeCount);
-            return default;
-        }
-
-        var desiredSize = _isCollapsed
-            ? MeasureCollapsed(activeCount)
-            : MeasureExpanded(activeCount);
-        _owner?.ReportLayoutState(_isCollapsed, _collapsedCardSize, activeCount);
-        return desiredSize;
-    }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var activeCount = CountActiveChildren();
-        _isCollapsed = IsStackEnabled && !IsStackExpanded && activeCount > Math.Max(1, StackThreshold);
-        var isCollapseTransition = _hasArrangedProjection &&
-                                   !_wasArrangedCollapsed &&
-                                   _isCollapsed &&
-                                   IsMotionEnabled &&
-                                   StackMode == FeedbackStackMode.Notification;
-
-        if (!_isCollapsed || !IsMotionEnabled || StackMode != FeedbackStackMode.Notification)
-        {
-            ReleaseAllTransitionSnapshots();
-        }
-
-        if (_isCollapsed)
-        {
-            ArrangeCollapsed(finalSize, activeCount, isCollapseTransition);
-        }
-        else
-        {
-            ArrangeExpanded(finalSize, activeCount);
-        }
-
-        _hasArrangedProjection = true;
-        _wasArrangedCollapsed = _isCollapsed;
-
-        return finalSize;
+        AffectsArrange<FeedbackStackPanel>(FlowDirectionProperty);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         _owner = this.FindAncestorOfType<FeedbackStackPresenter>();
-        _owner?.AttachPanel(this);
+        InvalidateMeasure();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         ReleaseAllTransitionSnapshots();
-        _hasArrangedProjection = false;
-        _wasArrangedCollapsed = false;
-        _owner?.DetachPanel(this);
+        _lastArrangedCollapsed = null;
         _owner = null;
         base.OnDetachedFromVisualTree(e);
     }
 
-    private Size MeasureExpanded(int activeCount)
+    protected override Size MeasureOverride(Size availableSize)
     {
         var width = 0d;
         var height = 0d;
+        var latest = default(Size);
+        var count = 0;
         for (var i = 0; i < Children.Count; i++)
         {
             var child = Children[i];
-            if (!IsActive(child))
+            child.Measure(availableSize);
+            if (IsActive(child))
             {
-                continue;
+                count++;
+                latest = child.DesiredSize;
+                width = Math.Max(width, latest.Width);
+                height += latest.Height;
             }
-
-            width = Math.Max(width, child.DesiredSize.Width);
-            height += child.DesiredSize.Height;
         }
 
-        height += Math.Max(0, ExpandedGap) * Math.Max(0, activeCount - 1);
-        return new Size(width, height);
-    }
+        // Closing a card invalidates its parent measure even if the total extent stays the same.
+        // Arrange consumes this measurement, including the same threshold decision.
+        _activeCount = count;
+        var threshold = Math.Max(1, _owner?.StackThreshold ?? 3);
+        var collapsed = _owner is { IsStackEnabled: true, IsStackInteraction: false } && count > threshold;
+        var isMessage = _owner?.StackMode == FeedbackStackMode.Message;
+        _collapsedLayers = collapsed ? (isMessage ? 1 : Math.Min(3, threshold)) : 0;
+        if (isMessage)
+        {
+            _owner!.UpdateBackplates(collapsed, latest, count);
+        }
 
-    private Size MeasureCollapsed(int activeCount)
-    {
-        var threshold = Math.Max(1, StackThreshold);
-        var projectedCount = StackMode == FeedbackStackMode.Message ? 1 : Math.Min(threshold, activeCount);
-        var visibleCount = StackMode == FeedbackStackMode.Message ? 1 : Math.Min(3, projectedCount);
-        var width = 0d;
-        var farEdge = 0d;
-        var depth = 0;
-        var offset = Math.Max(0, CollapsedOffset);
+        if (!collapsed)
+        {
+            return new Size(width, height + ExpandedGap * Math.Max(0, count - 1));
+        }
+        if (isMessage)
+        {
+            return new Size(latest.Width, latest.Height + 2 * CollapsedOffset);
+        }
 
-        for (var i = Children.Count - 1; i >= 0 && depth < projectedCount; i--)
+        // Only visible layers contribute width. The far edge advances once per threshold layer,
+        // including layers beyond the three painted cards.
+        width = 0;
+        for (int i = Children.Count - 1, depth = 0; i >= 0 && depth < _collapsedLayers; i--)
         {
             var child = Children[i];
-            if (!IsActive(child))
-            {
-                continue;
-            }
-
-            if (depth < visibleCount)
+            if (IsActive(child))
             {
                 width = Math.Max(width, child.DesiredSize.Width);
+                depth++;
             }
-
-            farEdge = depth == 0 ? child.DesiredSize.Height : farEdge + offset;
-            depth++;
         }
-
-        if (StackMode == FeedbackStackMode.Message)
-        {
-            farEdge += 2 * offset;
-        }
-
-        return new Size(width, farEdge);
+        return new Size(width, latest.Height + (threshold - 1) * CollapsedOffset);
     }
 
-    private void ArrangeExpanded(Size finalSize, int activeCount)
+    protected override Size ArrangeOverride(Size finalSize)
     {
-        var isBottom = IsBottomPosition(Position);
-        var gap = Math.Max(0, ExpandedGap);
-        var edge = isBottom ? finalSize.Height : 0d;
-        var useStableAnchor = IsMotionEnabled;
-        var arranged = 0;
-
-        for (var step = 0; step < Children.Count; step++)
+        var position = _owner?.Position ?? NotificationPosition.TopCenter;
+        var isBottom = IsBottomPosition(position);
+        var motion = _owner?.IsMotionEnabled ?? true;
+        var useClip = _owner is { StackMode: FeedbackStackMode.Notification, IsStackEnabled: true };
+        var collapsed = _collapsedLayers > 0;
+        var collapseNotifications = collapsed && useClip;
+        var capture = collapseNotifications && motion && _lastArrangedCollapsed == false;
+        if (!collapseNotifications || !motion)
         {
-            var index = Children.Count - 1 - step;
-            var child = Children[index];
-            if (!IsActive(child))
-            {
-                ArrangeInactive(child, finalSize, isBottom);
-                continue;
-            }
-
-            var size = child.DesiredSize;
-            var targetY = isBottom ? edge - size.Height : edge;
-            var edgeOffset = isBottom ? finalSize.Height - targetY - size.Height : targetY;
-            SetProjection(
-                child,
-                finalSize,
-                scale: 1,
-                edgeOffset,
-                isBottom,
-                isVisible: true,
-                zIndex: activeCount - arranged,
-                useStableAnchor,
-                useStackClip: StackMode == FeedbackStackMode.Notification && IsStackEnabled,
-                clipBackLayer: false);
-            edge = isBottom ? targetY - gap : targetY + size.Height + gap;
-            arranged++;
+            ReleaseAllTransitionSnapshots();
         }
-    }
 
-    private void ArrangeCollapsed(Size finalSize, int activeCount, bool isCollapseTransition)
-    {
-        var isBottom = IsBottomPosition(Position);
-        var threshold = Math.Max(1, StackThreshold);
-        var visibleCount = StackMode == FeedbackStackMode.Message
-            ? 1
-            : Math.Min(3, Math.Min(threshold, activeCount));
-        var offset = Math.Max(0, CollapsedOffset);
-        var gap = Math.Max(0, ExpandedGap);
-        var useStableAnchor = IsMotionEnabled;
-        var expandedEdge = isBottom ? finalSize.Height : 0d;
-        var farEdge = 0d;
+        var progressVisibilityChanged = false;
+        var edge = 0d;
         var depth = 0;
-
         for (var i = Children.Count - 1; i >= 0; i--)
         {
             var child = Children[i];
@@ -335,55 +151,60 @@ internal sealed class FeedbackStackPanel : Panel
             }
 
             var size = child.DesiredSize;
-            var expandedTargetY = isBottom ? expandedEdge - size.Height : expandedEdge;
-            expandedEdge = isBottom
-                ? expandedTargetY - gap
-                : expandedTargetY + size.Height + gap;
-            var layerDepth = StackMode == FeedbackStackMode.Message ? 0 : Math.Min(depth, 2);
-            var scale = StackMode == FeedbackStackMode.Notification ? 1 - layerDepth * 0.06 : 1;
-            var isVisibleLayer = depth < visibleCount;
-            double edgeOffset;
-            if (StackMode == FeedbackStackMode.Message)
+            var visible = !collapsed || depth < _collapsedLayers;
+            var scale = collapseNotifications ? 1 - Math.Min(depth, 2) * 0.06 : 1;
+            var offset = edge;
+            if (collapseNotifications)
             {
-                edgeOffset = !isVisibleLayer && !useStableAnchor
-                    ? isBottom
-                        ? finalSize.Height - expandedTargetY - size.Height
-                        : expandedTargetY
-                    : 0;
+                // Back layers align their far edges even for cards of different heights.
+                offset = depth == 0 ? 0 : edge + CollapsedOffset - size.Height;
+                edge = offset + size.Height;
             }
-            else
+            else if (!collapsed || !motion)
             {
-                edgeOffset = depth == 0 ? 0 : farEdge + offset - size.Height;
-                farEdge = edgeOffset + size.Height;
+                // Hidden messages still need a valid expanded slot when motion is off.
+                edge += size.Height + ExpandedGap;
             }
 
-            SetProjection(
-                child,
-                finalSize,
-                scale,
-                edgeOffset,
-                isBottom,
-                isVisibleLayer,
-                Math.Max(0, visibleCount - depth),
-                useStableAnchor,
-                useStackClip: StackMode == FeedbackStackMode.Notification,
-                clipBackLayer: StackMode == FeedbackStackMode.Notification && depth > 0,
-                captureCollapseSnapshot: isCollapseTransition && isVisibleLayer);
+            var projection = GetProjection(child);
+            var moved = projection.HasLayout &&
+                        (!MathUtils.AreClose(projection.Scale, scale, 0.0001) ||
+                         !MathUtils.AreClose(projection.EdgeOffset, offset, 0.0001));
+            if (_hasActiveTransitionSnapshots && (moved || !visible))
+            {
+                // An insertion or removal can replace the target before the previous matrix is reached.
+                ReleaseTransitionSnapshot(child);
+            }
+            var snapshot = capture && moved && visible ? child as IFeedbackStackTransitionSnapshotItem : null;
+            var started = snapshot?.TryBeginStackCollapseSnapshot() == true;
+
+            projection.HasLayout = true;
+            projection.Scale = scale;
+            projection.EdgeOffset = offset;
+            projection.IsVisible = visible;
+            projection.ZIndex = Math.Max(0, (collapsed ? _collapsedLayers : _activeCount) - depth);
+
+            var transform = ArrangeCard(child, finalSize, isBottom, projection);
+            if (child is IFeedbackStackItem { IsProgressVisible: true } item && item.IsStackVisible != visible)
+            {
+                progressVisibilityChanged = true;
+            }
+            SetVisibility(child, visible);
+            SetClip(child, projection, useClip, collapseNotifications && depth > 0, isBottom, size, motion);
+            if (started)
+            {
+                _hasActiveTransitionSnapshots = true;
+                snapshot!.ArmStackCollapseSnapshot(transform);
+            }
             depth++;
         }
-    }
-
-    private int CountActiveChildren()
-    {
-        var count = 0;
-        for (var i = 0; i < Children.Count; i++)
+        _lastArrangedCollapsed = collapsed;
+        if (progressVisibilityChanged)
         {
-            if (IsActive(Children[i]))
-            {
-                count++;
-            }
+            // The scheduler may be asleep until the next deadline. Recheck once for the entire layout.
+            _owner?.NotifyProgressVisibilityChanged();
         }
-        return count;
+        return finalSize;
     }
 
     private static bool IsActive(Control child)
@@ -398,78 +219,31 @@ internal sealed class FeedbackStackPanel : Panel
             _projections.TryGetValue(child, out var projection) &&
             projection.HasLayout)
         {
-            var size = child.DesiredSize;
-            var anchorY = isBottom ? finalSize.Height - size.Height : 0d;
-            child.Arrange(new Rect(
-                ResolveX(finalSize.Width, size.Width),
-                IsMotionEnabled
-                    ? anchorY
-                    : anchorY + (isBottom ? -projection.EdgeOffset : projection.EdgeOffset),
-                size.Width,
-                size.Height));
-            SetTransform(
-                child,
-                projection.Scale,
-                IsMotionEnabled ? (isBottom ? -projection.EdgeOffset : projection.EdgeOffset) : 0,
-                isBottom,
-                projection);
+            ArrangeCard(child, finalSize, isBottom, projection);
             SetVisibility(child, projection.IsVisible, isHitTestVisible: false);
-            child.ZIndex = projection.ZIndex;
             return;
         }
 
         SetVisibility(child, false);
         child.Clip = null;
-        var inactiveProjection = GetProjection(child);
-        SetTransform(child, 1, 0, isBottom, inactiveProjection);
+        SetTransform(child, FullTransform, isBottom);
     }
 
-    private void SetProjection(
-        Control child,
-        Size finalSize,
-        double scale,
-        double edgeOffset,
-        bool isBottom,
-        bool isVisible,
-        int zIndex,
-        bool useStableAnchor,
-        bool useStackClip,
-        bool clipBackLayer,
-        bool captureCollapseSnapshot = false)
+    private ITransform ArrangeCard(Control child, Size finalSize, bool isBottom, CachedProjection projection)
     {
         var size = child.DesiredSize;
-        var projection = GetProjection(child);
-        var projectionChanged = projection.HasLayout &&
-                                (Math.Abs(projection.Scale - scale) >= 0.0001 ||
-                                 Math.Abs(projection.EdgeOffset - edgeOffset) >= 0.0001);
-        projection.HasLayout = true;
-        projection.Scale = scale;
-        projection.EdgeOffset = edgeOffset;
-        projection.IsVisible = isVisible;
-        projection.ZIndex = zIndex;
-
-        var translateY = useStableAnchor ? (isBottom ? -edgeOffset : edgeOffset) : 0;
-        var targetTransform = ResolveTransform(scale, translateY, projection);
-        var snapshotItem = captureCollapseSnapshot && projectionChanged
-            ? child as IFeedbackStackTransitionSnapshotItem
-            : null;
-        var snapshotStarted = snapshotItem?.TryBeginStackCollapseSnapshot() == true;
-
-        var anchorY = isBottom ? finalSize.Height - size.Height : 0d;
-        child.Arrange(new Rect(
-            ResolveX(finalSize.Width, size.Width),
-            useStableAnchor ? anchorY : anchorY + (isBottom ? -edgeOffset : edgeOffset),
-            size.Width,
-            size.Height));
-        SetTransform(child, targetTransform, isBottom);
-        SetVisibility(child, isVisible);
-        SetClip(child, projection, useStackClip, clipBackLayer, isBottom, size, IsMotionEnabled);
-        child.ZIndex = zIndex;
-        if (snapshotStarted)
+        var motion = _owner?.IsMotionEnabled ?? true;
+        var offset = isBottom ? -projection.EdgeOffset : projection.EdgeOffset;
+        var anchor = isBottom ? finalSize.Height - size.Height : 0;
+        var transform = ResolveTransform(projection.Scale, motion ? offset : 0, projection);
+        child.Arrange(new Rect(ResolveX(finalSize.Width, size.Width),
+            motion ? anchor : anchor + offset, size.Width, size.Height));
+        SetTransform(child, transform, isBottom);
+        if (child.ZIndex != projection.ZIndex)
         {
-            _hasActiveTransitionSnapshots = true;
-            snapshotItem!.ArmStackCollapseSnapshot(targetTransform);
+            child.ZIndex = projection.ZIndex;
         }
+        return transform;
     }
 
     private static void SetVisibility(Control child, bool isVisible, bool? isHitTestVisible = null)
@@ -478,8 +252,11 @@ internal sealed class FeedbackStackPanel : Panel
         {
             item.IsStackVisible = isVisible;
         }
-        child.SetCurrentValue(OpacityProperty, isVisible ? 1d : 0d);
-        child.IsHitTestVisible = isHitTestVisible ?? isVisible;
+        var hitTest = isHitTestVisible ?? isVisible;
+        if (child.IsHitTestVisible != hitTest)
+        {
+            child.IsHitTestVisible = hitTest;
+        }
     }
 
     private CachedProjection GetProjection(Control child)
@@ -634,24 +411,17 @@ internal sealed class FeedbackStackPanel : Panel
             bottom - top);
     }
 
-    private static void SetTransform(
-        Control child,
-        double scale,
-        double translateY,
-        bool isBottom,
-        CachedProjection projection)
-    {
-        var transform = ResolveTransform(scale, translateY, projection);
-        SetTransform(child, transform, isBottom);
-    }
-
     private static void SetTransform(Control child, ITransform transform, bool isBottom)
     {
         if (!ReferenceEquals(child.RenderTransform, transform))
         {
             child.RenderTransform = transform;
         }
-        child.RenderTransformOrigin = new RelativePoint(0.5, isBottom ? 0 : 1, RelativeUnit.Relative);
+        var origin = new RelativePoint(0.5, isBottom ? 0 : 1, RelativeUnit.Relative);
+        if (child.RenderTransformOrigin != origin)
+        {
+            child.RenderTransformOrigin = origin;
+        }
     }
 
     private static ITransform ResolveTransform(double scale, double translateY, CachedProjection projection)
@@ -692,7 +462,7 @@ internal sealed class FeedbackStackPanel : Panel
     {
         var isRtl = FlowDirection == FlowDirection.RightToLeft;
         var remainingWidth = finalWidth - childWidth;
-        return Position switch
+        return _owner?.Position switch
         {
             NotificationPosition.TopRight or NotificationPosition.BottomRight => isRtl ? 0 : remainingWidth,
             NotificationPosition.TopCenter or NotificationPosition.BottomCenter => remainingWidth / 2,

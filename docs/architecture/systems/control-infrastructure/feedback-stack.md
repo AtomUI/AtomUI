@@ -35,12 +35,14 @@
 
 | 角色 | 稳定职责 | 所有者 |
 | --- | --- | --- |
+| `FeedbackStack<TCard>` | 持有卡片集合和调度器，处理暂停、限量、批量关闭与重入 | 每个 manager 一个实例 |
+| `WindowFeedbackHost` | 安装窗口反馈层，管理模板订阅、安全区和安装重试 | 仅带 TopLevel 的 manager |
 | `FeedbackStackPresenter` | 保存稳定 `ItemsSource` 接入、堆叠 hover 状态和模板背板 | 共享内部呈现层 |
 | `FeedbackStackPanel` | 测量、展开/折叠排列、命中几何和可见项裁剪 | 共享内部布局层 |
 | `FeedbackLifetimeScheduler` | 单调截止时间、暂停/继续、最近截止唤醒和可选进度刷新 | 每个管理器一个内部实例 |
 | `WindowFeedbackLayer` | 承载窗口级 Message / Notification manager，并维护跨 manager 的最近激活顺序 | owning `TopLevel` 的 `VisualLayerManager` |
 | `IFeedbackStackItem` | 卡片关闭、剩余时长、进度和布局投影所需的强类型内部协作 | `MessageCard`、`NotificationCard` |
-| 活动集合 | 创建顺序稳定的卡片；包含进入、展示和正在退出的项 | 对应 Window manager |
+| 活动集合 | 创建顺序稳定的卡片；包含进入、展示和正在退出的项 | 对应 manager 的 `FeedbackStack<TCard>` |
 | public 内容对象 | 文本、类型、图标、时长和用户回调 | `IMessage` / `INotification` |
 
 共享类型均为 internal，不新增 public 基类。MessageCard 与 NotificationCard 通过显式内部接口协作，避免把两个控件的
@@ -95,6 +97,8 @@ Stack hover 属于 presenter 的独立指针状态，不由单个卡片竞争写
 阈值变化时都以当前 `IsPointerOver` 重新派生展开态。Stack 开启且 `IsPauseOnHover=true` 时，指针位于列表内会暂停该
 管理器全部活动卡片，即使数量尚未超过阈值；Stack 关闭时只暂停实际悬停的卡片。`IsPauseOnHover=false` 时 hover 仍可
 展开堆叠，但不影响计时。没有实际指针停留时不得因 Stack 开启或折叠状态暂停 deadline。
+指针静止时切换 `IsPauseOnHover` 或 `IsStackEnabled`，共享队列立即根据当前命中重新计算整组和单卡的暂停状态。
+切换时无需移出再进入，剩余时长按同一次展示延续。
 
 ## 5. 展开与折叠几何
 
@@ -115,7 +119,8 @@ Panel 使用稳定宿主边锚点排列卡片，并以 `RenderTransform` 表达�
 该快路径只减少属性写入与后续布局，不改变最终可见位置、层级、命中或 Stack 投影。
 
 Items presenter 的 Bounds 覆盖所有可见卡片及卡片间 gap，使从一张卡片移动到另一张时不会产生 hover 抖动。
-隐藏旧卡片不参与 hit test，也不能遮挡展开项。
+隐藏旧卡片不参与 hit test，也不能遮挡展开项。两种卡片的 ControlTheme 用 `:stack-hidden` 保持目标透明度为零，
+过渡结束后仍须隐藏。验证时要让旧卡片宽于最新卡片，确认左右两侧没有残留正文。
 
 ### 5.2 Message 折叠态
 
@@ -162,7 +167,8 @@ extent 先扩展再移动卡片；折叠和关闭时必须让卡片先取得连�
 Notification 从展开态恢复折叠态时，最多为折叠稳态仍可见的三张真实卡片冻结一次内容像素。快照只包含卡片内部正文布局，
 不包含由外层卡片负责的背景、阴影、clip、opacity 与 transform；真实正文继续参与 Measure / Arrange，但在过渡期间不绘制、
 不命中，由一次性 `RenderTargetBitmap` 代替。位图固定为折叠开始前已经呈现的内容，随外层卡片完成原有投影动画。展开方向
-不创建快照，中途重新展开会立即恢复真实正文。位图源矩形使用物理 `PixelSize`，目标矩形使用控件逻辑 Bounds，保证
+不创建快照，中途重新展开会立即恢复真实正文。折叠途中插入或移除卡片时，投影目标改变或转为隐藏的卡片立即释放旧快照。
+无需等待已经失效的目标矩阵。位图源矩形使用物理 `PixelSize`，目标矩形使用控件逻辑 Bounds，保证
 RenderScaling 大于 1 时不会把局部像素错误放大。
 
 快照的捕获范围必须使用内容已经排列完成的 `Bounds.Size`，再按当前 RenderScaling 转为物理像素尺寸；不能使用
@@ -181,10 +187,14 @@ RenderScaling 大于 1 时不会把局部像素错误放大。
 1. 新增有限时长项时记录 `deadline = now + duration`；永久项不登记 deadline。
 2. 没有进度条刷新需求时，只安排距离最近 deadline 的单次唤醒，不执行固定频率全表扫描。
 3. Notification 需要可见进度时，以受控刷新节奏只更新可见且活动的进度项；没有这类项时回到最近 deadline 模式。
+   Panel 排列完成时汇总进度可见性变化，每轮最多通知调度器一次。进度重新可见时，即使禁用了悬停暂停也要恢复刷新。
+   卡片重新挂载时重建进度条，保留本次展示的原始总时长和当前剩余时长。
 4. 进入暂停状态时一次性计算并保存 remaining，取消当前唤醒；继续时从 remaining 建立新 deadline。
 5. deadline 到达后先移除本批已到期项的调度登记，再逐项请求关闭；本次唤醒结束时清空临时列表，不把卡片引用留到下次唤醒。
 6. 同步关闭回调结束后读取最新单调时刻计算下次唤醒，避免把回调耗时额外叠加到后续 deadline。
-7. 项关闭或 `DestroyAll()` 时移除对应登记；manager detach 时暂停唤醒，manager dispose 时清空登记、停止 timer 并解除 tick。
+7. 项关闭或 `DestroyAll()` 时移除对应登记；manager 首次挂载前和离树时暂停唤醒。
+   同轮重挂保留队列和剩余时长。离树级联结束后仍未挂载的 manager 发起正常关闭。
+   `Dispose()` 清空登记、停止 timer 并解除 tick，直接释放卡片并跳过用户回调。
 
 是否登记 deadline 只由内容对象的展示时长决定，不读取 Stack 开关或折叠状态。manager 只把生命周期 detach 和实际 hover
 暂停投影为 scheduler 的全局暂停；Stack 开启、超过阈值或从 hover 展开恢复折叠都不能单独暂停有限时长项。
@@ -192,9 +202,9 @@ RenderScaling 大于 1 时不会把局部像素错误放大。
 调度器不拥有用户 delegate。manager 在调用 `OnClose` 前完成集合移除，并清空 delegate、卡片 owner 引用和事件订阅，
 使回调重入不会重复提交关闭。回调异常不能阻止集合与调度资源清理。
 
-`MaxItems` 按创建顺序固定本批最旧活动项，`DestroyAll()` 固定调用时的卡片批次并倒序发起关闭。批次只在显式关闭操作
-发生时分配，不替换稳定的 ItemsSource。同步关闭与回调内嵌套关闭不得跳项或越界；回调新增项不纳入外层批次，manager
-被回调 dispose 后停止继续发出关闭请求。
+`MaxItems` 按创建顺序固定本批最旧活动项，`DestroyAll()` 固定调用时的卡片批次并倒序发起关闭。只淘汰一项时直接关闭。
+多项操作提前固定批次，保持 ItemsSource 不变。同步关闭与回调内嵌套关闭不得跳项或越界。
+回调新增项不纳入外层批次。回调释放 manager 后，队列停止发出关闭请求。
 
 ### 6.1 跨 manager 激活顺序
 
@@ -216,8 +226,13 @@ manager 由应用视觉树负责层级，`Show` 不得越权重排其外部容�
 `PART_Items` 保持稳定名称和 `ItemsControl` 级模板协作语义。Manager 持有稳定 collection 并绑定为 ItemsSource；
 重新应用模板只替换 presenter，不会把卡片从旧 `Panel.Children` 搬运或丢失。
 
-共享 presenter theme 提供布局 panel 和状态 selector。Message 的两层背板在 manager AXAML 中静态声明；
-Notification 折叠层由真实 item container 表达。状态从 manager 属性单向投影到 presenter，不能由模板节点反写 manager。
+两个 manager 的 ControlTheme 用 `TemplateBinding` 将位置、堆叠开关、阈值和动效传给 presenter。
+`Show` 创建卡片时填入位置与动效开关。之后只有管理器的这两个属性发生变化时，才按当时的队列快照更新仍在使用的卡片。
+这样可以在关停动效同步触发关闭回调时安全重入，已经移除的卡片也不会接收后续更新。
+
+共享 presenter 提供布局 panel 和间隙命中区域。Panel 在测量时统计活动项并确定折叠层数，排列沿用同一结果。
+卡片开始关闭时必须让父面板重新测量，即使关闭前后总尺寸相同。
+Message 的两层背板在 manager AXAML 中静态声明。Notification 折叠层由真实 item container 表达。状态从 manager 属性单向投影到 presenter，不能由模板节点反写 manager。
 
 卡片进入/退出使用共享 `FeedbackCardMotion : AbstractMotion`，直接以实际阴影 Frame 为目标，并按 `Position` 选择位移轴与方向：TopCenter 从 `Y=-64 DIP`、
 BottomCenter 从 `Y=+64 DIP`、Left 从 `X=-64 DIP`、Right 从 `X=+64 DIP` 进入，退出沿同一方向离场。起点/终点只改变
@@ -249,13 +264,13 @@ Position/Duration 在播放中变化不重启当前动画，新配置从下一�
 
 | 获取点 | 资源 | 释放点 |
 | --- | --- | --- |
-| manager 安装到 TopLevel | host layer、safe-area / TopLevel 订阅 | rehost、detach、dispose |
-| `OnApplyTemplate` | 当前 presenter、pointer 与状态协作 | 下次模板应用、detach、dispose |
-| Show 有限时长项 | scheduler entry、最近 deadline 唤醒 | close、destroy、dispose；detach 只暂停唤醒并保留 remaining，供 reattach 继续 |
+| manager 安装到 TopLevel | host layer、safe-area / TopLevel 订阅 | 窗口换模板时重装，dispose 时解除订阅和取消重试 |
+| `OnApplyTemplate` | 当前 presenter、pointer 与状态协作 | 退出或离树时结束指针跟踪，模板更换或 dispose 时解绑集合和事件 |
+| Show 有限时长项 | scheduler entry、最近 deadline 唤醒 | 关闭、清空或释放，短暂离树暂停，持续离树关闭 |
 | card 关闭接入 | closed 事件、owner 引用、用户回调 | 关闭完成；异常路径也清理 |
 | Notification 可见进度 | 进度刷新登记 | 隐藏、关闭、禁用进度、重套模板、detach、dispose |
 | 堆叠状态动效 | transform / card opacity / clip animation、弱引用投影快照 | 完成、卡片移除、状态替换、禁用 motion、detach、dispose |
-| Notification 折叠内容快照 | 最多三张卡片各一个 `RenderTargetBitmap`、正文临时绘制/命中状态 | transform 到达本次折叠目标、中途展开、关闭、重套模板、禁用 motion、detach、dispose 或捕获失败 |
+| Notification 折叠内容快照 | 最多三张卡片各一个 `RenderTargetBitmap`、正文临时绘制/命中状态 | transform 到达目标、投影被替换、中途展开、关闭、重套模板、禁用 motion、detach、dispose 或捕获失败 |
 | 卡片进入/退出 | 当前 Frame、请求版本、作用域准备覆盖；Core 拥有播放进度与属性句柄 | 完成、连续替代、retemplate、detach、dispose；旧任务不得提交新状态 |
 
 `Dispose()` 可重复调用。detach 后 manager 可以重新 attach；旧 host、旧 presenter、旧 timer tick 和旧 card 不得被静态

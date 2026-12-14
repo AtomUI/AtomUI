@@ -9,7 +9,7 @@
             <ControlTemplate>
                 <!-- Stacking structure: StackHost is anchored by placement and hugs the visible queue (the hover hit
                 area equals the queue extent), the presenter fills StackHost, and the gap between cards is managed
-                by FeedbackStackPanel through ExpandedGap; semantic-list-content marks the listContent part. layer:
+                by FeedbackStackPanel; semantic-list-content marks the listContent part. layer:
                 the outer element is the surface host; the focus strokes and badges of controls inside the cards
                 land in its adorner layer, right next to this manager's cards. It has no background and takes no
                 part in hit testing, so the hit area of StackHost is unchanged.
@@ -37,7 +37,12 @@
                                     Margin="{Binding FirstBackplateMargin, ElementName=PART_Items}" />
                         </Panel>
                         <atom:FeedbackStackPresenter x:Name="PART_Items"
-                                              Classes.semantic-list-content="True" />
+                                                StackMode="Message"
+                                                Position="{TemplateBinding Position}"
+                                                IsStackEnabled="{TemplateBinding IsStackEnabled}"
+                                                StackThreshold="{TemplateBinding StackThreshold}"
+                                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                Classes.semantic-list-content="True" />
                     </Grid>
                 </VisualLayerManager>
             </ControlTemplate>

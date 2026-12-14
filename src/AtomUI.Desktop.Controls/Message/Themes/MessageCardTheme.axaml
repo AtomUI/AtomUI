@@ -97,6 +97,10 @@
             </atom:TokenTransitions>
         </Setter>
 
+        <!-- The hidden target must survive the opacity transition finishing. -->
+        <Style Selector="^:stack-hidden">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
         <Style Selector="^[IsMotionEnabled=False]">
             <Setter Property="Transitions" Value="{x:Null}" />
         </Style>

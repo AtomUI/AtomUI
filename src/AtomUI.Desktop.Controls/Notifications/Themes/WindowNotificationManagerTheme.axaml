@@ -22,6 +22,11 @@
                                     atom:LayerLadder.IsSurfaceHost="True">
                     <atom:FeedbackStackPresenter Name="PART_Items"
                                                 Margin="{TemplateBinding Padding}"
+                                                StackMode="Notification"
+                                                Position="{TemplateBinding Position}"
+                                                IsStackEnabled="{TemplateBinding IsStackEnabled}"
+                                                StackThreshold="{TemplateBinding StackThreshold}"
+                                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                                 Classes.semantic-list-content="True" />
                 </VisualLayerManager>
             </ControlTemplate>

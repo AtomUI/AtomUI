@@ -16,10 +16,10 @@ namespace AtomUI.Desktop.Controls;
 /// One message of a <see cref="WindowMessageManager" />: a status icon and a text that enter, stack and close
 /// with a motion.
 /// </summary>
-[PseudoClasses(MessageCardPseudoClass.Error, 
+[PseudoClasses(MessageCardPseudoClass.Error,
     MessageCardPseudoClass.Information,
-    MessageCardPseudoClass.Success, 
-    MessageCardPseudoClass.Warning, 
+    MessageCardPseudoClass.Success,
+    MessageCardPseudoClass.Warning,
     MessageCardPseudoClass.Loading)]
 public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedbackStackItem
 {
@@ -44,15 +44,9 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         AvaloniaProperty.Register<MessageCard, MessageType>(nameof(MessageType));
 
     /// <summary>
-    /// Defines the <see cref="MessageClosed" /> event.
-    /// </summary>
-    public static readonly RoutedEvent<RoutedEventArgs> MessageClosedEvent =
-        RoutedEvent.Register<MessageCard, RoutedEventArgs>(nameof(MessageClosed), RoutingStrategies.Bubble);
-
-    /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
-    public static readonly StyledProperty<PathIcon?> IconProperty = 
+    public static readonly StyledProperty<PathIcon?> IconProperty =
         AvaloniaProperty.Register<MessageCard, PathIcon?>(nameof(Icon));
 
     /// <summary>
@@ -86,6 +80,8 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     public static readonly StyledProperty<BoxShadows> BoxShadowProperty =
         Border.BoxShadowProperty.AddOwner<MessageCard>();
 
+    private bool _isClosing;
+
     /// <summary>
     /// Tells that the card is closing. <see cref="Close" /> sets it and nothing resets it: it turns
     /// <see langword="true" /> when the close starts and stays so after the card is closed.
@@ -115,17 +111,6 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
     {
         get => GetValue(MessageTypeProperty);
         set => SetValue(MessageTypeProperty, value);
-    }
-
-    /// <summary>
-    /// Raised after <see cref="IsClosed" /> became <see langword="true" />, that is, when the close has completed.
-    /// <see cref="WindowMessageManager" /> handles it by removing the card and then running the close callback of
-    /// the message. The event bubbles up.
-    /// </summary>
-    public event EventHandler<RoutedEventArgs>? MessageClosed
-    {
-        add => AddHandler(MessageClosedEvent, value);
-        remove => RemoveHandler(MessageClosedEvent, value);
     }
 
     /// <summary>
@@ -190,15 +175,28 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
 
     #endregion
 
-    #region 内部属性定义
+    #region 公共事件定义
 
     /// <summary>
-    /// Callback that runs once the card has closed. <see cref="WindowMessageManager" /> sets it to avoid a lambda
-    /// closure.
+    /// Defines the <see cref="MessageClosed" /> event.
     /// </summary>
-    internal Action? OnClose { get; set; }
+    public static readonly RoutedEvent<RoutedEventArgs> MessageClosedEvent =
+        RoutedEvent.Register<MessageCard, RoutedEventArgs>(nameof(MessageClosed), RoutingStrategies.Bubble);
 
-    internal Action<IFeedbackStackItem, bool>? HoverChanged { get; set; }
+    /// <summary>
+    /// Raised after <see cref="IsClosed" /> became <see langword="true" />, that is, when the close has completed.
+    /// <see cref="WindowMessageManager" /> handles it by removing the card and then running the close callback of
+    /// the message. The event bubbles up.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? MessageClosed
+    {
+        add => AddHandler(MessageClosedEvent, value);
+        remove => RemoveHandler(MessageClosedEvent, value);
+    }
+
+    #endregion
+
+    #region 内部属性定义
 
     internal static readonly DirectProperty<MessageCard, NotificationPosition> PositionProperty =
         AvaloniaProperty.RegisterDirect<MessageCard, NotificationPosition>(
@@ -226,19 +224,37 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         get => _openCloseMotionDuration;
         set => SetAndRaise(OpenCloseMotionDurationProperty, ref _openCloseMotionDuration, value);
     }
-    
+
     #endregion
 
-    private bool _isClosing;
+    #region 内部协作 API
+
+    /// <summary>
+    /// Callback that runs once the card has closed. <see cref="WindowMessageManager" /> sets it to avoid a lambda
+    /// closure.
+    /// </summary>
+    internal Action? OnClose { get; set; }
+
+    internal Action<IFeedbackStackItem, bool>? HoverChanged { get; set; }
+
+    internal void ReleaseOwner()
+    {
+        _motionCoordinator.Dispose();
+        HoverChanged = null;
+        OnClose = null;
+    }
+
+    #endregion
+
     private bool _isStackVisible = true;
     private readonly FeedbackCardMotionCoordinator _motionCoordinator;
     private Control? _motionTarget;
-    
+
     public MessageCard()
     {
         _motionCoordinator = new FeedbackCardMotionCoordinator(CompleteCloseMotion, SelectMotion);
     }
-    
+
     /// <summary>
     /// Starts closing the card. With <see cref="IsMotionEnabled" /> the close motion plays, otherwise the card is
     /// closed at once; either way <see cref="MessageClosed" /> is raised once the close has completed. The call
@@ -252,30 +268,6 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         }
 
         IsClosing = true;
-    }
-
-    bool IFeedbackStackItem.IsStackVisible
-    {
-        get => _isStackVisible;
-        set => _isStackVisible = value;
-    }
-
-    bool IFeedbackStackItem.IsProgressVisible => false;
-
-    void IFeedbackLifetimeItem.RequestClose()
-    {
-        Close();
-    }
-
-    void IFeedbackLifetimeItem.UpdateRemaining(TimeSpan remaining)
-    {
-    }
-
-    internal void ReleaseOwner()
-    {
-        _motionCoordinator.Dispose();
-        HoverChanged = null;
-        OnClose = null;
     }
 
     /// <summary>
@@ -339,7 +331,7 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
             }
 
             RaiseEvent(new RoutedEventArgs(MessageClosedEvent));
-        } 
+        }
         else if (change.Property == IsClosingProperty)
         {
             if (IsClosing)
@@ -358,15 +350,6 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
                 IsMotionEnabled,
                 Position,
                 OpenCloseMotionDuration);
-        }
-    }
-
-    private void InvalidateFeedbackStackMeasure()
-    {
-        InvalidateMeasure();
-        if (this.GetVisualParent() is Control parent)
-        {
-            parent.InvalidateMeasure();
         }
     }
 
@@ -393,6 +376,52 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
         ApplyMotionTarget();
     }
 
+    /// <summary>
+    /// Releases the motion target before the base method is called. A card that is closing is closed at once here.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _motionCoordinator.DetachTarget(IsClosing, IsClosed);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    #region 实现 IFeedbackStackItem 接口
+
+    bool IFeedbackStackItem.IsStackVisible
+    {
+        get => _isStackVisible;
+        set
+        {
+            if (_isStackVisible != value)
+            {
+                _isStackVisible = value;
+                PseudoClasses.Set(":stack-hidden", !value);
+            }
+        }
+    }
+
+    bool IFeedbackStackItem.IsProgressVisible => false;
+
+    void IFeedbackLifetimeItem.RequestClose()
+    {
+        Close();
+    }
+
+    void IFeedbackLifetimeItem.UpdateRemaining(TimeSpan remaining)
+    {
+    }
+
+    #endregion
+
+    private void InvalidateFeedbackStackMeasure()
+    {
+        InvalidateMeasure();
+        if (this.GetVisualParent() is Control parent)
+        {
+            parent.InvalidateMeasure();
+        }
+    }
+
     private AbstractMotion? SelectMotion(bool entering) => ComponentMotionSelection.Resolve(this,
         entering ? EnterMotionProperty : LeaveMotionProperty, entering ? MotionSlot.MessageEnter : MotionSlot.MessageLeave);
 
@@ -405,15 +434,6 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
             IsMotionEnabled,
             Position,
             OpenCloseMotionDuration);
-    }
-
-    /// <summary>
-    /// Releases the motion target before the base method is called. A card that is closing is closed at once here.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        _motionCoordinator.DetachTarget(IsClosing, IsClosed);
-        base.OnDetachedFromVisualTree(e);
     }
 
     private void CompleteCloseMotion()
@@ -461,5 +481,5 @@ public partial class MessageCard : TemplatedControl, IMotionAwareControl, IFeedb
             SetValue(IconProperty, icon, BindingPriority.Template);
         }
     }
-    
+
 }

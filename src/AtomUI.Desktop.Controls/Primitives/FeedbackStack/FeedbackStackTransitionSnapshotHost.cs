@@ -20,8 +20,6 @@ internal sealed class FeedbackStackTransitionSnapshotHost : Decorator
 
     internal bool IsSnapshotActive => _snapshotBitmap is not null;
 
-    internal RenderTargetBitmap? SnapshotBitmap => _snapshotBitmap;
-
     internal bool TryBeginSnapshot()
     {
         ReleaseSnapshot();

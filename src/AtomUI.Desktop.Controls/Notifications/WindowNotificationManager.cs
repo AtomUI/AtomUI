@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -6,7 +5,6 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -24,6 +22,8 @@ namespace AtomUI.Desktop.Controls;
     NotificationPseudoClass.BottomCenter)]
 public partial class WindowNotificationManager : TemplatedControl, INotificationManager, IMotionAwareControl, IDisposable
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Position" /> property.
     /// </summary>
@@ -60,21 +60,6 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<WindowNotificationManager>();
-
-    private readonly ObservableCollection<NotificationCard> _cards = new();
-    private TopLevel? _topLevel;
-    private bool _isDisposed;
-    private Panel? _hostLayer;
-    private bool _hostLayerUsesNativeAdorner;
-    private IDisposable? _safeAreaMarginSubscription;
-    private FeedbackStackPresenter? _presenter;
-    private FeedbackLifetimeScheduler? _lifetimeScheduler;
-    private bool _isLifecyclePaused = true;
-    private bool _hasBeenAttached;
-    private bool _isStackPaused;
-    private const int MaxHostLayerRetryCount = 30;
-    private bool _hostLayerRetryScheduled;
-    private int _hostLayerRetryCount;
 
     /// <summary>
     /// The window edge where the cards appear; the card list is aligned to that corner or side. The item presenter
@@ -121,8 +106,9 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     }
 
     /// <summary>
-    /// Pauses the expiry of a card while the pointer is over it, and of all cards while the pointer is over the
-    /// collapsed stack. Turning it off resumes every paused card at once. The default is <see langword="true" />.
+    /// Pauses expiry under the pointer. With stacking enabled this includes all cards, even in the gaps
+    /// between them. Otherwise only the hovered card pauses. Changes take effect under a stationary pointer.
+    /// The default is <see langword="true" />.
     /// </summary>
     public bool IsPauseOnHover
     {
@@ -141,6 +127,10 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
+    #endregion
+
+    #region 内部属性定义
+
     // Position selectors update the theme default, leaving public Padding at normal style priority.
     internal static readonly StyledProperty<Thickness> ThemePaddingProperty =
         AvaloniaProperty.Register<WindowNotificationManager, Thickness>(nameof(ThemePadding));
@@ -151,13 +141,26 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         set => SetValue(ThemePaddingProperty, value);
     }
 
-    internal IReadOnlyList<NotificationCard> Cards => _cards;
+    #endregion
 
-    internal bool HasLifetimeScheduler => _lifetimeScheduler is not null;
+    #region 内部协作 API
 
-    internal int LifetimeEntryCount => _lifetimeScheduler?.Count ?? 0;
+    internal void RefreshProgress() => _stack.RefreshProgress();
 
-    internal bool IsLifetimePaused => _lifetimeScheduler?.IsAllPaused ?? _isLifecyclePaused;
+    internal void SetItemPaused(IFeedbackStackItem item, bool isPaused) => _stack.SetItemPaused(item, isPaused);
+
+    #endregion
+
+    private readonly FeedbackStack<NotificationCard> _stack;
+    private readonly WindowFeedbackHost? _host;
+
+    /// <summary>
+    /// Creates a notification manager for inline use without installing a window layer.
+    /// </summary>
+    public WindowNotificationManager()
+    {
+        _stack = new FeedbackStack<NotificationCard>(ReleaseCard);
+    }
 
     /// <summary>
     /// Creates the manager and, when <paramref name="host" /> is not <see langword="null" />, installs it into the
@@ -171,99 +174,58 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     {
         if (host is not null)
         {
-            _topLevel = host;
-            InstallFromTopLevel(host);
+            _host = new WindowFeedbackHost(this, host);
         }
-    }
-
-    public WindowNotificationManager()
-    {
     }
 
     /// <summary>
-    /// Binds the template's <c>PART_Items</c> presenter: it receives the cards and the values of
-    /// <see cref="Position" />, <see cref="IsStackEnabled" />, <see cref="StackThreshold" /> and
-    /// <see cref="IsMotionEnabled" />, and it reports the hover state of the stack here. The base method is called
-    /// before the new presenter is looked up.
+    /// Moves the card collection from the old presenter to the new <c>PART_Items</c> after the base call.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        if (_presenter is not null)
-        {
-            _presenter.StackHoverChanged -= OnStackHoverChanged;
-            _presenter.ItemsSource = null;
-        }
-
+        _stack.SetPresenter(null);
         base.OnApplyTemplate(e);
-        _presenter = e.NameScope.Find<FeedbackStackPresenter>("PART_Items");
-        if (_presenter is not null)
-        {
-            _presenter[!FeedbackStackPresenter.PositionProperty] = this[!PositionProperty];
-            _presenter[!FeedbackStackPresenter.IsStackEnabledProperty] = this[!IsStackEnabledProperty];
-            _presenter[!FeedbackStackPresenter.StackThresholdProperty] = this[!StackThresholdProperty];
-            _presenter[!FeedbackStackPresenter.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            _presenter.StackMode = FeedbackStackMode.Notification;
-            _presenter.ItemsSource = _cards;
-            _presenter.StackHoverChanged += OnStackHoverChanged;
-        }
+        _stack.SetPresenter(e.NameScope.Find<FeedbackStackPresenter>("PART_Items"));
         UpdatePseudoClasses(Position);
     }
 
     /// <summary>
-    /// Resumes the expiry of the cards, which is paused while the manager is not in the tree, and records that the
-    /// manager was attached, so that a later detach releases its cards. Calls the base method first.
+    /// Resumes card deadlines after the base call.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _isLifecyclePaused = false;
-        _hasBeenAttached = true;
-        UpdateSchedulerPauseState();
+        _stack.Attach();
     }
 
     /// <summary>
-    /// Pauses the expiry of the cards and schedules the release of every card once the detach has finished, unless
-    /// the manager is attached again before that. Calls the base method after the expiry is paused.
+    /// Pauses deadlines before the base call. Cards close after detach unless the manager has reattached.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _isLifecyclePaused = true;
-        UpdateSchedulerPauseState();
+        _stack.Detach();
         base.OnDetachedFromVisualTree(e);
-        ScheduleReleaseCardsOnHostDetach();
     }
 
-    // Host layer release contract: a manager that leaves the visual tree while it is running releases all of its
-    // cards, which matches the unload behavior of the upstream notification list.
-    // The release must wait until the detach cascade has finished: closing the cards synchronously during the
-    // detach makes the presenter rebuild its container tree, which hits an out-of-range access in a collection
-    // internal to the Avalonia visual tree. A manager that was never attached is not covered, because a
-    // notification may be shown before the manager is attached.
-    private void ScheduleReleaseCardsOnHostDetach()
+    /// <summary>
+    /// Updates card placement, motion and the current hover policy after the base call.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (!_hasBeenAttached || _isDisposed)
+        base.OnPropertyChanged(change);
+        if (change.Property == PositionProperty)
         {
-            return;
+            UpdatePseudoClasses(Position);
+            _stack.UpdateCards(this, PositionProperty, NotificationCard.PositionProperty);
         }
-
-        Dispatcher.UIThread.Post(() =>
+        else if (change.Property == IsMotionEnabledProperty)
         {
-            // Skip the release when the manager has been attached again by then, which happens after a transient
-            // detach such as a feedback layer migration.
-            if (_isDisposed || !_isLifecyclePaused)
-            {
-                return;
-            }
-
-            // A close callback may change _cards synchronously, so iterate over a snapshot.
-            var cards = _cards.ToArray();
-            for (var i = 0; i < cards.Length; i++)
-            {
-                var card = cards[i];
-                _lifetimeScheduler?.Remove(card);
-                card.Close();
-            }
-        });
+            _stack.UpdateCards(this, IsMotionEnabledProperty, NotificationCard.IsMotionEnabledProperty);
+        }
+        else if (change.Property == IsPauseOnHoverProperty)
+        {
+            _stack.SetPauseOnHover(change.GetNewValue<bool>());
+        }
     }
 
     /// <summary>
@@ -283,7 +245,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     public void Show(INotification notification, string[]? classes = null)
     {
         Dispatcher.VerifyAccess();
-        if (_isDisposed)
+        if (_stack.IsDisposed)
         {
             return;
         }
@@ -293,6 +255,8 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
         {
             Title = notification.Title,
             Content = notification.Content,
+            Position = Position,
+            IsMotionEnabled = IsMotionEnabled,
             Icon = notification.Icon,
             NotificationType = notification.Type,
             Expiration = expiration == TimeSpan.Zero ? null : expiration,
@@ -302,8 +266,6 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
             Actions = notification.Actions,
             ActionsTemplate = notification.ActionsTemplate
         };
-        card[!NotificationCard.PositionProperty] = this[!PositionProperty];
-        card[!NotificationCard.IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
         if (classes is not null)
         {
             for (var i = 0; i < classes.Length; i++)
@@ -314,15 +276,7 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
 
         card.PointerPressed += OnNotificationPointerPressed;
         card.NotificationClosed += OnNotificationClosed;
-        _cards.Add(card);
-        WindowFeedbackLayer.Activate(_hostLayer, this);
-        if (expiration > TimeSpan.Zero)
-        {
-            var scheduler = _lifetimeScheduler ??= new FeedbackLifetimeScheduler();
-            scheduler.Register(card, expiration);
-            UpdateSchedulerPauseState();
-        }
-        RemoveExcessNotifications();
+        _stack.Add(card, expiration, MaxItems, _host);
     }
 
     /// <summary>
@@ -332,62 +286,18 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
     public void DestroyAll()
     {
         Dispatcher.VerifyAccess();
-        // Close callbacks can synchronously change the queue or dispose its owner.
-        var cards = _cards.ToArray();
-        for (var i = cards.Length - 1; i >= 0 && !_isDisposed; i--)
-        {
-            var card = cards[i];
-            _lifetimeScheduler?.Remove(card);
-            card.Close();
-        }
-    }
-
-    internal void SetItemPaused(IFeedbackStackItem item, bool isPaused)
-    {
-        if (IsPauseOnHover)
-        {
-            _lifetimeScheduler?.SetPaused(item, isPaused);
-        }
+        _stack.DestroyAll();
     }
 
     /// <summary>
-    /// Updates the position pseudo-classes when <see cref="Position" /> changes, and resumes the expiry of all
-    /// cards when <see cref="IsPauseOnHover" /> or <see cref="IsStackEnabled" /> is turned off. Calls the base
-    /// method first.
+    /// Releases the manager. Every card is dropped without a close motion and without running its close callback,
+    /// the expiry timers stop, and the manager is removed from the host layer. Later calls of <see cref="Show" />
+    /// and <see cref="DestroyAll" /> do nothing.
     /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    public void Dispose()
     {
-        base.OnPropertyChanged(change);
-        if (change.Property == PositionProperty)
-        {
-            UpdatePseudoClasses(change.GetNewValue<NotificationPosition>());
-        }
-        else if (change.Property == IsPauseOnHoverProperty && !change.GetNewValue<bool>())
-        {
-            _isStackPaused = false;
-            UpdateSchedulerPauseState();
-            for (var i = 0; i < _cards.Count; i++)
-            {
-                _lifetimeScheduler?.SetPaused(_cards[i], false);
-            }
-        }
-        else if (change.Property == IsStackEnabledProperty && !change.GetNewValue<bool>())
-        {
-            _isStackPaused = false;
-            UpdateSchedulerPauseState();
-        }
-    }
-
-    private void OnStackHoverChanged(object? sender, FeedbackStackHoverChangedEventArgs e)
-    {
-        _isStackPaused = e.IsStackInteraction && e.IsPointerOver && IsPauseOnHover;
-        UpdateSchedulerPauseState();
-        _lifetimeScheduler?.Refresh();
-    }
-
-    private void UpdateSchedulerPauseState()
-    {
-        _lifetimeScheduler?.SetAllPaused(_isLifecyclePaused || _isStackPaused);
+        _stack.Dispose();
+        _host?.Dispose();
     }
 
     private static void OnNotificationPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -400,197 +310,19 @@ public partial class WindowNotificationManager : TemplatedControl, INotification
 
     private void OnNotificationClosed(object? sender, RoutedEventArgs e)
     {
-        if (sender is not NotificationCard card)
+        if (sender is NotificationCard card)
         {
-            return;
+            _stack.CompleteClose(card);
         }
+    }
 
-        _lifetimeScheduler?.Remove(card);
+    private Action? ReleaseCard(NotificationCard card)
+    {
         card.PointerPressed -= OnNotificationPointerPressed;
         card.NotificationClosed -= OnNotificationClosed;
-        _cards.Remove(card);
         var callback = card.OnClose;
         card.ReleaseOwner();
-        try
-        {
-            callback?.Invoke();
-        }
-        catch (Exception exception)
-        {
-            System.Diagnostics.Debug.WriteLine($"Notification close callback failed: {exception.Message}");
-        }
-    }
-
-    private void RemoveExcessNotifications()
-    {
-        if (MaxItems <= 0)
-        {
-            return;
-        }
-
-        var activeCount = 0;
-        for (var i = 0; i < _cards.Count; i++)
-        {
-            if (!_cards[i].IsClosing)
-            {
-                activeCount++;
-            }
-        }
-
-        var excessCount = activeCount - MaxItems;
-        if (excessCount <= 0)
-        {
-            return;
-        }
-
-        // Select the oldest active batch before synchronous close callbacks mutate the queue.
-        var cards = new NotificationCard[excessCount];
-        var count = 0;
-        for (var i = 0; i < _cards.Count && count < excessCount; i++)
-        {
-            if (!_cards[i].IsClosing)
-            {
-                cards[count++] = _cards[i];
-            }
-        }
-        for (var i = 0; i < count && !_isDisposed; i++)
-        {
-            _lifetimeScheduler?.Remove(cards[i]);
-            cards[i].Close();
-        }
-    }
-
-    private void InstallFromTopLevel(TopLevel topLevel)
-    {
-        topLevel.TemplateApplied -= TopLevelOnTemplateApplied;
-        topLevel.TemplateApplied += TopLevelOnTemplateApplied;
-        TryInstallHostLayer(topLevel);
-        _safeAreaMarginSubscription?.Dispose();
-        _safeAreaMarginSubscription = TopLevelMarginBinder.BindHostMargin(topLevel, margin => SetCurrentValue(MarginProperty, margin));
-    }
-
-    private void TryInstallHostLayer(TopLevel topLevel)
-    {
-        _hostLayer = WindowFeedbackLayer.GetLayer(topLevel);
-        _hostLayerUsesNativeAdorner = false;
-        if (_hostLayer is null)
-        {
-            _hostLayer = AdornerLayer.GetAdornerLayer(topLevel);
-            _hostLayerUsesNativeAdorner = _hostLayer is not null;
-        }
-        if (_hostLayer is null)
-        {
-            ScheduleHostLayerRetry(topLevel);
-            return;
-        }
-
-        _hostLayerRetryCount = 0;
-        _hostLayerRetryScheduled = false;
-        if (!_hostLayer.Children.Contains(this))
-        {
-            _hostLayer.Children.Add(this);
-        }
-        AdornerLayer.SetAdornedElement(this, _hostLayerUsesNativeAdorner ? _hostLayer : null);
-    }
-
-    private void ScheduleHostLayerRetry(TopLevel topLevel)
-    {
-        if (_hostLayerRetryScheduled || _isDisposed || _hostLayerRetryCount >= MaxHostLayerRetryCount)
-        {
-            return;
-        }
-        _hostLayerRetryScheduled = true;
-        if (_hostLayerRetryCount == 0)
-        {
-            Dispatcher.UIThread.Post(() => RetryInstallFromTopLevel(topLevel), DispatcherPriority.Loaded);
-        }
-        else
-        {
-            DispatcherTimer.RunOnce(() => RetryInstallFromTopLevel(topLevel), TimeSpan.FromMilliseconds(16));
-        }
-    }
-
-    private void RetryInstallFromTopLevel(TopLevel topLevel)
-    {
-        if (!_hostLayerRetryScheduled)
-        {
-            return;
-        }
-        _hostLayerRetryScheduled = false;
-        if (_isDisposed || _hostLayer is not null || !ReferenceEquals(_topLevel, topLevel))
-        {
-            return;
-        }
-        _hostLayerRetryCount++;
-        TryInstallHostLayer(topLevel);
-    }
-
-    private void TopLevelOnTemplateApplied(object? sender, TemplateAppliedEventArgs e)
-    {
-        RemoveFromHostLayer();
-        _hostLayerRetryScheduled = false;
-        _hostLayerRetryCount = 0;
-        var topLevel = (TopLevel)sender!;
-        topLevel.TemplateApplied -= TopLevelOnTemplateApplied;
-        InstallFromTopLevel(topLevel);
-    }
-
-    private void RemoveFromHostLayer()
-    {
-        _safeAreaMarginSubscription?.Dispose();
-        _safeAreaMarginSubscription = null;
-        if (_hostLayer is null)
-        {
-            return;
-        }
-        _hostLayer.Children.Remove(this);
-        if (_hostLayerUsesNativeAdorner)
-        {
-            AdornerLayer.SetAdornedElement(this, null);
-        }
-        _hostLayer = null;
-        _hostLayerUsesNativeAdorner = false;
-    }
-
-    /// <summary>
-    /// Releases the manager. Every card is dropped without a close motion and without running its close callback,
-    /// the expiry timers stop, and the manager is removed from the host layer. Later calls of <see cref="Show" />
-    /// and <see cref="DestroyAll" /> do nothing.
-    /// </summary>
-    public void Dispose()
-    {
-        if (_isDisposed)
-        {
-            return;
-        }
-        _isDisposed = true;
-
-        if (_topLevel is not null)
-        {
-            _topLevel.TemplateApplied -= TopLevelOnTemplateApplied;
-        }
-        if (_presenter is not null)
-        {
-            _presenter.StackHoverChanged -= OnStackHoverChanged;
-            _presenter.ItemsSource = null;
-            _presenter = null;
-        }
-        _lifetimeScheduler?.Dispose();
-        _lifetimeScheduler = null;
-        for (var i = 0; i < _cards.Count; i++)
-        {
-            var card = _cards[i];
-            card.PointerPressed -= OnNotificationPointerPressed;
-            card.NotificationClosed -= OnNotificationClosed;
-            card.ReleaseOwner();
-        }
-        _cards.Clear();
-        _isLifecyclePaused = true;
-        _isStackPaused = false;
-        _hostLayerRetryScheduled = false;
-        _hostLayerRetryCount = 0;
-        RemoveFromHostLayer();
-        _topLevel = null;
+        return callback;
     }
 
     private void UpdatePseudoClasses(NotificationPosition position)

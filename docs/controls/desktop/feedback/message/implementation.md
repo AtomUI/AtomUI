@@ -21,6 +21,8 @@
 - `src/AtomUI.Desktop.Controls/Message/Themes/MessageCardTheme.axaml`
 - `src/AtomUI.Desktop.Controls/Message/Themes/WindowMessageManagerTheme.axaml`
 - `src/AtomUI.Desktop.Controls/Message/WindowMessageManager.cs`
+- `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStack.cs`
+- `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/WindowFeedbackHost.cs`
 - `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStackPresenter.cs`
 - `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStackPanel.cs`
 - `src/AtomUI.Controls/Feedback/FeedbackLifetimeScheduler.cs`
@@ -42,7 +44,8 @@
 - `Message`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `MessageCard`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `MessageCardToken`：控件 Token scope（公开类，供主题算法的控件阶段写入），负责从全局 token 派生控件语义变量。
-- `WindowMessageManager`：拥有稳定卡片集合、public Stack 配置、TopLevel host、生命周期调度与用户回调清理。
+- `WindowMessageManager`：公开堆叠配置，创建卡片，解除卡片订阅并交还关闭回调。
+- `FeedbackStack<TCard>` 管理稳定集合、暂停、截止时间和关闭批次。带窗口的管理器通过 `WindowFeedbackHost` 接入反馈层。
 - `WindowFeedbackLayer`：作为窗口反馈 manager 的宿主，按最近成功提交的 `Show` 原子移动直接 manager 子项；不拥有卡片、
   scheduler 或用户回调。
   它是全局层级阶梯的 T8（`int.MaxValue - 50`），高于其他全部层；每个 manager 的卡片宿主自带表面宿主（`LayerLadder.IsSurfaceHost`，只启用 `AdornerLayer`），卡片内控件的焦点描边与 Badge 画在卡片之上。解析 `WindowFeedbackLayer` 时跳过表面宿主，层归属见 [视觉层规范](../../../../architecture/systems/rendering/visual-layers.md)。

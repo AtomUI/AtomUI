@@ -25,6 +25,8 @@
 - `src/AtomUI.Desktop.Controls/Notifications/Themes/WindowNotificationManagerTheme.axaml`
 - `src/AtomUI.Desktop.Controls/Notifications/Utils/NotificationProgressBarVisibleConverter.cs`
 - `src/AtomUI.Desktop.Controls/Notifications/WindowNotificationManager.cs`
+- `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStack.cs`
+- `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/WindowFeedbackHost.cs`
 - `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStackPresenter.cs`
 - `src/AtomUI.Desktop.Controls/Primitives/FeedbackStack/FeedbackStackPanel.cs`
 - `src/AtomUI.Controls/Feedback/FeedbackLifetimeScheduler.cs`
@@ -48,7 +50,8 @@
 - `NotificationProgressBar`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `NotificationProgressBarVisibleConverter`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `NotificationCardToken`：控件 Token scope（公开类，供主题算法的控件阶段写入），负责从全局 token 派生控件语义变量。
-- `WindowNotificationManager`：拥有稳定卡片集合、public Stack 配置、TopLevel host、生命周期调度与用户回调清理。
+- `WindowNotificationManager`：公开堆叠配置，创建卡片，解除卡片订阅并交还关闭回调。
+- `FeedbackStack<TCard>` 管理稳定集合、暂停、截止时间和关闭批次。带窗口的管理器通过 `WindowFeedbackHost` 接入反馈层。
 - `WindowFeedbackLayer`：作为窗口反馈 manager 的宿主，按最近成功提交的 `Show` 原子移动直接 manager 子项；不拥有卡片、
   scheduler 或用户回调。
   它是全局层级阶梯的 T8（`int.MaxValue - 50`），高于其他全部层；每个 manager 的卡片宿主自带表面宿主（`LayerLadder.IsSurfaceHost`，只启用 `AdornerLayer`），卡片内控件的焦点描边与 Badge 画在卡片之上。解析 `WindowFeedbackLayer` 时跳过表面宿主，层归属见 [视觉层规范](../../../../architecture/systems/rendering/visual-layers.md)。
@@ -117,7 +120,7 @@ Frame；Core Motion 拥有真实播放、连续替代与属性覆盖。模板替
 - manager 首次 attach 前允许 `Show`，卡片进入稳定集合，有限时长登记保持暂停。detach 时先暂停 scheduler，
   并在视觉树级联完成后确认是否仍离树：持续离树关闭当时卡片，同轮重新入树的 host 迁移保留队列。
 - `Dispose` 解绑 presenter 的集合与 hover 事件、释放 scheduler 和每张 card 的 owner/回调，再移除宿主层及安全区订阅。
-  模板重套用仅更换 presenter，不重新创建卡片。
+  模板重套用仅更换 presenter，不重新创建卡片。重新挂载的进度条沿用原总时长，避免剩余时长被误当作总时长。
 - 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
 - DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
 - Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。

@@ -37,9 +37,7 @@ public partial class ProductApp : Application
     private NumericUpDown _numeric = null!;
     private TextArea _textArea = null!;
     private ThemeConfigProvider _scope = null!;
-#if !BROWSER
     private OtpLineEdit _otp = null!;
-#endif
 #endif
     public override void RegisterServices()
     {
@@ -106,10 +104,8 @@ public partial class ProductApp : Application
         stack.Children.Add(_numeric);
         _textArea = new TextArea { Text = "AOT reflection probe", Lines = 2, Width = 220 };
         stack.Children.Add(_textArea);
-#if !BROWSER
-        _otp = new OtpLineEdit { Width = 260 };
+        _otp = new OtpLineEdit { Width = 260, Text = "123456" };
         stack.Children.Add(_otp);
-#endif
 #endif
 #if COMPLEX
         _scope = new ThemeConfigProvider { Child = stack, Config = new ThemeConfigBuilder().WithToken(nameof(DesignToken.FontSize), "19").Build() };
@@ -171,10 +167,10 @@ public partial class ProductApp : Application
         }
         Require(reachedUnsupportedHost, "trimmed Popup private parent adapter executes before unsupported host rejection");
 #endif
-#if !BROWSER
-        Require(_otp.Template is not null && _otp.GetVisualDescendants().Any(control => control.GetType().Name == "OtpTextBox"),
-            "OTP resource class creates internal text box template");
-#endif
+        Require(_otp.Template is not null && _otp.GetVisualDescendants().OfType<TextBlock>()
+                    .Where(block => block.Name == "PART_Character")
+                    .Select(block => block.Text).SequenceEqual(new[] { "1", "2", "3", "4", "5", "6" }),
+            "OTP cell templates display the six bound characters");
         var spinner = _numeric.GetVisualDescendants().OfType<ButtonSpinner>().Single();
         Require(_numeric.Template is not null && spinner.GetVisualDescendants().Any() &&
                 spinner.TryFindResource(spinner.GetType(), out var spinnerTheme) &&

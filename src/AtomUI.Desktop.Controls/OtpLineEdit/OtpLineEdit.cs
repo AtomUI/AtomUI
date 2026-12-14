@@ -1,15 +1,17 @@
+using System.Globalization;
+using System.Text;
 using AtomUI.Controls;
-using AtomUI.Icons.AntDesign;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
-using Avalonia.Media;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -28,52 +30,10 @@ public partial class OtpLineEdit : AbstractOtpInput,
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="Text" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<string?> TextProperty =
-        AbstractOtpInput.TextProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
-    /// Identifies the <see cref="Length" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<int> LengthProperty =
-        AbstractOtpInput.LengthProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
-    /// Identifies the <see cref="InputMode" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<OtpLineEditInputMode> InputModeProperty =
-        AbstractOtpInput.InputModeProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
-    /// Identifies the <see cref="Formatter" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<Func<string, string>?> FormatterProperty =
-        AbstractOtpInput.FormatterProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
-    /// Identifies the <see cref="IsMasked" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<bool> IsMaskedProperty =
-        AbstractOtpInput.IsMaskedProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
-    /// Identifies the <see cref="MaskChar" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<char> MaskCharProperty =
-        AbstractOtpInput.MaskCharProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
     /// Identifies the <see cref="PlaceholderText" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> PlaceholderTextProperty =
         AvaloniaProperty.Register<OtpLineEdit, string?>(nameof(PlaceholderText));
-
-    /// <summary>
-    /// Identifies the <see cref="IsReadOnly" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<bool> IsReadOnlyProperty =
-        AbstractOtpInput.IsReadOnlyProperty.AddOwner<OtpLineEdit>();
 
     /// <summary>
     /// Identifies the <see cref="IsAllowClear" /> property.
@@ -124,98 +84,19 @@ public partial class OtpLineEdit : AbstractOtpInput,
         InputControlStyleVariantProperty.StyleVariantProperty.AddOwner<OtpLineEdit>();
 
     /// <summary>
-    /// Identifies the <see cref="Status" /> property.
-    /// </summary>
-    public new static readonly StyledProperty<InputControlStatus> StatusProperty =
-        AbstractOtpInput.StatusProperty.AddOwner<OtpLineEdit>();
-
-    /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<OtpLineEdit>();
 
     /// <summary>
-    /// The code as a single string, one character per cell. An assigned value passes through
-    /// <see cref="Formatter" />, loses the characters that <see cref="InputMode" /> does not allow and is cut to
-    /// <see cref="Length" /> characters.
-    /// </summary>
-    public new string? Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
-
-    /// <summary>
-    /// Number of character cells. An assigned value below 1 becomes 1, where the base class would use 6. Text
-    /// longer than the new value is cut, and shortening the value to the length of the text raises
-    /// <see cref="Completed" />.
-    /// </summary>
-    public new int Length
-    {
-        get => GetValue(LengthProperty);
-        set => SetValue(LengthProperty, value);
-    }
-
-    /// <summary>
-    /// Character set that <see cref="Text" /> is restricted to. Changing it normalizes the current text, so
-    /// characters that are no longer allowed are removed.
-    /// </summary>
-    public new OtpLineEditInputMode InputMode
-    {
-        get => GetValue(InputModeProperty);
-        set => SetValue(InputModeProperty, value);
-    }
-
-    /// <summary>
-    /// Function that transforms text before it is stored in <see cref="Text" />, when <see cref="Text" /> is
-    /// assigned and when the user types or pastes. Its result is still filtered by <see cref="InputMode" /> and
-    /// cut to <see cref="Length" />. <see langword="null" />, the default, stores text unchanged.
-    /// </summary>
-    public new Func<string, string>? Formatter
-    {
-        get => GetValue(FormatterProperty);
-        set => SetValue(FormatterProperty, value);
-    }
-
-    /// <summary>
-    /// <see langword="true" /> to show <see cref="MaskChar" /> in every filled cell instead of the character.
-    /// </summary>
-    public new bool IsMasked
-    {
-        get => GetValue(IsMaskedProperty);
-        set => SetValue(IsMaskedProperty, value);
-    }
-
-    /// <summary>
-    /// Character shown in filled cells while <see cref="IsMasked" /> is <see langword="true" />. The default is
-    /// a bullet (U+2022).
-    /// </summary>
-    public new char MaskChar
-    {
-        get => GetValue(MaskCharProperty);
-        set => SetValue(MaskCharProperty, value);
-    }
-
-    /// <summary>
-    /// Hint shown in the cells that hold no character. A string with exactly <see cref="Length" /> characters puts
-    /// one character in each cell; any other non-empty string is shown in every empty cell.
-    /// <see langword="null" /> or an empty string shows no hint.
+    /// Hint for inactive empty cells. A string with exactly <see cref="Length" /> Unicode text elements
+    /// supplies one hint per cell. Any other non-empty string is repeated. The default is <see langword="null" />.
     /// </summary>
     public string? PlaceholderText
     {
         get => GetValue(PlaceholderTextProperty);
         set => SetValue(PlaceholderTextProperty, value);
-    }
-
-    /// <summary>
-    /// <see langword="true" /> stops keyboard editing: typing, Backspace and Delete are ignored, and the clear
-    /// button is not shown, while <see cref="Text" /> can still be assigned.
-    /// </summary>
-    public new bool IsReadOnly
-    {
-        get => GetValue(IsReadOnlyProperty);
-        set => SetValue(IsReadOnlyProperty, value);
     }
 
     /// <summary>
@@ -230,8 +111,7 @@ public partial class OtpLineEdit : AbstractOtpInput,
     }
 
     /// <summary>
-    /// Icon of the clear button. When it is still <see langword="null" /> when the control is initialized, a
-    /// <c>CloseCircleFilled</c> icon is set as the value instead.
+    /// Icon of the clear button. The built-in button supplies its default icon when none is specified.
     /// </summary>
     public PathIcon? ClearIcon
     {
@@ -254,7 +134,7 @@ public partial class OtpLineEdit : AbstractOtpInput,
     /// <summary>
     /// Template that presents the <see cref="Separator" /> content of every separator, or <see langword="null" />,
     /// the default, to present the content itself. Its data context is an <c>OtpLineEditSeparatorContext</c> that
-    /// holds the content and the zero-based indexes of the cells before and after the separator.
+    /// exposes the content, the preceding cell's zero-based index and the separator's one-based index.
     /// </summary>
     public IDataTemplate? SeparatorTemplate
     {
@@ -285,8 +165,8 @@ public partial class OtpLineEdit : AbstractOtpInput,
     }
 
     /// <summary>
-    /// Size of the character cells. Every cell takes its width, height and font size from it. With
-    /// <c>Custom</c> the cells keep the size of <c>Middle</c> unless <see cref="CellWidth" /> is set.
+    /// Size preset for the character cells. With <c>Custom</c>, cells inherit the font size and use
+    /// the base width and height tokens. An explicit <see cref="CellWidth" /> overrides the width in every size.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -304,19 +184,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
     }
 
     /// <summary>
-    /// Validation state painted on the cells: <see cref="InputControlStatus.Warning" /> or
-    /// <see cref="InputControlStatus.Error" /> colors them accordingly, and
-    /// <see cref="InputControlStatus.Default" /> leaves them neutral. Data validation errors and an error reported
-    /// by the form take precedence and force the error state; a warning reported by the form forces the warning
-    /// state.
-    /// </summary>
-    public new InputControlStatus Status
-    {
-        get => GetValue(StatusProperty);
-        set => SetValue(StatusProperty, value);
-    }
-
-    /// <summary>
     /// Whether the cells and the clear button play their motion. The theme sets it from the
     /// <c>EnableMotion</c> token; <see langword="false" /> turns the motion off.
     /// </summary>
@@ -324,21 +191,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
-    }
-
-    #endregion
-
-    #region 公共事件定义
-
-    /// <summary>
-    /// Raised after <see cref="Text" /> reaches <see cref="Length" /> characters while it was not complete
-    /// before. It is not raised again until the text is shorter once more. For the same change it is raised
-    /// before the <see cref="AbstractOtpInput.TextChanged" /> event.
-    /// </summary>
-    public new event EventHandler<OtpLineEditCompletedEventArgs>? Completed
-    {
-        add => base.Completed += value;
-        remove => base.Completed -= value;
     }
 
     #endregion
@@ -376,7 +228,14 @@ public partial class OtpLineEdit : AbstractOtpInput,
 
     internal IReadOnlyList<OtpLineEditCellInfo> CellItems
     {
-        get => _cellItems;
+        get
+        {
+            if (_cellItems.Count == 0)
+            {
+                ResizeCells();
+            }
+            return _cellItems;
+        }
     }
 
     private bool _isEffectiveShowClearButton;
@@ -437,98 +296,86 @@ public partial class OtpLineEdit : AbstractOtpInput,
             static (control, args) => control.ProvideInputMethodClient(args));
     }
 
-    public OtpLineEdit()
+    /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        AddHandler(KeyDownEvent, HandlePasteKeyDown, RoutingStrategies.Tunnel);
-        AddHandler(TextInputEvent, HandleDescendantTextInput, RoutingStrategies.Bubble, true);
-        AddHandler(KeyDownEvent, HandleDescendantKeyDown, RoutingStrategies.Bubble, true);
-        AddHandler(RequestBringIntoViewEvent, HandleDescendantRequestBringIntoView, RoutingStrategies.Bubble, true);
-        UpdateCellItems();
-    }
-
-    /// <summary>
-    /// Sets <see cref="Text" /> to <see langword="null" />, which empties every cell and hides the clear button.
-    /// </summary>
-    public new void Clear() => base.Clear();
-
-    /// <summary>
-    /// Clamps every value assigned to <see cref="Length" /> to at least 1, so the input keeps one cell. This
-    /// override does not call the base method, which replaces values of 0 or less with the default of 6.
-    /// </summary>
-    /// <param name="length">
-    /// The value assigned to <see cref="Length" />.
-    /// </param>
-    /// <returns>
-    /// The value to store in <see cref="Length" />.
-    /// </returns>
-    protected override int NormalizeLength(int length) => Math.Max(1, length);
-
-    /// <summary>
-    /// Supplies a default for <see cref="ClearIcon" /> once the base initialization has run: a new
-    /// <c>CloseCircleFilled</c> when the property is still <see langword="null" />. The value is set with
-    /// <c>SetCurrentValue</c>, so a binding on the property is kept.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (ClearIcon == null)
+        base.OnPointerPressed(e);
+        if (!IsEffectivelyEnabled || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+            e.Source is not Visual source ||
+            source.FindAncestorOfType<OtpLineEditCell>(includeSelf: true)?.DataContext is not OtpLineEditCellInfo item)
         {
-            SetCurrentValue(ClearIconProperty, new CloseCircleFilled());
+            return;
+        }
+
+        var index = _cellItems.IndexOf(item);
+        if (index >= 0 && Focus(NavigationMethod.Pointer, e.KeyModifiers))
+        {
+            ActiveIndex = index;
+            e.Handled = true;
         }
     }
 
-    /// <summary>
-    /// Calls the base method first and then keeps the derived state in step with the changed property. A
-    /// change of <see cref="Text" />, <see cref="Length" /> or of any property that feeds the cell items
-    /// (placeholder, mask, separators, cell joining, size, style, read-only state, motion, status, active
-    /// cell, focus, enabled state) refreshes every cell item. A change of <see cref="CellGap" />,
-    /// <see cref="JoinCells" /> or <c>Separator</c> sets <see cref="EffectiveCellGap" /> to 0 when
-    /// <see cref="JoinCells" /> is <see langword="true" /> and no <c>Separator</c> is set, and to
-    /// <see cref="CellGap" /> otherwise. A change of <see cref="Text" />, <see cref="Length" />,
-    /// <see cref="IsAllowClear" /> or <c>IsReadOnly</c> recalculates
-    /// <see cref="IsEffectiveShowClearButton" />. A change of <see cref="FormFeedback" /> re-creates the
-    /// subscription to the validation status of the feedback.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (change.Property == TextProperty ||
-            change.Property == LengthProperty ||
-            change.Property == IsMaskedProperty ||
-            change.Property == MaskCharProperty ||
-            change.Property == PlaceholderTextProperty ||
-            change.Property == SeparatorProperty ||
-            change.Property == SeparatorTemplateProperty ||
-            change.Property == JoinCellsProperty ||
-            change.Property == SizeTypeProperty ||
-            change.Property == StyleVariantProperty ||
-            change.Property == IsReadOnlyProperty ||
-            change.Property == IsMotionEnabledProperty ||
-            change.Property == EffectiveStatusProperty ||
-            change.Property == ActiveIndexProperty ||
-            change.Property == IsKeyboardFocusWithinProperty ||
-            change.Property == IsEffectivelyEnabledProperty)
+        var property = change.Property;
+        if (_cellItems.Count != 0)
         {
-            UpdateCellItems();
+            if (property == LengthProperty)
+            {
+                ResizeCells();
+            }
+            else if (property == TextProperty)
+            {
+                UpdateCharacters(change.GetOldValue<string?>());
+            }
+            else if (property == IsMaskedProperty || property == MaskCharProperty && IsMasked)
+            {
+                UpdateCharacters();
+            }
+            else if (property == PlaceholderTextProperty)
+            {
+                UpdatePlaceholders();
+            }
+            else if (property == SeparatorProperty || property == SeparatorTemplateProperty || property == JoinCellsProperty)
+            {
+                UpdateSeparators();
+            }
+            else if (property == ActiveIndexProperty)
+            {
+                UpdateFocus(change.GetOldValue<int>());
+                UpdateFocus(ActiveIndex);
+            }
+            else if (property == IsFocusedProperty || property == IsEffectivelyEnabledProperty ||
+                     property == IsReadOnlyProperty)
+            {
+                UpdateFocus(ActiveIndex);
+            }
+            else if (property == SizeTypeProperty || property == StyleVariantProperty ||
+                     property == IsMotionEnabledProperty || property == EffectiveStatusProperty ||
+                     property == CellBorderBrushProperty || property == BorderBrushProperty)
+            {
+                UpdateAppearance();
+            }
         }
 
-        if (change.Property == CellGapProperty || change.Property == JoinCellsProperty || change.Property == SeparatorProperty)
+        if (property == CellGapProperty || property == JoinCellsProperty || property == SeparatorProperty)
         {
             EffectiveCellGap = AreCellsJoined ? 0 : CellGap;
         }
 
-        if (change.Property == TextProperty ||
-            change.Property == LengthProperty ||
-            change.Property == IsAllowClearProperty ||
-            change.Property == IsReadOnlyProperty)
+        if (property == TextProperty || property == IsAllowClearProperty || property == IsReadOnlyProperty)
         {
-            ConfigureEffectiveShowClearButton();
+            IsEffectiveShowClearButton = IsAllowClear && !IsReadOnly && !string.IsNullOrEmpty(Text);
         }
-
-        if (change.Property == FormFeedbackProperty)
+        if (property == FormFeedbackProperty)
         {
             ConfigureFormFeedbackSubscription();
+        }
+        if (property == ActiveIndexProperty)
+        {
+            _inputMethodClient?.UpdateCursorRectangle();
         }
 
         if ((change.Property == IsReadOnlyProperty || change.Property == IsEffectivelyEnabledProperty) &&
@@ -546,17 +393,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
         }
     }
 
-    /// <summary>
-    /// Refreshes every cell item after the base method has handled the event, so that the active state of the
-    /// cells, which depends on whether the focus is inside the control, follows the focus just received.
-    /// </summary>
-    protected override void OnGotFocus(FocusChangedEventArgs e)
-    {
-        base.OnGotFocus(e);
-
-        UpdateCellItems();
-    }
-
     /// <inheritdoc />
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
@@ -568,20 +404,22 @@ public partial class OtpLineEdit : AbstractOtpInput,
         base.OnLostFocus(e);
     }
 
-    /// <summary>
-    /// Connects the clear button of the applied template to the control after the base call: the <c>Click</c>
-    /// handler is removed from the clear button of the previous template, <c>PART_ClearButton</c> is looked up
-    /// in the new template and, when found, a click on it clears the input. Whether the clear button is shown
-    /// and the cell items are updated afterwards.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs e)
     {
-        base.OnApplyTemplate(e);
-
         if (_clearButton is not null)
         {
             _clearButton.Click -= HandleClearButtonClicked;
+            _clearButton = null;
         }
+        _cellsHost = null;
+        base.OnTemplateChanged(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
 
         _clearButton = e.NameScope.Find<IconButton>("PART_ClearButton");
         if (_clearButton is not null)
@@ -590,8 +428,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
         }
 
         _cellsHost = e.NameScope.Find<ItemsControl>("PART_CellsHost");
-        ConfigureEffectiveShowClearButton();
-        UpdateCellItems();
     }
 
     /// <inheritdoc />
@@ -624,12 +460,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
         _feedbackStatusSubscription?.Dispose();
         _feedbackStatusSubscription = null;
     }
-
-    /// <inheritdoc />
-    protected override void OnTextInput(TextInputEventArgs e) => base.OnTextInput(e);
-
-    /// <inheritdoc />
-    protected override void OnKeyDown(KeyEventArgs e) => base.OnKeyDown(e);
 
     #region 实现 FormItem 接口
 
@@ -682,7 +512,9 @@ public partial class OtpLineEdit : AbstractOtpInput,
     private Rect GetInputMethodCursorRectangle()
     {
         var container = _cellsHost?.ContainerFromIndex(ActiveIndex);
-        var cell = container as OtpLineEditCell ?? container?.GetVisualDescendants().OfType<OtpLineEditCell>().FirstOrDefault();
+        var cell = (container as ContentPresenter)?.Child is Panel panel
+            ? panel.Children.FirstOrDefault() as OtpLineEditCell
+            : container as OtpLineEditCell;
         var caret = cell?.CaretVisual ?? cell;
         if (caret?.TransformToVisual(this) is { } transform)
         {
@@ -692,121 +524,154 @@ public partial class OtpLineEdit : AbstractOtpInput,
         return new Rect(0, 0, 1, Bounds.Height);
     }
 
-    private void HandleDescendantTextInput(object? sender, TextInputEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, this) || !IsCellInputSource(e.Source))
-        {
-            return;
-        }
-
-        TryHandleTextInput(e);
-    }
-
-    private void HandleDescendantKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, this) || !IsCellInputSource(e.Source))
-        {
-            return;
-        }
-
-        TryHandleKeyDown(e);
-    }
-
-    private void HandleDescendantRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
-    {
-        if (!ReferenceEquals(e.TargetObject, this) && IsCellInputSource(e.TargetObject))
-        {
-            e.Handled = true;
-        }
-    }
-
-    private static bool IsCellInputSource(object? source)
-    {
-        return source is Control control &&
-               control.FindAncestorOfType<OtpLineEditCell>(includeSelf: true) is not null;
-    }
-
     private void HandleClearButtonClicked(object? sender, RoutedEventArgs args)
     {
-        Clear();
-    }
-
-    private void ConfigureEffectiveShowClearButton()
-    {
-        IsEffectiveShowClearButton = IsAllowClear && !IsReadOnly && !string.IsNullOrEmpty(Text);
-    }
-
-    private void UpdateCellItems()
-    {
-        var text   = Text ?? string.Empty;
-        var joined = AreCellsJoined;
-        SyncCellItemCount();
-
-        for (var index = 0; index < Length; index++)
+        if (!CanEdit() || !IsEffectiveShowClearButton)
         {
-            var hasCharacter = index < text.Length;
-            var displayText  = hasCharacter
-                ? IsMasked ? MaskChar.ToString() : text[index].ToString()
-                : null;
-            var item = _cellItems[index];
-
-            item.DisplayText        = displayText;
-            item.PlaceholderText    = GetCellPlaceholder(index);
-            item.IsActive           = IsKeyboardFocusWithin && IsEffectivelyEnabled && index == ActiveIndex;
-            item.IsInputTarget      = CanEdit() && IsEffectivelyEnabled && index == ActiveIndex;
-            item.IsMotionEnabled    = IsMotionEnabled;
-            item.EffectiveStatus    = EffectiveStatus;
-            item.SizeType           = SizeType;
-            item.StyleVariant       = StyleVariant;
-            item.Separator          = CreateSeparatorContent(index);
-            item.SeparatorTemplate  = SeparatorTemplate;
-            item.IsSeparatorVisible = ShouldShowSeparatorAfter(index);
-            item.JoinsPreviousCell  = joined && index > 0;
-            item.JoinsNextCell      = joined && index < Length - 1;
-            item.FocusZIndex        = joined && item.IsActive ? 1 : 0;
+            return;
         }
 
-        _inputMethodClient?.UpdateCursorRectangle();
+        var returnMethod = (sender as InputClearIconButton)?.GetFocusReturnMethod();
+        Clear();
+        if (returnMethod is { } method)
+        {
+            Focus(method);
+        }
     }
 
-    private void SyncCellItemCount()
+    private void ResizeCells()
     {
-        while (_cellItems.Count < Length)
+        var length = Length;
+        while (_cellItems.Count > length)
+        {
+            _cellItems.RemoveAt(_cellItems.Count - 1);
+        }
+        while (_cellItems.Count < length)
         {
             _cellItems.Add(new OtpLineEditCellInfo());
         }
 
-        while (_cellItems.Count > Length)
+        UpdateCharacters();
+        UpdatePlaceholders();
+        UpdateSeparators();
+        UpdateAppearance();
+    }
+
+    private void UpdateCharacters(string? previous = null)
+    {
+        var remaining = Text.AsSpan();
+        var mask = IsMasked ? MaskChar.ToString() : null;
+        var index = 0;
+        var limit = _cellItems.Count;
+        if (previous is not null)
         {
-            _cellItems.RemoveAt(_cellItems.Count - 1);
+            // The common OTP path has one code unit per cell. Skip unchanged cells at both ends.
+            if (Ascii.IsValid(previous) && Ascii.IsValid(remaining) &&
+                !previous.Contains('\r') && !remaining.Contains('\r'))
+            {
+                limit = Math.Min(limit, Math.Max(previous.Length, remaining.Length));
+                index = Math.Min(limit, remaining.CommonPrefixLength(previous));
+                if (previous.Length == remaining.Length)
+                {
+                    while (limit > index && previous[limit - 1] == remaining[limit - 1])
+                    {
+                        limit--;
+                    }
+                }
+                remaining = remaining[index..];
+            }
+        }
+
+        for (; index < limit; index++)
+        {
+            var cell = _cellItems[index];
+            if (remaining.IsEmpty)
+            {
+                cell.DisplayText = null;
+                continue;
+            }
+
+            var width = StringInfo.GetNextTextElementLength(remaining);
+            var character = remaining[..width];
+            if (mask is not null)
+            {
+                cell.DisplayText = mask;
+            }
+            else if (!character.SequenceEqual(cell.DisplayText))
+            {
+                cell.DisplayText = character.ToString();
+            }
+            remaining = remaining[width..];
         }
     }
 
-    private string? GetCellPlaceholder(int index)
+    private void UpdatePlaceholders()
     {
-        if (string.IsNullOrEmpty(PlaceholderText))
+        var placeholder = PlaceholderText;
+        var split = ElementCount(placeholder) == Length;
+        var remaining = placeholder.AsSpan();
+        foreach (var cell in _cellItems)
         {
-            return null;
+            if (split)
+            {
+                var width = StringInfo.GetNextTextElementLength(remaining);
+                cell.PlaceholderText = remaining[..width].ToString();
+                remaining = remaining[width..];
+            }
+            else
+            {
+                cell.PlaceholderText = placeholder;
+            }
         }
-
-        return PlaceholderText.Length == Length ? PlaceholderText[index].ToString() : PlaceholderText;
     }
 
-    private object? CreateSeparatorContent(int index)
+    private void UpdateSeparators()
     {
-        if (!ShouldShowSeparatorAfter(index))
+        var joined = AreCellsJoined;
+        var separator = Separator;
+        var template = SeparatorTemplate;
+        for (var index = 0; index < _cellItems.Count; index++)
         {
-            return null;
+            var item = _cellItems[index];
+            var hasNext = index < _cellItems.Count - 1;
+            item.JoinsPreviousCell = joined && index > 0;
+            item.JoinsNextCell = joined && hasNext;
+            item.IsSeparatorVisible = hasNext && separator is not null;
+            item.SeparatorTemplate = template;
+            item.Separator = !item.IsSeparatorVisible ? null : template is null
+                ? separator
+                : new OtpLineEditSeparatorContext(index, index + 1, separator, template);
         }
-
-        return SeparatorTemplate is null
-            ? Separator
-            : new OtpLineEditSeparatorContext(index, index + 1, Separator, SeparatorTemplate);
+        UpdateFocus(ActiveIndex);
     }
 
-    private bool ShouldShowSeparatorAfter(int index)
+    private void UpdateFocus(int index)
     {
-        return Separator is not null && index < Length - 1;
+        if (index < 0 || index >= _cellItems.Count)
+        {
+            return;
+        }
+
+        var cell = _cellItems[index];
+        cell.IsActive = index == ActiveIndex && IsFocused && IsEffectivelyEnabled;
+        cell.IsInputTarget = index == ActiveIndex && CanEdit();
+        cell.FocusZIndex = AreCellsJoined && cell.IsActive ? 1 : 0;
+    }
+
+    private void UpdateAppearance()
+    {
+        var size = SizeType;
+        var variant = StyleVariant;
+        var motion = IsMotionEnabled;
+        var brush = CellBorderBrush ?? BorderBrush;
+        foreach (var cell in _cellItems)
+        {
+            cell.SizeType = size;
+            cell.StyleVariant = variant;
+            cell.IsMotionEnabled = motion;
+            cell.EffectiveStatus = EffectiveStatus;
+            cell.HostBorderBrush = brush;
+        }
     }
 
     private void ConfigureFormFeedbackSubscription()
@@ -827,15 +692,6 @@ public partial class OtpLineEdit : AbstractOtpInput,
         else
         {
             IsFormFeedbackVisible = false;
-        }
-    }
-
-    private void HandlePasteKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, this) || IsCellInputSource(e.Source))
-        {
-            // Handle the gesture before the read-only cell TextBox can consume it.
-            TryHandlePasteKeyDown(e);
         }
     }
 

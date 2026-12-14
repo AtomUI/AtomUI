@@ -16,10 +16,6 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 internal sealed class OtpSeparatorPresenter : ContentControl
 {
-    public double ComputedInkOffsetX { get; private set; }
-
-    public double ComputedInkOffsetY { get; private set; }
-
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -42,8 +38,6 @@ internal sealed class OtpSeparatorPresenter : ContentControl
 
     private void UpdateInkTransform()
     {
-        ComputedInkOffsetX = 0;
-        ComputedInkOffsetY = 0;
         RenderTransform    = null;
 
         if (Content is not string text || string.IsNullOrEmpty(text))
@@ -136,8 +130,6 @@ internal sealed class OtpSeparatorPresenter : ContentControl
             return;
         }
 
-        ComputedInkOffsetX = offsetX;
-        ComputedInkOffsetY = offsetY;
         RenderTransform    = new TranslateTransform(offsetX, offsetY);
     }
 }

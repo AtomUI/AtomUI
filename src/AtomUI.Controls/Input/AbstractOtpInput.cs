@@ -1,13 +1,18 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 using AtomUI.Desktop.Controls;
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using Avalonia.Logging;
 using Avalonia.Interactivity;
+using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
@@ -20,14 +25,15 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAware, IFormItemAware
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Text" /> property.
     /// </summary>
-    public static readonly StyledProperty<string?> TextProperty =
-        AvaloniaProperty.Register<AbstractOtpInput, string?>(
-            nameof(Text),
-            defaultBindingMode: BindingMode.TwoWay,
-            coerce: CoerceText);
+    public static readonly DirectProperty<AbstractOtpInput, string?> TextProperty =
+        AvaloniaProperty.RegisterDirect<AbstractOtpInput, string?>(
+            nameof(Text), o => o.Text, (o, value) => o.Text = value,
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
     /// Identifies the <see cref="Length" /> property.
@@ -36,7 +42,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         AvaloniaProperty.Register<AbstractOtpInput, int>(
             nameof(Length),
             6,
-            coerce: (owner, value) => ((AbstractOtpInput)owner).NormalizeLength(value));
+            coerce: static (_, value) => Math.Max(1, value));
 
     /// <summary>
     /// Identifies the <see cref="InputMode" /> property.
@@ -75,26 +81,34 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         InputControlStatusProperty.StatusProperty.AddOwner<AbstractOtpInput>();
 
     /// <summary>
-    /// Identifies the <see cref="TextChanged" /> routed event.
+    /// Identifies the <see cref="EffectiveStatus" /> property.
     /// </summary>
-    public static readonly RoutedEvent<TextChangedEventArgs> TextChangedEvent =
-        RoutedEvent.Register<AbstractOtpInput, TextChangedEventArgs>(nameof(TextChanged), RoutingStrategies.Bubble);
+    protected static readonly DirectProperty<AbstractOtpInput, InputControlStatus> EffectiveStatusProperty =
+        AvaloniaProperty.RegisterDirect<AbstractOtpInput, InputControlStatus>(
+            nameof(EffectiveStatus),
+            o => o.EffectiveStatus);
 
     /// <summary>
-    /// The code as a single string; each character fills one cell, in order. The value is normalized before it is
-    /// stored: <see cref="Formatter" /> is applied, characters not allowed by <see cref="InputMode" /> are removed and
-    /// the result is cut to <see cref="Length" /> characters. Binds two-way by default.
+    /// Identifies the <see cref="ActiveIndex" /> property.
+    /// </summary>
+    protected static readonly DirectProperty<AbstractOtpInput, int> ActiveIndexProperty =
+        AvaloniaProperty.RegisterDirect<AbstractOtpInput, int>(nameof(ActiveIndex), input => input.ActiveIndex);
+
+    private string? _text;
+
+    /// <summary>
+    /// The code, with one Unicode text element per cell. An assignment is formatted, filtered and limited
+    /// to <see cref="Length" /> cells. Binds two-way by default. Set the length before assigning a longer code.
     /// </summary>
     public string? Text
     {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
+        get => _text;
+        set => CommitText(value is null ? null : Normalize(value));
     }
 
     /// <summary>
-    /// Number of cells. An assigned value passes through <see cref="NormalizeLength" />; the base implementation
-    /// replaces values of 0 or less with 6, the default. Text longer than the new value is cut, and shortening the
-    /// value to the length of the text raises <see cref="Completed" />.
+    /// Number of cells. Defaults to six and clamps to at least one. Reducing the length discards excess
+    /// text and can raise <see cref="Completed" />.
     /// </summary>
     public int Length
     {
@@ -113,10 +127,8 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     }
 
     /// <summary>
-    /// Function that transforms text before it is stored in <see cref="Text" />: when <see cref="Text" /> is assigned
-    /// and when the user types or pastes. Its result is still filtered by <see cref="InputMode" /> and cut to
-    /// <see cref="Length" />. Changing it normalizes the current text. <see langword="null" />, the default, stores
-    /// text unchanged.
+    /// Formats an assigned value or the incoming fragment of an edit before filtering. Already accepted
+    /// cells outside the edit remain unchanged. Changing the formatter reprocesses the current value.
     /// </summary>
     public Func<string, string>? Formatter
     {
@@ -157,30 +169,13 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     /// Validation state painted on the cells: <see cref="InputControlStatus.Warning" /> or
     /// <see cref="InputControlStatus.Error" /> colors them accordingly, and <see cref="InputControlStatus.Default" />
     /// leaves them neutral. Data validation errors and an error reported by the form take precedence and force the
-    /// error state; a warning reported by the form forces the warning state.
+    /// error state; a form warning takes precedence over the manual status.
     /// </summary>
     public InputControlStatus Status
     {
         get => GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
     }
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveStatus" /> property.
-    /// </summary>
-    protected static readonly DirectProperty<AbstractOtpInput, InputControlStatus> EffectiveStatusProperty =
-        AvaloniaProperty.RegisterDirect<AbstractOtpInput, InputControlStatus>(
-            nameof(EffectiveStatus),
-            o => o.EffectiveStatus);
-
-    internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
-        InputControlState.FormStatusProperty.AddOwner<AbstractOtpInput>();
-
-    /// <summary>
-    /// Identifies the <see cref="ActiveIndex" /> property.
-    /// </summary>
-    protected static readonly DirectProperty<AbstractOtpInput, int> ActiveIndexProperty =
-        AvaloniaProperty.RegisterDirect<AbstractOtpInput, int>(nameof(ActiveIndex), input => input.ActiveIndex);
 
     private InputControlStatus _effectiveStatus;
 
@@ -195,11 +190,27 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         private set => SetAndRaise(EffectiveStatusProperty, ref _effectiveStatus, value);
     }
 
-    internal FormValidateStatus FormStatus => GetValue(FormStatusProperty);
-
-    private bool _isCompleted;
     private int _activeIndex;
-    private EventHandler? _formValueChanged;
+
+    /// <summary>
+    /// Index of the cell that receives keyboard input. Assigned values are clamped to the range from 0 to the first
+    /// empty cell. The cell is highlighted only while the control is enabled and has keyboard focus.
+    /// </summary>
+    protected int ActiveIndex
+    {
+        get => _activeIndex;
+        set => SetAndRaise(ActiveIndexProperty, ref _activeIndex, Math.Clamp(value, 0, GetActiveIndexUpperBound()));
+    }
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="TextChanged" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<TextChangedEventArgs> TextChangedEvent =
+        RoutedEvent.Register<AbstractOtpInput, TextChangedEventArgs>(nameof(TextChanged), RoutingStrategies.Bubble);
 
     /// <summary>
     /// Raised when <see cref="Text" /> reaches <see cref="Length" /> characters while it was not complete before.
@@ -218,34 +229,33 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         remove => RemoveHandler(TextChangedEvent, value);
     }
 
-    /// <summary>
-    /// Index of the cell that receives keyboard input. Assigned values are clamped to the range from 0 to the first
-    /// empty cell. The cell is highlighted only while the control is enabled and has keyboard focus.
-    /// </summary>
-    protected int ActiveIndex
-    {
-        get => _activeIndex;
-        set => SetAndRaise(ActiveIndexProperty, ref _activeIndex, Math.Clamp(value, 0, GetActiveIndexUpperBound()));
-    }
+    #endregion
 
-    /// <summary>
-    /// Maps a cell index counted from the start of <see cref="Text" /> to its position counted from the left edge.
-    /// With right-to-left flow direction the positions are reversed.
-    /// </summary>
-    /// <param name="logicalIndex">
-    /// The cell index counted from the start of <see cref="Text" />.
-    /// </param>
-    protected int GetVisualCellIndex(int logicalIndex) =>
-        FlowDirection == FlowDirection.RightToLeft ? Length - 1 - logicalIndex : logicalIndex;
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
+        InputControlState.FormStatusProperty.AddOwner<AbstractOtpInput>();
+
+    internal FormValidateStatus FormStatus => GetValue(FormStatusProperty);
+
+    #endregion
+
+    private bool _isCompleted;
+    private EventHandler? _formValueChanged;
+    private int _editVersion;
 
     static AbstractOtpInput()
     {
         FocusableProperty.OverrideDefaultValue<AbstractOtpInput>(true);
     }
 
+    /// <summary>
+    /// Initializes the empty state and validation status of the input.
+    /// </summary>
     protected AbstractOtpInput()
     {
         UpdateEffectiveStatus();
+        UpdateCompletedState();
     }
 
     /// <summary>
@@ -253,64 +263,67 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     /// </summary>
     public void Clear()
     {
-        SetCurrentValue(TextProperty, null);
+        _editVersion++;
+        CommitText(null);
     }
 
-    /// <summary>
-    /// Keeps the state in step with property changes. It normalizes <see cref="Text" /> after <see cref="Length" />,
-    /// <see cref="InputMode" /> or <see cref="Formatter" /> changed; updates the active cell, the completion state and
-    /// the <c>:filled</c> and <c>:empty</c> pseudo-classes after <see cref="Text" /> or <see cref="Length" /> changed;
-    /// raises <see cref="Completed" /> and <see cref="TextChanged" />; recomputes <see cref="EffectiveStatus" />; and
-    /// moves the active cell to the first empty cell when the control gains keyboard focus. An override must call the
-    /// base method.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _editVersion++;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new OtpAutomationPeer(this);
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == LengthProperty ||
-            change.Property == InputModeProperty ||
-            change.Property == FormatterProperty)
+        var property = change.Property;
+        if (property == LengthProperty || property == InputModeProperty || property == FormatterProperty)
         {
-            CoerceValue(TextProperty);
+            _editVersion++;
+            if (Text is { } text)
+            {
+                CommitText(property == FormatterProperty ? Normalize(text) : Filter(text));
+            }
         }
 
-        if (change.Property == TextProperty ||
-            change.Property == LengthProperty)
+        if (property == TextProperty || property == LengthProperty)
         {
-            ConfigureActiveIndexForValueChange();
+            if (property == TextProperty)
+            {
+                _editVersion++;
+            }
+            ActiveIndex = IsKeyboardFocusWithin ? ActiveIndex : ElementCount(Text);
             UpdateCompletedState();
-            UpdateValuePseudoClasses();
+            if (property == TextProperty)
+            {
+                _formValueChanged?.Invoke(this, EventArgs.Empty);
+                RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
+            }
         }
-
-        if (change.Property == TextProperty)
-        {
-            _formValueChanged?.Invoke(this, EventArgs.Empty);
-            RaiseEvent(new TextChangedEventArgs(TextChangedEvent));
-        }
-
-        if (change.Property == StatusProperty ||
-            change.Property == FormStatusProperty ||
-            change.Property == DataValidationErrors.HasErrorsProperty ||
-            change.Property == DataValidationErrors.ErrorsProperty)
+        else if (property == StatusProperty || property == FormStatusProperty ||
+                 property == DataValidationErrors.HasErrorsProperty || property == DataValidationErrors.ErrorsProperty)
         {
             UpdateEffectiveStatus();
         }
-
-        if (change.Property == IsKeyboardFocusWithinProperty && change.GetNewValue<bool>())
+        else if (property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty ||
+                 property == ActiveIndexProperty || property == IsKeyboardFocusWithinProperty)
         {
-            MoveActiveIndexToFirstEmptyCell();
+            _editVersion++;
+            if (property == IsReadOnlyProperty)
+            {
+                PseudoClasses.Set(":readonly", IsReadOnly);
+            }
+            if (property == IsKeyboardFocusWithinProperty && IsKeyboardFocusWithin)
+            {
+                ActiveIndex = GetActiveIndexUpperBound();
+            }
         }
-    }
-
-    /// <summary>
-    /// Moves the active cell to the first empty cell when the control gains focus. An override must call the base
-    /// method to keep that move.
-    /// </summary>
-    protected override void OnGotFocus(FocusChangedEventArgs e)
-    {
-        base.OnGotFocus(e);
-        MoveActiveIndexToFirstEmptyCell();
     }
 
     /// <summary>
@@ -340,18 +353,6 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     }
 
     /// <summary>
-    /// Coerces a value assigned to <see cref="Length" />. The base implementation returns 6 for values of 0 or less
-    /// and the value itself otherwise.
-    /// </summary>
-    /// <param name="length">
-    /// The value assigned to <see cref="Length" />.
-    /// </param>
-    /// <returns>
-    /// The number of cells to use.
-    /// </returns>
-    protected virtual int NormalizeLength(int length) => length > 0 ? length : 6;
-
-    /// <summary>
     /// Writes <paramref name="text" /> into the cells starting at the active cell, replacing the characters there,
     /// and moves the active cell to the first empty cell.
     /// </summary>
@@ -359,7 +360,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     /// The text to insert.
     /// </param>
     /// <returns>
-    /// <see langword="true" /> when the text was accepted for insertion; <see langword="false" /> when
+    /// <see langword="true" /> for a handled input, including one rejected by the filter; <see langword="false" /> when
     /// <see cref="CanEdit" /> is <see langword="false" /> or <paramref name="text" /> is empty.
     /// </returns>
     protected bool InsertText(string text)
@@ -369,7 +370,18 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
             return false;
         }
 
-        ReplaceTextFromActiveIndex(text);
+        var incoming = Normalize(text);
+        if (incoming.Length == 0)
+        {
+            return true;
+        }
+
+        // Count accepted cells before replacing anything. A rejected character cannot consume a suffix cell.
+        var current = Text ?? string.Empty;
+        var start = Offset(current, ActiveIndex);
+        var end = Offset(current, ActiveIndex + ElementCount(incoming));
+        CommitText(string.Concat(current.AsSpan(0, start), incoming, current.AsSpan(end)));
+        ActiveIndex = GetActiveIndexUpperBound();
         return true;
     }
 
@@ -388,7 +400,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
             return false;
         }
 
-        RemoveWithBackspace();
+        RemoveCell(Math.Min(ActiveIndex, ElementCount(Text) - 1));
         return true;
     }
 
@@ -413,25 +425,41 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
     }
 
     /// <summary>
-    /// Handles paste and the Backspace, Delete, Left, Right, Home and End keys for the active cell. Left
+    /// Handles copy, paste and the Backspace, Delete, Left, Right, Home and End keys for the active cell. Left
     /// and Right follow the flow direction: with right-to-left flow they move to the next and the previous cell.
     /// </summary>
     /// <param name="e">
     /// The key event to process.
     /// </param>
     /// <returns>
-    /// <see langword="true" /> when the event was handled; <see langword="false" /> when the input cannot be edited
-    /// (<see cref="CanEdit" />) or the key is none of these keys, in which case the event is left untouched.
+    /// <see langword="true" /> when a command was handled. A read-only input still accepts copy.
     /// </returns>
     protected bool TryHandleKeyDown(KeyEventArgs e)
     {
+        if (e.Handled || !IsEffectivelyEnabled)
+        {
+            return false;
+        }
+
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null && !string.IsNullOrEmpty(Text) &&
+            this.GetPlatformSettings()?.HotkeyConfiguration.Copy.Any(gesture => gesture.Matches(e)) == true)
+        {
+            e.Handled = true;
+            _ = CopyAsync(clipboard, Text);
+            return true;
+        }
+
         if (!CanEdit())
         {
             return false;
         }
 
-        if (TryHandlePasteKeyDown(e))
+        if (clipboard is not null &&
+            this.GetPlatformSettings()?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) == true)
         {
+            e.Handled = true;
+            _ = PasteAsync(clipboard, ++_editVersion);
             return true;
         }
 
@@ -442,15 +470,19 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
                 e.Handled = true;
                 return true;
             case Key.Delete:
-                RemoveAtActiveIndex();
+                if (ActiveIndex < ElementCount(Text))
+                {
+                    RemoveCell(ActiveIndex);
+                    ActiveIndex = Math.Min(ActiveIndex, ElementCount(Text) - 1);
+                }
                 e.Handled = true;
                 return true;
             case Key.Left:
-                MoveActiveIndex(FlowDirection == FlowDirection.RightToLeft ? 1 : -1);
+                ActiveIndex += FlowDirection == FlowDirection.RightToLeft ? 1 : -1;
                 e.Handled = true;
                 return true;
             case Key.Right:
-                MoveActiveIndex(FlowDirection == FlowDirection.RightToLeft ? -1 : 1);
+                ActiveIndex += FlowDirection == FlowDirection.RightToLeft ? -1 : 1;
                 e.Handled = true;
                 return true;
             case Key.Home:
@@ -458,56 +490,11 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
                 e.Handled = true;
                 return true;
             case Key.End:
-                MoveActiveIndexToFirstEmptyCell();
+                ActiveIndex = GetActiveIndexUpperBound();
                 e.Handled = true;
                 return true;
             default:
                 return false;
-        }
-    }
-
-    private static string? CoerceText(AvaloniaObject sender, string? value)
-    {
-        var otpLineEdit = (AbstractOtpInput)sender;
-        return otpLineEdit.NormalizeText(value);
-    }
-
-    private string? NormalizeText(string? value)
-    {
-        if (value is null)
-        {
-            return null;
-        }
-
-        var normalized = Formatter?.Invoke(value) ?? value;
-        normalized = FilterByInputMode(normalized);
-
-        if (normalized.Length > Length)
-        {
-            normalized = normalized[..Length];
-        }
-
-        return normalized;
-    }
-
-    private string FilterByInputMode(string value)
-    {
-        return InputMode switch
-        {
-            OtpLineEditInputMode.Numeric      => new string(value.Where(char.IsDigit).ToArray()),
-            OtpLineEditInputMode.AlphaNumeric => new string(value.Where(char.IsLetterOrDigit).ToArray()),
-            _                                 => value
-        };
-    }
-
-    private void UpdateCompletedState()
-    {
-        var isCompleted = Text?.Length == Length;
-        var raiseCompleted = isCompleted && !_isCompleted;
-        _isCompleted = isCompleted;
-        if (raiseCompleted && Text is { } text)
-        {
-            Completed?.Invoke(this, new OtpLineEditCompletedEventArgs(text));
         }
     }
 
@@ -522,115 +509,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         return IsEffectivelyEnabled && !IsReadOnly;
     }
 
-    private void ReplaceTextFromActiveIndex(string text)
-    {
-        if (Formatter is null)
-        {
-            // Invalid pasted characters must not overwrite an existing valid cell.
-            text = FilterByInputMode(text);
-            if (text.Length == 0)
-            {
-                return;
-            }
-        }
-
-        var current    = Text ?? string.Empty;
-        var startIndex = Math.Clamp(ActiveIndex, 0, Length - 1);
-        var before     = startIndex < current.Length ? current[..startIndex] : current;
-        var afterStart = startIndex + text.Length;
-        var after      = afterStart < current.Length ? current[afterStart..] : string.Empty;
-
-        SetCurrentValue(TextProperty, before + text + after);
-        MoveActiveIndexToFirstEmptyCell();
-    }
-
-    private void RemoveWithBackspace()
-    {
-        var current = Text;
-        if (string.IsNullOrEmpty(current))
-        {
-            return;
-        }
-
-        // After a removal the active cell stays on the removed position. When that cell is now empty, the next
-        // Backspace removes the character before it.
-        var activeIndex      = Math.Clamp(ActiveIndex, 0, Length - 1);
-        var removeIndex      = Math.Min(activeIndex, current.Length - 1);
-
-        ActiveIndex = Math.Clamp(removeIndex, 0, Length - 1);
-        SetCurrentValue(TextProperty, RemoveAt(current, removeIndex));
-    }
-
-    private void RemoveAtActiveIndex()
-    {
-        var current = Text;
-        if (string.IsNullOrEmpty(current) || ActiveIndex >= current.Length)
-        {
-            return;
-        }
-
-        var removeIndex     = Math.Clamp(ActiveIndex, 0, current.Length - 1);
-        var nextText        = RemoveAt(current, removeIndex);
-        var nextTextLength  = nextText?.Length ?? 0;
-        var nextActiveIndex = nextTextLength == 0
-            ? 0
-            : Math.Min(removeIndex, nextTextLength - 1);
-
-        ActiveIndex = Math.Clamp(nextActiveIndex, 0, Length - 1);
-        SetCurrentValue(TextProperty, nextText);
-    }
-
-    private static string? RemoveAt(string value, int index)
-    {
-        var result = value.Remove(index, 1);
-        return result.Length == 0 ? null : result;
-    }
-
-    private void MoveActiveIndex(int delta)
-    {
-        ActiveIndex += delta;
-    }
-
-    private void MoveActiveIndexToFirstEmptyCell()
-    {
-        SetActiveIndexToFirstEmptyCell();
-    }
-
-    private void ConfigureActiveIndexForValueChange()
-    {
-        if (IsKeyboardFocusWithin)
-        {
-            ActiveIndex = _activeIndex;
-        }
-        else
-        {
-            SetActiveIndexToFirstEmptyCell();
-        }
-    }
-
-    private void SetActiveIndexToFirstEmptyCell()
-    {
-        ActiveIndex = GetActiveIndexUpperBound();
-    }
-
-    private int GetActiveIndexUpperBound()
-    {
-        return Math.Clamp(Text?.Length ?? 0, 0, Length - 1);
-    }
-
-    private void UpdateEffectiveStatus()
-    {
-        EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
-
-        PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
-        UpdateValuePseudoClasses();
-    }
-
-    private void UpdateValuePseudoClasses()
-    {
-        PseudoClasses.Set(":filled", Text?.Length == Length);
-        PseudoClasses.Set(":empty", string.IsNullOrEmpty(Text));
-    }
+    #region 实现 IFormItemAware 接口
 
     event EventHandler? IFormItemAware.ValueChanged
     {
@@ -640,7 +519,7 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
 
     void IFormItemAware.SetFormValue(object? value)
     {
-        SetCurrentValue(TextProperty, value?.ToString());
+        Text = value?.ToString();
     }
 
     object? IFormItemAware.GetFormValue()
@@ -658,24 +537,142 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
         SetCurrentValue(FormStatusProperty, status);
     }
 
-    internal bool TryHandlePasteKeyDown(KeyEventArgs e)
+    #endregion
+
+    #region 内部协作 API
+
+    internal static int ElementCount(string? value)
     {
-        if (e.Handled || !CanEdit() || TopLevel.GetTopLevel(this) is not { Clipboard: { } clipboard } root ||
-            this.GetPlatformSettings()?.HotkeyConfiguration.Paste.Any(gesture => gesture.Matches(e)) != true)
+        if (string.IsNullOrEmpty(value))
         {
-            return false;
+            return 0;
+        }
+        if (Ascii.IsValid(value) && !value.Contains('\r'))
+        {
+            return value.Length;
         }
 
-        e.Handled = true;
-        _ = PasteAsync(root, clipboard);
-        return true;
+        var count = 0;
+        var remaining = value.AsSpan();
+        while (!remaining.IsEmpty)
+        {
+            remaining = remaining[StringInfo.GetNextTextElementLength(remaining)..];
+            count++;
+        }
+        return count;
     }
 
-    private async Task PasteAsync(TopLevel root, IClipboard clipboard)
+    #endregion
+
+    private static int Offset(string value, int cells)
     {
-        var activeIndex = ActiveIndex;
-        var previousText = Text;
-        var focusedElement = root.FocusManager?.GetFocusedElement();
+        if (cells >= value.Length)
+        {
+            return value.Length;
+        }
+        if (Ascii.IsValid(value) && !value.Contains('\r'))
+        {
+            return cells;
+        }
+
+        var offset = 0;
+        while (offset < value.Length && cells-- > 0)
+        {
+            offset += StringInfo.GetNextTextElementLength(value.AsSpan(offset));
+        }
+        return offset;
+    }
+
+    private string Normalize(string value) => Filter(Formatter is { } format ? format(value) ?? string.Empty : value);
+
+    private string Filter(string value)
+    {
+        var mode = InputMode;
+        if (mode == OtpLineEditInputMode.Text)
+        {
+            return value[..Offset(value, Length)];
+        }
+
+        StringBuilder? filtered = null;
+        var offset = 0;
+        var count = 0;
+        var limit = Length;
+        while (offset < value.Length && count < limit)
+        {
+            var width = StringInfo.GetNextTextElementLength(value.AsSpan(offset));
+            if (Rune.TryGetRuneAt(value, offset, out var rune) &&
+                (mode == OtpLineEditInputMode.Numeric ? width == rune.Utf16SequenceLength && Rune.IsDigit(rune) : Rune.IsLetterOrDigit(rune)))
+            {
+                filtered?.Append(value, offset, width);
+                count++;
+            }
+            else
+            {
+                filtered ??= new StringBuilder(value, 0, offset, offset);
+            }
+            offset += width;
+        }
+        return filtered?.ToString() ?? value[..offset];
+    }
+
+    private void CommitText(string? value)
+    {
+        if (value is not null && value.Length > Length)
+        {
+            value = value[..Offset(value, Length)];
+        }
+        SetAndRaise(TextProperty, ref _text, value);
+    }
+
+    private void RemoveCell(int index)
+    {
+        if (index < 0 || Text is not { } text)
+        {
+            return;
+        }
+
+        var start = Offset(text, index);
+        var remaining = text.Remove(start, StringInfo.GetNextTextElementLength(text.AsSpan(start)));
+        ActiveIndex = index;
+        CommitText(remaining.Length == 0 ? null : remaining);
+    }
+
+    private int GetActiveIndexUpperBound() => Math.Min(ElementCount(Text), Length - 1);
+
+    private void UpdateCompletedState()
+    {
+        var filled = ElementCount(Text) == Length;
+        var completed = filled && !_isCompleted;
+        _isCompleted = filled;
+        PseudoClasses.Set(":filled", filled);
+        PseudoClasses.Set(":empty", string.IsNullOrEmpty(Text));
+        if (completed && Text is { } text)
+        {
+            Completed?.Invoke(this, new OtpLineEditCompletedEventArgs(text));
+        }
+    }
+
+    private void UpdateEffectiveStatus()
+    {
+        EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
+        PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
+    }
+
+    private async Task CopyAsync(IClipboard clipboard, string text)
+    {
+        try
+        {
+            await clipboard.SetTextAsync(text);
+        }
+        catch (Exception error) when (error is TimeoutException or OperationCanceledException or UnauthorizedAccessException or COMException)
+        {
+            Logger.TryGet(LogEventLevel.Warning, AtomUILogArea.Control)?.Log(this,
+                "Could not copy text to the clipboard: {Error}", error);
+        }
+    }
+
+    private async Task PasteAsync(IClipboard clipboard, int version)
+    {
         string? pastedText;
         try
         {
@@ -688,12 +685,48 @@ public abstract class AbstractOtpInput : TemplatedControl, IInputControlStatusAw
             return;
         }
 
-        if (!string.IsNullOrEmpty(pastedText) && IsKeyboardFocusWithin &&
-            ReferenceEquals(TopLevel.GetTopLevel(this), root) &&
-            ReferenceEquals(root.FocusManager?.GetFocusedElement(), focusedElement) &&
-            ActiveIndex == activeIndex && Text == previousText)
+        // An edit or a newer paste invalidates this request even if the user returns to the same cell.
+        if (version == _editVersion && IsKeyboardFocusWithin && !string.IsNullOrEmpty(pastedText))
         {
             InsertText(pastedText);
+        }
+    }
+
+    private sealed class OtpAutomationPeer : ControlAutomationPeer, IValueProvider
+    {
+        private AbstractOtpInput Input => (AbstractOtpInput)Owner;
+
+        public OtpAutomationPeer(AbstractOtpInput input) : base(input)
+        {
+            input.PropertyChanged += OnInputChanged;
+        }
+
+        public bool IsReadOnly => !Input.CanEdit();
+        public string? Value => Display(Input.Text);
+
+        public void SetValue(string? value)
+        {
+            if (!IsReadOnly)
+            {
+                Input.Text = value;
+            }
+        }
+
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Edit;
+
+        private string? Display(string? value) =>
+            Input.IsMasked ? new string(Input.MaskChar, ElementCount(value)) : value;
+
+        private void OnInputChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+        {
+            if (change.Property == TextProperty)
+            {
+                RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, Display(change.GetOldValue<string?>()), Value);
+            }
+            else if (change.Property == IsMaskedProperty || change.Property == MaskCharProperty && Input.IsMasked)
+            {
+                RaisePropertyChangedEvent(ValuePatternIdentifiers.ValueProperty, null, Value);
+            }
         }
     }
 }

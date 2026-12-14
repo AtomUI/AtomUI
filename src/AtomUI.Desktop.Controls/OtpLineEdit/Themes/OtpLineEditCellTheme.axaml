@@ -28,25 +28,21 @@
                         CornerRadius="{TemplateBinding CornerRadius}"
                         BoxShadow="{TemplateBinding BoxShadow}"
                         BackgroundSizing="InnerBorderEdge">
-                        <Panel>
-                            <ContentPresenter
-                                Content="{TemplateBinding Content}"
-                                ContentTemplate="{TemplateBinding ContentTemplate}"
-                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                            <!-- Input caret of the active cell. OtpLineEditCell drives its visibility from IsActive and
-                            the content; blinking is the standard 1s step animation; color and height follow the
-                            cell font.
-                            -->
-                            <!-- layout: the caret is 1 px wide, as the text box caret it replaces -->
-                            <Rectangle
-                                Name="PART_Caret"
-                                Width="1"
-                                Height="{Binding FontSize, RelativeSource={RelativeSource TemplatedParent}}"
-                                Fill="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                IsVisible="False" />
+                        <!-- Size the caret host to the actual glyph advance, including shaped text. -->
+                        <Panel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Name="PART_Character"
+                                       Text="{TemplateBinding DisplayText}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Foreground="{TemplateBinding Foreground}" />
+                            <!-- The zero-width anchor puts the leading edge of the caret at the text advance. -->
+                            <Canvas Width="0" Height="{TemplateBinding FontSize}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <!-- layout: a text insertion caret occupies one DIP independent of border width. -->
+                                <Rectangle Name="PART_Caret"
+                                           Width="1"
+                                           Height="{TemplateBinding FontSize}"
+                                           Fill="{TemplateBinding Foreground}" />
+                            </Canvas>
                         </Panel>
                     </atom:PixelAlignedBorder>
                     <!-- Right-align the paint against the start of this cell to cover the previous cell's trailing stroke. -->
@@ -66,14 +62,12 @@
             <Setter Property="Width" Value="{atom:OtpLineEditTokenResource CellWidth}" />
             <Setter Property="Height" Value="{atom:OtpLineEditTokenResource ControlHeight}" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
-            <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorBorder}" />
-            <Setter Property="BorderThickness" Value="{atom:OtpLineEditTokenResource BorderThickness}" />
             <Setter Property="CornerRadius" Value="{atom:OtpLineEditTokenResource BorderRadius}" />
-            <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorText}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="IsMotionEnabled" Value="{atom:OtpLineEditTokenResource EnableMotion}" />
+            <Setter Property="Cursor" Value="Arrow" />
+
+            <Style Selector="^:input-target">
+                <Setter Property="Cursor" Value="Ibeam" />
+            </Style>
 
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="Width" Value="{atom:OtpLineEditTokenResource CellWidthLG}" />
@@ -81,7 +75,7 @@
                 <Setter Property="FontSize" Value="{atom:OtpLineEditTokenResource FontSizeLG}" />
             </Style>
 
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+            <Style Selector="^[SizeType=Middle]">
                 <Setter Property="FontSize" Value="{atom:OtpLineEditTokenResource FontSize}" />
             </Style>
 
@@ -91,122 +85,30 @@
                 <Setter Property="FontSize" Value="{atom:OtpLineEditTokenResource FontSizeSM}" />
             </Style>
 
-            <Style Selector="^[StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorFillTertiary}" />
+            <Style Selector="^:filled:not(:input-focus-within):not(:pressed):not(:disabled):not(:host-border-brush)">
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Style>
-
-            <Style Selector="^[StyleVariant=Borderless]">
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="BorderBrush" Value="Transparent" />
+            <Style Selector="^:filled:input-focus-within:not(:disabled), ^:underlined:not(:disabled)">
+                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
+            </Style>
+            <Style Selector="^:borderless">
                 <Setter Property="BorderThickness" Value="0" />
             </Style>
-
-            <Style Selector="^[StyleVariant=Underlined]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorBorder}" />
+            <Style Selector="^:underlined">
                 <Setter Property="CornerRadius" Value="0" />
                 <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
                     <Setter Property="BorderThickness"
-                            Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource OtpCellUnderlineThicknessConverter}}" />
+                            Value="{TemplateBinding BorderThickness, Converter={StaticResource OtpCellUnderlineThicknessConverter}}" />
                 </Style>
             </Style>
-
-            <Style Selector="^:pointerover[StyleVariant=Outlined], ^:pointerover[StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorPrimaryHover}" />
+            <Style Selector="^:disabled:underlined">
+                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainerDisabled}" />
             </Style>
-
-            <Style Selector="^:pointerover[StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorFillSecondary}" />
-            </Style>
-
-            <Style Selector="^:pressed[StyleVariant=Outlined], ^:pressed[StyleVariant=Filled], ^:pressed[StyleVariant=Underlined], ^[IsActive=True][StyleVariant=Outlined], ^[IsActive=True][StyleVariant=Filled], ^[IsActive=True][StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorPrimary}" />
-            </Style>
-            <!-- Ant Design: only the outlined variant draws the active outline shadow. -->
-            <Style Selector="^:pressed[StyleVariant=Outlined], ^[IsActive=True][StyleVariant=Outlined]">
-                <Setter Property="BoxShadow" Value="{atom:OtpLineEditTokenResource InputActiveShadow}" />
-            </Style>
-
-            <Style Selector="^[IsActive=True][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
-            </Style>
-
-            <Style Selector="^[Status=Error][StyleVariant=Outlined], ^[Status=Error][StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorError}" />
-            </Style>
-
-            <Style Selector="^[Status=Error][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorErrorBg}" />
-                <Setter Property="BorderBrush" Value="Transparent" />
-            </Style>
-
-            <Style Selector="^[Status=Error][StyleVariant=Filled], ^[Status=Error][StyleVariant=Borderless]">
+            <Style Selector="^:filled[Status=Error]:not(:disabled), ^:borderless[Status=Error]:not(:disabled)">
                 <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorErrorText}" />
             </Style>
-
-            <Style Selector="^:pointerover[Status=Error][StyleVariant=Outlined], ^:pointerover[Status=Error][StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorErrorBorderHover}" />
-            </Style>
-
-            <Style Selector="^:pointerover[Status=Error][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorErrorBgHover}" />
-            </Style>
-
-            <Style Selector="^[Status=Error]:pressed, ^[Status=Error][IsActive=True]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorError}" />
-            </Style>
-            <!-- Ant Design: only the outlined variant draws the active outline shadow. -->
-            <Style Selector="^[Status=Error]:pressed[StyleVariant=Outlined], ^[Status=Error][IsActive=True][StyleVariant=Outlined]">
-                <Setter Property="BoxShadow" Value="{atom:OtpLineEditTokenResource InputErrorActiveShadow}" />
-            </Style>
-
-            <Style Selector="^[Status=Error][IsActive=True][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
-            </Style>
-
-            <Style Selector="^[Status=Warning][StyleVariant=Outlined], ^[Status=Warning][StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorWarning}" />
-            </Style>
-
-            <Style Selector="^[Status=Warning][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorWarningBg}" />
-                <Setter Property="BorderBrush" Value="Transparent" />
-            </Style>
-
-            <Style Selector="^[Status=Warning][StyleVariant=Filled], ^[Status=Warning][StyleVariant=Borderless]">
+            <Style Selector="^:filled[Status=Warning]:not(:disabled), ^:borderless[Status=Warning]:not(:disabled)">
                 <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorWarningText}" />
-            </Style>
-
-            <Style Selector="^:pointerover[Status=Warning][StyleVariant=Outlined], ^:pointerover[Status=Warning][StyleVariant=Underlined]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorWarningBorderHover}" />
-            </Style>
-
-            <Style Selector="^:pointerover[Status=Warning][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorWarningBgHover}" />
-            </Style>
-
-            <Style Selector="^[Status=Warning]:pressed, ^[Status=Warning][IsActive=True]">
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorWarning}" />
-            </Style>
-            <!-- Ant Design: only the outlined variant draws the active outline shadow. -->
-            <Style Selector="^[Status=Warning]:pressed[StyleVariant=Outlined], ^[Status=Warning][IsActive=True][StyleVariant=Outlined]">
-                <Setter Property="BoxShadow" Value="{atom:OtpLineEditTokenResource InputWarningActiveShadow}" />
-            </Style>
-
-            <Style Selector="^[Status=Warning][IsActive=True][StyleVariant=Filled]">
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainer}" />
-            </Style>
-
-            <Style Selector="^:disabled">
-                <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorTextDisabled}" />
-                <Setter Property="Background" Value="{atom:OtpLineEditTokenResource ColorBgContainerDisabled}" />
-                <Setter Property="BorderBrush" Value="{atom:OtpLineEditTokenResource ColorBorder}" />
-            </Style>
-
-            <Style Selector="^:disabled[StyleVariant=Borderless]">
-                <Setter Property="Background" Value="Transparent" />
-                <Setter Property="BorderBrush" Value="Transparent" />
             </Style>
 
             <!-- A nullable owner width overrides the size preset at StyleTrigger priority; clearing it restores the Token.
@@ -215,13 +117,14 @@
                 <Setter Property="Width" Value="{Binding $parent[atom:OtpLineEdit].CellWidth}" />
             </Style>
 
-            <!-- The OtpLineEdit root BorderBrush (or CellBorderBrush) is projected into HostBorderBrush by the cell and wins
-                 over every state brush above, like the root brushes of the input family; unset hands the border back. -->
-            <Style Selector="^:host-border-brush">
-                <Setter Property="BorderBrush"
-                        Value="{Binding (atom:InputControlFrame).HostBorderBrush, RelativeSource={RelativeSource Self}}" />
-            </Style>
+        </Style>
 
+        <Style Selector="^:empty:not(:cell-active) /template/ TextBlock#PART_Character">
+            <Setter Property="Text" Value="{TemplateBinding PlaceholderText}" />
+            <Setter Property="Foreground" Value="{atom:OtpLineEditTokenResource ColorTextPlaceholder}" />
+        </Style>
+        <Style Selector="^:not(:cell-active) /template/ Rectangle#PART_Caret">
+            <Setter Property="IsVisible" Value="False" />
         </Style>
 
         <Style Selector="^.joins-previous[StyleVariant=Outlined] /template/ atom|PixelAlignedBorder#PART_Frame">
@@ -247,7 +150,7 @@
             </Style>
         </Style>
 
-        <Style Selector="^:cell-active /template/ Rectangle#PART_Caret">
+        <Style Selector="^:cell-active[IsMotionEnabled=True] /template/ Rectangle#PART_Caret">
             <Style.Animations>
                 <Animation Duration="0:0:1"
                            IterationCount="Infinite">

@@ -2,6 +2,14 @@
 
 本文档记录 OtpLineEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- API 变更。把 `Text` 改为默认双向绑定、支持原生校验的直接属性。原先用 Style Setter 提供验证码的调用方应改为绑定或实例赋值。长度超过六位时先配置 `Length`。
+- `OtpLineEdit` 直接继承共享属性、`Completed` 和 `Clear()`。`OtpLineEditCellInfo` 收为内部类型。基类统一限制最小长度为 1，移除 `NormalizeLength`、`GetVisualCellIndex`。使用 `SeparatorTemplate` 的应用继续绑定 `OtpLineEditSeparatorContext`。
+- 编辑按 Unicode 文本元素计数。格式化函数作用于新输入的片段或外部赋入的整个值，过滤后再确定覆盖范围。补齐逐格指针定位、只读复制、过期粘贴失效和自动化值。
+- 单格使用文字和光标直接呈现。自定义模板应迁移到 [语义部件](semantic-part.md)，不再依赖内部文本框。Custom 字号由根提供，修正字符格与分隔区的生成式样式路径。
+- 活动位置仅刷新新旧格，普通编辑复用分隔符上下文，表面样式复用共享输入框主题。
+
 ## 2026-12-01
 
 - OtpLineEdit 支持平台粘贴快捷键，剪贴板字符按活动槽写入统一逻辑值，在 RTL 保持字符顺序。

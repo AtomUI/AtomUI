@@ -6,7 +6,7 @@
     <ControlTheme x:Key="{x:Type atom:OtpLineEdit}" TargetType="atom:OtpLineEdit">
         <Setter Property="Template">
             <ControlTemplate>
-                <Grid Name="PART_RootPanel">
+                <Panel Name="PART_RootPanel">
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 Spacing="{atom:OtpLineEditTokenResource UniformlyPaddingXXS}">
@@ -45,31 +45,12 @@
                                             IsMotionEnabled="{Binding IsMotionEnabled}"
                                             Status="{Binding EffectiveStatus}"
                                             SizeType="{Binding SizeType}"
-                                            StyleVariant="{Binding StyleVariant}">
-                                            <atom:OtpTextBox
-                                                Name="PART_TextBox"
-                                                HorizontalAlignment="Stretch"
-                                                VerticalAlignment="Stretch"
-                                                HorizontalContentAlignment="Center"
-                                                VerticalContentAlignment="Center"
-                                                TextAlignment="Center"
-                                                Background="Transparent"
-                                                BorderThickness="0"
-                                                Padding="0"
-                                                Focusable="False"
-                                                IsReadOnly="True"
-                                                IsTabStop="False"
-                                                Foreground="{Binding $parent[atom:OtpLineEditCell].Foreground}"
-                                                FontSize="{Binding $parent[atom:OtpLineEditCell].FontSize}"
-                                                SourcePlaceholderText="{Binding PlaceholderText}"
-                                                PlaceholderForeground="{atom:OtpLineEditTokenResource ColorTextPlaceholder}"
-                                                IsCellActive="{Binding IsActive}"
-                                                Text="{Binding DisplayText}" />
-                                        </atom:OtpLineEditCell>
+                                            HostBorderBrush="{Binding HostBorderBrush}"
+                                            StyleVariant="{Binding StyleVariant}" />
                                         <!-- The separator glyph is centered by OtpSeparatorPresenter from the measured
                                         ink box of the glyph metrics of the current font, so no manual calibration
                                         is needed for any character, font or size. The container aligns with the
-                                        cell center (pinned by tests).
+                                        cell center.
                                         -->
                                         <Border
                                             VerticalAlignment="Center"
@@ -99,7 +80,7 @@
                             Content="{TemplateBinding FormFeedback}"
                             IsVisible="{TemplateBinding IsFormFeedbackVisible}" />
                     </StackPanel>
-                </Grid>
+                </Panel>
             </ControlTemplate>
         </Setter>
 

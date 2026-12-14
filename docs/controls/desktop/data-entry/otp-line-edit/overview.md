@@ -10,7 +10,7 @@
 | .NET 命名空间 | `AtomUI.Desktop.Controls` |
 | AXAML 命名空间 | `https://atomui.net` |
 | Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/DataEntry/LineEdit/Views/LineEditShowCase.axaml` |
-| 控件状态 | Design |
+| 共享基类 | `AtomUI.Controls.AbstractOtpInput` |
 
 OtpLineEdit 是 AtomUI 桌面数据录入体系中的一次性验证码输入控件，用于短信验证码、邮件验证码、二次验证代码、恢复代码短段输入等场景。它以单个文本值作为数据契约，以多个视觉 cell 表达逐位输入体验，并接入 AtomUI 的输入尺寸、输入表面、Form、native validation error、主题 Token 和 Gallery 文档体系。
 
@@ -24,7 +24,7 @@ OtpLineEdit 的设计语言来自“单一验证码值”和“分格输入表�
 | --- | --- | --- |
 | 验证码语义 | 用户输入一个短文本验证码，提交时作为一个整体值。 | `Text`、`Length`、`Completed`。 |
 | 分格表达 | 每个字符拥有独立视觉 cell，增强位数感知和粘贴反馈。 | cell、focus cell、separator。 |
-| 输入约束 | 控制允许输入的字符范围和写入前格式化。 | `InputMode`、`Formatter`、`MaxLength` 派生自 `Length`。 |
+| 输入约束 | 控制允许输入的字符范围和写入前格式化。 | `InputMode`、`Formatter`、`Length`。 |
 | 安全显示 | 可用掩码隐藏每个字符，但不改变提交值。 | `IsMasked`、`MaskChar`。 |
 | 输入密度 | 控件在表单、弹窗和验证流程中的尺寸等级。 | `SizeType=Large/Middle/Small/Custom`。 |
 | 输入表面 | cell 边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`、`Underlined`。 |
@@ -40,10 +40,11 @@ OtpLineEdit 的公共 API 以文本值、长度、输入约束、显示辅助和
 
 | API | 语义 |
 | --- | --- |
-| `Text` | 当前验证码文本，支持双向绑定，是 Form、验证和完成事件的唯一值源。 |
+| `Text` | 当前验证码文本，默认双向绑定。直接属性接受实例赋值与绑定，不能由 Style Setter 设置。 |
 | `Length` | 验证码位数，默认 `6`；控件按该值生成 cell，并把 `Text` 限制在该长度内。 |
 | `PlaceholderText` | 空 cell 的占位提示；多字符占位按 cell 展示策略分配。 |
 | `IsReadOnly` | 允许查看和复制当前验证码文本，但禁止编辑、删除、粘贴和清除。 |
+| `ClearIcon` | 清除按钮的图标，未指定时使用按钮的默认图标。 |
 | `IsAllowClear` | 是否显示清除入口；清除动作必须进入统一 `Clear()` 语义。 |
 
 输入约束 API：
@@ -63,13 +64,17 @@ OtpLineEdit 的公共 API 以文本值、长度、输入约束、显示辅助和
 | `StyleVariant` | 输入表面样式，复用 `InputControlStyleVariant`。 |
 | `Status` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
 | `Separator` | 分隔符内容，仅参与视觉展示，不进入 `Text`。 |
+| `CellWidth` | 单格宽度（DIP），清空后恢复当前主题尺寸。 |
+| `CellBorderBrush` | 单格边框覆盖，清空后先恢复根画刷。 |
+| `IsMotionEnabled` | 控制过渡和光标闪烁，关闭后活动光标常显。 |
 | `SeparatorTemplate` | 分隔符内容模板。 |
 
 事件与方法：
 
 | API | 语义 |
 | --- | --- |
-| `Completed` | 当归一化后的 `Text.Length == Length` 时触发，事件参数携带完整文本。 |
+| `Completed` | 由未填满进入填满状态时触发，参数携带完整文本。 |
+| `TextChanged` | 文本有效值变化时冒泡，同次变更先触发适用的 `Completed`。 |
 | `Clear()` | 清空 `Text`，重置 active cell 到起始位置，并通知 Form value changed。 |
 | `Focus()` | 使控件进入输入状态，active cell 定位到第一个空 cell；全部填满时定位到最后一个 cell。 |
 
@@ -123,26 +128,28 @@ Length clamp
       ↓
 Text
       ↓
-Cell presentation + Form value changed + Completed check
+Completion transition → Form value changed → TextChanged
 ```
 
 输入行为：
 
-- 单字符输入写入 active cell 对应位置，随后 active cell 移到下一个空 cell。
+- 键入、粘贴或输入法提交时只格式化新片段，按过滤后的有效格数覆盖。输入后定位首个空格，填满时定位末格。
 - 多字符输入或粘贴从 active cell 起顺序分发，超过 `Length` 的字符被丢弃。
-- 点击后方空 cell 时，active cell 回到第一个空 cell，避免跳过中间空位。
+- 点击已填写的格子可定位替换，点击后方空格时最多定位到首个空格。
 - `Backspace` 在当前 cell 有值时清除当前字符；当前 cell 为空时回到前一位并清除。
 - `Delete` 清除当前 cell，不改变后续字符顺序。
-- `Left` / `Right` 在有效 cell 范围内移动 active cell。
+- `Left` / `Right` 按视觉方向移动，RTL 下逻辑索引增量相反。
 - `Home` / `End` 分别定位到起始 cell 和最后一个可编辑 cell。
 
 完成状态：
 
 ```text
-IsCompleted = !string.IsNullOrEmpty(Text) && Text.Length == Length
+IsCompleted = ElementCount(Text) == Length
 ```
 
 `Completed` 只由从未完成状态进入完成状态的有效写入触发。外部绑定写入已完成文本时同样遵守完成事件语义，但重新写入相同文本不重复触发。
+
+异步粘贴以发起时的编辑状态为准。新粘贴、文本、长度、活动位置或焦点变化使旧请求失效。
 
 Form 集成以 `Text` 作为表单值。错误校验状态以 Avalonia `DataValidationErrors` 为真源；Form validator 产生的 error 写入 OtpLineEdit 根控件的 native validation 通道。内部 cell 不维护独立 error 状态，所有 cell 的 error 视觉来自根控件 effective status 投射。
 
@@ -157,14 +164,16 @@ OtpLineEdit 使用“根输入控件 + cell presenter + separator + action 区�
 
 视觉状态必须与 AtomUI 输入体系一致：
 
-- `SizeType` 控制 cell 高度、宽度、字号和间距。
+- `SizeType` 控制格高、格宽与字号。`Custom` 使用基础格宽和格高，字号从根继承。
 - `StyleVariant` 与 `LineEdit` 保持一致，支持 `Outlined`、`Filled`、`Borderless` 和 `Underlined` 四种输入表面；`Filled` 使用填充背景，`Borderless` 移除边框，`Underlined` 只保留下边线。
 - `Status` 形成 `ExplicitStatus`，在无 native error 且无更高优先级 Form 状态时参与有效状态计算。
 - `DataValidationErrors.HasErrors=true` 时，根控件和所有 cell 呈现 error 视觉。
 - `IsMasked=true` 只改变字符展示，不改变 `Text`、复制、Form 值或 Completed 事件。
 - `Separator` 只占据视觉布局位置，不参与输入、复制、验证或长度计算。
 
-`OtpLineEditToken` 定义 cell 宽度和 cell 间距。separator 的默认外边距属于模板布局常量；边框、背景、focus shadow、disabled、error、warning 等输入表面语义由 `InputControlFrameTheme` 与 SharedToken 统一提供，cell 文本字号复用 SharedToken 的输入字号。
+`OtpLineEditToken` 定义格宽、格间距和连排策略。分隔符两侧采用同一格间距。边框、背景、focus shadow、disabled、error、warning 等输入表面语义由 `InputControlFrameTheme` 与 SharedToken 统一提供，cell 文本字号复用 SharedToken 的输入字号。
+
+[Semantic Part 契约](semantic-part.md) 说明根 `root`、列表 `cellList`、字符格 `cell` 和分隔区 `separator` 的定制方式。
 
 ## 6. 控件家族或集成关系
 
@@ -198,7 +207,7 @@ OtpLineEdit 属于 Data Entry 输入控件家族，与 LineEdit、SearchEdit、T
 
 ### 8.1 单一文本值模型
 
-OtpLineEdit 以 `Text` 表达完整验证码。内部 cell 的显示字符由 `Text[index]` 派生，active cell 只记录编辑位置，不拥有字符值。删除、粘贴和格式化都先计算新文本，再一次性写回 `Text`。
+OtpLineEdit 以 `Text` 表达完整验证码。内部 cell 的显示字符从 `Text` 中按文本元素边界提取，active cell 只记录编辑位置，不拥有字符值。删除、粘贴和格式化都先计算新文本，再一次性写回 `Text`。
 
 ### 8.2 粘贴分发模型
 
@@ -206,13 +215,13 @@ OtpLineEdit 以 `Text` 表达完整验证码。内部 cell 的显示字符由 `T
 
 ### 8.3 分隔符模型
 
-设置 `Separator` 后，分隔符自动插入到每个 cell 之间，只由视觉 host 渲染，不参与焦点导航、输入位置、`Text.Length`、复制、Form 值或验证。
+设置 `Separator` 后，分隔符自动插入到每个 cell 之间，只由视觉 host 渲染，不参与焦点导航、输入位置、长度判断、复制、Form 值或验证。
 
 分隔符字形由 `OtpSeparatorPresenter` 按当前字体的 glyph metrics 实测墨迹盒（XBearing/YBearing/Width/Height，设计单位按字号缩放），把墨迹中心平移到行盒中心：任意字符、字体和字号都自动居中，无需逐字符人工校准；度量不可用或字形无墨迹时回退为不平移。非文本内容（自定义 `SeparatorTemplate`）不做处理，居中由内容自行负责。
 
 ### 8.4 掩码模型
 
-`IsMasked=true` 时，已输入 cell 显示 `MaskChar`，空 cell 仍显示 placeholder。掩码不改变 `Text`，也不影响 `Completed` 判断。复制或提交时始终使用真实 `Text`。
+`IsMasked=true` 时，已输入 cell 显示 `MaskChar`，非活动空格显示占位符，活动空格只显示光标。辅助技术读取掩码后的值。掩码不改变 `Text`，也不影响 `Completed` 判断。复制或提交时始终使用真实 `Text`。
 
 ### 8.5 DataValidationErrors 模型
 
@@ -220,22 +229,9 @@ OtpLineEdit 的 native validation error 挂在控件根节点。内部 cell 通�
 
 ### 8.6 Cell 边框定制模型
 
-每个 cell 都是一个独立 `InputControlFrame`，其边框由 cell 主题的状态机拥有（rest、pointerover、pressed、active、error、warning、disabled）。定制入口有两个，优先级从高到低：
+所有格子的边框依次取 `CellBorderBrush`、根 `BorderBrush` 和当前输入状态的主题画刷。清除显式值后按优先级回落。指定画刷时聚焦轮廓仍由主题控制。根背景不覆盖各格的填充色。
 
-| 入口 | 作用域 | 说明 |
-| --- | --- | --- |
-| `CellBorderBrush` | cell 专用 | 覆盖所有 cell 的 `BorderBrush`，优先于根 `BorderBrush`。置空后回落到根 `BorderBrush`。 |
-| 根 `BorderBrush` | 控件级 | 通用输入族语义；以 LocalValue 中继到每个 cell 的帧节点。 |
-
-```xml
-<Style Selector="atom|OtpLineEdit.semantic-root-border">
-    <Setter Property="BorderBrush" Value="#1677FF" />
-</Style>
-```
-
-两者都以 LocalValue 写入 cell 帧，因此定制期间该属性槽的 hover / pressed / active / status 变色冻结
-（focus 的 `BoxShadow` 光晕不受影响）；两个入口都置空后恢复 cell 主题状态机。`Background` 不参与本中继：
-`OtpLineEdit` 自身的 `Background` 是控件级透明背景，中继到 cell 会覆盖 cell 主题的填充色，因此保持不发布。
+应用样式可以使用 `OtpLineEditCellStyle` 为每个格子统一设置画刷，完整示例见 [Semantic Part 契约](semantic-part.md)。
 
 ## 9. 文档导航与验证策略
 

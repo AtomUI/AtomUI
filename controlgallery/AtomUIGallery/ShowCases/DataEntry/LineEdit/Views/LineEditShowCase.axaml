@@ -876,7 +876,9 @@
                             <Setter Property="BorderBrush" Value="#F5D3C4" />
                         </Style>
                         <Style Selector="atom|OtpLineEdit.style-class-otp">
-                            <Setter Property="CellBorderBrush" Value="#6E8CFB" />
+                            <atom:OtpLineEditCellStyle x:SetterTargetType="ContentControl">
+                                <Setter Property="BorderBrush" Value="#6E8CFB" />
+                            </atom:OtpLineEditCellStyle>
                         </Style>
                         <Style Selector="atom|SearchEdit.style-class-search">
                             <Setter Property="Width" Value="320" />

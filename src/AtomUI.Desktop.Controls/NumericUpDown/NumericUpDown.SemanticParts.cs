@@ -8,12 +8,10 @@ namespace AtomUI.Desktop.Controls;
 // The prefix inside the input frame, before the text. It presents the control's InnerLeftContent
 // through InnerLeftContentTemplate and takes no space when there is no content.
 // With Mode=Spinner and ShowButtonSpinner set it sits between the `-` and `+` handles.
-// The template places it in the spinner's InnerLeftContent slot, which is why the route uses `>>`.
 // NumericUpDownPrefixStyle applies to the prefix presenter.
 [SemanticPart(
     "prefix",
     SelectorClass = "semantic-prefix",
-    SelectorRoute = "/template/ .semantic-scope-spinner >> .semantic-prefix",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The embedded text box. Its Text is two-way bound to the control's Text, and it is read-only while

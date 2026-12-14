@@ -10,12 +10,13 @@ NumericUpDown 的实现基于 Avalonia `NumericUpDown`，AtomUI 通过 `InputCon
 
 主要源码：
 
-- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.cs`：public API、数值同步、custom size、string mode、清除按钮、键盘处理、Form / CompactSpace / Motion 接口。
+- `src/AtomUI.Controls/Input/AbstractNumericUpDown.cs` 管理文本、数值、精度、转换器、校验和 Form 契约。
+- `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.cs` 管理桌面属性、清除按钮、键盘入口和 CompactSpace。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDown.SemanticParts.cs`：Semantic Part 声明（`root`、`prefix`、`input`、`suffix`、`clear`）。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownInputPanel.cs`：同一次排列中分配编辑器、后缀与浮动操作区的空间。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownSpinner.cs`：internal Spinner 子控件，复用 ButtonSpinner 的数值步进语义并承载 NumericUpDown 专用 inline 模板。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/NumericUpDownToken.cs`：NumericUpDown Token scope。
-- `src/AtomUI.Desktop.Controls/NumericUpDown/Themes/NumericUpDownTheme.axaml`：输入模式和 spinner 模式外层模板、状态传递。
+- `src/AtomUI.Desktop.Controls/NumericUpDown/Themes/NumericUpDownTheme.axaml`：两种模式共用的外层模板与状态样式。
 - `src/AtomUI.Desktop.Controls/NumericUpDown/Themes/NumericUpDownSpinnerTheme.axaml`：NumericUpDownSpinner 的 inline 模板、分隔线、加减按钮和按钮状态视觉。
 - `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinner.cs`：输入壳体和 spin 入口。
 - `src/AtomUI.Desktop.Controls/ButtonSpinner/ButtonSpinnerDecoratedBox.cs`：在 shared frame 上扩展浮动 Handle、Addon、CompactSpace 和 spinner 布局。
@@ -31,7 +32,7 @@ NumericUpDown 的实现基于 Avalonia `NumericUpDown`，AtomUI 通过 `InputCon
 
 `NumericUpDownSpinner` 是 NumericUpDown 专用的 internal 子控件。它以 `ButtonSpinner` 为基础主题，在 `IsButtonSpinnerFloatable=False` 时提供 inline 三段式模板，并在自己的主题中维护 `PART_DecreaseButton`、`PART_IncreaseButton` 的视觉。NumericUpDown 父主题只传递属性和内容，不进入该子控件的模板内部。
 
-`TextBox#PART_TextBox` 负责文本编辑、placeholder、只读、数据校验和 disabled 文本色。NumericUpDown 不应让内层 TextBox 绘制独立边框。
+`EmbeddedTextBox#PART_TextBox` 负责单行文本编辑。`NumericUpDownEditorTheme` 只在宿主主题内部生效，继承嵌入式编辑器的排版、选区、光标和滚动设置。模板保留 ScrollViewer、占位文本、选区图层和 TextPresenter。外框、前后缀、清除入口与校验外观只由 NumericUpDown 和 ButtonSpinner 提供，避免每个编辑器重复创建一层输入外框和一组附件。
 
 ## 4. 状态与数据流
 
@@ -55,13 +56,13 @@ String mode 同步流：
 IsStringMode=true
   Text changed        → StringValue = raw text
   StringValue changed → Text = raw text, Value = parsed decimal? or null
-  Value changed       → StringValue = raw decimal text
+  External value/spin → StringValue = raw decimal text
 ```
 
 输入壳体状态：
 
-- `SizeType` 类型为 `CustomizableSizeType`，传递给 `ButtonSpinner`、`TextBox` 和内部 Handle；`Custom` 由主题按 `Middle` 默认分支处理。
-- `IsCustomFontSize` 通过模板接入后的 relay binding 传递给内部 `TextBox`，只参与字号覆盖判断，不参与数值状态计算。
+- `SizeType` 使用 `CustomizableSizeType`，通过 `ButtonSpinner` 决定外框尺寸和手柄布局。
+- `IsCustomFontSize` 控制宿主是否采用预设字号。内层编辑器始终使用 `Custom` 并绑定宿主字体。
 - `StyleVariant`、`Status`、`FormStatus` 和 native validation 由 NumericUpDown 的输入适配层归一后传递给 `InputControlFrame`，再由 `ButtonSpinner` 和 Handle 消费；NumericUpDown 不另建一套与 shared frame 并行的输入表面状态源。
 - `ShowButtonSpinner` 传递给 `ButtonSpinner.IsButtonSpinnerVisible`；默认输入模式由它控制浮动 Handle，spinner 模式由它控制左右 action 段。
 - `Mode` 只驱动模板选择和模式专用 part 接入，不参与数值状态计算。
@@ -69,21 +70,9 @@ IsStringMode=true
 
 ## 5. 生命周期与模板接入
 
-`OnApplyTemplate` 获取跨模式稳定 part：`PART_Spinner`、`PART_TextBox`、`PART_ClearButton`、`PART_InnerRightContentPresenter`。`Mode=Spinner` 模板中的 `PART_DecreaseButton` 和 `PART_IncreaseButton` 属于 `NumericUpDownSpinner` 的模板，由继承的 `ButtonSpinner` spin 语义接入；NumericUpDown 本体不直接持有或订阅这两个按钮。
+外层主题在 `PART_Spinner` 的内容中声明前缀、后缀和编辑器。`PART_TextBox` 是数值编辑所需的文本框，`PART_Spinner` 提供步进入口，`PART_ClearButton` 是可选的按钮。模板更换时，宿主先解除旧按钮的 Click，再由基类接入新编辑器和 spinner。Tab 顺序在宿主的局部分组内固定为编辑器、可见的清除按钮。按钮图标、可见性、左右内容及其模板均由 AXAML 绑定。
 
-模板替换时必须解除旧 `TextBox.KeyDown`、清除按钮 `Click` 和内容区 relay binding。运行时切换 `Mode` 会触发模板重建，控件本体上的 `Value`、`Text`、`StringValue`、`Status`、`SizeType` 和 `IsCustomFontSize` 等状态通过绑定保留；旧 TextBox 的焦点、光标位置和选区属于旧模板实例，不作为跨模板强契约。
-
-`SetupTemplatePartBindings` 负责无法直接模板绑定的内部状态：清除按钮有效可见性、属性元素子树中的左侧内容，以及输入布局面板的当前右侧避让量。图标、动效、右侧内容和文本框字号状态直接在 ControlTheme 中绑定。代码绑定由当前模板的 `CompositeDisposable` 持有，并在下一次模板接入前释放。清除按钮和内部 `TextBox` 的事件订阅由成对 part setter 负责。
-
-`Mode=Input` 默认模板不能创建 spinner 模式左右按钮。`Mode=Spinner` 的按钮、分隔线和专用布局节点只在启用 spinner 模式时实例化。两个模板分支都必须消费继承的 `ShowButtonSpinner`，不能用写死的模板值覆盖用户设置。
-
-两个模板变体还承载 Semantic Part marker：`PART_Spinner` 携带 `.semantic-scope-spinner`，`PART_TextBox` 携带
-`.semantic-input`，`InnerLeftContent` 包装 presenter 携带 `.semantic-prefix`，后缀 `StackPanel` 携带
-`.semantic-suffix`，`PART_ClearButton` 携带 `.semantic-clear`。所有 marker 使用静态
-`Classes.semantic-*="True"` 声明，不使用 Binding 或运行时赋值。`prefix` / `suffix` / `clear` 的 route 依次穿越
-spinner 的前缀内容子树；`suffix` 和 `clear` 保留在 NumericUpDown 自己的模板内容中，分别通过
-`/template/ .semantic-suffix` 和 `/template/ .semantic-clear` 选择。替换内层布局面板不会改变这些节点的
-TemplatedParent、类型或 marker，两种模式仍提供相同的 Semantic Part 集合。完整契约见 [NumericUpDown Semantic Part 契约](semantic-part.md)。
+仅当 `Mode=Spinner` 且 `ShowButtonSpinner=true` 时切换内部 spinner 模板。两侧按钮由 `ButtonSpinner` 管理。若更换外框使同一编辑器暂时脱离视觉树，布局完成时只在焦点仍空缺的情况下恢复编辑器和选区。完整替换宿主模板时，部件实例可以变化。语义部件的路径见 [Semantic Part 契约](semantic-part.md)。
 
 ## 6. 交互与事件处理
 
@@ -91,7 +80,7 @@ TemplatedParent、类型或 marker，两种模式仍提供相同的 Semantic Par
 
 `IsKeyboardEnabled=false` 只拦截 `Up`、`Down`、`PageUp` 和 `PageDown` 的步进行为，不改变普通文本输入、焦点和鼠标行为。
 
-清除按钮只在 `IsAllowClear=true`、`IsReadOnly=false` 且 `Text` 非空时显示。清除动作将 `Value` 置为 `null`，并通过基类文本和值同步机制更新显示状态。
+清除按钮只在 `IsAllowClear=true`、`IsReadOnly=false` 且 `Text` 非空时显示。按钮和 Form 重置都清除编辑状态，即使数值已经为空。
 
 `Mode=Spinner` 下左右按钮点击继续进入统一 spin 语义，不在 NumericUpDown 内直接执行 `Value += Increment` 或 `Value -= Increment`。
 
@@ -99,9 +88,16 @@ TemplatedParent、类型或 marker，两种模式仍提供相同的 Semantic Par
 
 ### 7.1 String Mode
 
-String mode 保存 raw text，同时尝试同步可计算 `Value`。内部同步必须避免 `Text`、`Value` 和 `StringValue` 之间递归更新。
+桌面普通数字沿用原生输入路径。字符串模式、固定精度或派生类的提交策略启用时，编辑来源决定写回方向。
 
-用户设置自定义 `TextConverter` 时，关闭 string mode 后必须恢复用户转换器。编辑焦点在 TextBox 内时显示文本应尽量保持 raw text；失焦或显示格式刷新时才应用格式化策略。
+| 来源 | 数值和显示 |
+| --- | --- |
+| 编辑文本 | 保留原文，解析成功才更新数值。未完成的输入保留上一次有效值。 |
+| 外部字符串 | 原文替换当前内容，解析或范围检查失败时数值为空。 |
+| Enter 或失焦 | 执行范围检查和精度舍入，字符串模式仍显示原文。 |
+| 外部数值或步进 | 按当前区域生成数值文本。格式化输出不会再次作为用户输入解析。 |
+
+应用转换器优先于默认解析。编辑策略在需要时安装适配器，让原生失焦处理复用已接受的数值。退出策略时恢复最近一次指定的应用转换器。转换错误按对象身份加入和移出 `DataValidationErrors`，外部错误独立保留。Form 通知由实际数值变化触发。
 
 ### 7.2 浮动 Handle
 
@@ -112,11 +108,11 @@ String mode 保存 raw text，同时尝试同步可计算 `Value`。内部同步
 - 显示时通过 `HandleOpacity` 和 `HandleOffset` 动画进入，不改变控件整体布局尺寸。
 - 仅在有效启用、显示 Handle、允许浮动且 hover 时产生侧内容偏移；关闭 Handle 或离开该状态时，目标偏移归零。
 - 偏移按 Handle 宽度扣除已有内容 padding，并保留半个侧 padding 作为间距；不能仅按 padding 倍数推导，以免小尺寸或自定义 Handle 宽度时重叠。
-- disabled 清除 hover 状态，并保持 `HandleOpacity=0`。
+- 禁用时取消悬停偏移，并按手柄显示开关保留禁用外观。
 
-编辑器与后缀由内部 `NumericUpDownInputPanel` 中的 DockPanel 共同排列。面板消费装饰框的 `ContentLeftShift` 和 `ContentRightShift` 当前有效动画值，在排列阶段从对应一侧留出浮动手柄空间，保持外层尺寸和自然测量尺寸。编辑器、后缀和手柄的交互区域各自独立。
+`NumericUpDownInputPanel` 按模板顺序测量前缀、后缀和编辑器。前缀从左侧分配，后缀靠右，编辑器占据两者之间的剩余宽度。只有非空槽位参与间距计算。输入区使用外框动画的当前左右偏移量，限制到可用宽度并按布局缩放舍入，再给编辑器分配剩余空间。后缀与编辑器共享同一排列边界，光标和滚动由实际文本视口管理。
 
-后缀不再单独声明 RenderTransform 或过渡，输入布局也不启动第二条动画。避让属性直接使 Arrange 失效；控件保留布局舍入，几何验证应考虑设备像素舍入。长文本由内部文本编辑器按真实 viewport 处理滚动和光标位置。
+面板挂接时订阅所在外框的属性变化，脱离时解除订阅并释放外框引用。左右位移仅使排列失效，不重测自然宽度，也不启动第二条动画。
 
 ### 7.3 Spinner Mode 按需模板
 
@@ -154,14 +150,14 @@ NumericUpDown 不通过反射访问 ButtonSpinner、TextBox 或 AddOnDecoratedBo
 
 Token 通过动态资源进入主题。NumericUpDown 不把实例状态、当前值、文本、按钮 enabled 状态或模板切换状态写入 Token。
 
-`IsCustomFontSize` 只通过局部绑定影响内部 `TextBox` 的字号样式选择，不应引入全局资源、反射访问或跨模板缓存。
+`IsCustomFontSize` 只参与宿主主题的字号选择，不应引入全局资源、反射访问或跨模板缓存。
 
 ## 9. 维护不变量
 
 内部重构必须保持以下不变量：
 
 - `Value`、`Text`、`StringValue` 同步不递归、不丢失 raw text。
-- string mode 内部同步标志必须通过成对 helper 设置和恢复，不能在多个调用点手写进入/退出逻辑。
+- 格式化文本只用于显示，程序赋值和切换显示精度不会提前舍入数值。
 - `SizeType=Custom` 以 `Middle` 作为未显式覆盖时的默认视觉基线。
 - `IsCustomFontSize=true` 不能被内部 `TextBox` 的 `SizeType` 字体样式覆盖。
 - `IsKeyboardEnabled=false` 只影响步进快捷键。
@@ -170,7 +166,7 @@ Token 通过动态资源进入主题。NumericUpDown 不把实例状态、当前
 - `ShowButtonSpinner=false` 同时隐藏默认输入模式浮动 Handle 和 spinner 模式左右 action 段。
 - NumericUpDown 本体不直接订阅 spinner 模式左右按钮事件。
 - 清除按钮和 `InnerRightContent` 顺序不变。
-- 禁用态隐藏浮动 Handle，并命中 disabled 文本色。
+- 禁用态保留已启用的手柄，按钮不可操作，文本使用禁用色。
 - Filled Handle 背景来自 `FilledHandleBg`。
 - CompactSpace 状态传递给输入壳体，不在 NumericUpDown 中另写边框折叠规则。
 

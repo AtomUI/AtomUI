@@ -1,5 +1,6 @@
 """CLI contracts for the mandatory bug-fix verification phases."""
 import importlib.util
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -16,6 +17,19 @@ SPEC.loader.exec_module(CLI)
 class VerificationCliTests(unittest.TestCase):
     def parse(self, *argv):
         return CLI.parser().parse_args(argv)
+
+    def test_registered_configurations_use_distinct_verifiers_and_receipts(self):
+        policy = json.loads((MODULE_PATH.parent / "test-policy.json").read_text())
+        rule = next(r for r in policy["obligations"] if r["id"] == "performance-numericupdown")
+        debug = CLI.configured_check(rule, "Debug")
+        release = CLI.configured_check(rule, "Release")
+        self.assertEqual("performance-numericupdown-release", release["id"])
+        self.assertEqual("Release", release["measurement"]["configuration"])
+        self.assertEqual("Debug", debug["measurement"]["configuration"])
+        self.assertEqual(debug["verifier"] + ["--release"], release["verifier"])
+        self.assertNotEqual(debug["id"], release["id"])
+        other = next(r for r in policy["obligations"] if r["id"] == "performance-form")
+        self.assertEqual(other, CLI.configured_check(other, "Release"))
 
     def test_iterate_run_requires_explicit_bug_module_paths(self):
         args = self.parse("run", "--scope", "iterate")

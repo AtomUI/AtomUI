@@ -17,7 +17,7 @@
                     Description="{gallery:NumberUpDownShowCaseLangResource PageDescription}"
                     Namespace="AtomUI.Desktop.Controls"
                     Package="AtomUI.Desktop.Controls"
-                    BaseClass="Avalonia.Controls.NumericUpDown" />
+                    BaseClass="AtomUI.Controls.AbstractNumericUpDown" />
             </gallery:GalleryShowCaseHost.Header>
 
             <gallery:GalleryShowCaseHost.SemanticPartsContentTemplate>
@@ -407,30 +407,47 @@
         Description="{gallery:NumberUpDownShowCaseLangResource SemanticPartStyleDescription}"
         SourceKey="numericupdown-semantic-part"
         BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
-        Span="Full"
+        IsOccupyEntireRow="True"
         IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:NumberUpDownViewModel">
-                <StackPanel Orientation="Vertical"
-                            HorizontalAlignment="Left"
-                            Spacing="12">
+                <StackPanel HorizontalAlignment="Left" Spacing="12">
                     <StackPanel.Styles>
-                        <Style Selector="atom|NumericUpDown.semantic-object">
+                        <Style Selector="atom|NumericUpDown.price">
                             <Setter Property="BorderBrush" Value="#1677FF" />
+                            <atom:NumericUpDownPrefixStyle x:SetterTargetType="ContentPresenter">
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </atom:NumericUpDownPrefixStyle>
+                            <atom:NumericUpDownInputStyle x:SetterTargetType="atom:TextBox">
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </atom:NumericUpDownInputStyle>
                         </Style>
-                        <Style Selector="atom|NumericUpDown.semantic-function">
+                        <Style Selector="atom|NumericUpDown.weight">
                             <Setter Property="BorderBrush" Value="#722ED1" />
+                            <atom:NumericUpDownSuffixStyle x:SetterTargetType="StackPanel">
+                                <Setter Property="Spacing" Value="8" />
+                            </atom:NumericUpDownSuffixStyle>
+                            <atom:NumericUpDownClearStyle x:SetterTargetType="Button">
+                                <Setter Property="Opacity" Value="0.8" />
+                            </atom:NumericUpDownClearStyle>
                         </Style>
                     </StackPanel.Styles>
-
-                    <atom:NumericUpDown Classes="semantic-object"
+                    <atom:NumericUpDown Classes="price"
                                         Width="320"
-                                        HorizontalAlignment="Left"
-                                        PlaceholderText="Object" />
-                    <atom:NumericUpDown Classes="semantic-function"
+                                        Value="19.95"
+                                        Increment="0.05"
+                                        Digits="2"
+                                        InnerLeftContent="$"
+                                        InnerRightContent="USD" />
+                    <atom:NumericUpDown Classes="weight"
                                         Width="320"
-                                        HorizontalAlignment="Left"
-                                        PlaceholderText="Function" />
+                                        Mode="Spinner"
+                                        StyleVariant="Underlined"
+                                        Value="12.5"
+                                        Minimum="0"
+                                        Increment="0.5"
+                                        IsAllowClear="True"
+                                        InnerRightContent="kg" />
                 </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>

@@ -8,7 +8,7 @@
 ## 1. Semantic Parts
 
 `NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`clear` 五个职责区域（§1.1–1.5）。每个 Part 均为
-`Single`，且在 `Mode=Input` 与 `Mode=Spinner` 两个内置模板变体中提供相同的 marker 与 route。internal
+`Single`，且在 `Mode=Input` 与 `Mode=Spinner` 两种模式中提供相同的 marker 与 route。internal
 `NumericUpDownSpinner`、`ButtonSpinnerDecoratedBox` 与 `EmbeddedTextBox` 不注册独立 descriptor，也不能通过模板
 复用自动获得其他 owner 的 owner-scoped Semantic Style。
 
@@ -44,7 +44,7 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | Owner | `NumericUpDown` |
 | Part | `prefix` |
 | Selector | `.semantic-prefix` |
-| SelectorRoute | `/template/ .semantic-scope-spinner /template/ .semantic-scope-frame /template/ .semantic-scope-prefix > .semantic-prefix` |
+| SelectorRoute | `/template/ .semantic-prefix` |
 | Style Type | `NumericUpDownPrefixStyle` |
 | ContractType | `ContentPresenter` |
 | Cardinality | `Single` |
@@ -57,8 +57,7 @@ variant、effective status 与 CompactSpace 的状态归一仍由共享 frame �
 | 相关 Token | `SpacingXXS`、输入尺寸 padding |
 | 稳定性 | stable since 6.2.0 |
 
-`prefix` 是 NumericUpDown 模板中的稳定 presenter，通过 `ButtonSpinner.InnerLeftContent` 传递并由共享 frame 结构的
-content 前缀槽呈现，两个模板变体的呈现槽一致。`InnerLeftContent=null` 且 template 也为 null 时 presenter 仍属于
+`prefix` 是 NumericUpDown 模板中的稳定 presenter，和输入框、后缀组一起由输入面板排列。`InnerLeftContent=null` 且 template 也为 null 时 presenter 仍属于
 静态模板结构；适合定制 `Opacity`、`Margin`、`Foreground` 和 presenter 级排版属性。
 `InnerLeftContentTemplate` 创建的用户子树不属于 NumericUpDown Semantic Part。
 
@@ -95,7 +94,7 @@ content 前缀槽呈现，两个模板变体的呈现槽一致。`InnerLeftConte
 | Owner | `NumericUpDown` |
 | Part | `suffix` |
 | Selector | `.semantic-suffix` |
-| SelectorRoute | `/template/ .semantic-scope-spinner /template/ .semantic-scope-frame /template/ .semantic-scope-suffix > .semantic-suffix` |
+| SelectorRoute | `/template/ .semantic-suffix` |
 | Style Type | `NumericUpDownSuffixStyle` |
 | ContractType | `StackPanel` |
 | Cardinality | `Single` |
@@ -131,26 +130,16 @@ clear 与用户右侧内容仍各有边界，用户内容子树不由 `suffix` �
 | 相关 Token | clear 按钮主题与 SharedToken |
 | 稳定性 | stable since 6.2.0 |
 
-`clear` 节点始终存在于两个模板变体的输入段内（与 `input` 同级，紧贴输入文本右缘），`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Cursor` 和
+`clear` 节点始终存在于共用模板的输入段内（位于 `suffix` 内，排在右侧内容之前），`IsEffectiveShowClearButton` 只切换可见性。它适合定制 `Opacity`、`Margin`、`Cursor` 和
 Button 级交互属性；清除命令仍进入 `NotifyClearButtonClicked()` 的统一行为。
 
 ## 2. 模板变体与 route
 
-`NumericUpDown` 有两个内置模板变体，Semantic 契约在两个变体中完全一致：
-
-| 变体 | 触发条件 | spinner 呈现 | route 链 |
-| --- | --- | --- | --- |
-| Input 模式 | 默认（`IsButtonSpinnerFloatable=True`） | `ButtonSpinner` 基础模板的浮动 handle | `.semantic-scope-spinner` → `.semantic-scope-frame` → `.semantic-scope-prefix` / `.semantic-scope-suffix` |
-| Spinner 模式 | `Mode=Spinner` | `NumericUpDownSpinner` 自有模板的 +/− 按钮 | 与 Input 模式同链 |
-
-Spinner 模式的 `NumericUpDownSpinner` 模板把 `InnerLeftContent` / `InnerRightContent` 通过共享 frame 结构的
-content 前缀 / 后缀槽呈现，与 Input 模式共用同一套 `.semantic-scope-*` 结构标记，因此每个 Part 只有一条
-`SelectorRoute`，不随变体变化。`.semantic-scope-*` 是路由边界，不进入公开 Part 表。
+Input 与 Spinner 共用一个外层模板。前缀、输入框、后缀组和清除按钮都属于 NumericUpDown 模板。切换模式时，只有内部步进控件切换浮动手柄与左右按钮，四个公开子部件的路由与实例保持稳定。
 
 ## 3. Selector 用法
 
-生成的 Style Type 已封装 NumericUpDown owner 类型保护和跨 spinner / frame 结构的 `SelectorRoute`，应用不直接复制
-`/template/` 路径：
+使用宿主作用域内的专用 Style 定制各部件。
 
 ```xml
 <Style Selector="atom|NumericUpDown.semantic-style-demo">
@@ -183,7 +172,7 @@ content 前缀 / 后缀槽呈现，与 Input 模式共用同一套 `.semantic-sc
 ## 4. 状态与数量语义
 
 五个 Part 均为 `Single`。prefix、suffix、clear 使用静态模板节点，状态变化只切换内容、可见性或有效视觉值，不增删
-marker，也不改变对象身份。`Mode` 切换会重建模板子树，两个变体重新实例化后仍提供相同的 Part 集合与 marker。
+marker，也不改变对象身份。
 
 | 场景 | root | prefix | input | suffix | clear | 说明 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -191,8 +180,8 @@ marker，也不改变对象身份。`Mode` 切换会重建模板子树，两个�
 | 有值且 `IsAllowClear=true` | 1 | 1 | 1 | 1 | 1（可见） | clear 只改变可见性。 |
 | `InnerLeftContent=null` | 1 | 1 | 1 | 1 | 1 | prefix presenter 保持存在。 |
 | `InnerRightContent=null` | 1 | 1 | 1 | 1 | 1 | suffix 保持存在。 |
-| `Mode` 切换 | 1 | 1（重建） | 1（重建） | 1（重建） | 1（重建） | 变体模板提供相同 Part。 |
-| disabled / read-only | 1 | 1 | 1 | 1 | 1 | 只改变交互和有效视觉。 |
+| `Mode` 切换 | 1 | 1 | 1 | 1 | 1 | 编辑器和前后缀保持原实例。 |
+| disabled / read-only | 1 | 1 | 1 | 1 | 1 | 只读时隐藏清除按钮，禁用时不接受输入。 |
 | Error / Warning / focus / hover | 1 | 1 | 1 | 1 | 1 | 状态由 owner/frame 投影，marker 不变。 |
 
 ## 5. 定制边界
@@ -206,8 +195,6 @@ marker，也不改变对象身份。`Mode` 切换会重建模板子树，两个�
 - `InnerRightContentTemplate` / `InnerLeftContentTemplate` 创建的用户子树。
 - `PART_*` 名称、internal 类型、`.semantic-scope-*` 路由标记与模板层级。
 
-增减按钮区域计划以兼容方式作为新的 Optional / Single Part 开放；在此之前其内部节点不属于公共契约。
-
 默认主题不消费 `.semantic-*` selector；静态 marker 只提供应用样式命中点，不改变默认属性优先级或增加状态订阅。
 Semantic Style 服从 Avalonia 原生属性优先级，布局结果仍可能受 owner、frame 与 presenter 的 Min/Max、Padding、
 Margin 与裁剪约束。
@@ -220,10 +207,10 @@ marker，均属于公共主题契约变更。
 验证至少覆盖：
 
 - `NumericUpDown` descriptor 只有 `root`、`prefix`、`input`、`suffix`、`clear`，字段值与本文一致。
-- 两个模板变体（Input / Spinner）各自包含 `semantic-prefix`、`semantic-suffix`、`semantic-clear`、
+- 两种模式共用的外层模板包含 `semantic-prefix`、`semantic-suffix`、`semantic-clear`、
   `semantic-input` 与 `semantic-scope-spinner` marker；spinner frame 结构提供 `semantic-scope-frame`、
   `semantic-scope-prefix`、`semantic-scope-suffix` 结构标记；root 不声明 `.semantic-root`。
-- 生成的 `NumericUpDown*Style` 可以编译并跨 owner、spinner 与共享 frame 结构命中最低 public `ContractType`，
+- 生成的 `NumericUpDown*Style` 可以编译并命中最低 public `ContractType`，
   且 Input 与 Spinner 模式命中相同 Part 集合。
 - clear、prefix、suffix 在内容、可见性、read-only、disabled、status 与 focus 变化时保持对象身份和 `Single` 数量。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。

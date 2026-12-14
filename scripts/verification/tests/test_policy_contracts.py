@@ -4,6 +4,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from affected.planner import Planner
@@ -45,11 +46,63 @@ class RealPolicyContracts(unittest.TestCase):
         for unknown in (root + "Program.cs", root + "Suites/TimePicker/TimePickerStateVerification.cs",
                         suite + "AnotherBenchmark.cs", "tools/performances/AtomUI.GalleryPerformance/Program.cs"):
             for paths in ([unknown], [unknown, *inputs], [*inputs, unknown]):
-                with self.subTest(paths=paths):
+                with self.subTest(paths=paths), patch.object(self.planner.repo, "old_text", return_value=""):
                     check, = self.planner.plan(paths, scope="iterate")["obligations"]
                     self.assertEqual("performance", check["id"])
                     self.assertNotIn("verifier", check)
                     self.assertNotIn("measurement", check)
+
+    def test_numeric_measurement_owns_its_suite_and_only_its_gallery_predicate(self):
+        host = "tools/performances/AtomUI.GalleryPerformance/Program.cs"
+        suite = "tools/performances/AtomUI.Performance/Suites/NumericUpDown/"
+        scenarios = suite + "NumericUpDownScenarios.cs"
+        states = suite + "NumericUpDownStateVerification.cs"
+        verifier = "scripts/verification/performance/verify_numericupdown.py"
+        original = ('                "AtomUIGallery.ShowCases.NumberUpDown.NumberUpDownShowCase",\n'
+                    '                "Views/NumberUpDownShowCase.axaml",\n'
+                    '                stats => stats.ButtonSpinnerCount >= 30 && stats.AddOnDecoratedBoxCount >= 30),\n'
+                    '                stats => stats.VisualCount > 0),\n')
+        ready = original.replace("stats.ButtonSpinnerCount >= 30 && stats.AddOnDecoratedBoxCount >= 30",
+                                 "stats.ButtonSpinnerCount >= 5 && stats.AddOnDecoratedBoxCount >= stats.ButtonSpinnerCount")
+        self.assertNotEqual(original, ready)
+        for paths in ([scenarios], [states], [verifier], [host], [states, host]):
+            with self.subTest(paths=paths), patch.object(self.planner.repo, "old_text", return_value=original), \
+                    patch.dict(self.planner.repo._texts, {host: ready}):
+                plan = self.planner.plan(paths, scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-numericupdown", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+                self.assertEqual("numberupdown", check["measurement"]["gallery"]["showcase"])
+                self.assertIn("tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj", plan["builds"])
+        profile = check["measurement"]
+        self.assertEqual((3, 15), (profile["rounds"], profile["count"]))
+        self.assertEqual("3d80c786079707f305c49cf5696ed34e088e7bb5", profile["baseline"])
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text()),
+                         profile["scenarios"])
+        self.assertEqual(["Input/AbstractNumericUpDown.cs"], profile["products"][0]["inputs"])
+        self.assertEqual(["NumericUpDown"], profile["products"][1]["inputs"])
+        # A focused rerun after a fast-forward sees the committed host in both HEAD and the worktree.
+        for parent, expected in ((original, "performance-numericupdown"),
+                                 (original + "// shared edit", "performance"), ("", "performance")):
+            def version(path, base):
+                return parent if base == "HEAD^1" else ready
+
+            with self.subTest(parent=parent[-18:]), patch.object(self.planner.repo, "old_text", side_effect=version), \
+                    patch.dict(self.planner.repo._texts, {host: ready}):
+                post_merge, = self.planner.plan([host], scope="iterate")["obligations"]
+                self.assertEqual(expected, post_merge["id"])
+                comparison, = self.planner.plan([host], scope="change")["obligations"]
+                self.assertEqual("performance", comparison["id"])
+                self.assertNotIn("verifier", comparison)
+        for outside in (ready + "\n// shared change", ready.replace("stats.VisualCount > 0", "stats.VisualCount > 1"),
+                        ready.replace("stats.ButtonSpinnerCount >= 5", "true"), "", original):
+            with self.subTest(outside=outside[-20:]), patch.object(self.planner.repo, "old_text", return_value=original), \
+                    patch.dict(self.planner.repo._texts, {host: outside}):
+                plan = self.planner.plan([host, states], scope="iterate")
+                checks = {o["id"]: o for o in plan["obligations"]}
+                self.assertEqual({"performance-numericupdown", "performance"}, set(checks))
+                self.assertNotIn("verifier", checks["performance"])
 
     def test_dialog_and_message_box_share_a_scoped_comparison(self):
         root = "tools/performances/AtomUI.Performance/"
@@ -106,7 +159,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -115,7 +168,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-numericupdown"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

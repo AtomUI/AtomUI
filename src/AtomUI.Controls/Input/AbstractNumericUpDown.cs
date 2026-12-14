@@ -13,6 +13,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, IFormItemAware, IInputControlStatusAware
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Status" /> property.
     /// </summary>
@@ -32,6 +34,13 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         AvaloniaProperty.Register<AbstractNumericUpDown, string?>(nameof(StringValue));
 
     /// <summary>
+    /// Identifies the <see cref="Digits" /> property.
+    /// </summary>
+    public static readonly StyledProperty<int?> DigitsProperty =
+        AvaloniaProperty.Register<AbstractNumericUpDown, int?>(nameof(Digits),
+            validate: digits => digits is null or >= 0 and <= 28);
+
+    /// <summary>
     /// <see cref="InputControlStatus.Warning" /> and <see cref="InputControlStatus.Error" /> paint the frame in that
     /// state, and <see cref="InputControlStatus.Default" /> leaves it neutral. Data validation errors and an error
     /// reported by the form take precedence and force the error state; a warning reported by the form forces the
@@ -42,6 +51,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         get => GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
     }
+
     /// <summary>
     /// <see langword="true" /> keeps the text as entered in <see cref="StringValue" />, next to the parsed
     /// <see cref="NumericUpDown.Value" />. The default is <see langword="false" />.
@@ -65,6 +75,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         get => GetValue(IsStringModeProperty);
         set => SetValue(IsStringModeProperty, value);
     }
+
     /// <summary>
     /// The text as it was entered, next to the parsed <see cref="NumericUpDown.Value" />. It is used only while
     /// <see cref="IsStringMode" /> is <see langword="true" />.
@@ -72,7 +83,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// <remarks>
     /// <para>
     /// Setting it replaces the displayed text and sets <see cref="NumericUpDown.Value" /> to the parsed number, or to
-    /// <see langword="null" /> when the text cannot be parsed.
+    /// <see langword="null" /> when the text cannot be parsed. Range checks use <see cref="NumericUpDown.ClipValueToMinMax" />.
     /// </para>
     /// <para>
     /// It follows the typed text, and it follows <see cref="NumericUpDown.Value" /> when the value does not come from
@@ -84,13 +95,6 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         get => GetValue(StringValueProperty);
         set => SetValue(StringValueProperty, value);
     }
-
-    /// <summary>
-    /// Identifies the <see cref="Digits" /> property.
-    /// </summary>
-    public static readonly StyledProperty<int?> DigitsProperty =
-        AvaloniaProperty.Register<AbstractNumericUpDown, int?>(nameof(Digits),
-            validate: digits => digits is null or >= 0 and <= 28);
 
     /// <summary>
     /// The number of fractional digits kept when text is committed: the value is rounded half away from zero to this
@@ -115,32 +119,55 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         set => SetValue(DigitsProperty, value);
     }
 
+    #endregion
+
+    #region 内部属性定义
+
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<AbstractNumericUpDown>();
-    
+
     /// <summary>
     /// Validation status that the form system last reported for the control; <see cref="NotifyValidateStatus" />
     /// stores it when the status differs from the stored value. The theme passes it to the decorated input frames
     /// of the template, so that their outline follows the form.
     /// </summary>
     internal FormValidateStatus FormStatus => GetValue(FormStatusProperty);
-    
-    private readonly NumericUpDownTextConverter _textConverter;
-    private IValueConverter? _userTextConverter;
-    private bool _suppressTextConverterTracking;
-    private bool _isUpdatingFromText;
-    private bool _isUpdatingFromValue;
-    private bool _isUpdatingText;
-    private bool _isParsingText;
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal TextBox? InputPart { get; private set; }
+
+    /// <summary>
+    /// Clears the edit even when the numeric value was already empty. Existing value and text bindings stay active.
+    /// </summary>
+    internal void ClearInput()
+    {
+        if (UsesEditPolicy)
+        {
+            TryCommitText(null);
+        }
+        else
+        {
+            SetCurrentValue(ValueProperty, null);
+            SetDisplayText(string.Empty);
+        }
+    }
+
+    #endregion
+
     private EventHandler? _formValueChanged;
-    private TextBox? _input;
     private decimal? _lastCommittedValue;
     private FormatException? _parseError;
-    private bool _isCommitting;
+    private NumericUpDownTextConverter? _converter;
+    private EditSource _source;
 
+    /// <summary>
+    /// Creates a numeric editor with the native number format and range.
+    /// </summary>
     protected AbstractNumericUpDown()
     {
-        _textConverter = new NumericUpDownTextConverter(this);
     }
 
     /// <summary>
@@ -159,348 +186,139 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     protected virtual bool AllowsEmptyText => true;
 
     /// <summary>
-    /// Whether the text commit policy is active even when <see cref="Digits" /> is not set and empty text is allowed.
-    /// The default is <see langword="true" />.
+    /// Reports conversion failures through <see cref="DataValidationErrors" />. The default is
+    /// <see langword="true" />. Precision and required input always report failures.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// While the policy is active, text that cannot be parsed is kept as typed, <see cref="NumericUpDown.Value" /> is
-    /// not updated and a data validation error is reported. The Enter key and the loss of focus commit the text through
-    /// <see cref="TryCommitText" />.
-    /// </para>
-    /// <para>
-    /// With <see langword="false" />, the policy is active only while <see cref="Digits" /> is set or
-    /// <see cref="AllowsEmptyText" /> is <see langword="false" />. Otherwise the base class parses the text: input that
-    /// fails is not committed and raises no error.
-    /// </para>
-    /// </remarks>
     protected virtual bool ReportsTextConversionErrors => true;
 
-    private bool UsesCommitPolicy => Digits.HasValue || !AllowsEmptyText || ReportsTextConversionErrors;
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        UpdateConverter();
+        base.OnInitialized();
+    }
 
-    /// <summary>
-    /// Resolves the inner text box of the template and, when <see cref="Digits" /> is set and the control has no
-    /// keyboard focus, rewrites the displayed text with the fixed precision. Call the base member first.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        InputPart = e.NameScope.Find<TextBox>("PART_TextBox");
         base.OnApplyTemplate(e);
-        _input = e.NameScope.Find<TextBox>("PART_TextBox");
-        if (Digits.HasValue && !IsKeyboardFocusWithin)
-        {
-            RefreshPrecisionText();
-        }
     }
 
     /// <summary>
-    /// Under the text commit policy, commits the text before the base member runs and keeps the commit guard active
-    /// while the base member re-parses the text. An input that fails to parse therefore keeps the last committed value
-    /// and its conversion error.
+    /// Commits precision and raw input before the native focus handler synchronizes the display.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Without the policy, or when the control is read-only, only the base member runs.
-    /// </para>
-    /// </remarks>
     protected override void OnLostFocus(FocusChangedEventArgs e)
     {
-        if (UsesCommitPolicy && !IsReadOnly)
+        if (UsesEditPolicy && !IsReadOnly)
         {
             TryCommitText(Text);
-            // Native NumericUpDown re-parses text on lost focus even for an invalid edit.
-            // Keep the shared policy active so the value and the conversion error survive.
-            _isCommitting = true;
-            try
-            {
-                base.OnLostFocus(e);
-                RefreshPrecisionText();
-            }
-            finally
-            {
-                _isCommitting = false;
-            }
-            return;
         }
-
         base.OnLostFocus(e);
     }
 
     /// <summary>
-    /// Under the text commit policy, the Return key commits the text, and the key is handled when the commit fails so
-    /// that it is not passed on. Every other key, and every key when the control is read-only, goes to the base
-    /// member.
+    /// Handles Enter when the current edit cannot be committed.
     /// </summary>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!e.Handled && e.Key == Key.Return && UsesCommitPolicy && !IsReadOnly)
+        if (!e.Handled && e.Key == Key.Return && UsesEditPolicy && !IsReadOnly)
         {
             e.Handled = !TryCommitText(Text);
             return;
         }
-
         base.OnKeyDown(e);
     }
 
     /// <summary>
-    /// Parses the text and commits it as the <see cref="NumericUpDown.Value" />. When <see cref="Digits" /> is set, the
-    /// value is rounded half away from zero to that many digits and clamped into the range of <see
-    /// cref="NumericUpDown.Minimum" /> and <see cref="NumericUpDown.Maximum" />.
+    /// Commits a decimal edit, rounding midpoint values away from zero when <see cref="Digits" /> is set.
     /// </summary>
     /// <param name="text">
-    /// The text to commit. An empty text commits <see langword="null" />, or the last committed value when
-    /// <see cref="AllowsEmptyText" /> is <see langword="false" />.
+    /// Text to parse with the application converter or the configured number format.
     /// </param>
     /// <returns>
-    /// <see langword="true" /> when the text was committed. <see langword="false" /> when the text cannot be parsed, or
-    /// lies outside the range of <see cref="NumericUpDown.Minimum" /> and <see cref="NumericUpDown.Maximum" /> while
-    /// <see cref="NumericUpDown.ClipValueToMinMax" /> is <see langword="false" />; the value and the text are left unchanged and a
-    /// data validation error is reported.
+    /// True for an accepted edit. Invalid or rejected out-of-range text retains the current value.
     /// </returns>
-    protected bool TryCommitText(string? text)
-    {
-        if (!TryReadValue(text, out var value))
-        {
-            SetTextConversionError(true);
-            return false;
-        }
+    protected bool TryCommitText(string? text) => ApplyEdit(text, EditSource.Commit);
 
-        SetTextConversionError(false);
-        _isCommitting = true;
-        try
-        {
-            if (value is { } parsed && Digits is { } digits)
-            {
-                value = Math.Clamp(decimal.Round(parsed, digits, MidpointRounding.AwayFromZero), Minimum, Maximum);
-            }
-
-            _lastCommittedValue = value;
-            SetCurrentValue(ValueProperty, value);
-            if (Digits.HasValue || !AllowsEmptyText)
-            {
-                RefreshPrecisionText();
-            }
-            return true;
-        }
-        finally
-        {
-            _isCommitting = false;
-        }
-    }
-
-    /// <summary>
-    /// Reacts to related property changes. The displayed text is rebuilt when <see cref="Digits" /> changes, or when
-    /// <see cref="NumericUpDown.NumberFormat" /> or <see cref="NumericUpDown.FormatString" /> changes while <see
-    /// cref="Digits" /> is set. Turning <see cref="IsStringMode" /> on seeds <see cref="StringValue" /> from the value
-    /// and swaps the text converter, and a <see cref="StringValue" /> assigned from outside is applied to the text and
-    /// the value. The base member runs first.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// A <see cref="NumericUpDown.TextConverter" /> assigned by the application is remembered as such; the converter installed by the
-    /// control is not.
-    /// </para>
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DigitsProperty ||
-            (Digits.HasValue && (change.Property == NumberFormatProperty || change.Property == FormatStringProperty)))
-        {
-            UpdateTextConverter();
-            RefreshPrecisionText();
-        }
-
-        if (change.Property == TextConverterProperty && !_suppressTextConverterTracking)
-        {
-            if (change.NewValue is IValueConverter converter && converter != _textConverter)
-            {
-                _userTextConverter = converter;
-            }
-            else if (change.NewValue is null)
-            {
-                _userTextConverter = null;
-            }
-        }
-
         if (change.Property == IsStringModeProperty)
         {
             if (IsStringMode)
             {
-                UpdateStringValueFromValue(Value, CultureInfo.CurrentCulture);
+                if (!IsInitialized && StringValue is { } initial)
+                {
+                    ApplyEdit(initial, EditSource.StringValue);
+                }
+                else
+                {
+                    PublishValue(Value);
+                }
             }
-            UpdateTextConverter();
-            RefreshDisplayedText();
+            UpdateConverter();
         }
-
-        if (change.Property == StringValueProperty && IsStringMode && !_isUpdatingFromText && !_isUpdatingFromValue)
+        else if (change.Property == DigitsProperty)
         {
-            ApplyStringValue(change.NewValue as string);
+            UpdateConverter();
+        }
+        else if (change.Property == StringValueProperty && IsStringMode && _source == EditSource.None)
+        {
+            ApplyEdit(StringValue, EditSource.StringValue);
         }
     }
 
     /// <summary>
-    /// Under the text commit policy, text that cannot be parsed is kept as typed, does not reach <see
-    /// cref="NumericUpDown.Value" /> and is reported as a data validation error. Text that parses clears the error.
-    /// Text that reaches the base member is parsed into <see cref="NumericUpDown.Value" />.
+    /// Keeps an application converter supplied during an edit available for parsing and for restoration.
     /// </summary>
-    /// <param name="oldValue">
-    /// The previous text.
-    /// </param>
-    /// <param name="newValue">
-    /// The new text.
-    /// </param>
-    /// <remarks>
-    /// <para>
-    /// An empty text is not passed on while <see cref="AllowsEmptyText" /> is <see langword="false" />, text changes
-    /// made by a commit in progress are ignored, and in string mode <see cref="StringValue" /> follows the text.
-    /// </para>
-    /// </remarks>
+    protected override void OnTextConverterChanged(IValueConverter? oldValue, IValueConverter? newValue)
+    {
+        if (UsesEditPolicy && !ReferenceEquals(newValue, _converter))
+        {
+            UpdateConverter();
+            return;
+        }
+        base.OnTextConverterChanged(oldValue, newValue);
+    }
+
+    /// <inheritdoc />
     protected override void OnTextChanged(string? oldValue, string? newValue)
     {
-        if (_isCommitting)
+        if (_source != EditSource.None)
         {
             return;
         }
-
-        if (UsesCommitPolicy && IsInitialized && !TryReadValue(newValue, out _))
+        if (UsesEditPolicy)
         {
-            SetTextConversionError(true);
-            if (IsStringMode)
+            // The native value, format and initialization paths write their formatted output back to Text.
+            // Reading that projection as a new edit would round the value before the user commits it.
+            if (_parseError is not null || newValue != GetDisplayText())
             {
-                UpdateStringValueFromText(newValue);
-            }
-            return;
-        }
-
-        if (UsesCommitPolicy)
-        {
-            SetTextConversionError(false);
-            if (!AllowsEmptyText && string.IsNullOrWhiteSpace(newValue))
-            {
-                return;
+                ApplyEdit(newValue, EditSource.Text);
             }
         }
-
-        _isParsingText = true;
-        try
+        else
         {
             base.OnTextChanged(oldValue, newValue);
         }
-        finally
-        {
-            _isParsingText = false;
-        }
-
-        if (IsStringMode)
-        {
-            UpdateStringValueFromText(newValue);
-        }
     }
 
     /// <summary>
-    /// Stores the new value as the last committed one when it did not come from parsing typed text, and in string
-    /// mode writes a value that did not come from typed text to <see cref="StringValue" />. It then calls the base
-    /// member and raises <see cref="IFormItemAware.ValueChanged" /> once the value is committed.
+    /// Publishes external values and spin results to the raw editor. Each value change reaches the form once.
     /// </summary>
-    /// <param name="oldValue">
-    /// The previous value.
-    /// </param>
-    /// <param name="newValue">
-    /// The new value.
-    /// </param>
     protected override void OnValueChanged(decimal? oldValue, decimal? newValue)
     {
-        if (!_isParsingText && newValue is not null)
+        if (_source == EditSource.None && UsesEditPolicy)
         {
-            _lastCommittedValue = newValue;
-        }
-        if (IsStringMode && !_isUpdatingFromText && !_isParsingText)
-        {
-            UpdateStringValueFromValue(newValue, CultureInfo.CurrentCulture);
+            PublishValue(newValue);
         }
         base.OnValueChanged(oldValue, newValue);
         _formValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private bool TryReadValue(string? text, out decimal? value)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            value = AllowsEmptyText ? null : _lastCommittedValue;
-            return true;
-        }
-
-        // A converter assigned by the application takes precedence over the built-in parsing.
-        var converter = TextConverter == _textConverter ? _userTextConverter : TextConverter;
-        if (converter is not null)
-        {
-            try
-            {
-                value = converter.Convert(text, typeof(decimal?), null, CultureInfo.CurrentCulture) as decimal?;
-            }
-            catch (Exception exception) when (exception is FormatException or OverflowException or ArgumentException)
-            {
-                value = null;
-            }
-        }
-        else
-        {
-            value = TryParseDecimal(text, CultureInfo.CurrentCulture, out var parsed) ? parsed : null;
-        }
-
-        if (value is not { } number)
-        {
-            return false;
-        }
-        if (ClipValueToMinMax)
-        {
-            value = Math.Clamp(number, Minimum, Maximum);
-            return true;
-        }
-        return number >= Minimum && number <= Maximum;
-    }
-
-    private void SetTextConversionError(bool hasError)
-    {
-        if (hasError == (_parseError is not null))
-        {
-            return;
-        }
-
-        var errors = DataValidationErrors.GetErrors(this)?.Where(error => !ReferenceEquals(error, _parseError)).ToList() ?? [];
-        _parseError = hasError ? new FormatException() : null;
-        if (_parseError is not null)
-        {
-            errors.Add(_parseError);
-        }
-        DataValidationErrors.SetErrors(this, errors.Count == 0 ? null : errors);
-    }
-
-    private void RefreshPrecisionText()
-    {
-        var culture = CultureInfo.CurrentCulture;
-        var converter = TextConverter == _textConverter ? _userTextConverter : TextConverter;
-        var display = converter is not null
-            ? converter.ConvertBack(Value, typeof(string), null, culture)?.ToString()
-            : Value is { } value ? FormatDisplayValue(value, culture) : string.Empty;
-        if (Text != display)
-        {
-            var isCommitting = _isCommitting;
-            _isCommitting = true;
-            try
-            {
-                SetCurrentValue(TextProperty, display);
-                if (_input is not null)
-                {
-                    _input.SetCurrentValue(TextBox.TextProperty, display);
-                }
-            }
-            finally
-            {
-                _isCommitting = isCommitting;
-            }
-        }
-    }
+    #region 实现 IFormItemAware 接口
 
     event EventHandler? IFormItemAware.ValueChanged
     {
@@ -524,6 +342,11 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// </param>
     protected virtual void NotifySetFormValue(decimal? value)
     {
+        if (value is null)
+        {
+            ClearInput();
+            return;
+        }
         SetCurrentValue(ValueProperty, value);
     }
 
@@ -544,7 +367,7 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
     /// </summary>
     protected virtual void NotifyClearFormValue()
     {
-        SetCurrentValue(ValueProperty, null);
+        ClearInput();
     }
 
     /// <summary>
@@ -563,264 +386,219 @@ public abstract class AbstractNumericUpDown : Avalonia.Controls.NumericUpDown, I
         }
     }
 
-    private void UpdateTextConverter()
+    #endregion
+
+    private bool ReportsErrors => Digits.HasValue || !AllowsEmptyText || ReportsTextConversionErrors;
+    private bool UsesEditPolicy => IsStringMode || ReportsErrors;
+    private IValueConverter? ApplicationConverter =>
+        TextConverter == _converter ? _converter?.ApplicationConverter : TextConverter;
+
+    private void UpdateConverter()
     {
-        var needsConverter = IsStringMode || Digits.HasValue;
-        if (needsConverter)
+        if (!UsesEditPolicy)
         {
-            if (TextConverter != _textConverter)
+            SetTextConversionError(false);
+            if (_converter is not null)
             {
-                SetTextConverterWithoutTracking(_textConverter);
+                var original = _converter.ApplicationConverter;
+                _converter = null;
+                SetCurrentValue(TextConverterProperty, original);
             }
-        }
-        else if (TextConverter == _textConverter)
-        {
-            SetTextConverterWithoutTracking(_userTextConverter);
-        }
-    }
-
-    private void SetTextConverterWithoutTracking(IValueConverter? converter)
-    {
-        _suppressTextConverterTracking = true;
-        try
-        {
-            SetCurrentValue(TextConverterProperty, converter);
-        }
-        finally
-        {
-            _suppressTextConverterTracking = false;
-        }
-    }
-
-    private void RefreshDisplayedText()
-    {
-        if (TextConverter != _textConverter)
-        {
             return;
         }
 
-        var displayText = _textConverter.ConvertBack(Value, typeof(string), null, CultureInfo.CurrentCulture)?.ToString();
-        if (displayText is null || displayText == Text)
+        if (_converter is null || TextConverter != _converter)
         {
-            return;
+            _converter = new NumericUpDownTextConverter(this, TextConverter);
+            SetCurrentValue(TextConverterProperty, _converter);
         }
-
-        SetTextWhileUpdating(displayText);
+        else if (IsInitialized)
+        {
+            SetDisplayText(GetDisplayText());
+        }
     }
 
-    private void ApplyStringValue(string? raw)
+    private void PublishValue(decimal? value)
     {
+        _lastCommittedValue = value;
+        SetTextConversionError(false);
         if (!IsStringMode)
         {
             return;
         }
 
-        var displayText = FormatDisplayText(raw, CultureInfo.CurrentCulture);
-        if (!_isUpdatingText && displayText != Text)
+        _source = EditSource.Value;
+        try
         {
-            SetTextWhileUpdating(displayText);
+            SetCurrentValue(StringValueProperty, value?.ToString("G", NumberFormat));
+        }
+        finally
+        {
+            _source = EditSource.None;
+        }
+    }
+
+    private bool ApplyEdit(string? text, EditSource source)
+    {
+        var previous = _source;
+        _source = source;
+        try
+        {
+            var raw = string.IsNullOrEmpty(text) ? null : text;
+            if (IsStringMode && StringValue != raw)
+            {
+                SetCurrentValue(StringValueProperty, raw);
+            }
+
+            var valid = TryReadValue(raw, out var value);
+            SetTextConversionError(!valid && ReportsErrors);
+            if (valid)
+            {
+                if (source == EditSource.Commit && value is { } parsed && Digits is { } digits)
+                {
+                    value = Math.Clamp(decimal.Round(parsed, digits, MidpointRounding.AwayFromZero), Minimum, Maximum);
+                }
+                if (source != EditSource.Text)
+                {
+                    _lastCommittedValue = value;
+                }
+                if (AllowsEmptyText || raw is not null || source == EditSource.Commit)
+                {
+                    SetCurrentValue(ValueProperty, value);
+                }
+            }
+            else if (source == EditSource.StringValue)
+            {
+                SetCurrentValue(ValueProperty, null);
+            }
+
+            SetDisplayText(valid && source == EditSource.Commit ? GetDisplayText() : raw ?? string.Empty);
+            return valid;
+        }
+        finally
+        {
+            _source = previous;
+        }
+    }
+
+    private bool TryReadValue(string? text, out decimal? value)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            value = AllowsEmptyText ? null : _lastCommittedValue;
+            return true;
         }
 
-        if (TryParseDecimal(raw, CultureInfo.CurrentCulture, out var value))
+        // A converter assigned by the application takes precedence over the built-in parsing.
+        var converter = ApplicationConverter;
+        if (converter is not null)
         {
-            SetValueWhileUpdatingFromString(value);
+            try
+            {
+                value = converter.Convert(text, typeof(decimal?), null, CultureInfo.CurrentCulture) as decimal?;
+            }
+            catch (Exception exception) when (exception is FormatException or OverflowException or ArgumentException)
+            {
+                value = null;
+            }
         }
         else
         {
-            SetValueWhileUpdatingFromString(null);
+            value = decimal.TryParse(text, ParsingNumberStyle, NumberFormat, out var parsed) ? parsed : null;
         }
+
+        if (value is not { } number)
+        {
+            return false;
+        }
+        if (ClipValueToMinMax)
+        {
+            value = Math.Clamp(number, Minimum, Maximum);
+            return true;
+        }
+        return number >= Minimum && number <= Maximum;
     }
 
-    private void SetTextWhileUpdating(string text)
+    private void SetTextConversionError(bool hasError)
     {
-        _isUpdatingText = true;
-        try
+        if (!hasError && _parseError is null)
+        {
+            return;
+        }
+
+        var errors = DataValidationErrors.GetErrors(this);
+        if (hasError && _parseError is not null && errors?.Contains(_parseError) == true)
+        {
+            return;
+        }
+
+        var remaining = errors?.Where(error => !ReferenceEquals(error, _parseError)).ToList() ?? [];
+        _parseError = hasError ? new FormatException() : null;
+        if (_parseError is not null)
+        {
+            remaining.Add(_parseError);
+        }
+        DataValidationErrors.SetErrors(this, remaining.Count == 0 ? null : remaining);
+    }
+
+    private void SetDisplayText(string text)
+    {
+        if (Text != text)
         {
             SetCurrentValue(TextProperty, text);
         }
-        finally
+        if (InputPart is not null && InputPart.Text != text)
         {
-            _isUpdatingText = false;
+            InputPart.SetCurrentValue(TextBox.TextProperty, text);
         }
     }
 
-    private void SetValueWhileUpdatingFromString(decimal? value)
+    private string GetDisplayText()
     {
-        _isUpdatingFromValue = true;
-        try
+        if (IsStringMode)
         {
-            SetCurrentValue(ValueProperty, value);
+            return StringValue ?? string.Empty;
         }
-        finally
+        if (_source == EditSource.Text || _parseError is not null)
         {
-            _isUpdatingFromValue = false;
+            return Text ?? string.Empty;
         }
-    }
-
-    private string FormatDisplayText(string? raw, CultureInfo culture)
-    {
-        if (string.IsNullOrEmpty(raw))
+        if (ApplicationConverter is { } converter)
+        {
+            return converter.ConvertBack(Value, typeof(string), null, CultureInfo.CurrentCulture)?.ToString() ?? string.Empty;
+        }
+        if (Value is not { } number)
         {
             return string.Empty;
         }
 
-        if (IsStringMode)
-        {
-            return raw;
-        }
-
-        if (TryParseDecimal(raw, culture, out var value))
-        {
-            return FormatDisplayValue(value, culture);
-        }
-
-        return raw;
-    }
-
-    private string FormatDisplayValue(decimal value, CultureInfo culture)
-    {
         var format = Digits is { } digits ? $"F{digits}" : FormatString;
-        var numberFormat = NumberFormat ?? culture.NumberFormat;
-        if (!string.IsNullOrEmpty(format))
-        {
-            if (format.Contains("{0", StringComparison.Ordinal))
-            {
-                return string.Format(culture, format, value);
-            }
-            return value.ToString(format, numberFormat);
-        }
-
-        return value.ToString(numberFormat);
+        return format?.Contains("{0", StringComparison.Ordinal) == true
+            ? string.Format(NumberFormat, format, number)
+            : number.ToString(format, NumberFormat);
     }
 
-    private string FormatRawValue(decimal value, CultureInfo culture)
+    // A draft can represent the same decimal in several ways. Only external values and spin results
+    // replace the spelling. A commit rounds the decimal without replacing a string-mode draft.
+    private enum EditSource
     {
-        var numberFormat = NumberFormat ?? culture.NumberFormat;
-        return value.ToString("G", numberFormat);
+        None,
+        Text,
+        StringValue,
+        Commit,
+        Value
     }
 
-    private bool TryParseDecimal(string? text, CultureInfo culture, out decimal value)
+    // Avalonia synchronizes the display again on focus loss. ApplyEdit has already parsed the draft,
+    // so this adapter hands back the accepted value and never invokes the application parser twice.
+    private sealed class NumericUpDownTextConverter(AbstractNumericUpDown owner, IValueConverter? applicationConverter)
+        : IValueConverter
     {
-        value = 0m;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return false;
-        }
-        var numberFormat = NumberFormat ?? culture.NumberFormat;
-        return decimal.TryParse(text, ParsingNumberStyle, numberFormat, out value);
-    }
+        public IValueConverter? ApplicationConverter { get; } = applicationConverter;
 
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => owner.Value;
 
-    private void UpdateStringValueFromText(string? raw)
-    {
-        if (!IsStringMode)
-        {
-            return;
-        }
-
-        SetStringValueWhileUpdatingFromText(string.IsNullOrEmpty(raw) ? null : raw);
-    }
-
-    private void UpdateStringValueFromValue(decimal? value, CultureInfo culture)
-    {
-        if (!IsStringMode)
-        {
-            return;
-        }
-
-        SetStringValueWhileUpdatingFromValue(value.HasValue ? FormatRawValue(value.Value, culture) : null);
-    }
-
-    private void SetStringValueWhileUpdatingFromText(string? value)
-    {
-        _isUpdatingFromText = true;
-        try
-        {
-            SetCurrentValue(StringValueProperty, value);
-        }
-        finally
-        {
-            _isUpdatingFromText = false;
-        }
-    }
-
-    private void SetStringValueWhileUpdatingFromValue(string? value)
-    {
-        _isUpdatingFromValue = true;
-        try
-        {
-            SetCurrentValue(StringValueProperty, value);
-        }
-        finally
-        {
-            _isUpdatingFromValue = false;
-        }
-    }
-
-    // The converter installed in TextConverter while string mode or Digits is active. During a commit it returns the
-    // current value, so that the base class re-parsing the text leaves the committed value and its error alone.
-    private sealed class NumericUpDownTextConverter : IValueConverter
-    {
-        private readonly AbstractNumericUpDown _owner;
-
-        public NumericUpDownTextConverter(AbstractNumericUpDown owner)
-        {
-            _owner = owner;
-        }
-
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            var text = value as string ?? value?.ToString();
-            if (_owner._isCommitting)
-            {
-                return _owner.Value;
-            }
-            if (_owner._userTextConverter is { } converter && _owner.Digits.HasValue)
-            {
-                return converter.Convert(value, targetType, parameter, culture);
-            }
-            if (_owner.TryParseDecimal(text, culture, out var result))
-            {
-                return result;
-            }
-            return null;
-        }
-
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (_owner.Digits.HasValue && !_owner.IsStringMode)
-            {
-                if (_owner._userTextConverter is { } converter)
-                {
-                    return converter.ConvertBack(value, targetType, parameter, culture);
-                }
-                return value is decimal number ? _owner.FormatDisplayValue(number, culture) : string.Empty;
-            }
-
-            string? raw = null;
-
-            if (_owner.IsStringMode)
-            {
-                raw = _owner.StringValue;
-            }
-
-            if (raw is null)
-            {
-                if (value is decimal decimalValue)
-                {
-                    raw = _owner.FormatRawValue(decimalValue, culture);
-                }
-                else
-                {
-                    raw = value?.ToString();
-                }
-            }
-            if (_owner._input?.IsFocused == true)
-            {
-                return raw ?? string.Empty;
-            }
-
-            return _owner.FormatDisplayText(raw, culture);
-        }
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            owner.GetDisplayText();
     }
 }

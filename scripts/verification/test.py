@@ -52,11 +52,11 @@ def parser():
         command.add_argument("--path", action="append", help=(
             "Preview specified paths without running tests (repeatable)" if name == "plan" else
             "Bug-fix module path to verify; repeatable and valid only with --scope iterate"))
+        command.add_argument("--configuration", choices=("Debug", "Release"), default="Debug")
         if name == "run":
             command.add_argument("--fresh", action="store_true", help="Do not reuse a passing receipt")
             command.add_argument("--tests-only", action="store_true", help="Report only the test phase; preserve outstanding specialist obligations (CI test job)")
             command.add_argument("--timeout", type=int, default=1800, help="Seconds per build/test command")
-            command.add_argument("--configuration", choices=("Debug", "Release"), default="Debug")
     audit = sub.add_parser("audit", help="Check source ownership, suite mappings, discovered test projects and source comments")
     audit.add_argument("--json", action="store_true")
     audit.add_argument("--staged", action="store_true", help="Check staged test and comment changes before a local commit")
@@ -90,6 +90,16 @@ def verification_changes(args, repository):
     return repository.focus_paths(args.path) if args.path else repository.changes(args.base)
 
 
+def configured_check(rule, configuration):
+    """A second build configuration needs its own registered command and independent receipt."""
+    check = {k: v for k, v in rule.items() if k != "configurations"}
+    variant = rule.get("configurations", {}).get(configuration)
+    if variant:
+        check.update(id=variant["id"], verifier=variant["verifier"],
+                     measurement=dict(rule["measurement"], configuration=configuration))
+    return check
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     validate_run_arguments(args)
@@ -113,8 +123,10 @@ def main(argv=None):
     repository = Repository(root)
     policy = json.loads((root / "scripts/verification/test-policy.json").read_text())
     if args.command == "check":
-        candidates = [o for o in policy["obligations"] if o["id"] == args.id]
-        if not candidates:
+        candidates = [check for rule in policy["obligations"]
+                      for config in (None, *rule.get("configurations", {}))
+                      if (check := configured_check(rule, config))["id"] == args.id]
+        if len(candidates) != 1:
             raise ValueError("Unknown specialist check ID: " + args.id)
         check = {k: v for k, v in candidates[0].items() if k not in ("changes", "exclude_changes")}
         print(check["description"], file=sys.stderr)
@@ -138,6 +150,7 @@ def main(argv=None):
     focused = args.command == "run" and bool(args.path)
     base = repository.git("merge-base", "HEAD", args.base).strip() if args.base else "HEAD"
     plan = planner.plan(verification_changes(args, repository), scope=args.scope, base=base, extra_tests=args.include_test)
+    plan["obligations"] = [configured_check(rule, args.configuration) for rule in plan["obligations"]]
     plan["preview"] = preview
     plan["focused"] = focused
     if focused:

@@ -381,7 +381,9 @@ internal static class Program
                 NumberUpDownViewModel.ID,
                 "AtomUIGallery.ShowCases.NumberUpDown.NumberUpDownShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/DataEntry/NumberUpDown/Views/NumberUpDownShowCase.axaml",
-                stats => stats.ButtonSpinnerCount >= 30 && stats.AddOnDecoratedBoxCount >= 30),
+                // Only the visible cards and their buffer are realized. The basic, spinner and hidden-handle
+                // examples contain five editors. Wait for their frames and the normal layout stability checks.
+                stats => stats.ButtonSpinnerCount >= 5 && stats.AddOnDecoratedBoxCount >= stats.ButtonSpinnerCount),
             ["autocomplete"] = new(
                 "AutoCompleteShowCase",
                 AutoCompleteViewModel.ID,

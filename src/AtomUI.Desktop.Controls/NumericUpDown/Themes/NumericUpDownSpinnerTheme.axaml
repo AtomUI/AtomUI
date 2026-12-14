@@ -97,21 +97,9 @@
                                     HorizontalAlignment="Stretch"
                                     VerticalAlignment="Stretch" />
                             </atom:PixelAlignedBorder>
-                            <DockPanel LastChildFill="True">
-                                <!-- The host itself must take no space (no margin, no visibility overhead). The
-                                NumericUpDown template injects InnerLeftContent into PART_InnerLeftContentPresenter
-                                unconditionally; with empty content that presenter collapses by itself, and the
-                                InputPadding margin is carried by the spinner template (see NumericUpDownTheme).
-                                Otherwise an empty margin would push the centered number to the right.
-                                -->
-                                <ContentPresenter
-                                    Focusable="False"
-                                    Content="{TemplateBinding InnerLeftContent}"
-                                    ContentTemplate="{TemplateBinding InnerLeftContentTemplate}" />
-                                <ContentPresenter
-                                    Content="{TemplateBinding Content}"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
-                            </DockPanel>
+                            <ContentPresenter
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </DockPanel>
                     </atom:ButtonSpinnerDecoratedBox>
                 </ControlTemplate>

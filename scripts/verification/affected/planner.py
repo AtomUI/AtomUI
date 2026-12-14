@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 from functools import lru_cache
 
+from .gallery_performance import scoped_gallery_changes
 from .repository import matches, symbols, scrub_csharp
 from .test_value_audit import audit_low_value_permanent_tests
 
@@ -139,13 +140,21 @@ class Planner:
             for path in self.repo.tests:
                 selected[path].add("Explicit full baseline")
         choose(extra_tests or [], "Explicit additional tests")
-        for rule in self.policy.get("obligations", []):
+        rules = self.policy.get("obligations", [])
+        scoped = scoped_gallery_changes(self.repo, rules, changes, base, scope)
+        for rule in rules:
             triggered = [path for path in changes if any(matches(path, g) for g in rule["changes"])
                          and not any(matches(path, g) for g in rule.get("exclude_changes", []))]
+            if rule["id"] == "performance":
+                triggered = [path for path in triggered if path not in scoped]
+            triggered.extend(path for path, owner in scoped.items() if owner == rule["id"])
             if not triggered:
                 continue
             check = {k: v for k, v in rule.items() if k not in ("changes", "exclude_changes")}
             measurement = check.get("measurement", {})
+            if "gallery" in measurement:
+                builds.add(measurement["gallery"]["project"])
+                builds.update(owner for path in rule["changes"] if (owner := self.repo.owner(path)))
             if measurement.get("mode") == "compare-workload":
                 coverage = measurement.get("coverage", [])
                 # An unrelated suite or a shared host change cannot be certified by a narrower comparison.

@@ -8,6 +8,13 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-14
+
+- **破坏性变更**。左右 AddOn 和内侧内容的四个模板属性统一为 `IDataTemplate?`。将以 `object` 声明的模板变量改为该接口并重新编译。`Status`、`IsStringMode` 和 `StringValue` 直接继承自 `AbstractNumericUpDown`。依赖声明类型的工具需沿基类查找。`IsCustomFontSizeProperty` 公开并复用桌面输入属性。
+- `prefix` 的选择路径改为 `/template/ .semantic-prefix`。自定义模板应将前缀放在 NumericUpDown 模板内。应用样式使用 `NumericUpDownPrefixStyle`。`ClearIcon` 为空时由模板提供默认图标，读取属性本身会得到 null。
+- 字符串模式保留前导零、尾零和输入中间态。外部字符串遵循范围和转换器配置。清除按钮及表单重置可以清除数值为空时的无效文本。
+- 两种模式共用编辑器。切换布局时保留焦点和选区，左右浮动手柄与前后缀共享同一排列边界，空后缀不挤占居中输入区。内层编辑器只创建文本视口和编辑所需的节点。
+
 ## 2026-11-21
 
 - Token：新增 Own Token `InputFontSizeSM`（小号字体，默认 `FontSize`，与 antd 一致），Small 字号改读它。Ant Design / Shadcn 渲染不变；PrimeNG 取 `FontSizeSM`（PrimeUIX `form.field.sm.font.size`，12px），与 Small LineEdit 一致。

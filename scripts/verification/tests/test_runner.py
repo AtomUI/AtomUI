@@ -443,6 +443,73 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
         products = ["AtomUI.Controls.Shared.dll", "AtomUI.Desktop.Controls.dll"]
         self.assert_paired_receipt(profile, listview_samples(profile), products)
 
+    def test_numeric_page_requires_fresh_gallery_and_control_measurements(self):
+        from affected.gallery_performance import compare_gallery, gallery_artifacts
+
+        policy = json.loads((Path(__file__).resolve().parents[1] / "test-policy.json").read_text())
+        profile = next(r["measurement"] for r in policy["obligations"] if r["id"] == "performance-numericupdown")
+        gallery = profile["gallery"]
+        products = ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]
+        check, path, data = self.measurement_fixture(profile, samples(profile), products)
+        host = Path(gallery["project"]).stem
+        binaries = self.root / ".artifacts/bin/Debug/net10.0"
+        self.write(gallery["project"], '<Project><ItemGroup><ProjectReference Include="Gallery.csproj"/></ItemGroup></Project>')
+        self.write(str(Path(gallery["project"]).with_name("Gallery.csproj")), '<Project><PropertyGroup>'
+                   '<AssemblyName>AtomUIGallery</AssemblyName></PropertyGroup></Project>')
+        deps = {"targets": {"net10.0": {"controls": {"runtime": {dll: {} for dll in products}}}}}
+        (binaries / (host + ".deps.json")).write_text(json.dumps(deps))
+        for dll in ("AtomUIGallery.dll", host + ".dll"):
+            (binaries / dll).write_bytes(b"assembly")
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        rows = [{"iteration": i + 1, "trigger": "SideNavLeafClick", "milliseconds": 20.0, "allocatedKB": 100.0,
+                 "counts": dict(gallery["minimumCounts"])} for i in range(gallery["iterations"])]
+        navigation = [{key: {"route": gallery["route"], "rows": copy.deepcopy(rows)} for key in ("baseline", "candidate")}
+                      for _ in range(profile["rounds"])]
+        data.update(gallerySamples=navigation, galleryComparison=compare_gallery(profile, navigation),
+                    galleryArtifacts=gallery_artifacts(planner.repo, profile))
+
+        def record(report):
+            path.write_text(json.dumps(report))
+            return run_specialist_check(planner.repo, check, check["verifier"], self.report_dir)["status"]
+
+        self.assertEqual("passed", record(data))
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+        for dll in ("AtomUIGallery.dll", host + ".dll"):
+            (binaries / dll).write_bytes(b"stale")
+            self.assertEqual("pending", self.run_plan(plan)["status"])
+            (binaries / dll).write_bytes(b"assembly")
+        for defect in ("round", "order", "allocation", "nodes", "page", "missing", "trigger", "load", "stale", "summary"):
+            with self.subTest(defect=defect):
+                bad = copy.deepcopy(data)
+                controls = bad["rounds"][0]["candidate"]["scenarios"]
+                page = bad["gallerySamples"][0]["candidate"]
+                if defect == "round":
+                    bad["rounds"].pop()
+                elif defect == "order":
+                    controls.reverse()
+                elif defect == "allocation":
+                    for pair in bad["rounds"]:
+                        pair["candidate"]["scenarios"][0]["allocatedBytes"] += 1
+                    bad["comparison"] = compare_rounds(profile, bad["rounds"])
+                elif defect == "nodes":
+                    controls[0]["visualNodesPerRoot"] += 1
+                elif defect == "page":
+                    page["route"] = "AnotherPage"
+                elif defect == "missing":
+                    page["rows"].pop()
+                elif defect == "trigger":
+                    page["rows"][0]["trigger"] = "NavigateToCommand"
+                elif defect == "load":
+                    page["rows"][0]["counts"]["ButtonSpinner"] += 1
+                elif defect == "stale":
+                    bad["galleryArtifacts"]["sha256"] = "0" * 64
+                else:
+                    bad["galleryComparison"]["candidate"]["milliseconds"] += 1
+                self.assertEqual("failed", record(bad))
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+
     def test_lineedit_receipt_requires_current_products_and_complete_paired_evidence(self):
         profile = lineedit_profile()
         products = ["AtomUI.Controls.dll", "AtomUI.Desktop.Controls.dll"]

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .evidence import fingerprint, output_fingerprint, output_manifest, read_trx, write_json
+from .gallery_performance import validate_gallery
 from .performance import measurement_matches, validate_measurement
 
 
@@ -160,6 +161,7 @@ def run_specialist_check(repo, check, command, output, timeout=3600, announce=No
                 if check.get("measurement"):
                     data = json.loads(measured.read_text())
                     validate_measurement(check["measurement"], data)
+                    validate_gallery(repo, check["measurement"], data)
                     result["measurement"] = data
                     result["measurement_sha256"] = fingerprint(data)
                 result["log_sha256"] = hashlib.sha256(log.read_bytes()).hexdigest()
@@ -193,6 +195,11 @@ def matching_specialist_checks(repo, plan, output, configuration, framework, inf
             continue
         if check.get("measurement") and not measurement_matches(repo.root, check["measurement"], receipt, configuration, framework, info):
             continue
+        if "gallery" in check.get("measurement", {}):
+            try:
+                validate_gallery(repo, check["measurement"], receipt["measurement"])
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
         results.append(receipt)
     return results
 

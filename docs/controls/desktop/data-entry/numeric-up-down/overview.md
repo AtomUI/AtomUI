@@ -26,7 +26,7 @@ NumericUpDown 的设计语言来自输入框与微调按钮的组合。
 | --- | --- | --- |
 | 数值语义 | 输入值是可增减的数值，而不是普通文本。 | `Value`、`Minimum`、`Maximum`、`Increment`、`FormatString`。 |
 | 输入密度 | 控件在表单、工具栏或紧凑布局中的尺寸等级。 | `Large`、`Middle`、`Small`、`Custom`。 |
-| 输入表面 | 控件边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`。 |
+| 输入表面 | 控件边框和背景的视觉强度。 | `Outlined`、`Filled`、`Borderless`、`Underlined`。 |
 | 反馈状态 | 输入的校验和业务状态。 | `Default`、`Error`、`Warning`。 |
 | 展示模式 | 控件以输入框或三段式拨轮呈现。 | `Mode=Input`、`Mode=Spinner`。 |
 | 辅助内容 | 输入框前后附加说明、单位、协议、图标或清除入口。 | `LeftAddOn`、`RightAddOn`、`InnerLeftContent`、`InnerRightContent`、`IsAllowClear`。 |
@@ -41,14 +41,14 @@ NumericUpDown 通过 `AtomUI.Controls.AbstractNumericUpDown` 继承 Avalonia 数
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
-| `Value` | `decimal?` | 控件的数值值，支持双向绑定和数据校验。 |
-| `Text` | `string?` | 当前显示文本，受转换器、格式化和输入状态影响。 |
+| `Value` | `decimal?` | 控件的数值，支持双向绑定和数据校验。 |
+| `Text` | `string?` | 当前编辑或显示文本。 |
 | `Minimum` / `Maximum` | `decimal` | 可接受数值范围。 |
 | `Increment` | `decimal` | 单次步进增减值。 |
 | `ClipValueToMinMax` | `bool` | 文本转换为数值时是否裁剪到范围。 |
 | `NumberFormat` | `NumberFormatInfo?` | 数值格式化和解析使用的区域格式。 |
 | `FormatString` | `string` | 非编辑状态下的显示格式。 |
-| `Digits` | `int?` | 设为 0 到 28 时按指定小数位显示，提交文本时四舍五入。默认未设置。 |
+| `Digits` | `int?` | 允许 0 到 28。默认未设置。提交时按指定小数位舍入，中点远离零。字符串模式保留原文。 |
 | `ParsingNumberStyle` | `NumberStyles` | 文本解析规则。 |
 | `TextConverter` | `IValueConverter?` | 自定义 `Text` 与 `Value` 的双向转换器。 |
 | `AllowSpin` | `bool` | 是否允许按钮、键盘和鼠标滚轮触发步进。 |
@@ -71,13 +71,13 @@ AtomUI 输入扩展 API：
 | `StyleVariant` | `InputControlStyleVariant` | 输入表面样式。 |
 | `Status` | `InputControlStatus` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 以 `DataValidationErrors` 为唯一真源。 |
 | `IsAllowClear` | `bool` | 是否展示清除按钮。 |
-| `ClearIcon` | `PathIcon?` | 清除按钮图标。 |
+| `ClearIcon` | `PathIcon?` | 为 null 时由模板提供默认图标，移除自定义图标后自动恢复。 |
 | `IsKeyboardEnabled` | `bool` | 是否允许方向键和 PageUp / PageDown 触发步进。 |
 | `IsMotionEnabled` | `bool` | 是否启用输入壳体、Handle 和清除按钮相关动效。 |
 | `LeftAddOn` / `RightAddOn` | `object?` | 外部前后附加内容。 |
-| `LeftAddOnTemplate` / `RightAddOnTemplate` | `object?` | 外部附加内容模板；实际模板契约为 `IDataTemplate?`。 |
+| `LeftAddOnTemplate` / `RightAddOnTemplate` | `IDataTemplate?` | 外部附加内容模板。 |
 | `InnerLeftContent` / `InnerRightContent` | `object?` | 内部前后缀内容。 |
-| `InnerLeftContentTemplate` / `InnerRightContentTemplate` | `object?` | 内部前后缀模板；实际模板契约为 `IDataTemplate?`。 |
+| `InnerLeftContentTemplate` / `InnerRightContentTemplate` | `IDataTemplate?` | 内部前后缀模板。 |
 
 稳定 template part：
 
@@ -104,7 +104,7 @@ Disabled
 > Normal
 ```
 
-`Disabled` 表示控件不可交互，TextBox 文本使用禁用文字色，输入壳体使用禁用背景，浮动 Handle 不显示，清除按钮不应作为可操作入口出现。
+`Disabled` 表示控件不可交互，TextBox 文本使用禁用文字色，输入壳体使用禁用背景，启用的步进手柄保留禁用外观，清除按钮不可操作。
 
 `IsReadOnly` 保留文本可见但禁止编辑和步进。`AllowSpin=false` 禁止按钮、键盘和鼠标滚轮步进，但不等价于禁用控件。`IsKeyboardEnabled=false` 只拦截 `Up`、`Down`、`PageUp` 和 `PageDown` 的步进行为。
 
@@ -118,7 +118,9 @@ Value
 Text display
 ```
 
-String mode 保留原始输入文本，并在能解析时同步 `Value`。Form 集成仍以 `Value` 作为表单值。
+字符串模式下，编辑 `001.2350` 会保留前导零和尾零。当 `Digits=2` 时，按 Enter 或移出焦点后，`Value` 为 `1.24`，`StringValue` 与编辑器保留 `001.2350`。Form 读取 `Value`。需要完整原文时双向绑定 `StringValue`。
+
+键入未完成的数字时保留已有数值。外部设置 `StringValue` 表示替换输入，无法解析时数值为空。两条路径都使用当前转换器和范围策略。启用 `ClipValueToMinMax` 时将数值限制到范围内。清除操作同时清除原文、编辑文本与本控件产生的转换错误，保留外部校验错误和绑定。
 
 清除按钮有效状态：
 
@@ -135,17 +137,17 @@ IsEffectiveShowClearButton =
 
 ## 5. 视觉与主题模型
 
-NumericUpDown 采用按需模板模型。`Mode=Input` 使用默认输入框模板，以 `ButtonSpinner` 作为输入壳体；`Mode=Spinner` 使用独立三段式拨轮模板，只在用户显式启用 spinner 模式时创建左右步进按钮和分隔视觉。
+两种模式共用同一个编辑器。只有 `Mode=Spinner` 且 `ShowButtonSpinner=true` 时，内部步进控件才创建左右按钮和分隔线，文本默认居中。其余情况使用输入框布局，浮动手柄按 `ButtonSpinnerLocation` 靠左或靠右。显式 `TextAlignment` 优先于模式默认值。
 
 视觉层级要求：
 
 - `Mode=Input` 的默认模板不得预埋 spinner 模式左右按钮或无职责 wrapper；`ShowButtonSpinner=false` 时必须隐藏浮动 Handle。
-- `Mode=Spinner` 使用独立 `ControlTemplate`，不通过同一模板内两套视觉树加 `IsVisible` 切换实现；`ShowButtonSpinner=false` 时必须隐藏左右 action 段。
+- `Mode=Spinner` 的左右按钮由内部 `NumericUpDownSpinner` 的独立模板按需创建。关闭 `ShowButtonSpinner` 后不占用左右按钮的空间。
 - `ButtonSpinner` 是默认输入组合边界，复用 `InputControlFrame` 的输入表面和有效状态，不应被普通 `Border` 或 `Grid` 包装替代。
 - `PART_TextBox` 的 `BorderThickness=0` 是为了避免内层 TextBox 与外层输入壳体重复绘制边框。
 - `PART_ClearButton` 与 `PART_InnerRightContentPresenter` 共用内部右侧 stack，必须保留顺序：清除按钮在用户内部右侧内容之前。
 - 浮动 Handle 由 `ButtonSpinnerDecoratedBox` 控制透明度和偏移，不应在 NumericUpDown 模板中动态创建或移除。
-- 编辑器和后缀由同一个输入布局面板协调：后缀避让浮动 Handle 时，编辑器的实际可交互宽度同步收窄，不能依靠层级覆盖保持点击。
+- 前缀、后缀和编辑器共享输入面板。手柄滑入时编辑区同步收窄，各自的点击区域互不重叠。
 - Spinner 模式左右 action 按钮按实际高度维持正方形，分隔线在按钮之外占位，图标保持居中。
 
 状态视觉由共享主题分层承担：
@@ -188,7 +190,7 @@ NumericUpDown 属于 Data Entry 控件，与 LineEdit、TextBox、TextArea、Sel
 - `IsStringMode=true` 时必须保留原始 `StringValue`。
 - `IsKeyboardEnabled=false` 只屏蔽步进快捷键，不屏蔽普通文本输入。
 - 清除按钮只在允许清除、非只读且文本非空时显示。
-- 禁用态下浮动 Handle 不显示；禁用文本必须使用 disabled 文本色。
+- 禁用态保留由 `ShowButtonSpinner` 请求的手柄，文本与按钮使用禁用色。
 - Filled 变体下 Handle 背景必须使用 `FilledHandleBg`。
 - Template part 名称不变。
 - CompactSpace 下的有效边框厚度、圆角和位置协同不变。
@@ -202,7 +204,7 @@ NumericUpDown 属于 Data Entry 控件，与 LineEdit、TextBox、TextArea、Sel
 
 `CustomizableSizeType.Custom` 表示用户接管 NumericUpDown 的尺寸属性。主题层仍把 `Custom` 归入 `Middle` 的 line height、corner radius 和 font size 默认分支；用户显式设置 `Height`、`FontSize`、`Padding` 等属性时，由 Avalonia 属性优先级和 `IsCustomFontSize` 控制最终效果。
 
-`SizeType` 必须同时传递给 `ButtonSpinner`、内部 `TextBox` 和 Handle 相关主题，使 `Input` 与 `Spinner` 两种模式在 Large / Middle / Small / Custom 下共享同一输入尺寸语义。
+`SizeType` 传给 `ButtonSpinner`，内部 `EmbeddedTextBox` 固定使用 `Custom`，从宿主接收字号与字体。
 
 ### 8.2 String Mode 模型
 
@@ -210,11 +212,11 @@ String mode 的核心目标是保存用户输入文本，同时尽可能同步�
 
 ### 8.3 浮动 Handle 模型
 
-NumericUpDown 使用 ButtonSpinner 的浮动 Handle 模型。Handle normal 状态默认隐藏，pointer hover 输入壳体时显示；禁用态不显示 Handle；Filled 状态的 Handle 背景由 `FilledHandleBg` 控制。
+NumericUpDown 使用 ButtonSpinner 的浮动 Handle 模型。Handle normal 状态默认隐藏，pointer hover 输入壳体时显示；禁用态按 `ShowButtonSpinner` 显示禁用手柄，Filled 状态的 Handle 背景由 `FilledHandleBg` 控制。
 
 ### 8.4 Spinner Mode 模型
 
-Spinner mode 对齐 参考 InputNumber 的 `mode="spinner"` 设计：同一个数值输入控件在保留数值语义的前提下，切换为左减号、中间输入、右加号的三段式展示。
+Spinner 模式将减号、输入区和加号从左向右排列。没有前后缀时，输入区中心与控件中心对齐。
 
 ### 8.5 Form 集成模型
 
@@ -223,8 +225,7 @@ NumericUpDown 通过 `IFormItemAware` 暴露表单值能力。Form 集成只以 
 ### 8.6 Semantic Part
 
 `NumericUpDown` 公开 `root`、`prefix`、`input`、`suffix`、`clear` 五个职责区域。所有 Part 均为 `Single`，且在
-`Mode=Input` 与 `Mode=Spinner` 两个模板变体中提供相同的 marker 与 route；`Mode` 切换重建模板子树后仍提供相同
-Part 集合。完整 selector route、`ContractType`、模板变体矩阵和定制边界见
+`Mode=Input` 与 `Mode=Spinner` 中提供相同的 marker 与 route。模式切换保留这些部件。完整 selector route、`ContractType`、模板变体矩阵和定制边界见
 [NumericUpDown Semantic Part 契约](semantic-part.md)。
 
 增减按钮区域（Spinner 模式的 +/− 按钮与 Input 模式的浮动 handle）尚未开放为 Semantic Part，其内部节点不属于

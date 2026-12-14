@@ -878,6 +878,53 @@
       }
     },
     {
+      "id": "performance-numericupdown",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownStateVerification.cs",
+        "scripts/verification/performance/verify_numericupdown.py",
+        "scripts/verification/affected/gallery_performance.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare all 16 NumericUpDown allocation medians and the realized NumberUpDown Gallery page against the pinned baseline.",
+      "verifier": ["python3", "scripts/verification/performance/verify_numericupdown.py"],
+      "configurations": {
+        "Release": {
+          "id": "performance-numericupdown-release",
+          "verifier": ["python3", "scripts/verification/performance/verify_numericupdown.py", "--release"]
+        }
+      },
+      "measurement": {
+        "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "numericupdown",
+        "control": "NumericUpDown",
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Input/AbstractNumericUpDown.cs"]},
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["NumericUpDown"], "references": ["AtomUI.Controls"]}
+        ],
+        "count": 15,
+        "rounds": 3,
+        "scenarios": [
+          "NumericUpDown.Default", "NumericUpDown.AllowClear.Empty", "NumericUpDown.AllowClear.Value",
+          "NumericUpDown.StringMode", "NumericUpDown.KeyboardDisabled", "NumericUpDown.SizeLarge",
+          "NumericUpDown.SizeSmall", "NumericUpDown.Filled", "NumericUpDown.Borderless", "NumericUpDown.Disabled",
+          "NumericUpDown.OuterAddOns", "NumericUpDown.InnerTextAddOns", "NumericUpDown.InnerIconAddOns",
+          "NumericUpDown.StatusError", "NumericUpDown.StatusIcon", "NumericUpDown.GalleryShape.Batch30"
+        ],
+        "gallery": {
+          "project": "tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj",
+          "showcase": "numberupdown",
+          "route": "AtomUIGallery.ShowCases.NumberUpDown.NumberUpDownShowCase",
+          "minimumCounts": {"ButtonSpinner": 5, "AddOnDecoratedBox": 5, "ShowCaseItem": 3},
+          "warmup": 5,
+          "iterations": 10
+        }
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**",
@@ -895,7 +942,9 @@
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",
         "tools/performances/AtomUI.Performance/Suites/Input/InputScenarios.cs",
-        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs"
+        "tools/performances/AtomUI.Performance/Suites/Input/InputStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/NumericUpDown/NumericUpDownStateVerification.cs"
       ],
       "description": "Run the changed performance scenario with a comparable baseline; unit tests do not establish performance.",
       "verifier": ["python3", "scripts/verification/performance/verify_performance.py"],

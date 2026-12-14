@@ -2,9 +2,70 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
+    xmlns:icons="https://atomui.net/icons/antdesign"
+    xmlns:themes="using:AtomUI.Desktop.Controls.Themes"
     x:ClassModifier="internal">
 
     <ControlTheme x:Key="{x:Type atom:NumericUpDown}" TargetType="atom:NumericUpDown">
+        <ControlTheme.Resources>
+            <!-- owner: the numeric input supplies typography, colors and selection resources. -->
+            <ControlTheme x:Key="NumericUpDownEditorTheme" TargetType="atom:EmbeddedTextBox">
+                <ControlTheme.BasedOn>
+                    <themes:EmbeddedTextBoxTheme TargetType="{x:Type atom:EmbeddedTextBox}" />
+                </ControlTheme.BasedOn>
+                <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
+                </Style>
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <atom:ScrollViewer
+                            Name="ScrollViewer"
+                            Cursor="Ibeam"
+                            IsLiteMode="{TemplateBinding atom:ScrollViewer.IsLiteMode}"
+                            AllowAutoHide="{TemplateBinding atom:ScrollViewer.AllowAutoHide}"
+                            HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                            VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                            IsScrollChainingEnabled="{TemplateBinding ScrollViewer.IsScrollChainingEnabled}">
+                            <Panel>
+                                <atom:TextBlock
+                                    Name="Placeholder"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Text="{TemplateBinding PlaceholderText}"
+                                    Foreground="{TemplateBinding PlaceholderForeground}"
+                                    LineHeight="{TemplateBinding LineHeight}"
+                                    TextAlignment="{TemplateBinding TextAlignment}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="{TemplateBinding TextWrapping}"
+                                    IsVisible="{TemplateBinding IsPlaceholderTextVisible}" />
+                                <!-- The selection canvas releases its viewport listeners through its owning layer. -->
+                                <VisualLayerManager EnableTextSelectorLayer="True" EnableAdornerLayer="False">
+                                    <TextPresenter
+                                        Name="PART_TextPresenter"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                        CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                        CaretBrush="{TemplateBinding CaretBrush}"
+                                        CaretIndex="{TemplateBinding CaretIndex}"
+                                        LineHeight="{TemplateBinding LineHeight}"
+                                        PasswordChar="{TemplateBinding PasswordChar}"
+                                        RevealPassword="{TemplateBinding RevealPassword}"
+                                        SelectionBrush="{TemplateBinding SelectionBrush}"
+                                        SelectionStart="{TemplateBinding SelectionStart}"
+                                        SelectionEnd="{TemplateBinding SelectionEnd}"
+                                        SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                        Text="{TemplateBinding Text}"
+                                        TextAlignment="{TemplateBinding TextAlignment}"
+                                        TextWrapping="{TemplateBinding TextWrapping}" />
+                                </VisualLayerManager>
+                            </Panel>
+                        </atom:ScrollViewer>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+        </ControlTheme.Resources>
+
         <!-- Focus is shown by the spinner input frame; its outline shadow must not be clipped by the host. -->
         <Setter Property="FocusAdorner" Value="{x:Null}" />
         <Setter Property="ClipToBounds" Value="False" />
@@ -34,166 +95,87 @@
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}">
-                    <atom:ButtonSpinner.InnerLeftContent>
+                    <atom:NumericUpDownInputPanel
+                        Name="PART_InputPanel"
+                        PrefixSpacing="{atom:NumericUpDownTokenResource SpacingXXS}">
                         <atom:AddOnContentPresenter
                             Name="PART_InnerLeftContentPresenter"
                             Classes.semantic-prefix="True"
+                            Content="{TemplateBinding InnerLeftContent}"
+                            ContentTemplate="{TemplateBinding InnerLeftContentTemplate}"
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
                             Focusable="False" />
-                    </atom:ButtonSpinner.InnerLeftContent>
-                    <atom:NumericUpDownInputPanel Name="PART_InputPanel">
-                        <DockPanel LastChildFill="True">
-                            <StackPanel Orientation="Horizontal"
-                                        Name="PART_SuffixGroup"
-                                        Classes.semantic-suffix="True"
-                                        DockPanel.Dock="Right"
-                                        Spacing="{atom:NumericUpDownTokenResource UniformlyPaddingXXS}">
-                                <!-- The suffix group precedes the text box (DockPanel order). The host is a local tab group
-                                     (Avalonia NumericUpDown), so TabIndex keeps the input first and the clear button next. -->
-                                <atom:InputClearIconButton
-                                    Name="PART_ClearButton"
-                                    Classes.semantic-clear="True"
-                                    KeyboardNavigation.TabIndex="1"
-                                    VerticalAlignment="Center"
-                                    Icon="{TemplateBinding ClearIcon}"
-                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                    IsPassthroughMouseEvent="False" />
-                                <atom:AddOnContentPresenter
-                                    Name="PART_InnerRightContentPresenter"
-                                    VerticalAlignment="Stretch"
-                                    VerticalContentAlignment="Center"
-                                    HorizontalAlignment="Right"
-                                    Focusable="False"
-                                    Content="{TemplateBinding InnerRightContent}"
-                                    ContentTemplate="{TemplateBinding InnerRightContentTemplate}" />
-                            </StackPanel>
-                            <atom:EmbeddedTextBox
-                                Name="PART_TextBox"
-                                Classes.semantic-input="True"
-                                KeyboardNavigation.TabIndex="0"
-                                VerticalContentAlignment="Center"
+                        <StackPanel Orientation="Horizontal"
+                                    Name="PART_SuffixGroup"
+                                    Classes.semantic-suffix="True"
+                                    Spacing="{atom:NumericUpDownTokenResource UniformlyPaddingXXS}">
+                            <!-- The suffix group precedes the text box. The host is a local tab group
+                                 (Avalonia NumericUpDown), so TabIndex keeps the input first and the clear button next. -->
+                            <atom:InputClearIconButton
+                                Name="PART_ClearButton"
+                                Classes.semantic-clear="True"
+                                KeyboardNavigation.TabIndex="1"
+                                VerticalAlignment="Center"
+                                Icon="{CompiledBinding ClearIcon, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={icons:AntDesignIconProvider Kind=CloseCircleFilled}}"
+                                IsVisible="{TemplateBinding IsEffectiveShowClearButton}"
+                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                IsPassthroughMouseEvent="False" />
+                            <atom:AddOnContentPresenter
+                                Name="PART_InnerRightContentPresenter"
                                 VerticalAlignment="Stretch"
-                                HorizontalAlignment="Stretch"
-                                BorderThickness="0"
-                                Padding="0"
-                                FontSize="{TemplateBinding FontSize}"
-                                FontFamily="{TemplateBinding FontFamily}"
-                                FontStyle="{TemplateBinding FontStyle}"
-                                FontWeight="{TemplateBinding FontWeight}"
-                                TextWrapping="NoWrap"
-                                AcceptsReturn="False"
-                                DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                                SizeType="Custom"
-                                IsReadOnly="{TemplateBinding IsReadOnly}"
-                                Text="{TemplateBinding Text, Mode=TwoWay}"
-                                PlaceholderText="{TemplateBinding PlaceholderText}"
-                                PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
-                            />
-                        </DockPanel>
+                                VerticalContentAlignment="Center"
+                                HorizontalAlignment="Right"
+                                Focusable="False"
+                                Content="{TemplateBinding InnerRightContent}"
+                                ContentTemplate="{TemplateBinding InnerRightContentTemplate}" />
+                        </StackPanel>
+                        <atom:EmbeddedTextBox
+                            Theme="{StaticResource NumericUpDownEditorTheme}"
+                            Name="PART_TextBox"
+                            Classes.semantic-input="True"
+                            KeyboardNavigation.TabIndex="0"
+                            VerticalContentAlignment="Center"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                            BorderThickness="0"
+                            Padding="0"
+                            FontSize="{TemplateBinding FontSize}"
+                            FontFamily="{TemplateBinding FontFamily}"
+                            FontStyle="{TemplateBinding FontStyle}"
+                            FontWeight="{TemplateBinding FontWeight}"
+                            TextAlignment="{TemplateBinding TextAlignment}"
+                            TextWrapping="NoWrap"
+                            AcceptsReturn="False"
+                            DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
+                            SizeType="Custom"
+                            IsReadOnly="{TemplateBinding IsReadOnly}"
+                            Text="{TemplateBinding Text, Mode=TwoWay}"
+                            PlaceholderText="{TemplateBinding PlaceholderText}"
+                            PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                        />
                     </atom:NumericUpDownInputPanel>
                 </atom:NumericUpDownSpinner>
             </ControlTemplate>
         </Setter>
 
         <Style Selector="^[Mode=Spinner][ShowButtonSpinner=True]">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <atom:NumericUpDownSpinner
-                        Name="PART_Spinner"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        Classes.semantic-scope-spinner="True"
-                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                        IsSpinEnabled="{TemplateBinding AllowSpin}"
-                        IsEnabled="{TemplateBinding IsEnabled}"
-                        SizeType="{TemplateBinding SizeType}"
-                        StyleVariant="{TemplateBinding StyleVariant}"
-                        Status="{TemplateBinding Status}"
-                        FormStatus="{TemplateBinding FormStatus}"
-                        DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                        IsButtonSpinnerVisible="{TemplateBinding ShowButtonSpinner}"
-                        IsButtonSpinnerFloatable="False"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        LeftAddOn="{TemplateBinding LeftAddOn}"
-                        LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
-                        RightAddOn="{TemplateBinding RightAddOn}"
-                        RightAddOnTemplate="{TemplateBinding RightAddOnTemplate}"
-                        SpinnerHandleWidth="{TemplateBinding SpinnerHandleWidth}"
-                        CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
-                        CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
-                        IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}">
-                        <atom:ButtonSpinner.InnerLeftContent>
-                            <!-- In Spinner mode the prefix renders inside the input area between the -/+ handles; the
-                            margin follows the InputPadding token of the handles. With empty content the presenter
-                            collapses by itself (AddOnContentPresenter) and its margin takes no space.
-                            -->
-                            <atom:AddOnContentPresenter
-                                Name="PART_InnerLeftContentPresenter"
-                                Classes.semantic-prefix="True"
-                                Margin="{atom:NumericUpDownTokenResource InputPadding}"
-                                VerticalAlignment="Stretch"
-                                VerticalContentAlignment="Center"
-                                HorizontalAlignment="Left"
-                                Focusable="False" />
-                        </atom:ButtonSpinner.InnerLeftContent>
-                        <atom:NumericUpDownInputPanel Name="PART_InputPanel">
-                            <DockPanel LastChildFill="True">
-                                <!-- layout: keeps the suffix group off the increase handle of the spinner mode -->
-                                <StackPanel Orientation="Horizontal"
-                                            Name="PART_SuffixGroup"
-                                            Classes.semantic-suffix="True"
-                                            DockPanel.Dock="Right"
-                                            Margin="0,0,8,0"
-                                            Spacing="{atom:NumericUpDownTokenResource UniformlyPaddingXXS}">
-                                    <!-- Input first, then the clear button: see the default template. -->
-                                    <atom:InputClearIconButton
-                                        Name="PART_ClearButton"
-                                        Classes.semantic-clear="True"
-                                        KeyboardNavigation.TabIndex="1"
-                                        VerticalAlignment="Center"
-                                        Icon="{TemplateBinding ClearIcon}"
-                                        IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                        IsPassthroughMouseEvent="False" />
-                                    <atom:AddOnContentPresenter
-                                        Name="PART_InnerRightContentPresenter"
-                                        VerticalAlignment="Stretch"
-                                        VerticalContentAlignment="Center"
-                                        HorizontalAlignment="Right"
-                                        Focusable="False"
-                                        Content="{TemplateBinding InnerRightContent}"
-                                        ContentTemplate="{TemplateBinding InnerRightContentTemplate}" />
-                                </StackPanel>
-                                <atom:EmbeddedTextBox
-                                    Name="PART_TextBox"
-                                    Classes.semantic-input="True"
-                                    KeyboardNavigation.TabIndex="0"
-                                    VerticalContentAlignment="Center"
-                                    VerticalAlignment="Stretch"
-                                    HorizontalAlignment="Stretch"
-                                    BorderThickness="0"
-                                    Padding="0"
-                                    FontSize="{TemplateBinding FontSize}"
-                                    FontFamily="{TemplateBinding FontFamily}"
-                                    FontStyle="{TemplateBinding FontStyle}"
-                                    FontWeight="{TemplateBinding FontWeight}"
-                                    TextWrapping="NoWrap"
-                                    AcceptsReturn="False"
-                                    DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                                    SizeType="Custom"
-                                    IsReadOnly="{TemplateBinding IsReadOnly}"
-                                    Text="{TemplateBinding Text, Mode=TwoWay}"
-                                    TextAlignment="Center"
-                                    PlaceholderText="{TemplateBinding PlaceholderText}"
-                                    PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
-                                />
-                            </DockPanel>
-                        </atom:NumericUpDownInputPanel>
-                    </atom:NumericUpDownSpinner>
-                </ControlTemplate>
-            </Setter>
-
+            <Setter Property="TextAlignment" Value="Center" />
+            <Style Selector="^ /template/ atom|NumericUpDownSpinner#PART_Spinner">
+                <Setter Property="IsButtonSpinnerFloatable" Value="False" />
+            </Style>
+            <Style Selector="^ /template/ atom|AddOnContentPresenter#PART_InnerLeftContentPresenter">
+                <Setter Property="Margin" Value="{atom:NumericUpDownTokenResource InputPadding}" />
+            </Style>
+            <Style Selector="^ /template/ atom|NumericUpDownInputPanel">
+                <Setter Property="PrefixSpacing" Value="0" />
+                <!-- layout: reserve the trailing gap only for a nonempty suffix. -->
+                <Setter Property="SuffixSpacing" Value="8" />
+            </Style>
+        </Style>
+        <Style Selector="^[ButtonSpinnerLocation=Left] /template/ atom|NumericUpDownSpinner#PART_Spinner">
+            <Setter Property="ButtonSpinnerLocation" Value="Left" />
         </Style>
 
         <Setter Property="IsMotionEnabled"

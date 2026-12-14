@@ -39,16 +39,17 @@ internal static partial class Program
         };
         using var realized = RealizeControl(input);
 
-        Expect(FindVisualByName<InputClearIconButton>(input, "PART_ClearButton") == null,
-            "NumericUpDown default should not create PART_ClearButton.", failures);
-        Expect(FindVisualByName<ContentPresenter>(input, "PART_InnerRightContentPresenter") == null,
-            "NumericUpDown default should not create PART_InnerRightContentPresenter.", failures);
+        var clearButton = FindVisualByName<InputClearIconButton>(input, "PART_ClearButton");
+        var innerRightPresenter = FindVisualByName<ContentPresenter>(input, "PART_InnerRightContentPresenter");
+        Expect(clearButton is { IsVisible: false },
+            "The clear part should start hidden.", failures);
+        Expect(innerRightPresenter is { IsVisible: false },
+            "The empty right presenter should start hidden.", failures);
 
         input.SetCurrentValue(NumericUpDown.IsAllowClearProperty, true);
         RefreshLayout(realized.Window);
-        var clearButton = FindVisualByName<InputClearIconButton>(input, "PART_ClearButton");
-        Expect(clearButton != null,
-            "NumericUpDown should create PART_ClearButton when clear is visible.", failures);
+        Expect(clearButton?.IsEffectivelyVisible == true,
+            "Enabling clear with a value should reveal the existing button.", failures);
         Expect(clearButton?.Icon is CloseCircleFilled,
             "NumericUpDown clear button should use the default clear icon when ClearIcon is unset.", failures);
 
@@ -67,24 +68,19 @@ internal static partial class Program
         RefreshLayout(realized.Window);
         Expect(input.Value == null,
             "NumericUpDown clear button should clear Value.", failures);
-        Expect(FindVisualByName<InputClearIconButton>(input, "PART_ClearButton") == null,
-            "NumericUpDown should remove PART_ClearButton after value is cleared.", failures);
-        Expect(clearButton?.GetVisualParent() == null,
-            "Removed NumericUpDown clear button should not keep a visual parent.", failures);
+        Expect(clearButton?.IsVisible == false && string.IsNullOrEmpty(input.Text),
+            "Clearing should hide the button and empty the editor.", failures);
 
         var rightContent = new Avalonia.Controls.TextBlock { Text = "RMB" };
         input.SetCurrentValue(NumericUpDown.InnerRightContentProperty, rightContent);
         RefreshLayout(realized.Window);
-        var innerRightPresenter = FindVisualByName<ContentPresenter>(input, "PART_InnerRightContentPresenter");
-        Expect(ReferenceEquals(innerRightPresenter?.Content, rightContent),
+        Expect(innerRightPresenter?.IsEffectivelyVisible == true && ReferenceEquals(innerRightPresenter.Content, rightContent),
             "NumericUpDown inner right presenter should hold InnerRightContent.", failures);
 
         input.SetCurrentValue(NumericUpDown.InnerRightContentProperty, null);
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<ContentPresenter>(input, "PART_InnerRightContentPresenter") == null,
-            "NumericUpDown should remove inner right presenter after clearing InnerRightContent.", failures);
-        Expect(innerRightPresenter?.GetVisualParent() == null,
-            "Removed NumericUpDown inner right presenter should not keep a visual parent.", failures);
+        Expect(innerRightPresenter is { IsVisible: false, Content: null } && rightContent.GetVisualParent() is null,
+            "Clearing the right content should release its visual and collapse its presenter.", failures);
     }
 
     private static void VerifyNumericUpDownStringMode(ICollection<string> failures)

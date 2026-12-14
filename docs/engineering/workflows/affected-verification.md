@@ -159,11 +159,11 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 `compare-workload` 要求场景顺序、份数、运行时和每个场景的视觉节点数一致，分配量、耗时和节点数都必须有效。
 验证器根据原始轮次复算分配和耗时中位数。缺轮次、状态检查失败、工作量不同或汇总与原始数据不符时，核验失败。
 通过表示对照有效。命令行逐项列出分配增加的场景，完整数据见 `.artifacts/verification/specialist.json` 中的
-`performance.measurement`。是否有性能收益需要按实际差额判断。下列四个专项仍各自要求分配不增加。
+`performance.measurement`。是否有性能收益需要按实际差额判断。下列五个专项仍各自要求分配不增加。
 
-共享测量宿主或未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
+通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
-修改共用的配对构建或比较逻辑会同时触发日期、对话框对照和四个分配专项，需要逐一取得匹配的回执。
+修改共用的配对构建或比较逻辑会同时触发日期、对话框对照和五个分配专项，需要逐一取得匹配的回执。
 
 ### Dialog 和 MessageBox 性能对照
 
@@ -191,6 +191,21 @@ Ant Design 取值包，使用当前测量源码分别编译宿主。只有基线
 窗口场景的声明宿主为 13 → 12。窗口节点数统计以测量根为界，独立窗口的生命周期由状态检查验证。
 按钮组和日期选择器继续要求各轮两侧一致。回执同时保留原始轮次、分配变化和耗时，分配增长会列出。
 
+### NumericUpDown 与 Gallery 导航
+
+`performance-numericupdown` 覆盖 NumericUpDown 的场景定义、状态检查和专用核验脚本。Gallery 共用入口只在差异限于已登记的 NumberUpDown 页计数就绪条件时进入该专项。合并后定向复核时，若该文件与 `HEAD` 相同，则用 `HEAD^1` 与当前文件比较。显式分支比较沿用指定基线。无法读取基线、同时改动其他页面、计时或导航逻辑时仍需通用对照。
+
+```bash
+python3 scripts/verification/test.py check --id performance-numericupdown -- python3 scripts/verification/performance/verify_numericupdown.py
+python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/NumericUpDown --path tools/performances/AtomUI.GalleryPerformance/Program.cs
+```
+
+同时改动控件或核验工具时，向 `run` 追加对应的 `--path`。Release 使用独立回执，先执行 `python3 scripts/verification/test.py check --id performance-numericupdown-release -- python3 scripts/verification/performance/verify_numericupdown.py --release`，再对同一组路径执行 `run --configuration Release`。临时解决方案中未列入的依赖若回落到 Debug，应在两条命令的环境中都设置 `ShouldUnsetParentConfigurationAndPlatform=false`。其他只登记 Debug 的性能专项仍只接受对应配置。
+
+基线固定为 `3d80c786079707f305c49cf5696ed34e088e7bb5`。两侧复用当前宿主和依赖，只替换共享数值基类和桌面 NumericUpDown 的历史输入。候选先通过状态检查，16 个场景按固定顺序交替测量三轮，每场景每侧每轮 15 份。各场景的分配中位数分别不能增加，时间必须为正。每侧的视觉节点数必须稳定，允许精简模板改变两侧节点数。
+
+Gallery 在同一示例页上复用这两份控件产物，每侧三轮，每轮预热 5 次、实测 10 次。只比较侧栏点击触发的重复导航。控件、外框和示例卡片数量须达到下限且各次一致。每轮原始记录与中位数、Gallery 运行文件指纹一同保存，后续 `run` 重新校验。导航耗时用于诊断。
+
 ### Form 性能专项
 
 `tools/performances/AtomUI.Performance/Suites/Form/**` 与 Form 性能 verifier 本身触发 `performance-form`。Transfer、ListView 和 LineEdit 的专项见下文。其他性能工具按[通用性能对照](#通用性能对照)处理，混合变更保留各自的义务。
@@ -210,7 +225,7 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发日期、对话框对照、Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发日期、对话框对照、Form、Transfer、ListView、LineEdit 和 NumericUpDown。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py

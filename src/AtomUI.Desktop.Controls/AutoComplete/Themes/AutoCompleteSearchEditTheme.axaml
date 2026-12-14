@@ -51,7 +51,6 @@
                                 OverlayDismissEventPassThrough="True"
                                 ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                Placement="{TemplateBinding PopupPlacement}"
                                 RequestedPlacement="{TemplateBinding PopupPlacement}">
                         <Border Name="PopupFrame"
                                 Classes.semantic-popup-root="True"

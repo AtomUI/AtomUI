@@ -39,17 +39,30 @@ content 决定 Padding、边框、箭头和业务视觉。
 | `SurfaceBackground` | `IBrush?` | Popup frame 在 Child bounds 内绘制的可选表面；默认 `null`，表示内容拥有表面。只有显式非空 Brush 才启用 host-owned surface。 |
 | `PopupRootShadow` | `BoxShadows` | native `PopupRoot` 路径的 frame shadow。 |
 | `OverlayHostShadow` | `BoxShadows` | `OverlayPopupHost` 路径的 frame shadow。 |
-| `RequestedPlacement` | `PlacementMode?` | AtomUI 自定义定位请求；有效值会投射到 Avalonia custom placement。 |
+| `RequestedPlacement` | `PlacementMode?` | 默认 `null` 使用原生定位。指定方向、锚点与重力、指针或居中时启用 AtomUI 定位，`Custom` 使用调用方的原生回调。 |
 | `MarginToAnchor` | `double` | 内容 frame 与 anchor 之间的逻辑像素间距。 |
 | `IsPointAtCenter` | `bool` | 箭头型内容是否按目标中心修正定位。 |
 | `CustomPlacementCallback` | `CustomPlacementCallback?` | AtomUI 完成 placement 后的扩展回调。 |
 | `IsHorizontalFlipped` / `IsVerticalFlipped` | `bool` | 当前定位相对请求方向的只读翻转结果。 |
-| `PositionFlipped` | `EventHandler<PopupFlippedEventArgs>` | 翻转结果变化通知。 |
+| `PositionFlipped` | `EventHandler<PopupFlippedEventArgs>` | 每次 AtomUI 定位完成后报告两个轴的翻转结果，先于 `CustomPlacementCallback` 触发。 |
 | `OpenMotion` / `CloseMotion` | `AbstractMotion?` | host 内容打开和关闭动效。 |
 | `MotionDuration` / `IsMotionEnabled` | `TimeSpan` / `bool` | 当前 Popup 的动效时长和开关。 |
 
 Avalonia `Popup` 继承属性继续负责 `Child`、`PlacementTarget`、`IsOpen`、`IsLightDismissEnabled`、offset、anchor、
 gravity、overlay 选择和焦点行为。AtomUI 不复制这些契约。
+
+### 选择定位方式
+
+直接使用 Popup 时，把带间距、箭头与翻转通知的定位方式写在 `RequestedPlacement` 上。例如
+`<atom:Popup RequestedPlacement="BottomEdgeAlignedLeft" MarginToAnchor="4" />`。请求有效期间，Popup 的
+`Placement` 读作 `Custom`，`Placement` 和 `CustomPopupPlacementCallback` 的绑定仍会接收新值。
+清空请求后立即恢复这两个属性的当前值。只设置 `Placement` 时使用 Avalonia 原生定位。
+
+`CustomPlacementCallback` 可以在 AtomUI 定位后修改计算结果。要完全接管定位，使用
+`Placement="Custom"` 与 `CustomPopupPlacementCallback`，并保持 `RequestedPlacement` 为空。
+
+打开期间可以替换 `Child`。新内容接管现有宿主和滚轮事件，旧内容脱离视觉树，替换本身不触发
+`Closed` 或 `Opened`。常驻打开模式下移除内容会结束本次会话。
 
 ### 打开与关闭动效配置
 
@@ -143,7 +156,7 @@ Dialog/Drawer 只影响 Popup 的 owning TopLevel 和 layer 归属，不改变 s
 
 - Popup placement target、host 与 Dialog/Drawer presentation 必须属于同一 owning `TopLevel`。
 - Pinned 打开只能在 content、anchor、attach、effective visible/enabled 和 placement 同时有效时发生；显式 `ShowAt` 与自动恢复使用同一门禁。
-- 业务 open state 和 Popup `IsOpen` 的 coercion 不得发布瞬态关闭；`false` 必须保持真实的 false 请求语义。
+- 钉住且宿主有效时，业务打开状态和 Popup 的 `IsOpen` 均在属性求值阶段拒绝普通关闭。生命周期关闭仍能立即释放宿主。
 - native/overlay 切换只改变宿主和 shadow token，不改变 `SurfaceBackground` 语义。
 - `SurfaceBackground=null` 时 frame renderer 继续使用透明 fill，专用 Presenter 的背景、圆角、Padding、阴影和定位保持不变。
 - Popup Child 内未被内部滚动控件消费的 wheel 事件在 popup 边界终止，避免滚动外层 placement target 祖先。

@@ -17,7 +17,9 @@ Popup 的物理关闭策略还承载内部钉住打开状态。`IsPopupPinnedOpe
 
 ## 2. 源码文件结构
 
-- `src/AtomUI.Desktop.Controls/Popup/Popup.cs`：公共 API、自定义定位、翻转通知、frame shadow 选择、动效和 wheel guard。
+- `src/AtomUI.Desktop.Controls/Popup/Popup.cs`：公共 API、属性分发、宿主与内容生命周期、关闭决策、钉住打开及输入订阅。
+- `src/AtomUI.Desktop.Controls/Popup/Popup.Placement.cs` 处理定位请求、锚点转换、翻转通知和位置跟踪。
+- `src/AtomUI.Desktop.Controls/Popup/Popup.Motion.cs` 处理首帧准备、动效几何、播放、取消与关闭收尾。
 - `src/AtomUI.Desktop.Controls/Popup/PopupReflectionExtensions.cs`
 - `src/AtomUI.Desktop.Controls/Popup/PopupLightDismissRegistration.cs`：取得当前 open session 的 light-dismiss registration，负责配置变化时的更新和释放。
 - `src/AtomUI.Desktop.Controls/Popup/PopupUtils.cs`：Desktop 宿主定位、边界约束以及 popup scope 和 owning popup 查询。
@@ -80,8 +82,8 @@ semantic owner IsPopupPinnedOpen
   -> physical PopupHost
 ```
 
-`Popup.IsOpen=false` 始终保持 false；pinned 状态下无效的 `true` 只形成 pending request，不触发 `Opened`。拥有业务 open state
-的控件使用 lifecycle close depth 区分普通 false 与 teardown false，普通关闭不会发布瞬态 `false -> true` 通知。
+`Popup.IsOpen` 在钉住且宿主有效时保留打开状态，普通关闭不会向观察者发布短暂的 `false`。无效的打开请求不触发
+`Opened`。生命周期关闭通过可嵌套的关闭作用域绕过保持打开的规则。
 
 ## 5. 内部算法与关键流程
 
@@ -102,8 +104,13 @@ native host 使用同一份有效 box-shadow thickness 分配 measure/arrange �
 已占用的 thickness。frame 直接使用主体在容器中的矩形，保留 shadow、Margin 和 Padding 的偏移。
 overlay host 使用 `IsOverlayMode=true`，不把 native shadow buffer 加入 layout。
 
-Popup 将普通 Avalonia placement 转换为 custom placement，并统一计算 anchor、gravity、offset、shadow thickness、arrow
-center 修正和 flip。带箭头时，沿主轴的间距为 `MarginToAnchor + max(底边宽度 / 2 - 箭头布局深度, 0)`，
+`RequestedPlacement` 通过属性元数据同时约束 `Placement` 与原生回调，先更新回调再计算有效定位模式。
+从一个 AtomUI 请求切换到另一个时，两个请求都投射为 `Custom`，由 Popup 发起一次重新定位。
+清空请求恢复原生定位和回调，并清零翻转与水平滑移结果。Flyout 保留自己的原生定位值，ContextMenu 将
+菜单方向传给 Popup，二者都无需监听并改写原生回调。
+
+AtomUI 定位统一计算锚点、重力、偏移、阴影、箭头居中和翻转。`AnchorAndGravity` 使用调用方的
+`PlacementAnchor` 与 `PlacementGravity`。带箭头时，沿主轴的间距为 `MarginToAnchor + max(底边宽度 / 2 - 箭头布局深度, 0)`，
 各项均以 DIP 计。直角三角形的深度恰为底边宽度的一半，圆弧缩短箭头时由第二项补足。原生弹窗从该间距中扣除
 残余阴影。残余阴影是朝向 anchor 一侧的阴影厚度减去
 箭头占用（`PopupUtils.GetAnchorSideResidualShadow`），与 `ShadowsAwareContainer.GetEffectiveShadowThickness` 预留的空间一致；
@@ -150,7 +157,7 @@ ContentPresenter Child observable 在 Child/Presenter 替换时重新配置圆�
 
 Popup 持有本次宿主请求版本和局部 `Idle -> Requesting -> Pending -> Playing -> Completing` 关闭阶段；Core Motion 拥有活动播放资源。
 快速重开使旧版本失效，由新入场连续替代离场；同一时刻最多调度一次有效关闭。完成结果核对请求与表面身份，
-最终排队的 Close 再次核对版本、阶段和独立关闭意图。绑定已将 IsOpen 设为 false 时仍必须完成物理关闭；
+最终排队的 Close 再次核对版本、表面身份和关闭阶段。绑定已将 IsOpen 设为 false 时仍必须完成物理关闭；
 false→true 或显式重开在 Completing 阶段也使旧关闭失效。`Closed` 取消播放并清空表面、打开时 TopLevel、tracker 与 wheel guard。
 离场期间更换模板时，旧表面不再可用，新表面先保持隐藏，再按当前版本稳定关闭；重新打开可取消这次排队关闭。
 
@@ -174,16 +181,19 @@ OpenMotion/CloseMotion 接收 AbstractMotion 定义。一次 Loaded 调度跨越
 因此不会留下无锚点但仍打开的 Popup。
 
 Pinned request 获取当前 PlacementTarget 后，订阅 target attach/detach，并订阅 target 到 TopLevel 祖先链上的 visible、bounds
-和 effective enabled 变化。target replacement、unpin 和 logical detach 释放旧订阅；generation 使旧 Dispatcher callback 在
-replacement、re-template、detach 或 unpin 后失效。显式 `Flyout.ShowAt` 在 `OnOpening` 使用同一物理门禁，无效 target 不发布
+和 effective enabled 变化。一次布局中的多条通知共用一个可取消的 `DispatcherOperation`，在布局后重新判断。
+更换目标、解除钉住或脱离逻辑树时取消待处理操作并释放旧订阅。显式 `Flyout.ShowAt` 在 `OnOpening` 使用同一物理门禁，无效 target 不发布
 Flyout/Popup opened state。
 
-生命周期关闭先使 generation 失效、取消 motion、释放初始覆盖，再进入可嵌套的 close bypass scope。即使 Popup 当前
+生命周期关闭先取消队列中的打开请求和当前动效、释放初始覆盖，再进入可嵌套的关闭作用域。即使 Popup 当前
 有效 `IsOpen=false`，该入口仍调用 Avalonia close，以清理 coercion 下保留的 base open request 和 AtomUI pending request。
 Unpin 对已打开 Popup 只释放 close guard；对 pending Popup 则同时清理 PlacementTarget、Popup parent、target tracking 和
 Flyout global resource bindings。Window deactivation 是普通关闭来源，只有窗口销毁或会话失效才属于 lifecycle teardown。
 
-打开时安装 Child wheel guard，关闭时释放。placement transform tracking 只在打开且 placement 需要 anchor 时存在；目标仍在
+打开时从动效表面或内容定位实际宿主。空的 Overlay 可以先触发 `Opened`，表面挂载时再连接宿主。
+框架在打开时以本地值设置宿主内容。若 `Child` 发生变化，Popup 等待逻辑父级更新后同步当前宿主的
+`Content`，同时把滚轮处理器从旧内容转移到新内容。关闭时移除滚轮及宿主方向订阅。
+placement transform tracking 只在打开且 placement 需要 anchor 时存在；目标仍在
 有效会话但滚出可见区域时可以走普通关闭动效，target 或宿主生命周期失效时则由上述强制 teardown 规则立即关闭。
 
 ## 7. 默认消费路径
@@ -207,7 +217,7 @@ Child 内部控件已处理的 wheel 不被重复消费；未处理的 wheel 在
 focus 与 host teardown 继续使用 Avalonia Popup 协议。产品 owner 只提供 light-dismiss 原始配置与 pin 请求，
 共享 Popup 通过 coercion 计算 `configured && !pinned`，保留原绑定和值来源；取消 pin 不应写死恢复为 true。
 
-`PopupLightDismissRegistration` 是共享框架兼容边界：打开后取得当前 Popup 会话自己的遮罩 registration，
+`PopupLightDismissRegistration` 是共享框架兼容边界：在当前会话第一次启用外点关闭时取得该 Popup 自己的遮罩 registration，
 在 effective 配置或穿透目标变化时成对释放/注册，并复用框架的外点处理器。关闭时释放当前 lease 与订阅。
 它不改写共享遮罩的 `IsVisible`、不关闭并重开 host、不按穿透目标猜测其他 Popup 的 registration。
 框架私有会话与 registration 布局由固定类型/成员引用描述；依赖升级后须重新执行多 Popup、实际命中、关闭事件、
@@ -238,8 +248,7 @@ native popup 的阴影画在窗口自身 surface 中，窗口矩形 = 内容 + �
 只把输入区域收缩到内容形状。被否决的独立阴影窗口方案与各平台调研见
 [窗口型 Popup 阴影与鼠标穿透方案记录](../../../../developments/progress/2026-10-29-window-popup-shadow-hit-test-plan.md)。
 
-挂接：`Popup.Opened` 时若 Child 的 TopLevel 是 `PopupRoot`（`Host` 与 `IPopupHostProvider` 在 Avalonia 12.1.4 均为 internal，
-用 `TopLevel.GetTopLevel(Child)` 判定，不使用反射），调用 `NativePopupShadowHitTest.TryAttach`；`Closed` 时释放。
+`Popup.Opened` 时若实际宿主是 `PopupRoot`，调用 `NativePopupShadowHitTest.TryAttach`，`Closed` 时释放。
 Windows 返回 `WindowsPopupShadowHitTestHook`，X11（句柄 descriptor 为 `XID` 且 SHAPE 可用）返回
 `X11PopupShadowInputRegion`，原生 Wayland（`Avalonia.Wayland.PopupImpl`）返回 `WaylandPopupShadowInputRegion`，
 macOS 返回 `MacOSPopupShadowPassThrough`。四者共用 `IPopupShadowHitTest`：`Invalidate()` 由 Popup 在动效状态变化时调用，
@@ -330,10 +339,10 @@ macOS（`MacOSPopupShadowPassThrough`）：AppKit 没有独立于可见内容的
 
 Pinned target/ancestor 订阅只在请求有效期内存在，并由 target replacement、unpin、logical detach 或 lifecycle teardown
 释放。Pinned open 不使用 retry timer、程序集扫描、runtime type discovery、反射查找控件或字符串 binding；恢复只依赖
-generation-checked Dispatcher callback 和 AvaloniaProperty relay。
+可取消的 Dispatcher 操作和 Avalonia 属性通知。
 
 `PopupReflectionExtensions` 集中反射 Avalonia Popup 的非公开 closing event、parent setter 与定位刷新入口，
-每个反射成员都通过 `DynamicDependency` 声明 NativeAOT 保留要求；Popup 不做程序集扫描或 runtime type discovery。
+通过固定类型与成员名限定访问范围。更改访问路径后需要验证实际裁剪产物。
 StyledProperty 和 ControlTheme 均为静态/AOT 可发现契约。源码库存测试使用正则扫描，但只存在于测试项目，不进入 runtime
 或 NativeAOT 路径。
 

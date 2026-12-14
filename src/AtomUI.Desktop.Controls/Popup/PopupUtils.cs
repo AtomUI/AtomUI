@@ -32,9 +32,6 @@ internal static class PopupUtils
     internal static bool IsCanonicalAnchorPlacementMode(PlacementMode placement) =>
         PlacementGeometry.IsCanonicalAnchorPlacementMode(placement);
 
-    internal static (PopupAnchor, PopupGravity) GetAnchorAndGravity(PlacementMode placement) =>
-        PlacementGeometry.GetAnchorAndGravity(placement);
-
     internal static Direction FlipDirection(Direction direction, bool isHorizontalFlip, bool isVerticalFlip) =>
         PlacementGeometry.FlipDirection(direction, isHorizontalFlip, isVerticalFlip);
 
@@ -55,41 +52,12 @@ internal static class PopupUtils
     internal static bool CanEnabledArrow(PlacementMode placement, PopupAnchor? anchor = null,
         PopupGravity? gravity = null)
     {
-        if (placement == PlacementMode.Center || placement == PlacementMode.Pointer)
+        if (placement is PlacementMode.Center or PlacementMode.Pointer or PlacementMode.Custom)
         {
             return false;
         }
 
         return PlacementGeometry.IsCanonicalAnchorType(placement, anchor, gravity);
-    }
-
-    public static void ValidateEdge(this PopupAnchor edge)
-    {
-        if (edge.HasAllFlags(PopupAnchor.Left | PopupAnchor.Right) ||
-            edge.HasAllFlags(PopupAnchor.Top | PopupAnchor.Bottom))
-        {
-            throw new ArgumentException("Opposite edges specified");
-        }
-    }
-
-    public static void ValidateGravity(this PopupGravity gravity)
-    {
-        ValidateEdge((PopupAnchor)gravity);
-    }
-
-    public static PopupAnchor Flip(this PopupAnchor edge)
-    {
-        if (edge.HasAnyFlag(PopupAnchor.HorizontalMask))
-        {
-            edge ^= PopupAnchor.HorizontalMask;
-        }
-
-        if (edge.HasAnyFlag(PopupAnchor.VerticalMask))
-        {
-            edge ^= PopupAnchor.VerticalMask;
-        }
-
-        return edge;
     }
 
     internal static Direction GetDirection(PlacementMode placement)
@@ -585,11 +553,13 @@ internal static class PopupUtils
         }
         else if (requestedPlacement != PlacementMode.Center)
         {
+            var arrowPosition = CalculateArrowPosition(requestedPlacement, anchor, gravity);
             Direction? direction = null;
-            if (CanEnabledArrow(requestedPlacement))
+            if (arrowPosition is { } edge)
             {
-                direction = GetDirection(requestedPlacement);
-                direction = FlipDirection(direction.Value, flipX, flipY);
+                arrowPosition = ArrowPositionUtils.FlipArrowPosition(edge, flipX, flipY);
+                // The body grows away from the edge on which the arrow is drawn.
+                direction = FlipDirection(AbstractArrowDecoratedBox.GetDirection(arrowPosition.Value), true, true);
             }
 
             // antd (getPlacements) keeps half the arrow base plus the margin between the target and the body of a
@@ -599,11 +569,8 @@ internal static class PopupUtils
 
             if (!isUseOverlayHost)
             {
-                var arrowPosition = CalculateArrowPosition(requestedPlacement, anchor, gravity);
                 if (arrowPosition != null)
                 {
-                    arrowPosition = ArrowPositionUtils.FlipArrowPosition(arrowPosition.Value, flipX, flipY);
-
                     var (shadowOffsetX, shadowOffsetY) = CalculateShadowOffset(arrowPosition.Value,
                         shadowThickness, arrowIndicatorLayoutBounds);
 

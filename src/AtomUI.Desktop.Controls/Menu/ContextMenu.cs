@@ -238,8 +238,6 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private IDisposable? _ownerWindowSubscription;
 
-    private bool _ignorePlacementChanged;
-
     private Control? _pinnedOpenOwner;
 
     #endregion
@@ -261,16 +259,6 @@ public class ContextMenu : AvaloniaContextMenu,
     #endregion
 
     #region 控件 API
-
-    /// <summary>
-    /// Sets <c>CustomPopupPlacementCallback</c> to the placement handler of the <see cref="Popup" /> owned by
-    /// the menu, after the base member has run.
-    /// </summary>
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        CustomPopupPlacementCallback =  _popup!.HandleCustomPlacement;
-    }
 
     /// <summary>
     /// Creates the container for an item: <see cref="MenuSeparator" /> for a <see cref="MenuSeparatorData" /> and
@@ -420,8 +408,8 @@ public class ContextMenu : AvaloniaContextMenu,
     /// <summary>
     /// Keeps the popup of the menu in step with the menu after the base member has run. A change of
     /// <see cref="DisplayPageSize" />, <c>ItemHeight</c>, <c>Padding</c> or <see cref="IsScrollEnabled" />
-    /// recalculates the maximum height of the popup. A change of <c>Placement</c> hands a placement other than
-    /// <c>Custom</c> to the popup and makes <c>Custom</c> the placement of the menu. <see langword="true" /> for
+    /// recalculates the maximum height of the popup. The menu supplies its placement to the popup
+    /// as an AtomUI placement request. <see langword="true" /> for
     /// <c>IsPopupPinnedOpen</c> opens the menu on its owner when the menu is closed and the owner is attached
     /// to the visual tree.
     /// </summary>
@@ -435,9 +423,9 @@ public class ContextMenu : AvaloniaContextMenu,
         {
             ConfigureMaxPopupHeight();
         }
-        else if (change.Property == PlacementProperty)
+        else if (change.Property == PlacementProperty && _popup is not null)
         {
-            ConfigurePlacement();
+            _popup.RequestedPlacement = Placement;
         }
         else if (change.Property == IsPopupPinnedOpenProperty && change.GetNewValue<bool>())
         {
@@ -446,34 +434,33 @@ public class ContextMenu : AvaloniaContextMenu,
     }
 
     /// <summary>
-    /// Recalculates the maximum height of the popup and hands the placement of the menu to the popup once the
-    /// template has been applied, after the base member has run.
+    /// Recalculates the maximum height of the popup after the template has been applied.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         ConfigureMaxPopupHeight();
-        ConfigurePlacement();
     }
 
     #endregion
 
     #region 内部实现
 
-    private Popup CreatePopup()
+    private void CreatePopup()
     {
         _popup = new Popup
         {
+            RequestedPlacement             = Placement,
             IsLightDismissEnabled          = true,
             OverlayDismissEventPassThrough = true,
             TakesFocusFromNativeControl    = Popup.GetTakesFocusFromNativeControl(this),
         };
-        CustomPopupPlacementCallback =  _popup.HandleCustomPlacement;
         _popup.Opened                += HandlePopupOpened;
         _popup.Closed                += HandlePopupClosed;
         _popup.CloseRequested += HandlePopupClosing;
         _popup.KeyUp += HandlePopupKeyUp;
 
+        // The menu owns one runtime popup outside its template, including across template changes.
         _popup[!Popup.PopupRootShadowProperty]       = this[!PopupRootShadowProperty];
         _popup[!Popup.OverlayHostShadowProperty]     = this[!OverlayHostShadowProperty];
         _popup[!Popup.MotionDurationProperty]        = this[!MotionDurationProperty];
@@ -484,7 +471,6 @@ public class ContextMenu : AvaloniaContextMenu,
         _popup[!Popup.IsPopupPinnedOpenProperty]     = this[!IsPopupPinnedOpenProperty];
 
         this.SetPopup(_popup);
-        return _popup;
     }
 
     private void HandlePopupClosing(object? sender, CancelEventArgs e)
@@ -654,31 +640,6 @@ public class ContextMenu : AvaloniaContextMenu,
             ? ItemHeight * DisplayPageSize + Padding.Top + Padding.Bottom
             : double.PositiveInfinity;
         SetCurrentValue(MaxPopupHeightProperty, maxPopupHeight);
-    }
-
-    private void ConfigurePlacement()
-    {
-        try
-        {
-            if (_ignorePlacementChanged)
-            {
-                return;
-            }
-
-            _ignorePlacementChanged = true;
-            if (_popup != null)
-            {
-                if (Placement != PlacementMode.Custom)
-                {
-                    _popup.RequestedPlacement = Placement;
-                    Placement                 = PlacementMode.Custom;
-                }
-            }
-        }
-        finally
-        {
-            _ignorePlacementChanged = false;
-        }
     }
 
     #endregion

@@ -1,9 +1,6 @@
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
-using AtomUI.Media;
 using AtomUI.Animations;
 using AtomUI.Native;
 using AtomUI.Reflection;
@@ -13,7 +10,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
-using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -32,7 +28,7 @@ using AvaloniaPopup = Avalonia.Controls.Primitives.Popup;
 /// inherits the Token owner of the control that hosts it.
 /// </summary>
 [TokenOwnerTransparent]
-public class Popup : AvaloniaPopup, IMotionAwareControl
+public partial class Popup : AvaloniaPopup, IMotionAwareControl
 {
     #region 公共属性定义
 
@@ -241,11 +237,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     }
 
     /// <summary>
-    /// Placement of the popup relative to its placement target, resolved by this class through Avalonia's custom
-    /// placement callback. Setting <c>Placement</c> to a value other than <c>Custom</c> is redirected here and
-    /// leaves <c>Placement</c> at <c>Custom</c>. <c>Center</c> centers the popup in the window and <c>Pointer</c>
-    /// anchors it at the pointer position when first placed. <see langword="null" />, the default, clears the
-    /// custom placement callback and leaves <c>Placement</c> untouched.
+    /// Requests AtomUI positioning relative to the anchor. While set, <c>Placement</c> reads as
+    /// <c>Custom</c>. Clearing the request restores the current native placement and callback, including
+    /// changes made by bindings while the request was active. Set <c>Custom</c> to use the native callback
+    /// directly. <c>Center</c> uses the window and <c>Pointer</c> captures the initial pointer position.
     /// </summary>
     public PlacementMode? RequestedPlacement
     {
@@ -255,7 +250,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     /// <summary>
     /// Gap in device-independent pixels kept between the popup and its placement target. A centered popup ignores
-    /// it. The default is <c>0</c>; the Popup theme supplies the Popup token value.
+    /// it. The default is <c>0</c>.
     /// </summary>
     public double MarginToAnchor
     {
@@ -386,8 +381,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private long _motionVersion;
 
-    private bool _closeRequested;
-
     private IDisposable? _entryPreparation;
 
     private Control? _motionTarget;
@@ -414,17 +407,11 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     // The subscribed element is recorded so that the subscription made on open is removed again on close.
     private InputElement? _wheelGuardSubscribedOn;
 
-    private int _ignoreRequestedPlacementChange;
-
     private int _lifecycleCloseDepth;
 
-    private int _pinnedOpenGeneration;
+    private DispatcherOperation? _pendingPinnedOpen;
 
-    private bool _isPinnedOpenSuspended;
-
-    private bool _isPinnedOpenReconcileRetried;
-
-    private readonly List<Visual> _pinnedOpenTargetStateSubscriptions = [];
+    private List<Visual>? _pinnedOpenTargetStateSubscriptions;
 
     private Control? _pinnedOpenTrackingTarget;
 
@@ -432,7 +419,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private IDisposable? _placementTransformTracker;
 
-    private Visual? _placementDirectionHost;
+    private ContentControl? _popupHost;
 
     private DispatcherOperation? _pendingDirectionPlacement;
 
@@ -442,6 +429,13 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     static Popup()
     {
+        // Let the property system retain the caller's values and bindings beneath the active request.
+        PlacementProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<PlacementMode>(
+            coerce: static (sender, value) => ((Popup)sender).RequestedPlacement.HasValue ? PlacementMode.Custom : value));
+        CustomPopupPlacementCallbackProperty.OverrideMetadata<Popup>(new StyledPropertyMetadata<CustomPopupPlacementCallback?>(
+            coerce: static (sender, value) => sender is Popup popup && UsesAtomPlacement(popup.RequestedPlacement) ? popup.HandleCustomPlacement : value));
+        // The base class attaches the new logical child before we transfer the host content.
+        ChildProperty.Changed.AddClassHandler<Popup>(static (popup, change) => popup.HandleChildChanged(change));
         IsOpenProperty.OverrideMetadata<Popup>(
             new StyledPropertyMetadata<bool>(coerce: CoerceIsOpen));
         IsLightDismissEnabledProperty.OverrideMetadata<Popup>(
@@ -475,90 +469,38 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             ReleaseTemplateContent(previousOwner);
         }
-
-        if (change.Property == IsMotionEnabledProperty && !CanPlayMotion)
+        else if (change.Property == IsMotionEnabledProperty && !CanPlayMotion)
         {
             FinishMotion();
         }
-
-        if (change.Property == ChildProperty)
-        {
-            if (change.OldValue is Control oldChild)
-            {
-                oldChild.AttachedToVisualTree -= HandleChildAttachedToVisualTree;
-            }
-            if (change.NewValue is Control newChild)
-            {
-                newChild.AttachedToVisualTree += HandleChildAttachedToVisualTree;
-            }
-            if (_hasRaisedOpened)
-            {
-                TrackPlacementDirectionHost();
-            }
-        }
-
-        if (change.Property == IsOpenProperty)
+        else if (change.Property == IsOpenProperty)
         {
             // Avalonia opens from its IsOpen class handler, which runs after this override, so the redirect is
             // in place before the host is resolved.
             if (change.GetNewValue<bool>())
             {
                 RedirectDecorationAnchor();
+                CancelCloseAnimation();
             }
             else if (!_hasRaisedOpened)
             {
                 ReleaseDecorationAnchor();
             }
         }
-        if (change.Property == IsOpenProperty && change.GetNewValue<bool>() && _closeRequested)
+        else if (change.Property == RequestedPlacementProperty)
         {
-            CancelCloseAnimation();
-        }
-        if (change.Property == RequestedPlacementProperty)
-        {
-            _pointerPlacementAnchor = null;
-            var requestedPlacement = change.GetNewValue<PlacementMode?>();
-            if (requestedPlacement is not null)
-            {
-                var originalPlacement = Placement;
-                CustomPopupPlacementCallback = HandleCustomPlacement;
-                SetCurrentValue(PlacementProperty, PlacementMode.Custom);
-                if (originalPlacement == PlacementMode.Custom)
-                {
-                    this.HandlePositionChange();
-                }
-            }
-            else
-            {
-                CustomPopupPlacementCallback = null;
-            }
-        }
-        else if (change.Property == PlacementProperty)
-        {
-            if (_ignoreRequestedPlacementChange > 0)
-            {
-                return;
-            }
-            try
-            {
-                _ignoreRequestedPlacementChange++;
-                if (Placement != PlacementMode.Custom)
-                {
-                    CustomPopupPlacementCallback = HandleCustomPlacement;
-                    SetCurrentValue(RequestedPlacementProperty, Placement);
-                    SetCurrentValue(PlacementProperty, PlacementMode.Custom);
-                    this.HandlePositionChange();
-                }
-            }
-            finally
-            {
-                _ignoreRequestedPlacementChange--;
-            }
+            UpdateRequestedPlacement(change.GetOldValue<PlacementMode?>());
         }
         else if (change.Property == MarginToAnchorProperty ||
-                 change.Property == VerticalPlacementFrameProperty)
+                 change.Property == VerticalPlacementFrameProperty ||
+                 change.Property == IsPointAtCenterProperty ||
+                 change.Property == CustomPlacementCallbackProperty ||
+                 (change.Property == PlacementGravityProperty && RequestedPlacement == PlacementMode.AnchorAndGravity))
         {
-            this.HandlePositionChange();
+            if (_hasRaisedOpened && UsesAtomPlacement(RequestedPlacement))
+            {
+                this.HandlePositionChange();
+            }
         }
         else if (change.Property == PopupRootShadowProperty ||
                  change.Property == OverlayHostShadowProperty ||
@@ -569,38 +511,24 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         else if (change.Property == IsLightDismissEnabledProperty ||
                  change.Property == OverlayInputPassThroughElementProperty)
         {
-            _lightDismissRegistration?.Update(this);
+            UpdateLightDismissRegistration();
         }
         else if (change.Property == IsPopupPinnedOpenProperty)
         {
             CoerceValue(IsLightDismissEnabledProperty);
             if (change.GetNewValue<bool>())
             {
-                _isPinnedOpenSuspended = false;
                 CancelCloseAnimation();
                 UpdatePinnedOpenTargetSubscription();
                 QueuePinnedOpen();
             }
             else
             {
-                ++_pinnedOpenGeneration;
                 ClearPinnedOpenTargetSubscription();
                 if (!IsOpen)
                 {
                     CloseForLifecycle();
                 }
-            }
-        }
-        else if (change.Property == ChildProperty && IsPopupPinnedOpen)
-        {
-            if (Child is null)
-            {
-                CloseForLifecycle();
-            }
-            else
-            {
-                _isPinnedOpenSuspended = false;
-                QueuePinnedOpen();
             }
         }
 
@@ -612,12 +540,11 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             if (change.Property == PlacementTargetProperty)
             {
                 CancelPendingDirectionPlacement();
-            }
-            if (change.Property == PlacementTargetProperty && IsPopupPinnedOpen)
-            {
-                _isPinnedOpenSuspended = false;
-                UpdatePinnedOpenTargetSubscription();
-                QueuePinnedOpen();
+                if (IsPopupPinnedOpen)
+                {
+                    UpdatePinnedOpenTargetSubscription();
+                    QueuePinnedOpen();
+                }
             }
         }
 
@@ -639,7 +566,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         ConfigureFrameShadow();
         if (IsPopupPinnedOpen)
         {
-            _isPinnedOpenSuspended = false;
             UpdatePinnedOpenTargetSubscription();
             QueuePinnedOpen();
         }
@@ -651,9 +577,8 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     /// </summary>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
-        ++_pinnedOpenGeneration;
         ClearPinnedOpenTargetSubscription();
-        StopTrackingPlacementDirectionHost();
+        DetachPopupHost();
         base.OnDetachedFromLogicalTree(e);
     }
 
@@ -665,9 +590,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     {
         if (_closeMotionState == PopupCloseState.Requesting)
         {
-            _closeRequested = false;
-            CloseMotionState = PopupCloseState.Idle;
-            SetCurrentValue(IsOpenProperty, true);
+            RestoreCancelledCloseRequest();
             return;
         }
         if (!IsPlayingCloseMotion)
@@ -676,7 +599,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         }
 
         var version = ++_motionVersion;
-        _closeRequested = false;
         CloseMotionState = PopupCloseState.Idle;
         if (version != _motionVersion)
         {
@@ -697,7 +619,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             Close();
         }
-        if (IsPlayingCloseMotion && _closeRequested)
+        if (IsPlayingCloseMotion)
         {
             FinishMotion();
         }
@@ -705,11 +627,9 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     internal void CloseForLifecycle()
     {
-        ++_pinnedOpenGeneration;
-        _isPinnedOpenSuspended = true;
-        _closeRequested       = false;
+        CancelPendingPinnedOpen();
         CancelMotion();
-        CloseMotionState      = PopupCloseState.Idle;
+        CloseMotionState = PopupCloseState.Idle;
         try
         {
             ++_lifecycleCloseDepth;
@@ -736,17 +656,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         }
     }
 
-    internal void NotifyFlipped(bool horizontalFlipped,  bool verticalFlipped)
-    {
-        IsHorizontalFlipped = horizontalFlipped;
-        IsVerticalFlipped   = verticalFlipped;
-        PositionFlipped?.Invoke(this, new PopupFlippedEventArgs(horizontalFlipped, verticalFlipped));
-    }
-
     internal void NotifySurfaceReady(Control target)
     {
         var changed = !ReferenceEquals(_motionTarget, target);
-        var closing = _closeRequested && IsPlayingCloseMotion;
+        var closing = IsPlayingCloseMotion;
         var version = _motionVersion;
         if (changed)
         {
@@ -766,7 +679,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             // The old template is gone. Keep the replacement hidden and finish
             // the current close intent; a re-open invalidates this queued close.
             PrepareSurface(target);
-            if (IsCurrentMotion(version, target) && _closeRequested)
+            if (IsCurrentMotion(version, target) && IsPlayingCloseMotion)
             {
                 QueueFinalClose(version, target);
             }
@@ -782,208 +695,15 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             return;
         }
-        if (_hasRaisedOpened && IsOpen && _closeMotionState == PopupCloseState.Idle)
+        if (_hasRaisedOpened)
         {
-            StartOpenMotion();
-        }
-    }
-
-    internal void HandleCustomPlacement(CustomPopupPlacement placement)
-    {
-        var          requestedPlacement = RequestedPlacement!.Value;
-        var          isUseOverlayHost   = ShouldUseOverlayLayer || !RuntimePlatform.Features.SupportsNativeWindow;
-        var          shadowThickness    = GetPositioningShadowThickness(isUseOverlayHost);
-        var          hostDirection      = _placementDirectionHost?.FlowDirection ?? FlowDirection;
-        var          mirrorHorizontally = hostDirection == FlowDirection.RightToLeft;
-        var          physicalPlacement  = mirrorHorizontally
-            ? PlacementGeometry.MirrorPlacement(requestedPlacement)
-            : requestedPlacement;
-        var          physicalShadow     = mirrorHorizontally
-            ? new Thickness(shadowThickness.Right, shadowThickness.Top, shadowThickness.Left, shadowThickness.Bottom)
-            : shadowThickness;
-        var          hOffset            = HorizontalOffset;
-        var          vOffset            = VerticalOffset;
-        var          marginToAnchor     = MarginToAnchor;
-        PopupAnchor  anchor;
-        PopupGravity gravity;
-        var          target             = PlacementTarget ?? Parent as Control;
-        var          topLevel           = TopLevel.GetTopLevel(target);
-        if (requestedPlacement == PlacementMode.Center)
-        {
-            if (topLevel == null)
+            // An empty overlay can materialize its template after Opened.
+            AttachPopupHost();
+            if (changed && IsOpen && _closeMotionState == PopupCloseState.Idle)
             {
-                return;
-            }
-
-            if (isUseOverlayHost)
-            {
-                // Overlay mode: the popup is rendered in the OverlayLayer that covers the whole window, in the
-                // client-area logical coordinates of the window. Setting AnchorRectangle to the whole client area
-                // lets the positioner with Anchor=None / Gravity=None center the popup in the window.
-                placement.AnchorRectangle = new Rect(default, topLevel.ClientSize);
-            }
-            else
-            {
-                // Popup Root mode: the popup is its own OS window.
-                // ManagedPopupPositioner adds parentGeometry.TopLeft to the AnchorRectangle (window client-area
-                // logical coordinates) to convert it to screen coordinates, and uses screen.WorkingArea as the flip
-                // constraint bound.
-                // With the whole window client area as the anchor, the popup ends up centered on the screen that holds
-                // the parent window.
-                placement.AnchorRectangle = new Rect(default, topLevel.ClientSize);
-            }
-
-            anchor  = PopupAnchor.None;
-            gravity = PopupGravity.None;
-        }
-        else
-        {
-            if (target is null)
-            {
-                return;
-            }
-
-            if (requestedPlacement == PlacementMode.Pointer)
-            {
-                if (topLevel == null)
-                {
-                    return;
-                }
-
-                var position = _pointerPlacementAnchor ??= topLevel.PointToClient(topLevel.GetLastPointerPosition() ?? default);
-                placement.AnchorRectangle = new Rect(position, new Size(1, 1));
-                anchor                    = PopupAnchor.TopLeft;
-                gravity                   = PopupGravity.BottomRight;
-                if (mirrorHorizontally)
-                {
-                    anchor = PlacementGeometry.FlipX(anchor);
-                    gravity = PlacementGeometry.FlipX(gravity);
-                }
-            }
-            else
-            {
-                (anchor, gravity) = PopupUtils.GetAnchorAndGravity(physicalPlacement);
-                if (VerticalPlacementFrame is { } frame &&
-                    target.GetPresentationSource()?.RootVisual is { } root &&
-                    frame.TransformToVisual(root) is { } transform)
-                {
-                    // The active input supplies the horizontal anchor. Use the frame's
-                    // top and bottom edges before constraint handling chooses a side.
-                    var frameBounds = new Rect(frame.Bounds.Size).TransformToAABB(transform);
-                    placement.AnchorRectangle = placement.AnchorRectangle.WithY(frameBounds.Y).WithHeight(frameBounds.Height);
-                }
-            }
-
-            // Keep empty bounds while the arrow is hidden or the part is unavailable: a popup in its own window
-            // keeps the full shadow on the side that faces the anchor, and ApplyCustomPlacement falls back to the
-            // full shadow thickness (see PopupUtils.GetAnchorSideResidualShadow).
-            var arrowIndicatorLayoutBounds = default(Rect);
-            if (Child is IArrowAwareShadowMaskInfoProvider provider &&
-                PopupUtils.CanEnabledArrow(requestedPlacement, anchor, gravity))
-            {
-                // The first placement can precede the presenter's template. Keep a valid constrained layout
-                // intact on subsequent requests, including the position assigned by the shadow frame.
-                if (Child is TemplatedControl presenter && provider.GetArrowDecoratedBox() is null)
-                {
-                    presenter.ApplyTemplate();
-                }
-
-                if (provider.GetArrowDecoratedBox() is { IsArrowVisible: true } box)
-                {
-                    if (!Child.IsMeasureValid)
-                    {
-                        Child.Measure(Size.Infinity);
-                    }
-                    if (!Child.IsArrangeValid)
-                    {
-                        Child.Arrange(new Rect(Child.Bounds.Position, Child.DesiredSize));
-                    }
-
-                    arrowIndicatorLayoutBounds = box.ArrowIndicatorLayoutBounds;
-                    if (IsPointAtCenter && arrowIndicatorLayoutBounds != default)
-                    {
-                        var delta = PopupUtils.CalculatePointAtCenterDelta(
-                            _decorationAnchor?.Anchor ?? target, box, requestedPlacement, anchor, gravity);
-                        hOffset += mirrorHorizontally ? -delta.X : delta.X;
-                        vOffset += delta.Y;
-                    }
-                }
-            }
-            var (flipX, flipY, slideX) = PopupUtils.ApplyCustomPlacement(
-                placement,
-                physicalPlacement,
-                isUseOverlayHost,
-                hOffset,
-                vOffset,
-                marginToAnchor,
-                physicalShadow,
-                anchor,
-                gravity,
-                arrowIndicatorLayoutBounds);
-
-            // Avalonia mirrors anchor and gravity after this callback. Offsets and rectangles are already physical.
-            if (mirrorHorizontally)
-            {
-                placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
-                placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
-            }
-            HorizontalSlide = slideX;
-            NotifyFlipped(flipX, flipY);
-            CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, flipX, flipY);
-            return;
-        }
-
-        // Center reaches this point: AnchorRectangle is already the whole window client area, and the positioner
-        // with Anchor/Gravity=None centers the popup automatically.
-        // Centering never flips, so only the Offset is set and the flip result is reported as (false, false).
-        placement.Anchor  = anchor;
-        placement.Gravity = gravity;
-        placement.Offset  = new Point(hOffset, vOffset);
-        HorizontalSlide = 0;
-        NotifyFlipped(false, false);
-        CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, false, false);
-    }
-
-    internal PlacementMotionContext GetMotionGeometry()
-    {
-        var placement = RequestedPlacement ?? Placement;
-        var bounds = default(Rect);
-        var anchorBounds = default(Rect);
-        var hasAlignment = false;
-        var radius = 0d;
-        if (_motionTarget is { } surface)
-        {
-            _motionFrame ??= surface.GetVisualDescendants().OfType<ShadowsAwareContainer>().FirstOrDefault();
-            var shape = _motionFrame?.GetContentShape(surface);
-            bounds = shape?.Body ?? new Rect(surface.Bounds.Size);
-            // The origin inset follows the radius the frame actually draws, so Control-level corner overrides
-            // (Controls[ToolTip].ToolTipCornerRadius, popover radii) are honoured instead of the scope-root
-            // BorderRadius Tokens.
-            radius = (shape?.CornerRadius ?? _motionFrame?.CornerRadius ?? default).TopLeft;
-            if (PopupUtils.IsCanonicalAnchorPlacementMode(placement) &&
-                ResolvePlacementAnchor() is { } anchor && anchor.IsAttachedToVisualTree() && surface.IsAttachedToVisualTree())
-            {
-                // Cross-root geometry is a value snapshot, never a retained anchor.
-                var topLeft = surface.PointToClient(anchor.PointToScreen(default));
-                var bottomRight = surface.PointToClient(anchor.PointToScreen(new Point(anchor.Bounds.Width, anchor.Bounds.Height)));
-                anchorBounds = new Rect(topLeft, bottomRight);
-                hasAlignment = true;
+                StartOpenMotion();
             }
         }
-        return new PlacementMotionContext(placement, IsHorizontalFlipped, IsVerticalFlipped,
-            FlowDirection, bounds, anchorBounds, hasAlignment, radius,
-            TemplatedParent is MenuItem { SemanticLevel: MenuSemanticLevel.None },
-            IsTopNavFlyout());
-    }
-
-    // The flyout of a TopNav row item slides down below the row. Its FlyoutHost anchors the flyout at the header
-    // declared in the TopNavItem template, so the placement target is a template part of the item. The popup of a
-    // nested NavFlyoutItem has no PlacementTarget, so the predicate is false for every cascading level.
-    // The predicate is true for any popup placed at a TopNavItem template part; that is harmless because only the
-    // navigation-menu motion reads IsHorizontalMenu.
-    private bool IsTopNavFlyout()
-    {
-        return PlacementTarget is { TemplatedParent: TopNavItem };
     }
 
     internal bool CanOpenPinnedPopup()
@@ -994,8 +714,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     #endregion
 
     #region 内部实现
-
-    private bool CanPlayMotion => IsMotionEnabled && Motion.IsAnimationEnabled(_motionTarget ?? this);
 
     private void ReleaseTemplateContent(AvaloniaObject previousOwner)
     {
@@ -1072,161 +790,34 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         }
     }
 
+    private void UpdateLightDismissRegistration()
+    {
+        if (!_hasRaisedOpened)
+        {
+            return;
+        }
+        // A session opened with dismissal disabled has no native lease to adopt. Acquire on first use.
+        if (_lightDismissRegistration is null && IsLightDismissEnabled && ResolvePlacementTarget() is { } target)
+        {
+            _lightDismissRegistration = PopupLightDismissRegistration.Acquire(this, target, CloseWithoutMotion);
+        }
+        _lightDismissRegistration?.Update(this);
+    }
+
     private void HandlePopupOpened(object? sender, EventArgs e)
     {
         _hasRaisedOpened = true;
-        _isPinnedOpenSuspended = false;
         _isLogicallyAttachedAtOpen = ((ILogical)this).IsAttachedToLogicalTree;
         _openTopLevel = ResolvePlacementAnchor().GetOwningTopLevel();
         _lightDismissRegistration?.Dispose();
-        // A press on window decorations usually starts a system move or resize. Close without the exit motion so
-        // the dismiss layer is released before that loop takes the pointer.
-        _lightDismissRegistration = ResolvePlacementTarget() is { } placementTarget
-            ? PopupLightDismissRegistration.Acquire(this, placementTarget, CloseWithoutMotion)
-            : null;
-        _lightDismissRegistration?.Update(this);
-        _closeRequested = false;
+        _lightDismissRegistration = null;
+        UpdateLightDismissRegistration();
         CloseMotionState = PopupCloseState.Idle;
         AttachWheelGuard();
         UpdatePlacementTransformTracker();
-        TrackPlacementDirectionHost();
+        AttachPopupHost();
         StartOpenMotion();
         AttachShadowHitTest();
-    }
-
-    private void StartOpenMotion()
-    {
-        var version = ++_motionVersion;
-        _isOpenMotionActive = false;
-        if (_motionTarget is not { } target)
-        {
-            return;
-        }
-        if (!CanPlayMotion || OpenMotion is null)
-        {
-            MotionPlayback.CancelAndReset(target);
-            ClearEntryPreparation();
-            return;
-        }
-
-        // A single layout boundary prepares the physical host. Playback itself
-        // always follows Avalonia's clock, with no periodic Dispatcher work.
-        _isOpenMotionActive = true;
-        _shadowHitTest?.Invalidate();
-        Dispatcher.Post(() => PlayOpenMotionWhenPositioned(version, target, Stopwatch.GetTimestamp()), DispatcherPriority.Loaded);
-    }
-
-    private void PlayOpenMotionWhenPositioned(long version, Control target, long startedAt)
-    {
-        if (!IsCurrentMotion(version, target) || !IsOpen || _closeMotionState != PopupCloseState.Idle)
-        {
-            return;
-        }
-
-        if (!IsUsingOverlayLayer &&
-            OpenMotion is { Origin: null } and IPlacementAwareMotion { RequiresPositionedAnchorForEntry: true } && CanPlayMotion &&
-            PopupUtils.IsCanonicalAnchorPlacementMode(RequestedPlacement ?? Placement) &&
-            TopLevel.GetTopLevel(target) is PopupRoot root && root.IsWaylandPopupPositionPending())
-        {
-            // Wayland supplies the PopupRoot position asynchronously. Keep the
-            // entry hidden while waiting, even when the final position is (0, 0).
-            if (Stopwatch.GetElapsedTime(startedAt) < TimeSpan.FromSeconds(1))
-            {
-                root.RequestAnimationFrame(_ => PlayOpenMotionWhenPositioned(version, target, startedAt));
-                return;
-            }
-
-            // A host without a configure cannot supply an aligned origin.
-            _isOpenMotionActive = false;
-            ClearEntryPreparation();
-            if (IsCurrentMotion(version, target))
-            {
-                _shadowHitTest?.Invalidate();
-            }
-            return;
-        }
-
-        _ = PlayOpenMotionAsync(version, target);
-    }
-
-    private async Task PlayOpenMotionAsync(long version, Control target)
-    {
-        try
-        {
-            await PlayOpenMotionCoreAsync(version, target);
-        }
-        finally
-        {
-            if (version == _motionVersion)
-            {
-                _isOpenMotionActive = false;
-                _activeDefaultOrigin = null;
-                _shadowHitTest?.Invalidate();
-            }
-        }
-    }
-
-    private async Task PlayOpenMotionCoreAsync(long version, Control target)
-    {
-        if (!IsCurrentMotion(version, target) || !IsOpen || _closeMotionState != PopupCloseState.Idle)
-        {
-            return;
-        }
-        var preparation = _entryPreparation;
-        _entryPreparation = null;
-        try
-        {
-            Task<MotionResult> playback;
-            try
-            {
-                target.UpdateLayout();
-                // Layout may synchronously re-enter or replace the host. Capture
-                // the effective definition only after it settles.
-                if (!IsCurrentMotion(version, target) || !IsOpen || _closeMotionState != PopupCloseState.Idle)
-                {
-                    return;
-                }
-                if (!CanPlayMotion || OpenMotion is not { } motion)
-                {
-                    MotionPlayback.CancelAndReset(target);
-                    return;
-                }
-                var playbackMotion = ResolvePlaybackMotion(motion);
-                PrepareMotionMargin(version, target, motion, playbackMotion);
-                if (!IsCurrentMotion(version, target) || !IsOpen || _closeMotionState != PopupCloseState.Idle)
-                {
-                    return;
-                }
-                if (!CanPlayMotion || OpenMotion is not { } latestMotion)
-                {
-                    MotionPlayback.CancelAndReset(target);
-                    return;
-                }
-                if (!ReferenceEquals(latestMotion, motion))
-                {
-                    playbackMotion = ResolvePlaybackMotion(latestMotion);
-                }
-                playback = PlayPopupMotion(playbackMotion, target);
-            }
-            finally
-            {
-                preparation?.Dispose();
-            }
-            var result = await playback;
-            if (IsCurrentMotion(version, target) && result.Outcome == MotionOutcome.NotReady)
-            {
-                MotionPlayback.CancelAndReset(target);
-            }
-        }
-        catch (Exception exception)
-        {
-            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?.Log(
-                this, "Popup entry motion failed: {Exception}", exception);
-            if (IsCurrentMotion(version, target))
-            {
-                MotionPlayback.CancelAndReset(target);
-            }
-        }
     }
 
     private void HandlePopupClosed(object? sender, EventArgs e)
@@ -1234,7 +825,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         _pointerPlacementAnchor = null;
         ReleaseDecorationAnchor();
         DetachShadowHitTest();
-        StopTrackingPlacementDirectionHost();
+        DetachPopupHost();
         _hasRaisedOpened = false;
         _isOpenMotionActive = false;
         _activeDefaultOrigin = null;
@@ -1256,70 +847,21 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             return;
         }
-        _closeRequested              = false;
-        CloseMotionState             = PopupCloseState.Idle;
+        CloseMotionState = PopupCloseState.Idle;
         if (version != _motionVersion)
         {
             return;
         }
-        _isLogicallyAttachedAtOpen    = false;
-        _motionTarget                  = null;
-        _openTopLevel                 = null;
+        _isLogicallyAttachedAtOpen = false;
+        _openTopLevel = null;
         ClearPlacementTransformTracker();
         DetachWheelGuard();
     }
 
-    private long CancelMotion()
-    {
-        var version = ++_motionVersion;
-        var target = _motionTarget;
-        var preparation = _entryPreparation;
-        _motionTarget = null;
-        _motionFrame = null;
-        _entryPreparation = null;
-        _isOpenMotionActive = false;
-        _activeDefaultOrigin = null;
-        Exception? failure = null;
-        try
-        {
-            if (target is not null)
-            {
-                MotionPlayback.CancelAndReset(target);
-            }
-        }
-        catch (Exception exception)
-        {
-            failure = exception;
-        }
-        try
-        {
-            preparation?.Dispose();
-        }
-        catch (Exception cleanup) when (failure is not null)
-        {
-            throw new AggregateException("Popup motion cleanup failed.", failure, cleanup);
-        }
-        if (failure is not null)
-        {
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-        }
-        return version;
-    }
-
-    private void ClearEntryPreparation()
-    {
-        var preparation = _entryPreparation;
-        _entryPreparation = null;
-        preparation?.Dispose();
-    }
-
-    private bool IsCurrentMotion(long version, Control target) =>
-        version == _motionVersion && ReferenceEquals(target, _motionTarget);
-
     private void HandlePopupClosing(object? sender, CancelEventArgs e)
     {
         if (_lifecycleCloseDepth > 0 ||
-            !CanDelayCloseForMotion() ||
+            !HasLivePlacementTarget() ||
             (IsPopupPinnedOpen && !HasValidPinnedOpenTarget()))
         {
             return;
@@ -1335,7 +877,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         {
             // Publish completion only after Avalonia has disposed the old host.
             // A synchronous observer may open a new host from that notification.
-                return;
+            return;
         }
 
         if (_closeMotionState != PopupCloseState.Idle)
@@ -1344,7 +886,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             return;
         }
 
-        _closeRequested = true;
         CloseMotionState = PopupCloseState.Requesting;
         try
         {
@@ -1355,13 +896,12 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             RestoreCancelledCloseRequest();
             throw;
         }
-        if (e.Cancel || !_closeRequested || _closeMotionState != PopupCloseState.Requesting)
+        if (e.Cancel || _closeMotionState != PopupCloseState.Requesting)
         {
             e.Cancel = true;
             RestoreCancelledCloseRequest();
             return;
         }
-        CloseMotionState = PopupCloseState.Idle;
 
         // An entry which still owns its transparency preparation has not been
         // presented. Close the hidden host without exposing a full-size exit.
@@ -1369,21 +909,15 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             CloseMotion is null ||
             _motionTarget is not { } target)
         {
+            CloseMotionState = PopupCloseState.Idle;
             return;
         }
 
         e.Cancel = true;
-        if (_closeMotionState != PopupCloseState.Idle)
-        {
-            return;
-        }
-
         _isOpenMotionActive = false;
-        _closeRequested = true;
         var version = ++_motionVersion;
-        ClearEntryPreparation();
         CloseMotionState = PopupCloseState.Pending;
-        if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Pending || !_closeRequested)
+        if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Pending)
         {
             return;
         }
@@ -1395,173 +929,12 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     {
         if (_closeMotionState == PopupCloseState.Requesting)
         {
-            _closeRequested = false;
             CloseMotionState = PopupCloseState.Idle;
             SetCurrentValue(IsOpenProperty, true);
         }
     }
 
-
-    private async Task PlayCloseMotionAndCloseAsync(long version, Control target)
-    {
-        if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Pending)
-        {
-            return;
-        }
-        CloseMotionState = PopupCloseState.Playing;
-        try
-        {
-            target.UpdateLayout();
-            if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Playing)
-            {
-                return;
-            }
-            if (!CanPlayMotion || CloseMotion is not { } motion)
-            {
-                QueueFinalClose(version, target);
-                return;
-            }
-            var playbackMotion = ResolvePlaybackMotion(motion);
-            PrepareMotionMargin(version, target, motion, playbackMotion);
-            if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Playing)
-            {
-                return;
-            }
-            if (!CanPlayMotion || CloseMotion is not { } latestMotion)
-            {
-                QueueFinalClose(version, target);
-                return;
-            }
-            if (!ReferenceEquals(latestMotion, motion))
-            {
-                playbackMotion = ResolvePlaybackMotion(latestMotion);
-            }
-            var result = await PlayPopupMotion(playbackMotion, target);
-            if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Playing)
-            {
-                return;
-            }
-            if (result.Outcome != MotionOutcome.NotReady && (!result.IsCompleted || !Motion.IsCurrent(target, result)))
-            {
-                CloseMotionState = PopupCloseState.Idle;
-                _shadowHitTest?.Invalidate();
-                return;
-            }
-        }
-        catch (Exception exception)
-        {
-            Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Error, AtomUILogArea.Control)?.Log(
-                this, "Popup exit motion failed: {Exception}", exception);
-        }
-        if (!IsCurrentMotion(version, target) || _closeMotionState != PopupCloseState.Playing)
-        {
-            return;
-        }
-        QueueFinalClose(version, target);
-    }
-
-    private void QueueFinalClose(long version, Control target)
-    {
-        CloseMotionState = PopupCloseState.Completing;
-        Dispatcher.Post(() =>
-        {
-            if (IsCurrentMotion(version, target) && _closeMotionState == PopupCloseState.Completing && _closeRequested)
-            {
-                Close();
-            }
-        });
-    }
-
-    private AbstractMotion ResolvePlaybackMotion(AbstractMotion motion)
-    {
-        if (motion is not IPlacementAwareMotion popupMotion)
-        {
-            _activeDefaultOrigin = null;
-            return motion;
-        }
-
-        // Preparation consumes only a value snapshot. It neither mutates the
-        // owner's definition nor creates a geometry subscription or back-binding.
-        var resolved = popupMotion.Resolve(GetMotionGeometry(), _activeDefaultOrigin);
-        _activeDefaultOrigin = resolved.Origin;
-        return resolved;
-    }
-
-    private Task<MotionResult> PlayPopupMotion(AbstractMotion motion, Control target) =>
-        motion.PlayWithFallbackAsync(target, MotionDuration, CancellationToken.None);
-
-    private void PrepareMotionMargin(long version, Control target, AbstractMotion definition, AbstractMotion playbackMotion)
-    {
-        if (definition is not IPlacementAwareMotion ||
-            playbackMotion is not (ZoomBigInMotion or ZoomBigOutMotion) ||
-            TopLevel.GetTopLevel(target) is not PopupRoot root)
-        {
-            return;
-        }
-
-        var required = PopupUtils.CalculateZoomMotionMargin(target.Bounds.Size,
-            playbackMotion.Origin.GetValueOrDefault(RelativePoint.Center).ToPixels(target.Bounds.Size), root.RenderScaling);
-        var current = MotionMargin;
-        // Grow before a new action; do not shrink/release the physical buffer
-        // until this host closes. Reversals use their retained playback origin.
-        var margin = new Thickness(Math.Max(current.Left, required.Left), Math.Max(current.Top, required.Top),
-            Math.Max(current.Right, required.Right), Math.Max(current.Bottom, required.Bottom));
-        if (margin == current)
-        {
-            return;
-        }
-        MotionMargin = margin;
-        if (!IsCurrentMotion(version, target))
-        {
-            return;
-        }
-        UpdateMotionHostSizing(root);
-        target.UpdateLayout();
-    }
-
-    private void UpdateMotionHostSizing(PopupRoot root)
-    {
-        // Avalonia copies the Popup constraints to its host at LocalValue.
-        // The runtime native allocation is therefore not expressible as a
-        // theme default; add only the buffer while preserving inherited scale.
-        var scale = root.Transform as ScaleTransform;
-        var scaleX = scale?.ScaleX ?? 1;
-        var scaleY = scale?.ScaleY ?? 1;
-        var margin = MotionMargin;
-        var horizontal = margin.Left + margin.Right;
-        var vertical = margin.Top + margin.Bottom;
-        root.SetCurrentValue(WidthProperty, Width * scaleX + horizontal);
-        root.SetCurrentValue(MinWidthProperty, MinWidth * scaleX + horizontal);
-        root.SetCurrentValue(MaxWidthProperty, MaxWidth * scaleX + horizontal);
-        root.SetCurrentValue(HeightProperty, Height * scaleY + vertical);
-        root.SetCurrentValue(MinHeightProperty, MinHeight * scaleY + vertical);
-        root.SetCurrentValue(MaxHeightProperty, MaxHeight * scaleY + vertical);
-    }
-
-    private void FinishMotion()
-    {
-        if (_motionTarget is not { } target)
-        {
-            return;
-        }
-        var closing = _closeRequested && IsPlayingCloseMotion;
-        var version = CancelMotion();
-        if (version != _motionVersion)
-        {
-            return;
-        }
-        // Retire playback but keep this still-mounted surface as
-        // the target of a later close/re-enable. Cleanup may have replaced it.
-        _motionTarget = target;
-        if (closing && _closeRequested)
-        {
-            CloseMotionState = PopupCloseState.Completing;
-            Close();
-        }
-        _shadowHitTest?.Invalidate();
-    }
-
-    private bool CanDelayCloseForMotion()
+    private bool HasLivePlacementTarget()
     {
         if (_openTopLevel is null ||
             (_isLogicallyAttachedAtOpen && !((ILogical)this).IsAttachedToLogicalTree))
@@ -1576,45 +949,12 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                target.TransformToVisual(_openTopLevel) is not null;
     }
 
-    // The target Avalonia resolves the host from. During a decoration redirect this is the owning TopLevel.
-    private Control? ResolvePlacementTarget()
-    {
-        return PlacementTarget ?? this.FindLogicalAncestorOfType<Control>();
-    }
-
-    // The control the popup is actually placed against, also while a decoration redirect is active.
-    private Control? ResolvePlacementAnchor()
-    {
-        return _decorationAnchor?.Anchor ?? ResolvePlacementTarget();
-    }
-
-    private void RedirectDecorationAnchor()
-    {
-        if (_decorationAnchor is not null ||
-            DetachedTitleBarPopupSupport.AnchorRedirect.TryCreate(this, ResolvePlacementTarget()) is not { } redirect)
-        {
-            return;
-        }
-
-        // Publish the anchor before PlacementTarget changes, so the placement and pinned-open trackers keep
-        // following the anchor instead of switching to the TopLevel.
-        _decorationAnchor = redirect;
-        redirect.Apply();
-    }
-
-    private void ReleaseDecorationAnchor()
-    {
-        var redirect = _decorationAnchor;
-        _decorationAnchor = null;
-        redirect?.Dispose();
-    }
-
     private void AttachShadowHitTest()
     {
         DetachShadowHitTest();
         // Once open, Child is parented under the host: for a popup in its own window the TopLevel is the PopupRoot,
         // for an overlay popup it is the owning window.
-        if (Child is null || TopLevel.GetTopLevel(Child) is not PopupRoot popupRoot)
+        if (_popupHost is not PopupRoot popupRoot)
         {
             return;
         }
@@ -1653,13 +993,6 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         shadowHitTest?.Dispose();
     }
 
-    private void PrepareSurface(Control target)
-    {
-        var preparation = new CompositeDisposable();
-        _entryPreparation = preparation;
-        preparation.Add(target.SetValue(OpacityProperty, 0, Avalonia.Data.BindingPriority.Animation) ?? Disposable.Empty);
-    }
-
     private enum PopupCloseState
     {
         Idle,
@@ -1669,33 +1002,19 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         Completing
     }
 
-    private Thickness GetPositioningShadowThickness(bool isUseOverlayHost)
-    {
-        return (isUseOverlayHost ? OverlayHostShadow : PopupRootShadow).Thickness();
-    }
-
     private void QueuePinnedOpen()
     {
-        var generation = ++_pinnedOpenGeneration;
-        Dispatcher.Post(() =>
+        // Coalesce ancestor notifications until layout has restored the anchor's bounds.
+        if (Child is not null)
         {
-            if (generation != _pinnedOpenGeneration ||
-                !IsPopupPinnedOpen ||
-                _isPinnedOpenSuspended ||
-                IsOpen ||
-                Child is null)
-            {
-                return;
-            }
+            _pendingPinnedOpen ??= Dispatcher.InvokeAsync(ReconcilePinnedOpenTargetState, DispatcherPriority.Loaded);
+        }
+    }
 
-            if (!CanOpenPinnedPopup())
-            {
-                return;
-            }
-
-            IsOpen = true;
-            CoerceValue(IsOpenProperty);
-        });
+    private void CancelPendingPinnedOpen()
+    {
+        _pendingPinnedOpen?.Abort();
+        _pendingPinnedOpen = null;
     }
 
     private void UpdatePinnedOpenTargetSubscription()
@@ -1723,6 +1042,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private void ClearPinnedOpenTargetSubscription()
     {
+        CancelPendingPinnedOpen();
         if (_pinnedOpenTrackingTarget is not null)
         {
             _pinnedOpenTrackingTarget.AttachedToVisualTree -= HandlePinnedOpenTargetAttached;
@@ -1737,7 +1057,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         if (sender is Control target && ReferenceEquals(target, _pinnedOpenTrackingTarget))
         {
             SubscribeToPinnedOpenTargetState(target);
-            ReconcilePinnedOpenTargetState();
+            QueuePinnedOpen();
         }
     }
 
@@ -1755,6 +1075,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     private void SubscribeToPinnedOpenTargetState(Control target)
     {
         ClearPinnedOpenTargetStateSubscriptions();
+        _pinnedOpenTargetStateSubscriptions ??= [];
         Visual? current = target;
         while (current is not null)
         {
@@ -1766,6 +1087,10 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private void ClearPinnedOpenTargetStateSubscriptions()
     {
+        if (_pinnedOpenTargetStateSubscriptions is null)
+        {
+            return;
+        }
         foreach (var visual in _pinnedOpenTargetStateSubscriptions)
         {
             visual.PropertyChanged -= HandlePinnedOpenTargetStatePropertyChanged;
@@ -1779,46 +1104,30 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             e.Property == Visual.BoundsProperty ||
             e.Property == InputElement.IsEffectivelyEnabledProperty)
         {
-            ReconcilePinnedOpenTargetState();
+            QueuePinnedOpen();
         }
     }
 
     private void ReconcilePinnedOpenTargetState()
     {
-        if (!IsPopupPinnedOpen || _pinnedOpenTrackingTarget is null)
+        _pendingPinnedOpen = null;
+        if (!IsPopupPinnedOpen || Child is null)
         {
             return;
         }
-
-        if (HasValidPinnedOpenTarget())
+        if (!HasValidPinnedOpenTarget())
         {
-            _isPinnedOpenReconcileRetried = false;
-            _isPinnedOpenSuspended = false;
-            QueuePinnedOpen();
-            return;
-        }
-
-        // In the frame in which IsVisible is restored, the placement target has not been laid out again yet
-        // (TransformToVisual is not ready / the size is zero). Judging it invalid right away would miss this
-        // restore signal: no later property change triggers a reconcile, and the popup could never open again.
-        // When it cannot be presented, retry once after one frame; close as for an invalid target only if the
-        // retry still fails.
-        if (!_isPinnedOpenReconcileRetried)
-        {
-            _isPinnedOpenReconcileRetried = true;
-            var generation = _pinnedOpenGeneration;
-            Dispatcher.Post(() =>
+            if (_hasRaisedOpened)
             {
-                if (generation == _pinnedOpenGeneration)
-                {
-                    ReconcilePinnedOpenTargetState();
-                }
-            }, DispatcherPriority.Loaded);
+                CloseForLifecycle();
+            }
             return;
         }
-
-        _isPinnedOpenReconcileRetried = false;
-        CloseForLifecycle();
+        if (!IsOpen)
+        {
+            SetCurrentValue(IsOpenProperty, true);
+            CoerceValue(IsOpenProperty);
+        }
     }
 
     private bool HasValidPinnedOpenTarget()
@@ -1836,21 +1145,58 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
 
     private static bool CoerceIsOpen(AvaloniaObject sender, bool value)
     {
-        return value &&
-               (sender is not Popup popup ||
-                !popup.IsPopupPinnedOpen ||
-                popup.CanOpenPinnedPopup());
+        var popup = (Popup)sender;
+        if (!popup.IsPopupPinnedOpen || popup._lifecycleCloseDepth > 0)
+        {
+            return value;
+        }
+
+        // Reject a normal close before observers can see a false transition on a still-mounted host.
+        return (value || (popup.IsHostOpen && popup.HasLivePlacementTarget())) && popup.CanOpenPinnedPopup();
     }
 
     private void ConfigureFrameShadow()
     {
-        if (IsUsingOverlayLayer)
+        FrameShadow = IsUsingOverlayLayer ? OverlayHostShadow : PopupRootShadow;
+    }
+
+    private void HandleChildChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.OldValue is Control oldChild)
         {
-            FrameShadow = OverlayHostShadow;
+            oldChild.AttachedToVisualTree -= HandleChildAttachedToVisualTree;
         }
-        else
+        if (Child is { } child)
         {
-            FrameShadow = PopupRootShadow;
+            child.AttachedToVisualTree += HandleChildAttachedToVisualTree;
+        }
+        if (_hasRaisedOpened)
+        {
+            DetachWheelGuard();
+            AttachWheelGuard();
+            UpdateHostContent();
+            _shadowHitTest?.Invalidate();
+        }
+        if (IsPopupPinnedOpen)
+        {
+            if (Child is null)
+            {
+                CloseForLifecycle();
+            }
+            else
+            {
+                QueuePinnedOpen();
+            }
+        }
+    }
+
+    private void UpdateHostContent()
+    {
+        // The framework copies Child to a runtime-created host at local priority only on open.
+        // A theme setter cannot replace that local value or release the old host content.
+        if (_popupHost is { } host && !ReferenceEquals(host.Content, Child))
+        {
+            host.Content = Child;
         }
     }
 
@@ -1888,137 +1234,31 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         e.Handled = true;
     }
 
-    private void TrackPlacementDirectionHost()
+    private void AttachPopupHost()
     {
-        Visual? host = Child?.FindAncestorOfType<OverlayPopupHost>();
-        host ??= Child?.FindAncestorOfType<PopupRoot>();
-        if (ReferenceEquals(_placementDirectionHost, host))
+        if (_popupHost is not null)
         {
             return;
         }
-
-        StopTrackingPlacementDirectionHost();
+        var surface = _motionTarget ?? Child;
+        ContentControl? host = surface?.FindAncestorOfType<OverlayPopupHost>();
+        host ??= surface?.FindAncestorOfType<PopupRoot>();
         if (host is not null)
         {
-            _placementDirectionHost = host;
+            _popupHost = host;
             host.PropertyChanged += HandlePlacementHostDirectionChanged;
+            UpdateHostContent();
         }
     }
 
-    private void StopTrackingPlacementDirectionHost()
+    private void DetachPopupHost()
     {
-        if (_placementDirectionHost is { } host)
+        if (_popupHost is { } host)
         {
             host.PropertyChanged -= HandlePlacementHostDirectionChanged;
-            _placementDirectionHost = null;
+            _popupHost = null;
         }
         CancelPendingDirectionPlacement();
-    }
-
-    private void CancelPendingDirectionPlacement()
-    {
-        _pendingDirectionPlacement?.Abort();
-        _pendingDirectionPlacement = null;
-    }
-
-    private void HandlePlacementHostDirectionChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property != FlowDirectionProperty || _pendingDirectionPlacement is not null)
-        {
-            return;
-        }
-
-        // Wait for inherited direction changes and the anchor's mirrored layout to settle.
-        _pendingDirectionPlacement = Dispatcher.InvokeAsync(() =>
-        {
-            _pendingDirectionPlacement = null;
-            if (IsOpen && _hasRaisedOpened)
-            {
-                this.HandlePositionChange();
-            }
-        }, DispatcherPriority.Loaded);
-    }
-
-    private void UpdatePlacementTransformTracker()
-    {
-        var target = ShouldTrackPlacementTransform()
-            ? ResolvePlacementAnchor()
-            : null;
-        if (ReferenceEquals(_placementTransformTrackingTarget, target))
-        {
-            return;
-        }
-
-        ClearPlacementTransformTracker();
-        if (target is null)
-        {
-            return;
-        }
-
-        _placementTransformTrackingTarget = target;
-        _placementTransformTracker = TransformTrackingHelper.Track(
-            target,
-            true,
-            HandlePlacementTransformChanged);
-    }
-
-    private bool ShouldTrackPlacementTransform()
-    {
-        if (!IsOpen)
-        {
-            return false;
-        }
-
-        var placement = RequestedPlacement ?? Placement;
-        return placement is not PlacementMode.Pointer and not PlacementMode.Center;
-    }
-
-    private void ClearPlacementTransformTracker()
-    {
-        _placementTransformTracker?.Dispose();
-        _placementTransformTracker       = null;
-        _placementTransformTrackingTarget = null;
-    }
-
-    private void HandlePlacementTransformChanged(Visual target, Matrix? matrix)
-    {
-        if (IsOpen && ReferenceEquals(_placementTransformTrackingTarget, target))
-        {
-            if (!IsPlacementTargetVisibleInTopLevel(target, matrix))
-            {
-                if (IsPopupPinnedOpen)
-                {
-                    CloseForLifecycle();
-                }
-                else
-                {
-                    Close();
-                }
-                return;
-            }
-
-            // A redirected session is placed by PlacementRect; moving it repositions the open popup.
-            _decorationAnchor?.Update();
-            this.HandlePositionChange();
-        }
-    }
-
-    private static bool IsPlacementTargetVisibleInTopLevel(Visual target, Matrix? matrix)
-    {
-        if (matrix is null ||
-            target.GetOwningTopLevel() is not { } topLevel)
-        {
-            return false;
-        }
-
-        var targetBounds  = new Rect(default, target.Bounds.Size).TransformToAABB(matrix.Value);
-        var visibleBounds = new Rect(default, topLevel.ClientSize);
-        if (targetBounds.Width <= 0 || targetBounds.Height <= 0)
-        {
-            return visibleBounds.Contains(targetBounds.Position);
-        }
-
-        return visibleBounds.Intersects(targetBounds);
     }
 
     #endregion

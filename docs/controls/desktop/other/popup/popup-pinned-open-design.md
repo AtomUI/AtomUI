@@ -92,7 +92,7 @@ IsPopupPinnedOpen
 
 Popup 提供内部的生命周期关闭入口，使宿主可以明确表达 teardown，而不是通过永久保持 `IsOpen` 来阻止资源清理。
 
-`Popup.IsOpen` 使用 coercion 保持请求值与有效显示值分离：`false` 永远保持 `false` 语义；pinned 状态下无效的 `true` 只形成待满足请求，不得产生 `Opened`。显式 `Flyout.ShowAt` 也必须经过相同门禁，不能先发布打开事件再补偿关闭。
+钉住且宿主仍有效时，`Popup.IsOpen` 在属性求值期间拒绝普通关闭，观察者不会收到短暂的 `false`。生命周期关闭允许有效值变为 `false`。无效的打开请求只保留意图，不产生 `Opened`。显式 `Flyout.ShowAt` 也必须经过相同门禁，不能先发布打开事件再补偿关闭。
 
 拥有公开或业务 open state 的控件必须在该状态的 owner 上做等价 coercion。Pinned 状态下普通 `false` 不得先发布一次可观察的 `false` 再写回 `true`；只有 lifecycle close scope 可以让业务状态真正变为 `false`。这样 property observer、two-way binding、伪类和打开/关闭事件不会观察到伪关闭。
 
@@ -145,14 +145,14 @@ popup[!Popup.IsPopupPinnedOpenProperty] =
 ```text
 pin=true / attach / template apply / popup closed / target restored
     -> QueuePinnedOpen
-    -> verify generation and host validity
+    -> check the current pin, content and placement target after layout
     -> prepare content and business state
     -> set Popup.IsOpen=true
 ```
 
 显式 `ShowAt` 与控件自动打开共享同一有效性判断。Popup 在 pending 或打开期间只订阅当前 PlacementTarget 的 attach/detach，以及 target 到 TopLevel 祖先链上会改变有效性的 visible、bounds 和 effective enabled 状态；target replacement 先释放旧订阅，再建立新订阅。
 
-控件 detach、模板重建、Popup owner 变化或 unpin 时递增 generation；旧队列 callback 发现 generation 不匹配后退出。Popup 重新 attach 且条件有效时，再根据仍然为真的 pinned 请求恢复打开。Unpin 对已打开 Popup 只解除拦截；对尚未打开的 pending request 则同步清除隐藏 open request、PlacementTarget、Popup parent、target tracking 和本次全局资源 binding，后续 target 恢复不能复活旧请求。
+Popup 将同一布局周期内的目标状态变化合并为一个可取消的调度操作。控件脱离、模板重建、目标替换或解除钉住时取消旧操作。Popup 重新 attach 且条件有效时，再根据仍然为真的 pinned 请求恢复打开。Unpin 对已打开 Popup 只解除拦截；对尚未打开的 pending request 则同步清除隐藏 open request、PlacementTarget、Popup parent、target tracking 和本次全局资源 binding，后续 target 恢复不能复活旧请求。
 
 生命周期 teardown 必须：
 
@@ -174,7 +174,7 @@ pin=true / attach / template apply / popup closed / target restored
 
 该能力不引入新的视觉资源、Token、Popup wrapper 或 layout pass。Pinned callback 只在 UI 调度队列中合并一次；状态恢复使用现有 Avalonia StyledProperty 和 binding 机制。
 
-不使用程序集扫描、运行时类型发现或反射查找控件。内部 Property 注册、binding relay 和 generation 检查均为静态可分析路径。旧模板、旧 Popup 和旧 callback 必须在 detach/reapply 时释放，避免非 Visual host 被长期持有。
+不使用程序集扫描、运行时类型发现或反射查找控件。属性注册、绑定传递与调度取消均使用静态可分析路径。旧模板、旧 Popup 和旧 callback 必须在 detach/reapply 时释放，避免非 Visual host 被长期持有。
 
 ## 10. 兼容性、定制与验证
 

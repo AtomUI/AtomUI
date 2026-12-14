@@ -10,7 +10,6 @@ using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -153,10 +152,8 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     }
 
     /// <summary>
-    /// Placement mode of the AtomUI positioning, which adds <see cref="MarginToAnchor" />, the anchor arrow and
-    /// flipping. Use it instead of <see cref="PopupFlyoutBase.Placement" /> to enable that positioning; while it
-    /// has a value, <see cref="PopupFlyoutBase.Placement" /> reads as <see cref="PlacementMode.Custom" />.
-    /// <see langword="null" /> leaves the flyout on Avalonia's default positioning.
+    /// Requests AtomUI placement with an anchor gap, arrow and flip reporting. The popup projects the
+    /// request over the native placement supplied by the flyout. Clearing the request restores that placement.
     /// </summary>
     public PlacementMode? RequestedPlacement
     {
@@ -348,10 +345,6 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
     static Flyout()
     {
-        // RequestedPlacement projects onto Custom without overwriting the
-        // application's base Placement; releasing a host must restore it.
-        PlacementProperty.OverrideMetadata<Flyout>(new StyledPropertyMetadata<PlacementMode>(
-            coerce: static (sender, value) => ((Flyout)sender).RequestedPlacement.HasValue ? PlacementMode.Custom : value));
         IsArrowVisibleProperty.OverrideDefaultValue<Flyout>(false);
         IsLightDismissEnabledProperty.OverrideDefaultValue<Flyout>(true);
     }
@@ -535,7 +528,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
     /// <summary>
     /// Keeps the popup and the arrow in step with property changes: it pushes the light dismiss setting to the
     /// popup, updates the effective arrow visibility and the arrow position, and, when
-    /// <see cref="RequestedPlacement" /> changes, re-evaluates <see cref="PopupFlyoutBase.Placement" /> and the
+    /// <see cref="RequestedPlacement" /> changes, re-evaluates the
     /// pointer offset bindings. Overrides call the base method to keep this in place.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -579,7 +572,6 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
 
         if (change.Property == RequestedPlacementProperty)
         {
-            CoerceValue(PlacementProperty);
             UpdatePointerOffsetTokenBindings();
         }
     }
@@ -813,6 +805,7 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         // created defaults at Style priority before forwarding configuration.
         ConfigureDefaultMotionValues();
 
+        // The non-visual flyout creates and owns this popup for its lifetime, outside any ControlTemplate.
         popup[!PopupControl.RequestedPlacementProperty]     = this[!RequestedPlacementProperty];
         popup[!PopupControl.PlacementAnchorProperty]        = this[!PlacementAnchorProperty];
         popup[!PopupControl.PlacementGravityProperty]       = this[!PlacementGravityProperty];
@@ -835,12 +828,6 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
         popup.Closed += this.OnPopupClosed;
         popup.CloseRequested += HandlePopupClosing;
         popup.KeyUp += this.OnPlacementTargetOrPopupKeyUp;
-        popup.PropertyChanged += HandlePopupPropertyChanged;
-
-        if (CustomPopupPlacementCallback == null)
-        {
-            CustomPopupPlacementCallback = popup.HandleCustomPlacement;
-        }
 
         return popup;
     }
@@ -881,32 +868,6 @@ public class Flyout : PopupFlyoutBase, IMotionAwareControl
             }
             bindings.Dispose();
             throw;
-        }
-    }
-
-    /// <summary>
-    /// Restores the popup's custom placement callback when another change replaces it while
-    /// <see cref="RequestedPlacement" /> is set.
-    /// </summary>
-    /// <remarks>
-    /// <c>PositionPopup</c> inside <see cref="PopupFlyoutBase.ShowAtCore" /> overwrites
-    /// <see cref="AvaloniaPopup.Placement" /> and <see cref="AvaloniaPopup.CustomPopupPlacementCallback" /> with
-    /// the flyout-side values every time the flyout opens, which disables the AtomUI positioning. Here the
-    /// callback is set back to the popup's own handler, which keeps the popup in Custom mode.
-    /// </remarks>
-    private void HandlePopupPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (sender is not PopupControl popup || !RequestedPlacement.HasValue)
-        {
-            return;
-        }
-
-        if (e.Property == AvaloniaPopup.CustomPopupPlacementCallbackProperty)
-        {
-            if (e.GetNewValue<CustomPopupPlacementCallback?>() != popup.HandleCustomPlacement)
-            {
-                popup.CustomPopupPlacementCallback = popup.HandleCustomPlacement;
-            }
         }
     }
 

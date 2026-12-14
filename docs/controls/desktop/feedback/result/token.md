@@ -1,65 +1,49 @@
 # Result Token 设计
 
-本文档定义 Result 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Result 整体架构见 [Result 桌面版架构设计](overview.md)，内部实现原理见 [Result 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Result Changelog](changelog.md)。
-
 ## 1. 定位
 
-Result Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `ResultToken`，scope id 为 `Result`，源码位于 `src/AtomUI.Desktop.Controls/Result/ResultToken.cs`。
+`ResultToken` 为桌面 Result 定义 15 个专属 Token。三套设计语言的 `ResultTokenRule` 使用所在作用域的
+有效全局值推导默认值。通用规则见 [Control Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 区域 | 专属 Token | 默认值与使用条件 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `HeaderFontSize`、`SubHeaderFontSize`、`StatusIconSize`、`ImageWidth`、`ImageHeight` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `ExtraMargin`、`FramePadding`、`ContentPadding`、`ContentMargin`、`HeaderMargin`、`StatusImageMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `ResultInfoIconColor`、`ResultSuccessIconColor`、`ResultWarningIconColor`、`ResultErrorIconColor` |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
-
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+| 外框 | `FramePadding` | 左右为 `UniformlyPaddingXL`，上下为 `2 × UniformlyPaddingLG`。通过 `Padding` 传给外框。 |
+| 图像 | `StatusImageMargin` | 普通图标和异常插画共用下距 `UniformlyPaddingLG`。 |
+| 普通图标 | `StatusIconSize` | `3 × FontSizeHeading3`，同时设置宽高。 |
+| 普通图标颜色 | `ResultInfoIconColor`、`ResultSuccessIconColor`、`ResultWarningIconColor`、`ResultErrorIconColor` | 对应信息、成功、警告、错误色。等待与成功共用颜色。 |
+| 异常插画 | `ImageWidth`、`ImageHeight` | 默认 250 × 295 DIP，应用于 403、404、500。 |
+| 标题 | `HeaderFontSize`、`HeaderMargin` | 字号取 `FontSizeHeading3`，上下间距取 `UniformlyMarginXS`。 |
+| 副标题 | `SubHeaderFontSize` | 字号取 `FontSize`。 |
+| 操作 | `ExtraMargin` | 非空操作区上距为 `UniformlyPaddingLG`。 |
+| 正文 | `ContentMargin`、`ContentPadding` | 上距为 `UniformlyPaddingLG`，内边距左右为 `2.5 × UniformlyPadding`，上下为 `UniformlyPaddingLG`。 |
 
 ## 3. 控件专项模型中的 Token 使用
 
-Result 的控件专项模型通过 Theme 消费 Token：
+标题和副标题分别使用 `ColorTextHeading`、`ColorTextDescription`，正文使用 `ColorFillAlter`。
+两个相对行高来自 `RelativeLineHeightHeading3` 和 `RelativeLineHeight`。传入实例字号后仍使用当前作用域的比例。
+图标尺寸取设计字号，与显式设置的标题字号相互独立。
 
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- 桌面控件把两个相对行高、状态图标尺寸和实际状态颜色成组读取，模板使用现有计算结果与 Child 优先级。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
+控件主题负责静态节点和排版。普通图标由内容呈现器创建，桌面层只在实际需要时读取图标尺寸和当前状态色。
+切换到插画后释放这两项资源的订阅。机制见[实现原理](implementation.md)。
 
 ## 4. 控件家族影响
 
-调整 Result Token 时必须评估以下范围：
-
-- `Result`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+Ant Design、PrimeNG（Aura、Lara、Nora）和 Shadcn 的八种内置风格使用相同的槽位和公式。
+字体、颜色、间距随实际风格、明暗和密度变化。嵌套按钮的视觉值由其自己的 Token 提供。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+`Padding`、`HeaderFontSize` 和 `SubHeaderFontSize` 支持实例覆盖和清除。图标的本地值和样式触发器优先于
+Result 提供的模板值。通过 [Semantic Part Style](semantic-part.md) 覆盖单个区域时，其他区域仍按其原始来源取值。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+逐项扰动专属 Token 和直接消费的全局 Token，检查对应状态的实际图像、排版和间距变化。
+用同一自定义图标切换状态，核对颜色、宽高变更次数与清除覆盖后的回落。分别验证普通、紧凑和深浅主题下的取值。
 
 ## 7. 有效 Token 与作用域边界
 
-标题/副标题文字颜色、内容底色与相对行高均读取 Result 的有效全局 Token。四种状态色在对应 Info、Success、
-Warning、Error 状态消费；图片宽高在错误码插画状态消费；标题、内容、额外操作区域与插画间距在真实区域中消费。
-所有既有 Own Token 均保持 Active，无字段删除。内嵌的已注册内容控件保留自己的 Token 身份。
+局部配置写入 `ResultTokens.Identity`。标题及副标题颜色和行高、正文底色读取 Result 自己的有效全局值。
+控件离开作用域并重新挂接后，图标尺寸和颜色取新作用域的值。预设值调整见[变更记录](changelog.md)。

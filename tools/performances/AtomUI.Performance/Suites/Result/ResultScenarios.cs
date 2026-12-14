@@ -21,6 +21,7 @@ internal static partial class Program
             new PerfScenario("Result.ErrorCode.404", _ => CreateResult(ResultStatus.ErrorCode404, hasSubHeader: true, hasExtra: true)),
             new PerfScenario("Result.ErrorCode.500", _ => CreateResult(ResultStatus.ErrorCode500, hasSubHeader: true, hasExtra: true)),
             new PerfScenario("Result.CustomIcon", _ => CreateResult(ResultStatus.Info, hasExtra: true, customIcon: new SmileOutlined())),
+            new PerfScenario("Result.Status.Waiting", _ => CreateResult(ResultStatus.Waiting, hasSubHeader: true)),
             new PerfScenario("Result.GalleryShape.ResultShowCase", _ => CreateResultGalleryShape())
         ];
     }
@@ -40,6 +41,7 @@ internal static partial class Program
                 ResultStatus.ErrorCode404 => "404",
                 ResultStatus.ErrorCode500 => "500",
                 ResultStatus.Error => "Submission Failed",
+                ResultStatus.Waiting => "Your request is under review",
                 _ => "Successfully Purchased Cloud Server ECS!"
             },
             Icon = customIcon
@@ -53,6 +55,7 @@ internal static partial class Program
                 ResultStatus.ErrorCode404 => "Sorry, the page you visited does not exist.",
                 ResultStatus.ErrorCode500 => "Sorry, something went wrong.",
                 ResultStatus.Error => "Please check and modify the following information before resubmitting.",
+                ResultStatus.Waiting => "We’ll email you when the review is complete.",
                 _ => "Order number: 2017182818828182881 Cloud server configuration takes 1-5 minutes, please wait."
             };
         }

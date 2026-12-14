@@ -3,12 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Metadata;
-using Avalonia.VisualTree;
 using AtomUI.Icons.AntDesign;
 
 namespace AtomUI.Controls.Commons;
-
-using SvgControl = Avalonia.Svg.Svg;
 
 /// <summary>
 /// Base class of controls that report the outcome of an operation. A result stacks, in this order, a status
@@ -216,22 +213,16 @@ public abstract class AbstractResult : ContentControl
         AvaloniaProperty.Register<AbstractResult, double>(nameof(RelativeSubHeaderLineHeight));
 
     internal static readonly DirectProperty<AbstractResult, double> HeaderLineHeightProperty =
-        AvaloniaProperty.RegisterDirect<AbstractResult, double>(
-            nameof(HeaderLineHeight),
-            o => o.HeaderLineHeight,
-            (o, v) => o.HeaderLineHeight = v);
+        AvaloniaProperty.RegisterDirect<AbstractResult, double>(nameof(HeaderLineHeight), o => o.HeaderLineHeight);
 
     internal static readonly DirectProperty<AbstractResult, double> SubHeaderLineHeightProperty =
-        AvaloniaProperty.RegisterDirect<AbstractResult, double>(
-            nameof(SubHeaderLineHeight),
-            o => o.SubHeaderLineHeight,
-            (o, v) => o.SubHeaderLineHeight = v);
+        AvaloniaProperty.RegisterDirect<AbstractResult, double>(nameof(SubHeaderLineHeight), o => o.SubHeaderLineHeight);
 
     internal static readonly DirectProperty<AbstractResult, object?> StatusIconProperty =
-        AvaloniaProperty.RegisterDirect<AbstractResult, object?>(
-            nameof(StatusIcon),
-            o => o.StatusIcon,
-            (o, v) => o.StatusIcon = v);
+        AvaloniaProperty.RegisterDirect<AbstractResult, object?>(nameof(StatusIcon), o => o.StatusIcon);
+
+    internal static readonly DirectProperty<AbstractResult, string?> ErrorCodeImageSourceProperty =
+        AvaloniaProperty.RegisterDirect<AbstractResult, string?>(nameof(ErrorCodeImageSource), o => o.ErrorCodeImageSource);
 
     internal double RelativeHeaderLineHeight
     {
@@ -246,107 +237,58 @@ public abstract class AbstractResult : ContentControl
     }
 
     private double _headerLineHeight;
-
-    /// <summary>
-    /// The line height of the header text, in DIPs. The control calculates it as <see cref="HeaderFontSize" />
-    /// multiplied by <see cref="HeaderLineHeightRatio" /> when the template is applied and when
-    /// <see cref="HeaderFontSize" /> or <see cref="RelativeHeaderLineHeight" /> changes; the theme binds the line
-    /// height of the header text to it. It is zero until it is first calculated.
-    /// </summary>
-    internal double HeaderLineHeight
-    {
-        get => _headerLineHeight;
-        set => SetAndRaise(HeaderLineHeightProperty, ref _headerLineHeight, value);
-    }
+    internal double HeaderLineHeight => _headerLineHeight;
 
     private double _subHeaderLineHeight;
-
-    /// <summary>
-    /// The line height of the sub-header text, in DIPs. The control calculates it as
-    /// <see cref="SubHeaderFontSize" /> multiplied by <see cref="SubHeaderLineHeightRatio" /> when the template is
-    /// applied and when <see cref="SubHeaderFontSize" /> or <see cref="RelativeSubHeaderLineHeight" /> changes; the
-    /// theme binds the line height of the sub-header text to it. It is zero until it is first calculated.
-    /// </summary>
-    internal double SubHeaderLineHeight
-    {
-        get => _subHeaderLineHeight;
-        set => SetAndRaise(SubHeaderLineHeightProperty, ref _subHeaderLineHeight, value);
-    }
+    internal double SubHeaderLineHeight => _subHeaderLineHeight;
 
     private object? _statusIcon;
+    internal object? StatusIcon => _statusIcon;
 
-    /// <summary>
-    /// The status icon shown above the header; the theme presents it as content. The control writes it when the
-    /// template is applied and when <see cref="Status" /> or <see cref="Icon" /> changes while the control is
-    /// attached to a visual tree: <see cref="Icon" /> when it is set, otherwise a new instance of the built-in
-    /// icon of <see cref="Status" />. A status that shows an illustration leaves the value unchanged.
-    /// </summary>
-    internal object? StatusIcon
-    {
-        get => _statusIcon;
-        set => SetAndRaise(StatusIconProperty, ref _statusIcon, value);
-    }
+    private string? _errorCodeImageSource;
+    internal string? ErrorCodeImageSource => _errorCodeImageSource;
+
     #endregion
 
-    private SvgControl? _statusImage;
-
-    static AbstractResult()
-    {
-        AffectsMeasure<AbstractResult>(StatusProperty);
-    }
-
     /// <summary>
-    /// While the control is attached to a visual tree, updates the status icon when <see cref="Status" /> or
-    /// <see cref="Icon" /> changes. Recalculates the line height of the header or of the sub-header when its font
-    /// size or line-height ratio changes. Overrides must call the base member.
+    /// Updates the applied template even while it is detached. Reattaching the same template does not
+    /// call <see cref="OnApplyTemplate" /> again. Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
+        if (change.Property == StatusProperty || change.Property == IconProperty)
         {
-            if (change.Property == StatusProperty ||
-                change.Property == IconProperty)
-            {
-                ConfigureStatusImage();
-            }
+            UpdateStatusImage();
         }
-
-        if (change.Property == HeaderFontSizeProperty ||
-            change.Property == RelativeHeaderLineHeightProperty)
+        else if (change.Property == HeaderFontSizeProperty || change.Property == RelativeHeaderLineHeightProperty)
         {
-            ConfigureHeaderLineHeight();
+            SetAndRaise(HeaderLineHeightProperty, ref _headerLineHeight, RelativeHeaderLineHeight * HeaderFontSize);
         }
-
-        if (change.Property == SubHeaderFontSizeProperty ||
-            change.Property == RelativeSubHeaderLineHeightProperty)
+        else if (change.Property == SubHeaderFontSizeProperty || change.Property == RelativeSubHeaderLineHeightProperty)
         {
-            ConfigureSubHeaderLineHeight();
+            SetAndRaise(SubHeaderLineHeightProperty, ref _subHeaderLineHeight, RelativeSubHeaderLineHeight * SubHeaderFontSize);
         }
     }
 
     /// <summary>
-    /// When the control template is applied, looks up the template part <c>PART_ErrorCodeImage</c> and applies the
-    /// status icon and both line heights. Overrides must call the base member.
+    /// Initializes the image from the current status and icon. Overrides must call the base implementation.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _statusImage = e.NameScope.Find<SvgControl>("PART_ErrorCodeImage");
-        ConfigureStatusImage();
-        ConfigureHeaderLineHeight();
-        ConfigureSubHeaderLineHeight();
+        UpdateStatusImage();
     }
 
     /// <summary>
-    /// Creates the icon shown for <paramref name="status" /> when <see cref="Icon" /> is not set. A new instance is
-    /// created per call, because an icon is a control and can have only one parent.
-    /// Returns <see langword="null" /> for <see cref="ResultStatus.ErrorCode403" />,
-    /// <see cref="ResultStatus.ErrorCode404" /> and <see cref="ResultStatus.ErrorCode500" />, which show an
-    /// illustration instead.
-    /// This class calls it when <see cref="Status" /> or <see cref="Icon" /> changes while the control is attached to
-    /// a visual tree, and when the template is applied. An override does not have to call the base member.
+    /// Creates a distinct control for each default status icon. An illustration status has no default icon.
     /// </summary>
+    /// <param name="status">
+    /// The outcome to illustrate when the caller has not supplied an icon.
+    /// </param>
+    /// <returns>
+    /// The icon for this result, or <see langword="null" /> when the status has no icon.
+    /// </returns>
     private protected virtual object? CreateDefaultStatusIcon(ResultStatus status)
     {
         return status switch
@@ -360,55 +302,18 @@ public abstract class AbstractResult : ContentControl
         };
     }
 
-    private void ConfigureStatusImage()
+    private void UpdateStatusImage()
     {
-        if (Status is ResultStatus.Info or ResultStatus.Success or ResultStatus.Warning or ResultStatus.Error or ResultStatus.Waiting)
+        var source = Status switch
         {
-            SetCurrentValue(StatusIconProperty, Icon ?? CreateDefaultStatusIcon(Status));
-        }
-
-        if (_statusImage != null)
-        {
-            if (Status == ResultStatus.ErrorCode403)
-            {
-                _statusImage.Source = ResultIndicator.UnauthorizedImageSource();
-            }
-            else if (Status == ResultStatus.ErrorCode404)
-            {
-                _statusImage.Source = ResultIndicator.NotFoundImageSource();
-            }
-            else if (Status == ResultStatus.ErrorCode500)
-            {
-                _statusImage.Source = ResultIndicator.ServerErrorImageSource();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Height of one header line as a multiple of <c>HeaderFontSize</c>. <c>ConfigureHeaderLineHeight</c> writes
-    /// the product into <c>HeaderLineHeight</c> when <c>HeaderFontSize</c> or <c>RelativeHeaderLineHeight</c>
-    /// changes and when the template is applied. The base member returns <c>RelativeHeaderLineHeight</c>; an
-    /// override that returns a theme value should keep the base value while <c>RelativeHeaderLineHeight</c> is
-    /// set explicitly.
-    /// </summary>
-    private protected virtual double HeaderLineHeightRatio => RelativeHeaderLineHeight;
-
-    /// <summary>
-    /// Height of one sub-header line as a multiple of <c>SubHeaderFontSize</c>.
-    /// <c>ConfigureSubHeaderLineHeight</c> writes the product into <c>SubHeaderLineHeight</c> when
-    /// <c>SubHeaderFontSize</c> or <c>RelativeSubHeaderLineHeight</c> changes and when the template is applied.
-    /// The base member returns <c>RelativeSubHeaderLineHeight</c>; an override that returns a theme value should
-    /// keep the base value while <c>RelativeSubHeaderLineHeight</c> is set explicitly.
-    /// </summary>
-    private protected virtual double SubHeaderLineHeightRatio => RelativeSubHeaderLineHeight;
-
-    private protected void ConfigureHeaderLineHeight()
-    {
-        SetCurrentValue(HeaderLineHeightProperty, HeaderLineHeightRatio * HeaderFontSize);
-    }
-
-    private protected void ConfigureSubHeaderLineHeight()
-    {
-        SetCurrentValue(SubHeaderLineHeightProperty, SubHeaderLineHeightRatio * SubHeaderFontSize);
+            ResultStatus.ErrorCode403 => ResultIndicator.UnauthorizedImageSource(),
+            ResultStatus.ErrorCode404 => ResultIndicator.NotFoundImageSource(),
+            ResultStatus.ErrorCode500 => ResultIndicator.ServerErrorImageSource(),
+            _                         => null
+        };
+        // Release the previous child even if the template was removed. Only materialize a new icon for a live slot.
+        var icon = source is null && VisualChildren.Count > 0 ? Icon ?? CreateDefaultStatusIcon(Status) : null;
+        SetAndRaise(StatusIconProperty, ref _statusIcon, icon);
+        SetAndRaise(ErrorCodeImageSourceProperty, ref _errorCodeImageSource, source);
     }
 }

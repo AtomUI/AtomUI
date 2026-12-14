@@ -1,160 +1,83 @@
 # Result 桌面版实现原理
 
-本文档描述 Result 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。公共设计与 API 契约见 [Result 桌面版架构设计](overview.md)，完整 Semantic Part 公共契约见 [Result Semantic Part 契约](semantic-part.md)，变化记录见 [Result Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [Result Token 设计](token.md)。
-
 ## 1. 实现定位
 
-本文档覆盖 Result 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+Result 把调用方提供的状态和内容投影到静态模板。公开行为见[架构设计](overview.md)，
+样式入口见 [Semantic Part 契约](semantic-part.md)。
 
 ## 2. 源码文件结构
 
-主要源码文件：
-
-- `src/AtomUI.Controls/Result/AbstractResult.cs`
-- `src/AtomUI.Controls/Result/NoFoundImage.cs`
-- `src/AtomUI.Controls/Result/ResultStatus.cs`
-- `src/AtomUI.Controls/Result/ServerErrorImage.cs`
-- `src/AtomUI.Controls/Result/UnauthorizedImage.cs`
-- `src/AtomUI.Desktop.Controls/Result/Result.cs`
-- `src/AtomUI.Desktop.Controls/Result/ResultToken.cs`
-- `src/AtomUI.Desktop.Controls/Result/Themes/ResultTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
+- `src/AtomUI.Controls/Result` 包含 `AbstractResult`、`ResultStatus` 和三份插画源。
+- `src/AtomUI.Desktop.Controls/Result` 包含桌面控件、`ResultToken`、语义描述和 `Themes/ResultTheme.axaml`。
+- `src/DesignLanguages` 中三套桌面主题包分别提供 `ResultTokenRule`。
 
 ## 3. 核心类职责
 
-- `AbstractResult`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `Result`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `ResultIndicator`：内部提供 403、404、500 SVG source，不参与 public API 或 Semantic descriptor。
-- `ResultToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
+`AbstractResult` 持有公开属性，计算两段行高及当前图像。`ResultIndicator` 提供内置 SVG 文本。
+`Result` 管理普通图标呈现器及其子节点上的模板值。固定外框、排列、槽位可见性和排版由 `ControlTheme` 管理。
 
 ## 4. 状态与数据流
 
-Result 的状态流遵循下面路径：
+`Status` 和 `Icon` 变化或模板应用时，基类选择当前图像。403、404、500 把对应 SVG 文本写入
+`ErrorCodeImageSource`，并清空 `StatusIcon`。普通状态清空插画源，使用调用方提供的图标或
+`CreateDefaultStatusIcon` 返回的独立实例。模板从这两个只读属性分别绑定内容和可见性。
 
-```text
-Status / Icon / Header / SubHeader / Extra / Content
-  -> AbstractResult public property owner
-  -> StatusIcon、异常 SVG source、文本行高
-  -> ResultTheme 静态 presenter / AXAML 状态 selector
-  -> 可见的图标、标题、副标题、操作区和正文
-```
+控件首次获得模板前不创建图标。即使模板已移除，清空 `Icon` 也会释放先前投影的子节点引用。
+已应用的模板在脱离视觉树时仍可复用，因此属性更新不依赖视觉树挂接状态。
 
-源码中的状态入口按以下语义维护：
+## 5. 组合结构模型
 
-- 内容与数据：`Header`、`HeaderTemplate`、`SubHeader`、`SubHeaderTemplate`、`Extra`、`ExtraTemplate`、`Content`、`ContentTemplate`。
-- 状态与图标：`Status`、`Icon`。
-- 排版：`HeaderFontSize`、`SubHeaderFontSize` 与内部相对行高。
-- 根表面：`Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`Padding` 与 `StrokeDashArray`。
+`DashedBorder` 绑定根背景、边框、圆角、虚线和内边距。内部 `StackPanel` 沿纵向排列以下静态节点。
 
-维护要求：
+| 节点 | 输入 | 隐藏条件 |
+| --- | --- | --- |
+| `PART_StatusIconPresenter` | `StatusIcon` | 没有当前图标 |
+| `PART_ErrorCodeImage` | `ErrorCodeImageSource` | 没有插画源 |
+| `Header`、`SubHeader` | 对应的内容、模板、字号和行高 | 对应内容为 `null` |
+| `ExtraContent` | `Extra` 和 `ExtraTemplate` | `Extra=null` |
+| `Content` | `Content` 和 `ContentTemplate` | `Content=null` |
 
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- `StatusIcon` 与异常 SVG source 都由 `Status` 单向推导，template part 不反向修改 public 状态。
-- `Icon` 与内部 `StatusIcon` 是 `object?`：`Control` 子类直接作为 presenter 的 Child，其他对象经 ContentPresenter 内容机制展示。
-- Header、SubHeader、Extra 和 Content 通过 TemplateBinding 投影到固定 presenter，不创建集合或异步状态。
-- 根表面属性通过 TemplateBinding 投影到静态 `DashedBorder#Frame`，不使用 C# 同步或内部 Name selector。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+两个图像目标共用 `icon` 标记。其余四个内容呈现器分别标记独立区域。
+用户内容子树不属于这些语义部件的选择器路径。
 
-## 5. 生命周期与模板接入
+## 6. 生命周期与模板接入
 
-生命周期规则：
+- `OnApplyTemplate` 先解除旧呈现器订阅，再由基类初始化图像，最后接入新呈现器。
+- `Child` 变化时向新子节点应用图标样式。旧呈现器失去模板父级时立即解除订阅，覆盖模板被设为 `null` 的情况。
+- 仅当主题启用图标资源、控件在视觉树中且有实际子节点时，才持有图标 Token 订阅。
+  切到插画、移除子节点、禁用图标资源、脱离视觉树或丢弃模板时释放订阅和已施加的模板值。
+- 重新挂接时从当前作用域解析图标资源。原模板仍有效时复用其呈现器订阅。
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 模板重套用时先解除旧 `PART_StatusIconPresenter.PropertyChanged` 订阅，再订阅新 presenter。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
+## 7. 交互与事件处理
 
-稳定 template part 接入点：
+Result 不拦截内容的键盘或指针事件。操作区域由呈现器负责居中，按钮自行处理焦点和激活。
+缺少图标呈现器的自定义模板不会建立子节点资源订阅。
 
-- `PART_ErrorCodeImage`：静态 `Svg`，根据 403、404、500 状态替换 Source。
-- `PART_StatusIconPresenter`：静态 `ContentPresenter`，其 Child 变化时重新应用普通图标尺寸与画刷。
+## 8. 内部算法与关键流程
 
-Semantic marker 与真实节点映射：
+标题行高为 `HeaderFontSize × RelativeHeaderLineHeight`，副标题行高为
+`SubHeaderFontSize × RelativeSubHeaderLineHeight`。字号或比例改变时只更新对应的只读行高。
+主题提供的比例与显式值遵循 Avalonia 属性优先级。
 
-| Part | 模板节点 | target 数量 | 存在与可见性 |
-| --- | --- | ---: | --- |
-| `icon` | `PART_StatusIconPresenter`、`PART_ErrorCodeImage` | 2 | 两者始终存在，`Status` 决定当前可见 target。 |
-| `title` | `ContentPresenter#Header` | 1 | 始终存在，`Header=null` 时隐藏。 |
-| `subTitle` | `ContentPresenter#SubHeader` | 1 | 始终存在，`SubHeader=null` 时隐藏。 |
-| `extra` | `ContentPresenter#ExtraContent` | 1 | 始终存在；横向拉伸到内容区并让 Extra 内容居中，空内容不删除 presenter。 |
-| `body` | `ContentPresenter#Content` | 1 | 始终存在，`Content=null` 时隐藏。 |
+普通图标的尺寸和颜色由同一个 `OwnerTokenSet` 读取。新子节点出现时先选定两项资源键，再应用实际值。
+同一自定义图标跨普通状态复用时，`Child` 不变，由状态变更更新颜色键。更换颜色只替换前景、填充和描边，
+不会重设宽高。详见 [Token 设计](token.md)。
 
-所有 marker 都由 AXAML 静态声明。状态、内容或模板数据变化不创建、删除或重新标记 target；模板重套用会整体替换 target 集合。
-不带 marker 的 `DashedBorder#Frame` 只负责投影 root 的背景、边框、圆角、Padding 和虚线节奏，不构成额外 Semantic Part。
+## 9. 资源、性能与 AOT 边界
 
-## 6. 交互与事件处理
+`ContentPresenter.Child` 可能来自用户控件或数据模板，默认主题的 `/template/` 路径无法直接选择它。
+桌面控件以 `BindingPriority.Template` 设置宽高和前景，遇到 `AtomUI.Controls.Icon` 时再设置填充与描边。
+每个值持有独立的撤销句柄，释放时保留用户的本地值和样式触发器。静态模板使用编译期资源键、
+`TemplateBinding` 和生成的语义样式。默认图标通过显式类型构造，运行时不扫描类型。
 
-Result 没有控件专属 pointer、keyboard、command 或 public 事件。它是纯展示 owner，不引入 Popup、全局输入捕获、自动跳转或业务重试语义；`Extra` 和 `Content` 中由调用方提供的交互控件拥有各自事件生命周期。
+## 10. 维护不变量
 
-## 7. 内部算法与关键流程
+- 保持普通图标和插画互斥。图标工厂返回的控件实例仅用于一个父级。
+- 状态变化保留静态节点和六个语义标记。重套模板时禁止旧呈现器继续影响当前图标。
+- 局部主题覆盖只影响所在作用域。嵌套按钮的主题身份独立于 Result。
 
-维护者需要重点关注以下流程：
+## 11. 测试与验证
 
-1. `Status` 或 `Icon` 变化时，普通状态把 `StatusIcon` 设为 `Icon ?? CreateDefaultStatusIcon(Status)`；异常状态更新静态 SVG 的 Source。
-   `CreateDefaultStatusIcon` 是 `private protected virtual` 扩展点，基类每次返回新的图标实例，403/404/500 返回 `null`。
-2. 桌面主题用一组资源读取两项相对行高、图标尺寸和当前状态画刷。图标 Presenter 的 Child 位于内容树，尺寸和画刷通过可释放的 Template 优先级应用到该 Child。`Icon` 子类同时接收 FillBrush 与 StrokeBrush，调用方的本地值和样式触发器优先。
-3. `HeaderFontSize`、`SubHeaderFontSize` 或对应的相对行高变化时重新计算绝对 `LineHeight`。整组主题变更时，图标最多应用一轮新值。
-4. 模板重套用先释放旧 presenter 订阅，再获取两个新图标 part，并回放图标与文本行高状态。
-
-Result 没有 `SizeType`。默认尺寸基线由 `FramePadding`、`StatusIconSize`、`ImageWidth`、`ImageHeight`、`HeaderFontSize`、
-`SubHeaderFontSize` 与两组相对行高共同定义。Semantic Style 可以覆盖公开表面和 Part 属性，但不得依赖固定 Height、MinHeight
-或像素偏移来替代这组完整基线。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-- Semantic Part 使用生成期 descriptor 和六个静态 marker target，不增加运行时 VisualTree 搜索、反射或 selector 字符串组装。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 Result 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- `root`、`icon`、`title`、`subTitle`、`extra`、`body` 的名称、selector、ContractType、cardinality 和 marker 身份。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 `PART_StatusIconPresenter` 的 PropertyChanged 订阅释放路径与新 presenter 的重新订阅顺序。
-- `ResultStatus` 数值（`Waiting` 为 7）与 `Icon`/`StatusIcon` 的 `object?` 类型是稳定契约；`CreateDefaultStatusIcon` 是 AtomUI.Mobile 依赖的扩展点。
-- Light/Dark、Browser/Desktop 下的主题一致性，以及无 `SizeType` 的 Token 尺寸基线。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-Result 专项测试必须覆盖 descriptor、六个静态 marker target、五个生成 Style 的实际命中、八种 `Status`（含 `Waiting` 的默认图标与颜色）、非 `Control` 的 `Icon`、自定义 Icon、可选内容显隐、
-`extra` 区域拉伸与内容居中、普通图标 presenter re-template 订阅和默认主题不消费 `.semantic-*`。Gallery 测试必须覆盖六项
-Part 描述、与 Ant Design 对齐的 owner-scoped 样式示例、AtomUI `v6.1.3` Tag 和 Semantic Preview 的延迟实例化。
+验证先赋值后套模板、同模板脱离重挂、清空与替换模板、普通状态与插画往返、替换自定义图标及清空内容。
+检查当前图标的类型、有效尺寸、颜色、标题行高、语义 Style 命中、操作区空值间距和弱引用回收。
+主题验证覆盖三种设计语言的内置风格、明暗与密度组合。改变资源或生成入口时验证真实 NativeAOT 产物。

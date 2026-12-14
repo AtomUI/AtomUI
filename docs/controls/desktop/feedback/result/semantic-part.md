@@ -45,12 +45,12 @@ Result 的 Part 名称与公开 Result Semantic 结构保持一致：`root`、`i
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
 | AtomUI 节点 | 普通状态图标区域与异常状态图像 |
-| 职责 | 表达 Info、Success、Warning、Error 图标和 403、404、500 图像的替代呈现。 |
+| 职责 | 表达 Info、Success、Warning、Error、Waiting 图标和 403、404、500 图像的替代呈现。 |
 | 相关 API | `Status`、`Icon` |
 | 相关 Token | `StatusIconSize`、`StatusImageMargin`、`ImageWidth`、`ImageHeight`、状态色 Token |
 | 稳定性 | stable since 6.2.0 |
 
-`icon` 同时标记 `PART_StatusIconPresenter` 和 `PART_ErrorCodeImage`。两个 target 始终存在，`Status` 只切换可见性；
+`icon` 同时标记 `PART_StatusIconPresenter` 和 `PART_ErrorCodeImage`。两个 target 始终存在，`Status` 切换可见性并清空非活动节点的内容或插画源；
 Semantic Style 必须适用于两个实现。它适合定制 Margin、Opacity、Width、Height 和对齐。普通 presenter 内由默认状态或 `Icon`
 提供的 Child、异常 SVG 的内部图元和 source 文本不属于公开 Part。
 
@@ -120,7 +120,7 @@ Padding、Opacity、换行和对齐；SubHeaderTemplate 创建的用户子树不
 | 相关 Token | `ExtraMargin` |
 | 稳定性 | stable since 6.2.0 |
 
-`extra` presenter 始终存在，横向拉伸到 Result 内容区宽度，并在区域内部居中排列 Extra 内容；`Extra=null` 时保持空内容。
+`extra` presenter 始终存在，横向拉伸到 Result 内容区宽度，并在区域内部居中排列 Extra 内容；`Extra=null` 时隐藏整个操作区，不保留外间距。
 它适合定制 Background、Padding、Margin、Opacity、对齐和 TextAlignment。调用方放入的 Button、Panel 或其他内容子树
 拥有自己的主题契约，Result 不继续匹配其内部节点。
 
@@ -184,7 +184,7 @@ owner-scoped AXAML Style 表达相同结果，不引入 React `classNames` / `st
 不得使用以下写法：
 
 - `.semantic-root`、`#Header`、`#SubHeader`、`PART_StatusIconPresenter` 或其他 Name selector 作为应用主题契约。
-- 为 Info、Success、Warning、Error、403、404、500 建立状态专属 icon Part。
+- 为 Info、Success、Warning、Error、Waiting、403、404、500 建立状态专属 icon Part。
 - 复制 `/template/ .semantic-*` route 作为主要用户写法。
 - 穿过 HeaderTemplate、SubHeaderTemplate、ExtraTemplate 或 ContentTemplate 的用户内容继续匹配内部 Visual。
 - 用 Semantic Style 改写 `Status`、`Icon`、Header、SubHeader、Extra 或 Content 的 ownership。
@@ -193,15 +193,15 @@ owner-scoped AXAML Style 表达相同结果，不引入 React `classNames` / `st
 
 | 状态 | icon | title | subTitle | extra | body |
 | --- | --- | --- | --- | --- | --- |
-| Info / Success / Warning / Error | 2 个 target，普通 presenter 可见 | 1 | 1 | 1 | 1 |
+| Info / Success / Warning / Error / Waiting | 2 个 target，普通 presenter 可见 | 1 | 1 | 1 | 1 |
 | ErrorCode403 / ErrorCode404 / ErrorCode500 | 2 个 target，异常 SVG 可见 | 1 | 1 | 1 | 1 |
 | 自定义 `Icon` | 2 个 target，普通 presenter Child 替换 | 不变 | 不变 | 不变 | 不变 |
 | Header / SubHeader 为空 | 不变 | 1，按空值隐藏 | 1，按空值隐藏 | 不变 | 不变 |
-| Extra 为空 | 不变 | 不变 | 不变 | 1，空内容 | 不变 |
+| Extra 为空 | 不变 | 不变 | 不变 | 1，隐藏 | 不变 |
 | Content 为空 | 不变 | 不变 | 不变 | 不变 | 1，隐藏 |
 | 模板重套用 | 2 个新 target | 1 个新 target | 1 个新 target | 1 个新 target | 1 个新 target |
 
-隐藏状态通过 `IsVisible` 或空内容表达，不改变 descriptor 或 marker 数量。模板重套用时旧普通图标 presenter 的
+隐藏状态通过 `IsVisible` 表达，不改变 descriptor 或 marker 数量。模板重套用时旧普通图标 presenter 的
 PropertyChanged 订阅必须解除，新 presenter 重新订阅；其他 Part 不创建 C# binding、订阅或运行时 marker。
 
 ## 4. 定制边界
@@ -211,15 +211,15 @@ PropertyChanged 订阅必须解除，新 presenter 重新订阅；其他 Part �
 - `DashedBorder#Frame`、`StackPanel#RootLayout` 和内部纵向排列顺序。
 - `PART_StatusIconPresenter.Child`、默认 `PathIcon` 类型、异常 SVG 的内部图元与 Source 文本。
 - HeaderTemplate、SubHeaderTemplate、ExtraTemplate 和 ContentTemplate 创建的用户 Visual 子树。
-- `StatusIcon`、`StatusIconSize`、`StatusIconBrush`、相对行高与绝对行高内部属性。
-- `ResultToken`、状态 selector、默认图标创建和异常图 source 选择逻辑。
+- `StatusIcon`、`ErrorCodeImageSource`、相对行高与绝对行高内部属性。
+- `ResultToken`、状态映射、默认图标创建和异常图 source 选择逻辑。
 
 默认 ControlTheme 不得消费 `.semantic-*` 作为自身样式机制。Result 不提供 Semantic Part Theme 替换，不跨 VisualRoot，
 也不在运行时搜索或发现 target。
 
 ## 5. 尺寸基线
 
-Result 没有 `SizeType` 或紧凑模式。默认尺寸由以下单一 Token/API 基线组成：
+Result 没有控件级 `SizeType`。标准和紧凑密度均使用下表中的有效 Token。
 
 | 区域 | 尺寸来源 |
 | --- | --- |
@@ -244,10 +244,9 @@ Header/SubHeader 字号变化后，控件必须重新使用同一基线完成 Me
 - descriptor 中只有六个已批准 Part，字段值与本文一致。
 - 五个生成 Style Type 可以在 AXAML 中编译并命中全部真实 target。
 - 内置模板存在六个静态 marker target，不出现 `.semantic-root`。
-- 七种 `Status`、自定义 `Icon`、Header/SubHeader/Extra/Content 空值不改变 target 身份或数量。
+- 八种 `Status`、自定义 `Icon`、Header/SubHeader/Extra/Content 空值不改变 target 身份或数量。
 - `extra` target 横向占满 Result 内容区，Extra 内容保持居中；Background 和 Padding 作用于完整操作区域。
 - 模板重套用释放旧普通图标 presenter 订阅，并恢复全部 marker、当前图标尺寸、画刷和文本行高。
 - 默认主题不消费 `.semantic-*`，未声明用户 Style 时不增加反射、VisualTree 搜索或运行时 selector 组装。
 - Gallery Semantic Preview 只在首次选择 Semantic Parts Tab 后创建，并展示六项 Part 描述。
 - Gallery object/function 样式示例严格映射 Ant Design Result 示例的控件数量、顺序、文案和视觉值，只使用 owner-scoped 生成 Style。
-- Gallery 所有 Semantic Part Tag 使用当前 AtomUI 版本 `v6.1.3`，不复制上游 Semantic DOM 的 since 版本。

@@ -248,6 +248,20 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
+                    Title="{gallery:ResultShowCaseLangResource WaitingTitle}"
+                    Description="{gallery:ResultShowCaseLangResource WaitingDescription}"
+                    IsOccupyEntireRow="True"
+                    IsDeferredContentEnabled="True">
+                    <gallery:ShowCaseItem.DeferredContentTemplate>
+                        <DataTemplate x:DataType="vm:ResultViewModel">
+                            <atom:Result Status="Waiting"
+                                         Header="{gallery:ResultShowCaseLangResource WaitingHeader}"
+                                         SubHeader="{gallery:ResultShowCaseLangResource WaitingSubHeader}" />
+                        </DataTemplate>
+                    </gallery:ShowCaseItem.DeferredContentTemplate>
+                </gallery:ShowCaseItem>
+
+                <gallery:ShowCaseItem
                     Title="{gallery:ResultShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:ResultShowCaseLangResource SemanticPartStyleDescription}"
                     SourceKey="result-semantic-part"

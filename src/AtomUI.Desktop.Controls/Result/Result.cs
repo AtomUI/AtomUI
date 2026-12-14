@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Controls.Commons;
 using AtomUI.Desktop.Controls.DesignTokens;
@@ -15,280 +13,190 @@ using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
-using IconControl = AtomUI.Controls.Icon;
-
 /// <summary>
-/// Result control for desktop layouts. While it is attached and <c>UseResultPresentationTokenResources</c> is
-/// <see langword="true" />, which the desktop theme sets, it takes the line height ratios of the header and the
-/// sub-header and the size and color of the status icon from the theme tokens. A line height ratio set
-/// explicitly through <c>RelativeHeaderLineHeight</c> or <c>RelativeSubHeaderLineHeight</c> is kept instead of
-/// the token value.
+/// Presents the outcome of an operation with a status icon or illustration, optional actions and details.
+/// The desktop theme supplies the icon size, color and title typography.
 /// </summary>
 public partial class Result : AbstractResult
 {
-    private const int HeaderRatioIndex = 0;
-    private const int SubHeaderRatioIndex = 1;
-    private const int IconSizeIndex = 2;
-    private const int InfoColorIndex = 3;
-    private const int SuccessColorIndex = 4;
-    private const int WarningColorIndex = 5;
-    private const int ErrorColorIndex = 6;
+    #region 内部属性定义
 
-    private static readonly object[] s_styleTokenKeys =
-    [
-        ControlTokenResourceKey.Global(ResultTokens.Identity, SharedTokenKind.RelativeLineHeightHeading3),
-        ControlTokenResourceKey.Global(ResultTokens.Identity, SharedTokenKind.RelativeLineHeight),
-        ResultTokenKind.StatusIconSize,
-        ResultTokenKind.ResultInfoIconColor,
-        ResultTokenKind.ResultSuccessIconColor,
-        ResultTokenKind.ResultWarningIconColor,
-        ResultTokenKind.ResultErrorIconColor
-    ];
+    internal static readonly StyledProperty<bool> UseStatusIconTokensProperty =
+        AvaloniaProperty.Register<Result, bool>(nameof(UseStatusIconTokens));
 
-    internal static readonly StyledProperty<bool> UseResultPresentationTokenResourcesProperty =
-        AvaloniaProperty.Register<Result, bool>(nameof(UseResultPresentationTokenResources));
-
-    internal bool UseResultPresentationTokenResources
+    internal bool UseStatusIconTokens
     {
-        get => GetValue(UseResultPresentationTokenResourcesProperty);
-        set => SetValue(UseResultPresentationTokenResourcesProperty, value);
+        get => GetValue(UseStatusIconTokensProperty);
+        set => SetValue(UseStatusIconTokensProperty, value);
     }
 
-    internal double StatusIconSize { get; private set; } = double.NaN;
-    internal IBrush? StatusIconBrush { get; private set; }
+    #endregion
 
+    private const int IconSize = 0;
+    private const int IconColor = 1;
+
+    private OwnerTokenSet? _iconTokens;
     private ContentPresenter? _statusIconPresenter;
-    private CompositeDisposable? _statusIconValues;
-    private OwnerTokenSet? _styleTokens;
-    private double _headerLineHeightRatio;
-    private double _subHeaderLineHeightRatio;
+    private (IDisposable? Width, IDisposable? Height) _iconSizeValues;
+    private (IDisposable? Foreground, IDisposable? Fill, IDisposable? Stroke) _iconBrushValues;
 
     /// <summary>
-    /// Height of one header line as a multiple of the header font size: the ratio last read from the theme
-    /// Tokens, or the base value while <c>RelativeHeaderLineHeight</c> is set explicitly.
-    /// </summary>
-    private protected override double HeaderLineHeightRatio =>
-        IsSet(RelativeHeaderLineHeightProperty) ? base.HeaderLineHeightRatio : _headerLineHeightRatio;
-
-    /// <summary>
-    /// Height of one sub-header line as a multiple of the sub-header font size: the ratio last read from the theme
-    /// Tokens, or the base value while <c>RelativeSubHeaderLineHeight</c> is set explicitly.
-    /// </summary>
-    private protected override double SubHeaderLineHeightRatio =>
-        IsSet(RelativeSubHeaderLineHeightProperty) ? base.SubHeaderLineHeightRatio : _subHeaderLineHeightRatio;
-
-    public Result()
-    {
-    }
-
-    /// <summary>
-    /// Called when the control template is applied. It releases the handler and the size and color values that
-    /// were held for the status icon of the previous template, then observes the <c>PART_StatusIconPresenter</c>
-    /// of the new template and applies the current status icon size and color to its icon when the presenter has
-    /// one. Overrides must call the base implementation.
+    /// Replaces the icon presenter and releases the previous child's theme values.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        ReleaseIconPresenter();
         base.OnApplyTemplate(e);
-
-        if (_statusIconPresenter != null)
-        {
-            _statusIconPresenter.PropertyChanged -= HandleStatusIconPresenterPropertyChanged;
-        }
-
-        _statusIconValues?.Dispose();
-        _statusIconValues = null;
-
         _statusIconPresenter = e.NameScope.Find<ContentPresenter>("PART_StatusIconPresenter");
-
-        if (_statusIconPresenter != null)
+        if (_statusIconPresenter is not null)
         {
-            _statusIconPresenter.PropertyChanged += HandleStatusIconPresenterPropertyChanged;
+            _statusIconPresenter.PropertyChanged += HandleIconPresenterChanged;
             UpdateStatusIcon();
         }
     }
 
     /// <summary>
-    /// Called when a property of this control changes. When <c>UseResultPresentationTokenResources</c> changes
-    /// while the control is attached, the subscription to the theme tokens is created or released. When
-    /// <see cref="AbstractResult.Status" /> changes while that subscription exists, the theme tokens are read
-    /// again, which applies the status icon color of the new status. Overrides must call the base implementation.
+    /// Updates the active color even when two statuses share the same custom icon.
+    /// Overrides must call the base implementation.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == UseResultPresentationTokenResourcesProperty && this.IsAttachedToVisualTree())
+        if (change.Property == UseStatusIconTokensProperty)
         {
-            UpdatePresentationTokenSubscription();
+            UpdateStatusIcon();
         }
-        else if (change.Property == StatusProperty && _styleTokens is not null)
+        else if (change.Property == StatusProperty && Icon is not null)
         {
-            RefreshPresentationDefaults();
+            // The presenter keeps the same child when only the status of a custom icon changes.
+            _iconTokens?.SetResourceKey(IconColor, GetIconColorKey());
         }
     }
 
     /// <summary>
-    /// Called when the control is attached to the visual tree. It creates the subscription to the theme tokens
-    /// when <c>UseResultPresentationTokenResources</c> is set and then reads the line heights and the status icon
-    /// size and color. Overrides must call the base implementation.
+    /// Resolves the current theme for a reused presenter. Overrides must call the base implementation.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        UpdatePresentationTokenSubscription();
+        UpdateStatusIcon();
     }
 
     /// <summary>
-    /// Called when the control is detached from the visual tree. It disposes the subscription to the theme tokens
-    /// before it calls the base implementation. The line heights and the status icon keep the values that were
-    /// read last. Overrides must call the base implementation.
+    /// Releases the icon's resource subscription and template values. Overrides must call the base implementation.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _styleTokens?.Dispose();
-        _styleTokens = null;
+        ReleaseIconValues();
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void UpdatePresentationTokenSubscription()
+    private void ReleaseIconPresenter()
     {
-        if (UseResultPresentationTokenResources && _styleTokens is null)
+        if (_statusIconPresenter is not null)
         {
-            _styleTokens = new OwnerTokenSet(this, s_styleTokenKeys.Length, RefreshPresentationDefaults);
-            for (var index = 0; index < s_styleTokenKeys.Length; ++index)
-            {
-                _styleTokens.SetResourceKey(index, s_styleTokenKeys[index]);
-            }
+            _statusIconPresenter.PropertyChanged -= HandleIconPresenterChanged;
+            _statusIconPresenter = null;
+            ReleaseIconValues();
         }
-        else if (!UseResultPresentationTokenResources && _styleTokens is not null)
-        {
-            _styleTokens.Dispose();
-            _styleTokens = null;
-        }
-        RefreshPresentationDefaults();
     }
 
-    private void RefreshPresentationDefaults()
+    private void HandleIconPresenterChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
-        var header = ReadNumber(_styleTokens?.GetValue(HeaderRatioIndex), _headerLineHeightRatio, 0);
-        var subHeader = ReadNumber(_styleTokens?.GetValue(SubHeaderRatioIndex), _subHeaderLineHeightRatio, 0);
-        var size = ReadNumber(_styleTokens?.GetValue(IconSizeIndex), StatusIconSize, double.NaN);
-        var brush = ReadStatusBrush();
-        var headerChanged = !_headerLineHeightRatio.Equals(header);
-        var subHeaderChanged = !_subHeaderLineHeightRatio.Equals(subHeader);
-        var iconChanged = !StatusIconSize.Equals(size) || !Equals(StatusIconBrush, brush);
-
-        _headerLineHeightRatio = header;
-        _subHeaderLineHeightRatio = subHeader;
-        StatusIconSize = size;
-        StatusIconBrush = brush;
-
-        if (headerChanged)
-        {
-            ConfigureHeaderLineHeight();
-        }
-        if (subHeaderChanged)
-        {
-            ConfigureSubHeaderLineHeight();
-        }
-        if (iconChanged)
+        if (change.Property == ContentPresenter.ChildProperty)
         {
             UpdateStatusIcon();
         }
+        else if (change.Property == TemplatedParentProperty && _statusIconPresenter?.TemplatedParent is null)
+        {
+            ReleaseIconPresenter();
+        }
     }
 
-    private IBrush? ReadStatusBrush()
+    private ResultTokenKind GetIconColorKey() => Status switch
     {
-        var index = Status switch
+        ResultStatus.Success or ResultStatus.Waiting => ResultTokenKind.ResultSuccessIconColor,
+        ResultStatus.Warning => ResultTokenKind.ResultWarningIconColor,
+        ResultStatus.Error => ResultTokenKind.ResultErrorIconColor,
+        _ => ResultTokenKind.ResultInfoIconColor
+    };
+
+    private void UpdateStatusIcon()
+    {
+        if (!UseStatusIconTokens || _statusIconPresenter?.Child is not { } child || !this.IsAttachedToVisualTree())
         {
-            ResultStatus.Info => InfoColorIndex,
-            ResultStatus.Success or ResultStatus.Waiting => SuccessColorIndex,
-            ResultStatus.Warning => WarningColorIndex,
-            ResultStatus.Error => ErrorColorIndex,
-            _ => -1
-        };
-        if (index < 0)
-        {
-            return null;
+            ReleaseIconValues();
+            return;
         }
 
-        return _styleTokens?.GetValue(index) switch
+        // Only the active child needs these resources. Select both keys before applying either value so that
+        // a replacement icon never receives the previous status color while the theme selectors are changing.
+        _iconTokens ??= new OwnerTokenSet(this, 2, HandleIconTokenChanged);
+        _iconTokens.SelectResourceKeys<ResultTokenKind>(
+            [ResultTokenKind.StatusIconSize, GetIconColorKey()], static key => key);
+        ApplyIconSize(child);
+        ApplyIconBrush(child);
+    }
+
+    private void ReleaseIconValues()
+    {
+        _iconTokens?.Dispose();
+        _iconTokens = null;
+        ApplyIconSize(null);
+        ApplyIconBrush(null);
+    }
+
+    private void HandleIconTokenChanged(int index, object? oldValue, object? newValue)
+    {
+        if (index == IconSize)
         {
-            IBrush brush => brush,
+            ApplyIconSize(_statusIconPresenter?.Child);
+        }
+        else
+        {
+            ApplyIconBrush(_statusIconPresenter?.Child);
+        }
+    }
+
+    // The presenter creates its child from arbitrary content outside the ControlTheme template route.
+    // Template priority keeps the child's own theme below the status values and user overrides above them.
+    // Size and color change independently, so a color change must not reset the child's layout properties.
+    private void ApplyIconSize(Control? child)
+    {
+        _iconSizeValues.Width?.Dispose();
+        _iconSizeValues.Height?.Dispose();
+        _iconSizeValues = default;
+
+        if (child is not null && _iconTokens?.GetValue(IconSize) is double size)
+        {
+            _iconSizeValues.Width  = child.SetValue(WidthProperty, size, BindingPriority.Template);
+            _iconSizeValues.Height = child.SetValue(HeightProperty, size, BindingPriority.Template);
+        }
+    }
+
+    private void ApplyIconBrush(Control? child)
+    {
+        _iconBrushValues.Foreground?.Dispose();
+        _iconBrushValues.Fill?.Dispose();
+        _iconBrushValues.Stroke?.Dispose();
+        _iconBrushValues = default;
+
+        var brush = _iconTokens?.GetValue(IconColor) switch
+        {
+            IBrush value => value,
             Color color => new ImmutableSolidColorBrush(color),
             string text when Color.TryParse(text, out var color) => new ImmutableSolidColorBrush(color),
             _ => null
         };
-    }
-
-    private static double ReadNumber(object? value, double previous, double fallback)
-    {
-        if (value is double number)
+        if (child is not null && brush is not null)
         {
-            return number;
-        }
-        if (ReferenceEquals(value, BindingOperations.DoNothing))
-        {
-            return previous;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToDouble(CultureInfo.CurrentCulture) : fallback;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return fallback;
-        }
-    }
-
-    private void HandleStatusIconPresenterPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ContentPresenter.ChildProperty)
-        {
-            UpdateStatusIcon();
-        }
-    }
-
-    private void UpdateStatusIcon()
-    {
-        // Status size and color are removable Template-priority values: they outrank the icon's own ControlTheme
-        // setters, so a publish that re-resolves the icon tokens cannot repaint the status icon, while user local
-        // values and style triggers on the icon keep winning. Reapplying disposes exactly the values applied here.
-        _statusIconValues?.Dispose();
-        _statusIconValues = null;
-
-        if (_statusIconPresenter?.Child is not Control child)
-        {
-            return;
-        }
-
-        var values = new CompositeDisposable();
-        var size   = StatusIconSize;
-        if (!double.IsNaN(size))
-        {
-            AddValue(values, child.SetValue(WidthProperty, size, BindingPriority.Template));
-            AddValue(values, child.SetValue(HeightProperty, size, BindingPriority.Template));
-        }
-
-        var brush = StatusIconBrush;
-        if (brush != null)
-        {
-            AddValue(values, child.SetValue(ForegroundProperty, brush, BindingPriority.Template));
-            if (child is IconControl icon)
+            _iconBrushValues.Foreground = child.SetValue(ForegroundProperty, brush, BindingPriority.Template);
+            if (child is AtomUI.Controls.Icon icon)
             {
-                AddValue(values, icon.SetValue(IconControl.FillBrushProperty, brush, BindingPriority.Template));
-                AddValue(values, icon.SetValue(IconControl.StrokeBrushProperty, brush, BindingPriority.Template));
+                _iconBrushValues.Fill   = icon.SetValue(AtomUI.Controls.Icon.FillBrushProperty, brush, BindingPriority.Template);
+                _iconBrushValues.Stroke = icon.SetValue(AtomUI.Controls.Icon.StrokeBrushProperty, brush, BindingPriority.Template);
             }
-        }
-
-        _statusIconValues = values;
-    }
-
-    private static void AddValue(CompositeDisposable values, IDisposable? applied)
-    {
-        if (applied is not null)
-        {
-            values.Add(applied);
         }
     }
 }

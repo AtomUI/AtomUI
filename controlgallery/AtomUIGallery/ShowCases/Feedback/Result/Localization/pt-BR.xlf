@@ -189,14 +189,14 @@
     </unit>
     <unit id="PageDescription">
       <segment>
-        <source>Result presents success, warning, error, and empty-state style outcomes with optional follow-up actions.</source>
-        <target state="translated">Resultado presents sucesso, aviso, erro, e vazio-estado estilo outcomes com opcional follow-up ações.</target>
+        <source>Show the outcome of an operation, a pending request or an HTTP error, with optional actions and details.</source>
+        <target state="translated">Mostre o resultado de uma operação, uma solicitação pendente ou um erro HTTP, com ações e detalhes opcionais.</target>
       </segment>
     </unit>
     <unit id="PageSubtitle">
       <segment>
-        <source>Feedback page for final operation outcomes.</source>
-        <target state="translated">Feedback página para final operação outcomes.</target>
+        <source>Operation status and next steps</source>
+        <target state="translated">Status da operação e próximos passos</target>
       </segment>
     </unit>
     <unit id="ScenarioExamples">
@@ -275,6 +275,30 @@
       <segment>
         <source>Success</source>
         <target state="translated">Sucesso</target>
+      </segment>
+    </unit>
+    <unit id="WaitingDescription">
+      <segment>
+        <source>Use a clock icon when the outcome is still pending.</source>
+        <target state="translated">Use o ícone de relógio enquanto o resultado estiver pendente.</target>
+      </segment>
+    </unit>
+    <unit id="WaitingHeader">
+      <segment>
+        <source>Your request is under review</source>
+        <target state="translated">Sua solicitação está em análise</target>
+      </segment>
+    </unit>
+    <unit id="WaitingSubHeader">
+      <segment>
+        <source>We’ll email you when the review is complete.</source>
+        <target state="translated">Enviaremos um e-mail quando a análise for concluída.</target>
+      </segment>
+    </unit>
+    <unit id="WaitingTitle">
+      <segment>
+        <source>Waiting</source>
+        <target state="translated">Aguardando</target>
       </segment>
     </unit>
     <unit id="WarningDescription">

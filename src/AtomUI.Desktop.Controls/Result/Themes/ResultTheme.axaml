@@ -17,12 +17,13 @@
                         <ContentPresenter Name="PART_StatusIconPresenter"
                                           Classes.semantic-icon="True"
                                           HorizontalAlignment="Center"
-                                          IsVisible="False"
+                                          IsVisible="{TemplateBinding StatusIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                           Content="{TemplateBinding StatusIcon}" />
                         <Svg Name="PART_ErrorCodeImage"
                              Classes.semantic-icon="True"
                              HorizontalAlignment="Center"
-                             IsVisible="False" />
+                             Source="{TemplateBinding ErrorCodeImageSource}"
+                             IsVisible="{TemplateBinding ErrorCodeImageSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ContentPresenter Name="Header"
                                           Classes.semantic-title="True"
                                           HorizontalAlignment="Center"
@@ -33,7 +34,7 @@
                                           Content="{TemplateBinding Header}"
                                           ContentTemplate="{TemplateBinding HeaderTemplate}"
                                           LineHeight="{TemplateBinding HeaderLineHeight}"
-                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ContentPresenter Name="SubHeader"
                                           Classes.semantic-sub-title="True"
                                           HorizontalAlignment="Center"
@@ -44,11 +45,12 @@
                                           Content="{TemplateBinding SubHeader}"
                                           LineHeight="{TemplateBinding SubHeaderLineHeight}"
                                           ContentTemplate="{TemplateBinding SubHeaderTemplate}"
-                                          IsVisible="{TemplateBinding SubHeader, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                          IsVisible="{TemplateBinding SubHeader, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         <ContentPresenter Name="ExtraContent"
                                           Classes.semantic-extra="True"
                                           HorizontalAlignment="Stretch"
                                           HorizontalContentAlignment="Center"
+                                          IsVisible="{TemplateBinding Extra, Converter={x:Static ObjectConverters.IsNotNull}}"
                                           Content="{TemplateBinding Extra}"
                                           ContentTemplate="{TemplateBinding ExtraTemplate}"
                                           TextAlignment="Center" />
@@ -64,18 +66,17 @@
         </Setter>
 
         <Setter Property="Padding" Value="{atom:ResultTokenResource FramePadding}" />
-        <Setter Property="UseResultPresentationTokenResources" Value="True" />
+        <Setter Property="RelativeHeaderLineHeight" Value="{atom:ResultTokenResource RelativeLineHeightHeading3}" />
+        <Setter Property="RelativeSubHeaderLineHeight" Value="{atom:ResultTokenResource RelativeLineHeight}" />
+        <Setter Property="UseStatusIconTokens" Value="True" />
         <Setter Property="HeaderFontSize" Value="{atom:ResultTokenResource HeaderFontSize}" />
         <Setter Property="SubHeaderFontSize" Value="{atom:ResultTokenResource SubHeaderFontSize}" />
-        <Style Selector="^/template/ ContentPresenter#PART_StatusIconPresenter">
+        <Style Selector="^ /template/ ContentPresenter#PART_StatusIconPresenter">
             <Setter Property="Margin" Value="{atom:ResultTokenResource StatusImageMargin}" />
         </Style>
 
-        <Style Selector="^/template/ Svg#PART_ErrorCodeImage">
+        <Style Selector="^ /template/ Svg#PART_ErrorCodeImage">
             <Setter Property="Margin" Value="{atom:ResultTokenResource StatusImageMargin}" />
-        </Style>
-
-        <Style Selector="^/template/ Svg#PART_ErrorCodeImage">
             <Setter Property="Width" Value="{atom:ResultTokenResource ImageWidth}" />
             <Setter Property="Height" Value="{atom:ResultTokenResource ImageHeight}" />
         </Style>
@@ -98,18 +99,5 @@
         <Style Selector="^ /template/ ContentPresenter#ExtraContent">
             <Setter Property="Margin" Value="{atom:ResultTokenResource ExtraMargin}" />
         </Style>
-
-        <Style Selector="^[Status=Info],^[Status=Success], ^[Status=Warning], ^[Status=Error], ^[Status=Waiting]">
-            <Style Selector="^ /template/ ContentPresenter#PART_StatusIconPresenter">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[Status=ErrorCode403],^[Status=ErrorCode404], ^[Status=ErrorCode500]">
-            <Style Selector="^ /template/ Svg#PART_ErrorCodeImage">
-                <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </Style>
-
     </ControlTheme>
 </ResourceDictionary>

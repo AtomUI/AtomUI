@@ -3,8 +3,14 @@ using Xunit;
 
 namespace AtomUI.Controls.Tests;
 
+/// <summary>
+/// Guards the trimming boundary of adapters that access individual Avalonia members.
+/// </summary>
 public class FixedAvaloniaMemberRetentionTests
 {
+    /// <summary>
+    /// Rejects reflection helpers that retain entire member categories for a single known lookup.
+    /// </summary>
     [Fact]
     public void Fixed_Avalonia_Adapters_Do_Not_Request_Whole_Member_Categories()
     {
@@ -14,8 +20,7 @@ public class FixedAvaloniaMemberRetentionTests
             "src/AtomUI.Controls/ItemsControl/ItemCollectionReflectionExtensions.cs",
             "src/AtomUI.Controls/ItemsControl/ItemsControlReflectionExtensions.cs",
             "src/AtomUI.Controls/Primitives/TopLevelReflectionExtensions.cs",
-            "src/AtomUI.Controls/Primitives/VisualLayers/VisualLayerManagerReflectionExtensions.cs",
-            "src/AtomUI.Controls/ScrollViewer/ScrollBarReflectionExtensions.cs"
+            "src/AtomUI.Controls/Primitives/VisualLayers/VisualLayerManagerReflectionExtensions.cs"
         };
 
         foreach (var file in files)

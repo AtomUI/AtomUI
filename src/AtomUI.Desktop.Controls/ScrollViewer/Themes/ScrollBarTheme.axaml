@@ -5,113 +5,42 @@
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atom:ScrollBar}" TargetType="atom:ScrollBar">
-        <Style Selector="^:vertical">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border Name="Frame" UseLayoutRounding="False">
-                        <Grid Name="RootLayout" RowDefinitions="*">
-                            <Track Name="PART_Track"
-                                   IsDirectionReversed="True"
-                                   Minimum="{TemplateBinding Minimum}"
-                                   Maximum="{TemplateBinding Maximum}"
-                                   Value="{TemplateBinding Value, Mode=TwoWay}"
-                                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
-                                   ViewportSize="{TemplateBinding ViewportSize}"
-                                   Orientation="{TemplateBinding Orientation}">
-                                <Track.Thumb>
-                                    <atom:ScrollBarThumb Name="PART_Thumb"
-                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         IsLiteMode="{TemplateBinding IsLiteMode}"
-                                                         Orientation="{TemplateBinding Orientation}"
-                                                         IsExpanded="{TemplateBinding IsEffectiveExpanded, Mode=TwoWay}" />
-                                </Track.Thumb>
-                                <Track.DecreaseButton>
-                                    <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
-                                    <atomc:ScrollBarRepeatButton
-                                        Name="PART_PageUpButton"
-                                        MinHeight="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"
-                                        CornerRadius="0"
-                                        Focusable="False" />
-                                </Track.DecreaseButton>
-                                <Track.IncreaseButton>
-                                    <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
-                                    <atomc:ScrollBarRepeatButton
-                                        Name="PART_PageDownButton"
-                                        MinHeight="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"
-                                        CornerRadius="0"
-                                        Focusable="False" />
-                                </Track.IncreaseButton>
-                            </Track>
-                        </Grid>
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
-        <Style Selector="^:horizontal">
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <Border Name="Frame" UseLayoutRounding="False">
-                        <Grid Name="RootLayout"
-                              ColumnDefinitions="*">
-                            <Track Name="PART_Track"
-                                   Minimum="{TemplateBinding Minimum}"
-                                   Maximum="{TemplateBinding Maximum}"
-                                   Value="{TemplateBinding RangeBase.Value, Mode=TwoWay}"
-                                   DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
-                                   ViewportSize="{TemplateBinding ViewportSize}"
-                                   Orientation="{TemplateBinding Orientation}">
-                                <Track.Thumb>
-                                    <atom:ScrollBarThumb Name="PART_Thumb"
-                                                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         IsLiteMode="{TemplateBinding IsLiteMode}"
-                                                         Orientation="{TemplateBinding Orientation}"
-                                                         IsExpanded="{TemplateBinding IsEffectiveExpanded, Mode=TwoWay}" />
-                                </Track.Thumb>
-                                <Track.DecreaseButton>
-                                    <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
-                                    <atomc:ScrollBarRepeatButton
-                                        Name="PART_PageUpButton"
-                                        MinHeight="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"
-                                        CornerRadius="0"
-                                        Focusable="False" />
-                                </Track.DecreaseButton>
-                                <Track.IncreaseButton>
-                                    <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
-                                    <atomc:ScrollBarRepeatButton
-                                        Name="PART_PageDownButton"
-                                        MinHeight="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"
-                                        CornerRadius="0"
-                                        Focusable="False" />
-                                </Track.IncreaseButton>
-                            </Track>
-                        </Grid>
-                    </Border>
-                </ControlTemplate>
-            </Setter>
-        </Style>
-
         <Setter Property="IsMotionEnabled" Value="{atom:ScrollViewerTokenResource EnableMotion}" />
-        <Style Selector="^:vertical">
-            <Style Selector="^ /template/ Border#Frame">
-                <Setter Property="Margin"
-                        Value="{atom:ScrollViewerTokenResource ScrollBarContentVPadding}" />
-            </Style>
-        </Style>
-        <Style Selector="^:horizontal">
-            <Style Selector="^ /template/ Border#Frame">
-                <Setter Property="Margin"
-                        Value="{atom:ScrollViewerTokenResource ScrollBarContentHPadding}" />
-            </Style>
-        </Style>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Frame" UseLayoutRounding="False">
+                    <Track Name="PART_Track"
+                           Minimum="{TemplateBinding Minimum}"
+                           Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}"
+                           DeferThumbDrag="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+                           ViewportSize="{TemplateBinding ViewportSize}"
+                           Orientation="{TemplateBinding Orientation}">
+                        <Track.Thumb>
+                            <atom:ScrollBarThumb Name="PART_Thumb"
+                                                 IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                                                 IsLiteMode="{TemplateBinding IsLiteMode}"
+                                                 Orientation="{TemplateBinding Orientation}" />
+                        </Track.Thumb>
+                        <Track.DecreaseButton>
+                            <atomc:ScrollBarRepeatButton Name="PART_PageUpButton" />
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <atomc:ScrollBarRepeatButton Name="PART_PageDownButton" />
+                        </Track.IncreaseButton>
+                    </Track>
+                </Border>
+            </ControlTemplate>
+        </Setter>
 
+        <Style Selector="^:vertical /template/ Track#PART_Track">
+            <Setter Property="IsDirectionReversed" Value="True" />
+        </Style>
+        <Style Selector="^:vertical /template/ Border#Frame">
+            <Setter Property="Margin" Value="{atom:ScrollViewerTokenResource ScrollBarContentVPadding}" />
+        </Style>
+        <Style Selector="^:horizontal /template/ Border#Frame">
+            <Setter Property="Margin" Value="{atom:ScrollViewerTokenResource ScrollBarContentHPadding}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

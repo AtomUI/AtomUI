@@ -28,6 +28,6 @@
         <Setter Property="CornerRadius" Value="{atom:ScrollViewerTokenResource IndicatorThumbCornerRadius}"/>
         <Setter Property="MinHeight"
                 Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
-        <Setter Property="Width" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+        <Setter Property="Width" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
     </ControlTheme>
 </ResourceDictionary>

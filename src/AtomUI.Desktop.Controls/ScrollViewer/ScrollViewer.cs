@@ -5,9 +5,7 @@ using Avalonia.Controls;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Scroll viewer for desktop layouts; the templates of controls that scroll their content host it as well. Its
-/// own template arranges the content, a horizontal and a vertical <c>ScrollBar</c> and the separator in the
-/// corner between the two scroll bars, and the scroll bars take their settings from this control.
+/// Scrolls desktop content with optional overlay scroll bars and a viewport-scoped floating layer.
 /// </summary>
 public class ScrollViewer : AbstractScrollViewer
 {
@@ -24,8 +22,8 @@ public class ScrollViewer : AbstractScrollViewer
     /// Selects lite mode for the scroll bars of this scroll viewer. In lite mode the content extends under the
     /// scroll bars, the scroll bars are transparent until the pointer is over the scroll viewer or a scroll bar is
     /// being dragged, and each thumb is thinner and takes the normal thickness while it is hovered or pressed. In
-    /// normal mode the scroll bars reserve their own lane and are drawn opaque. The default is
-    /// <see langword="false" />, and the theme of the control selects it as well.
+    /// normal mode the bars are opaque and reserve space only when <see cref="AllowAutoHide" /> is disabled.
+    /// The default is <see langword="false" />.
     /// </summary>
     /// <remarks>
     /// The value is not inherited. The template of this control forwards it to its two <c>ScrollBar</c> elements
@@ -38,13 +36,22 @@ public class ScrollViewer : AbstractScrollViewer
         get => GetValue(IsLiteModeProperty);
         set => SetValue(IsLiteModeProperty, value);
     }
-    
+
     #endregion
-    
-    public ScrollViewer()
+
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<double> ScrollBarsSeparatorOpacityProperty =
+        AvaloniaProperty.Register<ScrollViewer, double>(nameof(ScrollBarsSeparatorOpacity));
+
+    internal double ScrollBarsSeparatorOpacity
     {
+        get => GetValue(ScrollBarsSeparatorOpacityProperty);
+        set => SetValue(ScrollBarsSeparatorOpacityProperty, value);
     }
-    
+
+    #endregion
+
     /// <summary>
     /// Gets the value of the attached <see cref="IsLiteMode" /> property from an element.
     /// </summary>
@@ -52,7 +59,7 @@ public class ScrollViewer : AbstractScrollViewer
     {
         return control.GetValue(IsLiteModeProperty);
     }
-    
+
     /// <summary>
     /// Sets the attached <see cref="IsLiteMode" /> property on an element. On a scroll viewer, a scroll bar or a
     /// thumb the value selects the lite mode of that element. On any other control it takes effect only when the

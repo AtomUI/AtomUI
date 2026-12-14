@@ -22,7 +22,7 @@ Cascader 的实现由外层 `Cascader` 和内部 `CascaderView` 组成。`Cascad
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderViewItem.cs`：选项容器、checked / expanded / selected 事件、leaf 判断和绑定型选项同步。
 - `src/AtomUI.Controls/Cascader/` 保存选项树、异步加载接口和结果。Desktop 程序集转发既有类型，保留原有 .NET 命名空间。
 - `src/AtomUI.Desktop.Controls/Cascader/BindableCascaderOption.cs`：绑定型选项模型，使用 scoped resource host generator。
-- `src/AtomUI.Desktop.Controls/Cascader/CascaderAddOnDecoratedBox.cs`：Cascader 输入布局扩展，复用 `InputControlFrame` 的输入表面状态。
+- `src/AtomUI.Desktop.Controls/Select/HierarchicalSelectDecoratedBox.cs`：Cascader 输入布局扩展，复用 `InputControlFrame` 的输入表面状态。
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderViewPanel.cs`：弹层 frame 布局与边框测量。
 - `src/AtomUI.Desktop.Controls/Cascader/CascaderViewFilterList.cs`、`CascaderViewFilterListItemData.cs`：过滤结果列表和路径数据。
 - `src/AtomUI.Desktop.Controls/Tooltip/OverflowTip.cs`：共享溢出 tooltip attached behavior，供单选路径和多选 tag 复用。
@@ -43,7 +43,7 @@ Cascader 的实现由外层 `Cascader` 和内部 `CascaderView` 组成。`Cascad
 
 `BindableCascaderOption` 是绑定型数据模型。它继承 `AvaloniaObject`，通过 DirectProperty 承载选项属性，并使用 `[GenerateScopedResourceHost]` 生成 scoped resource host 能力。
 
-`OverflowTip` 是显示增强边界，不拥有 Cascader 选择状态。`CascaderTheme.axaml` 将单选 `SelectedOptionPath`、过滤输入 placeholder 路径、多选 `SelectTagAwareTextBox` 的 tag 文本以及 `OverflowTipDelay` / `OverflowTipPlacement` 接入该 behavior；单选路径和过滤输入以外层 `CascaderAddOnDecoratedBox` 作为 `PlacementTarget`，避免 tooltip 左边按内部文本 padding 对齐；它只托管自己写入的 `ToolTip.Tip`，避免与业务自定义 tooltip 形成双 owner。
+`OverflowTip` 是显示增强边界，不拥有 Cascader 选择状态。`CascaderTheme.axaml` 将单选 `SelectedOptionPath`、过滤输入 placeholder 路径、多选 `SelectTagAwareTextBox` 的 tag 文本以及 `OverflowTipDelay` / `OverflowTipPlacement` 接入该 behavior；单选路径和过滤输入以外层 `HierarchicalSelectDecoratedBox` 作为 `PlacementTarget`，避免 tooltip 左边按内部文本 padding 对齐；它只托管自己写入的 `ToolTip.Tip`，避免与业务自定义 tooltip 形成双 owner。
 
 ## 4. 状态与数据流
 

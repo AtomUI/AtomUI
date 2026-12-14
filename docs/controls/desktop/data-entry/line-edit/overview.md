@@ -46,8 +46,7 @@ AddOnDecoratedBox
         ├── SearchEditDecoratedBox
         ├── TextAreaDecoratedBox
         ├── SelectAddOnDecoratedBox
-        ├── TreeSelectAddOnDecoratedBox
-        ├── CascaderAddOnDecoratedBox
+        ├── HierarchicalSelectDecoratedBox（TreeSelect、Cascader）
         └── ButtonSpinnerDecoratedBox
 ```
 
@@ -142,7 +141,8 @@ TextArea 专项 API：
 
 | Template Part | 类型 | 所属主题 | 职责 |
 | --- | --- | --- | --- |
-| `PART_InputControlFrame` | `InputControlFrame` / `AddOnDecoratedBox` 派生类型 | 全家族输入主题 | 输入表面、边框、背景、状态视觉、CompactSpace 和动效承载；派生 decorated box 只增加 AddOn 或专用布局。 |
+| `PART_InputControlFrame` | `InputControlFrame` | TextBox | 输入表面、边框、背景、状态视觉和动效。 |
+| `PART_AddOnDecoratedBox` | `AddOnDecoratedBox` 及其派生类型 | LineEdit、SearchEdit、TextArea | 复用输入表面状态，按宿主模板排列附加内容、正文和操作区。 |
 | `PART_ScrollViewer` / `ScrollViewer` | `ScrollViewer` | 全家族 | 文本滚动区域。 |
 | `PART_TextPresenter` | `TextPresenter` | 全家族 | 文本显示、光标、选择和密码 reveal。 |
 | `Placeholder` | `TextBlock` | 全家族 | 空文本占位提示。 |

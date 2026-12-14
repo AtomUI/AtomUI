@@ -19,7 +19,7 @@
                     BackgroundSizing="InnerBorderEdge"
                     BorderThickness="{TemplateBinding LeftAddOnBorderThickness}"
                     CornerRadius="{TemplateBinding LeftAddOnCornerRadius}"
-                    IsVisible="{Binding Child, ElementName=PART_LeftAddOnPresenter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    IsVisible="{Binding IsVisible, ElementName=PART_LeftAddOnPresenter}">
                     <atom:AddOnContentPresenter
                         x:Name="PART_LeftAddOnPresenter"
                         VerticalAlignment="Stretch"
@@ -36,7 +36,7 @@
                     BackgroundSizing="InnerBorderEdge"
                     BorderThickness="{TemplateBinding RightAddOnBorderThickness}"
                     CornerRadius="{TemplateBinding RightAddOnCornerRadius}"
-                    IsVisible="{Binding Child, ElementName=PART_RightAddOnPresenter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    IsVisible="{Binding IsVisible, ElementName=PART_RightAddOnPresenter}">
                     <atom:AddOnContentPresenter
                         x:Name="PART_RightAddOnPresenter"
                         VerticalAlignment="Stretch"
@@ -109,7 +109,6 @@
         <Setter Property="DockPanel.Dock" Value="Left" />
     </Style>
     <Style Selector="^:is(atom|AddOnDecoratedBox)">
-        <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorText}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
 
@@ -152,6 +151,20 @@
             <Setter Property="DrawOnlyBottomBorder" Value="True" />
         </Style>
 
+        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
+        </Style>
+        <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_RightAddOn">
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
+        </Style>
+        <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+            <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
+        </Style>
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
+            <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeight}" />
+        </Style>
+
         <Style Selector="^[SizeType=Large]">
             <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
                 <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPaddingLG}" />
@@ -165,22 +178,6 @@
             <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
                 <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_LeftAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-            </Style>
-            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_RightAddOn">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-            </Style>
-            <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
-                <Setter Property="Padding" Value="{atom:OwnerTokenResource InputPadding}" />
-            </Style>
-            <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
-                <Setter Property="MinHeight" Value="{atom:OwnerTokenResource FontHeight}" />
             </Style>
         </Style>
 

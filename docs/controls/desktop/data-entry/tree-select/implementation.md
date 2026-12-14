@@ -15,7 +15,7 @@ TreeSelect 的实现以 `AbstractSelect` 为选择与弹层基类，输入表面
 - `src/AtomUI.Desktop.Controls/TreeSelect/TreeSelect.cs`：public TreeSelect API、生命周期、弹层树懒创建、选择同步、过滤输入、Form 映射和私有算法。
 - `src/AtomUI.Desktop.Controls/TreeSelect/TreeSelect.KeyboardNavigation.cs`：键盘入口：下拉开关键、`Escape`、按键转发规则和单选提交后关闭下拉。
 - `src/AtomUI.Desktop.Controls/TreeSelect/TreeSelect.SemanticParts.cs`：TreeSelect 的 13 个 Semantic Part 声明（见 [TreeSelect Semantic Part 契约](semantic-part.md)）。
-- `src/AtomUI.Desktop.Controls/TreeSelect/TreeSelectAddOnDecoratedBox.cs`：TreeSelect 输入布局扩展，复用 `InputControlFrame` 并承载多选和选择空状态。
+- `src/AtomUI.Desktop.Controls/Select/HierarchicalSelectDecoratedBox.cs`：TreeSelect 输入布局扩展，复用 `InputControlFrame` 并承载多选和选择空状态。
 - `src/AtomUI.Desktop.Controls/TreeSelect/TreeSelectTreeView.cs`：TreeSelect 候选树，使用 TreeView 样式键并创建专用容器。
 - `src/AtomUI.Desktop.Controls/TreeSelect/TreeViewSelectTreeViewItem.cs`：候选树节点容器，承接最大选择数状态。
 - `src/AtomUI.Desktop.Controls/TreeSelect/Converters/*`：树节点显示转换辅助。
@@ -27,13 +27,13 @@ TreeSelect 的实现以 `AbstractSelect` 为选择与弹层基类，输入表面
 
 `TreeSelect` 是树形选择协调器。它维护 `Items`、`ItemsSource`、`SelectedItem`、`SelectedItems`、`EffectiveSelectedItems`、过滤值、勾选策略和 popup 树内容同步。
 
-`TreeSelectAddOnDecoratedBox` 是 TreeSelect 输入布局扩展。它复用 `InputControlFrame` 的 variant、effective status、Addon、CompactSpace 和尺寸能力，并额外承载 `IsMultiple`、`IsSelectionEmpty` 和 `IsDropDownOpen`；不重新定义输入表面状态优先级。
+`HierarchicalSelectDecoratedBox` 是 TreeSelect 与 Cascader 共享的输入布局扩展。它复用 `InputControlFrame` 的 variant、effective status、Addon、CompactSpace 和尺寸能力，并额外承载 `IsMultiple`、`IsSelectionEmpty` 和 `IsDropDownOpen`；不重新定义输入表面状态优先级。
 
 `TreeSelectTreeView` 是候选树边界。它继承 AtomUI `TreeView`，复用 TreeView 的视觉和交互能力，并把 `IsMaxSelectReached` 转发到 `TreeViewSelectTreeViewItem`。
 
 `TreeViewSelectTreeViewItem` 是候选节点容器。它继承 TreeViewItem，并把最大选择数状态继续传给子节点容器，保证层级节点状态一致。
 
-`OverflowTip` 不参与 TreeSelect 选择同步。TreeSelect 模板把单选 `SelectFilterTextBox.Text`、多选 `SelectTagAwareTextBox` 创建的 tag 文本以及 `OverflowTipDelay` / `OverflowTipPlacement` 接入该 behavior；单选显示节点以外层 `TreeSelectAddOnDecoratedBox` 作为 `PlacementTarget`，避免 tooltip 左边按内部文本 padding 对齐；它只在展示文本溢出时写入自己托管的 `ToolTip.Tip`，用户显式 tooltip 保持最高优先级。
+`OverflowTip` 不参与 TreeSelect 选择同步。TreeSelect 模板把单选 `SelectFilterTextBox.Text`、多选 `SelectTagAwareTextBox` 创建的 tag 文本以及 `OverflowTipDelay` / `OverflowTipPlacement` 接入该 behavior；单选显示节点以外层 `HierarchicalSelectDecoratedBox` 作为 `PlacementTarget`，避免 tooltip 左边按内部文本 padding 对齐；它只在展示文本溢出时写入自己托管的 `ToolTip.Tip`，用户显式 tooltip 保持最高优先级。
 
 ## 4. 状态与数据流
 
@@ -114,7 +114,7 @@ KeyDown（来源是 TextBox 时走 tunnel，否则走 bubble）
 - `EnsurePopupContent` 创建的下拉树设置 `Focusable=False` 与 `IsKeyboardMoveSelectionEnabled=False`；`PopupClosed` 调用 `ClearKeyboardActiveItem`。树内语义见 [TreeView 键盘导航设计](../../data-display/tree-view/keyboard-navigation-design.md)。
 - 达到最大选择数时，`TreeSelectTreeViewItemTheme` 禁用未选中节点的 header，TreeView 的键盘提交检查 header 可用性，因此键盘与指针受同一限制。
 - `TreeSelectTreeViewItemTheme` 替换了 TreeView 节点 Template，必须把 `IsKeyboardActive` 投射到 `TreeViewItemHeader#Header` 并固定 header `Focusable=False`；否则转发的键盘浏览只更新节点伪类，弹层中没有活动项背景。
-- 触发区的焦点只由 `TreeSelectAddOnDecoratedBox` 表达（主色边框，`Outlined` 叠加 `InputActiveShadow` 系列外发光）；`TreeSelect` 主题设置空 `FocusAdorner` 与 `ClipToBounds=False`，后者保证 frame 外侧的外发光不被宿主裁剪。
+- 触发区的焦点只由 `HierarchicalSelectDecoratedBox` 表达（主色边框，`Outlined` 叠加 `InputActiveShadow` 系列外发光）；`TreeSelect` 主题设置空 `FocusAdorner` 与 `ClipToBounds=False`，后者保证 frame 外侧的外发光不被宿主裁剪。
 
 tag 关闭路径：
 
@@ -165,7 +165,7 @@ TreeSelect 根模板中的稳定 template part 关系优先由 AXAML 表达：
 - `PART_ContentRightAddOnPresenter` 通过 compiled ancestor binding 接收 `ContentRightAddOn`、`ContentRightAddOnTemplate`，并用 `ObjectConverters.IsNotNull` 控制显示。
 - `SelectHandle` 通过 compiled ancestor binding 接收 Form feedback、loading 图标、展开图标、过滤状态、启用状态、motion、loading、clear、选择为空和下拉打开状态。
 
-`SelectHandle` 的悬停与按下状态通过编译祖先绑定读取 `TreeSelectAddOnDecoratedBox` 的输入区状态。绑定随模板部件的生命周期更新。
+`SelectHandle` 的悬停与按下状态通过编译祖先绑定读取 `HierarchicalSelectDecoratedBox` 的输入区状态。绑定随模板部件的生命周期更新。
 
 ## 8. 资源、性能与 AOT 边界
 

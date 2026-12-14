@@ -119,7 +119,7 @@ Native Error / Form Error
 
 - `SearchEditDecoratedBox`：搜索按钮和搜索输入一体化布局。
 - `TextAreaDecoratedBox`：多行 padding、scroll viewer 和 resize 布局。
-- `SelectAddOnDecoratedBox`、`TreeSelectAddOnDecoratedBox`、`CascaderAddOnDecoratedBox`：选择结果、handle、tag 和 popup 入口布局。
+- `SelectAddOnDecoratedBox`、`HierarchicalSelectDecoratedBox`：选择结果、handle、tag 和 popup 入口布局。
 - `ButtonSpinnerDecoratedBox`：步进 action、handle 和数值输入布局。
 
 NumericUpDown、Select、ComboBox、TreeSelect、Cascader、DatePicker、TimePicker、SearchEdit、AutoComplete 和 Mentions 等控件可以拥有各自的业务状态和按钮/弹层状态，但其输入表面状态必须投射到同一个 `InputControlFrame` 语义，不得在专用 decorated box、Button 或内部 TextBox 中复制另一套 error/warning/disabled/variant owner。

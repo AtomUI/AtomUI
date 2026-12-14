@@ -36,7 +36,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
-                    <atom:TreeSelectAddOnDecoratedBox
+                    <atom:HierarchicalSelectDecoratedBox
                         Name="{x:Static atom:AddOnDecoratedBox.AddOnDecoratedBoxPart}"
                         Classes.semantic-scope-input="True"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -86,8 +86,8 @@
                                     ContentTemplate="{CompiledBinding $parent[atom:TreeSelect].ContentRightAddOnTemplate}" />
                                 <atom:SelectHandle
                                     Name="PART_SelectHandle"
-                                    IsInputHover="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].IsInnerBoxHover}"
-                                    IsInputPressed="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].IsInnerBoxPressed}"
+                                    IsInputHover="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxHover}"
+                                    IsInputPressed="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxPressed}"
                                     Classes.semantic-scope-handle="True"
                                     FormFeedback="{CompiledBinding $parent[atom:TreeSelect].FormFeedback}"
                                     LoadingIcon="{CompiledBinding $parent[atom:TreeSelect].SuffixLoadingIcon}"
@@ -125,7 +125,7 @@
                                 atom:OverflowTip.Text="{Binding Text, RelativeSource={RelativeSource Self}}"
                                 atom:OverflowTip.ShowDelay="{TemplateBinding OverflowTipDelay}"
                                 atom:OverflowTip.Placement="{TemplateBinding OverflowTipPlacement}"
-                                atom:OverflowTip.PlacementTarget="{Binding $parent[atom:TreeSelectAddOnDecoratedBox]}" />
+                                atom:OverflowTip.PlacementTarget="{Binding $parent[atom:HierarchicalSelectDecoratedBox]}" />
                             <atom:SelectTagAwareTextBox Name="SelectedItemsBox"
                                                         Classes.semantic-scope-tags="True"
                                                         HorizontalAlignment="Stretch"
@@ -140,13 +140,13 @@
                                                         MaxTagCount="{TemplateBinding MaxTagCount}"
                                                         IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                                         CustomControlHeight="{TemplateBinding Height}"
-                                                        ContentFramePadding="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].ContentFramePadding}"
-                                                        ContentMinHeight="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].ContentMinHeight}"
-                                                        InputBorderThickness="{CompiledBinding $parent[atom:TreeSelectAddOnDecoratedBox].InnerBoxBorderThickness}"
+                                                        ContentFramePadding="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentFramePadding}"
+                                                        ContentMinHeight="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentMinHeight}"
+                                                        InputBorderThickness="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].InnerBoxBorderThickness}"
                                                         IsVisible="False"
                                                         Focusable="True" />
                         </Panel>
-                    </atom:TreeSelectAddOnDecoratedBox>
+                    </atom:HierarchicalSelectDecoratedBox>
                     <atom:Popup Name="PART_Popup"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
@@ -203,7 +203,7 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^[IsFilterEnabled=False]">
-                <Style Selector="^ /template/ atom|TreeSelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
+                <Style Selector="^ /template/ atom|HierarchicalSelectDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
 
@@ -215,7 +215,7 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^[IsFilterEnabled=False]">
-                <Style Selector="^ /template/ atom|TreeSelectAddOnDecoratedBox#PART_AddOnDecoratedBox">
+                <Style Selector="^ /template/ atom|HierarchicalSelectDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
             </Style>

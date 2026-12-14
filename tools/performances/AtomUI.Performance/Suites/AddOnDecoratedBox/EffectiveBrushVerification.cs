@@ -13,8 +13,7 @@ internal static partial class Program
         VerifyAddOnDecoratedBoxEffectiveBrushes(failures);
         VerifyFocusedFilledBackground(failures);
         VerifyDropdownEffectiveBrushes(new SelectAddOnDecoratedBox(), box => box.IsDropDownOpen = true, "SelectAddOnDecoratedBox", failures);
-        VerifyDropdownEffectiveBrushes(new TreeSelectAddOnDecoratedBox(), box => box.IsDropDownOpen = true, "TreeSelectAddOnDecoratedBox", failures);
-        VerifyDropdownEffectiveBrushes(new CascaderAddOnDecoratedBox(), box => box.IsDropDownOpen = true, "CascaderAddOnDecoratedBox", failures);
+        VerifyDropdownEffectiveBrushes(new HierarchicalSelectDecoratedBox(), box => box.IsDropDownOpen = true, "HierarchicalSelectDecoratedBox", failures);
 
         if (failures.Count == 0)
         {

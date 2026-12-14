@@ -34,7 +34,9 @@ LineEdit 家族的实现以 Avalonia `TextBox` 为文本编辑内核，AtomUI �
 
 `InputControlFrame` 是输入表面视觉唯一 owner。它从 `AbstractTextInput` 接收已经归一化的 `StyleVariant`、`SizeType`、`IsMotionEnabled`、`Status`、`FormStatus`、`DataValidationErrors`、`IsEnabled`、focus/hover/pressed 和 CompactSpace 输入，计算 `EffectiveStatus`，并渲染边框、背景、圆角、shadow、error/warning、disabled 与 motion。它不拥有文本值，也不负责 AddOn 内容布局；`DataValidationErrors` 仍是 frame 上的 native validation 唯一真源，不在 frame 外形成第二套验证源。
 
-`AddOnDecoratedBox` 继承 `InputControlFrame`，只增加 AddOn、内部内容和布局扩展；`SearchEditDecoratedBox`、`TextAreaDecoratedBox` 以及 Select/TreeSelect/Cascader/ButtonSpinner 的专用 decorated box 继续复用该 frame 状态模型，不得重新计算输入表面状态。
+`AddOnDecoratedBox` 负责左右外接块、内嵌前后缀和正文的布局。边框厚度由当前样式和方向决定。`CompactSpace` 先按排列方向和位置计算整体圆角，装饰框再按外接块的可见性分配边角。RTL 下左右外接块保持物理位置，前后缀随正文方向排列。搜索按钮直接读取装饰框的完整边框厚度，接缝由 `SearchEditPanel` 处理。
+
+`AddOnContentPresenter` 在挂载时观察实际呈现的子控件。子控件隐藏时，外框和间距一同退出布局。子控件替换或离树时，呈现器解除旧订阅。警告、错误和禁用状态的颜色取自宿主作用域。各区域独立管理临时画刷，替换内嵌内容时只更新所属区域。退出状态或离树时撤销临时值，保留本地画刷和语义样式。
 
 `SearchEdit` 在 `LineEdit` 基础上把搜索按钮加入输入壳体。搜索按钮和 Enter 键统一调用 `RaiseSearchRequested()`，再由控件抛出包含查询文本快照和触发来源的 `SearchRequested` 路由事件。
 

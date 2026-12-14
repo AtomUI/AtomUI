@@ -10,10 +10,8 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -28,31 +26,29 @@ internal enum AddOnStatusPalette
 
 internal class AddOnDecoratedBox : InputControlFrame
 {
-    public const string AddOnDecoratedBoxPart = "PART_AddOnDecoratedBox";
-    
     #region 公共属性定义
 
     public static readonly StyledProperty<object?> LeftAddOnProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(LeftAddOn));
-    
+
     public static readonly StyledProperty<IDataTemplate?> LeftAddOnTemplateProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(LeftAddOnTemplate));
 
     public static readonly StyledProperty<object?> RightAddOnProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(RightAddOn));
-    
+
     public static readonly StyledProperty<IDataTemplate?> RightAddOnTemplateProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(RightAddOnTemplate));
-    
+
     public static readonly StyledProperty<object?> ContentLeftAddOnProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(ContentLeftAddOn));
-    
+
     public static readonly StyledProperty<IDataTemplate?> ContentLeftAddOnTemplateProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(ContentLeftAddOnTemplate));
 
     public static readonly StyledProperty<object?> ContentRightAddOnProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, object?>(nameof(ContentRightAddOn));
-    
+
     public static readonly StyledProperty<IDataTemplate?> ContentRightAddOnTemplateProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, IDataTemplate?>(nameof(ContentRightAddOnTemplate));
 
@@ -62,7 +58,7 @@ internal class AddOnDecoratedBox : InputControlFrame
         get => GetValue(LeftAddOnProperty);
         set => SetValue(LeftAddOnProperty, value);
     }
-    
+
     public IDataTemplate? LeftAddOnTemplate
     {
         get => GetValue(LeftAddOnTemplateProperty);
@@ -75,20 +71,20 @@ internal class AddOnDecoratedBox : InputControlFrame
         get => GetValue(RightAddOnProperty);
         set => SetValue(RightAddOnProperty, value);
     }
-    
+
     public IDataTemplate? RightAddOnTemplate
     {
         get => GetValue(RightAddOnTemplateProperty);
         set => SetValue(RightAddOnTemplateProperty, value);
     }
-    
+
     [DependsOn(nameof(ContentLeftAddOnTemplate))]
     public object? ContentLeftAddOn
     {
         get => GetValue(ContentLeftAddOnProperty);
         set => SetValue(ContentLeftAddOnProperty, value);
     }
-    
+
     public IDataTemplate? ContentLeftAddOnTemplate
     {
         get => GetValue(ContentLeftAddOnTemplateProperty);
@@ -101,7 +97,7 @@ internal class AddOnDecoratedBox : InputControlFrame
         get => GetValue(ContentRightAddOnProperty);
         set => SetValue(ContentRightAddOnProperty, value);
     }
-    
+
     public IDataTemplate? ContentRightAddOnTemplate
     {
         get => GetValue(ContentRightAddOnTemplateProperty);
@@ -109,50 +105,36 @@ internal class AddOnDecoratedBox : InputControlFrame
     }
 
     #endregion
-    
+
     #region 内部属性定义
+
     internal static readonly StyledProperty<AddOnStatusPalette> StatusPaletteProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, AddOnStatusPalette>(nameof(StatusPalette));
 
-    internal AddOnStatusPalette StatusPalette
-    {
-        get => GetValue(StatusPaletteProperty);
-        set => SetValue(StatusPaletteProperty, value);
-    }
-
-    internal IBrush? AddOnStatusForeground { get; private set; }
-    internal IBrush? AddOnStatusIconBrush { get; private set; }
-
     internal static readonly DirectProperty<AddOnDecoratedBox, Thickness> InnerBoxBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, Thickness>(nameof(InnerBoxBorderThickness),
-            o => o.InnerBoxBorderThickness,
-            (o, v) => o.InnerBoxBorderThickness = v);
+            o => o.InnerBoxBorderThickness);
 
     internal static readonly DirectProperty<AddOnDecoratedBox, CornerRadius> InnerBoxCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, CornerRadius>(nameof(InnerBoxCornerRadius),
-            o => o.InnerBoxCornerRadius,
-            (o, v) => o.InnerBoxCornerRadius = v);
+            o => o.InnerBoxCornerRadius);
 
     internal static readonly DirectProperty<AddOnDecoratedBox, CornerRadius> LeftAddOnCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, CornerRadius>(nameof(LeftAddOnCornerRadius),
-            o => o.LeftAddOnCornerRadius,
-            (o, v) => o.LeftAddOnCornerRadius = v);
+            o => o.LeftAddOnCornerRadius);
 
     internal static readonly DirectProperty<AddOnDecoratedBox, CornerRadius> RightAddOnCornerRadiusProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, CornerRadius>(nameof(RightAddOnCornerRadius),
-            o => o.RightAddOnCornerRadius,
-            (o, v) => o.RightAddOnCornerRadius = v);
+            o => o.RightAddOnCornerRadius);
 
     internal static readonly DirectProperty<AddOnDecoratedBox, Thickness> LeftAddOnBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, Thickness>(nameof(LeftAddOnBorderThickness),
-            o => o.LeftAddOnBorderThickness,
-            (o, v) => o.LeftAddOnBorderThickness = v);
+            o => o.LeftAddOnBorderThickness);
 
     internal static readonly DirectProperty<AddOnDecoratedBox, Thickness> RightAddOnBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, Thickness>(nameof(RightAddOnBorderThickness),
-            o => o.RightAddOnBorderThickness,
-            (o, v) => o.RightAddOnBorderThickness = v);
-    
+            o => o.RightAddOnBorderThickness);
+
     internal static readonly StyledProperty<double> CustomControlHeightProperty =
         AvaloniaProperty.Register<AddOnDecoratedBox, double>(nameof(CustomControlHeight), double.NaN);
 
@@ -168,15 +150,20 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal static readonly DirectProperty<AddOnDecoratedBox, Thickness> EffectiveContentFramePaddingProperty =
         AvaloniaProperty.RegisterDirect<AddOnDecoratedBox, Thickness>(
             nameof(EffectiveContentFramePadding),
-            o => o.EffectiveContentFramePadding,
-            (o, v) => o.EffectiveContentFramePadding = v);
-    
+            o => o.EffectiveContentFramePadding);
+
+    internal AddOnStatusPalette StatusPalette
+    {
+        get => GetValue(StatusPaletteProperty);
+        set => SetValue(StatusPaletteProperty, value);
+    }
+
     private Thickness _innerBoxBorderThickness;
 
     internal Thickness InnerBoxBorderThickness
     {
         get => _innerBoxBorderThickness;
-        set => SetAndRaise(InnerBoxBorderThicknessProperty, ref _innerBoxBorderThickness, value);
+        private set => SetAndRaise(InnerBoxBorderThicknessProperty, ref _innerBoxBorderThickness, value);
     }
 
     private CornerRadius _innerBoxCornerRadius;
@@ -184,7 +171,7 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal CornerRadius InnerBoxCornerRadius
     {
         get => _innerBoxCornerRadius;
-        set => SetAndRaise(InnerBoxCornerRadiusProperty, ref _innerBoxCornerRadius, value);
+        private set => SetAndRaise(InnerBoxCornerRadiusProperty, ref _innerBoxCornerRadius, value);
     }
 
     private CornerRadius _leftAddOnCornerRadius;
@@ -192,7 +179,7 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal CornerRadius LeftAddOnCornerRadius
     {
         get => _leftAddOnCornerRadius;
-        set => SetAndRaise(LeftAddOnCornerRadiusProperty, ref _leftAddOnCornerRadius, value);
+        private set => SetAndRaise(LeftAddOnCornerRadiusProperty, ref _leftAddOnCornerRadius, value);
     }
 
     private CornerRadius _rightAddOnCornerRadius;
@@ -200,7 +187,7 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal CornerRadius RightAddOnCornerRadius
     {
         get => _rightAddOnCornerRadius;
-        set => SetAndRaise(RightAddOnCornerRadiusProperty, ref _rightAddOnCornerRadius, value);
+        private set => SetAndRaise(RightAddOnCornerRadiusProperty, ref _rightAddOnCornerRadius, value);
     }
 
     private Thickness _leftAddOnBorderThickness;
@@ -208,7 +195,7 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal Thickness LeftAddOnBorderThickness
     {
         get => _leftAddOnBorderThickness;
-        set => SetAndRaise(LeftAddOnBorderThicknessProperty, ref _leftAddOnBorderThickness, value);
+        private set => SetAndRaise(LeftAddOnBorderThicknessProperty, ref _leftAddOnBorderThickness, value);
     }
 
     private Thickness _rightAddOnBorderThickness;
@@ -216,9 +203,9 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal Thickness RightAddOnBorderThickness
     {
         get => _rightAddOnBorderThickness;
-        set => SetAndRaise(RightAddOnBorderThicknessProperty, ref _rightAddOnBorderThickness, value);
+        private set => SetAndRaise(RightAddOnBorderThicknessProperty, ref _rightAddOnBorderThickness, value);
     }
-    
+
     internal double CustomControlHeight
     {
         get => GetValue(CustomControlHeightProperty);
@@ -248,30 +235,38 @@ internal class AddOnDecoratedBox : InputControlFrame
     internal Thickness EffectiveContentFramePadding
     {
         get => _effectiveContentFramePadding;
-        set => SetAndRaise(EffectiveContentFramePaddingProperty, ref _effectiveContentFramePadding, value);
+        private set => SetAndRaise(EffectiveContentFramePaddingProperty, ref _effectiveContentFramePadding, value);
     }
-    
-    #endregion
-    
-    private protected Control? _leftAddOn;
-    private protected Control? _rightAddOn;
-    private ContentPresenter? _leftAddOnPresenter;
-    private ContentPresenter? _rightAddOnPresenter;
-    private ContentPresenter? _contentLeftAddOn;
-    private ContentPresenter? _contentRightAddOn;
-    private OwnerTokenSet? _statusTokens;
-    private bool _observeStatusResources;
-    private CompositeDisposable? _statusColorValues;
-    private bool _borderInfoDirty;
-    private bool _cornerRadiusDirty;
-    private bool _borderThicknessDirty;
-    private bool _layoutUpdatePosted;
 
-    internal AddOnDecoratedBoxContentFrame? ContentFrame;
-    
+    #endregion
+
+    #region 内部协作 API
+
+    public const string AddOnDecoratedBoxPart = "PART_AddOnDecoratedBox";
+
+    internal AddOnDecoratedBoxContentFrame? ContentFrame { get; private set; }
+    internal IBrush? AddOnStatusForeground { get; private set; }
+    internal IBrush? AddOnStatusIconBrush { get; private set; }
+
+    internal void OnAddOnVisibilityChanged(AddOnContentPresenter presenter)
+    {
+        if (presenter == _leftAddOn || presenter == _rightAddOn)
+        {
+            UpdateCornerRadii();
+        }
+    }
+
+    #endregion
+
+    private AddOnContentPresenter? _leftAddOn;
+    private AddOnContentPresenter? _rightAddOn;
+    private AddOnContentPresenter? _contentLeftAddOn;
+    private AddOnContentPresenter? _contentRightAddOn;
+    private Control? _rightAddOnPart;
+    private OwnerTokenSet? _statusTokens;
+
     static AddOnDecoratedBox()
     {
-        AffectsRender<AddOnDecoratedBox>(BorderBrushProperty, BackgroundProperty);
         AffectsMeasure<AddOnDecoratedBox>(LeftAddOnProperty,
             LeftAddOnTemplateProperty,
             RightAddOnProperty,
@@ -283,87 +278,77 @@ internal class AddOnDecoratedBox : InputControlFrame
             EffectiveContentFramePaddingProperty);
     }
 
-    public AddOnDecoratedBox()
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        base.OnApplyTemplate(e);
+
+        var scope = e.NameScope;
+        _leftAddOn = scope.Find<AddOnContentPresenter>(AddOnDecoratedBoxThemeConstants.LeftAddOnPresenterPart);
+        _rightAddOn = scope.Find<AddOnContentPresenter>(AddOnDecoratedBoxThemeConstants.RightAddOnPresenterPart);
+        _contentLeftAddOn = scope.Find<AddOnContentPresenter>(AddOnDecoratedBoxThemeConstants.ContentLeftAddOnPart);
+        _contentRightAddOn = scope.Find<AddOnContentPresenter>(AddOnDecoratedBoxThemeConstants.ContentRightAddOnPart);
+        // SearchEdit uses a button in place of the right presenter.
+        _rightAddOnPart = _rightAddOn ?? scope.Find<Control>(AddOnDecoratedBoxThemeConstants.RightAddOnPart);
+        ContentFrame = scope.Find<AddOnDecoratedBoxContentFrame>(AddOnDecoratedBoxThemeConstants.ContentFramePart);
+
+        UpdateBorderThickness();
+        UpdateCornerRadii();
+        ApplyStatusColors();
     }
-    
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == StyleVariantProperty ||
-            change.Property == BorderThicknessProperty)
+        var property = change.Property;
+        if (property == StyleVariantProperty || property == BorderThicknessProperty || property == FlowDirectionProperty)
         {
-            _borderThicknessDirty = true;
+            UpdateBorderThickness();
         }
 
-        if (change.Property == SizeTypeProperty ||
-            change.Property == CustomControlHeightProperty ||
-            change.Property == ContentFramePaddingProperty ||
-            change.Property == CompactContentFramePaddingProperty ||
-            change.Property == ContentMinHeightProperty ||
-            change.Property == InnerBoxBorderThicknessProperty)
+        if (property == CornerRadiusProperty || property == StyleVariantProperty || property == FlowDirectionProperty ||
+            property == IsUsedInCompactSpaceProperty || property == CompactSpaceItemPositionProperty ||
+            property == CompactSpaceOrientationProperty)
+        {
+            UpdateCornerRadii();
+        }
+
+        if (property == SizeTypeProperty || property == CustomControlHeightProperty ||
+            property == ContentFramePaddingProperty || property == CompactContentFramePaddingProperty ||
+            property == ContentMinHeightProperty || property == InnerBoxBorderThicknessProperty)
         {
             ConfigureEffectiveContentFramePadding();
         }
 
-        if (change.Property == FlowDirectionProperty ||
-            change.Property == LeftAddOnProperty ||
-            change.Property == RightAddOnProperty ||
-            change.Property == CornerRadiusProperty ||
-            change.Property == StyleVariantProperty ||
-            change.Property == CompactSpaceItemPositionProperty ||
-            change.Property == CompactSpaceOrientationProperty)
-        {
-            _cornerRadiusDirty = true;
-        }
-
-        if (change.Property == FlowDirectionProperty ||
-            change.Property == CornerRadiusProperty ||
-            change.Property == BorderThicknessProperty ||
-            change.Property == StyleVariantProperty ||
-            change.Property == CompactSpaceItemPositionProperty ||
-            change.Property == CompactSpaceOrientationProperty)
-        {
-            _borderInfoDirty = true;
-        }
-
-        if (change.Property == StatusPaletteProperty && _observeStatusResources)
+        if (property == StatusPaletteProperty && this.IsAttachedToVisualTree())
         {
             UpdateStatusPaletteTokenSubscription();
         }
-        else if (change.Property == ContentLeftAddOnProperty || change.Property == ContentRightAddOnProperty)
-        {
-            UpdateIconStatusColors();
-        }
-
-        ScheduleLayoutUpdate();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _observeStatusResources = true;
         UpdateStatusPaletteTokenSubscription();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _observeStatusResources = false;
-        _statusTokens?.Dispose();
-        _statusTokens = null;
-        AddOnStatusForeground = null;
-        AddOnStatusIconBrush = null;
-        UpdateIconStatusColors();
+        ReleaseStatusTokens();
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void UpdateStatusPaletteTokenSubscription()
+    private void ReleaseStatusTokens()
     {
         _statusTokens?.Dispose();
         _statusTokens = null;
         AddOnStatusForeground = null;
         AddOnStatusIconBrush = null;
+    }
+
+    private void UpdateStatusPaletteTokenSubscription()
+    {
+        ReleaseStatusTokens();
         (SharedTokenKind? Foreground, SharedTokenKind? Icon) keys = StatusPalette switch
         {
             AddOnStatusPalette.Error => (SharedTokenKind.ColorErrorText, SharedTokenKind.ColorError),
@@ -395,7 +380,7 @@ internal class AddOnDecoratedBox : InputControlFrame
         {
             AddOnStatusIconBrush = icon as IBrush;
         }
-        UpdateIconStatusColors();
+        ApplyStatusColors();
     }
 
     private void ConfigureEffectiveContentFramePadding()
@@ -421,478 +406,62 @@ internal class AddOnDecoratedBox : InputControlFrame
         }
     }
 
-    private void ScheduleLayoutUpdate()
+    private void ApplyStatusColors()
     {
-        if (_layoutUpdatePosted)
-        {
-            return;
-        }
-        if (!_borderInfoDirty && !_cornerRadiusDirty && !_borderThicknessDirty)
-        {
-            return;
-        }
-        _layoutUpdatePosted = true;
-        Dispatcher.Post(ApplyDirtyLayoutUpdates, DispatcherPriority.Render);
+        _contentLeftAddOn?.ApplyStatus(this);
+        _contentRightAddOn?.ApplyStatus(this);
+        _leftAddOn?.ApplyStatus(this);
+        _rightAddOn?.ApplyStatus(this);
     }
 
-    private void ApplyDirtyLayoutUpdates()
+    private void UpdateBorderThickness()
     {
-        _layoutUpdatePosted = false;
-        if (_cornerRadiusDirty)
+        var border = BorderThickness;
+        InnerBoxBorderThickness = StyleVariant switch
         {
-            ConfigureInnerBoxCornerRadius();
-            _cornerRadiusDirty = false;
-        }
-        if (_borderInfoDirty)
-        {
-            ConfigureAddOnBorderInfo();
-            _borderInfoDirty = false;
-        }
-        if (_borderThicknessDirty)
-        {
-            ConfigureInnerBoxBorderThickness();
-            _borderThicknessDirty = false;
-        }
-    }
-    
-    private void ConfigureAddOnBorderInfo()
-    {
-        var topLeftRadius     = CornerRadius.TopLeft;
-        var topRightRadius    = CornerRadius.TopRight;
-        var bottomLeftRadius  = CornerRadius.BottomLeft;
-        var bottomRightRadius = CornerRadius.BottomRight;
+            InputControlStyleVariant.Borderless => default,
+            InputControlStyleVariant.Underlined => new Thickness(0, 0, 0, border.Bottom),
+            _ => border
+        };
 
-        CornerRadius newLeftRadius;
-        CornerRadius newRightRadius;
-
-        if (IsUsedInCompactSpace &&
-            CompactSpaceItemPosition is { } position &&
-            CompactSpace.IsPartialPosition(position))
-        {
-            if (CompactSpace.HasPositionFlag(position, SpaceItemPosition.First))
-            {
-                if (CompactSpaceOrientation == Orientation.Horizontal)
-                {
-                    newLeftRadius = new CornerRadius(topLeft:topLeftRadius,
-                        topRight:0,
-                        bottomLeft: bottomLeftRadius,
-                        bottomRight: 0);
-                    newRightRadius = new CornerRadius(topLeft:0,
-                        topRight: 0,
-                        bottomLeft: 0,
-                        bottomRight: 0);
-                }
-                else
-                {
-                    newLeftRadius = new CornerRadius(topLeft:topLeftRadius,
-                        topRight:0,
-                        bottomLeft: 0,
-                        bottomRight: 0);
-                    newRightRadius = new CornerRadius(topLeft:0,
-                        topRight:topRightRadius,
-                        bottomLeft: 0,
-                        bottomRight: 0);
-                }
-            }
-            else if (CompactSpace.HasPositionFlag(position, SpaceItemPosition.Middle))
-            {
-                newLeftRadius = new CornerRadius(topLeft:0,
-                    topRight:0,
-                    bottomLeft: 0,
-                    bottomRight: 0);
-                newRightRadius = new CornerRadius(topLeft:0,
-                    topRight:0,
-                    bottomLeft: 0,
-                    bottomRight: 0);
-            }
-            else // Last
-            {
-                if (CompactSpaceOrientation == Orientation.Horizontal)
-                {
-                    newLeftRadius = new CornerRadius(topLeft:0,
-                        topRight:0,
-                        bottomLeft: 0,
-                        bottomRight: 0);
-                    newRightRadius = new CornerRadius(topLeft:0,
-                        topRight:topRightRadius,
-                        bottomLeft: 0,
-                        bottomRight: bottomRightRadius);
-                }
-                else
-                {
-                    newLeftRadius = new CornerRadius(topLeft:0,
-                        topRight:0,
-                        bottomLeft: bottomLeftRadius,
-                        bottomRight: 0);
-                    newRightRadius = new CornerRadius(topLeft:0,
-                        topRight:0,
-                        bottomLeft: 0,
-                        bottomRight: bottomRightRadius);
-                }
-            }
-        }
-        else
-        {
-            newLeftRadius = new CornerRadius(topLeft:topLeftRadius,
-                topRight:0,
-                bottomLeft: bottomLeftRadius,
-                bottomRight: 0);
-            newRightRadius = new CornerRadius(topLeft:0,
-                topRight:topRightRadius,
-                bottomLeft: 0,
-                bottomRight: bottomRightRadius);
-        }
-
-        // The external slots name physical edges. Their borders are computed in the frame's local coordinates.
-        var isRtl = FlowDirection == FlowDirection.RightToLeft;
-        if (isRtl)
-        {
-            (newLeftRadius, newRightRadius) = (newRightRadius, newLeftRadius);
-        }
-
-        if (LeftAddOnCornerRadius != newLeftRadius)
-        {
-            LeftAddOnCornerRadius = newLeftRadius;
-        }
-        if (RightAddOnCornerRadius != newRightRadius)
-        {
-            RightAddOnCornerRadius = newRightRadius;
-        }
-
-        Thickness newLeftThickness;
-        Thickness newRightThickness;
-
-        if (StyleVariant == InputControlStyleVariant.Outlined ||
-            StyleVariant == InputControlStyleVariant.Filled)
-        {
-            var topThickness    = BorderThickness.Top;
-            var rightThickness  = BorderThickness.Right;
-            var bottomThickness = BorderThickness.Bottom;
-            var leftThickness   = BorderThickness.Left;
-
-            newLeftThickness =
-                new Thickness(top: topThickness, right: 0, bottom: bottomThickness, left: leftThickness);
-            newRightThickness =
-                new Thickness(top: topThickness, right: rightThickness, bottom: bottomThickness, left: 0);
-            if (isRtl)
-            {
-                (newLeftThickness, newRightThickness) = (newRightThickness, newLeftThickness);
-            }
-        }
-        else if (StyleVariant == InputControlStyleVariant.Underlined)
-        {
-            newLeftThickness  = new Thickness(0);
-            newRightThickness = new Thickness(0);
-        }
-        else
-        {
-            newLeftThickness  = LeftAddOnBorderThickness;
-            newRightThickness = RightAddOnBorderThickness;
-        }
-
-        if (LeftAddOnBorderThickness != newLeftThickness)
-        {
-            LeftAddOnBorderThickness = newLeftThickness;
-        }
-        if (RightAddOnBorderThickness != newRightThickness)
-        {
-            RightAddOnBorderThickness = newRightThickness;
-        }
-
-        NotifyAddOnBorderInfoCalculated();
+        // The center owns both seams. Outer slots name physical edges, even in a mirrored layout.
+        var outer = StyleVariant is InputControlStyleVariant.Outlined or InputControlStyleVariant.Filled
+            ? border
+            : default;
+        var left = new Thickness(outer.Left, outer.Top, 0, outer.Bottom);
+        var right = new Thickness(0, outer.Top, outer.Right, outer.Bottom);
+        var rtl = FlowDirection == FlowDirection.RightToLeft;
+        LeftAddOnBorderThickness = rtl ? right : left;
+        RightAddOnBorderThickness = rtl ? left : right;
     }
 
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    private void UpdateCornerRadii()
     {
-        base.OnApplyTemplate(e);
+        var corners = CompactSpace.CalculateEffectiveCornerRadius(
+            CornerRadius, IsUsedInCompactSpace, CompactSpaceItemPosition, CompactSpaceOrientation);
+        var left = new CornerRadius(corners.TopLeft, 0, 0, corners.BottomLeft);
+        var right = new CornerRadius(0, corners.TopRight, corners.BottomRight, 0);
+        var rtl = FlowDirection == FlowDirection.RightToLeft;
+        LeftAddOnCornerRadius = rtl ? right : left;
+        RightAddOnCornerRadius = rtl ? left : right;
 
-        // Unsubscribe from the content presenters of the previous template.
-        if (_contentLeftAddOn != null)
-        {
-            _contentLeftAddOn.PropertyChanged -= HandleContentPresenterChildChanged;
-        }
-
-        if (_contentRightAddOn != null)
-        {
-            _contentRightAddOn.PropertyChanged -= HandleContentPresenterChildChanged;
-        }
-
-        if (_leftAddOnPresenter != null)
-        {
-            _leftAddOnPresenter.PropertyChanged -= HandleContentPresenterChildChanged;
-        }
-
-        if (_rightAddOnPresenter != null)
-        {
-            _rightAddOnPresenter.PropertyChanged -= HandleContentPresenterChildChanged;
-        }
-
-        _leftAddOn   = e.NameScope.Find<Control>("PART_LeftAddOn");
-        _rightAddOn  = e.NameScope.Find<Control>("PART_RightAddOn");
-        _leftAddOnPresenter = e.NameScope.Find<ContentPresenter>(
-                                  AddOnDecoratedBoxThemeConstants.LeftAddOnPresenterPart)
-                              ?? _leftAddOn as ContentPresenter;
-        _rightAddOnPresenter = e.NameScope.Find<ContentPresenter>(
-                                   AddOnDecoratedBoxThemeConstants.RightAddOnPresenterPart)
-                               ?? _rightAddOn as ContentPresenter;
-        _contentLeftAddOn  = e.NameScope.Find<ContentPresenter>("PART_ContentLeftAddOn");
-        _contentRightAddOn = e.NameScope.Find<ContentPresenter>("PART_ContentRightAddOn");
-
-        // Subscribe to Child changes of the new content presenters.
-        if (_contentLeftAddOn != null)
-        {
-            _contentLeftAddOn.PropertyChanged += HandleContentPresenterChildChanged;
-        }
-
-        if (_contentRightAddOn != null)
-        {
-            _contentRightAddOn.PropertyChanged += HandleContentPresenterChildChanged;
-        }
-
-        if (_leftAddOnPresenter != null)
-        {
-            _leftAddOnPresenter.PropertyChanged += HandleContentPresenterChildChanged;
-        }
-
-        if (_rightAddOnPresenter != null)
-        {
-            _rightAddOnPresenter.PropertyChanged += HandleContentPresenterChildChanged;
-        }
-        
-        ContentFrame = e.NameScope.Find<AddOnDecoratedBoxContentFrame>("PART_ContentFrame");
-
-        ConfigureInnerBoxCornerRadius();
-        ConfigureAddOnBorderInfo();
-        ConfigureInnerBoxBorderThickness();
-        UpdateIconStatusColors();
+        var cutLeft = (rtl ? _rightAddOnPart : _leftAddOn)?.IsVisible == true;
+        var cutRight = (rtl ? _leftAddOn : _rightAddOnPart)?.IsVisible == true;
+        InnerBoxCornerRadius = StyleVariant == InputControlStyleVariant.Underlined
+            ? default
+            : new CornerRadius(cutLeft ? 0 : corners.TopLeft, cutRight ? 0 : corners.TopRight,
+                cutRight ? 0 : corners.BottomRight, cutLeft ? 0 : corners.BottomLeft);
     }
-
-    private void HandleContentPresenterChildChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ContentPresenter.ChildProperty)
-        {
-            if (ReferenceEquals(sender, _leftAddOnPresenter) ||
-                ReferenceEquals(sender, _rightAddOnPresenter))
-            {
-                _cornerRadiusDirty = true;
-                ScheduleLayoutUpdate();
-            }
-
-            if (e.OldValue is Control oldChild)
-            {
-                oldChild.AttachedToVisualTree -= HandleAddOnChildAttachedToVisualTree;
-            }
-
-            if (e.NewValue is Control newChild)
-            {
-                if (newChild.IsAttachedToVisualTree())
-                {
-                    UpdateIconStatusColors();
-                }
-                else
-                {
-                    newChild.AttachedToVisualTree += HandleAddOnChildAttachedToVisualTree;
-                }
-            }
-        }
-    }
-
-    private void HandleAddOnChildAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
-    {
-        if (sender is Control child)
-        {
-            child.AttachedToVisualTree -= HandleAddOnChildAttachedToVisualTree;
-        }
-        UpdateIconStatusColors();
-    }
-
-    private void UpdateIconStatusColors()
-    {
-        // Status colors are removable Template-priority values: user local values and part styles on the add-on
-        // presenters and icons keep winning and are never erased, and leaving the status disposes exactly the values
-        // applied here (no ClearValue). Add-on icons are runtime content (not template parts), possibly logically
-        // owned by the outer input control, so a ControlTheme selector cannot reach them.
-        _statusColorValues?.Dispose();
-        _statusColorValues = null;
-
-        var foreground = AddOnStatusForeground;
-        var iconBrush  = AddOnStatusIconBrush;
-        if (foreground is null && iconBrush is null)
-        {
-            return;
-        }
-
-        var values = new CompositeDisposable();
-        if (foreground is not null)
-        {
-            ApplyAddOnForeground(values, _contentLeftAddOn, foreground);
-            ApplyAddOnForeground(values, _contentRightAddOn, foreground);
-            ApplyAddOnForeground(values, _leftAddOnPresenter, foreground);
-            ApplyAddOnForeground(values, _rightAddOnPresenter, foreground);
-        }
-
-        if (iconBrush is not null)
-        {
-            ApplyIconBrush(values, _contentLeftAddOn, iconBrush);
-            ApplyIconBrush(values, _contentRightAddOn, iconBrush);
-            ApplyIconBrush(values, _leftAddOn, iconBrush);
-            ApplyIconBrush(values, _rightAddOn, iconBrush);
-        }
-
-        _statusColorValues = values;
-    }
-
-    private static void ApplyAddOnForeground(CompositeDisposable values, ContentPresenter? presenter, IBrush brush)
-    {
-        AddValue(values, presenter?.SetValue(ForegroundProperty, brush, BindingPriority.Template));
-    }
-
-    private static void ApplyIconBrush(CompositeDisposable values, Control? container, IBrush brush)
-    {
-        if (container == null)
-        {
-            return;
-        }
-
-        foreach (var descendant in container.GetVisualDescendants())
-        {
-            if (descendant is not Icon icon || icon.Classes.Contains("skip-status"))
-            {
-                continue;
-            }
-
-            AddValue(values, icon.SetValue(Icon.FillBrushProperty, brush, BindingPriority.Template));
-            AddValue(values, icon.SetValue(Icon.StrokeBrushProperty, brush, BindingPriority.Template));
-            AddValue(values, icon.SetValue(Icon.ForegroundProperty, brush, BindingPriority.Template));
-        }
-    }
-
-    private static void AddValue(CompositeDisposable values, IDisposable? applied)
-    {
-        if (applied is not null)
-        {
-            values.Add(applied);
-        }
-    }
-    
-    protected virtual void NotifyAddOnBorderInfoCalculated()
-    {
-    }
-    
-    private void ConfigureInnerBoxCornerRadius()
-    {
-        if (StyleVariant != InputControlStyleVariant.Underlined)
-        {
-            var topLeftRadius     = CornerRadius.TopLeft;
-            var topRightRadius    = CornerRadius.TopRight;
-            var bottomLeftRadius  = CornerRadius.BottomLeft;
-            var bottomRightRadius = CornerRadius.BottomRight;
-
-            var isRtl = FlowDirection == FlowDirection.RightToLeft;
-            var localLeft = isRtl ? _rightAddOn : _leftAddOn;
-            var localRight = isRtl ? _leftAddOn : _rightAddOn;
-            if (localLeft?.IsVisible == true)
-            {
-                topLeftRadius    = 0;
-                bottomLeftRadius = 0;
-            }
-
-            if (localRight?.IsVisible == true)
-            {
-                topRightRadius    = 0;
-                bottomRightRadius = 0;
-            }
-
-            if (IsUsedInCompactSpace &&
-                CompactSpaceItemPosition is { } position &&
-                CompactSpace.IsPartialPosition(position))
-            {
-                if (CompactSpace.HasPositionFlag(position, SpaceItemPosition.First))
-                {
-                    if (CompactSpaceOrientation == Orientation.Horizontal)
-                    {
-                        topRightRadius    = 0;
-                        bottomRightRadius = 0;
-                    }
-                    else
-                    {
-                        bottomLeftRadius  = 0;
-                        bottomRightRadius = 0;
-                    }
-                }
-                else if (CompactSpace.HasPositionFlag(position, SpaceItemPosition.Middle))
-                {
-                     topLeftRadius     = 0;
-                     topRightRadius    = 0;
-                     bottomLeftRadius  = 0;
-                     bottomRightRadius = 0;
-                }
-                else if (CompactSpace.HasPositionFlag(position, SpaceItemPosition.Last))
-                {
-                    if (CompactSpaceOrientation == Orientation.Horizontal)
-                    {
-                        topLeftRadius    = 0;
-                        bottomLeftRadius = 0;
-                    }
-                    else
-                    {
-                        topLeftRadius = 0;
-                        topRightRadius = 0;
-                    }
-                }
-            }
-            
-            var innerBoxCornerRadius = new CornerRadius(topLeftRadius,
-                topRightRadius,
-                bottomLeft: bottomLeftRadius,
-                bottomRight: bottomRightRadius);
-            if (InnerBoxCornerRadius != innerBoxCornerRadius)
-            {
-                SetCurrentValue(InnerBoxCornerRadiusProperty, innerBoxCornerRadius);
-            }
-        }
-        else
-        {
-            var innerBoxCornerRadius = new CornerRadius(0);
-            if (InnerBoxCornerRadius != innerBoxCornerRadius)
-            {
-                SetCurrentValue(InnerBoxCornerRadiusProperty, innerBoxCornerRadius);
-            }
-        }
-    }
-
-    private void ConfigureInnerBoxBorderThickness()
-    {
-        Thickness innerBoxBorderThickness;
-        if (StyleVariant == InputControlStyleVariant.Borderless)
-        {
-            innerBoxBorderThickness = new Thickness(0);
-        }
-        else if (StyleVariant == InputControlStyleVariant.Underlined)
-        {
-            innerBoxBorderThickness = new Thickness(0, 0, 0, BorderThickness.Bottom);
-        }
-        else
-        {
-            innerBoxBorderThickness = BorderThickness;
-        }
-        if (InnerBoxBorderThickness != innerBoxBorderThickness)
-        {
-            SetCurrentValue(InnerBoxBorderThicknessProperty, innerBoxBorderThickness);
-        }
-    }
-    
-
 }
 
-internal class AddOnDecoratedBoxContentFrame : PixelAlignedBorder
+internal sealed class AddOnDecoratedBoxContentFrame : PixelAlignedBorder
 {
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
         if (TemplatedParent is InputControlFrame frame)
         {
-            SetInnerBoxHoverIfChanged(frame, true);
+            frame.SetInnerBoxHover(true);
         }
     }
 
@@ -901,7 +470,7 @@ internal class AddOnDecoratedBoxContentFrame : PixelAlignedBorder
         base.OnPointerExited(e);
         if (TemplatedParent is InputControlFrame frame)
         {
-            SetInnerBoxHoverIfChanged(frame, false);
+            frame.SetInnerBoxHover(false);
         }
     }
 
@@ -910,8 +479,8 @@ internal class AddOnDecoratedBoxContentFrame : PixelAlignedBorder
         base.OnPointerPressed(e);
         if (TemplatedParent is InputControlFrame frame)
         {
-            SetInnerBoxHoverIfChanged(frame, true);
-            SetInnerBoxPressedIfChanged(frame, true);
+            frame.SetInnerBoxHover(true);
+            frame.SetInnerBoxPressed(true);
         }
     }
 
@@ -920,79 +489,20 @@ internal class AddOnDecoratedBoxContentFrame : PixelAlignedBorder
         base.OnPointerReleased(e);
         if (TemplatedParent is InputControlFrame frame)
         {
-            SetInnerBoxPressedIfChanged(frame, false);
-            SetInnerBoxHoverIfChanged(frame, true);
-        }
-    }
-
-    private static void SetInnerBoxHoverIfChanged(InputControlFrame frame, bool isHover)
-    {
-        if (frame.IsInnerBoxHover != isHover)
-        {
-            frame.IsInnerBoxHover = isHover;
-        }
-    }
-
-    private static void SetInnerBoxPressedIfChanged(InputControlFrame frame, bool isPressed)
-    {
-        if (frame.IsInnerBoxPressed != isPressed)
-        {
-            frame.IsInnerBoxPressed = isPressed;
+            frame.SetInnerBoxPressed(false);
+            frame.SetInnerBoxHover(true);
         }
     }
 }
 
-internal class AddOnContentPresenter : ContentPresenter
+internal sealed class AddOnContentPresenter : ContentPresenter
 {
-    // Templates wrap an inner presenter as the add-on content; an empty inner presenter hides itself,
-    // and the wrapper must follow it so that its margin and the panel spacing are not reserved.
-    private Control? _observedContent;
+    private Control? _observedChild;
+    private CompositeDisposable? _statusValues;
 
     public AddOnContentPresenter()
     {
-        UpdateVisibility();
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ContentProperty)
-        {
-            ObserveContentVisibility(Content as Control);
-        }
-
-        if (change.Property == ContentProperty ||
-            change.Property == ContentTemplateProperty)
-        {
-            UpdateVisibility();
-        }
-    }
-
-    private void ObserveContentVisibility(Control? content)
-    {
-        if (ReferenceEquals(_observedContent, content))
-        {
-            return;
-        }
-
-        if (_observedContent is not null)
-        {
-            _observedContent.PropertyChanged -= HandleContentPropertyChanged;
-        }
-
-        _observedContent = content;
-        if (_observedContent is not null)
-        {
-            _observedContent.PropertyChanged += HandleContentPropertyChanged;
-        }
-    }
-
-    private void HandleContentPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == IsVisibleProperty)
-        {
-            UpdateVisibility();
-        }
+        SetCurrentValue(IsVisibleProperty, false);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -1002,16 +512,126 @@ internal class AddOnContentPresenter : ContentPresenter
         {
             UpdateChild();
         }
+        ObserveChild(Child);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ObserveChild(null);
+        _statusValues?.Dispose();
+        _statusValues = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ChildProperty && this.IsAttachedToVisualTree())
+        {
+            ObserveChild(Child);
+            // The inner presenter can replace its child without replacing the surrounding accessory panel.
+            var slot = TemplatedParent is AddOnDecoratedBox ? this : this.FindAncestorOfType<AddOnContentPresenter>();
+            if (slot?.TemplatedParent is AddOnDecoratedBox owner && owner.AddOnStatusForeground is not null)
+            {
+                slot.ApplyStatus(owner);
+            }
+        }
+        else if (change.Property == IsVisibleProperty && TemplatedParent is AddOnDecoratedBox box)
+        {
+            box.OnAddOnVisibilityChanged(this);
+        }
+    }
+
+    internal void ApplyStatus(AddOnDecoratedBox owner)
+    {
+        _statusValues?.Dispose();
+        _statusValues = null;
+
+        var foreground = owner.AddOnStatusForeground;
+        var iconBrush = owner.AddOnStatusIconBrush;
+        if (foreground is null && iconBrush is null)
+        {
+            return;
+        }
+
+        // Template priority leaves local values and semantic styles intact. Runtime content may belong to
+        // the outer input's logical tree, beyond the reach of a selector in the decorated box theme.
+        if (foreground is not null)
+        {
+            AddStatusValue(SetValue(ForegroundProperty, foreground, BindingPriority.Template));
+        }
+        if (iconBrush is not null && Child is { } child)
+        {
+            ApplyIconBrush(child, iconBrush);
+        }
+    }
+
+    private void ApplyIconBrush(Visual target, IBrush brush)
+    {
+        if (target is Icon icon && !icon.Classes.Contains("skip-status"))
+        {
+            AddStatusValue(icon.SetValue(Icon.FillBrushProperty, brush, BindingPriority.Template));
+            AddStatusValue(icon.SetValue(Icon.StrokeBrushProperty, brush, BindingPriority.Template));
+            AddStatusValue(icon.SetValue(Icon.ForegroundProperty, brush, BindingPriority.Template));
+        }
+
+        // Child changes before the new visual joins the tree. Read the current child directly at this boundary.
+        if (target is AddOnContentPresenter presenter)
+        {
+            if (presenter.Child is { } child)
+            {
+                ApplyIconBrush(child, brush);
+            }
+            return;
+        }
+
+        foreach (var descendant in target.GetVisualChildren())
+        {
+            ApplyIconBrush(descendant, brush);
+        }
+    }
+
+    private void AddStatusValue(IDisposable? value)
+    {
+        if (value is not null)
+        {
+            (_statusValues ??= new CompositeDisposable()).Add(value);
+        }
+    }
+
+    private void ObserveChild(Control? child)
+    {
+        if (ReferenceEquals(_observedChild, child))
+        {
+            return;
+        }
+
+        if (_observedChild is not null)
+        {
+            _observedChild.PropertyChanged -= HandleChildPropertyChanged;
+        }
+        _observedChild = child;
+        if (child is not null)
+        {
+            child.PropertyChanged += HandleChildPropertyChanged;
+        }
+        UpdateVisibility();
+    }
+
+    private void HandleChildPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == IsVisibleProperty)
+        {
+            UpdateVisibility();
+        }
     }
 
     private void UpdateVisibility()
     {
-        var isVisible = Content is Control content
-            ? content.IsVisible
-            : Content is not null || ContentTemplate is not null;
-        if (IsVisible != isVisible)
+        var visible = _observedChild?.IsVisible == true;
+        if (IsVisible != visible)
         {
-            SetCurrentValue(IsVisibleProperty, isVisible);
+            SetCurrentValue(IsVisibleProperty, visible);
         }
     }
 }

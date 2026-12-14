@@ -6,6 +6,8 @@
 
 TreeSelectToken 是 TreeSelect 的控件级 Token scope，目前只承载 TreeSelect 候选弹层的最小宽度下限。输入表面的通用边框、圆角、effective status、focus ring、disabled 背景和 AddOn 结构来自 `InputControlFrameTheme`、SharedToken 和 PopupHostToken；多选 tag、popup padding 和输入内容 padding 复用 SelectToken。
 
+`HierarchicalSelectDecoratedBoxTheme` 在下拉打开时通过 `OwnerTokenResource` 读取 TreeSelect 的有效边框颜色。默认、警告和错误状态分别使用 `ColorPrimary`、`ColorWarning` 和 `ColorError`。显式设置的宿主 `BorderBrush` 仍然优先。
+
 TreeSelectToken 不承载以下状态：
 
 - `ItemsSource`、`Items`、`SelectedItem`、`SelectedItems` 等数据状态。

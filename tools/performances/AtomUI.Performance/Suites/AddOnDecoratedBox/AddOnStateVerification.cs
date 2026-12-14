@@ -81,12 +81,16 @@ internal static partial class Program
         const string foregroundColor = "#2278DE";
         const string iconColor = "#DE5022";
         var sourceForeground = Brush(Color.Parse(foregroundColor));
-        var sourceIconBrush  = Brush(Color.Parse(iconColor));
         provider.Config = new ThemeConfigBuilder()
                           .WithToken(nameof(SharedTokenKind.ColorWarningText), foregroundColor)
                           .WithToken(nameof(SharedTokenKind.ColorWarning), iconColor)
                           .Build();
         RefreshLayout(realized.Window);
+        // ColorWarning is a seed. The active language can adjust its contrast before publishing the brush.
+        var resolved = provider.TryFindResource(SharedTokenKind.ColorWarning, provider.ActualThemeVariant, out var resource);
+        var sourceIconBrush = resource as ISolidColorBrush;
+        Expect(resolved && sourceIconBrush is not null && !Equals(sourceIconBrush.Color, (warningIconBrush as ISolidColorBrush)?.Color),
+            "The scoped warning seed should change the effective icon color.", failures);
         ExpectBrush(rightIcon.Foreground, sourceIconBrush, "Source icon brush update should refresh existing addon icon.", failures);
         ExpectBrush(leftPresenter?.Foreground, sourceForeground, "Source foreground update should refresh existing addon presenter.", failures);
 

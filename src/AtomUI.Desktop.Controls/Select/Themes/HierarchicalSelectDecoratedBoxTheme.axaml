@@ -1,0 +1,54 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:HierarchicalSelectDecoratedBox}" TargetType="atom:HierarchicalSelectDecoratedBox">
+        <ControlTheme.BasedOn>
+            <atom:AddOnDecoratedBoxTheme TargetType="atom:HierarchicalSelectDecoratedBox" />
+        </ControlTheme.BasedOn>
+
+        <Style Selector="^:is(atom|HierarchicalSelectDecoratedBox)">
+            <Style Selector="^[IsMultiple=True]">
+                <Style Selector="^[IsSelectionEmpty=False]">
+                    <Setter Property="ContentFramePadding"
+                            Value="{CompiledBinding $self.(atom:SelectTag.MultipleSelectionPadding)}" />
+                    <Setter Property="CompactContentFramePadding"
+                            Value="{CompiledBinding $self.(atom:SelectTag.CompactMultipleSelectionPadding)}" />
+                    <Setter Property="ContentMinHeight"
+                            Value="{CompiledBinding $self.(atom:SelectTag.TagHeight)}" />
+                    <Style Selector="^ /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+                        <Setter Property="Padding"
+                                Value="{Binding (atom:AddOnDecoratedBox).EffectiveContentFramePadding, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Style>
+                    <Style Selector="^ /template/ atom|AddOnContentPresenter#PART_ContentLeftAddOn">
+                        <Setter Property="Margin"
+                                Value="{CompiledBinding $self.(atom:SelectTag.MultipleSelectionPrefixIndent)}" />
+                    </Style>
+                </Style>
+                <Style Selector="^[IsSelectionEmpty=True] /template/ atom|AddOnDecoratedBoxContentFrame#PART_ContentFrame">
+                    <Setter Property="Padding"
+                            Value="{CompiledBinding $self.(atom:SelectTag.SingleSelectionPadding)}" />
+                </Style>
+            </Style>
+
+            <!-- The frame theme (InputControlFrameTheme) owns the variant and status state machine and reads it from
+                 the owner; an open drop-down keeps the active border while the input itself may not hold focus. -->
+            <Style Selector="^:outline[IsDropDownOpen=True], ^:filled[IsDropDownOpen=True]">
+                <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorPrimary}" />
+                <Style Selector="^[EffectiveStatus=Error]">
+                    <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorError}" />
+                </Style>
+                <Style Selector="^[EffectiveStatus=Warning]">
+                    <Setter Property="BorderBrush" Value="{atom:OwnerTokenResource ColorWarning}" />
+                </Style>
+            </Style>
+
+            <!-- Re-project the root border of the host after the open state above (see InputControlFrameTheme). -->
+            <Style Selector="^:host-border-brush">
+                <Setter Property="BorderBrush"
+                        Value="{Binding (atom:InputControlFrame).HostBorderBrush, RelativeSource={RelativeSource Self}}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

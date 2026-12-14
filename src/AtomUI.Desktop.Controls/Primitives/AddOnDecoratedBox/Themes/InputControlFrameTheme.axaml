@@ -38,11 +38,9 @@
         <Setter Property="BorderThickness" Value="{atom:OwnerTokenResource BorderThickness}" />
         
         <!-- Addon padding per size lives in AddOnDecoratedBoxTheme, the only theme with addon parts. -->
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
-        </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
         </Style>
 
         <Style Selector="^[SizeType=Small]">

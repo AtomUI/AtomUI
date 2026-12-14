@@ -86,6 +86,11 @@ internal class InputControlFrame : ContentControl,
         set => SetValue(BoxShadowProperty, value);
     }
 
+    public FormValidateStatus FormStatus
+    {
+        get => GetValue(FormStatusProperty);
+        internal set => SetCurrentValue(FormStatusProperty, value);
+    }
 
     #endregion
 
@@ -180,79 +185,6 @@ internal class InputControlFrame : ContentControl,
     internal static readonly DirectProperty<InputControlFrame, object?> FrameActiveShadowProperty =
         AvaloniaProperty.RegisterDirect<InputControlFrame, object?>(nameof(FrameActiveShadow), o => o.FrameActiveShadow);
 
-    internal object? FrameBorderBrush => FrameTokens.GetValue(0);
-
-    internal object? FrameBackground => FrameTokens.GetValue(1);
-
-    internal object? FrameHoverBorderBrush => FrameTokens.GetValue(2);
-
-    internal object? FrameHoverBackground => FrameTokens.GetValue(3);
-
-    internal object? FrameActiveBorderBrush => FrameTokens.GetValue(4);
-
-    internal object? FrameActiveShadow => FrameTokens.GetValue(5);
-
-    /// <summary>
-    /// Converter of the ControlTheme setters that project a theme variable: an unresolved variable (no value yet, e.g.
-    /// before the frame is attached) yields no value, so the target falls back exactly as an unresolved
-    /// <c>OwnerTokenResource</c> setter does.
-    /// </summary>
-    public static readonly IValueConverter ThemeVariableConverter =
-        new FuncValueConverter<object?, object?>(value => value ?? AvaloniaProperty.UnsetValue);
-
-    public static readonly IMultiValueConverter IndicatorForegroundConverter =
-        new FuncMultiValueConverter<object?, object?>(values => values[0] as IBrush ?? values[1]);
-
-    internal IBrush? HostBorderBrush
-    {
-        get => GetValue(HostBorderBrushProperty);
-        set => SetValue(HostBorderBrushProperty, value);
-    }
-
-    internal IBrush? HostBackground
-    {
-        get => GetValue(HostBackgroundProperty);
-        set => SetValue(HostBackgroundProperty, value);
-    }
-
-    private bool _usesTransparentBorder;
-
-    internal bool UsesTransparentBorder
-    {
-        get => _usesTransparentBorder;
-        private set => SetAndRaise(UsesTransparentBorderProperty, ref _usesTransparentBorder, value);
-    }
-
-    private bool _usesTransparentHoverBorder;
-
-    internal bool UsesTransparentHoverBorder
-    {
-        get => _usesTransparentHoverBorder;
-        private set => SetAndRaise(UsesTransparentHoverBorderProperty, ref _usesTransparentHoverBorder, value);
-    }
-
-    private bool _usesBottomOnlyBorder;
-
-    internal bool UsesBottomOnlyBorder
-    {
-        get => _usesBottomOnlyBorder;
-        private set => SetAndRaise(UsesBottomOnlyBorderProperty, ref _usesBottomOnlyBorder, value);
-    }
-
-    private IBrush? _mutedIndicatorForeground;
-
-    internal IBrush? MutedIndicatorForeground
-    {
-        get => _mutedIndicatorForeground;
-        private set => SetAndRaise(MutedIndicatorForegroundProperty, ref _mutedIndicatorForeground, value);
-    }
-
-    public FormValidateStatus FormStatus
-    {
-        get => GetValue(FormStatusProperty);
-        internal set => SetCurrentValue(FormStatusProperty, value);
-    }
-
     private InputControlStatus _effectiveStatus;
 
     internal InputControlStatus EffectiveStatus
@@ -303,7 +235,105 @@ internal class InputControlFrame : ContentControl,
         set => SetValue(IsUsedInCompactSpaceProperty, value);
     }
 
+    internal IBrush? HostBorderBrush
+    {
+        get => GetValue(HostBorderBrushProperty);
+        set => SetValue(HostBorderBrushProperty, value);
+    }
+
+    internal IBrush? HostBackground
+    {
+        get => GetValue(HostBackgroundProperty);
+        set => SetValue(HostBackgroundProperty, value);
+    }
+
+    private bool _usesTransparentBorder;
+
+    internal bool UsesTransparentBorder
+    {
+        get => _usesTransparentBorder;
+        private set => SetAndRaise(UsesTransparentBorderProperty, ref _usesTransparentBorder, value);
+    }
+
+    private bool _usesTransparentHoverBorder;
+
+    internal bool UsesTransparentHoverBorder
+    {
+        get => _usesTransparentHoverBorder;
+        private set => SetAndRaise(UsesTransparentHoverBorderProperty, ref _usesTransparentHoverBorder, value);
+    }
+
+    private bool _usesBottomOnlyBorder;
+
+    internal bool UsesBottomOnlyBorder
+    {
+        get => _usesBottomOnlyBorder;
+        private set => SetAndRaise(UsesBottomOnlyBorderProperty, ref _usesBottomOnlyBorder, value);
+    }
+
+    private IBrush? _mutedIndicatorForeground;
+
+    internal IBrush? MutedIndicatorForeground
+    {
+        get => _mutedIndicatorForeground;
+        private set => SetAndRaise(MutedIndicatorForegroundProperty, ref _mutedIndicatorForeground, value);
+    }
+
+    internal object? FrameBorderBrush => FrameTokens.GetValue(0);
+
+    internal object? FrameBackground => FrameTokens.GetValue(1);
+
+    internal object? FrameHoverBorderBrush => FrameTokens.GetValue(2);
+
+    internal object? FrameHoverBackground => FrameTokens.GetValue(3);
+
+    internal object? FrameActiveBorderBrush => FrameTokens.GetValue(4);
+
+    internal object? FrameActiveShadow => FrameTokens.GetValue(5);
+
     #endregion
+
+    #region 内部协作 API
+
+    internal const string HostBorderBrushPseudoClass = ":host-border-brush";
+    internal const string HostBackgroundPseudoClass = ":host-background";
+
+    /// <summary>
+    /// Converter of the ControlTheme setters that project a theme variable: an unresolved variable (no value yet, e.g.
+    /// before the frame is attached) yields no value, so the target falls back exactly as an unresolved
+    /// <c>OwnerTokenResource</c> setter does.
+    /// </summary>
+    public static readonly IValueConverter ThemeVariableConverter =
+        new FuncValueConverter<object?, object?>(value => value ?? AvaloniaProperty.UnsetValue);
+
+    public static readonly IMultiValueConverter IndicatorForegroundConverter =
+        new FuncMultiValueConverter<object?, object?>(values => values[0] as IBrush ?? values[1]);
+
+    internal void SetInnerBoxHover(bool value)
+    {
+        if (IsInnerBoxHover != value)
+        {
+            IsInnerBoxHover = value;
+        }
+    }
+
+    internal void SetInnerBoxPressed(bool value)
+    {
+        if (IsInnerBoxPressed != value)
+        {
+            IsInnerBoxPressed = value;
+        }
+    }
+
+    #endregion
+
+    private const int FrameVariableCount = 6;
+
+    private static readonly DirectPropertyBase<object?>[] s_frameVariableProperties =
+    [
+        FrameBorderBrushProperty, FrameBackgroundProperty, FrameHoverBorderBrushProperty, FrameHoverBackgroundProperty,
+        FrameActiveBorderBrushProperty, FrameActiveShadowProperty
+    ];
 
     private readonly TransitionInitializationSession _transitionInitialization;
     private OwnerTokenSet? _frameTokens;
@@ -525,9 +555,6 @@ internal class InputControlFrame : ContentControl,
         PseudoClasses.Set(HostBackgroundPseudoClass, HostBackground is not null);
     }
 
-    internal const string HostBorderBrushPseudoClass = ":host-border-brush";
-    internal const string HostBackgroundPseudoClass = ":host-background";
-
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
@@ -566,14 +593,6 @@ internal class InputControlFrame : ContentControl,
         PseudoClasses.Set(AddOnDecoratedBoxPseudoClass.Underlined,
             StyleVariant == InputControlStyleVariant.Underlined);
     }
-
-    private const int FrameVariableCount = 6;
-
-    private static readonly DirectPropertyBase<object?>[] s_frameVariableProperties =
-    [
-        FrameBorderBrushProperty, FrameBackgroundProperty, FrameHoverBorderBrushProperty, FrameHoverBackgroundProperty,
-        FrameActiveBorderBrushProperty, FrameActiveShadowProperty
-    ];
 
     /// <summary>
     /// The Tokens behind the theme variables, created and pointed at the current StyleVariant and EffectiveStatus on
@@ -672,22 +691,6 @@ internal class InputControlFrame : ContentControl,
         }
 
         PseudoClasses.Set(StdPseudoClass.Warning, effectiveStatus == InputControlStatus.Warning);
-    }
-
-    private void SetInnerBoxHover(bool value)
-    {
-        if (IsInnerBoxHover != value)
-        {
-            IsInnerBoxHover = value;
-        }
-    }
-
-    private void SetInnerBoxPressed(bool value)
-    {
-        if (IsInnerBoxPressed != value)
-        {
-            IsInnerBoxPressed = value;
-        }
     }
 
     private Control? ResolveLogicalFocusScopeRoot()

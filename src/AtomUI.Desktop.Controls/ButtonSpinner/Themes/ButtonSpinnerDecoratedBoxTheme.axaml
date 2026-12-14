@@ -20,7 +20,7 @@
                         BackgroundSizing="InnerBorderEdge"
                         BorderThickness="{TemplateBinding LeftAddOnBorderThickness}"
                         CornerRadius="{TemplateBinding LeftAddOnCornerRadius}"
-                        IsVisible="{Binding Child, ElementName=PART_LeftAddOnPresenter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        IsVisible="{Binding IsVisible, ElementName=PART_LeftAddOnPresenter}">
                         <atom:AddOnContentPresenter
                             x:Name="PART_LeftAddOnPresenter"
                             VerticalAlignment="Stretch"
@@ -37,7 +37,7 @@
                         BorderThickness="{TemplateBinding RightAddOnBorderThickness}"
                         BackgroundSizing="InnerBorderEdge"
                         CornerRadius="{TemplateBinding RightAddOnCornerRadius}"
-                        IsVisible="{Binding Child, ElementName=PART_RightAddOnPresenter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        IsVisible="{Binding IsVisible, ElementName=PART_RightAddOnPresenter}">
                         <atom:AddOnContentPresenter
                             x:Name="PART_RightAddOnPresenter"
                             VerticalAlignment="Stretch"

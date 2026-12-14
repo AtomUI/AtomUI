@@ -77,7 +77,7 @@ ContractType=`Tag`）承转主题链完成校验。弹层三部件位于 owner �
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `TreeSelectAddOnDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:TreeSelect]` 编译绑定呈现公共 API 值） |
+| AtomUI 节点 | `TreeSelectTheme.axaml` 中投影给 `HierarchicalSelectDecoratedBox.ContentLeftAddOn` 的 `AddOnContentPresenter`（经 `$parent[atom:TreeSelect]` 编译绑定呈现公共 API 值） |
 | 职责 | 选择框内容前缀区域，承载 `ContentLeftAddOn` 用户内容，在内容框内联展示。 |
 | 相关 API | `ContentLeftAddOn`、`ContentLeftAddOnTemplate` |
 | 相关 Token | SharedToken |

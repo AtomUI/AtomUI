@@ -19,7 +19,7 @@
                         BackgroundSizing="InnerBorderEdge"
                         BorderThickness="{TemplateBinding LeftAddOnBorderThickness}"
                         CornerRadius="{TemplateBinding LeftAddOnCornerRadius}"
-                        IsVisible="{Binding Child, ElementName=PART_LeftAddOnPresenter, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        IsVisible="{Binding IsVisible, ElementName=PART_LeftAddOnPresenter}">
                         <atom:AddOnContentPresenter
                             x:Name="PART_LeftAddOnPresenter"
                             VerticalAlignment="Stretch"
@@ -39,7 +39,7 @@
                         VerticalAlignment="Stretch"
                         SizeType="{TemplateBinding SizeType}"
                         Theme="{TemplateBinding SearchButtonTheme}"
-                        BorderThickness="{Binding RightAddOnBorderThickness, RelativeSource={RelativeSource TemplatedParent}, Priority=LocalValue}"
+                        BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}, Priority=LocalValue}"
                         CornerRadius="{Binding RightAddOnCornerRadius, RelativeSource={RelativeSource TemplatedParent}, Priority=LocalValue}">
                         <atom:Button.Icon>
                             <antdicons:SearchOutlined Classes="skip-status" />

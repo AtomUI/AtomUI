@@ -3,6 +3,11 @@
 本文档记录 TreeSelect 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- Changed
+  - TreeSelect 与 Cascader 共用 `HierarchicalSelectDecoratedBox` 和多选布局主题。下拉打开时，边框颜色按各自宿主的 Token 作用域解析。
+
 ## 2026-12-10
 
 - 修复重套模板后旧弹层树仍被宿主绑定保留的问题。普通关闭后继续复用同一棵树。

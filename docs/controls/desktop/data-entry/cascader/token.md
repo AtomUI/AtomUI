@@ -71,7 +71,7 @@ git diff --check
 
 ## 7. 主题读法与归属（Select 家族迁移）
 
-- `CascaderTheme` 与 `CascaderAddOnDecoratedBoxTheme` 以 `CascaderTokenResource` 读取 Global Token，`Controls[Cascader]` 的覆盖作用于
+- `CascaderTheme` 通过 `CascaderTokenResource` 读取全局 Token。共享的 `HierarchicalSelectDecoratedBoxTheme` 通过 `OwnerTokenResource` 读取宿主的有效值。`Controls[Cascader]` 的覆盖作用于
   输入表面、弹层框体、选中文本和占位文字；共用部件 `SelectHandle`、`SelectMaxCountIndicator`、`SelectTagAwareTextBox` 读取宿主
   （Cascader）的有效值。
 - `CascaderView` 与 `CascaderViewItem` 是注册控件，各自以 `CascaderViewTokenResource` / `CascaderViewItemTokenResource` 读取 Global

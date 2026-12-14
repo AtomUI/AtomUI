@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using AtomUI.Generated.AtomUIDesktopControls;
+using AtomUI.Desktop.Controls.Primitives.Themes;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -51,11 +52,6 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
     
     private Button? _searchButton;
 
-    protected override void NotifyAddOnBorderInfoCalculated()
-    {
-        RightAddOnBorderThickness = BorderThickness;
-    }
-
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
@@ -65,7 +61,7 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
             _searchButton.Click -= HandleSearchButtonClick;
         }
         
-        _searchButton = e.NameScope.Find<Button>("PART_RightAddOn");
+        _searchButton = e.NameScope.Find<Button>(AddOnDecoratedBoxThemeConstants.RightAddOnPart);
 
         if (_searchButton != null)
         {

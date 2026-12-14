@@ -37,7 +37,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Panel>
-                    <atom:CascaderAddOnDecoratedBox
+                    <atom:HierarchicalSelectDecoratedBox
                         Name="{x:Static atom:AddOnDecoratedBox.AddOnDecoratedBoxPart}"
                         Classes.semantic-scope-input="True"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
@@ -97,8 +97,8 @@
                                     IsLoading="{CompiledBinding $parent[atom:Cascader].IsLoading}"
                                     IsAllowClear="{CompiledBinding $parent[atom:Cascader].IsAllowClear}"
                                     IsSelectionEmpty="{CompiledBinding $parent[atom:Cascader].IsSelectionEmpty}"
-                                    IsInputHover="{CompiledBinding $parent[atom:CascaderAddOnDecoratedBox].IsInnerBoxHover}"
-                                    IsInputPressed="{CompiledBinding $parent[atom:CascaderAddOnDecoratedBox].IsInnerBoxPressed}"
+                                    IsInputHover="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxHover}"
+                                    IsInputPressed="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].IsInnerBoxPressed}"
                                     IsDropDownOpen="{CompiledBinding $parent[atom:Cascader].IsDropDownOpen}" />
                             </StackPanel>
                         </atom:AddOnDecoratedBox.ContentRightAddOn>
@@ -120,7 +120,7 @@
                                        atom:OverflowTip.Text="{TemplateBinding SelectedOptionPath}"
                                        atom:OverflowTip.ShowDelay="{TemplateBinding OverflowTipDelay}"
                                        atom:OverflowTip.Placement="{TemplateBinding OverflowTipPlacement}"
-                                       atom:OverflowTip.PlacementTarget="{Binding $parent[atom:CascaderAddOnDecoratedBox]}" />
+                                       atom:OverflowTip.PlacementTarget="{Binding $parent[atom:HierarchicalSelectDecoratedBox]}" />
                             <atom:SelectFilterTextBox
                                 Name="PART_SingleFilterInput"
                                 Classes.semantic-input="True"
@@ -134,7 +134,7 @@
                                 atom:OverflowTip.Text="{TemplateBinding SelectedOptionPath}"
                                 atom:OverflowTip.ShowDelay="{TemplateBinding OverflowTipDelay}"
                                 atom:OverflowTip.Placement="{TemplateBinding OverflowTipPlacement}"
-                                atom:OverflowTip.PlacementTarget="{Binding $parent[atom:CascaderAddOnDecoratedBox]}" />
+                                atom:OverflowTip.PlacementTarget="{Binding $parent[atom:HierarchicalSelectDecoratedBox]}" />
                             <atom:SelectTagAwareTextBox Name="SelectedOptionsBox"
                                                         Classes.semantic-scope-tags="True"
                                                         HorizontalAlignment="Stretch"
@@ -149,13 +149,13 @@
                                                         MaxTagCount="{TemplateBinding MaxTagCount}"
                                                         IsResponsiveTagMode="{TemplateBinding IsResponsiveTagMode}"
                                                         CustomControlHeight="{TemplateBinding Height}"
-                                                        ContentFramePadding="{CompiledBinding $parent[atom:CascaderAddOnDecoratedBox].ContentFramePadding}"
-                                                        ContentMinHeight="{CompiledBinding $parent[atom:CascaderAddOnDecoratedBox].ContentMinHeight}"
-                                                        InputBorderThickness="{CompiledBinding $parent[atom:CascaderAddOnDecoratedBox].InnerBoxBorderThickness}"
+                                                        ContentFramePadding="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentFramePadding}"
+                                                        ContentMinHeight="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].ContentMinHeight}"
+                                                        InputBorderThickness="{CompiledBinding $parent[atom:HierarchicalSelectDecoratedBox].InnerBoxBorderThickness}"
                                                         IsVisible="False"
                                                         Focusable="True" />
                         </Panel>
-                    </atom:CascaderAddOnDecoratedBox>
+                    </atom:HierarchicalSelectDecoratedBox>
                     <atom:Popup Name="PART_Popup"
                                 IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
@@ -244,7 +244,7 @@
 
         <Style Selector="^[IsMultiple=False]">
             <Style Selector="^[IsFilterEnabled=False]">
-                <Style Selector="^ /template/ atom|CascaderAddOnDecoratedBox#PART_AddOnDecoratedBox">
+                <Style Selector="^ /template/ atom|HierarchicalSelectDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
 
@@ -280,7 +280,7 @@
                 <Setter Property="IsVisible" Value="True" />
             </Style>
             <Style Selector="^[IsFilterEnabled=False]">
-                <Style Selector="^ /template/ atom|CascaderAddOnDecoratedBox#PART_AddOnDecoratedBox">
+                <Style Selector="^ /template/ atom|HierarchicalSelectDecoratedBox#PART_AddOnDecoratedBox">
                     <Setter Property="Cursor" Value="Hand" />
                 </Style>
             </Style>

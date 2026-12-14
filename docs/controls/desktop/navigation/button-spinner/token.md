@@ -59,9 +59,20 @@ ButtonSpinner 的控件专项模型通过 Theme 消费 Token：
 | --- | --- |
 | `ControlWidth` | Reserved：对应 antd InputNumber `controlWidth`；ButtonSpinner 与 NumericUpDown 按内容或宿主布局取宽，主题默认宽度会覆盖全部布局，暂不应用 |
 
-主题读法：`ButtonSpinnerTheme` 的全局值以 `OwnerTokenResource` 读取（它也是 NumericUpDownSpinner 的基础主题，owner 为
-NumericUpDown）；`ButtonSpinnerDecoratedBoxTheme`、`ButtonSpinnerHandleTheme`、`SizeTypeAwareIconPresenter` 的全局值读取
-所属控件的有效值，Handle 的 Own Token 与按下图标色读取 ButtonSpinner 的值（增减按钮是注册控件 IconButton）。
+### 图标尺寸与主题作用域
+
+`ButtonSpinnerTheme` 通过 `OwnerTokenResource` 读取宿主的有效全局值。独立控件使用 `ButtonSpinner` 的覆盖值，
+嵌入数值输入框的 `NumericUpDownSpinner` 使用 `NumericUpDown` 的覆盖值。四个槽位共享同一个尺寸。
+
+| `SizeType` | 附加图标的默认宽高 |
+| --- | --- |
+| `Large` | `IconSizeLG` |
+| `Middle`、`Custom` | `IconSize` |
+| `Small` | `IconSizeSM` |
+
+`ButtonSpinnerDecoratedBoxTheme` 和 `ButtonSpinnerHandleTheme` 同样读取宿主的有效全局值。
+增减按钮的图标尺寸由 `HandleIconSize` 单独控制。
+
 受影响的 Active Own Token 与消费的 Global Token 按[主题生效测试规范](../../../../engineering/development/theme-effect-tests.md)验收。
 
 ## 7. 验证策略

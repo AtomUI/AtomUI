@@ -35,21 +35,14 @@ ButtonSpinner 的设计语言围绕控件职责、可观察状态和主题契约
 
 ButtonSpinner 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
 
-核心 public surface 按语义分组维护：
+应用通过 `ButtonSpinner` 的四个内容属性提供输入框两侧的附加内容。外侧用 `LeftAddOn` 和 `RightAddOn`，内侧用
+`InnerLeftContent` 和 `InnerRightContent`。读取属性始终得到传入的值。绑定源更新时，槽位显示新内容，清空后可以在其他槽位复用原图标。
 
-| 契约组 | 代表成员 | 维护含义 |
-| --- | --- | --- |
-| 内容与数据 | `ContentLeftShift`、`ContentPadding`、`ContentRightShift`、`InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`LeftAddOnTemplate`、`RightAddOnTemplate`、`SpinnerContent` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsButtonSpinnerFloatable`、`IsButtonSpinnerVisible`、`IsHandleFloatable`、`IsMotionEnabled`、`IsShowHandle`、`IsSpinEnabled`、`Status` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `HandleOffset`、`SizeType`、`SpinnerBorderThickness`、`SpinnerHandleWidth`、`StyleVariant` | 影响尺寸、位置、颜色、形状、密度和模板视觉变量。 |
-| 其他稳定入口 | `ButtonSpinnerLocation`、`HandleOpacity`、`LeftAddOn`、`RightAddOn` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
+直接传入 `PathIcon` 时，默认宽高随 `SizeType` 变化，`Custom` 与 `Middle` 使用相同的图标尺寸。
+图标上显式设置的宽高优先。设置对应的内容模板时，模板接收原始对象，并自行决定生成内容的尺寸。
 
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
-
-主要公开类型与枚举：
-
-- 类型：`ButtonSpinner`、`ButtonSpinnerContentPanel`、`ButtonSpinnerDecoratedBox`、`ButtonSpinnerHandle`。
-- 枚举：`ButtonSpinnerLocation`。
+`ButtonSpinnerLocation` 决定手柄在左侧还是右侧。`IsButtonSpinnerVisible` 控制手柄显示，`IsButtonSpinnerFloatable` 控制悬浮显示。
+`IsSpinEnabled` 控制是否接受步进输入。应用通过继承的 `Spin` 事件接收步进方向并更新值。
 
 稳定 template part：
 

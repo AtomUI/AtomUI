@@ -2,6 +2,14 @@
 
 本文档记录 ButtonSpinner 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- API
+  - 四个附加内容属性保留调用方传入的 `PathIcon` 和绑定。依赖旧包装对象的代码应直接读取原图标。自定义模板现在接收原始内容。
+- Theme
+  - 移除内部 `SizeTypeAwareIconPresenter` 及其主题，改由槽位直接显示图标。宿主提供默认尺寸，显式宽高优先。
+  - 修复换图后旧图标仍有视觉父级、重新挂载时无法复用的问题，并让图标首次显示时就采用当前验证状态色。
+
 ## 2026-11-21
 
 - PrimeNG：手柄图标 10.5（PrimeUIX `form.field.font.size` 14 小一档），手柄列宽改为图标加两侧各一个 `InputPadding.Left`，图标离右边框的距离与文字离左边框相同；此前 36px 列宽（`inputnumber.button.width` 2.25rem）配 7.875 图标，右侧留白过大、图标过小。

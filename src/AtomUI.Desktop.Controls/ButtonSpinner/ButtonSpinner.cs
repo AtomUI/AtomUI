@@ -1,6 +1,5 @@
 using Avalonia.Media;
 using AtomUI.Controls;
-using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -10,7 +9,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Metadata;
-using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -140,6 +138,12 @@ public partial class ButtonSpinner : Spinner,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ButtonSpinner>();
 
     /// <summary>
+    /// Identifies the <see cref="SpinnerHandleWidth" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> SpinnerHandleWidthProperty =
+        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(SpinnerHandleWidth));
+
+    /// <summary>
     /// Gets or sets whether the increase and decrease buttons, the Up and Down keys and the mouse wheel raise
     /// <see cref="Spinner.SpinEvent" />. When <see langword="false" />, both buttons are disabled whatever the
     /// valid spin direction allows.
@@ -174,8 +178,8 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content of the add-on box attached to the left of the input frame. The box is absent
     /// while this value and <see cref="LeftAddOnTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> value is replaced by a presenter that sizes the icon according to
-    /// <see cref="SizeType" />.
+    /// Without a content template, a <see cref="PathIcon" /> takes its default size from
+    /// <see cref="SizeType" />. The property keeps the original icon.
     /// </summary>
     [DependsOn(nameof(LeftAddOnTemplate))]
     public object? LeftAddOn
@@ -185,7 +189,7 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Gets or sets the template that builds <see cref="LeftAddOn" /> when it is not a control.
+    /// Gets or sets the template for <see cref="LeftAddOn" />, including a directly supplied icon.
     /// </summary>
     public IDataTemplate? LeftAddOnTemplate
     {
@@ -196,7 +200,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content of the add-on box attached to the right of the input frame. The box is absent
     /// while this value and <see cref="RightAddOnTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> value is wrapped in the same way as for <see cref="LeftAddOn" />.
+    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(RightAddOnTemplate))]
     public object? RightAddOn
@@ -206,7 +210,7 @@ public partial class ButtonSpinner : Spinner,
     }
     
     /// <summary>
-    /// Gets or sets the template that builds <see cref="RightAddOn" /> when it is not a control.
+    /// Gets or sets the template for <see cref="RightAddOn" />, including a directly supplied icon.
     /// </summary>
     public IDataTemplate? RightAddOnTemplate
     {
@@ -217,7 +221,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content shown inside the input frame, to the left of the main content. The slot is hidden
     /// while this value and <see cref="InnerLeftContentTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> value is wrapped in the same way as for <see cref="LeftAddOn" />.
+    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(InnerLeftContentTemplate))]
     public object? InnerLeftContent
@@ -227,7 +231,7 @@ public partial class ButtonSpinner : Spinner,
     }
     
     /// <summary>
-    /// Gets or sets the template that builds <see cref="InnerLeftContent" /> when it is not a control.
+    /// Gets or sets the template for <see cref="InnerLeftContent" />, including a directly supplied icon.
     /// </summary>
     public IDataTemplate? InnerLeftContentTemplate
     {
@@ -238,7 +242,7 @@ public partial class ButtonSpinner : Spinner,
     /// <summary>
     /// Gets or sets the content shown inside the input frame, to the right of the main content. The slot is hidden
     /// while this value and <see cref="InnerRightContentTemplate" /> are both <see langword="null" />.
-    /// A <see cref="PathIcon" /> value is wrapped in the same way as for <see cref="LeftAddOn" />.
+    /// A <see cref="PathIcon" /> follows the same sizing rules as <see cref="LeftAddOn" />.
     /// </summary>
     [DependsOn(nameof(InnerRightContentTemplate))]
     public object? InnerRightContent
@@ -248,7 +252,7 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Gets or sets the template that builds <see cref="InnerRightContent" /> when it is not a control.
+    /// Gets or sets the template for <see cref="InnerRightContent" />, including a directly supplied icon.
     /// </summary>
     public IDataTemplate? InnerRightContentTemplate
     {
@@ -308,10 +312,25 @@ public partial class ButtonSpinner : Spinner,
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
+    /// <summary>
+    /// Gets or sets the width of the spinner handle in DIPs. While the handle is shown and not floatable, the
+    /// frame reserves this width beside the content. When the value is not set on the control, the theme supplies
+    /// the ButtonSpinner <c>HandleWidth</c> token.
+    /// </summary>
+    public double SpinnerHandleWidth
+    {
+        get => GetValue(SpinnerHandleWidthProperty);
+        set => SetValue(SpinnerHandleWidthProperty, value);
+    }
+
     #endregion
 
     #region 内部属性定义
+    // The four slots share one icon size resolved against the owner of this spinner.
+    internal static readonly StyledProperty<double> AddOnIconSizeProperty =
+        AvaloniaProperty.Register<ButtonSpinner, double>(nameof(AddOnIconSize), double.NaN);
+
     internal static readonly StyledProperty<IBrush?> HandleBgProperty =
         AvaloniaProperty.Register<ButtonSpinner, IBrush?>(nameof(HandleBg));
 
@@ -339,14 +358,6 @@ public partial class ButtonSpinner : Spinner,
     internal static readonly StyledProperty<IBrush?> HandlePressedColorProperty =
         AvaloniaProperty.Register<ButtonSpinner, IBrush?>(nameof(HandlePressedColor));
 
-
-
-    /// <summary>
-    /// Identifies the <see cref="SpinnerHandleWidth" /> property.
-    /// </summary>
-    public static readonly StyledProperty<double> SpinnerHandleWidthProperty =
-        AvaloniaProperty.Register<ButtonSpinner, double>(nameof (SpinnerHandleWidth));
-
     internal static readonly StyledProperty<SpaceItemPosition?> CompactSpaceItemPositionProperty =
         CompactSpaceAwareControlProperty.CompactSpaceItemPositionProperty.AddOwner<ButtonSpinner>();
 
@@ -358,6 +369,12 @@ public partial class ButtonSpinner : Spinner,
 
     internal static readonly StyledProperty<FormValidateStatus> FormStatusProperty =
         InputControlState.FormStatusProperty.AddOwner<ButtonSpinner>();
+
+    internal double AddOnIconSize
+    {
+        get => GetValue(AddOnIconSizeProperty);
+        set => SetValue(AddOnIconSizeProperty, value);
+    }
 
     internal IBrush? HandleBg
     {
@@ -413,17 +430,6 @@ public partial class ButtonSpinner : Spinner,
         set => SetValue(HandlePressedColorProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the width of the spinner handle in DIPs. While the handle is shown and not floatable, the
-    /// frame reserves this width beside the content. When the value is not set on the control, the theme supplies
-    /// the ButtonSpinner <c>HandleWidth</c> token.
-    /// </summary>
-    public double SpinnerHandleWidth
-    {
-        get => GetValue(SpinnerHandleWidthProperty);
-        set => SetValue(SpinnerHandleWidthProperty, value);
-    }
-    
     internal SpaceItemPosition? CompactSpaceItemPosition
     {
         get => GetValue(CompactSpaceItemPositionProperty);
@@ -452,52 +458,14 @@ public partial class ButtonSpinner : Spinner,
     
     internal ButtonSpinnerDecoratedBox? DecoratedBox;
     private ButtonSpinnerHandle? _spinnerHandle;
+    private IconButton? _decreaseButton;
+    private IconButton? _increaseButton;
 
     static ButtonSpinner()
     {
         IsSpinEnabledProperty.Changed.Subscribe(IsSpinEnabledChanged);
     }
     
-    public ButtonSpinner()
-    {
-    }
-    
-    private IconButton? _decreaseButton;
-    private IconButton? DecreaseButton
-    {
-        get => _decreaseButton;
-        set
-        {
-            if (_decreaseButton != null)
-            {
-                _decreaseButton.Click -= HandleButtonClick;
-            }
-            _decreaseButton = value;
-            if (_decreaseButton != null)
-            {
-                _decreaseButton.Click += HandleButtonClick;
-            }
-        }
-    }
-    
-    private IconButton? _increaseButton;
-    private IconButton? IncreaseButton
-    {
-        get => _increaseButton;
-        set
-        {
-            if (_increaseButton != null)
-            {
-                _increaseButton.Click -= HandleButtonClick;
-            }
-            _increaseButton = value;
-            if (_increaseButton != null)
-            {
-                _increaseButton.Click += HandleButtonClick;
-            }
-        }
-    }
-
     /// <summary>
     /// Arranges the template and returns the arranged size enlarged on every side by the border thickness of the
     /// decorated box. An override must call the base member to keep the frame border in the returned size.
@@ -509,25 +477,12 @@ public partial class ButtonSpinner : Spinner,
     }
 
     /// <summary>
-    /// Applies the <see cref="PathIcon" /> wrapping again when <see cref="LeftAddOn" />, <see cref="RightAddOn" />,
-    /// <see cref="InnerLeftContent" /> or <see cref="InnerRightContent" /> changes while the control is attached
-    /// to the visual tree, and updates the <c>left</c> and <c>right</c> pseudo-classes when
-    /// <see cref="ButtonSpinnerLocation" /> changes. An override must call the base member first.
+    /// Updates the handle location pseudo-classes when <see cref="ButtonSpinnerLocation" /> changes.
+    /// An override must call the base member.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == LeftAddOnProperty ||
-                change.Property == RightAddOnProperty ||
-                change.Property == InnerLeftContentProperty ||
-                change.Property == InnerRightContentProperty)
-            {
-                ConfigureAddOns();
-            }
-        }
-        
         if (change.Property == ButtonSpinnerLocationProperty)
         {
             UpdatePseudoClasses();
@@ -536,7 +491,7 @@ public partial class ButtonSpinner : Spinner,
 
     /// <summary>
     /// Finds the decorated box and the increase and decrease buttons, then enables the buttons for the current
-    /// spin state and wraps the icon add-ons. The buttons come from the template parts <c>PART_IncreaseButton</c>
+    /// spin state. The buttons come from the template parts <c>PART_IncreaseButton</c>
     /// and <c>PART_DecreaseButton</c> or, when the template has none, from the handle inside the decorated box,
     /// which reports its buttons once they are created. An override must call the base member.
     /// </summary>
@@ -569,66 +524,8 @@ public partial class ButtonSpinner : Spinner,
             DecreaseButton = null;
         }
         SetButtonUsage();
-        ConfigureAddOns();
-        // The root BorderBrush reaches the input frame through the template's HostBorderBrush binding, which the
-        // frame theme projects over its state brushes (antd styles.root).
     }
 
-    private void HandleButtonCreated(object? sender, EventArgs e)
-    {
-        if (_spinnerHandle != null)
-        {
-            IncreaseButton = _spinnerHandle.IncreaseButton;
-            DecreaseButton = _spinnerHandle.DecreaseButton;
-        }
-    }
-
-    private void ConfigureAddOns()
-    {
-        if (LeftAddOn is PathIcon leftAddOnIcon)
-        {
-            var iconPresenter = new SizeTypeAwareIconPresenter
-            {
-                Icon = leftAddOnIcon
-            };
-            iconPresenter[!SizeTypeProperty] = this[!SizeTypeProperty];
-            LeftAddOn                        = iconPresenter;
-        }
-        if (InnerLeftContent is PathIcon innerLeftContent)
-        {
-            var iconPresenter = new SizeTypeAwareIconPresenter
-            {
-                Icon = innerLeftContent
-            };
-            iconPresenter[!SizeTypeProperty] = this[!SizeTypeProperty];
-            InnerLeftContent                 = iconPresenter;
-        }
-        if (RightAddOn is PathIcon rightAddOnIcon)
-        {
-            var iconPresenter = new SizeTypeAwareIconPresenter
-            {
-                Icon = rightAddOnIcon
-            };
-            iconPresenter[!SizeTypeProperty] = this[!SizeTypeProperty];
-            RightAddOn                       = iconPresenter;
-        }
-        if (InnerRightContent is PathIcon innerRightContent)
-        {
-            var iconPresenter = new SizeTypeAwareIconPresenter
-            {
-                Icon = innerRightContent
-            };
-            iconPresenter[!SizeTypeProperty] = this[!SizeTypeProperty];
-            InnerRightContent                = iconPresenter;
-        }
-    }
-    
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(ButtonSpinnerPseudoClass.Left, ButtonSpinnerLocation == ButtonSpinnerLocation.Left);
-        PseudoClasses.Set(ButtonSpinnerPseudoClass.Right, ButtonSpinnerLocation == ButtonSpinnerLocation.Right);
-    }
-    
     /// <summary>
     /// Marks the pointer release as handled when it lies inside a disabled increase or decrease button,
     /// so the release stops at this control. The base member is called first and sees the release unhandled.
@@ -733,6 +630,103 @@ public partial class ButtonSpinner : Spinner,
         SetButtonUsage();
     }
     
+    /// <summary>
+    /// Returns the thickness of the border that a compact <c>Space</c> layout gets from this control. The result
+    /// is 0 unless the control is used in compact space and its style variant is <c>Outlined</c>; otherwise it is
+    /// the frame border thickness, which is the same on all sides. An override that does not compute its own value
+    /// must call the base member.
+    /// </summary>
+    protected virtual double GetBorderThicknessForCompactSpace()
+    {
+        if (!IsUsedInCompactSpace)
+        {
+            return 0.0;
+        }
+    
+        if (DecoratedBox == null || DecoratedBox.StyleVariant != InputControlStyleVariant.Outlined)
+        {
+            return 0.0;
+        }
+    
+        // The frame border is as thick on every side, so the left value stands for all of them.
+        return DecoratedBox.InnerBoxBorderThickness.Left;
+    }
+
+    #region 实现 ICompactSpaceAware 接口
+    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
+    {
+        var isUsedInCompactSpace = position != null;
+        if (IsUsedInCompactSpace != isUsedInCompactSpace)
+        {
+            IsUsedInCompactSpace = isUsedInCompactSpace;
+        }
+
+        if (CompactSpaceItemPosition != position)
+        {
+            CompactSpaceItemPosition = position;
+        }
+    }
+    
+    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
+    {
+        if (CompactSpaceOrientation != orientation)
+        {
+            CompactSpaceOrientation = orientation;
+        }
+    }
+
+    double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
+    #endregion
+
+    private IconButton? DecreaseButton
+    {
+        get => _decreaseButton;
+        set
+        {
+            if (_decreaseButton != null)
+            {
+                _decreaseButton.Click -= HandleButtonClick;
+            }
+            _decreaseButton = value;
+            if (_decreaseButton != null)
+            {
+                _decreaseButton.Click += HandleButtonClick;
+            }
+        }
+    }
+
+    private IconButton? IncreaseButton
+    {
+        get => _increaseButton;
+        set
+        {
+            if (_increaseButton != null)
+            {
+                _increaseButton.Click -= HandleButtonClick;
+            }
+            _increaseButton = value;
+            if (_increaseButton != null)
+            {
+                _increaseButton.Click += HandleButtonClick;
+            }
+        }
+    }
+
+    private void HandleButtonCreated(object? sender, EventArgs e)
+    {
+        if (_spinnerHandle != null)
+        {
+            IncreaseButton = _spinnerHandle.IncreaseButton;
+            DecreaseButton = _spinnerHandle.DecreaseButton;
+        }
+    }
+
+    private void UpdatePseudoClasses()
+    {
+        PseudoClasses.Set(ButtonSpinnerPseudoClass.Left, ButtonSpinnerLocation == ButtonSpinnerLocation.Left);
+        PseudoClasses.Set(ButtonSpinnerPseudoClass.Right, ButtonSpinnerLocation == ButtonSpinnerLocation.Right);
+    }
+
     private static void IsSpinEnabledChanged(AvaloniaPropertyChangedEventArgs change)
     {
         if (change.Sender is ButtonSpinner spinner)
@@ -763,51 +757,5 @@ public partial class ButtonSpinner : Spinner,
             var direction = sender == IncreaseButton ? SpinDirection.Increase : SpinDirection.Decrease;
             OnSpin(new SpinEventArgs(SpinEvent, direction));
         }
-    }
-    
-    void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
-    {
-        var isUsedInCompactSpace = position != null;
-        if (IsUsedInCompactSpace != isUsedInCompactSpace)
-        {
-            IsUsedInCompactSpace = isUsedInCompactSpace;
-        }
-
-        if (CompactSpaceItemPosition != position)
-        {
-            CompactSpaceItemPosition = position;
-        }
-    }
-    
-    void ICompactSpaceAware.NotifyOrientationChange(Orientation orientation)
-    {
-        if (CompactSpaceOrientation != orientation)
-        {
-            CompactSpaceOrientation = orientation;
-        }
-    }
-
-    double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
-    
-    /// <summary>
-    /// Returns the thickness of the border that a compact <c>Space</c> layout gets from this control. The result
-    /// is 0 unless the control is used in compact space and its style variant is <c>Outlined</c>; otherwise it is
-    /// the frame border thickness, which is the same on all sides. An override that does not compute its own value
-    /// must call the base member.
-    /// </summary>
-    protected virtual double GetBorderThicknessForCompactSpace()
-    {
-        if (!IsUsedInCompactSpace)
-        {
-            return 0.0;
-        }
-    
-        if (DecoratedBox == null || DecoratedBox.StyleVariant != InputControlStyleVariant.Outlined)
-        {
-            return 0.0;
-        }
-    
-        // The frame border is as thick on every side, so the left value stands for all of them.
-        return DecoratedBox.InnerBoxBorderThickness.Left;
     }
 }

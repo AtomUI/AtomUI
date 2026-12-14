@@ -11,7 +11,15 @@
 
         <Setter Property="Template">
             <ControlTemplate TargetType="atom:ButtonSpinnerDecoratedBox">
-                <DockPanel Name="RootLayout" LastChildFill="True"> 
+                <DockPanel Name="RootLayout" LastChildFill="True">
+                    <!-- The icon is a logical child outside the template selector. Only size direct content,
+                         leaving a supplied data template in charge of its own root. -->
+                    <DockPanel.Styles>
+                        <Style Selector="atom|AddOnContentPresenter.spinner-direct-content > :is(PathIcon)">
+                            <Setter Property="Width" Value="{CompiledBinding $parent[atom:ButtonSpinner].AddOnIconSize}" />
+                            <Setter Property="Height" Value="{CompiledBinding $parent[atom:ButtonSpinner].AddOnIconSize}" />
+                        </Style>
+                    </DockPanel.Styles>
                     <atom:PixelAlignedBorder
                         Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.LeftAddOnPart}"
                         VerticalAlignment="Stretch"
@@ -26,6 +34,7 @@
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Focusable="False"
+                            Classes.spinner-direct-content="{TemplateBinding LeftAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                             Content="{TemplateBinding LeftAddOn}"
                             ContentTemplate="{TemplateBinding LeftAddOnTemplate}" />
                     </atom:PixelAlignedBorder>
@@ -43,6 +52,7 @@
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Focusable="False"
+                            Classes.spinner-direct-content="{TemplateBinding RightAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                             Content="{TemplateBinding RightAddOn}"
                             ContentTemplate="{TemplateBinding RightAddOnTemplate}" />
                     </atom:PixelAlignedBorder>
@@ -70,6 +80,7 @@
                                     VerticalContentAlignment="Center"
                                     HorizontalAlignment="Left"
                                     Focusable="False"
+                                    Classes.spinner-direct-content="{TemplateBinding ContentLeftAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                                     Content="{TemplateBinding ContentLeftAddOn}"
                                     ContentTemplate="{TemplateBinding ContentLeftAddOnTemplate}"
                                     ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}">
@@ -87,6 +98,7 @@
                                     VerticalContentAlignment="Center"
                                     HorizontalAlignment="Right"
                                     Focusable="False"
+                                    Classes.spinner-direct-content="{TemplateBinding ContentRightAddOnTemplate, Converter={x:Static ObjectConverters.IsNull}}"
                                     Content="{TemplateBinding ContentRightAddOn}"
                                     ContentTemplate="{TemplateBinding ContentRightAddOnTemplate}"
                                     ZIndex="{x:Static atom:AddOnDecoratedBoxThemeConstants.ActivatedZIndex}">

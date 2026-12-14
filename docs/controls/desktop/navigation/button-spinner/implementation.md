@@ -45,29 +45,18 @@
 
 ## 4. 状态与数据流
 
-ButtonSpinner 的状态流遵循下面路径：
+### 附加内容与图标
 
-```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
-```
+`ButtonSpinnerTheme` 将四个槽位的内容和对应模板分别传给 `ButtonSpinnerDecoratedBox`。每个
+`AddOnContentPresenter` 负责自己子元素的挂入和移除。模板应用、换图和重新挂载都保留宿主属性及其绑定。
+清空一个槽位后，原图标可以在另一个槽位使用。
 
-源码中的状态入口按以下语义维护：
+直接传入的图标是内容呈现器的逻辑子元素。装饰框模板在根面板的局部样式中用直接子选择器匹配
+`PathIcon` 及其派生类型。仅在对应内容模板为空时启用 `spinner-direct-content`，避免给模板生成的根节点或复合内容中的图标套用槽位尺寸。
+宽高通过编译绑定读取最近的 `ButtonSpinner.AddOnIconSize`，取值规则见 [图标尺寸与主题作用域](token.md#图标尺寸与主题作用域)。
 
-- 内容与数据：`ContentLeftShift`、`ContentPadding`、`ContentRightShift`、`InnerLeftContent`、`InnerLeftContentTemplate`、`InnerRightContent`、`InnerRightContentTemplate`、`LeftAddOnTemplate`、`RightAddOnTemplate`、`SpinnerContent`。
-- 交互与状态：`IsButtonSpinnerFloatable`、`IsButtonSpinnerVisible`、`IsHandleFloatable`、`IsMotionEnabled`、`IsShowHandle`、`IsSpinEnabled`、`Status`。
-- 视觉与布局：`HandleOffset`、`SizeType`、`SpinnerBorderThickness`、`SpinnerHandleWidth`、`StyleVariant`。
-- 其他稳定入口：`ButtonSpinnerLocation`、`HandleOpacity`、`LeftAddOn`、`RightAddOn`。
-
-维护要求：
-
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+图标保留自身的画刷与局部值。装饰框通过已有的附加内容状态更新路径应用警告、错误和禁用色。
+替换子元素时，内容呈现器解除旧子元素的可见性订阅并重新应用当前状态。
 
 ## 5. 生命周期与模板接入
 

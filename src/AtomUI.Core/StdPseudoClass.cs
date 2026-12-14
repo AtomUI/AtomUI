@@ -63,8 +63,7 @@ public static class StdPseudoClass
     /// </summary>
     public const string DragIndicator = ":drag-indicator";
     /// <summary>
-    /// The <c>:empty</c> pseudo-class, set by <c>SizeTypeAwareIconPresenter</c> while its <c>Icon</c> is
-    /// <see langword="null" />.
+    /// The <c>:empty</c> pseudo-class used by content presenters when their content is null.
     /// </summary>
     public const string Empty = ":empty";
     /// <summary>

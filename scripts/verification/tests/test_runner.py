@@ -230,6 +230,43 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                     with self.assertRaises(ValueError):
                         compare_rounds(profile, rounds)
 
+    def test_dialog_receipt_pins_only_the_declared_visual_changes(self):
+        policy = json.loads((Path(__file__).resolve().parents[1] / "test-policy.json").read_text())
+        profile = next(rule["measurement"] for rule in policy["obligations"] if rule["id"] == "performance-dialog")
+        sizes = profile["visualNodesPerRoot"]
+        rounds = samples(profile)
+        for pair in rounds:
+            for side in ("baseline", "candidate"):
+                for row in pair[side]["scenarios"]:
+                    if row["name"] in sizes:
+                        row["visualNodesPerRoot"] = sizes[row["name"]][side]
+
+        check, path, data = self.measurement_fixture(profile, rounds, [p["project"] + ".dll" for p in profile["products"]])
+        planner = self.planner()
+        plan = planner.plan(["src/Controls/Button/Button.cs"], scope="iterate")
+        plan["obligations"] = [check]
+        args = (planner.repo, check, check["verifier"], self.report_dir)
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+        self.assertEqual("passed", run_specialist_check(*args)["status"])
+        self.assertEqual("iteration-passed", self.run_plan(plan)["status"])
+
+        for side in ("baseline", "candidate"):
+            for name in profile["scenarios"]:
+                with self.subTest(name=name, side=side):
+                    bad = copy.deepcopy(rounds)
+                    row = next(item for item in bad[1][side]["scenarios"] if item["name"] == name)
+                    row["visualNodesPerRoot"] += 1
+                    with self.assertRaisesRegex(ValueError, "visual workload"):
+                        compare_rounds(profile, bad)
+        # Even a consistent change on both sides must not hide a missing baseline panel.
+        for pair in data["rounds"]:
+            for row in pair["baseline"]["scenarios"]:
+                if row["name"] in sizes:
+                    row["visualNodesPerRoot"] = sizes[row["name"]]["candidate"]
+        path.write_text(json.dumps(data))
+        self.assertEqual("failed", run_specialist_check(*args)["status"])
+        self.assertEqual("pending", self.run_plan(plan)["status"])
+
     def test_generic_receipt_cannot_cover_a_different_scope_or_survive_a_failed_replacement(self):
         profile = generic_profile()
         products = [p["project"] + ".dll" for p in profile["products"]]

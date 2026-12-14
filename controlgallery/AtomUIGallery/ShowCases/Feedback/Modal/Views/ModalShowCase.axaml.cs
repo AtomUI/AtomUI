@@ -12,17 +12,39 @@ using TextBlock = AtomUI.Desktop.Controls.TextBlock;
 
 namespace AtomUIGallery.ShowCases.Modal;
 
+/// <summary>
+/// Demonstrates dialog hosts, message box presets and semantic styles.
+/// </summary>
 public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
 {
-    public const string LanguageId = nameof(ModalShowCase);
+    #region 公共属性定义
 
+    /// <summary>
+    /// Stores the theme padding used to center the semantic footer vertically.
+    /// </summary>
     public static readonly AttachedProperty<Thickness> FooterPaddingProperty =
         AvaloniaProperty.RegisterAttached<ModalShowCase, Border, Thickness>("FooterPadding");
 
+    /// <summary>
+    /// Returns the theme padding of the example footer.
+    /// </summary>
     public static Thickness GetFooterPadding(Border border) => border.GetValue(FooterPaddingProperty);
 
+    /// <summary>
+    /// Supplies the theme padding for the footer example.
+    /// </summary>
     public static void SetFooterPadding(Border border, Thickness value) => border.SetValue(FooterPaddingProperty, value);
 
+    #endregion
+
+    /// <summary>
+    /// Identifies the localization catalog for this page.
+    /// </summary>
+    public const string LanguageId = nameof(ModalShowCase);
+
+    /// <summary>
+    /// Splits the vertical padding evenly while preserving the horizontal insets.
+    /// </summary>
     public static readonly IValueConverter CenterVerticalPadding =
         new FuncValueConverter<Thickness, Thickness>(static padding =>
         {
@@ -38,6 +60,9 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         AddHandler(AtomUIButton.ClickEvent, HandleDemoButtonClick);
     }
 
+    /// <summary>
+    /// Stops the countdown when leaving the page. Overrides must call the base implementation.
+    /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -45,14 +70,17 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         _delayedCloseDialogDisposal = null;
     }
 
+    /// <summary>
+    /// Initializes the host selection and countdown. Overrides must call the base implementation.
+    /// </summary>
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
 
         if (DataContext is ModalViewModel viewModel)
         {
-            viewModel.MessageBoxStyleCaseHostType = DialogHostType.Overlay;
-            viewModel.CountdownSeconds            = 5;
+            viewModel.MessageBoxHostType = DialogHostType.Overlay;
+            viewModel.CountdownSeconds   = 5;
         }
 
     }
@@ -157,12 +185,6 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         if (FindDescendantByName<Dialog>(root, dialogName) is { } dialog)
         {
             dialog.PlacementTarget = target;
-            return;
-        }
-
-        if (FindDescendantByName<MessageBox>(root, dialogName) is { } messageBox)
-        {
-            messageBox.PlacementTarget = target;
         }
     }
 
@@ -226,7 +248,7 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
     {
         if (DataContext is ModalViewModel viewModel && sender is AtomUIToggleSwitch hostTypeSwitch)
         {
-            viewModel.MessageBoxStyleCaseHostType = hostTypeSwitch.IsChecked == true
+            viewModel.MessageBoxHostType = hostTypeSwitch.IsChecked == true
                 ? DialogHostType.Window
                 : DialogHostType.Overlay;
         }
@@ -351,24 +373,29 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
 
     private void HandleDelayedCloseMsgBoxOpened(object? sender, EventArgs e)
     {
-        if (sender is MessageBox messageBox)
+        if (sender is not MessageBox messageBox || DataContext is not ModalViewModel viewModel)
         {
-            if (DataContext is ModalViewModel viewModel)
-            {
-                viewModel.CountdownSeconds = 5;
-                _delayedCloseDialogDisposal?.Dispose();
-                _delayedCloseDialogDisposal = DispatcherTimer.Run(() =>
-                {
-                    if (viewModel.CountdownSeconds == 0)
-                    {
-                        messageBox.Confirm();
-                        return false;
-                    }
-                    viewModel.CountdownSeconds--;
-                    return true;
-                }, TimeSpan.FromMilliseconds(1000));
-            }
+            return;
         }
+
+        viewModel.CountdownSeconds = 5;
+        _delayedCloseDialogDisposal?.Dispose();
+        _delayedCloseDialogDisposal = DispatcherTimer.Run(() =>
+        {
+            if (--viewModel.CountdownSeconds > 0)
+            {
+                return true;
+            }
+
+            messageBox.Accept();
+            return false;
+        }, TimeSpan.FromSeconds(1));
+    }
+
+    private void HandleDelayedCloseMsgBoxClosed(object? sender, EventArgs e)
+    {
+        _delayedCloseDialogDisposal?.Dispose();
+        _delayedCloseDialogDisposal = null;
     }
 
     private void HandleConfigureButtonsDialogButtonClick(object? sender, EventArgs e)
@@ -527,89 +554,23 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
     }
 
-    private async void HandleCreateConfirmMessageBox(object? sender, RoutedEventArgs e)
+    private async void HandleCreateMessageBox(object? sender, RoutedEventArgs e)
     {
-        try
+        if (sender is not AtomUIButton { CommandParameter: MessageBoxKind kind, Tag: string title } button ||
+            DataContext is not ModalViewModel viewModel)
         {
-            var content = BuildMessageBoxContent();
-            var options = new MessageBoxOptions
-            {
-                Title             = "Do you want to delete these items?",
-                IsDragMovable     = true,
-                IsCenterOnStartup = true,
-                Style             = MessageBoxStyle.Confirm
-            };
-            await MessageBox.ShowMessageBoxModalAsync(content, null, options);
+            return;
         }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
-    }
 
-    private async void HandleCreateInformationMessageBox(object? sender, RoutedEventArgs e)
-    {
-        try
+        var options = new MessageBoxOptions
         {
-            var content = BuildMessageBoxContent();
-            var options = new MessageBoxOptions
-            {
-                Title             = "This is a notification message",
-                IsDragMovable     = true,
-                IsCenterOnStartup = true,
-                Style             = MessageBoxStyle.Information
-            };
-            await MessageBox.ShowMessageBoxModalAsync(content, null, options);
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
-    }
-
-    private async void HandleCreateSuccessMessageBox(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var content = BuildMessageBoxContent();
-            var options = new MessageBoxOptions
-            {
-                Title             = "Operation successful",
-                IsDragMovable     = true,
-                IsCenterOnStartup = true,
-                Style             = MessageBoxStyle.Success
-            };
-            await MessageBox.ShowMessageBoxModalAsync(content, null, options);
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
-    }
-
-    private async void HandleCreateErrorMessageBox(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var content = BuildMessageBoxContent();
-            var options = new MessageBoxOptions
-            {
-                Title             = "This is an error message",
-                IsDragMovable     = true,
-                IsCenterOnStartup = true,
-                Style             = MessageBoxStyle.Error
-            };
-            await MessageBox.ShowMessageBoxModalAsync(content, null, options);
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
-    }
-
-    private async void HandleCreateWarningMessageBox(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var content = BuildMessageBoxContent();
-            var options = new MessageBoxOptions
-            {
-                Title             = "This is a warning message",
-                IsDragMovable     = true,
-                IsCenterOnStartup = true,
-                Style             = MessageBoxStyle.Warning
-            };
-            await MessageBox.ShowMessageBoxModalAsync(content, null, options);
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Modal demo failed: {ex}"); }
+            Title           = title,
+            Kind            = kind,
+            HostType        = viewModel.MessageBoxHostType,
+            PlacementTarget = button,
+            IsDragMovable   = true
+        };
+        await MessageBox.ShowMessageBoxModalAsync(BuildMessageBoxContent(), options: options);
     }
 
     private Control BuildDialogContent()
@@ -634,22 +595,19 @@ public partial class ModalShowCase : GalleryReactiveUserControl<ModalViewModel>
         return stackPanel;
     }
 
-    private Control BuildMessageBoxContent()
+    private static Control BuildMessageBoxContent()
     {
-        var stackPanel = new StackPanel
+        var text = GalleryLocalization.Get(ModalShowCaseLangResourceKind.P2TextSomeMessagesSomeMessages,
+            "some messages...some messages...");
+        return new StackPanel
         {
-            Orientation = Orientation.Vertical,
-            Spacing     = 5
+            Spacing = 5,
+            Children =
+            {
+                new TextBlock { Text = text },
+                new TextBlock { Text = text }
+            }
         };
-        stackPanel.Children.Add(new TextBlock
-        {
-            Text = "some messages...some messages..."
-        });
-        stackPanel.Children.Add(new TextBlock
-        {
-            Text = "some messages...some messages..."
-        });
-        return stackPanel;
     }
 
     private static bool TryFindTemplateControl<T>(object? source, string name, out T control)

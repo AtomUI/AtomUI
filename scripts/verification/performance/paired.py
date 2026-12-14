@@ -64,6 +64,10 @@ def baseline_imports(temp, baseline, products):
         elif name != BENCHMARK:
             raise ValueError("Missing baseline inputs for " + name)
         condition = f"'$(MSBuildProjectName)' == '{name}'"
+        # Only the benchmark needs the old spelling of a renamed public API.
+        if name == BENCHMARK and product.get("baselineDefine"):
+            host = ET.SubElement(targets, "PropertyGroup", Condition=condition)
+            ET.SubElement(host, "DefineConstants").text = "$(DefineConstants);" + product["baselineDefine"]
         inputs = ET.SubElement(targets, "ItemGroup", Condition=condition)
         catalogs = {}
         for path in sorted(changed):

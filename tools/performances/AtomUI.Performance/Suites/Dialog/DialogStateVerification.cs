@@ -7,8 +7,7 @@ internal static partial class Program
     private static bool RunDialogStateVerification()
     {
         var failures = new List<string>();
-        VerifyMessageBoxLazyDialogLifecycle(failures);
-        VerifyMessageBoxOpenCloseLifecycle(failures);
+        VerifyMessageBoxLifecycle(failures);
         VerifyDialogOpenCloseLifecycle(failures);
         VerifyDialogButtonBoxLifecycle(failures);
         VerifyOverlayPresenterPartsLifecycle(failures);
@@ -27,71 +26,52 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyMessageBoxLazyDialogLifecycle(ICollection<string> failures)
+    private static void WaitForDialogOperation(Task operation, string name)
     {
-        var messageBox = CreateMessageBox(AtomUI.Desktop.Controls.MessageBoxStyle.Information);
-        using var realized = RealizeControl(messageBox);
+        // RunJobs alone does not advance the headless clock that drives the surface and mask.
+        if (!WaitUntil(() =>
+            {
+                Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                return operation.IsCompleted;
+            }, name))
+        {
+            throw new TimeoutException($"Timed out waiting for {name}.");
+        }
 
-        Expect(GetPrivateField(messageBox, "AtomUI.Desktop.Controls.MessageBox", "_dialog") == null,
-            "Closed MessageBox should not create an internal Dialog before the first open.",
-            failures);
-        Expect(CountVisualsByTypeName(messageBox, "Dialog") == 0,
-            "Closed MessageBox should not keep an internal Dialog visual in its template.",
-            failures);
-
-        messageBox.ApplyTemplate();
-        RefreshLayout(realized.Window);
-        Expect(GetPrivateField(messageBox, "AtomUI.Desktop.Controls.MessageBox", "_dialog") == null,
-            "Re-applying the closed MessageBox template should not materialize Dialog.",
-            failures);
+        operation.GetAwaiter().GetResult();
     }
 
-    private static void VerifyMessageBoxOpenCloseLifecycle(ICollection<string> failures)
+    private static Task OpenMeasuredDialog(Dialog dialog)
     {
-        var button = new AtomUI.Desktop.Controls.Button
+        var opened = new TaskCompletionSource();
+        void HandleOpened(object? sender, EventArgs e)
         {
-            Content = "Open"
-        };
-        var messageBox = CreateMessageBox(MessageBoxStyle.Confirm);
-        messageBox.PlacementTarget = button;
-        messageBox.IsModal         = false;
+            opened.TrySetResult();
+        }
 
-        var root = new Avalonia.Controls.StackPanel
+        dialog.Opened += HandleOpened;
+        try
         {
-            Children =
+            var session = dialog.OpenAsync();
+            WaitForDialogOperation(Task.WhenAny(opened.Task, session), "Dialog.Opened");
+            if (session.IsCompleted)
             {
-                button,
-                messageBox
+                session.GetAwaiter().GetResult();
+                throw new InvalidOperationException("The dialog closed before it could be measured.");
             }
-        };
 
-        var window = new AtomUI.Desktop.Controls.Window
+            return session;
+        }
+        finally
         {
-            Width         = 800,
-            Height        = 600,
-            Content       = root,
-            ShowInTaskbar = false
-        };
+            dialog.Opened -= HandleOpened;
+        }
+    }
 
-        window.Show();
-        RefreshLayout(window);
-        messageBox.OpenAsync().GetAwaiter().GetResult();
-        RefreshLayout(window);
-        Expect(GetPrivateField(messageBox, "AtomUI.Desktop.Controls.MessageBox", "_dialog") != null,
-            "Opening MessageBox should lazily create the internal Dialog.",
-            failures);
-
-        messageBox.Cancel();
-        RefreshLayout(window);
-        Expect(!messageBox.IsOpen,
-            "MessageBox.Cancel should close and reset IsOpen.",
-            failures);
-
-        window.Close();
-        RefreshLayout(window);
-        Expect(GetPrivateField(messageBox, "AtomUI.Desktop.Controls.MessageBox", "_dialog") == null,
-            "Detached MessageBox should release the lazy Dialog.",
-            failures);
+    private static void RejectMeasuredDialog(Dialog dialog, Task session)
+    {
+        dialog.Reject();
+        WaitForDialogOperation(session, "Dialog.Closed");
     }
 
     private static void VerifyDialogOpenCloseLifecycle(ICollection<string> failures)
@@ -115,13 +95,13 @@ internal static partial class Program
         };
 
         using var realized = RealizeControl(root);
-        dialog.OpenAsync().GetAwaiter().GetResult();
+        var session = OpenMeasuredDialog(dialog);
         RefreshLayout(realized.Window);
         Expect(GetPrivateField(dialog, "AtomUI.Desktop.Controls.Dialog", "_session") != null,
             "Dialog.OpenAsync should create a session.",
             failures);
 
-        dialog.Reject();
+        RejectMeasuredDialog(dialog, session);
         RefreshLayout(realized.Window);
         Expect(GetPrivateField(dialog, "AtomUI.Desktop.Controls.Dialog", "_session") == null && !dialog.IsOpen,
             "Dialog.Reject should release the session and reset IsOpen.",
@@ -197,7 +177,7 @@ internal static partial class Program
 
         window.Show();
         RefreshLayout(window);
-        var openTask = dialog.OpenAsync();
+        var openTask = OpenMeasuredDialog(dialog);
         RefreshLayout(window);
 
         var presenter = FindVisualByTypeName(window, "OverlayDialogPresenter");
@@ -230,9 +210,8 @@ internal static partial class Program
                 failures);
         }
 
-        dialog.Reject();
+        RejectMeasuredDialog(dialog, openTask);
         RefreshLayout(window);
-        openTask.GetAwaiter().GetResult();
         window.Close();
 
         if (presenter != null)

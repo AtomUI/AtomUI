@@ -28,31 +28,31 @@
             <Setter Property="Height" Value="{atom:MessageBoxTokenResource StyleIconSize}" />
         </Style>
 
-        <Style Selector="^[Style=Confirm]">
+        <Style Selector="^[Kind=Confirm]">
             <Style Selector="^ /template/ atom|IconPresenter#StyleIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:MessageBoxTokenResource ColorWarning}" />
             </Style>
         </Style>
 
-        <Style Selector="^[Style=Information]">
+        <Style Selector="^[Kind=Information]">
             <Style Selector="^ /template/ atom|IconPresenter#StyleIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:MessageBoxTokenResource ColorInfo}" />
             </Style>
         </Style>
 
-        <Style Selector="^[Style=Success]">
+        <Style Selector="^[Kind=Success]">
             <Style Selector="^ /template/ atom|IconPresenter#StyleIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:MessageBoxTokenResource ColorSuccess}" />
             </Style>
         </Style>
 
-        <Style Selector="^[Style=Error]">
+        <Style Selector="^[Kind=Error]">
             <Style Selector="^ /template/ atom|IconPresenter#StyleIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:MessageBoxTokenResource ColorError}" />
             </Style>
         </Style>
 
-        <Style Selector="^[Style=Warning]">
+        <Style Selector="^[Kind=Warning]">
             <Style Selector="^ /template/ atom|IconPresenter#StyleIconPresenter">
                 <Setter Property="IconBrush" Value="{atom:MessageBoxTokenResource ColorWarning}" />
             </Style>

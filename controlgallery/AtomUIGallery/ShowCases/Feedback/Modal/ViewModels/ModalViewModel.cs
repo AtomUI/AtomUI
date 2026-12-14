@@ -28,12 +28,15 @@ public class ModalViewModel : ReactiveObject, IRoutableViewModel
         set => this.RaiseAndSetIfChanged(ref _isBasicWindowModalOpened, value);
     }
 
-    private DialogHostType _messageBoxStyleCaseHostType;
+    private DialogHostType _messageBoxHostType;
 
-    public DialogHostType MessageBoxStyleCaseHostType
+    /// <summary>
+    /// Host shared by the declarative and static examples in the message box card.
+    /// </summary>
+    public DialogHostType MessageBoxHostType
     {
-        get => _messageBoxStyleCaseHostType;
-        set => this.RaiseAndSetIfChanged(ref _messageBoxStyleCaseHostType, value);
+        get => _messageBoxHostType;
+        set => this.RaiseAndSetIfChanged(ref _messageBoxHostType, value);
     }
 
     private bool _isConfirmMsgBoxOpened;

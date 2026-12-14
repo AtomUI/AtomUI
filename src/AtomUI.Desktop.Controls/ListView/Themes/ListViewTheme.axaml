@@ -11,7 +11,10 @@
         <Setter Property="ItemColor" Value="{atom:ListViewTokenResource ItemColor}" />
         <Setter Property="ItemHoverColor" Value="{x:Static atom:ListViewTheme.HoverForeground}" />
         <Setter Property="ItemSelectedColor" Value="{x:Static atom:ListViewTheme.SelectedForeground}" />
-        <Setter Property="ItemSelectedIndicatorColor" Value="{x:Static atom:ListViewTheme.SelectedIndicatorBrush}" />
+        <Style Selector="^[IsShowSelectedIndicator=True]">
+            <Setter Property="ItemSelectedIndicatorColor" Value="{x:Static atom:ListViewTheme.SelectedIndicatorBrush}" />
+            <Setter Property="SelectedIndicatorMargin" Value="{atom:ListViewTokenResource SelectedIndicatorMargin}" />
+        </Style>
         <Setter Property="ItemDisabledColor" Value="{atom:ListViewTokenResource ItemDisabledColor}" />
         <Setter Property="ItemBgColor" Value="{atom:ListViewTokenResource ItemBgColor}" />
         <Setter Property="ItemHoverBgColor" Value="{atom:ListViewTokenResource ItemHoverBgColor}" />
@@ -26,7 +29,6 @@
         <Setter Property="ItemMargin" Value="{atom:ListViewTokenResource ItemMargin}" />
         <Setter Property="GroupHeaderColor" Value="{atom:ListViewTokenResource GroupHeaderColor}" />
         <Setter Property="GroupHeaderPadding" Value="{atom:ListViewTokenResource GroupHeaderPadding}" />
-        <Setter Property="SelectedIndicatorMargin" Value="{atom:ListViewTokenResource SelectedIndicatorMargin}" />
 
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:ListView">

@@ -76,6 +76,12 @@ def compare_rounds(profile, rounds):
     # A generic comparison certifies matched work and reports deltas. Dedicated
     # allocation budgets still fail independently on any increase.
     compare_workload = profile.get("mode") == "compare-workload"
+    pinned_nodes = profile.get("visualNodesPerRoot", {})
+    if (not isinstance(pinned_nodes, dict) or (pinned_nodes and not compare_workload) or
+            not pinned_nodes.keys() <= set(names) or
+            any(not isinstance(pair, dict) or pair.keys() != {"baseline", "candidate"} or
+                any(type(n) is not int or n <= 0 for n in pair.values()) for pair in pinned_nodes.values())):
+        raise ValueError("Invalid visual workload profile")
     order = names if compare_workload else profile.get("scenarioOrder")
     expected = set(names if order is None else order)
     if not expected.issuperset(names) or (order is not None and len(order) != len(expected)):
@@ -116,8 +122,13 @@ def compare_rounds(profile, rounds):
                 if type(ticks) is not int or ticks < 0 or type(nodes) not in (float, int) or not math.isfinite(nodes) or nodes < 0:
                     raise ValueError(f"Invalid diagnostic metrics for {name} ({side})")
                 if compare_workload:
-                    if not ticks or not nodes or workloads.setdefault(name, nodes) != nodes:
-                        raise ValueError(f"Missing timing or unequal visual workload for {name} in round {number} ({side})")
+                    # Structural changes must match both registered tree sizes in every round.
+                    # All other scenarios still require one identical size across both builds.
+                    expected_nodes = (pinned_nodes[name][side] if name in pinned_nodes
+                                      else workloads.setdefault(name, nodes))
+                    if not ticks or not nodes or expected_nodes != nodes:
+                        raise ValueError(f"Missing timing or unequal visual workload for {name} in round {number} "
+                                         f"({side}): {ticks} ticks, {nodes} nodes, expected {expected_nodes}")
                     times[name][side].append(ticks)
                 if profile["suite"] == "listview":
                     work = listview_workload(profile, row)
@@ -140,7 +151,8 @@ def compare_rounds(profile, rounds):
         comparison[name] = {"baselineMedianBytes": baseline, "candidateMedianBytes": candidate,
                             "deltaBytesPerInstance": (candidate - baseline) / count}
         if compare_workload:
-            comparison[name].update(visualNodesPerRoot=workloads[name], allocationIncreased=candidate > baseline,
+            comparison[name].update(visualNodesPerRoot=pinned_nodes[name] if name in pinned_nodes else workloads[name],
+                                    allocationIncreased=candidate > baseline,
                                     baselineMedianTicks=median(times[name]["baseline"]),
                                     candidateMedianTicks=median(times[name]["candidate"]))
         else:

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Data;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -22,16 +23,16 @@ public record MessageBoxOptions
     public string? Title { get; init; }
     /// <summary>
     /// Initial value of <see cref="MessageBox.Icon" />: the status icon shown beside the message.
-    /// <see langword="null" /> keeps the icon that <see cref="MessageBox.Style" /> selects.
+    /// Omit this option to use the preset. An explicit <see langword="null" /> hides the icon.
     /// </summary>
-    public PathIcon? Icon { get; init; }
+    public Optional<PathIcon?> Icon { get; init; }
     /// <summary>
-    /// Initial value of <see cref="MessageBox.Style" />: the preset that selects the status icon and the standard
-    /// buttons. <see cref="MessageBoxStyle.Confirm" /> shows an exclamation icon with OK and Cancel buttons, and
+    /// Initial value of <see cref="MessageBox.Kind" />: the preset that selects the status icon and the standard
+    /// buttons. <see cref="MessageBoxKind.Confirm" /> shows an exclamation icon with OK and Cancel buttons, and
     /// the Escape key triggers Cancel. Every other value shows an OK button only, with the icon of the preset, or
-    /// none for <see cref="MessageBoxStyle.Normal" />.
+    /// none for <see cref="MessageBoxKind.Normal" />.
     /// </summary>
-    public MessageBoxStyle  Style { get; init; } = MessageBoxStyle.Information;
+    public MessageBoxKind Kind { get; init; } = MessageBoxKind.Information;
     /// <summary>
     /// Initial value of <see cref="Dialog.IsDragMovable" />: whether the user can move the message box by dragging
     /// its header.
@@ -81,15 +82,22 @@ public record MessageBoxOptions
     /// </summary>
     public bool IsConfirmLoading { get; init; }
     /// <summary>
-    /// Initial value of <see cref="Dialog.IsMotionEnabled" />: whether motion is played for the message box.
-    /// The value is passed to the parts that its template creates, such as the header.
+    /// Overrides motion for this message box. <see langword="null" /> follows the active theme.
     /// </summary>
-    public bool IsMotionEnabled { get; init; } = true;
+    public bool? IsMotionEnabled { get; init; }
     /// <summary>
-    /// Initial value of <see cref="MessageBox.OkButtonStyle" />: whether the OK button is shown as a primary
-    /// button and is the standard button that the Enter key triggers.
+    /// Standard button activated by Enter. Use <see cref="DialogStandardButton.NoButton" /> to disable it.
     /// </summary>
-    public MessageBoxOkButtonStyle OkButtonStyle { get; init; } = MessageBoxOkButtonStyle.Primary;
+    public DialogStandardButton DefaultStandardButton { get; init; } = DialogStandardButton.Ok;
+    /// <summary>
+    /// Standard button activated by Escape. Omit to follow the preset or use
+    /// <see cref="DialogStandardButton.NoButton" /> to disable it.
+    /// </summary>
+    public DialogStandardButton? EscapeStandardButton { get; init; }
+    /// <summary>
+    /// Appearance of the standard OK button, independent of <see cref="DefaultStandardButton" />.
+    /// </summary>
+    public ButtonType OkButtonType { get; init; } = ButtonType.Primary;
     /// <summary>
     /// Initial value of <see cref="MessageBox.OkButtonText" />: the text of the OK button.
     /// <see langword="null" /> leaves the text to the theme of the button.

@@ -14,7 +14,7 @@
 
 `Dialog` 用于需要独立内容表面、明确结果和受控关闭流程的桌面对话。它支持 Overlay 与原生 Window 两种宿主、modal 与 modeless 两种交互模式、声明式 `IsOpen` 和静态异步 API。
 
-`MessageBox` 是 `Dialog` 的语义专化，用于信息、成功、警告、错误和确认消息。它复用 Dialog 的 Session、Presenter、关闭、尺寸、资源和焦点模型，不维护第二套隐藏 Dialog。
+`MessageBox` 是 `Dialog` 的语义专化，用于普通、确认、信息、成功、警告和错误消息。它复用 Dialog 的 Session、Presenter、关闭、尺寸、资源和焦点模型，不维护第二套隐藏 Dialog。
 
 Modal 不承担通知队列、轻量 Tooltip、Popup 菜单或业务级导航服务职责。
 
@@ -23,9 +23,9 @@ Modal 不承担通知队列、轻量 Tooltip、Popup 菜单或业务级导航服
 - 对话表面由标题、内容、Footer 和操作按钮组成，Overlay 与 Window 共享同一个内容模型。
 - modal 通过 mask 或原生 owner 关系阻断底层输入；modeless 保持底层可交互。
 - Presenter 的真实展示边界属于 Session 生命周期的一部分。Overlay 在入场 motion 完成后触发 `Opened`，Window 在原生 `DialogWindow.Opened` 后触发；关闭任务分别等待 Overlay 退出 motion 或原生 `DialogWindow.Closed`，并在宿主移除和资源释放完成后结束。
-- Overlay modal mask 打开时直接显示，关闭期间保持固定透明度，随 presenter 移除；不执行淡入淡出。
+- 启用动效时，Overlay 模态遮罩分别读取当前作用域的 `OverlayMaskOpen` 和 `OverlayMaskClose`。
 - Overlay 关闭时，完整表面与遮罩并行退出；内容和按钮保持附着，直到播放完成后才 teardown。Window 继续使用原生 Window 生命周期。
-- `MessageBoxStyle` 只表达消息语义和默认图标/按钮策略，不改变 Dialog 生命周期。
+- `MessageBoxKind` 只表达消息语义和默认图标/按钮策略，不改变 Dialog 生命周期。
 
 ## 3. API 与契约模型
 
@@ -73,9 +73,36 @@ Dialog 公开 `Opened`、`Closing`、`Accepted`、`Rejected`、`Finished`、`Clo
 
 ### 3.3 MessageBox 契约
 
-`MessageBox : Dialog` 增加 `Style`、`Icon`、`OkButtonStyle`、`OkButtonText`、`CancelButtonText`、`IsCenterOnStartup`、`Confirmed`、`Cancelled`、`Confirm()` 和 `Cancel()`。
+用 `Kind` 选择消息类型。默认值为 `MessageBoxKind.Information`。六种类型复用同一套关闭流程和焦点管理。
 
-`ShowMessageBoxAsync(...)` 与 `ShowMessageBoxModalAsync(...)` 复用继承的异步 Session 语义。未显式指定 `MessageBoxOptions.MinWidth` 时保留 MessageBox Token 的默认最小宽度。`IsMaskClosable` 由 `Dialog` 继承并经 `MessageBoxOptions` 透传，语义与 Dialog 一致。
+| Kind | 预设图标 | 标准按钮 | 默认 Esc 操作 |
+| --- | --- | --- | --- |
+| Normal | 无 | 确定 | 无 |
+| Confirm | 感叹号 | 确定、取消 | 取消 |
+| Information | 信息 | 确定 | 无 |
+| Success | 对勾 | 确定 | 无 |
+| Warning | 感叹号 | 确定 | 无 |
+| Error | 叉号 | 确定 | 无 |
+
+`OkButtonType` 只控制确定按钮的外观，默认值为 `ButtonType.Primary`。Enter 默认触发确定。
+通过 `DefaultStandardButton` 和 `EscapeStandardButton` 分别指定两种快捷键的目标，设为
+`DialogStandardButton.NoButton` 可禁用对应操作。`OkButtonText` 和 `CancelButtonText`
+为空值时使用当前语言的标准文案。清除图标覆盖会恢复当前类型的预设图标，显式设置 `Icon = null` 会隐藏图标。
+
+```xml
+<atom:MessageBox Kind="Confirm" Title="删除选中的条目？"
+                 Content="删除后无法恢复。" OkButtonType="Default"
+                 DefaultStandardButton="NoButton" IsOpen="{Binding ShowConfirmation}" />
+```
+
+实例通过 `Accept()`、`Reject()` 或 `Done(result)` 请求关闭。关闭被否决时消息框保持打开。
+`Accepted` 和 `Rejected` 表示结果已提交，`Closed` 表示宿主结束展示。需要等待清理完成时等待 `OpenAsync()` 返回的任务。
+
+`ShowMessageBoxAsync` 打开非模态消息框，`ShowMessageBoxModalAsync` 打开模态消息框。
+两个入口都在关闭后返回结果，支持自定义返回值。传入已取消的令牌会跳过泛型视图创建。
+静态选项中，省略 `Icon` 会使用预设图标，`IsMotionEnabled = null` 跟随当前主题，
+`MinWidth = double.NaN` 保留主题提供的整框最小宽度。`IsMaskClosable` 适用于 Overlay 模态遮罩。
+默认居中，设置 `IsCenterOnStartup = false` 后可通过 `HorizontalOffset` 和 `VerticalOffset` 定位。
 
 ### 3.4 Template Parts
 

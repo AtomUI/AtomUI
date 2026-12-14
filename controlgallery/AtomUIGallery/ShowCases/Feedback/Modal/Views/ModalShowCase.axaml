@@ -146,7 +146,7 @@
                                                              Width="420"
                                                              Height="320"
                                                              Title="{gallery:ModalShowCaseLangResource P2TitleNormal}"
-                                                             Style="Confirm"
+                                                             Kind="Confirm"
                                                              IsOpen="True"
                                                              IsPinnedOpen="True"
                                                              IsMotionEnabled="False"
@@ -381,8 +381,8 @@
                 </gallery:ShowCaseItem>
 
                 <gallery:ShowCaseItem
-                    Title="{gallery:ModalShowCaseLangResource MessageBoxStyleTitle}"
-                    Description="{gallery:ModalShowCaseLangResource MessageBoxStyleDescription}"
+                    Title="{gallery:ModalShowCaseLangResource MessageBoxKindTitle}"
+                    Description="{gallery:ModalShowCaseLangResource MessageBoxKindDescription}"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="viewModels:ModalViewModel">
@@ -401,8 +401,8 @@
                                         <atom:MessageBox Name="ConfirmMsgBox"
                                                          Title="{gallery:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
                                                          IsOpen="{Binding IsConfirmMsgBoxOpened, Mode=TwoWay}"
-                                                         Style="Confirm"
-                                                         DialogHostType="{Binding MessageBoxStyleCaseHostType}">
+                                                         Kind="Confirm"
+                                                         DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
                                                     Text="{gallery:ModalShowCaseLangResource P2TextSomeDescriptions}" />
@@ -415,8 +415,8 @@
                                         <atom:MessageBox Name="InformationMsgBox"
                                                          Title="{gallery:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
                                                          IsOpen="{Binding IsInformationMsgBoxOpened, Mode=TwoWay}"
-                                                         Style="Information"
-                                                         DialogHostType="{Binding MessageBoxStyleCaseHostType}">
+                                                         Kind="Information"
+                                                         DialogHostType="{Binding MessageBoxHostType}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
                                                     Text="{gallery:ModalShowCaseLangResource P2TextSomeMessagesSomeMessages}" />
@@ -430,8 +430,8 @@
                                     <Panel>
                                         <atom:MessageBox Name="SuccessMsgBox"
                                                          Title="{gallery:ModalShowCaseLangResource P2TitleOperationSuccessful}"
-                                                         Style="Success"
-                                                         DialogHostType="{Binding MessageBoxStyleCaseHostType}"
+                                                         Kind="Success"
+                                                         DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsSuccessMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
@@ -446,8 +446,8 @@
                                     <Panel>
                                         <atom:MessageBox Name="ErrorMsgBox"
                                                          Title="{gallery:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
-                                                         Style="Error"
-                                                         DialogHostType="{Binding MessageBoxStyleCaseHostType}"
+                                                         Kind="Error"
+                                                         DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsErrorMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
@@ -462,8 +462,8 @@
                                     <Panel>
                                         <atom:MessageBox Name="WarningMsgBox"
                                                          Title="{gallery:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
-                                                         Style="Warning"
-                                                         DialogHostType="{Binding MessageBoxStyleCaseHostType}"
+                                                         Kind="Warning"
+                                                         DialogHostType="{Binding MessageBoxHostType}"
                                                          IsOpen="{Binding IsWarningMsgBoxOpened, Mode=TwoWay}">
                                             <StackPanel Orientation="Vertical" Spacing="5">
                                                 <TextBlock
@@ -479,15 +479,29 @@
 
                                 <atom:Separator Title="{gallery:ModalShowCaseLangResource P2TitleStaticApi}" />
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="10">
-                                    <atom:Button Click="HandleCreateConfirmMessageBox"
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Normal}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleNormal}"
+                                                 Content="{gallery:ModalShowCaseLangResource P2TitleNormal}" />
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Confirm}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleDoYouWantToDeleteTheseItems}"
                                                  Content="{gallery:ModalShowCaseLangResource P2ContentConfirm}" />
-                                    <atom:Button Click="HandleCreateInformationMessageBox"
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Information}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsANotificationMessage}"
                                                  Content="{gallery:ModalShowCaseLangResource P2ContentInformation}" />
-                                    <atom:Button Click="HandleCreateSuccessMessageBox"
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Success}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleOperationSuccessful}"
                                                  Content="{gallery:ModalShowCaseLangResource P2ContentSuccess}" />
-                                    <atom:Button Click="HandleCreateErrorMessageBox"
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Error}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsAnErrorMessage}"
                                                  Content="{gallery:ModalShowCaseLangResource P2ContentError}" />
-                                    <atom:Button Click="HandleCreateWarningMessageBox"
+                                    <atom:Button Click="HandleCreateMessageBox"
+                                                 CommandParameter="{x:Static atom:MessageBoxKind.Warning}"
+                                                 Tag="{gallery:ModalShowCaseLangResource P2TitleThisIsAWarningMessage}"
                                                  Content="{gallery:ModalShowCaseLangResource P2ContentWarning}" />
                                 </WrapPanel>
                             </StackPanel>
@@ -573,7 +587,7 @@
                                                      IsOpen="{Binding IsCustomFooterMsgBoxOpened, Mode=TwoWay}"
                                                      Title="{gallery:ModalShowCaseLangResource P2TitleConfirm}"
                                                      IsModal="True"
-                                                     Style="Confirm"
+                                                     Kind="Confirm"
                                                      HostMinWidth="400">
                                         <atom:MessageBox.CustomButtons>
                                             <atom:DialogButton Role="ActionRole"
@@ -638,8 +652,9 @@
                                                      IsModal="True"
                                                      IsDragMovable="False"
                                                      IsCenterOnStartup="True"
-                                                     Style="Success"
+                                                     Kind="Success"
                                                      Opened="HandleDelayedCloseMsgBoxOpened"
+                                                     Closed="HandleDelayedCloseMsgBoxClosed"
                                                      HostWidth="400">
                                         <StackPanel Spacing="10">
                                             <TextBlock TextWrapping="Wrap">
@@ -782,7 +797,7 @@
                                 <atom:MessageBox Classes="messagebox-semantic-styles-demo"
                                                  IsOpen="{Binding IsMessageBoxSemanticStyleOpen}"
                                                  Title="{gallery:ModalShowCaseLangResource P2TitleNormal}"
-                                                 Style="Information"
+                                                 Kind="Information"
                                                  StandardButtons="Cancel,Ok"
                                                  DefaultStandardButton="Ok"
                                                  DialogHostType="Overlay"

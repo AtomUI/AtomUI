@@ -76,14 +76,14 @@
         <source>Manual to update destroy</source>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleDescription">
+    <unit id="MessageBoxKindDescription">
       <segment>
-        <source>MessageBox supports Confirm, Information, Warning, and Error</source>
+        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleTitle">
+    <unit id="MessageBoxKindTitle">
       <segment>
-        <source>MessageBox Style</source>
+        <source>MessageBox kinds</source>
       </segment>
     </unit>
     <unit id="OpenDraggableModalDescription">

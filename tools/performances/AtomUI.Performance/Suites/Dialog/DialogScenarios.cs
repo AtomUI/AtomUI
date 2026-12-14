@@ -22,9 +22,8 @@ internal static partial class Program
                 DialogStandardButton.Yes |
                 DialogStandardButton.No)),
             new PerfScenario("DialogButtonBox.Custom", _ => CreateCustomDialogButtonBox()),
-            new PerfScenario("MessageBox.Closed.Information", _ => CreateMessageBox(MessageBoxStyle.Information)),
-            new PerfScenario("MessageBox.Closed.Confirm", _ => CreateMessageBox(MessageBoxStyle.Confirm)),
-            new PerfScenario("MessageBox.Closed.Loading", _ => CreateMessageBox(MessageBoxStyle.Information, isLoading: true))
+            new PerfScenario("MessageBox.Closed.Loading", _ => CreatePerfMessageBox(MessageBoxKind.Information, isLoading: true)),
+            .. CreateMessageBoxScenarios()
         ];
     }
 
@@ -44,20 +43,6 @@ internal static partial class Program
             HostMinWidth              = 300,
             IsLoading                 = isLoading,
             Content                   = CreateDialogContent()
-        };
-    }
-
-    private static MessageBox CreateMessageBox(MessageBoxStyle style, bool isLoading = false)
-    {
-        return new MessageBox
-        {
-            Title       = style == MessageBoxStyle.Confirm
-                ? "Do you want to delete these items?"
-                : "This is a notification message",
-            Style       = style,
-            IsLoading   = isLoading,
-            HostMinWidth = 300,
-            Content     = "Some descriptions"
         };
     }
 

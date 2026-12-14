@@ -91,16 +91,16 @@
         <target state="translated">手动更新和销毁</target>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleDescription">
+    <unit id="MessageBoxKindDescription">
       <segment>
-        <source>MessageBox supports Confirm, Information, Warning, and Error</source>
-        <target state="translated">MessageBox 支持 Confirm、Information、Warning 和 Error。</target>
+        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
+        <target state="translated">可选择普通、确认、信息、成功、错误或警告消息。</target>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleTitle">
+    <unit id="MessageBoxKindTitle">
       <segment>
-        <source>MessageBox Style</source>
-        <target state="translated">MessageBox 样式</target>
+        <source>MessageBox kinds</source>
+        <target state="translated">消息框类型</target>
       </segment>
     </unit>
     <unit id="OpenDraggableModalDescription">

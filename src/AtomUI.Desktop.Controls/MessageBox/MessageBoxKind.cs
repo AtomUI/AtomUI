@@ -3,7 +3,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Selects the status icon and the standard buttons that a <see cref="MessageBox" /> shows.
 /// </summary>
-public enum MessageBoxStyle
+public enum MessageBoxKind
 {
     /// <summary>
     /// Shows no icon and only an OK button.

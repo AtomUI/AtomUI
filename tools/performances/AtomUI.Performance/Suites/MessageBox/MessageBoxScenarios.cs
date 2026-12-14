@@ -1,6 +1,8 @@
+#if ATOMUI_MESSAGEBOX_STYLE_BASELINE
+global using MessageBoxKind = AtomUI.Desktop.Controls.MessageBoxStyle;
+#endif
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls;
-using Avalonia.Threading;
 
 namespace AtomUI.Performance;
 
@@ -10,46 +12,54 @@ internal static partial class Program
     {
         return
         [
-            new PerfScenario("MessageBox.Closed.Information", _ => CreatePerfMessageBox(MessageBoxStyle.Information)),
-            new PerfScenario("MessageBox.Closed.Confirm", _ => CreatePerfMessageBox(MessageBoxStyle.Confirm)),
-            new PerfScenario("MessageBox.Closed.Normal", _ => CreatePerfMessageBox(MessageBoxStyle.Normal)),
-            new PerfScenario("MessageBox.OpenWindow.Information.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxStyle.Information, DialogHostType.Window)),
-            new PerfScenario("MessageBox.OpenWindow.Confirm.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxStyle.Confirm, DialogHostType.Window)),
-            new PerfScenario("MessageBox.OpenWindow.Loading.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxStyle.Information, DialogHostType.Window, isLoading: true))
+            new PerfScenario("MessageBox.Closed.Information", _ => CreatePerfMessageBox(MessageBoxKind.Information)),
+            new PerfScenario("MessageBox.Closed.Confirm", _ => CreatePerfMessageBox(MessageBoxKind.Confirm)),
+            new PerfScenario("MessageBox.Closed.Normal", _ => CreatePerfMessageBox(MessageBoxKind.Normal)),
+            new PerfScenario("MessageBox.OpenWindow.Information.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxKind.Information)),
+            new PerfScenario("MessageBox.OpenWindow.Confirm.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxKind.Confirm)),
+            new PerfScenario("MessageBox.OpenWindow.Loading.NoMotion", _ => CreateOpenMessageBoxHost(MessageBoxKind.Information, isLoading: true))
         ];
     }
 
-    private static MessageBox CreatePerfMessageBox(MessageBoxStyle style, bool isLoading = false)
+    private static MessageBox CreatePerfMessageBox(MessageBoxKind kind, bool isLoading = false)
     {
-        return new MessageBox
+        var box = new MessageBox
         {
-            Title       = style == MessageBoxStyle.Confirm
+            Title        = kind == MessageBoxKind.Confirm
                 ? "Do you want to delete these items?"
                 : "This is a notification message",
-            Style       = style,
-            IsLoading   = isLoading,
+            IsLoading    = isLoading,
             HostMinWidth = 300,
-            Content     = "Some descriptions"
+            Content      = "Some descriptions"
         };
+        SetMeasuredMessageBoxKind(box, kind);
+        return box;
     }
 
-    private static Control CreateOpenMessageBoxHost(MessageBoxStyle style,
-                                                    DialogHostType hostType,
+    private static void SetMeasuredMessageBoxKind(MessageBox box, MessageBoxKind kind)
+    {
+#if ATOMUI_MESSAGEBOX_STYLE_BASELINE
+        box.Style = kind;
+#else
+        box.Kind = kind;
+#endif
+    }
+
+    private static Control CreateOpenMessageBoxHost(MessageBoxKind kind,
                                                     bool isLoading = false)
     {
         var button = new AtomUI.Desktop.Controls.Button
         {
             Content = "Open"
         };
-        var messageBox = CreatePerfMessageBox(style, isLoading);
-        messageBox.PlacementTarget  = button;
-        messageBox.DialogHostType   = hostType;
-        messageBox.IsModal          = false;
-        messageBox.IsMotionEnabled  = false;
-        messageBox.IsDragMovable    = false;
-        messageBox.HostMinWidth     = 300;
+        var messageBox = CreatePerfMessageBox(kind, isLoading);
+        messageBox.PlacementTarget = button;
+        messageBox.DialogHostType  = DialogHostType.Window;
+        messageBox.IsModal         = false;
+        messageBox.IsMotionEnabled = false;
+        messageBox.IsOpen          = true;
 
-        var root = new StackPanel
+        return new StackPanel
         {
             Children =
             {
@@ -57,19 +67,5 @@ internal static partial class Program
                 messageBox
             }
         };
-
-        var opened = false;
-        root.AttachedToVisualTree += (_, _) =>
-        {
-            if (opened)
-            {
-                return;
-            }
-
-            opened = true;
-            Dispatcher.UIThread.Post(() => messageBox.OpenAsync().GetAwaiter().GetResult());
-        };
-
-        return root;
     }
 }

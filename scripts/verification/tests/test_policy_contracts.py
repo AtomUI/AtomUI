@@ -51,6 +51,45 @@ class RealPolicyContracts(unittest.TestCase):
                     self.assertNotIn("verifier", check)
                     self.assertNotIn("measurement", check)
 
+    def test_dialog_and_message_box_share_a_scoped_comparison(self):
+        root = "tools/performances/AtomUI.Performance/"
+        paths = [f"{root}Suites/{family}/{family}{part}.cs" for family in ("Dialog", "MessageBox")
+                 for part in ("Scenarios", "StateVerification")]
+        verifier = "scripts/verification/performance/verify_dialog.py"
+        directories = self.planner.repo.focus_paths([root + "Suites/Dialog", root + "Suites/MessageBox"])
+        self.assertIn(root + "Suites/Dialog/Regression.md", directories)
+        for inputs in (directories, paths, *([path] for path in paths), [verifier]):
+            with self.subTest(inputs=inputs):
+                plan = self.planner.plan(inputs, scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-dialog", check["id"])
+                self.assertEqual(["python3", verifier], check.get("verifier"))
+                self.assertIn(root + "AtomUI.Performance.csproj", plan["builds"])
+        profile = check["measurement"]
+        self.assertEqual("3d80c786079707f305c49cf5696ed34e088e7bb5", profile["baseline"])
+        self.assertEqual(("dialog", 3, 6), (profile["suite"], profile["rounds"], profile["count"]))
+        self.assertEqual(["Dialog", "MessageBox"], profile["products"][0]["inputs"])
+        self.assertEqual("ATOMUI_MESSAGEBOX_STYLE_BASELINE", profile["products"][-1]["baselineDefine"])
+        source = [(self.root / path).read_text() for path in (paths[0], paths[2])]
+        self.assertIn(".. CreateMessageBoxScenarios()", source[0])
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', "".join(source)), profile["scenarios"])
+        sizes = profile["visualNodesPerRoot"]
+        self.assertEqual({name for name in profile["scenarios"] if name.startswith("MessageBox.")}, set(sizes))
+        for name, pair in sizes.items():
+            size = 12 if ".OpenWindow." in name else 1
+            self.assertEqual({"baseline": size + 1, "candidate": size}, pair)
+        combined = self.planner.plan([*paths, root + "Suites/DatePicker/DatePickerScenarios.cs"], scope="iterate")
+        self.assertEqual({"performance", "performance-dialog"}, {o["id"] for o in combined["obligations"]})
+        self.assertTrue(all(o.get("verifier") for o in combined["obligations"]))
+        for path in (root + "Program.cs", root + "Suites/Dialog/Unregistered.cs",
+                     root + "Suites/MessageBox/Unregistered.cs"):
+            mixed = self.planner.plan([*paths, path], scope="iterate")
+            checks = {check["id"]: check for check in mixed["obligations"]}
+            self.assertEqual({"performance", "performance-dialog"}, set(checks))
+            self.assertNotIn("verifier", checks["performance"])
+            self.assertTrue(checks["performance-dialog"]["verifier"])
+
     def test_form_measurement_does_not_cover_other_performance_inputs(self):
         form = "tools/performances/AtomUI.Performance/Suites/Form/FormStateVerification.cs"
         select = "tools/performances/AtomUI.Performance/Suites/Select/SelectStateVerification.cs"
@@ -67,7 +106,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -76,7 +115,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

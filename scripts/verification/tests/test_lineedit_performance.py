@@ -37,7 +37,8 @@ class LineEditComparisonTests(unittest.TestCase):
         self.assertEqual(order[6:12], profile["scenarios"])
         self.assertEqual([name for name in order if name.startswith("LineEdit.")], profile["scenarios"])
         self.assertEqual([
-            {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"]},
+            {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
+             "sharedFiles": ["Input/AbstractOtpInput.cs"]},
             {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
              "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs",
                              "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
@@ -99,21 +100,21 @@ class LineEditComparisonTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         compare_rounds(self.profile, rounds)
 
-    def test_search_host_uses_the_same_addon_contract_on_both_sides(self):
-        desktop = self.profile["products"][1]
+    def test_otp_and_search_dependencies_stay_current_while_line_edit_is_restored(self):
         commit = self.profile["baseline"]
-        shared = ["src/AtomUI.Desktop.Controls/" + path for path in desktop["sharedFiles"]]
-        editor = "src/AtomUI.Desktop.Controls/Input/LineEdit.cs"
-        tracked = "\0".join([*shared, editor]).encode()
-        with tempfile.TemporaryDirectory() as directory:
-            temp = Path(directory)
-            with patch("performance.paired.git", side_effect=[
-                commit.encode(), tracked, b"", tracked, b"historical",
-            ]):
-                baseline_imports(temp, commit, [desktop])
-            targets = ET.parse(temp / "base.targets")
-            self.assertEqual(["Input/LineEdit.cs"], [item.get("Remove") for item in targets.findall(".//Compile[@Remove]")])
-            self.assertEqual(b"historical", (temp / "inputs" / editor).read_bytes())
+        for product, editor in zip(self.profile["products"], ("Input/AbstractTextInput.cs", "Input/LineEdit.cs")):
+            root = "src/" + product["project"] + "/"
+            shared = [root + name for name in product["sharedFiles"]]
+            tracked = "\0".join([*shared, root + editor]).encode()
+            with self.subTest(project=product["project"]), tempfile.TemporaryDirectory() as directory:
+                temp = Path(directory)
+                with patch("performance.paired.git", side_effect=[
+                    commit.encode(), tracked, b"", tracked, b"historical",
+                ]):
+                    baseline_imports(temp, commit, [product])
+                targets = ET.parse(temp / "base.targets")
+                self.assertEqual([editor], [item.get("Remove") for item in targets.findall(".//Compile[@Remove]")])
+                self.assertEqual(b"historical", (temp / "inputs" / root / editor).read_bytes())
 
     def test_historical_catalog_replaces_both_msbuild_inputs(self):
         controls, desktop = self.profile["products"]

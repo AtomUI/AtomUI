@@ -150,7 +150,9 @@ Window 宿主同样上报：跨根是原生 `DialogWindow`（`GetCrossRoots()` �
 | Dialog-to-Window resource bridge | `WindowDialogPresenter` | 从 Window resources 移除并在 `DisposeAsync` 退订 |
 | Surface composition child links | concrete presenter | Overlay 在退出 motion 后、移除 layer 前断开；Window 在原生关闭后于 dispose 中断开 |
 | inheritance/resource parent | presenter | 从 layer/window 移除后清空 |
-| MessageBox default button content cache | `MessageBox` 当前 Surface | `ReleaseSurfaceButtons` |
+| MessageBox 当前按钮引用 | `DialogSurface` 发布，`Dialog` 保存 | 更换按钮组时替换，`ReleaseSurfaceButtons` 释放当前引用 |
+| MessageBox 预设属性绑定 | 消息框自身 | 随实例回收，类型切换只保留当前值 |
+| 静态 MessageBox 的正文与图标 | 本次调用创建的消息框 | 静态入口的 `finally` 撤下消息框并解除子控件的父级关系 |
 
 `DialogSurface.OnApplyTemplate` 先释放旧 Header/ButtonBox/Resizer 订阅，再接入新 parts。`DialogButtonBox` 在 template 为空或重套用时立即清空旧 panel 和视觉父级。
 
@@ -177,7 +179,17 @@ Overlay presenter 在外层 Surface 与内容层的关闭任务全部完成后�
 
 `DialogButtonBox` 使用一张私有标准按钮定义表创建标准按钮，再与 `CustomButtons` 组合成 `_effectiveButtons`。每次 Add/Remove/Replace/Move/Reset/Clear 都重建视觉分组并对称同步自定义按钮 Click 订阅。Surface 对有效序列取快照，用于键盘查找、confirm loading binding 和 MessageBox 配置。
 
-标准按钮默认文案使用 `Template` priority binding；MessageBox 的显式 OK/Cancel 文案使用 local value 覆盖，清空后自动恢复最新语言资源。MessageBox 的样式、默认按钮和启动位置也只写入 `Template` priority，调用方 local 配置始终优先。MessageBox 语义配置运行时变化后重新执行现有 `ButtonsConfigure`，维持调用方配置最后生效的顺序。
+标准按钮文案在模板优先级绑定语言资源。MessageBox 的显式文案使用本地值，清空后恢复当前语言。
+按钮组重建、快捷键变更和按钮外观或文案变更都会应用消息框配置，再执行调用方的 `ButtonsConfigure`。
+
+MessageBox 本身不占用展示空间。首次请求表面内容时才创建 `MessageBoxContent` 并接入预设图标，
+重开复用同一正文控件。模板通过 `Kind` 选择状态色，通过 `StyleIcon` 控制图标呈现和占位。
+更换正文、模板、消息类型或图标时，只转发对应属性。
+
+仅通过 `PlacementTarget` 打开的实例可以留在样式树外。标准按钮组合、Escape 操作、启动锚点和预设图标
+因此使用实例自身的属性作为绑定源。每个目标在模板优先级只持有一条绑定，重入时读取当前有效值。
+本地覆盖保留到调用方清除，清除后直接恢复当前类型的默认值。Enter 的默认目标来自属性元数据。
+静态入口在 UI 线程解析宿主并创建视图，等待同一套 `DialogSession` 结束后解除正文及图标的父级关系。
 
 ### 8.2 自然尺寸与启动定位
 

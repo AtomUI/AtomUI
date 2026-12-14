@@ -794,7 +794,8 @@
         "control": "LineEdit",
         "stateControl": "Input",
         "products": [
-          {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"]},
+          {"project": "AtomUI.Controls", "inputs": ["Input", "Localization/Common"],
+           "sharedFiles": ["Input/AbstractOtpInput.cs"]},
           {"project": "AtomUI.Desktop.Controls", "inputs": ["Input", "Tooltip/OverflowTip.cs"],
            "sharedFiles": ["Input/SearchEdit.cs", "Input/SearchEditDecoratedBox.cs", "Input/Themes/SearchEditDecoratedBoxTheme.axaml"],
            "references": ["AtomUI.Controls"]}
@@ -818,6 +819,65 @@
       }
     },
     {
+      "id": "performance-dialog",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Dialog/DialogStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Dialog/Regression.md",
+        "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxStateVerification.cs",
+        "scripts/verification/performance/verify_dialog.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Compare the combined Dialog and MessageBox workload against the pre-refactor controls, including the removal of the empty panel.",
+      "verifier": ["python3", "scripts/verification/performance/verify_dialog.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Dialog/DialogStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/Dialog/Regression.md",
+          "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxStateVerification.cs",
+          "scripts/verification/performance/verify_dialog.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "3d80c786079707f305c49cf5696ed34e088e7bb5",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "dialog",
+        "control": "Dialog",
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Dialog", "MessageBox"]},
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Dialog", "MessageBox"], "references": ["AtomUI.Desktop.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls", "AtomUI.Desktop.Controls.Themes.AntDesign"],
+           "baselineDefine": "ATOMUI_MESSAGEBOX_STYLE_BASELINE"}
+        ],
+        "count": 6,
+        "rounds": 3,
+        "scenarios": [
+          "DialogButtonBox.OkCancel", "DialogButtonBox.AllStandard", "DialogButtonBox.Custom",
+          "MessageBox.Closed.Loading", "MessageBox.Closed.Information", "MessageBox.Closed.Confirm",
+          "MessageBox.Closed.Normal", "MessageBox.OpenWindow.Information.NoMotion",
+          "MessageBox.OpenWindow.Confirm.NoMotion", "MessageBox.OpenWindow.Loading.NoMotion"
+        ],
+        "visualNodesPerRoot": {
+          "MessageBox.Closed.Loading": {"baseline": 2, "candidate": 1},
+          "MessageBox.Closed.Information": {"baseline": 2, "candidate": 1},
+          "MessageBox.Closed.Confirm": {"baseline": 2, "candidate": 1},
+          "MessageBox.Closed.Normal": {"baseline": 2, "candidate": 1},
+          "MessageBox.OpenWindow.Information.NoMotion": {"baseline": 13, "candidate": 12},
+          "MessageBox.OpenWindow.Confirm.NoMotion": {"baseline": 13, "candidate": 12},
+          "MessageBox.OpenWindow.Loading.NoMotion": {"baseline": 13, "candidate": 12}
+        }
+      }
+    },
+    {
       "id": "performance",
       "changes": [
         "tools/performances/**",
@@ -826,6 +886,11 @@
         "scripts/verification/affected/performance.py"
       ],
       "exclude_changes": [
+        "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Dialog/DialogStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Dialog/Regression.md",
+        "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/MessageBox/MessageBoxStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Form/**",
         "tools/performances/AtomUI.Performance/Suites/Transfer/**",
         "tools/performances/AtomUI.Performance/Suites/ListView/**",

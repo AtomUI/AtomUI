@@ -2,6 +2,24 @@
 
 本文档记录 Modal 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+### MessageBox 迁移
+
+| 原调用 | 当前调用 |
+| --- | --- |
+| `Style`、`MessageBoxStyle` | `Kind`、`MessageBoxKind`，同步修改 AXAML 选择器和静态选项 |
+| `OkButtonStyle`、`MessageBoxOkButtonStyle` | `OkButtonType`、`ButtonType`。需要保留原 Default 的禁用 Enter 行为时，另设 `DefaultStandardButton = DialogStandardButton.NoButton` |
+| `Confirm()`、`Cancel()` | `Accept()`、`Reject()` |
+| `Confirmed`、`Cancelled` | `Accepted`、`Rejected`，同一结果只订阅一次 |
+| `MessageBoxOptions.Icon` | 类型改为 `Optional<PathIcon?>`。省略使用预设，显式 `null` 隐藏图标 |
+| `MessageBoxOptions.IsMotionEnabled` | 类型改为 `bool?`。默认跟随主题，显式值覆盖主题 |
+
+- 预设图标在首次展示时创建。读取未展示实例的 `Icon` 时，只有显式提供的图标可用。
+- 静态调用结束后释放正文和图标的父级关系。更换消息类型后，旧预设图标可回收。
+- Shadcn 变体使用对话框浮层的描边和阴影。Gallery 展示六种消息类型，静态示例跟随宿主选择。
+- 示例倒计时到零时立即请求关闭，提前关闭会停止计时。
+
 ## 2026-12-01
 
 - 独立 DialogWindow 跟随发起区域的有效方向，打开中的窗口保留编辑内容与焦点。

@@ -91,16 +91,16 @@
         <target state="translated">Manual para update destroy</target>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleDescription">
+    <unit id="MessageBoxKindDescription">
       <segment>
-        <source>MessageBox supports Confirm, Information, Warning, and Error</source>
-        <target state="translated">MessageBox oferece suporte Confirm, Informação, Aviso, e Erro</target>
+        <source>Choose a normal, confirmation, information, success, error or warning message.</source>
+        <target state="translated">Escolha uma mensagem normal, de confirmação, de informação, de sucesso, de erro ou de aviso.</target>
       </segment>
     </unit>
-    <unit id="MessageBoxStyleTitle">
+    <unit id="MessageBoxKindTitle">
       <segment>
-        <source>MessageBox Style</source>
-        <target state="translated">MessageBox Estilo</target>
+        <source>MessageBox kinds</source>
+        <target state="translated">Tipos de MessageBox</target>
       </segment>
     </unit>
     <unit id="OpenDraggableModalDescription">

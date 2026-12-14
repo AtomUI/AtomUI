@@ -3,13 +3,15 @@ using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class MessageBoxContent : ContentControl
+internal sealed class MessageBoxContent : ContentControl
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<PathIcon?> StyleIconProperty =
         AvaloniaProperty.Register<MessageBoxContent, PathIcon?>(nameof(StyleIcon));
 
-    public static readonly StyledProperty<MessageBoxStyle> StyleProperty =
-        MessageBox.StyleProperty.AddOwner<MessageBoxContent>();
+    public static readonly StyledProperty<MessageBoxKind> KindProperty =
+        MessageBox.KindProperty.AddOwner<MessageBoxContent>();
 
     public PathIcon? StyleIcon
     {
@@ -17,9 +19,11 @@ internal class MessageBoxContent : ContentControl
         set => SetValue(StyleIconProperty, value);
     }
 
-    public MessageBoxStyle Style
+    public MessageBoxKind Kind
     {
-        get => GetValue(StyleProperty);
-        set => SetValue(StyleProperty, value);
+        get => GetValue(KindProperty);
+        set => SetValue(KindProperty, value);
     }
+
+    #endregion
 }

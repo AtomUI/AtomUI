@@ -7,8 +7,14 @@ public enum ModalShowCaseLangResourceKind
     BasicDescription,
     AsynchronouslyCloseTitle,
     AsynchronouslyCloseDescription,
-    MessageBoxStyleTitle,
-    MessageBoxStyleDescription,
+    /// <summary>
+    /// Heading of the message box preset examples.
+    /// </summary>
+    MessageBoxKindTitle,
+    /// <summary>
+    /// Description of the available message box presets.
+    /// </summary>
+    MessageBoxKindDescription,
     LoadingTitle,
     LoadingDescription,
     CustomFooterButtonsTitle,

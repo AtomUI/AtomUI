@@ -57,6 +57,10 @@ Modal 的控件专项模型通过 Theme 消费 Token：
   `HeaderPadding` / `ContentPadding` / `WindowContentPadding` / `FooterPadding`，标题字号 `HeaderFontSize`
   （`FontSizeXL`）；标题字重沿用全局 `FontWeightStrong`。这些 Token 均有生效测试。
 
+MessageBox 的状态图标按 `Kind` 读取 `ColorInfo`、`ColorSuccess`、`ColorWarning` 或 `ColorError`。
+Confirm 与 Warning 共用警告色。图标大小由 `StyleIconSize` 控制，图标和正文之间的间距取 `SpacingSM`。
+Shadcn 的 MessageBox 与 Dialog 使用相同的对话框浮层描边与阴影配方，分别读取各自作用域的 `BoxShadows`。
+
 MessageBox 具有独立的完整 surface Own，MinWidth 默认410 且为整框语义（Dialog 默认200 为正文 viewport 基线，框默认 248），StyleIconSize 为 MessageBox 专属。Window/Overlay surface 都显式跟随真实 Dialog/MessageBox owner；原生窗口装饰继续使用 Window 身份。
 
 ## 4. 控件家族影响

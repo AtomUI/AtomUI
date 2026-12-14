@@ -161,9 +161,35 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 通过表示对照有效。命令行逐项列出分配增加的场景，完整数据见 `.artifacts/verification/specialist.json` 中的
 `performance.measurement`。是否有性能收益需要按实际差额判断。下列四个专项仍各自要求分配不增加。
 
-共享测量宿主或未登记的性能文件即使与日期场景一起改动，也会保留 `pending` 并列出未覆盖路径。
+共享测量宿主或未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
-修改共用的配对构建或比较逻辑会同时触发通用对照和下列四个专项，需要逐一取得匹配的回执。
+修改共用的配对构建或比较逻辑会同时触发日期、对话框对照和四个分配专项，需要逐一取得匹配的回执。
+
+### Dialog 和 MessageBox 性能对照
+
+`performance-dialog` 仅覆盖两个套件中的 `DialogScenarios.cs`、`DialogStateVerification.cs`、
+`MessageBoxScenarios.cs`、`MessageBoxStateVerification.cs`、`Dialog/Regression.md` 和登记的验证脚本。
+按目录验证时，回归清单随所属套件一起核验。性能回执仅证明下面的对照，不代表清单中未勾选的平台已验收。
+先生成回执，再执行原来的定向命令。
+单独核验两个套件可运行以下命令。
+
+```bash
+python3 scripts/verification/test.py check --id performance-dialog -- python3 scripts/verification/performance/verify_dialog.py
+python3 scripts/verification/test.py run --scope iterate \
+  --path tools/performances/AtomUI.Performance/Suites/Dialog \
+  --path tools/performances/AtomUI.Performance/Suites/MessageBox
+```
+
+固定基线为重构前的 `3d80c786079707f305c49cf5696ed34e088e7bb5`。按 Debug/net10.0 构建两版控件及
+Ant Design 取值包，使用当前测量源码分别编译宿主。只有基线宿主定义 `ATOMUI_MESSAGEBOX_STYLE_BASELINE`，
+在相同操作中写入旧属性 `Style`。候选以 `--verify-dialog-states` 核对 Dialog 和 MessageBox 生命周期。
+`--suite dialog` 包含三个按钮组场景、关闭的加载框和完整的六个 MessageBox 场景，两个套件的重复场景只运行一次。
+交替测量三轮，每个场景每侧六份。
+
+`compare-workload` 默认要求每轮两侧节点数相同。对已确认的结构变化，`visualNodesPerRoot` 可逐场景登记
+两侧各自的精确正整数，任一侧偏离即失败。MessageBox 的旧模板含一个空面板，关闭场景每根节点数为 2 → 1，
+窗口场景的声明宿主为 13 → 12。窗口节点数统计以测量根为界，独立窗口的生命周期由状态检查验证。
+按钮组和日期选择器继续要求各轮两侧一致。回执同时保留原始轮次、分配变化和耗时，分配增长会列出。
 
 ### Form 性能专项
 
@@ -184,7 +210,7 @@ python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Contr
 
 ### Transfer 性能专项
 
-`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发通用对照、Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
+`tools/performances/AtomUI.Performance/Suites/Transfer/**` 和 `verify_transfer.py` 触发 `performance-transfer`。共用的配对构建脚本与回执比较器变更会同时触发日期、对话框对照、Form、Transfer、ListView 和 LineEdit。共享测量宿主和未登记套件的变动仍触发通用 `performance`。
 
 ```bash
 python3 scripts/verification/test.py check --id performance-transfer -- python3 scripts/verification/performance/verify_transfer.py
@@ -232,7 +258,10 @@ python3 scripts/verification/test.py run --scope iterate \
 
 基线固定为 `ee66e18d46b86e53838e80d357351194f5f96a70`。先还原 Controls 的 Input 和 Localization/Common，核对
 `AtomUILanguage` 与编译器 `AdditionalFiles` 中的历史 XLIFF，再还原 Desktop 的 Input 和 `Tooltip/OverflowTip.cs`，
-核对 Desktop 的编译引用指向基线 Controls。两侧使用同一套当前 SearchEdit 宿主、装饰框和装饰框模板，以匹配 AddOnDecoratedBox 的边框契约。LineEdit 主体、模板、公共文本输入、OverflowTip 和语言资源仍按固定基线还原。候选必须通过 `--verify-input-states`。
+核对 Desktop 的编译引用指向基线 Controls。两侧使用同一套当前 SearchEdit 宿主、装饰框和装饰框模板，
+以匹配 AddOnDecoratedBox 的边框契约。验证码控件位于 Desktop 的 Input 目录之外，两侧都使用当前
+`Input/AbstractOtpInput.cs`，使 `OtpLineEdit` 与它的基类配套。LineEdit 主体、模板、公共文本输入、
+OverflowTip 和语言资源仍按固定基线还原。候选必须通过 `--verify-input-states`。
 
 两侧使用同一 Debug/net10.0 宿主执行 `--suite input --count 12`。每个进程按原顺序预热全部 27 项（每项 5 份），
 再按相同顺序实测全部 27 项（每项 12 份）。共三轮，每轮交替先后顺序。回执保留双方的完整结果并校验场景顺序。

@@ -41,8 +41,13 @@ RadioButton 的控件专项模型通过 Theme 消费 Token：
   边框后再接通这两个 Token。
 - `ContentLineHeight*` 是相对对应字号的行高倍数；`ContentPaddingLG`、`ContentPaddingSM` 的垂直内边距分别由
   `ControlHeightLG` / `ControlHeightSM` 与同档字号、行高计算。
-- `RadioBgColor` 是选中单选框的背景色，默认 `ColorPrimary`。选中圆点读取 `RadioCheckedColor`，取值规则默认沿用 `RadioColor` 并与实际底色配对。Shadcn 暗色使用与底色配对的 `ColorTextLightSolid`。
-  `RadioIndicator` 按原 Own 键成组读取 `DotSize`、`RadioSize` 和 `DotPadding`，计算动画使用的圆点尺寸。主题投射指示器的宽高和状态颜色。RadioButtonGroup 的选项保留 RadioButton 自身 identity。
+- `RadioBgColor` 控制选中底色，通常来自 `ColorPrimary`。PrimeNG Nora 保留输入框底色并使用主色圆点。
+  `RadioCheckedColor` 是实际选中圆点色，由设计语言将 `RadioColor` 与底色配对。Shadcn 暗色采用 `ColorTextLightSolid`。
+- `RadioSize` 定义指示器宽高。选中时，正常圆点直径取 `DotSize`，自身或祖先禁用时取
+  `max(0, RadioSize - 2 × DotPadding)` 并使用 `DotColorDisabled`。绘制直径不超过指示器实际短边。
+  未选中时不绘制圆点，过渡起始直径为 `0.6 × DotSize`。
+- `IndicatorHoverBorderColor` 用于未选中时的悬停边框。Ant Design 和 Shadcn 使用主色。PrimeNG Aura 使用表单悬停边框，
+  Lara 使用主色，Nora 保持静止边框色。各选项使用自身的 RadioButton Token 作用域。
 
 ## 4. 控件家族影响
 
@@ -73,11 +78,3 @@ RadioButton 的控件专项模型通过 Theme 消费 Token：
 | Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
 | Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
 | 主题映射 | 走查 hover、pressed、checked、disabled、Outline/Solid、Horizontal/Vertical 和三档 SizeType。 |
-
-## 2026-11-20 新增 Token
-
-默认值与新增前的外观一致；PrimeNG 主题在各自控件阶段中赋值。
-
-| Token | 默认值 | 用途 |
-| --- | --- | --- |
-| `IndicatorHoverBorderColor` | `ColorPrimary` | 未选中指示器悬停边框 |

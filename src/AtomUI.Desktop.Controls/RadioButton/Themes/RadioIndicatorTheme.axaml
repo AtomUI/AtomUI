@@ -5,13 +5,6 @@
     xmlns:atomc="https://atomui.net/common-controls"
     x:ClassModifier="internal">
     <ControlTheme x:Key="{x:Type atomc:RadioIndicator}" TargetType="atomc:RadioIndicator">
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Panel>
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-
         <Setter Property="ClipToBounds" Value="False"/>
         <Setter Property="BorderThickness" Value="{atom:RadioButtonTokenResource BorderThickness}"/>
 

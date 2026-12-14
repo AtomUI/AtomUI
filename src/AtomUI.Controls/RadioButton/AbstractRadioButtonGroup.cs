@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -33,13 +34,13 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     /// Identifies the <see cref="ItemSpacing" /> property.
     /// </summary>
     public static readonly StyledProperty<double> ItemSpacingProperty = 
-        AvaloniaProperty.Register<AbstractRadioButtonGroup, double>(nameof (ItemSpacing));
+        AvaloniaProperty.Register<AbstractRadioButtonGroup, double>(nameof(ItemSpacing));
     
     /// <summary>
     /// Identifies the <see cref="LineSpacing" /> property.
     /// </summary>
     public static readonly StyledProperty<double> LineSpacingProperty = 
-        AvaloniaProperty.Register<AbstractRadioButtonGroup, double>(nameof (LineSpacing));
+        AvaloniaProperty.Register<AbstractRadioButtonGroup, double>(nameof(LineSpacing));
     
     /// <summary>
     /// Identifies the <see cref="Orientation" /> property.
@@ -54,13 +55,14 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractRadioButtonGroup>();
     
     /// <summary>
-    /// Gets or sets the checked item: the data item when <see cref="ItemsControl.ItemsSource" /> is set, otherwise the
-    /// radio button itself. The default is <see langword="null" />, which means that no radio button is checked.
+    /// Gets or sets the selected data item or, for a radio button supplied as an item, the button itself.
+    /// The default is <see langword="null" />, which clears the selection.
     /// </summary>
     /// <remarks>
     /// The property binds two-way by default and is kept in step with the radio buttons: a radio button that becomes
     /// checked is written here with <c>SetCurrentValue</c>, so a binding on the property stays in place, and a change
-    /// here checks the matching radio button.
+    /// here checks the matching radio button. Only an unset property accepts an initially checked item.
+    /// Removing the selected item clears the selection. A value supplied before its item arrives is retained.
     /// </remarks>
     public object? CheckedItem
     {
@@ -108,8 +110,8 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     }
 
     /// <summary>
-    /// Gets or sets whether motion is enabled. The value is forwarded to every radio button container the group
-    /// prepares; the theme sets it from the <c>EnableMotion</c> token.
+    /// Gets or sets the default motion setting for radio buttons in this group. A local setting on a button
+    /// takes precedence. The theme supplies the default from the <c>EnableMotion</c> token.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -122,20 +124,61 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     #region 公共事件定义
 
     /// <summary>
-    /// Raised after <see cref="CheckedItem" /> has changed and before the radio buttons are updated to match the new
-    /// value.
+    /// Raised after the realized radio buttons reflect the new <see cref="CheckedItem" />.
     /// </summary>
     public event EventHandler<RadioButtonGroupCheckedChangedEventArgs>? CheckedChanged;
 
     #endregion
     
+    // Track the realized position separately so a removal can still uncheck the old container after
+    // the item has left ItemsView. A value supplied before its item arrives has no position yet.
+    private int _checkedIndex = -1;
+    private EventHandler? _formValueChanged;
+
     static AbstractRadioButtonGroup()
     {
         OrientationProperty.OverrideDefaultValue<AbstractRadioButtonGroup>(Orientation.Horizontal);
-        AbstractRadioButton.IsCheckedChangedEvent.AddClassHandler<AbstractRadioButtonGroup>((group, args) => group.HandleRadioButtonCheckedChanged(args));
-        CheckedItemProperty.Changed.AddClassHandler<AbstractRadioButtonGroup>((group, args) => group.HandleCheckedItemChanged(args));
+        AbstractRadioButton.IsCheckedChangedEvent.AddClassHandler<AbstractRadioButtonGroup>(
+            static (group, args) => group.HandleRadioButtonCheckedChanged(args), handledEventsToo: true);
     }
-    
+
+    /// <summary>
+    /// Tracks changes to the group's own items view, including replacements of its source.
+    /// </summary>
+    protected AbstractRadioButtonGroup()
+    {
+        ItemsView.CollectionChanged += HandleItemsChanged;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == ItemsSourceProperty && _checkedIndex >= 0)
+        {
+            // A new source has its own positions. Match the current value again as the new items arrive.
+            SetCheckedIndex(-1);
+            base.OnPropertyChanged(change);
+            if (_checkedIndex < 0)
+            {
+                SetCurrentValue(CheckedItemProperty, null);
+            }
+            return;
+        }
+
+        base.OnPropertyChanged(change);
+        if (change.Property == CheckedItemProperty)
+        {
+            SetCheckedIndex(FindCheckedIndex(change.NewValue));
+            if (!Equals(CheckedItem, change.NewValue))
+            {
+                // A container callback has already committed a newer choice.
+                return;
+            }
+            CheckedChanged?.Invoke(this, new RadioButtonGroupCheckedChangedEventArgs(change.OldValue, change.NewValue));
+            _formValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>
     /// Decides whether an item needs a radio button container. An item that is an
     /// <see cref="AbstractRadioButton" /> is used as its own container; every other item gets one.
@@ -146,78 +189,56 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     }
     
     /// <summary>
-    /// Prepares the radio button container for an item and forwards <see cref="IsMotionEnabled" /> to it.
+    /// Applies option content when the caller has supplied no item template or display binding.
+    /// An explicit template receives the original item.
     /// </summary>
-    /// <param name="container">
-    /// The container created for the item.
-    /// </param>
-    /// <param name="item">
-    /// The item to prepare the container for.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item.
-    /// </param>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="container" /> is not an <see cref="AbstractRadioButton" />.
+    /// The container is not an <see cref="AbstractRadioButton" />.
     /// </exception>
-    /// <remarks>
-    ///     <para>
-    ///     Only data items are prepared; an item that is itself a <c>Visual</c> is left untouched.
-    ///     </para>
-    ///     <para>
-    ///     With an <see cref="ItemsControl.ItemTemplate" />, the item becomes the content of the radio button and the
-    ///     group's template is bound to its content template. Without one, an <see cref="IRadioButtonOption" />
-    ///     supplies the content.
-    ///     </para>
-    ///     <para>
-    ///     For an <see cref="IRadioButtonOption" />, <see cref="IRadioButtonOption.IsEnabled" /> and
-    ///     <see cref="IRadioButtonOption.IsChecked" /> are copied to the radio button in both cases. The values are
-    ///     set with <c>SetCurrentValue</c>, so bindings on the radio button are kept.
-    ///     </para>
-    /// </remarks>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
-        base.PrepareContainerForItemOverride(container, item, index);
-        if (container is AbstractRadioButton radioButton)
+        if (container is not AbstractRadioButton radioButton)
         {
-            if (item != null && item is not Visual)
-            {
-                {
-                    if (ItemTemplate != null)
-                    {
-                        radioButton.SetCurrentValue(AbstractRadioButton.ContentProperty, item);
-                    }
-                    else
-                    {
-                        if (item is IRadioButtonOption radioButtonOption)
-                        {
-                            radioButton.SetCurrentValue(AbstractRadioButton.ContentProperty, radioButtonOption.Content);
-                        }
-                    }
-                }
+            throw new ArgumentOutOfRangeException(nameof(container), "Expected a radio button container.");
+        }
 
-                {
-                    if (item is IRadioButtonOption radioButtonOption)
-                    {
-                        radioButton.SetCurrentValue(AbstractRadioButton.IsEnabledProperty, radioButtonOption.IsEnabled);
-                        radioButton.SetCurrentValue(AbstractRadioButton.IsCheckedProperty, radioButtonOption.IsChecked);
-                    }
-                }
-                if (ItemTemplate != null)
-                {
-                    radioButton[!AbstractRadioButton.ContentTemplateProperty] = this[!ItemTemplateProperty];
-                }
+        base.PrepareContainerForItemOverride(container, item, index);
+        if (item is IRadioButtonOption option && !ReferenceEquals(item, container))
+        {
+            if (ItemTemplate is null && DisplayMemberBinding is null)
+            {
+                radioButton.SetCurrentValue(AbstractRadioButton.ContentProperty, option.Content);
             }
-            radioButton[!IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            
-            PrepareRadioButton(radioButton, item, index);
-        }  
+            radioButton.SetCurrentValue(IsEnabledProperty, option.IsEnabled);
+        }
+        PrepareRadioButton(radioButton, item, index);
+    }
+
+    /// <inheritdoc />
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        base.ContainerForItemPreparedOverride(container, item, index);
+        var radioButton = (AbstractRadioButton)container;
+        if (item is not null && !IsSet(CheckedItemProperty) &&
+            (radioButton.IsChecked == true || item is IRadioButtonOption { IsChecked: true }))
+        {
+            SetCurrentValue(CheckedItemProperty, item);
+        }
         else
         {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type RadioButton.");
+            SetChecked(radioButton, index == _checkedIndex);
         }
     }
-    
+
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        base.ClearContainerForItemOverride(container);
+        container.ClearValue(AbstractRadioButton.IsCheckedProperty);
+        container.ClearValue(IsEnabledProperty);
+        container.ClearValue(DataContextProperty);
+    }
+
     /// <summary>
     /// Called at the end of <see cref="PrepareContainerForItemOverride" /> for every radio button container.
     /// The default implementation does nothing; override it to apply per-item state to the radio button.
@@ -235,67 +256,7 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     {
     }
     
-    private void HandleRadioButtonCheckedChanged(RoutedEventArgs args)
-    {
-        if (args.Source is AbstractRadioButton radioButton && radioButton.IsChecked == true)
-        {
-            if (ItemsSource != null)
-            {
-                SetCurrentValue(CheckedItemProperty, radioButton.DataContext);
-            }
-            else
-            {
-                SetCurrentValue(CheckedItemProperty, radioButton);
-            }
-            args.Handled = true;
-        }
-    }
-
-    private void SyncCheckedState()
-    {
-        var isSourceMode = ItemsSource != null;
-        for (var i = 0; i < Items.Count; i++)
-        {
-            if (ContainerFromIndex(i) is not AbstractRadioButton radioButton)
-            {
-                continue;
-            }
-
-            var shouldBeChecked = isSourceMode
-                ? radioButton.DataContext == CheckedItem
-                : radioButton == CheckedItem;
-            if (radioButton.IsChecked != shouldBeChecked)
-            {
-                radioButton.SetCurrentValue(AbstractRadioButton.IsCheckedProperty, shouldBeChecked);
-            }
-        }
-    }
-
-    private void HandleCheckedItemChanged(AvaloniaPropertyChangedEventArgs args)
-    {
-        CheckedChanged?.Invoke(this, new RadioButtonGroupCheckedChangedEventArgs(args.OldValue, args.NewValue));
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-        SyncCheckedState();
-    }
-    
-    /// <summary>
-    /// Checks the container of the item that is the current <see cref="CheckedItem" /> once the container is
-    /// prepared, so that items added later show the checked state.
-    /// </summary>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
-    {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        if (container is AbstractRadioButton radioButton)
-        {
-            if (item == CheckedItem)
-            {
-                radioButton.SetCurrentValue(AbstractRadioButton.IsCheckedProperty, true);
-            }
-        }
-    }
-    
     #region 实现 FormItem 接口
-    private EventHandler? _formValueChanged;
     event EventHandler? IFormItemAware.ValueChanged
     {
         add => _formValueChanged += value;
@@ -353,4 +314,140 @@ public abstract class AbstractRadioButtonGroup : ItemsControl,
     {
     }
     #endregion
+
+    private int FindCheckedIndex(object? item)
+    {
+        if (item is null)
+        {
+            return -1;
+        }
+
+        // Equal values can occur at several positions. Keep the actual button selected by the user.
+        if (_checkedIndex >= 0 && _checkedIndex < ItemsView.Count && Equals(ItemsView[_checkedIndex], item))
+        {
+            return _checkedIndex;
+        }
+        return ItemsView.IndexOf(item);
+    }
+
+    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (CheckedItem is not { } item)
+        {
+            return;
+        }
+
+        if (_checkedIndex < 0)
+        {
+            if (args.Action != NotifyCollectionChangedAction.Remove)
+            {
+                _checkedIndex = ItemsView.IndexOf(item);
+            }
+            return;
+        }
+
+        // The presenter still has the old containers. Shift their positions without selecting
+        // another equal item, and let newly realized containers read the resulting index.
+        var index = GetNewIndex(args);
+        if (index < 0 || index >= ItemsView.Count || !Equals(ItemsView[index], item))
+        {
+            SetCurrentValue(CheckedItemProperty, null);
+        }
+        else
+        {
+            _checkedIndex = index;
+        }
+    }
+
+    private int GetNewIndex(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.Action == NotifyCollectionChangedAction.Reset ||
+            (args.OldItems != null && args.OldStartingIndex < 0) ||
+            (args.NewItems != null && args.NewStartingIndex < 0))
+        {
+            return ItemsView.IndexOf(CheckedItem);
+        }
+
+        var index = _checkedIndex;
+        if (args.OldItems is { } removed && args.OldStartingIndex <= index)
+        {
+            var offset = index - args.OldStartingIndex;
+            if (offset < removed.Count)
+            {
+                return args.Action == NotifyCollectionChangedAction.Remove ? -1 : args.NewStartingIndex + offset;
+            }
+            index -= removed.Count;
+        }
+        if (args.NewItems is { } added && args.NewStartingIndex <= index)
+        {
+            index += added.Count;
+        }
+        return index;
+    }
+
+    private void HandleRadioButtonCheckedChanged(RoutedEventArgs args)
+    {
+        if (args.Source is not AbstractRadioButton radioButton || radioButton.Parent != this)
+        {
+            return;
+        }
+
+        var current = _checkedIndex >= 0 ? ContainerFromIndex(_checkedIndex) : null;
+        if (radioButton.IsChecked != true)
+        {
+            if (radioButton == current)
+            {
+                SetCurrentValue(CheckedItemProperty, null);
+            }
+            return;
+        }
+
+        if (radioButton != current)
+        {
+            var index = IndexFromContainer(radioButton);
+            if (index < 0 || index >= ItemsView.Count)
+            {
+                return;
+            }
+            if (ItemsView[index] is not { } item)
+            {
+                SetChecked(radioButton, false);
+                return;
+            }
+
+            SetCheckedIndex(index);
+            if (_checkedIndex == index && !Equals(CheckedItem, item))
+            {
+                SetCurrentValue(CheckedItemProperty, item);
+            }
+        }
+        args.Handled = true;
+    }
+
+    private void SetCheckedIndex(int index)
+    {
+        if (index == _checkedIndex)
+        {
+            return;
+        }
+
+        var previous = _checkedIndex;
+        _checkedIndex = index;
+        if (previous >= 0 && ContainerFromIndex(previous) is AbstractRadioButton oldButton)
+        {
+            SetChecked(oldButton, false);
+        }
+        if (index >= 0 && index == _checkedIndex && ContainerFromIndex(index) is AbstractRadioButton newButton)
+        {
+            SetChecked(newButton, true);
+        }
+    }
+
+    private static void SetChecked(AbstractRadioButton radioButton, bool value)
+    {
+        if (radioButton.IsChecked != value)
+        {
+            radioButton.SetCurrentValue(AbstractRadioButton.IsCheckedProperty, value);
+        }
+    }
 }

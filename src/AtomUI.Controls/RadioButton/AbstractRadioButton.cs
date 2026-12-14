@@ -1,6 +1,7 @@
 using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 
@@ -9,9 +10,10 @@ namespace AtomUI.Controls.Commons;
 using AvaloniaRadioButton = Avalonia.Controls.RadioButton;
 
 /// <summary>
-/// Base class of the radio button. It adds the motion and click wave switches to the Avalonia radio button and
+/// Base class of the radio button. It adds motion and interaction feedback switches to the Avalonia radio button and
 /// lets a form item read and write the checked state.
 /// </summary>
+[PseudoClasses(":grouped")]
 public abstract class AbstractRadioButton : AvaloniaRadioButton,
                                             IInteractionEffectAwareControl,
                                             IFormItemAware
@@ -41,8 +43,8 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     }
 
     /// <summary>
-    /// Gets or sets whether interaction feedback plays from the indicator when the radio button state changes.
-    /// The theme forwards the value to the indicator and sets it from the <c>EnableInteractionEffect</c> token.
+    /// Gets or sets whether interaction feedback plays from the indicator on activation.
+    /// The theme sets the default from the <c>EnableInteractionEffect</c> token.
     /// </summary>
     /// <remarks>
     /// Feedback plays only while <see cref="IsMotionEnabled" /> is also <see langword="true" /> and the radio button
@@ -57,6 +59,7 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     #endregion
 
     private Control? _feedbackSurface;
+    private EventHandler? _formValueChanged;
 
     static AbstractRadioButton()
     {
@@ -73,6 +76,20 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
         _feedbackSurface = e.NameScope.Find<Control>("Indicator");
     }
     
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsCheckedProperty)
+        {
+            _formValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (change.Property == ParentProperty)
+        {
+            PseudoClasses.Set(":grouped", Parent is AbstractRadioButtonGroup);
+        }
+    }
+
     /// <summary>
     /// Runs the Avalonia handling and then marks the pointer-pressed event as unhandled again, so that it keeps
     /// bubbling to the ancestors of the radio button.
@@ -85,7 +102,6 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     
     #region 实现 FormItem 接口
     
-    private EventHandler? _formValueChanged;
     event EventHandler? IFormItemAware.ValueChanged
     {
         add => _formValueChanged += value;
@@ -98,11 +114,6 @@ public abstract class AbstractRadioButton : AvaloniaRadioButton,
     void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
     void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
     
-    private void HandleCheckedChanged()
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
     /// <summary>
     /// Called when the <c>FormItem</c> that hosts the radio button sets or resets its value. The default implementation
     /// assigns <paramref name="value" /> to <see cref="Avalonia.Controls.Primitives.ToggleButton.IsChecked" /> while

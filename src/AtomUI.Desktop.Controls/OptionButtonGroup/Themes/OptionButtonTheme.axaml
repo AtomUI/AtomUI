@@ -150,21 +150,6 @@
                             Value="{atom:OptionButtonTokenResource ColorPrimaryActive}" />
                 </Style>
             </Style>
-
-            <Style Selector="^:disabled">
-                <Setter Property="BorderBrush" Value="{atom:OptionButtonTokenResource ColorBorder}" />
-                <Setter Property="Foreground"
-                        Value="{atom:OptionButtonTokenResource ColorTextDisabled}" />
-                <Setter Property="Background"
-                        Value="{atom:OptionButtonTokenResource ColorBgContainerDisabled}" />
-
-                <Style Selector="^:checked">
-                    <Setter Property="Foreground"
-                            Value="{atom:OptionButtonTokenResource ButtonCheckedColorDisabled}" />
-                    <Setter Property="Background"
-                            Value="{atom:OptionButtonTokenResource ButtonCheckedBgDisabled}" />
-                </Style>
-            </Style>
         </Style>
 
         <Style Selector="^[ButtonStyle=Outline]">
@@ -226,22 +211,33 @@
                         Value="{atom:OptionButtonTokenResource ButtonOutlineCheckedActiveColor}" />
                 <Setter Property="Foreground" Value="{x:Static atom:OptionButtonThemeBindings.OutlineCheckedForeground}" />
             </Style>
-
-            <Style Selector="^:disabled">
-                <Setter Property="BorderBrush" Value="{atom:OptionButtonTokenResource ColorBorder}" />
-                <Setter Property="Foreground"
-                        Value="{atom:OptionButtonTokenResource ColorTextDisabled}" />
-                <Setter Property="Background"
-                        Value="{atom:OptionButtonTokenResource ColorBgContainerDisabled}" />
-
-                <Style Selector="^:checked">
-                    <Setter Property="Foreground"
-                            Value="{atom:OptionButtonTokenResource ButtonCheckedColorDisabled}" />
-                    <Setter Property="Background"
-                            Value="{atom:OptionButtonTokenResource ButtonCheckedBgDisabled}" />
-                </Style>
-            </Style>
         </Style>
 
+        <Style Selector="^:disabled">
+            <Setter Property="BorderBrush" Value="{atom:OptionButtonTokenResource ColorBorder}" />
+            <Setter Property="Foreground"
+                    Value="{atom:OptionButtonTokenResource ColorTextDisabled}" />
+            <Setter Property="Background"
+                    Value="{atom:OptionButtonTokenResource ColorBgContainerDisabled}" />
+
+            <Style Selector="^:checked">
+                <Setter Property="Foreground"
+                        Value="{atom:OptionButtonTokenResource ButtonCheckedColorDisabled}" />
+                <Setter Property="Background"
+                        Value="{atom:OptionButtonTokenResource ButtonCheckedBgDisabled}" />
+            </Style>
+
+            <!-- Reserve the group stroke inside the fill layer. The group already paints it behind the options. -->
+            <Style Selector="^ /template/ atom|PixelAlignedBorder#PART_Frame">
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="BorderThickness">
+                    <MultiBinding x:CompileBindings="True" Converter="{x:Static atom:OptionButtonThemeBindings.DisabledBackgroundInset}">
+                        <Binding Path="$parent[atom:OptionButtonGroup].BorderThickness" />
+                        <Binding Path="$parent[atom:OptionButton].GroupOrientation" />
+                        <Binding Path="$parent[atom:OptionButton].GroupPositionTrait" />
+                    </MultiBinding>
+                </Setter>
+            </Style>
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

@@ -14,12 +14,12 @@ public interface IRadioButtonOption
     /// </summary>
     bool IsEnabled { get; }
     /// <summary>
-    /// Gets the text of the radio button. A group without an <c>ItemTemplate</c> uses it as the content of the radio
-    /// button and applies no content template.
+    /// Gets the content used when the group has no item template or display binding.
     /// </summary>
     object? Content { get; }
     /// <summary>
-    /// Gets whether the radio button is checked when the group prepares its container.
+    /// Gets whether this option requests initial selection. The first such option wins only when the group
+    /// has no value set for <c>CheckedItem</c>.
     /// </summary>
     bool IsChecked { get; }
 }
@@ -34,11 +34,11 @@ public class RadioButtonOption : IRadioButtonOption
     /// </summary>
     public bool IsEnabled { get; set; } = true;
     /// <summary>
-    /// Gets or sets the text of the radio button. The default is <see langword="null" />.
+    /// Gets or sets the content of the radio button. The default is <see langword="null" />.
     /// </summary>
     public object? Content { get; set; }
     /// <summary>
-    /// Gets or sets whether the radio button is checked. The default is <see langword="false" />.
+    /// Gets or sets whether the option requests initial selection. The default is <see langword="false" />.
     /// </summary>
-    public bool IsChecked { get; set; } = false;
+    public bool IsChecked { get; set; }
 }

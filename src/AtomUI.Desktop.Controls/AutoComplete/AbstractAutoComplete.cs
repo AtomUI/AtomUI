@@ -772,15 +772,13 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         set
         {
             _textInputBoxSubscriptions?.Dispose();
+            _textInputBoxSubscriptions = null;
             _textInputBox = value;
 
             // Attach handlers
             if (_textInputBox != null)
             {
-                _textInputBoxSubscriptions =
-                    _textInputBox.GetObservable(AvaloniaTextBox.TextProperty)
-                            .Skip(1)
-                            .Subscribe(_ => HandleTextInputBoxTextChanged());
+                SubscribeToTextInput();
 
                 if (Value != null)
                 {
@@ -947,20 +945,12 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     internal static readonly StyledProperty<IBrush?> PopupBackgroundProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, IBrush?>(nameof(PopupBackground));
 
-    internal IBrush? PopupBackground
-    {
-        get => GetValue(PopupBackgroundProperty);
-        set => SetValue(PopupBackgroundProperty, value);
-    }
-
     internal CandidatePopupLayoutTokenResourceKeys? PopupLayoutTokenResourceKeys
     {
         get => GetValue(PopupLayoutTokenResourceKeysProperty);
         set => SetValue(PopupLayoutTokenResourceKeysProperty, value);
     }
 
-    private OwnerTokenSet? _popupLayoutTokens;
-    private double _itemHeight;
     private double _maxPopupHeight;
 
     internal double MaxPopupHeight
@@ -1005,9 +995,18 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         private set => SetCurrentValue(FormStatusProperty, value);
     }
 
+    internal IBrush? PopupBackground
+    {
+        get => GetValue(PopupBackgroundProperty);
+        set => SetValue(PopupBackgroundProperty, value);
+    }
+
     #endregion
 
     #region 运行时字段
+
+    private OwnerTokenSet? _popupLayoutTokens;
+    private double _itemHeight;
 
     private readonly ItemCollection _options = new();
 
@@ -1021,8 +1020,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
     private protected Popup? _popup;
 
-    private protected bool _ignorePopupClose;
-
     private bool _cancelRequested;
 
     private bool _filterInAction;
@@ -1030,8 +1027,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     private int _ignoreValuePropertyChange;
 
     private bool _ignorePropertyChange;
-
-    private bool _popupHasOpened;
 
     private int _textSelectionStart;
 
@@ -1051,7 +1046,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
     private IDisposable? _deactivationSubscription;
 
-    private IDisposable? _popupPinnedOpenBinding;
 
     private int _popupLifecycleCloseDepth;
 
@@ -1068,7 +1062,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         LogicalFocusWithin.IsScopeHostProperty.OverrideDefaultValue<AbstractAutoComplete>(true);
         SelectedOptionProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleSelectedOptionPropertyChanged(e));
         IsDropDownOpenProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleIsDropDownOpenChanged(e));
-                AsyncLoadDebounceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleAsyncLoadDebounceChanged(e));
+        AsyncLoadDebounceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x, e) => x.ConfigureDebounce(e.GetNewValue<TimeSpan>()));
         PlacementProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandlePlacementChanged());
         ValueProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleValuePropertyChanged(e));
         OptionsSourceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleItemsSourceChanged(e));
@@ -1165,28 +1159,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     protected virtual void ConfigureMaxPopupHeight()
     {
         MaxPopupHeight = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
-    }
-
-    private void UpdatePopupLayoutTokenSubscription()
-    {
-        _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = PopupLayoutTokenResourceKeys?.Observe(this, RefreshPopupLayout);
-        RefreshPopupLayout();
-    }
-
-    private void RefreshPopupLayout()
-    {
-        var previousRowHeight = _itemHeight;
-        _itemHeight = CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(0), _itemHeight) ?? 0;
-        var padding = CandidatePopupLayoutTokenResourceKeys.ReadPadding(_popupLayoutTokens?.GetValue(1), PopupContentPadding);
-        if (padding != PopupContentPadding)
-        {
-            PopupContentPadding = padding;
-        }
-        else if (!previousRowHeight.Equals(_itemHeight))
-        {
-            ConfigureMaxPopupHeight();
-        }
     }
 
     /// <summary>
@@ -1347,9 +1319,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Locates the text box, the popup and the candidate list in the new template, re-attaches the popup
-    /// handlers and the binding of <see cref="IsPopupPinnedOpen" />, and opens the popup when the drop-down is
-    /// already marked open.
+    /// Connects the new text box, popup and candidate list and opens the popup if requested.
+    /// The template binds <see cref="IsPopupPinnedOpen" /> to the popup.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -1357,8 +1328,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
         if (_popup != null)
         {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding = null;
             _popup.Opened -= HandlePopupOpened;
             _popup.Closed -= HandlePopupClosed;
         }
@@ -1369,11 +1338,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
         if (_popup != null)
         {
-            _popupPinnedOpenBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _popup,
-                Popup.IsPopupPinnedOpenProperty);
             _popup.Opened              += HandlePopupOpened;
             _popup.Closed              += HandlePopupClosed;
             _popup.OverlayInputPassThroughElement = TextInputBox;
@@ -1394,6 +1358,11 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (_delayTimer is null && AsyncLoadDebounce > TimeSpan.Zero)
+        {
+            ConfigureDebounce(AsyncLoadDebounce);
+        }
+        SubscribeToTextInput();
         _deactivationSubscription =
             TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
         if (IsPopupPinnedOpen && !IsDropDownOpen)
@@ -1408,6 +1377,13 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _asyncLoadCoordinator.Cancel();
+        IsLoading = false;
+        _userCalledPopulate = false;
+        _textInputBoxSubscriptions?.Dispose();
+        _textInputBoxSubscriptions = null;
+        _subscriptionsOnOpen?.Dispose();
+        _subscriptionsOnOpen = null;
         _popupLifecycleCloseDepth++;
         try
         {
@@ -1419,6 +1395,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             _popupLifecycleCloseDepth--;
         }
 
+        ConfigureDebounce(TimeSpan.Zero);
         base.OnDetachedFromVisualTree(e);
         _deactivationSubscription?.Dispose();
         _deactivationSubscription = null;
@@ -1431,12 +1408,16 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     /// </summary>
     protected virtual void HandleTextInputBoxTextChanged()
     {
-        //Uses Dispatcher.Post to allow the TextInputBox selection to update before processing
+        // The selection is updated after the text notification. Only the original input can finish this edit.
+        var input = TextInputBox;
         Dispatcher.Post(() =>
         {
-            // Call the central updated text method as a user-initiated action
-            HandleValueUpdated(_textInputBox!.Text, true);
-            if (TextInputBox != null && string.IsNullOrWhiteSpace(TextInputBox.Text))
+            if (input is null || !ReferenceEquals(input, TextInputBox) || !this.IsAttachedToVisualTree())
+            {
+                return;
+            }
+            HandleValueUpdated(input.Text, true);
+            if (string.IsNullOrWhiteSpace(input.Text))
             {
                 ClearView();
             }
@@ -1502,8 +1483,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
                 var textInputBox = sourceControl.FindAncestorOfType<AvaloniaTextBox>();
                 if (textInputBox != null)
                 {
-                    _ignorePopupClose = true;
-                    e.Handled         = true;
+                    e.Handled = true;
                     return;
                 }
             }
@@ -1730,24 +1710,48 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         }
     }
 
-    private void HandleAsyncLoadDebounceChanged(AvaloniaPropertyChangedEventArgs e)
+    private void SubscribeToTextInput()
     {
-        var newValue = (TimeSpan)e.NewValue!;
+        _textInputBoxSubscriptions ??= _textInputBox?.GetObservable(AvaloniaTextBox.TextProperty)
+            .Skip(1)
+            .Subscribe(_ => HandleTextInputBoxTextChanged());
+    }
 
-        // Always clean up the old timer first
+    private void UpdatePopupLayoutTokenSubscription()
+    {
+        _popupLayoutTokens?.Dispose();
+        _popupLayoutTokens = PopupLayoutTokenResourceKeys?.Observe(this, RefreshPopupLayout);
+        RefreshPopupLayout();
+    }
+
+    private void RefreshPopupLayout()
+    {
+        var previousRowHeight = _itemHeight;
+        _itemHeight = CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(0), _itemHeight) ?? 0;
+        var padding = CandidatePopupLayoutTokenResourceKeys.ReadPadding(_popupLayoutTokens?.GetValue(1), PopupContentPadding);
+        if (padding != PopupContentPadding)
+        {
+            PopupContentPadding = padding;
+        }
+        else if (!previousRowHeight.Equals(_itemHeight))
+        {
+            ConfigureMaxPopupHeight();
+        }
+    }
+
+    private void ConfigureDebounce(TimeSpan delay)
+    {
         if (_delayTimer != null)
         {
             _delayTimer.Stop();
             _delayTimer.Tick -= PopulateDropDown;
-            _delayTimer      =  null;
+            _delayTimer = null;
         }
 
-        // Create a new timer with the new delay value if needed
-        if (newValue > TimeSpan.Zero)
+        if (delay > TimeSpan.Zero)
         {
-            _delayTimer           =  new DispatcherTimer();
-            _delayTimer.Interval  =  newValue;
-            _delayTimer.Tick      += PopulateDropDown;
+            _delayTimer = new DispatcherTimer { Interval = delay };
+            _delayTimer.Tick += PopulateDropDown;
         }
     }
 
@@ -1858,6 +1862,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
             if (_delayTimer != null)
             {
+                _delayTimer.Stop();
                 _delayTimer.Start();
             }
             else
@@ -2070,38 +2075,27 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             _ignorePropertyChange = true;
             SetCurrentValue(IsDropDownOpenProperty, oldValue);
         }
-        else
+        else if (_popup is { IsOpen: true } popup && !IsDropDownOpen)
         {
-            CloseDropDown();
+            popup.IsOpen = false;
         }
 
         UpdatePseudoClasses();
     }
 
-    private void OpenDropDown()
-    {
-        if (_popup != null)
-        {
-            _popup.IsOpen = true;
-        }
-        _popupHasOpened = true;
-        NotifyDropDownOpened(EventArgs.Empty);
-    }
-
-    private void CloseDropDown()
-    {
-        if (_popupHasOpened)
-        {
-            if (_popup != null)
-            {
-                _popup.IsOpen = false;
-            }
-            NotifyDropDownClosed(EventArgs.Empty);
-        }
-    }
-
     private void OpeningDropDown(bool oldValue)
     {
+        if (_popup is null || !IsDropDownOpen)
+        {
+            return;
+        }
+        if (_popup.IsOpen)
+        {
+            // A new request can arrive while the old popup is still playing its exit motion.
+            _popup.CancelCloseAnimation();
+            return;
+        }
+
         var args = new CancelEventArgs();
 
         // Opening
@@ -2112,9 +2106,9 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             _ignorePropertyChange = true;
             SetCurrentValue(IsDropDownOpenProperty, oldValue);
         }
-        else
+        else if (IsDropDownOpen)
         {
-            OpenDropDown();
+            _popup.IsOpen = true;
         }
 
         UpdatePseudoClasses();
@@ -2137,9 +2131,13 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         this.GetObservable(IsVisibleProperty).Subscribe(HandleIsVisibleChanged).DisposeWith(_subscriptionsOnOpen);
         this.GetObservable(IsEnabledProperty).Subscribe(HandleIsEnabledChanged).DisposeWith(_subscriptionsOnOpen);
         this.SubscribeAncestorIsVisible(HandleIsVisibleChanged, _subscriptionsOnOpen);
+        if (CandidateList is { } list)
+        {
+            var match = TryGetMatch(Value, _view, ValueFilterFactory.BuildFilter(ValueFilterMode.EqualsCaseSensitive));
+            list.CandidateSelectedItem = match;
+            list.SelectedItem = list.CandidateSelectedItem;
+        }
         NotifyDropDownOpened(EventArgs.Empty);
-        var selectedItem = TryGetMatch(Value, _view, ValueFilterFactory.BuildFilter(ValueFilterMode.EqualsCaseSensitive));
-        CandidateList!.SelectedItem = selectedItem;
     }
 
     private void HandlePopupClosed(object? sender, EventArgs e)
@@ -2152,11 +2150,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             SetCurrentValue(IsDropDownOpenProperty, false);
         }
 
-        // Fire the DropDownClosed event
-        if (_popupHasOpened)
-        {
-            NotifyDropDownClosed(EventArgs.Empty);
-        }
         NotifyDropDownClosed(EventArgs.Empty);
     }
 
@@ -2200,7 +2193,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             filterValue,
             (ctx, token) => loader.LoadAsync(ctx, token));
 
-        if (outcome.IsSkipped)
+        if (outcome.IsSkipped || !this.IsAttachedToVisualTree())
         {
             return;
         }
@@ -2211,7 +2204,10 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             OptionsLoaded?.Invoke(this, new CompleteOptionsLoadedEventArgs(filterValue, result));
             SetCurrentValue(OptionsSourceProperty, result.Data);
 
-            Dispatcher.Post(PopulateComplete);
+            if (this.IsAttachedToVisualTree() && ReferenceEquals(OptionsSource, result.Data))
+            {
+                PopulateComplete();
+            }
             return;
         }
 
@@ -2248,7 +2244,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         {
             OpeningDropDown(false);
         }
-        else
+        else if (_popup?.IsOpen == true)
         {
             ClosingDropDown(true);
         }

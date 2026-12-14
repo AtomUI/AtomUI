@@ -1,5 +1,6 @@
-using Avalonia;
 using AtomUI.Theme;
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls.Primitives;
@@ -12,30 +13,6 @@ namespace AtomUI.Desktop.Controls.Primitives;
 [TokenOwnerTransparent]
 public class CandidateListItem : ListBoxItem
 {
-    private bool _blockedByList;
-
-    static CandidateListItem()
-    {
-        IsEnabledProperty.OverrideMetadata<CandidateListItem>(new StyledPropertyMetadata<bool>(
-            coerce: static (row, enabled) => enabled && !((CandidateListItem)row)._blockedByList));
-    }
-
-    internal void SetBlockedByList(bool blocked)
-    {
-        if (_blockedByList != blocked)
-        {
-            _blockedByList = blocked;
-            CoerceValue(IsEnabledProperty);
-        }
-    }
-
-    internal override void ResetRowState()
-    {
-        base.ResetRowState();
-        SetBlockedByList(false);
-        SetCurrentValue(IsCandidateSelectedProperty, false);
-    }
-
     #region 公共属性定义
 
     /// <summary>
@@ -69,6 +46,18 @@ public class CandidateListItem : ListBoxItem
     internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
         CandidateList.ItemSelectedColorProperty.AddOwner<CandidateListItem>();
 
+    internal Thickness CandidateIndicatorMargin
+    {
+        get => GetValue(CandidateIndicatorMarginProperty);
+        set => SetValue(CandidateIndicatorMarginProperty, value);
+    }
+
+    internal Thickness CandidatePadding
+    {
+        get => GetValue(CandidatePaddingProperty);
+        set => SetValue(CandidatePaddingProperty, value);
+    }
+
     internal IBrush? ItemColor
     {
         get => GetValue(ItemColorProperty);
@@ -81,18 +70,44 @@ public class CandidateListItem : ListBoxItem
         set => SetValue(ItemSelectedColorProperty, value);
     }
 
-    internal Thickness CandidateIndicatorMargin
+    #endregion
+
+    #region 内部协作 API
+
+    internal void SetBlockedByList(bool blocked)
     {
-        get => GetValue(CandidateIndicatorMarginProperty);
-        set => SetValue(CandidateIndicatorMarginProperty, value);
+        if (_blockedByList != blocked)
+        {
+            _blockedByList = blocked;
+            CoerceValue(IsEnabledProperty);
+        }
     }
 
-
-    internal Thickness CandidatePadding
+    internal override void ResetRowState()
     {
-        get => GetValue(CandidatePaddingProperty);
-        set => SetValue(CandidatePaddingProperty, value);
+        base.ResetRowState();
+        SetBlockedByList(false);
+        SetCurrentValue(IsCandidateSelectedProperty, false);
     }
 
     #endregion
+
+    private bool _blockedByList;
+
+    static CandidateListItem()
+    {
+        IsEnabledProperty.OverrideMetadata<CandidateListItem>(new StyledPropertyMetadata<bool>(
+            coerce: static (row, enabled) => enabled && !((CandidateListItem)row)._blockedByList));
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if ((change.Property == IsEnabledProperty || change.Property == IsVisibleProperty) &&
+            IsCandidateSelected && (!IsEnabled || !IsVisible) && ItemsControl.ItemsControlFromItemContainer(this) is CandidateList list)
+        {
+            list.InvalidateCandidate(this);
+        }
+    }
 }

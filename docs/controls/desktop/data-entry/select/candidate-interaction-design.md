@@ -24,7 +24,7 @@
 | 控件 | 候选 owner |
 | --- | --- |
 | Select | `SelectCandidateList` |
-| AutoComplete、Mentions | 公共 `CandidateList` |
+| AutoComplete、AutoCompleteSearchEdit、AutoCompleteTextArea、Mentions | 公共 `CandidateList` |
 | ComboBox | ComboBox internal candidate index 与 item projection |
 | Cascader 普通树列 | `CascaderView` 当前树候选 |
 | Cascader 过滤结果 | `CascaderViewFilterList` 当前过滤候选 |
@@ -168,10 +168,12 @@ Up / Down
     -> 从当前 active source index 或 committed selection 解析起点
     -> 在当前 view projection 查找下一个可用候选
     -> 更新同一 active candidate 状态
-    -> ScrollCandidateItemIntoView
+    -> ScrollIntoView(viewIndex)
 ```
 
 鼠标和键盘路径共享候选状态提交逻辑。滚动属于键盘导航附加行为，不能成为共享状态写入方法的隐式副作用。
+
+公共 `CandidateList` 的上下键受 `IsCandidateItemNavigationEnabled` 控制。列表按源位置移动，Select 则在当前过滤视图中移动，再把视图位置转换为源索引。两者都要求 Enter 的目标当前仍可用。无有效目标时，按键不会回退到上一次的选择。取消多选导航保留已提交的选择。
 
 ### 7.3 虚拟化与失效
 

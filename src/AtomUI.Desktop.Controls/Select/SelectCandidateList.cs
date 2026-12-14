@@ -6,7 +6,6 @@ using AtomUI.Desktop.Controls.Themes;
 using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -131,8 +130,6 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     #endregion
 
-    private static readonly FuncTemplate<Panel?> DefaultPanel = new(() => new CandidateVirtualizingStackPanel());
-
     private ScrollViewer? _scrollViewer;
 
     private event EventHandler<SelectionChangedEventArgs>? CandidateSelectionChanged;
@@ -141,7 +138,6 @@ internal class SelectCandidateList : ListView, ICandidateList
     {
         SelectedItemProperty.Changed.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectItemChanged(args));
         SelectionChangedEvent.AddClassHandler<SelectCandidateList>((list, args) => list.HandleSelectionChanged(args));
-        ItemsPanelProperty.OverrideDefaultValue<SelectCandidateList>(DefaultPanel);
     }
 
     protected override void NotifyFilterContextChanged()
@@ -198,7 +194,7 @@ internal class SelectCandidateList : ListView, ICandidateList
             case Key.Enter:
                 if (IsSingleMode())
                 {
-                    HandleSingleModeCommit();
+                    NotifyCommit();
                 }
                 else
                 {
@@ -220,7 +216,7 @@ internal class SelectCandidateList : ListView, ICandidateList
                 break;
 
             case Key.Escape:
-                HandleCancel();
+                NotifyCancel();
                 e.Handled = true;
                 break;
 
@@ -231,15 +227,18 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     protected virtual void NotifyCommit()
     {
-        if (CandidateSelectedIndex >= 0)
+        ClearActiveCandidateIfUnavailable();
+        var index = CandidateSelectedIndex;
+        if (index < 0)
         {
-            SelectedIndex = CandidateSelectedIndex;
+            return;
         }
 
-        RaiseEvent(new RoutedEventArgs(CommitEvent)
+        SelectedIndex = index;
+        if (SelectedIndex == index && CandidateSelectedIndex == index)
         {
-            Source = this,
-        });
+            RaiseEvent(new RoutedEventArgs(CommitEvent, this));
+        }
     }
 
     protected virtual void NotifyCancel()
@@ -346,14 +345,10 @@ internal class SelectCandidateList : ListView, ICandidateList
             return false;
         }
 
-        var changed = SetActiveCandidate(index, candidateItem!, candidateContainer);
-        if (changed && ItemsPanelRoot is CandidateVirtualizingStackPanel virtualizingStackPanel)
+        if (SetActiveCandidate(index, candidateItem!, candidateContainer) &&
+            CandidateSelectedIndex == index && ReferenceEquals(CandidateSelectedItem, candidateItem))
         {
-            var realizedContainer = virtualizingStackPanel.ScrollCandidateItemIntoView(localIndex);
-            if (realizedContainer is SelectCandidateListItem listItem)
-            {
-                SetCandidateProjectionIfChanged(listItem, true);
-            }
+            ScrollIntoView(localIndex);
         }
 
         return true;
@@ -471,9 +466,7 @@ internal class SelectCandidateList : ListView, ICandidateList
             return;
         }
 
-        ClearCandidateProjection(CandidateSelectedIndex, CandidateSelectedItem);
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, -1);
-        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, null);
+        SetActiveCandidate(-1, null, null);
     }
 
     internal void NotifyCandidateContainerAvailabilityChanged(SelectCandidateListItem listItem)
@@ -586,27 +579,10 @@ internal class SelectCandidateList : ListView, ICandidateList
         }
     }
 
-    private void HandleSingleModeCommit()
-    {
-        NotifyCommit();
-        ClearState();
-    }
-
     private void HandleMultiModeCommit()
     {
-        if (CandidateSelectedItem != null)
-        {
-            ToggleVisibleItemSelection();
-        }
-    }
-
-    private void HandleCancel()
-    {
-        NotifyCancel();
-        if (IsSingleMode())
-        {
-            ClearState();
-        }
+        ClearActiveCandidateIfUnavailable();
+        ToggleVisibleItemSelection();
     }
 
     private void HandleSelectItemChanged(AvaloniaPropertyChangedEventArgs e)
@@ -615,11 +591,6 @@ internal class SelectCandidateList : ListView, ICandidateList
         {
             ResetScrollViewer();
         }
-    }
-
-    private void ClearState()
-    {
-        Selection.Clear();
     }
 
     private int FindNextEnabledIndex(int startSourceIndex, int delta)
@@ -707,7 +678,7 @@ internal class SelectCandidateList : ListView, ICandidateList
         return true;
     }
 
-    private bool SetActiveCandidate(int sourceIndex, object candidateItem, SelectCandidateListItem? candidateContainer)
+    private bool SetActiveCandidate(int sourceIndex, object? candidateItem, SelectCandidateListItem? candidateContainer)
     {
         var isUnchanged = CandidateSelectedIndex == sourceIndex &&
                           ReferenceEquals(CandidateSelectedItem, candidateItem);
@@ -720,14 +691,26 @@ internal class SelectCandidateList : ListView, ICandidateList
             return false;
         }
 
-        ClearCandidateProjection(CandidateSelectedIndex, CandidateSelectedItem);
-        SetAndRaise(CandidateSelectedItemProperty, ref _candidateSelectedItem, candidateItem);
-        SetAndRaise(CandidateSelectedIndexProperty, ref _candidateSelectedIndex, sourceIndex);
-
-        if (candidateContainer is not null)
+        var oldIndex = _candidateSelectedIndex;
+        var oldItem = _candidateSelectedItem;
+        _candidateSelectedIndex = sourceIndex;
+        _candidateSelectedItem = candidateItem;
+        ClearCandidateProjection(oldIndex, oldItem);
+        if (candidateContainer is not null && IsCurrentCandidate())
         {
             SetCandidateProjectionIfChanged(candidateContainer, true);
         }
+        if (!ReferenceEquals(oldItem, candidateItem) && IsCurrentCandidate())
+        {
+            RaisePropertyChanged(CandidateSelectedItemProperty, oldItem, candidateItem);
+        }
+        if (oldIndex != sourceIndex && IsCurrentCandidate())
+        {
+            RaisePropertyChanged(CandidateSelectedIndexProperty, oldIndex, sourceIndex);
+        }
+
+        bool IsCurrentCandidate() =>
+            CandidateSelectedIndex == sourceIndex && ReferenceEquals(CandidateSelectedItem, candidateItem);
 
         return true;
     }

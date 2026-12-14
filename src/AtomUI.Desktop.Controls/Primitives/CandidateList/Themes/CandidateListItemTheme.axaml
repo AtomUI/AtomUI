@@ -27,17 +27,17 @@
         <Setter Property="Background" Value="{atom:OwnerTokenResource ColorTransparent}" />
         <Style Selector="^[SizeType=Large]">
             <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource Padding}" />
-            <Setter Property="Padding" Value="{Binding CandidatePadding, RelativeSource={RelativeSource Self}, Converter={StaticResource CandidateHorizontalPadding}}" />
+            <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>
         <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
             <!-- The host's option height (AutoComplete OptionHeight, Mentions ControlHeight). -->
             <Setter Property="MinHeight" Value="{CompiledBinding $parent[atom:CandidateList].ItemMinHeight}" />
             <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource PaddingSM}" />
-            <Setter Property="Padding" Value="{Binding CandidatePadding, RelativeSource={RelativeSource Self}, Converter={StaticResource CandidateHorizontalPadding}}" />
+            <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="CandidatePadding" Value="{atom:OwnerTokenResource PaddingXS}" />
-            <Setter Property="Padding" Value="{Binding CandidatePadding, RelativeSource={RelativeSource Self}, Converter={StaticResource CandidateHorizontalPadding}}" />
+            <Setter Property="Padding" Value="{CompiledBinding $self.CandidatePadding, Converter={StaticResource CandidateHorizontalPadding}}" />
         </Style>
         <Style Selector="^:disabled /template/ ContentPresenter#ContentPresenter">
             <Setter Property="Foreground" Value="{atom:OwnerTokenResource ColorTextDisabled}" />
@@ -53,13 +53,13 @@
             <Setter Property="ItemHoverBg" Value="{CompiledBinding $parent[atom:CandidateList].ItemHoverBg}" />
             <Setter Property="ThemeItemHoverBg" Value="{CompiledBinding $parent[atom:CandidateList].ThemeItemHoverBg}" />
             <Setter Property="Foreground" Value="{x:Static atom:CandidateListItemThemeBindings.HighlightedForeground}" />
-            <Setter Property="Background" Value="{Binding ItemHoverBg, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ItemHoverBg}" />
         </Style>
         
         <Style Selector="^[IsSelected=True]:not(:disabled)">
             <Setter Property="ItemSelectedColor" Value="{CompiledBinding $parent[atom:CandidateList].ItemSelectedColor}" />
             <Setter Property="Foreground" Value="{x:Static atom:CandidateListItemThemeBindings.SelectedForeground}" />
-            <Setter Property="Background" Value="{Binding ItemSelectedBg, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="Background" Value="{CompiledBinding $self.ItemSelectedBg}" />
         </Style>
     </Style>
     

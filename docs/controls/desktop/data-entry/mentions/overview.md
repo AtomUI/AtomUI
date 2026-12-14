@@ -2,7 +2,7 @@
 
 本文档定义 `AtomUI.Desktop.Controls.Mentions` 的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，候选列表统一交互见 [候选列表统一交互设计](../select/candidate-interaction-design.md)，内部实现原理见 [Mentions 桌面版实现原理](implementation.md)，Token 专项设计见 [Mentions Token 设计](token.md)，设计和契约变化记录见 [Mentions Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `Mentions`，其 `IsPopupPinnedOpen` 公开用于 Gallery 语义预览与诊断；设置为 true 时保持 mention candidate open state 并 relay 到 `PART_Popup`，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+`Mentions.IsPopupPinnedOpen` 通过模板绑定传给弹层。设为 `true` 时阻止普通关闭，设为 `false` 时解除拦截。卸载、锚点失效、切换 TopLevel 和模板重建遵循[弹层钉住契约](../../other/popup/popup-pinned-open-design.md)。
 
 Mentions 公开 9 个 Semantic Part（`root`、`prefix`、`content`、`placeholder`、`input`、`clear`、`popup.root`、`popup.list`、`popup.listItem`），输入区部件复用 TextArea 的跨嵌套 owner 路由，弹层部件与 AutoComplete 同构；完整 Part 表、Selector 用法与定制边界见 [Mentions Semantic Part 契约](semantic-part.md)。
 
@@ -176,7 +176,7 @@ Disabled / invisible / window deactivated
 - `Escape` 取消候选并关闭弹层。
 - 候选视图刷新后预选第一个启用的候选项；全部禁用时不预选。
 - `Up` / `Down` 在启用的候选项之间移动 active candidate，跨越视口与首尾回绕时跳过禁用项。
-- `Enter` 在弹层打开时提交当前候选（未导航时为预选项）；没有可提交的候选项时只关闭弹层。
+- `Enter` 提交活动候选。未导航时目标为第一个可用项。全部禁用时按 Enter 保留当前输入和弹层，可按 Escape 退出。
 - `F4` 切换弹层打开状态。
 - 弹层关闭时，`Down` 可打开弹层，除非该按键被 XY focus 导航占用。
 

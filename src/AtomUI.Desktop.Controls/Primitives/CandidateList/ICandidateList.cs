@@ -34,20 +34,18 @@ public interface ICandidateList
     /// Setting an item that is not in the list or not available clears the candidate. Setting
     /// <see langword="null" /> clears it as well.
     /// </summary>
-    public object? CandidateSelectedItem { get; set; }
+    object? CandidateSelectedItem { get; set; }
     /// <summary>
     /// Gets or sets the items offered as candidates.
     /// </summary>
     IEnumerable? ItemsSource { get; set; }
     /// <summary>
-    /// Raised in single selection mode when the user confirms the current candidate with the Enter key or by
-    /// activating an item. The confirmed item is already selected when the event is raised; the list resets its
-    /// selection after the handlers returned.
+    /// Raised for a valid single-selection confirmation by Enter or click. The handler can read the confirmed
+    /// item from <see cref="SelectedItem" />. The host owns the committed value after the popup closes.
     /// </summary>
     event EventHandler<RoutedEventArgs>? Commit;
     /// <summary>
-    /// Raised when the user cancels with the Escape key. The list resets its selection and candidate after the
-    /// handlers returned.
+    /// Raised when Escape cancels navigation. The host retains committed values, including multiple selections.
     /// </summary>
     event EventHandler<RoutedEventArgs>? Cancel;
     /// <summary>
@@ -55,7 +53,8 @@ public interface ICandidateList
     /// and Escape cancels.
     /// </summary>
     /// <param name="e">
-    /// The key event. <c>Handled</c> is set for Enter, Up, Down and Escape and left unchanged for other keys.
+    /// Enter and Escape are handled even without a candidate. Up and Down are handled when navigation is
+    /// enabled. Other keys are left to the host.
     /// </param>
     void HandleKeyDown(KeyEventArgs e);
 }

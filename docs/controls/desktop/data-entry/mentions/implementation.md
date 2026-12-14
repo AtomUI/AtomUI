@@ -2,7 +2,7 @@
 
 本文档描述 Mentions 桌面版的内部模板组合、触发符识别、候选弹层、同步/异步加载、过滤、候选插入、Form 和 Token 资源边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，公共设计与 API 契约见 [Mentions 桌面版架构设计](overview.md)，候选列表状态契约见 [候选列表统一交互设计](../select/candidate-interaction-design.md)，Token 语义见 [Mentions Token 设计](token.md)，变化记录见 [Mentions Changelog](changelog.md)。
 
-Popup 接入边界：`Mentions` 负责业务状态和内容准备，internal Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
+Popup 接入边界：`Mentions` 负责业务状态和内容准备，internal Popup 负责实际显示。`PART_Popup` 在模板中通过 `TemplateBinding` 读取 `IsPopupPinnedOpen`。重套模板时宿主先解除旧事件订阅，再接入新弹层。普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
 
 ## 1. 实现定位
 
@@ -33,7 +33,7 @@ Mentions 的实现以 `MentionTextArea` 为输入内核，`Popup` 和 `Candidate
 Mentions 根主题允许输入框的焦点环绘制在控件边界外。内部文本仍由输入框内容视口裁剪，
 页面滚动由外部视口负责。
 
-`CandidateList` 是候选选择边界和 active candidate owner。Mentions 只依赖 `ICandidateList` 的 `ItemsSource`、`SelectedItem`、`Commit`、`Cancel` 和 `HandleKeyDown()`，不直接管理候选项容器；鼠标候选迁移、键盘导航和 `Enter` 提交必须最终读取同一 active candidate。
+`CandidateList` 是候选选择边界和 active candidate owner。Mentions 只依赖 `ICandidateList` 的 `ItemsSource`、`CandidateSelectedItem`、`SelectedItem`、`Commit`、`Cancel` 和 `HandleKeyDown()`，不直接管理候选项容器；鼠标候选迁移、键盘导航和 `Enter` 提交必须最终读取同一 active candidate。
 
 候选项启用状态由 Mentions 提供、由 CandidateList 执行：`IMentionOption` 不是 `IListItemData`，所以 Mentions 在绑定 `PART_CandidateList` 时把 internal `CandidateList.ItemEnabledResolver` 设为 `IMentionOption.IsEnabled` 判定，解绑时清空。CandidateList 用它决定候选可用性（键盘、指针）和容器 `IsEnabled`；`RefreshView()` 的预选使用同一判定选出第一个启用项。
 
@@ -119,7 +119,7 @@ Popup 打开时创建 `_subscriptionsOnOpen`，订阅自身 `IsVisible`、`IsEna
 
 - `CandidateList.HandleKeyDown()` 优先处理弹层打开状态下的按键。
 - `Escape` 取消当前候选，清空 `FilterValue` 并关闭弹层。
-- `Enter` 在弹层打开时提交 `CandidateList.SelectedItem`：有 active candidate 时先写回 `SelectedItem`，否则提交 `RefreshView()` 预选的第一个启用候选项；全部禁用时 `SelectedItem` 为 null，只关闭弹层。
+- `RefreshView()` 将首个启用项设为活动候选并预选。Enter 提交当前活动候选，全部禁用时不触发提交。
 - `Up` / `Down` 由 CandidateList 在可用候选项之间移动，禁用候选项在视口内外和首尾回绕时都被跳过。
 - `F4` 切换 `IsDropDownOpen`。
 - 弹层关闭时，`Down` 打开弹层；若该按键被 XY focus 导航占用，则不打开。
@@ -168,9 +168,9 @@ CandidateList.Cancel / Escape
 
 ### 7.3 视图缓存与过滤
 
-`OptionsSource` 变化时，控件构建 `_items` 缓存。若集合实现 `INotifyCollectionChanged`，控件使用弱订阅同步 add/remove/replace/reset。
+首次刷新候选视图时才枚举 `OptionsSource` 建立缓存。挂载期间通过弱订阅同步集合的增删、替换、移动与重置。换源或卸载时释放旧缓存和候选视图。
 
-`RefreshView()` 根据 `_items`、`FilterValue`、`Filter` 和 `FilterValueSelector` 生成 `_view`。过滤运行中再次触发刷新时，通过 `_cancelRequested` 退出当前过滤，避免过期结果覆盖新视图。
+`RefreshView()` 根据 `_items`、`FilterValue`、`Filter` 和 `FilterValueSelector` 生成 `_view`。异步加载结果只交给仍持有该请求的宿主。
 
 过滤匹配文本的选择顺序：
 

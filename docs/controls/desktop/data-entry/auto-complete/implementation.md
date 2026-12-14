@@ -2,7 +2,7 @@
 
 本文档描述 AutoComplete 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，公共设计与 API 契约见 [AutoComplete 桌面版架构设计](overview.md)，候选列表状态契约见 [候选列表统一交互设计](../select/candidate-interaction-design.md)，变化记录见 [AutoComplete Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [AutoComplete Token 设计](token.md)。
 
-Popup 接入边界：`AbstractAutoComplete` 负责业务状态和内容准备，candidate Popup 负责实际显示。模板重建或宿主切换时必须先释放旧 relay，再绑定新的 Popup；普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
+Popup 接入边界：`AbstractAutoComplete` 负责业务状态和内容准备，candidate Popup 负责实际显示。`PART_Popup` 在模板中通过 `TemplateBinding` 读取 `IsPopupPinnedOpen`。重套模板时宿主先解除旧事件订阅，再接入新弹层。普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
 
 ## 1. 实现定位
 
@@ -132,6 +132,8 @@ AutoComplete 的交互事件应从输入源收敛到控件级语义事件：
 候选交互必须遵循统一 active candidate 流：`CandidateList` 保存唯一候选 owner，鼠标命中可用项时迁移该状态但不滚动，键盘导航复用同一写入路径并可滚动到可见位置；容器回收、过滤或 source 重建时只恢复 owner 状态，不把 `:pointerover` 当作独立候选来源。`Enter` 从 active candidate 读取提交目标，不能从旧的 `SelectedItem` 或指针命中状态重新推导。
 
 实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
+
+`DropDownOpening` 和 `DropDownClosing` 用于取消请求。只有实际弹层的 `Opened`、`Closed` 事件会发布完成通知。退出动效尚未完成时再次请求打开，撤销本次关闭。卸载时取消加载，停止防抖计时并解除输入订阅，重新挂载后恢复输入和防抖。
 
 ### 候选项选中文字的配色
 

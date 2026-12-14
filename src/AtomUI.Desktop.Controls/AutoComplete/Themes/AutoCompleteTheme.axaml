@@ -39,6 +39,7 @@
                                                   IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                                                   FormFeedback="{TemplateBinding FormFeedback}" />
                     <atom:Popup Name="{x:Static atom:AutoCompleteThemeConstants.PopupPart}"
+                                IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 OpenMotion="{TemplateBinding OpenMotion}"
                                 CloseMotion="{TemplateBinding CloseMotion}"
                                 WindowManagerAddShadowHint="False"

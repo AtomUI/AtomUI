@@ -111,7 +111,7 @@ ListBoxToken 影响独立 ListBox；共享结构的部件边界如下：
 
 - `ListBox` root theme 使用 `ContentPadding` 和 `FilterHighlightColor`。
 - `ListBoxItem` theme 使用条目文字、背景、padding、margin 和 selected indicator margin。
-- `CandidateList` 通过 BasedOn `ListBoxTheme` 复用 root 结构，颜色和条目输入由实际宿主提供。
+- `CandidateList` 复用 `ListBoxTheme` 的结构。独立使用时，中等行高取 `ControlHeight`，选中背景与文字分别取 `ControlItemBgActive` 和 `ControlItemColorActive`。嵌入弹层时，宿主样式提供的行高与文字颜色优先。
 - `CandidateListItem` 通过 BasedOn `ListBoxItemTheme` 复用条目结构，并以实际宿主输入提供 candidate selected 背景。
 - `CascaderViewFilterList` 基于 ListBox，用于过滤结果展示时采用 Cascader 宿主的样式输入。
 

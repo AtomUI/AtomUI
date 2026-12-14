@@ -2,7 +2,7 @@
 
 本文档定义 `AutoComplete` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，候选列表统一交互见 [候选列表统一交互设计](../select/candidate-interaction-design.md)，内部实现原理见 [AutoComplete 桌面版实现原理](implementation.md)，AutoComplete Token 的专项设计见 [AutoComplete Token 设计](token.md)，设计和契约变化记录见 [AutoComplete Changelog](changelog.md)。
 
-该控件的 Popup 钉住打开属于共享弹层契约，详见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。本控件的语义 owner 为 `AbstractAutoComplete`，其 internal `IsPopupPinnedOpen` 只供测试和内部诊断使用；设置为 true 时保持 candidate open state 并 relay 到 candidate Popup，设置为 false 时只解除关闭拦截。控件卸载、锚点失效、TopLevel 改变和模板重建仍按共享生命周期规则清理。
+`AbstractAutoComplete.IsPopupPinnedOpen` 通过模板绑定传给弹层。设为 `true` 时阻止普通关闭，设为 `false` 时解除拦截。卸载、锚点失效、切换 TopLevel 和模板重建遵循[弹层钉住契约](../../other/popup/popup-pinned-open-design.md)。
 
 ## 1. 控件定位
 
@@ -153,6 +153,8 @@ AutoComplete 与同分类控件共享尺寸、状态、Token、Gallery 展示和
 ### 8.1 选择与当前项模型
 
 AutoComplete 的候选当前项由弹层中的 `CandidateList` 作为单一 active candidate owner。鼠标移动和 `Up` / `Down` 都只迁移这个候选，不提前改变输入值；`Enter` 使用同一个 active candidate 提交，提交后才更新 `Value` / `SelectionChanged` 并按控件契约关闭弹层。候选项容器只投影 active、selected 和 disabled 状态，`:pointerover` 不再形成第二个候选高亮。过滤结果、异步加载、集合替换、清空和模板重套用时，失效的 active candidate 必须被清除或重新从当前视图解析。
+
+打开弹层时，输入值精确匹配的可用选项成为活动候选。没有可用候选时，Enter 保留输入和值。每次真实打开或关闭分别触发一次 `DropDownOpened` 或 `DropDownClosed`。
 
 ### 8.2 弹层与宿主模型
 

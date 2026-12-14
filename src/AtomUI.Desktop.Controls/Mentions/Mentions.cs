@@ -337,6 +337,16 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
+    /// Text that becomes <see cref="Value" /> while <see cref="Value" /> is <see langword="null" /> when the
+    /// control initializes. A change afterwards has no effect.
+    /// </summary>
+    public string? DefaultValue
+    {
+        get => GetValue(DefaultValueProperty);
+        set => SetValue(DefaultValueProperty, value);
+    }
+
+    /// <summary>
     /// Side of the trigger character's line at which the candidate list opens:
     /// <see cref="MentionsPlacementMode.Bottom" /> places it below the line and
     /// <see cref="MentionsPlacementMode.Top" /> above it. In both cases the left edge of the list aligns with
@@ -390,16 +400,6 @@ public partial class Mentions : TemplatedControl,
         set => SetValue(EmptyIndicatorPaddingProperty, value);
     }
 
-    /// <summary>
-    /// Text that becomes <see cref="Value" /> while <see cref="Value" /> is <see langword="null" /> when the
-    /// control initializes. A change afterwards has no effect.
-    /// </summary>
-    public string? DefaultValue
-    {
-        get => GetValue(DefaultValueProperty);
-        set => SetValue(DefaultValueProperty, value);
-    }
-    
     /// <summary>
     /// Characters that open the candidate list when one of them is typed, such as <c>@</c> or <c>#</c>. The value
     /// is passed to the inner text area. When it is <see langword="null" /> when the control initializes, the
@@ -502,11 +502,10 @@ public partial class Mentions : TemplatedControl,
     }
     
     /// <summary>
-    /// The candidates that the control filters by the text typed after the trigger. The control caches the items
-    /// when the value is assigned or the control is attached. A collection that implements
-    /// <see cref="INotifyCollectionChanged" /> keeps the cache current; after any other collection changed its
-    /// items, assign it again. <see langword="null" /> leaves the list without candidates. A successful load
-    /// through <see cref="OptionsAsyncLoader" /> replaces the value.
+    /// The candidates filtered by the text typed after the trigger. The first filter pass caches the items.
+    /// While attached, the control tracks changes through <see cref="INotifyCollectionChanged" />.
+    /// Reassign other collections after editing them. A successful <see cref="OptionsAsyncLoader" /> load
+    /// replaces the source. Setting it to <see langword="null" /> clears the candidates.
     /// </summary>
     public IEnumerable<IMentionOption>? OptionsSource
     {
@@ -784,11 +783,7 @@ public partial class Mentions : TemplatedControl,
         get => GetValue(UsePopupLayoutTokenResourcesProperty);
         set => SetValue(UsePopupLayoutTokenResourcesProperty, value);
     }
-    private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
-        new(MentionsTokenKind.OptionHeight, MentionsTokenKind.PopupContentPadding);
-    private OwnerTokenSet? _popupLayoutTokens;
-    private double _itemHeight;
-    
+
     private double _maxPopupHeight;
 
     internal double MaxPopupHeight
@@ -862,7 +857,65 @@ public partial class Mentions : TemplatedControl,
     }
     #endregion
     
-    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value.TotalMilliseconds >= 0.0;
+    #region 内部协作 API
+
+    internal void NotifyTextAreaPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if(!e.Handled && e.Source is Visual source)
+        {
+            if (_popup?.IsInsidePopup(source) == true)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
+        if (IsDropDownOpen)
+        {
+            if (e.Source is Control sourceControl)
+            {
+                var textArea = sourceControl.FindAncestorOfType<MentionTextArea>();
+                if (textArea != null)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                IsDropDownOpen = false;
+                e.Handled      = true;
+            }
+        }
+        else
+        {
+            PseudoClasses.Set(StdPseudoClass.Pressed, true);
+        }
+    }
+
+    internal void NotifyTextAreaPointerReleased(PointerReleasedEventArgs e)
+    {
+        if (!e.Handled && e.Source is Visual source)
+        {
+            if (_popup?.IsInsidePopup(source) == true || PseudoClasses.Contains(StdPseudoClass.Pressed))
+            {
+                e.Handled = true;
+            }
+        }
+
+        PseudoClasses.Set(StdPseudoClass.Pressed, false);
+        base.OnPointerReleased(e);
+    }
+
+    #endregion
+
+    private static readonly CandidatePopupLayoutTokenResourceKeys s_popupLayoutTokenResourceKeys =
+        new(MentionsTokenKind.OptionHeight, MentionsTokenKind.PopupContentPadding);
+    private OwnerTokenSet? _popupLayoutTokens;
+    private double _itemHeight;
+
+    private EventHandler? _formValueChanged;
+
 
     // Shared by the candidate list (availability and container IsEnabled) and the open-time pre-selection.
     private static readonly Func<object?, bool> IsOptionEnabled = item => item is not IMentionOption { IsEnabled: false };
@@ -879,7 +932,6 @@ public partial class Mentions : TemplatedControl,
     private IDisposable? _collectionChangeSubscription;
     private readonly AsyncSearchLoadCoordinator<string?, MentionOptionsLoadResult> _asyncLoadCoordinator = new();
     private IDisposable? _deactivationSubscription;
-    private IDisposable? _popupPinnedOpenBinding;
 
     private enum DropDownOpenChangeReason
     {
@@ -896,7 +948,7 @@ public partial class Mentions : TemplatedControl,
         LinesProperty.OverrideDefaultValue<Mentions>(1);
         
         IsDropDownOpenProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleIsDropDownOpenChanged(e));
-        AsyncLoadDebounceProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleAsyncLoadDebounceChanged(e));
+        AsyncLoadDebounceProperty.Changed.AddClassHandler<Mentions>((mentions, e) => mentions.ConfigureDebounce(e.GetNewValue<TimeSpan>()));
         PlacementProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.ConfigurePopupPlacement());
         OptionsSourceProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleItemsSourceChanged((IEnumerable?)e.NewValue));
         FilterValueProperty.Changed.AddClassHandler<Mentions>((mentions,e) => mentions.HandleFilterValueChanged());
@@ -906,90 +958,6 @@ public partial class Mentions : TemplatedControl,
     public Mentions()
     {
     }
-
-    #region 实现 FormItem 接口
-
-    private EventHandler? _formValueChanged;
-
-    event EventHandler? IFormItemAware.ValueChanged
-    {
-        add => _formValueChanged += value;
-        remove => _formValueChanged -= value;
-    }
-
-    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value?.ToString());
-
-    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
-    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
-    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
-    void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value) => NotifySetFeedBackControl(value);
-    private void HandleValueChanged()
-    {
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// Writes the value that a FormItem hands over into the input by setting <see cref="Value" /> with
-    /// <c>SetCurrentValue</c>, which keeps a binding on <see cref="Value" /> in place. Call the base method
-    /// to apply the value.
-    /// </summary>
-    /// <param name="value">
-    /// The text to show, or <see langword="null" /> to clear the input.
-    /// </param>
-    protected virtual void NotifySetFormValue(string? value)
-    {
-        SetCurrentValue(ValueProperty, value);
-    }
-
-    /// <summary>
-    /// Reads the value that a FormItem validates and submits.
-    /// </summary>
-    /// <returns>
-    /// The current <see cref="Value" />.
-    /// </returns>
-    protected virtual string? NotifyGetFormValue()
-    {
-        return Value;
-    }
-
-    /// <summary>
-    /// Clears the input when a FormItem asks for it: <see cref="Value" /> is set to <see langword="null" />
-    /// with <c>SetCurrentValue</c>, which keeps a binding on <see cref="Value" /> in place. Call the base
-    /// method to clear the input.
-    /// </summary>
-    protected virtual void NotifyClearFormValue()
-    {
-        SetCurrentValue(ValueProperty, null);
-    }
-
-    /// <summary>
-    /// Stores the validation result that a FormItem reports in <c>FormStatus</c>; an unchanged status is not
-    /// set again. Call the base method to apply the status.
-    /// </summary>
-    /// <param name="status">
-    /// The validation status of the FormItem.
-    /// </param>
-    protected virtual void NotifyValidateStatus(FormValidateStatus status)
-    {
-        if (FormStatus != status)
-        {
-            SetCurrentValue(FormStatusProperty, status);
-        }
-    }
-
-    /// <summary>
-    /// Stores the feedback control that a FormItem hands over, which the theme passes to the inner text area.
-    /// Call the base method to apply the value.
-    /// </summary>
-    /// <param name="value">
-    /// The feedback control, or <see langword="null" /> to remove the current one.
-    /// </param>
-    protected virtual void NotifySetFeedBackControl(FormValidateFeedback? value)
-    {
-        FormFeedback = value;
-    }
-
-    #endregion
 
     #region 生命周期
 
@@ -1041,8 +1009,6 @@ public partial class Mentions : TemplatedControl,
 
         if (_popup != null)
         {
-            _popupPinnedOpenBinding?.Dispose();
-            _popupPinnedOpenBinding = null;
             _popup.Opened -= HandlePopupOpened;
             _popup.Closed -= HandlePopupClosed;
         }
@@ -1060,11 +1026,6 @@ public partial class Mentions : TemplatedControl,
 
         if (_popup != null)
         {
-            _popupPinnedOpenBinding = BindUtils.RelayBind(
-                this,
-                IsPopupPinnedOpenProperty,
-                _popup,
-                Popup.IsPopupPinnedOpenProperty);
             _popup.Opened              += HandlePopupOpened;
             _popup.Closed              += HandlePopupClosed;
             if (!IsPopupPinnedOpen)
@@ -1086,7 +1047,7 @@ public partial class Mentions : TemplatedControl,
     }
 
     /// <summary>
-    /// Starts observing <see cref="OptionsSource" /> when it notifies of collection changes, caches its items
+    /// Starts observing <see cref="OptionsSource" /> when it notifies of collection changes
     /// and subscribes to the deactivation of the window. It opens the candidate list while
     /// <see cref="IsPopupPinnedOpen" /> is <see langword="true" /> and the list is closed.
     /// </summary>
@@ -1096,12 +1057,14 @@ public partial class Mentions : TemplatedControl,
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (_delayTimer is null && AsyncLoadDebounce > TimeSpan.Zero)
+        {
+            ConfigureDebounce(AsyncLoadDebounce);
+        }
         if (_collectionChangeSubscription == null && OptionsSource is INotifyCollectionChanged notifyCollectionChanged)
         {
             _collectionChangeSubscription = notifyCollectionChanged.WeakSubscribe(ItemsCollectionChanged);
         }
-        _items = OptionsSource == null ? null : BuildItemsCache(OptionsSource);
-
         _deactivationSubscription =
             TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
         if (IsPopupPinnedOpen && !IsDropDownOpen)
@@ -1120,6 +1083,7 @@ public partial class Mentions : TemplatedControl,
     /// </param>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ConfigureDebounce(TimeSpan.Zero);
         base.OnDetachedFromVisualTree(e);
         CancelPendingPopulate();
         _subscriptionsOnOpen?.Dispose();
@@ -1129,6 +1093,8 @@ public partial class Mentions : TemplatedControl,
         _deactivationSubscription?.Dispose();
         _deactivationSubscription = null;
         _popup?.CloseForLifecycle();
+        _items = null;
+        ClearView();
         if (IsDropDownOpen)
         {
             SetDropDownOpenFromInternalSync(false);
@@ -1203,7 +1169,266 @@ public partial class Mentions : TemplatedControl,
 
     #endregion
 
+    /// <summary>
+    /// Calculates the maximum popup height from <see cref="DisplayCandidateCount" />, the measured height of a
+    /// candidate row and the popup content padding. The control calls it when one of these values changes.
+    /// Call the base method to keep the height bound to these values.
+    /// </summary>
+    protected virtual void ConfigureMaxPopupHeight()
+    {
+        MaxPopupHeight = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
+    }
+
+    /// <summary>
+    /// Raises the <see cref="DropDownOpening" /> event. The control calls it after <see cref="IsDropDownOpen" />
+    /// changed to <see langword="true" /> and before the candidate list opens. Cancelling the arguments keeps
+    /// the list closed and restores <see cref="IsDropDownOpen" />. Call the base method to raise the event.
+    /// </summary>
+    /// <param name="eventArgs">
+    /// The arguments that a handler can cancel.
+    /// </param>
+    protected virtual void NotifyDropDownOpening(CancelEventArgs eventArgs)
+    {
+        DropDownOpening?.Invoke(this, eventArgs);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="DropDownOpened" /> event. The control calls it after the candidate list opened and
+    /// before focus returns to the text area. Call the base method to raise the event.
+    /// </summary>
+    /// <param name="eventArgs">
+    /// The arguments passed to the handlers.
+    /// </param>
+    protected virtual void NotifyDropDownOpened(EventArgs eventArgs)
+    {
+        DropDownOpened?.Invoke(this, eventArgs);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="DropDownClosing" /> event. The control calls it after <see cref="IsDropDownOpen" />
+    /// changed to <see langword="false" /> and before the candidate list closes. Cancelling the arguments keeps
+    /// the list open and restores <see cref="IsDropDownOpen" />. Call the base method to raise the event.
+    /// </summary>
+    /// <param name="eventArgs">
+    /// The arguments that a handler can cancel.
+    /// </param>
+    protected virtual void NotifyDropDownClosing(CancelEventArgs eventArgs)
+    {
+        DropDownClosing?.Invoke(this, eventArgs);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="DropDownClosed" /> event. The control calls it after the candidate list closed and
+    /// a pending populate was canceled. Call the base method to raise the event.
+    /// </summary>
+    /// <param name="eventArgs">
+    /// The arguments passed to the handlers.
+    /// </param>
+    protected virtual void NotifyDropDownClosed(EventArgs eventArgs)
+    {
+        DropDownClosed?.Invoke(this, eventArgs);
+    }
+
+    /// <summary>
+    /// Handles keys that reach the control unhandled while it is enabled. While the candidate list is open, the
+    /// list gets the key first, Escape cancels it and Enter inserts the selected candidate. While the list is
+    /// closed, Down opens it unless the key is in use for directional focus navigation. F4 toggles the list.
+    /// </summary>
+    /// <param name="e">
+    /// The arguments of the key event.
+    /// </param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        _ = e ?? throw new ArgumentNullException(nameof(e));
+        base.OnKeyDown(e);
+        if (e.Handled || !IsEnabled)
+        {
+            return;
+        }
+
+        // The drop down is open, pass the key event arguments to the candidate list. If the list does not handle
+        // the key, the code below handles the simple navigation that controls the drop down.
+        if (IsDropDownOpen)
+        {
+            if (CandidateList != null)
+            {
+                CandidateList.HandleKeyDown(e);
+                if (e.Handled)
+                {
+                    return;
+                }
+            }
+
+            if (e.Key == Key.Escape)
+            {
+                HandleCandidateListCanceled(this, new RoutedEventArgs());
+                e.Handled = true;
+            }
+        }
+        else
+        {
+            // The drop down is not open, the Down key will toggle it open.
+            // Ignore key buttons, if they are used for XY focus.
+            if (e.Key == Key.Down
+                && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
+            {
+                SetCurrentValue(IsDropDownOpenProperty, true);
+                e.Handled = true;
+            }
+        }
+
+        // Standard drop down navigation
+        switch (e.Key)
+        {
+            case Key.F4:
+                SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
+                e.Handled = true;
+                break;
+
+            case Key.Enter:
+                if (IsDropDownOpen)
+                {
+                    HandleCandidateListComplete(this, new RoutedEventArgs());
+                    e.Handled = true;
+                }
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Finishes a populate sequence: it filters <see cref="OptionsSource" /> with <see cref="Filter" /> and the
+    /// text typed after the trigger, gives the result to the candidate list and raises <see cref="Populated" />.
+    /// The control calls it itself after <see cref="Populating" /> when that was not canceled, and after a
+    /// successful asynchronous load. A handler that cancels <see cref="Populating" /> calls it after providing
+    /// the candidates, for example through <see cref="OptionsSource" />.
+    /// </summary>
+    public void PopulateComplete()
+    {
+        // Apply the search filter
+        RefreshView();
+
+        // Fire the Populated event containing the read-only view data.
+        var populated = new MentionsPopulatedEventArgs(_view);
+        NotifyPopulated(populated);
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Populating" /> event and sets <see cref="IsLoading" /> to <see langword="true" />
+    /// before doing so. The control calls it when the candidate list is populated and
+    /// <see cref="OptionsAsyncLoader" /> is <see langword="null" />. Call the base method to raise the event.
+    /// </summary>
+    /// <param name="e">
+    /// The arguments that a handler can cancel.
+    /// </param>
+    protected virtual void NotifyPopulating(MentionsPopulatingEventArgs e)
+    {
+        IsLoading = true;
+        Populating?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// Resets <see cref="IsLoading" /> to <see langword="false" /> and then raises the <see cref="Populated" />
+    /// event. The control calls it from <see cref="PopulateComplete" />.
+    /// Call the base method to raise the event.
+    /// </summary>
+    /// <param name="e">
+    /// The arguments that carry the filtered candidates.
+    /// </param>
+    protected virtual void NotifyPopulated(MentionsPopulatedEventArgs e)
+    {
+        IsLoading = false;
+        Populated?.Invoke(this, e);
+    }
+
+    #region 实现 FormItem 接口
+
+    event EventHandler? IFormItemAware.ValueChanged
+    {
+        add => _formValueChanged += value;
+        remove => _formValueChanged -= value;
+    }
+
+    void IFormItemAware.SetFormValue(object? value) => NotifySetFormValue(value?.ToString());
+
+    object? IFormItemAware.GetFormValue() => NotifyGetFormValue();
+    void IFormItemAware.ClearFormValue() => NotifyClearFormValue();
+    void IFormItemAware.NotifyValidateStatus(FormValidateStatus status) => NotifyValidateStatus(status);
+    void IFormItemFeedbackAware.SetFeedbackControl(FormValidateFeedback? value) => NotifySetFeedBackControl(value);
+
+    /// <summary>
+    /// Writes the value that a FormItem hands over into the input by setting <see cref="Value" /> with
+    /// <c>SetCurrentValue</c>, which keeps a binding on <see cref="Value" /> in place. Call the base method
+    /// to apply the value.
+    /// </summary>
+    /// <param name="value">
+    /// The text to show, or <see langword="null" /> to clear the input.
+    /// </param>
+    protected virtual void NotifySetFormValue(string? value)
+    {
+        SetCurrentValue(ValueProperty, value);
+    }
+
+    /// <summary>
+    /// Reads the value that a FormItem validates and submits.
+    /// </summary>
+    /// <returns>
+    /// The current <see cref="Value" />.
+    /// </returns>
+    protected virtual string? NotifyGetFormValue()
+    {
+        return Value;
+    }
+
+    /// <summary>
+    /// Clears the input when a FormItem asks for it: <see cref="Value" /> is set to <see langword="null" />
+    /// with <c>SetCurrentValue</c>, which keeps a binding on <see cref="Value" /> in place. Call the base
+    /// method to clear the input.
+    /// </summary>
+    protected virtual void NotifyClearFormValue()
+    {
+        SetCurrentValue(ValueProperty, null);
+    }
+
+    /// <summary>
+    /// Stores the validation result that a FormItem reports in <c>FormStatus</c>; an unchanged status is not
+    /// set again. Call the base method to apply the status.
+    /// </summary>
+    /// <param name="status">
+    /// The validation status of the FormItem.
+    /// </param>
+    protected virtual void NotifyValidateStatus(FormValidateStatus status)
+    {
+        if (FormStatus != status)
+        {
+            SetCurrentValue(FormStatusProperty, status);
+        }
+    }
+
+    /// <summary>
+    /// Stores the feedback control that a FormItem hands over, which the theme passes to the inner text area.
+    /// Call the base method to apply the value.
+    /// </summary>
+    /// <param name="value">
+    /// The feedback control, or <see langword="null" /> to remove the current one.
+    /// </param>
+    protected virtual void NotifySetFeedBackControl(FormValidateFeedback? value)
+    {
+        FormFeedback = value;
+    }
+
+    #endregion
+
     #region 属性变更处理
+
+    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value.TotalMilliseconds >= 0.0;
+
+    private void HandleValueChanged()
+    {
+        _formValueChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private void HandleIsDropDownOpenChanged(AvaloniaPropertyChangedEventArgs e)
     {
@@ -1237,24 +1462,19 @@ public partial class Mentions : TemplatedControl,
         UpdatePseudoClasses();
     }
 
-    private void HandleAsyncLoadDebounceChanged(AvaloniaPropertyChangedEventArgs e)
+    private void ConfigureDebounce(TimeSpan delay)
     {
-        var newValue = (TimeSpan)e.NewValue!;
-
-        // Always clean up the old timer first
         if (_delayTimer != null)
         {
             _delayTimer.Stop();
             _delayTimer.Tick -= PopulateDropDown;
-            _delayTimer      =  null;
+            _delayTimer = null;
         }
 
-        // Create a new timer with the new delay value if needed
-        if (newValue > TimeSpan.Zero)
+        if (delay > TimeSpan.Zero)
         {
-            _delayTimer           =  new DispatcherTimer();
-            _delayTimer.Interval  =  newValue;
-            _delayTimer.Tick      += PopulateDropDown;
+            _delayTimer = new DispatcherTimer { Interval = delay };
+            _delayTimer.Tick += PopulateDropDown;
         }
     }
 
@@ -1265,15 +1485,12 @@ public partial class Mentions : TemplatedControl,
         _collectionChangeSubscription = null;
 
         // Add handler for newValue.CollectionChanged (if possible)
-        if (newValue is INotifyCollectionChanged newValueINotifyCollectionChanged)
+        if (this.IsAttachedToVisualTree() && newValue is INotifyCollectionChanged newValueINotifyCollectionChanged)
         {
             _collectionChangeSubscription = newValueINotifyCollectionChanged.WeakSubscribe(ItemsCollectionChanged);
         }
 
-        // Store a local cached copy of the data
-        _items = newValue == null ? null : BuildItemsCache(newValue);
-
-        // Clear and set the view shown in the candidate list.
+        _items = null;
         ClearView();
         if (IsDropDownOpen)
         {
@@ -1303,16 +1520,6 @@ public partial class Mentions : TemplatedControl,
         {
             PopupPlacement = PlacementMode.TopEdgeAlignedLeft;
         }
-    }
-
-    /// <summary>
-    /// Calculates the maximum popup height from <see cref="DisplayCandidateCount" />, the measured height of a
-    /// candidate row and the popup content padding. The control calls it when one of these values changes.
-    /// Call the base method to keep the height bound to these values.
-    /// </summary>
-    protected virtual void ConfigureMaxPopupHeight()
-    {
-        MaxPopupHeight = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
     }
 
     private void UpdatePopupLayoutTokenSubscription()
@@ -1396,9 +1603,10 @@ public partial class Mentions : TemplatedControl,
 
     private void OpenDropDown()
     {
-        if (_popup != null && !_popup.IsOpen)
+        if (_popup is { } popup)
         {
-            _popup.IsOpen = true;
+            popup.CancelCloseAnimation();
+            popup.IsOpen = true;
         }
     }
 
@@ -1473,56 +1681,6 @@ public partial class Mentions : TemplatedControl,
         SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
-    /// <summary>
-    /// Raises the <see cref="DropDownOpening" /> event. The control calls it after <see cref="IsDropDownOpen" />
-    /// changed to <see langword="true" /> and before the candidate list opens. Cancelling the arguments keeps
-    /// the list closed and restores <see cref="IsDropDownOpen" />. Call the base method to raise the event.
-    /// </summary>
-    /// <param name="eventArgs">
-    /// The arguments that a handler can cancel.
-    /// </param>
-    protected virtual void NotifyDropDownOpening(CancelEventArgs eventArgs)
-    {
-        DropDownOpening?.Invoke(this, eventArgs);
-    }
-
-    /// <summary>
-    /// Raises the <see cref="DropDownOpened" /> event. The control calls it after the candidate list opened and
-    /// before focus returns to the text area. Call the base method to raise the event.
-    /// </summary>
-    /// <param name="eventArgs">
-    /// The arguments passed to the handlers.
-    /// </param>
-    protected virtual void NotifyDropDownOpened(EventArgs eventArgs)
-    {
-        DropDownOpened?.Invoke(this, eventArgs);
-    }
-
-    /// <summary>
-    /// Raises the <see cref="DropDownClosing" /> event. The control calls it after <see cref="IsDropDownOpen" />
-    /// changed to <see langword="false" /> and before the candidate list closes. Cancelling the arguments keeps
-    /// the list open and restores <see cref="IsDropDownOpen" />. Call the base method to raise the event.
-    /// </summary>
-    /// <param name="eventArgs">
-    /// The arguments that a handler can cancel.
-    /// </param>
-    protected virtual void NotifyDropDownClosing(CancelEventArgs eventArgs)
-    {
-        DropDownClosing?.Invoke(this, eventArgs);
-    }
-
-    /// <summary>
-    /// Raises the <see cref="DropDownClosed" /> event. The control calls it after the candidate list closed and
-    /// a pending populate was canceled. Call the base method to raise the event.
-    /// </summary>
-    /// <param name="eventArgs">
-    /// The arguments passed to the handlers.
-    /// </param>
-    protected virtual void NotifyDropDownClosed(EventArgs eventArgs)
-    {
-        DropDownClosed?.Invoke(this, eventArgs);
-    }
-
     #endregion
 
     #region 候选交互
@@ -1576,79 +1734,6 @@ public partial class Mentions : TemplatedControl,
         Debug.Assert(_textArea != null);
         var value = option.Value?.ToString() ?? option.Header?.ToString() ?? string.Empty;
         _textArea?.InsertMentionOption(value, Split);
-    }
-
-    #endregion
-
-    #region 键盘交互
-
-    /// <summary>
-    /// Handles keys that reach the control unhandled while it is enabled. While the candidate list is open, the
-    /// list gets the key first, Escape cancels it and Enter inserts the selected candidate. While the list is
-    /// closed, Down opens it unless the key is in use for directional focus navigation. F4 toggles the list.
-    /// </summary>
-    /// <param name="e">
-    /// The arguments of the key event.
-    /// </param>
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        _ = e ?? throw new ArgumentNullException(nameof(e));
-        base.OnKeyDown(e);
-        if (e.Handled || !IsEnabled)
-        {
-            return;
-        }
-
-        // The drop down is open, pass the key event arguments to the candidate list. If the list does not handle
-        // the key, the code below handles the simple navigation that controls the drop down.
-        if (IsDropDownOpen)
-        {
-            if (CandidateList != null)
-            {
-                CandidateList.HandleKeyDown(e);
-                if (e.Handled)
-                {
-                    return;
-                }
-            }
-
-            if (e.Key == Key.Escape)
-            {
-                HandleCandidateListCanceled(this, new RoutedEventArgs());
-                e.Handled = true;
-            }
-        }
-        else
-        {
-            // The drop down is not open, the Down key will toggle it open.
-            // Ignore key buttons, if they are used for XY focus.
-            if (e.Key == Key.Down
-                && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
-            {
-                SetCurrentValue(IsDropDownOpenProperty, true);
-                e.Handled = true;
-            }
-        }
-
-        // Standard drop down navigation
-        switch (e.Key)
-        {
-            case Key.F4:
-                SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-                e.Handled = true;
-                break;
-
-            case Key.Enter:
-                if (IsDropDownOpen)
-                {
-                    HandleCandidateListComplete(this, new RoutedEventArgs());
-                    e.Handled = true;
-                }
-                break;
-
-            default:
-                break;
-        }
     }
 
     #endregion
@@ -1757,61 +1842,18 @@ public partial class Mentions : TemplatedControl,
         }));
     }
 
-    /// <summary>
-    /// Finishes a populate sequence: it filters <see cref="OptionsSource" /> with <see cref="Filter" /> and the
-    /// text typed after the trigger, gives the result to the candidate list and raises <see cref="Populated" />.
-    /// The control calls it itself after <see cref="Populating" /> when that was not canceled, and after a
-    /// successful asynchronous load. A handler that cancels <see cref="Populating" /> calls it after providing
-    /// the candidates, for example through <see cref="OptionsSource" />.
-    /// </summary>
-    public void PopulateComplete()
-    {
-        // Apply the search filter
-        RefreshView();
-
-        // Fire the Populated event containing the read-only view data.
-        var populated = new MentionsPopulatedEventArgs(_view);
-        NotifyPopulated(populated);
-    }
-
-    /// <summary>
-    /// Raises the <see cref="Populating" /> event and sets <see cref="IsLoading" /> to <see langword="true" />
-    /// before doing so. The control calls it when the candidate list is populated and
-    /// <see cref="OptionsAsyncLoader" /> is <see langword="null" />. Call the base method to raise the event.
-    /// </summary>
-    /// <param name="e">
-    /// The arguments that a handler can cancel.
-    /// </param>
-    protected virtual void NotifyPopulating(MentionsPopulatingEventArgs e)
-    {
-        IsLoading = true;
-        Populating?.Invoke(this, e);
-    }
-
-    /// <summary>
-    /// Resets <see cref="IsLoading" /> to <see langword="false" /> and then raises the <see cref="Populated" />
-    /// event. The control calls it from <see cref="PopulateComplete" />.
-    /// Call the base method to raise the event.
-    /// </summary>
-    /// <param name="e">
-    /// The arguments that carry the filtered candidates.
-    /// </param>
-    protected virtual void NotifyPopulated(MentionsPopulatedEventArgs e)
-    {
-        IsLoading = false;
-        Populated?.Invoke(this, e);
-    }
-
     #endregion
 
     #region 数据视图
 
     private void ItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_items == null)
+        if (_items is null)
         {
-            _items = OptionsSource == null ? null : BuildItemsCache(OptionsSource);
-            RefreshView();
+            if (IsDropDownOpen)
+            {
+                RefreshView();
+            }
             return;
         }
 
@@ -1847,27 +1889,12 @@ public partial class Mentions : TemplatedControl,
                 }
                 break;
             case NotifyCollectionChangedAction.Reset:
-                _items = OptionsSource == null ? null : BuildItemsCache(OptionsSource);
+                _items = null;
                 break;
         }
 
         // Refresh the collection shown in the candidate list.
         RefreshView();
-    }
-
-    private static List<IMentionOption> BuildItemsCache(IEnumerable source)
-    {
-        var items = source switch
-        {
-            ICollection collection => new List<IMentionOption>(collection.Count),
-            IReadOnlyCollection<IMentionOption> collection => new List<IMentionOption>(collection.Count),
-            _ => new List<IMentionOption>()
-        };
-        foreach (var item in source)
-        {
-            items.Add((IMentionOption)item!);
-        }
-        return items;
     }
 
     private void ClearView()
@@ -1882,7 +1909,8 @@ public partial class Mentions : TemplatedControl,
 
     private void RefreshView()
     {
-        if (_items == null)
+        _items ??= OptionsSource?.ToList();
+        if (_items is null)
         {
             ClearView();
             return;
@@ -1914,7 +1942,9 @@ public partial class Mentions : TemplatedControl,
             {
                 _candidateList.ItemsSource = _view;
             }
-            _candidateList.SelectedItem = FindFirstEnabledOption(_view);
+            var first = FindFirstEnabledOption(_view);
+            _candidateList.CandidateSelectedItem = first;
+            _candidateList.SelectedItem = _candidateList.CandidateSelectedItem;
         }
     }
 
@@ -1943,58 +1973,6 @@ public partial class Mentions : TemplatedControl,
             value = option.Header?.ToString() ?? option.Value?.ToString() ?? option.Key;
         }
         return value;
-    }
-
-    #endregion
-
-    #region 文本区域指针协作
-
-    internal void NotifyTextAreaPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        if(!e.Handled && e.Source is Visual source)
-        {
-            if (_popup?.IsInsidePopup(source) == true)
-            {
-                e.Handled = true;
-                return;
-            }
-        }
-
-        if (IsDropDownOpen)
-        {
-            if (e.Source is Control sourceControl)
-            {
-                var textArea = sourceControl.FindAncestorOfType<MentionTextArea>();
-                if (textArea != null)
-                {
-                    return;
-                }
-            }
-            else
-            {
-                IsDropDownOpen = false;
-                e.Handled      = true;
-            }
-        }
-        else
-        {
-            PseudoClasses.Set(StdPseudoClass.Pressed, true);
-        }
-    }
-
-    internal void NotifyTextAreaPointerReleased(PointerReleasedEventArgs e)
-    {
-        if (!e.Handled && e.Source is Visual source)
-        {
-            if (_popup?.IsInsidePopup(source) == true || PseudoClasses.Contains(StdPseudoClass.Pressed))
-            {
-                e.Handled = true;
-            }
-        }
-
-        PseudoClasses.Set(StdPseudoClass.Pressed, false);
-        base.OnPointerReleased(e);
     }
 
     #endregion

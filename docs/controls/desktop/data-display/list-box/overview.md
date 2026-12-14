@@ -229,6 +229,10 @@ CandidateList 不使用 §8.4 的焦点模型：键盘焦点留在宿主输入�
 `CandidateList.HandleKeyDown`，候选高亮是列表内部的活动项。`CandidateListItemTheme` 因此固定 `Focusable=False`，点击候选项
 不会把焦点从宿主移走。基于 ListBox 的 Cascader 搜索结果列表同样固定条目不可聚焦。
 
+- `CandidateSelectedIndex` 按源位置区分重复项，`CandidateSelectedItem` 表示同一位置的对象。正式选择仍由 `SelectedIndex` 和 `SelectedItems` 表示。
+- `IsCandidateItemNavigationEnabled` 默认为 `true`。关闭后，列表把方向键交还宿主。单选点击或按 Enter 时，只有有效候选才能触发 `Commit`，处理器可在回调中读取已选项。
+- 多选时 Enter 切换当前候选，Escape 退出候选导航并保留选择。达到 `MaxCount` 后仍可取消已选项。切回单选即解除数量限制。
+
 ### 8.4 键盘焦点模型
 
 独立使用的 ListBox 采用 Avalonia 的条目焦点模型：

@@ -34,6 +34,7 @@
                                           FilterValue="{TemplateBinding FilterValue, Mode=TwoWay}"
                                           FormFeedback="{TemplateBinding FormFeedback}"/>
                     <atom:Popup Name="PART_Popup"
+                                IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                                 WindowManagerAddShadowHint="False"
                                 IsLightDismissEnabled="True"
                                 OverlayDismissEventPassThrough="True"

@@ -3,6 +3,12 @@
 本文档记录 ListBox 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- CandidateList 的方向键开关生效。单选 Enter 和点击共用提交规则，无有效候选时不会提交旧选择。多选 Escape 保留已有选择。
+- 插入、移动、切换选择模式和更改限选条件时同步高亮与可用性。回调可以安全地换源或切换候选。
+- 独立列表恢复主题行高与选中行配色，候选行由标准虚拟化面板准备和回收。
+
 ## 2026-12-13
 
 - 将 FilterHighlightStrategy 迁移为 FilterHighlightMode 与 IsFilterHighlightBoldEnabled。用 IsUnmatchedItemHidden 控制未命中行的可见性，展示层更改不重新计算匹配结果。

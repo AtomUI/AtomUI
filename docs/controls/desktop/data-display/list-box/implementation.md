@@ -232,6 +232,8 @@ context request：
 
 活动候选按源槽位跟踪。插入和删除其他项会调整索引，Move 跟随原出现位置，活动槽位的 Remove、Replace、Reset 或换源会清除候选。回收行按新索引重新准备候选高亮。键盘与指针共用可用性判定，Mentions 的 `ItemEnabledResolver` 和多选 `MaxCount` 限制同时作用于已实现行与候选导航。
 
+集合变化通知可能先于面板更新容器索引。仍在源中的活动项只更新索引，原行携带高亮移动，新实现的行在准备阶段按索引恢复高亮。键盘通过 `ScrollIntoView` 请求滚动，鼠标只迁移高亮。列表先写入活动对象和索引，再通知观察者。回调换源或改选后，旧操作停止发布过期索引，也不会清空新选择。
+
 ### 7.6 条目分割线与圆角内容裁剪
 
 `ListBoxItem` 持有三个 internal DirectProperty：`IsSplitLineVisible`（ListBox 写入的分割线决策）、

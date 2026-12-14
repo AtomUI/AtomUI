@@ -2,6 +2,10 @@
 
 本文档记录 AutoComplete 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- 三种输入宿主以实际弹层事件发布打开和关闭通知。精确匹配后可直接提交，未匹配时不再误交旧值。卸载清理输入订阅、加载和防抖计时。
+
 ## 2026-11-21
 
 - Token：`AbstractAutoCompleteToken` 新增 `OptionMargin` 与 `OptionBorderRadius`（默认 0，候选行无间隙、直角，与此前一致），经

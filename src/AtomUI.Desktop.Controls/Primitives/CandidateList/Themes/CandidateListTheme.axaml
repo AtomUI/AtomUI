@@ -10,8 +10,9 @@
     <Setter Property="ItemSelectedIndicatorColor" Value="{atom:OwnerTokenResource ColorPrimary}" />
     <Setter Property="ItemColor" Value="{atom:OwnerTokenResource ColorTextSecondary}" />
     <Setter Property="ItemColorTokenKey" Value="{x:Static atom:SharedTokenKind.ColorTextSecondary}" />
-    <Setter Property="ItemSelectedColor" Value="{atom:OwnerTokenResource ColorText}" />
-    <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:SharedTokenKind.ColorText}" />
+    <Setter Property="ItemSelectedColor" Value="{atom:OwnerTokenResource ControlItemColorActive}" />
+    <Setter Property="ItemSelectedColorTokenKey" Value="{x:Static atom:SharedTokenKind.ControlItemColorActive}" />
+    <Setter Property="ItemMinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
     <!-- layout: candidate popup content padding is supplied by its host frame. -->
     <Setter Property="Padding" Value="0" />
     <ControlTheme.BasedOn>

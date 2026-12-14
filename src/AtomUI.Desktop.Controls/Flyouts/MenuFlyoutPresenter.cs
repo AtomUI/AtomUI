@@ -45,14 +45,6 @@ public class MenuFlyoutPresenter : MenuBase,
         Menu.DisplayPageSizeProperty.AddOwner<MenuFlyoutPresenter>();
 
     /// <summary>
-    /// Identifies the <see cref="MenuItemClicked" /> routed event.
-    /// </summary>
-    public static readonly RoutedEvent<FlyoutMenuItemClickedEventArgs> MenuItemClickedEvent =
-        RoutedEvent.Register<MenuFlyoutPresenter, FlyoutMenuItemClickedEventArgs>(
-            nameof(MenuItemClicked),
-            RoutingStrategies.Bubble);
-
-    /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
     public static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
@@ -148,17 +140,6 @@ public class MenuFlyoutPresenter : MenuBase,
     }
 
     /// <summary>
-    /// Raised when the click of a <see cref="MenuItem" /> reaches the presenter. The sender is the presenter and
-    /// <see cref="FlyoutMenuItemClickedEventArgs.Item" /> is the clicked item. The event bubbles up from the
-    /// presenter; the hosting flyout forwards it unchanged.
-    /// </summary>
-    public event EventHandler<FlyoutMenuItemClickedEventArgs>? MenuItemClicked
-    {
-        add => AddHandler(MenuItemClickedEvent, value);
-        remove => RemoveHandler(MenuItemClickedEvent, value);
-    }
-
-    /// <summary>
     /// Gets or sets the overlay popup switch of the menu. The presenter does not read the value itself: it is
     /// relayed to every <see cref="MenuItem" /> container, and the hosting flyout relays its own value here.
     /// Without a value, the default that <c>Menu</c>, the owner of the property, gives it applies.
@@ -177,6 +158,29 @@ public class MenuFlyoutPresenter : MenuBase,
 
     #endregion
 
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="MenuItemClicked" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<FlyoutMenuItemClickedEventArgs> MenuItemClickedEvent =
+        RoutedEvent.Register<MenuFlyoutPresenter, FlyoutMenuItemClickedEventArgs>(
+            nameof(MenuItemClicked),
+            RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Raised when the click of a <see cref="MenuItem" /> reaches the presenter. The sender is the presenter and
+    /// <see cref="FlyoutMenuItemClickedEventArgs.Item" /> is the clicked item. The event bubbles up from the
+    /// presenter; the hosting flyout forwards it unchanged.
+    /// </summary>
+    public event EventHandler<FlyoutMenuItemClickedEventArgs>? MenuItemClicked
+    {
+        add => AddHandler(MenuItemClickedEvent, value);
+        remove => RemoveHandler(MenuItemClickedEvent, value);
+    }
+
+    #endregion
+
     #region 内部属性定义
 
     internal static readonly StyledProperty<double> ItemHeightProperty =
@@ -185,12 +189,6 @@ public class MenuFlyoutPresenter : MenuBase,
     // The presenter pins only its active branch; leaf and sibling containers do not inherit the pin.
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<MenuFlyoutPresenter>();
-
-    internal bool IsPopupPinnedOpen
-    {
-        get => GetValue(IsPopupPinnedOpenProperty);
-        set => SetValue(IsPopupPinnedOpenProperty, value);
-    }
 
     internal static readonly StyledProperty<double> MaxPopupHeightProperty =
         AvaloniaProperty.Register<MenuFlyoutPresenter, double>(nameof(MaxPopupHeight));
@@ -201,10 +199,32 @@ public class MenuFlyoutPresenter : MenuBase,
         set => SetValue(ItemHeightProperty, value);
     }
 
+    internal bool IsPopupPinnedOpen
+    {
+        get => GetValue(IsPopupPinnedOpenProperty);
+        set => SetValue(IsPopupPinnedOpenProperty, value);
+    }
+
     internal double MaxPopupHeight
     {
         get => GetValue(MaxPopupHeightProperty);
         set => SetValue(MaxPopupHeightProperty, value);
+    }
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void ReconcilePinnedOpenChildren()
+    {
+        if (IsPopupPinnedOpen)
+        {
+            (_pinnedOpenScope ??= new MenuPinnedOpenScope(this)).Reconcile();
+        }
+        else
+        {
+            _pinnedOpenScope?.Release();
+        }
     }
 
     #endregion
@@ -286,18 +306,6 @@ public class MenuFlyoutPresenter : MenuBase,
         else if (change.Property == SelectedIndexProperty)
         {
             _pinnedOpenScope?.SelectCurrent();
-        }
-    }
-
-    internal void ReconcilePinnedOpenChildren()
-    {
-        if (IsPopupPinnedOpen)
-        {
-            (_pinnedOpenScope ??= new MenuPinnedOpenScope(this)).Reconcile();
-        }
-        else
-        {
-            _pinnedOpenScope?.Release();
         }
     }
 
@@ -475,15 +483,6 @@ public class MenuFlyoutPresenter : MenuBase,
     {
     }
 
-    private void HandleMenuItemClicked(RoutedEventArgs args)
-    {
-        if (args.Source is MenuItem menuItem)
-        {
-            var ev = new FlyoutMenuItemClickedEventArgs(MenuItemClickedEvent, menuItem);
-            RaiseEvent(ev);
-        }
-    }
-
     /// <summary>
     /// Always throws; the presenter cannot be opened from here.
     /// </summary>
@@ -551,7 +550,7 @@ public class MenuFlyoutPresenter : MenuBase,
     {
         if (_arrowDecoratedBox is not null)
         {
-            return _arrowDecoratedBox.CornerRadius;
+            return _arrowDecoratedBox.GetMaskCornerRadius();
         }
 
         return new CornerRadius(0);
@@ -584,38 +583,19 @@ public class MenuFlyoutPresenter : MenuBase,
         return _arrowDecoratedBox?.Background;
     }
 
-    ArrowPosition IArrowAwareShadowMaskInfoProvider.GetArrowPosition()
-    {
-        return _arrowDecoratedBox?.ArrowPosition ?? default;
-    }
+    #region 实现 IArrowAwareShadowMaskInfoProvider 接口
 
-    bool IArrowAwareShadowMaskInfoProvider.IsArrowVisible()
-    {
-        // Without the arrow part, report no arrow; the popup then falls back to the no-arrow shadow and placement.
-        return _arrowDecoratedBox?.IsArrowVisible ?? false;
-    }
+    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => _arrowDecoratedBox;
 
-    void IArrowAwareShadowMaskInfoProvider.SetArrowOpacity(double opacity)
+    #endregion
+
+    private void HandleMenuItemClicked(RoutedEventArgs args)
     {
-        if (_arrowDecoratedBox is not null)
+        if (args.Source is MenuItem menuItem)
         {
-            _arrowDecoratedBox.ArrowOpacity = opacity;
+            var ev = new FlyoutMenuItemClickedEventArgs(MenuItemClickedEvent, menuItem);
+            RaiseEvent(ev);
         }
-    }
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorBounds()
-    {
-        return _arrowDecoratedBox?.ArrowIndicatorBounds ?? default;
-    }
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorLayoutBounds()
-    {
-        return _arrowDecoratedBox?.ArrowIndicatorLayoutBounds ?? default;
-    }
-
-    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox()
-    {
-        return _arrowDecoratedBox;
     }
 
     private void ConfigureMaxPopupHeight()

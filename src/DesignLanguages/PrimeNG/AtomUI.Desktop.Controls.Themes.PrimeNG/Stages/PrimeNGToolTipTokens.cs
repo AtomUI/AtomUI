@@ -46,7 +46,8 @@ internal static class PrimeNGToolTipTokens
         token.ArrowTipRadius       = 0;
         token.ArrowBaseRadius      = 0;
         token.ArrowStrokeThickness = 0;
-        token.MarginToAnchor       = PrimeNGPopoverArrow.MarginToAnchor(PrimeNGTooltipGutter);
+        // Only the tooltip spans its whole gutter. Account for the half-DIP overlap at the arrow base.
+        token.MarginToAnchor       = 0.5;
         if (context.Variant.Style == PrimeNGLanguage.Nora)
         {
             // PrimeUIX nora tooltip.background surface.900 / white with white / surface.900 text.

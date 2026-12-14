@@ -123,22 +123,21 @@ internal static class PopupUtils
     /// The custom placement to check.
     /// </param>
     /// <returns>
-    /// Whether the popup flips on the X axis and whether it flips on the Y axis. Both are
-    /// <see langword="false" /> when the popup has no size or its screen cannot be determined.
+    /// The flips and signed horizontal slide in DIPs, or no adjustment before the host is ready.
     /// </returns>
-    internal static (bool flipX, bool flipY) CalculatePopupRootFlipInfo(CustomPopupPlacement placement)
+    private static (bool flipX, bool flipY, double slideX) CalculatePopupRootAdjustment(CustomPopupPlacement placement)
     {
         var target = placement.Target;
         if (placement.PopupSize.Width <= 0 || placement.PopupSize.Height <= 0)
         {
-            return (false, false);
+            return default;
         }
 
         var topLevel = TopLevel.GetTopLevel(target);
         var screens  = topLevel?.Screens;
         if (topLevel == null || screens == null || screens.ScreenCount == 0)
         {
-            return (false, false);
+            return default;
         }
 
         // Keep the same units as the Avalonia ManagedPopupPositioner.
@@ -169,7 +168,7 @@ internal static class PopupUtils
                   ?? GetFirstScreen(screens);
         if (screen == null)
         {
-            return (false, false);
+            return default;
         }
 
         var workingAreaPx = screen.WorkingArea;
@@ -177,7 +176,8 @@ internal static class PopupUtils
             ? screen.Bounds.ToRect(1.0)
             : workingAreaPx.ToRect(1.0);
 
-        return CalculateFlipInfoCore(placement, anchorRectPx, bounds, popupSizePx, offsetPx);
+        var (flipX, flipY, slideX) = CalculateAdjustment(placement, anchorRectPx, bounds, popupSizePx, offsetPx);
+        return (flipX, flipY, slideX / scaling);
     }
 
     private static Screen? GetFirstScreen(Screens screens)
@@ -195,26 +195,25 @@ internal static class PopupUtils
     /// The custom placement to check.
     /// </param>
     /// <returns>
-    /// Whether the popup flips on the X axis and whether it flips on the Y axis. Both are
-    /// <see langword="false" /> when the popup has no size or the top level is unknown.
+    /// The flips and signed horizontal slide in DIPs, or no adjustment before the host is ready.
     /// </returns>
-    internal static (bool flipX, bool flipY) CalculateOverlayPopupHostFlipInfo(CustomPopupPlacement placement)
+    private static (bool flipX, bool flipY, double slideX) CalculateOverlayAdjustment(CustomPopupPlacement placement)
     {
         var target = placement.Target;
         if (placement.PopupSize.Width <= 0 || placement.PopupSize.Height <= 0)
         {
-            return (false, false);
+            return default;
         }
 
         var topLevel = TopLevel.GetTopLevel(target);
         if (topLevel == null)
         {
-            return (false, false);
+            return default;
         }
 
         var bounds = GetOverlayPopupPositioningBounds(topLevel);
 
-        return CalculateFlipInfoCore(
+        return CalculateAdjustment(
             placement,
             placement.AnchorRectangle,
             bounds,
@@ -222,14 +221,14 @@ internal static class PopupUtils
             placement.Offset);
     }
 
-    private static (bool flipX, bool flipY) CalculateFlipInfoCore(
+    private static (bool flipX, bool flipY, double slideX) CalculateAdjustment(
         CustomPopupPlacement placement,
         Rect anchorRect,
         Rect bounds,
         Size popupSize,
         Point offset)
     {
-        var (_, flipX, flipY) = CalculateConstrainedGeometry(
+        var (_, flipX, flipY, slideX) = CalculateConstrainedGeometry(
             anchorRect,
             popupSize,
             placement.Anchor,
@@ -237,10 +236,10 @@ internal static class PopupUtils
             placement.ConstraintAdjustment,
             offset,
             bounds);
-        return (flipX, flipY);
+        return (flipX, flipY, slideX);
     }
 
-    internal static (Rect geometry, bool flipX, bool flipY) CalculateConstrainedGeometry(
+    private static (Rect geometry, bool flipX, bool flipY, double slideX) CalculateConstrainedGeometry(
         Rect anchorRect,
         Size popupSize,
         PopupAnchor anchor,
@@ -285,6 +284,9 @@ internal static class PopupUtils
             }
         }
 
+        // A wide popup can slide even when neither alignment fits. Keep this translation separate from
+        // the flip so an arrow tied to an input inside the anchor can follow that input.
+        var alignedX = geo.X;
         if (constraintAdjustment.HasAllFlags(PopupPositionerConstraintAdjustment.SlideX))
         {
             geo = geo.WithX(Math.Max(geo.X, bounds.X));
@@ -352,7 +354,7 @@ internal static class PopupUtils
             }
         }
 
-        return (geo, flipX, flipY);
+        return (geo, flipX, flipY, geo.X - alignedX);
     }
 
     private static Rect GetOverlayPopupPositioningBounds(TopLevel topLevel)
@@ -379,10 +381,12 @@ internal static class PopupUtils
     private static bool TryConstrainOverlayPopupToVisibleFrame(
         CustomPopupPlacement placement,
         out bool flipX,
-        out bool flipY)
+        out bool flipY,
+        out double slideX)
     {
         flipX = false;
         flipY = false;
+        slideX = 0;
 
         var topLevel = TopLevel.GetTopLevel(placement.Target);
         if (topLevel is not Window
@@ -401,7 +405,7 @@ internal static class PopupUtils
         }
 
         var popupSize = placement.PopupSize.Deflate(placement.Deflate);
-        var (geometry, horizontalFlipped, verticalFlipped) = CalculateConstrainedGeometry(
+        var (geometry, horizontalFlipped, verticalFlipped, translation) = CalculateConstrainedGeometry(
             placement.AnchorRectangle,
             popupSize,
             placement.Anchor,
@@ -420,6 +424,7 @@ internal static class PopupUtils
         placement.Offset               = default;
         flipX                           = horizontalFlipped;
         flipY                           = verticalFlipped;
+        slideX                          = translation;
         return true;
     }
 
@@ -542,7 +547,7 @@ internal static class PopupUtils
         return (shadowOffsetX, shadowOffsetY);
     }
 
-    internal static (bool flipX, bool flipY) ApplyCustomPlacement(
+    internal static (bool flipX, bool flipY, double slideX) ApplyCustomPlacement(
         CustomPopupPlacement placement,
         PlacementMode requestedPlacement,
         bool isUseOverlayHost,
@@ -558,9 +563,9 @@ internal static class PopupUtils
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
 
-        var (flipX, flipY) = isUseOverlayHost
-            ? CalculateOverlayPopupHostFlipInfo(placement)
-            : CalculatePopupRootFlipInfo(placement);
+        var (flipX, flipY, slideX) = isUseOverlayHost
+            ? CalculateOverlayAdjustment(placement)
+            : CalculatePopupRootAdjustment(placement);
         if (requestedPlacement == PlacementMode.Pointer)
         {
             // The offsets and the margin are a gap away from the pointer. The positioner keeps the offset when it
@@ -634,12 +639,14 @@ internal static class PopupUtils
         if (isUseOverlayHost && TryConstrainOverlayPopupToVisibleFrame(
                 placement,
                 out var constrainedFlipX,
-                out var constrainedFlipY))
+                out var constrainedFlipY,
+                out var constrainedSlideX))
         {
             flipX = constrainedFlipX;
             flipY = constrainedFlipY;
+            slideX = constrainedSlideX;
         }
-        return (flipX, flipY);
+        return (flipX, flipY, slideX);
     }
 
     /// <summary>

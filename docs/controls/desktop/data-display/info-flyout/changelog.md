@@ -1,5 +1,10 @@
 # InfoFlyout Changelog
 
+## 2026-12-14
+
+- PrimeNG 三个预设的 `FlyoutHost` 使用 `UniformlyMarginXXS` 作为默认锚点间距。箭头保留预设深度，显式 `MarginToAnchor` 仍优先。
+- 带框弹层支持通过 `FlyoutHostPopupArrowStyle` 的 `FilledColor` Setter 单独定制箭头填色，框体和箭头共用连续描边。
+
 ## 2026-12-02
 
 - 修复已挂载宿主替换 Flyout 后的轻量关闭策略同步。Hover 静止悬停时保持打开，Focus 不挂载轻量关闭遮罩，Click 保留外部点击关闭。#554

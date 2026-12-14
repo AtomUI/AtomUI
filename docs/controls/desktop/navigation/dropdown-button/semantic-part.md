@@ -270,8 +270,8 @@ Gallery 该示例对齐 antd `style-class` demo：同一个 `StackPanel` 内上�
 `ArrowDecoratedBox` / `MenuItem` / `IconPresenter`（AtomUI 类型，带 `atom:` 前缀）；`itemContent` 为
 `ContentPresenter`（Avalonia 类型，不带前缀）。两个 DropdownButton 均设置 `IsPopupMatchSelectWidth="True"`，
 使弹层 presenter 的最小宽度锚定到按钮自身宽度（弹层宽度与按钮宽度保持一致；内容更宽时仍可继续撑开）。`popup.root` 目标是弹层根视觉面 `ArrowDecoratedBox`，边框 /
-圆角直接设置其 `BorderBrush` / `BorderThickness` / `CornerRadius`（`ArrowDecoratedBox` 会把它们 relay 到
-`PART_ContentDecorator` 容器 Border，并在 `BorderThickness` 非默认值时进入 `:bordered` 伪类隐藏浮动箭头）；
+圆角直接设置其 `BorderBrush` / `BorderThickness` / `CornerRadius`。设置非零边框厚度时，
+`ArrowDecoratedBox` 进入 `:bordered` 状态，将可见箭头纳入框体的连续描边。
 `itemIcon` 的目标是 `IconPresenter`，着色需设置其 `IconBrush`
 （`IconPresenter` 会把 `IconBrush` relay 到内部图标的 `StrokeBrush` / `FillBrush`），而非 `TextElement.Foreground`。
 

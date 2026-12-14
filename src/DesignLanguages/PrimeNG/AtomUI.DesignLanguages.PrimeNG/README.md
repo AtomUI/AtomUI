@@ -209,7 +209,7 @@ PrimeUIX gives every overlay a 1px border, a radius and a shadow (`overlay.selec
 | Radius | `BorderRadius` (6) | 6 | 2 | arrow box `BorderRadius` (global already), `PopupToken.PopupCornerRadius` | `overlay.{select,popover}.border.radius` (md / xs) |
 | Arrow flyout padding | 10 | 14 | 10 | `ArrowDecoratedBoxToken.ContentPadding` | `overlay.popover.padding` |
 | Arrow flyout minimum height | 0 | 0 | 0 | `ArrowDecoratedBoxToken.ContentMinHeight` (Ant: `ControlHeight`) | PrimeNG has none |
-| Arrow, gap to the anchor | `ArrowSize 19`, `FlyoutHostToken.MarginToAnchor 0`: the box 10 from the anchor, the tip 0.75 before it | same | same | see `PrimeNGPopoverArrow` | `popover.gutter` 10px (a 20×10 border triangle whose tip ends 1px before the anchor) |
+| Arrow, gap to the anchor | `ArrowSize 20` with `FlyoutHostToken.MarginToAnchor` from `UniformlyMarginXXS` | same | same | The 10 DIP triangle and 4 DIP tip clearance give a 14 DIP body gap | `popover.gutter` 10px (a 20×10 border triangle whose tip ends 1px before the anchor) |
 | Arrow flyout shadow | `0 4 6 -1 #1A000000, 0 2 4 -2 #1A000000` | `0 1 3 0 #1A000000` | as Aura | `FlyoutHostToken.PopupRootShadow` / `OverlayHostShadow` (no ring: the arrow box draws the border) | `overlay.popover.shadow` |
 | Select panel / menu shadow | `0 0 0 1 <border>` ring + `BoxShadowsSecondary` (`0 4 6 -1, 0 2 4 -2`) | ring + `0 2 12 0 #1A000000` | `BoxShadowsSecondary` only in light (transparent border), ring N700 in dark | `PopupToken.PopupRootShadow` / `OverlayHostShadow` | `overlay.select.shadow` = `overlay.navigation.shadow` |
 | Gap to the anchor (no arrow) | 2 | 2 | 0 | `PopupToken.MarginToAnchor` | `anchor.gutter` |

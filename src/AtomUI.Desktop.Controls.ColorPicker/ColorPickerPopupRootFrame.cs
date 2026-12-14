@@ -1,7 +1,5 @@
 using AtomUI.Controls;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -11,41 +9,9 @@ namespace AtomUI.Desktop.Controls;
 // the direct Child only.
 internal sealed class ColorPickerPopupRootFrame : Border, IArrowAwareShadowMaskInfoProvider
 {
-    private ArrowDecoratedBox? _arrowBox;
+    #region 实现 IArrowAwareShadowMaskInfoProvider 接口
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ChildProperty)
-        {
-            _arrowBox = change.NewValue as ArrowDecoratedBox;
-        }
-    }
+    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => Child as ArrowDecoratedBox;
 
-    CornerRadius IShadowMaskInfoProvider.GetMaskCornerRadius()
-        => _arrowBox?.GetMaskCornerRadius() ?? default;
-
-    Rect IShadowMaskInfoProvider.GetMaskBounds()
-        => _arrowBox?.GetMaskBounds() ?? default;
-
-    IBrush? IShadowMaskInfoProvider.GetMaskBackground()
-        => _arrowBox?.GetMaskBackground();
-
-    ArrowPosition IArrowAwareShadowMaskInfoProvider.GetArrowPosition()
-        => _arrowBox?.ArrowPosition ?? default;
-
-    bool IArrowAwareShadowMaskInfoProvider.IsArrowVisible()
-        => _arrowBox?.IsArrowVisible ?? false;
-
-    void IArrowAwareShadowMaskInfoProvider.SetArrowOpacity(double opacity)
-        => ((IArrowAwareShadowMaskInfoProvider?)_arrowBox)?.SetArrowOpacity(opacity);
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorBounds()
-        => _arrowBox?.ArrowIndicatorBounds ?? default;
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorLayoutBounds()
-        => _arrowBox?.ArrowIndicatorLayoutBounds ?? default;
-
-    AbstractArrowDecoratedBox IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox()
-        => _arrowBox!;
+    #endregion
 }

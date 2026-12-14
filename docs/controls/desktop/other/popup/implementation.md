@@ -89,8 +89,8 @@ semantic owner IsPopupPinnedOpen
 
 `PopupFrameRenderer` 在 shadow 非空或 surface 非 `null` 时惰性创建，位于 Child 之前，不增加 layout wrapper。
 带箭头的内容提供实际主体装饰器时，renderer 将其排列边界转换到容器坐标。这样 shadow 的内缘与描边共用实际主体宽度，
-包括 Retina 下半个 DIP 的布局边界。其他内容使用现有 Child bounds，可见 arrow 按方向扣除 indicator 占用。圆角从
-`IArrowAwareShadowMaskInfoProvider`、`Border` 或 `TemplatedControl` 解析。
+包括 Retina 下半个 DIP 的布局边界。带箭头的内容以实际 `PART_ContentDecorator` 的圆角为准，
+其余内容使用 Child 的边界与 `Border` 或 `TemplatedControl` 提供的圆角。
 
 fill 固定为 `SurfaceBackground ?? Brushes.Transparent`。shadow 为空且 surface 为 `null` 时不绘制；surface 非 `null`
 时即使没有 shadow也绘制。`SurfaceBackground` 只触发 render，不加入 `AffectsMeasure`。
@@ -99,11 +99,13 @@ fill 固定为 `SurfaceBackground ?? Brushes.Transparent`。shadow 为空且 sur
 
 native host 使用同一份有效 box-shadow thickness 分配 measure/arrange 空间：测量先扣除 shadow buffer，再叠加 Child
 期望尺寸；排列将 Child 放入扣除 shadow buffer 和 Decorator Padding 的最终内容槽。arrow 可见时按方向扣除 indicator
-已占用的 thickness；frame body 从 Child 的实际原点继续扣除箭头区域，保留 shadow、Margin 和 Padding 的偏移。
+已占用的 thickness。frame 直接使用主体在容器中的矩形，保留 shadow、Margin 和 Padding 的偏移。
 overlay host 使用 `IsOverlayMode=true`，不把 native shadow buffer 加入 layout。
 
 Popup 将普通 Avalonia placement 转换为 custom placement，并统一计算 anchor、gravity、offset、shadow thickness、arrow
-center 修正和 flip。native 路径的主轴偏移为 `MarginToAnchor - 残余阴影`：残余阴影是朝向 anchor 一侧的阴影厚度减去
+center 修正和 flip。带箭头时，沿主轴的间距为 `MarginToAnchor + max(底边宽度 / 2 - 箭头布局深度, 0)`，
+各项均以 DIP 计。直角三角形的深度恰为底边宽度的一半，圆弧缩短箭头时由第二项补足。原生弹窗从该间距中扣除
+残余阴影。残余阴影是朝向 anchor 一侧的阴影厚度减去
 箭头占用（`PopupUtils.GetAnchorSideResidualShadow`），与 `ShadowsAwareContainer.GetEffectiveShadowThickness` 预留的空间一致；
 箭头隐藏、部件不可用或 Child 没有箭头时 arrow bounds 为空，残余阴影即完整阴影厚度，不再需要单独补偿。副轴（edge-aligned
 对齐）继续由 `CalculateShadowOffset` 按完整阴影厚度对齐内容边缘。由此内容相对 anchor 的位置与阴影厚度无关，与 overlay 路径一致。center 使用 owning `TopLevel.ClientSize`；pointer 使用 owning TopLevel 的 client 坐标。surface 不进入
@@ -118,6 +120,20 @@ native 路径再按 desktop scaling 转换到屏幕坐标。CSD overlay 的可�
 host 定位完成后再恢复 margin 占用，避免非对称 Margin 导致预测翻转与实际内容位置不一致。
 `Deflate` 为零时沿用完整 host 尺寸；不通过删除 Child Margin、阴影或改变模板结构来修正定位。
 
+### 5.3 箭头布局与轮廓
+
+弹层宿主根据目标、可用空间与阅读方向选定放置位置，`ArrowPosition` 表示框体上承载箭头的那条边。
+`ArrowPositionDecorator` 只在停靠布局中预留空间。共享基类按最终边长计算默认偏移，允许派生类通过
+`AdjustArrowOffset` 提供候选位置。有限的 `ArrowAnchorOffset` 指定从左端或上端起算的箭头中心，优先于候选位置。
+最后按容器该边两端的实际圆角限制底边范围，直边不足时居中。箭头与主体重叠半个 DIP，减少抗锯齿接缝。
+
+横向约束先尝试翻转，再滑动或收窄面板。`HorizontalSlide` 是最终横坐标减去翻转后、滑动前的横坐标，
+向右为正，原生弹窗按桌面缩放换算回 DIP。跟随输入端点的箭头反向补偿这个位移。
+
+弹层首次定位时由宿主补齐缺失的测量和排列。查询顶点和遮罩只读已排版的部件，方向变化在下一次排列后反映到遮罩。
+无边框时，箭头按需创建填充和两侧描边路径。带边框时，基类在排列完成后更新主体与箭头的一体轮廓，
+绘制时复用路径，单独指定的箭头填色位于连续边线以内。内容圆角、箭头尺寸或圆弧变化会重新计算位置和轮廓。
+
 ## 6. 生命周期与模板接入
 
 logical attach 时，`ShadowsAwareContainer` 创建一个 `CompositeDisposable`，统一持有 shadow 与 surface 两条 relay binding；
@@ -128,9 +144,9 @@ ContentPresenter Child observable 在 Child/Presenter 替换时重新配置圆�
 设置 logical parent 并随 container 生命周期存在。
 
 `IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox()` 是可空契约：提供方模板尚未应用或当前主题未提供
-`PART_ArrowDecorator` 时返回 `null`。container 探测到 `null` 时按无箭头降级（`IsArrowVisible=false`、圆角归零），
-并在降级期间订阅提供方的 `TemplateApplied`，下一次模板应用时重新探测，部件就绪即恢复箭头 relay binding；订阅随
-`surface bindings` 统一释放。custom placement 同样把部件不可用按箭头隐藏处理，复用阴影厚度补偿路径。
+`PART_ArrowDecorator` 时返回 `null`，定位和阴影按无箭头处理。容器分别跟踪宿主和箭头框的模板替换，
+内容层为装饰器时还跟踪其 Child 替换。每次重新接入先释放旧部件的事件订阅与绑定。箭头沿边移动只改变位置，
+尺寸或方向变化才需要重新分配阴影空间。箭头框在旧模板退役时释放模板选择器对自身的订阅。
 
 Popup 持有本次宿主请求版本和局部 `Idle -> Requesting -> Pending -> Playing -> Completing` 关闭阶段；Core Motion 拥有活动播放资源。
 快速重开使旧版本失效，由新入场连续替代离场；同一时刻最多调度一次有效关闭。完成结果核对请求与表面身份，

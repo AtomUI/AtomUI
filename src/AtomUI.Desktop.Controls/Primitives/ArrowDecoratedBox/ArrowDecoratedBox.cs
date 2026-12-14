@@ -1,4 +1,6 @@
 ﻿using AtomUI.Controls;
+using Avalonia;
+using Avalonia.Controls;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -9,7 +11,12 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public class ArrowDecoratedBox : AbstractArrowDecoratedBox
 {
-    public ArrowDecoratedBox()
-    {
-    }
+}
+
+// Reserves the docked strip during measure. The box arranges its arrow once, after the body size is known.
+// A general-purpose panel would first stretch the arrow over the strip and publish transient bounds.
+internal sealed class ArrowPositionDecorator : Decorator
+{
+    /// <inheritdoc />
+    protected override Size ArrangeOverride(Size finalSize) => finalSize;
 }

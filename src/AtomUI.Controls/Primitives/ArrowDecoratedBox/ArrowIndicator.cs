@@ -14,6 +14,8 @@ namespace AtomUI.Controls;
 /// </summary>
 public class ArrowIndicator : Control
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="ArrowSize" /> property.
     /// </summary>
@@ -113,59 +115,9 @@ public class ArrowIndicator : Control
         set => SetValue(StrokeThicknessProperty, value);
     }
 
-    private ArrowOutline? _outline;
-    private Geometry? _fillGeometry;
-    private Geometry? _strokeGeometry;
-    private IPen? _cachedPen;
+    #endregion
 
-    static ArrowIndicator()
-    {
-        AffectsMeasure<ArrowIndicator>(ArrowSizeProperty, TipRadiusProperty, BaseRadiusProperty);
-        AffectsRender<ArrowIndicator>(ArrowSizeProperty, TipRadiusProperty, BaseRadiusProperty, FilledColorProperty,
-            StrokeBrushProperty, StrokeThicknessProperty);
-        HorizontalAlignmentProperty.OverrideDefaultValue<ArrowIndicator>(HorizontalAlignment.Left);
-        VerticalAlignmentProperty.OverrideDefaultValue<ArrowIndicator>(VerticalAlignment.Top);
-    }
-
-    private ArrowOutline EnsureOutline()
-    {
-        if (_outline is { } outline)
-        {
-            return outline;
-        }
-
-        outline         = ArrowOutline.Create(ArrowSize, TipRadius, BaseRadius);
-        _outline        = outline;
-        _fillGeometry   = outline.BuildGeometry(true);
-        _strokeGeometry = outline.BuildGeometry(false);
-        return outline;
-    }
-
-    /// <summary>
-    /// Calls the base implementation first, then drops the cached outline and its geometries when
-    /// <see cref="ArrowSize" />, <see cref="TipRadius" /> or <see cref="BaseRadius" /> changed; they are rebuilt by
-    /// the next measure or render.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ArrowSizeProperty ||
-            change.Property == TipRadiusProperty ||
-            change.Property == BaseRadiusProperty)
-        {
-            _outline        = null;
-            _fillGeometry   = null;
-            _strokeGeometry = null;
-        }
-    }
-
-    /// <summary>
-    /// Returns the size of the arrow outline and ignores the available size, so that layout never shrinks the arrow.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        return EnsureOutline().Size;
-    }
+    #region 内部协作 API
 
     /// <summary>
     /// Gets the outline of the arrow in this control's coordinates, with the base on the bottom edge and the tip at
@@ -189,6 +141,48 @@ public class ArrowIndicator : Control
         return true;
     }
 
+    #endregion
+
+    private ArrowOutline? _outline;
+    private Geometry? _fillGeometry;
+    private Geometry? _strokeGeometry;
+    private IPen? _cachedPen;
+
+    static ArrowIndicator()
+    {
+        AffectsMeasure<ArrowIndicator>(ArrowSizeProperty, TipRadiusProperty, BaseRadiusProperty);
+        AffectsRender<ArrowIndicator>(ArrowSizeProperty, TipRadiusProperty, BaseRadiusProperty, FilledColorProperty,
+            StrokeBrushProperty, StrokeThicknessProperty);
+        HorizontalAlignmentProperty.OverrideDefaultValue<ArrowIndicator>(HorizontalAlignment.Left);
+        VerticalAlignmentProperty.OverrideDefaultValue<ArrowIndicator>(VerticalAlignment.Top);
+    }
+
+    /// <summary>
+    /// Calls the base implementation first, then drops the cached outline and its geometries when
+    /// <see cref="ArrowSize" />, <see cref="TipRadius" /> or <see cref="BaseRadius" /> changed; measurement needs only
+    /// the outline. Each drawing path is created on first use.
+    /// </summary>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ArrowSizeProperty ||
+            change.Property == TipRadiusProperty ||
+            change.Property == BaseRadiusProperty)
+        {
+            _outline        = null;
+            _fillGeometry   = null;
+            _strokeGeometry = null;
+        }
+    }
+
+    /// <summary>
+    /// Returns the size of the arrow outline and ignores the available size, so that layout never shrinks the arrow.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        return EnsureOutline().Size;
+    }
+
     /// <summary>
     /// Draws the arrow in this control's coordinates: nothing while <see cref="ArrowSize" /> is zero or less, otherwise
     /// the fill over the whole arrow and, when <see cref="StrokeThickness" /> is positive and
@@ -201,16 +195,23 @@ public class ArrowIndicator : Control
             return;
         }
 
-        EnsureOutline();
+        var outline = EnsureOutline();
         // The fill covers the whole triangle; the outline strokes only the two sides, so no line runs along the base
         // where the arrow meets the box.
-        context.DrawGeometry(FilledColor, null, _fillGeometry!);
+        if (FilledColor is { } fill)
+        {
+            _fillGeometry ??= outline.BuildGeometry(true);
+            context.DrawGeometry(fill, null, _fillGeometry);
+        }
         if (StrokeThickness > 0 && StrokeBrush is not null)
         {
             PenUtils.TryModifyOrCreate(ref _cachedPen, StrokeBrush, StrokeThickness);
-            context.DrawGeometry(null, _cachedPen, _strokeGeometry!);
+            _strokeGeometry ??= outline.BuildGeometry(false);
+            context.DrawGeometry(null, _cachedPen, _strokeGeometry);
         }
     }
+
+    private ArrowOutline EnsureOutline() => _outline ??= ArrowOutline.Create(ArrowSize, TipRadius, BaseRadius);
 }
 
 /// <summary>

@@ -192,6 +192,10 @@ Gallery 的 StyleClass 示例即用此契约：在外层普通 Style 上限定�
 内部节点时，改用 `FlyoutHostPopupContainerStyle` / `FlyoutHostPopupContentStyle` /
 `FlyoutHostPopupArrowStyle`。
 
+设置 `FlyoutHostPopupArrowStyle` 的 `FilledColor` 可以单独改变箭头填色。带框时由弹层根节点绘制一条
+绕过箭头两侧的连续边线，边线遵循根节点的 `BorderBrush` 和 `BorderThickness`。无框时箭头自身的
+`StrokeBrush` 和 `StrokeThickness` 控制两侧描边。
+
 不得使用以下写法：
 
 - `.semantic-root`、`PART_*`、Name selector、internal 类型或视觉祖先顺序作为应用主题契约。

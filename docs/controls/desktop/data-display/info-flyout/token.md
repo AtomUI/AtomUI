@@ -71,9 +71,11 @@ Flyout 的弹层表面 `FlyoutPresenter` 是 `ArrowDecoratedBox`，其外观 Tok
 （scope id `ArrowDecoratedBox`，源码 `src/AtomUI.Desktop.Controls/Primitives/ArrowDecoratedBox/ArrowDecoratedBoxToken.cs`），
 同一组 Token 也作用于 PopupConfirm、Picker 面板、下拉菜单、树形 flyout、Tour、DataGrid 筛选 flyout 与 ColorPicker 面板：
 
-| Token | 派生来源 | 语义 |
+| Token | Ant Design 默认来源 | 语义 |
 | --- | --- | --- |
-| `ArrowSize` | `SizePopupArrow / 1.3` | 箭头尺寸（底边宽度；箭头长度约为其一半）。 |
+| `ArrowSize` | `SizePopupArrow` | 箭头底边宽度，单位 DIP。 |
+| `ArrowTipRadius` | `BorderRadiusXS.TopLeft` | 箭头尖端圆弧半径。 |
+| `ArrowBaseRadius` | `BorderRadiusOuter.TopLeft` | 箭头两侧与内容框相接处的内凹圆弧半径。 |
 | `ContentPadding` | `PaddingXS` | 框体内边距。 |
 | `ContentBorderColor` | `ColorBorderSecondary` | 框体与箭头的边框色。 |
 | `ContentBorderThickness` | `0` | 边框宽度；非零时框体自绘一条环绕框体与箭头的整体描边（箭头底边无横线），模板容器 `Border` 只保留布局宽度。 |
@@ -82,7 +84,10 @@ Flyout 的弹层表面 `FlyoutPresenter` 是 `ArrowDecoratedBox`，其外观 Tok
 
 Ant Design 的 `ContentBorderThickness` 默认为 0。ToolTip 主题将自身箭头框体的 `BorderThickness` 固定为 0。
 PrimeNG 的取值包从 Popover 配方读取框体内边距和边框颜色，框体描边厚度使用当前 `LineWidth`。
-[PrimeNG 弹层取值](../../../../../src/DesignLanguages/PrimeNG/AtomUI.DesignLanguages.PrimeNG/README.md#overlays-popovers-select-panels-menus)
+PrimeNG 的 Aura、Lara 和 Nora 均以 `popover.gutter` 决定箭头深度，底边宽为该值的两倍。
+`FlyoutHostToken.MarginToAnchor` 取 `UniformlyMarginXXS`，独立控制箭尖和锚点之间的留白。
+Shadcn 的内容框和箭头使用一条 1 DIP 的连续边框，箭头尖端圆角为 2 DIP，底部圆角为零。
+详见[PrimeNG 弹层取值](../../../../../src/DesignLanguages/PrimeNG/AtomUI.DesignLanguages.PrimeNG/README.md#overlays-popovers-select-panels-menus)
 
 ## 独立 Token 身份与共享计算
 

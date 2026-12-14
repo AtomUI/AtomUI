@@ -317,6 +317,9 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     internal static readonly StyledProperty<Control?> VerticalPlacementFrameProperty =
         AvaloniaProperty.Register<Popup, Control?>(nameof(VerticalPlacementFrame));
 
+    internal static readonly DirectProperty<Popup, double> HorizontalSlideProperty =
+        AvaloniaProperty.RegisterDirect<Popup, double>(nameof(HorizontalSlide), popup => popup.HorizontalSlide);
+
     internal BoxShadows FrameShadow
     {
         get => GetValue(FrameShadowProperty);
@@ -344,6 +347,17 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
     {
         get => GetValue(VerticalPlacementFrameProperty);
         set => SetValue(VerticalPlacementFrameProperty, value);
+    }
+
+    private double _horizontalSlide;
+
+    /// <summary>
+    /// Signed movement in DIPs from the flipped alignment to the constrained popup position.
+    /// </summary>
+    internal double HorizontalSlide
+    {
+        get => _horizontalSlide;
+        private set => SetAndRaise(HorizontalSlideProperty, ref _horizontalSlide, value);
     }
 
     /// <summary>
@@ -864,29 +878,38 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             // keeps the full shadow on the side that faces the anchor, and ApplyCustomPlacement falls back to the
             // full shadow thickness (see PopupUtils.GetAnchorSideResidualShadow).
             var arrowIndicatorLayoutBounds = default(Rect);
-            if (Child is IArrowAwareShadowMaskInfoProvider provider)
+            if (Child is IArrowAwareShadowMaskInfoProvider provider &&
+                PopupUtils.CanEnabledArrow(requestedPlacement, anchor, gravity))
             {
-                // If ArrowIndicatorLayoutBounds is not initialized yet, force a layout pass
-                if (provider.IsArrowVisible() && PopupUtils.CanEnabledArrow(requestedPlacement))
+                // The first placement can precede the presenter's template. Keep a valid constrained layout
+                // intact on subsequent requests, including the position assigned by the shadow frame.
+                if (Child is TemplatedControl presenter && provider.GetArrowDecoratedBox() is null)
                 {
-                    Child.Measure(Size.Infinity);
-                    Child.Arrange(new Rect(Child.DesiredSize));
-                    var arrowDecoratedBox = provider.GetArrowDecoratedBox();
-                    if (arrowDecoratedBox is not null)
-                    {
-                        arrowIndicatorLayoutBounds = arrowDecoratedBox.ArrowIndicatorLayoutBounds;
+                    presenter.ApplyTemplate();
+                }
 
-                        if (IsPointAtCenter)
-                        {
-                            var delta = PopupUtils.CalculatePointAtCenterDelta(
-                                _decorationAnchor?.Anchor ?? target, arrowDecoratedBox, requestedPlacement, anchor, gravity);
-                            hOffset += mirrorHorizontally ? -delta.X : delta.X;
-                            vOffset += delta.Y;
-                        }
+                if (provider.GetArrowDecoratedBox() is { IsArrowVisible: true } box)
+                {
+                    if (!Child.IsMeasureValid)
+                    {
+                        Child.Measure(Size.Infinity);
+                    }
+                    if (!Child.IsArrangeValid)
+                    {
+                        Child.Arrange(new Rect(Child.Bounds.Position, Child.DesiredSize));
+                    }
+
+                    arrowIndicatorLayoutBounds = box.ArrowIndicatorLayoutBounds;
+                    if (IsPointAtCenter && arrowIndicatorLayoutBounds != default)
+                    {
+                        var delta = PopupUtils.CalculatePointAtCenterDelta(
+                            _decorationAnchor?.Anchor ?? target, box, requestedPlacement, anchor, gravity);
+                        hOffset += mirrorHorizontally ? -delta.X : delta.X;
+                        vOffset += delta.Y;
                     }
                 }
             }
-            var (flipX, flipY) = PopupUtils.ApplyCustomPlacement(
+            var (flipX, flipY, slideX) = PopupUtils.ApplyCustomPlacement(
                 placement,
                 physicalPlacement,
                 isUseOverlayHost,
@@ -904,6 +927,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
                 placement.Anchor = PlacementGeometry.FlipX(placement.Anchor);
                 placement.Gravity = PlacementGeometry.FlipX(placement.Gravity);
             }
+            HorizontalSlide = slideX;
             NotifyFlipped(flipX, flipY);
             CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, flipX, flipY);
             return;
@@ -915,6 +939,7 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
         placement.Anchor  = anchor;
         placement.Gravity = gravity;
         placement.Offset  = new Point(hOffset, vOffset);
+        HorizontalSlide = 0;
         NotifyFlipped(false, false);
         CustomPlacementCallback?.Invoke(placement, shadowThickness, marginToAnchor, isUseOverlayHost, false, false);
     }
@@ -1594,9 +1619,8 @@ public class Popup : AvaloniaPopup, IMotionAwareControl
             return;
         }
 
-        // Point hit testing (Windows) uses Avalonia's hit test directly: the rounded rectangle and the arrow
-        // geometry of the frame renderer can be hit, while a hit against the render list does not include
-        // BoxShadow, so the shadow area is not hit. Disabled content still counts as part of the content shape.
+        // On Windows, Avalonia hit tests the rendered body and arrow. The shadow is outside the hit region.
+        // Disabled content still counts as part of the content shape.
         // Platforms that submit the input region in advance (X11, Wayland) cannot query point by point, so the same
         // rounded rectangle and arrow geometry are provided and AtomUI.Native rasterizes them.
         _shadowHitTest = NativePopupShadowHitTest.TryAttach(

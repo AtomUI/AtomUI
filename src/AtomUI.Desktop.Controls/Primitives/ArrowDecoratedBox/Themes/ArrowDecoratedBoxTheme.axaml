@@ -6,7 +6,7 @@
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:ArrowDecoratedBox">
             <DockPanel Name="ContentLayout" LastChildFill="True">
-                <Panel Name="ArrowPositionLayout">
+                <atom:ArrowPositionDecorator Name="ArrowPositionLayout">
                     <LayoutTransformControl
                         Name="PART_ArrowIndicatorLayout"
                         HorizontalAlignment="Left"
@@ -24,7 +24,7 @@
                             StrokeBrush="{atom:ArrowDecoratedBoxTokenResource ArrowStrokeColor}"
                             StrokeThickness="{TemplateBinding ArrowStrokeThickness}"/>
                     </LayoutTransformControl>
-                </Panel>
+                </atom:ArrowPositionDecorator>
                 <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
                 <Border
                     Name="PART_ContentDecorator"
@@ -76,7 +76,7 @@
         </Style>
 
         <Style Selector="^[ArrowDirection=Top]">
-            <Style Selector="^ /template/ Panel#ArrowPositionLayout">
+            <Style Selector="^ /template/ atom|ArrowPositionDecorator#ArrowPositionLayout">
                 <Setter Property="DockPanel.Dock" Value="Top" />
             </Style>
         </Style>
@@ -84,7 +84,7 @@
             <Style Selector="^ /template/ LayoutTransformControl#PART_ArrowIndicatorLayout">
                 <Setter Property="LayoutTransform" Value="rotate(90deg)" />
             </Style>
-            <Style Selector="^ /template/ Panel#ArrowPositionLayout">
+            <Style Selector="^ /template/ atom|ArrowPositionDecorator#ArrowPositionLayout">
                 <Setter Property="DockPanel.Dock" Value="Right" />
             </Style>
         </Style>
@@ -92,7 +92,7 @@
             <Style Selector="^ /template/ LayoutTransformControl#PART_ArrowIndicatorLayout">
                 <Setter Property="LayoutTransform" Value="rotate(180deg)" />
             </Style>
-            <Style Selector="^ /template/ Panel#ArrowPositionLayout">
+            <Style Selector="^ /template/ atom|ArrowPositionDecorator#ArrowPositionLayout">
                 <Setter Property="DockPanel.Dock" Value="Bottom" />
             </Style>
         </Style>
@@ -100,7 +100,7 @@
             <Style Selector="^ /template/ LayoutTransformControl#PART_ArrowIndicatorLayout">
                 <Setter Property="LayoutTransform" Value="rotate(-90deg)" />
             </Style>
-            <Style Selector="^ /template/ Panel#ArrowPositionLayout">
+            <Style Selector="^ /template/ atom|ArrowPositionDecorator#ArrowPositionLayout">
                 <Setter Property="DockPanel.Dock" Value="Left" />
             </Style>
         </Style>

@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls.Themes.PrimeNG;
 /// 3.1.1 <c>overlay.popover</c>. The box has a one-line border in <c>overlay.popover.border.color</c> (Aura and Lara
 /// surface 200 in light, Nora transparent; surface 700 in dark) that also runs along the arrow's sides, the
 /// <c>overlay.popover.padding</c> (Aura and Nora 10, Lara 14) and no minimum height. The arrow spans
-/// <c>popover.gutter</c> like PrimeNG's border triangle (see <see cref="PrimeNGPopoverArrow" />). Its radius is the global
+/// <c>popover.gutter</c> like PrimeNG's border triangle. The box radius is the global
 /// <c>BorderRadius</c> (<c>overlay.popover.border.radius</c>, md / xs). The ToolTip, which shares the box, keeps no
 /// border (PrimeUIX tooltip has none).
 /// </summary>
@@ -40,8 +40,8 @@ internal static class PrimeNGArrowDecoratedBoxTokens
 /// <summary>
 /// The Popover (FlyoutHost) and other arrow flyouts under the PrimeNG presets: PrimeUIX 3.1.1
 /// <c>overlay.popover.shadow</c> (Aura and Nora the two-layer shadow of select panels, Lara a lighter
-/// <c>0 1 3</c>) without an outline ring (the arrow box draws the border), and <c>popover.gutter</c>: 10 between the
-/// anchor and the box, which the arrow spans.
+/// <c>0 1 3</c>) without an outline ring. The gutter sets the triangle depth. The host keeps its separate
+/// spacing token between the tip and the anchor, including when the popup flips.
 /// </summary>
 internal static class PrimeNGFlyoutHostTokens
 {
@@ -51,11 +51,9 @@ internal static class PrimeNGFlyoutHostTokens
     }
     internal static void EvaluateOwn(in TokenEvaluationContext<PrimeNGToken> context, DesignToken effectiveGlobal, FlyoutHostToken token)
     {
-        var recipes = context.Language.GetVisualRecipes(effectiveGlobal, context.Variant);
-        var popover  = context.Language.GetPopoverOverlayRecipe(effectiveGlobal, context.Variant);
+        var popover = context.Language.GetPopoverOverlayRecipe(effectiveGlobal, context.Variant);
         token.PopupRootShadow   = popover.Shadows;
         token.OverlayHostShadow = popover.Shadows;
-        token.MarginToAnchor    = PrimeNGPopoverArrow.MarginToAnchor(recipes.PopoverGutter);
     }
 }
 
@@ -90,23 +88,4 @@ internal static class PrimeNGPopupTokens
         // frame, so the frame sits one line further away for the visible edges to match the menu's.
         token.MarginToAnchor    = effectiveGlobal.UniformlyMarginXXS + effectiveGlobal.LineWidth;
     }
-}
-
-/// <summary>
-/// The arrow of PrimeNG popovers and tooltips: PrimeNG draws a sharp triangle <c>2 × gutter</c> wide and
-/// <c>gutter</c> long in the gap between the anchor and the box. An AtomUI arrow of size <c>s</c> is <c>s / 2</c> long
-/// and overlaps the box by half a pixel, so a size of <c>2 × gutter</c> and a 0.5 gap before its tip put the box
-/// exactly <c>gutter</c> away from the anchor.
-/// </summary>
-internal static class PrimeNGPopoverArrow
-{
-    /// <summary>
-    /// The arrow box overlaps the arrow's base with the box edge by this much (ArrangeArrow).
-    /// </summary>
-    private const double BaseOverlap = 0.5;
-
-    /// <summary>
-    /// The gap between the anchor and the tip of a <c>2 × gutter</c> arrow that leaves <c>gutter</c> to the box.
-    /// </summary>
-    internal static double MarginToAnchor(double gutter) => Math.Max(0, gutter - (gutter - BaseOverlap));
 }

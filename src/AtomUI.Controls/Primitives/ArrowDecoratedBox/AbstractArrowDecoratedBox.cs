@@ -1,10 +1,10 @@
-﻿using System.Diagnostics;
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
+using Avalonia.Controls.Templates;
 using AtomUI.Media;
+using AtomUI.Reflection;
 using Avalonia.Media;
 
 namespace AtomUI.Controls;
@@ -98,24 +98,6 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
                                                   IArrowAwareShadowMaskInfoProvider,
                                                   IMotionAwareControl
 {
-    /// <summary>
-    /// The name under which the template of a host names its arrow decorated box. The host looks the box up by this
-    /// name to reach its arrow and its shadow mask information.
-    /// </summary>
-    public const string ArrowDecoratorPart = "PART_ArrowDecorator";
-
-    /// <summary>
-    /// Set while <see cref="TemplatedControl.BorderThickness" /> is not zero. The box then draws its background and
-    /// border itself as one outline around the content box and the arrow (no line across the arrow's base); the
-    /// built-in theme hands the template's container border and arrow indicator over to that outline.
-    /// </summary>
-    public const string BorderedPseudoClass = ":bordered";
-
-    protected AbstractArrowDecoratedBox()
-    {
-        PseudoClasses.Set(BorderedPseudoClass, BorderThickness != default);
-    }
-
     #region 公共属性定义
 
     /// <summary>
@@ -211,24 +193,13 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     internal static readonly StyledProperty<double> ArrowBaseRadiusProperty =
         AvaloniaProperty.Register<AbstractArrowDecoratedBox, double>(nameof(ArrowBaseRadius));
 
-    internal static readonly StyledProperty<Direction> ArrowDirectionProperty = 
-        AvaloniaProperty.Register<AbstractArrowDecoratedBox, Direction>(nameof(ArrowDirection));
-    
+    internal static readonly DirectProperty<AbstractArrowDecoratedBox, Direction> ArrowDirectionProperty =
+        AvaloniaProperty.RegisterDirect<AbstractArrowDecoratedBox, Direction>(
+            nameof(ArrowDirection), box => box.ArrowDirection);
+
     internal static readonly StyledProperty<double> ArrowOpacityProperty =
         AvaloniaProperty.Register<AbstractArrowDecoratedBox, double>(nameof(ArrowOpacity), 1.0);
-    
-    internal static readonly DirectProperty<AbstractArrowDecoratedBox, Rect> ArrowIndicatorBoundsProperty =
-        AvaloniaProperty.RegisterDirect<AbstractArrowDecoratedBox, Rect>(
-            nameof(ArrowIndicatorBounds),
-            o => o.ArrowIndicatorBounds,
-            (o, v) => o.ArrowIndicatorBounds = v);
-    
-    internal static readonly DirectProperty<AbstractArrowDecoratedBox, Rect> ArrowIndicatorLayoutBoundsProperty =
-        AvaloniaProperty.RegisterDirect<AbstractArrowDecoratedBox, Rect>(
-            nameof(ArrowIndicatorLayoutBounds),
-            o => o.ArrowIndicatorLayoutBounds,
-            (o, v) => o.ArrowIndicatorLayoutBounds = v);
-    
+
     /// <summary>
     /// Size of the arrow, in DIPs; <c>0</c> by default. The template hands it to <c>PART_ArrowIndicator</c> as its
     /// <c>ArrowSize</c>. The built-in theme takes it from the <c>ArrowSize</c> Token of the arrow decorated box and
@@ -277,72 +248,77 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
         set => SetValue(ArrowBaseRadiusProperty, value);
     }
 
-    /// <summary>
-    /// Edge of the box that carries the arrow, as the direction the arrow points to. The box derives it from
-    /// <see cref="ArrowPosition" /> through <see cref="GetDirection" /> when that changes and when the template is
-    /// applied, so a value set from elsewhere lasts only until the next of those two. The theme selects on it to
-    /// dock the arrow layout to that edge and to rotate the arrow into place. A change invalidates the measure of
-    /// the box.
-    /// </summary>
+    private Direction _arrowDirection = Direction.Bottom;
+
     internal Direction ArrowDirection
     {
-        get => GetValue(ArrowDirectionProperty);
-        set => SetValue(ArrowDirectionProperty, value);
+        get => _arrowDirection;
+        private set => SetAndRaise(ArrowDirectionProperty, ref _arrowDirection, value);
     }
-    
-    /// <summary>
-    /// Opacity of the arrow layout (<c>PART_ArrowIndicatorLayout</c>) from <c>0</c> to <c>1</c>; <c>1</c> by
-    /// default. A host sets it through <see cref="IArrowAwareShadowMaskInfoProvider.SetArrowOpacity" />, as the
-    /// tooltip does on the box of its template. While it is <c>0</c>, the outline of a bordered box leaves
-    /// the arrow out.
-    /// </summary>
+
     internal double ArrowOpacity
     {
         get => GetValue(ArrowOpacityProperty);
         set => SetValue(ArrowOpacityProperty, value);
     }
-    
-    private Rect _arrowIndicatorBounds;
 
-    internal Rect ArrowIndicatorBounds
-    {
-        get => _arrowIndicatorBounds;
-        set => SetAndRaise(ArrowIndicatorBoundsProperty, ref _arrowIndicatorBounds, value);
-    }
-    
-    private Rect _arrowIndicatorLayoutBounds;
+    #endregion
 
-    internal Rect ArrowIndicatorLayoutBounds
+    /// <summary>
+    /// The name under which the template of a host names its arrow decorated box. The host looks the box up by this
+    /// name to reach its arrow and its shadow mask information.
+    /// </summary>
+    public const string ArrowDecoratorPart = "PART_ArrowDecorator";
+
+    /// <summary>
+    /// Set while <see cref="TemplatedControl.BorderThickness" /> is not zero. The box then draws its background and
+    /// border itself as one outline around the content box and the arrow (no line across the arrow's base); the
+    /// built-in theme hands the template's container border and arrow indicator over to that outline.
+    /// </summary>
+    public const string BorderedPseudoClass = ":bordered";
+
+    #region 内部协作 API
+
+    internal Border? ContentDecorator { get; private set; }
+    internal Control? ArrowIndicatorLayoutPart { get; private set; }
+
+    // Bounds are relative to the docking strip. Only the coordinate along its edge shares the box origin.
+    internal Rect ArrowIndicatorLayoutBounds =>
+        IsArrowVisible && ArrowIndicatorLayoutPart is { IsVisible: true } layout ? layout.Bounds : default;
+
+    internal (double Start, double End) ArrowVertexPoint
     {
-        get => _arrowIndicatorLayoutBounds;
-        set => SetAndRaise(ArrowIndicatorLayoutBoundsProperty, ref _arrowIndicatorLayoutBounds, value);
+        get
+        {
+            var center = ArrowIndicatorLayoutBounds.Center;
+            return ArrowDirection is Direction.Left or Direction.Right
+                ? (center.Y, Bounds.Height - center.Y)
+                : (center.X, Bounds.Width - center.X);
+        }
     }
 
     #endregion
 
-    // The center of the arrow layout, as two distances along the edge that carries the arrow: from the left or top
-    // end of this control, then from the opposite end. The layout is brought up to date first when it is stale.
-    internal (double, double) ArrowVertexPoint => GetArrowVertexPoint();
-    private Border? _contentDecorator;
-
-    internal Border? ContentDecorator => _contentDecorator;
-    private protected Control? ArrowIndicatorLayout;
-    // ArrowIndicatorLayoutBounds is relative to the arrow layout panel of the template, not to this control;
-    // transform through this part itself when its real position is needed.
-    internal Control? ArrowIndicatorLayoutPart => ArrowIndicatorLayout;
-    private protected ArrowIndicator? ArrowIndicator;
-    private protected bool ArrowPlacementFlipped;
-
+    private ArrowIndicator? _arrowIndicator;
     private StreamGeometry? _outlineGeometry;
+    private Geometry? _arrowFillGeometry;
     private OutlineShape _outlineShape;
     private IPen? _outlinePen;
 
     static AbstractArrowDecoratedBox()
     {
         AffectsMeasure<AbstractArrowDecoratedBox>(IsArrowVisibleProperty, ArrowDirectionProperty);
-        AffectsArrange<AbstractArrowDecoratedBox>(ArrowPositionProperty, ArrowAnchorOffsetProperty, CornerRadiusProperty);
-        AffectsRender<AbstractArrowDecoratedBox>(BackgroundProperty, ArrowOpacityProperty, BorderBrushProperty,
-            BorderThicknessProperty, CornerRadiusProperty);
+        AffectsArrange<AbstractArrowDecoratedBox>(ArrowPositionProperty, ArrowAnchorOffsetProperty,
+            CornerRadiusProperty, BorderThicknessProperty, ArrowOpacityProperty);
+        AffectsRender<AbstractArrowDecoratedBox>(BackgroundProperty, BorderBrushProperty, BorderThicknessProperty);
+    }
+
+    /// <summary>
+    /// Initializes the border state before the first template is applied.
+    /// </summary>
+    protected AbstractArrowDecoratedBox()
+    {
+        PseudoClasses.Set(BorderedPseudoClass, BorderThickness != default);
     }
 
     /// <summary>
@@ -361,32 +337,61 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     {
         return arrowPosition switch
         {
-            ArrowPosition.Left => Direction.Left,
-            ArrowPosition.LeftEdgeAlignedBottom => Direction.Left,
-            ArrowPosition.LeftEdgeAlignedTop => Direction.Left,
-
-            ArrowPosition.Top => Direction.Top,
-            ArrowPosition.TopEdgeAlignedLeft => Direction.Top,
-            ArrowPosition.TopEdgeAlignedRight => Direction.Top,
-
-            ArrowPosition.Right => Direction.Right,
-            ArrowPosition.RightEdgeAlignedBottom => Direction.Right,
-            ArrowPosition.RightEdgeAlignedTop => Direction.Right,
-
-            ArrowPosition.Bottom => Direction.Bottom,
-            ArrowPosition.BottomEdgeAlignedLeft => Direction.Bottom,
-            ArrowPosition.BottomEdgeAlignedRight => Direction.Bottom,
+            ArrowPosition.Left or ArrowPosition.LeftEdgeAlignedTop or ArrowPosition.LeftEdgeAlignedBottom => Direction.Left,
+            ArrowPosition.Right or ArrowPosition.RightEdgeAlignedTop or ArrowPosition.RightEdgeAlignedBottom => Direction.Right,
+            ArrowPosition.Top or ArrowPosition.TopEdgeAlignedLeft or ArrowPosition.TopEdgeAlignedRight => Direction.Top,
+            ArrowPosition.Bottom or ArrowPosition.BottomEdgeAlignedLeft or ArrowPosition.BottomEdgeAlignedRight => Direction.Bottom,
             _ => throw new ArgumentOutOfRangeException(nameof(arrowPosition), arrowPosition,
                 "Invalid value for ArrowPosition")
         };
     }
 
     /// <summary>
-    /// Calls the base implementation first, then reacts to three properties of the box: it sets the <see
-    /// cref="BorderedPseudoClass" /> pseudo-class from <see cref="TemplatedControl.BorderThickness" />, applies a
-    /// changed <see cref="ArrowPosition" /> to the arrow direction, and records a flip of the arrow to the opposite
-    /// edge until the next arrange pass has moved it.
+    /// Returns the corner radius of the visible content surface, including any container style override.
     /// </summary>
+    public CornerRadius GetMaskCornerRadius() => ContentDecorator?.CornerRadius ?? CornerRadius;
+
+    /// <summary>
+    /// Returns the background of the box for the shadow mask.
+    /// </summary>
+    public IBrush? GetMaskBackground() => Background;
+
+    /// <summary>
+    /// Returns the last arranged content rectangle in box coordinates, or an empty rectangle before layout.
+    /// A pending placement change takes effect when layout moves the content.
+    /// </summary>
+    public Rect GetMaskBounds()
+    {
+        return ContentDecorator is { } body && body.TransformToVisual(this) is { } transform
+            ? new Rect(body.Bounds.Size).TransformToAABB(transform)
+            : default;
+    }
+
+    /// <summary>
+    /// Lets a derived class move the arrow. It runs in the arrange pass, when the arrow is visible, with the position
+    /// computed from <see cref="ArrowPosition" />, before the arrow is kept clear of the rounded corners. The base
+    /// implementation returns <paramref name="offset" /> unchanged.
+    /// </summary>
+    /// <param name="offset">
+    /// The default position of the arrow layout, in the coordinates of this control.
+    /// </param>
+    /// <param name="finalSize">
+    /// The size allotted to this control in the arrange pass.
+    /// </param>
+    /// <param name="arrowSize">
+    /// The desired size of the arrow layout.
+    /// </param>
+    /// <returns>
+    /// The position of the arrow layout, in the coordinates of this control. Its coordinate along the arrow's edge is
+    /// still replaced by <see cref="ArrowAnchorOffset" /> when that is set, and clamped to the straight part of the
+    /// edge.
+    /// </returns>
+    protected virtual Point AdjustArrowOffset(Point offset, Size finalSize, Size arrowSize)
+    {
+        return offset;
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -394,174 +399,119 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
         {
             PseudoClasses.Set(BorderedPseudoClass, BorderThickness != default);
         }
-
-        if (change.Property == ArrowPositionProperty)
+        else if (change.Property == ArrowPositionProperty)
         {
-            SetArrowDirectionIfChanged(GetDirection(ArrowPosition));
-        }
-        else if (change.Property == ArrowDirectionProperty)
-        {
-            // A property change runs ahead of the layout pass, so GetMaskBounds can be asked for its rect while the
-            // template still shows the old direction.
-            var oldDirection = change.GetOldValue<Direction>();
-            var newDirection = change.GetNewValue<Direction>();
-            if ((oldDirection == Direction.Left && newDirection == Direction.Right) ||
-                (oldDirection == Direction.Right && newDirection == Direction.Left) ||
-                (oldDirection == Direction.Top && newDirection == Direction.Bottom) ||
-                (oldDirection == Direction.Bottom && newDirection == Direction.Top))
-            {
-                ArrowPlacementFlipped = true;
-            }
+            ArrowDirection = GetDirection(ArrowPosition);
         }
     }
 
-    /// <summary>
-    /// Returns the corner radius that the shadow mask of the host follows: the one of the content decorator of the
-    /// template, which can differ from <see cref="CornerRadius" />, or the <see cref="CornerRadius" /> of this
-    /// control while the template is not applied.
-    /// </summary>
-    public CornerRadius GetMaskCornerRadius()
+    /// <inheritdoc />
+    protected override void OnTemplateChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        // The shadow mask must follow the content decorator that is actually visible. A semantic part style can
-        // override the corner radius of that container alone, and the CornerRadius of the box then differs from the
-        // visible shape. Using the visible radius keeps gaps out of the corners of the popup.
-        return _contentDecorator?.CornerRadius ?? CornerRadius;
-    }
-
-    /// <summary>
-    /// Returns the background of the box as the brush of the host's shadow mask.
-    /// </summary>
-    public IBrush? GetMaskBackground()
-    {
-        return Background;
-    }
-
-    /// <summary>
-    /// Returns the bounds of the content decorator of the template, which leave out the arrow, for the shadow mask
-    /// of the host. While a flip of the arrow to the opposite edge has not reached the layout pass, the rect is
-    /// shifted by the size of the arrow to where that pass will put it. The template must be applied.
-    /// </summary>
-    public Rect GetMaskBounds()
-    {
-        Debug.Assert(ArrowIndicatorLayout != null && _contentDecorator != null);
-        var targetRect = _contentDecorator.Bounds;
-        var arrowSize  = ArrowIndicatorLayout.DesiredSize;
-        if (ArrowPlacementFlipped)
+        if (change.OldValue is not null)
         {
-            if (ArrowDirection == Direction.Top)
+            // The border and direction selectors subscribe to the box. Logical detach alone only removes
+            // ordinary styles, so retire the template's own selectors while its parts are still reachable.
+            foreach (var part in this.GetTemplateDescendants().ToArray())
             {
-                targetRect = targetRect.WithY(targetRect.Y + arrowSize.Height);
-            }
-            else if (ArrowDirection == Direction.Bottom)
-            {
-                targetRect = targetRect.WithY(targetRect.Y - arrowSize.Height);
-            }
-            else if (ArrowDirection == Direction.Left)
-            {
-                targetRect = targetRect.WithX(targetRect.X + arrowSize.Width);
-            }
-            else
-            {
-                targetRect = targetRect.WithX(targetRect.X - arrowSize.Width);
+                part.ReleaseTemplatedParentTheme();
             }
         }
-
-        return targetRect;
+        base.OnTemplateChanged(change);
     }
 
-    /// <summary>
-    /// Calls the base implementation first, then finds <c>PART_ContentDecorator</c>, <c>PART_ArrowIndicatorLayout</c>
-    /// and <c>PART_ArrowIndicator</c>, and applies <see cref="ArrowPosition" /> to the arrow direction.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _contentDecorator    = e.NameScope.Get<Border>("PART_ContentDecorator");
-        ArrowIndicatorLayout = e.NameScope.Get<Control>("PART_ArrowIndicatorLayout");
-        ArrowIndicator       = e.NameScope.Get<ArrowIndicator>("PART_ArrowIndicator");
-        SetArrowDirectionIfChanged(GetDirection(ArrowPosition));
-    }
-
-    private (double, double) GetArrowVertexPoint()
-    {
-        if (ArrowIndicatorLayout is null)
+        if (ContentDecorator is not null)
         {
-            return default;
+            ContentDecorator.PropertyChanged -= HandleContentPropertyChanged;
+        }
+        if (_arrowIndicator is not null)
+        {
+            _arrowIndicator.PropertyChanged -= HandleArrowPropertyChanged;
         }
 
-        if (!ArrowIndicatorLayout.IsMeasureValid)
-        {
-            LayoutHelper.MeasureChild(this, Size.Infinity, Padding);
-        }
-
-        if (!ArrowIndicatorLayout.IsArrangeValid)
-        {
-            Arrange(new Rect(DesiredSize));
-        }
-        
-        var targetRect  = ArrowIndicatorLayout.Bounds;
-        var center      = targetRect.Center;
-        var controlSize = Bounds.Size;
-
-        // The edge is split at the arrow center into the distance to each of its ends.
-        var direction = GetDirection(ArrowPosition);
-        if (direction == Direction.Left || direction == Direction.Right)
-        {
-            return (center.Y, controlSize.Height - center.Y);
-        }
-    
-        return (center.X, controlSize.Width - center.X);
+        ContentDecorator         = e.NameScope.Get<Border>("PART_ContentDecorator");
+        ArrowIndicatorLayoutPart = e.NameScope.Get<Control>("PART_ArrowIndicatorLayout");
+        _arrowIndicator          = e.NameScope.Get<ArrowIndicator>("PART_ArrowIndicator");
+        ContentDecorator.PropertyChanged += HandleContentPropertyChanged;
+        _arrowIndicator.PropertyChanged += HandleArrowPropertyChanged;
     }
 
     /// <summary>
-    /// Calls the base implementation first, then places the arrow when it is visible and refreshes the outline, so
-    /// that a moved arrow is repainted even when the size of this control did not change.
+    /// Places the arrow once at its final offset and updates the outline after both parts have been arranged.
     /// </summary>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var size = base.ArrangeOverride(finalSize);
-        if (IsArrowVisible)
+        if (IsArrowVisible && ArrowIndicatorLayoutPart is { } layout)
         {
-            ArrangeArrow(finalSize);
+            var arrowSize = layout.DesiredSize;
+            layout.Arrange(new Rect(GetArrowOffset(size, arrowSize), arrowSize));
         }
 
-        // The outline follows the arranged box and arrow; a move of either without a size change of this control
-        // would not repaint it otherwise.
         if (UpdateOutline())
         {
             InvalidateVisual();
         }
-
         return size;
     }
 
     /// <summary>
-    /// Calls the base implementation first, then, while the box has a border, draws the background and the border as
-    /// one outline around the content box and the visible arrow. Without a border it draws nothing of its own.
+    /// Strokes a single outline around the content and arrow. An arrow-specific fill stays inside that stroke.
     /// </summary>
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        UpdateOutline();
         if (_outlineGeometry is null)
         {
             return;
         }
 
         PenUtils.TryModifyOrCreate(ref _outlinePen, BorderBrush, _outlineShape.Thickness);
-        context.DrawGeometry(Background, _outlinePen, _outlineGeometry);
+        var background = Background;
+        if (_outlineShape.HasArrow && _arrowIndicator?.FilledColor is { } fill && !Equals(fill, background))
+        {
+            context.DrawGeometry(background, null, _outlineGeometry);
+            _arrowFillGeometry ??= _outlineShape.Arrow.BuildGeometry(true);
+            context.DrawGeometry(fill, null, _arrowFillGeometry);
+            context.DrawGeometry(null, _outlinePen, _outlineGeometry);
+        }
+        else
+        {
+            context.DrawGeometry(background, _outlinePen, _outlineGeometry);
+        }
     }
 
-    /// <summary>
-    /// The outline drawn while the box has a border (the content box united with the visible arrow), in this
-    /// control's coordinates; <see langword="null" /> without a border.
-    /// </summary>
-    internal Geometry? OutlineGeometry
+    #region 实现 IArrowAwareShadowMaskInfoProvider 接口
+
+    AbstractArrowDecoratedBox IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => this;
+
+    #endregion
+
+    private void HandleContentPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
-        get
+        // A semantic style may change only the inner border without changing the desired size of this box.
+        if (change.Property == Border.CornerRadiusProperty)
         {
-            UpdateOutline();
-            return _outlineGeometry;
+            InvalidateArrange();
+        }
+    }
+
+    private void HandleArrowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == ArrowIndicator.ArrowSizeProperty ||
+            change.Property == ArrowIndicator.TipRadiusProperty ||
+            change.Property == ArrowIndicator.BaseRadiusProperty ||
+            change.Property == IsVisibleProperty)
+        {
+            InvalidateArrange();
+        }
+        else if (change.Property == ArrowIndicator.FilledColorProperty && BorderThickness != default)
+        {
+            InvalidateVisual();
         }
     }
 
@@ -577,8 +527,9 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
             return false;
         }
 
-        _outlineShape    = shape;
-        _outlineGeometry = shape.Thickness > 0 && shape.Box.Width > 0 && shape.Box.Height > 0
+        _arrowFillGeometry = null;
+        _outlineShape      = shape;
+        _outlineGeometry   = shape.Thickness > 0 && shape.Box.Width > 0 && shape.Box.Height > 0
             ? BuildOutline(shape)
             : null;
         return true;
@@ -587,18 +538,16 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
     private OutlineShape ResolveOutlineShape()
     {
         var border = BorderThickness;
-        if (border == default || _contentDecorator is null ||
-            _contentDecorator.TransformToVisual(this) is not { } boxTransform)
+        if (border == default)
         {
             return default;
         }
 
-        // A uniform border is the supported case; a non-uniform one is drawn with its widest side.
+        // A uniform border is the supported case. Non-uniform borders use the widest side.
         var thickness = Math.Max(Math.Max(border.Left, border.Right), Math.Max(border.Top, border.Bottom));
-        var box       = new Rect(_contentDecorator.Bounds.Size).TransformToAABB(boxTransform);
-        var shape     = new OutlineShape(box, GetMaskCornerRadius(), thickness, false, default, default);
+        var shape     = new OutlineShape(GetMaskBounds(), GetMaskCornerRadius(), thickness, false, default, default);
         if (IsArrowVisible && ArrowOpacity > 0 &&
-            ArrowIndicator is { } arrow &&
+            _arrowIndicator is { IsVisible: true } arrow &&
             arrow.Bounds.Width > 0 && arrow.Bounds.Height > 0 &&
             arrow.TryGetOutline(out var local) &&
             arrow.TransformToVisual(this) is { } arrowTransform)
@@ -712,239 +661,42 @@ public abstract class AbstractArrowDecoratedBox : ContentControl,
         Direction Direction,
         ArrowOutline Arrow);
 
-    private void ArrangeArrow(Size finalSize)
+    private Point GetArrowOffset(Size finalSize, Size arrowSize)
     {
-        if (ArrowIndicatorLayout is null)
-        {
-            return;
-        }
-
-        var offsetX  = 0d;
-        var offsetY  = 0d;
-        var position = ArrowPosition;
-        var size     = ArrowIndicatorLayout.DesiredSize;
-
-        var minValue = Math.Min(size.Width, size.Height);
-        var maxValue = Math.Max(size.Width, size.Height);
-        if (position == ArrowPosition.Left ||
-            position == ArrowPosition.LeftEdgeAlignedTop ||
-            position == ArrowPosition.LeftEdgeAlignedBottom)
-        {
-            offsetX = 0.5d;
-            if (position == ArrowPosition.Left)
-            {
-                offsetY = (finalSize.Height - maxValue) / 2;
-            }
-            else if (position == ArrowPosition.LeftEdgeAlignedTop)
-            {
-                if (maxValue * 2 > finalSize.Height / 2)
-                {
-                    offsetY = minValue;
-                }
-                else
-                {
-                    offsetY = maxValue;
-                }
-            }
-            else
-            {
-                if (maxValue * 2 > finalSize.Height / 2)
-                {
-                    offsetY = finalSize.Height - minValue - maxValue;
-                }
-                else
-                {
-                    offsetY = finalSize.Height - maxValue * 2;
-                }
-            }
-        }
-        else if (position == ArrowPosition.Top ||
-                 position == ArrowPosition.TopEdgeAlignedLeft ||
-                 position == ArrowPosition.TopEdgeAlignedRight)
-        {
-            offsetY = 0.5d;
-            if (position == ArrowPosition.TopEdgeAlignedLeft)
-            {
-                offsetX = maxValue;
-            }
-            else if (position == ArrowPosition.Top)
-            {
-                offsetX = (finalSize.Width - maxValue) / 2;
-            }
-            else
-            {
-                offsetX = finalSize.Width - maxValue * 2;
-            }
-        }
-        else if (position == ArrowPosition.Right ||
-                 position == ArrowPosition.RightEdgeAlignedTop ||
-                 position == ArrowPosition.RightEdgeAlignedBottom)
-        {
-            offsetX = -0.5d;
-            if (position == ArrowPosition.Right)
-            {
-                offsetY = (finalSize.Height - maxValue) / 2;
-            }
-            else if (position == ArrowPosition.RightEdgeAlignedTop)
-            {
-                if (maxValue * 2 > finalSize.Height / 2)
-                {
-                    offsetY = minValue;
-                }
-                else
-                {
-                    offsetY = maxValue;
-                }
-            }
-            else
-            {
-                if (maxValue * 2 > finalSize.Height / 2)
-                {
-                    offsetY = finalSize.Height - minValue - maxValue;
-                }
-                else
-                {
-                    offsetY = finalSize.Height - maxValue * 2;
-                }
-            }
-        }
-        else
-        {
-            offsetY = -0.5d;
-            if (position == ArrowPosition.BottomEdgeAlignedLeft)
-            {
-                offsetX = maxValue;
-            }
-            else if (position == ArrowPosition.Bottom)
-            {
-                offsetX = (finalSize.Width - maxValue) / 2;
-            }
-            else
-            {
-                offsetX = finalSize.Width - maxValue * 2;
-            }
-        }
-
-        var adjustedOffset = AdjustArrowOffset(new Point(offsetX, offsetY), finalSize, size);
-        adjustedOffset = ResolveCornerSafeArrowOffset(adjustedOffset, finalSize, size);
-
-        ArrowIndicatorLayout.Arrange(new Rect(adjustedOffset, size));
-        if (ArrowIndicator != null)
-        {
-            SetArrowIndicatorBoundsIfChanged(ArrowIndicator.Bounds);
-        }
-
-        SetArrowIndicatorLayoutBoundsIfChanged(ArrowIndicatorLayout.Bounds);
-        ArrowPlacementFlipped     = false;
-    }
-
-    private Point ResolveCornerSafeArrowOffset(Point offset, Size finalSize, Size arrowSize)
-    {
-        var direction = ArrowDirection;
+        var direction  = ArrowDirection;
         var horizontal = direction is Direction.Top or Direction.Bottom;
-        var start = horizontal ? offset.X : offset.Y;
-        if (ArrowAnchorOffset is { } center && double.IsFinite(center))
+        var edge       = horizontal ? finalSize.Width : finalSize.Height;
+        var extent     = horizontal ? arrowSize.Width : arrowSize.Height;
+        // On a short vertical edge, inset the arrow by its depth instead of its full base width.
+        var inset = !horizontal && edge < extent * 4 ? arrowSize.Width : extent;
+        var start = ArrowPosition switch
         {
-            var arrowExtent = horizontal ? arrowSize.Width : arrowSize.Height;
-            start = center - arrowExtent / 2;
-        }
-
-        // The arrow's entire base must sit on the straight edge for the outline to follow it without backtracking.
-        var radius = GetMaskCornerRadius();
-        return direction switch
-        {
-            Direction.Top => new Point(ClampArrowStart(start, finalSize.Width, arrowSize.Width, radius.TopLeft, radius.TopRight), offset.Y),
-            Direction.Bottom => new Point(ClampArrowStart(start, finalSize.Width, arrowSize.Width, radius.BottomLeft, radius.BottomRight), offset.Y),
-            Direction.Left => new Point(offset.X, ClampArrowStart(start, finalSize.Height, arrowSize.Height, radius.TopLeft, radius.BottomLeft)),
-            _ => new Point(offset.X, ClampArrowStart(start, finalSize.Height, arrowSize.Height, radius.TopRight, radius.BottomRight))
+            ArrowPosition.TopEdgeAlignedLeft or ArrowPosition.BottomEdgeAlignedLeft or
+                ArrowPosition.LeftEdgeAlignedTop or ArrowPosition.RightEdgeAlignedTop => inset,
+            ArrowPosition.TopEdgeAlignedRight or ArrowPosition.BottomEdgeAlignedRight or
+                ArrowPosition.LeftEdgeAlignedBottom or ArrowPosition.RightEdgeAlignedBottom => edge - extent - inset,
+            _ => (edge - extent) / 2
         };
-    }
 
-    private static double ClampArrowStart(double start, double edge, double arrow, double startRadius, double endRadius)
-    {
-        var min = Math.Max(0, startRadius);
-        var max = edge - arrow - Math.Max(0, endRadius);
-        return min <= max ? Math.Clamp(start, min, max) : (edge - arrow) / 2;
-    }
+        // Overlap the body by half a DIP so antialiasing cannot open a seam at the base.
+        var overlap = direction is Direction.Top or Direction.Left ? 0.5 : -0.5;
+        var offset = horizontal ? new Point(start, overlap) : new Point(overlap, start);
+        offset = AdjustArrowOffset(offset, finalSize, arrowSize);
+        start = ArrowAnchorOffset is { } center && double.IsFinite(center)
+            ? center - extent / 2
+            : horizontal ? offset.X : offset.Y;
 
-    private void SetArrowDirectionIfChanged(Direction direction)
-    {
-        if (ArrowDirection != direction)
+        var radius = GetMaskCornerRadius();
+        var (first, last) = direction switch
         {
-            ArrowDirection = direction;
-        }
-    }
-
-    private void SetArrowIndicatorBoundsIfChanged(Rect bounds)
-    {
-        if (ArrowIndicatorBounds != bounds)
-        {
-            ArrowIndicatorBounds = bounds;
-        }
-    }
-
-    private void SetArrowIndicatorLayoutBoundsIfChanged(Rect bounds)
-    {
-        if (ArrowIndicatorLayoutBounds != bounds)
-        {
-            ArrowIndicatorLayoutBounds = bounds;
-        }
-    }
-
-    /// <summary>
-    /// Lets a derived class move the arrow. It runs in the arrange pass, when the arrow is visible, with the position
-    /// computed from <see cref="ArrowPosition" />, before the arrow is kept clear of the rounded corners. The base
-    /// implementation returns <paramref name="offset" /> unchanged.
-    /// </summary>
-    /// <param name="offset">
-    /// The default position of the arrow layout, in the coordinates of this control.
-    /// </param>
-    /// <param name="finalSize">
-    /// The size allotted to this control in the arrange pass.
-    /// </param>
-    /// <param name="arrowSize">
-    /// The desired size of the arrow layout.
-    /// </param>
-    /// <returns>
-    /// The position of the arrow layout, in the coordinates of this control. Its coordinate along the arrow's edge is
-    /// still replaced by <see cref="ArrowAnchorOffset" /> when that is set, and clamped to the straight part of the
-    /// edge.
-    /// </returns>
-    protected virtual Point AdjustArrowOffset(Point offset, Size finalSize, Size arrowSize)
-    {
-        return offset;
-    }
-
-    ArrowPosition IArrowAwareShadowMaskInfoProvider.GetArrowPosition()
-    {
-        return ArrowPosition;
-    }
-    
-    bool IArrowAwareShadowMaskInfoProvider.IsArrowVisible()
-    {
-        return IsArrowVisible;
-    }
-
-    void IArrowAwareShadowMaskInfoProvider.SetArrowOpacity(double opacity)
-    {
-        if (Math.Abs(ArrowOpacity - opacity) > 0.0001)
-        {
-            ArrowOpacity = opacity;
-        }
-    }
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorBounds()
-    {
-        return ArrowIndicatorBounds;
-    }
-    
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorLayoutBounds()
-    {
-        return ArrowIndicatorLayoutBounds;
-    }
-
-    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox()
-    {
-        return this;
+            Direction.Top => (radius.TopLeft, radius.TopRight),
+            Direction.Bottom => (radius.BottomLeft, radius.BottomRight),
+            Direction.Left => (radius.TopLeft, radius.BottomLeft),
+            _ => (radius.TopRight, radius.BottomRight)
+        };
+        var min = Math.Max(0, first);
+        var max = edge - extent - Math.Max(0, last);
+        start = min <= max ? Math.Clamp(start, min, max) : (edge - extent) / 2;
+        return horizontal ? offset.WithX(start) : offset.WithY(start);
     }
 }

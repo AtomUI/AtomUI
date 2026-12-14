@@ -82,8 +82,8 @@ Part 由生成 Style 借助 scope 路由从 `ToolTip` 穿透到共享模板命�
 - `container`：内容盒 `Border`。`ToolTipTheme.axaml` 通过 `atom|ArrowDecoratedBox#PART_ArrowDecorator` selector
   把 `FontSize`、`MaxWidth`、`Foreground`、`MinHeight`、`Padding`、`CornerRadius` 等 token 值挂到
   `ArrowDecoratedBox`，由模板绑定流入内容盒；`Background` 由 `ToolTip` 的 `ToolTipBackground` 模板绑定流入。
-- `arrow`：箭头指示器 `ArrowIndicator`，填充色来自 `ArrowDecoratedBox` 的 `Background` 模板绑定，描边与尺寸来自
-  `ArrowDecoratedBoxToken`。箭头不存在于 `ToolTipTheme.axaml` 自己的模板节点中，只通过共享
+- `arrow`：箭头指示器 `ArrowIndicator`，填充色来自 `ArrowDecoratedBox` 的 `Background` 模板绑定，尺寸、圆弧半径和描边厚度由
+  `ToolTipToken` 指定，描边颜色来自 `ArrowDecoratedBoxToken`。箭头不存在于 `ToolTipTheme.axaml` 自己的模板节点中，只通过共享
   `ArrowDecoratedBox` 模板间接呈现。
 
 以下节点不属于任何 Semantic Part：
@@ -92,7 +92,7 @@ Part 由生成 Style 借助 scope 路由从 `ToolTip` 穿透到共享模板命�
   `container` 的内容流，不单独发布 marker。
 - `ArrowDecoratedBox#PART_ArrowDecorator` 自身只携带 scope 锚点 `.semantic-scope-arrow-decorated-box`，
   该 class 只用于生成 Style 的 owner-relative 路由，不是 Semantic Part marker。
-- 共享 `ArrowDecoratedBox` 模板中的布局节点（`DockPanel#ContentLayout`、`Panel#ArrowPositionLayout`、
+- 共享 `ArrowDecoratedBox` 模板中的布局节点（`DockPanel#ContentLayout`、`ArrowPositionDecorator#ArrowPositionLayout`、
   `LayoutTransformControl#PART_ArrowIndicatorLayout`）属于视觉层级，不发布 marker。
 
 ## 3. Selector 用法
@@ -133,7 +133,7 @@ Style 类型。
 `arrow` 为 `Optional`（零或一）：marker 节点始终存在于共享 `ArrowDecoratedBox` 模板中，但箭头的有效可见实例是条件性的：
 
 - `IsArrowVisible=false` 时 `LayoutTransformControl#PART_ArrowIndicatorLayout` 折叠，箭头不参与渲染。
-- `ArrowDecoratedBox` 处于 `:bordered` 状态时共享主题隐藏 `Panel#ArrowPositionLayout`，箭头同样不可见。
+- ToolTip 内置主题将内容框边框厚度设为零。若定制为带框，箭头轮廓由共享框体绘制，箭头节点仍提供尺寸、形状和填色。
 
 主题结构解析器只把 effectively visible、尺寸有效且祖先 opacity 大于 0 的候选视为实例，因此箭头被隐藏时该 Part
 没有实例，配合 `Optional` 不要求任何内置模板变体保持箭头可见。状态切换不改变 marker 身份。

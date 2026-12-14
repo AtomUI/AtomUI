@@ -149,8 +149,8 @@
                                                          IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
                                                          ArrowPosition="{TemplateBinding ArrowPosition}"
                                                          IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                                         IsFloatingArrowPosition="True"
-                                                         IsHorizontalFlipped="{Binding $parent[atom:Popup].IsHorizontalFlipped}"
+                                                         IsHorizontalFlipped="{CompiledBinding $parent[atom:Popup].IsHorizontalFlipped}"
+                                                         HorizontalSlide="{CompiledBinding $parent[atom:Popup].HorizontalSlide}"
                                                          RangePickerIndicatorOffsetStart="{TemplateBinding RangePickerIndicatorOffsetStart}"
                                                          RangePickerIndicatorOffsetEnd="{TemplateBinding RangePickerIndicatorOffsetEnd}" />
                     </atom:Popup>

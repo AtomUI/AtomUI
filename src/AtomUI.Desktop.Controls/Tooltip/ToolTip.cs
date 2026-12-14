@@ -1094,60 +1094,9 @@ public partial class ToolTip : ContentControl,
 
     #endregion
 
-    #region 实现 IShadowMaskInfoProvider 接口
-
-    CornerRadius IShadowMaskInfoProvider.GetMaskCornerRadius()
-    {
-        return ResolveArrowDecoratedBox()?.GetMaskCornerRadius() ?? new CornerRadius(0);
-    }
-
-    Rect IShadowMaskInfoProvider.GetMaskBounds()
-    {
-        return ResolveArrowDecoratedBox()?.GetMaskBounds() ?? new Rect(Bounds.Size);
-    }
-
-    IBrush? IShadowMaskInfoProvider.GetMaskBackground()
-    {
-        return Background;
-    }
-
-    #endregion
-
     #region 实现 IArrowAwareShadowMaskInfoProvider 接口
 
-    ArrowPosition IArrowAwareShadowMaskInfoProvider.GetArrowPosition()
-    {
-        return ResolveArrowDecoratedBox()?.ArrowPosition ?? default;
-    }
-
-    bool IArrowAwareShadowMaskInfoProvider.IsArrowVisible()
-    {
-        // Report no arrow when the arrow part is unavailable; the popup degrades its shadow and placement to match.
-        return ResolveArrowDecoratedBox()?.IsArrowVisible ?? false;
-    }
-
-    void IArrowAwareShadowMaskInfoProvider.SetArrowOpacity(double opacity)
-    {
-        if (ResolveArrowDecoratedBox() is { } arrowDecoratedBox)
-        {
-            arrowDecoratedBox.ArrowOpacity = opacity;
-        }
-    }
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorBounds()
-    {
-        return ResolveArrowDecoratedBox()?.ArrowIndicatorBounds ?? default;
-    }
-
-    Rect IArrowAwareShadowMaskInfoProvider.GetArrowIndicatorLayoutBounds()
-    {
-        return ResolveArrowDecoratedBox()?.ArrowIndicatorLayoutBounds ?? default;
-    }
-
-    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox()
-    {
-        return ResolveArrowDecoratedBox();
-    }
+    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => _arrowDecoratedBox;
 
     #endregion
 
@@ -1483,19 +1432,6 @@ public partial class ToolTip : ContentControl,
         {
             ArrowPosition = ArrowPositionUtils.FlipArrowPosition(position, popup.IsHorizontalFlipped, popup.IsVerticalFlipped);
         }
-    }
-
-    private ArrowDecoratedBox? ResolveArrowDecoratedBox()
-    {
-        if (_arrowDecoratedBox is null)
-        {
-            // Build the template at once while the control is attached and styled. The result is null when the
-            // template is not ready or the theme provides no PART_ArrowDecorator part; callers then degrade to
-            // no arrow.
-            ApplyTemplate();
-        }
-
-        return _arrowDecoratedBox;
     }
 
     private void UpdateColorTracking()

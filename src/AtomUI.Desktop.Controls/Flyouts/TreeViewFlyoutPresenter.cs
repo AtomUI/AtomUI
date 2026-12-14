@@ -13,7 +13,7 @@ namespace AtomUI.Desktop.Controls;
 /// queries <see cref="GetMaskCornerRadius" />, <see cref="GetMaskBounds" /> and <see cref="GetMaskBackground" />
 /// from that box.
 /// </summary>
-public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvider
+public class TreeViewFlyoutPresenter : FloatableTreeView, IArrowAwareShadowMaskInfoProvider
 {
     #region 公共属性定义
 
@@ -79,12 +79,8 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvide
 
     #endregion
         
-    #region 内部属性定义
-    
     private ArrowDecoratedBox? _arrowDecoratedBox;
 
-    #endregion
-    
     /// <inheritdoc />
     private protected override bool CloseOnNonClientPointer => true;
 
@@ -121,7 +117,7 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvide
     {
         if (_arrowDecoratedBox is not null)
         {
-            return _arrowDecoratedBox.CornerRadius;
+            return _arrowDecoratedBox.GetMaskCornerRadius();
         }
 
         return new CornerRadius(0);
@@ -179,6 +175,12 @@ public class TreeViewFlyoutPresenter : FloatableTreeView, IShadowMaskInfoProvide
 
         base.PrepareContainerForItemOverride(container, item, index);
     }
+
+    #region 实现 IArrowAwareShadowMaskInfoProvider 接口
+
+    AbstractArrowDecoratedBox? IArrowAwareShadowMaskInfoProvider.GetArrowDecoratedBox() => _arrowDecoratedBox;
+
+    #endregion
 }
 
 /// <summary>

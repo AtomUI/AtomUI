@@ -20,9 +20,8 @@ public class ScrollBarThumb : AbstractScrollBarThumb
 
     /// <summary>
     /// Selects the lite look of this thumb. While <see langword="true" /> the thumb is as thick as
-    /// <c>LiteModeThumbThickness</c> and grows to <c>NormalModeThumbThickness</c> while <c>IsExpanded</c> is
-    /// <see langword="true" />, for example under the pointer or while pressed. While <see langword="false" /> it
-    /// always has <c>NormalModeThumbThickness</c>. The theme of the owning scroll bar forwards its own
+    /// <c>LiteModeThumbThickness</c> and grows to <c>NormalModeThumbThickness</c> while hovered or pressed.
+    /// Otherwise it always uses <c>NormalModeThumbThickness</c>. The owning scroll bar forwards its own
     /// <c>IsLiteMode</c> here. The default is <see langword="false" />.
     /// </summary>
     public bool IsLiteMode

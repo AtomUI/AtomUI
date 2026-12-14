@@ -16,21 +16,22 @@
                                Grid.Row="0"
                                Grid.Column="0"
                                ClipToBounds="False">
-                            <ScrollContentPresenter x:Name="PART_ContentPresenter"
-                                                    Background="{TemplateBinding Background}"
-                                                    HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
-                                                    VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
-                                                    HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
-                                                    VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
-                                                    Padding="{TemplateBinding Padding}"
-                                                    ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
-                                <ScrollContentPresenter.GestureRecognizers>
+                            <atom:ScrollViewportPresenter x:Name="PART_ContentPresenter"
+                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                          Background="{TemplateBinding Background}"
+                                                          HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                                          VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                                          HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                                          VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                                          Padding="{TemplateBinding Padding}"
+                                                          ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                                <atom:ScrollViewportPresenter.GestureRecognizers>
                                     <ScrollGestureRecognizer
                                         CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
                                         CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
                                         IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
-                                </ScrollContentPresenter.GestureRecognizers>
-                            </ScrollContentPresenter>
+                                </atom:ScrollViewportPresenter.GestureRecognizers>
+                            </atom:ScrollViewportPresenter>
                         </Panel>
                         <ScrollBar Name="PART_HorizontalScrollBar"
                                    Orientation="Horizontal"
@@ -42,37 +43,36 @@
                                    Grid.Row="0"
                                    Grid.Column="1"
                                    AllowAutoHide="{TemplateBinding AllowAutoHide}"/>
-                        <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
                         <Panel Name="ScrollBarsSeparator"
                                Grid.Row="1"
                                Grid.Column="1"
+                               IsHitTestVisible="False"
                                Background="{atom:ScrollViewerTokenResource ColorBgContainer}"
-                               Opacity="0">
-                            <Panel.Transitions>
-                                <atom:TokenTransitions>
-                                    <Transitions>
-                                        <DoubleTransition Property="Opacity"
-                                                          atom:TokenTransitions.Duration="MotionDurationFast" />
-                                    </Transitions>
-                                </atom:TokenTransitions>
-                            </Panel.Transitions>
-                        </Panel>
+                               Opacity="0" />
                     </Grid>
                 </atom:ScopeAwareOverlayLayerPanel>
             </ControlTemplate>
         </Setter>
-        
+
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="ClipToBounds" Value="False" />
-        <Style Selector="^[IsExpanded=true] /template/ Panel#ScrollBarsSeparator">
-            <!-- layout: fixed template or platform geometry; preserve existing dimensions and hit regions. -->
+        <Style Selector="^ /template/ Panel#ScrollBarsSeparator">
+            <Setter Property="Transitions">
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="MotionDurationFast" />
+                    </Transitions>
+                </atom:TokenTransitions>
+            </Setter>
+        </Style>
+        <Style Selector="^[IsExpanded=True] /template/ Panel#ScrollBarsSeparator">
             <Setter Property="Opacity" Value="1" />
         </Style>
-        
+
         <Style Selector="^[AllowAutoHide=True] /template/ Panel#PART_ScrollContentHost">
             <Setter Property="Grid.ColumnSpan" Value="2" />
             <Setter Property="Grid.RowSpan" Value="2" />
         </Style>
-        
+
     </ControlTheme>
 </ResourceDictionary>

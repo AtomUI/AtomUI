@@ -80,31 +80,16 @@ internal static partial class Program
             allowAutoHide: false);
         using var normalRealized = RealizeControl(normal);
 
-        var normalHost = FindScrollViewerVisual<ScopeAwareOverlayLayerPanel>(normal);
-        Expect(normalHost != null &&
-               Grid.GetColumnSpan(normalHost) == 1 &&
-               Grid.GetRowSpan(normalHost) == 1,
-            "Non-lite ScrollViewer without auto-hide should keep the content host in the content grid cell.",
-            failures);
+        VerifyScrollViewport(normal, 1, failures);
 
         normal.SetCurrentValue(AtomScrollViewer.AllowAutoHideProperty, true);
         RefreshLayout(normalRealized.Window);
-        normalHost = FindScrollViewerVisual<ScopeAwareOverlayLayerPanel>(normal);
-        Expect(normalHost != null &&
-               Grid.GetColumnSpan(normalHost) == 2 &&
-               Grid.GetRowSpan(normalHost) == 2,
-            "AllowAutoHide=True should span the content host under overlay scrollbars.",
-            failures);
+        VerifyScrollViewport(normal, 2, failures);
 
         normal.SetCurrentValue(AtomScrollViewer.AllowAutoHideProperty, false);
         normal.SetCurrentValue(AtomScrollViewer.IsLiteModeProperty, true);
         RefreshLayout(normalRealized.Window);
-        normalHost = FindScrollViewerVisual<ScopeAwareOverlayLayerPanel>(normal);
-        Expect(normalHost != null &&
-               Grid.GetColumnSpan(normalHost) == 2 &&
-               Grid.GetRowSpan(normalHost) == 2,
-            "IsLiteMode=True should span the content host even when AllowAutoHide=False.",
-            failures);
+        VerifyScrollViewport(normal, 2, failures);
     }
 
     private static void VerifyAvaScrollViewerAutoHideSpansContentHost(ICollection<string> failures)
@@ -120,15 +105,27 @@ internal static partial class Program
         };
         using var _ = RealizeControl(scrollViewer);
 
-        var host = FindScrollViewerVisual<ScopeAwareOverlayLayerPanel>(scrollViewer);
-        Expect(host != null &&
-               Grid.GetColumnSpan(host) == 2 &&
-               Grid.GetRowSpan(host) == 2,
-            "Ava ScrollViewer AllowAutoHide=True should target the actual scoped content host.",
-            failures);
-        Expect(FindVisualByName<AvaScrollBar>(scrollViewer, "PART_VerticalScrollBar") != null,
-            "Ava ScrollViewer should keep the expected Avalonia scrollbar template part.",
-            failures);
+        VerifyScrollViewport(scrollViewer, 2, failures);
+    }
+
+    private static void VerifyScrollViewport(AvaScrollViewer viewer, int span, ICollection<string> failures)
+    {
+        var host = FindVisualByName<Panel>(viewer, "PART_ScrollContentHost");
+        var horizontal = FindVisualByName<AvaScrollBar>(viewer, "PART_HorizontalScrollBar");
+        var vertical = FindVisualByName<AvaScrollBar>(viewer, "PART_VerticalScrollBar");
+        if (host is null || horizontal is not { IsVisible: true } || vertical is not { IsVisible: true })
+        {
+            failures.Add($"{viewer.GetType()} should realize the content host and both overflowing scroll bars.");
+            return;
+        }
+
+        // The outer overlay host covers the whole viewer. Only the inner content host occupies grid cells.
+        Expect(Grid.GetColumnSpan(host) == span && Grid.GetRowSpan(host) == span,
+            $"{viewer.GetType()} content should span {span} row(s) and column(s).", failures);
+        var width = viewer.Bounds.Width - (span == 1 ? vertical.Bounds.Width : 0);
+        var height = viewer.Bounds.Height - (span == 1 ? horizontal.Bounds.Height : 0);
+        Expect(MathUtils.AreClose(viewer.Viewport.Width, width) && MathUtils.AreClose(viewer.Viewport.Height, height),
+            $"{viewer.GetType()} viewport was {viewer.Viewport}, expected {width} x {height}.", failures);
     }
 
     private static void VerifyScrollViewerLiteModeState(ICollection<string> failures)

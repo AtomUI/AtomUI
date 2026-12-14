@@ -13,6 +13,9 @@
         </ControlTemplate>
     </Setter>
 
+    <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbBg}" />
+    <Setter Property="CornerRadius" Value="{atom:ScrollViewerTokenResource ThumbCornerRadius}" />
+
     <Style Selector="^[IsMotionEnabled=True]">
         <Setter Property="Transitions">
             <atom:TokenTransitions>
@@ -25,55 +28,23 @@
         </Setter>
     </Style>
 
-    <Style Selector="^:is(atom|ScrollBarThumb)">
-        <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbBg}" />
-        <Setter Property="CornerRadius"
-                Value="{atom:ScrollViewerTokenResource ThumbCornerRadius}" />
-
-        <Style Selector="^:pointerover">
-            <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbHoverBg}" />
-            <Style Selector="^[IsLiteMode=True]">
-                <Setter Property="IsExpanded" Value="True" />
-            </Style>
-        </Style>
-
-        <Style Selector="^:pressed">
-            <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbActiveBg}" />
-            <Style Selector="^[IsLiteMode=True]">
-                <Setter Property="IsExpanded" Value="True" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[Orientation=Vertical]">
-            <Style Selector="^[IsLiteMode=True]">
-                <Setter Property="Width"
-                        Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
-                <Style Selector="^[IsExpanded=True]">
-                    <Setter Property="Width"
-                            Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
-                </Style>
-            </Style>
-            <Style Selector="^[IsLiteMode=False]">
-                <Setter Property="Width"
-                        Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
-            </Style>
-        </Style>
-        <Style Selector="^[Orientation=Horizontal]">
-            <Style Selector="^[IsLiteMode=True]">
-                <Setter Property="Height"
-                        Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
-
-                <Style Selector="^[IsExpanded=True]">
-                    <Setter Property="Height"
-                            Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
-                </Style>
-
-            </Style>
-            <Style Selector="^[IsLiteMode=False]">
-                <Setter Property="Height"
-                        Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
-            </Style>
-        </Style>
+    <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbHoverBg}" />
+    </Style>
+    <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{atom:ScrollViewerTokenResource ThumbActiveBg}" />
     </Style>
 
+    <Style Selector="^[Orientation=Vertical]">
+        <Setter Property="Width" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+        <Style Selector="^[IsLiteMode=True]:not(:pointerover):not(:pressed)">
+            <Setter Property="Width" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
+        </Style>
+    </Style>
+    <Style Selector="^[Orientation=Horizontal]">
+        <Setter Property="Height" Value="{atom:ScrollViewerTokenResource NormalModeThumbThickness}" />
+        <Style Selector="^[IsLiteMode=True]:not(:pointerover):not(:pressed)">
+            <Setter Property="Height" Value="{atom:ScrollViewerTokenResource LiteModeThumbThickness}" />
+        </Style>
+    </Style>
 </ControlTheme>

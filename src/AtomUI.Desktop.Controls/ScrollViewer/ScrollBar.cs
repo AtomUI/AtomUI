@@ -20,8 +20,7 @@ public class ScrollBar : AbstractScrollBar
 
     /// <summary>
     /// Selects the lite mode of this scroll bar and, through the theme, of its thumb, which is thinner in lite mode.
-    /// It also decides what <see cref="UpdateIsExpandedState" /> does while auto-hide is off. The theme of the
-    /// scroll viewer forwards its own <c>IsLiteMode</c> here. The default is <see langword="false" />.
+    /// A viewer forwards its own <c>IsLiteMode</c> to both bars. The default is <see langword="false" />.
     /// </summary>
     public bool IsLiteMode
     {
@@ -30,35 +29,4 @@ public class ScrollBar : AbstractScrollBar
     }
 
     #endregion
-    
-    public ScrollBar()
-    {
-    }
-    
-    /// <summary>
-    /// Called when <c>AllowAutoHide</c> changes. While auto-hide is off, the timer that delays expanding and
-    /// collapsing is stopped in both lite and normal mode. In normal mode the scroll bar is also reported as not
-    /// expanded through <c>IsEffectiveExpanded</c>, as the base method does. In lite mode that state keeps its
-    /// current value.
-    /// </summary>
-    protected override void UpdateIsExpandedState()
-    {
-        if (!IsLiteMode)
-        {
-            if (!AllowAutoHide)
-            {
-                var timer = this.GetTimer();
-                timer?.Stop();
-                IsEffectiveExpanded = false;
-            }
-        }
-        else
-        {
-            if (!AllowAutoHide)
-            {
-                var timer = this.GetTimer();
-                timer?.Stop();
-            }
-        }
-    }
 }

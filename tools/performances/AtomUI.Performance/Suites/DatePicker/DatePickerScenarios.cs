@@ -1,4 +1,4 @@
-using System.Reflection;
+using AtomUI.Desktop.Controls.Primitives;
 using Avalonia.Controls;
 
 namespace AtomUI.Performance;
@@ -75,11 +75,10 @@ internal static partial class Program
         };
     }
 
-    private static Control CreatePickerPresenterForTest(Control picker)
+    private static Control CreatePickerPresenterForTest(InfoPickerInput picker)
     {
-        var method = picker.GetType().GetMethod(
-            "CreatePickerPresenter",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        return (Control)method!.Invoke(picker, null)!;
+        // Open the edit session before measuring the presenter without its popup shell.
+        picker.IsPickerOpen = true;
+        return picker.PickerPresenter ?? throw new InvalidOperationException("The picker did not create a presenter.");
     }
 }

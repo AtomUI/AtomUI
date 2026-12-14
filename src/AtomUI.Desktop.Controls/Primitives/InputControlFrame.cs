@@ -745,8 +745,37 @@ internal class InputControlFrame : ContentControl,
     {
         // Avalonia manages :focus-within for the frame itself. Keep the combined input state
         // independent so a change in the focused descendant or across an owned popup cannot toggle it twice.
-        PseudoClasses.Set(
-            ":input-focus-within",
-            _isLogicalFocusWithin || IsKeyboardFocusWithin || IsInputFocusWithin);
+        const string focusClass = ":input-focus-within";
+        var focused = _isLogicalFocusWithin || IsKeyboardFocusWithin || IsInputFocusWithin;
+        if (PseudoClasses.Contains(focusClass) == focused)
+        {
+            return;
+        }
+
+        if (!focused || (!IsAnimating(BorderBrushProperty) && !IsAnimating(BoxShadowProperty) && !IsAnimating(BackgroundProperty)))
+        {
+            PseudoClasses.Set(focusClass, focused);
+            return;
+        }
+
+        // Focus can return before the first blur frame. When the animated value already equals the
+        // new target, Avalonia starts the reverse transition at the previous (unfocused) target.
+        // Compare against the resolved style values so custom brushes and validation states still win.
+        var border     = BorderBrush;
+        var background = Background;
+        var shadow     = BoxShadow;
+        PseudoClasses.Set(focusClass, true);
+        if (SameSurfaceBrush(border, GetBaseValue(BorderBrushProperty).GetValueOrDefault()) &&
+            SameSurfaceBrush(background, GetBaseValue(BackgroundProperty).GetValueOrDefault()) &&
+            shadow.Equals(GetBaseValue(BoxShadowProperty).GetValueOrDefault()))
+        {
+            // All three channels are already at rest. Retire only the redundant round trip.
+            using var completed = new TransitionSuppressionScope(this);
+        }
     }
+
+    // A transition may interpolate transparent white to transparent black at zero alpha.
+    private static bool SameSurfaceBrush(IBrush? current, IBrush? target) =>
+        Equals(current, target) ||
+        (current is ISolidColorBrush { Color.A: 0 } && target is ISolidColorBrush { Color.A: 0 });
 }

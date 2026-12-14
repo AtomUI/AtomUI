@@ -29,7 +29,8 @@ Token 按控件语义分类维护：
 - 新增 `ItemMargin`（时间单元左右外边距，默认 `UniformlyMarginXXS`，antd `marginInline: marginXXS`），替换 `4,0` 字面量。
 - `ItemBackgroundInset` 控制 TimePicker 和 RangeTimePicker 选中、悬停和键盘导航高亮在行内的留白。默认值为零。Shadcn 主题在上下各内缩 `LineWidth`，使用原有行距和命中区域。
 - `CenterItemContent` 控制 TimePicker 和 RangeTimePicker 时间列文字是否水平居中。Shadcn 启用居中并将默认内边距设为零。其他主题沿用左对齐的默认值，仍可独立配置 `ItemPadding`。
-- RangeTimePicker 的 RangePickerArrowMargin/RangePickerIndicatorThickness 与 RangeMarginToAnchor 使用 RangeTimePicker 身份；原 InfoPickerInput 配置应迁移到实际 range 终端。
+- RangeTimePicker 的 `RangePickerArrowMargin` 和 `RangePickerIndicatorThickness` 分别控制分隔箭头留白和活动端指示条厚度。
+- 四个日期与时间选择器分别读取各自的 `PopupMarginToAnchor`。内置语言在 `UniformlyMarginXXS` 基础上预留输入框聚焦光晕的外扩宽度。间距取主题稳定值，不随聚焦动画变化。箭头的圆角补偿另由 Popup 计算。实例上的 `MarginToAnchor` 优先，清除后恢复主题值。
 
 TimeView 与 TimeViewCell 位于注册控件 ScrollViewer 内；TimeView 把所属 Picker 的 Token owner 转发给各列，TimeViewCell 是 Token owner
 透明的注册控件，因此单元的颜色、圆角与过渡时长跟随所属 Picker（原先借读 `ListView` 的 Own Token，现读所属 Picker 的全局 Token，默认

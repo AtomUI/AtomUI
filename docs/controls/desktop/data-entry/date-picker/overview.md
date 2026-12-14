@@ -27,7 +27,7 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 | --- | --- |
 | 单值 | SelectedDateTime：可空日期时间，TwoWay，原生数据验证。 |
 | 范围 | RangeStartSelectedDate / RangeEndSelectedDate：可空端点，TwoWay，原生数据验证；面板接收一次范围快照。 |
-| 默认/重置 | DefaultDateTime、RangeStartDefaultDate、RangeEndDefaultDate；Clear 清空，Reset 使用默认值。 |
+| 默认/重置 | 首次初始化时仅为未赋值的日期或端点应用默认值。显式空值和绑定优先。`Clear()` 清空后重新挂载或更换模板仍为空，`Reset()` 恢复默认值。 |
 | 单位 | PickerMode：Date、Week、Month、Quarter、Year，独立于 PanelKind。 |
 | 打开定位 | PickerDisplayDate：空选中时的锚点，不写入值或改变清除状态。 |
 | 约束 | MinDate / MaxDate：包含边界，忽略时间并按单位解释；反向有效边界收敛到最小单位。 |
@@ -38,6 +38,10 @@ DatePicker 提供单值日期时间输入，RangeDatePicker 提供范围日期�
 
 内部 Calendar、CalendarItem、Presenter、HeaderBackground 与指示器不是用户日期 API。
 Picker owner 发布绑定、Form、部分/最终确认，不把 DateViewer.Selected 机械转发成提交。
+
+调用 `ClosePicker()` 或设置 `IsPickerOpen=false` 按当前确认规则关闭弹层。`IsPopupPinnedOpen=true` 时普通关闭请求无效，Escape 仍可撤销编辑。
+弹层打开期间外框保持激活，鼠标进入面板不改变边框和光晕。关闭后外框按焦点与悬停位置显示。
+更换 `PickerPresenter` 会结束当前编辑并丢弃未提交的草稿。控件离树时保留应用传入的 Presenter。
 
 ### 打开与关闭动效配置
 
@@ -90,7 +94,7 @@ RangeDatePicker 的范围编辑使用端点轮转状态机。每次用户成功�
 键盘行为对齐 Ant Design（rc-picker），另加面板导航键转发：
 
 - **停靠点**：输入框（范围为开始、结束两个输入），然后是清除按钮；外框、日历图标和范围箭头不是停靠点。焦点在控件内时显示清除按钮，清除后焦点回到输入框。范围的活动端与获得焦点的输入保持一致。
-- **清除**：清除按钮与 `Clear()` 清空值和键入草稿并关闭弹层；清空输入框不视为输入文字，不会打开弹层或切换范围活动端。
+- **清除**：已有提交值且允许编辑时，悬停或键盘焦点进入可显示清除按钮。范围只确认一端也可以清除。仅预览或键入不会产生可清除的值。清除按钮与 `Clear()` 清空值和键入草稿并关闭弹层；清空输入框不视为输入文字，不会打开弹层或切换范围活动端。
 - **打开**：获得焦点不打开弹层；输入文字或在关闭状态按 Enter 打开。
 - **输入文字**：文本须完整匹配显示格式（`Format`，或按 `PickerMode` 的默认格式；周可省略本地化后缀）。有效且可选的值成为候选并在面板中定位，不写提交值；无效文本保持原候选。
 - **Enter**：提交候选并关闭，不需要确认按钮；范围的开始端提交后转到结束端并保持打开，两端都确认后关闭。文本无效时不响应；单值文本为空时清空值。

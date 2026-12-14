@@ -10,10 +10,6 @@
     <ControlTheme.BasedOn>
         <atom:InfoPickerInputTheme TargetType="atom:RangeInfoPickerInput" />
     </ControlTheme.BasedOn>
-    <!-- Focus is shown by the input frame (border + outline shadow), not a separate adorner. -->
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <!-- The focus outline shadow is drawn outside the input frame and must not be clipped by the host. -->
-    <Setter Property="ClipToBounds" Value="False" />
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:RangeInfoPickerInput">
             <Panel>
@@ -21,10 +17,12 @@
                      for pointer hits on its padding; it is a local tab group ordered by TabIndex because the clear button
                      precedes the inputs in the frame's visual tree. -->
                 <atom:AddOnDecoratedBox
-                    Name="{x:Static atom:AddOnDecoratedBox.AddOnDecoratedBoxPart}"
+                    x:Name="PART_AddOnDecoratedBox"
                     Focusable="True"
                     IsTabStop="False"
                     KeyboardNavigation.TabNavigation="Local"
+                    Classes.semantic-scope-input="True"
+                    IsInputFocusWithin="{TemplateBinding IsPickerOpen}"
                     IsEnabled="{TemplateBinding IsEnabled}"
                     MinWidth="{TemplateBinding MinWidth}"
                     StyleVariant="{TemplateBinding StyleVariant}"
@@ -36,8 +34,6 @@
                     LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
                     RightAddOn="{TemplateBinding RightAddOn}"
                     RightAddOnTemplate="{TemplateBinding RightAddOnTemplate}"
-                    ContentLeftAddOn="{TemplateBinding ContentLeftAddOn}"
-                    ContentLeftAddOnTemplate="{TemplateBinding ContentLeftAddOnTemplate}"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
@@ -46,15 +42,27 @@
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                     HostBorderBrush="{TemplateBinding BorderBrush}">
+                    <atom:AddOnDecoratedBox.ContentLeftAddOn>
+                        <atom:AddOnContentPresenter
+                            Classes.semantic-prefix="True"
+                            Content="{CompiledBinding $parent[atom:RangeInfoPickerInput].ContentLeftAddOn}"
+                            ContentTemplate="{CompiledBinding $parent[atom:RangeInfoPickerInput].ContentLeftAddOnTemplate}"
+                            VerticalAlignment="Stretch"
+                            VerticalContentAlignment="Center"
+                            HorizontalAlignment="Left"
+                            Focusable="False" />
+                    </atom:AddOnDecoratedBox.ContentLeftAddOn>
                     <atom:AddOnDecoratedBox.ContentRightAddOn>
                         <StackPanel Orientation="Horizontal"
+                                    Classes.semantic-suffix="True"
                                     Spacing="{atom:OwnerTokenResource SpacingXS}">
                             <atom:PickerClearUpButton
                                 Name="PART_ClearUpButton"
                                 Icon="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon}"
                                 FormFeedback="{CompiledBinding $parent[atom:InfoPickerInput].FormFeedback}"
                                 IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
-                                IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Classes.semantic-scope-handle="True" />
                             <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
                                                         Content="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOn}"
                                                         ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOnTemplate}" />
@@ -63,6 +71,7 @@
                     <Grid ColumnDefinitions="*, Auto, *">
                         <atom:InfoPickerTextBox Name="PART_InfoInputBox"
                                                 KeyboardNavigation.TabIndex="0"
+                                                Classes.semantic-input="True"
                                                 Grid.Column="0"
                                                 HorizontalContentAlignment="Stretch"
                                                 VerticalContentAlignment="Center"
@@ -88,6 +97,7 @@
                         <atom:InfoPickerTextBox
                             Name="PART_SecondaryInfoInputBox"
                             KeyboardNavigation.TabIndex="1"
+                            Classes.semantic-secondary-input="True"
                             Grid.Column="2"
                             HorizontalContentAlignment="Stretch"
                             VerticalContentAlignment="Center"
@@ -105,8 +115,10 @@
                             PlaceholderText="{TemplateBinding SecondaryPlaceholderText}" />
                     </Grid>
                 </atom:AddOnDecoratedBox>
-                <Canvas>
+                <Canvas IsHitTestVisible="False">
                     <Rectangle Name="PART_RangePickerIndicator"
+                               Canvas.Left="{TemplateBinding PickerIndicatorOffsetX}"
+                               Canvas.Bottom="0"
                                Opacity="{TemplateBinding RangePickerIndicatorOpacity}" />
                 </Canvas>
                 <atom:Popup Name="PART_Popup"
@@ -114,15 +126,18 @@
                             CloseMotion="{TemplateBinding CloseMotion}"
                             WindowManagerAddShadowHint="False"
                             IsLightDismissEnabled="True"
+                            IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
                             RequestedPlacement="{TemplateBinding PickerPlacement}"
+                            VerticalPlacementFrame="{CompiledBinding ElementName=PART_AddOnDecoratedBox}"
                             IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
                             OverlayDismissEventPassThrough="True"
                             IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
                             IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"
                             MarginToAnchor="{TemplateBinding MarginToAnchor}">
-                    <atom:ArrowDecoratedBox Content="{TemplateBinding PickerPresenter}"
+                    <atom:ArrowDecoratedBox Classes.semantic-popup-root="True"
+                                            Content="{TemplateBinding PickerPresenter}"
                                             IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
                                             ArrowPosition="{TemplateBinding ArrowPosition}"
                                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
@@ -132,8 +147,6 @@
     </Setter>
 
     <Style Selector="^:is(atom|RangeInfoPickerInput)">
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="VerticalAlignment" Value="Top" />
         <Style Selector="^:flyout-open">
             <Style Selector="^ /template/ atom|InfoPickerTextBox">
                 <Setter Property="Foreground"

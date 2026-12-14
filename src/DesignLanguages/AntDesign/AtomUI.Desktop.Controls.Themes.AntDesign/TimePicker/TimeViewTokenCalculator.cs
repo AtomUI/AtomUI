@@ -12,12 +12,15 @@ public static class TimeViewTokenCalculator
 {
     /// <summary>
     /// Assigns the Ant Design values of the time view layer to <paramref name="token" />: the horizontal margin
-    /// of an item and the visible arrow of the popup.
+    /// of an item, the anchor gap and the visible arrow of the popup.
     /// </summary>
     public static void Calculate(in TokenEvaluationContext<AntDesignToken> context, DesignToken global, AbstractTimeViewToken token)
     {
-        token.ItemMargin        = new Thickness(global.UniformlyMarginXXS, 0);
-        token.PopupArrowVisible = true;
+        // Reserve the settled ring once so the popup stays in place while focus animates.
+        var ring = global.InputActiveShadow;
+        token.PopupMarginToAnchor = global.UniformlyMarginXXS + (ring.Count > 0 ? Math.Max(0, ring[0].Spread) : 0);
+        token.ItemMargin          = new Thickness(global.UniformlyMarginXXS, 0);
+        token.PopupArrowVisible   = true;
     }
 
 

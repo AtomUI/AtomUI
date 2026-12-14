@@ -25,7 +25,7 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     /// </summary>
     public static readonly StyledProperty<string?> SecondaryPlaceholderTextProperty =
         AvaloniaProperty.Register<RangeInfoPickerInput, string?>(nameof(SecondaryPlaceholderText));
-    
+
     /// <summary>
     /// Gets or sets the placeholder text of the end input only; the start input has its own placeholder. The
     /// default is <see langword="null" />, which shows no placeholder.
@@ -35,7 +35,7 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         get => GetValue(SecondaryPlaceholderTextProperty);
         set => SetValue(SecondaryPlaceholderTextProperty, value);
     }
-    
+
     #endregion
 
     #region 内部属性定义
@@ -43,7 +43,7 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     internal static readonly DirectProperty<RangeInfoPickerInput, RangeActivatedPart> RangeActivatedPartProperty =
         AvaloniaProperty.RegisterDirect<RangeInfoPickerInput, RangeActivatedPart>(nameof(RangeActivatedPart),
             o => o.RangeActivatedPart);
-    
+
     /// <summary>
     /// Size of the range arrow between the two inputs. The arrow is a registered Icon, so an owner read on it would
     /// resolve to the Icon identity: the theme reads the picker's values on the picker and template-binds them to
@@ -58,6 +58,23 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     internal static readonly StyledProperty<IBrush?> RangeArrowBrushProperty =
         AvaloniaProperty.Register<RangeInfoPickerInput, IBrush?>(nameof(RangeArrowBrush));
 
+    internal static readonly StyledProperty<double> RangePickerIndicatorOpacityProperty =
+        AvaloniaProperty.Register<RangeInfoPickerInput, double>(nameof(RangePickerIndicatorOpacity), 0d);
+
+    internal static readonly StyledProperty<double> PickerIndicatorOffsetXProperty =
+        AvaloniaProperty.Register<RangeInfoPickerInput, double>(nameof(PickerIndicatorOffsetX), double.NaN);
+
+    internal static readonly StyledProperty<string?> SecondaryTextProperty =
+        AvaloniaProperty.Register<RangeInfoPickerInput, string?>(nameof(SecondaryText));
+
+    private RangeActivatedPart _rangeActivatedPart;
+
+    internal RangeActivatedPart RangeActivatedPart
+    {
+        get => _rangeActivatedPart;
+        set => SetAndRaise(RangeActivatedPartProperty, ref _rangeActivatedPart, value);
+    }
+
     internal double RangeArrowSize
     {
         get => GetValue(RangeArrowSizeProperty);
@@ -70,44 +87,17 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         set => SetValue(RangeArrowBrushProperty, value);
     }
 
-    internal static readonly StyledProperty<double> RangePickerIndicatorOpacityProperty =
-        AvaloniaProperty.Register<RangeInfoPickerInput, double>(nameof(RangePickerIndicatorOpacity), 0d);
-    
     internal double RangePickerIndicatorOpacity
     {
         get => GetValue(RangePickerIndicatorOpacityProperty);
         set => SetValue(RangePickerIndicatorOpacityProperty, value);
     }
 
-    internal static readonly StyledProperty<double> PickerIndicatorOffsetXProperty =
-        AvaloniaProperty.Register<RangeInfoPickerInput, double>(nameof(PickerIndicatorOffsetX), double.NaN);
-    
-    internal static readonly StyledProperty<double> PickerIndicatorOffsetYProperty =
-        AvaloniaProperty.Register<RangeInfoPickerInput, double>(nameof(PickerIndicatorOffsetY));
-    
-    internal static readonly StyledProperty<string?> SecondaryTextProperty =
-        AvaloniaProperty.Register<RangeInfoPickerInput, string?>(nameof(SecondaryText));
-    
-    private RangeActivatedPart _rangeActivatedPart;
-
-    internal RangeActivatedPart RangeActivatedPart
-    {
-        get => _rangeActivatedPart;
-        set => SetAndRaise(RangeActivatedPartProperty, ref _rangeActivatedPart, value);
-    }
-    
     internal double PickerIndicatorOffsetX
     {
         get => GetValue(PickerIndicatorOffsetXProperty);
         set => SetValue(PickerIndicatorOffsetXProperty, value);
     }
-    
-    internal double PickerIndicatorOffsetY
-    {
-        get => GetValue(PickerIndicatorOffsetYProperty);
-        set => SetValue(PickerIndicatorOffsetYProperty, value);
-    }
-    
 
     internal string? SecondaryText
     {
@@ -116,32 +106,27 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     }
 
     #endregion
-        
+
     private readonly TransitionInitializationSession _transitionInitialization;
 
-    static RangeInfoPickerInput()
-    {
-        AffectsArrange<RangeInfoPickerInput>(PickerIndicatorOffsetXProperty, PickerIndicatorOffsetYProperty);
-    }
-    
-    private protected Rectangle? RangePickerIndicator;
-    private protected PathIcon? RangePickerArrow;
-    private protected TextBox? SecondaryInfoInputBox;
+    private Rectangle? _rangePickerIndicator;
+    private protected TextBox? SecondaryInfoInputBox { get; private set; }
 
     /// <summary>
-    /// Clears the text of both inputs, the start input and the end input. The base implementation, which clears only
-    /// the start input, is not called.
+    /// Defers indicator transitions until the initial layout is ready.
     /// </summary>
-    public override void Clear()
-    {
-        InfoInputBox?.Clear();
-        SecondaryInfoInputBox?.Clear();
-    }
-    
-
     protected RangeInfoPickerInput()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
+    }
+
+    /// <summary>
+    /// Clears both editors.
+    /// </summary>
+    public override void Clear()
+    {
+        base.Clear();
+        SecondaryInfoInputBox?.Clear();
     }
 
     /// <summary>
@@ -172,81 +157,48 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
     {
         _transitionInitialization?.Reset();
         base.OnTemplateChanged(e);
+        SecondaryInfoInputBox = null;
+        _rangePickerIndicator = null;
     }
 
     /// <summary>
-    /// Calls the base implementation, then resolves the end input (<c>PART_SecondaryInfoInputBox</c>), the range
-    /// indicator (<c>PART_RangePickerIndicator</c>) and the range arrow (<c>PART_RangePickerArrow</c>). The
-    /// subscription to the indicator's height change moves from the previous indicator to the new one, the picker
-    /// popup's <c>OverlayInputPassThroughElement</c> is set to the decorated box, and the transition initialization
-    /// session is completed. Call the base method from an override.
+    /// Resolves the secondary editor and indicator before the base class applies a pending open request.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        base.OnApplyTemplate(e);
-        if (RangePickerIndicator is not null)
-        {
-            RangePickerIndicator.PropertyChanged -= HandleIndicatorPropertyChanged;
-        }
-
         SecondaryInfoInputBox = e.NameScope.Get<TextBox>("PART_SecondaryInfoInputBox");
-        RangePickerIndicator  = e.NameScope.Get<Rectangle>("PART_RangePickerIndicator");
-        RangePickerIndicator.PropertyChanged += HandleIndicatorPropertyChanged;
-        RangePickerArrow = e.NameScope.Get<PathIcon>("PART_RangePickerArrow");
-        if (PickerPopup != null)
-        {
-            PickerPopup.OverlayInputPassThroughElement = DecoratedBox;
-        }
+        _rangePickerIndicator = e.NameScope.Get<Rectangle>("PART_RangePickerIndicator");
+        base.OnApplyTemplate(e);
         _transitionInitialization.CompleteInitialization();
     }
 
-    // The active bar sits on the bottom edge (offset = frame height - bar height, computed in MeasureOverride): a new
-    // thickness from the theme must re-measure, or the bar grows below the frame.
-    private void HandleIndicatorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
+    /// <inheritdoc />
+    protected override void SetupPopupProperties()
     {
-        if (args.Property == HeightProperty)
+        if (PickerPopup is not null)
         {
-            InvalidateMeasure();
+            PickerPopup.OverlayInputPassThroughElement = DecoratedBox;
         }
     }
 
-    private bool IsPointerInTextBox(TextBox? textBox, Point position, double? contentStartOffsetX)
+    /// <inheritdoc />
+    private protected override void AttachTemplateHandlers()
     {
-        if (textBox is null)
+        base.AttachTemplateHandlers();
+        if (SecondaryInfoInputBox is not null)
         {
-            return false;
+            SecondaryInfoInputBox.PropertyChanged += HandleInputTextChanged;
         }
-
-        var pos = textBox.TranslatePoint(new Point(0, 0), this);
-        if (!pos.HasValue)
-        {
-            return false;
-        }
-
-        var targetWidth  = textBox.Bounds.Width;
-        var targetHeight = textBox.Bounds.Height;
-        var originalStartOffsetX = pos.Value.X;
-        var startOffsetX         = contentStartOffsetX ?? originalStartOffsetX;
-        var endOffsetX           = originalStartOffsetX + targetWidth;
-        var offsetY      = pos.Value.Y;
-
-        targetWidth = endOffsetX - startOffsetX;
-        var bounds = new Rect(new Point(startOffsetX, offsetY), new Size(targetWidth, targetHeight));
-        return bounds.Contains(position);
     }
 
-    private double? GetContentStartOffsetX()
+    /// <inheritdoc />
+    private protected override void DetachTemplateHandlers()
     {
-        if (ContentLeftAddOn is Control leftContent)
+        if (SecondaryInfoInputBox is not null)
         {
-            var leftContentPos = leftContent.TranslatePoint(new Point(0, 0), this);
-            if (leftContentPos.HasValue)
-            {
-                return leftContentPos.Value.X + leftContent.Bounds.Width;
-            }
+            SecondaryInfoInputBox.PropertyChanged -= HandleInputTextChanged;
         }
-
-        return null;
+        base.DetachTemplateHandlers();
     }
 
     /// <summary>
@@ -260,13 +212,12 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         base.OnPropertyChanged(change);
         if (change.Property == RangeActivatedPartProperty)
         {
+            SetupPickerIndicatorPosition();
             NotifyRangeActivatedPartChanged();
             SyncKeyboardFocusToActivatedPart();
         }
     }
-    
-    // The activated part and the focused input stay in step, as in Ant Design: tabbing into an input activates its
-    // part, and a part switch made by the editor (for example after the start date is chosen) moves focus with it.
+
     /// <summary>
     /// Calls the base implementation, then activates the start part when the start input receives focus and the
     /// end part when the end input does. Focus on any other element leaves the active part unchanged. Call the
@@ -277,11 +228,11 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         base.OnGotFocus(e);
         if (ReferenceEquals(e.Source, InfoInputBox))
         {
-            SetRangeActivatedPart(RangeActivatedPart.Start);
+            RangeActivatedPart = RangeActivatedPart.Start;
         }
         else if (ReferenceEquals(e.Source, SecondaryInfoInputBox))
         {
-            SetRangeActivatedPart(RangeActivatedPart.End);
+            RangeActivatedPart = RangeActivatedPart.End;
         }
     }
 
@@ -295,7 +246,7 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         base.OnLostFocus(e);
         if (!IsPickerOpen && !IsPickerElement(e.NewFocusedElement))
         {
-            SetRangeActivatedPart(RangeActivatedPart.None);
+            RangeActivatedPart = RangeActivatedPart.None;
         }
     }
 
@@ -326,6 +277,81 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
         _ => null
     };
 
+    /// <inheritdoc />
+    private protected override void OnInputTextChanged(TextBox input, string text)
+    {
+        RangeActivatedPart = input == SecondaryInfoInputBox ? RangeActivatedPart.End : RangeActivatedPart.Start;
+        base.OnInputTextChanged(input, text);
+    }
+
+    /// <inheritdoc />
+    private protected override void OpenPickerFromPointer(PointerReleasedEventArgs args)
+    {
+        if (InfoInputBox is { } start && SecondaryInfoInputBox is { } end)
+        {
+            // Resolve padding and the separator in editor coordinates, including mirrored layouts.
+            var startDistance = Math.Abs(args.GetPosition(start).X - start.Bounds.Width / 2);
+            var endDistance   = Math.Abs(args.GetPosition(end).X - end.Bounds.Width / 2);
+            RangeActivatedPart = startDistance < endDistance ? RangeActivatedPart.Start : RangeActivatedPart.End;
+        }
+        base.OpenPickerFromPointer(args);
+    }
+
+    /// <summary>
+    /// Tracks the final editor bounds when the available width, density or add-ons change.
+    /// </summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        SetupPickerIndicatorPosition();
+        return size;
+    }
+
+    /// <inheritdoc />
+    protected override void NotifyPickerClosing()
+    {
+        RangeActivatedPart = RangeActivatedPart.None;
+        base.NotifyPickerClosing();
+    }
+
+    /// <summary>
+    /// Notifies the date or time session of the new active endpoint.
+    /// </summary>
+    protected abstract void NotifyRangeActivatedPartChanged();
+
+    /// <summary>
+    /// Aligns the indicator with the active editor. The template anchors its bottom edge and animates its position.
+    /// </summary>
+    protected void SetupPickerIndicatorPosition()
+    {
+        if (_rangePickerIndicator is not { } indicator)
+        {
+            return;
+        }
+        var input         = ActivatedInputBox;
+        var opacity       = input is null ? 0d : 1d;
+        var targetOpacity = this.GetBaseValue(RangePickerIndicatorOpacityProperty);
+        if (!targetOpacity.HasValue || targetOpacity.Value != opacity)
+        {
+            RangePickerIndicatorOpacity = opacity;
+        }
+        if (input is null || input.Bounds.Width <= 0 || indicator.GetVisualParent() is not Visual canvas ||
+            input.TranslatePoint(default, canvas) is not { } offset)
+        {
+            return;
+        }
+        if (!MathUtils.AreClose(indicator.Width, input.Bounds.Width))
+        {
+            indicator.Width = input.Bounds.Width;
+        }
+        // Compare the target, not the intermediate value of a running transition.
+        var targetX = this.GetBaseValue(PickerIndicatorOffsetXProperty);
+        if (!targetX.HasValue || !MathUtils.AreClose(targetX.Value, offset.X))
+        {
+            PickerIndicatorOffsetX = offset.X;
+        }
+    }
+
     private void SyncKeyboardFocusToActivatedPart()
     {
         var target = ActivatedInputBox;
@@ -334,240 +360,6 @@ public abstract class RangeInfoPickerInput : InfoPickerInput
             (ReferenceEquals(focused, InfoInputBox) || ReferenceEquals(focused, SecondaryInfoInputBox)))
         {
             target.Focus(NavigationMethod.Tab);
-        }
-    }
-
-    /// <summary>
-    /// Handles a pointer release on this control while it is not read-only: a release on the start input activates
-    /// the start part and opens the picker, a release on the end input or anywhere else except the clear button
-    /// activates the end part and opens the picker, and a release on the clear button in clear mode closes the
-    /// picker. Each of these marks the release handled. A right-button release with this control as the source
-    /// raises the context request and takes over its handled state. The base implementation is not called.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs args)
-    {
-        if (args.Source == this
-            && !args.Handled
-            && args.InitialPressMouseButton == MouseButton.Right)
-        {
-            var contextRequestedEventArgs = new ContextRequestedEventArgs(args);
-            RaiseEvent(contextRequestedEventArgs);
-            args.Handled = contextRequestedEventArgs.Handled;
-        }
-
-        if (!args.Handled && !IsReadOnly && args.Source is Visual source)
-        {
-            // Check if click is inside the input area (not in popup)
-            if (PickerPopup?.IsInsidePopup(source) != true)
-            {
-                var pointerPosition = args.GetPosition(this);
-                var contentStartOffsetX = GetContentStartOffsetX();
-                if (IsPointerInTextBox(InfoInputBox, pointerPosition, contentStartOffsetX))
-                {
-                    SetRangeActivatedPart(RangeActivatedPart.Start);
-                    SetPickerOpenIfChanged(true);
-                }
-                else if (IsPointerInTextBox(SecondaryInfoInputBox, pointerPosition, contentStartOffsetX) ||
-                         !ClickInClearUpButtonWithClearMode(args))
-                {
-                    SetRangeActivatedPart(RangeActivatedPart.End);
-                    SetPickerOpenIfChanged(true);
-                }
-                else
-                {
-                    SetPickerOpenIfChanged(false);
-                }
-                args.Handled = true;
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Arranges the content with the base implementation, places the range indicator at
-    /// <see cref="PickerIndicatorOffsetX" /> and <see cref="PickerIndicatorOffsetY" />, and returns the base size
-    /// inflated by the border thickness of the decorated box.
-    /// </summary>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var borderThickness = DecoratedBox?.BorderThickness ?? default;
-        var size            = base.ArrangeOverride(finalSize).Inflate(borderThickness);
-        if (RangePickerIndicator is not null)
-        {
-            if (!MathUtils.AreClose(Canvas.GetLeft(RangePickerIndicator), PickerIndicatorOffsetX))
-            {
-                Canvas.SetLeft(RangePickerIndicator, PickerIndicatorOffsetX);
-            }
-            if (!MathUtils.AreClose(Canvas.GetTop(RangePickerIndicator), PickerIndicatorOffsetY))
-            {
-                Canvas.SetTop(RangePickerIndicator, PickerIndicatorOffsetY);
-            }
-        }
-
-        return size;
-    }
-    
-    /// <summary>
-    /// Measures the content with the base implementation and keeps the range indicator in step with the layout. The
-    /// vertical offset is set to the bottom edge of the decorated box, that is its desired height minus the height
-    /// of the indicator. While no part is active and the horizontal offset is still <c>double.NaN</c>, it is set to
-    /// the left edge of the start input.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var size = base.MeasureOverride(availableSize);
-        if (DecoratedBox is not null && RangePickerIndicator is not null)
-        {
-            var indicatorOffsetY = DecoratedBox.DesiredSize.Height - RangePickerIndicator.Height;
-            if (!MathUtils.AreClose(PickerIndicatorOffsetY, indicatorOffsetY))
-            {
-                PickerIndicatorOffsetY = indicatorOffsetY;
-            }
-        }
-    
-        if (double.IsNaN(PickerIndicatorOffsetX))
-        {
-            if (_rangeActivatedPart == RangeActivatedPart.None)
-            {
-                var offset = InfoInputBox!.TranslatePoint(new Point(0, 0), this) ?? default;
-                PickerIndicatorOffsetX = offset.X;
-            }
-        }
-    
-        return size;
-    }
-    
-    /// <summary>
-    /// Called when the picker popup is about to close, before <c>NotifyPickerClosed</c>: it deactivates the active
-    /// part, which hides the range indicator. Call the base method from an override to deactivate the part.
-    /// </summary>
-    /// <param name="selectedIsValid">
-    /// Whether the selection is valid. This implementation does not use it.
-    /// </param>
-    protected override void NotifyFlyoutAboutToClose(bool selectedIsValid)
-    {
-        SetRangeActivatedPart(RangeActivatedPart.None);
-    }
-    
-    /// <summary>
-    /// Called after the active part (<c>RangeActivatedPart</c>) changes. For the start part the picker popup is
-    /// placed under the start input, aligned with its left edge; for the end part under the end input, aligned with
-    /// its right edge. Then <see cref="SetupPickerIndicatorPosition" /> moves the range indicator under that input,
-    /// or hides it when no part is active.
-    /// </summary>
-    protected virtual void NotifyRangeActivatedPartChanged()
-    {
-        if (RangeActivatedPart == RangeActivatedPart.Start)
-        {
-            SetPickerPlacement(PlacementMode.BottomEdgeAlignedLeft);
-            SetPickerPopupPlacementTarget(InfoInputBox);
-        }
-        else if (RangeActivatedPart == RangeActivatedPart.End)
-        {
-            SetPickerPlacement(PlacementMode.BottomEdgeAlignedRight);
-            SetPickerPopupPlacementTarget(SecondaryInfoInputBox);
-        }
-
-        SetupPickerIndicatorPosition();
-    }
-    
-    /// <summary>
-    /// Hides the range indicator while no part is active. Otherwise it shows the indicator, gives it the width of
-    /// the input of the active part and moves it to that input's left edge. Does nothing while the indicator, the
-    /// decorated box or one of the two inputs is missing.
-    /// </summary>
-    protected void SetupPickerIndicatorPosition()
-    {
-        if (RangePickerIndicator is null ||
-            DecoratedBox is null ||
-            InfoInputBox is null ||
-            SecondaryInfoInputBox is null)
-        {
-            return;
-        }
-        
-        if (_rangeActivatedPart == RangeActivatedPart.None)
-        {
-            SetRangePickerIndicatorOpacity(0);
-        }
-        else if (_rangeActivatedPart == RangeActivatedPart.Start)
-        {
-            SetRangePickerIndicatorOpacity(1);
-            SetRangePickerIndicatorWidth(InfoInputBox.Bounds.Width);
-            var offset = InfoInputBox.TranslatePoint(new Point(0, 0), this) ?? default;
-            SetPickerIndicatorOffsetX(offset.X);
-        }
-        else if (_rangeActivatedPart == RangeActivatedPart.End)
-        {
-            SetRangePickerIndicatorOpacity(1);
-            SetRangePickerIndicatorWidth(SecondaryInfoInputBox.Bounds.Width);
-            var offset = SecondaryInfoInputBox.TranslatePoint(new Point(0, 0), this) ?? default;
-            SetPickerIndicatorOffsetX(offset.X);
-        }
-    }
-
-    private void SetRangePickerIndicatorOpacity(double opacity)
-    {
-        if (!MathUtils.AreClose(RangePickerIndicatorOpacity, opacity))
-        {
-            RangePickerIndicatorOpacity = opacity;
-        }
-    }
-
-    private void SetRangePickerIndicatorWidth(double width)
-    {
-        if (RangePickerIndicator is not null && !MathUtils.AreClose(RangePickerIndicator.Width, width))
-        {
-            RangePickerIndicator.Width = width;
-        }
-    }
-
-    private void SetPickerIndicatorOffsetX(double offsetX)
-    {
-        if (!MathUtils.AreClose(PickerIndicatorOffsetX, offsetX))
-        {
-            PickerIndicatorOffsetX = offsetX;
-        }
-    }
-
-    private void SetRangeActivatedPart(RangeActivatedPart rangeActivatedPart)
-    {
-        if (RangeActivatedPart != rangeActivatedPart)
-        {
-            RangeActivatedPart = rangeActivatedPart;
-        }
-    }
-
-    private void SetPickerPlacement(PlacementMode placement)
-    {
-        if (PickerPlacement != placement)
-        {
-            PickerPlacement = placement;
-        }
-    }
-
-    private void SetPickerPopupPlacementTarget(Control? placementTarget)
-    {
-        if (PickerPopup != null && !ReferenceEquals(PickerPopup.PlacementTarget, placementTarget))
-        {
-            PickerPopup.PlacementTarget = placementTarget;
-        }
-    }
-    
-    /// <summary>
-    /// Shows the clear button only when <c>IsClearButtonRevealed</c> is set, both inputs are editable (not
-    /// read-only) and both have text; otherwise hides it. Nothing changes while the decorated box is missing. The
-    /// base implementation is not called.
-    /// </summary>
-    protected override void ConfigureIsClearButtonVisible()
-    {
-        if (DecoratedBox is not null)
-        {
-            SetClearButtonVisibleIfChanged(
-                IsClearButtonRevealed &&
-                InfoInputBox?.IsReadOnly == false &&
-                InfoInputBox.Text?.Length > 0 &&
-                SecondaryInfoInputBox?.IsReadOnly == false &&
-                SecondaryInfoInputBox?.Text?.Length > 0);
         }
     }
 

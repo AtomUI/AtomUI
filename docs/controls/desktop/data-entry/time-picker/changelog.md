@@ -2,6 +2,14 @@
 
 本文档记录 TimePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-14
+
+- 弹层打开期间保持输入框激活样式，避免鼠标移入面板或焦点交接时边框短暂恢复默认颜色。
+- 四个选择器分别用 `PopupMarginToAnchor` 预留聚焦光晕和弹层间距。自定义取值从 `RangeTimePickerToken.RangeMarginToAnchor` 迁移到 `RangeTimePickerToken.PopupMarginToAnchor`。
+- 关闭方法改为 `ClosePicker()`。旧 Flyout 扩展点、清除条件和区间派生类的变更见 [InfoPickerInput 迁移](../date-picker/changelog.md#infopickerinput-迁移)。
+- 范围时间选择器复用共享区间模板，保留原有语义部件。关闭动画期间保留对齐方向，从结束框按 Enter 重开时保持结束端。提前打开、切换端点或改变宽度时，弹层锚点和指示条跟随活动输入框。
+- 清除按钮跟随提交值、焦点、悬停和可编辑状态更新。重新挂载恢复清除事件，替换弹层内容取消原编辑。
+
 ## 2026-12-12
 
 - API 迁移

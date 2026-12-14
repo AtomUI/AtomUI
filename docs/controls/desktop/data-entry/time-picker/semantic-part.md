@@ -14,16 +14,15 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 
 触发区部件的 marker 分布：
 
-- 单值 `TimePicker` 的宿主模板是共享 `InfoPickerInputTheme.axaml`（`TimePickerTheme.axaml` 纯 `BasedOn` 继承，
-  无自有模板）；`RangeTimePicker` 的宿主模板是自有 `RangeTimePickerTheme.axaml` 模板覆写（共享
-  `RangeInfoPickerInputTheme.axaml` 保持无 semantic 标注）。两个宿主模板按同一模式标注
+- `TimePicker` 和 `RangeTimePicker` 分别通过 `BasedOn` 复用 `InfoPickerInputTheme.axaml` 与
+  `RangeInfoPickerInputTheme.axaml`。两个宿主模板按同一模式标注
   `semantic-scope-input`（AddOnDecoratedBox 节点）、`semantic-input`（`PART_InfoInputBox`）、`semantic-suffix`
   （右侧内容 StackPanel）、`semantic-scope-handle`（PickerClearUpButton 节点）与 `semantic-popup-root`
   （`PART_Popup` 内的 `ArrowDecoratedBox`），Range 模板另标注 `semantic-secondary-input`
   （`PART_SecondaryInfoInputBox`）。
 - `prefix` 借用共享 `AddOnDecoratedBoxTheme` 的 `.semantic-scope-prefix` scope 锚点路由到宿主模板
   `AddOnContentPresenter` 投影节点（与 Select、DatePicker 家族同构；投影节点以
-  `CompiledBinding $parent[atom:InfoPickerInput].ContentLeftAddOn` 呈现公共 API 值）。
+  编译绑定读取所属选择器的 `ContentLeftAddOn` 和 `ContentLeftAddOnTemplate`）。
 - `clear` 的物理按钮在共享 `PickerClearUpButtonTheme.axaml` 模板内（`PART_ClearButton`），声明
   `CrossNestedOwners=true`，生成器沿 PickerClearUpButton 主题链校验。
 - 范围 `RangeTimePicker` 与单值 `TimePicker` 共用同一弹层 presenter（`TimePickerPresenter`），弹层 marker
@@ -121,7 +120,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | `RangeTimePickerTheme.axaml` 的 `InfoPickerTextBox #PART_SecondaryInfoInputBox`（结束端输入框） |
+| AtomUI 节点 | `RangeInfoPickerInputTheme.axaml` 的 `InfoPickerTextBox #PART_SecondaryInfoInputBox`（结束端输入框） |
 | 职责 | 范围选择的结束端时间文本输入框，与 `input` 共用格式与宽度基线。 |
 | 相关 API | `SecondaryText`、`SecondaryPlaceholderText` |
 | 相关 Token | SharedToken |
@@ -182,7 +181,7 @@ Semantic owner：单值 `TimePicker` 与范围 `RangeTimePicker`（语义对齐�
 | Customization | `Selector` |
 | CrossVisualRoot | `true` |
 | RuntimeCreated | `false` |
-| AtomUI 节点 | 单选：`InfoPickerInputTheme.axaml` 中 `PART_Popup` 的 `ArrowDecoratedBox`；范围：`RangeTimePickerTheme.axaml` 中的 `ArrowDecoratedBox` |
+| AtomUI 节点 | 单选：`InfoPickerInputTheme.axaml` 中 `PART_Popup` 的 `ArrowDecoratedBox`；范围：`RangeInfoPickerInputTheme.axaml` 中的 `ArrowDecoratedBox` |
 | 职责 | 弹层内容根视觉盒子，承载背景、边框、阴影与浮动箭头。 |
 | 相关 API | `IsArrowVisible`（经 `IsArrowVisibleEffective`）、`ArrowPosition`、`IsMotionEnabled` |
 | 相关 Token | PopupToken |
@@ -424,9 +423,8 @@ class，不影响其弹层视觉与行为。
 验证至少覆盖：
 
 - owner descriptor 只包含 §1 声明的 Part（TimePicker 11 个、RangeTimePicker 12 个），字段值与本文一致。
-- `InfoPickerInputTheme.axaml` 携带单选触发区与 `popup.root` marker；`RangeTimePickerTheme.axaml` 携带范围
-  触区、`secondaryInput` 与 `popup.root` marker；`PickerClearUpButtonTheme.axaml` 携带 `clear` marker；共享
-  `RangeInfoPickerInputTheme.axaml` 不携带任何 semantic 选择器。
+- `InfoPickerInputTheme.axaml` 携带单选触发区与 `popup.root` marker；`RangeInfoPickerInputTheme.axaml` 携带范围
+  触发区、`secondaryInput` 与 `popup.root` marker。`PickerClearUpButtonTheme.axaml` 携带 `clear` marker。
 - `TimePickerPresenterTheme.axaml` 携带 `popup.container` / `popup.footer` marker；`TimeViewTheme.axaml`
   携带 `popup.content` / `popup.column`（×4）marker。
 - `popup.item` marker 在 `TimePickerColumn` 格子创建路径注入；循环与非循环滚动、

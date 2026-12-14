@@ -5,7 +5,7 @@ namespace AtomUI.Desktop.Controls;
 
 /// <summary>
 /// Design tokens shared by the time picker and the date picker: the size and spacing of a time selection column
-/// and its items, and the visibility of the popup arrow.
+/// and its items, popup spacing and arrow visibility.
 /// </summary>
 [ControlDesignToken]
 public abstract partial class AbstractTimeViewToken : AbstractControlDesignToken
@@ -31,6 +31,12 @@ public abstract partial class AbstractTimeViewToken : AbstractControlDesignToken
     /// Margin around an item in a time selection column.
     /// </summary>
     public partial Thickness ItemMargin { get; set; }
+
+    /// <summary>
+    /// Default separation of the popup from the input frame, in device-independent pixels.
+    /// Includes space for the focus ring. An explicit margin on the picker takes precedence.
+    /// </summary>
+    public partial double PopupMarginToAnchor { get; set; }
 
     /// <summary>
     /// Whether the picker popup shows its pointer arrow toward the input.

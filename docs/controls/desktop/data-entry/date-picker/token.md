@@ -6,6 +6,7 @@ DatePicker 的日期正文直接消费 [DateViewer Token](../date-viewer/token.m
 
 | Token | 类型 | 当前来源 | 用途 |
 | --- | --- | --- | --- |
+| PopupMarginToAnchor | double | `UniformlyMarginXXS` 加聚焦光晕的外扩宽度 | 为输入框和弹层保留净空，箭头几何补偿由 Popup 单独计算。 |
 | PanelContentPadding | Thickness | `PaddingSM` | Popup 中 TimeView 的内容内边距（DatePicker / RangeDatePicker 各自 Own）。 |
 | ButtonsPanelMargin | Thickness | `0, UniformlyMarginXS, 0, 0` | Today、Now、Confirm Footer 与正文的间距（DatePicker / RangeDatePicker 各自 Own）。 |
 | RangeDatePicker.RangePanelSpacing | double | `20` | 双面板范围 Picker 的面板与双 Header 间距（仅 RangeDatePicker Own）。 |

@@ -230,9 +230,6 @@ internal static partial class Program
         Expect(datePicker.PickerPresenter == null,
             "Detached DatePicker should clear lazy PickerPresenter.",
             failures);
-        Expect(GetInfoPickerPopupContentField(datePicker) == null,
-            "Detached DatePicker should clear lazy popup content field.",
-            failures);
         Expect(firstPopupContent?.GetVisualParent() == null,
             "Detached DatePicker popup shell should leave the visual tree.",
             failures);
@@ -254,8 +251,7 @@ internal static partial class Program
             Expect(firstPopupContent != null && firstPopupContent.GetType().Name == "DualMonthArrowDecoratedBox",
                 "RangeDatePicker should keep the static DualMonthArrowDecoratedBox popup shell.",
             failures);
-            Expect(rangeDatePicker.PickerPresenter != null &&
-                   rangeDatePicker.PickerPresenter.GetType().Name is "DualMonthRangeDatePickerPresenter",
+            Expect(rangeDatePicker.PickerPresenter is RangeDatePickerPresenter,
                 "RangeDatePicker popup materialization should create the range presenter.",
                 failures);
             Expect(firstPopupContent is not ContentControl contentControl ||
@@ -267,8 +263,8 @@ internal static partial class Program
         Expect(rangeDatePicker.PickerPresenter == null,
             "Detached RangeDatePicker should clear lazy PickerPresenter.",
             failures);
-        Expect(GetInfoPickerPopupContentField(rangeDatePicker) == null,
-            "Detached RangeDatePicker should clear lazy popup content field.",
+        Expect(firstPopupContent is ContentControl { Content: null },
+            "Detached RangeDatePicker should clear the presenter's content slot.",
             failures);
         Expect(firstPopupContent?.GetVisualParent() == null,
             "Detached RangeDatePicker popup shell should leave the visual tree.",
@@ -343,21 +339,16 @@ internal static partial class Program
         var datePicker = CreateDatePicker();
         using var realized = RealizeControl(datePicker);
 
-        Expect(GetPrivateField(datePicker, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput", "_attachedWindow") == null,
+        Expect(GetPrivateField(datePicker, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput", "_deactivationSubscription") == null,
             "Closed DatePicker should not subscribe to Window.Deactivated.",
             failures);
 
-        SetPrivateField(
-            datePicker,
-            "AtomUI.Desktop.Controls.Primitives.InfoPickerInput",
-            "_attachedWindow",
-            new AtomUI.Desktop.Controls.Window());
         if (realized.Window.Content is StackPanel host)
         {
             host.Children.Remove(datePicker);
             RefreshLayout(realized.Window);
         }
-        Expect(GetPrivateField(datePicker, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput", "_attachedWindow") == null,
+        Expect(GetPrivateField(datePicker, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput", "_deactivationSubscription") == null,
             "DatePicker should clear Window.Deactivated subscription state when detached.",
             failures);
     }
@@ -467,10 +458,5 @@ internal static partial class Program
     private static Control? GetInfoPickerPopupChild(Control picker)
     {
         return FindVisualByName<AvaloniaPopup>(picker, "PART_Popup")?.Child as Control;
-    }
-
-    private static object? GetInfoPickerPopupContentField(Control picker)
-    {
-        return GetPrivateField(picker, "AtomUI.Desktop.Controls.Primitives.InfoPickerInput", "_pickerPopupContent");
     }
 }

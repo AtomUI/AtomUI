@@ -1,5 +1,4 @@
 ﻿using AtomUI.Desktop.Controls.Primitives;
-using AtomUI.Icons.AntDesign;
 using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Controls;
@@ -126,7 +125,7 @@ public partial class DatePicker : InfoPickerInput
 
     /// <summary>
     /// Gets or sets the date and time that <see cref="Reset" /> restores. It is also assigned to
-    /// <see cref="SelectedDateTime" /> whenever the template is applied and no value is selected.
+    /// <see cref="SelectedDateTime" /> once on initialization when no value or binding was supplied.
     /// <see cref="Clear" /> does not apply it.
     /// </summary>
     public DateTime? DefaultDateTime
@@ -262,23 +261,18 @@ public partial class DatePicker : InfoPickerInput
 
     #endregion
 
-    public DatePicker()
-    {
-    }
-
-    static DatePicker()
-    {
-        SelectedDateTimeProperty.Changed.AddClassHandler<DatePicker>((datePicker, args) => datePicker.NotifyFormValueChanged(args.NewValue));
-    }
-
-    private DatePickerPresenter? _pickerPresenter;
+    private DatePickerPresenter? Presenter => OwnedPickerPresenter as DatePickerPresenter;
     private ILanguageManager? _languageManager;
-    private TextBox? _attachedInputBox;
 
     // Text typed in this open session, or null while the input shows a formatted value.
     private string? _typedText;
     private bool _isTypedTextAccepted;
     private bool _isApplyingTypedText;
+
+    static DatePicker()
+    {
+        SelectedDateTimeProperty.Changed.AddClassHandler<DatePicker>((datePicker, args) => datePicker.NotifyFormValueChanged(args.NewValue));
+    }
 
     /// <summary>
     /// Calls the base method, then subscribes to language changes and shows the selected value in the input.
@@ -325,11 +319,11 @@ public partial class DatePicker : InfoPickerInput
         // typing; the draft is dropped and the popup closes, as in Ant Design.
         _typedText           = null;
         _isTypedTextAccepted = false;
-        SelectedDateTime     = null;
-        _pickerPresenter?.CancelEdit();
+        SetCurrentValue(SelectedDateTimeProperty, null);
+        Presenter?.CancelEdit();
         Text = FormatDateTime(SelectedDateTime);
         base.Clear();
-        ClosePickerFlyout();
+        ClosePicker();
     }
 
     /// <summary>
@@ -338,7 +332,7 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     public void Reset()
     {
-        SelectedDateTime = DefaultDateTime;
+        SetCurrentValue(SelectedDateTimeProperty, DefaultDateTime);
     }
 
     /// <summary>
@@ -371,6 +365,7 @@ public partial class DatePicker : InfoPickerInput
     /// </returns>
     protected override Control CreatePickerPresenter()
     {
+        // The presenter is created on first open and reused across templates, outside their name scopes.
         var presenter = new DatePickerPresenter();
         presenter[!DatePickerPresenter.IsMotionEnabledProperty]  = this[!IsMotionEnabledProperty];
         presenter[!DatePickerPresenter.SelectedDateTimeProperty] = this[!SelectedDateTimeProperty];
@@ -387,39 +382,19 @@ public partial class DatePicker : InfoPickerInput
     }
 
     /// <summary>
-    /// Called by the base class right after the picker presenter was created. Calls the base method, then keeps the
-    /// presenter, when it is a <see cref="DatePickerPresenter" />, for the handlers used while the popup is open.
-    /// </summary>
-    protected override void NotifyPickerPresenterCreated(Control pickerPresenter)
-    {
-        base.NotifyPickerPresenterCreated(pickerPresenter);
-        _pickerPresenter = pickerPresenter as DatePickerPresenter;
-    }
-
-    /// <summary>
-    /// Called by the base class when it releases the picker presenter. Calls the base method, then forgets the
-    /// stored presenter.
-    /// </summary>
-    protected override void NotifyPickerPresenterCleared(Control pickerPresenter)
-    {
-        base.NotifyPickerPresenterCleared(pickerPresenter);
-        _pickerPresenter = null;
-    }
-
-    /// <summary>
     /// Called by the base class when the popup opens. Calls the base method, then, when the presenter exists,
     /// subscribes to its events and property changes and resets its panel state for this opening.
     /// </summary>
     protected override void NotifyPickerOpened()
     {
         base.NotifyPickerOpened();
-        if (_pickerPresenter is not null)
+        if (Presenter is not null)
         {
-            _pickerPresenter.ChoosingStatusChanged += HandleChoosingStatusChanged;
-            _pickerPresenter.HoverDateTimeChanged  += HandleHoverDateTimeChanged;
-            _pickerPresenter.Confirmed             += HandleConfirmed;
-            _pickerPresenter.PropertyChanged       += HandlePresenterPropertyChanged;
-            _pickerPresenter.ResetOpenPanelState();
+            Presenter.ChoosingStatusChanged += HandleChoosingStatusChanged;
+            Presenter.HoverDateTimeChanged  += HandleHoverDateTimeChanged;
+            Presenter.Confirmed             += HandleConfirmed;
+            Presenter.PropertyChanged       += HandlePresenterPropertyChanged;
+            Presenter.ResetOpenPanelState();
         }
     }
 
@@ -432,24 +407,24 @@ public partial class DatePicker : InfoPickerInput
     protected override void NotifyPickerClosed()
     {
         base.NotifyPickerClosed();
-        if (_pickerPresenter is not null)
+        if (Presenter is not null)
         {
-            _pickerPresenter.ChoosingStatusChanged -= HandleChoosingStatusChanged;
-            _pickerPresenter.HoverDateTimeChanged  -= HandleHoverDateTimeChanged;
-            _pickerPresenter.Confirmed             -= HandleConfirmed;
-            _pickerPresenter.PropertyChanged       -= HandlePresenterPropertyChanged;
+            Presenter.ChoosingStatusChanged -= HandleChoosingStatusChanged;
+            Presenter.HoverDateTimeChanged  -= HandleHoverDateTimeChanged;
+            Presenter.Confirmed             -= HandleConfirmed;
+            Presenter.PropertyChanged       -= HandlePresenterPropertyChanged;
             if (_typedText is not null && !IsCancelingEdit)
             {
                 // Focus left, the window was deactivated or the popup was dismissed: a valid typed value is kept
                 // when no confirmation is required, otherwise the edit is discarded, as in Ant Design. A lifecycle
                 // close (detach, template change) always discards it.
-                if (_isTypedTextAccepted && !IsLifecycleClosing && !_pickerPresenter.RequiresConfirmation)
+                if (_isTypedTextAccepted && !IsLifecycleClosing && !Presenter.RequiresConfirmation)
                 {
-                    SelectedDateTime = _pickerPresenter.SelectedDateTime;
+                    SetCurrentValue(SelectedDateTimeProperty, Presenter.SelectedDateTime);
                 }
                 else
                 {
-                    _pickerPresenter.CancelEdit();
+                    Presenter.CancelEdit();
                 }
             }
         }
@@ -474,34 +449,16 @@ public partial class DatePicker : InfoPickerInput
         }
     }
 
-    private void AttachInputHandlers()
+    /// <inheritdoc />
+    private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        if (_attachedInputBox is not null)
-        {
-            _attachedInputBox.PropertyChanged -= HandleInputTextChanged;
-        }
-        _attachedInputBox = InfoInputBox;
-        if (_attachedInputBox is not null)
-        {
-            _attachedInputBox.PropertyChanged += HandleInputTextChanged;
-        }
-    }
-
-    private void HandleInputTextChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
-    {
-        if (args.Property != TextBox.TextProperty || sender is not TextBox input || IsReadOnly)
-        {
-            return;
-        }
-
-        var text = input.Text ?? string.Empty;
         if (string.Equals(text, Text ?? string.Empty, StringComparison.Ordinal))
         {
             return;
         }
 
         // Typing opens the popup and previews a valid value in the panel, as in Ant Design.
-        SetPickerOpenIfChanged(true);
+        base.OnInputTextChanged(input, text);
         _typedText = text;
         SetCurrentValue(TextProperty, text);
         _isTypedTextAccepted = TryParseText(text, out var value) && ApplyTypedValue(value);
@@ -509,7 +466,7 @@ public partial class DatePicker : InfoPickerInput
 
     private bool ApplyTypedValue(DateTime value)
     {
-        if (_pickerPresenter is null)
+        if (Presenter is null)
         {
             return false;
         }
@@ -517,7 +474,7 @@ public partial class DatePicker : InfoPickerInput
         _isApplyingTypedText = true;
         try
         {
-            return _pickerPresenter.InputDate(value);
+            return Presenter.InputDate(value);
         }
         finally
         {
@@ -548,9 +505,9 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     private protected override void NotifyInputSubmit()
     {
-        if (_pickerPresenter is null)
+        if (Presenter is null)
         {
-            ClosePickerFlyout();
+            ClosePicker();
             return;
         }
 
@@ -559,7 +516,7 @@ public partial class DatePicker : InfoPickerInput
             if (string.IsNullOrWhiteSpace(_typedText))
             {
                 Clear();
-                ClosePickerFlyout();
+                ClosePicker();
                 return;
             }
 
@@ -569,14 +526,14 @@ public partial class DatePicker : InfoPickerInput
             }
         }
 
-        if (_typedText is null && _pickerPresenter.ActivateKeyboardFocus())
+        if (_typedText is null && Presenter.ActivateKeyboardFocus())
         {
             return;
         }
 
-        if (_pickerPresenter.SubmitCandidate() == DatePickerCommitKind.None)
+        if (Presenter.SubmitCandidate() == DatePickerCommitKind.None)
         {
-            ClosePickerFlyout();
+            ClosePicker();
         }
     }
 
@@ -586,7 +543,7 @@ public partial class DatePicker : InfoPickerInput
     /// keys the panel does not use are left to the input.
     /// </summary>
     private protected override bool NotifyNavigationKey(Key key, KeyModifiers modifiers) =>
-        modifiers == KeyModifiers.None && _pickerPresenter?.NavigateByKey(key) == true;
+        modifiers == KeyModifiers.None && Presenter?.NavigateByKey(key) == true;
 
     /// <summary>
     /// Called when the edit of the open session is canceled, for example by Escape. The presenter reverts its
@@ -595,7 +552,7 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     private protected override void NotifyEditCanceled()
     {
-        _pickerPresenter?.CancelEdit();
+        Presenter?.CancelEdit();
         // A pinned popup stays open, so the input returns to the committed value here rather than on close.
         _typedText           = null;
         _isTypedTextAccepted = false;
@@ -618,7 +575,7 @@ public partial class DatePicker : InfoPickerInput
         {
             Text = FormatDateTime(args.Date);
             // Hovering the confirm button shows the candidate itself, which is not dimmed as a preview.
-            SetPreviewing(args.Date != _pickerPresenter?.SelectedDateTime);
+            SetPreviewing(args.Date != Presenter?.SelectedDateTime);
             CalculatePreferredWidth();
         }
         else
@@ -631,38 +588,34 @@ public partial class DatePicker : InfoPickerInput
     private void HandleConfirmed(object? sender, EventArgs args)
     {
         _typedText = null;
-        SelectedDateTime = _pickerPresenter?.SelectedDateTime;
-        ClosePickerFlyout();
+        SetCurrentValue(SelectedDateTimeProperty, Presenter?.SelectedDateTime);
+        ClosePicker();
     }
 
     private void ClearHoverSelectedInfo()
     {
         SetPreviewing(false);
-        Text = _typedText ?? FormatDateTime(_pickerPresenter?.SelectedDateTime ?? SelectedDateTime);
+        Text = _typedText ?? FormatDateTime(Presenter?.SelectedDateTime ?? SelectedDateTime);
         CalculatePreferredWidth();
     }
 
     /// <summary>
-    /// Calls the base method, then subscribes to text changes of the template's input box and assigns
-    /// <see cref="DefaultDateTime" /> to <see cref="SelectedDateTime" /> while no value is selected. It then shows
-    /// the selected value in the input, installs the default calendar icon when <c>InfoIcon</c> is not set, and
-    /// updates the preferred input width.
+    /// Applies defaults only to unassigned values on first initialization.
     /// </summary>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (!IsSet(SelectedDateTimeProperty) && DefaultDateTime is { } initial)
+        {
+            SetCurrentValue(SelectedDateTimeProperty, initial);
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        AttachInputHandlers();
-        if (DefaultDateTime is not null && SelectedDateTime is null)
-        {
-            SelectedDateTime = DefaultDateTime;
-        }
-
         Text = FormatDateTime(SelectedDateTime);
-
-        if (InfoIcon is null)
-        {
-            SetValue(InfoIconProperty, new CalendarOutlined(), BindingPriority.Template);
-        }
         CalculatePreferredWidth();
     }
 
@@ -748,7 +701,7 @@ public partial class DatePicker : InfoPickerInput
     {
         return SelectedDateTime is not null;
     }
-    
+
     #region 实现 FormItem 接口
     /// <summary>
     /// Called by the base class when a form sets the value of this field. A <see cref="DateTime" /> is assigned to
@@ -756,7 +709,7 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     protected override void NotifySetFormValue(object? value)
     {
-        SelectedDateTime = value as DateTime?;
+        SetCurrentValue(SelectedDateTimeProperty, value as DateTime?);
     }
 
     /// <summary>
@@ -776,7 +729,7 @@ public partial class DatePicker : InfoPickerInput
     /// </summary>
     protected override void NotifyClearFormValue()
     {
-        SelectedDateTime = null;
+        SetCurrentValue(SelectedDateTimeProperty, null);
     }
     #endregion
 }

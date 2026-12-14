@@ -13,8 +13,8 @@
         <ControlTheme.BasedOn>
             <atom:RangeInfoPickerInputTheme TargetType="atom:RangeTimePicker" />
         </ControlTheme.BasedOn>
+        <Setter Property="MarginToAnchor" Value="{atom:RangeTimePickerTokenResource PopupMarginToAnchor}" />
         <Setter Property="IsArrowVisible" Value="{atom:RangeTimePickerTokenResource PopupArrowVisible}" />
-        <Setter Property="MarginToAnchor" Value="{atom:RangeTimePickerTokenResource RangeMarginToAnchor}" />
         <Setter Property="InfoIcon">
             <Template>
                 <antdicons:ClockCircleOutlined />
@@ -22,143 +22,8 @@
         </Setter>
         <Setter Property="AmText" Value="{atom:TimePickerLangResource AMText}" />
         <Setter Property="PmText" Value="{atom:TimePickerLangResource PMText}" />
-        <!-- Focus is shown by the input frame (border + outline shadow), not a separate adorner. -->
-        <Setter Property="FocusAdorner" Value="{x:Null}" />
-        <!-- The focus outline shadow is drawn outside the input frame and must not be clipped by the host. -->
-        <Setter Property="ClipToBounds" Value="False" />
-        <Setter Property="Template">
-            <ControlTemplate TargetType="atom:RangeTimePicker">
-                <Panel>
-                    <!-- Keyboard stops follow Ant Design pickers: the input(s), then the clear button. The frame is focusable only
-                         for pointer hits on its padding; it is a local tab group ordered by TabIndex because the clear button
-                         precedes the inputs in the frame's visual tree. -->
-                    <atom:AddOnDecoratedBox
-                        x:Name="PART_AddOnDecoratedBox"
-                        Focusable="True"
-                        IsTabStop="False"
-                        KeyboardNavigation.TabNavigation="Local"
-                        Classes.semantic-scope-input="True"
-                        IsEnabled="{TemplateBinding IsEnabled}"
-                        MinWidth="{TemplateBinding MinWidth}"
-                        StyleVariant="{TemplateBinding StyleVariant}"
-                        SizeType="{TemplateBinding SizeType}"
-                        Status="{TemplateBinding Status}"
-                        FormStatus="{TemplateBinding FormStatus}"
-                        DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                        LeftAddOn="{TemplateBinding LeftAddOn}"
-                        LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
-                        RightAddOn="{TemplateBinding RightAddOn}"
-                        RightAddOnTemplate="{TemplateBinding RightAddOnTemplate}"
-                        ContentLeftAddOnTemplate="{TemplateBinding ContentLeftAddOnTemplate}"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        HorizontalContentAlignment="Stretch"
-                        VerticalContentAlignment="Stretch"
-                        CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
-                        CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
-                        IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
-                        HostBorderBrush="{TemplateBinding BorderBrush}">
-                        <atom:AddOnDecoratedBox.ContentLeftAddOn>
-                            <atom:AddOnContentPresenter
-                                Classes.semantic-prefix="True"
-                                Content="{CompiledBinding $parent[atom:RangeTimePicker].ContentLeftAddOn}"
-                                VerticalAlignment="Stretch"
-                                VerticalContentAlignment="Center"
-                                HorizontalAlignment="Left"
-                                Focusable="False" />
-                        </atom:AddOnDecoratedBox.ContentLeftAddOn>
-                        <atom:AddOnDecoratedBox.ContentRightAddOn>
-                            <StackPanel Orientation="Horizontal"
-                                        Classes.semantic-suffix="True"
-                                        Spacing="{atom:RangeTimePickerTokenResource SpacingXS}">
-                                <atom:PickerClearUpButton
-                                    Name="PART_ClearUpButton"
-                                    Icon="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon}"
-                                    FormFeedback="{CompiledBinding $parent[atom:InfoPickerInput].FormFeedback}"
-                                    IsInClearMode="{CompiledBinding $parent[atom:InfoPickerInput].IsClearButtonVisible}"
-                                    IsVisible="{CompiledBinding $parent[atom:InfoPickerInput].InfoIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                    Classes.semantic-scope-handle="True" />
-                                <atom:AddOnContentPresenter Name="PART_ContentRightAddOnPresenter"
-                                                            Content="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOn}"
-                                                            ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOnTemplate}" />
-                            </StackPanel>
-                        </atom:AddOnDecoratedBox.ContentRightAddOn>
-                        <Grid ColumnDefinitions="*, Auto, *">
-                            <atom:InfoPickerTextBox Name="PART_InfoInputBox"
-                                                    KeyboardNavigation.TabIndex="0"
-                                                    Classes.semantic-input="True"
-                                                    Grid.Column="0"
-                                                    HorizontalContentAlignment="Stretch"
-                                                    VerticalContentAlignment="Center"
-                                                    VerticalAlignment="Stretch"
-                                                    HorizontalAlignment="Stretch"
-                                                    TextWrapping="NoWrap"
-                                                    AcceptsReturn="False"
-                                                    FontSize="{TemplateBinding FontSize}"
-                                                    FontFamily="{TemplateBinding FontFamily}"
-                                                    FontStyle="{TemplateBinding FontStyle}"
-                                                    FontWeight="{TemplateBinding FontWeight}"
-                                                    DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                                                    IsReadOnly="{TemplateBinding IsReadOnly}"
-                                                    Text="{TemplateBinding Text}"
-                                                    PlaceholderText="{TemplateBinding PlaceholderText}" />
-                            <antdicons:SwapRightOutlined
-                                Name="PART_RangePickerArrow"
-                                Grid.Column="1"
-                                Width="{TemplateBinding RangeArrowSize}"
-                                Height="{TemplateBinding RangeArrowSize}"
-                                FillBrush="{TemplateBinding RangeArrowBrush}"
-                                StrokeBrush="{TemplateBinding RangeArrowBrush}" />
-                            <atom:InfoPickerTextBox
-                                Name="PART_SecondaryInfoInputBox"
-                                KeyboardNavigation.TabIndex="1"
-                                Classes.semantic-secondary-input="True"
-                                Grid.Column="2"
-                                HorizontalContentAlignment="Stretch"
-                                VerticalContentAlignment="Center"
-                                VerticalAlignment="Stretch"
-                                HorizontalAlignment="Stretch"
-                                TextWrapping="NoWrap"
-                                AcceptsReturn="False"
-                                FontSize="{TemplateBinding FontSize}"
-                                FontFamily="{TemplateBinding FontFamily}"
-                                FontStyle="{TemplateBinding FontStyle}"
-                                FontWeight="{TemplateBinding FontWeight}"
-                                DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                                IsReadOnly="{TemplateBinding IsReadOnly}"
-                                Text="{TemplateBinding SecondaryText}"
-                                PlaceholderText="{TemplateBinding SecondaryPlaceholderText}" />
-                        </Grid>
-                    </atom:AddOnDecoratedBox>
-                    <Canvas>
-                        <Rectangle Name="PART_RangePickerIndicator"
-                                   Opacity="{TemplateBinding RangePickerIndicatorOpacity}" />
-                    </Canvas>
-                    <atom:Popup Name="PART_Popup"
-                                OpenMotion="{TemplateBinding OpenMotion}"
-                                CloseMotion="{TemplateBinding CloseMotion}"
-                                WindowManagerAddShadowHint="False"
-                                IsLightDismissEnabled="True"
-                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
-                                ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
-                                RequestedPlacement="{TemplateBinding PickerPlacement}"
-                                VerticalPlacementFrame="{CompiledBinding ElementName=PART_AddOnDecoratedBox}"
-                                IsPointAtCenter="{TemplateBinding IsPointAtCenter}"
-                                OverlayDismissEventPassThrough="True"
-                                IsHorizontalFlipped="{TemplateBinding IsPopupHorizontalFlipped, Mode=TwoWay}"
-                                IsVerticalFlipped="{TemplateBinding IsPopupVerticalFlipped, Mode=TwoWay}"
-                                MarginToAnchor="{TemplateBinding MarginToAnchor}">
-                        <atom:ArrowDecoratedBox Classes.semantic-popup-root="True"
-                                                Content="{TemplateBinding PickerPresenter}"
-                                                IsArrowVisible="{TemplateBinding IsArrowVisibleEffective}"
-                                                ArrowPosition="{TemplateBinding ArrowPosition}"
-                                                IsMotionEnabled="{TemplateBinding IsMotionEnabled}" />
-                    </atom:Popup>
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-        <Style Selector="^ /template/ atom|EmbeddedTextBox">
-            <Setter Property="Padding" Value="0" />
+        <Style Selector="^:end-anchored">
+            <Setter Property="PickerPlacement" Value="BottomEdgeAlignedRight" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

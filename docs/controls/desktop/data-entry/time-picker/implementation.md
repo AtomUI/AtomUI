@@ -12,7 +12,8 @@
 
 ## 3. 核心类职责
 
-宿主拥有已提交值，InfoPickerInput 管理弹层、焦点、关闭原因和悬停伪类。RangeInfoPickerInput 负责焦点交接与锚点。
+宿主拥有已提交值，InfoPickerInput 管理弹层、焦点、关闭原因和悬停伪类。RangeInfoPickerInput 负责焦点交接和指示条。RangeTimePicker 将弹层锚定到活动输入框，模板根据实际锚点设置对齐方向，保留显式定位。
+结束编辑会清空活动端点，退出动画仍使用原锚点及其对齐方向。焦点仍在结束框时，按 Enter 重开仍定位到结束端。
 Presenter 连接编辑会话和模板。TimeView 处理列间导航、显示时间、预览和列选择。TimePickerColumn 只处理本列的物理滚动与行容器。
 DatePicker 通过 TimeView 的边界传递日内时间，不使用独立时间选择器的范围提交规则。
 
@@ -43,7 +44,9 @@ TimePicker / RangeTimePicker
 
 ## 6. 生命周期与模板接入
 
-首次打开时才创建 Presenter，同一宿主重复打开复用。宿主离树或模板失效时释放编辑、输入和弹层引用。
+首次打开时创建 Presenter，普通关闭后再次打开复用。窗口失活订阅只在宿主挂载且弹层打开时存在。
+更换模板时结束编辑、解除旧部件订阅并保留自建 Presenter。离树或替换 Presenter 时释放自建实例与 Token 转发，保留应用赋给宿主的实例。
+重新挂载会恢复编辑器、外框、清除按钮和 Popup 订阅。范围模板先解析第二输入框，确保提前请求打开时可以定位。
 Presenter 重新应用模板时解除旧时间视图和按钮事件。TimeView 重新套用模板时解除列事件及 Token 转发。
 每列只在挂载期间观察当前 ScrollViewer。移除行时释放指针事件和行级绑定。
 不可通过额外 Dispatcher 延迟修正顺序，也不可将卸载作为普通失焦提交。

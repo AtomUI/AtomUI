@@ -23,6 +23,7 @@
                     IsTabStop="False"
                     KeyboardNavigation.TabNavigation="Local"
                     Classes.semantic-scope-input="True"
+                    IsInputFocusWithin="{TemplateBinding IsPickerOpen}"
                     MinWidth="{TemplateBinding MinWidth}"
                     StyleVariant="{TemplateBinding StyleVariant}"
                     SizeType="{TemplateBinding SizeType}"
@@ -36,7 +37,6 @@
                     RightAddOnTemplate="{TemplateBinding RightAddOnTemplate}"
                     HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
                     VerticalAlignment="{TemplateBinding VerticalAlignment}"
-                    ContentLeftAddOnTemplate="{TemplateBinding ContentLeftAddOnTemplate}"
                     CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                     CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                     IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
@@ -45,6 +45,7 @@
                         <atom:AddOnContentPresenter
                             Classes.semantic-prefix="True"
                             Content="{CompiledBinding $parent[atom:InfoPickerInput].ContentLeftAddOn}"
+                            ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].ContentLeftAddOnTemplate}"
                             VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
@@ -91,6 +92,7 @@
                             CloseMotion="{TemplateBinding CloseMotion}"
                             WindowManagerAddShadowHint="False"
                             IsLightDismissEnabled="True"
+                            IsPopupPinnedOpen="{TemplateBinding IsPopupPinnedOpen}"
                             IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                             ShouldUseOverlayLayer="{TemplateBinding ShouldUseOverlayPopup}"
                             RequestedPlacement="{TemplateBinding PickerPlacement}"
@@ -113,10 +115,8 @@
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="IsArrowVisible" Value="True" />
         <Setter Property="IsMotionEnabled" Value="{atom:OwnerTokenResource EnableMotion}" />
-        <Setter Property="MarginToAnchor" Value="{atom:PopupTokenResource MarginToAnchor}" />
         <Setter Property="ShouldUseOverlayPopup" Value="True" />
-        <!-- The input frame paints its focus shadow outside the control bounds (as Select / ComboBox / NumericUpDown). -->
-        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
 
         <!-- Only a hover preview is dimmed; the candidate keeps the normal text color while open, as in Ant Design. -->
         <Style Selector="^:previewing">
@@ -135,21 +135,19 @@
 
         <Style Selector="^[SizeType=Large]">
             <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeLG}" />
-            <Style Selector="^ /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
+            <Style Selector="^ /template/ atom|InfoPickerTextBox">
                 <Setter Property="MaxHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
             </Style>
         </Style>
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
-        </Style>
         <Style Selector="^[SizeType=Middle]">
-            <Style Selector="^ /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
+            <Style Selector="^ /template/ atom|InfoPickerTextBox">
                 <Setter Property="MaxHeight" Value="{atom:OwnerTokenResource FontHeight}" />
             </Style>
         </Style>
         <Style Selector="^[SizeType=Small]">
             <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
-            <Style Selector="^ /template/ atom|InfoPickerTextBox#PART_InfoInputBox">
+            <Style Selector="^ /template/ atom|InfoPickerTextBox">
                 <Setter Property="MaxHeight" Value="{atom:OwnerTokenResource FontHeightSM}" />
             </Style>
         </Style>

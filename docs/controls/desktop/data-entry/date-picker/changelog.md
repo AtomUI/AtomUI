@@ -4,7 +4,26 @@
 
 ## 2026-12-14
 
+- 弹层打开期间保持输入框激活样式，避免鼠标移入面板或焦点交接时边框短暂恢复默认颜色。
+- 日期默认值仅在首次初始化且尚未赋值时生效。范围只确认一端即可清除。恢复同一模板的清除与输入事件，切换只读或禁用状态时撤销编辑。
+- 左右附加内容按各自的数据模板呈现，点击附加内容不再激活结束端。范围指示条随输入框尺寸变化。
 - 范围日期弹层的箭头偏移在共享布局阶段计算。活动输入端切换、弹层翻转或受限横移后，箭头跟随当前输入框并避开容器圆角。
+
+### InfoPickerInput 迁移
+
+日期和时间选择器共用以下变更。自定义派生控件和模板需重新编译。
+
+| 原用法 | 当前用法 |
+| --- | --- |
+| `RangeTimePickerToken.RangeMarginToAnchor` | 改为对应选择器的 `PopupMarginToAnchor`。自定义设计语言在四个选择器的取值规则中写入间距，应用仍可直接设置 `MarginToAnchor`。 |
+| `ClosePickerFlyout()` | 调用 `ClosePicker()`。固定打开仍由 `IsPopupPinnedOpen` 控制。 |
+| `CreatePickerFlyout`、`SetupFlyoutProperties` | 实现 `CreatePickerPresenter`，按需覆写 `SetupPopupProperties`。自定义模板将 Popup 的固定状态绑定到宿主。 |
+| `NotifyFlyoutAboutToShow`、`NotifyFlyoutOpened`、`NotifyFlyoutClosed` | 在 `NotifyPickerOpened` 初始化会话，在 `NotifyPickerClosed` 清理会话。 |
+| `NotifyFlyoutAboutToClose(bool)`、`CurrentValidSelected` | 在 `NotifyPickerClosing()` 读取当前会话的确认状态，调用基类前处理活动端点。 |
+| `NotifyFlyoutPresenterCreated`、`NotifyFlyoutPresenterCleared` | 使用 `NotifyPickerPresenterCreated`、`NotifyPickerPresenterCleared`。 |
+| 写入 `InfoInputBox`、缓存 `PickerInnerBox`、调用 `ClickInClearUpButtonWithClearMode` | `InfoInputBox` 改为只读属性。输入框和附加区域由模板提供，基类按事件源和框内位置处理命中。 |
+| 覆写 `ConfigureIsClearButtonVisible` 或调用 `SetClearButtonVisibleIfChanged` | 实现 `ShowClearButtonPredicate()` 返回是否有已提交值，值变化后调用基类的 `NotifyFormValueChanged`。 |
+| 复用范围基类的默认定位 | 实现 `NotifyRangeActivatedPartChanged()`，按业务处理端点切换。模板负责指示条底边和横向偏移。 |
 
 ## 2026-11-20
 

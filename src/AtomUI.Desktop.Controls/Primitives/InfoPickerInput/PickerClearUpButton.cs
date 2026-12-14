@@ -10,7 +10,7 @@ namespace AtomUI.Desktop.Controls;
 
 internal class PickerClearUpButton : TemplatedControl
 {
-    public event EventHandler? ClearRequest;
+    #region 公共属性定义
 
     public static readonly StyledProperty<bool> IsInClearModeProperty =
         AvaloniaProperty.Register<PickerClearUpButton, bool>(nameof(IsInClearMode));
@@ -25,6 +25,42 @@ internal class PickerClearUpButton : TemplatedControl
         AvaloniaProperty.RegisterDirect<PickerClearUpButton, bool>(
             nameof(IsFormFeedbackVisible),
             o => o.IsFormFeedbackVisible);
+
+    public bool IsInClearMode
+    {
+        get => GetValue(IsInClearModeProperty);
+        set => SetValue(IsInClearModeProperty, value);
+    }
+
+    public PathIcon? Icon
+    {
+        get => GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    public FormValidateFeedback? FormFeedback
+    {
+        get => GetValue(FormFeedbackProperty);
+        set => SetValue(FormFeedbackProperty, value);
+    }
+
+    private bool _isFormFeedbackVisible;
+
+    public bool IsFormFeedbackVisible
+    {
+        get => _isFormFeedbackVisible;
+        private set => SetAndRaise(IsFormFeedbackVisibleProperty, ref _isFormFeedbackVisible, value);
+    }
+
+    #endregion
+
+    #region 公共事件定义
+
+    public event EventHandler? ClearRequest;
+
+    #endregion
+
+    #region 内部属性定义
 
     /// <summary>
     /// Size of the info icon. The icon is a registered IconPresenter, so the theme reads the picker's value on this
@@ -53,31 +89,7 @@ internal class PickerClearUpButton : TemplatedControl
         set => SetValue(InfoIconBrushProperty, value);
     }
 
-    public bool IsInClearMode
-    {
-        get => GetValue(IsInClearModeProperty);
-        set => SetValue(IsInClearModeProperty, value);
-    }
-
-    public PathIcon? Icon
-    {
-        get => GetValue(IconProperty);
-        set => SetValue(IconProperty, value);
-    }
-
-    public FormValidateFeedback? FormFeedback
-    {
-        get => GetValue(FormFeedbackProperty);
-        set => SetValue(FormFeedbackProperty, value);
-    }
-
-    private bool _isFormFeedbackVisible;
-
-    public bool IsFormFeedbackVisible
-    {
-        get => _isFormFeedbackVisible;
-        private set => SetAndRaise(IsFormFeedbackVisibleProperty, ref _isFormFeedbackVisible, value);
-    }
+    #endregion
 
     private IconButton? _clearButton;
     private IDisposable? _feedbackStatusSubscription;

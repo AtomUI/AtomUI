@@ -31,6 +31,8 @@ AXAML 命名空间为 `https://atomui.net`。需要日期时使用 DatePicker。
 两个选择属性均为默认双向绑定的 StyledProperty，启用 Avalonia 数据验证。Form 读写与绑定使用相同的可空类型。
 输入一端时不会发布不完整的范围。使用 `Clear()` 清除整个值，`Reset()` 恢复默认值。首次挂载时仅对未提供选择值的控件应用默认值。
 显式空值、绑定提供的空值和用户清除优先，重新挂载不恢复默认值。
+清除按钮只针对已提交的时间或完整范围，在允许编辑且悬停或聚焦时显示。只读、禁用、单纯预览和未提交的输入不会使空值可清除。
+调用 `ClosePicker()` 与设置 `IsPickerOpen=false` 遵循相同的确认规则。固定打开时仍可按 Escape 撤销编辑。
 
 单个时刻可直接使用 AXAML 时间字面量。范围字面量使用斜线连接两端，支持 `HH:mm` 与 `HH:mm:ss`。
 范围的显示格式与这个配置语法相互独立。
@@ -60,6 +62,7 @@ AXAML 命名空间为 `https://atomui.net`。需要日期时使用 DatePicker。
 
 独立面板高度为八行。小时、分钟、秒列独立循环并隐藏纵向滚动条，时段列只有两项，不参与循环。
 输入表面使用共享 InputControlFrame，状态、Form 和 DataValidationErrors 沿模板投影。
+弹层打开时外框保持激活，即使编辑器尚未获取焦点。关闭后外框恢复焦点和悬停对应的边框与光晕。
 `OpenMotion` 和 `CloseMotion` 继承自 InfoPickerInput，显式空值关闭对应动画，清除本地值恢复主题配置。
 [语义部件](semantic-part.md)包含单值 11 项、范围 12 项。范围多一个 `secondaryInput`，滚动行只通过专用样式定制。
 

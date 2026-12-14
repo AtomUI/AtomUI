@@ -22,7 +22,6 @@ internal sealed class RangeTimePickerTokenRule : IControlTokenRule<AntDesignToke
         var range = RangePickerInputTokenCalculator.Calculate(global);
         token.RangePickerArrowMargin = range.ArrowMargin;
         token.RangePickerIndicatorThickness = range.IndicatorThickness;
-        token.RangeMarginToAnchor = global.UniformlyMarginXS;
         // Ant Design aligns the items to the start and fills the whole row.
         token.CenterItemContent   = false;
         token.ItemBackgroundInset = new Thickness(0);

@@ -1,6 +1,7 @@
 using AtomUI.Desktop.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -11,6 +12,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Edits a pair of local times and publishes a complete range in a single change.
 /// </summary>
+[PseudoClasses(":end-anchored")]
 public partial class RangeTimePicker : RangeInfoPickerInput
 {
     #region 公共属性定义
@@ -271,7 +273,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
 
     private TimePickerFormattingHelper? _format;
     private TimePickerFormattingHelper Formatter => _format ??= new TimePickerFormattingHelper(this);
-    private TimePickerPresenter? Presenter => PickerPresenter as TimePickerPresenter;
+    private TimePickerPresenter? Presenter => OwnedPickerPresenter as TimePickerPresenter;
 
     static RangeTimePicker()
     {
@@ -315,7 +317,9 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     {
         if (RangeActivatedPart == RangeActivatedPart.None)
         {
-            RangeActivatedPart = RangeActivatedPart.Start;
+            RangeActivatedPart = SecondaryInfoInputBox?.IsFocused == true
+                ? RangeActivatedPart.End
+                : RangeActivatedPart.Start;
         }
         base.NotifyPickerOpened();
         if (Presenter is { } presenter)
@@ -329,7 +333,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyFlyoutAboutToClose(bool selectedIsValid)
+    protected override void NotifyPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -344,15 +348,21 @@ public partial class RangeTimePicker : RangeInfoPickerInput
                 SetCurrentValue(SelectedRangeProperty, draft.Range);
             }
         }
-        IsChoosing = false;
         ShowCommitted();
-        base.NotifyFlyoutAboutToClose(selectedIsValid);
+        base.NotifyPickerClosing();
+    }
+
+    /// <inheritdoc />
+    protected override void SetupPopupProperties()
+    {
+        base.SetupPopupProperties();
+        UpdatePopupAnchor();
     }
 
     /// <inheritdoc />
     protected override void NotifyRangeActivatedPartChanged()
     {
-        base.NotifyRangeActivatedPartChanged();
+        UpdatePopupAnchor();
         if (IsPickerOpen && RangeActivatedPart != RangeActivatedPart.None)
         {
             Presenter?.Activate(RangeActivatedPart);
@@ -391,11 +401,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
 
         if (IsPickerOpen && (property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty))
         {
-            if (IsReadOnly || !IsEffectivelyEnabled)
-            {
-                CancelPickerEdit();
-            }
-            else
+            if (!IsReadOnly && IsEffectivelyEnabled)
             {
                 Presenter?.Configure(this);
             }
@@ -429,25 +435,12 @@ public partial class RangeTimePicker : RangeInfoPickerInput
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ReleaseInputs();
         base.OnApplyTemplate(e);
-        AttachInputs();
         UpdateInputWidth();
     }
 
     /// <inheritdoc />
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        AttachInputs();
-    }
-
-    /// <inheritdoc />
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        ReleaseInputs();
-        base.OnDetachedFromVisualTree(e);
-    }
+    protected override bool ShowClearButtonPredicate() => SelectedRange.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -503,7 +496,7 @@ public partial class RangeTimePicker : RangeInfoPickerInput
         Presenter?.End(this);
         SetCurrentValue(SelectedRangeProperty, value);
         ShowCommitted();
-        ClosePickerFlyout();
+        ClosePicker();
         if (IsPickerOpen && Presenter is { } presenter)
         {
             BeginEdit(presenter);
@@ -543,6 +536,22 @@ public partial class RangeTimePicker : RangeInfoPickerInput
         SecondaryText = Formatter.Display(SelectedRange?.End);
     }
 
+    private void UpdatePopupAnchor()
+    {
+        if (PickerPopup is not { } popup)
+        {
+            return;
+        }
+
+        // The anchor is a runtime choice between sibling editors. Keep its alignment for the entire
+        // lifetime of that target, including the exit motion after the edit has no active endpoint.
+        if (ActivatedInputBox is { } target && !ReferenceEquals(popup.PlacementTarget, target))
+        {
+            popup.PlacementTarget = target;
+        }
+        PseudoClasses.Set(":end-anchored", SecondaryInfoInputBox is not null && popup.PlacementTarget == SecondaryInfoInputBox);
+    }
+
     private void UpdateInputWidth()
     {
         PreferredInputWidth = !double.IsNaN(Width) || HorizontalAlignment == HorizontalAlignment.Stretch
@@ -550,45 +559,15 @@ public partial class RangeTimePicker : RangeInfoPickerInput
             : Formatter.Measure(this, "Start time", "End time");
     }
 
-    private void AttachInputs()
+    /// <inheritdoc />
+    private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        ReleaseInputs();
-        if (InfoInputBox is not null)
-        {
-            InfoInputBox.PropertyChanged += HandleInputTextChanged;
-        }
-        if (SecondaryInfoInputBox is not null)
-        {
-            SecondaryInfoInputBox.PropertyChanged += HandleInputTextChanged;
-        }
-    }
-
-    private void ReleaseInputs()
-    {
-        if (InfoInputBox is not null)
-        {
-            InfoInputBox.PropertyChanged -= HandleInputTextChanged;
-        }
-        if (SecondaryInfoInputBox is not null)
-        {
-            SecondaryInfoInputBox.PropertyChanged -= HandleInputTextChanged;
-        }
-    }
-
-    private void HandleInputTextChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property != TextBox.TextProperty || sender is not TextBox input || IsReadOnly || !IsEffectivelyEnabled)
-        {
-            return;
-        }
-        var text = input.Text ?? string.Empty;
         var end = input == SecondaryInfoInputBox;
         if (text == ((end ? SecondaryText : Text) ?? string.Empty))
         {
             return;
         }
-        RangeActivatedPart = end ? RangeActivatedPart.End : RangeActivatedPart.Start;
-        SetPickerOpenIfChanged(true);
+        base.OnInputTextChanged(input, text);
         Presenter?.Input(text);
     }
 }

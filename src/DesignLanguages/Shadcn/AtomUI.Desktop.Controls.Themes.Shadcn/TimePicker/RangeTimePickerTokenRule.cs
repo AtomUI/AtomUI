@@ -23,7 +23,6 @@ internal sealed class RangeTimePickerTokenRule : IControlTokenRule<ShadcnToken, 
         var range = RangePickerInputTokenCalculator.Calculate(global);
         token.RangePickerArrowMargin = range.ArrowMargin;
         token.RangePickerIndicatorThickness = range.IndicatorThickness;
-        token.RangeMarginToAnchor = global.UniformlyMarginXS;
         token.CenterItemContent   = true;
         token.ItemBackgroundInset = new Thickness(0, global.LineWidth);
     }

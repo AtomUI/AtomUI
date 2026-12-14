@@ -101,12 +101,13 @@ Native Error / Form Error
 - focus-within 时 frame 边框切换为状态主色；只有 `Outlined` 叠加 `0 0 0 ControlOutlineWidth` 的 `InputActiveShadow`（Error / Warning 对应 `InputErrorActiveShadow` / `InputWarningActiveShadow`）。focus shadow 的 Setter 必须带 `Outlined` 变体条件，嵌入式输入因此天然拿不到阴影。
 - `LineEdit`、`SearchEdit` 和 `TextArea` 的模板将装饰框设为 `Focusable="False"`。点击文字或内边距时，焦点沿视觉树落到编辑器。仅设置 `IsTabStop="False"` 仍允许装饰框获得指针焦点。`AbstractTextInput.OnKeyDown` 只处理来源为编辑器自身的按键，确保附件按钮上的退格或回车不会修改正文。
 - Frame 使用内部 `:input-focus-within` 合并宿主与实际子树的键盘焦点。Avalonia 独立维护 `:focus-within`，两者的通知顺序不会重复触发输入框的焦点样式。焦点阴影出现或消失时以透明度过渡，保持轮廓尺寸。
+- 日期和时间选择器在弹层打开时向外框提供激活状态。焦点在失焦过渡的首帧前返回，且当前边框、背景和阴影与主题解析出的新目标都相同时，外框结束多余的往返过渡。存在实际视觉差异时保留动画。
 - 输入家族在键盘聚焦时不叠加共享焦点描边（`FocusOutlineAdorner`），以下三层都把 `FocusAdorner` 设为空：
   - **宿主**：文本输入、选择器、日期 / 时间选择器、步进输入等的主题；
   - **外框**：`InputControlFrameTheme` 统一设置，所以模板为了接收内边距点击而把外框设为可聚焦时，也不会出现焦点框；
   - **嵌入式输入**：`SelectFilterTextBox`、可编辑 ComboBox 的 `ComboBoxTextBox`。
 - 键盘停靠点与 Ant Design 一致：输入本身，以及出现时的清除按钮。
-  - `ComboBox`、`NumericUpDown` 等组合控件可让外框接收内边距点击，并通过 `IsTabStop=False` 排除额外停靠点。下拉箭头、数值步进按钮也不作停靠点。日期 / 时间选择器的 frame 目前仍是其唯一停靠点，属于尚未完成的选择器键盘方案。
+  - `ComboBox`、`NumericUpDown` 等组合控件可让外框接收内边距点击，并通过 `IsTabStop=False` 排除额外停靠点。下拉箭头、数值步进按钮也不作停靠点。日期和时间选择器的外框不参与 Tab 导航，焦点依次进入输入框、可用的第二输入框和可见的清除按钮。
   - 清除按钮 `InputClearIconButton` 可聚焦，Enter / Space 触发，自动化名称由其 ControlTheme setter 绑定 `CommonLangResourceKind.Clear` 语言资源（应用 Style 与本地值可覆盖）。清除按钮在 frame 模板中排在内容之前（DockPanel 顺序），需要“输入 → 清除”顺序的宿主把 frame 设为 `TabNavigation=Local` 并用 `TabIndex` 排序，例如 ComboBox、日期/时间选择器；NumericUpDown 的宿主本身就是 `Local` 分组。
   - `AddOnDecoratedBox` 作为 `Local` 分组时，左附加 presenter 成为最小 `TabIndex` 的分组、右附加成为最大值的分组，附加内容的可聚焦控件按视觉位置排在 frame 内停靠点的前后；宿主内附加（ContentLeft / ContentRight）的 presenter 在宿主模板中，由宿主按位置分配 `TabIndex`（ComboBox 已分配；日期/时间选择器尚未分配，其内附加排在清除按钮与右附加之后）。
   - 清除后焦点回到输入：宿主在按钮点击前取 `InputClearIconButton.GetFocusReturnMethod()`（按钮有焦点时返回键盘或指针方式），清除后据此聚焦输入，避免按钮隐藏导致焦点丢失。

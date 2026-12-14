@@ -270,7 +270,7 @@ public partial class TimePicker : InfoPickerInput
 
     private TimePickerFormattingHelper? _format;
     private TimePickerFormattingHelper Formatter => _format ??= new TimePickerFormattingHelper(this);
-    private TimePickerPresenter? Presenter => PickerPresenter as TimePickerPresenter;
+    private TimePickerPresenter? Presenter => OwnedPickerPresenter as TimePickerPresenter;
 
     static TimePicker()
     {
@@ -324,7 +324,7 @@ public partial class TimePicker : InfoPickerInput
     }
 
     /// <inheritdoc />
-    protected override void NotifyFlyoutAboutToClose(bool selectedIsValid)
+    protected override void NotifyPickerClosing()
     {
         if (Presenter is { } presenter)
         {
@@ -339,9 +339,8 @@ public partial class TimePicker : InfoPickerInput
                 SetCurrentValue(SelectedTimeProperty, draft.Start);
             }
         }
-        IsChoosing = false;
         ShowCommitted();
-        base.NotifyFlyoutAboutToClose(selectedIsValid);
+        base.NotifyPickerClosing();
     }
 
     /// <inheritdoc />
@@ -364,11 +363,7 @@ public partial class TimePicker : InfoPickerInput
 
         if (IsPickerOpen && (property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty))
         {
-            if (IsReadOnly || !IsEffectivelyEnabled)
-            {
-                CancelPickerEdit();
-            }
-            else
+            if (!IsReadOnly && IsEffectivelyEnabled)
             {
                 Presenter?.Configure(this);
             }
@@ -401,25 +396,12 @@ public partial class TimePicker : InfoPickerInput
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        ReleaseInputs();
         base.OnApplyTemplate(e);
-        AttachInputs();
         UpdateInputWidth();
     }
 
     /// <inheritdoc />
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        AttachInputs();
-    }
-
-    /// <inheritdoc />
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        ReleaseInputs();
-        base.OnDetachedFromVisualTree(e);
-    }
+    protected override bool ShowClearButtonPredicate() => SelectedTime.HasValue;
 
     /// <inheritdoc />
     private protected override bool HasPendingInputText => Presenter?.Session?.InputText is not null;
@@ -482,7 +464,7 @@ public partial class TimePicker : InfoPickerInput
         Presenter?.End(this);
         SetCurrentValue(SelectedTimeProperty, value);
         ShowCommitted();
-        ClosePickerFlyout();
+        ClosePicker();
         if (IsPickerOpen && Presenter is { } presenter)
         {
             BeginEdit(presenter);
@@ -524,35 +506,14 @@ public partial class TimePicker : InfoPickerInput
         PreferredInputWidth = Formatter.Measure(this, "Select time");
     }
 
-    private void AttachInputs()
+    /// <inheritdoc />
+    private protected override void OnInputTextChanged(TextBox input, string text)
     {
-        ReleaseInputs();
-        if (InfoInputBox is not null)
-        {
-            InfoInputBox.PropertyChanged += HandleInputTextChanged;
-        }
-    }
-
-    private void ReleaseInputs()
-    {
-        if (InfoInputBox is not null)
-        {
-            InfoInputBox.PropertyChanged -= HandleInputTextChanged;
-        }
-    }
-
-    private void HandleInputTextChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property != TextBox.TextProperty || sender is not TextBox input || IsReadOnly || !IsEffectivelyEnabled)
-        {
-            return;
-        }
-        var text = input.Text ?? string.Empty;
         if (text == (Text ?? string.Empty))
         {
             return;
         }
-        SetPickerOpenIfChanged(true);
+        base.OnInputTextChanged(input, text);
         Presenter?.Input(text);
     }
 }

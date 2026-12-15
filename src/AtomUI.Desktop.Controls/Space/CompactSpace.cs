@@ -421,8 +421,14 @@ public class CompactSpace : TemplatedControl,
         {
             return;
         }
+        if (target is Button && e.Property == Button.EffectiveBorderThicknessProperty)
+        {
+            // The overlap belongs to the wrapper. A stroke change can leave the button's desired size unchanged.
+            (target.Parent as CompactSpaceItem)?.InvalidateMeasure();
+            return;
+        }
         if (e.Property == IsKeyboardFocusWithinProperty || e.Property == IsPointerOverProperty ||
-            (target is Button && e.Property == Button.ButtonTypeProperty))
+            (target is Button && e.Property == Button.EffectiveVariantProperty))
         {
             (target.Parent as CompactSpaceItem)?.UpdateZIndex();
             return;

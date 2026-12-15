@@ -12,7 +12,7 @@ from affected.repository import Repository
 
 
 SHARED_PERFORMANCE_CHECKS = {
-    "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
+    "performance-button", "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-buttonspinner", "performance-card", "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
     "performance-autocomplete", "performance-mentions", "performance-collapse", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
@@ -280,6 +280,20 @@ class RealPolicyContracts(unittest.TestCase):
             self.assertNotIn("verifier", checks["performance"])
             self.assertTrue(checks["performance-dialog"]["verifier"])
 
+    def test_button_checks_cover_the_registered_button_workloads_only(self):
+        suite = "tools/performances/AtomUI.Performance/Suites/Button/"
+        scenarios = suite + "ButtonScenarios.cs"
+        paths = [scenarios, suite + "ButtonStateVerification.cs"]
+        plan = self.planner.plan(paths + [suite + "Other.cs"], scope="iterate")
+        checks = {check["id"]: check for check in plan["obligations"]}
+        self.assertEqual({"performance-button", "performance"}, set(checks))
+        self.assertNotIn("verifier", checks["performance"])
+        profile = checks["performance-button"]["measurement"]
+        source = (self.root / scenarios).read_text()
+        self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', source), profile["scenarios"])
+        self.assertEqual(set(profile["scenarios"]), set(profile["visualNodesPerRoot"]))
+        self.assertEqual({"--verify-button-states": "Button state verification passed."}, profile["stateChecks"])
+
     def test_dropdownbutton_compares_the_migrated_host_without_certifying_unknown_inputs(self):
         suite = "tools/performances/AtomUI.Performance/Suites/DropdownButton/"
         scenarios = suite + "DropdownButtonScenarios.cs"
@@ -485,7 +499,9 @@ class RealPolicyContracts(unittest.TestCase):
         verifier = "scripts/verification/performance/verify_performance.py"
         gallery_project = gallery.replace("Program.cs", "AtomUI.GalleryPerformance.csproj")
         registered = {"performance-icon", "performance-gallery"}
-        for paths, ids in (([icon], {"performance-icon"}), ([gallery], {"performance-gallery"}),
+        for paths, ids in (([icon], {"performance-icon"}),
+                           ([icon.replace("Verifications", "Scenarios")], {"performance-icon"}),
+                           ([gallery], {"performance-gallery"}),
                            ([gallery_project], {"performance-gallery"}), ([icon, gallery], registered),
                            ([verifier], registered | {"performance"})):
             with self.subTest(paths=paths):

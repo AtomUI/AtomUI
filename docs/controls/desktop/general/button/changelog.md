@@ -8,6 +8,20 @@
 - 不记录临时讨论、纯格式化或没有长期价值的实现细节。
 - 架构文档始终描述最新设计状态；历史变化记录在本文档。
 
+## 2026-12-15
+
+| 变更 | 迁移方式 |
+| --- | --- |
+| `Color` 和 `Variant` 可单独设置 | 原来只设置一项且依赖它被忽略时，移除该项。要固定外观可同时指定两项。 |
+| `UnCheckedIcon`、`UnCheckedIconProperty`、`PART_UnCheckedIconPresenter` | 改用 `UncheckedIcon`、`UncheckedIconProperty`、`PART_UncheckedIconPresenter`。不确定态显示未选图标。 |
+| `IconOnyPadding` 及其 `LG`、`SM` 变体 | 按钮、下拉、提交、重置及链接的 Token 与资源键改为 `IconOnlyPadding` 及相应后缀。 |
+| `AtomUI.Button.DashedTemplate`、`AtomUI.Button.DashedVariantTemplate` | 使用 `AtomUI.Button.Template` 并设置 `Variant="Dashed"`。切换描边保留当前视觉树。 |
+| `ButtonIconVisibleConverter` 和 `ButtonTheme.IconVisibleConverter` | 自定义模板直接绑定 `IsEffectiveIconVisible`。普通 `PathIcon` 也参与显示。 |
+| `AbstractIconButton.IsFlyoutOpen()` | 使用当前 `Flyout` 的 `IsOpen`。共享弹层另核实目标。 |
+| `ToggleIconButton` 的 `NormalIconBrush`、`ActiveIconBrush`、`SelectedIconBrush`、`DisabledIconBrush` | 在默认样式和相应状态选择器中设置 `IconBrush`。 |
+| `AbstractToggleIconButton.HitTest`、`NotifyHistTest` | 需要自定义命中的派生控件直接实现 Avalonia 的 `ICustomHitTest`。 |
+| `HyperLinkButton` 加载图标 | `PART_LoadingIcon` 改为按需创建内容的 `ContentPresenter`，使用 `LoadingIndicatorTemplate` 定制。自定义尺寸需要固定高度时显式设置 `Height`。 |
+
 ## 2026-12-14
 
 - Button 的只读图标显示状态统一采用 `Is` 前缀。`EffectiveIconVisible` → `IsEffectiveIconVisible`。

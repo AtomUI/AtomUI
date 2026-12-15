@@ -135,9 +135,14 @@ internal static partial class Program
 
         button.ButtonType = ButtonType.Dashed;
         RefreshLayout(realized.Window);
-        var replaced = FindVisualByName<Avalonia.Controls.Presenters.ContentPresenter>(button, "PART_LoadingIcon");
-        Expect(replaced?.Child is LoadingOutlined && !ReferenceEquals(second, replaced.Child) && second?.GetVisualParent() is null,
-            "Changing the Button template should create the current glyph and detach the old one.", failures);
+        var current = FindVisualByName<Avalonia.Controls.Presenters.ContentPresenter>(button, "PART_LoadingIcon");
+        Expect(ReferenceEquals(host, current) && ReferenceEquals(second, current?.Child),
+            "Changing the stroke should preserve the loading slot and glyph.", failures);
+
+        button.Template = null;
+        RefreshLayout(realized.Window);
+        Expect(second?.IsAttachedToVisualTree() == false && host?.IsAttachedToVisualTree() == false,
+            "Removing the template should detach the old loading slot and glyph.", failures);
     }
 
     private static void VerifyButtonWaveSpiritSlots(ICollection<string> failures)

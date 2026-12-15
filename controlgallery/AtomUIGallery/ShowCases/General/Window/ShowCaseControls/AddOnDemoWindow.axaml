@@ -15,7 +15,7 @@
             <atom:WindowTitleBarButton Icon="{antdicons:AntDesignIconProvider Kind=MenuOutlined}"
                                        atom:ToolTip.Tip="Menu" />
             <atom:WindowTitleBarToggleButton CheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinFilled}"
-                                             UnCheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinOutlined}"
+                                             UncheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinOutlined}"
                                              atom:ToolTip.Tip="Pin" />
         </StackPanel>
     </atom:Window.LeftAddOn>

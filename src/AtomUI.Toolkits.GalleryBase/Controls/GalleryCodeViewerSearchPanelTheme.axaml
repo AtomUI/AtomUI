@@ -55,9 +55,9 @@
                                     VerticalAlignment="Center"
                                     IsChecked="{TemplateBinding IsReplaceMode, Mode=TwoWay}"
                                     IsVisible="{Binding !TextEditor.IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <atom:ToggleIconButton.UnCheckedIcon>
+                                    <atom:ToggleIconButton.UncheckedIcon>
                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelChevronRightIconPath}" />
-                                    </atom:ToggleIconButton.UnCheckedIcon>
+                                    </atom:ToggleIconButton.UncheckedIcon>
                                     <atom:ToggleIconButton.CheckedIcon>
                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelChevronDownIconPath}" />
                                     </atom:ToggleIconButton.CheckedIcon>
@@ -84,9 +84,9 @@
                                                     IconWidth="{atom:SharedTokenResource IconSizeSM}"
                                                     IconHeight="{atom:SharedTokenResource IconSizeSM}"
                                                     IsChecked="{Binding $parent[search:SearchPanel].MatchCase, Mode=TwoWay}">
-                                                    <atom:ToggleIconButton.UnCheckedIcon>
+                                                    <atom:ToggleIconButton.UncheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelCaseSensitiveIconPath}" />
-                                                    </atom:ToggleIconButton.UnCheckedIcon>
+                                                    </atom:ToggleIconButton.UncheckedIcon>
                                                     <atom:ToggleIconButton.CheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelCaseSensitiveIconPath}" />
                                                     </atom:ToggleIconButton.CheckedIcon>
@@ -99,9 +99,9 @@
                                                     IconWidth="{atom:SharedTokenResource IconSizeSM}"
                                                     IconHeight="{atom:SharedTokenResource IconSizeSM}"
                                                     IsChecked="{Binding $parent[search:SearchPanel].WholeWords, Mode=TwoWay}">
-                                                    <atom:ToggleIconButton.UnCheckedIcon>
+                                                    <atom:ToggleIconButton.UncheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelCompleteWordIconPath}" />
-                                                    </atom:ToggleIconButton.UnCheckedIcon>
+                                                    </atom:ToggleIconButton.UncheckedIcon>
                                                     <atom:ToggleIconButton.CheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelCompleteWordIconPath}" />
                                                     </atom:ToggleIconButton.CheckedIcon>
@@ -114,9 +114,9 @@
                                                     IconWidth="{atom:SharedTokenResource IconSizeSM}"
                                                     IconHeight="{atom:SharedTokenResource IconSizeSM}"
                                                     IsChecked="{Binding $parent[search:SearchPanel].UseRegex, Mode=TwoWay}">
-                                                    <atom:ToggleIconButton.UnCheckedIcon>
+                                                    <atom:ToggleIconButton.UncheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelRegularExpressionIconPath}" />
-                                                    </atom:ToggleIconButton.UnCheckedIcon>
+                                                    </atom:ToggleIconButton.UncheckedIcon>
                                                     <atom:ToggleIconButton.CheckedIcon>
                                                         <PathIcon Data="{StaticResource GalleryCodeViewerSearchPanelRegularExpressionIconPath}" />
                                                     </atom:ToggleIconButton.CheckedIcon>

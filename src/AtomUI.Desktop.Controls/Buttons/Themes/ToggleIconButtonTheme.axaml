@@ -19,18 +19,16 @@
                     <atom:IconPresenter
                         Name="PART_CheckedIconPresenter"
                         Icon="{TemplateBinding CheckedIcon}"
-                        IsVisible="{TemplateBinding IsChecked}"
                         Width="{TemplateBinding IconWidth}"
                         Height="{TemplateBinding IconHeight}"
                         IconBrush="{TemplateBinding IconBrush}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center" />
                     <atom:IconPresenter
-                        Name="PART_UnCheckedIconPresenter"
-                        Icon="{TemplateBinding UnCheckedIcon}"
+                        Name="PART_UncheckedIconPresenter"
+                        Icon="{TemplateBinding UncheckedIcon}"
                         Width="{TemplateBinding IconWidth}"
                         Height="{TemplateBinding IconHeight}"
-                        IsVisible="{TemplateBinding IsChecked, Converter={x:Static BoolConverters.Not}}"
                         IconBrush="{TemplateBinding IconBrush}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center" />
@@ -38,6 +36,13 @@
             </atom:PixelAlignedBorder>
         </ControlTemplate>
     </Setter>
+
+    <Style Selector="^:not(:checked) /template/ atom|IconPresenter#PART_CheckedIconPresenter">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:checked /template/ atom|IconPresenter#PART_UncheckedIconPresenter">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
 
     <Style Selector="^:is(atom|ToggleIconButton)">
         <Setter Property="IconWidth" Value="{atom:ToggleIconButtonTokenResource IconSizeSM}" />

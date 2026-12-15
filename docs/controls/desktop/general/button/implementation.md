@@ -8,7 +8,7 @@
 
 ## 1. 实现定位
 
-Button 的实现目标是把兼容 API、正交 `Color + Variant` API、图标尺寸、loading、shape、compact 和 wave 归一为模板可消费的 stable state。实现文档只描述维护者必须理解的内部结构，不逐个复述私有方法。
+共享基类解析颜色与变体，桌面控件计算几何、交互反馈和绘制值，主题负责布局与状态切换。
 
 Button.cs 保留公共属性、事件和接口实现入口；内部 helper 可以按职责拆分，但拆分不能改变 public API、模板契约、伪类或渲染结果。
 
@@ -21,22 +21,22 @@ Button.cs 保留公共属性、事件和接口实现入口；内部 helper 可�
 - `src/AtomUI.Desktop.Controls/GeneratedFiles/.../GeneratedSemanticPartManifest.g.cs`：Button `root/icon/content` 静态 descriptor。
 - `src/AtomUI.Desktop.Controls/Buttons/ButtonToken.cs`：Button 控件 Token 定义与派生。
 - `Button.Properties.cs` 声明按钮自身的内部样式属性。`ButtonStyleValues.cs` 提供 AXAML 引用的固定样式值。
-- `src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonTheme.axaml` 保存公开类型键的默认主题和模板选择器。默认模板由 `AntButtonTemplateResources.axaml` 供 Button 和表单按钮共用。
+- `src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonTheme.axaml` 保存公开类型键的默认主题。默认模板由 `AntButtonTemplateResources.axaml` 供 Button 和表单按钮共用。
 - `src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonAppearanceResources.axaml` 保存共用的尺寸、状态样式及主题变量映射。
 - `src/DesignLanguages/Shadcn/AtomUI.Desktop.Controls.Themes.Shadcn/Buttons/Themes/ShadcnButtonResources.axaml` 保存 Shadcn 的独立模板。
 - `src/AtomUI.Desktop.Controls/Buttons/Themes/DropdownButtonBaseTheme.axaml`、`DropdownButtonTheme.axaml`：DropdownButton 对 Button 图标尺寸和状态语义的跨平台投影。
 - `src/AtomUI.Desktop.Controls/Buttons/Themes/IconButtonTheme.axaml`：IconButton 默认主题叶子。
 - `src/AtomUI.Desktop.Controls/Buttons/Themes/ButtonTheme.cs`：主题资源注册辅助。
 - `src/AtomUI.Controls/Buttons/ButtonPseudoClass.cs`：共享 Button 伪类定义。
-- `src/AtomUI.Controls/Buttons/Converters/ButtonIconVisibleConverter.cs`：icon 可见性转换辅助。
+- `src/AtomUI.Controls/Buttons/AbstractButton.cs` 在属性变化时分别解析颜色和变体。
 - `src/AtomUI.Desktop.Controls/DropdownButton/DropdownButton.cs`、`src/AtomUI.Desktop.Controls/SplitButton/SplitButton.cs`、`src/AtomUI.Desktop.Controls/Buttons/IconButton.cs`、`src/AtomUI.Desktop.Controls/Buttons/HyperLinkButton.cs`：Button 家族控件。
 
 ## 3. 核心类职责
 
 `Button` 是状态归一中心。它同时承担 Avalonia Button 基类扩展、AtomUI 主题状态同步、CompactSpace 圆角和边框协同、Form 语义转发、Wave 几何和颜色感知。
 
-`ButtonToken` 只提供组件级语义值，不保存实例状态。主题变量由 Button internal `StyledProperty` 承载，使 AXAML
-selector 和动态资源可以消费状态结果。`Button.cs` 是颜色状态矩阵的唯一计算所有者；Button 家族 ControlTheme
+`ButtonToken` 只提供组件级语义值，不保存实例状态。颜色与变体由只读 `DirectProperty` 发布给主题。
+`Button.Variants.cs` 计算各状态的绘制值；Button 家族 ControlTheme
 不得按平台、`ButtonType`、Danger 或 Ghost 复制一套颜色计算。
 
 Button、SubmitButton 和 ResetButton 的主题各自读取 Own Token，为公开的 `ContentPadding` 和内部的圆形、仅图标内边距
@@ -64,19 +64,19 @@ Color? / Variant?
       ↓
 Normalize semantic state
       ↓
-EffectiveColor / EffectiveVariant / EffectiveIsDanger / EffectiveIsGhost
+EffectiveColor / EffectiveVariant
 EffectiveBorderThickness / EffectiveCornerRadius
       ↓
-Pseudo-classes + internal StyledProperty theme variables
+Pseudo-classes + VariantAppearance
       ↓
 Shared ControlTheme visual projection
 ```
 
-`Color` 与 `Variant` 为 nullable，是兼容优先级的关键。归一逻辑必须能区分“用户未设置正交 API”和“用户显式设置默认值”。
+`AbstractButton` 仅对取值为 `null` 的维度采用预设。显式颜色优先于 `IsDanger`，幽灵按钮最后把实心变体转换为描边。
 
 Root 表面定制不进入归一流程：`Background` / `BorderBrush` 是 `TemplatedControl` 标准属性，由模板 `Frame` 直接
 `TemplateBinding` 渲染；用户本地值按 Avalonia 属性优先级冻结该属性槽的状态变色，清除后回到主题状态机。归一层与
-主题变量不感知、不保存这两个属性的用户值。
+主题变量保留应用的画刷，实色背景变更时仅重新计算对应的前景。
 
 兼容 API 与正交 API 使用同一条颜色路径。`ButtonType=Text` 归一为 `Default + Text`，保持中性文字语义；需要品牌色
 Text 时使用 `Primary + Text`。两者都由 `ConfigureVariantThemeVariables()` 生成最终 normal、hover、pressed 主题变量，
@@ -95,7 +95,11 @@ ControlTheme 只绑定这些变量。
 
 ## 5. 生命周期与模板接入
 
-Button 在静态构造中注册属性、伪类和主题关联，在实例构造中完成需要的状态订阅。模板应用时读取稳定 template part，并把状态同步到视觉节点。
+逻辑树挂载时订阅主题快照，按当前 Token 所有者解析外观。应用提供可变实色背景时观察画刷，替换或卸载时释放订阅。分组 Token 只监听目标按钮，随目标回收。离开逻辑树和重套模板时结束当前手势与反馈。
+
+按钮和表单按钮的默认模板与 Shadcn 独立模板都在同一 `Frame` 上切换虚线。描边仅依赖 `EffectiveVariant`，不替换内容或重新启动加载指示器。`PART_RootLayout` 的外边距承载内容内边距。紧凑组合按有效边框计算重合量，并在变体变化时更新实心按钮的堆叠顺序。
+
+链接的加载槽和普通图标在主题内共用间距规则。派发启动请求时仅保留弱引用，地址变化或脱离视觉树都会使当前请求失效。已交给平台的请求可自行结束，只有仍属于当前链接的成功结果可以写入访问状态。
 
 启用首次装载接入后，默认类型键继续提供可供编译 AXAML 的 `BasedOn` 使用的基础对象。普通隐式查找按 Button 所在作用域选择，
 Shadcn 模板直接引用共用外观资源。主题运行时负责隐式选择失效，Button 的快照订阅继续负责交互外观。
@@ -139,7 +143,7 @@ Button 在交给 Avalonia 的输入流程中报告按下和有效激活。`IsInt
 
 关键流程：
 
-- API 归一：显式 `Color + Variant` 优先，其次兼容 API 映射，再回退到默认语义。
+- API 归一：显式颜色与变体分别覆盖预设，未设置的一项动态回落。
 - 颜色解析：`EffectiveColor` 选择 Default、Primary、Danger 或 preset palette；`EffectiveVariant` 再把该颜色组映射为
   Solid、Outlined、Dashed、Filled、Text 或 Link 的最终主题变量。
 - 视觉投影：Button 家族 ControlTheme 只消费 `VariantText*`、`VariantBackground*`、`VariantBorder*` 和
@@ -150,7 +154,7 @@ Button 在交给 Avalonia 的输入流程中报告按下和有效激活。`IsInt
   `MinHeight`，其余尺寸指标以 `Middle` Token 作为 Style 默认值，Button 本地尺寸属性保持更高优先级。
 - 图标尺寸：SizeType selector 把 `IconWidth`、`IconHeight` 默认映射到 `IconSizeLG`、`IconSize`、`IconSizeSM`；Custom 使用 `IconSize`。只有 `:icononly:loading` selector 把这两个默认值切换到对应 `OnlyIconSize*`，非 loading 的 icon-only 用户图标仍使用普通 `IconSize*`。
 - 伪类同步：当 public API、content、icon、loading、shape、enabled 或 compact 状态变化时同步模板可见状态。
-- 有效边框：由 Button 类型、variant、enabled、bordered 状态和 compact 状态共同决定。
+- 有效边框：描边、虚线和实心沿用 `BorderThickness`，其余变体为零。
 - 有效圆角：由 `CornerRadius`、`Shape`、`SizeType` 和 CompactSpace 位置共同决定。
 - Shape 测量：`MeasureOverride` 先取得内容期望尺寸，再通过 `LayoutHelper.ApplyLayoutConstraints` 合并 owner 的
   `Width`、`Height`、Min/Max 约束，最后根据受约束高度计算 Circle 正方形边界或 Round 胶囊最小宽度。不得用未应用
@@ -209,7 +213,7 @@ SplitButton 的主操作段与普通按钮一致，菜单触发段、DropdownBut
 - public API、Avalonia 属性字段和 CLR wrapper 名称不变。
 - StyledProperty / DirectProperty / RoutedEvent 与支持字段的定义顺序符合控件代码规范。
 - `Button.cs` 保留公共属性、事件、方法和接口入口；实现拆分只承载内部逻辑。
-- `Color + Variant` 优先级和旧 API 映射结果不变。
+- 显式颜色与变体独立生效，清除后重新读取预设。
 - `ButtonType=Text` 保持 `Default + Text` 中性语义；`Primary + Text` 跟随当前主题 `ColorPrimary` 色阶。
 - Button 家族主题必须共享 C# 计算出的最终颜色变量，不得按平台或兼容 API 复制颜色矩阵。
 - `SizeType=Large/Middle/Small` 只通过 `MinHeight` 建立预设高度基线，不以主题 `Height` 封死自然测量。

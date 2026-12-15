@@ -29,7 +29,7 @@
 | 类型 | 基类 | 语义 | 状态 owner |
 | --- | --- | --- | --- |
 | `WindowTitleBarButton` | `IconButton` | 单图标 AddOn 操作按钮。 | 应用命令和 `IsEnabled` |
-| `WindowTitleBarToggleButton` | `ToggleIconButton` | 带 checked/unchecked 图标的 AddOn 切换按钮。 | 应用 `IsChecked`、`CheckedIcon` 和 `UnCheckedIcon` |
+| `WindowTitleBarToggleButton` | `ToggleIconButton` | 带 checked/unchecked 图标的 AddOn 切换按钮。 | 应用 `IsChecked`、`CheckedIcon` 和 `UncheckedIcon` |
 
 两个类型位于 `AtomUI.Desktop.Controls` 命名空间，并使用 `https://atomui.net` AXAML 命名空间。它们不新增普通按钮已有的命令、点击、焦点、指针、图标尺寸或 ToggleButton 状态 API。
 
@@ -43,11 +43,11 @@
 
 `WindowTitleBarToggleButton` 继承 `ToggleIconButton` 的以下语义：
 
-- `CheckedIcon`、`UnCheckedIcon`、`IconWidth`、`IconHeight` 和 `IconBrush`。
+- `CheckedIcon`、`UncheckedIcon`、`IconWidth`、`IconHeight` 和 `IconBrush`。
 - Avalonia `ToggleButton.IsChecked` 的 nullable checked 状态、绑定和 changed event。
 - `Command`、`CommandParameter`、`IsEnabled`、`IsMotionEnabled` 和标准 ToggleButton 输入语义。
 
-AddOn 控件不引入 `NormalIcon`、`CaptionButtonAction`、`HostWindowState` 或窗口能力属性。普通按钮使用 `Icon`；切换按钮使用 `UnCheckedIcon` 与 `CheckedIcon`，保持与现有 public button family 一致。
+AddOn 控件不引入 `NormalIcon`、`CaptionButtonAction`、`HostWindowState` 或窗口能力属性。普通按钮使用 `Icon`；切换按钮使用 `UncheckedIcon` 与 `CheckedIcon`，保持与现有 public button family 一致。
 
 ### 3.3 标题栏宿主上下文
 
@@ -181,7 +181,7 @@ AddOn 按钮沿用 `IconButton`、`ToggleIconButton` 及其 Avalonia 基类的 p
                                    ToolTip.Tip="Search" />
         <atom:WindowTitleBarToggleButton
             CheckedIcon="{Binding PinnedIcon}"
-            UnCheckedIcon="{Binding UnpinnedIcon}"
+            UncheckedIcon="{Binding UnpinnedIcon}"
             IsChecked="{Binding IsPinned, Mode=TwoWay}"
             Command="{Binding TogglePinnedCommand}"
             ToolTip.Tip="Pin panel" />
@@ -189,7 +189,7 @@ AddOn 按钮沿用 `IconButton`、`ToggleIconButton` 及其 Avalonia 基类的 p
 </atom:WindowTitleBar.RightAddOn>
 ```
 
-`WindowTitleBarButton` 使用 `Icon`；`WindowTitleBarToggleButton` 使用 `CheckedIcon`、`UnCheckedIcon` 和业务
+`WindowTitleBarButton` 使用 `Icon`；`WindowTitleBarToggleButton` 使用 `CheckedIcon`、`UncheckedIcon` 和业务
 `IsChecked`。示例使用零 spacing，使 Windows 中的方形 hover 背景与相邻 caption buttons 形成连续按钮带；容器间距始终由应用所有，Linux/macOS 可根据产品需要改用 `CaptionGroupSpacing`。Linux/macOS 中操作区与 caption group 之间的 `CaptionGroupSpacing` 由标题栏提供，示例无需手写 margin。示例中的命令和 checked state 不会自动映射到窗口最小化、最大化、全屏、置顶或关闭操作。
 
 ## 7. 核心数据流与生命周期
@@ -253,7 +253,7 @@ WindowTitleBar.OsType
 ### Public API 与语义
 
 - `WindowTitleBarButton` 继承 `IconButton`，可绑定 `Icon`、`Command`、`CommandParameter`、`IsEnabled` 和 `IsMotionEnabled`。
-- `WindowTitleBarToggleButton` 继承 `ToggleIconButton`，可绑定 `CheckedIcon`、`UnCheckedIcon`、`IsChecked`、`Command` 和 `IsEnabled`。
+- `WindowTitleBarToggleButton` 继承 `ToggleIconButton`，可绑定 `CheckedIcon`、`UncheckedIcon`、`IsChecked`、`Command` 和 `IsEnabled`。
 - 两个控件均不暴露 `CaptionButtonAction`、`HostWindowState`、`CanMinimize`、`CanMaximize` 或 Window operation API。
 - active/inactive host state 的默认值、绑定优先级和 detach 后的 standalone 回退行为稳定。
 

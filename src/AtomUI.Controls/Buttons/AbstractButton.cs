@@ -16,6 +16,8 @@ namespace AtomUI.Controls;
 [PseudoClasses(ButtonPseudoClass.IconOnly, ButtonPseudoClass.Loading, ButtonPseudoClass.IsDanger)]
 public abstract class AbstractButton : AvaloniaButton
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Shape" /> property.
     /// </summary>
@@ -57,18 +59,6 @@ public abstract class AbstractButton : AvaloniaButton
     /// </summary>
     public static readonly StyledProperty<ButtonVariant?> VariantProperty =
         AvaloniaProperty.Register<AbstractButton, ButtonVariant?>(nameof(Variant));
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveColor" /> property.
-    /// </summary>
-    internal static readonly StyledProperty<ButtonColor> EffectiveColorProperty =
-        AvaloniaProperty.Register<AbstractButton, ButtonColor>(nameof(EffectiveColor), ButtonColor.Default);
-
-    /// <summary>
-    /// Identifies the <see cref="EffectiveVariant" /> property.
-    /// </summary>
-    internal static readonly StyledProperty<ButtonVariant> EffectiveVariantProperty =
-        AvaloniaProperty.Register<AbstractButton, ButtonVariant>(nameof(EffectiveVariant), ButtonVariant.Outlined);
 
     /// <summary>
     /// Shape of the button frame. <see cref="ButtonShape.Rectangular" /> gives square corners,
@@ -126,9 +116,7 @@ public abstract class AbstractButton : AvaloniaButton
     }
 
     /// <summary>
-    /// Color scheme of the button, or <see langword="null" /> to let the derived control choose. It is used only when
-    /// <see cref="Variant" /> is also set; if either is <see langword="null" />, the derived control resolves both
-    /// through <see cref="ResolveFallbackColorAndVariant" />.
+    /// Color to use with any variant. A null value lets the derived button choose the color.
     /// </summary>
     public ButtonColor? Color
     {
@@ -137,10 +125,7 @@ public abstract class AbstractButton : AvaloniaButton
     }
 
     /// <summary>
-    /// Painting style of the button, or <see langword="null" /> to let the derived control choose. It is used only when
-    /// <see cref="Color" /> is also set; if either is <see langword="null" />, the derived control resolves both
-    /// through <see cref="ResolveFallbackColorAndVariant" />. <see cref="NormalizeVariant" /> is applied to the variant
-    /// in both cases.
+    /// Painting style to use with any color. A null value lets the derived button choose the variant.
     /// </summary>
     public ButtonVariant? Variant
     {
@@ -148,17 +133,33 @@ public abstract class AbstractButton : AvaloniaButton
         set => SetValue(VariantProperty, value);
     }
 
-    /// <summary>
-    /// The color the themes paint with: <see cref="Color" /> when it and <see cref="Variant" /> are set, otherwise the
-    /// fallback from <see cref="ResolveFallbackColorAndVariant" />. Written by
-    /// <see cref="RefreshEffectiveButtonState" />.
-    /// </summary>
-    internal ButtonColor EffectiveColor => GetValue(EffectiveColorProperty);
-    /// <summary>
-    /// The variant the themes paint with: <see cref="Variant" /> or the fallback, after <see cref="NormalizeVariant" />
-    /// was applied. Written by <see cref="RefreshEffectiveButtonState" />.
-    /// </summary>
-    internal ButtonVariant EffectiveVariant => GetValue(EffectiveVariantProperty);
+    #endregion
+
+    #region 内部属性定义
+
+    internal static readonly DirectProperty<AbstractButton, ButtonColor> EffectiveColorProperty =
+        AvaloniaProperty.RegisterDirect<AbstractButton, ButtonColor>(nameof(EffectiveColor), button => button.EffectiveColor);
+
+    internal static readonly DirectProperty<AbstractButton, ButtonVariant> EffectiveVariantProperty =
+        AvaloniaProperty.RegisterDirect<AbstractButton, ButtonVariant>(nameof(EffectiveVariant), button => button.EffectiveVariant);
+
+    private ButtonColor _effectiveColor;
+
+    internal ButtonColor EffectiveColor
+    {
+        get => _effectiveColor;
+        private set => SetAndRaise(EffectiveColorProperty, ref _effectiveColor, value);
+    }
+
+    private ButtonVariant _effectiveVariant = ButtonVariant.Outlined;
+
+    internal ButtonVariant EffectiveVariant
+    {
+        get => _effectiveVariant;
+        private set => SetAndRaise(EffectiveVariantProperty, ref _effectiveVariant, value);
+    }
+
+    #endregion
 
     /// <summary>
     /// Applies the <c>icononly</c>, <c>loading</c> and <c>danger</c> pseudo-classes from the current property values
@@ -203,19 +204,14 @@ public abstract class AbstractButton : AvaloniaButton
     }
 
     /// <summary>
-    /// Stores the effective color and variant: <see cref="Color" /> and <see cref="Variant" /> when both are set,
-    /// otherwise the result of <see cref="ResolveFallbackColorAndVariant" />, with <see cref="NormalizeVariant" />
-    /// applied to the variant. Then calls <see cref="OnEffectiveButtonStateChanged" />. Call it again when the state
-    /// that the fallback depends on changes.
+    /// Fills each unspecified value from the derived button's defaults, then normalizes the variant.
+    /// Call this when a property used to choose the defaults or normalize the variant changes.
     /// </summary>
     protected void RefreshEffectiveButtonState()
     {
-        var (color, variant) = Color is { } explicitColor && Variant is { } explicitVariant
-            ? (explicitColor, explicitVariant)
-            : ResolveFallbackColorAndVariant();
-
-        SetValue(EffectiveColorProperty, color);
-        SetValue(EffectiveVariantProperty, NormalizeVariant(variant));
+        var (color, variant) = ResolveFallbackColorAndVariant();
+        EffectiveColor = Color ?? color;
+        EffectiveVariant = NormalizeVariant(Variant ?? variant);
         OnEffectiveButtonStateChanged();
     }
 

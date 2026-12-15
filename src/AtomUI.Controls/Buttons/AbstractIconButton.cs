@@ -1,6 +1,4 @@
-using System.Reflection;
 using AtomUI.Animations;
-using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -38,7 +36,7 @@ public abstract class AbstractIconButton : AvaloniaButton, IMotionAwareControl
     /// </summary>
     public static readonly StyledProperty<TimeSpan> LoadingAnimationDurationProperty =
         IconControl.LoadingAnimationDurationProperty.AddOwner<AbstractIconButton>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IconBrush" /> property.
     /// </summary>
@@ -55,13 +53,13 @@ public abstract class AbstractIconButton : AvaloniaButton, IMotionAwareControl
     /// <summary>
     /// Identifies the <see cref="IconHeight" /> property.
     /// </summary>
-    public static readonly StyledProperty<double> IconHeightProperty = 
+    public static readonly StyledProperty<double> IconHeightProperty =
         AvaloniaProperty.Register<AbstractIconButton, double>(nameof(IconHeight));
 
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty = 
+    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractIconButton>();
 
     /// <summary>
@@ -131,7 +129,7 @@ public abstract class AbstractIconButton : AvaloniaButton, IMotionAwareControl
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     /// <summary>
     /// Lets an embedding control receive the pointer pressed, released and moved events of the button: when it is
     /// <see langword="true" />, those events are left unhandled after the base class processed them, and marked as
@@ -142,22 +140,14 @@ public abstract class AbstractIconButton : AvaloniaButton, IMotionAwareControl
         get => GetValue(IsPassthroughMouseEventProperty);
         set => SetValue(IsPassthroughMouseEventProperty, value);
     }
-    
+
     #endregion
-    
+
     #region 内部属性定义
-    
-    internal static readonly StyledProperty<bool> IsPassthroughMouseEventProperty = 
+
+    internal static readonly StyledProperty<bool> IsPassthroughMouseEventProperty =
         AvaloniaProperty.Register<AbstractIconButton, bool>(nameof(IsPassthroughMouseEvent));
-    
-    #endregion
-    
-    #region 反射信息定义
-    private static readonly Lazy<FieldInfo> IsFlyoutOpenFieldInfo = new(() =>
-        FixedMemberReflection.RequireField(
-            typeof(AvaloniaButton).GetField("_isFlyoutOpen", BindingFlags.Instance | BindingFlags.NonPublic),
-            typeof(AvaloniaButton),
-            "_isFlyoutOpen"));
+
     #endregion
 
     private readonly TransitionInitializationSession _transitionInitialization;
@@ -216,15 +206,6 @@ public abstract class AbstractIconButton : AvaloniaButton, IMotionAwareControl
         // to the applied template and Avalonia skips OnApplyTemplate.
         _transitionInitialization.CompleteInitialization();
         return size;
-    }
-    
-    /// <summary>
-    /// Returns whether the flyout of this button is open. The value is read through reflection from a private field of
-    /// the Avalonia base class.
-    /// </summary>
-    protected bool IsFlyoutOpen()
-    {
-        return IsFlyoutOpenFieldInfo.Value.GetValue(this) as bool? ?? false;
     }
 
     /// <summary>

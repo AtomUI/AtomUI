@@ -16,7 +16,7 @@ Button 是 AtomUI 桌面控件体系中的基础动作触发控件，用于承�
 
 Button 不承担复杂内容布局、导航结构管理或业务状态表达职责。复杂按钮形态应通过 Button 家族控件扩展，而不是扩大 Button 本体的职责边界。
 
-Button 家族包括 `DropdownButton`、`SplitButton`、`IconButton` 和 `HyperLinkButton`。这些控件可以拥有不同模板结构，但必须共享 Button 的动作语义、状态解释、尺寸体系和主题资源。
+Button 家族包括 `DropdownButton`、`SplitButton`、`IconButton`、`ToggleIconButton` 和 `HyperLinkButton`。这些控件可以拥有不同模板结构，但必须共享 Button 的动作语义、状态解释、尺寸体系和主题资源。
 
 典型使用场景：
 
@@ -35,11 +35,11 @@ Button 的设计语言由三个正交维度组成。
 | 语义颜色 | 操作的语义属性。 | 默认、主要、危险、业务预设色。 |
 | 视觉强度 | 同一语义在视觉上的强调程度。 | 实心、描边、虚线、填充、文本、链接。 |
 
-Button 的当前设计模型以 `Color + Variant` 表达语义颜色和视觉强度。`ButtonType` 是兼容合成模型，同时承载动作层级、语义颜色和视觉强度，应保留为兼容入口。
+Button 的当前设计模型以 `Color + Variant` 表达语义颜色和视觉强度。`ButtonType` 提供常用颜色和外观的预设组合。
 
 颜色不应被视为装饰属性。`Danger` 表达破坏性或高风险动作，预设色表达业务分类或语义扩展。视觉强度不应改变语义颜色，只改变同一语义的呈现强度。
 
-Button 的兼容类型映射、`Color + Variant` 状态矩阵、控件 Token 派生以及 normal、hover、pressed、disabled
+Button 的预设映射、`Color + Variant` 状态矩阵、控件 Token 派生以及 normal、hover、pressed、disabled
 状态语义应与 Ant Design Button 保持一致。维护时必须把对齐结论固化为 AtomUI 的公开契约、Token 规则和回归测试，
 不得在单个 ControlTheme 或 Gallery 示例中增加特殊颜色分支。
 
@@ -68,28 +68,30 @@ public ButtonColor? Color { get; set; }
 public ButtonVariant? Variant { get; set; }
 ```
 
-`Color` 与 `Variant` 使用 nullable 类型，用于区分“未参与新模型”和“显式设置默认值”。该区分是保持 `ButtonType`、`IsDanger` 与正交 API 兼容优先级的必要条件。
+颜色与外观分别解析，单独设置其中一个就能生效。两者默认为 `null`，显式 `Default` 仍是一个有效选择。
 
-解析优先级：
+1. `ButtonType` 给出下表中的预设。
+2. `Variant` 有值时替换预设外观。默认按钮显式选择 `Solid` 时采用主色。
+3. `IsDanger` 把预设颜色改为危险色。显式 `Color` 优先于危险色与预设颜色。
+4. `IsGhost` 将实心外观转换成描边。清除任一覆盖值时，按其余输入重新计算当前效果。
 
-```text
-显式 Color + Variant
-> ButtonType / IsDanger 兼容映射
-> Variant=Solid 自动补 Color=Primary
-> Color=Default, Variant=Outlined
+```xml
+<atom:Button Variant="Dashed" Content="New" />
+<atom:Button Color="Success" Content="Accept" />
+<atom:Button ButtonType="Primary" Variant="Text" Content="Save" />
 ```
 
-旧 API 映射：
+预设映射
 
-| 旧 API | 正交模型 |
+| ButtonType | 预设颜色与外观 |
 | --- | --- |
 | `ButtonType=Default` | `Color=Default, Variant=Outlined` |
 | `ButtonType=Primary` | `Color=Primary, Variant=Solid` |
 | `ButtonType=Dashed` | `Color=Default, Variant=Dashed` |
 | `ButtonType=Text` | `Color=Default, Variant=Text` |
-| `ButtonType=Link` | internal link color, `Variant=Link` |
+| `ButtonType=Link` | `Color=Default, Variant=Link` |
 
-`ButtonColor` 不暴露 `Link`。`ButtonType.Link` 是兼容入口，内部映射到链接视觉。
+`ButtonColor` 不暴露 `Link`。`ButtonType.Link` 是预设，按链接外观选择文字颜色。
 `ButtonColor.Success` 和 `ButtonColor.Warning` 使用各自的全局状态色阶，与 `Variant` 组合使用。
 
 `SizeType` 使用可自定义尺寸模型，支持 `Large`、`Middle`、`Small` 和 `Custom`。`Large`、`Middle`、`Small` 是 Button
@@ -161,9 +163,17 @@ Button 继承 Avalonia Button 的基础点击、命令和键盘行为。AtomUI �
 Button 的 effective state 由 C# 层归一，AXAML 主题只消费已经归一的状态或主题变量。核心 effective state 包括：
 
 - `EffectiveColor`、`EffectiveVariant`。
-- `EffectiveIsDanger`、`EffectiveIsGhost`、`EffectiveIsBordered`。
+- `IsGhost` 和最终变体确定填充、描边及阴影。
 - `EffectiveBorderThickness`、`EffectiveCornerRadius`。
 - icon-only、loading 相关伪类。
+
+### 家族控件
+
+- `AtomUI.Controls.Commons.SimpleButton` 是 AtomUI 为 `Avalonia.Controls.Button` 提供的别名类型，直接继承该控件。AXAML 命名空间为 `https://atomui.net/common-controls`。
+- `Button` 同时支持 Avalonia `PathIcon` 和 AtomUI 图标。仅有图标时采用图标内边距。
+- `HyperLinkButton` 的 `NavigateUri` 可为空。链接成功打开后才更新 `IsVisited`。更换地址或卸载后，旧操作不能写回。加载时通过 `LoadingIndicatorTemplate` 提供指示器，默认旋转图标，显式空值保留空槽。自定义尺寸不固定高度。
+- `IconButton` 使用 `IconBrush`，默认处理指针事件。需要由父控件同时接收时可设 `IsPassthroughMouseEvent`。
+- `ToggleIconButton` 仅在 `IsChecked=True` 时显示 `CheckedIcon`。未选和不确定状态显示 `UncheckedIcon`，状态颜色用 `IconBrush` 与伪类样式设置。
 
 ## 5. 视觉与主题模型
 
@@ -236,8 +246,7 @@ Button 与 CompactSpace、FormItem、Wave 和宿主注册协同。`Color + Varia
 
 - `ButtonColor` 表达颜色语义。
 - `ButtonVariant` 表达视觉强度。
-- `ButtonType` 保留为兼容语法糖。
-- `IsDanger` 保留为危险语义的旧入口。
+- `ButtonType` 提供预设，`IsDanger` 在没有显式颜色时生效。
 - 预设色来源于 AtomUI palette / token 系统，不在 Button 主题中维护私有色表。
 - `ButtonType=Text` 是 `Default + Text` 的兼容语法，表达中性低强调动作，不隐式跟随品牌色。
 - 品牌色文本动作使用 `Color=Primary + Variant=Text`，其 normal、hover、pressed 状态跟随当前主题主色色阶。

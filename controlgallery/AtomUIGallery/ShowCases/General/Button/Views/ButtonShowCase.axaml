@@ -531,7 +531,7 @@
                     SourceKey="button-color-variant"
                     Title="{gallery:ButtonShowCaseLangResource ColorVariantTitle}"
                     Description="{gallery:ButtonShowCaseLangResource ColorVariantDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     BadgeText="v6.0.5"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -542,8 +542,8 @@
                                                 VerticalAlignment="Center"
                                                 Text="{gallery:ButtonShowCaseLangResource P2ColorDefault}" />
                                 <atom:Button Grid.Row="0" Grid.Column="1" Color="Default" Variant="Solid" Content="{gallery:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="0" Grid.Column="2" Color="Default" Variant="Outlined" Content="{gallery:ButtonShowCaseLangResource P2ContentOutlined}" />
-                                <atom:Button Grid.Row="0" Grid.Column="3" Color="Default" Variant="Dashed" Content="{gallery:ButtonShowCaseLangResource P2ContentDashed}" />
+                                <atom:Button Grid.Row="0" Grid.Column="2" Color="Default" Content="{gallery:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                <atom:Button Grid.Row="0" Grid.Column="3" Variant="Dashed" Content="{gallery:ButtonShowCaseLangResource P2ContentDashed}" />
                                 <atom:Button Grid.Row="0" Grid.Column="4" Color="Default" Variant="Filled" Content="{gallery:ButtonShowCaseLangResource P2ContentFilled}" />
                                 <atom:Button Grid.Row="0" Grid.Column="5" Color="Default" Variant="Text" Content="{gallery:ButtonShowCaseLangResource P2ContentText}" />
                                 <atom:Button Grid.Row="0" Grid.Column="6" Color="Default" Variant="Link" Content="{gallery:ButtonShowCaseLangResource P2ContentLink}" />
@@ -552,7 +552,7 @@
                                                 VerticalAlignment="Center"
                                                 Text="{gallery:ButtonShowCaseLangResource P2ColorPrimary}" />
                                 <atom:Button Grid.Row="1" Grid.Column="1" Color="Primary" Variant="Solid" Content="{gallery:ButtonShowCaseLangResource P2ContentSolid}" />
-                                <atom:Button Grid.Row="1" Grid.Column="2" Color="Primary" Variant="Outlined" Content="{gallery:ButtonShowCaseLangResource P2ContentOutlined}" />
+                                <atom:Button Grid.Row="1" Grid.Column="2" Color="Primary" Content="{gallery:ButtonShowCaseLangResource P2ContentOutlined}" />
                                 <atom:Button Grid.Row="1" Grid.Column="3" Color="Primary" Variant="Dashed" Content="{gallery:ButtonShowCaseLangResource P2ContentDashed}" />
                                 <atom:Button Grid.Row="1" Grid.Column="4" Color="Primary" Variant="Filled" Content="{gallery:ButtonShowCaseLangResource P2ContentFilled}" />
                                 <atom:Button Grid.Row="1" Grid.Column="5" Color="Primary" Variant="Text" Content="{gallery:ButtonShowCaseLangResource P2ContentText}" />
@@ -606,7 +606,7 @@
                     SourceKey="button-semantic-part"
                     Title="{gallery:ButtonShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:ButtonShowCaseLangResource SemanticPartStyleDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     BadgeText="v6.1.3"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
@@ -622,6 +622,9 @@
                                                 Value="{atom:SharedTokenResource ColorBorder}" />
                                         <Setter Property="CornerRadius"
                                                 Value="{atom:SharedTokenResource BorderRadius}" />
+                                        <atom:ButtonIconStyle x:SetterTargetType="Control">
+                                            <Setter Property="Opacity" Value="0.8" />
+                                        </atom:ButtonIconStyle>
                                         <atom:ButtonContentStyle x:SetterTargetType="ContentPresenter">
                                             <Setter Property="Foreground"
                                                     Value="{atom:SharedTokenResource ColorText}" />
@@ -644,6 +647,7 @@
                                 </StackPanel.Styles>
 
                                 <atom:Button Classes="semantic-part-demo semantic-object"
+                                             Icon="{antdicons:AntDesignIconProvider Kind=SearchOutlined}"
                                              Content="{gallery:ButtonShowCaseLangResource P2ContentSemanticObject}" />
                                 <atom:Button Classes="semantic-part-demo"
                                              ButtonType="Primary"

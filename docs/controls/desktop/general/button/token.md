@@ -43,9 +43,9 @@ ButtonToken 当前按 Button 语义分为八类。
 - `PaddingLG`
 - `PaddingSM`
 - `CirclePadding`
-- `IconOnyPadding`
-- `IconOnyPaddingLG`
-- `IconOnyPaddingSM`
+- `IconOnlyPadding`
+- `IconOnlyPaddingLG`
+- `IconOnlyPaddingSM`
 - `IconMargin`
 - `IconEndMargin`
 

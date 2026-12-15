@@ -82,15 +82,15 @@ public abstract partial class AbstractButtonGeometryToken : AbstractButtonVarian
     /// <summary>
     /// Inner padding of a regular button with no text label.
     /// </summary>
-    public partial Thickness IconOnyPadding { get; set; }
+    public partial Thickness IconOnlyPadding { get; set; }
     /// <summary>
     /// Inner padding of a large button with no text label.
     /// </summary>
-    public partial Thickness IconOnyPaddingLG { get; set; }
+    public partial Thickness IconOnlyPaddingLG { get; set; }
     /// <summary>
     /// Inner padding of a small button with no text label.
     /// </summary>
-    public partial Thickness IconOnyPaddingSM { get; set; }
+    public partial Thickness IconOnlyPaddingSM { get; set; }
 
     /// <summary>
     /// Whether the button uses the recipe color model: a soft danger fill, filled text from

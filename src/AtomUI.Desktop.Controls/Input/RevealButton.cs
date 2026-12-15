@@ -13,9 +13,9 @@ internal class RevealButton : ToggleIconButton
             SetCurrentValue(CheckedIconProperty, new EyeOutlined());
         }
 
-        if (UnCheckedIcon == null)
+        if (UncheckedIcon == null)
         {
-            SetCurrentValue(UnCheckedIconProperty, new EyeInvisibleOutlined());
+            SetCurrentValue(UncheckedIconProperty, new EyeInvisibleOutlined());
         }
     }
 }

@@ -21,19 +21,19 @@
         <Setter Property="DefaultFontWeight" Value="{atom:SubmitButtonTokenResource FontWeight}" />
         <Setter Property="IconEndMargin" Value="{atom:SubmitButtonTokenResource IconEndMargin}" />
         <Setter Property="IconMargin" Value="{atom:SubmitButtonTokenResource IconMargin}" />
-        <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnyPadding}" />
+        <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnlyPadding}" />
         <Setter Property="IconOnlySize" Value="{atom:SubmitButtonTokenResource OnlyIconSize}" />
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ContentFontSize" Value="{atom:SubmitButtonTokenResource ContentFontSizeSM}" />
             <Setter Property="ContentPadding" Value="{atom:SubmitButtonTokenResource ContentPaddingSM}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnyPaddingSM}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnlyPaddingSM}" />
             <Setter Property="IconOnlySize" Value="{atom:SubmitButtonTokenResource OnlyIconSizeSM}" />
         </Style>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="ContentFontSize" Value="{atom:SubmitButtonTokenResource ContentFontSizeLG}" />
             <Setter Property="ContentPadding" Value="{atom:SubmitButtonTokenResource ContentPaddingLG}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnyPaddingLG}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:SubmitButtonTokenResource IconOnlyPaddingLG}" />
             <Setter Property="IconOnlySize" Value="{atom:SubmitButtonTokenResource OnlyIconSizeLG}" />
         </Style>
 

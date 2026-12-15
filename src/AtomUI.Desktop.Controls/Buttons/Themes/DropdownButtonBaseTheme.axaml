@@ -63,7 +63,7 @@
                 <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource ContentPaddingLG}" />
             </Style>
             <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnyPaddingLG}" />
+                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnlyPaddingLG}" />
             </Style>
         </Style>
 
@@ -77,7 +77,7 @@
                 <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource ContentPadding}" />
             </Style>
             <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnyPadding}" />
+                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnlyPadding}" />
             </Style>
         </Style>
 
@@ -91,7 +91,7 @@
                 <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource ContentPaddingSM}" />
             </Style>
             <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnyPaddingSM}" />
+                <Setter Property="Padding" Value="{atom:DropdownButtonTokenResource IconOnlyPaddingSM}" />
             </Style>
         </Style>
 

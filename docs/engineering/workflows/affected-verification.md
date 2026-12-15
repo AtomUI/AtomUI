@@ -164,12 +164,13 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 | `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
 | `performance-autocomplete` | AutoComplete 的场景及状态检查 | 三种编辑器的延迟枚举、开合和卸载状态，以及 6 个关闭态与 2 个真实展开场景的节点数、分配和耗时 |
 | `performance-breadcrumb` | `AtomUI.Performance/Suites/Breadcrumb/` 的场景、状态与回归清单 | 末项状态、分隔符归属和七个场景的视觉节点数、分配与耗时 |
+| `performance-button` | `AtomUI.Performance/Suites/Button/` 的场景和状态检查 | 按钮图标、加载、描边和反馈状态，16 组创建和首次布局对照 |
 | `performance-dropdownbutton` | `AtomUI.Performance/Suites/DropdownButton/` 的场景和状态检查 | 菜单注册、点击转发和 7 个关闭态场景的视觉节点数、分配与耗时 |
 | `performance-empty` | `AtomUI.Performance/Suites/Empty/` 的场景与状态检查 | 以相同场景对照共享层、桌面模板与 Ant Design 规则，验证图源和描述状态并比较九组分配、耗时及视觉节点数 |
 | `performance-buttonspinner` | `AtomUI.Performance/Suites/ButtonSpinner/` 的场景和状态检查 | 手柄与附加内容状态，含 24 实例和 NumericUpDown 在内的 12 个场景。 |
 | `performance-expander` | `AtomUI.Performance/Suites/Expander/` 的场景和状态检查 | 6 个场景、标题与正文状态、两版的视觉节点数 |
 | `performance-groupbox` | `AtomUI.Performance/Suites/GroupBox/` 的场景和状态检查 | 7 个场景、标题状态及两版的视觉节点数 |
-| `performance-icon` | `AtomUI.Performance/Suites/Icon/IconVerifications.cs` | 14 个图标场景、图标显示及缓存两项状态检查 |
+| `performance-icon` | `AtomUI.Performance/Suites/Icon/` 的场景和状态检查 | 14 个图标场景、图标显示及缓存两项状态检查 |
 | `performance-gallery` | `AtomUI.GalleryPerformance/Program.cs` 和同目录的项目文件 | 从 Overview 点击侧栏进入 RadioButton 页，核对每次导航和完整页面结构 |
 
 AutoComplete 用 `python3 scripts/verification/test.py check --id performance-autocomplete -- python3 scripts/verification/performance/verify_autocomplete.py`。
@@ -178,6 +179,9 @@ AutoComplete 用 `python3 scripts/verification/test.py check --id performance-au
 
 Breadcrumb 使用同一个测量程序对照当前实现和 `c5f9ed08ab05818267d242ae172802e8a2281e3b` 的控件源码。每轮每种路径创建 60 个根实例，交替运行三轮。
 运行 `python3 scripts/verification/test.py check --id performance-breadcrumb --configuration Release -- python3 scripts/verification/performance/verify_breadcrumb.py`。
+
+Button 以 `c5f9ed08a` 作为对照，使用相同的场景入口，三轮各测 30 份，分别核对两版的视觉节点数。执行
+`python3 scripts/verification/test.py check --id performance-button -- python3 scripts/verification/performance/verify_button.py`。
 
 Expander 以 `883785c8bc465856ccdb81e1c3c002051db56b77` 为基线。验证器使用同一套场景源码，
 仅在编译历史宿主时将三种外观映射到两个旧开关。每轮每个场景 60 个根，交替运行三轮。

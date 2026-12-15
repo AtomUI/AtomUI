@@ -17,9 +17,7 @@ using Avalonia.Media;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Visual kind of a <see cref="Button" />. The value decides the color and variant a button falls back to
-/// while <see cref="Button.Color" /> or <see cref="Button.Variant" /> is <see langword="null" />, and
-/// <see cref="Dashed" /> selects the template with the dashed frame.
+/// A preset for the button color and variant. Each explicit value overrides its part of the preset.
 /// </summary>
 public enum ButtonType
 {
@@ -53,10 +51,7 @@ public enum ButtonType
 /// <summary>
 /// The button of the desktop library. On top of <see cref="AbstractButton" /> it adds the visual kind
 /// (<see cref="ButtonType" />), the shape of the frame (<see cref="Shape" />), the ghost, danger and loading looks,
-/// a size step (<see cref="SizeType" />) and the placement, size and padding of the icon and of the content. An
-/// explicit <see cref="Color" /> and <see cref="Variant" /> replace what the kind resolves to. The button plays a
-/// wave animation when it is released while <see cref="IsWaveSpiritEnabled" /> allows it, and it takes part in a
-/// compact <c>Space</c>, which adjusts its corner radius to its place in the group.
+/// a size step and icon placement. The effective shape also determines the focus outline and interaction feedback.
 /// </summary>
 [PseudoClasses(ButtonPseudoClass.DefaultType,
     ButtonPseudoClass.DashedType,
@@ -192,9 +187,7 @@ public partial class Button : AbstractButton,
             (o, v) => o.EffectiveCornerRadius = v);
 
     /// <summary>
-    /// Visual kind of the button, one of the <c>ButtonType</c> values. While <see cref="Color" /> or
-    /// <see cref="Variant" /> is <see langword="null" />, the value decides both through
-    /// <see cref="ResolveFallbackColorAndVariant" />; a button that sets both is painted with those instead.
+    /// Preset used for each unspecified color or variant. The default is <see cref="ButtonType.Default" />.
     /// </summary>
     public ButtonType ButtonType
     {
@@ -216,9 +209,7 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Marks the button as destructive: it raises the <c>danger</c> pseudo-class, and while <see cref="Color" />
-    /// or <see cref="Variant" /> is <see langword="null" /> the button is painted in the
-    /// <see cref="ButtonColor.Danger" /> color whatever its <see cref="ButtonType" /> is.
+    /// Uses the danger color when <see cref="Color" /> is unset and raises the <c>:danger</c> pseudo-class.
     /// </summary>
     public new bool IsDanger
     {
@@ -282,10 +273,8 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Icon shown next to the content, or <see langword="null" /> for no icon. The theme shows it only while
-    /// it is an AtomUI <see cref="AtomUI.Controls.Icon" /> and the button is not loading; it is sized with
-    /// <see cref="IconWidth" /> and <see cref="IconHeight" /> and painted with the foreground. An icon without
-    /// content raises the <c>icononly</c> pseudo-class, with which the themes apply the icon-only padding.
+    /// Icon displayed next to the content. The loading indicator takes its place during loading.
+    /// An icon without content selects the icon-only padding.
     /// </summary>
     public new PathIcon? Icon
     {
@@ -352,9 +341,8 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Color scheme of the button, or <see langword="null" /> to derive it. The value is used only while
-    /// <see cref="Variant" /> is also set; otherwise <see cref="ResolveFallbackColorAndVariant" /> decides the
-    /// color from <see cref="ButtonType" /> and <see cref="IsDanger" />.
+    /// Overrides the preset color and <see cref="IsDanger" /> independently of the variant.
+    /// Clear this value to restore the current preset color.
     /// </summary>
     public new ButtonColor? Color
     {
@@ -363,10 +351,8 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Painting style of the button, or <see langword="null" /> to derive it. With <see cref="Color" /> also
-    /// set the pair is used as it is; otherwise <see cref="ResolveFallbackColorAndVariant" /> decides both, and
-    /// a ghost button never shows <see cref="ButtonVariant.Solid" /> because
-    /// <see cref="NormalizeVariant" /> turns it into <see cref="ButtonVariant.Outlined" />.
+    /// Overrides the preset variant independently of the color. A ghost button draws a solid variant
+    /// as an outline. Clear this value to restore the current preset variant.
     /// </summary>
     public new ButtonVariant? Variant
     {
@@ -377,8 +363,7 @@ public partial class Button : AbstractButton,
     private bool _effectiveIconVisible;
 
     /// <summary>
-    /// Whether the icon slot is shown: an AtomUI <see cref="AtomUI.Controls.Icon" /> is set, the icon is allowed
-    /// and the button is not loading. Templates bind to it instead of a three-way MultiBinding.
+    /// Whether the ordinary icon is present, allowed by the host and visible outside loading.
     /// </summary>
     public bool IsEffectiveIconVisible
     {
@@ -412,17 +397,14 @@ public partial class Button : AbstractButton,
 
     #region 内部属性定义
 
+    // A theme state fill that the generated appearance does not carry (disabled fills, an open flyout, a host's add-on
+    // or tour button): theme styles publish it here and project it onto Background, so it is never taken for an
+    // application fill.
+    internal static readonly StyledProperty<IBrush?> ThemeFillProperty =
+        AvaloniaProperty.Register<Button, IBrush?>(nameof(ThemeFill));
+
     internal static readonly StyledProperty<bool> IsIconVisibleProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(IsIconVisible), true);
-
-    internal static readonly StyledProperty<bool> EffectiveIsDangerProperty =
-        AvaloniaProperty.Register<Button, bool>(nameof(EffectiveIsDanger));
-
-    internal static readonly StyledProperty<bool> EffectiveIsGhostProperty =
-        AvaloniaProperty.Register<Button, bool>(nameof(EffectiveIsGhost));
-
-    internal static readonly StyledProperty<bool> EffectiveIsBorderedProperty =
-        AvaloniaProperty.Register<Button, bool>(nameof(EffectiveIsBordered), true);
 
     internal static readonly DirectProperty<Button, ButtonVariantAppearance> VariantAppearanceProperty =
         AvaloniaProperty.RegisterDirect<Button, ButtonVariantAppearance>(
@@ -469,28 +451,16 @@ public partial class Button : AbstractButton,
     internal static readonly StyledProperty<bool> IsExternalPopupOpenProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(IsExternalPopupOpen));
 
+    internal IBrush? ThemeFill
+    {
+        get => GetValue(ThemeFillProperty);
+        set => SetValue(ThemeFillProperty, value);
+    }
+
     internal bool IsIconVisible
     {
         get => GetValue(IsIconVisibleProperty);
         set => SetValue(IsIconVisibleProperty, value);
-    }
-
-    internal bool EffectiveIsDanger
-    {
-        get => GetValue(EffectiveIsDangerProperty);
-        set => SetValue(EffectiveIsDangerProperty, value);
-    }
-
-    internal bool EffectiveIsGhost
-    {
-        get => GetValue(EffectiveIsGhostProperty);
-        set => SetValue(EffectiveIsGhostProperty, value);
-    }
-
-    internal bool EffectiveIsBordered
-    {
-        get => GetValue(EffectiveIsBorderedProperty);
-        set => SetValue(EffectiveIsBorderedProperty, value);
     }
 
     private ButtonVariantAppearance _variantAppearance;
@@ -642,6 +612,8 @@ public partial class Button : AbstractButton,
     /// </summary>
     protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
     {
+        CancelFeedback();
+        InteractionEffectHost.CancelFor(this);
         _themeScopeSubscription?.Dispose();
         _themeScopeSubscription = null;
         _applicationBackgroundSubscription?.Dispose();
@@ -651,9 +623,7 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Calls the base member, then resolves the wave spirit decorator of the template and refreshes the type
-    /// pseudo-classes, the wave type and the effective corner radius from the current property values. Derived
-    /// overrides must call the base member.
+    /// Cancels feedback from the previous template and initializes the current frame and pseudo-classes.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -702,13 +672,7 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Calls the base member, then keeps the state derived from the properties in step with them: the icon
-    /// slot follows <see cref="Icon" /> and <see cref="IsLoading" />, releasing a pressed button starts the
-    /// wave animation, the <c>popup-trigger</c> pseudo-class follows whether a <c>Flyout</c> is set, the type
-    /// pseudo-classes follow <see cref="ButtonType" />, the wave type follows <see cref="Shape" />, the
-    /// effective color and variant follow <see cref="ButtonType" /> and <see cref="IsGhost" />, and the
-    /// effective border thickness and corner radius follow the properties they are computed from. Derived
-    /// overrides must call the base member.
+    /// Updates the affected visual state and cancels feedback when loading begins or feedback is disabled.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -725,8 +689,7 @@ public partial class Button : AbstractButton,
             change.Property == IsIconVisibleProperty ||
             change.Property == IsLoadingProperty)
         {
-            // Same rule as ButtonIconVisibleConverter, which the templates used before.
-            IsEffectiveIconVisible = Icon is AtomUI.Controls.Icon && IsIconVisible && !IsLoading;
+            IsEffectiveIconVisible = Icon is not null && IsIconVisible && !IsLoading;
         }
 
         if (change.Property == FlyoutProperty)
@@ -751,7 +714,7 @@ public partial class Button : AbstractButton,
             UpdateButtonTypePseudoClasses();
         }
 
-        if (ShouldConfigureEffectiveBorderThickness(change.Property))
+        if (change.Property == BorderThicknessProperty)
         {
             ConfigureEffectiveBorderThickness();
         }
@@ -848,21 +811,16 @@ public partial class Button : AbstractButton,
     }
 
     /// <summary>
-    /// Projects a new effective color and variant into the template state: <c>EffectiveIsDanger</c> follows
-    /// the effective color, <c>EffectiveIsGhost</c> follows <see cref="IsGhost" />, the frame gets a border for
-    /// the <see cref="ButtonVariant.Outlined" />, <see cref="ButtonVariant.Dashed" /> and
-    /// <see cref="ButtonVariant.Solid" /> styles and none for the others, and the variant theme variables are
-    /// refreshed. It runs after every change of the effective state; derived overrides must call the base
-    /// member.
+    /// Updates the border and paint for the resolved color, variant and ghost state.
     /// </summary>
     protected override void OnEffectiveButtonStateChanged()
     {
-        EffectiveIsDanger   = EffectiveColor == ButtonColor.Danger;
-        EffectiveIsGhost    = IsGhost;
-        EffectiveIsBordered = IsBorderedVariant(EffectiveVariant);
-
         ConfigureEffectiveBorderThickness();
-        ConfigureVariantThemeVariables();
+        // Attachment resolves the initial palette once the button has its actual theme and Token owner.
+        if (_themeScopeSubscription is not null)
+        {
+            ConfigureVariantThemeVariables();
+        }
     }
 
     /// <summary>
@@ -877,37 +835,21 @@ public partial class Button : AbstractButton,
         IsGhost && variant == ButtonVariant.Solid ? ButtonVariant.Outlined : variant;
 
     /// <summary>
-    /// Returns the color and variant for a button whose <see cref="Color" /> or <see cref="Variant" /> is
-    /// <see langword="null" />. A button of a type other than <c>Default</c>, or a danger button, takes the
-    /// style of its type and the <see cref="ButtonColor.Danger" /> color, or <see cref="ButtonColor.Primary" />
-    /// for <c>Primary</c> and <see cref="ButtonColor.Default" /> for every other type. A default button that
-    /// is not a danger button takes primary and solid while <see cref="Variant" /> is
-    /// <see cref="ButtonVariant.Solid" />, and default and outlined otherwise.
+    /// Resolves the preset defaults. A default button with a solid variant uses the primary color.
     /// </summary>
-    /// <returns>
-    /// The fallback color in <c>Color</c> and the fallback variant in <c>Variant</c>.
-    /// </returns>
     protected override (ButtonColor Color, ButtonVariant Variant) ResolveFallbackColorAndVariant()
     {
-        if (ButtonType != ButtonType.Default || IsDanger)
+        var variant = ButtonType switch
         {
-            var variant = ButtonType switch
-            {
-                ButtonType.Primary => ButtonVariant.Solid,
-                ButtonType.Dashed => ButtonVariant.Dashed,
-                ButtonType.Link => ButtonVariant.Link,
-                ButtonType.Text => ButtonVariant.Text,
-                _ => ButtonVariant.Outlined
-            };
-            return (IsDanger ? ButtonColor.Danger : ResolveCompatibilityColor(ButtonType), variant);
-        }
-
-        if (Variant == ButtonVariant.Solid)
-        {
-            return (ButtonColor.Primary, ButtonVariant.Solid);
-        }
-
-        return (ButtonColor.Default, ButtonVariant.Outlined);
+            ButtonType.Primary => ButtonVariant.Solid,
+            ButtonType.Dashed => ButtonVariant.Dashed,
+            ButtonType.Link => ButtonVariant.Link,
+            ButtonType.Text => ButtonVariant.Text,
+            _ => ButtonVariant.Outlined
+        };
+        var primary = ButtonType == ButtonType.Primary ||
+                      (ButtonType == ButtonType.Default && Variant == ButtonVariant.Solid);
+        return (IsDanger ? ButtonColor.Danger : primary ? ButtonColor.Primary : ButtonColor.Default, variant);
     }
 
     #region 实现 CompactSpace 接口
@@ -925,7 +867,7 @@ public partial class Button : AbstractButton,
 
     bool ICompactSpaceAware.IsAlwaysActiveZIndex()
     {
-        return ButtonType == ButtonType.Primary;
+        return EffectiveVariant == ButtonVariant.Solid;
     }
 
     double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
@@ -946,7 +888,7 @@ public partial class Button : AbstractButton,
             return 0.0;
         }
 
-        return CompactSpaceOrientation == Orientation.Horizontal ? BorderThickness.Left : BorderThickness.Top;
+        return CompactSpaceOrientation == Orientation.Horizontal ? EffectiveBorderThickness.Left : EffectiveBorderThickness.Top;
     }
 
     #endregion
@@ -1034,7 +976,7 @@ public partial class Button : AbstractButton,
         ConfigureVariantThemeVariables();
     }
 
-    private InteractionEffect DefaultFeedback => EffectiveVariant is ButtonVariant.Solid or ButtonVariant.Outlined or ButtonVariant.Dashed
+    private InteractionEffect DefaultFeedback => IsBorderedVariant(EffectiveVariant)
         ? AntDesignWaveEffect.Default : InteractionEffect.None;
 
     private bool CanPlayFeedback() => !IsLoading && InteractionEffectAwareControlProperty.IsEnabled(this);
@@ -1086,23 +1028,7 @@ public partial class Button : AbstractButton,
 
     private void ConfigureEffectiveBorderThickness()
     {
-        if (EffectiveIsBordered)
-        {
-            EffectiveBorderThickness = BorderThickness;
-        }
-        else
-        {
-            EffectiveBorderThickness = new Thickness(0);
-        }
-    }
-
-    private static ButtonColor ResolveCompatibilityColor(ButtonType buttonType)
-    {
-        return buttonType switch
-        {
-            ButtonType.Primary => ButtonColor.Primary,
-            _ => ButtonColor.Default
-        };
+        EffectiveBorderThickness = IsBorderedVariant(EffectiveVariant) ? BorderThickness : default;
     }
 
     private static bool IsBorderedVariant(ButtonVariant variant)
@@ -1171,13 +1097,6 @@ public partial class Button : AbstractButton,
             IsUsedInCompactSpace,
             CompactSpaceItemPosition,
             CompactSpaceOrientation);
-    }
-
-    private bool ShouldConfigureEffectiveBorderThickness(AvaloniaProperty property)
-    {
-        return property == BorderBrushProperty ||
-               property == IsEnabledProperty ||
-               property == BorderThicknessProperty;
     }
 
     private bool ShouldConfigureEffectiveCornerRadius(AvaloniaProperty property)

@@ -13,7 +13,7 @@
     <atom:Window.RightAddOn>
         <atom:WindowTitleBarToggleButton Name="PinButton"
                                          CheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinFilled}"
-                                         UnCheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinOutlined}"
+                                         UncheckedIcon="{antdicons:AntDesignIconProvider Kind=PushpinOutlined}"
                                          atom:ToolTip.Tip="Pin"
                                          IsCheckedChanged="HandlePinChanged" />
     </atom:Window.RightAddOn>

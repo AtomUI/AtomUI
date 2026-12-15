@@ -16,16 +16,4 @@
         <StaticResource ResourceKey="AtomUI.Button.Appearance" />
     </ControlTheme.BasedOn>
     <Setter Property="Template" Value="{StaticResource AtomUI.Button.Template}" />
-
-    <Style Selector="^:is(atom|Button)">
-
-        <Style Selector="^[ButtonType=Dashed]">
-            <Setter Property="Template" Value="{StaticResource AtomUI.Button.DashedTemplate}" />
-        </Style>
-
-        <Style Selector="^[EffectiveVariant=Dashed]">
-            <Setter Property="Template" Value="{StaticResource AtomUI.Button.DashedVariantTemplate}" />
-        </Style>
-
-    </Style>
 </ControlTheme>

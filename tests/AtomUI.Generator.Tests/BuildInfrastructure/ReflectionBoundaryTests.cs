@@ -195,8 +195,7 @@ public class ReflectionBoundaryTests
             {
                 var lookup = access.FirstAncestorOrSelf<InvocationExpressionSyntax>();
                 var field = lookup?.ArgumentList.Arguments.FirstOrDefault()?.Expression.GetFirstToken().ValueText;
-                if ((file, field) is not ("src/AtomUI.Controls/Buttons/AbstractIconButton.cs", "_isFlyoutOpen")
-                    and not ("src/AtomUI.Controls/Input/TextBoxEdit.cs", "_textMutationKind"))
+                if ((file, field) is not ("src/AtomUI.Controls/Input/TextBoxEdit.cs", "_textMutationKind"))
                 {
                     yield return At(access);
                 }

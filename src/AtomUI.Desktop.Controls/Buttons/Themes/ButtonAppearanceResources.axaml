@@ -22,19 +22,19 @@
         <Setter Property="DefaultFontWeight" Value="{atom:ButtonTokenResource FontWeight}" />
         <Setter Property="IconEndMargin" Value="{atom:ButtonTokenResource IconEndMargin}" />
         <Setter Property="IconMargin" Value="{atom:ButtonTokenResource IconMargin}" />
-        <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnyPadding}" />
+        <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnlyPadding}" />
         <Setter Property="IconOnlySize" Value="{atom:ButtonTokenResource OnlyIconSize}" />
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ContentFontSize" Value="{atom:ButtonTokenResource ContentFontSizeSM}" />
             <Setter Property="ContentPadding" Value="{atom:ButtonTokenResource ContentPaddingSM}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnyPaddingSM}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnlyPaddingSM}" />
             <Setter Property="IconOnlySize" Value="{atom:ButtonTokenResource OnlyIconSizeSM}" />
         </Style>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="ContentFontSize" Value="{atom:ButtonTokenResource ContentFontSizeLG}" />
             <Setter Property="ContentPadding" Value="{atom:ButtonTokenResource ContentPaddingLG}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnyPaddingLG}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:ButtonTokenResource IconOnlyPaddingLG}" />
             <Setter Property="IconOnlySize" Value="{atom:ButtonTokenResource OnlyIconSizeLG}" />
         </Style>
 
@@ -93,80 +93,36 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="ClipToBounds" Value="False" />
 
+        <Setter Property="FontSize" Value="{CompiledBinding $self.ContentFontSize}" />
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
+        <Setter Property="IconWidth" Value="{atom:OwnerTokenResource IconSize}" />
+        <Setter Property="IconHeight" Value="{atom:OwnerTokenResource IconSize}" />
+        <Setter Property="Padding" Value="{CompiledBinding $self.ContentPadding}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightLG}" />
-            <Setter Property="FontSize" Value="{CompiledBinding $self.ContentFontSize}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             <Setter Property="IconWidth" Value="{atom:OwnerTokenResource IconSizeLG}" />
             <Setter Property="IconHeight" Value="{atom:OwnerTokenResource IconSizeLG}" />
-            <Style Selector="^:not(^[Shape=Circle])">
-                <Setter Property="Padding" Value="{CompiledBinding $self.ContentPadding}" />
-            </Style>
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{CompiledBinding $self.IconOnlyPadding}" />
-            </Style>
         </Style>
-
         <Style Selector="^[SizeType=Middle]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeight}" />
-            <Setter Property="FontSize" Value="{CompiledBinding $self.ContentFontSize}" />
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
-            <Setter Property="IconWidth" Value="{atom:OwnerTokenResource IconSize}" />
-            <Setter Property="IconHeight" Value="{atom:OwnerTokenResource IconSize}" />
-            <Style Selector="^:not(^[Shape=Circle])">
-                <Setter Property="Padding" Value="{CompiledBinding $self.ContentPadding}" />
-            </Style>
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{CompiledBinding $self.IconOnlyPadding}" />
-            </Style>
         </Style>
-
         <Style Selector="^[SizeType=Small]">
             <Setter Property="MinHeight" Value="{atom:OwnerTokenResource ControlHeightSM}" />
-            <Setter Property="FontSize" Value="{CompiledBinding $self.ContentFontSize}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             <Setter Property="IconWidth" Value="{atom:OwnerTokenResource IconSizeSM}" />
             <Setter Property="IconHeight" Value="{atom:OwnerTokenResource IconSizeSM}" />
-            <Style Selector="^:not(^[Shape=Circle])">
-                <Setter Property="Padding" Value="{CompiledBinding $self.ContentPadding}" />
-            </Style>
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{CompiledBinding $self.IconOnlyPadding}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Custom]">
-            <Setter Property="FontSize" Value="{CompiledBinding $self.ContentFontSize}" />
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
-            <Setter Property="IconWidth" Value="{atom:OwnerTokenResource IconSize}" />
-            <Setter Property="IconHeight" Value="{atom:OwnerTokenResource IconSize}" />
-            <Style Selector="^:not(^[Shape=Circle])">
-                <Setter Property="Padding" Value="{CompiledBinding $self.ContentPadding}" />
-            </Style>
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{CompiledBinding $self.IconOnlyPadding}" />
-            </Style>
         </Style>
 
         <Style Selector="^:icononly">
+            <Setter Property="Padding" Value="{CompiledBinding $self.IconOnlyPadding}" />
             <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="Margin" Value="0" />
             </Style>
         </Style>
 
-        <Style Selector="^:icononly:loading[SizeType=Large]">
-            <Setter Property="IconWidth" Value="{CompiledBinding $self.IconOnlySize}" />
-            <Setter Property="IconHeight" Value="{CompiledBinding $self.IconOnlySize}" />
-        </Style>
-        <Style Selector="^:icononly:loading[SizeType=Middle]">
-            <Setter Property="IconWidth" Value="{CompiledBinding $self.IconOnlySize}" />
-            <Setter Property="IconHeight" Value="{CompiledBinding $self.IconOnlySize}" />
-        </Style>
-        <Style Selector="^:icononly:loading[SizeType=Custom]">
-            <Setter Property="IconWidth" Value="{CompiledBinding $self.IconOnlySize}" />
-            <Setter Property="IconHeight" Value="{CompiledBinding $self.IconOnlySize}" />
-        </Style>
-        <Style Selector="^:icononly:loading[SizeType=Small]">
+        <Style Selector="^:icononly:loading">
             <Setter Property="IconWidth" Value="{CompiledBinding $self.IconOnlySize}" />
             <Setter Property="IconHeight" Value="{CompiledBinding $self.IconOnlySize}" />
         </Style>
@@ -203,9 +159,6 @@
         </Style>
 
         <Style Selector="^:loading">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
             <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
                 <Setter Property="IsVisible" Value="True" />
                 <Setter Property="ContentTemplate" Value="{TemplateBinding LoadingIndicatorTemplate}" />
@@ -315,7 +268,7 @@
             <Setter Property="CornerRadius" Value="{TemplateBinding EffectiveCornerRadius}" />
             <Setter Property="BorderThickness" Value="{TemplateBinding EffectiveBorderThickness}" />
         </Style>
-        <Style Selector="^[EffectiveVariant=Dashed] /template/ atom|DashedBorder.shadcn-button-frame, ^[ButtonType=Dashed] /template/ atom|DashedBorder.shadcn-button-frame">
+        <Style Selector="^[EffectiveVariant=Dashed] /template/ atom|DashedBorder#Frame">
             <Setter Property="StrokeDashArray" Value="{x:Static atom:ButtonTheme.DashedStyle}" />
         </Style>
     </ControlTheme>

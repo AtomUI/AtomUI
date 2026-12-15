@@ -69,13 +69,13 @@ public sealed partial class HyperLinkButtonToken : AbstractControlDesignToken
     /// <summary>
     /// Padding for icon-only buttons of the default size.
     /// </summary>
-    public partial Thickness IconOnyPadding { get; set; }
+    public partial Thickness IconOnlyPadding { get; set; }
     /// <summary>
     /// Padding for large icon-only buttons.
     /// </summary>
-    public partial Thickness IconOnyPaddingLG { get; set; }
+    public partial Thickness IconOnlyPaddingLG { get; set; }
     /// <summary>
     /// Padding for small icon-only buttons.
     /// </summary>
-    public partial Thickness IconOnyPaddingSM { get; set; }
+    public partial Thickness IconOnlyPaddingSM { get; set; }
 }

@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Logging;
+using Avalonia.Platform.Storage;
 
 namespace AtomUI.Controls.Commons;
 
@@ -20,25 +22,25 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
                                                 IMotionAwareControl
 {
     #region 公共属性定义
-    
+
     /// <summary>
     /// Identifies the <see cref="IsDanger" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsDangerProperty =
         AvaloniaProperty.Register<AbstractHyperLinkButton, bool>(nameof(IsDanger));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsGhost" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsGhostProperty =
         AvaloniaProperty.Register<AbstractHyperLinkButton, bool>(nameof(IsGhost));
-    
+
     /// <summary>
     /// Identifies the <see cref="IsLoading" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsLoadingProperty =
         AvaloniaProperty.Register<AbstractHyperLinkButton, bool>(nameof(IsLoading));
-    
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
@@ -48,7 +50,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     /// <summary>
     /// Identifies the <see cref="Icon" /> property.
     /// </summary>
-    public static readonly StyledProperty<PathIcon?> IconProperty = 
+    public static readonly StyledProperty<PathIcon?> IconProperty =
         AvaloniaProperty.Register<AbstractHyperLinkButton, PathIcon?>(nameof(Icon));
 
     /// <summary>
@@ -66,7 +68,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     /// <summary>
     /// Identifies the <see cref="IsMotionEnabled" /> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsMotionEnabledProperty = 
+    public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractHyperLinkButton>();
 
     /// <summary>
@@ -84,7 +86,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
         AvaloniaProperty.Register<AbstractHyperLinkButton, Uri?>(
             nameof(NavigateUri),
             defaultValue: null);
-    
+
     /// <summary>
     /// Colors the link as an error link. While it is set the link raises the <c>danger</c> pseudo-class, and the
     /// default theme uses the error colors instead of the link colors in the normal, pointer-over and pressed states.
@@ -94,7 +96,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
         get => GetValue(IsDangerProperty);
         set => SetValue(IsDangerProperty, value);
     }
-    
+
     /// <summary>
     /// Requests a link without a filled background. The default theme paints the background transparent whether or not
     /// it is set, so the property has no visible effect there.
@@ -104,7 +106,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
         get => GetValue(IsGhostProperty);
         set => SetValue(IsGhostProperty, value);
     }
-    
+
     /// <summary>
     /// Switches the link to its loading look. It raises the <c>loading</c> pseudo-class, with which the default theme
     /// replaces the icon with a spinning loading icon and lowers the opacity. The text stays and the link stays
@@ -115,17 +117,17 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
         get => GetValue(IsLoadingProperty);
         set => SetValue(IsLoadingProperty, value);
     }
-    
+
     /// <summary>
     /// Size step of the link. The default theme takes the height, padding, font size and icon size from the Tokens of
-    /// that step; <see cref="CustomizableSizeType.Custom" /> uses the middle values.
+    /// that step. Custom uses the base values without a preset height.
     /// </summary>
     public CustomizableSizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
     }
-    
+
     /// <summary>
     /// Icon shown before the content, or <see langword="null" /> for no icon. The theme sizes it with
     /// <see cref="IconWidth" /> and <see cref="IconHeight" /> and paints it with the foreground. An icon without
@@ -156,7 +158,7 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
         get => GetValue(IconHeightProperty);
         set => SetValue(IconHeightProperty, value);
     }
-    
+
     /// <summary>
     /// Enables the background and foreground transitions of the default theme, which initializes the value from the
     /// <c>EnableMotion</c> Token.
@@ -190,6 +192,10 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
 
     #endregion
 
+    // Queued launches for the same attachment and address share a weak target. Changing either
+    // invalidates outstanding results, including a round trip back to the original address.
+    private WeakReference<AbstractHyperLinkButton>? _navigationTarget;
+
     static AbstractHyperLinkButton()
     {
         AffectsMeasure<AbstractHyperLinkButton>(SizeTypeProperty,
@@ -209,13 +215,25 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IsVisitedProperty ||
-            change.Property == ContentProperty ||
-            change.Property == IconProperty ||
-            change.Property == IsLoadingProperty ||
-            change.Property == IsDangerProperty)
+        if (change.Property == NavigateUriProperty)
         {
-            UpdatePseudoClasses();
+            _navigationTarget = null;
+        }
+        else if (change.Property == IsVisitedProperty)
+        {
+            PseudoClasses.Set(ButtonPseudoClass.Visited, IsVisited);
+        }
+        else if (change.Property == ContentProperty || change.Property == IconProperty)
+        {
+            PseudoClasses.Set(ButtonPseudoClass.IconOnly, Icon is not null && Content is null);
+        }
+        else if (change.Property == IsLoadingProperty)
+        {
+            PseudoClasses.Set(ButtonPseudoClass.Loading, IsLoading);
+        }
+        else if (change.Property == IsDangerProperty)
+        {
+            PseudoClasses.Set(ButtonPseudoClass.IsDanger, IsDanger);
         }
     }
 
@@ -226,12 +244,6 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        UpdatePseudoClasses();
-    }
-
-    // The theme maps icon-only, loading and danger visuals through these pseudo-classes.
-    private void UpdatePseudoClasses()
-    {
         PseudoClasses.Set(ButtonPseudoClass.Visited, IsVisited);
         PseudoClasses.Set(ButtonPseudoClass.IconOnly, Icon is not null && Content is null);
         PseudoClasses.Set(ButtonPseudoClass.Loading, IsLoading);
@@ -239,32 +251,53 @@ public abstract class AbstractHyperLinkButton : AvaloniaButton,
     }
 
     /// <summary>
-    /// Raises the click and then opens <see cref="NavigateUri" /> when it is set. The launch is queued on the
-    /// dispatcher, so this member returns before the address is open. Derived overrides must call the base member to
-    /// keep the navigation.
+    /// Invalidates queued navigation and pending launch results for this attachment.
+    /// </summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _navigationTarget = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>
+    /// Raises the click, then queues navigation for the current link. Only a successful launch
+    /// for the same attachment and address marks the link as visited.
     /// </summary>
     protected override void OnClick()
     {
         base.OnClick();
-
-        Uri? uri = NavigateUri;
-        if (uri is not null)
+        if (NavigateUri is { } uri && TopLevel.GetTopLevel(this) is not null)
         {
-            this.Dispatcher.InvokeAsync(async () =>
-            {
-                var topLevel = TopLevel.GetTopLevel(this);
-                if (topLevel is null)
-                {
-                    return;
-                }
-
-                bool success = await topLevel.Launcher.LaunchUriAsync(uri);
-                if (success)
-                {
-                    SetCurrentValue(IsVisitedProperty, true);
-                }
-            });
+            var target = _navigationTarget ??= new WeakReference<AbstractHyperLinkButton>(this);
+            Dispatcher.Post(() => Launch(target, uri));
         }
     }
 
+    private static void Launch(WeakReference<AbstractHyperLinkButton> target, Uri uri)
+    {
+        if (target.TryGetTarget(out var button) && button._navigationTarget == target &&
+            TopLevel.GetTopLevel(button) is { } topLevel)
+        {
+            _ = LaunchAsync(target, topLevel.Launcher, uri);
+        }
+    }
+
+    private static async Task LaunchAsync(WeakReference<AbstractHyperLinkButton> target, ILauncher launcher, Uri uri)
+    {
+        bool opened;
+        try
+        {
+            opened = await launcher.LaunchUriAsync(uri);
+        }
+        catch (Exception exception)
+        {
+            Logger.TryGet(LogEventLevel.Warning, AtomUILogArea.Control)?.Log(null, "Link launch failed: {Exception}", exception);
+            return;
+        }
+
+        if (opened && target.TryGetTarget(out var button) && button._navigationTarget == target)
+        {
+            button.SetCurrentValue(IsVisitedProperty, true);
+        }
+    }
 }

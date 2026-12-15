@@ -3,8 +3,17 @@
                     xmlns:atom="https://atomui.net"
                     xmlns:antdicons="https://atomui.net/icons/antdesign"
                     x:ClassModifier="internal">
-<ControlTheme x:Key="{x:Type atom:HyperLinkButton}" TargetType="atom:HyperLinkButton">
+    <ControlTheme x:Key="{x:Type atom:HyperLinkButton}" TargetType="atom:HyperLinkButton">
 
+        <Setter Property="LoadingIndicatorTemplate">
+            <DataTemplate>
+                <antdicons:LoadingOutlined LoadingAnimation="Spin"
+                                           Width="{CompiledBinding $parent[ContentPresenter].Width}"
+                                           Height="{CompiledBinding $parent[ContentPresenter].Height}"
+                                           FillBrush="{CompiledBinding $parent[ContentPresenter].Foreground}"
+                                           StrokeBrush="{CompiledBinding $parent[ContentPresenter].Foreground}" />
+            </DataTemplate>
+        </Setter>
         <Setter Property="Template">
             <ControlTemplate>
                 <Border Name="Frame"
@@ -16,12 +25,12 @@
                                 VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal">
-                        <antdicons:LoadingOutlined Name="PART_LoadingIcon"
-                                                   VerticalAlignment="Center"
-                                                   Width="{TemplateBinding IconWidth}"
-                                                   Height="{TemplateBinding IconHeight}"
-                                                   FillBrush="{TemplateBinding Foreground}"
-                                                   StrokeBrush="{TemplateBinding Foreground}" />
+                        <ContentPresenter Name="PART_LoadingIcon"
+                                          VerticalAlignment="Center"
+                                          Width="{TemplateBinding IconWidth}"
+                                          Height="{TemplateBinding IconHeight}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          IsVisible="{TemplateBinding IsLoading}" />
                         <atom:IconPresenter
                             Name="PART_ButtonIcon"
                             Icon="{TemplateBinding Icon}"
@@ -56,110 +65,56 @@
             </Setter>
         </Style>
 
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeightLG}" />
-            <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSizeLG}" />
-            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPaddingLG}" />
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnyPaddingLG}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeight}" />
-            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPadding}" />
-            <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSize}" />
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnyPadding}" />
-            </Style>
-        </Style>
+        <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSize}" />
+        <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPadding}" />
+        <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
+        <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeightSM}" />
-            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPaddingSM}" />
             <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSizeSM}" />
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnyPaddingSM}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^[SizeType=Custom]">
-            <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeight}" />
-            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPadding}" />
-            <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSize}" />
-            <Style Selector="^:icononly">
-                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnyPadding}" />
-            </Style>
-        </Style>
-
-        <!-- Both text and icon are present -->
-        <Style Selector="^[SizeType=Large]">
-            <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSizeLG}" />
-            <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSizeLG}" />
-        </Style>
-        <Style Selector="^[SizeType=Middle]">
-            <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
-            <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
-        </Style>
-        <Style Selector="^[SizeType=Custom]">
-            <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
-            <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSize}" />
-        </Style>
-        <Style Selector="^[SizeType=Small]">
+            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPaddingSM}" />
             <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSizeSM}" />
             <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSizeSM}" />
         </Style>
 
+        <Style Selector="^[SizeType=Middle]">
+            <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeight}" />
+        </Style>
+
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="Height" Value="{atom:HyperLinkButtonTokenResource ControlHeightLG}" />
+            <Setter Property="FontSize" Value="{atom:HyperLinkButtonTokenResource ContentFontSizeLG}" />
+            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource ContentPaddingLG}" />
+            <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource IconSizeLG}" />
+            <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource IconSizeLG}" />
+        </Style>
+
         <Style Selector="^:icononly">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ atom|Icon#PART_LoadingIcon">
-                <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnlyPadding}" />
+            <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
+            <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
+            <Style Selector="^[SizeType=Small]">
+                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnlyPaddingSM}" />
+                <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeSM}" />
+                <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeSM}" />
             </Style>
             <Style Selector="^[SizeType=Large]">
-                <Setter Property="IconWidth"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeLG}" />
-                <Setter Property="IconHeight"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeLG}" />
-            </Style>
-            <Style Selector="^[SizeType=Middle]">
-                <Setter Property="IconWidth"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
-                <Setter Property="IconHeight"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
-            </Style>
-            <Style Selector="^[SizeType=Custom]">
-                <Setter Property="IconWidth"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
-                <Setter Property="IconHeight"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSize}" />
-            </Style>
-            <Style Selector="^[SizeType=Small]">
-                <Setter Property="IconWidth"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeSM}" />
-                <Setter Property="IconHeight"
-                        Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeSM}" />
+                <Setter Property="Padding" Value="{atom:HyperLinkButtonTokenResource IconOnlyPaddingLG}" />
+                <Setter Property="IconWidth" Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeLG}" />
+                <Setter Property="IconHeight" Value="{atom:HyperLinkButtonTokenResource OnlyIconSizeLG}" />
             </Style>
         </Style>
-
-        <Style Selector="^:not(:icononly)">
-            <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon, ^ /template/ atom|Icon#PART_LoadingIcon">
-                <Setter Property="Margin" Value="{atom:HyperLinkButtonTokenResource IconMargin}" />
-            </Style>
-        </Style>
-
-        <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-        <Style Selector="^ /template/ atom|Icon#PART_LoadingIcon">
-            <Setter Property="IsVisible" Value="False" />
+        <Style Selector="^:not(:icononly) /template/ atom|IconPresenter#PART_ButtonIcon, ^:not(:icononly) /template/ ContentPresenter#PART_LoadingIcon">
+            <Setter Property="Margin" Value="{atom:HyperLinkButtonTokenResource IconMargin}" />
         </Style>
 
         <Style Selector="^:loading">
             <Style Selector="^ /template/ atom|IconPresenter#PART_ButtonIcon">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
-            <Style Selector="^ /template/ atom|Icon#PART_LoadingIcon">
-                <Setter Property="IsVisible" Value="True" />
-                <Setter Property="LoadingAnimation" Value="Spin" />
+            <Style Selector="^ /template/ ContentPresenter#PART_LoadingIcon">
+                <Setter Property="ContentTemplate" Value="{TemplateBinding LoadingIndicatorTemplate}" />
             </Style>
             <Setter Property="Opacity" Value="{atom:HyperLinkButtonTokenResource OpacityLoading}" />
         </Style>
@@ -208,5 +163,5 @@
             </Style>
         </Style>
 
-</ControlTheme>
+    </ControlTheme>
 </ResourceDictionary>

@@ -21,19 +21,19 @@
         <Setter Property="DefaultFontWeight" Value="{atom:ResetButtonTokenResource FontWeight}" />
         <Setter Property="IconEndMargin" Value="{atom:ResetButtonTokenResource IconEndMargin}" />
         <Setter Property="IconMargin" Value="{atom:ResetButtonTokenResource IconMargin}" />
-        <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnyPadding}" />
+        <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnlyPadding}" />
         <Setter Property="IconOnlySize" Value="{atom:ResetButtonTokenResource OnlyIconSize}" />
 
         <Style Selector="^[SizeType=Small]">
             <Setter Property="ContentFontSize" Value="{atom:ResetButtonTokenResource ContentFontSizeSM}" />
             <Setter Property="ContentPadding" Value="{atom:ResetButtonTokenResource ContentPaddingSM}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnyPaddingSM}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnlyPaddingSM}" />
             <Setter Property="IconOnlySize" Value="{atom:ResetButtonTokenResource OnlyIconSizeSM}" />
         </Style>
         <Style Selector="^[SizeType=Large]">
             <Setter Property="ContentFontSize" Value="{atom:ResetButtonTokenResource ContentFontSizeLG}" />
             <Setter Property="ContentPadding" Value="{atom:ResetButtonTokenResource ContentPaddingLG}" />
-            <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnyPaddingLG}" />
+            <Setter Property="IconOnlyPadding" Value="{atom:ResetButtonTokenResource IconOnlyPaddingLG}" />
             <Setter Property="IconOnlySize" Value="{atom:ResetButtonTokenResource OnlyIconSizeLG}" />
         </Style>
 

@@ -1049,6 +1049,77 @@
       }
     },
     {
+      "id": "performance-button",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Button/ButtonScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Button/ButtonStateVerification.cs",
+        "scripts/verification/performance/verify_button.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Button slots and feedback, then compare all 16 Button workloads with their original visual trees.",
+      "verifier": ["python3", "scripts/verification/performance/verify_button.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Button/ButtonScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Button/ButtonStateVerification.cs",
+          "scripts/verification/performance/verify_button.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "button",
+        "control": "Button",
+        "stateChecks": {"--verify-button-states": "Button state verification passed."},
+        "products": [
+          {"project": "AtomUI.Controls", "inputs": ["Buttons/AbstractButton.cs", "Buttons/Converters/ButtonIconVisibleConverter.cs"]},
+          {"project": "AtomUI.Desktop.Controls", "references": ["AtomUI.Controls"], "inputs": [
+            "Buttons", "Form/Themes/SubmitButtonTheme.axaml", "Form/Themes/ResetButtonTheme.axaml",
+            "Form/Themes/SubmitButtonAppearanceResources.axaml", "Form/Themes/ResetButtonAppearanceResources.axaml",
+            "Space/CompactSpace.cs"
+          ], "sharedFiles": ["Buttons/Themes/ToggleIconButtonTheme.axaml"]},
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Buttons", "DropdownButton", "Form/SubmitButtonTokenRule.cs", "Form/ResetButtonTokenRule.cs"],
+           "references": ["AtomUI.Desktop.Controls"]},
+          {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "inputs": [], "references": ["AtomUI.Desktop.Controls", "AtomUI.Desktop.Controls.Themes.AntDesign"]}
+        ],
+        "count": 30,
+        "rounds": 3,
+        "scenarios": [
+          "Button.Default.Text", "Button.Default.NoWave", "Button.Primary.Text",
+          "Button.Dashed.Text", "Button.Text.Text", "Button.Link.Text",
+          "Button.Default.IconOnly", "Button.Default.IconText", "Button.Primary.Loading",
+          "Button.Primary.IconLoading", "Button.Primary.GhostDangerIcon", "Button.Shape.CircleText",
+          "Button.Shape.RoundIconText", "Button.Dropdown.Default", "Button.Split.Primary",
+          "Button.Mixed.Batch10"
+        ],
+        "visualNodesPerRoot": {
+          "Button.Default.Text": {"baseline": 10, "candidate": 9},
+          "Button.Default.NoWave": {"baseline": 10, "candidate": 9},
+          "Button.Primary.Text": {"baseline": 10, "candidate": 9},
+          "Button.Dashed.Text": {"baseline": 9, "candidate": 9},
+          "Button.Text.Text": {"baseline": 10, "candidate": 9},
+          "Button.Link.Text": {"baseline": 10, "candidate": 9},
+          "Button.Default.IconOnly": {"baseline": 10, "candidate": 9},
+          "Button.Default.IconText": {"baseline": 11, "candidate": 10},
+          "Button.Primary.Loading": {"baseline": 11, "candidate": 10},
+          "Button.Primary.IconLoading": {"baseline": 11, "candidate": 10},
+          "Button.Primary.GhostDangerIcon": {"baseline": 11, "candidate": 10},
+          "Button.Shape.CircleText": {"baseline": 10, "candidate": 9},
+          "Button.Shape.RoundIconText": {"baseline": 11, "candidate": 10},
+          "Button.Dropdown.Default": {"baseline": 13, "candidate": 13},
+          "Button.Split.Primary": {"baseline": 25, "candidate": 23},
+          "Button.Mixed.Batch10": {"baseline": 104, "candidate": 95}
+        }
+      }
+    },
+    {
       "id": "performance-dropdownbutton",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
@@ -1910,6 +1981,7 @@
     {
       "id": "performance-icon",
       "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Icon/IconScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
         "scripts/verification/performance/verify_performance.py",
         "scripts/verification/performance/paired.py",
@@ -1924,6 +1996,7 @@
       "measurement": {
         "mode": "compare-workload",
         "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Icon/IconScenarios.cs",
           "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
           "scripts/verification/performance/verify_performance.py",
           "scripts/verification/performance/paired.py",
@@ -2027,6 +2100,8 @@
       "exclude_changes": [
         "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Button/ButtonScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Button/ButtonStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",
@@ -2071,6 +2146,7 @@
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Notification/NotificationStateVerification.cs",
         "tools/performances/AtomUI.GalleryPerformance/FeedbackStackPerformanceProbe.cs",
+        "tools/performances/AtomUI.Performance/Suites/Icon/IconScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Icon/IconVerifications.cs",
         "tools/performances/AtomUI.GalleryPerformance/Program.cs",
         "tools/performances/AtomUI.GalleryPerformance/AtomUI.GalleryPerformance.csproj",

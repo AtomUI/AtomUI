@@ -73,7 +73,7 @@ public partial class Button
             var hover = tokens.Global(SharedTokenKind.ColorPrimaryHover);
             var pressed = tokens.Global(SharedTokenKind.ColorPrimaryActive);
             SetVariantThemeVariables(ink, hoverInk, activeInk, rest, hover, pressed, rest, hover, pressed,
-                EffectiveIsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.PrimaryShadow));
+                IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.PrimaryShadow));
         }
         else if (EffectiveColor == ButtonColor.Primary)
         {
@@ -173,7 +173,7 @@ public partial class Button
     private void ConfigureDangerVariantThemeVariables(VariantTokens tokens)
     {
         var dangerColor      = tokens.Own(ButtonTokenKind.DangerColor);
-        var dangerShadow     = EffectiveIsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.DangerShadow);
+        var dangerShadow     = IsGhost ? NoShadowVariant : tokens.Own(ButtonTokenKind.DangerShadow);
         var colorError       = tokens.Own(ButtonTokenKind.DangerAccentColor);
         var colorErrorHover  = tokens.Global(SharedTokenKind.ColorErrorHover);
         var colorErrorActive = tokens.Global(SharedTokenKind.ColorErrorActive);
@@ -212,9 +212,9 @@ public partial class Button
                     colorError,
                     tokens.Global(SharedTokenKind.ColorErrorBorderHover),
                     colorErrorActive,
-                    EffectiveIsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg),
-                    EffectiveIsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultHoverBg),
-                    EffectiveIsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultActiveBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultHoverBg),
+                    IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultActiveBg),
                     colorError,
                     tokens.Global(SharedTokenKind.ColorErrorBorderHover),
                     colorErrorActive,
@@ -279,12 +279,12 @@ public partial class Button
                     tokens.Global(SharedTokenKind.ColorBgSolid),
                     tokens.Global(SharedTokenKind.ColorBgSolidHover),
                     tokens.Global(SharedTokenKind.ColorBgSolidActive),
-                    EffectiveIsGhost ? NoShadowVariant : GetDefaultShadow(tokens));
+                    IsGhost ? NoShadowVariant : GetDefaultShadow(tokens));
                 break;
             }
             case ButtonVariant.Outlined:
             case ButtonVariant.Dashed:
-                if (EffectiveIsGhost)
+                if (IsGhost)
                 {
                     SetVariantThemeVariables(
                         tokens.Own(ButtonTokenKind.DefaultGhostColor),
@@ -386,12 +386,12 @@ public partial class Button
                     baseColor,
                     hoverColor,
                     activeColor,
-                    EffectiveIsGhost ? NoShadowVariant : shadow);
+                    IsGhost ? NoShadowVariant : shadow);
                 break;
             case ButtonVariant.Outlined:
             case ButtonVariant.Dashed:
             {
-                var background = EffectiveIsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg);
+                var background = IsGhost ? TransparentVariant : tokens.Own(ButtonTokenKind.DefaultBg);
                 SetVariantThemeVariables(
                     baseColor,
                     hoverColor,
@@ -402,7 +402,7 @@ public partial class Button
                     baseColor,
                     hoverColor,
                     activeColor,
-                    EffectiveIsGhost ? NoShadowVariant : shadow);
+                    IsGhost ? NoShadowVariant : shadow);
                 break;
             }
             case ButtonVariant.Filled:
@@ -677,18 +677,6 @@ public partial class Button
         return readable == preferred ? text : ToBrush(readable);
     }
 
-    // A theme state fill that the generated appearance does not carry (disabled fills, an open flyout, a host's add-on
-    // or tour button): theme styles publish it here and project it onto Background, so it is never taken for an
-    // application fill.
-    internal static readonly StyledProperty<IBrush?> ThemeFillProperty =
-        AvaloniaProperty.Register<Button, IBrush?>(nameof(ThemeFill));
-
-    internal IBrush? ThemeFill
-    {
-        get => GetValue(ThemeFillProperty);
-        set => SetValue(ThemeFillProperty, value);
-    }
-
     private ISolidColorBrush? _applicationBackground;
     private IDisposable? _applicationBackgroundSubscription;
 
@@ -701,7 +689,7 @@ public partial class Button
         var paint = VariantAppearance;
         var themeOwned = brush is null || ReferenceEquals(brush, ThemeFill) || ReferenceEquals(brush, paint.Background) ||
                          ReferenceEquals(brush, paint.BackgroundHover) || ReferenceEquals(brush, paint.BackgroundPressed);
-        var applicationFill = themeOwned ? null : brush as ISolidColorBrush;
+        var applicationFill = themeOwned || _themeScopeSubscription is null ? null : brush as ISolidColorBrush;
         if (ReferenceEquals(applicationFill, _applicationBackground))
         {
             return;

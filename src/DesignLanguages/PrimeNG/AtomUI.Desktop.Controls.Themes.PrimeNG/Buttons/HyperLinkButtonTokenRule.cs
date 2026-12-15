@@ -45,9 +45,9 @@ internal sealed class HyperLinkButtonTokenRule : IControlTokenRule<PrimeNGToken,
         token.OnlyIconSize = global.IconSizeLG;
         token.OnlyIconSizeLG = global.IconSizeLG;
         token.IconMargin = new Thickness(0, 0, global.UniformlyPaddingXXS, 0);
-        token.IconOnyPadding = UniformIconPadding(controlHeight, token.ContentLineHeight, lineWidth);
-        token.IconOnyPaddingLG = UniformIconPadding(controlHeightLG, token.ContentLineHeightLG, lineWidth);
-        token.IconOnyPaddingSM = UniformIconPadding(controlHeightSM, token.ContentLineHeightSM, lineWidth);
+        token.IconOnlyPadding = UniformIconPadding(controlHeight, token.ContentLineHeight, lineWidth);
+        token.IconOnlyPaddingLG = UniformIconPadding(controlHeightLG, token.ContentLineHeightLG, lineWidth);
+        token.IconOnlyPaddingSM = UniformIconPadding(controlHeightSM, token.ContentLineHeightSM, lineWidth);
     }
 
 

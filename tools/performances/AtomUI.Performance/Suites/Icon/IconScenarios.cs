@@ -107,7 +107,7 @@ internal static partial class Program
             Width         = 32,
             Height        = 32,
             CheckedIcon   = new EyeOutlined(),
-            UnCheckedIcon = new EyeInvisibleOutlined()
+            UncheckedIcon = new EyeInvisibleOutlined()
         };
     }
 }

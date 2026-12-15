@@ -49,7 +49,7 @@ AntDesign、PrimeNG 与 Shadcn 共用同一套触发、菜单和事件契约。�
 
 ## 5. 视觉与主题模型
 
-`ButtonType` 提供预设外观，显式成对设置的 `Color` 与 `Variant` 优先。所有外观共享
+`ButtonType` 提供预设外观，显式 `Color` 和 `Variant` 分别覆盖对应的预设值。所有外观共享
 `DropdownButtonTheme` 的触发器模板。虚线仅随有效变体切换描边。大小档为 Large、Middle、Small 和
 Custom。Custom 接受实例或样式指定的尺寸，未指定的基础尺寸由主题提供。
 

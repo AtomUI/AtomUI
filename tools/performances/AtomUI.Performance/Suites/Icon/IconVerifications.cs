@@ -251,7 +251,7 @@ internal static partial class Program
         var button = CreateToggleIconButton();
         using var realized = RealizeControl(button);
         var on = FindVisualByName<IconPresenter>(button, "PART_CheckedIconPresenter");
-        var off = FindVisualByName<IconPresenter>(button, "PART_UnCheckedIconPresenter");
+        var off = FindVisualByName<IconPresenter>(button, "PART_UncheckedIconPresenter");
 
         foreach (var isChecked in new[] { false, true, false })
         {
@@ -259,7 +259,7 @@ internal static partial class Program
             RefreshLayout(realized.Window);
             var active = isChecked ? on : off;
             var hidden = isChecked ? off : on;
-            var expected = isChecked ? button.CheckedIcon : button.UnCheckedIcon;
+            var expected = isChecked ? button.CheckedIcon : button.UncheckedIcon;
             Expect(active is { IsEffectivelyVisible: true } && hidden is { IsVisible: false } &&
                    button.GetVisualDescendants().OfType<IconPresenter>().Count(p => p.IsEffectivelyVisible) == 1,
                 $"ToggleIconButton should show only the active presenter when IsChecked={isChecked}.", failures);

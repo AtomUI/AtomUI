@@ -336,12 +336,12 @@ class RealPolicyContracts(unittest.TestCase):
         profile = check["measurement"]
         self.assertEqual("883785c8bc465856ccdb81e1c3c002051db56b77", profile["baseline"])
         self.assertEqual("ATOMUI_EXPANDER_STYLE_BASELINE", profile["products"][-1]["baselineDefine"])
-        # The shared historical host compiles both suites against the earlier control APIs.
+        # The shared host needs the matching API of every suite compiled into the historical executable.
         properties, = [rule for rule in self.planner.policy["obligations"]
                        if rule["id"] == "performance-control-properties"]
         host, = [item for item in properties["measurement"]["products"] if item["project"] == "AtomUI.Performance"]
-        self.assertCountEqual(["ATOMUI_DROPDOWNBUTTON_BASELINE", "ATOMUI_EXPANDER_STYLE_BASELINE"],
-                              host["baselineDefine"].split(";"))
+        self.assertCountEqual(["ATOMUI_DROPDOWNBUTTON_BASELINE", "ATOMUI_EXPANDER_STYLE_BASELINE",
+                               "ATOMUI_DATEPICKER_RANGE_BASELINE"], host["baselineDefine"].split(";"))
         self.assertEqual(re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text()),
                          profile["scenarios"])
         self.assertEqual({"baseline": 18, "candidate": 17}, profile["visualNodesPerRoot"]["Expander.Expanded.Basic"])

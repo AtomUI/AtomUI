@@ -1707,6 +1707,7 @@
           {
             "project": "AtomUI.Controls",
             "inputs": [
+              "Avatar",
               "Badge",
               "Primitives/DashedBorder.cs",
               "Primitives/VisualLayers/ScopeAwareOverlayLayer.cs",
@@ -1781,6 +1782,7 @@
               "AbstractColorPicker.cs",
               "Themes"
             ],
+            "sharedFiles": ["Themes/ColorPickerPaletteGroupTheme.axaml"],
             "references": [
               "AtomUI.Controls",
               "AtomUI.Desktop.Controls"
@@ -1789,7 +1791,7 @@
           {
             "project": "AtomUI.Performance",
             "directory": "tools/performances/AtomUI.Performance",
-            "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE;ATOMUI_EXPANDER_STYLE_BASELINE",
+            "baselineDefine": "ATOMUI_DROPDOWNBUTTON_BASELINE;ATOMUI_EXPANDER_STYLE_BASELINE;ATOMUI_DATEPICKER_RANGE_BASELINE",
             "inputs": [],
             "references": [
               "AtomUI.Controls.Shared",
@@ -1819,7 +1821,10 @@
           "IsMatchFound": "HasMatch",
           "IsOverlayPopupEnabled": "ShouldUseOverlayPopup",
           "IsShowWeek": "ShowWeek",
-          "TriggerType": "Trigger"
+          "TriggerType": "Trigger",
+          "OverflowBackground": "FoldInfoAvatarBackground",
+          "OverflowForeground": "FoldInfoAvatarForeground",
+          "OverflowTriggerType": "FoldAvatarFlyoutTriggerType"
         },
         "visualNodesPerRoot": {
           "Badge.Count.StandaloneVisible": {"baseline": 8, "candidate": 7},

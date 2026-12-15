@@ -31,10 +31,12 @@ def prepare_inputs(temp, profile):
     aliases = profile["historicalNames"]
     pattern = re.compile(r"\b(" + "|".join(map(re.escape, aliases)) + r")(?=Property\b|\b)")
     seen = set()
-    # All suites compile into one executable. The old Mentions API reads OptionsSource
-    # when completion is signalled. Adapt only this call in the historical host.
-    mentions = Path(PROJECT).parent / "Suites/Mentions/MentionsStateVerification.cs"
-    for path in [*profile["coverage"], mentions.as_posix()]:
+    # The host also compiles unmeasured suites. Translate the AvatarGroup overflow names
+    # and the old Mentions completion call only in the historical build.
+    suites = Path(PROJECT).parent / "Suites"
+    avatar = suites / "Avatar/AvatarScenarios.cs"
+    mentions = suites / "Mentions/MentionsStateVerification.cs"
+    for path in [*profile["coverage"], avatar.as_posix(), mentions.as_posix()]:
         if not path.endswith(".cs"):
             continue
         relative = Path(path).relative_to(Path(PROJECT).parent).as_posix()

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -18,13 +19,28 @@ internal sealed class MenuPinnedOpenScope(SelectingItemsControl owner)
             return;
         }
 
-        if (_activeItem is { HasSubMenu: true } && IsDirectItem(_activeItem))
+        if (_activeItem is { HasSubMenu: true, IsEffectivelyEnabled: true, IsVisible: true } && IsDirectItem(_activeItem))
         {
             return;
         }
 
-        var items = EnumerateItems(owner).Where(static item => item.HasSubMenu && item.IsEnabled && item.IsVisible).ToArray();
-        Activate(items.FirstOrDefault(static item => item.IsSubMenuOpen) ?? items.FirstOrDefault());
+        MenuItem? first = null;
+        foreach (var item in EnumerateItems(owner))
+        {
+            if (!item.HasSubMenu || !item.IsEffectivelyEnabled || !item.IsVisible)
+            {
+                continue;
+            }
+
+            if (item.IsSubMenuOpen)
+            {
+                Activate(item);
+                return;
+            }
+            first ??= item;
+        }
+
+        Activate(first);
     }
 
     public void SelectCurrent()
@@ -36,7 +52,7 @@ internal sealed class MenuPinnedOpenScope(SelectingItemsControl owner)
 
         if (owner.ContainerFromIndex(owner.SelectedIndex) is MenuItem item)
         {
-            Activate(item.HasSubMenu ? item : null);
+            Activate(item.HasSubMenu && item.IsEffectivelyEnabled && item.IsVisible ? item : null);
         }
     }
 
@@ -80,7 +96,8 @@ internal sealed class MenuPinnedOpenScope(SelectingItemsControl owner)
 
     private void HandleActiveItemChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == StyledElement.ParentProperty || e.Property == ItemsControl.ItemCountProperty)
+        if (e.Property == StyledElement.ParentProperty || e.Property == ItemsControl.ItemCountProperty ||
+            e.Property == Visual.IsVisibleProperty || e.Property == InputElement.IsEffectivelyEnabledProperty)
         {
             Reconcile();
         }

@@ -17,10 +17,8 @@ public class FixedAvaloniaMemberRetentionTests
         var files = new[]
         {
             "src/AtomUI.Controls/Buttons/AbstractIconButton.cs",
-            "src/AtomUI.Controls/ItemsControl/ItemCollectionReflectionExtensions.cs",
             "src/AtomUI.Controls/ItemsControl/ItemsControlReflectionExtensions.cs",
-            "src/AtomUI.Controls/Primitives/TopLevelReflectionExtensions.cs",
-            "src/AtomUI.Controls/Primitives/VisualLayers/VisualLayerManagerReflectionExtensions.cs"
+            "src/AtomUI.Controls/Primitives/TopLevelReflectionExtensions.cs"
         };
 
         foreach (var file in files)

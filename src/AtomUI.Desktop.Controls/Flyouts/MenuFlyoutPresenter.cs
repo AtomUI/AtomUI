@@ -5,7 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 
@@ -94,11 +93,8 @@ public class MenuFlyoutPresenter : MenuBase,
     }
 
     /// <summary>
-    /// Gets or sets the number of item rows the popup shows before it scrolls. While
-    /// <see cref="IsScrollEnabled" /> is <see langword="true" />, the height of the popup is limited to this
-    /// many rows of <c>ItemHeight</c> plus the vertical padding. The value is relayed to every
-    /// <see cref="MenuItem" /> container. Without a value, the default that <c>Menu</c>, the owner of the
-    /// property, gives it applies.
+    /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
+    /// <see langword="true" />. The registered default is 10. Nested menus can override the inherited value.
     /// </summary>
     public int DisplayPageSize
     {
@@ -334,150 +330,41 @@ public class MenuFlyoutPresenter : MenuBase,
         base.OnSubmenuOpened(e);
     }
 
-    /// <summary>
-    /// Creates the container for an item: a <see cref="MenuSeparator" /> for a <see cref="MenuSeparatorData" />,
-    /// a <see cref="MenuItemGroup" /> for a <see cref="MenuItemGroupData" /> and, for any other item, a
-    /// <see cref="MenuItem" /> that carries <c>DropdownButtonSemanticParts.ItemClass</c>. Items that are menu
-    /// controls of these kinds are their own containers and do not reach this method.
-    /// </summary>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        if (item is MenuSeparatorData)
-        {
-            return new MenuSeparator();
-        }
-
-        if (item is MenuItemGroupData)
-        {
-            return new MenuItemGroup();
-        }
-
-        var menuItem = new MenuItem();
-        menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
-        return menuItem;
+        return MenuContainer.Create(item);
     }
 
-    /// <summary>
-    /// Returns <see langword="true" /> with <c>DefaultRecycleKey</c> for an item that needs a container of its
-    /// own, and <see langword="false" /> with <see langword="null" /> for an item that is its own container: a
-    /// <see cref="MenuItem" />, a <see cref="MenuSeparator" /> or a <see cref="MenuItemGroup" />.
-    /// </summary>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is MenuItem or MenuSeparator or MenuItemGroup)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
-        return true;
+        recycleKey = MenuContainer.RecycleKey(item);
+        return recycleKey is not null;
     }
 
-    /// <summary>
-    /// Fills the container of an item from the item and from the settings of the presenter, calls
-    /// <see cref="PrepareMenuItem" /> and then the base member.
-    /// </summary>
-    /// <param name="container">
-    /// The container of the item, or the item itself when it is a menu control.
-    /// </param>
-    /// <param name="item">
-    /// The item data. A value that is not a <c>Visual</c> becomes the header of a <see cref="MenuItem" />
-    /// container, and a value that implements <c>IMenuItemData</c> also supplies the icon, key, enabled state,
-    /// input gesture and danger flag. Each of these values is set only while the container has none of its own.
-    /// </param>
-    /// <param name="index">
-    /// The index of the item, passed on to <see cref="PrepareMenuItem" />.
-    /// </param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="container" /> is neither a <see cref="MenuItem" />, a <see cref="MenuSeparator" /> nor a
-    /// <see cref="MenuItemGroup" />.
-    /// </exception>
-    /// <remarks>
-    /// A <see cref="MenuItem" /> container gets <c>MenuSemanticLevel.None</c> and the item marker class of
-    /// <c>DropdownButtonSemanticParts</c>, and is bound to <c>ItemTemplate</c>, <see cref="IsMotionEnabled" />,
-    /// <see cref="SizeType" />, <see cref="DisplayPageSize" /> and <see cref="IsOverlayPopupEnabled" /> of the
-    /// presenter. A <see cref="MenuSeparator" /> is laid out horizontally and a <see cref="MenuItemGroup" />
-    /// gets <c>MenuSemanticLevel.None</c>.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        MenuContainer.PrepareData(this, container, item);
+        base.PrepareContainerForItemOverride(container, item, index);
+        MenuContainer.Attach(this, container, item, MenuSemanticLevel.None);
         if (container is MenuItem menuItem)
         {
-            menuItem.SemanticLevel = MenuSemanticLevel.None;
-            menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
-
-            if (item != null && item is not Visual)
-            {
-                if (!menuItem.IsSet(MenuItem.HeaderProperty))
-                {
-                    menuItem.SetCurrentValue(MenuItem.HeaderProperty, item);
-                }
-
-                if (item is IMenuItemData menuItemData)
-                {
-                    if (!menuItem.IsSet(MenuItem.IconProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IconProperty, menuItemData.Icon);
-                    }
-
-                    if (menuItem.ItemKey == null)
-                    {
-                        menuItem.ItemKey = menuItemData.ItemKey;
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsEnabledProperty))
-                    {
-                        menuItem.SetCurrentValue(IsEnabledProperty, menuItemData.IsEnabled);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.InputGestureProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.InputGestureProperty, menuItemData.InputGesture);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsDangerProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IsDangerProperty, menuItemData.IsDanger);
-                    }
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                menuItem[!MenuItem.HeaderTemplateProperty] = this[!ItemTemplateProperty];
-            }
-
-            menuItem[!MenuItem.IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-            menuItem[!MenuItem.ItemTemplateProperty]          = this[!ItemTemplateProperty];
-            menuItem[!MenuItem.SizeTypeProperty]              = this[!SizeTypeProperty];
-            menuItem[!MenuItem.DisplayPageSizeProperty]       = this[!DisplayPageSizeProperty];
-            menuItem[!MenuItem.IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
-
             PrepareMenuItem(menuItem, item, index);
         }
-        else if (container is MenuSeparator menuSeparator)
-        {
-            menuSeparator.Orientation = Orientation.Horizontal;
-        }
-        else if (container is MenuItemGroup group)
-        {
-            group.SemanticLevel = MenuSemanticLevel.None;
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container),
-                "The container type is incorrect, it must be type MenuItem or MenuSeparator.");
-        }
+    }
 
-        base.PrepareContainerForItemOverride(container, item, index);
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        MenuContainer.Clear(container);
+        base.ClearContainerForItemOverride(container);
     }
 
     /// <summary>
-    /// Called for a <see cref="MenuItem" /> container after
-    /// <see cref="PrepareContainerForItemOverride" /> has filled it from the item and bound it to the settings
-    /// of the presenter, and before the base member of that method runs. The default implementation does
-    /// nothing; an override adjusts the container for the item and need not call the base member.
+    /// Called after the base presenter prepares a <see cref="MenuItem" /> and the presenter supplies
+    /// its owner settings. The default implementation does nothing. Groups and separators skip this hook.
     /// </summary>
     protected virtual void PrepareMenuItem(MenuItem menuItem, object? item, int index)
     {
@@ -533,13 +420,7 @@ public class MenuFlyoutPresenter : MenuBase,
             return;
         }
 
-        foreach (var i in LogicalChildren)
-        {
-            if (i is MenuItem menuItem)
-            {
-                menuItem.IsSubMenuOpen = false;
-            }
-        }
+        MenuContainer.CloseBranches(this);
     }
 
     /// <summary>
@@ -600,10 +481,8 @@ public class MenuFlyoutPresenter : MenuBase,
 
     private void ConfigureMaxPopupHeight()
     {
-        var maxPopupHeight = IsScrollEnabled
-            ? ItemHeight * DisplayPageSize + Padding.Top + Padding.Bottom
-            : double.PositiveInfinity;
-        SetCurrentValue(MaxPopupHeightProperty, maxPopupHeight);
+        SetCurrentValue(MaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, Padding));
     }
 }
 

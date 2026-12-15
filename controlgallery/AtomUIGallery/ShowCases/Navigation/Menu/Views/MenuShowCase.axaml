@@ -222,7 +222,7 @@
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="viewModels:MenuViewModel">
         <atom:Menu Name="BasicItemsSourceMenu"
-                   ItemsSource="{Binding MenuItems}">
+                   ItemsSource="{CompiledBinding $parent[viewModels:MenuShowCase].ViewModel.MenuItems}">
             <atom:Menu.ItemTemplate>
                 <TreeDataTemplate ItemsSource="{Binding Children}"
                                   x:DataType="atom:IMenuItemData">
@@ -341,7 +341,7 @@
             <Border Classes="ContextFlyoutContainer">
                 <Border.ContextFlyout>
                     <atom:MenuFlyout IsMotionEnabled="True"
-                                     ItemsSource="{Binding MenuFlyoutItems}">
+                                     ItemsSource="{CompiledBinding $parent[viewModels:MenuShowCase].ViewModel.MenuFlyoutItems}">
                         <atom:MenuFlyout.ItemTemplate>
                             <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="atom:IMenuItemData">
                                 <atom:TextBlock Text="{Binding Header}" />

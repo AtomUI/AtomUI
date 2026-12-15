@@ -50,6 +50,7 @@ internal static partial class ScopedThemeAdapter
         var eligibility = AddCallback(element, "_atomuiScopedThemeTarget", module.TypeSystem.Boolean);
         var resolver = AddCallback(element, "_atomuiScopedThemeResource", module.TypeSystem.Object, module.TypeSystem.Object);
         var refresh = AddCallback(element, "_atomuiScopedThemeRefresh", module.TypeSystem.Void);
+        AddCallbackRegistration(element, eligibility, resolver, refresh);
         var (implicitLookup, resourceCall) = FindImplicitLookup(getTheme, implicitTheme);
         ValidateImplicitRefresh(reevaluate, implicitTheme);
         var canResolve = AddMethod(element, "UsesAtomUIScopedTheme", module.TypeSystem.Boolean);
@@ -320,6 +321,25 @@ internal static partial class ScopedThemeAdapter
         Emit(il.Create(OpCodes.Callvirt, getCount));
         Emit(il.Create(OpCodes.Blt, start));
         ValidateShortBranches(detach);
+    }
+
+    // Keep the storage private to the adapted assembly. The target predicate enables the
+    // lookup path, so publish it only after the resolver and the refresh callback are in place.
+    private static void AddCallbackRegistration(TypeDefinition element, FieldDefinition target,
+                                               FieldDefinition resolver, FieldDefinition refresh)
+    {
+        var method = AddMethod(element, "RegisterAtomUIScopedTheme", element.Module.TypeSystem.Void, isStatic: true);
+        method.Parameters.Add(new ParameterDefinition(target.FieldType));
+        method.Parameters.Add(new ParameterDefinition(resolver.FieldType));
+        method.Parameters.Add(new ParameterDefinition(refresh.FieldType));
+        var il = method.Body.GetILProcessor();
+        il.Emit(OpCodes.Ldarg_1);
+        il.Emit(OpCodes.Stsfld, resolver);
+        il.Emit(OpCodes.Ldarg_2);
+        il.Emit(OpCodes.Stsfld, refresh);
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Stsfld, target);
+        il.Emit(OpCodes.Ret);
     }
 
     private static FieldDefinition AddCallback(TypeDefinition element, string name, TypeReference result, params TypeReference[] arguments)

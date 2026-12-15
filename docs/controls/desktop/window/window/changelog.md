@@ -1,5 +1,9 @@
 # Window Changelog
 
+## 2026-12-15
+
+- 收窄窗口缩放手柄、Wayland 表面代理、输出缩放和方向相关的裁剪保留。
+
 ## 2026-11-30
 
 - 全局 `WindowFrameShadows` 为各设计语言提供 Ant Design 的三层窗口外框阴影。Window 的显式 `FrameShadows` 覆盖继续生效，包括 `none`。

@@ -172,7 +172,10 @@ internal static class WaylandInitialScaling
     [DynamicDependency("get_Outputs", GlobalsTypeName, "Avalonia.Wayland")]
     [DynamicDependency("get_HasFractionalScaling", GlobalsTypeName, "Avalonia.Wayland")]
     [DynamicDependency("get_Outputs", TrackerTypeName, "Avalonia.Wayland")]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, OutputDependencyTypeName, "Avalonia.Wayland")]
+    [DynamicDependency("get_ModeSize", OutputDependencyTypeName, "Avalonia.Wayland")]
+    [DynamicDependency("get_LogicalSize", OutputDependencyTypeName, "Avalonia.Wayland")]
+    [DynamicDependency("get_Scale", OutputDependencyTypeName, "Avalonia.Wayland")]
+    [DynamicDependency("get_Transform", OutputDependencyTypeName, "Avalonia.Wayland")]
     private static Members Bind()
     {
         var impl = Type.GetType(WindowBaseImplTypeName + ", Avalonia.Wayland", true)!;

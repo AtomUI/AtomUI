@@ -1,10 +1,7 @@
-using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Layout;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -15,8 +12,10 @@ namespace AtomUI.Desktop.Controls;
 /// <remarks>
 /// <see cref="Menu" /> and <see cref="MenuItem" /> create a group for a <see cref="MenuItemGroupData" /> item.
 /// </remarks>
-public class MenuItemGroup : ItemsControl
+public class MenuItemGroup : SelectingItemsControl
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="Header" /> property.
     /// </summary>
@@ -54,7 +53,9 @@ public class MenuItemGroup : ItemsControl
         set => SetValue(HeaderTemplateProperty, value);
     }
 
-    private const string ItemTitleGroupClass = "semantic-item-title-group";
+    #endregion
+
+    #region 内部协作 API
 
     // The semantic level of the group is handed down by its owner, a Menu or a MenuItem, when that owner prepares
     // the group. The menu items inside the group inherit it.
@@ -74,6 +75,18 @@ public class MenuItemGroup : ItemsControl
         }
     }
 
+    #endregion
+
+    private const string ItemTitleGroupClass = "semantic-item-title-group";
+
+    static MenuItemGroup()
+    {
+        AutoScrollToSelectedItemProperty.OverrideDefaultValue<MenuItemGroup>(false);
+    }
+
+    /// <summary>
+    /// Creates a menu group with a non-interactive title and selectable entries.
+    /// </summary>
     public MenuItemGroup()
     {
         // The itemTitle semantic part is anchored to the group title element. The group container itself
@@ -83,143 +96,25 @@ public class MenuItemGroup : ItemsControl
         Classes.Add(ItemTitleGroupClass);
     }
 
-    /// <summary>
-    /// Creates the container for an item of the group.
-    /// </summary>
-    /// <returns>
-    /// A <see cref="MenuSeparator" /> for a <see cref="MenuSeparatorData" />, otherwise a <see cref="MenuItem" />
-    /// that carries the <c>item</c> marker class of a dropdown button and gets the <see cref="SemanticLevel" />
-    /// of the group.
-    /// </returns>
-    /// <remarks>
-    /// Called only for items for which <see cref="NeedsContainerOverride" /> returned <see langword="true" />.
-    /// The base member is not called.
-    /// </remarks>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        if (item is MenuSeparatorData)
-        {
-            return new MenuSeparator();
-        }
-
-        var menuItem = new MenuItem();
-        menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
-        ApplyChildSemanticLevel(menuItem);
-        return menuItem;
+        return MenuContainer.Create(item);
     }
 
-    /// <summary>
-    /// Reports whether an item of the group needs a container of its own.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> for an item that needs a container, with <paramref name="recycleKey" /> set to
-    /// <see cref="ItemsControl.DefaultRecycleKey" />.
-    /// <see langword="false" /> when the item already is a <see cref="MenuItem" /> or a <see cref="MenuSeparator" />,
-    /// which then serves as its own container; <paramref name="recycleKey" /> is <see langword="null" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is MenuItem or MenuSeparator)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
-        return true;
+        recycleKey = MenuContainer.RecycleKey(item);
+        return recycleKey is not null;
     }
 
-    // The menu container that holds the group: a menu item, a menu, a context menu or a flyout presenter. Nested
-    // groups are skipped.
-    private ItemsControl? FindOwnerMenu()
-    {
-        Control current = this;
-        while (ItemsControl.ItemsControlFromItemContainer(current) is { } owner)
-        {
-            if (owner is not MenuItemGroup)
-            {
-                return owner;
-            }
-
-            current = owner;
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Fills a <see cref="MenuItem" /> container with the values of its item.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The container is neither a <see cref="MenuItem" /> nor a <see cref="MenuSeparator" />.
-    /// </exception>
-    /// <remarks>
-    /// Calls the base member first. The menu item gets the <c>item</c> marker class of a dropdown button and the
-    /// <see cref="SemanticLevel" /> of the group. An item that is not a <see cref="Visual" /> becomes the
-    /// <c>Header</c> of the menu item unless it is already set. An item that implements <see cref="IMenuItemData" />
-    /// also supplies the icon, key, enabled state, input gesture and danger flag, each unless the menu item already
-    /// has a value, and takes the motion switch of the menu container that holds the group. A
-    /// <see cref="MenuSeparator" /> container is laid out horizontally.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        MenuContainer.PrepareData(this, container, item);
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is MenuItem menuItem)
-        {
-            menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
-            ApplyChildSemanticLevel(menuItem);
-            // The owning menu container binds the motion switch of the items it prepares itself; the items of a
-            // group are prepared here, so they take it from the same container.
-            if (FindOwnerMenu() is { } owner)
-            {
-                menuItem[!MenuItem.IsMotionEnabledProperty] = owner[!MenuItem.IsMotionEnabledProperty];
-            }
-
-            if (item != null && item is not Visual)
-            {
-                if (!menuItem.IsSet(MenuItem.HeaderProperty))
-                {
-                    menuItem.SetCurrentValue(MenuItem.HeaderProperty, item);
-                }
-
-                if (item is IMenuItemData menuItemData)
-                {
-                    if (!menuItem.IsSet(MenuItem.IconProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IconProperty, menuItemData.Icon);
-                    }
-
-                    if (menuItem.ItemKey == null)
-                    {
-                        menuItem.ItemKey = menuItemData.ItemKey;
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsEnabledProperty))
-                    {
-                        menuItem.SetCurrentValue(IsEnabledProperty, menuItemData.IsEnabled);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.InputGestureProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.InputGestureProperty, menuItemData.InputGesture);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsDangerProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IsDangerProperty, menuItemData.IsDanger);
-                    }
-                }
-            }
-        }
-        else if (container is MenuSeparator menuSeparator)
-        {
-            menuSeparator.Orientation = Orientation.Horizontal;
-        }
-        else if (container is not MenuSeparator)
-        {
-            throw new ArgumentOutOfRangeException(nameof(container),
-                "The container type is incorrect, it must be type MenuItem or MenuSeparator.");
-        }
+        MenuContainer.Attach(this, container, item, SemanticLevel);
     }
 
     /// <summary>
@@ -234,18 +129,6 @@ public class MenuItemGroup : ItemsControl
     }
 
     /// <summary>
-    /// Calls the base member, then adds the itemTitle class of a dropdown button to the group title presenter of the
-    /// template.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        e.NameScope.Find<ContentPresenter>("GroupTitlePresenter")?
-         .Classes.Add(DropdownButtonSemanticParts.ItemTitleClass);
-    }
-
-    // Explicit containers do not always receive a generator clear callback.
-    /// <summary>
     /// Resets <see cref="SemanticLevel" /> to <see cref="MenuSemanticLevel.None" /> when the group loses its parent.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -257,21 +140,10 @@ public class MenuItemGroup : ItemsControl
         }
     }
 
-    /// <summary>
-    /// Resets the <see cref="SemanticLevel" /> of a <see cref="MenuItem" /> container to
-    /// <see cref="MenuSemanticLevel.None" />, then calls the base member.
-    /// </summary>
+    /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is MenuItem item)
-        {
-            item.SemanticLevel = MenuSemanticLevel.None;
-        }
+        MenuContainer.Clear(container);
         base.ClearContainerForItemOverride(container);
-    }
-
-    private void ApplyChildSemanticLevel(MenuItem menuItem)
-    {
-        menuItem.SemanticLevel = SemanticLevel;
     }
 }

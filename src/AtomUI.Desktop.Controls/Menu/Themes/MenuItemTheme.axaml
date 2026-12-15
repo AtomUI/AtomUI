@@ -26,15 +26,8 @@
 
                         <Panel Name="ToggleItemsLayout"
                                Grid.Column="0"
+                               IsVisible="False"
                                IsEnabled="{TemplateBinding IsEnabled}">
-                            <Panel.IsVisible>
-                                <MultiBinding
-                                    Converter="{x:Static atom:MenuItemTheme.ToggleItemsLayoutVisibleConverter}">
-                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsTopLevel" />
-                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ToggleType" />
-                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ItemCount" />
-                                </MultiBinding>
-                            </Panel.IsVisible>
                             <atom:CheckBox Name="PART_ToggleCheckbox"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
@@ -137,16 +130,11 @@
             <Setter Property="IsInteractionEffectEnabled" Value="False" />
         </Style>
 
-        <Style Selector="^[ToggleType=None]">
-            <Style Selector="^ /template/ atom|CheckBox#PART_ToggleCheckbox">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-            <Style Selector="^ /template/ atom|RadioButton#PART_ToggleRadio">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </Style>
         <Style Selector="^[ToggleType=CheckBox]">
             <Setter Property="StaysOpenOnClick" Value="True" />
+            <Style Selector="^:empty:not(:toplevel) /template/ Panel#ToggleItemsLayout">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
             <Style Selector="^ /template/ atom|CheckBox#PART_ToggleCheckbox">
                 <Setter Property="IsVisible" Value="True" />
             </Style>
@@ -154,6 +142,9 @@
 
         <Style Selector="^[ToggleType=Radio]">
             <Setter Property="StaysOpenOnClick" Value="True" />
+            <Style Selector="^:empty:not(:toplevel) /template/ Panel#ToggleItemsLayout">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
             <Style Selector="^ /template/ atom|RadioButton#PART_ToggleRadio">
                 <Setter Property="IsVisible" Value="True" />
             </Style>

@@ -49,6 +49,7 @@
             </ControlTemplate>
         </Setter>
 
+        <Setter Property="ItemContainerTheme" Value="{DynamicResource TopLevelMenuItemTheme}" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="IsMotionEnabled" Value="{atom:MenuTokenResource EnableMotion}" />
@@ -56,13 +57,11 @@
         <Setter Property="BorderBrush" Value="{atom:MenuTokenResource ColorBorder}" />
         <Setter Property="IsOverlayPopupEnabled" Value="True" />
         
+        <Setter Property="MinHeight" Value="{atom:MenuTokenResource ControlHeight}" />
+        <Setter Property="CornerRadius" Value="{atom:MenuTokenResource BorderRadius}" />
+
         <Style Selector="^[SizeType=Large]">
             <Setter Property="MinHeight" Value="{atom:MenuTokenResource ControlHeightLG}" />
-            <Setter Property="CornerRadius" Value="{atom:MenuTokenResource BorderRadius}" />
-        </Style>
-
-        <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-            <Setter Property="MinHeight" Value="{atom:MenuTokenResource ControlHeight}" />
             <Setter Property="CornerRadius" Value="{atom:MenuTokenResource BorderRadius}" />
         </Style>
 

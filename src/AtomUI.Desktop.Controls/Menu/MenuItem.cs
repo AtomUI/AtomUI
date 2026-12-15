@@ -1,13 +1,13 @@
+using System.Reactive.Disposables;
 using AtomUI.Animations;
 using AtomUI.Controls;
-using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
@@ -107,8 +107,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     }
 
     /// <summary>
-    /// Size preset of the entry; its theme holds a style rule for each value. The menu, the context menu or the
-    /// parent entry that creates the entry binds its value through to it, so set it on that owner.
+    /// Size preset of the entry. A local setting takes precedence over the value supplied by its owner.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -129,10 +128,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     }
 
     /// <summary>
-    /// Number of item rows the popup of the submenu shows at most. It takes effect only while
+    /// Positive number of item rows the popup of the submenu shows at most. It takes effect only while
     /// <see cref="IsScrollEnabled" /> is <see langword="true" />: the height of the popup is then limited to this
-    /// many item heights plus the padding of the popup, and further rows are reached by scrolling. A menu or a
-    /// context menu binds its value through to the entries it creates. The registered default is 10.
+    /// many item heights plus the padding of the popup, and further rows are reached by scrolling. The value inherits
+    /// from the nearest menu or entry unless locally overridden. The registered default is 10.
     /// </summary>
     public int DisplayPageSize
     {
@@ -207,7 +206,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         AvaloniaProperty.Register<MenuItem, Thickness>(nameof(PopupPadding));
 
     internal static readonly StyledProperty<bool> IsOverlayPopupEnabledProperty =
-        AvaloniaProperty.Register<MenuItem, bool>(nameof(IsOverlayPopupEnabled));
+        Menu.IsOverlayPopupEnabledProperty.AddOwner<MenuItem>();
 
     internal static readonly StyledProperty<bool> IsPopupPinnedOpenProperty =
         Popup.IsPopupPinnedOpenProperty.AddOwner<MenuItem>();
@@ -271,12 +270,56 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         set => SetCurrentValue(IsPopupPinnedOpenProperty, value);
     }
 
+    #endregion
+
+    #region 内部协作 API
+
     internal bool IsPointerOverSubMenu => _popup?.IsPointerOverPopup ?? false;
+
+    internal void AttachOwner(ItemsControl owner)
+    {
+        ReleaseOwner();
+        // Explicit and generated entries can move between owners outside any template. The runtime
+        // owner supplies defaults below local priority and loses all three bindings on removal.
+        _ownerBindings = new CompositeDisposable(3)
+        {
+            Bind(SizeTypeProperty, owner.GetObservable(SizeTypeProperty), BindingPriority.Template),
+            Bind(IsMotionEnabledProperty, owner.GetObservable(IsMotionEnabledProperty), BindingPriority.Template),
+            Bind(IsOverlayPopupEnabledProperty, owner.GetObservable(IsOverlayPopupEnabledProperty), BindingPriority.Template)
+        };
+    }
+
+    internal void ReleaseOwner()
+    {
+        _ownerBindings?.Dispose();
+        _ownerBindings = null;
+    }
+
+    internal void ReconcilePinnedOpenChildren()
+    {
+        if (IsPopupPinnedOpen)
+        {
+            (_pinnedOpenScope ??= new MenuPinnedOpenScope(this)).Reconcile();
+        }
+        else
+        {
+            _pinnedOpenScope?.Release();
+        }
+    }
+
+    internal void CloseForLifecycle()
+    {
+        IsPopupPinnedOpen = false;
+        MenuContainer.CloseForLifecycle(this);
+        _popup?.CloseForLifecycle();
+        SetCurrentValue(IsSubMenuOpenProperty, false);
+    }
 
     #endregion
 
     #region 运行时字段
 
+    private CompositeDisposable? _ownerBindings;
     private Popup? _popup;
 
     private MenuPinnedOpenScope? _pinnedOpenScope;
@@ -327,6 +370,11 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
             UpdatePseudoClasses();
             if (Parent is null)
             {
+                if (change.OldValue is Menu menu)
+                {
+                    menu.ReleasePinnedItem(this);
+                }
+                ReleaseOwner();
                 SemanticLevel = MenuSemanticLevel.None;
             }
         }
@@ -369,7 +417,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
             // ItemsControl raises ItemCount before its ItemsPresenter processes the same collection
             // change. Opening the popup synchronously here would make two presenters realize the
             // new container. Cross that collection-notification boundary before reconciling state.
-            Dispatcher.Post(ReconcileSubMenuAvailability);
+            if (ItemCount <= 1 || IsPopupPinnedOpen)
+            {
+                Dispatcher.Post(ReconcileSubMenuAvailability);
+            }
         }
         else if (change.Property == SelectedIndexProperty)
         {
@@ -377,131 +428,28 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         }
     }
 
-    /// <summary>
-    /// Creates the container for a child item: a <see cref="MenuSeparator" /> for a
-    /// <see cref="MenuSeparatorData" />, a <see cref="MenuItemGroup" /> for a <see cref="MenuItemGroupData" />,
-    /// and a new <see cref="MenuItem" /> with <c>DropdownButtonSemanticParts.ItemClass</c> in its classes for
-    /// any other item. <c>recycleKey</c> is ignored; every container is created new.
-    /// </summary>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        if (item is MenuSeparatorData)
-        {
-            return new MenuSeparator();
-        }
-
-        if (item is MenuItemGroupData)
-        {
-            return new MenuItemGroup();
-        }
-
-        var menuItem = new MenuItem();
-        menuItem.Classes.Add(DropdownButtonSemanticParts.ItemClass);
-        return menuItem;
+        return MenuContainer.Create(item);
     }
 
-    /// <summary>
-    /// Reports whether a child item needs a container. An item that is a <see cref="MenuItem" />, a
-    /// <see cref="MenuSeparator" /> or a <see cref="MenuItemGroup" /> is used as its own container.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the item is anything else; <c>recycleKey</c> is then <c>DefaultRecycleKey</c>.
-    /// <see langword="false" /> for the three container types; <c>recycleKey</c> is then <see langword="null" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is MenuItem or MenuSeparator or MenuItemGroup)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
-        return true;
+        recycleKey = MenuContainer.RecycleKey(item);
+        return recycleKey is not null;
     }
 
-    /// <summary>
-    /// Prepares the container of a child item. A <see cref="MenuItem" /> or <see cref="MenuItemGroup" />
-    /// container gets the semantic level <see cref="MenuSemanticLevel.SubMenu" /> while this entry has a level
-    /// of its own, and <see cref="MenuSemanticLevel.None" /> otherwise. For an item that is not a
-    /// <c>Visual</c>, the header of a <see cref="MenuItem" /> container is set to the item while it has no
-    /// value set, and an item that is an <see cref="IMenuItemData" /> also supplies the icon, the key, the
-    /// enabled state, the input gesture and the danger flag, each only while it is not set on the entry.
-    /// <c>ItemTemplate</c>, <see cref="SizeType" />, <c>IsMotionEnabled</c> and <c>IsOverlayPopupEnabled</c>
-    /// are bound through to it, and <see cref="PrepareMenuItem" /> is called last. A <see cref="MenuSeparator" />
-    /// is laid out horizontally.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The container is of another type than these three.
-    /// </exception>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        MenuContainer.PrepareData(this, container, item);
         base.PrepareContainerForItemOverride(container, item, index);
+        MenuContainer.Attach(this, container, item, ResolveChildSemanticLevel());
         if (container is MenuItem menuItem)
         {
-            menuItem.SemanticLevel = ResolveChildSemanticLevel();
-
-            if (item != null && item is not Visual)
-            {
-                if (!menuItem.IsSet(HeaderProperty))
-                {
-                    menuItem.SetCurrentValue(HeaderProperty, item);
-                }
-
-                if (item is IMenuItemData menuItemData)
-                {
-                    if (!menuItem.IsSet(IconProperty))
-                    {
-                        menuItem.SetCurrentValue(IconProperty, menuItemData.Icon);
-                    }
-
-                    if (menuItem.ItemKey == null)
-                    {
-                        menuItem.ItemKey = menuItemData.ItemKey;
-                    }
-
-                    if (!menuItem.IsSet(IsEnabledProperty))
-                    {
-                        menuItem.SetCurrentValue(IsEnabledProperty, menuItemData.IsEnabled);
-                    }
-
-                    if (!menuItem.IsSet(InputGestureProperty))
-                    {
-                        menuItem.SetCurrentValue(InputGestureProperty, menuItemData.InputGesture);
-                    }
-
-                    if (!menuItem.IsSet(IsDangerProperty))
-                    {
-                        menuItem.SetCurrentValue(IsDangerProperty, menuItemData.IsDanger);
-                    }
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                menuItem[!HeaderTemplateProperty] = this[!ItemTemplateProperty];
-            }
-
-            menuItem[!ItemTemplateProperty]          = this[!ItemTemplateProperty];
-            menuItem[!SizeTypeProperty]              = this[!SizeTypeProperty];
-            menuItem[!IsMotionEnabledProperty]       = this[!IsMotionEnabledProperty];
-            menuItem[!IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
             PrepareMenuItem(menuItem, item, index);
-        }
-        else if (container is MenuSeparator menuSeparator)
-        {
-            menuSeparator.Orientation = Orientation.Horizontal;
-        }
-        else if (container is MenuItemGroup menuItemGroup)
-        {
-            // The styles of the group header and of its child items are handled by the template and the container
-            // logic of the MenuItemGroup itself.
-            menuItemGroup.SemanticLevel = ResolveChildSemanticLevel();
-        }
-        else if (container is not MenuSeparator)
-        {
-            throw new ArgumentOutOfRangeException(nameof(container),
-                "The container type is incorrect, it must be type MenuItem or MenuSeparator.");
         }
     }
 
@@ -525,20 +473,10 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         ReconcilePinnedOpenChildren();
     }
 
-    /// <summary>
-    /// Resets the semantic level of a <see cref="MenuItem" /> or <see cref="MenuItemGroup" /> container to
-    /// <see cref="MenuSemanticLevel.None" /> before the base member clears the container.
-    /// </summary>
+    /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is MenuItem item)
-        {
-            item.SemanticLevel = MenuSemanticLevel.None;
-        }
-        else if (container is MenuItemGroup group)
-        {
-            group.SemanticLevel = MenuSemanticLevel.None;
-        }
+        MenuContainer.Clear(container);
         base.ClearContainerForItemOverride(container);
     }
 
@@ -611,57 +549,19 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
     }
 
     /// <summary>
-    /// Closes the popup of the submenu after the popups of the child entries: each child is closed through
-    /// its own <see cref="CloseItemAsync" /> before <c>IsSubMenuOpen</c> is set to <see langword="false" />
-    /// here. The task completes when the close has been requested on every level, not when a close motion
-    /// has ended.
+    /// Requests a close of this branch. The task represents the logical close, independent of popup motion.
+    /// A token canceled before the request leaves the entire branch unchanged.
     /// </summary>
-    /// <param name="cancellationToken">
-    /// Passed on to the child entries only; this method does not observe it.
-    /// </param>
-    public async Task CloseItemAsync(CancellationToken cancellationToken = default)
+    public Task CloseItemAsync(CancellationToken cancellationToken = default)
     {
-        for (var i = 0; i < ItemCount; i++)
+        if (cancellationToken.IsCancellationRequested)
         {
-            var container = ContainerFromIndex(i);
-            if (container is MenuItem childMenuItem)
-            {
-                await childMenuItem.CloseItemAsync(cancellationToken);
-            }
+            return Task.FromCanceled(cancellationToken);
         }
 
-        IsSubMenuOpen = false;
-    }
-
-    #endregion
-
-    #region 内部协作 API
-
-    internal void ReconcilePinnedOpenChildren()
-    {
-        if (IsPopupPinnedOpen)
-        {
-            (_pinnedOpenScope ??= new MenuPinnedOpenScope(this)).Reconcile();
-        }
-        else
-        {
-            _pinnedOpenScope?.Release();
-        }
-    }
-
-    internal void CloseForLifecycle()
-    {
-        IsPopupPinnedOpen = false;
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is MenuItem childMenuItem)
-            {
-                childMenuItem.CloseForLifecycle();
-            }
-        }
-
-        _popup?.CloseForLifecycle();
-        SetCurrentValue(IsSubMenuOpenProperty, false);
+        MenuContainer.CloseBranches(this);
+        Close();
+        return Task.CompletedTask;
     }
 
     #endregion
@@ -687,6 +587,11 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
 
     private void ReconcileSubMenuAvailability()
     {
+        if (!this.IsAttachedToVisualTree())
+        {
+            return;
+        }
+
         UpdateSubMenuPopupPinnedOpen();
         CoerceValue(IsSubMenuOpenProperty);
         if (IsPopupPinnedOpen && ItemCount > 0 && !IsSubMenuOpen)
@@ -799,9 +704,9 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         // deferred to the next dispatcher frame.
         Dispatcher.Post(() =>
         {
-            if (ReferenceEquals(popup, _popup) && IsSubMenuOpen && !popup.IsOpen)
+            if (ReferenceEquals(popup, _popup) && this.IsAttachedToVisualTree() && IsSubMenuOpen && !popup.IsOpen)
             {
-                popup.IsOpen = true;
+                SyncSubMenuPopupOpenState();
             }
         });
     }
@@ -839,7 +744,7 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
         {
             if (current is Menu menu)
             {
-                menu.CloseImmediately();
+                menu.Close();
                 return;
             }
 
@@ -860,10 +765,8 @@ public class MenuItem : AvaloniaMenuItem, IMenuItemData, IScrollAwareControl
 
     private void ConfigureMaxPopupHeight()
     {
-        var maxPopupHeight = IsScrollEnabled
-            ? ItemHeight * DisplayPageSize + PopupPadding.Top + PopupPadding.Bottom
-            : double.PositiveInfinity;
-        SetCurrentValue(MaxPopupHeightProperty, maxPopupHeight);
+        SetCurrentValue(MaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, PopupPadding));
     }
 
     #endregion

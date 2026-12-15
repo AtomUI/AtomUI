@@ -99,8 +99,7 @@ public class TreeViewFlyout : Flyout
 
     public TreeViewFlyout()
     {
-        var itemCollectionType = typeof(ItemCollection);
-        Items = (ItemCollection)Activator.CreateInstance(itemCollectionType, true)!;
+        Items = ItemCollectionReflectionExtensions.Create();
         BindPointerPlacementOffsets(FlyoutHostTokenKind.HorizontalOffset, FlyoutHostTokenKind.VerticalOffset);
     }
 

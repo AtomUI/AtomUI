@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -19,8 +18,8 @@ internal sealed class ScrollViewportPresenter : ScrollContentPresenter
         {
             // The base presenter skips both metrics without a child. Its setters also notify the viewer
             // and coerce the offset, which a template binding on the scroll bars cannot do.
-            SetExtent(this, default);
-            SetViewport(this, size);
+            this.SetPhysicalExtent(default);
+            this.SetPhysicalViewport(size);
         }
         return size;
     }
@@ -44,7 +43,7 @@ internal sealed class ScrollViewportPresenter : ScrollContentPresenter
             }
             if (extent != Extent)
             {
-                SetExtent(this, extent);
+                this.SetPhysicalExtent(extent);
                 if (change.Property == ExtentProperty)
                 {
                     // The corrected extent has already been published by the setter.
@@ -55,10 +54,4 @@ internal sealed class ScrollViewportPresenter : ScrollContentPresenter
 
         base.OnPropertyChanged(change);
     }
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Extent")]
-    private static extern void SetExtent(ScrollContentPresenter presenter, Size extent);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Viewport")]
-    private static extern void SetViewport(ScrollContentPresenter presenter, Size viewport);
 }

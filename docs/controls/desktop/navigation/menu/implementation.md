@@ -18,7 +18,7 @@ Popup 接入边界：`Menu` / MenuFlyout 负责业务状态和内容准备，men
 - `src/AtomUI.Desktop.Controls/Flyouts/Themes/MenuFlyoutPresenterTheme.axaml`
 - `src/AtomUI.Desktop.Controls/Menu/ContextMenu.cs`
 - `src/AtomUI.Desktop.Controls/Menu/ContextMenuReflectionExtensions.cs`
-- `src/AtomUI.Desktop.Controls/Menu/Converters/ToggleItemsLayoutVisibleConverter.cs`
+- `src/AtomUI.Desktop.Controls/Menu/MenuContainer.cs`
 - `src/AtomUI.Desktop.Controls/Menu/DefaultMenuInteractionHandler.cs`
 - `src/AtomUI.Desktop.Controls/Menu/Menu.cs`
 - `src/AtomUI.Desktop.Controls/Menu/Menu.SemanticParts.cs`
@@ -61,7 +61,7 @@ Popup 接入边界：`Menu` / MenuFlyout 负责业务状态和内容准备，men
 - `MenuSeparator`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `MenuSeparatorData`：数据、状态或行为协作类型，维护集合同步和事件路径。
 - `MenuToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `ToggleItemsLayoutVisibleConverter`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `MenuContainer` 负责类型映射、数据填充、配置绑定与回收，按容器类型区分复用键。
 
 核心协作规则：
 
@@ -74,7 +74,16 @@ Popup 接入边界：`Menu` / MenuFlyout 负责业务状态和内容准备，men
 
 ## 4. 状态与数据流
 
-Menu 的状态流遵循下面路径：
+菜单栏、子菜单、分组、上下文菜单和 Flyout 共用同一个容器准备顺序。
+
+1. `MenuContainer.PrepareData` 仅处理数据项，先确定标题和子项来源。树模板必须拿到完整数据，
+   避免模板绑定与直接设置的子项来源冲突。
+2. 框架处理模板和树绑定，再由 `MenuContainer.Attach` 设置语义层级。顶栏容器主题只作用在第一层。
+   运行时容器脱离原宿主时解除尺寸、动效及弹层模式的绑定。分组负责自己的选中索引，配置取自外层菜单。
+3. 生成容器清理时关闭旧分支，清除数据状态和语义层级。直接提供的控件也在父级移除时解除宿主配置。
+4. 普通关闭同步提交选择与打开状态。弹层负责退出动效，后续打开不接收上一轮排队的关闭操作。
+
+菜单的状态流如下。
 
 ```text
 Public API / ItemsSource / Command / Event
@@ -231,8 +240,7 @@ Menu 的交互事件应从输入源收敛到控件级语义事件：
   有/无图标之间混用，分组行的图标列会量到 `0`、文字左移，与直接子项文字左边缘不齐。示例与演示内容应保持
   同一层菜单项的图标使用一致；该行为是既有布局契约，不在本次语义改造范围内。
 
-危险项投影：`IMenuItemData.IsDanger`（接口默认 `false`）在五个容器准备入口（Menu、MenuItem、MenuItemGroup、ContextMenu、
-MenuFlyoutPresenter）以 `SetCurrentValue` 写入未本地设置的 `MenuItem.IsDanger`，与 Icon、IsEnabled、InputGesture 同一规则；主题以
+`MenuContainer` 将数据中的危险标记投影到未设置 `IsDanger` 的菜单项。主题以
 `[IsDanger=True]` 选择器映射 `DangerItemColor` / `DangerItemHoverColor`。
 
 子菜单延迟算法必须保持以下不变量：
@@ -251,7 +259,11 @@ MenuFlyoutPresenter）以 `SetCurrentValue` 写入未本地设置的 `MenuItem.I
 
 资源和 AOT 约束：
 
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
+- `ContextMenuReflectionExtensions` 缓存框架弹层字段及打开、关闭请求和关闭完成三个回调。
+  按键由菜单本身处理。两个 Flyout 通过 Core 的 `ItemCollectionReflectionExtensions` 创建独立集合。
+  升级 Avalonia 时需核对这些非公开签名，
+  并在裁剪产物中实际打开、取消关闭和重新打开菜单。
+- 勾选列由主题按叶节点、顶层标记和勾选类型决定可见性，默认模板保留静态的图标与快捷键槽。
 - 不把可静态声明的模板结构迁移到 C# 动态创建。
 - 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
 - 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。

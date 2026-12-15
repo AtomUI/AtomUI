@@ -2,9 +2,7 @@ using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.LogicalTree;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -47,7 +45,7 @@ public partial class Menu : AvaloniaMenu,
     /// Identifies the <see cref="DisplayPageSize" /> property.
     /// </summary>
     public static readonly StyledProperty<int> DisplayPageSizeProperty =
-        AvaloniaProperty.Register<Menu, int>(nameof(DisplayPageSize), 10);
+        AvaloniaProperty.Register<Menu, int>(nameof(DisplayPageSize), 10, inherits: true, validate: static rows => rows > 0);
 
     /// <summary>
     /// Identifies the <see cref="IsOverlayPopupEnabled" /> property.
@@ -62,10 +60,9 @@ public partial class Menu : AvaloniaMenu,
         Popup.IsPopupPinnedOpenProperty.AddOwner<Menu>();
 
     /// <summary>
-    /// Size preset of the menu bar and of its first-level entries. Set it on the menu: the value does not inherit,
-    /// and it is bound through to every first-level <see cref="MenuItem" />, whose theme applies the same preset.
-    /// <c>Large</c>, <c>Middle</c> and <c>Small</c> give the bar the minimum height and the corner radius of that
-    /// size; <c>Custom</c> uses the values of <c>Middle</c>. The default is <c>Middle</c>.
+    /// Size preset of the bar and its first-level entries. The default is <c>Middle</c>. In <c>Custom</c>
+    /// the theme supplies base values and leaves sizing to the caller. Local values on an entry take
+    /// precedence over the defaults supplied by the menu.
     /// </summary>
     public CustomizableSizeType SizeType
     {
@@ -76,9 +73,7 @@ public partial class Menu : AvaloniaMenu,
     /// <summary>
     /// Enables the motion of the submenu popups. The theme sets it from the <c>EnableMotion</c> token of the menu.
     /// The value is bound through to every first-level <see cref="MenuItem" />, so the entries and their popups
-    /// follow it. While it is enabled, <see cref="Close" /> closes the submenus one after another through
-    /// <c>CloseItemAsync</c> on the dispatcher and closes the menu after the last one; without it every submenu is
-    /// closed synchronously.
+    /// follow it. Popup exit animations do not defer the logical close of the menu.
     /// </summary>
     public bool IsMotionEnabled
     {
@@ -99,10 +94,8 @@ public partial class Menu : AvaloniaMenu,
     }
 
     /// <summary>
-    /// Number of item rows a submenu popup shows at most. It takes effect only while
-    /// <see cref="IsScrollEnabled" /> is <see langword="true" />: the height of the popup is then limited to this
-    /// many item heights plus the popup padding, and further rows are reached by scrolling. The value is bound
-    /// through to every first-level <see cref="MenuItem" />. The default is 10.
+    /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
+    /// <see langword="true" />. The default is 10. Entries inherit this value unless a branch overrides it.
     /// </summary>
     public int DisplayPageSize
     {
@@ -137,10 +130,21 @@ public partial class Menu : AvaloniaMenu,
 
     #endregion
 
-    private bool _isClosing;
+    #region 内部协作 API
+
+    internal void ReleasePinnedItem(MenuItem item)
+    {
+        if (ReferenceEquals(item, _pinnedOpenMenuItem))
+        {
+            _pinnedOpenMenuItem = null;
+            item.CloseForLifecycle();
+        }
+    }
+
+    #endregion
+
     private bool _isClosingForLifecycle;
     private bool _isApplyingPinnedOpen;
-    private bool _isSyncingDetachedTitleBarRadioGroup;
     private IDisposable? _detachedTitleBarPopupDismissRoot;
     private MenuItem? _pinnedOpenMenuItem;
 
@@ -149,6 +153,9 @@ public partial class Menu : AvaloniaMenu,
         AutoScrollToSelectedItemProperty.OverrideDefaultValue<Menu>(false);
     }
 
+    /// <summary>
+    /// Creates a menu bar with the standard pointer and keyboard interaction handler.
+    /// </summary>
     public Menu()
         : base(new DefaultMenuInteractionHandler(false))
     {
@@ -156,154 +163,57 @@ public partial class Menu : AvaloniaMenu,
         AddHandler(MenuItem.IsCheckStateChangedEvent, SyncDetachedTitleBarRadioGroup);
     }
 
-    /// <summary>
-    /// Creates the container for an item: <see cref="MenuSeparator" /> for a <see cref="MenuSeparatorData" />,
-    /// <see cref="MenuItemGroup" /> for a <see cref="MenuItemGroupData" /> and <see cref="MenuItem" /> for any
-    /// other item. <c>recycleKey</c> is ignored; every container is created new.
-    /// </summary>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        if (item is MenuSeparatorData)
-        {
-            return new MenuSeparator();
-        }
-
-        if (item is MenuItemGroupData)
-        {
-            return new MenuItemGroup();
-        }
-
-        return new MenuItem();
+        return MenuContainer.Create(item);
     }
 
-    /// <summary>
-    /// Reports whether an item needs a container. <see cref="MenuItem" />, <see cref="MenuSeparator" /> and
-    /// <see cref="MenuItemGroup" /> items are used as their own containers.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the item is anything else; <c>recycleKey</c> is then <c>DefaultRecycleKey</c>.
-    /// <see langword="false" /> for the three container types; <c>recycleKey</c> is then <see langword="null" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is MenuItem or MenuSeparator or MenuItemGroup)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
-        return true;
+        recycleKey = MenuContainer.RecycleKey(item);
+        return recycleKey is not null;
     }
 
-    /// <summary>
-    /// Fills a first-level container after the base member has prepared it. A <see cref="MenuItem" /> container
-    /// gets the top semantic level. An item that is not a visual element becomes its header unless the header is
-    /// already set, and an <see cref="IMenuItemData" /> item also supplies its icon, key, enabled state, input
-    /// gesture and danger flag the same way. <see cref="DisplayPageSize" />, <c>ItemTemplate</c> (also as the
-    /// header template when one is set), <see cref="SizeType" />, <see cref="IsMotionEnabled" /> and
-    /// <see cref="IsOverlayPopupEnabled" /> are bound through to it. <see cref="PrepareMenuItem" /> is then
-    /// called, and the container is pinned open when a pinned-open request is still unfulfilled.
-    /// A <see cref="MenuSeparator" /> is laid out vertically and a <see cref="MenuItemGroup" /> gets the top
-    /// semantic level.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The container is of another type than these three.
-    /// </exception>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        MenuContainer.PrepareData(this, container, item);
         base.PrepareContainerForItemOverride(container, item, index);
+        MenuContainer.Attach(this, container, item, MenuSemanticLevel.TopLevel);
         if (container is MenuItem menuItem)
         {
-            // First level of a plain menu bar: hand down the top semantic level, so that the container carries the
-            // mutually exclusive marker class of the first level.
-            menuItem.SemanticLevel = MenuSemanticLevel.TopLevel;
-
-            if (item != null && item is not Visual)
-            {
-                if (!menuItem.IsSet(MenuItem.HeaderProperty))
-                {
-                    menuItem.SetCurrentValue(MenuItem.HeaderProperty, item);
-                }
-
-                if (item is IMenuItemData menuItemData)
-                {
-                    if (!menuItem.IsSet(MenuItem.IconProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IconProperty, menuItemData.Icon);
-                    }
-
-                    if (menuItem.ItemKey == null)
-                    {
-                        menuItem.ItemKey = menuItemData.ItemKey;
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsEnabledProperty))
-                    {
-                        menuItem.SetCurrentValue(IsEnabledProperty, menuItemData.IsEnabled);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.InputGestureProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.InputGestureProperty, menuItemData.InputGesture);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsDangerProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IsDangerProperty, menuItemData.IsDanger);
-                    }
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                menuItem[!MenuItem.HeaderTemplateProperty] = this[!ItemTemplateProperty];
-            }
-
-            menuItem[!MenuItem.DisplayPageSizeProperty]       = this[!DisplayPageSizeProperty];
-            menuItem[!MenuItem.ItemTemplateProperty]           = this[!ItemTemplateProperty];
-            menuItem[!SizeTypeProperty]                        = this[!SizeTypeProperty];
-            menuItem[!IsMotionEnabledProperty]                 = this[!IsMotionEnabledProperty];
-            menuItem[!MenuItem.IsOverlayPopupEnabledProperty]  = this[!IsOverlayPopupEnabledProperty];
-
             PrepareMenuItem(menuItem, item, index);
-            EnsurePinnedOpenMenuItemForContainer(menuItem, index);
-        }
-        else if (container is MenuSeparator menuSeparator)
-        {
-            menuSeparator.Orientation = Orientation.Vertical;
-        }
-        else if (container is MenuItemGroup menuItemGroup)
-        {
-            // Top-level group: the group title and the group list take the first-level semantic level, and the menu
-            // items inside the group inherit that level.
-            menuItemGroup.SemanticLevel = MenuSemanticLevel.TopLevel;
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container),
-                "The container type is incorrect, it must be type MenuItem or MenuSeparator.");
         }
     }
 
-    /// <summary>
-    /// Resets a container before it is reused or discarded. A <see cref="MenuItem" /> container loses its
-    /// pinned-open state and is closed together with its submenus; it and a <see cref="MenuItemGroup" /> container
-    /// drop their semantic level. The base member is called last.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
+    {
+        base.ContainerForItemPreparedOverride(container, item, index);
+        if (IsPopupPinnedOpen && container is MenuItem candidate && _pinnedOpenMenuItem is null && CanPin(candidate))
+        {
+            ApplyPinnedOpenMenuItem(candidate, index);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
+    {
+        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
+        // ItemCount changes before the presenter removes the old container. Only the updated
+        // indices can identify its replacement when selection stays at the same numeric index.
+        if (IsPopupPinnedOpen && _pinnedOpenMenuItem?.Parent != this && container is MenuItem)
+        {
+            EnsurePinnedOpenMenuItem();
+        }
+    }
+
+    /// <inheritdoc />
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is MenuItem menuItem)
-        {
-            menuItem.IsPopupPinnedOpen = false;
-            menuItem.CloseForLifecycle();
-            menuItem.SemanticLevel = MenuSemanticLevel.None;
-        }
-        else if (container is MenuItemGroup menuItemGroup)
-        {
-            menuItemGroup.SemanticLevel = MenuSemanticLevel.None;
-        }
-
+        MenuContainer.Clear(container);
         base.ClearContainerForItemOverride(container);
     }
 
@@ -357,6 +267,63 @@ public partial class Menu : AvaloniaMenu,
         base.OnDetachedFromVisualTree(e);
     }
 
+    /// <summary>
+    /// Called for each first-level <see cref="MenuItem" /> container after the menu has filled in its header, its
+    /// item data and the forwarded properties, and before the pinned-open request is applied to it. Not called for
+    /// separators and groups. The default implementation does nothing.
+    /// </summary>
+    protected virtual void PrepareMenuItem(MenuItem menuItem, object? item, int index)
+    {
+    }
+
+    /// <summary>
+    /// Registers this menu as the dismiss root of its detached title-bar popup, if any.
+    /// </summary>
+    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToLogicalTree(e);
+        ConfigureDetachedTitleBarPopupDismissRoot();
+    }
+
+    /// <summary>
+    /// Releases the registration of the menu as the dismiss root of a detached title-bar popup, then calls the
+    /// base member.
+    /// </summary>
+    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
+    {
+        DetachedTitleBarPopupSupport.ClearDismissRoot(ref _detachedTitleBarPopupDismissRoot);
+        base.OnDetachedFromLogicalTree(e);
+    }
+
+    /// <summary>
+    /// Calls the base member, then refreshes the registration of the menu as the dismiss root of a detached
+    /// title-bar popup, so that it follows the host window the menu has at that time.
+    /// </summary>
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        ConfigureDetachedTitleBarPopupDismissRoot();
+    }
+
+    /// <summary>
+    /// Closes the active branches and publishes one closed event synchronously. Each popup finishes its
+    /// own exit motion. A pinned menu stays open until the pin is released or its host is detached.
+    /// </summary>
+    public override void Close()
+    {
+        if (IsPopupPinnedOpen)
+        {
+            return;
+        }
+
+        CancelHover();
+        if (IsOpen)
+        {
+            MenuContainer.CloseBranches(this);
+            HandleMenuClosed();
+        }
+    }
+
     private void EnsurePinnedOpenMenuItem()
     {
         if (!IsPopupPinnedOpen || !this.IsAttachedToVisualTree() || _isApplyingPinnedOpen)
@@ -366,7 +333,7 @@ public partial class Menu : AvaloniaMenu,
 
         MenuItem? menuItem = null;
         var index = SelectedIndex;
-        if (index >= 0 && ContainerFromIndex(index) is MenuItem selectedItem && selectedItem.HasSubMenu)
+        if (index >= 0 && ContainerFromIndex(index) is MenuItem selectedItem && CanPin(selectedItem))
         {
             menuItem = selectedItem;
         }
@@ -374,7 +341,7 @@ public partial class Menu : AvaloniaMenu,
         {
             for (var i = 0; i < ItemCount; i++)
             {
-                if (ContainerFromIndex(i) is MenuItem candidate && candidate.HasSubMenu)
+                if (ContainerFromIndex(i) is MenuItem candidate && CanPin(candidate))
                 {
                     menuItem = candidate;
                     index = i;
@@ -383,35 +350,25 @@ public partial class Menu : AvaloniaMenu,
             }
         }
 
-        // The request is not dropped while no container exists yet: IsPopupPinnedOpen is a persistent request, and
-        // EnsurePinnedOpenMenuItemForContainer fulfils it when a container is prepared.
-        if (menuItem is null)
+        if (menuItem is not null)
         {
-            return;
+            ApplyPinnedOpenMenuItem(menuItem, index);
         }
-
-        ApplyPinnedOpenMenuItem(menuItem, index);
+        else if (_pinnedOpenMenuItem is { } previous)
+        {
+            ClearPinnedOpenMenuItem();
+            previous.CloseForLifecycle();
+        }
     }
 
-    // Pinning invariant of the container prepare stage. Declarative usage (AXAML sets IsPopupPinnedOpen="True"
-    // before the template is applied and before containers are generated) first gets a container that can be
-    // pinned here, so the request has to be fulfilled when the container is realized.
-    private void EnsurePinnedOpenMenuItemForContainer(MenuItem menuItem, int index)
+    private bool CanPin(MenuItem item)
     {
-        if (!IsPopupPinnedOpen ||
-            _pinnedOpenMenuItem is not null ||
-            !menuItem.HasSubMenu ||
-            !ReferenceEquals(menuItem.Parent, this))
-        {
-            return;
-        }
-
-        ApplyPinnedOpenMenuItem(menuItem, index);
+        return ReferenceEquals(item.Parent, this) && item.HasSubMenu && item.IsEffectivelyEnabled && item.IsVisible;
     }
 
     private void ApplyPinnedOpenMenuItem(MenuItem menuItem, int index)
     {
-        if (_isApplyingPinnedOpen)
+        if (_isApplyingPinnedOpen || _isClosingForLifecycle)
         {
             return;
         }
@@ -425,7 +382,6 @@ public partial class Menu : AvaloniaMenu,
             {
                 if (_pinnedOpenMenuItem != null)
                 {
-                    _pinnedOpenMenuItem.IsPopupPinnedOpen = false;
                     _pinnedOpenMenuItem.CloseForLifecycle();
                 }
 
@@ -452,147 +408,12 @@ public partial class Menu : AvaloniaMenu,
         _pinnedOpenMenuItem = null;
     }
 
-    /// <summary>
-    /// Called for each first-level <see cref="MenuItem" /> container after the menu has filled in its header, its
-    /// item data and the forwarded properties, and before the pinned-open request is applied to it. Not called for
-    /// separators and groups. The default implementation does nothing.
-    /// </summary>
-    protected virtual void PrepareMenuItem(MenuItem menuItem, object? item, int index)
+    private void CancelHover()
     {
-    }
-
-    /// <summary>
-    /// Calls the base member, then applies the <c>TopLevelMenuItemTheme</c> control theme, looked up from the
-    /// menu, to the item containers when the menu has no theme of its own, and registers the menu as the dismiss
-    /// root of a detached title-bar popup, which dismisses it through <see cref="Close" />.
-    /// </summary>
-    protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToLogicalTree(e);
-        ConfigureItemContainerTheme(false);
-        ConfigureDetachedTitleBarPopupDismissRoot();
-    }
-
-    /// <summary>
-    /// Releases the registration of the menu as the dismiss root of a detached title-bar popup, then calls the
-    /// base member.
-    /// </summary>
-    protected override void OnDetachedFromLogicalTree(LogicalTreeAttachmentEventArgs e)
-    {
-        DetachedTitleBarPopupSupport.ClearDismissRoot(ref _detachedTitleBarPopupDismissRoot);
-        base.OnDetachedFromLogicalTree(e);
-    }
-
-    /// <summary>
-    /// Calls the base member, then refreshes the registration of the menu as the dismiss root of a detached
-    /// title-bar popup, so that it follows the host window the menu has at that time.
-    /// </summary>
-    protected override void OnLoaded(RoutedEventArgs e)
-    {
-        base.OnLoaded(e);
-        ConfigureDetachedTitleBarPopupDismissRoot();
-    }
-
-    internal const string TopLevelMenuItemThemeKey = "TopLevelMenuItemTheme";
-
-    private void ConfigureItemContainerTheme(bool force)
-    {
-        if (Theme == null || force)
-        {
-            // Resolve from the Menu itself so a theme supplied in a local resource scope wins over the application one.
-            if (this.TryFindResource(TopLevelMenuItemThemeKey, out var resource) && resource is ControlTheme theme)
-            {
-                ItemContainerTheme = theme;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Closes the open submenus, resets <c>IsOpen</c> and <c>SelectedIndex</c> and raises the <c>Closed</c> event.
-    /// Does nothing while <see cref="IsPopupPinnedOpen" /> is <see langword="true" />. Otherwise the pending
-    /// hover operations of the interaction handler are canceled first, and when the menu is open and no close
-    /// is in progress, every submenu is closed. With <see cref="IsMotionEnabled" /> the submenus are closed one
-    /// after another through <c>CloseItemAsync</c> on the dispatcher; without it they are closed synchronously.
-    /// </summary>
-    public override void Close()
-    {
-        if (IsPopupPinnedOpen)
-        {
-            return;
-        }
-
         if (InteractionHandler is DefaultMenuInteractionHandler interactionHandler)
         {
             interactionHandler.CancelPendingHoverOperations();
         }
-
-        if (!IsOpen || _isClosing)
-        {
-            return;
-        }
-
-        _isClosing = true;
-        if (IsMotionEnabled)
-        {
-            Dispatcher.InvokeAsync(async () =>
-            {
-                for (var i = 0; i < ItemCount; i++)
-                {
-                    var container = ContainerFromIndex(i);
-                    if (container is MenuItem menuItem)
-                    {
-                        await menuItem.CloseItemAsync();
-                    }
-                }
-
-                HandleMenuClosed();
-                _isClosing = false;
-            });
-        }
-        else
-        {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                var container = ContainerFromIndex(i);
-                if (container is MenuItem menuItem)
-                {
-                    menuItem.Close();
-                }
-            }
-
-            HandleMenuClosed();
-            _isClosing = false;
-        }
-    }
-
-    internal void CloseImmediately()
-    {
-        if (IsPopupPinnedOpen)
-        {
-            return;
-        }
-
-        if (InteractionHandler is DefaultMenuInteractionHandler interactionHandler)
-        {
-            interactionHandler.CancelPendingHoverOperations();
-        }
-
-        if (!IsOpen && !_isClosing)
-        {
-            return;
-        }
-
-        _isClosing = false;
-        for (var i = 0; i < ItemCount; i++)
-        {
-            var container = ContainerFromIndex(i);
-            if (container is MenuItem menuItem)
-            {
-                menuItem.Close();
-            }
-        }
-
-        HandleMenuClosed();
     }
 
     private void ClosePinnedForLifecycle()
@@ -600,21 +421,9 @@ public partial class Menu : AvaloniaMenu,
         _isClosingForLifecycle = true;
         try
         {
-            if (InteractionHandler is DefaultMenuInteractionHandler interactionHandler)
-            {
-                interactionHandler.CancelPendingHoverOperations();
-            }
-
-            _isClosing = false;
+            CancelHover();
             ClearPinnedOpenMenuItem();
-
-            for (var i = 0; i < ItemCount; i++)
-            {
-                if (ContainerFromIndex(i) is MenuItem menuItem)
-                {
-                    menuItem.CloseForLifecycle();
-                }
-            }
+            MenuContainer.CloseForLifecycle(this);
 
             if (IsOpen)
             {
@@ -673,8 +482,7 @@ public partial class Menu : AvaloniaMenu,
 
     private void SyncDetachedTitleBarRadioGroup(object? sender, RoutedEventArgs e)
     {
-        if (_isSyncingDetachedTitleBarRadioGroup ||
-            e.Source is not MenuItem checkedItem ||
+        if (e.Source is not MenuItem checkedItem ||
             !checkedItem.IsChecked ||
             checkedItem.ToggleType != MenuItemToggleType.Radio ||
             !DetachedTitleBarPopupSupport.TryResolveHostWindow(this, out _))
@@ -682,21 +490,13 @@ public partial class Menu : AvaloniaMenu,
             return;
         }
 
-        _isSyncingDetachedTitleBarRadioGroup = true;
-        try
+        if (string.IsNullOrEmpty(checkedItem.GroupName))
         {
-            if (string.IsNullOrEmpty(checkedItem.GroupName))
-            {
-                UncheckSiblingRadioItems(checkedItem);
-            }
-            else
-            {
-                UncheckNamedRadioGroup(checkedItem);
-            }
+            UncheckSiblingRadioItems(checkedItem);
         }
-        finally
+        else
         {
-            _isSyncingDetachedTitleBarRadioGroup = false;
+            UncheckNamedRadioGroup(checkedItem);
         }
     }
 
@@ -742,7 +542,11 @@ public partial class Menu : AvaloniaMenu,
             if (child is MenuItem menuItem)
             {
                 yield return menuItem;
-                foreach (var descendant in EnumerateMenuItems(menuItem))
+            }
+
+            if (child is MenuItem or MenuItemGroup)
+            {
+                foreach (var descendant in EnumerateMenuItems(child))
                 {
                     yield return descendant;
                 }

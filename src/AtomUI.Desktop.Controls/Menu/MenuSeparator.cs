@@ -28,26 +28,21 @@ public class MenuSeparator : AvaloniaSeparator
         AvaloniaProperty.Register<MenuSeparator, double>(nameof(LineWidth), 1);
 
     /// <summary>
-    /// Thickness of the separator line in device-independent units. With layout rounding enabled the thickness is
-    /// adjusted for the layout scale before the pen is created. The MenuSeparator theme sets it from
-    /// <c>MenuSeparatorToken.LineWidth</c>; a local value overrides that, and clearing it returns to the token.
-    /// </summary>
-    public double LineWidth
-    {
-        get => GetValue(LineWidthProperty);
-        set => SetValue(LineWidthProperty, value);
-    }
-
-    /// <summary>
-    /// The orientation assigned by the host that creates the separator. <see cref="Menu" /> and
-    /// <see cref="ContextMenu" /> set <c>Vertical</c>; <see cref="MenuItem" />, <see cref="MenuItemGroup" /> and
-    /// <see cref="MenuFlyoutPresenter" /> set <c>Horizontal</c>. The value does not affect rendering:
-    /// <see cref="Render" /> always draws a horizontal line.
+    /// The direction of the line. Menu bars default to vertical separators and popup menus to horizontal ones.
     /// </summary>
     public Orientation Orientation
     {
         get => GetValue(OrientationProperty);
         set => SetValue(OrientationProperty, value);
+    }
+
+    /// <summary>
+    /// Thickness of the separator line in device-independent units, rounded at the current render scale.
+    /// </summary>
+    public double LineWidth
+    {
+        get => GetValue(LineWidthProperty);
+        set => SetValue(LineWidthProperty, value);
     }
     #endregion
 
@@ -55,22 +50,31 @@ public class MenuSeparator : AvaloniaSeparator
 
     static MenuSeparator()
     {
-        AffectsRender<MenuSeparator>(LineWidthProperty, BorderBrushProperty, UseLayoutRoundingProperty);
+        AffectsRender<MenuSeparator>(OrientationProperty, LineWidthProperty, BorderBrushProperty, UseLayoutRoundingProperty);
     }
 
     /// <summary>
-    /// Draws one horizontal line through the vertical center of the control, from its left edge to its right edge.
-    /// The pen is built from <c>BorderBrush</c> and <see cref="LineWidth" />; no line is drawn while no pen can be
-    /// created from them. <see cref="Orientation" /> is ignored.
+    /// Draws a centered line in the local coordinate space of the separator.
     /// </summary>
     public override void Render(DrawingContext context)
     {
         var lineWidth = BorderUtils.BuildRenderScaleAwareThickness(this, LineWidth);
         PenUtils.TryModifyOrCreate(ref _linePen, (IBrush?)BorderBrush, lineWidth);
-        var offsetY = Bounds.Height / 2.0;
-        if (_linePen is not null)
+        if (_linePen is null)
         {
-            context.DrawLine(_linePen, new Point(0, offsetY), new Point(Bounds.Right, offsetY));
+            return;
+        }
+
+        var size = Bounds.Size;
+        if (Orientation == Orientation.Vertical)
+        {
+            var x = size.Width / 2;
+            context.DrawLine(_linePen, new Point(x, 0), new Point(x, size.Height));
+        }
+        else
+        {
+            var y = size.Height / 2;
+            context.DrawLine(_linePen, new Point(0, y), new Point(size.Width, y));
         }
     }
 }

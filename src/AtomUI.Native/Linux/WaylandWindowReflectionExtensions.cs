@@ -15,43 +15,33 @@ internal static class WaylandWindowReflectionExtensions
         Type.GetType(PopupImplTypeName + ", Avalonia.Wayland")?
             .GetField("_configuredGeometry", BindingFlags.Instance | BindingFlags.NonPublic));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.NonPublicFields,
-        "Avalonia.Wayland.WindowImpl",
+    [DynamicDependency("_surfaceProxy", "Avalonia.Wayland.WindowImpl",
         "Avalonia.Wayland")]
     private static readonly Lazy<FieldInfo?> SurfaceProxyFieldInfo = new(() =>
         Type.GetType("Avalonia.Wayland.WindowImpl, Avalonia.Wayland")?.GetField(
             "_surfaceProxy",
             BindingFlags.Instance | BindingFlags.NonPublic));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.NonPublicFields,
-        "Avalonia.Wayland.Server.Persistent.WXdgTopLevelProxy",
+    [DynamicDependency("_target", "Avalonia.Wayland.Server.Persistent.WXdgTopLevelProxy",
         "Avalonia.Wayland")]
     private static readonly Lazy<FieldInfo?> ProxyTargetFieldInfo = new(() =>
         Type.GetType(
                 "Avalonia.Wayland.Server.Persistent.WXdgTopLevelProxy, Avalonia.Wayland")
             ?.GetField("_target", BindingFlags.Instance | BindingFlags.NonPublic));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.PublicProperties,
-        "Avalonia.Wayland.Server.Persistent.WSurface",
+    [DynamicDependency("get_WlSurface", "Avalonia.Wayland.Server.Persistent.WSurface",
         "Avalonia.Wayland")]
     private static readonly Lazy<PropertyInfo?> WlSurfacePropertyInfo = new(() =>
         Type.GetType("Avalonia.Wayland.Server.Persistent.WSurface, Avalonia.Wayland")
             ?.GetProperty("WlSurface", BindingFlags.Instance | BindingFlags.Public));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.PublicProperties,
-        "Avalonia.Wayland.Server.Persistent.WSurface",
+    [DynamicDependency("get_Globals", "Avalonia.Wayland.Server.Persistent.WSurface",
         "Avalonia.Wayland")]
     private static readonly Lazy<PropertyInfo?> GlobalsPropertyInfo = new(() =>
         Type.GetType("Avalonia.Wayland.Server.Persistent.WSurface, Avalonia.Wayland")
             ?.GetProperty("Globals", BindingFlags.Instance | BindingFlags.Public));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.PublicProperties,
-        "Avalonia.Wayland.Server.Transient.WaylandGlobals",
+    [DynamicDependency("get_WlCompositor", "Avalonia.Wayland.Server.Transient.WaylandGlobals",
         "Avalonia.Wayland")]
     private static readonly Lazy<PropertyInfo?> WlCompositorPropertyInfo = new(() =>
         Type.GetType("Avalonia.Wayland.Server.Transient.WaylandGlobals, Avalonia.Wayland")

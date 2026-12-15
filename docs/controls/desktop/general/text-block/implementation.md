@@ -35,8 +35,8 @@ Gallery 示例位于 `controlgallery/AtomUIGallery/ShowCases/General/TextBlock`�
 
 ## 5. 资源、性能与验证
 
-普通文本和无匹配的高亮文本使用框架布局。带样式范围的布局沿用 Avalonia 12.2.1 的段落行距与宿主字形缓存。
-TextRangeSource 以两个静态类型签名的 UnsafeAccessor 访问 TextParagraphProperties.set_LineSpacing 和 TextBlock._textRunCache。
+普通文本和无匹配的高亮文本使用框架布局。带样式范围的布局通过 `TextBlockReflectionExtensions` 设置段落行距，
+并复用宿主拥有的字形缓存。行距委托不捕获文本实例，宿主仍负责样式、文字或选区变化后的缓存失效。
 框架升级时必须核对成员签名，复测分数缩放、同一文本反复改色、选择后重排和 NativeAOT。
 缓存与宿主同寿命，避免静态保存控件、文本或外部命令。
 验证按基础呈现、布局、交互、资源回收和真实消费页面分层。覆盖三种设计语言的明暗和密度、

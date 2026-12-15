@@ -135,8 +135,7 @@ public class MenuFlyout : Flyout, IScrollAwareControl
 
     public MenuFlyout()
     {
-        var itemCollectionType = typeof(ItemCollection);
-        Items = (ItemCollection)Activator.CreateInstance(itemCollectionType, true)!;
+        Items = ItemCollectionReflectionExtensions.Create();
         BindPointerPlacementOffsets(FlyoutHostTokenKind.HorizontalOffset, FlyoutHostTokenKind.VerticalOffset);
     }
 

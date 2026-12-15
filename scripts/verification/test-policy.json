@@ -344,6 +344,11 @@
   ],
   "rules": [
     {
+      "id": "fixed-reflection-boundary",
+      "changes": ["src/**/*.cs", "controlgallery/**/*.cs", "tools/**/*.cs"],
+      "tests": ["tests/AtomUI.Generator.Tests/BuildInfrastructure/ReflectionBoundaryTests.cs"]
+    },
+    {
       "id": "catalog-inventory",
       "changes": [
         "src/**/*.xlf",
@@ -833,6 +838,47 @@
           "SearchEdit.AllowClear", "SearchEdit.InnerRight", "SearchEdit.LeftAddOn",
           "TextArea.Default", "TextArea.Lines4", "TextArea.AutoSize", "TextArea.Count",
           "TextArea.Resizable", "TextArea.AllowClear", "TextArea.Status", "Input.GalleryShape"
+        ]
+      }
+    },
+    {
+      "id": "performance-menu",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Menu/MenuStateVerification.cs",
+        "scripts/verification/performance/verify_menu.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify menu state transitions and compare all ten menu workloads against the pre-refactor controls.",
+      "verifier": ["python3", "scripts/verification/performance/verify_menu.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Menu/MenuStateVerification.cs",
+          "scripts/verification/performance/verify_menu.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "98803871a69f5e795f78aef0c437e13fb6bae0e8",
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "menu",
+        "control": "Menu",
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": [
+            "Menu", "Flyouts/MenuFlyout.cs", "Flyouts/MenuFlyoutPresenter.cs"
+          ]}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "MenuItem.Leaf.NoIcon.NoGesture.Closed", "MenuItem.Leaf.Icon.Closed",
+          "MenuItem.Leaf.InputGesture.Closed", "MenuItem.Toggle.CheckBox.Closed",
+          "MenuItem.Toggle.Radio.Closed", "MenuItem.SubMenu.Closed",
+          "Menu.TopLevel.Basic.Closed", "ContextMenu.Attached.Closed",
+          "MenuFlyout.Attached.Closed", "Menu.GalleryMenuOnlyShape"
         ]
       }
     },
@@ -1389,6 +1435,8 @@
         "scripts/verification/affected/performance.py"
       ],
       "exclude_changes": [
+        "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Menu/MenuStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Dialog/DialogStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Dialog/Regression.md",

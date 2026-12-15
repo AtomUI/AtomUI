@@ -13,18 +13,38 @@ internal static class VisualLayerManagerReflectionExtensions
     #region 反射信息定义
     private static readonly Lazy<MethodInfo> AddLayerMethodInfo = new(() =>
         FixedMemberReflection.RequireMethod(
-            typeof(AvaloniaVisualLayerManager).GetMethod("AddLayer", BindingFlags.Instance | BindingFlags.NonPublic),
+            typeof(AvaloniaVisualLayerManager).GetMethod("AddLayer", BindingFlags.Instance | BindingFlags.NonPublic,
+                null, [typeof(Control), typeof(int)], null),
             typeof(AvaloniaVisualLayerManager),
             "AddLayer"));
-    
+
     private static readonly Lazy<PropertyInfo> PopupOverlayLayerPropertyInfo = new(() =>
         FixedMemberReflection.RequireProperty(
             typeof(AvaloniaVisualLayerManager).GetProperty("PopupOverlayLayer", BindingFlags.Instance | BindingFlags.NonPublic),
             typeof(AvaloniaVisualLayerManager),
             "PopupOverlayLayer"));
 
+    private static readonly Lazy<Action<AvaloniaVisualLayerManager, bool>> EnablePopupLayer = new(static () =>
+        FixedMemberReflection.RequireMethod(
+            typeof(AvaloniaVisualLayerManager).GetMethod("set_EnablePopupOverlayLayer",
+                BindingFlags.Instance | BindingFlags.NonPublic, null, [typeof(bool)], null),
+            typeof(AvaloniaVisualLayerManager), "set_EnablePopupOverlayLayer(Boolean)")
+            .CreateDelegate<Action<AvaloniaVisualLayerManager, bool>>());
+
+    private static readonly Lazy<PropertyInfo> LightDismissLayer = new(static () =>
+        FixedMemberReflection.RequireProperty(
+            typeof(AvaloniaVisualLayerManager).GetProperty("LightDismissOverlayLayer",
+                BindingFlags.Instance | BindingFlags.NonPublic),
+            typeof(AvaloniaVisualLayerManager), "LightDismissOverlayLayer"));
+
     #endregion
-    
+
+    internal static void EnablePopupOverlay(this AvaloniaVisualLayerManager manager) => EnablePopupLayer.Value(manager, true);
+
+    internal static void EnsureLightDismissOverlay(this AvaloniaVisualLayerManager manager) =>
+        LightDismissLayer.Value.GetValue(manager);
+
+
     internal static void AddLayer(this AvaloniaVisualLayerManager visualLayerManager, Control layer, int zindex)
     {
         AddLayerMethodInfo.Value.Invoke(visualLayerManager, [layer, zindex]);

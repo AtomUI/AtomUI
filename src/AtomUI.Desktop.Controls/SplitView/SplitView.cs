@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using Avalonia;
 using Avalonia.Animation;
@@ -120,7 +119,7 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
         // template receives neither OnApplyTemplate nor OnPaneOpened on reattachment.
         if (IsPaneOpen && DisplayMode is SplitViewDisplayMode.Overlay or SplitViewDisplayMode.CompactOverlay)
         {
-            InvalidateLightDismissSubscription(this);
+            this.RestoreLightDismissSubscription();
         }
     }
 
@@ -161,11 +160,6 @@ public class SplitView : AvaloniaSplitView, IMotionAwareControl
             UpdatePaneTransition();
         }
     }
-
-    // The base class owns the subscription and its disposal, but exposes no protected
-    // entry point to restore it without raising another pane event.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "InvalidateLightDismissSubscription")]
-    private static extern void InvalidateLightDismissSubscription(AvaloniaSplitView splitView);
 
     private static bool IsHorizontal(SplitViewPanePlacement placement)
     {

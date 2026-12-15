@@ -142,7 +142,7 @@ MaxPopupHeight = IsScrollEnabled
 其中：
 
 - `ItemHeight` 来自 Menu Token。
-- `DisplayPageSize` 来自当前 owner 的 public API。
+- `DisplayPageSize` 只接受正整数，默认 10。上下文菜单的主题默认值为 8。菜单项继承最近的值，清除本地值后恢复继承。
 - `verticalPadding` 对 `ContextMenu` 使用 `Padding.Top + Padding.Bottom`，对子菜单和 `MenuFlyoutPresenter` 使用其 popup content padding。
 - `double.PositiveInfinity` 表示 AtomUI 不再主动限制弹层内容高度；最终裁剪或屏幕约束由 Avalonia popup host、窗口边界和外部布局决定。
 
@@ -154,7 +154,7 @@ MaxPopupHeight = IsScrollEnabled
 - popup padding 变化。
 - 模板重新应用后需要回放当前高度策略。
 
-滚动模式传播优先使用继承 styled property。`Menu`、`ContextMenu` 和 `MenuItem` 之间不需要为 `IsScrollEnabled` 增加逐项 `RelayBind`。`MenuFlyout` 到 `MenuFlyoutPresenter` 是独立 owner 到 presenter 的生命周期中继，需要与现有 presenter binding 一起释放。
+`MenuPopupScrollHost.CalculateMaxHeight` 为三种弹层提供相同的计算公式。滚动模式和显示行数均使用可继承的 StyledProperty。`Menu`、`ContextMenu` 和 `MenuItem` 之间不需要为 `IsScrollEnabled` 增加逐项 `RelayBind`。`MenuFlyout` 到 `MenuFlyoutPresenter` 是独立 owner 到 presenter 的生命周期中继，需要与现有 presenter binding 一起释放。
 
 ## 8. 资源、性能与 AOT 边界
 

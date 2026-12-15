@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+using AtomUI.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
@@ -19,9 +19,7 @@ internal static class ScopedControlTheme
     {
         if (s_enabled)
         {
-            ScopedResource(null) = Resolve;
-            ScopedTarget(null) = IsTarget;
-            ScopedRefresh(null) = Refresh;
+            StyledElementReflectionExtensions.RegisterScopedTheme(IsTarget, Resolve, Refresh);
         }
     }
 
@@ -44,14 +42,14 @@ internal static class ScopedControlTheme
         if (element.Theme is not null)
         {
             // The explicit Theme remains effective. Clearing it later must consult the current scope.
-            ImplicitThemeCache(element) = null;
+            element.ClearImplicitThemeCache();
             return;
         }
-        ReevaluateImplicitTheme(element);
+        element.ReevaluateImplicitTheme();
     }
 
     internal static bool HasCachedImplicitTheme(StyledElement element) =>
-        s_enabled && element.Theme is null && ImplicitThemeCache(element) is not null;
+        s_enabled && element.Theme is null && element.HasImplicitThemeCache();
 
     private static bool IsTarget(StyledElement element) =>
         Application.Current is { } application &&
@@ -62,19 +60,4 @@ internal static class ScopedControlTheme
         ApplicationScopeRegistry.Get(application)?.ThemeManager is { } manager
             ? manager.ResolveScopedControlTheme(element, key, application)
             : element.TryFindResource(key, out var value) ? value : null;
-
-    [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = "_atomuiScopedThemeTarget")]
-    private static extern ref Func<StyledElement, bool>? ScopedTarget(StyledElement? element);
-
-    [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = "_atomuiScopedThemeResource")]
-    private static extern ref Func<StyledElement, object, object?>? ScopedResource(StyledElement? element);
-
-    [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = "_atomuiScopedThemeRefresh")]
-    private static extern ref Action<StyledElement>? ScopedRefresh(StyledElement? element);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ReevaluateImplicitTheme")]
-    private static extern void ReevaluateImplicitTheme(StyledElement element);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_implicitTheme")]
-    private static extern ref ControlTheme? ImplicitThemeCache(StyledElement element);
 }

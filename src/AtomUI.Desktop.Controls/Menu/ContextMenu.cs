@@ -5,7 +5,6 @@ using AtomUI.Animations;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -16,7 +15,7 @@ using AvaloniaContextMenu = Avalonia.Controls.ContextMenu;
 
 /// <summary>
 /// A context menu: the menu that a control attaches through its <c>ContextMenu</c> property. An item that is a
-/// <see cref="MenuSeparatorData" /> is shown as a <see cref="MenuSeparator" />; every other item becomes a
+/// <see cref="MenuSeparatorData" /> or <see cref="MenuItemGroupData" /> creates a separator or group. Other entries use a
 /// <see cref="MenuItem" />. The items are shown in a <see cref="Popup" /> owned by the menu, to which the shadow
 /// and motion settings of the menu are handed.
 /// </summary>
@@ -147,10 +146,8 @@ public class ContextMenu : AvaloniaContextMenu,
     }
 
     /// <summary>
-    /// Number of item rows the popup shows at most. It takes effect only while <see cref="IsScrollEnabled" /> is
-    /// <see langword="true" />: the height of the popup is then limited to this many item heights plus the padding
-    /// of the menu, and further rows are reached by scrolling. The value is bound through to every
-    /// <see cref="MenuItem" />. The theme sets 8.
+    /// Positive number of rows used to limit the popup height when <see cref="IsScrollEnabled" /> is
+    /// <see langword="true" />. The theme sets 8. Nested menus can override the inherited value.
     /// </summary>
     public int DisplayPageSize
     {
@@ -250,6 +247,9 @@ public class ContextMenu : AvaloniaContextMenu,
         Control.ContextMenuProperty.Changed.AddClassHandler<Control>(HandleOwnerContextMenuChanged);
     }
 
+    /// <summary>
+    /// Creates a context menu with an AtomUI popup and the shared menu interaction handler.
+    /// </summary>
     public ContextMenu()
         : base(new DefaultMenuInteractionHandler(true))
     {
@@ -260,116 +260,36 @@ public class ContextMenu : AvaloniaContextMenu,
 
     #region 控件 API
 
-    /// <summary>
-    /// Creates the container for an item: <see cref="MenuSeparator" /> for a <see cref="MenuSeparatorData" /> and
-    /// <see cref="MenuItem" /> for any other item. <c>recycleKey</c> is ignored; every container is created new.
-    /// </summary>
+    /// <inheritdoc />
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        if (item is MenuSeparatorData)
-        {
-            return new MenuSeparator();
-        }
-
-        return new MenuItem();
+        return MenuContainer.Create(item);
     }
 
-    /// <summary>
-    /// Reports whether an item needs a container. An item that is a <see cref="MenuItem" /> or a
-    /// <see cref="MenuSeparator" /> is used as its own container.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the item is anything else; <c>recycleKey</c> is then <c>DefaultRecycleKey</c>.
-    /// <see langword="false" /> for the two container types; <c>recycleKey</c> is then <see langword="null" />.
-    /// </returns>
+    /// <inheritdoc />
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
-        if (item is MenuItem or MenuSeparator)
-        {
-            recycleKey = null;
-            return false;
-        }
-
-        recycleKey = DefaultRecycleKey;
-        return true;
+        recycleKey = MenuContainer.RecycleKey(item);
+        return recycleKey is not null;
     }
 
-    /// <summary>
-    /// Prepares the container of an item. A <see cref="MenuItem" /> gets the semantic level
-    /// <see cref="MenuSemanticLevel.None" />. For an item that is not a <c>Visual</c>, the header is set to the item
-    /// while it has no value set, and an item that is an <see cref="IMenuItemData" /> also supplies the icon, the
-    /// key, the enabled state, the input gesture and the danger flag, each only while it is not set on the item.
-    /// The header template, <see cref="IsMotionEnabled" />, <see cref="SizeType" />,
-    /// <see cref="DisplayPageSize" /> and <see cref="IsOverlayPopupEnabled" /> are bound through to it, and
-    /// <see cref="PrepareMenuItem" /> is called last. A <see cref="MenuSeparator" /> is laid out vertically.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The container is of another type than these two.
-    /// </exception>
+    /// <inheritdoc />
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        MenuContainer.PrepareData(this, container, item);
         base.PrepareContainerForItemOverride(container, item, index);
+        MenuContainer.Attach(this, container, item, MenuSemanticLevel.None);
         if (container is MenuItem menuItem)
         {
-            menuItem.SemanticLevel = MenuSemanticLevel.None;
-            if (item != null && item is not Visual)
-            {
-                if (!menuItem.IsSet(MenuItem.HeaderProperty))
-                {
-                    menuItem.SetCurrentValue(MenuItem.HeaderProperty, item);
-                }
-
-                if (item is IMenuItemData menuItemData)
-                {
-                    if (!menuItem.IsSet(MenuItem.IconProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IconProperty, menuItemData.Icon);
-                    }
-
-                    if (menuItem.ItemKey == null)
-                    {
-                        menuItem.ItemKey = menuItemData.ItemKey;
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsEnabledProperty))
-                    {
-                        menuItem.SetCurrentValue(IsEnabledProperty, menuItemData.IsEnabled);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.InputGestureProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.InputGestureProperty, menuItemData.InputGesture);
-                    }
-
-                    if (!menuItem.IsSet(MenuItem.IsDangerProperty))
-                    {
-                        menuItem.SetCurrentValue(MenuItem.IsDangerProperty, menuItemData.IsDanger);
-                    }
-                }
-            }
-
-            if (ItemTemplate != null)
-            {
-                menuItem[!MenuItem.HeaderTemplateProperty] = this[!ItemTemplateProperty];
-            }
-
-            menuItem[!IsMotionEnabledProperty]                = this[!IsMotionEnabledProperty];
-            menuItem[!ItemTemplateProperty]                   = this[!ItemTemplateProperty];
-            menuItem[!SizeTypeProperty]                       = this[!SizeTypeProperty];
-            menuItem[!MenuItem.DisplayPageSizeProperty]       = this[!DisplayPageSizeProperty];
-            menuItem[!MenuItem.IsOverlayPopupEnabledProperty] = this[!IsOverlayPopupEnabledProperty];
-
             PrepareMenuItem(menuItem, item, index);
         }
-        else if (container is MenuSeparator menuSeparator)
-        {
-            menuSeparator.Orientation = Orientation.Vertical;
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container),
-                "The container type is incorrect, it must be type MenuItem or MenuSeparator.");
-        }
+    }
+
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(Control container)
+    {
+        MenuContainer.Clear(container);
+        base.ClearContainerForItemOverride(container);
     }
 
     /// <summary>
@@ -455,10 +375,10 @@ public class ContextMenu : AvaloniaContextMenu,
             OverlayDismissEventPassThrough = true,
             TakesFocusFromNativeControl    = Popup.GetTakesFocusFromNativeControl(this),
         };
-        _popup.Opened                += HandlePopupOpened;
-        _popup.Closed                += HandlePopupClosed;
+        _popup.Opened         += HandlePopupOpened;
+        _popup.Closed         += HandlePopupClosed;
         _popup.CloseRequested += HandlePopupClosing;
-        _popup.KeyUp += HandlePopupKeyUp;
+        _popup.KeyUp          += HandlePopupKeyUp;
 
         // The menu owns one runtime popup outside its template, including across template changes.
         _popup[!Popup.PopupRootShadowProperty]       = this[!PopupRootShadowProperty];
@@ -486,13 +406,7 @@ public class ContextMenu : AvaloniaContextMenu,
         }
         if (!e.Cancel)
         {
-            for (var i = 0; i < ItemCount; i++)
-            {
-                if (ContainerFromIndex(i) is MenuItem menuItem)
-                {
-                    menuItem.Close();
-                }
-            }
+            MenuContainer.CloseBranches(this);
         }
     }
 
@@ -621,14 +535,7 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private void CloseForLifecycle()
     {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is MenuItem menuItem)
-            {
-                menuItem.CloseForLifecycle();
-            }
-        }
-
+        MenuContainer.CloseForLifecycle(this);
         _popup?.CloseForLifecycle();
         _ownerWindowSubscription?.Dispose();
         _ownerWindowSubscription = null;
@@ -636,10 +543,8 @@ public class ContextMenu : AvaloniaContextMenu,
 
     private void ConfigureMaxPopupHeight()
     {
-        var maxPopupHeight = IsScrollEnabled
-            ? ItemHeight * DisplayPageSize + Padding.Top + Padding.Bottom
-            : double.PositiveInfinity;
-        SetCurrentValue(MaxPopupHeightProperty, maxPopupHeight);
+        SetCurrentValue(MaxPopupHeightProperty,
+            MenuPopupScrollHost.CalculateMaxHeight(IsScrollEnabled, DisplayPageSize, ItemHeight, Padding));
     }
 
     #endregion

@@ -8,13 +8,22 @@ using Avalonia.Interactivity;
 
 namespace AtomUIGallery.ShowCases.Menu;
 
+/// <summary>
+/// Demonstrates menu bars, context menus and flyouts with localized entries and semantic styles.
+/// </summary>
 public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
 {
+    /// <summary>
+    /// Identifies the language resources for the menu examples.
+    /// </summary>
     public const string LanguageId = nameof(MenuShowCase);
 
     // The plain Menu preview shows popup parts whose content lives outside the visual root.
     private readonly SemanticPreviewPopupRoots _semanticPreviewPopupRoots = new();
 
+    /// <summary>
+    /// Initializes the examples and refreshes the active menu data when the language changes.
+    /// </summary>
     public MenuShowCase()
     {
         InitializeComponent();
@@ -46,11 +55,15 @@ public partial class MenuShowCase : GalleryReactiveUserControl<MenuViewModel>
         _semanticPreviewPopupRoots.Detach(sender);
     }
 
+    /// <inheritdoc />
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-
-        RefreshCurrentViewModelData();
+        // Initial data belongs to the activation. A live view can also receive another view model.
+        if (IsLoaded)
+        {
+            RefreshCurrentViewModelData();
+        }
     }
 
     private void RefreshCurrentViewModelData()

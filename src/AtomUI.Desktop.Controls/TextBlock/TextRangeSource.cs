@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
@@ -45,22 +44,12 @@ internal sealed class TextRangeSource : ITextSource
             owner.TextWrapping, owner.LineHeight, 0, owner.LetterSpacing);
         if (owner.LineSpacing != 0)
         {
-            SetLineSpacing(paragraph, owner.LineSpacing);
+            paragraph.SetLineSpacing(owner.LineSpacing);
         }
         var source = new TextRangeSource(text, runs, defaults, ranges, foreground, background, weight);
         return new TextLayout(source, paragraph, owner.TextTrimming, size.Width, size.Height, owner.MaxLines,
-            GetRunCache(owner) ??= new TextRunCache());
+            owner.GetOrCreateTextRunCache());
     }
-
-    // Reuse Avalonia 12.2.1's cache across measure and arrange. The owner already
-    // invalidates its shaped buffers when text, styling or the selection changes.
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_textRunCache")]
-    private static extern ref TextRunCache? GetRunCache(Avalonia.Controls.TextBlock owner);
-
-    // Avalonia 12.2.1 keeps the paragraph setter internal. Its public constructor
-    // accepts only letter spacing. Match TextBlock without reflection or a second layout.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_LineSpacing")]
-    private static extern void SetLineSpacing(TextParagraphProperties paragraph, double spacing);
 
     public TextRun GetTextRun(int textSourceIndex)
     {

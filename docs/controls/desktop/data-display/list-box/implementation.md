@@ -265,7 +265,8 @@ context request：
 
 ## 8. 资源、性能与 AOT 边界
 
-ListBox 不通过反射访问模板内部结构。模板接入依赖稳定 part 名称和 Avalonia 属性绑定。
+模板接入依赖稳定 part 名称和 Avalonia 属性绑定。框架登记的 Presenter 和 Scroll 在部件失去模板父级时进行身份检查，
+仅在仍指向退役对象时通过 ItemsControl 与 ListBox 的专用适配器清除引用。
 
 同生命周期的 root 到 item 状态同步使用 Avalonia `[!]` direct binding，不使用 `BindUtils.RelayBind` 和额外 disposable。容器被 ItemsControl 管理，binding 生命周期随容器生命周期结束。
 

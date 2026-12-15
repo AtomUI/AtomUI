@@ -47,6 +47,19 @@ iterate 只使用模块自身的所有权、符号和测试文件关系，不自
 明确请求或发版执行的全量若出现失败，当前全量进程继续执行以一次收集完整失败清单。每个失败分别回到精确测试和 focused 模块验证；
 所有失败局部转绿后，只再运行一次最终全量确认。不得在每个失败修复后分别启动全量，也不得因全量失败而丢弃已经收集的其他项目结果。
 
+## 固定成员访问检查
+
+`fixed-reflection-boundary` 在 CI 选择中把运行时、Gallery 和工具的 C# 变更关联到
+`ReflectionBoundaryTests`。定向开发用以下命令验证该架构契约。
+
+```bash
+dotnet test tests/AtomUI.Generator.Tests --framework net10.0 --filter FullyQualifiedName~ReflectionBoundaryTests
+```
+
+检查以 Roslyn 语法树识别直接私有访问、宽泛保留和危险的动态构造。性能工具同样检查
+`UnsafeAccessor`。明确记录已有兼容入口的文件和操作，禁止整包豁免。语法检查不能证明私有签名匹配、
+委托可创建或发布后仍可调用，运行验证见[固定框架成员规范](../development/aot-programming-guidelines.md#固定框架成员)。
+
 ## 选择依据
 
 策略位于 `scripts/verification/test-policy.json`；实现位于 `scripts/verification/affected/`。
@@ -197,7 +210,19 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 
 通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
-修改共用的配对构建或比较逻辑会同时触发日期、图标、Gallery、对话框、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
+修改共用的配对构建或比较逻辑会同时触发日期、菜单、图标、Gallery、对话框、消息、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
+
+### Menu 性能对照
+
+`performance-menu` 覆盖 Menu 的场景定义、状态核验和专用入口。基线为 `98803871a`，还原桌面控件包内的
+`Menu/`、`Flyouts/MenuFlyout.cs` 和 `Flyouts/MenuFlyoutPresenter.cs`。两侧使用同一份性能宿主二进制和依赖，
+候选须先通过 `--verify-menu-states`。Debug/net10.0 交替采集三轮，每轮每侧 10 个场景、每个场景 60 份。
+按通用 `compare-workload` 校验场景顺序、工作量和视觉节点，并报告分配及耗时差异。
+
+```bash
+python3 scripts/verification/test.py check --id performance-menu -- python3 scripts/verification/performance/verify_menu.py
+python3 scripts/verification/test.py run --scope iterate --path tools/performances/AtomUI.Performance/Suites/Menu
+```
 
 ### Dialog 和 MessageBox 性能对照
 
@@ -348,7 +373,7 @@ python3 scripts/verification/test.py check --id performance-listview -- python3 
 python3 scripts/verification/test.py run --scope iterate --path src/AtomUI.Controls.Shared/Data/ListCollectionViews --path src/AtomUI.Desktop.Controls/ListView --path tools/performances/AtomUI.Performance/Suites/ListView
 ```
 
-基线固定为 `19631e65bfdd13ba114b902cb3cd7d000cd56885`。配对构建先还原 Shared 中的集合视图和虚拟化接口，再还原 Desktop 中的 ListView。`SelectCandidateList` 是未参与这九个场景的派生控件，两侧使用同一份当前实现，与当前 Select 和候选列表接口配套。构建时核对 Desktop 编译器实际引用的 Shared 路径，并核对测量目录中的两个历史程序集哈希。候选须通过 `--verify-listview-states`。
+基线固定为 `19631e65bfdd13ba114b902cb3cd7d000cd56885`。配对构建先还原 Shared 中的集合视图和虚拟化接口，再还原 Desktop 中的 ListView。临时基线输入对齐 `AutoScrollToSelectedItem`、`WrapSelection`、`ClipContentToCornerRadius` 的 `Is` 前缀，不改工作量和分配预算。`SelectCandidateList` 是未参与这九个场景的派生控件，两侧使用同一份当前实现，与当前 Select 和候选列表接口配套。构建时核对 Desktop 编译器实际引用的 Shared 路径，并核对测量目录中的两个历史程序集哈希。候选须通过 `--verify-listview-states`。
 
 两侧使用同一 Debug/net10.0 宿主，每侧运行三轮独立进程，每轮交替先后顺序。每个场景预热 5 份，实测 12 份。九个场景覆盖默认列表、选中指示、禁用行、空列表、分组、过滤、排序、2,000 行分页和 Gallery 组合。每项候选总分配字节的中位数都须小于或等于该项基线；耗时和每根视觉节点数随原始轮次记录。回执的失效与复测遵循上文 Form 的规则。
 

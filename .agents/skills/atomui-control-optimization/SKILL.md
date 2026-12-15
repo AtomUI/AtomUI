@@ -41,6 +41,14 @@ For broad optimization requests, routing is a blocking gate. Requests phrased as
 | Gallery-visible examples or docs | Check Gallery/docs impact and update only when required |
 | AOT-sensitive binding, reflection, dynamic registration | Check `docs/engineering/development/aot-programming-guidelines.md` |
 
+## Fixed framework access
+
+Before editing, inventory private framework calls, their owners and the public or protected alternatives.
+Follow [the fixed-member rules](../../../docs/engineering/development/aot-programming-guidelines.md#固定框架成员).
+Keep fixed lookups and signature checks in the owning compatibility adapter. Do not introduce
+`UnsafeAccessor`, runtime discovery or broad retention. Check the final sources with
+`ReflectionBoundaryTests` and exercise each changed path in the applicable published host.
+
 ## Mandatory Audit Gate
 
 Before editing a control for broad optimization, write a short audit in the working notes or user-facing plan. The audit must answer:

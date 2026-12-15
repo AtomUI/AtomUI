@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using AtomUI.Controls;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -40,10 +42,9 @@ public class MenuItemData : IMenuItemData
     /// The item that owns this item in its <see cref="Children" />, or <see langword="null" /> without a parent.
     /// </summary>
     /// <remarks>
-    /// A parent assigns it to the <see cref="MenuItemData" /> entries found in <see cref="Children" /> while that
-    /// list is initialized. Items added to the list afterwards keep <see langword="null" />.
+    /// Membership in the parent's collection determines this value, including after replacement or removal.
     /// </remarks>
-    public ITreeNode<IMenuItemData>? ParentNode { get; internal set; }
+    public ITreeNode<IMenuItemData>? ParentNode { get; private set; }
     /// <summary>
     /// The key that identifies the entry, or <see langword="null" /> to leave it without a key.
     /// </summary>
@@ -55,8 +56,7 @@ public class MenuItemData : IMenuItemData
     /// The label of the entry, and the title of the group for a <see cref="MenuItemGroupData" />.
     /// </summary>
     /// <remarks>
-    /// The item itself, not this value, becomes the <c>Header</c> of a generated menu item; a data template that
-    /// presents the item binds to this property for the label.
+    /// Without an item template this value is displayed directly. A template receives the entire entry.
     /// </remarks>
     public object? Header { get; init; }
     /// <summary>
@@ -90,29 +90,100 @@ public class MenuItemData : IMenuItemData
     /// </remarks>
     public bool IsDanger { get; init; }
 
-    private IList<IMenuItemData> _children = [];
+    private ChildCollection? _children;
+
     /// <summary>
-    /// The entries of the submenu of this item. The default is an empty list that can still be changed.
+    /// The live submenu entries. An initializer copies its entries into this collection. Modify the returned
+    /// list to update an open menu. A <see cref="MenuItemData" /> can belong to only one parent at a time.
     /// </summary>
-    /// <remarks>
-    /// A data template that presents the item binds the submenu to this list. Items present while the list is
-    /// initialized get this item as their <see cref="ParentNode" />; items added afterwards do not.
-    /// </remarks>
     public IList<IMenuItemData> Children
     {
-        get => _children;
+        get => _children ??= new ChildCollection(this);
         init
         {
-            _children = value;
-            foreach (var child in _children)
+            ArgumentNullException.ThrowIfNull(value);
+            var children = new ChildCollection(this);
+            try
             {
-                if (child is MenuItemData item)
+                foreach (var child in value)
                 {
-                    item.ParentNode = this;
+                    children.Add(child);
                 }
             }
+            catch
+            {
+                children.Clear();
+                throw;
+            }
+
+            _children = children;
         }
     }
 
     IEnumerable<IMenuItemData> ITreeNode<IMenuItemData>.Children => Children;
+
+    // Publish the new parent before observers process a collection change. Move preserves ownership.
+    private sealed class ChildCollection(MenuItemData owner) : ObservableCollection<IMenuItemData>
+    {
+        protected override void InsertItem(int index, IMenuItemData item)
+        {
+            Validate(item);
+            base.InsertItem(index, item);
+        }
+
+        protected override void SetItem(int index, IMenuItemData item)
+        {
+            if (!ReferenceEquals(this[index], item))
+            {
+                Validate(item);
+                base.SetItem(index, item);
+            }
+        }
+
+        protected override void ClearItems()
+        {
+            CheckReentrancy();
+            foreach (var child in this)
+            {
+                if (child is MenuItemData node)
+                {
+                    node.ParentNode = null;
+                }
+            }
+            base.ClearItems();
+        }
+
+        protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action != NotifyCollectionChangedAction.Move)
+            {
+                if (e.OldItems?[0] is MenuItemData removed)
+                {
+                    removed.ParentNode = null;
+                }
+                if (e.NewItems?[0] is MenuItemData added)
+                {
+                    added.ParentNode = owner;
+                }
+            }
+            base.OnCollectionChanged(e);
+        }
+
+        private void Validate(IMenuItemData item)
+        {
+            ArgumentNullException.ThrowIfNull(item);
+            if (item is MenuItemData { ParentNode: not null })
+            {
+                throw new InvalidOperationException("Remove the menu entry from its parent before adding it again.");
+            }
+
+            for (ITreeNode<IMenuItemData>? ancestor = owner; ancestor is not null; ancestor = ancestor.ParentNode)
+            {
+                if (ReferenceEquals(ancestor, item))
+                {
+                    throw new InvalidOperationException("A menu entry cannot contain itself or an ancestor.");
+                }
+            }
+        }
+    }
 }

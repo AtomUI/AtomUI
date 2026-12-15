@@ -1,6 +1,5 @@
 using AtomUI.Animations;
 using System.Collections.Specialized;
-using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Controls.Utils;
@@ -510,20 +509,14 @@ public partial class ListBox : AvaloniaListBox,
             // no public way to retire the reference after its template parent is removed.
             if (ReferenceEquals(Presenter, part))
             {
-                SetRegisteredPresenter(this, null);
+                this.ClearRegisteredPresenter();
             }
             if (ReferenceEquals(Scroll, part))
             {
-                SetRegisteredScroll(this, null);
+                this.ClearRegisteredScroll();
             }
         }
     }
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Presenter")]
-    private static extern void SetRegisteredPresenter(ItemsControl list, ItemsPresenter? presenter);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_Scroll")]
-    private static extern void SetRegisteredScroll(AvaloniaListBox list, IScrollable? scroll);
 
     public ListBox()
     {

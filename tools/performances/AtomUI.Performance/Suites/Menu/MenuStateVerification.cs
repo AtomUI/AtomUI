@@ -1,15 +1,14 @@
-using System.Reflection;
 using AtomUI.Animations;
 using AtomUI.Controls;
 using AtomUI.Icons.AntDesign;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using Avalonia.Controls.Presenters;
 
 namespace AtomUI.Performance;
 
 using AtomContextMenu = AtomUI.Desktop.Controls.ContextMenu;
-using AtomMenuItem = AtomUI.Desktop.Controls.MenuItem;
 using AtomPopup = AtomUI.Desktop.Controls.Popup;
 using AtomTextBlock = AtomUI.Desktop.Controls.TextBlock;
 
@@ -23,7 +22,7 @@ internal static partial class Program
         VerifyMenuItemIconAndGestureLifecycle(failures);
         VerifyMenuItemSubmenuPopupLifecycle(failures);
         VerifyTopLevelMenuItemHoverTransitions(failures);
-        VerifyContextMenuWindowSubscriptionLifecycle(failures);
+        VerifyContextMenuLifecycle(failures);
 
         if (failures.Count == 0)
         {
@@ -44,23 +43,15 @@ internal static partial class Program
         var item = CreateMenuLeaf();
         using var _ = RealizeControl(item);
 
-        Expect(FindVisualByName<CheckBox>(item, "PART_ToggleCheckbox") == null,
-            "Closed leaf MenuItem with ToggleType=None should not create PART_ToggleCheckbox.",
-            failures);
-        Expect(FindVisualByName<RadioButton>(item, "PART_ToggleRadio") == null,
-            "Closed leaf MenuItem with ToggleType=None should not create PART_ToggleRadio.",
-            failures);
-        Expect(FindVisualByName<IconPresenter>(item, "ItemIconPresenter") == null,
-            "Closed leaf MenuItem with no Icon should not create ItemIconPresenter.",
-            failures);
-        Expect(FindVisualByName<AtomTextBlock>(item, "InputGestureText") == null,
-            "Closed leaf MenuItem with no InputGesture should not create InputGestureText.",
-            failures);
-
+        Expect(FindVisualByName<Panel>(item, "ToggleItemsLayout") is { IsVisible: false },
+            "A plain entry must not reserve a toggle column.", failures);
+        Expect(FindVisualByName<IconPresenter>(item, "ItemIconPresenter") is { IsVisible: false },
+            "An entry without an icon must collapse its icon slot.", failures);
+        Expect(FindVisualByName<AtomTextBlock>(item, "InputGestureText") is { IsVisible: false },
+            "An entry without a gesture must collapse its shortcut slot.", failures);
         var popup = FindVisualByName<AtomPopup>(item, "PART_Popup");
-        Expect(popup?.Child == null,
-            "Closed leaf MenuItem should keep PART_Popup child empty.",
-            failures);
+        Expect(popup?.IsOpen == false && popup.Child?.IsAttachedToVisualTree() != true,
+            "A leaf must not allocate a popup host.", failures);
     }
 
     private static void VerifyTopLevelMenuItemHoverTransitions(ICollection<string> failures)
@@ -70,7 +61,7 @@ internal static partial class Program
         using var _ = RealizeControl(menu);
 
         var topLevelItem = menu.GetSelfAndVisualDescendants()
-                               .OfType<AtomMenuItem>()
+                               .OfType<Desktop.Controls.MenuItem>()
                                .FirstOrDefault(item => item.IsTopLevel);
         var colorTransitions = topLevelItem?.Transitions?.OfType<SolidColorBrushTransition>().ToList();
         Expect(colorTransitions?.Any(transition => transition.Property?.Name == "Background") == true,
@@ -86,38 +77,21 @@ internal static partial class Program
         var item = CreateMenuLeaf(toggleType: MenuItemToggleType.CheckBox);
         using var realized = RealizeControl(item);
 
+        var column = FindVisualByName<Panel>(item, "ToggleItemsLayout");
         var checkBox = FindVisualByName<CheckBox>(item, "PART_ToggleCheckbox");
-        Expect(checkBox != null,
-            "MenuItem ToggleType=CheckBox should create PART_ToggleCheckbox.",
-            failures);
-        Expect(FindVisualByName<RadioButton>(item, "PART_ToggleRadio") == null,
-            "MenuItem ToggleType=CheckBox should not create PART_ToggleRadio.",
-            failures);
+        var radio = FindVisualByName<RadioButton>(item, "PART_ToggleRadio");
+        Expect(column?.IsVisible == true && checkBox?.IsVisible == true && radio?.IsVisible == false,
+            "CheckBox must show just the check mark.", failures);
 
         item.ToggleType = MenuItemToggleType.Radio;
         RefreshLayout(realized.Window);
-        var radio = FindVisualByName<RadioButton>(item, "PART_ToggleRadio");
-        Expect(radio != null,
-            "MenuItem ToggleType=Radio should create PART_ToggleRadio.",
-            failures);
-        Expect(FindVisualByName<CheckBox>(item, "PART_ToggleCheckbox") == null,
-            "MenuItem should remove PART_ToggleCheckbox when ToggleType changes to Radio.",
-            failures);
-        Expect(checkBox?.GetVisualParent() == null,
-            "Removed PART_ToggleCheckbox should not keep a visual parent.",
-            failures);
+        Expect(column?.IsVisible == true && checkBox?.IsVisible == false && radio?.IsVisible == true,
+            "Switching to Radio must replace the visible mark.", failures);
 
         item.ToggleType = MenuItemToggleType.None;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<CheckBox>(item, "PART_ToggleCheckbox") == null,
-            "MenuItem ToggleType=None should not keep PART_ToggleCheckbox.",
-            failures);
-        Expect(FindVisualByName<RadioButton>(item, "PART_ToggleRadio") == null,
-            "MenuItem ToggleType=None should not keep PART_ToggleRadio.",
-            failures);
-        Expect(radio?.GetVisualParent() == null,
-            "Removed PART_ToggleRadio should not keep a visual parent.",
-            failures);
+        Expect(column?.IsVisible == false && checkBox?.IsVisible == false && radio?.IsVisible == false,
+            "None must hide both marks and collapse the column.", failures);
     }
 
     private static void VerifyMenuItemIconAndGestureLifecycle(ICollection<string> failures)
@@ -128,117 +102,80 @@ internal static partial class Program
         item.Icon = new CopyOutlined();
         RefreshLayout(realized.Window);
         var iconPresenter = FindVisualByName<IconPresenter>(item, "ItemIconPresenter");
-        Expect(iconPresenter != null,
-            "MenuItem should create ItemIconPresenter when Icon is assigned.",
-            failures);
-
+        Expect(iconPresenter is { IsVisible: true, Icon: not null },
+            "Assigning an icon must show its presenter.", failures);
         item.Icon = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<IconPresenter>(item, "ItemIconPresenter") == null,
-            "MenuItem should remove ItemIconPresenter when Icon is cleared.",
-            failures);
-        Expect(iconPresenter?.GetVisualParent() == null,
-            "Removed ItemIconPresenter should not keep a visual parent.",
-            failures);
+        Expect(iconPresenter is { IsVisible: false, Icon: null },
+            "Clearing the icon must release it and collapse the slot.", failures);
 
         item.InputGesture = KeyGesture.Parse("Ctrl+C");
         RefreshLayout(realized.Window);
         var gestureText = FindVisualByName<AtomTextBlock>(item, "InputGestureText");
-        Expect(gestureText?.Text?.Length > 0,
-            "MenuItem should create InputGestureText with platform text when InputGesture is assigned.",
-            failures);
-
+        Expect(gestureText is { IsVisible: true, Text.Length: > 0 },
+            "The shortcut must show its platform text.", failures);
         item.InputGesture = null;
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<AtomTextBlock>(item, "InputGestureText") == null,
-            "MenuItem should remove InputGestureText when InputGesture is cleared.",
-            failures);
-        Expect(gestureText?.GetVisualParent() == null,
-            "Removed InputGestureText should not keep a visual parent.",
-            failures);
+        Expect(gestureText?.IsVisible == false && string.IsNullOrEmpty(gestureText.Text),
+            "Clearing the shortcut must clear the text and collapse the slot.", failures);
     }
 
     private static void VerifyMenuItemSubmenuPopupLifecycle(ICollection<string> failures)
     {
         var item = CreateSubMenuItem();
-        using var realized = RealizeControl(item);
+        var menu = new Desktop.Controls.Menu { IsMotionEnabled = false };
+        menu.Items.Add(item);
+        using var realized = RealizeMenuHost(menu);
         var popup = FindVisualByName<AtomPopup>(item, "PART_Popup");
+        Expect(popup?.IsOpen == false && popup.Child?.IsAttachedToVisualTree() != true, "A closed branch must not own a popup host.", failures);
 
-        Expect(popup != null,
-            "Submenu MenuItem should expose PART_Popup.",
-            failures);
-        Expect(popup?.Child == null,
-            "Closed submenu MenuItem should not create popup content before first open.",
-            failures);
-
-        InvokePrivateMethod(item,
-            "AtomUI.Desktop.Controls.MenuItem",
-            "EnsureSubmenuPopupContent",
-            BindingFlags.Instance | BindingFlags.NonPublic);
+        menu.Open();
+        item.Open();
         RefreshLayout(realized.Window);
-        var firstChild = popup?.Child as Control;
-        Expect(firstChild != null,
-            "Submenu MenuItem should create popup content on first open.",
-            failures);
-        var itemsPresenter = GetPrivateField(item,
-            "AtomUI.Desktop.Controls.MenuItem",
-            "_submenuItemsPresenter") as Avalonia.Controls.Presenters.ItemsPresenter;
-        Expect(itemsPresenter?.Name == "PART_ItemsPresenter",
-            "Submenu popup content should include PART_ItemsPresenter after first open.",
-            failures);
+        var firstChild = popup?.Child;
+        Expect(popup?.IsOpen == true && firstChild?.IsAttachedToVisualTree() == true &&
+               FindVisualByName<ItemsPresenter>(firstChild, "PART_ItemsPresenter") != null &&
+               item.ContainerFromIndex(0) is Desktop.Controls.MenuItem,
+            "The first open must realize the popup and its items.", failures);
 
-        InvokePrivateMethod(item,
-            "AtomUI.Desktop.Controls.MenuItem",
-            "EnsureSubmenuPopupContent",
-            BindingFlags.Instance | BindingFlags.NonPublic);
+        menu.Close();
         RefreshLayout(realized.Window);
-        Expect(ReferenceEquals(firstChild, popup?.Child),
-            "Submenu MenuItem should reuse popup content on second open.",
-            failures);
+        Expect(!item.IsSubMenuOpen && popup?.IsOpen == false && popup.Child?.IsAttachedToVisualTree() != true,
+            "Closing a branch must release the physical host.", failures);
+        menu.Open();
+        item.Open();
+        RefreshLayout(realized.Window);
+        Expect(popup?.IsOpen == true && ReferenceEquals(firstChild, popup.Child),
+            "Reopening the same template must reuse its content.", failures);
+        menu.Close();
     }
 
-    private static void VerifyContextMenuWindowSubscriptionLifecycle(ICollection<string> failures)
+    private static void VerifyContextMenuLifecycle(ICollection<string> failures)
     {
         var host = CreateContextMenuHost();
-        using var realized = RealizeControl(host);
-        var contextMenu = host.ContextMenu as AtomContextMenu;
-
-        Expect(contextMenu != null,
-            "ContextMenu host should contain AtomUI ContextMenu.",
-            failures);
-        if (contextMenu == null)
+        using var realized = RealizeMenuHost(host);
+        var menu = (AtomContextMenu)host.ContextMenu!;
+        menu.IsMotionEnabled = false;
+        var closed = 0;
+        menu.Closed += (_, _) => closed++;
+        for (var i = 1; i <= 2; i++)
         {
-            return;
+            menu.Open(host);
+            RefreshLayout(realized.Window);
+            Expect(menu.IsOpen && menu.IsAttachedToVisualTree(), "Context menu did not open.", failures);
+            menu.Close();
+            RefreshLayout(realized.Window);
+            Expect(!menu.IsOpen && !menu.IsAttachedToVisualTree() && closed == i,
+                "Each close must detach the context menu and publish exactly one Closed event.", failures);
         }
-
-        Expect(GetPrivateField(contextMenu, "AtomUI.Desktop.Controls.ContextMenu", "_attachedWindow") == null,
-            "Closed ContextMenu should not keep a Window.Deactivated subscription.",
-            failures);
-        SetPrivateField(contextMenu, "AtomUI.Desktop.Controls.ContextMenu", "_attachedWindow", realized.Window);
-        InvokePrivateMethod(contextMenu,
-            "AtomUI.Desktop.Controls.ContextMenu",
-            "ClearWindowDeactivatedSubscription",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        Expect(GetPrivateField(contextMenu, "AtomUI.Desktop.Controls.ContextMenu", "_attachedWindow") == null,
-            "ContextMenu should clear Window.Deactivated subscription state when closed.",
-            failures);
     }
 
-    private static void InvokePrivateMethod(object target,
-                                            string declaringTypeName,
-                                            string methodName,
-                                            BindingFlags bindingFlags)
+    private static RealizedScenario RealizeMenuHost(Control content)
     {
-        var type = target.GetType();
-        while (type is not null)
-        {
-            if (type.FullName == declaringTypeName)
-            {
-                type.GetMethod(methodName, bindingFlags)?.Invoke(target, null);
-                return;
-            }
-
-            type = type.BaseType;
-        }
+        // The popup scenarios require the visual layer manager from the AtomUI window template.
+        var window = new Desktop.Controls.Window { Width = 900, Height = 640, Content = content, ShowInTaskbar = false };
+        window.Show();
+        RefreshLayout(window);
+        return new RealizedScenario(window, [content]);
     }
 }

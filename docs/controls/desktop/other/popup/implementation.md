@@ -341,6 +341,11 @@ Pinned target/ancestor 订阅只在请求有效期内存在，并由 target repl
 释放。Pinned open 不使用 retry timer、程序集扫描、runtime type discovery、反射查找控件或字符串 binding；恢复只依赖
 可取消的 Dispatcher 操作和 Avalonia 属性通知。
 
+`PopupLightDismissReflectionExtensions` 负责取得当前弹层的原生关闭注册和输入处理器。
+弹层关闭后没有活动状态，固定展开时允许没有注册。已打开但清理对象布局不匹配时明确失败。
+`PopupLightDismissRegistration` 只接管该弹层的租约，不销毁共享层。SplitView 的 Overlay 面板重新挂载时
+由 `SplitViewReflectionExtensions` 请求基类重建关闭订阅，避免重复触发面板事件。
+
 `PopupReflectionExtensions` 集中反射 Avalonia Popup 的非公开 closing event、parent setter 与定位刷新入口，
 通过固定类型与成员名限定访问范围。更改访问路径后需要验证实际裁剪产物。
 StyledProperty 和 ControlTheme 均为静态/AOT 可发现契约。源码库存测试使用正则扫描，但只存在于测试项目，不进入 runtime

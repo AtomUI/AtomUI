@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -16,9 +15,7 @@ internal sealed class ListViewFrameClock : IDispatcherImpl
     internal const string Protocol = "headless-fixed-v1";
     private readonly Thread _owner = Thread.CurrentThread;
     private long? _nextTimer;
-    private Compositor _compositor = null!;
-    private Stopwatch _animationTime = null!;
-    private Stopwatch _compositionTime = null!;
+    private HeadlessClocks _clocks = null!;
 
     public bool CurrentThreadIsLoopThread => Thread.CurrentThread == _owner;
     public long Now { get; private set; }
@@ -28,44 +25,17 @@ internal sealed class ListViewFrameClock : IDispatcherImpl
     public void Signal() { } // Queued work is drained explicitly with RunJobs.
     public void UpdateTimer(long? dueTimeInMs) => _nextTimer = dueTimeInMs;
 
-    internal void BindHeadlessClocks()
-    {
-        // Avalonia 12.2 uses independent stopwatches for animation pulses and server time.
-        // A virtual dispatcher alone still samples different animation positions in equal frames.
-        const BindingFlags instance = BindingFlags.NonPublic | BindingFlags.Instance;
-        var media = typeof(Visual).Assembly.GetType("Avalonia.Media.MediaContext");
-        var mediaContext = media?.GetProperty("Instance")?.GetValue(null);
-        var compositor = typeof(AvaloniaHeadlessPlatform).GetProperty("Compositor", BindingFlags.NonPublic | BindingFlags.Static)
-            ?.GetValue(null) as Compositor;
-        var server = compositor is null ? null : typeof(Compositor).GetField("_server", instance)?.GetValue(compositor);
-        if (compositor is null || mediaContext is null ||
-            media!.GetField("_time", instance)?.GetValue(mediaContext) is not Stopwatch animationTime ||
-            server?.GetType().GetProperty("Clock")?.GetValue(server) is not Stopwatch compositionTime)
-        {
-            throw new InvalidOperationException("The Headless clocks required by the ListView measurement are unavailable.");
-        }
-        _compositor = compositor;
-        _animationTime = animationTime;
-        _compositionTime = compositionTime;
-        _animationTime.Reset();
-        _compositionTime.Reset();
-    }
-
-    // Set elapsed stopwatch ticks on stopped framework clocks only. The measurement stopwatch is real.
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_elapsed")]
-    private static extern ref long ElapsedTicks(Stopwatch stopwatch);
+    internal void BindHeadlessClocks() => _clocks = new HeadlessClocks();
 
     internal void FinishBatch()
     {
-        var rendered = _compositor.RequestCompositionBatchCommitAsync().Rendered;
+        var rendered = _clocks.Compositor.RequestCompositionBatchCommitAsync().Rendered;
         Dispatcher.UIThread.RunJobs();
         // A pending batch can occupy the first refresh and unblock this commit for the next.
         for (var step = 0; step < 2; step++)
         {
             Now += 17;
-            var ticks = Now * Stopwatch.Frequency / 1000;
-            ElapsedTicks(_animationTime) = ticks;
-            ElapsedTicks(_compositionTime) = ticks;
+            _clocks.SetElapsed(Now * Stopwatch.Frequency / 1000);
             if (_nextTimer <= Now)
             {
                 Timer?.Invoke();
@@ -75,6 +45,49 @@ internal sealed class ListViewFrameClock : IDispatcherImpl
         if (!rendered.IsCompletedSuccessfully)
         {
             throw new InvalidOperationException("The ListView composition batch did not render at the scheduled checkpoint.");
+        }
+    }
+
+    // The virtual dispatcher alone cannot synchronize animation pulses and composition time.
+    // Bind the two framework clocks once, before sampling. Never change the measurement stopwatch.
+    private sealed class HeadlessClocks
+    {
+        private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        private static readonly FieldInfo Elapsed = typeof(Stopwatch).GetField("_elapsed", Instance)
+            ?? throw new MissingFieldException(typeof(Stopwatch).FullName, "_elapsed");
+
+        private readonly Stopwatch _animation;
+        private readonly Stopwatch _composition;
+
+        internal Compositor Compositor { get; }
+
+        internal HeadlessClocks()
+        {
+            var media = typeof(Visual).Assembly.GetType("Avalonia.Media.MediaContext", throwOnError: true)!;
+            var context = media.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public)?.GetValue(null)
+                ?? throw new MissingMemberException(media.FullName, "Instance");
+            Compositor = typeof(AvaloniaHeadlessPlatform).GetProperty("Compositor", BindingFlags.NonPublic | BindingFlags.Static)
+                ?.GetValue(null) as Compositor ?? throw new InvalidOperationException("Headless compositor is unavailable.");
+            var server = typeof(Compositor).GetField("_server", Instance)?.GetValue(Compositor)
+                ?? throw new MissingFieldException(typeof(Compositor).FullName, "_server");
+            _animation = media.GetField("_time", Instance)?.GetValue(context) as Stopwatch
+                ?? throw new MissingFieldException(media.FullName, "_time");
+            _composition = server.GetType().GetProperty("Clock", BindingFlags.Public | BindingFlags.Instance)
+                ?.GetValue(server) as Stopwatch ?? throw new MissingMemberException(server.GetType().FullName, "Clock");
+            if (Elapsed.FieldType != typeof(long) || Elapsed.IsInitOnly)
+            {
+                throw new NotSupportedException("Stopwatch._elapsed must be a writable Int64 field.");
+            }
+
+            _animation.Reset();
+            _composition.Reset();
+        }
+
+        internal void SetElapsed(long ticks)
+        {
+            object value = ticks;
+            Elapsed.SetValue(_animation, value);
+            Elapsed.SetValue(_composition, value);
         }
     }
 }

@@ -457,7 +457,9 @@ drop indicator 根据目标 header 上半区、中间区域和下半区决定插
 
 ## 8. 资源、性能与 AOT 边界
 
-TreeView 不通过反射访问模板内部结构。模板接入依赖稳定 part 名称和 Avalonia 属性绑定。
+模板接入依赖稳定 part 名称和 Avalonia 属性绑定。替换面板时先释放旧行，再通过
+`ScrollContentPresenterReflectionExtensions` 清除滚动宿主的 SnapPoints 缓存标志并使测量失效。
+同一适配器供 ScrollViewer 使用，通过缓存的 setter 维护空内容和禁用轴的范围与视口，保留偏移量修正通知。
 
 `BindableTreeItemNode` 属于 owner-managed 非 Visual `AvaloniaObject`。它承载 `DynamicResource`、token-resource binding 或 XAML binding target 时，必须按 [Scoped Resource Host Source Generator 范式](../../../../modules/generator/scoped-resource-host-generator.md) 生成 scoped `IResourceHost` / `IThemeVariantHost` 生命周期样板代码。资源查找顺序必须是 owner TreeView / TreeViewItem 优先，再 fallback 到 `Application.Current`。
 

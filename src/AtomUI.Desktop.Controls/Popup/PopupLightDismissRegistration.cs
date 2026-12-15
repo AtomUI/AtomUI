@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using AtomUI.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,25 +14,6 @@ namespace AtomUI.Desktop.Controls;
 // do not recreate the Popup host or hide another Popup's dismiss surface.
 internal sealed class PopupLightDismissRegistration : IDisposable
 {
-    private static readonly FieldInfo OpenStateField = typeof(AvaloniaPopup)
-        .GetField("_openState", BindingFlags.NonPublic | BindingFlags.Instance)!;
-    private static readonly FieldInfo CleanupField = Type.GetType(
-        "Avalonia.Controls.Primitives.Popup+PopupOpenState, Avalonia.Controls", true)!
-        .GetField("_cleanup", BindingFlags.NonPublic | BindingFlags.Instance)!;
-    private static readonly FieldInfo CleanupStateField = Type.GetType(
-        "Avalonia.Reactive.Disposable+AnonymousDisposable`1[[System.ValueTuple`2[[Avalonia.Controls.Primitives.IPopupHost, Avalonia.Controls],[Avalonia.Reactive.CompositeDisposable, Avalonia.Base]], System.Private.CoreLib]], Avalonia.Base", true)!
-        .GetField("_state", BindingFlags.NonPublic | BindingFlags.Instance)!;
-    private static readonly Type RegistrationType = Type.GetType(
-        "Avalonia.Controls.Primitives.LightDismissOverlayLayer+Registration, Avalonia.Controls", true)!;
-    private static readonly MethodInfo GetLayerMethod = Type.GetType(
-        "Avalonia.Controls.Primitives.LightDismissOverlayLayer, Avalonia.Controls", true)!
-        .GetMethod("GetLightDismissOverlayLayer", BindingFlags.Public | BindingFlags.Static)!;
-    private static readonly MethodInfo RegisterMethod = Type.GetType(
-        "Avalonia.Controls.Primitives.LightDismissOverlayLayer, Avalonia.Controls", true)!
-        .GetMethod("Register", BindingFlags.Public | BindingFlags.Instance)!;
-    private static readonly MethodInfo PointerPressedMethod = typeof(AvaloniaPopup)
-        .GetMethod("PointerPressedDismissOverlay", BindingFlags.NonPublic | BindingFlags.Instance)!;
-
     private readonly Control _layer;
     private readonly EventHandler<PointerPressedEventArgs> _pointerPressed;
     private readonly IDisposable? _decorationPress;
@@ -47,7 +26,7 @@ internal sealed class PopupLightDismissRegistration : IDisposable
         _layer = layer;
         _decorationPress = SubscribeDecorationPress(popup, target, dismissFromDecorations);
         _passThrough = popup.OverlayInputPassThroughElement;
-        _pointerPressed = PointerPressedMethod.CreateDelegate<EventHandler<PointerPressedEventArgs>>(popup);
+        _pointerPressed = popup.CreateDismissHandler();
         if (ReferenceEquals(nativeLayer, layer))
         {
             _registration = nativeRegistration;
@@ -68,21 +47,12 @@ internal sealed class PopupLightDismissRegistration : IDisposable
 
     public static PopupLightDismissRegistration? Acquire(AvaloniaPopup popup, Control target, Action dismissFromDecorations)
     {
-        if (GetLayerMethod.Invoke(null, [target]) is not Control nativeLayer)
+        if (PopupLightDismissReflectionExtensions.FindLayer(target) is not { } nativeLayer ||
+            !popup.TryGetDismissRegistration(out var nativeRegistration))
         {
             return null;
         }
 
-        var openState = OpenStateField.GetValue(popup);
-        if (openState is null)
-        {
-            return null;
-        }
-
-        var cleanup = CleanupField.GetValue(openState)!;
-        var state = (ITuple)CleanupStateField.GetValue(cleanup)!;
-        var subscriptions = (IEnumerable<IDisposable>)state[1]!;
-        var nativeRegistration = subscriptions.SingleOrDefault(RegistrationType.IsInstanceOfType);
         var layer = ResolveTopLevelRoleLayer(nativeLayer, target);
         return new PopupLightDismissRegistration(popup, target, nativeLayer, layer, nativeRegistration, dismissFromDecorations);
     }
@@ -131,7 +101,7 @@ internal sealed class PopupLightDismissRegistration : IDisposable
         // VisualLayerManager ancestor, so the same public lookup returns its dismiss layer.
         if (LayerLadder.FindTopLevelLayerManager(target) is not { } manager ||
             manager.GetVisualChildren().FirstOrDefault() is not { } probe ||
-            GetLayerMethod.Invoke(null, [probe]) is not Control layer ||
+            PopupLightDismissReflectionExtensions.FindLayer(probe) is not { } layer ||
             !ReferenceEquals(layer.GetVisualParent(), manager))
         {
             return nativeLayer;
@@ -151,7 +121,7 @@ internal sealed class PopupLightDismissRegistration : IDisposable
         _passThrough = popup.OverlayInputPassThroughElement;
         if (popup.IsLightDismissEnabled && _registration is null)
         {
-            _registration = (IDisposable)RegisterMethod.Invoke(_layer, [_passThrough])!;
+            _registration = PopupLightDismissReflectionExtensions.Register(_layer, _passThrough);
         }
     }
 

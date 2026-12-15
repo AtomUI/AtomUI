@@ -17,18 +17,14 @@ internal static class WindowDrawnDecorationsReflectionExtensions
             "_decorations",
             BindingFlags.Instance | BindingFlags.NonPublic));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.NonPublicFields,
-        "Avalonia.Controls.TopLevelHost",
+    [DynamicDependency("_resizeGrips", "Avalonia.Controls.TopLevelHost",
         "Avalonia.Controls")]
     private static readonly Lazy<FieldInfo?> ResizeGripsFieldInfo = new(() =>
         Type.GetType("Avalonia.Controls.TopLevelHost, Avalonia.Controls")?.GetField(
             "_resizeGrips",
             BindingFlags.Instance | BindingFlags.NonPublic));
 
-    [DynamicDependency(
-        DynamicallyAccessedMemberTypes.NonPublicProperties,
-        "Avalonia.Controls.Chrome.ResizeGripLayer",
+    [DynamicDependency("get_GripThickness", "Avalonia.Controls.Chrome.ResizeGripLayer",
         "Avalonia.Controls")]
     private static readonly Lazy<PropertyInfo?> GripThicknessPropertyInfo = new(() =>
         Type.GetType("Avalonia.Controls.Chrome.ResizeGripLayer, Avalonia.Controls")?.GetProperty(

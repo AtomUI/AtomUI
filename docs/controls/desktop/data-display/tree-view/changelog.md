@@ -3,6 +3,10 @@
 本文档记录 TreeView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 切换面板时通过共享 ScrollContentPresenter 适配器使 SnapPoints 缓存失效。TreeViewFlyout 与 MenuFlyout 共用集合创建入口。
+
 ## 2026-12-10
 
 - 外部勾选集合和绑定节点的子集合使用弱事件订阅。移除子树会清理所有后代的勾选集合成员，保留节点自身的勾选值。

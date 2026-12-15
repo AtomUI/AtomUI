@@ -43,6 +43,14 @@ Violating any of these blocks merge. No exception, no tradeoff, no "it's only on
 
 ---
 
+## Fixed framework access
+
+Apply [the fixed-member rules](../../../docs/engineering/development/aot-programming-guidelines.md#固定框架成员)
+to runtime code and benchmark hosts. Do not replace private access with `UnsafeAccessor` or dynamic code generation.
+Compare open typed delegates with the existing implementation where boxing or argument arrays affect hot paths.
+For a clock adapter, keep the workload, timestamps, frame counts and measurement stopwatch independent.
+Include the fixed-member regression check and the applicable trimmed entry paths in acceptance.
+
 ## Framework Behavior Evidence
 
 Use the source matching the currently resolved Avalonia dependency to verify framework-behavior hypotheses. **Every framework-behavior claim in a review or commit description must cite current implementation evidence or reproducible measurement.** Revalidate source-derived claims after dependency upgrades, and never promote a particular external version, commit, local path, or line number into AtomUI's long-term architecture contract.

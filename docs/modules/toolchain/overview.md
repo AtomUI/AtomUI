@@ -39,6 +39,11 @@ worker 的 Avalonia 托管依赖随工具资产白名单发布，不进入应用
 输出和 NativeAOT 的 ILC 输入中选择该副本，保留原有程序集名称与 CLR 公钥标记。编译使用包的引用程序集，
 NuGet 缓存仍由包管理器管理。输入不兼容时，`ATOMUITHEME001` 给出程序集路径和未满足的条件。应用未开启时沿用正常的 SDK 解析路径。
 
+适配器在 `StyledElement` 注入一个私有静态方法 `RegisterAtomUIScopedTheme`，按顺序接收目标判断、
+资源解析和刷新委托。生成方法先安装资源解析和刷新，再发布启用查询的目标判断。字段与重名方法都受
+生成前检查保护。Core 只在开关开启时通过固定签名绑定此入口，未适配的程序集缺失入口时给出
+`MissingMethodException`。切换显式主题时清除旧隐式缓存，回到隐式主题时由框架负责重新求值。
+
 应用开启后，Core 依据当前注册包已有的类型键导出选出参与者，无需控件实现接入接口。Avalonia 仍负责原生样式结算、隐式主题缓存和失效。Core 仅在命中框架资源位置时按控件的已提交作用域选择语言资产。正式 NuGet 的 JIT 和 NativeAOT 验收覆盖按钮家族；启用范围和启动性能记录随实施计划维护。
 [控件主题装载规范](../../engineering/development/multi-language-control-contracts.md#51-在第一次消费时选定实现) · [实施与验收](../../developments/plans/2026-11-27-theme-first-load-refactor.md)
 

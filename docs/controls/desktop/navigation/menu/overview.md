@@ -51,11 +51,27 @@ Menu 的公共契约由 public/protected 类型成员、Avalonia 属性、事件
 `IMenuItemData.IsDanger`（默认返回 `false` 的接口成员，既有实现无需改动）在 Menu、MenuItem、MenuItemGroup、ContextMenu 与
 MenuFlyoutPresenter 准备容器时投影到未本地设置该属性的 `MenuItem`。
 
-稳定事件包括 `IsCheckStateChanged`。事件触发顺序属于兼容契约，不能因内部状态重排而改变。
+### 菜单数据与操作
+
+`Menu`、`ContextMenu` 和 `MenuFlyout` 都接受普通菜单项、`MenuItemGroupData` 分组和
+`MenuSeparatorData` 分隔线。菜单栏的分隔线默认竖向，弹层内默认横向。显式设置的 `Orientation` 决定绘制方向。
+
+- 没有模板时，数据项直接显示 `Header`，`Children` 提供子项。提供模板时，模板收到整条数据，
+  `TreeDataTemplate` 自行指定子项绑定。组标题和组内容分别来自分组的 `Header` 和 `Children`。
+- `MenuItemData.Children` 初始化时复制输入项。此后修改该属性返回的集合，已展开的菜单和
+  `ParentNode` 随之更新。移动到另一父节点前先移除旧关系。重复挂载及祖先循环会抛出
+  `InvalidOperationException`。
+- `SizeType` 的 `Small`、`Middle` 和 `Large` 使用预设尺寸。`Custom` 使用基础值，调用方可接管
+  最小高度、内距、字号和圆角。菜单项本地值优先于宿主提供的默认配置。
+- `DisplayPageSize` 必须是正整数。注册默认值为 10，内置上下文菜单主题使用 8。下级弹层继承最近的值，
+  本地覆盖只影响该分支。`IsScrollEnabled` 关闭时不限制行数。
+- `Menu.Close()` 同步结束逻辑打开状态并触发一次 `Closed`，退出动效由弹层完成。已钉住的菜单拒绝普通关闭。
+  `MenuItem.CloseItemAsync` 接到已取消的令牌时返回已取消任务，保留打开状态。
+- `IsCheckStateChanged` 在勾选状态改变后冒泡，处理器可读取新值。
 
 主要公开类型与枚举：
 
-- 类型：`ContextMenu`、`DefaultMenuInteractionHandler`、`FlyoutMenuItemClickedEventArgs`、`Menu`、`MenuFlyout`、`MenuFlyoutPresenter`、`MenuItem`、`MenuItemData`、`MenuSeparator`、`MenuSeparatorData`、`ToggleItemsLayoutVisibleConverter`。
+- 类型：`ContextMenu`、`DefaultMenuInteractionHandler`、`FlyoutMenuItemClickedEventArgs`、`Menu`、`MenuFlyout`、`MenuFlyoutPresenter`、`MenuItem`、`MenuItemData`、`MenuSeparator`、`MenuSeparatorData`、`MenuItemGroup`、`MenuItemGroupData`。
 - 枚举：无。
 
 稳定 template part：
@@ -173,7 +189,7 @@ Menu 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证�
 - `MenuSeparator`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `MenuSeparatorData`：数据、状态或行为协作类型，维护集合同步和事件路径。
 - `MenuToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `ToggleItemsLayoutVisibleConverter`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `MenuItemGroup` 维护组内导航选择，标题不响应选择。
 
 集成关系：
 

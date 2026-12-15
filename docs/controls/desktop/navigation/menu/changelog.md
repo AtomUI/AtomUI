@@ -2,7 +2,18 @@
 
 本文档记录 Menu 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- ContextMenu 的四个固定访问恢复到专用边界。MenuFlyout 和 TreeViewFlyout 共用内部无参构造入口，数据源切换仍由 ItemCollection 管理。
+
 ## 2026-12-14
+
+- 菜单项、分组和分隔线共用容器映射。菜单项可直接显示数据标题及子项。分组使用 `SelectingItemsControl` 承载组内导航。
+- `MenuItemData.Children` 改为自有集合。传入列表的后续更改应改写到 `node.Children`，移动节点前需先解除旧父子关系。
+- `DisplayPageSize` 改为继承正整数。原来用非正值关闭滚动的调用方请设置 `IsScrollEnabled="False"`。
+- `Menu.Close()` 同步通知逻辑关闭，`CloseItemAsync` 响应预先取消。需要判断动画结束的调用方应观察实际弹层。
+- 菜单项本地配置优先，`Custom` 退出预设尺寸选择器。分隔线按方向在自身范围内绘制。
+- 上下文菜单及 Flyout 改用固定签名访问框架成员，勾选列状态由主题选择器表达。
 
 - Menu、ContextMenu 和 MenuFlyoutPresenter 的弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。
 

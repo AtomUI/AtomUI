@@ -1,6 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using AtomUI.Controls;
+using AtomUI.Controls.Primitives;
 using AtomUI.Toolkits.GalleryBase.Configuration;
 using Avalonia;
 using Avalonia.Controls;
@@ -196,41 +195,13 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
         MediaBreakPointChanged?.Invoke(this, new MediaBreakPointChangedEventArgs(breakPoint));
     }
 
-    [DynamicDependency(DynamicallyAccessedMemberTypes.NonPublicProperties, typeof(VisualLayerManager))]
     private static void ConfigureOverlayLayers(VisualLayerManager visualLayerManager)
     {
         visualLayerManager.EnableOverlayLayer = true;
-        SetVisualLayerManagerProperty(visualLayerManager, "EnablePopupOverlayLayer", true);
+        visualLayerManager.EnablePopupOverlay();
 
         _ = OverlayLayer.GetOverlayLayer(visualLayerManager);
-        _ = GetVisualLayerManagerPropertyValue(visualLayerManager, "PopupOverlayLayer");
-        _ = GetVisualLayerManagerPropertyValue(visualLayerManager, "LightDismissOverlayLayer");
-    }
-
-    private static void SetVisualLayerManagerProperty(VisualLayerManager visualLayerManager,
-                                                      string propertyName,
-                                                      object? value)
-    {
-        var propertyInfo = typeof(VisualLayerManager)
-            .GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic);
-        if (propertyInfo is null)
-        {
-            throw new InvalidOperationException($"Unable to find {propertyName} on {nameof(VisualLayerManager)}.");
-        }
-
-        propertyInfo.SetValue(visualLayerManager, value);
-    }
-
-    private static object? GetVisualLayerManagerPropertyValue(VisualLayerManager visualLayerManager,
-                                                              string propertyName)
-    {
-        var propertyInfo = typeof(VisualLayerManager)
-            .GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic);
-        if (propertyInfo is null)
-        {
-            throw new InvalidOperationException($"Unable to find {propertyName} on {nameof(VisualLayerManager)}.");
-        }
-
-        return propertyInfo.GetValue(visualLayerManager);
+        _ = visualLayerManager.GetPopupOverlayLayer();
+        visualLayerManager.EnsureLightDismissOverlay();
     }
 }

@@ -5,7 +5,6 @@
 
 using System.Diagnostics;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using AtomUI.Desktop.Controls.Utils;
 using Avalonia;
 using Avalonia.Controls;
@@ -265,15 +264,10 @@ public abstract class DataGridBoundColumn : DataGridColumn
         // Preserve the caller's complete definition, including weak XAML anchors/name scopes.
         // Copying an existing definition does not introduce a ReflectionBinding constructor
         // into compiled-binding applications, and never mutates the caller's binding mode.
-        var editingBinding = (BindingBase)CloneBindingDefinition(binding);
+        var editingBinding = binding.CopyForEditing();
         SetBindingMode(editingBinding, BindingMode.OneWay);
         return editingBinding;
     }
-
-    // System.Object's shallow-copy intrinsic is statically resolved by .NET 8/10 NativeAOT;
-    // it copies an existing runtime instance without member discovery or binding constructors.
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "MemberwiseClone")]
-    private static extern object CloneBindingDefinition(object source);
 
     private static (IValueConverter? Converter, object? Parameter, CultureInfo? Culture) GetBindingConversion(
         BindingBase binding)

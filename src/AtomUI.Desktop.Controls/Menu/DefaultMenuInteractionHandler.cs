@@ -567,7 +567,7 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
 
     private static void SelectItemAndAncestors(MenuItem target)
     {
-        var current = target;
+        Control current = target;
         while (current.Parent is SelectingItemsControl parent)
         {
             var targetIndex = parent.IndexFromContainer(current);
@@ -577,12 +577,12 @@ public class DefaultMenuInteractionHandler : AvaloniaDefaultMenuInteractionHandl
             }
 
             parent.SelectedIndex = targetIndex;
-            if (parent is not MenuItem parentItem)
+            if (parent is not (MenuItem or MenuItemGroup))
             {
                 return;
             }
 
-            current = parentItem;
+            current = parent;
         }
     }
 

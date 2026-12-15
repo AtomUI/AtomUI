@@ -1,5 +1,9 @@
 # TextBlock Changelog
 
+## 2026-12-15
+
+- 段落行距通过缓存委托写入，文本运行缓存由 TextBlock 的专用兼容入口读取并在首次需要时建立。
+
 ## 2026-12-14
 
 - HighlightableTextBlock 的匹配状态及 SelectableTextBlock 的选区状态统一采用 `Is` 前缀。`HasMatch` → `IsMatchFound`、`HasSelection` → `IsTextSelected`。

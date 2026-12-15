@@ -2,6 +2,10 @@
 
 本文档记录 Popup 控件级 API、Theme、Token、实现结构和设计契约变化，不替代仓库根目录 `CHANGELOG.md`。
 
+## 2026-12-15
+
+- 将轻触关闭的底层层查询和注册租约解析收口，保持原宿主、穿透对象及关闭时序。
+
 ## 2026-12-14
 
 - **定位行为变更**。需要 AtomUI 自动补偿阴影、处理箭头和通知翻转时，把 Popup 的 `Placement` 改为 `RequestedPlacement`。

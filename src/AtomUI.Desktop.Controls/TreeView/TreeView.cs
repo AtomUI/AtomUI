@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using AtomUI.Controls;
 using AtomUI.Controls.Primitives;
 using AtomUI.Controls.Utils;
@@ -1396,7 +1395,7 @@ public partial class TreeView : AvaloniaTreeView,
         {
             // The scrolling presenter survives the panel swap. Its next measure must resolve the new
             // snap provider and unsubscribe the old panel, whose recycling pool still owns its rows.
-            IsSnapPointsUpdated(scrollPresenter) = false;
+            scrollPresenter.InvalidateSnapPointsCache();
             scrollPresenter.InvalidateMeasure();
         }
 
@@ -1694,11 +1693,6 @@ public partial class TreeView : AvaloniaTreeView,
     {
     }
     #endregion
-
-    // Avalonia caches the panel inside ItemsPresenter after the first measure. It exposes snap alignments
-    // but no public invalidation for a panel replacement. The fixed accessor is also resolved by NativeAOT.
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_isSnapPointsUpdated")]
-    private static extern ref bool IsSnapPointsUpdated(ScrollContentPresenter presenter);
 
     private TreeViewItem? FindRealizedNodeContainer(ITreeItemNode node)
     {

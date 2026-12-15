@@ -101,6 +101,16 @@
                         Value="{atom:MenuTokenResource TopLevelItemSelectedColor}" />
             </Style>
 
+            <Setter Property="CornerRadius"
+                    Value="{atom:MenuTokenResource TopLevelItemBorderRadius}" />
+            <Setter Property="MinHeight" Value="{atom:MenuItemTokenResource ControlHeight}" />
+            <Setter Property="Padding" Value="{atom:MenuTokenResource TopLevelItemPadding}" />
+            <Setter Property="FontSize" Value="{atom:MenuTokenResource TopLevelItemFontSize}" />
+            <Style Selector="^ /template/ ContentPresenter#HeaderPresenter">
+                <Setter Property="LineHeight"
+                        Value="{atom:MenuTokenResource TopLevelItemLineHeight}" />
+            </Style>
+
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="CornerRadius"
                         Value="{atom:MenuTokenResource TopLevelItemBorderRadiusLG}" />
@@ -111,18 +121,6 @@
                 <Style Selector="^ /template/ ContentPresenter#HeaderPresenter">
                     <Setter Property="LineHeight"
                             Value="{atom:MenuTokenResource TopLevelItemLineHeightLG}" />
-                </Style>
-            </Style>
-
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="CornerRadius"
-                        Value="{atom:MenuTokenResource TopLevelItemBorderRadius}" />
-                <Setter Property="MinHeight" Value="{atom:MenuItemTokenResource ControlHeight}" />
-                <Setter Property="Padding" Value="{atom:MenuTokenResource TopLevelItemPadding}" />
-                <Setter Property="FontSize" Value="{atom:MenuTokenResource TopLevelItemFontSize}" />
-                <Style Selector="^ /template/ ContentPresenter#HeaderPresenter">
-                    <Setter Property="LineHeight"
-                            Value="{atom:MenuTokenResource TopLevelItemLineHeight}" />
                 </Style>
             </Style>
 

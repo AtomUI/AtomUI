@@ -141,6 +141,7 @@ public partial class ListView
         private void ProjectionCommitted(object? sender, EventArgs args) =>
             Notify(args, static (owner, _) =>
             {
+                owner._selection.OnProjectionCommitted();
                 owner.UpdateContainerSelection();
                 if (owner.SelectedValueBinding is not null)
                 {

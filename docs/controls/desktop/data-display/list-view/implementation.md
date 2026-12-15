@@ -30,7 +30,7 @@ ListView 的实现目标是在 Avalonia `ItemsControl` 基础上增加 AtomUI �
 
 `ListView` 是列表根控件，负责把 Avalonia `ItemsSource` 归一为 `IListCollectionView`，将排序、过滤、分组和分页 public API 写入 collection view，并把 collection view 状态同步到空状态、分页器、伪类和选择模型。
 
-`ListViewItem` 是条目容器，继承 `ContentControl` 并实现 `ISelectable` 和 `IListItemVirtualizingContextAware`。它负责内容承载、pointer selection、点击事件、组标题标记、selected indicator 可见性和初始化 / loaded 阶段动效启停。
+`ListViewItem` 是条目容器，继承 `ContentControl` 并实现 `ISelectable` 和 `ITransitionInitializationOwner`。它负责内容承载、pointer selection、点击事件、组标题标记、selected indicator 可见性和初始化 / loaded 阶段动效启停。
 
 `ListViewSelectionModel` 是选择状态的唯一 owner。它以 EntryId 保存选中集合、anchor 和 active entry，接收 source-index 或容器交互请求，并向 ListView 投影 `SelectedIndex(es)`、`SelectedItem(s)` 和 `SelectedValue`。
 
@@ -76,14 +76,13 @@ Current view item
 CreateContainerForItemOverride -> ListViewItem / GroupHeaderItem
       ↓
 PrepareContainerForItemOverride
-  ContentTemplate <- ItemTemplate / GroupItemTemplate
-  SizeType / Motion / SelectedIndicator / Item backgrounds
-  IsShowSelectedIndicator / ItemClickMode
-  IsSplitLineVisible（按视图位置计算）
-  Restore IListItemData default context
+  ItemsControl 设置内容和有效行模板，组标题按需覆盖模板
+  读取行的启用状态与组标题状态
       ↓
-ContainerForItemPreparedOverride
-  sync container IsSelected from Selection
+ContainerForItemPreparedOverride / ContainerIndexChangedOverride
+  按可见位置更新 EntryId、分割线、选中状态
+      ↓
+ListViewItemTheme 根据有效输入和行状态应用尺寸、颜色、选中标记与动效
 ```
 
 分割线状态流：
@@ -91,7 +90,7 @@ ContainerForItemPreparedOverride
 ```text
 视图位置 / BottomPagination / IsBorderless
       ↓
-ListView.ConfigureSplitLineVisibility(container)
+ListView.ShouldShowSplitLine(isLastItem)
       ↓
 ListViewItem.IsSplitLineVisible
       ↓
@@ -162,9 +161,8 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 `ListView` 静态构造完成以下配置：
 
 - 覆盖默认 `ItemsPanel` 为 `VirtualizingStackPanel`。
-- 注册 `IsSelectedChangedEvent` class handler，同步容器 selected 状态回选择模型。
+- `IsSelectedChangedEvent` 使用 `SelectableMixin` 实际派发的 `SelectingItemsControl.IsSelectedChangedEvent`。仅处理本列表的直接行，按条目标识检查状态差异后提交；禁用行、组标题或必选规则拒绝请求时回写有效值。
 - 注册 `ListViewItem.ClickedEvent` class handler，收敛到 `ItemClicked`。
-- 监听 `IsSelectableProperty`，关闭可选状态时清空选择。
 - 监听 `TotalItemCountProperty`，触发 `ItemCountChanged`。
 - 监听 `ItemsSourceProperty`，进入 collection view 归一流程。
 
@@ -181,13 +179,19 @@ PART_ScrollViewer hidden / EmptyIndicator shown
 
 `OnApplyTemplate` 接入模板后初始化默认 `EmptyIndicator`，刷新伪类、空状态和分页器可见性。默认空状态是 `Empty` simple preset。
 
-`PrepareContainerForItemOverride` 是 root 状态同步到 item 的核心入口。它先确保 selection model 已创建，再根据 item 类型选择 `ItemTemplate` 或 `GroupItemTemplate`，使用 Avalonia `[!]` binding 将同生命周期状态绑定到 `ListViewItem`，然后从当前行读取内容和启用状态。它还按容器当前视图位置计算 `IsSplitLineVisible`，最后一项抑制与 `BottomPagination` / `IsBorderless` 例外见 7.8。
+`PrepareContainerForItemOverride` 保留基类创建的有效行模板，包括由 `DisplayMemberBinding` 生成的模板。仅当有专用组标题模板时覆盖它。运行时清空 `GroupItemTemplate` 后，已实现的标题回到行模板。准备完成及位置变化时，`PrepareContainerState` 从当前投影读取条目标识和组头身份，计算分割线并投射选中状态。
+
+列表在准备容器时向行传入尺寸、颜色、边距和动效的有效值。宿主输入变化时只更新已实现行，`ListViewItemTheme` 通过选择器和模板绑定决定外观。开启指示器时才为已实现行提供图标模板，换选只改变可见性。按下或释放时从实际所属列表读取 `ItemClickMode`。容器无需在每次复用时重建这些代码绑定。
+
+默认行用 `ListViewItemPanel` 承载内容和尾部勾标。前景过渡产生的无变换、不可变纯色画刷由面板复制到同一个可变画刷，颜色和不透明度更新时文本仍能复用字形。应用传入的可变画刷、带变换的画刷和渐变直接透传。前景通过面板继承给内容，禁用行的内容样式保留更高优先级。
+
+勾标显示时，已经测量过的单行文本若能完整放下，就沿用整行宽度的测量约束，再核对内容与勾标的实际宽度之和。剩余宽度不足、文本换行或内容类型不匹配时，按 DockPanel 的停靠顺序测量。排列始终按实际勾标宽度为内容分配空间。Transfer 和 Select 使用各自的行模板。
 
 root 模板的 `Frame`（`PixelAlignedBorder`）开启 `IsClipContentToCornerRadius`：内容被裁剪到外框圆角的内边缘，条目
 hover / selected 背景不会溢出圆角口袋区，视觉上与 CSS `border-radius + overflow: hidden` 一致。外框环由 `Frame`
 自身一次绘制（`BorderBrush` = `ColorSplit`，与分割线同色同粗细），不存在二次叠加。实现见 7.8。
 
-`ClearContainerForItemOverride` 是容器回收清理入口。它临时关闭 motion 和容器 selected 同步，清理容器的内容、模板、启用状态、组头标志、选择和条目标识，再调用基类释放容器。
+`ClearContainerForItemOverride` 是容器回收清理入口。它先复位过渡会话，再移除条目标识，随后清理选择、启用与分组状态，最后由基类释放内容和模板。清理旧选择时容器已无条目标识，因而不会取消原数据项的选择。
 
 ### 5.1 Semantic Part 处置
 
@@ -230,9 +234,7 @@ AtomUI 对应审计与映射：
   `scrollTo` 命令式滚动是行为功能而非 Semantic Part，不属于本轮范围，作为重新评估触发条件记录。
 - marker 方案（遵守批次约束：容器 marker 不得在 prepare、选择或状态变化期间切换）：分组标题使用专用容器类型
   `GroupHeaderItem`（internal，继承 `ListViewItem`，构造时自带 `IsGroupItem=true`），非分组条目使用 `ListViewItem`；
-  `.semantic-item` 与 `.semantic-group-header` 在 `CreateContainerForItemOverride` 创建路径用生成常量一次性添加，
-  `PrepareContainerForItemOverride` 按容器类型幂等补齐（覆盖用户直接提供容器、不经过创建路径的场景，与 Collapse
-  `.semantic-scope-item` 的建立纪律一致）——容器角色由类型决定，prepare、restore、recycle、分组开关都不切换
+  `.semantic-item` 与 `.semantic-group-header` 在 `CreateContainerForItemOverride` 创建路径用生成常量一次性添加。容器角色由类型决定，prepare、restore、recycle、分组开关都不切换
   marker。`CreateContainerForItemOverride` 按 item 类型（`IGroupListItemData.IsGroupItem`）创建对应容器，
   `NeedsContainerOverride` 的 recycle key 区分两类容器。两个 Part 声明 `RuntimeCreated=true`，SelectorRoute 为
   `> .semantic-item` / `> .semantic-group-header`（容器逻辑父级是 ListView owner，沿逻辑树一步直达，同 Collapse
@@ -279,14 +281,13 @@ keyboard navigation（契约见 [overview §8.5](overview.md#85-键盘焦点模�
 - Space / Enter 只在事件源是本列表的非组标题条目时处理：多选切换，单选选中（已选中时不处理并继续冒泡）。
 - `ContainerForItemPreparedOverride` 只在选择锚点有效（`AnchorIndex >= 0`）时把对应容器设为 Tab-once 目标；组标题没有
   source index，不会成为 Tab 目标。
-- `ListViewItemTheme` 不再关闭 `Focusable`；`GroupHeaderItemTheme`、`SelectCandidateListItemTheme` 固定 `Focusable=False`。
+- 普通行可聚焦。可展开的组标题把焦点交给开关，静态组头和 Select 候选行不夺取焦点。
 
-text search：
+文本搜索与自动定位
 
-- `IsTextSearchEnabled=true` 时，`OnTextInput` 累积输入文本。
-- 搜索值优先使用 `TextSearch.TextBinding`，其次使用 `DisplayMemberBinding`。
-- 命中第一个前缀匹配项后设置 `SelectedIndex`。
-- 搜索词通过 1 秒 `DispatcherTimer` 清空。
+- 列表处理来自自身或直接行的未处理文本输入。用单调时钟判断距离上次输入是否已满一秒，换源、失焦、关闭搜索或离树时清空前缀。
+- 对当前可见条目依次检查源索引和可用状态。配置了 `TextSearch.TextBinding` 或 `DisplayMemberBinding` 时，在一次搜索中复用求值器，逐条清除上下文并在退出时释放。默认匹配条目内容。
+- 初始滚动使用当前模板的一次调度操作。执行时重新解析锚点和折叠后的行号。离树时取消未执行的操作，重套模板时丢弃旧请求。关闭自动滚动或锚点已隐藏时跳过定位。
 
 pagination interaction：
 
@@ -349,7 +350,7 @@ EntryId -> first current-page index / all membership indexes
 
 `SelectedValueBinding` 使用 `BindingEvaluator<object?>` 复用 evaluator。主选中 entry 变化或被 Replace 时，ListView 根据对应 item 计算 `SelectedValue`。`SelectedValue` 是只读投影，不按 value 遍历 items 反向选择条目。
 
-选择模型保存按源索引排序的只读快照，活动项和选中集合读取复用该快照。集合变化提交后才比较前后快照并发布属性与业务事件。清空选择时同步清理值绑定求值器的数据上下文。
+选择模型保存按源索引排序的只读快照。批量修改只使快照失效，读取或最外层批次结束时才按需重建。集合变化提交后才比较前后快照并发布属性与业务事件。清空选择时同步清理值绑定求值器的数据上下文。
 
 ### 7.7 虚拟化容器
 
@@ -363,7 +364,7 @@ EntryId -> first current-page index / all membership indexes
 `SplitLineFrame` 只绑定 `EffectiveBorderThickness`、`IsSplitLineEffectiveVisible` 和 `BorderBrush`，因此 Semantic
 Style 对容器 `BorderThickness` / `BorderBrush` 的覆盖直接作用到分割线。
 
-`IsSplitLineVisible` 由 ListView 在 `PrepareContainerForItemOverride` 按容器视图位置计算：
+`IsSplitLineVisible` 由 ListView 在容器准备完成或索引改变时按可见行号计算。
 `IsBorderless || index < Items.Count - 1 || BottomPagination is not null`。无 `BottomPagination` 时最后一项的
 分割线被抑制，由 root 外框下边缘承担闭合线；`BottomPagination` 存在时保留（分隔条目区与分页器）；`IsBorderless`
 时保留（外框消失后由分割线承担闭合线）。容器回收后重新 prepare 会按新位置重算；集合变化（`Items.CollectionChanged`）、
@@ -389,7 +390,7 @@ Style 对容器 `BorderThickness` / `BorderBrush` 的覆盖直接作用到分割
 
 ListView 不通过反射访问模板内部结构。模板接入依赖稳定 part 名称、template binding、theme selector 和 Avalonia 属性绑定。
 
-同生命周期的 root 到 item 状态同步使用 Avalonia `[!]` binding。容器由 ItemsControl 管理，binding 生命周期随容器生命周期结束。
+列表主题负责 Token 和实例设置的优先级。普通行由 `ApplyRowTheme` 接收宿主的有效输入，组标题的前景和内距另由组标题主题绑定。外部传入的分页器可独立于模板使用，替换时由列表释放对应绑定并解除翻页事件。
 
 默认 ItemsPanel 是 `VirtualizingStackPanel`。容器回收路径必须保持本地值对称清理，避免 selected、disabled、group item 和 content 状态泄漏到新数据项。
 

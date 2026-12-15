@@ -52,7 +52,7 @@ public partial class ListView
         var source = (IEnumerable?)_groupPresentation ?? _collectionView;
         if (!ReferenceEquals(ItemsSource, source))
         {
-            SetPresentationItemsSource(source);
+            SetCurrentValue(ItemsSourceProperty, source);
         }
     }
 

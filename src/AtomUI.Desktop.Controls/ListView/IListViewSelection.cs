@@ -9,8 +9,8 @@ namespace AtomUI.Desktop.Controls;
 /// displayed items.
 /// </para>
 /// <para>
-/// Disabled items are never selected. The owning list is informed of each change after the change has been
-/// applied.
+/// Selection commands skip disabled items and have no effect while the owning list has selection disabled.
+/// A change is reported after its selection has been applied.
 /// </para>
 /// </remarks>
 public interface IListViewSelection
@@ -50,8 +50,8 @@ public interface IListViewSelection
     /// </returns>
     bool IsSelected(int sourceIndex);
     /// <summary>
-    /// Selects the item at the given source index and makes it the anchor and the active item. With both
-    /// <c>Toggle</c> and <c>Multiple</c> set, the item is toggled instead, so a selected item is deselected.
+    /// Selects the item at the given source index and makes it the anchor and the active item.
+    /// Repeated calls keep the item selected, including in toggle mode.
     /// </summary>
     /// <param name="sourceIndex">
     /// The source index of the item.
@@ -91,7 +91,8 @@ public interface IListViewSelection
     /// </param>
     /// <remarks>
     /// <para>
-    /// Both ends are included. The explicit start replaces any previous anchor.
+    /// In multiple selection both ends are included and the explicit start replaces any previous anchor.
+    /// In single selection only the end item is selected if enabled.
     /// </para>
     /// <para>
     /// The call does nothing when either index is invalid.
@@ -106,10 +107,11 @@ public interface IListViewSelection
     /// </remarks>
     void Clear();
     /// <summary>
-    /// Adds every enabled item to the selection.
+    /// In multiple selection, adds every enabled item in the filtered result across all pages.
+    /// In single selection, selects the first enabled item in logical order.
     /// </summary>
     /// <remarks>
-    /// The anchor and the active item are kept. When there are none, the first enabled item takes both roles.
+    /// In multiple selection the anchor and the active item are kept. When there are none, the first enabled item takes both roles.
     /// </remarks>
     void SelectAll();
 }

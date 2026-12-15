@@ -3,9 +3,7 @@ using Avalonia.Media;
 
 namespace AtomUI.Desktop.Controls;
 
-// Item metrics and colors from the terminal's Own Tokens. The terminal theme (ListView, or TransferListView, whose
-// setters replace the ListView ones) assigns them on the list root; the list forwards the item values to each
-// container it prepares. They do not inherit through the list tree.
+// The row theme reads the effective values of its host, including overrides from TransferListView.
 public partial class ListView
 {
     #region 内部属性定义
@@ -13,14 +11,50 @@ public partial class ListView
     internal static readonly StyledProperty<Thickness> ContentPaddingProperty =
         AvaloniaProperty.Register<ListView, Thickness>(nameof(ContentPadding));
 
+    internal static readonly StyledProperty<IBrush?> ItemColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemHoverColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemHoverColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedIndicatorColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemDisabledColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemDisabledColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemBgColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemBgColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemHoverBgColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemHoverBgColor));
+
+    internal static readonly StyledProperty<IBrush?> ItemSelectedBgColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedBgColor));
+
+    internal static readonly StyledProperty<Thickness> ItemPaddingProperty =
+        AvaloniaProperty.Register<ListView, Thickness>(nameof(ItemPadding));
+
+    internal static readonly StyledProperty<Thickness> ItemMarginProperty =
+        AvaloniaProperty.Register<ListView, Thickness>(nameof(ItemMargin));
+
+    internal static readonly StyledProperty<IBrush?> GroupHeaderColorProperty =
+        AvaloniaProperty.Register<ListView, IBrush?>(nameof(GroupHeaderColor));
+
+    internal static readonly StyledProperty<Thickness> GroupHeaderPaddingProperty =
+        AvaloniaProperty.Register<ListView, Thickness>(nameof(GroupHeaderPadding));
+
+    internal static readonly StyledProperty<Thickness> SelectedIndicatorMarginProperty =
+        AvaloniaProperty.Register<ListView, Thickness>(nameof(SelectedIndicatorMargin));
+
     internal Thickness ContentPadding
     {
         get => GetValue(ContentPaddingProperty);
         set => SetValue(ContentPaddingProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> ItemColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemColor));
 
     internal IBrush? ItemColor
     {
@@ -28,17 +62,11 @@ public partial class ListView
         set => SetValue(ItemColorProperty, value);
     }
 
-    internal static readonly StyledProperty<IBrush?> ItemHoverColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemHoverColor));
-
     internal IBrush? ItemHoverColor
     {
         get => GetValue(ItemHoverColorProperty);
         set => SetValue(ItemHoverColorProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedColor));
 
     internal IBrush? ItemSelectedColor
     {
@@ -46,17 +74,11 @@ public partial class ListView
         set => SetValue(ItemSelectedColorProperty, value);
     }
 
-    internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedIndicatorColor));
-
     internal IBrush? ItemSelectedIndicatorColor
     {
         get => GetValue(ItemSelectedIndicatorColorProperty);
         set => SetValue(ItemSelectedIndicatorColorProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> ItemDisabledColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemDisabledColor));
 
     internal IBrush? ItemDisabledColor
     {
@@ -64,17 +86,11 @@ public partial class ListView
         set => SetValue(ItemDisabledColorProperty, value);
     }
 
-    internal static readonly StyledProperty<IBrush?> ItemBgColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemBgColor));
-
     internal IBrush? ItemBgColor
     {
         get => GetValue(ItemBgColorProperty);
         set => SetValue(ItemBgColorProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> ItemHoverBgColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemHoverBgColor));
 
     internal IBrush? ItemHoverBgColor
     {
@@ -82,17 +98,11 @@ public partial class ListView
         set => SetValue(ItemHoverBgColorProperty, value);
     }
 
-    internal static readonly StyledProperty<IBrush?> ItemSelectedBgColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(ItemSelectedBgColor));
-
     internal IBrush? ItemSelectedBgColor
     {
         get => GetValue(ItemSelectedBgColorProperty);
         set => SetValue(ItemSelectedBgColorProperty, value);
     }
-
-    internal static readonly StyledProperty<Thickness> ItemPaddingProperty =
-        AvaloniaProperty.Register<ListView, Thickness>(nameof(ItemPadding));
 
     internal Thickness ItemPadding
     {
@@ -100,17 +110,11 @@ public partial class ListView
         set => SetValue(ItemPaddingProperty, value);
     }
 
-    internal static readonly StyledProperty<Thickness> ItemMarginProperty =
-        AvaloniaProperty.Register<ListView, Thickness>(nameof(ItemMargin));
-
     internal Thickness ItemMargin
     {
         get => GetValue(ItemMarginProperty);
         set => SetValue(ItemMarginProperty, value);
     }
-
-    internal static readonly StyledProperty<IBrush?> GroupHeaderColorProperty =
-        AvaloniaProperty.Register<ListView, IBrush?>(nameof(GroupHeaderColor));
 
     internal IBrush? GroupHeaderColor
     {
@@ -118,17 +122,11 @@ public partial class ListView
         set => SetValue(GroupHeaderColorProperty, value);
     }
 
-    internal static readonly StyledProperty<Thickness> GroupHeaderPaddingProperty =
-        AvaloniaProperty.Register<ListView, Thickness>(nameof(GroupHeaderPadding));
-
     internal Thickness GroupHeaderPadding
     {
         get => GetValue(GroupHeaderPaddingProperty);
         set => SetValue(GroupHeaderPaddingProperty, value);
     }
-
-    internal static readonly StyledProperty<Thickness> SelectedIndicatorMarginProperty =
-        AvaloniaProperty.Register<ListView, Thickness>(nameof(SelectedIndicatorMargin));
 
     internal Thickness SelectedIndicatorMargin
     {
@@ -138,18 +136,35 @@ public partial class ListView
 
     #endregion
 
-    private static void ForwardItemTheme(ListView list, ListViewItem item)
+    private static bool IsRowThemeProperty(AvaloniaProperty property) =>
+        property == SizeTypeProperty || property == IsMotionEnabledProperty ||
+        property == IsShowSelectedIndicatorProperty || property == SelectedIndicatorProperty ||
+        property == ItemPaddingProperty || property == ItemMarginProperty ||
+        property == ItemColorProperty || property == ItemBgColorProperty ||
+        property == ItemSelectedColorProperty || property == ItemSelectedBgProperty ||
+        property == ItemHoverColorProperty || property == ItemHoverBgProperty ||
+        property == ItemDisabledColorProperty || property == SelectedIndicatorMarginProperty ||
+        property == ItemSelectedIndicatorColorProperty;
+
+    // The list owns the token and application bindings. Recreating parent bindings in the row
+    // theme on recycling or selection measurably increases scrolling and selection latency.
+    // Project only their effective inputs. The ControlTheme owns state selectors and transitions.
+    private void ApplyRowTheme(ListViewItem row)
     {
-        item[!ListViewItem.ItemColorProperty]               = list[!ItemColorProperty];
-        item[!ListViewItem.ItemHoverColorProperty]          = list[!ItemHoverColorProperty];
-        item[!ListViewItem.ItemSelectedColorProperty]       = list[!ItemSelectedColorProperty];
-        item[!ListViewItem.ItemSelectedIndicatorColorProperty] = list[!ItemSelectedIndicatorColorProperty];
-        item[!ListViewItem.ItemDisabledColorProperty]       = list[!ItemDisabledColorProperty];
-        item[!ListViewItem.ItemBgColorProperty]             = list[!ItemBgColorProperty];
-        // Padding is supplied once per list size or token change. Binding each row to its ancestor
-        // requires a separate ancestor tracker per container.
-        item.ItemPadding = list.ItemPadding;
-        item[!ListViewItem.ItemMarginProperty]              = list[!ItemMarginProperty];
-        item[!ListViewItem.SelectedIndicatorMarginProperty] = list[!SelectedIndicatorMarginProperty];
+        row.SizeType                   = SizeType;
+        row.IsMotionEnabled            = IsMotionEnabled;
+        row.ItemPadding                = ItemPadding;
+        row.ItemMargin                 = ItemMargin;
+        row.ItemColor                  = ItemColor;
+        row.ItemBgColor                = ItemBgColor;
+        row.ItemHoverColor             = ItemHoverColor;
+        row.ItemHoverBg                = ItemHoverBg;
+        row.ItemSelectedColor          = ItemSelectedColor;
+        row.ItemSelectedBg             = ItemSelectedBg;
+        row.ItemDisabledColor          = ItemDisabledColor;
+        row.ItemSelectedIndicatorColor = ItemSelectedIndicatorColor;
+        row.SelectedIndicatorMargin    = SelectedIndicatorMargin;
+        row.IsShowSelectedIndicator    = IsShowSelectedIndicator;
+        row.SelectedIndicator          = IsShowSelectedIndicator ? SelectedIndicator : null;
     }
 }

@@ -21,7 +21,7 @@ ListView 支持两类数据入口：
 - `ItemsSource` 绑定任意 `IEnumerable`，控件会归一为具备 source-entry 映射能力的 AtomUI `ListCollectionView`。只有实现 internal entry bridge 的 collection view 可以直接接入。
 - 直接 `Items` 适合少量静态条目，直接条目需要符合 ListView 的数据项语义。
 
-推荐数据项实现 `IListItemData`，以便默认模板、禁用状态、分组字段和默认内容展示保持一致。`IListItemData` 不承载 ListView 运行时选择状态；复杂业务对象应提供 `ItemTemplate`、`GroupItemTemplate`、`FilterValueSelector` 和 `SortDescriptions`。
+数据项须实现 `IListItemData`，为默认模板、禁用状态、分组和搜索提供数据。`IListItemData` 不承载 ListView 运行时选择状态；复杂业务对象应提供 `ItemTemplate`、`GroupItemTemplate`、`FilterValueSelector` 和 `SortDescriptions`。
 
 ## 2. 设计语言
 
@@ -73,15 +73,15 @@ ListView public 分组模型是单层分组模型。`IsGroupEnabled=true` 时，
 
 | API | 语义 |
 | --- | --- |
-| `IsSelectable` | 是否允许用户通过 pointer 或 keyboard 更新选择。关闭时清空当前选择。 |
+| `IsSelectable` | 是否允许选择。关闭时清空选择，指针、键盘、容器和程序命令都不能选中行。 |
 | `SelectionMode` | 选择模式，支持单选、多选、Toggle 和 AlwaysSelected 语义。 |
 | `Selection` | ListView 持有的选择状态 owner。调用者可以执行选择命令，但不能替换模型或设置其数据源。 |
 | `SelectedIndex` / `SelectedIndexes` | 选中 entry 的 source-index 输入与只读集合投影；排序、过滤、分组和分页不改变索引语义。 |
 | `SelectedItem` / `SelectedItems` | 从选中 entries 派生的只读 item 投影；结果允许包含重复引用或重复值。 |
 | `SelectedValue` / `SelectedValueBinding` | 从 `SelectedItem` 派生只读值，不按值反向查找条目。 |
 | `ItemKeySelector` | 可选的稳定 `EntityKey` 提取器，仅用于 Reset 或 ItemsSource 替换后的选择恢复。 |
-| `IsAutoScrollToSelectedItem` | 首次模板和视觉树就绪后滚动到 anchor 项。 |
-| `IsTextSearchEnabled` | 是否启用文本增量搜索。 |
+| `IsAutoScrollToSelectedItem` | 每次应用模板后最多自动定位一次，执行时按最新锚点和可见行确定目标。 |
+| `IsTextSearchEnabled` | 是否启用前缀搜索，默认关闭。 |
 | `IsWrapSelection` | 键盘方向导航是否循环。 |
 
 分页 API：
@@ -151,21 +151,24 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 
 选择行为：
 
-- `IsSelectable=false` 时，ListView 不响应 pointer 或 keyboard 选择更新，并清空 canonical selection。
+- `IsSelectable=false` 清空选择并暂停 `AlwaysSelected`。重新启用时按当前模式决定是否选中首个可选条目。
+- `Selection.Select(i)` 和写入 `SelectedIndex` 都明确选中源索引 `i`，重复执行保持选中。`Toggle` 控制用户手势，代码需要取消选择时调用 `Deselect(i)`。
+- 多选切回单选时保留活动项。若活动项已取消，保留源索引最小的已选项。单选时 `SelectAll()` 选择逻辑首个可选项，`SelectRange` 只选择有效区间的可用终点。
 - 数据源中的每一次出现拥有独立 internal EntryId；item 引用、`Equals`、`GetHashCode` 和显示值不参与源条目标识与选择映射。
 - `ListViewSelectionModel` 持有 selected EntryIds、anchor 和 active entry；`SelectedIndex(es)`、`SelectedItem(s)`、`SelectedValue` 和容器 `IsSelected` 都是同一状态的投影。
 - 公开选择索引始终表达原始数据源的 source index。排序、过滤、分组和分页通过 entry projection 映射容器，不通过 item `IndexOf` 反查源位置。
 - 组标题是没有 EntryId 和 source index 的视图合成节点，所有选择入口均跳过组标题。
-- `SelectRange(start, end)` 用本次传入的两个源索引确定闭区间，按过滤、排序和分组后的逻辑顺序跳过禁用项和组标题。Shift 范围选择沿用已有锚点。
+- 多选时，`SelectRange(start, end)` 用本次传入的两个源索引确定闭区间，按过滤、排序和分组后的逻辑顺序跳过禁用项和组标题。Shift 范围选择沿用已有锚点。
 - Reset 和换源时，优先调用 `ItemKeySelector`，未设置时读取 `IListItemData.ItemKey`。只有在新旧源中都唯一且匹配的非空键可恢复选择；待恢复的键重复会抛出 `InvalidOperationException`。
-- `SelectionMode.AlwaysSelected` 在存在数据且丢失选择时恢复到首项。
+- `SelectionMode.AlwaysSelected` 在允许选择且选区为空时选中逻辑顺序中的首个可用项。过滤结果由空恢复时也适用。
 - 完整选择、集合变化和恢复语义见 [ListView 选择模型设计](selection-model-design.md)。
 
 键盘和文本搜索行为：
 
 - 键盘焦点与提交规则见 §8.5：条目是焦点目标；单选时选择跟随焦点，多选时方向键只移动焦点、Space / Enter 切换、`Shift`
   范围选择；`IsWrapSelection` 控制边界循环。
-- `IsTextSearchEnabled=true` 时，文本输入按 `TextSearch.TextBinding` 或 `DisplayMemberBinding` 做前缀搜索，搜索词由短定时器清空。
+- `IsTextSearchEnabled=true` 时，在列表或行上键入前缀会选择当前页可见顺序中第一个匹配的可用项，跳过组标题、折叠内容和禁用行。行内输入框保留自己的文本输入。
+- 搜索优先使用 `TextSearch.TextBinding`，其次为 `DisplayMemberBinding`，都未提供时读取 `IListItemData.Content`。匹配忽略大小写。相邻输入间隔达到一秒后重新开始。使用 `DisplayMemberBinding` 时显式设置 `ItemTemplate="{x:Null}"`，让框架创建显示模板。
 
 过滤行为：
 
@@ -199,7 +202,7 @@ ListView 的状态模型由数据视图状态、选择状态、分页状态、�
 动效行为：
 
 - ListViewItem 初始化阶段禁用 transitions，loaded 后启用，避免容器首次准备时出现非预期动画。
-- 虚拟化容器准备和清理期间会临时关闭 motion，避免回收状态产生过渡。
+- 虚拟化容器回收时复位过渡初始化会话，保留应用配置的动效开关和过渡集合。
 
 ## 5. 视觉与主题模型
 

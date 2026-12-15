@@ -476,8 +476,8 @@ internal class SelectCandidateList : ListView, ICandidateList
             return;
         }
 
-        var sourceIndex = SelectionIndexFromContainer(listItem);
-        if (sourceIndex < 0 || !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
+        if (!TryGetSourceIndexFromContainer(listItem, out var sourceIndex) ||
+            !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
             !TryGetSourceItem(sourceIndex, out var candidateItem) ||
             !IsCandidateAvailable(sourceIndex, candidateItem, listItem))
         {
@@ -666,8 +666,8 @@ internal class SelectCandidateList : ListView, ICandidateList
 
     private bool TrySetCandidateFromContainer(SelectCandidateListItem listItem, out int sourceIndex)
     {
-        sourceIndex = SelectionIndexFromContainer(listItem);
-        if (sourceIndex < 0 || !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
+        if (!TryGetSourceIndexFromContainer(listItem, out sourceIndex) ||
+            !TryGetViewIndexFromSourceIndex(sourceIndex, out _) ||
             !TryGetSourceItem(sourceIndex, out var candidateItem) ||
             !IsCandidateAvailable(sourceIndex, candidateItem, listItem))
         {

@@ -8,7 +8,7 @@ using Avalonia.Controls.Mixins;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Platform;
+using Avalonia.VisualTree;
 using AtomUI.Theme;
 
 namespace AtomUI.Desktop.Controls;
@@ -84,115 +84,58 @@ public class ListViewItem : ContentControl,
 
     internal static readonly StyledProperty<CustomizableSizeType> SizeTypeProperty =
         CustomizableSizeTypeControlProperty.SizeTypeProperty.AddOwner<ListViewItem>();
-    
+
     // Forwarded by the owning ListView from its terminal theme; see ListView.ItemTheme.cs.
     internal static readonly StyledProperty<IBrush?> ItemColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemColor));
 
-    internal IBrush? ItemColor
-    {
-        get => GetValue(ItemColorProperty);
-        set => SetValue(ItemColorProperty, value);
-    }
-
     internal static readonly StyledProperty<IBrush?> ItemHoverColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemHoverColor));
-
-    internal IBrush? ItemHoverColor
-    {
-        get => GetValue(ItemHoverColorProperty);
-        set => SetValue(ItemHoverColorProperty, value);
-    }
 
     internal static readonly StyledProperty<IBrush?> ItemSelectedColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemSelectedColor));
 
-    internal IBrush? ItemSelectedColor
-    {
-        get => GetValue(ItemSelectedColorProperty);
-        set => SetValue(ItemSelectedColorProperty, value);
-    }
-
     internal static readonly StyledProperty<IBrush?> ItemSelectedIndicatorColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemSelectedIndicatorColor));
-
-    internal IBrush? ItemSelectedIndicatorColor
-    {
-        get => GetValue(ItemSelectedIndicatorColorProperty);
-        set => SetValue(ItemSelectedIndicatorColorProperty, value);
-    }
 
     internal static readonly StyledProperty<IBrush?> ItemDisabledColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemDisabledColor));
 
-    internal IBrush? ItemDisabledColor
-    {
-        get => GetValue(ItemDisabledColorProperty);
-        set => SetValue(ItemDisabledColorProperty, value);
-    }
-
     internal static readonly StyledProperty<IBrush?> ItemBgColorProperty =
         AvaloniaProperty.Register<ListViewItem, IBrush?>(nameof(ItemBgColor));
-
-    internal IBrush? ItemBgColor
-    {
-        get => GetValue(ItemBgColorProperty);
-        set => SetValue(ItemBgColorProperty, value);
-    }
 
     internal static readonly DirectProperty<ListViewItem, Thickness> ItemPaddingProperty =
         AvaloniaProperty.RegisterDirect<ListViewItem, Thickness>(nameof(ItemPadding), item => item.ItemPadding);
 
-    private Thickness _itemPadding;
-
-    internal Thickness ItemPadding
-    {
-        get => _itemPadding;
-        set => SetAndRaise(ItemPaddingProperty, ref _itemPadding, value);
-    }
-
     internal static readonly StyledProperty<Thickness> ItemMarginProperty =
         AvaloniaProperty.Register<ListViewItem, Thickness>(nameof(ItemMargin));
-
-    internal Thickness ItemMargin
-    {
-        get => GetValue(ItemMarginProperty);
-        set => SetValue(ItemMarginProperty, value);
-    }
 
     internal static readonly StyledProperty<Thickness> SelectedIndicatorMarginProperty =
         AvaloniaProperty.Register<ListViewItem, Thickness>(nameof(SelectedIndicatorMargin));
 
-    internal Thickness SelectedIndicatorMargin
-    {
-        get => GetValue(SelectedIndicatorMarginProperty);
-        set => SetValue(SelectedIndicatorMarginProperty, value);
-    }
-
     internal static readonly StyledProperty<IBrush?> ItemHoverBgProperty =
         ListBox.ItemHoverBgProperty.AddOwner<ListViewItem>();
-    
+
     internal static readonly StyledProperty<IBrush?> ItemSelectedBgProperty =
         ListBox.ItemSelectedBgProperty.AddOwner<ListViewItem>();
-    
+
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ListViewItem>();
-    
+
     internal static readonly DirectProperty<ListViewItem, bool> IsShowSelectedIndicatorProperty =
         AvaloniaProperty.RegisterDirect<ListViewItem, bool>(nameof(IsShowSelectedIndicator),
             o => o.IsShowSelectedIndicator,
             (o, v) => o.IsShowSelectedIndicator = v);
-    
+
     internal static readonly DirectProperty<ListViewItem, bool> IsSelectedIndicatorVisibleProperty =
         AvaloniaProperty.RegisterDirect<ListViewItem, bool>(nameof(IsSelectedIndicatorVisible),
-            o => o.IsSelectedIndicatorVisible,
-            (o, v) => o.IsSelectedIndicatorVisible = v);
-    
+            o => o.IsSelectedIndicatorVisible);
+
     internal static readonly DirectProperty<ListViewItem, IconTemplate?> SelectedIndicatorProperty =
         AvaloniaProperty.RegisterDirect<ListViewItem, IconTemplate?>(nameof(SelectedIndicator),
             o => o.SelectedIndicator,
             (o, v) => o.SelectedIndicator = v);
-    
+
     internal static readonly StyledProperty<bool> IsGroupItemProperty =
         AvaloniaProperty.Register<ListViewItem, bool>(nameof(IsGroupItem));
 
@@ -211,24 +154,71 @@ public class ListViewItem : ContentControl,
     internal static readonly StyledProperty<double> SplitLineWidthProperty =
         AvaloniaProperty.Register<ListViewItem, double>(nameof(SplitLineWidth));
 
-    internal double SplitLineWidth
-    {
-        get => GetValue(SplitLineWidthProperty);
-        set => SetValue(SplitLineWidthProperty, value);
-    }
-
     internal static readonly DirectProperty<ListViewItem, bool> IsSplitLineEffectiveVisibleProperty =
         AvaloniaProperty.RegisterDirect<ListViewItem, bool>(nameof(IsSplitLineEffectiveVisible),
             o => o.IsSplitLineEffectiveVisible,
             (o, v) => o.IsSplitLineEffectiveVisible = v);
 
-    internal static readonly StyledProperty<ClickMode> ItemClickModeProperty =
-        ListView.ItemClickModeProperty.AddOwner<ListViewItem>();
-    
     internal CustomizableSizeType SizeType
     {
         get => GetValue(SizeTypeProperty);
         set => SetValue(SizeTypeProperty, value);
+    }
+
+    internal IBrush? ItemColor
+    {
+        get => GetValue(ItemColorProperty);
+        set => SetValue(ItemColorProperty, value);
+    }
+
+    internal IBrush? ItemHoverColor
+    {
+        get => GetValue(ItemHoverColorProperty);
+        set => SetValue(ItemHoverColorProperty, value);
+    }
+
+    internal IBrush? ItemSelectedColor
+    {
+        get => GetValue(ItemSelectedColorProperty);
+        set => SetValue(ItemSelectedColorProperty, value);
+    }
+
+    internal IBrush? ItemSelectedIndicatorColor
+    {
+        get => GetValue(ItemSelectedIndicatorColorProperty);
+        set => SetValue(ItemSelectedIndicatorColorProperty, value);
+    }
+
+    internal IBrush? ItemDisabledColor
+    {
+        get => GetValue(ItemDisabledColorProperty);
+        set => SetValue(ItemDisabledColorProperty, value);
+    }
+
+    internal IBrush? ItemBgColor
+    {
+        get => GetValue(ItemBgColorProperty);
+        set => SetValue(ItemBgColorProperty, value);
+    }
+
+    private Thickness _itemPadding;
+
+    internal Thickness ItemPadding
+    {
+        get => _itemPadding;
+        set => SetAndRaise(ItemPaddingProperty, ref _itemPadding, value);
+    }
+
+    internal Thickness ItemMargin
+    {
+        get => GetValue(ItemMarginProperty);
+        set => SetValue(ItemMarginProperty, value);
+    }
+
+    internal Thickness SelectedIndicatorMargin
+    {
+        get => GetValue(SelectedIndicatorMarginProperty);
+        set => SetValue(SelectedIndicatorMarginProperty, value);
     }
 
     internal IBrush? ItemHoverBg
@@ -236,19 +226,19 @@ public class ListViewItem : ContentControl,
         get => GetValue(ItemHoverBgProperty);
         set => SetValue(ItemHoverBgProperty, value);
     }
-    
+
     internal IBrush? ItemSelectedBg
     {
         get => GetValue(ItemSelectedBgProperty);
         set => SetValue(ItemSelectedBgProperty, value);
     }
-    
+
     internal bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
+
     private bool _isShowSelectedIndicator;
 
     internal bool IsShowSelectedIndicator
@@ -256,15 +246,9 @@ public class ListViewItem : ContentControl,
         get => _isShowSelectedIndicator;
         set => SetAndRaise(IsShowSelectedIndicatorProperty, ref _isShowSelectedIndicator, value);
     }
-    
-    private bool _isSelectedIndicatorVisible;
 
-    internal bool IsSelectedIndicatorVisible
-    {
-        get => _isSelectedIndicatorVisible;
-        set => SetAndRaise(IsSelectedIndicatorVisibleProperty, ref _isSelectedIndicatorVisible, value);
-    }
-    
+    internal bool IsSelectedIndicatorVisible => IsSelected && IsShowSelectedIndicator;
+
     private IconTemplate? _selectedIndicator;
 
     internal IconTemplate? SelectedIndicator
@@ -272,13 +256,13 @@ public class ListViewItem : ContentControl,
         get => _selectedIndicator;
         set => SetAndRaise(SelectedIndicatorProperty, ref _selectedIndicator, value);
     }
-    
+
     internal bool IsGroupItem
     {
         get => GetValue(IsGroupItemProperty);
         set => SetValue(IsGroupItemProperty, value);
     }
-    
+
     private Thickness _effectiveBorderThickness;
 
     internal Thickness EffectiveBorderThickness
@@ -295,18 +279,18 @@ public class ListViewItem : ContentControl,
         set => SetAndRaise(IsSplitLineVisibleProperty, ref _isSplitLineVisible, value);
     }
 
+    internal double SplitLineWidth
+    {
+        get => GetValue(SplitLineWidthProperty);
+        set => SetValue(SplitLineWidthProperty, value);
+    }
+
     private bool _isSplitLineEffectiveVisible;
 
     internal bool IsSplitLineEffectiveVisible
     {
         get => _isSplitLineEffectiveVisible;
         private set => SetAndRaise(IsSplitLineEffectiveVisibleProperty, ref _isSplitLineEffectiveVisible, value);
-    }
-
-    internal ClickMode ItemClickMode
-    {
-        get => GetValue(ItemClickModeProperty);
-        set => SetValue(ItemClickModeProperty, value);
     }
 
     /// <summary>
@@ -332,6 +316,9 @@ public class ListViewItem : ContentControl,
         AutomationProperties.IsOffscreenBehaviorProperty.OverrideDefaultValue<ListViewItem>(IsOffscreenBehavior.FromClip);
     }
 
+    /// <summary>
+    /// Creates a row whose state transitions start after the initial selection is applied.
+    /// </summary>
     public ListViewItem()
     {
         _transitionInitialization = new TransitionInitializationSession(this);
@@ -399,20 +386,16 @@ public class ListViewItem : ContentControl,
         _transitionInitialization.CompleteInitialization();
     }
 
-    /// <summary>
-    /// Updates the selected indicator and the effective split line of the item when their inputs change.
-    /// </summary>
-    /// <remarks>
-    /// An override must call the base method, otherwise these two states are not kept up to date.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        if (change.Property == IsSelectedProperty ||
-            change.Property == IsShowSelectedIndicatorProperty)
+        // Keep the indicator template stable across selections. A selector that reattaches its
+        // bindings on every selection makes moving between two realized rows allocate again.
+        if ((change.Property == IsSelectedProperty && IsShowSelectedIndicator) ||
+            (change.Property == IsShowSelectedIndicatorProperty && IsSelected))
         {
-            ConfigureSelectedIndicator();
+            RaisePropertyChanged(IsSelectedIndicatorVisibleProperty, change.GetOldValue<bool>(), change.GetNewValue<bool>());
         }
 
         if (change.Property == BorderThicknessProperty ||
@@ -424,24 +407,13 @@ public class ListViewItem : ContentControl,
         }
     }
 
-    /// <summary>
-    /// Computes the selected indicator and the effective split line once the item is initialized.
-    /// </summary>
-    /// <remarks>
-    /// An override must call the base method, otherwise both are only computed when an input changes later.
-    /// </remarks>
+    /// <inheritdoc />
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        ConfigureSelectedIndicator();
         ConfigureEffectiveBorderThickness();
-
     }
 
-
-
-
-    
     /// <summary>
     /// Forwards a press on the item to the selection of the owning <see cref="ListView" /> and raises
     /// <see cref="Clicked" /> on a left press while <see cref="ListView.ItemClickMode" /> is
@@ -470,7 +442,7 @@ public class ListViewItem : ContentControl,
             return;
         }
 
-        if (!e.Handled && ItemsControl.ItemsControlFromItemContainer(this) is ListView owner)
+        if (ItemsControl.ItemsControlFromItemContainer(this) is ListView owner)
         {
             var p = e.GetCurrentPoint(this);
 
@@ -495,12 +467,9 @@ public class ListViewItem : ContentControl,
                 }
             }
 
-            if (p.Properties.PointerUpdateKind is PointerUpdateKind.LeftButtonPressed)
+            if (p.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed && owner.ItemClickMode == ClickMode.Press)
             {
-                if (ItemClickMode == ClickMode.Press)
-                {
-                    RaiseEvent(new RoutedEventArgs(ClickedEvent));
-                }
+                RaiseEvent(new RoutedEventArgs(ClickedEvent));
             }
         }
     }
@@ -531,7 +500,7 @@ public class ListViewItem : ContentControl,
             e.InitialPressMouseButton is MouseButton.Left or MouseButton.Right)
         {
             var point    = e.GetCurrentPoint(this);
-            var settings = AvaloniaLocator.Current.GetService<IPlatformSettings>();
+            var settings = this.GetPlatformSettings();
             var tapSize  = settings?.GetTapSize(point.Pointer.Type) ?? new Size(4, 4);
             var tapRect = new Rect(_pointerDownPoint, new Size())
                 .Inflate(new Thickness(tapSize.Width, tapSize.Height));
@@ -547,22 +516,25 @@ public class ListViewItem : ContentControl,
                     if (e.Pointer.Type != PointerType.Mouse)
                     {
                         var sourceBackup = e.Source;
-                        owner.RaiseEvent(e);
-                        e.Source = sourceBackup;
+                        try
+                        {
+                            owner.RaiseEvent(e);
+                        }
+                        finally
+                        {
+                            e.Source = sourceBackup;
+                        }
                     }
 
                     e.Handled = true;
                 }
             }
-
-            
         }
-        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left)
+
+        if (!e.Handled && e.InitialPressMouseButton == MouseButton.Left &&
+            ItemsControl.ItemsControlFromItemContainer(this) is ListView { ItemClickMode: ClickMode.Release })
         {
-            if (ItemClickMode == ClickMode.Release)
-            {
-                RaiseEvent(new RoutedEventArgs(ClickedEvent));
-            }
+            RaiseEvent(new RoutedEventArgs(ClickedEvent));
         }
 
         _pointerDownPoint = s_invalidPoint;
@@ -574,11 +546,6 @@ public class ListViewItem : ContentControl,
     TransitionInitializationSession ITransitionInitializationOwner.TransitionInitialization => _transitionInitialization;
 
     #endregion
-
-    private void ConfigureSelectedIndicator()
-    {
-        SetCurrentValue(IsSelectedIndicatorVisibleProperty, IsShowSelectedIndicator && IsSelected);
-    }
 
     private void ConfigureEffectiveBorderThickness()
     {

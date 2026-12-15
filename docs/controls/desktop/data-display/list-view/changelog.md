@@ -3,6 +3,14 @@
 本文档记录 ListView 控件级设计、API、主题契约、Token 和实现结构的变化。
 它不替代仓库根目录 CHANGELOG.md，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 默认行在选中、换选和前景过渡时复用文字画刷。短单行文本能放下勾标时复用已有测量，长文本和换行内容保留停靠布局。
+- **选择语义变更**。`Selection.Select(i)` 与 `SelectedIndex=i` 重复执行仍选中该项。需要反选时按 `IsSelected(i)` 调用 `Deselect(i)` 或 `Select(i)`。单选模式限制全选与范围选择，切换模式立即收敛选区。`IsSelectable=false` 同时阻止程序选择和必选回退。
+- **派生类迁移**。用 `TryGetSourceIndexFromViewIndex`、`TryGetViewIndexFromSourceIndex`、`TryGetSourceIndexFromContainer` 替代 `GlobalIndex`、`GlobalIndexLocalIndex`、`SelectionIndexFromItemIndex`、`ItemIndexFromSelectionIndex`、`SelectionIndexFromContainer`。使用 `SelectionMode` 检查必选标志。改用 `OnKeyDown`、`OnTextInput` 和 `PrepareListViewItem` 扩展键盘、文本和容器准备，移除 `AlwaysSelected`、两项 `MoveSelection` 重载、`OnTextInputForSelecting` 和 `NotifyContainerForItemCreated`。
+- 行选中事件跟随框架的 `SelectingItemsControl.IsSelectedChangedEvent`。容器回收先移除身份。批量选择按需生成快照。初次滚动按执行时的锚点定位，增量搜索支持字段绑定及内容回退。
+- 行外观改由主题读取，选中标记按需提供图标。普通行保留有效的显示模板，组标题模板清空后回到行模板。Transfer 的行复选框可用状态由行主题读取。
+
 ## 2026-12-14
 
 - ListView 的选中项滚动和循环导航开关统一采用 `Is` 前缀。`AutoScrollToSelectedItem` → `IsAutoScrollToSelectedItem`、`WrapSelection` → `IsWrapSelection`。

@@ -7,7 +7,6 @@ using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
@@ -234,7 +233,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         AvaloniaProperty.Register<ListView, ClickMode>(nameof(ItemClickMode));
     
     /// <summary>
-    /// Gets or sets whether the user can select item rows with the pointer and the keyboard.
+    /// Enables selection by input and by the selection model. Disabling it takes precedence over AlwaysSelected.
     /// It is <see langword="true" /> by default; setting it to <see langword="false" /> clears the selection.
     /// </summary>
     public bool IsSelectable
@@ -254,6 +253,17 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         set => SetValue(SizeTypeProperty, value);
     }
     
+    /// <summary>
+    /// Gets or sets whether the list is drawn without the border set by <c>BorderThickness</c>.
+    /// A borderless list keeps the split line under the last item row; a bordered list drops it there unless
+    /// <see cref="BottomPagination" /> is set.
+    /// </summary>
+    public bool IsBorderless
+    {
+        get => GetValue(IsBorderlessProperty);
+        set => SetValue(IsBorderlessProperty, value);
+    }
+
     /// <summary>
     /// Gets or sets the background of a hovered item row. Group header rows do not use it.
     /// When it is cleared, the theme supplies the list's <c>ItemHoverBgColor</c>.
@@ -277,14 +287,23 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     }
     
     /// <summary>
-    /// Gets or sets whether the list is drawn without the border set by <c>BorderThickness</c>.
-    /// A borderless list keeps the split line under the last item row; a bordered list drops it there unless
-    /// <see cref="BottomPagination" /> is set.
+    /// Gets or sets whether item rows show <see cref="SelectedIndicator" />. It is <see langword="false" /> by
+    /// default. When enabled, moving the selection reuses the icon in each realized row.
     /// </summary>
-    public bool IsBorderless
+    public bool IsShowSelectedIndicator
     {
-        get => GetValue(IsBorderlessProperty);
-        set => SetValue(IsBorderlessProperty, value);
+        get => GetValue(IsShowSelectedIndicatorProperty);
+        set => SetValue(IsShowSelectedIndicatorProperty, value);
+    }
+    
+    /// <summary>
+    /// Gets or sets the icon of the selected indicator of an item row, which is used while
+    /// <see cref="IsShowSelectedIndicator" /> is <see langword="true" />. The theme supplies a check icon.
+    /// </summary>
+    public IconTemplate? SelectedIndicator
+    {
+        get => GetValue(SelectedIndicatorProperty);
+        set => SetValue(SelectedIndicatorProperty, value);
     }
     
     /// <summary>
@@ -296,28 +315,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
     }
-    
-    /// <summary>
-    /// Gets or sets whether item rows show <see cref="SelectedIndicator" />. It is <see langword="false" /> by
-    /// default, and the value is forwarded to every item container.
-    /// </summary>
-    public bool IsShowSelectedIndicator
-    {
-        get => GetValue(IsShowSelectedIndicatorProperty);
-        set => SetValue(IsShowSelectedIndicatorProperty, value);
-    }
-    
-    /// <summary>
-    /// Gets or sets the icon of the selected indicator of an item row, which is used while
-    /// <see cref="IsShowSelectedIndicator" /> is <see langword="true" />. The theme supplies a check icon,
-    /// and the value is forwarded to every item container.
-    /// </summary>
-    public IconTemplate? SelectedIndicator
-    {
-        get => GetValue(SelectedIndicatorProperty);
-        set => SetValue(SelectedIndicatorProperty, value);
-    }
-    
+
     /// <summary>
     /// Gets or sets the padding around the empty indicator. The theme derives it from
     /// <see cref="SizeType" />: the large size uses a wider padding than the other sizes.
@@ -664,7 +662,15 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
 
     #endregion
     
-    private bool _areHandlersSuspended;
+    #region 内部协作 API
+
+    internal static void RegisterItemClickedEvent(RoutedEvent<RoutedEventArgs> clickedEvent)
+    {
+        clickedEvent.AddClassHandler<ListView>((list, args) => list.HandleListViewItemClicked(args));
+    }
+
+    #endregion
+
     private static readonly object GroupHeaderRecycleKey = new();
     private static readonly FuncTemplate<Panel?> DefaultPanel =
         new(() => new VirtualizingStackPanel());
@@ -678,7 +684,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         // One Tab stop: Tab enters on the last focused (or selected) item, arrow keys move between items.
         KeyboardNavigation.TabNavigationProperty.OverrideDefaultValue<ListView>(KeyboardNavigationMode.Once);
         IsSelectedChangedEvent.AddClassHandler<ListView>((list, e) => list.ContainerSelectionChanged(e));
-        IsSelectableProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleIsSelectableChanged(args));
         TotalItemCountProperty.Changed.AddClassHandler<ListView>((list, args) => list.HandleItemCountChanged());
         // Materialize deferred enumerables through the view before ItemsControl can enumerate them
         // independently. A notification source and all selected rows then share the same occurrences.
@@ -693,11 +698,9 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         ItemsSourceProperty.Changed.AddClassHandler<ListView>((list, e) => list.HandleItemsSourcePropertyChanged(e));
     }
 
-    internal static void RegisterItemClickedEvent(RoutedEvent<RoutedEventArgs> clickedEvent)
-    {
-        clickedEvent.AddClassHandler<ListView>((list, args) => list.HandleListViewItemClicked(args));
-    }
-    
+    /// <summary>
+    /// Creates a list with its own selection model.
+    /// </summary>
     public ListView()
     {
         _selection.Changed += (_, change) => HandleSelectionChange(change);
@@ -706,11 +709,11 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
 
     private void HandleItemsSourcePropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (_areHandlersSuspended)
+        var source = (IEnumerable?)change.NewValue;
+        if (source is not null && ReferenceEquals(source, _groupPresentation))
         {
             return;
         }
-        var source = (IEnumerable?)change.NewValue;
         if (ReferenceEquals(source, _collectionView) && source is not null)
         {
             ConfigureGroupPresentation();
@@ -750,22 +753,9 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             _viewSubscription = ViewSubscription.Attach(this, _collectionView, ownsView);
         }
-        _selection.Mode = SelectionMode;
+        _selection.SetMode(IsSelectable ? SelectionMode : null);
         _selection.AttachView(_entryView, ItemKeySelector);
         UpdateContainerSelection();
-    }
-
-    private void SetPresentationItemsSource(IEnumerable? source)
-    {
-        _areHandlersSuspended = true;
-        try
-        {
-            SetCurrentValue(ItemsSourceProperty, source);
-        }
-        finally
-        {
-            _areHandlersSuspended = false;
-        }
     }
 
     private void HandleCollectionViewChanged()
@@ -847,14 +837,23 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         {
             ConfigureEmptyIndicator();
         }
-        else if (change.Property == ItemPaddingProperty && ItemsPanelRoot is not null)
+        else if (IsRowThemeProperty(change.Property) && ItemsPanelRoot is not null)
         {
-            var padding = ItemPadding;
             foreach (var container in GetRealizedContainers())
             {
                 if (container is ListViewItem row)
                 {
-                    row.ItemPadding = padding;
+                    ApplyRowTheme(row);
+                }
+            }
+        }
+        else if (change.Property == GroupItemTemplateProperty && ItemsPanelRoot is not null)
+        {
+            foreach (var container in GetRealizedContainers())
+            {
+                if (container is ListViewItem { IsGroupItem: true } header)
+                {
+                    header.ContentTemplate = GroupItemTemplate ?? ItemTemplate;
                 }
             }
         }
@@ -896,14 +895,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         HandlePropertyChangedForPagination(change);
     }
 
-    private void HandleIsSelectableChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.NewValue is bool && (bool)e.NewValue == false)
-        {
-            Selection.Clear();
-        }
-    }
-    
     /// <summary>
     /// Creates the container for an item: a <c>GroupHeaderItem</c> for a group header entry and a
     /// <see cref="ListViewItem" /> otherwise, each marked with its semantic part class.
@@ -931,7 +922,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
             listItem.Classes.Add(ListViewSemanticParts.ItemClass);
         }
 
-        NotifyContainerForItemCreated(listItem, item);
         return listItem;
     }
 
@@ -940,28 +930,6 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         return item is IGroupListItemData { IsGroupItem: true };
     }
     
-    /// <summary>
-    /// Called for each newly created container before it is returned. For a <see cref="ListViewItem" />
-    /// whose item is data that implements <c>IListItemData</c>, it restores the default context of the
-    /// container from the item data.
-    /// </summary>
-    /// <param name="container">
-    /// The container that was created.
-    /// </param>
-    /// <param name="item">
-    /// The item the container was created for.
-    /// </param>
-    protected virtual void NotifyContainerForItemCreated(Control container, object? item)
-    {
-        if (container is ListViewItem listItem && item != null && item is not Visual)
-        {
-            if (item is IListItemData itemData)
-            {
-                NotifyRestoreDefaultContext(listItem, itemData);
-            }
-        }
-    }
-
     /// <summary>
     /// Decides whether the item needs a container that this list creates. A group header entry always does
     /// and gets a recycle key of its own, so a header container is never reused for an item row or the
@@ -994,95 +962,46 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     }
     
     /// <summary>
-    /// Prepares an item container for its item: it creates the selection model, lets the base member prepare
-    /// the container, sets the split-line visibility, binds the content template, forwards the item properties
-    /// and theme of the list to the container, and applies the current row data.
+    /// Applies the effective item template and row data, using the group template for headings when supplied.
     /// </summary>
     /// <param name="container">
-    /// The container to prepare. It must be a <see cref="ListViewItem" />.
+    /// A new or recycled item container.
     /// </param>
     /// <param name="item">
-    /// The item the container displays.
+    /// The data being presented.
     /// </param>
     /// <param name="index">
-    /// The index of the item in the item collection.
+    /// The position in the visible collection.
     /// </param>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="container" /> is not a <see cref="ListViewItem" />.
-    /// </exception>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is ListViewItem listItem)
+        if (container is not ListViewItem row)
         {
-            listItem.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
-            if (listItem is GroupHeaderItem header)
-            {
-                PrepareGroupHeader(header, item as GroupListItemData);
-            }
-            if (item is IGroupListItemData groupListItemData)
-            {
-                listItem.IsGroupItem = groupListItemData.IsGroupItem;
-                var isGroupEnabled = listItem.IsGroupItem;
-                if (GroupItemTemplate != null && isGroupEnabled)
-                {
-                    listItem[!ListViewItem.ContentTemplateProperty] = this[!GroupItemTemplateProperty];
-                }
-                else if (ItemTemplate != null)
-                {
-                    listItem[!ListViewItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-                }
-                else
-                {
-                    listItem.ClearValue(ListViewItem.ContentTemplateProperty);
-                }
-            }
-            else
-            {
-                if (ItemTemplate != null)
-                {
-                    listItem[!ListViewItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-                }
-                else
-                {
-                    listItem.ClearValue(ListViewItem.ContentTemplateProperty);
-                }
-            }
-            
-            listItem[!ListViewItem.SizeTypeProperty]                = this[!SizeTypeProperty];
-            listItem[!ListViewItem.IsMotionEnabledProperty]         = this[!IsMotionEnabledProperty];
-            listItem[!ListViewItem.SelectedIndicatorProperty]       = this[!SelectedIndicatorProperty];
-            listItem[!ListViewItem.ItemHoverBgProperty]             = this[!ItemHoverBgProperty];
-            listItem[!ListViewItem.ItemSelectedBgProperty]          = this[!ItemSelectedBgProperty];
-            listItem[!ListViewItem.IsShowSelectedIndicatorProperty] = this[!IsShowSelectedIndicatorProperty];
-            listItem[!ListViewItem.ItemClickModeProperty]           = this[!ItemClickModeProperty];
-            ForwardItemTheme(this, listItem);
-            
-            PrepareListViewItem(listItem, item, index);
-
-            var originMotionEnabled = false;
-            try
-            {
-                originMotionEnabled = listItem.IsMotionEnabled;
-                listItem.SetCurrentValue(IsMotionEnabledProperty, false);
-                if (item is IListItemData itemData)
-                {
-                    NotifyRestoreDefaultContext(listItem, itemData);
-                }
-            }
-            finally
-            {
-                listItem.SetCurrentValue(IsMotionEnabledProperty, originMotionEnabled);
-            }
+            throw new ArgumentException("Expected a ListViewItem container.", nameof(container));
         }
-        else
+
+        if (row is GroupHeaderItem header)
         {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type ListViewItem.");
+            PrepareGroupHeader(header, item as GroupListItemData);
+        }
+        if (IsGroupDataItem(item) && GroupItemTemplate is { } template)
+        {
+            // ItemsControl supplies the effective row template as a local value. Only a group heading
+            // replaces it, so a DisplayMemberBinding on a data row survives preparation.
+            row.ContentTemplate = template;
+        }
+
+        ApplyRowTheme(row);
+        PrepareListViewItem(row, item, index);
+        if (item is IListItemData data)
+        {
+            NotifyRestoreDefaultContext(row, data);
         }
     }
-    
+
     /// <summary>
-    /// Called for an item container after the list forwarded its item properties and theme to it and before
+    /// Called for an item container after the list applied its content template and before
     /// the item context is restored. The base implementation does nothing.
     /// </summary>
     /// <param name="listItem">
@@ -1122,48 +1041,19 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
         }
     }
 
-    private bool ShouldShowSplitLine(bool isLastItem)
-    {
-        if (IsBorderless)
-        {
-            return true;
-        }
-
-        if (!isLastItem)
-        {
-            return true;
-        }
-
-        return BottomPagination is not null;
-    }
-
-    private bool IsLastItem(Control container)
-    {
-        return IndexFromContainer(container) == ItemCount - 1;
-    }
+    private bool ShouldShowSplitLine(bool isLastItem) => IsBorderless || !isLastItem || BottomPagination is not null;
 
     private void RefreshContainerSplitLines()
     {
-        var presenter = this.GetVisualDescendants().OfType<ItemsPresenter>().FirstOrDefault();
-        if (presenter?.Panel is null)
+        foreach (var container in GetRealizedContainers())
         {
-            return;
-        }
-
-        // Realized containers only; unrealized ones receive the correct value when
-        // they are prepared. A container's item is its Content for generated
-        // containers and the container itself for directly supplied containers.
-        foreach (var child in presenter.Panel.Children)
-        {
-            if (child is not ListViewItem listItem)
+            if (container is ListViewItem row)
             {
-                continue;
+                row.IsSplitLineVisible = ShouldShowSplitLine(IndexFromContainer(row) == ItemCount - 1);
             }
-
-            listItem.IsSplitLineVisible = ShouldShowSplitLine(IsLastItem(listItem));
         }
     }
-    
+
     /// <summary>
     /// Updates the selection from a pointer event on an item container: Shift selects the range from the
     /// anchor, the command modifier toggles, and a pressed right button is passed on to the selection update.
@@ -1183,9 +1073,7 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     {
         if (IsSelectable)
         {
-            // TODO: read the hotkey configuration from TopLevel.PlatformSettings instead of the application-wide
-            // settings once the tests that select items with the pointer host the ListView in a TopLevel.
-            var hotkeys = Application.Current!.PlatformSettings?.HotkeyConfiguration;
+            var hotkeys = this.GetPlatformSettings()?.HotkeyConfiguration;
             var toggle  = hotkeys is not null && e.KeyModifiers.HasAllFlags(hotkeys.CommandModifiers);
 
             return UpdateSelectionFromEventSource(
@@ -1358,7 +1246,9 @@ public partial class ListView : ItemsControl, ICustomizableSizeTypeAware, IMotio
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        NotifyApplyTemplateForSelecting();
+        _initialScroll?.Abort();
+        _initialScroll = null;
+        RequestInitialScroll();
         UpdatePseudoClasses();
         ConfigureEmptyIndicator();
         HandlePaginationVisibility();

@@ -204,9 +204,7 @@ public partial class TransferListView : ListView, ITransferView
 
     /// <summary>
     /// Adds the list view item class and the source or target item class chosen by <see cref="ViewType" /> to a
-    /// <see cref="TransferListItem" />, and binds its <c>IsCheckable</c> property to the
-    /// <c>IsSelectable</c> property of the view, so that a row is checkable only while the view is selectable. The base
-    /// member is called first.
+    /// <see cref="TransferListItem" />. The base member is called first.
     /// </summary>
     protected override void PrepareListViewItem(ListViewItem listItem, object? item, int index)
     {
@@ -215,15 +213,7 @@ public partial class TransferListView : ListView, ITransferView
         {
             transferListItem.Classes.Add(ListViewSemanticParts.ItemClass);
             transferListItem.Classes.Add(GetDirectionItemClass());
-            transferListItem[!TransferListItem.IsCheckableProperty] = this[!IsSelectableProperty];
         }
-    }
-
-    private string GetDirectionItemClass()
-    {
-        return ViewType == TransferViewType.Source
-            ? ListTransferSemanticParts.SourceItemClass
-            : ListTransferSemanticParts.TargetItemClass;
     }
 
     /// <summary>
@@ -268,9 +258,8 @@ public partial class TransferListView : ListView, ITransferView
         if (selectAction is TransferSelectAction.SelectCurrentPage or TransferSelectAction.InvertSelectCurrentPage)
         {
             using var batch = BeginSelectionBatchUpdate();
-            for (var i = 0; i < ItemCount; i++)
+            foreach (var index in EnumerateCurrentViewSourceIndexes())
             {
-                var index = GlobalIndex(i);
                 if (!TryGetSourceItem(index, out var item) || item is not IListItemData { IsEnabled: true })
                 {
                     continue;
@@ -337,6 +326,13 @@ public partial class TransferListView : ListView, ITransferView
     }
 
     #endregion
+
+    private string GetDirectionItemClass()
+    {
+        return ViewType == TransferViewType.Source
+            ? ListTransferSemanticParts.SourceItemClass
+            : ListTransferSemanticParts.TargetItemClass;
+    }
 
     private void HandleItemsSourceChange()
     {
@@ -463,8 +459,7 @@ public partial class TransferListView : ListView, ITransferView
     {
         if (e.Source is CheckBox checkBox && GetContainerFromEventSource(e.Source) is TransferListItem listItem)
         {
-            var index = SelectionIndexFromContainer(listItem);
-            if (index != -1)
+            if (TryGetSourceIndexFromContainer(listItem, out var index))
             {
                 if (checkBox.IsChecked == true)
                 {

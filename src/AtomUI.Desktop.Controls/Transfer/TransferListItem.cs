@@ -11,17 +11,15 @@ namespace AtomUI.Desktop.Controls;
 public partial class TransferListItem : ListViewItem
 {
     #region 内部属性定义
-    internal static readonly DirectProperty<TransferListItem, bool> IsCheckableProperty =
-        AvaloniaProperty.RegisterDirect<TransferListItem, bool>(nameof(IsCheckable), 
-            o => o.IsCheckable,
-            (o, v) => o.IsCheckable = v);
-    
-    private bool _isCheckable;
+
+    internal static readonly StyledProperty<bool> IsCheckableProperty =
+        AvaloniaProperty.Register<TransferListItem, bool>(nameof(IsCheckable));
 
     internal bool IsCheckable
     {
-        get => _isCheckable;
-        set => SetAndRaise(IsCheckableProperty, ref _isCheckable, value);
+        get => GetValue(IsCheckableProperty);
+        set => SetValue(IsCheckableProperty, value);
     }
+
     #endregion
 }

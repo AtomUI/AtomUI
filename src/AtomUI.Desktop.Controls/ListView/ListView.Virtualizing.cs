@@ -1,5 +1,4 @@
 using AtomUI.Animations;
-using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using Avalonia.Controls;
 
@@ -15,15 +14,6 @@ public partial class ListView
     /// <param name="element">
     /// The container being released.
     /// </param>
-    /// <remarks>
-    /// <para>
-    /// Motion is switched off on the container and selection changes reported by the container are ignored
-    /// while the method runs.
-    /// </para>
-    /// <para>
-    /// The container releases its row data and entry id before it returns to the recycling pool.
-    /// </para>
-    /// </remarks>
     protected sealed override void ClearContainerForItemOverride(Control element)
     {
         if (element is ITransitionInitializationOwner owner)
@@ -31,37 +21,18 @@ public partial class ListView
             owner.TransitionInitialization.Reset();
         }
 
-        var originMotionEnabled = false;
-        try
+        if (element is ListViewItem row)
         {
-            _ignoreContainerSelectionChanged = true;
-            if (element is IMotionAwareControl motionAwareControl)
-            {
-                originMotionEnabled = motionAwareControl.IsMotionEnabled;
-                element.SetCurrentValue(IsMotionEnabledProperty, false);
-            }
-        
-            element.ClearValue(IsSelectedProperty);
-            if (element is ListViewItem listViewItem)
-            {
-                NotifyClearContainerForVirtualizingContext(listViewItem);
-                listViewItem.EntryId = null;
-            }
-            base.ClearContainerForItemOverride(element);
+            // Clear identity before selection so recycling cannot deselect the previous occurrence.
+            row.EntryId = null;
+            row.ClearValue(IsSelectedProperty);
+            NotifyClearContainerForVirtualizingContext(row);
         }
-        finally
-        {
-            if (element is IMotionAwareControl)
-            {
-                element.SetCurrentValue(IsMotionEnabledProperty, originMotionEnabled);
-            }
-            _ignoreContainerSelectionChanged = false;
-        }
+        base.ClearContainerForItemOverride(element);
     }
-    
+
     /// <summary>
-    /// Applies the values that come with the item data to a container: the data becomes <c>Content</c>, its
-    /// <c>IsEnabled</c> is copied, and group data also marks the container as a group heading.
+    /// Applies the enabled and group state after the base items control has supplied the item content.
     /// </summary>
     /// <param name="item">
     /// The container that receives the values.
@@ -79,7 +50,6 @@ public partial class ListView
     /// </remarks>
     protected virtual void NotifyRestoreDefaultContext(ListViewItem item, IListItemData itemData)
     {
-        item.SetCurrentValue(ListViewItem.ContentProperty, itemData);
         if (itemData is IGroupListItemData groupListItemData)
         {
             item.SetCurrentValue(ListViewItem.IsGroupItemProperty, groupListItemData.IsGroupItem);
@@ -88,8 +58,7 @@ public partial class ListView
     }
 
     /// <summary>
-    /// Clears <c>Content</c>, <c>ContentTemplate</c>, <c>IsEnabled</c> and <c>IsGroupItem</c> from a container
-    /// that is being recycled.
+    /// Clears row state before the base items control releases the content and template.
     /// </summary>
     /// <param name="item">
     /// The container being recycled.
@@ -101,8 +70,6 @@ public partial class ListView
     /// </remarks>
     protected virtual void NotifyClearContainerForVirtualizingContext(ListViewItem item)
     {
-        item.ClearValue(ListViewItem.ContentProperty);
-        item.ClearValue(ListViewItem.ContentTemplateProperty);
         item.ClearValue(ListViewItem.IsEnabledProperty);
         item.ClearValue(ListViewItem.IsGroupItemProperty);
     }

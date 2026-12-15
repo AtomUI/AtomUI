@@ -10,23 +10,50 @@ internal sealed class ListViewSelectionModel : IListViewSelection
     private IListCollectionEntryView? _view;
     private long? _anchorEntryId;
     private long? _activeEntryId;
-    private SelectionMode _mode = SelectionMode.Single;
+    private SelectionMode? _mode = SelectionMode.Single;
     private int _batchDepth;
-    private ListViewSelectionSnapshot _snapshot = ListViewSelectionSnapshot.Empty;
+    private ListViewSelectionSnapshot? _snapshot = ListViewSelectionSnapshot.Empty;
     private ListViewSelectionSnapshot? _batchOldState;
     private ListCollectionEntryChangeSet? _entryChange;
 
-    public SelectionMode Mode
+    // A null mode disables all selection, including the AlwaysSelected fallback.
+    internal void SetMode(SelectionMode? mode)
     {
-        get => _mode;
-        set => _mode = value;
+        if (_mode == mode)
+        {
+            return;
+        }
+
+        _mode = mode;
+        if (mode is null)
+        {
+            Clear();
+            return;
+        }
+
+        if (!IsMultiple && _selectedEntryIds.Count > 0)
+        {
+            var id = _activeEntryId ?? Snapshot.EntryIds[0];
+            _selectedEntryIds.Clear();
+            _selectedEntryIds.Add(id);
+            _anchorEntryId = _activeEntryId = id;
+        }
+        ApplyAlwaysSelectedFallback();
+        CommitSelection();
     }
 
-    public int AnchorIndex => _snapshot.AnchorIndex;
-    public int SelectedIndex => _snapshot.SelectedIndex;
-    public IReadOnlyList<int> SelectedIndexes => _snapshot.SelectedIndexes;
-    public object? SelectedItem => _snapshot.SelectedItem;
-    public IReadOnlyList<object?> SelectedItems => _snapshot.SelectedItems;
+    private bool IsMultiple => (_mode & SelectionMode.Multiple) == SelectionMode.Multiple;
+
+    // A batch may be queried between edits. Materialize only when read or when the outer scope commits.
+    private ListViewSelectionSnapshot Snapshot => _snapshot ??= BuildSnapshot();
+
+    public int AnchorIndex => Snapshot.AnchorIndex;
+    public int SelectedIndex => Snapshot.SelectedIndex;
+    public IReadOnlyList<int> SelectedIndexes => Snapshot.SelectedIndexes;
+    public object? SelectedItem => Snapshot.SelectedItem;
+    public IReadOnlyList<object?> SelectedItems => Snapshot.SelectedItems;
+
+    internal bool IsAnchor(long entryId) => _anchorEntryId == entryId;
 
     internal bool ContainsEntry(long entryId) => _selectedEntryIds.Contains(entryId);
 
@@ -43,103 +70,94 @@ internal sealed class ListViewSelectionModel : IListViewSelection
 
     public void Select(int sourceIndex)
     {
-        if (!TryGetEntry(sourceIndex, out var entry) || !IsEnabled(entry!.Item))
+        if (_mode is null || !TryGetEntry(sourceIndex, out var entry) || !IsEnabled(entry!.Item))
         {
             return;
         }
 
-        Mutate(() =>
+        if (!IsMultiple)
         {
-            if (HasAllFlags(_mode, SelectionMode.Toggle) && HasAllFlags(_mode, SelectionMode.Multiple))
-            {
-                if (_selectedEntryIds.Remove(entry.Id))
-                {
-                    if (_activeEntryId == entry.Id)
-                    {
-                        _activeEntryId = null;
-                    }
-                    _anchorEntryId = entry.Id;
-                    ApplyAlwaysSelectedFallback();
-                    return;
-                }
-                _selectedEntryIds.Add(entry.Id);
-            }
-            else
-            {
-                if (!HasAllFlags(_mode, SelectionMode.Multiple))
-                {
-                    _selectedEntryIds.Clear();
-                }
+            SelectOnly(entry);
+            return;
+        }
 
-                _selectedEntryIds.Add(entry.Id);
-            }
+        if (!_selectedEntryIds.Add(entry.Id) && _anchorEntryId == entry.Id && _activeEntryId == entry.Id)
+        {
+            return;
+        }
+        _anchorEntryId = _activeEntryId = entry.Id;
+        CommitSelection();
+    }
 
-            _anchorEntryId = entry.Id;
-            _activeEntryId = entry.Id;
-        });
+    internal void SelectOnly(ListCollectionEntry entry)
+    {
+        if (_mode is null || !IsEnabled(entry.Item) ||
+            (_selectedEntryIds.Count == 1 && _activeEntryId == entry.Id && _anchorEntryId == entry.Id))
+        {
+            return;
+        }
+
+        _selectedEntryIds.Clear();
+        _selectedEntryIds.Add(entry.Id);
+        _anchorEntryId = _activeEntryId = entry.Id;
+        CommitSelection();
     }
 
     public void Deselect(int sourceIndex)
     {
-        if (!TryGetEntry(sourceIndex, out var entry))
+        if (!TryGetEntry(sourceIndex, out var entry) || !_selectedEntryIds.Remove(entry!.Id))
         {
             return;
         }
 
-        Mutate(() =>
+        if (_anchorEntryId == entry.Id)
         {
-            if (_selectedEntryIds.Remove(entry!.Id))
-            {
-                if (_anchorEntryId == entry.Id)
-                {
-                    _anchorEntryId = null;
-                }
-
-                if (_activeEntryId == entry.Id)
-                {
-                    _activeEntryId = null;
-                }
-            }
-
-            ApplyAlwaysSelectedFallback();
-        });
+            _anchorEntryId = null;
+        }
+        if (_activeEntryId == entry.Id)
+        {
+            _activeEntryId = null;
+        }
+        ApplyAlwaysSelectedFallback();
+        CommitSelection();
     }
 
     public void Clear()
     {
-        Mutate(() =>
-        {
-            _selectedEntryIds.Clear();
-            _anchorEntryId = null;
-            _activeEntryId = null;
-            ApplyAlwaysSelectedFallback();
-        });
+        _selectedEntryIds.Clear();
+        _anchorEntryId = _activeEntryId = null;
+        ApplyAlwaysSelectedFallback();
+        CommitSelection();
     }
 
     public void SelectAll()
     {
-        Mutate(() =>
+        if (_mode is null || _view is null)
         {
-            foreach (var entry in _view?.LogicalEntries ?? Array.Empty<ListCollectionEntry>())
-            {
-                if (IsEnabled(entry.Item))
-                {
-                    _selectedEntryIds.Add(entry.Id);
-                }
-            }
+            return;
+        }
 
-            var first = _view?.LogicalEntries.FirstOrDefault(entry => IsEnabled(entry.Item));
-            if (first is not null)
+        foreach (var entry in _view.LogicalEntries)
+        {
+            if (!IsEnabled(entry.Item))
             {
-                _anchorEntryId ??= first.Id;
-                _activeEntryId ??= first.Id;
+                continue;
             }
-        });
+            if (!IsMultiple)
+            {
+                SelectOnly(entry);
+                return;
+            }
+            _selectedEntryIds.Add(entry.Id);
+            _anchorEntryId ??= entry.Id;
+            _activeEntryId ??= entry.Id;
+        }
+        CommitSelection();
     }
 
     internal void SelectRangeToEntry(long entryId, bool preserveExisting)
     {
-        if (_view is null || !_view.TryGetSourceIndex(entryId, out _) || !TryGetLogicalIndex(entryId, out var targetIndex))
+        if (!TryGetLogicalIndex(entryId, out var targetIndex))
         {
             return;
         }
@@ -156,31 +174,34 @@ internal sealed class ListViewSelectionModel : IListViewSelection
 
     private void SetRange(long anchorId, int anchorIndex, int targetIndex, bool preserveExisting)
     {
-        Mutate(() =>
+        if (_mode is null)
         {
-            if (!preserveExisting)
-            {
-                _selectedEntryIds.Clear();
-            }
+            return;
+        }
 
-            _anchorEntryId = anchorId;
-            _activeEntryId = null;
-            var step = anchorIndex <= targetIndex ? 1 : -1;
-            for (var index = anchorIndex; ; index += step)
+        if (!preserveExisting)
+        {
+            _selectedEntryIds.Clear();
+        }
+
+        _anchorEntryId = anchorId;
+        _activeEntryId = null;
+        var step = anchorIndex <= targetIndex ? 1 : -1;
+        for (var index = anchorIndex; ; index += step)
+        {
+            var entry = _view!.LogicalEntries[index];
+            if (IsEnabled(entry.Item))
             {
-                var entry = _view!.LogicalEntries[index];
-                if (IsEnabled(entry.Item))
-                {
-                    _selectedEntryIds.Add(entry.Id);
-                    _activeEntryId = entry.Id;
-                }
-                if (index == targetIndex)
-                {
-                    break;
-                }
+                _selectedEntryIds.Add(entry.Id);
+                _activeEntryId = entry.Id;
             }
-            ApplyAlwaysSelectedFallback();
-        });
+            if (index == targetIndex)
+            {
+                break;
+            }
+        }
+        ApplyAlwaysSelectedFallback();
+        CommitSelection();
     }
 
     internal IDisposable BeginSelectionBatchUpdate() => new BatchScope(this);
@@ -190,7 +211,14 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         if (TryGetEntry(start, out var first) && TryGetEntry(end, out var last) &&
             TryGetLogicalIndex(first!.Id, out var anchorIndex) && TryGetLogicalIndex(last!.Id, out var targetIndex))
         {
-            SetRange(first.Id, anchorIndex, targetIndex, preserveExisting: false);
+            if (IsMultiple)
+            {
+                SetRange(first.Id, anchorIndex, targetIndex, preserveExisting: false);
+            }
+            else
+            {
+                SelectOnly(last);
+            }
         }
     }
 
@@ -248,7 +276,7 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         }
         finally
         {
-            var selected = _snapshot.EntryIds;
+            var selected = Snapshot.EntryIds;
             _selectedEntryIds.Clear();
             if (restored is not null)
             {
@@ -323,25 +351,19 @@ internal sealed class ListViewSelectionModel : IListViewSelection
 
     internal event EventHandler<ListViewSelectionChange>? Changed;
 
-    private void Mutate(Action action)
-    {
-        action();
-        CommitSelection();
-    }
-
     private void CommitSelection(Dictionary<long, long>? restored = null, bool newLifecycle = false)
     {
         var previous = _snapshot;
-        _snapshot = BuildSnapshot();
+        _snapshot = null;
         if (_batchDepth == 0)
         {
-            Publish(previous, restored, newLifecycle);
+            Publish(previous!, restored, newLifecycle);
         }
     }
 
     private void Publish(ListViewSelectionSnapshot previous, Dictionary<long, long>? restored = null, bool newLifecycle = false)
     {
-        var current = _snapshot;
+        var current = Snapshot;
         if (ReferenceEquals(previous, current))
         {
             return;
@@ -354,6 +376,18 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         {
             return;
         }
+        // With no overlap the immutable projections are already the exact event payload.
+        // A new source can reuse numeric ids, so its nonempty snapshots still require key matching.
+        if (previous.EntryIds.Count == 0 || current.EntryIds.Count == 0 ||
+            (!newLifecycle && previous.EntryIds.Count == 1 && current.EntryIds.Count == 1 &&
+             previous.EntryIds[0] != current.EntryIds[0]))
+        {
+            Changed?.Invoke(this, new ListViewSelectionChange(previous, current,
+                previous.SelectedIndexes, previous.SelectedItems, current.SelectedIndexes, current.SelectedItems,
+                previous.EntryIds.Count != 0 || current.EntryIds.Count != 0));
+            return;
+        }
+
         var oldIndexes = new List<int>();
         var oldItems = new List<object?>();
         var retained = new HashSet<long>();
@@ -395,7 +429,13 @@ internal sealed class ListViewSelectionModel : IListViewSelection
             return ListViewSelectionSnapshot.Empty;
         }
 
-        var indexes = _selectedEntryIds.Select(id => ResolveSourceIndex(id)).Order().ToArray();
+        var indexes = new int[_selectedEntryIds.Count];
+        var position = 0;
+        foreach (var id in _selectedEntryIds)
+        {
+            indexes[position++] = ResolveSourceIndex(id);
+        }
+        Array.Sort(indexes);
         var ids = new long[indexes.Length];
         var items = new object?[indexes.Length];
         for (var i = 0; i < indexes.Length; i++)
@@ -430,9 +470,17 @@ internal sealed class ListViewSelectionModel : IListViewSelection
     {
         if (_view is not null)
         {
-            for (index = 0; index < _view.LogicalEntries.Count; index++)
+            // In source order, including untransformed paged views, the source slot already is the
+            // logical position. A transformed order must be checked by occurrence identity.
+            var entries = _view.LogicalEntries;
+            if (_view.TryGetSourceIndex(entryId, out index) && (uint)index < (uint)entries.Count &&
+                entries[index].Id == entryId)
             {
-                if (_view.LogicalEntries[index].Id == entryId)
+                return true;
+            }
+            for (index = 0; index < entries.Count; index++)
+            {
+                if (entries[index].Id == entryId)
                 {
                     return true;
                 }
@@ -457,27 +505,34 @@ internal sealed class ListViewSelectionModel : IListViewSelection
         }
     }
 
-    private void ApplyAlwaysSelectedFallback()
+    internal void OnProjectionCommitted()
     {
-        if (!HasAllFlags(_mode, SelectionMode.AlwaysSelected) || _selectedEntryIds.Count != 0)
+        if (!HasPendingEntryChange && ApplyAlwaysSelectedFallback())
         {
-            return;
+            CommitSelection();
+        }
+    }
+
+    private bool ApplyAlwaysSelectedFallback()
+    {
+        if ((_mode & SelectionMode.AlwaysSelected) != SelectionMode.AlwaysSelected || _selectedEntryIds.Count != 0)
+        {
+            return false;
         }
 
         var first = _view?.LogicalEntries.FirstOrDefault(entry => IsEnabled(entry.Item));
-        if (first is not null)
+        if (first is null)
         {
-            _selectedEntryIds.Add(first.Id);
-            _anchorEntryId = first.Id;
-            _activeEntryId = first.Id;
+            return false;
         }
+
+        _selectedEntryIds.Add(first.Id);
+        _anchorEntryId = _activeEntryId = first.Id;
+        return true;
     }
 
     private static bool IsEnabled(object? item)
         => item is not IListItemData data || data.IsEnabled;
-
-    private static bool HasAllFlags(SelectionMode value, SelectionMode flags)
-        => (value & flags) == flags;
 
     private sealed class BatchScope : IDisposable
     {
@@ -488,7 +543,7 @@ internal sealed class ListViewSelectionModel : IListViewSelection
             _owner = owner;
             if (owner._batchDepth++ == 0)
             {
-                owner._batchOldState = owner._snapshot;
+                owner._batchOldState = owner.Snapshot;
             }
         }
 

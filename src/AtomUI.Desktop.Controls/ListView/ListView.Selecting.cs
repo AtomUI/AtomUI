@@ -1,8 +1,11 @@
+using System.Diagnostics;
 using AtomUI.Controls;
 using AtomUI.Controls.Data;
 using AtomUI.Controls.Utils;
+using AtomUI.Utils;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -115,6 +118,8 @@ public partial class ListView
         set => SetValue(IsAutoScrollToSelectedItemProperty, value);
     }
 
+    private readonly ListViewSelectionModel _selection = new();
+
     /// <summary>
     /// The selection model of the list, through which the selection is queried and changed.
     /// A change made through it updates <see cref="SelectedIndex" />, <see cref="SelectedIndexes" />,
@@ -130,16 +135,16 @@ public partial class ListView
     /// </summary>
     public int SelectedIndex
     {
-        get => _selection.SelectedIndex;
+        get => Selection.SelectedIndex;
         set
         {
             if (value < 0)
             {
-                _selection.Clear();
+                Selection.Clear();
             }
             else
             {
-                _selection.Select(value);
+                Selection.Select(value);
             }
         }
     }
@@ -147,15 +152,27 @@ public partial class ListView
     /// <summary>
     /// The source indexes of the selected items.
     /// </summary>
-    public IReadOnlyList<int> SelectedIndexes => _selection.SelectedIndexes;
+    public IReadOnlyList<int> SelectedIndexes => Selection.SelectedIndexes;
     /// <summary>
     /// The active item, or <see langword="null" /> when there is no active item.
     /// </summary>
-    public object? SelectedItem => _selection.SelectedItem;
+    public object? SelectedItem => Selection.SelectedItem;
     /// <summary>
     /// The selected items, in the order of <see cref="SelectedIndexes" />.
     /// </summary>
-    public IReadOnlyList<object?> SelectedItems => _selection.SelectedItems;
+    public IReadOnlyList<object?> SelectedItems => Selection.SelectedItems;
+
+    private object? _selectedValue;
+
+    /// <summary>
+    /// The value of the active item evaluated with <see cref="SelectedValueBinding" />, or the active item itself
+    /// when no binding is set.
+    /// <see langword="null" /> when there is no active item.
+    /// </summary>
+    /// <remarks>
+    /// Updated after every selection change, before <see cref="SelectionChanged" /> is raised.
+    /// </remarks>
+    public object? SelectedValue => _selectedValue;
 
     /// <summary>
     /// The binding that is evaluated on the active item to produce <see cref="SelectedValue" />.
@@ -185,18 +202,25 @@ public partial class ListView
     }
 
     /// <summary>
-    /// The value of the active item evaluated with <see cref="SelectedValueBinding" />, or the active item itself
-    /// when no binding is set.
-    /// <see langword="null" /> when there is no active item.
+    /// The selection behavior, as a combination of <see cref="Avalonia.Controls.SelectionMode" /> flags.
+    /// The default is single selection. Leaving multiple selection keeps the active item or, if it was
+    /// deselected, the first selected item in source order.
+    /// <c>SelectionMode.Multiple</c> lets a range selection extend the selection from the anchor and lets a toggle
+    /// add or remove a single item.
+    /// <c>SelectionMode.Toggle</c> makes a user gesture toggle the item without the toggle modifier.
+    /// <c>SelectionMode.AlwaysSelected</c> fills an empty selection with the first enabled item in logical order
+    /// while selection is enabled.
     /// </summary>
-    /// <remarks>
-    /// Updated after every selection change, before <see cref="SelectionChanged" /> is raised.
-    /// </remarks>
-    public object? SelectedValue => _selectedValue;
+    public SelectionMode SelectionMode
+    {
+        get => GetValue(SelectionModeProperty);
+        set => SetValue(SelectionModeProperty, value);
+    }
 
     /// <summary>
-    /// Enables selection by typing: text that reaches the list is appended to a search term, and the first item of
-    /// the current view whose <c>ToString()</c> result starts with the term, ignoring case, is selected.
+    /// Selects the first enabled visible match for a case-insensitive prefix typed on the list or a row.
+    /// A pause of one second starts a new prefix. The search uses TextSearch.TextBinding, then DisplayMemberBinding,
+    /// then the item content.
     /// The default is <see langword="false" />.
     /// </summary>
     public bool IsTextSearchEnabled
@@ -216,26 +240,6 @@ public partial class ListView
         set => SetValue(IsWrapSelectionProperty, value);
     }
 
-    /// <summary>
-    /// The selection behavior, as a combination of <see cref="Avalonia.Controls.SelectionMode" /> flags.
-    /// A plain selection always replaces the current one.
-    /// <c>SelectionMode.Multiple</c> lets a range selection extend the selection from the anchor and lets a toggle
-    /// add or remove a single item.
-    /// <c>SelectionMode.Toggle</c> makes every selection toggle the item without the toggle modifier.
-    /// <c>SelectionMode.AlwaysSelected</c> selects the first item of the current view when a collection change
-    /// leaves the selection empty.
-    /// </summary>
-    public SelectionMode SelectionMode
-    {
-        get => GetValue(SelectionModeProperty);
-        set => SetValue(SelectionModeProperty, value);
-    }
-
-    /// <summary>
-    /// Returns whether <c>SelectionMode.AlwaysSelected</c> is set.
-    /// </summary>
-    protected bool AlwaysSelected => (SelectionMode & SelectionMode.AlwaysSelected) == SelectionMode.AlwaysSelected;
-
     #endregion
 
     #region 公共事件定义
@@ -250,7 +254,7 @@ public partial class ListView
     /// itself is the source.
     /// </remarks>
     public static readonly RoutedEvent<RoutedEventArgs> IsSelectedChangedEvent =
-        RoutedEvent.Register<ListView, RoutedEventArgs>("IsSelectedChanged", RoutingStrategies.Bubble);
+        SelectingItemsControl.IsSelectedChangedEvent;
 
     /// <summary>
     /// Identifies the <see cref="SelectionChanged" /> routed event.
@@ -273,15 +277,12 @@ public partial class ListView
 
     #endregion
 
-    private readonly ListViewSelectionModel _selection = new();
     private IListCollectionEntryView? _entryView;
-    private bool _ignoreContainerSelectionChanged;
-    private bool _hasScrolledToSelectedItem;
-    private object? _selectedValue;
+    private DispatcherOperation? _initialScroll;
     private bool _refreshSelectedValueOnCommit;
     private BindingEvaluator<object?>? _selectedValueBindingEvaluator;
     private string _textSearchTerm = string.Empty;
-    static bool HasAllFlags(SelectionMode value, SelectionMode flags) => (value & flags) == flags;
+    private long _lastTextInput;
 
     /// <summary>
     /// Returns whether the container is marked as selected.
@@ -303,7 +304,7 @@ public partial class ListView
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
+        RequestInitialScroll();
     }
 
     /// <summary>
@@ -320,11 +321,18 @@ public partial class ListView
     {
         if (change.Property == IsAutoScrollToSelectedItemProperty)
         {
-            AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
+            RequestInitialScroll();
         }
-        else if (change.Property == SelectionModeProperty)
+        else if (change.Property == SelectionModeProperty || change.Property == IsSelectableProperty)
         {
-            _selection.Mode = change.GetNewValue<SelectionMode>();
+            _selection.SetMode(IsSelectable ? SelectionMode : null);
+            _textSearchTerm = string.Empty;
+        }
+        else if (change.Property == IsTextSearchEnabledProperty || change.Property == ItemsSourceProperty ||
+                 change.Property == IsKeyboardFocusWithinProperty && !IsKeyboardFocusWithin ||
+                 change.Property == TextSearch.TextBindingProperty || change.Property == DisplayMemberBindingProperty)
+        {
+            _textSearchTerm = string.Empty;
         }
         else if (change.Property == IsWrapSelectionProperty)
         {
@@ -367,14 +375,8 @@ public partial class ListView
     protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
     {
         base.ContainerForItemPreparedOverride(container, item, index);
-        SetContainerEntry(container, index);
-        if (container is ListViewItem listItem)
-        {
-            listItem.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
-        }
-        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.ContainsEntry(selectedItem.EntryId.Value));
-        // Group headers have no source index; with no anchor (-1) they must not become the Tab target.
-        if (_selection.AnchorIndex >= 0 && _selection.AnchorIndex == SourceIndexFromViewIndex(index))
+        PrepareContainerState(container, index);
+        if (container is ListViewItem { EntryId: { } id } && _selection.IsAnchor(id))
         {
             KeyboardNavigation.SetTabOnceActiveElement(this, container);
         }
@@ -387,23 +389,19 @@ public partial class ListView
     protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
     {
         base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
-        SetContainerEntry(container, newIndex);
-        if (container is ListViewItem listItem)
-        {
-            listItem.IsSplitLineVisible = ShouldShowSplitLine(newIndex == ItemCount - 1);
-        }
-        MarkContainerSelected(container, container is ListViewItem selectedItem && selectedItem.EntryId is not null && _selection.ContainsEntry(selectedItem.EntryId.Value));
+        PrepareContainerState(container, newIndex);
     }
 
-    private void SetContainerEntry(Control container, int viewIndex)
+    private void PrepareContainerState(Control container, int index)
     {
-        if (container is not ListViewItem listItem || !TryGetPresentationNode(viewIndex, out var node))
+        if (container is ListViewItem row)
         {
-            return;
+            TryGetPresentationNode(index, out var node);
+            row.EntryId = node?.Entry?.Id;
+            row.IsGroupItem = node?.IsGroupHeader ?? row is GroupHeaderItem;
+            row.IsSplitLineVisible = ShouldShowSplitLine(index == ItemCount - 1);
+            ApplyContainerSelection(row);
         }
-
-        listItem.EntryId = node!.Entry?.Id;
-        listItem.IsGroupItem = node.IsGroupHeader;
     }
 
     /// <summary>
@@ -537,42 +535,6 @@ public partial class ListView
     protected IDisposable BeginSelectionBatchUpdate() => _selection.BeginSelectionBatchUpdate();
 
     /// <summary>
-    /// Returns the source index of the item at the view index <paramref name="index" />, or -1 when the current
-    /// view has no item with a source index there.
-    /// </summary>
-    protected int GlobalIndex(int index) => SourceIndexFromViewIndex(index);
-
-    /// <summary>
-    /// Returns the view index in the current view of the item at <paramref name="sourceIndex" />, or -1 when
-    /// the item is not in the current view.
-    /// </summary>
-    protected int GlobalIndexLocalIndex(int sourceIndex)
-        => TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex) ? viewIndex : -1;
-
-    /// <summary>
-    /// Returns the source index of the item that <paramref name="container" /> displays, or -1 when it has none.
-    /// </summary>
-    protected int SelectionIndexFromContainer(Control container)
-        => TryGetSourceIndexFromContainer(container, out var index) ? index : -1;
-
-    /// <summary>
-    /// Returns the source index of the item at the view index <paramref name="itemIndex" />, or -1 when the current
-    /// view has no item with a source index there.
-    /// </summary>
-    protected int SelectionIndexFromItemIndex(int itemIndex)
-        => SourceIndexFromViewIndex(itemIndex);
-
-    /// <summary>
-    /// Returns the view index in the current view of the item at <paramref name="sourceIndex" />, or -1 when
-    /// the item is not in the current view.
-    /// </summary>
-    protected int ItemIndexFromSelectionIndex(int sourceIndex)
-        => TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex) ? viewIndex : -1;
-
-    private int SourceIndexFromViewIndex(int viewIndex)
-        => TryGetSourceIndexFromViewIndex(viewIndex, out var sourceIndex) ? sourceIndex : -1;
-
-    /// <summary>
     /// Applies <c>UpdateSelection</c> to the item of the container that is, or visually contains,
     /// <paramref name="eventSource" />, passing the other arguments on unchanged.
     /// </summary>
@@ -591,63 +553,6 @@ public partial class ListView
 
         UpdateSelection(index, select, rangeModifier, toggleModifier, rightButton, fromFocus);
         return true;
-    }
-
-    /// <summary>
-    /// Moves the selection from the item container of the focused element in <paramref name="direction" /> and focuses
-    /// the target container. The other parameters have the same effect as in the overload that takes a start container.
-    /// A focused element outside the item containers is treated as no start container.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the selection moved.
-    /// <see langword="false" /> when no item container is the target.
-    /// </returns>
-    protected bool MoveSelection(NavigationDirection direction, bool wrap = false, bool rangeModifier = false)
-    {
-        var focused = TopLevel.GetTopLevel(this)?.FocusManager.GetFocusedElement();
-        return MoveSelection(GetContainerFromEventSource(focused), direction, wrap, rangeModifier);
-    }
-
-    /// <summary>
-    /// Moves the selection from the container <paramref name="from" /> to the next item container in
-    /// <paramref name="direction" />, and focuses the target container.
-    /// </summary>
-    /// <returns>
-    /// <see langword="true" /> when the selection moved.
-    /// <see langword="false" /> when the presenter panel does not support directional navigation, or when the next
-    /// container has no item with a source index, for example a group header.
-    /// </returns>
-    /// <remarks>
-    /// A <see langword="null" /> <paramref name="from" /> starts at an end of the view: moving up or left targets
-    /// the last item and any other direction targets the first item.
-    /// <paramref name="wrap" /> moves past the last item to the first one and past the first item to the last one.
-    /// <paramref name="rangeModifier" /> extends the selection from the anchor to the target item instead of
-    /// replacing it.
-    /// </remarks>
-    protected bool MoveSelection(Control? from, NavigationDirection direction, bool wrap = false, bool rangeModifier = false)
-    {
-        if (Presenter?.Panel is not INavigableContainer panel)
-        {
-            return false;
-        }
-
-        if (from is null)
-        {
-            direction = direction switch
-            {
-                NavigationDirection.Up or NavigationDirection.Left => NavigationDirection.Last,
-                _ => NavigationDirection.First,
-            };
-        }
-
-        if (GetNextControl(panel, direction, from, wrap) is Control next && TryGetSourceIndexFromContainer(next, out var index))
-        {
-            UpdateSelection(index, true, rangeModifier);
-            next.Focus();
-            return true;
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -692,40 +597,27 @@ public partial class ListView
             return;
         }
 
-        var mode = SelectionMode;
-        var multi = HasAllFlags(mode, SelectionMode.Multiple);
-        var toggle = toggleModifier || HasAllFlags(mode, SelectionMode.Toggle);
+        var toggle = toggleModifier || SelectionMode.HasAllFlags(SelectionMode.Toggle);
         if (!select)
         {
             _selection.Deselect(index);
         }
         else if (rightButton)
         {
-            if (!_selection.IsSelected(index))
+            if (!_selection.ContainsEntry(entry.Id))
             {
                 _selection.Select(index);
             }
         }
-        else if (rangeModifier && multi && _selection.AnchorIndex >= 0 && _entryView.TryGetSourceEntry(_selection.AnchorIndex, out var anchor))
+        else if (rangeModifier && SelectionMode.HasAllFlags(SelectionMode.Multiple) && _selection.AnchorIndex >= 0)
         {
             _selection.SelectRangeToEntry(entry.Id, toggle);
         }
-        else if (toggle && multi && !fromFocus)
+        else if (toggle && !fromFocus)
         {
-            if (_selection.IsSelected(index))
+            if (_selection.ContainsEntry(entry.Id))
             {
                 _selection.Deselect(index);
-            }
-            else
-            {
-                _selection.Select(index);
-            }
-        }
-        else if (toggle && !multi && !fromFocus)
-        {
-            if (_selection.IsSelected(index))
-            {
-                _selection.Clear();
             }
             else
             {
@@ -734,38 +626,52 @@ public partial class ListView
         }
         else
         {
-            using var batch = BeginSelectionBatchUpdate();
-            _selection.Clear();
-            _selection.Select(index);
+            _selection.SelectOnly(entry);
         }
     }
 
     private void ContainerSelectionChanged(RoutedEventArgs e)
     {
-        if (!_ignoreContainerSelectionChanged && e.Source is Control control && control.Parent == this &&
-            TryGetSourceIndexFromContainer(control, out var index))
+        if (e.Source is not ListViewItem row || !ReferenceEquals(row.Parent, this))
         {
-            if (GetIsSelected(control))
-            {
-                _selection.Select(index);
-            }
-            else
-            {
-                _selection.Deselect(index);
-            }
+            return;
         }
 
-        if (e.Source != this)
+        e.Handled = true;
+        if (row.EntryId is not { } id)
         {
-            e.Handled = true;
+            ApplyContainerSelection(row);
+            return;
+        }
+        if (row.IsSelected == _selection.ContainsEntry(id) || !TryGetSourceIndexFromContainer(row, out var index))
+        {
+            return;
+        }
+
+        if (row.IsSelected)
+        {
+            _selection.Select(index);
+        }
+        else
+        {
+            _selection.Deselect(index);
+        }
+
+        // A disabled row or an AlwaysSelected fallback can reject the requested state without
+        // changing the snapshot. Only reconcile the same occurrence after user handlers have run.
+        if (row.EntryId == id)
+        {
+            ApplyContainerSelection(row);
         }
     }
 
-    private void MarkContainerSelected(Control container, bool selected)
+    private void ApplyContainerSelection(ListViewItem row)
     {
-        _ignoreContainerSelectionChanged = true;
-        try { container.SetCurrentValue(IsSelectedProperty, selected); }
-        finally { _ignoreContainerSelectionChanged = false; }
+        var selected = row.EntryId is { } id && _selection.ContainsEntry(id);
+        if (row.IsSelected != selected)
+        {
+            row.SetCurrentValue(IsSelectedProperty, selected);
+        }
     }
 
     private void UpdateContainerSelection()
@@ -774,7 +680,10 @@ public partial class ListView
         {
             foreach (var child in panel.Children)
             {
-                MarkContainerSelected(child, TryGetSourceIndexFromContainer(child, out var index) && _selection.IsSelected(index));
+                if (child is ListViewItem row)
+                {
+                    ApplyContainerSelection(row);
+                }
             }
         }
     }
@@ -839,65 +748,81 @@ public partial class ListView
         }
     }
 
-    private void AutoScrollToSelectedItemIfNecessary(int sourceIndex)
+    private void RequestInitialScroll()
     {
-        if (!IsAutoScrollToSelectedItem || _hasScrolledToSelectedItem || Presenter is null || sourceIndex < 0 || !this.IsAttachedToVisualTree())
+        if (_initialScroll is null && IsAutoScrollToSelectedItem && Presenter is not null &&
+            _selection.AnchorIndex >= 0 && this.IsAttachedToVisualTree())
+        {
+            // The presenter needs its first layout. Resolve the anchor against the current projection
+            // when that layout is available, since the page, source or selection may already have changed.
+            _initialScroll = Dispatcher.InvokeAsync(ScrollToCurrentAnchor, DispatcherPriority.Loaded);
+        }
+    }
+
+    private void ScrollToCurrentAnchor()
+    {
+        if (IsAutoScrollToSelectedItem && this.IsAttachedToVisualTree() &&
+            TryGetViewIndexFromSourceIndex(_selection.AnchorIndex, out var index))
+        {
+            ScrollIntoView(index);
+        }
+        else
+        {
+            _initialScroll = null;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        if (_initialScroll?.Abort() == true)
+        {
+            _initialScroll = null;
+        }
+        _textSearchTerm = string.Empty;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnTextInput(TextInputEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (e.Handled || !IsTextSearchEnabled || !IsSelectable || string.IsNullOrEmpty(e.Text) ||
+            !(ReferenceEquals(e.Source, this) || e.Source is ListViewItem row && ReferenceEquals(row.Parent, this)))
         {
             return;
         }
 
-        if (!TryGetViewIndexFromSourceIndex(sourceIndex, out var viewIndex))
+        var now = Stopwatch.GetTimestamp();
+        _textSearchTerm = Stopwatch.GetElapsedTime(_lastTextInput, now) >= TimeSpan.FromSeconds(1)
+            ? e.Text : _textSearchTerm + e.Text;
+        _lastTextInput = now;
+        e.Handled = true;
+        var index = GetIndexFromTextSearch(_textSearchTerm);
+        if (index >= 0)
         {
-            return;
-        }
-
-        Dispatcher.Post(() => { ScrollIntoView(viewIndex); _hasScrolledToSelectedItem = true; });
-    }
-
-    internal int GetAnchorIndex() => _selection.AnchorIndex;
-
-    internal void NotifyApplyTemplateForSelecting()
-    {
-        _hasScrolledToSelectedItem = false;
-        AutoScrollToSelectedItemIfNecessary(GetAnchorIndex());
-    }
-
-    /// <summary>
-    /// Handles typed text as an item search when <see cref="IsTextSearchEnabled" /> is set.
-    /// The text is appended to the search term and the first item of the current view whose <c>ToString()</c> result
-    /// starts with the term, ignoring case, is selected.
-    /// Such text input is marked handled; text input that is already handled is ignored.
-    /// </summary>
-    protected void OnTextInputForSelecting(TextInputEventArgs e)
-    {
-        if (!e.Handled && IsTextSearchEnabled && !string.IsNullOrEmpty(e.Text))
-        {
-            _textSearchTerm += e.Text;
-            var index = GetIndexFromTextSearch(_textSearchTerm);
-            if (index >= 0)
-            {
-                SelectedIndex = index;
-            }
-
-            e.Handled = true;
+            SelectedIndex = index;
         }
     }
 
     private int GetIndexFromTextSearch(string term)
     {
-        if (_entryView is null)
+        using var evaluator = BindingEvaluator<object?>.TryCreate(TextSearch.GetTextBinding(this) ?? DisplayMemberBinding);
+        foreach (var index in EnumerateCurrentViewSourceIndexes())
         {
-            return -1;
-        }
-
-        foreach (var sourceIndex in EnumerateCurrentViewSourceIndexes())
-        {
-            if (_entryView.TryGetSourceEntry(sourceIndex, out var entry) && entry!.Item?.ToString()?.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) == true)
+            if (!TryGetSourceItem(index, out var item) || item is not IListItemData { IsEnabled: true } data)
             {
-                return sourceIndex;
+                continue;
+            }
+
+            // Equal records may display different values. Evaluate each occurrence independently.
+            evaluator?.ClearDataContext();
+            var value = evaluator is null ? data.Content : evaluator.Evaluate(item);
+            if (value?.ToString()?.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) == true)
+            {
+                return index;
             }
         }
         return -1;
     }
-
 }

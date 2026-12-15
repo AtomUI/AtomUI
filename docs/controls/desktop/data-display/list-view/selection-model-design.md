@@ -79,7 +79,18 @@ internal sealed class ListCollectionEntry
 - 过滤或分页隐藏已选 entry 时，选择状态保留；entry 再次进入当前投影后恢复选中视觉。
 - 组标题没有 source index，所有选择入口均跳过组标题。
 
-范围选择按照当前 view projection 的可选择条目顺序计算，跳过组标题和不可选择条目，再把结果转换为一组 `EntryId`。Select-all 作用于当前过滤结果中的全部可选择业务 entry，不包含组标题；分页只限制容器展示，不缩小该逻辑结果。
+多选模式的范围选择按照当前逻辑视图 的可选择条目顺序计算，跳过组标题和不可选择条目，再把结果转换为一组 `EntryId`。Select-all 作用于当前过滤结果中的全部可选择业务 entry，不包含组标题；分页只限制容器展示，不缩小该逻辑结果。
+
+### 3.4 选择命令与输入
+
+`Select(i)` 明确选中指定条目。交互层把反选手势解析为 `Select` 或 `Deselect`。关闭选择时清空选区，暂停所有选择命令和必选回退。
+
+| 操作 | 单选 | 多选 |
+| --- | --- | --- |
+| `Select(i)` | 只保留该项 | 加入该项，更新活动项与锚点 |
+| `SelectRange(start, end)` | 两端有效时选中可用终点 | 由起点朝终点遍历逻辑区间，跳过禁用项 |
+| `SelectAll()` | 选择首个可用项 | 加入过滤结果中所有可用项，跨页去重 |
+| 从多选切至单选 | 保留活动项，没有活动项则取已选源索引最小项 | — |
 
 ## 4. 架构与状态所有权
 
@@ -116,7 +127,7 @@ View projection 至少区分两类节点：
 - Item node：持有一个 source entry，具有 `EntryId` 和 source index，可以参与选择。
 - Group header node：持有 `GroupListItemData` 展示数据，没有 `EntryId` 和 source index，不参与选择。
 
-`PrepareContainerForItemOverride` 将 item node 的 `EntryId` 写入容器准备上下文，并按该 EntryId 读取 `Selection.IsSelected`。`ContainerIndexChangedOverride` 重新读取 view node 与 entry 映射，不从容器 item 反查 EntryId。
+`ContainerForItemPreparedOverride` 将 item node 的 `EntryId` 写入容器准备上下文，并按该 EntryId 读取 `Selection.IsSelected`。`ContainerIndexChangedOverride` 重新读取 view node 与 entry 映射，不从容器 item 反查 EntryId。
 
 容器回收必须清除 entry context、`IsSelected` 本地值和现有虚拟化状态。重新准备后的容器只投影新 entry 的状态。
 
@@ -198,6 +209,8 @@ Reset 和 `ItemsSource` 替换建立新的 entry 生命周期：
 当 Remove、Reset 或数据源替换使选择集合为空，且 `SelectionMode.AlwaysSelected` 有效时，选择模型选中当前逻辑视图中的第一个可选择业务 entry。组标题、禁用条目和不在过滤结果中的条目不作为回退目标。逻辑视图为空时保持无选择。
 
 ## 8. 通知与一致性
+
+批量选择从最外层开始时的只读快照计算差异。批次内的查询可以看到已执行的命令，既有快照保持不变。嵌套批次退出时不发布通知，最外层结束后仅对实际变更发出通知。
 
 一次数据或选择变化按以下顺序提交：
 

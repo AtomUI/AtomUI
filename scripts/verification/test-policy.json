@@ -1718,6 +1718,12 @@
             ]
           },
           {
+            "project": "AtomUI.Controls.Themes.AntDesign",
+            "directory": "src/DesignLanguages/AntDesign/AtomUI.Controls.Themes.AntDesign",
+            "inputs": ["Avatar"],
+            "references": ["AtomUI.Controls"]
+          },
+          {
             "project": "AtomUI.Desktop.Controls",
             "inputs": [
               "AutoComplete",
@@ -1796,6 +1802,7 @@
             "references": [
               "AtomUI.Controls.Shared",
               "AtomUI.Controls",
+              "AtomUI.Controls.Themes.AntDesign",
               "AtomUI.Desktop.Controls",
               "AtomUI.Desktop.Controls.DataGrid",
               "AtomUI.Desktop.Controls.ColorPicker"

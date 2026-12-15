@@ -53,7 +53,7 @@ T7 内部的先后：TopLevel Drawer < Tour < Dialog < LightDismiss < TextSelect
 | AtomUI Window `PART_VisualLayerManager` | T1–T8 | 唯一有 T6 的宿主 |
 | PopupRoot / OverlayPopupHost / EmbeddableControlRoot 的 `VisualLayerManager`、浏览器 Gallery shell 自建的 `VisualLayerManager`、Gallery Tour 舞台的嵌套 `VisualLayerManager` | T1–T5、T7、T8（按需） | 号码与 Window 相同 |
 | 表面宿主（见下文，包括 chrome 层内的那一个） | T1–T5 | 内容角色的作用域宿主；TopLevel 角色（T6–T8）的解析跳过它 |
-| ScrollViewer `ScrollContentPresenter` 的内容包裹面板（随滚动） | T1、T3、T5 | 作用域 Drawer 在这里的 T5 |
+| ScrollViewer 内容呈现器按需创建的装饰面板（随滚动） | T3、T5 | 作用域 Drawer 在这里的 T5 |
 | ScrollViewer `ScopeAwareOverlayLayerPanel#PART_ContentHost`（视口固定） | T1（滚动区与滚动条）、T4、T5 | 作用域 Dialog（`OverlayScope` 落在这里时）在 T5，高于 FloatButton |
 | 树外：drawn decorations overlay、原生 popup 窗口 | — | 按规则 5 处理 |
 
@@ -79,7 +79,7 @@ T7 内部的先后：TopLevel Drawer < Tour < Dialog < LightDismiss < TextSelect
 
 `LayerLadder` 是唯一号码真源，同时是**唯一的层注入入口**：
 
-- 向 `VisualLayerManager` 宿主注入角色层时，先确保 Avalonia `AdornerLayer` 已创建（通过公开 API `AdornerLayer.GetAdornerLayer`）并被设为 T2 号码（幂等），再调用既有的 `VisualLayerManagerReflectionExtensions.AddLayer`；向 Panel 宿主（滚动内容包裹面板、`ScopeAwareOverlayLayerPanel`）注入时，以同一号码作为子项 ZIndex。
+- 向 `VisualLayerManager` 宿主注入角色层时，先确保 Avalonia `AdornerLayer` 已创建（通过公开 API `AdornerLayer.GetAdornerLayer`）并被设为 T2 号码（幂等），再调用既有的 `VisualLayerManagerReflectionExtensions.AddLayer`；向 Panel 宿主（滚动内容装饰面板、`ScopeAwareOverlayLayerPanel`）注入时，以同一号码作为子项 ZIndex。
 - AtomUI Window 取得 `PART_VisualLayerManager`（模板应用，含重套用）时，也会调用一次“确保 T2 号码”，保证未注入任何层时 Badge 也已在阶梯位置。
 - 不新增反射。Avalonia 12.1.6 只在私有 `AddLayer` 中赋值一次 `ZIndex`，此后不回写；这个前提由守护测试兜底（见测试要求）。
 - `LayerLadder.IsSurfaceHost` 是 public 附加属性（设置在 `VisualLayerManager` 上），标记一个宿主是表面宿主。
@@ -244,6 +244,10 @@ Avalonia 原生 `AdornerLayer` 是共享的 T2 内容装饰层，紧贴控件的
 ### ScopeAwareAdornerLayer（T3 内容覆盖）
 
 `ScopeAwareAdornerLayer` 是 AtomUI 的作用域感知内容覆盖层。它会优先寻找最近的 `ScrollContentPresenter` 或 `VisualLayerManager`（表面宿主也算），必要时注入到内容宿主中，适合需要跟随目标作用域、滚动区域或局部窗口内容的覆盖元素。它只承载内容覆盖，不再承载 Drawer。
+
+内置滚动呈现器按需把装饰面板与内容并列放置。原内容继续参与测量和逻辑滚动，装饰面板不增加滚动范围。
+物理滚动时面板与内容使用相同的偏移。逻辑滚动时由内容定位已实现的子项，装饰依据目标在面板中的实际位置排列。
+局部 Drawer 与内容覆盖共用这个面板，各自使用独立的层。固定在视口上的 Dialog 仍使用视口宿主。
 
 典型使用者：
 

@@ -1,3 +1,4 @@
+using AtomUI.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -7,7 +8,7 @@ namespace AtomUI.Desktop.Controls;
 /// <summary>
 /// Keeps empty content and disabled axes out of the physical scroll range.
 /// </summary>
-internal sealed class ScrollViewportPresenter : ScrollContentPresenter
+internal sealed class ScrollViewportPresenter : LayeredScrollContentPresenter
 {
     protected override Type StyleKeyOverride => typeof(ScrollContentPresenter);
 

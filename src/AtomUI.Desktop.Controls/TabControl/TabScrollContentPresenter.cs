@@ -1,13 +1,13 @@
-﻿using Avalonia;
+﻿using AtomUI.Controls.Primitives;
+using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Rendering;
 
 namespace AtomUI.Desktop.Controls;
 
-internal class TabScrollContentPresenter : ScrollContentPresenter, ICustomHitTest
+internal class TabScrollContentPresenter : LayeredScrollContentPresenter, ICustomHitTest
 {
     #region 内部属性定义
 

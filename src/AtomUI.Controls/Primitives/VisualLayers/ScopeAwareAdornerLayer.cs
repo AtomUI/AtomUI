@@ -1,11 +1,10 @@
 using System.Collections.Specialized;
-using System.Diagnostics;
-using System.Reactive.Disposables;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -26,8 +25,8 @@ public class ScopeAwareAdornerLayer : Canvas
     /// Identifies the <c>AdornedElement</c> attached property, which an adorner carries for the element it
     /// adorns. See <see cref="SetAdornedElement" />.
     /// </summary>
-    public static readonly AttachedProperty<Control?> AdornedElementProperty =
-        AvaloniaProperty.RegisterAttached<ScopeAwareAdornerLayer, Visual, Control?>("AdornedElement");
+    public static readonly AttachedProperty<Visual?> AdornedElementProperty =
+        AvaloniaProperty.RegisterAttached<ScopeAwareAdornerLayer, Visual, Visual?>("AdornedElement");
 
     /// <summary>
     /// Identifies the <c>Adorner</c> attached property, which an adorned element carries for its adorner.
@@ -50,8 +49,7 @@ public class ScopeAwareAdornerLayer : Canvas
     /// </summary>
     /// <remarks>
     /// <para>
-    /// When an adorned element cannot be translated into the layer directly, its position is computed relative
-    /// to this visual, plus the scroll offset when it is a <c>ScrollContentPresenter</c>.
+    /// Scroll presenters keep this host even when their content or data template changes.
     /// </para>
     /// </remarks>
     public Visual? LayerHost
@@ -67,13 +65,31 @@ public class ScopeAwareAdornerLayer : Canvas
     private static readonly AttachedProperty<AdornedElementInfo?> AdornedElementInfoProperty =
         AvaloniaProperty.RegisterAttached<ScopeAwareAdornerLayer, Visual, AdornedElementInfo?>("AdornedElementInfo");
 
-    private static readonly AttachedProperty<ScopeAwareAdornerLayer?> SavedAdornerLayerProperty =
-        AvaloniaProperty.RegisterAttached<Visual, Visual, ScopeAwareAdornerLayer?>("SavedAdornerLayer");
-
     private static readonly AttachedProperty<ScopeAwareAdornerLayer?> CachedLayerProperty =
         AvaloniaProperty.RegisterAttached<ScopeAwareAdornerLayer, Visual, ScopeAwareAdornerLayer?>("CachedLayer");
 
-    private static readonly RelativePoint TransformOrigin = new(new Point(0, 0), RelativeUnit.Absolute);
+    #endregion
+
+    #region 内部协作 API
+
+    internal static ScopeAwareAdornerLayer? GetOrInjectLayer(Layoutable layerHost)
+    {
+        if (layerHost.GetValue(CachedLayerProperty) is { } cached &&
+            cached.GetVisualParent() is { } parent &&
+            (ReferenceEquals(parent, layerHost) ||
+             (layerHost is LayeredScrollContentPresenter && ReferenceEquals(parent.GetVisualParent(), layerHost))))
+        {
+            return cached;
+        }
+
+        var layer = FindAdornerLayer(layerHost) ?? InjectLayer(layerHost);
+        // Only stable hosts keep a cache. A replaceable Content panel may outlive its visual root.
+        if (layer is not null && layerHost is VisualLayerManager or LayeredScrollContentPresenter)
+        {
+            layerHost.SetValue(CachedLayerProperty, layer);
+        }
+        return layer;
+    }
 
     #endregion
 
@@ -81,11 +97,6 @@ public class ScopeAwareAdornerLayer : Canvas
     {
         AdornedElementProperty.Changed.AddClassHandler<Visual>(HandleAdornedElementChanged);
         AdornerProperty.Changed.AddClassHandler<Visual>(HandleAdornerChanged);
-    }
-
-    public ScopeAwareAdornerLayer()
-    {
-        Children.CollectionChanged += ChildrenCollectionChanged;
     }
 
     /// <summary>
@@ -134,86 +145,52 @@ public class ScopeAwareAdornerLayer : Canvas
     /// </returns>
     /// <remarks>
     /// <para>
-    /// The scope host is resolved in this order: the nearest <c>ScrollContentPresenter</c> at or above
-    /// <paramref name="visual" />, moved up to the first one that contains the adorned element when
-    /// <paramref name="visual" /> is an adorner; a surface host marked with
-    /// <see cref="LayerLadder.SetIsSurfaceHost" /> that is nearer than that presenter, unless the adorned
-    /// element lies outside it; when no host was found that way and <paramref name="visual" /> lies in a layer
-    /// of this exact type, that layer, which is returned as it is; the <c>VisualLayerManager</c> that
-    /// <c>LayerLadder.FindContentLayerManager</c> returns; and finally the <c>TopLevel</c>.
+    /// The nearest applicable scroll presenter or surface host wins. Otherwise an existing content overlay,
+    /// a visual layer manager or the top level supplies the layer. Presentation layers are never shared
+    /// with content adorners.
     /// </para>
     /// <para>
-    /// Injecting a layer into a <c>ScrollContentPresenter</c> or a <c>ContentControl</c> replaces its content
-    /// with a wrapping panel that holds the original content and the layer.
+    /// Built-in scroll presenters leave the content and its template intact. Other scroll presenters and
+    /// top levels without a layer manager may wrap the content to provide a host.
     /// </para>
     /// </remarks>
     public static ScopeAwareAdornerLayer? GetLayer(Visual visual)
     {
-        Layoutable? layerHost = visual.FindAncestorOfType<ScrollContentPresenter>(true);
-        var         adorned   = GetAdornedElement(visual);
-        if (layerHost != null && adorned != null)
+        var adorned = GetAdornedElement(visual);
+        VisualLayerManager? manager = null;
+        ScopeAwareAdornerLayer? containing = null;
+        for (Visual? current = visual; current != null; current = current.GetVisualParent())
         {
-            while (layerHost != null && layerHost.IsVisualAncestorOf(adorned) == false)
+            if (current is ScrollContentPresenter presenter &&
+                (adorned is null || presenter.IsVisualAncestorOf(adorned)))
             {
-                layerHost = layerHost.FindAncestorOfType<ScrollContentPresenter>();
+                return GetOrInjectLayer(presenter);
+            }
+
+            if (current is VisualLayerManager candidate && !ReferenceEquals(current, visual))
+            {
+                manager ??= candidate;
+                if (LayerLadder.GetIsSurfaceHost(candidate) &&
+                    (adorned is null || candidate.IsVisualAncestorOf(adorned)))
+                {
+                    return GetOrInjectLayer(candidate);
+                }
+            }
+            else if (current is ScopeAwareAdornerLayer layer)
+            {
+                containing ??= layer;
             }
         }
 
-        // Nearest scope wins: a surface host nearer than the scroll host takes precedence (for example the
-        // surface of a scoped Drawer in scrolled content). When the adorned element lies outside that surface,
-        // the scroll host chosen above for the element is kept, so that a Drawer and the like keep following
-        // scrolling.
-        if (LayerLadder.PreferNearerSurfaceHost(visual, layerHost) is VisualLayerManager surfaceHost &&
-            (adorned is null || surfaceHost.IsVisualAncestorOf(adorned)))
+        // Presentation layers also derive from this class. Reusing one would put a watermark over a drawer.
+        if (containing is not null && IsContentOverlayLayer(containing))
         {
-            layerHost = surfaceHost;
+            return containing;
         }
 
-        // The reuse of a containing layer accepts only T3 instances of the exact type: content overlays such as a
-        // Watermark inside a presentation layer subclass (T5/T7) must not land in that presentation layer as a
-        // sibling, or they would paint above a Drawer that is higher.
-        if (layerHost == null &&
-            visual.FindAncestorOfType<ScopeAwareAdornerLayer>(true) is { } containingLayer &&
-            IsContentOverlayLayer(containingLayer))
-        {
-            return containingLayer;
-        }
-
-        layerHost ??= LayerLadder.FindContentLayerManager(visual);
-        if (layerHost == null && TopLevel.GetTopLevel(visual) is { } topLevel)
-        {
-            layerHost = topLevel;
-        }
-
-        if (layerHost == null)
-        {
-            return null;
-        }
-
-        return GetOrInjectLayer(layerHost);
-    }
-
-    /// <summary>
-    /// Finds (or injects) the T3 layer on the given host. When the host is a TopLevel, the layer is injected
-    /// through the content wrapping panel, so that presentation layers on a TopLevel without a
-    /// VisualLayerManager share that panel.
-    /// </summary>
-    internal static ScopeAwareAdornerLayer? GetOrInjectLayer(Layoutable layerHost)
-    {
-        var cachedLayer = layerHost.GetValue(CachedLayerProperty);
-        if (cachedLayer?.GetVisualParent() != null)
-        {
-            return cachedLayer;
-        }
-
-        var layer = FindAdornerLayer(layerHost);
-        layer ??= InjectLayer(layerHost);
-        if (layer != null)
-        {
-            layerHost.SetValue(CachedLayerProperty, layer);
-        }
-
-        return layer;
+        Layoutable? host = manager ?? LayerLadder.FindContentLayerManager(visual);
+        host ??= TopLevel.GetTopLevel(visual);
+        return host is null ? null : GetOrInjectLayer(host);
     }
 
     /// <summary>
@@ -270,214 +247,82 @@ public class ScopeAwareAdornerLayer : Canvas
     {
         foreach (var child in Children)
         {
-            if (child is AvaloniaObject ao)
-            {
-                var info = ao.GetValue(AdornedElementInfoProperty);
-
-                if (info != null && info.Bounds.HasValue)
-                {
-                    child.Measure(info.Bounds.Value.Bounds.Size);
-                }
-                else
-                {
-                    child.Measure(availableSize);
-                }
-            }
+            var tracking = child.GetValue(AdornedElementInfoProperty);
+            child.Measure(tracking?.Bounds.Size ?? availableSize);
         }
 
         return default;
     }
 
     /// <summary>
-    /// Places every adorner at the bounds snapshot of its adorned element: translated by the snapshot
-    /// transform and clipped to the snapshot bounds. An adorner without a snapshot is arranged as a plain
-    /// child of the canvas. An override must call this implementation, or the adorners are not placed.
+    /// Places each adorner at the bounds of its target in layer coordinates. Children without a target
+    /// use normal canvas positioning. Derived layers must call this implementation.
     /// </summary>
-    /// <param name="finalSize">
-    /// The size allocated to the layer.
-    /// </param>
     protected override Size ArrangeOverride(Size finalSize)
     {
         foreach (var child in Children)
         {
-            if (child is AvaloniaObject ao)
+            if (child.GetValue(AdornedElementInfoProperty) is { } tracking)
             {
-                var info = ao.GetValue(AdornedElementInfoProperty);
-
-                if (info != null && info.Bounds.HasValue)
-                {
-                    UpdateTransform(child, info, info.Bounds.Value.Transform);
-                    UpdateClip(child, info.Bounds.Value);
-                    child.Arrange(info.Bounds.Value.Bounds);
-                }
-                else
-                {
-                    ArrangeChild(child, finalSize);
-                }
+                tracking.Arrange(child);
+            }
+            else
+            {
+                ArrangeChild(child, finalSize);
             }
         }
 
         return finalSize;
     }
 
-    private static void UpdateTransform(Control child, AdornedElementInfo info, Matrix matrix)
+    /// <inheritdoc />
+    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        info.Transform ??= new MatrixTransform();
-
-        if (!ReferenceEquals(child.RenderTransform, info.Transform))
+        if (e.Action is NotifyCollectionChangedAction.Remove or NotifyCollectionChangedAction.Replace)
         {
-            child.RenderTransform = info.Transform;
-        }
-
-        if (info.Transform.Matrix != matrix)
-        {
-            info.Transform.Matrix = matrix;
-        }
-
-        if (child.RenderTransformOrigin != TransformOrigin)
-        {
-            child.RenderTransformOrigin = TransformOrigin;
-        }
-    }
-
-    private void ChildrenCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        switch (e.Action)
-        {
-            case NotifyCollectionChangedAction.Add:
-                foreach (Visual i in e.NewItems!)
-                {
-                    UpdateAdornedElement(i, i.GetValue(AdornedElementProperty));
-                }
-
-                break;
-
-            case NotifyCollectionChangedAction.Remove:
-                foreach (Visual i in e.OldItems!)
-                {
-                    UpdateAdornedElement(i, null);
-                }
-
-                break;
-
-            case NotifyCollectionChangedAction.Reset:
-                break;
-        }
-
-        InvalidateArrange();
-    }
-
-    // The mirrored element's local x=0 is at its far edge in the layer.
-    private static Point GetAdornedOrigin(Matrix transform, double width) =>
-        new(transform.M31 + Math.Min(0, transform.M11 * width), transform.M32);
-
-    private void UpdateAdornedElement(Visual adorner, Control? adorned)
-    {
-        var info = adorner.GetValue(AdornedElementInfoProperty);
-
-        if (info != null)
-        {
-            info.Subscription?.Dispose();
-
-            if (adorned == null)
+            foreach (Control child in e.OldItems!)
             {
-                adorner.ClearValue(AdornedElementInfoProperty);
+                UpdateAdornedElement(child, null);
             }
         }
 
-        if (adorned != null)
+        base.ChildrenChanged(sender, e);
+        if (e.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Replace)
         {
-            if (info == null)
+            foreach (Control child in e.NewItems!)
             {
-                info = new AdornedElementInfo();
-                adorner.SetValue(AdornedElementInfoProperty, info);
-            }
-
-            void TakeBoundsSnapshot()
-            {
-                Debug.Assert(LayerHost != null);
-
-                // The size must be the arranged box of the adorned element (Bounds, without Margin). DesiredSize
-                // includes Margin: using it would enlarge the container to the margin box, and the mask and the panel
-                // would extend beyond the visible bounds of the host (most visibly for a host element with a margin).
-                // Only an element that is not arranged yet (Bounds is empty) falls back to the measured value
-                // DesiredSize minus Margin.
-                var adornedWidth  = adorned.Bounds.Width > 0
-                    ? adorned.Bounds.Width
-                    : Math.Max(0, adorned.DesiredSize.Width - adorned.Margin.Left - adorned.Margin.Right);
-                var adornedHeight = adorned.Bounds.Height > 0
-                    ? adorned.Bounds.Height
-                    : Math.Max(0, adorned.DesiredSize.Height - adorned.Margin.Top - adorned.Margin.Bottom);
-                // When the layer and the adorned element are in the same content subtree (the injection path: the
-                // layer is a sibling of the content root that holds the adorned element), translate directly into
-                // the layer coordinates. The scroll translation cancels out along the chain, so the result does not
-                // change with scrolling. The fallback translates relative to LayerHost and compensates the scroll
-                // offset of a host ScrollContentPresenter.
-                var transform = adorned.TransformToVisual(this);
-                Point? translation = transform.HasValue
-                    ? GetAdornedOrigin(transform.Value, adornedWidth)
-                    : null;
-                if (translation is null)
+                if (ReferenceEquals(child.GetVisualParent(), this))
                 {
-                    double offsetX = 0d;
-                    double offsetY = 0d;
-                    var hostTransform = adorned.TransformToVisual(LayerHost);
-                    var relateToHostPoint = hostTransform.HasValue
-                        ? GetAdornedOrigin(hostTransform.Value, adornedWidth)
-                        : default;
-                    if (LayerHost is ScrollContentPresenter scrollContentPresenter)
-                    {
-                        offsetX = scrollContentPresenter.Offset.X;
-                        offsetY = scrollContentPresenter.Offset.Y;
-                    }
-
-                    offsetX += relateToHostPoint.X;
-                    offsetY += relateToHostPoint.Y;
-                    translation = new Point(offsetX, offsetY);
+                    UpdateAdornedElement(child, GetAdornedElement(child));
                 }
-
-                var translationMatrix = Matrix.CreateTranslation(translation.Value.X, translation.Value.Y);
-                info.Bounds = new TransformedBounds(new Rect(new Size(adornedWidth, adornedHeight)),
-                    new Rect(new Size(adornedWidth, adornedHeight)),
-                    translationMatrix);
-                InvalidateMeasure();
             }
-
-            // Layer injection attaches the layer to a brand-new wrapping panel, so the first snapshot is taken while
-            // the panel and the layer are not arranged yet and the translation is unavailable. That yields a wrong
-            // position with the scroll offset left uncompensated, and the Bounds of the adorned element do not change
-            // afterwards, so the error would stay until the next open or close. Subscribing to the Bounds of the layer
-            // itself heals the snapshot when the layer is arranged after the injection (from empty to its real
-            // bounds). Scrolling does not change the Bounds of the layer, so it causes no recalculation that mixes
-            // the old position with the new offset.
-            var adornedSubscription = adorned.GetObservable(BoundsProperty).Subscribe(_ => TakeBoundsSnapshot());
-            var layerSubscription   = this.GetObservable(BoundsProperty).Subscribe(_ => TakeBoundsSnapshot());
-            info.Subscription = Disposable.Create(() =>
-            {
-                adornedSubscription.Dispose();
-                layerSubscription.Dispose();
-            });
         }
     }
 
-    private void UpdateClip(Control control, TransformedBounds bounds)
+    private void UpdateAdornedElement(Visual adorner, Visual? adorned)
     {
-        if (!(control.Clip is RectangleGeometry clip))
+        if (adorner.GetValue(AdornedElementInfoProperty) is { } previous)
         {
-            clip         = new RectangleGeometry();
-            control.Clip = clip;
+            if (ReferenceEquals(previous.Target, adorned))
+            {
+                return;
+            }
+
+            adorner.ClearValue(AdornedElementInfoProperty);
+            previous.Dispose();
         }
 
-        var clipBounds = bounds.Bounds;
+        if (adorned is not null)
+        {
+            adorner.SetValue(AdornedElementInfoProperty, new AdornedElementInfo(this, adorned));
+        }
 
-        clip.Rect = clipBounds;
+        InvalidateMeasure();
     }
 
     private static void HandleAdornedElementChanged(Visual sender, AvaloniaPropertyChangedEventArgs e)
     {
-        var adorned = e.NewValue as Control;
-        var layer   = sender.GetVisualParent<ScopeAwareAdornerLayer>();
-        layer?.UpdateAdornedElement(sender, adorned);
+        sender.GetVisualParent<ScopeAwareAdornerLayer>()?.UpdateAdornedElement(sender, e.NewValue as Visual);
     }
 
     private static void HandleAdornerChanged(Visual visual, AvaloniaPropertyChangedEventArgs e)
@@ -514,53 +359,36 @@ public class ScopeAwareAdornerLayer : Canvas
 
     private static void Attach(Visual visual, Control adorner)
     {
-        var layer = ScopeAwareAdornerLayer.GetLayer(visual);
-        // Adding to the visual tree synchronously raises resource bindings and user callbacks, and a callback may
-        // remove the adorner at once. Record the layer that the exit needs first, so that a re-entrant Detach
-        // does not miss the host that has not been written yet.
-        visual.SetValue(SavedAdornerLayerProperty, layer);
-        AddVisualAdorner(visual, adorner, layer);
+        if (!visual.IsAttachedToVisualTree() || GetLayer(visual) is not { } layer ||
+            !ReferenceEquals(GetAdorner(visual), adorner) || ReferenceEquals(adorner.GetVisualParent(), layer))
+        {
+            return;
+        }
+
+        // Both the attached property and the logical parent can synchronously replace this adorner.
+        SetAdornedElement(adorner, visual);
+        if (ReferenceEquals(GetAdorner(visual), adorner) && visual.IsAttachedToVisualTree())
+        {
+            adorner.SetLogicalParent(visual);
+            if (ReferenceEquals(GetAdorner(visual), adorner) && visual.IsAttachedToVisualTree())
+            {
+                layer.Children.Add(adorner);
+            }
+        }
     }
 
     private static void Detach(Visual visual, Control adorner)
     {
-        var layer = visual.GetValue(SavedAdornerLayerProperty);
-        visual.ClearValue(SavedAdornerLayerProperty);
-        RemoveVisualAdorner(visual, adorner, layer);
-    }
-
-    private static void AddVisualAdorner(Visual visual, Control? adorner, ScopeAwareAdornerLayer? layer)
-    {
-        if (adorner is null || layer == null || ReferenceEquals(adorner.GetVisualParent(), layer))
-        {
-            return;
-        }
-
-        SetAdornedElement(adorner, visual);
-
-        adorner.SetLogicalParent(visual);
-        if (!ReferenceEquals(GetAdorner(visual), adorner))
-        {
-            adorner.SetLogicalParent(null);
-            return;
-        }
-        layer.Children.Add(adorner);
-    }
-
-    private static void RemoveVisualAdorner(Visual visual, Control? adorner, ScopeAwareAdornerLayer? layer)
-    {
-        if (adorner is null || layer is null || !ReferenceEquals(adorner.GetVisualParent(), layer))
-        {
-            return;
-        }
-
+        var layer = adorner.GetVisualParent<ScopeAwareAdornerLayer>();
         if (ReferenceEquals(GetAdornedElement(adorner), visual))
         {
             SetAdornedElement(adorner, null);
         }
-
-        layer.Children.Remove(adorner);
-        adorner.SetLogicalParent(null);
+        layer?.Children.Remove(adorner);
+        if (ReferenceEquals(adorner.Parent, visual))
+        {
+            adorner.SetLogicalParent(null);
+        }
     }
 
     private static void VisualOnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
@@ -587,124 +415,104 @@ public class ScopeAwareAdornerLayer : Canvas
         }
     }
 
-    private static ScopeAwareAdornerLayer? InjectLayer(Layoutable layerHost)
+    private static ScopeAwareAdornerLayer CreateLayer(Layoutable host)
     {
-        var layer = new ScopeAwareAdornerLayer
+        return new ScopeAwareAdornerLayer
         {
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment   = VerticalAlignment.Stretch,
-            ZIndex              = LayerLadder.ContentOverlay
+            LayerHost = host,
+            ZIndex = LayerLadder.ContentOverlay
         };
+    }
 
-        layer.LayerHost = layerHost;
-        if (layerHost is VisualLayerManager)
+    private static ScopeAwareAdornerLayer? InjectLayer(Layoutable host)
+    {
+        if (host is VisualLayerManager manager)
         {
-            LayerLadder.AddLayer(layerHost, layer, LayerLadder.ContentOverlay);
+            var layer = CreateLayer(manager);
+            LayerLadder.AddLayer(manager, layer, LayerLadder.ContentOverlay);
+            return layer;
         }
-        // The wrapping panel injection below does not go through LayerLadder.AddLayer: the host is not a layer
-        // container. The original content is taken off and put into a new wrapping Panel together with the layer,
-        // and that Panel is put back into the host. The layer number still comes from LayerLadder (see the ZIndex
-        // initialization above).
-        else if (layerHost is ScrollContentPresenter scrollContentPresenter)
+
+        if (host is LayeredScrollContentPresenter presenter)
         {
-            if (scrollContentPresenter.Content is Control controlContent)
+            var panel = presenter.GetOrCreateLayerHost();
+            var layer = CreateLayer(host);
+            panel.Children.Add(layer);
+            return layer;
+        }
+
+        if (host is ScrollContentPresenter scroll)
+        {
+            // A custom presenter has no separate layer slot. Retain the original template in the
+            // closure and give each realization its own layer, never the previous panel's child.
+            if (scroll.ContentTemplate is { } template)
             {
-                var oldOffset = scrollContentPresenter.Offset;
-                // The content is a control that needs no template.
-                scrollContentPresenter.Content = null;
-                scrollContentPresenter.UpdateChild();
-                var panel = new Panel
-                {
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    VerticalAlignment   = VerticalAlignment.Stretch,
-                };
-                panel.Children.Add(controlContent);
-                panel.Children.Add(layer);
-                scrollContentPresenter.Content = panel;
-                var scrollViewer = scrollContentPresenter.FindAncestorOfType<ScrollViewer>();
-                if (scrollViewer != null)
-                {
-                    scrollViewer.Offset = oldOffset;
-                }
-            }
-            else if (scrollContentPresenter.Content != null && scrollContentPresenter.ContentTemplate != null)
-            {
-                // The content is built by a content template.
-                var injectTemplate = new FuncDataTemplate<object?>((o, scope) =>
-                {
-                    var originControl = scrollContentPresenter.ContentTemplate.Build(o);
-                    var panel = new Panel
+                scroll.SetCurrentValue(ContentPresenter.ContentTemplateProperty,
+                    new FuncDataTemplate<object?>((value, _) =>
                     {
-                        HorizontalAlignment = HorizontalAlignment.Stretch,
-                        VerticalAlignment   = VerticalAlignment.Stretch,
-                    };
-                    Debug.Assert(originControl != null);
-                    panel.Children.Add(originControl);
-                    panel.Children.Add(layer);
-                    return panel;
-                });
-                scrollContentPresenter.ContentTemplate = injectTemplate;
+                        var wrapper = new Panel();
+                        if (template.Build(value) is { } child)
+                        {
+                            wrapper.Children.Add(child);
+                        }
+                        wrapper.Children.Add(CreateLayer(scroll));
+                        return wrapper;
+                    }));
+                return FindAdornerLayer(scroll);
             }
+            if (scroll.Content is not Control content)
+            {
+                return null;
+            }
+
+            var offset = scroll.Offset;
+            scroll.SetCurrentValue(ContentPresenter.ContentProperty, null);
+            scroll.UpdateChild();
+            var layer = CreateLayer(host);
+            scroll.SetCurrentValue(ContentPresenter.ContentProperty, new Panel { Children = { content, layer } });
+            if (scroll.FindAncestorOfType<ScrollViewer>() is { } viewer)
+            {
+                viewer.SetCurrentValue(ScrollViewer.OffsetProperty, offset);
+            }
+            return layer;
         }
-        else if (layerHost is ContentControl contentControl)
+
+        if (host is ContentControl owner)
         {
-            var content         = contentControl.Content;
-            var contentTemplate = contentControl.ContentTemplate;
-            contentControl.Content         = null;
-            contentControl.ContentTemplate = null;
-
-            var panel = new Panel
+            var content = owner.Content;
+            var template = owner.ContentTemplate;
+            owner.SetCurrentValue(ContentControl.ContentProperty, null);
+            owner.SetCurrentValue(ContentControl.ContentTemplateProperty, null);
+            var panel = new Panel();
+            if (content is Control control && template is null)
             {
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment   = VerticalAlignment.Stretch,
-            };
-
-            if (content is Control controlContent && contentTemplate == null)
-            {
-                panel.Children.Add(controlContent);
+                panel.Children.Add(control);
             }
             else if (content != null)
             {
-                panel.Children.Add(new ContentPresenter
-                {
-                    Content         = content,
-                    ContentTemplate = contentTemplate
-                });
+                panel.Children.Add(new ContentPresenter { Content = content, ContentTemplate = template });
             }
 
+            var layer = CreateLayer(host);
             panel.Children.Add(layer);
-            contentControl.Content = panel;
+            owner.SetCurrentValue(ContentControl.ContentProperty, panel);
+            return layer;
         }
 
-        return layer.GetVisualParent() == null ? null : layer;
+        return null;
     }
 
-    private static ScopeAwareAdornerLayer? FindAdornerLayer(Layoutable layerHost)
+    private static ScopeAwareAdornerLayer? FindAdornerLayer(Layoutable host)
     {
-        ScopeAwareAdornerLayer? layer = null;
-        if (layerHost is ScrollContentPresenter scrollContentPresenter)
+        var parent = host switch
         {
-            // The layer sits under the wrapping panel that the injection created.
-            var panel = scrollContentPresenter.FindChildOfType<Panel>();
-            if (panel is not null)
-            {
-                layer = FindContentOverlayChild(panel);
-            }
-        }
-        else if (layerHost is VisualLayerManager visualLayerManager)
-        {
-            // The layer is a direct child of the manager.
-            layer = FindContentOverlayChild(visualLayerManager);
-        }
-        else if (layerHost is ContentControl contentControl)
-        {
-            if (contentControl.Content is Control content)
-            {
-                layer = FindContentOverlayChild(content);
-            }
-        }
-
-        return layer;
+            VisualLayerManager manager => (Visual)manager,
+            LayeredScrollContentPresenter presenter => presenter.GetOrCreateLayerHost(),
+            ScrollContentPresenter scroll => scroll.Child,
+            ContentControl owner => owner.Content as Control,
+            _ => null
+        };
+        return parent is null ? null : FindContentOverlayChild(parent);
     }
 
     private static bool IsContentOverlayLayer(ScopeAwareAdornerLayer layer)
@@ -729,12 +537,153 @@ public class ScopeAwareAdornerLayer : Canvas
         return null;
     }
 
-    private class AdornedElementInfo
+    private sealed class AdornedElementInfo : IDisposable
     {
-        public IDisposable? Subscription { get; set; }
+        private readonly ScopeAwareAdornerLayer _layer;
+        private readonly List<Visual> _sources = new();
+        private readonly EventHandler<AvaloniaPropertyChangedEventArgs> _geometryChanged;
+        private RectangleGeometry? _clip;
+        private IDisposable? _clipValue;
 
-        public TransformedBounds? Bounds { get; set; }
+        public Visual Target { get; }
+        public Rect Bounds { get; private set; }
 
-        public MatrixTransform? Transform { get; set; }
+        public AdornedElementInfo(ScopeAwareAdornerLayer layer, Visual target)
+        {
+            _layer = layer;
+            Target = target;
+            _geometryChanged = HandleGeometryChanged;
+            ObservePaths();
+            Bounds = GetBounds();
+        }
+
+        public void Arrange(Control child)
+        {
+            // The clip belongs to this attachment. An application clip keeps its own geometry and priority.
+            if (_clip is null)
+            {
+                _clip = new RectangleGeometry();
+                _clipValue = child.SetValue(ClipProperty, _clip, BindingPriority.Template);
+            }
+
+            var rect = new Rect(Bounds.Size);
+            if (_clip.Rect != rect)
+            {
+                _clip.Rect = rect;
+            }
+            child.Arrange(Bounds);
+        }
+
+        public void Dispose()
+        {
+            Unsubscribe();
+            _clipValue?.Dispose();
+        }
+
+        private void ObservePaths()
+        {
+            // A common scroll translation cancels out. Only the two paths below the common ancestor
+            // can move the target relative to the layer.
+            var common = Target.FindCommonVisualAncestor(_layer);
+            Observe(Target);
+            for (var current = Target; current != common && current.GetVisualParent() is { } parent && parent != common;
+                 current = parent)
+            {
+                Observe(parent);
+            }
+            for (Visual? current = _layer; current != null && current != common; current = current.GetVisualParent())
+            {
+                Observe(current);
+            }
+        }
+
+        private void Observe(Visual source)
+        {
+            _sources.Add(source);
+            source.PropertyChanged += _geometryChanged;
+            if (source.RenderTransform is IMutableTransform transform)
+            {
+                transform.Changed += HandleTransformChanged;
+            }
+        }
+
+        private void Unsubscribe()
+        {
+            foreach (var source in _sources)
+            {
+                source.PropertyChanged -= _geometryChanged;
+                if (source.RenderTransform is IMutableTransform transform)
+                {
+                    transform.Changed -= HandleTransformChanged;
+                }
+            }
+            _sources.Clear();
+        }
+
+        private void HandleGeometryChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+        {
+            if (change.Property == VisualParentProperty)
+            {
+                Unsubscribe();
+                ObservePaths();
+            }
+            else if (change.Property == RenderTransformProperty)
+            {
+                if (change.OldValue is IMutableTransform oldTransform)
+                {
+                    oldTransform.Changed -= HandleTransformChanged;
+                }
+                if (change.NewValue is IMutableTransform newTransform)
+                {
+                    newTransform.Changed += HandleTransformChanged;
+                }
+            }
+            else if (change.Property != BoundsProperty && change.Property != RenderTransformOriginProperty &&
+                     change.Property != HasMirrorTransformProperty)
+            {
+                return;
+            }
+
+            UpdateBounds();
+        }
+
+        private void HandleTransformChanged(object? sender, EventArgs e) => UpdateBounds();
+
+        private Rect GetBounds()
+        {
+            if (Target.TransformToVisual(_layer) is not { } transform)
+            {
+                return default;
+            }
+
+            var size = Target.Bounds.Size;
+            if (Target is Layoutable { IsArrangeValid: false } layoutable)
+            {
+                var measured = layoutable.DesiredSize.Deflate(layoutable.Margin);
+                size = new Size(size.Width > 0 ? size.Width : measured.Width,
+                    size.Height > 0 ? size.Height : measured.Height);
+            }
+            return new Rect(size).TransformToAABB(transform);
+        }
+
+        private void UpdateBounds()
+        {
+            var next = GetBounds();
+            if (next == Bounds)
+            {
+                return;
+            }
+
+            var previous = Bounds;
+            Bounds = next;
+            if (previous.Size != next.Size)
+            {
+                _layer.InvalidateMeasure();
+            }
+            else
+            {
+                _layer.InvalidateArrange();
+            }
+        }
     }
 }

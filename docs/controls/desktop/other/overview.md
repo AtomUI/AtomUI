@@ -15,6 +15,7 @@
 - [BorderBeam Token 设计](border-beam/token.md)
 - [BorderBeam Changelog](border-beam/changelog.md)
 
-- [AdornerLayer 主题边界](adorner-layer/overview.md)
+- [AdornerLayer 装饰层](adorner-layer/overview.md)
+- [AdornerLayer 实现原理](adorner-layer/implementation.md)
 - [AdornerLayer Token 设计](adorner-layer/token.md)
 - [AdornerLayer Changelog](adorner-layer/changelog.md)

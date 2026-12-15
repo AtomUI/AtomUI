@@ -1,21 +1,21 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Shows the themed keyboard focus outline (<see cref="AdornerLayer.DefaultFocusAdorner" />) on an element
-/// that does not own keyboard focus itself, such as the keyboard active item of a host that keeps focus.
-/// The owner must call <see cref="Hide" /> when the target leaves the visual tree.
+/// Draws the keyboard focus outline on the active item while its owner keeps keyboard focus.
+/// The outline follows the lifetime of the item's current visual root.
 /// </summary>
 internal sealed class ManagedFocusOutline
 {
-    private Control? _adorner;
-
     public Visual? Target { get; private set; }
 
-    public bool IsShown => _adorner?.Parent is not null;
+    public bool IsShown => _adorner?.GetVisualParent() is AdornerLayer;
+
+    private Control? _adorner;
 
     public void Show(Visual target)
     {
@@ -25,29 +25,46 @@ internal sealed class ManagedFocusOutline
         }
 
         Hide();
-        // The adorner layer of the target's own root, so items inside popups are outlined in the popup.
-        if (AdornerLayer.GetAdornerLayer(target) is not { DefaultFocusAdorner: { } template } adornerLayer)
+        if (!target.IsAttachedToVisualTree() ||
+            AdornerLayer.GetAdornerLayer(target) is not { DefaultFocusAdorner: { } template } layer)
         {
             return;
         }
 
-        _adorner = template.Build();
-        AdornerLayer.SetAdornedElement(_adorner, target);
-        adornerLayer.Children.Add(_adorner);
+        var adorner = template.Build();
         Target = target;
+        _adorner = adorner;
+        target.DetachedFromVisualTree += HandleTargetDetached;
+        AdornerLayer.SetAdornedElement(adorner, target);
+        if (ReferenceEquals(adorner, _adorner))
+        {
+            layer.Children.Add(adorner);
+        }
     }
 
     public void Hide()
     {
-        if (_adorner?.Parent is Panel adornerLayer)
+        if (Target is { } target)
         {
-            // AdornerLayer tracks the adorned element and all its ancestors, and releases that tracking only
-            // when the adorned element changes while the adorner is still in the layer; removal alone leaks it.
-            AdornerLayer.SetAdornedElement(_adorner, null);
-            adornerLayer.Children.Remove(_adorner);
+            target.DetachedFromVisualTree -= HandleTargetDetached;
+            Target = null;
         }
 
+        var adorner = _adorner;
         _adorner = null;
-        Target   = null;
+        if (adorner is not null)
+        {
+            // Avalonia releases its ancestor tracking only while the adorner is still a layer child.
+            AdornerLayer.SetAdornedElement(adorner, null);
+            adorner.GetVisualParent<AdornerLayer>()?.Children.Remove(adorner);
+        }
+    }
+
+    private void HandleTargetDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (ReferenceEquals(Target, sender))
+        {
+            Hide();
+        }
     }
 }

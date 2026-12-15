@@ -17,35 +17,42 @@ using Avalonia.VisualTree;
 namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Keyboard focus outline matching Ant Design <c>genFocusOutline</c>: a stroke of
-/// <see cref="OutlineThickness" /> drawn <see cref="OutlineOffset" /> outside the adorned element and
-/// following its corner radius.
+/// Draws the themed keyboard focus outline along the outer corners of the focus target.
 /// </summary>
 internal sealed class FocusOutlineAdorner : Control
 {
+    #region 公共属性定义
+
     /// <summary>
-    /// Set on the adorned element to draw the outline just inside its bounds instead of outside
-    /// (Ant Design <c>genFocusOutline(token, -lineWidthFocus)</c>, used by card tabs).
+    /// Draws the outline inside the focus target when true. The default is an outside stroke.
     /// </summary>
     public static readonly AttachedProperty<bool> IsInsetProperty =
         AvaloniaProperty.RegisterAttached<FocusOutlineAdorner, Visual, bool>("IsInset");
-
-    internal static readonly StyledProperty<bool> UseFocusOutlineTokenResourcesProperty =
-        AvaloniaProperty.Register<FocusOutlineAdorner, bool>(nameof(UseFocusOutlineTokenResources));
-
-    internal bool UseFocusOutlineTokenResources
-    {
-        get => GetValue(UseFocusOutlineTokenResourcesProperty);
-        set => SetValue(UseFocusOutlineTokenResourcesProperty, value);
-    }
 
     public IBrush? OutlineBrush => _outline.Brush;
     public double OutlineThickness => _outline.Thickness;
     public double OutlineOffset => _outline.Offset;
 
-    public static bool GetIsInset(Visual element) => element.GetValue(IsInsetProperty);
+    #endregion
 
-    public static void SetIsInset(Visual element, bool value) => element.SetValue(IsInsetProperty, value);
+    private const int ColorSlot = 0;
+    private const int WidthSlot = 1;
+    private const int OffsetSlot = 2;
+    private const int ErrorSlot = 3;
+    private const int BorderWidthSlot = 4;
+    private const int ButtonColorSlot = 5;
+    private const int ButtonWidthSlot = 6;
+    private const int ScopedColorSlot = 7;
+    private const int ScopedWidthSlot = 8;
+
+    private static readonly object[] OutlineKeys =
+    [
+        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.ColorFocusBorder),
+        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.LineWidthFocus),
+        AdornerLayerTokenKind.FocusOutlineOffset
+    ];
+
+    private static readonly object[] ExplicitOutlineKeys = OutlineKeys.Select(ExplicitToken).ToArray();
 
     private Pen? _pen;
     private Pen? _overlapPen;
@@ -54,16 +61,10 @@ internal sealed class FocusOutlineAdorner : Control
     private Thickness _renderedBorderThickness;
     private OwnerTokenSet? _outlineTokens;
     private OwnerTokenSet? _adornerOverrides;
-    private StyledElement? _outlineTokenSource;
+    private Button? _recipeButton;
     private (IBrush? Brush, double Thickness, double Offset, IBrush? BorderBrush, double BorderThickness) _outline;
 
-    private static readonly object[] s_outlineKeys =
-    [
-        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.ColorFocusBorder),
-        ControlTokenResourceKey.Global(AdornerLayerTokens.Identity, SharedTokenKind.LineWidthFocus),
-        AdornerLayerTokenKind.FocusOutlineOffset
-    ];
-    private static readonly object[] s_explicitOutlineKeys = s_outlineKeys.Select(ExplicitToken).ToArray();
+
     // The adorned element and, when it borrows its shape from its owner, the owner: shape changes that keep
     // the size (an expander header squaring its bottom corners) re-arrange nothing, so they are watched here.
     private AvaloniaObject? _shapeSource;
@@ -84,6 +85,10 @@ internal sealed class FocusOutlineAdorner : Control
         AdornerLayer.SetIsClipEnabled(this, false);
     }
 
+    public static bool GetIsInset(Visual element) => element.GetValue(IsInsetProperty);
+
+    public static void SetIsInset(Visual element, bool value) => element.SetValue(IsInsetProperty, value);
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -93,17 +98,13 @@ internal sealed class FocusOutlineAdorner : Control
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _outlineTokens?.Dispose();
-        _outlineTokens = null;
-        _adornerOverrides?.Dispose();
-        _adornerOverrides = null;
-        _outlineTokenSource = null;
+        UnsubscribeShapeSources();
+        ReleaseOutlineTokens();
         _outline = default;
         _pen = null;
         _overlapPen = null;
         _borderPen = null;
         base.OnDetachedFromVisualTree(e);
-        UnsubscribeShapeSources();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -126,84 +127,160 @@ internal sealed class FocusOutlineAdorner : Control
             // ancestor only when the adorned element changes while the adorner is still its visual child.
             AdornerLayer.SetAdornedElement(this, null);
         }
-        else if (change.Property == UseFocusOutlineTokenResourcesProperty && this.IsAttachedToVisualTree())
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var adorned   = AdornerLayer.GetAdornedElement(this);
+        if (adorned is null)
         {
-            UpdateOutlineTokenSubscription();
+            return;
         }
+
+        var pen = GetPen(ref _pen, OutlineBrush, OutlineThickness);
+        var borderPen = GetPen(ref _borderPen, _outline.BorderBrush, _outline.BorderThickness);
+        if (pen is null && borderPen is null)
+        {
+            return;
+        }
+
+        // The pen is centered on the path, so the path runs half a stroke further out than the offset.
+        var thickness = pen?.Thickness ?? 0;
+        var isInset   = GetIsInset(adorned);
+        var offset    = isInset ? -thickness : OutlineOffset;
+        var inflate   = offset + thickness / 2;
+        var (cornerRadius, borderThickness) = ResolveShapeMetrics(adorned);
+        var elementRect = new Rect(Bounds.Size);
+        var outerShape  = RoundRectGeometryBuilder.BuildOuterRoundedRect(elementRect, cornerRadius, borderThickness);
+        var rect        = elementRect.Inflate(inflate);
+        _renderedCornerRadius    = cornerRadius;
+        _renderedBorderThickness = borderThickness;
+        var clip = CalculateAncestorClip(adorned, elementRect, rect.Inflate(thickness / 2));
+        if (clip is { Width: <= 0 } or { Height: <= 0 })
+        {
+            return;
+        }
+
+        using var clipState = clip is { } clipRect ? context.PushClip(clipRect) : default(DrawingContext.PushedState?);
+        if (pen is not null)
+        {
+            // When the outer ring sits flush against an opaque border stroke drawn right after it, tuck the ring's
+            // inner edge half a border stroke underneath so Skia does not produce a Porter-Duff AA seam at corners.
+            if (!isInset &&
+                MathUtils.AreClose(offset, 0.0) &&
+                borderPen is not null &&
+                IsOpaqueBrush(borderPen.Brush))
+            {
+                var overlap = Math.Min(0.5, borderPen.Thickness * 0.5);
+                var overlapPen = GetPen(ref _overlapPen, pen.Brush, thickness + overlap)!;
+                DrawStroke(context, overlapPen, outerShape, (thickness - overlap) * 0.5);
+            }
+            else
+            {
+                DrawStroke(context, pen, outerShape, inflate);
+            }
+        }
+
+        if (borderPen is not null)
+        {
+            var inset = -borderPen.Thickness / 2;
+            DrawStroke(context, borderPen, outerShape, inset);
+        }
+    }
+
+    private void ReleaseOutlineTokens()
+    {
+        if (_recipeButton is not null)
+        {
+            _recipeButton.ActualThemeVariantChanged -= HandleButtonThemeVariantChanged;
+            _recipeButton = null;
+        }
+
+        _outlineTokens?.Dispose();
+        _outlineTokens = null;
+        _adornerOverrides?.Dispose();
+        _adornerOverrides = null;
     }
 
     private void UpdateOutlineTokenSubscription()
     {
-        var adorned = AdornerLayer.GetAdornedElement(this);
-        StyledElement? source = !UseFocusOutlineTokenResources || adorned is null
-            ? null
-            : adorned is Button { UsesThemeRecipe: true } button ? button : this;
-        if (!ReferenceEquals(_outlineTokenSource, source))
-        {
-            _outlineTokens?.Dispose();
-            _outlineTokens = null;
-            _adornerOverrides?.Dispose();
-            _adornerOverrides = null;
-            _outlineTokenSource = source;
-            if (source is Button buttonSource)
-            {
-                // The adorned control and the adorner layer are in separate resource scopes.
-                // Read the button's scoped recipe and also observe explicit legacy adorner overrides.
-                var owner = ButtonBehavior.OwnerOf(buttonSource);
-                _outlineTokens = new OwnerTokenSet(source, 9, RefreshOutline);
-                _outlineTokens.SetKind(0, SharedTokenKind.ColorFocusBorder);
-                _outlineTokens.SetKind(1, SharedTokenKind.LineWidthFocus);
-                _outlineTokens.SetResourceKey(2, s_explicitOutlineKeys[2]);
-                _outlineTokens.SetKind(3, SharedTokenKind.ColorError);
-                _outlineTokens.SetKind(4, SharedTokenKind.LineWidth);
-                _outlineTokens.SetResourceKey(5, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.ColorFocusBorder)));
-                _outlineTokens.SetResourceKey(6, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.LineWidthFocus)));
-                _outlineTokens.SetResourceKey(7, s_explicitOutlineKeys[0]);
-                _outlineTokens.SetResourceKey(8, s_explicitOutlineKeys[1]);
+        var target = AdornerLayer.GetAdornedElement(this);
+        var button = target is Button { UsesThemeRecipe: true } recipeButton ? recipeButton : null;
 
-                _adornerOverrides = new OwnerTokenSet(this, s_explicitOutlineKeys.Length, RefreshOutline);
-                for (var index = 0; index < s_explicitOutlineKeys.Length; ++index)
-                {
-                    _adornerOverrides.SetResourceKey(index, s_explicitOutlineKeys[index]);
-                }
-            }
-            else if (source is not null)
+        if (target is null || !ReferenceEquals(_recipeButton, button))
+        {
+            ReleaseOutlineTokens();
+        }
+        if (target is not null && _outlineTokens is null)
+        {
+            if (button is null)
             {
-                _outlineTokens = new OwnerTokenSet(source, s_outlineKeys.Length, RefreshOutline);
-                for (var index = 0; index < s_outlineKeys.Length; ++index)
-                {
-                    _outlineTokens.SetResourceKey(index, s_outlineKeys[index]);
-                }
+                _outlineTokens = ObserveLayerTokens(OutlineKeys);
+            }
+            else
+            {
+                // The template cannot reach a recipe button across visual roots. Its local tokens and
+                // explicit overrides on the layer both remain live until the target or recipe changes.
+                _recipeButton = button;
+                button.ActualThemeVariantChanged += HandleButtonThemeVariantChanged;
+                _outlineTokens = ObserveButtonTokens(button);
+                _adornerOverrides = ObserveLayerTokens(ExplicitOutlineKeys);
             }
         }
         RefreshOutline();
     }
 
+    private OwnerTokenSet ObserveLayerTokens(object[] keys)
+    {
+        var tokens = new OwnerTokenSet(this, keys.Length, RefreshOutline);
+        for (var index = 0; index < keys.Length; ++index)
+        {
+            tokens.SetResourceKey(index, keys[index]);
+        }
+        return tokens;
+    }
+
+    private OwnerTokenSet ObserveButtonTokens(Button button)
+    {
+        var owner = ButtonBehavior.OwnerOf(button);
+        var tokens = new OwnerTokenSet(button, ScopedWidthSlot + 1, RefreshOutline);
+        tokens.SetKind(ColorSlot, SharedTokenKind.ColorFocusBorder);
+        tokens.SetKind(WidthSlot, SharedTokenKind.LineWidthFocus);
+        tokens.SetResourceKey(OffsetSlot, ExplicitOutlineKeys[OffsetSlot]);
+        tokens.SetKind(ErrorSlot, SharedTokenKind.ColorError);
+        tokens.SetKind(BorderWidthSlot, SharedTokenKind.LineWidth);
+        tokens.SetResourceKey(ButtonColorSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.ColorFocusBorder)));
+        tokens.SetResourceKey(ButtonWidthSlot, ExplicitToken(ControlTokenResourceKey.Global(owner, SharedTokenKind.LineWidthFocus)));
+        tokens.SetResourceKey(ScopedColorSlot, ExplicitOutlineKeys[ColorSlot]);
+        tokens.SetResourceKey(ScopedWidthSlot, ExplicitOutlineKeys[WidthSlot]);
+        return tokens;
+    }
+
     private void RefreshOutline()
     {
-        var brush = ReadBrush(_outlineTokens?.GetValue(0), _outline.Brush);
-        var thickness = ReadNumber(_outlineTokens?.GetValue(1), _outline.Thickness);
-        var offsetValue = _outlineTokens?.GetValue(2);
+        var brush = ReadBrush(_outlineTokens?.GetValue(ColorSlot), _outline.Brush);
+        var thickness = ReadNumber(_outlineTokens?.GetValue(WidthSlot), _outline.Thickness);
+        var offsetValue = _outlineTokens?.GetValue(OffsetSlot);
         IBrush? borderBrush = null;
         double borderThickness = 0;
-        if (_outlineTokenSource is Button button)
+        if (_recipeButton is { } button)
         {
-            borderThickness = ReadNumber(_outlineTokens!.GetValue(4), _outline.BorderThickness);
+            borderThickness = ReadNumber(_outlineTokens!.GetValue(BorderWidthSlot), _outline.BorderThickness);
             if (ReferenceEquals(offsetValue, AvaloniaProperty.UnsetValue))
             {
-                offsetValue = _adornerOverrides!.GetValue(2);
+                offsetValue = _adornerOverrides!.GetValue(OffsetSlot);
             }
-            if (TryGetOutlineOverride(6, 8, 1, out var thicknessOverride))
+            if (TryGetOutlineOverride(ButtonWidthSlot, ScopedWidthSlot, WidthSlot, out var thicknessOverride))
             {
                 thickness = ReadNumber(thicknessOverride, _outline.Thickness);
             }
-            if (TryGetOutlineOverride(5, 7, 0, out var brushOverride))
+            if (TryGetOutlineOverride(ButtonColorSlot, ScopedColorSlot, ColorSlot, out var brushOverride))
             {
                 brush = borderBrush = ReadBrush(brushOverride, _outline.Brush);
             }
             else if (button is { EffectiveColor: ButtonColor.Danger, EffectiveVariant: ButtonVariant.Solid })
             {
-                var error = ReadBrush(_outlineTokens.GetValue(3), _outline.BorderBrush);
+                var error = ReadBrush(_outlineTokens.GetValue(ErrorSlot), _outline.BorderBrush);
                 borderBrush = WithAlpha(error, 102);
                 brush = WithAlpha(error, button.ActualThemeVariant == ThemeVariant.Dark ? (byte)102 : (byte)51);
             }
@@ -269,65 +346,6 @@ internal sealed class FocusOutlineAdorner : Control
         catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
         {
             return 0;
-        }
-    }
-
-    public override void Render(DrawingContext context)
-    {
-        var adorned   = AdornerLayer.GetAdornedElement(this);
-        if (adorned is null)
-        {
-            return;
-        }
-
-        var pen = GetPen(ref _pen, OutlineBrush, OutlineThickness);
-        var borderPen = GetPen(ref _borderPen, _outline.BorderBrush, _outline.BorderThickness);
-        if (pen is null && borderPen is null)
-        {
-            return;
-        }
-
-        // The pen is centered on the path, so the path runs half a stroke further out than the offset.
-        var thickness = pen?.Thickness ?? 0;
-        var isInset   = GetIsInset(adorned);
-        var offset    = isInset ? -thickness : OutlineOffset;
-        var inflate   = offset + thickness / 2;
-        var (cornerRadius, borderThickness) = ResolveShapeMetrics(adorned);
-        var elementRect = new Rect(Bounds.Size);
-        var outerShape  = RoundRectGeometryBuilder.BuildOuterRoundedRect(elementRect, cornerRadius, borderThickness);
-        var rect        = elementRect.Inflate(inflate);
-        _renderedCornerRadius    = cornerRadius;
-        _renderedBorderThickness = borderThickness;
-        var clip = CalculateAncestorClip(adorned, elementRect, rect.Inflate(thickness / 2));
-        if (clip is { Width: <= 0 } or { Height: <= 0 })
-        {
-            return;
-        }
-
-        using var clipState = clip is { } clipRect ? context.PushClip(clipRect) : default(DrawingContext.PushedState?);
-        if (pen is not null)
-        {
-            // When the outer ring sits flush against an opaque border stroke drawn right after it, tuck the ring's
-            // inner edge half a border stroke underneath so Skia does not produce a Porter-Duff AA seam at corners.
-            if (!isInset &&
-                MathUtils.AreClose(offset, 0.0) &&
-                borderPen is not null &&
-                IsOpaqueBrush(borderPen.Brush))
-            {
-                var overlap = Math.Min(0.5, borderPen.Thickness * 0.5);
-                var overlapPen = GetPen(ref _overlapPen, pen.Brush, thickness + overlap)!;
-                DrawStroke(context, overlapPen, outerShape, (thickness - overlap) * 0.5);
-            }
-            else
-            {
-                DrawStroke(context, pen, outerShape, inflate);
-            }
-        }
-
-        if (borderPen is not null)
-        {
-            var inset = -borderPen.Thickness / 2;
-            DrawStroke(context, borderPen, outerShape, inset);
         }
     }
 
@@ -414,17 +432,12 @@ internal sealed class FocusOutlineAdorner : Control
             return;
         }
 
-        _shapeSource                 =  adorned;
+        _shapeSource = adorned;
         _shapeSource.PropertyChanged += HandleShapeSourcePropertyChanged;
-        if (adorned is Button button)
-        {
-            button.ActualThemeVariantChanged += HandleButtonThemeVariantChanged;
-        }
-
         if (adorned is not IFocusOutlineShapeProvider &&
             adorned is Control { TemplatedParent: IFocusOutlineShapeProvider and AvaloniaObject owner })
         {
-            _shapeOwner                 =  owner;
+            _shapeOwner = owner;
             _shapeOwner.PropertyChanged += HandleShapeSourcePropertyChanged;
         }
     }
@@ -433,29 +446,30 @@ internal sealed class FocusOutlineAdorner : Control
     {
         if (_shapeSource is not null)
         {
-            if (_shapeSource is Button button)
-            {
-                button.ActualThemeVariantChanged -= HandleButtonThemeVariantChanged;
-            }
-
             _shapeSource.PropertyChanged -= HandleShapeSourcePropertyChanged;
-            _shapeSource                 =  null;
+            _shapeSource = null;
         }
 
         if (_shapeOwner is not null)
         {
             _shapeOwner.PropertyChanged -= HandleShapeSourcePropertyChanged;
-            _shapeOwner                 =  null;
+            _shapeOwner = null;
         }
     }
 
     private void HandleShapeSourcePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
+        if (e.Property == IsInsetProperty)
+        {
+            InvalidateVisual();
+            return;
+        }
+
         if (e.Property == Button.UsesThemeRecipeProperty)
         {
             UpdateOutlineTokenSubscription();
         }
-        else if (ReferenceEquals(sender, _outlineTokenSource) && sender is Button &&
+        else if (ReferenceEquals(sender, _recipeButton) &&
                  (e.Property == Button.EffectiveColorProperty || e.Property == Button.EffectiveVariantProperty))
         {
             RefreshOutline();
@@ -473,7 +487,7 @@ internal sealed class FocusOutlineAdorner : Control
 
     private void HandleButtonThemeVariantChanged(object? sender, EventArgs e)
     {
-        if (ReferenceEquals(sender, _outlineTokenSource))
+        if (ReferenceEquals(sender, _recipeButton))
         {
             RefreshOutline();
         }

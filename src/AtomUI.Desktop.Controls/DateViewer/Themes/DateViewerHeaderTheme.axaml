@@ -22,20 +22,20 @@
                                      Content="{Binding DisplayText}" Command="{Binding ChangePanelCommand}"
                                      CommandParameter="{Binding ParentPanelKind}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                    IsVisible="{Binding ShowPreviousNavigation}">
+                                    IsVisible="{Binding IsShowPreviousNavigation}">
                             <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleLeftOutlined}"
                                              AutomationProperties.Name="{atom:DateViewerLangResource PreviousPage}"
                                              Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPage}" />
                             <atom:IconButton Icon="{antdicons:AntDesignIconProvider LeftOutlined}"
                                              AutomationProperties.Name="{atom:DateViewerLangResource PreviousPeriod}"
-                                             IsVisible="{Binding ShowPeriodNavigation}"
+                                             IsVisible="{Binding IsShowPeriodNavigation}"
                                              Command="{Binding NavigateCommand}" CommandParameter="{Binding PreviousPeriod}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsVisible="{Binding ShowNextNavigation}">
+                                    IsVisible="{Binding IsShowNextNavigation}">
                             <atom:IconButton Icon="{antdicons:AntDesignIconProvider RightOutlined}"
                                              AutomationProperties.Name="{atom:DateViewerLangResource NextPeriod}"
-                                             IsVisible="{Binding ShowPeriodNavigation}"
+                                             IsVisible="{Binding IsShowPeriodNavigation}"
                                              Command="{Binding NavigateCommand}" CommandParameter="{Binding NextPeriod}" />
                             <atom:IconButton Icon="{antdicons:AntDesignIconProvider DoubleRightOutlined}"
                                              AutomationProperties.Name="{atom:DateViewerLangResource NextPage}"

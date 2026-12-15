@@ -1,4 +1,5 @@
 using AtomUI.Controls;
+
 namespace AtomUI.Desktop.Controls.Internal.DateViewer;
 
 /// <summary>
@@ -13,7 +14,7 @@ internal sealed class DatePanelSession
     internal Func<DatePanelSession, DateViewerCellModel, DateViewerCellContext?>? ContentFactory { get; private set; }
     internal Func<DatePanelSession, DateViewerCellModel, string?>? AutomationNameFactory { get; private set; }
     internal long ContentRevision { get; private set; }
-    public event EventHandler? Changed;
+    public event Action<DatePanelSession, DatePanelInput>? Changed;
     public event EventHandler? FocusRequested;
     internal IReadOnlyList<DatePanel> ConnectedPanels => _connectedPanels;
 
@@ -25,9 +26,9 @@ internal sealed class DatePanelSession
     public DatePanelSession(IDatePanelHost host)
     {
         _host = host;
-        _input = host.ReadInput();
-        FocusedValue = _input.SelectedDate ?? _input.Range?.Start ?? _input.DisplayDate;
-        UpdateInput();
+        _input = ReadInput();
+        FocusedValue = InitialFocus(_input);
+        UpdateInput(_input);
     }
 
     internal void ConnectPanel(DatePanel panel)
@@ -40,31 +41,87 @@ internal sealed class DatePanelSession
 
     internal void DisconnectPanel(DatePanel panel) => _connectedPanels.Remove(panel);
 
-    public void UpdateInput(bool refreshAvailability = false)
+    private static DateTime InitialFocus(DatePanelInput input) =>
+        input.SelectedDate ?? input.Range?.Start ?? input.Range?.End ?? input.DisplayDate;
+
+    private DatePanelInput ReadInput()
     {
-        _input = _host.ReadInput();
-        if (_input.PanelCount is < 1 or > 2)
+        var input = _host.ReadInput();
+        if (input.PanelCount is < 1 or > 2)
         {
             throw new InvalidOperationException("A date viewer has one or two panels.");
         }
 
-        Rebuild(refreshAvailability);
-        if (!FindFocusCell(FocusedValue)?.IsFocusable ?? true)
+        // At the end of the Gregorian calendar the final period belongs on the right.
+        if (input.PanelCount == 2 && DatePanelAlgorithms.GetPanelAnchor(input.DisplayDate, input.PanelKind) ==
+            DatePanelAlgorithms.GetPanelAnchor(DateTime.MaxValue, input.PanelKind))
         {
-            var preferred = new[] { _input.SelectedDate, _input.Range?.Start, _input.Range?.End, _input.DisplayDate }
-                .FirstOrDefault(value => FindFocusCell(value)?.IsFocusable == true);
-            FocusedValue = preferred ?? Models.SelectMany(model => model.Cells).FirstOrDefault(cell => cell.IsFocusable)?.Value;
-            Rebuild();
+            return input with { DisplayDate = DatePanelAlgorithms.Navigate(input.DisplayDate, input.PanelKind, -1) };
         }
-        Changed?.Invoke(this, EventArgs.Empty);
+
+        return input;
     }
+
+    public void UpdateInput() => UpdateInput(ReadInput());
 
     internal void ResetInteraction()
     {
-        var input = _host.ReadInput();
-        FocusedValue = input.SelectedDate ?? input.Range?.Start ?? input.Range?.End ?? input.DisplayDate;
+        var input = ReadInput();
+        FocusedValue = InitialFocus(input);
         HoveredValue = null;
-        UpdateInput();
+        UpdateInput(input);
+    }
+
+    private void UpdateInput(DatePanelInput input, bool refreshAvailability = false)
+    {
+        var previous = _input;
+        input = input with { FocusedValue = FocusedValue, HoveredValue = HoveredValue };
+        if (Models.Count != 0 && !refreshAvailability && previous == input)
+        {
+            return;
+        }
+
+        if (previous.PanelKind != input.PanelKind || previous.SelectionUnit != input.SelectionUnit ||
+            DatePanelAlgorithms.GetPanelAnchor(previous.DisplayDate, previous.PanelKind) !=
+            DatePanelAlgorithms.GetPanelAnchor(input.DisplayDate, input.PanelKind))
+        {
+            HoveredValue = null;
+            input = input with { HoveredValue = null };
+        }
+
+        _input = input;
+        Rebuild(refreshAvailability);
+        if (FindFocusCell(FocusedValue) is not { IsFocusable: true })
+        {
+            FocusedValue = GetFocusableDate(input.SelectedDate) ?? GetFocusableDate(input.Range?.Start) ??
+                           GetFocusableDate(input.Range?.End) ?? GetFocusableDate(input.DisplayDate) ??
+                           Models.SelectMany(model => model.Cells).FirstOrDefault(cell => cell.IsFocusable)?.Value;
+        }
+
+        if (HoveredValue is not null && FindFocusCell(HoveredValue) is not { IsDisabled: false })
+        {
+            HoveredValue = null;
+        }
+
+        Publish(previous);
+    }
+
+    private DateTime? GetFocusableDate(DateTime? value) =>
+        FindFocusCell(value) is { IsFocusable: true } ? value : null;
+
+    private void Publish(DatePanelInput previous)
+    {
+        if (_input.FocusedValue != FocusedValue || _input.HoveredValue != HoveredValue)
+        {
+            _input = _input with { FocusedValue = FocusedValue, HoveredValue = HoveredValue };
+            ProjectInteraction();
+        }
+
+        Changed?.Invoke(this, previous);
+        if (previous.HoveredValue != HoveredValue)
+        {
+            _host.Preview(HoveredValue);
+        }
     }
 
     internal void SetContentFactory(Func<DatePanelSession, DateViewerCellModel, DateViewerCellContext?>? factory)
@@ -84,7 +141,7 @@ internal sealed class DatePanelSession
     internal void RefreshContent()
     {
         ContentRevision++;
-        Changed?.Invoke(this, EventArgs.Empty);
+        Changed?.Invoke(this, _input);
     }
 
     internal DateViewerCellContext? CreateContext(DateViewerCellModel model)
@@ -109,20 +166,20 @@ internal sealed class DatePanelSession
         switch (action)
         {
             case DatePanelAction.Navigate navigation:
-                _host.NavigateTo(DatePanelAlgorithms.Navigate(_input.DisplayDate, _input.PanelKind, navigation.Periods), _input.PanelKind);
-                UpdateInput();
+                if (DatePanelAlgorithms.TryNavigate(_input, navigation.Periods, out var targetDate))
+                {
+                    _host.NavigateTo(targetDate, _input.PanelKind);
+                }
                 break;
             case DatePanelAction.ChangePanel panel:
                 _host.NavigateTo(panel.Anchor ?? _input.DisplayDate, panel.Kind);
-                UpdateInput();
                 break;
             case DatePanelAction.Focus focus:
                 UpdateInput();
                 if (FocusedValue != focus.Value.Date && FindFocusCell(focus.Value) is { IsFocusable: true })
                 {
                     FocusedValue = focus.Value.Date;
-                    Rebuild();
-                    Changed?.Invoke(this, EventArgs.Empty);
+                    Publish(_input);
                 }
                 break;
             case DatePanelAction.MoveFocus movement:
@@ -138,9 +195,7 @@ internal sealed class DatePanelSession
                 if (HoveredValue != target)
                 {
                     HoveredValue = target;
-                    Rebuild();
-                    Changed?.Invoke(this, EventArgs.Empty);
-                    _host.Preview(target);
+                    Publish(_input);
                 }
                 break;
             case DatePanelAction.Activate activation:
@@ -162,7 +217,8 @@ internal sealed class DatePanelSession
     private void Activate(DateTime value, DateViewerCellType kind)
     {
         // A delegate may close over mutable business state; revalidate on activation.
-        UpdateInput(refreshAvailability: true);
+        var input = ReadInput();
+        UpdateInput(input, refreshAvailability: input.DisabledDate is not null);
         if (kind == DateViewerCellType.Week && _input.SelectionUnit != DateViewerSelectionUnit.Week && !_input.AllowWeekActivation)
         {
             return;
@@ -181,6 +237,9 @@ internal sealed class DatePanelSession
         UpdateInput();
     }
 
+    // Week numbers occupy a column but do not participate in directional focus.
+    private int FocusColumns => _input.PanelKind == DateViewerPanelKind.Date ? 7 : Models[0].Columns;
+
     private void MoveFocus(DateFocusDirection direction)
     {
         UpdateInput();
@@ -189,7 +248,7 @@ internal sealed class DatePanelSession
             return;
         }
 
-        var columns = _input.PanelKind == DateViewerPanelKind.Date ? 7 : _input.PanelKind == DateViewerPanelKind.Quarter ? 4 : 3;
+        var columns = FocusColumns;
         var step = direction switch
         {
             DateFocusDirection.Left => -1,
@@ -213,8 +272,7 @@ internal sealed class DatePanelSession
             }
 
             FocusedValue = candidate;
-            Rebuild();
-            Changed?.Invoke(this, EventArgs.Empty);
+            Publish(_input);
             FocusRequested?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -264,7 +322,7 @@ internal sealed class DatePanelSession
             }
         }
 
-        var columns = kind == DateViewerPanelKind.Date ? 7 : kind == DateViewerPanelKind.Quarter ? 4 : 3;
+        var columns = FocusColumns;
         var step = move switch
         {
             DateKeyboardMove.Left => -1,
@@ -328,9 +386,8 @@ internal sealed class DatePanelSession
         }
 
         FocusedValue = value;
-        Apply(new DatePanelAction.Hover(value));
-        Rebuild();
-        Changed?.Invoke(this, EventArgs.Empty);
+        HoveredValue = value;
+        Publish(_input);
         return true;
     }
 
@@ -373,9 +430,8 @@ internal sealed class DatePanelSession
         ? Models.SelectMany(model => model.Cells).FirstOrDefault(cell => cell.Kind != DateViewerCellType.Week && cell.Period?.Contains(target) == true)
         : null;
 
-    private void Rebuild(bool refreshAvailability = false)
+    private void Rebuild(bool refreshAvailability)
     {
-        var effective = _input with { FocusedValue = FocusedValue, HoveredValue = HoveredValue };
         var topology = _input with
         {
             DisplayDate = DatePanelAlgorithms.GetPanelAnchor(_input.DisplayDate, _input.PanelKind),
@@ -384,11 +440,32 @@ internal sealed class DatePanelSession
         };
         if (refreshAvailability || _topologyInput != topology)
         {
-            Models = Enumerable.Range(0, _input.PanelCount).Select(index => DatePanelAlgorithms.Build(effective, index)).ToArray();
+            Models = Enumerable.Range(0, _input.PanelCount).Select(index => DatePanelAlgorithms.Build(_input, index)).ToArray();
             _topologyInput = topology;
             return;
         }
-        Models = Models.Select(model => DatePanelAlgorithms.ProjectState(effective, model)).ToArray();
+
+        ProjectInteraction();
+    }
+
+    private void ProjectInteraction()
+    {
+        DatePanelModel[]? updated = null;
+        for (var index = 0; index < Models.Count; index++)
+        {
+            var current = Models[index];
+            var projected = DatePanelAlgorithms.ProjectState(_input, current);
+            if (!ReferenceEquals(current, projected))
+            {
+                updated ??= Models.ToArray();
+                updated[index] = projected;
+            }
+        }
+
+        if (updated is not null)
+        {
+            Models = updated;
+        }
     }
 }
 

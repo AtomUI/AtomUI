@@ -2,6 +2,15 @@
 
 本文记录 DateViewer 家族的设计、API、主题与文档变化，不替代发布说明。
 
+## 2026-12-15
+
+- 自定义表头的三个布尔属性由 `ShowPeriodNavigation`、`ShowPreviousNavigation`、`ShowNextNavigation` 改为
+  `IsShowPeriodNavigation`、`IsShowPreviousNavigation`、`IsShowNextNavigation`。自定义模板和构造函数命名参数需同步更新。
+- 翻页命令按日期边界控制可用性，双面板在公历上限保持两个不同周期。范围只传入结束日期时，下一次选择可以补齐开始日期。
+- 周选择保持整行高亮，键盘焦点只定位一个日期。切换周期、禁用悬停项和完成选择时同步清除预览并通知。
+- 双面板的 Content 布局等分可用宽度，表头和正文对齐。按压期间单元格改为其他日期时，释放按键不会提交新日期。
+- 会话统一发布输入变化，复用未改变的单元格，按内容版本更新模板。删除没有赋值来源的内部导航高亮状态。
+
 ## 2026-12-14
 
 - DateViewer 和 RangeDateViewer 的周号与导航栏开关统一采用 `Is` 前缀。`ShowWeek` → `IsShowWeek`、`ShowHeader` → `IsShowHeader`。

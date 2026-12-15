@@ -55,25 +55,26 @@ internal sealed record DateViewerCellModel(
     int Row,
     int Column,
     bool IsInView,
-    bool IsToday,
-    bool IsDisabled,
-    bool IsSelected,
-    bool IsHovered)
+    DateCellState State,
+    DateCellState Preview)
 {
+    public bool IsToday => (State & DateCellState.Today) != 0;
+    public bool IsDisabled => (State & DateCellState.Disabled) != 0;
+    public bool IsSelected => (State & DateCellState.Selected) != 0;
+    public bool IsHovered => (State & DateCellState.Hovered) != 0;
     public bool IsFocusable => Value.HasValue && !IsDisabled && Kind != DateViewerCellType.Week;
-    public bool IsFocused { get; init; }
-    public bool IsVisualEndpoint { get; init; }
-    public bool IsNavigationCurrent { get; init; }
-    public bool IsRangeStart { get; init; }
-    public bool IsRangeEnd { get; init; }
-    public bool IsRangeMiddle { get; init; }
-    public bool HasRangePreview { get; init; }
-    public bool IsRangePreviewStart { get; init; }
-    public bool IsRangePreviewEnd { get; init; }
-    public bool IsRangePreviewMiddle { get; init; }
-    public bool IsWeekSelectionStart { get; init; }
-    public bool IsWeekSelectionMiddle { get; init; }
-    public bool IsWeekSelectionEnd { get; init; }
+    public bool IsFocused => (State & DateCellState.Focused) != 0;
+    public bool IsVisualEndpoint => IsSelected || IsRangePreviewStart || IsRangePreviewEnd;
+    public bool IsRangeStart => (State & DateCellState.RangeStart) != 0;
+    public bool IsRangeEnd => (State & DateCellState.RangeEnd) != 0;
+    public bool IsRangeMiddle => (State & DateCellState.RangeMiddle) != 0;
+    public bool IsRangePreview => (Preview & DateCellState.Preview) != 0;
+    public bool IsRangePreviewStart => (Preview & DateCellState.RangeStart) != 0;
+    public bool IsRangePreviewEnd => (Preview & DateCellState.RangeEnd) != 0;
+    public bool IsRangePreviewMiddle => (Preview & DateCellState.RangeMiddle) != 0;
+    public bool IsWeekSelectionStart => (State & DateCellState.WeekSelection) != 0 && Column == 0;
+    public bool IsWeekSelectionMiddle => (State & DateCellState.WeekSelection) != 0 && Column is > 0 and < 7;
+    public bool IsWeekSelectionEnd => (State & DateCellState.WeekSelection) != 0 && Column == 7;
 }
 
 /// <summary>

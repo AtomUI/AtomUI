@@ -110,7 +110,7 @@
     <Style Selector="^:range-middle:not(:week-mode):not(:has-preview):not(:outside), ^:range-preview-middle:not(:week-mode):not(:outside), ^:week-mode:range-middle, ^:week-mode:range-preview-middle">
         <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.RangeForeground)}" />
     </Style>
-    <Style Selector="^:visual-endpoint:not(:disabled), ^:navigation-current:not(:disabled)">
+    <Style Selector="^:visual-endpoint:not(:disabled)">
         <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedBackground)}" />
         <Setter Property="Foreground" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.SelectedForeground)}" />
     </Style>
@@ -161,7 +161,7 @@
         <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
     <!-- :hovered also marks the cell a picker input reaches with navigation keys while the pointer is elsewhere. -->
-    <Style Selector="^:pointerover:not(:week-mode):not(:selected):not(:disabled):not(:navigation-current):not(:range-start):not(:range-middle):not(:range-end):not(:range-preview-start):not(:range-preview-middle):not(:range-preview-end):not(:week-selection-start):not(:week-selection-middle):not(:week-selection-end), ^:hovered:not(:week-mode):not(:selected):not(:disabled):not(:navigation-current):not(:range-start):not(:range-middle):not(:range-end):not(:range-preview-start):not(:range-preview-middle):not(:range-preview-end):not(:week-selection-start):not(:week-selection-middle):not(:week-selection-end)">
+    <Style Selector="^:pointerover:not(:week-mode):not(:selected):not(:disabled):not(:range-start):not(:range-middle):not(:range-end):not(:range-preview-start):not(:range-preview-middle):not(:range-preview-end):not(:week-selection-start):not(:week-selection-middle):not(:week-selection-end), ^:hovered:not(:week-mode):not(:selected):not(:disabled):not(:range-start):not(:range-middle):not(:range-end):not(:range-preview-start):not(:range-preview-middle):not(:range-preview-end):not(:week-selection-start):not(:week-selection-middle):not(:week-selection-end)">
         <Setter Property="Background" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.CellHoverBackground)}" />
     </Style>
     <Style Selector="^:outside">

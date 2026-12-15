@@ -16,6 +16,7 @@ namespace AtomUI.Desktop.Controls.Internal.DateViewer;
 /// </summary>
 internal partial class DateViewerCell : TemplatedControl
 {
+    #region 公共属性定义
     public static readonly DirectProperty<DateViewerCell, string> DisplayTextProperty =
         AvaloniaProperty.RegisterDirect<DateViewerCell, string>(nameof(DisplayText), cell => cell.DisplayText);
     public static readonly DirectProperty<DateViewerCell, DateViewerCellContext?> ContextProperty =
@@ -30,49 +31,31 @@ internal partial class DateViewerCell : TemplatedControl
         DateViewerControl.DefaultFullCellTemplateProperty.AddOwner<DateViewerCell>();
     public static readonly DirectProperty<DateViewerCell, IDataTemplate?> EffectiveFullCellTemplateProperty =
         AvaloniaProperty.RegisterDirect<DateViewerCell, IDataTemplate?>(nameof(EffectiveFullCellTemplate), cell => cell.EffectiveFullCellTemplate);
-    internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
-        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DateViewerCell>();
 
+    private DateViewerCellModel? _model;
     public string DisplayText => _model?.DisplayText ?? string.Empty;
     public DateViewerCellModel? Model => _model;
+
+    private DateViewerCellContext? _context;
     public DateViewerCellContext? Context => _context;
     public IDataTemplate? CellTemplate { get => GetValue(CellTemplateProperty); set => SetValue(CellTemplateProperty, value); }
     public IDataTemplate? FullCellTemplate { get => GetValue(FullCellTemplateProperty); set => SetValue(FullCellTemplateProperty, value); }
     public DateViewerPresentation Presentation { get => GetValue(PresentationProperty); set => SetValue(PresentationProperty, value); }
     public IDataTemplate? DefaultFullCellTemplate { get => GetValue(DefaultFullCellTemplateProperty); set => SetValue(DefaultFullCellTemplateProperty, value); }
     public IDataTemplate? EffectiveFullCellTemplate => FullCellTemplate ?? (CellTemplate is null ? DefaultFullCellTemplate : null);
+    #endregion
+
+    #region 内部属性定义
+    internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
+        MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DateViewerCell>();
+
     internal bool IsMotionEnabled { get => GetValue(IsMotionEnabledProperty); set => SetValue(IsMotionEnabledProperty, value); }
     internal DatePanelSession? Session => _session;
     internal long ContentRevision { get; private set; }
+    #endregion
 
-    private DateViewerCellModel? _model;
-    private DatePanelSession? _session;
-    private DateViewerCellContext? _context;
-    private bool _pressed;
-
-    public DateViewerCell()
-    {
-        Focusable = true;
-        Classes.Add(DateViewerSemanticParts.CellClass);
-    }
-
-    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new DateViewerCellAutomationPeer(this);
-
-    public void Bind(DatePanelSession session, DateViewerCellModel model)
-    {
-        var oldText = DisplayText;
-        _session = session;
-        _model = model;
-        ContentRevision = session.ContentRevision;
-        var previousContext = _context;
-        _context = model.Value.HasValue && model.Kind != DateViewerCellType.Week && (CellTemplate is not null || EffectiveFullCellTemplate is not null)
-            ? session.CreateContext(model) : null;
-        RaisePropertyChanged(ContextProperty, previousContext, _context);
-        SetCurrentValue(IsEnabledProperty, !model.IsDisabled);
-        SetCurrentValue(FocusableProperty, model.IsFocusable);
-        RaisePropertyChanged(DisplayTextProperty, oldText, DisplayText);
-        UpdateState();
-    }
+    #region 内部协作 API
+    internal const string DarkVariantPseudoClass = ":dark-variant";
 
     internal void Unbind()
     {
@@ -91,6 +74,51 @@ internal partial class DateViewerCell : TemplatedControl
         SetCurrentValue(IsEnabledProperty, true);
         SetCurrentValue(FocusableProperty, false);
         RaisePropertyChanged(DisplayTextProperty, oldText, string.Empty);
+        UpdateState();
+    }
+
+    internal bool IsNestedInput(object? source)
+    {
+        for (var visual = source as Visual; visual is not null && !ReferenceEquals(visual, this); visual = visual.GetVisualParent())
+        {
+            if (visual is InputElement { Focusable: true })
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    #endregion
+
+    private DatePanelSession? _session;
+    private bool _pressed;
+
+    public DateViewerCell()
+    {
+        Focusable = true;
+        Classes.Add(DateViewerSemanticParts.CellClass);
+    }
+
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new DateViewerCellAutomationPeer(this);
+
+    public void Bind(DatePanelSession session, DateViewerCellModel model)
+    {
+        if (_model?.Value != model.Value || _model?.Kind != model.Kind)
+        {
+            SetPressed(false);
+        }
+
+        var oldText = DisplayText;
+        _session = session;
+        _model = model;
+        ContentRevision = session.ContentRevision;
+        var previousContext = _context;
+        _context = model.Value.HasValue && model.Kind != DateViewerCellType.Week && (CellTemplate is not null || EffectiveFullCellTemplate is not null)
+            ? session.CreateContext(model) : null;
+        RaisePropertyChanged(ContextProperty, previousContext, _context);
+        SetCurrentValue(IsEnabledProperty, !model.IsDisabled);
+        SetCurrentValue(FocusableProperty, model.IsFocusable);
+        RaisePropertyChanged(DisplayTextProperty, oldText, DisplayText);
         UpdateState();
     }
 
@@ -206,20 +234,6 @@ internal partial class DateViewerCell : TemplatedControl
         }
     }
 
-    internal const string DarkVariantPseudoClass = ":dark-variant";
-
-    internal bool IsNestedInput(object? source)
-    {
-        for (var visual = source as Visual; visual is not null && !ReferenceEquals(visual, this); visual = visual.GetVisualParent())
-        {
-            if (visual is InputElement { Focusable: true })
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void SetPressed(bool pressed)
     {
         _pressed = pressed;
@@ -246,14 +260,13 @@ internal partial class DateViewerCell : TemplatedControl
         PseudoClasses.Set(":outside", model?.IsInView == false);
         PseudoClasses.Set(":disabled", model?.IsDisabled == true);
         PseudoClasses.Set(":focused", model?.IsFocused == true);
-        PseudoClasses.Set(":navigation-current", model?.IsNavigationCurrent == true);
         PseudoClasses.Set(":range-start", model?.IsRangeStart == true);
         PseudoClasses.Set(":range-end", model?.IsRangeEnd == true);
         PseudoClasses.Set(":range-middle", model?.IsRangeMiddle == true);
         PseudoClasses.Set(":range-preview-start", model?.IsRangePreviewStart == true);
         PseudoClasses.Set(":range-preview-end", model?.IsRangePreviewEnd == true);
         PseudoClasses.Set(":range-preview-middle", model?.IsRangePreviewMiddle == true);
-        PseudoClasses.Set(":has-preview", model?.HasRangePreview == true);
+        PseudoClasses.Set(":has-preview", model?.IsRangePreview == true);
         PseudoClasses.Set(":week-selection-start", model?.IsWeekSelectionStart == true);
         PseudoClasses.Set(":week-selection-middle", model?.IsWeekSelectionMiddle == true);
         PseudoClasses.Set(":week-selection-end", model?.IsWeekSelectionEnd == true);

@@ -61,26 +61,30 @@
     <Style Selector="^ /template/ viewer|DateViewerHeader">
         <Setter Property="TitleFontWeight" Value="{atom:RangeDateViewerTokenResource HeaderTitleFontWeight}" />
     </Style>
+    <Style Selector="^[Presentation=Compact] /template/ Grid">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="^[Presentation=Compact] /template/ viewer|DateViewerHeader">
+        <Setter Property="Width" Value="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}" />
+    </Style>
     <Setter Property="Template">
         <ControlTemplate TargetType="atom:RangeDateViewer">
             <Border Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
                 <DockPanel LastChildFill="True">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="{TemplateBinding PanelSpacing}"
-                                IsVisible="{TemplateBinding IsShowHeader}">
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*"
+                          ColumnSpacing="{TemplateBinding PanelSpacing}"
+                          IsVisible="{TemplateBinding IsShowHeader}">
                         <viewer:DateViewerHeader Classes.semantic-header="True"
-                                                 Width="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}"
                                                  Context="{TemplateBinding HeaderContext}"
                                                  HeaderTemplate="{TemplateBinding HeaderTemplate}" />
-                        <viewer:DateViewerHeader Classes.semantic-header="True"
-                                                 Width="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}"
+                        <viewer:DateViewerHeader Grid.Column="1" Classes.semantic-header="True"
                                                  Context="{TemplateBinding SecondaryHeaderContext}"
-                                                 HeaderTemplate="{TemplateBinding HeaderTemplate}"
-                                                 IsVisible="{TemplateBinding HasSecondaryPanel}" />
-                    </StackPanel>
-                    <StackPanel Classes.semantic-body="True" Orientation="Horizontal"
-                                Spacing="{TemplateBinding PanelSpacing}">
+                                                 HeaderTemplate="{TemplateBinding HeaderTemplate}" />
+                    </Grid>
+                    <Grid Classes.semantic-body="True" ColumnDefinitions="*,*"
+                          ColumnSpacing="{TemplateBinding PanelSpacing}">
                         <viewer:DatePanel Classes.semantic-content="True" Name="PART_PrimaryPanel"
                                           Session="{TemplateBinding PanelSession}"
                                           Theme="{TemplateBinding PanelTheme}"
@@ -89,8 +93,7 @@
                                           DefaultFullCellTemplate="{TemplateBinding DefaultFullCellTemplate}"
                                           CellTheme="{TemplateBinding CellTheme}"
                                           Presentation="{TemplateBinding Presentation}" />
-                        <viewer:DatePanel Classes.semantic-content="True" Name="PART_SecondaryPanel" PanelIndex="1"
-                                          IsVisible="{TemplateBinding HasSecondaryPanel}"
+                        <viewer:DatePanel Grid.Column="1" Classes.semantic-content="True" Name="PART_SecondaryPanel" PanelIndex="1"
                                           Session="{TemplateBinding PanelSession}"
                                           Theme="{TemplateBinding PanelTheme}"
                                           CellTemplate="{TemplateBinding CellTemplate}"
@@ -98,7 +101,7 @@
                                           DefaultFullCellTemplate="{TemplateBinding DefaultFullCellTemplate}"
                                           CellTheme="{TemplateBinding CellTheme}"
                                           Presentation="{TemplateBinding Presentation}" />
-                    </StackPanel>
+                    </Grid>
                 </DockPanel>
             </Border>
         </ControlTemplate>
@@ -111,7 +114,6 @@
                         CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
                     <DockPanel LastChildFill="True">
                         <viewer:DateViewerHeader DockPanel.Dock="Top" Classes.semantic-header="True"
-                                                 Width="{CompiledBinding $self.(tokeninputs:DateViewerCell.PanelWidth)}"
                                                  Context="{TemplateBinding HeaderContext}"
                                                  HeaderTemplate="{TemplateBinding HeaderTemplate}"
                                                  IsVisible="{TemplateBinding IsShowHeader}" />

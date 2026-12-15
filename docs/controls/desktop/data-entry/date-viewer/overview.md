@@ -66,9 +66,13 @@ IsDisabled、IsFocused、IsRangeStart/End/Middle、IsRangePreviewStart/End/Middl
 不接管 Pointer、键盘、焦点或 Automation。
 
 DateViewerHeaderContext 提供 DisplayDate、PanelKind、SelectionUnit、DisplayText、ParentPanelKind、
-PreviousPage、PreviousPeriod、NextPeriod、NextPage、ShowPeriodNavigation、NavigateCommand、
+PreviousPage、PreviousPeriod、NextPeriod、NextPage、IsShowPeriodNavigation、IsShowPreviousNavigation、
+IsShowNextNavigation、NavigateCommand、
 ChangePanelCommand。NavigateCommand 参数必须是 int；Date 面板单周期为一个月，Page 参数为 ±12；
-其他面板 Page 参数为 ±1。ChangePanelCommand 参数必须是 DateViewerPanelKind，
+其他面板 Page 参数为 ±1。向前翻页检查目标首个周期，向后翻页检查目标末个周期。跨度经过
+MinDate 或 MaxDate 所在周期之外时，对应命令不可用，调用 Execute 也不会改变浏览锚点。
+双面板在公历末尾显示最后两个不同的周期，保留外部传入的 DisplayDate。
+ChangePanelCommand 参数必须是 DateViewerPanelKind，
 CanExecute 限制有效层级。范围的每个可见 Header 接收对应面板的上下文。
 
 ## 4. 行为与状态模型
@@ -76,7 +80,11 @@ CanExecute 限制有效层级。范围的每个可见 Header 接收对应面板�
 浏览、焦点和 Hover 不修改 Value。外部失效值不隐式 clamp 或清空，面板按有效约束计算高亮和激活。
 清除选择保留浏览区域。用户选择按单位输出日期、周首、月首、季度首或年首。
 
-范围第一次选择输出单端点，第二次有效选择输出升序范围；Hover 预览不写回 Value。
+周模式按整行显示选中状态，方向键按日期逐格移动。左右两侧出现相同日期时，焦点落在所属月份。
+翻页、切换选择单位、悬停项变为禁用或完成选择时，原有预览清空，HoveredValueChanged 通知空值。
+
+范围第一次选择输出单端点，第二次有效选择输出升序范围。外部只给出 Start 或 End 时，
+下一次有效选择补齐另一端，并按当前选择单位规范化两个端点。Hover 预览不写回 Value。
 完整预览范围存在时，它替代已提交范围参与 Cell 视觉投影：仅规范化后的预览起点、终点与中段高亮，
 不同时保留旧端点的选中视觉；尚不能组成范围时只显示弱 Hover 与 pending selection。
 四种网格与层级、周规则、禁用周期策略见 [共享设计](shared-panel-design.md#4-面板呈现与宿主策略)。
@@ -91,7 +99,7 @@ DateViewer、RangeDateViewer、DateViewerHeader、DatePanel、DateViewerCell 分
 基础 Cell 是内部 TemplatedControl，使用同一激活路径，不要求用户依赖旧 Button 类型。
 基础 Cell 主题没有自身的焦点视觉，键盘焦点使用共享焦点描边，目标是 `PART_ValueFrame`，描边只包围圆角数值框。
 
-DateViewerToken 的十八个资源为独立面板提供默认视觉，状态文字、主色和边框复用 SharedToken。
+DateViewerToken 与 RangeDateViewerToken 共享 28 个属性定义，各自提供独立取值。状态文字、主色和边框复用 SharedToken。
 Compact 日期网格采用 288 的自然面板宽度、36 的列与行节距、24 的值框和正文左右 18 的留白。
 独立 DateViewer 默认收紧到面板自然宽度；Content 仍使用父布局分配的宽度。
 Compact 的月、季度、年值框应用 PeriodCellWidth 和 PeriodCellPadding，在整行内垂直居中。
@@ -119,7 +127,6 @@ Picker 由编辑会话控制候选和提交。托管面板隐藏 DateViewer 默�
 [DateViewerShowCase](../../../../../controlgallery/AtomUIGallery/ShowCases/DataDisplay/DateViewer/Views/DateViewerShowCase.axaml)，
 覆盖原子范围、五种单位、空值浏览、Compact/Content、边界/禁用、内容模板、Header 命令和专用 Style。
 
-公共面板、主题、生成契约及 Calendar/Picker 宿主迁移均已落地；自动化覆盖业务行为、Popup 几何、Gallery 和
-osx-arm64 NativeAOT 发布/启动。由于本机自动化无法附加当前 checkout 的原生 Gallery，最终像素与真实 Pointer
-手感仍保留人工复核边界，不能由 Headless 测试替代。
-测试生命周期和最终工作树门槛见 [共享验收](shared-panel-design.md#10-重建边界与等价验收)。
+视觉验收按内置样式、明暗模式和密度切换主题，检查实际命中、标题与网格对齐、连续范围背景和文字。
+托管面板另测 Calendar 的范围条和 Picker 的候选值、确认及取消。测试生命周期与最终验收见
+[共享验收](shared-panel-design.md#10-重建边界与等价验收)。

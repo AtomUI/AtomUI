@@ -21,6 +21,7 @@ namespace AtomUI.Desktop.Controls.Internal.DateViewer;
 /// </summary>
 internal sealed class DatePanel : TemplatedControl
 {
+    #region 公共属性定义
     public static readonly StyledProperty<DatePanelSession?> SessionProperty =
         AvaloniaProperty.Register<DatePanel, DatePanelSession?>(nameof(Session));
     public static readonly StyledProperty<int> PanelIndexProperty =
@@ -40,18 +41,6 @@ internal sealed class DatePanel : TemplatedControl
         AvaloniaProperty.Register<DatePanel, double>(nameof(WeekHeaderHeight));
     public static readonly StyledProperty<FontWeight> WeekHeaderFontWeightProperty =
         AvaloniaProperty.Register<DatePanel, FontWeight>(nameof(WeekHeaderFontWeight), FontWeight.Normal);
-    internal static readonly StyledProperty<double> StandardRowHeightProperty =
-        AvaloniaProperty.Register<DatePanel, double>(nameof(StandardRowHeight));
-
-    // Cell presentation set by the owning viewer's theme from its Token; the pooled cells read them from their panel.
-    internal static readonly StyledProperty<CornerRadius> CellCornerRadiusProperty =
-        AvaloniaProperty.Register<DatePanel, CornerRadius>(nameof(CellCornerRadius));
-    internal static readonly StyledProperty<IBrush?> CellTodayBgProperty =
-        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayBg));
-    internal static readonly StyledProperty<IBrush?> CellTodayColorProperty =
-        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayColor));
-    internal static readonly StyledProperty<IBrush?> CellTodayBorderColorProperty =
-        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayBorderColor));
 
     public DatePanelSession? Session
     {
@@ -78,6 +67,22 @@ internal sealed class DatePanel : TemplatedControl
     /// </summary>
     public double WeekHeaderHeight { get => GetValue(WeekHeaderHeightProperty); set => SetValue(WeekHeaderHeightProperty, value); }
     public FontWeight WeekHeaderFontWeight { get => GetValue(WeekHeaderFontWeightProperty); set => SetValue(WeekHeaderFontWeightProperty, value); }
+    #endregion
+
+    #region 内部属性定义
+    internal static readonly StyledProperty<double> StandardRowHeightProperty =
+        AvaloniaProperty.Register<DatePanel, double>(nameof(StandardRowHeight));
+
+    // Cell presentation set by the owning viewer's theme from its Token; the pooled cells read them from their panel.
+    internal static readonly StyledProperty<CornerRadius> CellCornerRadiusProperty =
+        AvaloniaProperty.Register<DatePanel, CornerRadius>(nameof(CellCornerRadius));
+    internal static readonly StyledProperty<IBrush?> CellTodayBgProperty =
+        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayBg));
+    internal static readonly StyledProperty<IBrush?> CellTodayColorProperty =
+        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayColor));
+    internal static readonly StyledProperty<IBrush?> CellTodayBorderColorProperty =
+        AvaloniaProperty.Register<DatePanel, IBrush?>(nameof(CellTodayBorderColor));
+
     /// <summary>
     /// Standard cell row height used in <see cref="DateViewerPresentation.Compact" /> to preserve a six-row body height
     /// across date, month, year and decade panels; 0 leaves the panel to measure from its active rows only.
@@ -88,14 +93,23 @@ internal sealed class DatePanel : TemplatedControl
     internal IBrush? CellTodayColor { get => GetValue(CellTodayColorProperty); set => SetValue(CellTodayColorProperty, value); }
     internal IBrush? CellTodayBorderColor { get => GetValue(CellTodayBorderColorProperty); set => SetValue(CellTodayBorderColorProperty, value); }
 
+    #endregion
+
+    #region 内部协作 API
+    internal event EventHandler? GeometryChanged;
+
+    internal IReadOnlyList<DateCellLayout> GetCellLayouts() => _layouts;
+
+    internal IEnumerable<DateViewerCell> GetRealizedCells() => _pool.Where(cell => cell.Model is not null);
+    #endregion
+
     private AvaloniaGrid? _headers;
     private AvaloniaGrid? _cells;
     private DatePanelSession? _subscribedSession;
     private readonly List<DateViewerCell> _pool = new();
     private IReadOnlyList<DateCellLayout> _layouts = Array.Empty<DateCellLayout>();
     private IDisposable? _pointerSubscription;
-    private DateViewerPanelKind? _lastPanelKind;
-    internal event EventHandler? GeometryChanged;
+    private DatePanelModel? _realizedModel;
 
     static DatePanel()
     {
@@ -116,8 +130,11 @@ internal sealed class DatePanel : TemplatedControl
         base.OnApplyTemplate(e);
         _headers = e.NameScope.Find<AvaloniaGrid>("PART_WeekHeader");
         _cells = e.NameScope.Find<AvaloniaGrid>("PART_CellHost");
-        SubscribeSession();
-        Realize();
+        if (this.IsAttachedToVisualTree())
+        {
+            SubscribeSession();
+            Realize();
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -153,9 +170,105 @@ internal sealed class DatePanel : TemplatedControl
 
             Realize();
         }
-        else if (change.Property == PanelIndexProperty || change.Property == CellTemplateProperty || change.Property == FullCellTemplateProperty || change.Property == DefaultFullCellTemplateProperty || change.Property == CellThemeProperty || change.Property == PresentationProperty || change.Property == WeekHeaderTextAlignmentProperty || change.Property == WeekHeaderMinHeightProperty || change.Property == WeekHeaderPaddingProperty || change.Property == WeekHeaderHeightProperty || change.Property == WeekHeaderFontWeightProperty)
+        else if (change.Property == PanelIndexProperty || change.Property == CellTemplateProperty ||
+                 change.Property == FullCellTemplateProperty || change.Property == DefaultFullCellTemplateProperty ||
+                 change.Property == CellThemeProperty || change.Property == PresentationProperty ||
+                 change.Property == WeekHeaderTextAlignmentProperty || change.Property == WeekHeaderMinHeightProperty ||
+                 change.Property == WeekHeaderPaddingProperty || change.Property == WeekHeaderHeightProperty ||
+                 change.Property == WeekHeaderFontWeightProperty)
         {
             Realize();
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var desired = base.MeasureOverride(availableSize);
+        var standardBodyHeight = GetCompactStandardBodyHeight();
+        if (standardBodyHeight > desired.Height)
+        {
+            var targetHeight = Math.Min(standardBodyHeight, availableSize.Height);
+            if (targetHeight > desired.Height)
+            {
+                return desired.WithHeight(targetHeight);
+            }
+        }
+
+        return desired;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var result = base.ArrangeOverride(finalSize);
+        var layouts = _pool.Where(cell => cell.Model?.Value is not null)
+            .Select(cell => new DateCellLayout(cell.Model!.Value!.Value, cell.Model.Kind, cell.Model.Row, cell.Model.Column,
+                new Rect(default, cell.Bounds.Size).TransformToAABB(cell.TransformToVisual(this) ?? Matrix.Identity))).ToArray();
+        if (!_layouts.SequenceEqual(layouts))
+        {
+            _layouts = layouts;
+            GeometryChanged?.Invoke(this, EventArgs.Empty);
+        }
+        return result;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || Session is null || !IsEffectivelyEnabled)
+        {
+            return;
+        }
+
+        var source = e.Source as Visual;
+        var sourceCell = source as DateViewerCell ?? source?.GetVisualAncestors().OfType<DateViewerCell>().FirstOrDefault();
+        if (sourceCell?.IsNestedInput(e.Source) == true)
+        {
+            return;
+        }
+
+        var isRtl = FlowDirection == FlowDirection.RightToLeft;
+        var direction = e.Key switch
+        {
+            Key.Left => isRtl ? DateFocusDirection.Right : DateFocusDirection.Left,
+            Key.Right => isRtl ? DateFocusDirection.Left : DateFocusDirection.Right,
+            Key.Up => DateFocusDirection.Up,
+            Key.Down => DateFocusDirection.Down,
+            _ => (DateFocusDirection?)null
+        };
+        if (direction is { } movement)
+        {
+            var previous = Session.FocusedValue;
+            Session.Apply(new DatePanelAction.MoveFocus(movement));
+            e.Handled = previous != Session.FocusedValue;
+        }
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (ReferenceEquals(e.Source, this))
+        {
+            OnFocusRequested(this, EventArgs.Empty);
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (Session is not { } session || _cells is null)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(_cells);
+        var hit = _cells.Children.OfType<DateViewerCell>().FirstOrDefault(cell => cell.Bounds.Contains(point));
+        if (hit?.Model is { Value: { } value, IsDisabled: false })
+        {
+            session.Apply(new DatePanelAction.Hover(value));
+        }
+        else
+        {
+            session.Apply(new DatePanelAction.Hover(null));
         }
     }
 
@@ -189,7 +302,36 @@ internal sealed class DatePanel : TemplatedControl
         _subscribedSession = null;
     }
 
-    private void OnSessionChanged(object? sender, EventArgs e) => Realize();
+    private void OnSessionChanged(DatePanelSession session, DatePanelInput _)
+    {
+        if (!ReferenceEquals(session, _subscribedSession) || _realizedModel is null ||
+            PanelIndex < 0 || PanelIndex >= session.Models.Count)
+        {
+            Realize();
+            return;
+        }
+
+        var model = session.Models[PanelIndex];
+        // State projections share the grid and its header list. A new topology needs the full layout pass.
+        if (!ReferenceEquals(_realizedModel.ColumnHeaders, model.ColumnHeaders) ||
+            _realizedModel.Kind != model.Kind || _realizedModel.Anchor != model.Anchor)
+        {
+            Realize();
+            return;
+        }
+
+        for (var index = 0; index < model.Cells.Count; index++)
+        {
+            var cell = _pool[index];
+            var state = model.Cells[index];
+            if (!ReferenceEquals(cell.Model, state) || cell.ContentRevision != session.ContentRevision)
+            {
+                cell.Bind(session, state);
+            }
+        }
+
+        _realizedModel = model;
+    }
 
     private void OnFocusRequested(object? sender, EventArgs e)
     {
@@ -199,20 +341,19 @@ internal sealed class DatePanel : TemplatedControl
 
     private void Realize()
     {
-        if (_cells is null)
+        if (_cells is null || !this.IsAttachedToVisualTree())
         {
             return;
         }
 
         if (Session is not { } session || PanelIndex < 0 || PanelIndex >= session.Models.Count)
         {
-            _lastPanelKind = null;
             ReleaseCells();
             return;
         }
-        var panelKindChanged = _lastPanelKind != session.Input.PanelKind;
-        _lastPanelKind = session.Input.PanelKind;
         var model = session.Models[PanelIndex];
+        var panelKindChanged = _realizedModel?.Kind != model.Kind;
+        _realizedModel = model;
         ConfigureGrid(_cells, model.Rows, model.Columns);
         if (_headers is not null)
         {
@@ -261,7 +402,7 @@ internal sealed class DatePanel : TemplatedControl
                 }
 
                 header.Text = model.ColumnHeaders[index];
-                var automationName = index == 0 && model.ColumnHeaders[index].Length == 0 && session.Input.IsShowWeek
+                var automationName = index == 0 && model.ColumnHeaders[index].Length == 0
                     ? GetWeekAutomationName() : null;
                 AutomationProperties.SetName(_headers.Children[index], automationName);
                 AvaloniaGrid.SetColumn(_headers.Children[index], index);
@@ -327,6 +468,7 @@ internal sealed class DatePanel : TemplatedControl
 
     private void ReleaseCells()
     {
+        _realizedModel = null;
         _cells?.Children.Clear();
         _headers?.Children.Clear();
         foreach (var cell in _pool)
@@ -361,67 +503,6 @@ internal sealed class DatePanel : TemplatedControl
         }
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.Handled || Session is null || !IsEffectivelyEnabled)
-        {
-            return;
-        }
-
-        var source = e.Source as Visual;
-        var sourceCell = source as DateViewerCell ?? source?.GetVisualAncestors().OfType<DateViewerCell>().FirstOrDefault();
-        if (sourceCell?.IsNestedInput(e.Source) == true)
-        {
-            return;
-        }
-
-        var isRtl = FlowDirection == FlowDirection.RightToLeft;
-        var direction = e.Key switch
-        {
-            Key.Left => isRtl ? DateFocusDirection.Right : DateFocusDirection.Left,
-            Key.Right => isRtl ? DateFocusDirection.Left : DateFocusDirection.Right,
-            Key.Up => DateFocusDirection.Up,
-            Key.Down => DateFocusDirection.Down,
-            _ => (DateFocusDirection?)null
-        };
-        if (direction is { } movement)
-        {
-            var previous = Session.FocusedValue;
-            Session.Apply(new DatePanelAction.MoveFocus(movement));
-            e.Handled = previous != Session.FocusedValue;
-        }
-    }
-
-    protected override void OnGotFocus(FocusChangedEventArgs e)
-    {
-        base.OnGotFocus(e);
-        if (ReferenceEquals(e.Source, this))
-        {
-            OnFocusRequested(this, EventArgs.Empty);
-        }
-    }
-
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        if (Session is not { } session || _cells is null)
-        {
-            return;
-        }
-
-        var point = e.GetPosition(_cells);
-        var hit = _cells.Children.OfType<DateViewerCell>().FirstOrDefault(cell => cell.Bounds.Contains(point));
-        if (hit?.Model is { Value: { } value, IsDisabled: false })
-        {
-            session.Apply(new DatePanelAction.Hover(value));
-        }
-        else
-        {
-            session.Apply(new DatePanelAction.Hover(null));
-        }
-    }
-
     private void HandleRawPointer(RawInputEventArgs args)
     {
         if (args is not RawPointerEventArgs pointer || Session is not { HoveredValue: not null } session)
@@ -450,22 +531,6 @@ internal sealed class DatePanel : TemplatedControl
         }
     }
 
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var desired = base.MeasureOverride(availableSize);
-        var standardBodyHeight = GetCompactStandardBodyHeight();
-        if (standardBodyHeight > desired.Height)
-        {
-            var targetHeight = Math.Min(standardBodyHeight, availableSize.Height);
-            if (targetHeight > desired.Height)
-            {
-                return desired.WithHeight(targetHeight);
-            }
-        }
-
-        return desired;
-    }
-
     private double GetCompactStandardBodyHeight()
     {
         if (Presentation != DateViewerPresentation.Compact || StandardRowHeight <= 0)
@@ -481,24 +546,6 @@ internal sealed class DatePanel : TemplatedControl
         var effectiveWeekHeaderHeight = WeekHeaderHeight > 0 ? WeekHeaderHeight : WeekHeaderMinHeight;
         return Padding.Top + Padding.Bottom + effectiveWeekHeaderHeight + StandardRowHeight * 6;
     }
-
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        var result = base.ArrangeOverride(finalSize);
-        var layouts = _pool.Where(cell => cell.Model?.Value is not null)
-            .Select(cell => new DateCellLayout(cell.Model!.Value!.Value, cell.Model.Kind, cell.Model.Row, cell.Model.Column,
-                new Rect(default, cell.Bounds.Size).TransformToAABB(cell.TransformToVisual(this) ?? Matrix.Identity))).ToArray();
-        if (!_layouts.SequenceEqual(layouts))
-        {
-            _layouts = layouts;
-            GeometryChanged?.Invoke(this, EventArgs.Empty);
-        }
-        return result;
-    }
-
-    internal IReadOnlyList<DateCellLayout> GetCellLayouts() => _layouts;
-
-    internal IEnumerable<DateViewerCell> GetRealizedCells() => _pool.Where(cell => cell.Model is not null);
 
     private static string GetWeekAutomationName() => Application.Current is { } application
         ? global::AtomUI.ApplicationExtensions.GetLocalizer(application)?.Get(DateViewerLangResourceKind.Week) ?? "Week"

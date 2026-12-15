@@ -30,29 +30,29 @@ namespace AtomUI.Desktop.Controls;
 /// </param>
 /// <param name="PreviousPeriod">
 /// The step of the previous-period button: <c>-1</c>. The button is visible only while
-/// <see cref="ShowPeriodNavigation" /> is <see langword="true" />.
+/// <see cref="IsShowPeriodNavigation" /> is <see langword="true" />.
 /// </param>
 /// <param name="NextPeriod">
 /// The step of the next-period button: <c>1</c>. The button is visible only while
-/// <see cref="ShowPeriodNavigation" /> is <see langword="true" />.
+/// <see cref="IsShowPeriodNavigation" /> is <see langword="true" />.
 /// </param>
 /// <param name="NextPage">
 /// The step of the next-page button, in periods of <see cref="PanelKind" />: <c>12</c> for a date panel and
 /// <c>1</c> for any other panel.
 /// </param>
-/// <param name="ShowPeriodNavigation">
+/// <param name="IsShowPeriodNavigation">
 /// Whether the previous-period and next-period buttons are visible. This is <see langword="true" /> only for a
 /// date panel.
 /// </param>
-/// <param name="ShowPreviousNavigation">
+/// <param name="IsShowPreviousNavigation">
 /// Whether the buttons that step back are visible. A viewer with several panels shows them on its first panel only.
 /// </param>
-/// <param name="ShowNextNavigation">
+/// <param name="IsShowNextNavigation">
 /// Whether the buttons that step forward are visible. A viewer with several panels shows them on its last panel only.
 /// </param>
 /// <param name="NavigateCommand">
-/// Moves the viewer by the number of periods passed as the command parameter. The command can execute only when
-/// the parameter is an integer.
+/// Moves the viewer by the number of periods passed as the command parameter. The parameter must be an integer
+/// that moves the visible panels within the date limits.
 /// </param>
 /// <param name="ChangePanelCommand">
 /// Switches the viewer to the panel kind passed as the command parameter. It accepts the year panel, the panel that
@@ -68,20 +68,29 @@ public sealed record DateViewerHeaderContext(
     int PreviousPeriod,
     int NextPeriod,
     int NextPage,
-    bool ShowPeriodNavigation,
-    bool ShowPreviousNavigation,
-    bool ShowNextNavigation,
+    bool IsShowPeriodNavigation,
+    bool IsShowPreviousNavigation,
+    bool IsShowNextNavigation,
     ICommand NavigateCommand,
     ICommand ChangePanelCommand)
 {
-    internal static DateViewerHeaderContext Create(DatePanelInput input, Action<DatePanelAction> apply, int panelIndex = 0)
+    internal static bool IsCurrent(DatePanelInput? previous, DatePanelInput input) =>
+        previous is not null && previous.DisplayDate == input.DisplayDate &&
+        previous.PanelKind == input.PanelKind && previous.SelectionUnit == input.SelectionUnit &&
+        previous.PanelCount == input.PanelCount && Equals(previous.Culture, input.Culture) &&
+        previous.MinDate == input.MinDate && previous.MaxDate == input.MaxDate &&
+        previous.FirstDayOfWeek == input.FirstDayOfWeek && previous.ConstraintMode == input.ConstraintMode;
+
+    internal static DateViewerHeaderContext Create(DatePanelSession session, int panelIndex = 0)
     {
+        var input = session.Input;
+        var displayDate = panelIndex == 0 ? input.DisplayDate : DatePanelAlgorithms.Navigate(input.DisplayDate, input.PanelKind, panelIndex);
         var text = input.PanelKind switch
         {
-            DateViewerPanelKind.Date => input.DisplayDate.ToString(
+            DateViewerPanelKind.Date => displayDate.ToString(
                 input.Culture.TwoLetterISOLanguageName == "zh" ? "yyyy年M月" : "MMM yyyy", input.Culture),
-            DateViewerPanelKind.Year => $"{Math.Max(1, input.DisplayDate.Year / 10 * 10)}-{Math.Min(9999, input.DisplayDate.Year / 10 * 10 + 9)}",
-            _ => input.DisplayDate.Year.ToString(input.Culture)
+            DateViewerPanelKind.Year => $"{Math.Max(1, displayDate.Year / 10 * 10)}-{Math.Min(9999, displayDate.Year / 10 * 10 + 9)}",
+            _ => displayDate.Year.ToString(input.Culture)
         };
         var target = DateViewer.TargetPanel(input.SelectionUnit);
         bool CanChange(DateViewerPanelKind kind) => kind == DateViewerPanelKind.Year || kind == target ||
@@ -91,14 +100,15 @@ public sealed record DateViewerHeaderContext(
         var multiple = input.PanelCount > 1;
         var showPrevious = !multiple || panelIndex == 0;
         var showNext = !multiple || panelIndex == input.PanelCount - 1;
-        return new DateViewerHeaderContext(input.DisplayDate, input.PanelKind, input.SelectionUnit, text, parent,
+        return new DateViewerHeaderContext(displayDate, input.PanelKind, input.SelectionUnit, text, parent,
             -page, -1, 1, page, input.PanelKind == DateViewerPanelKind.Date, showPrevious, showNext,
-            new DateViewerCommand(value => apply(new DatePanelAction.Navigate((int)value!)), value => value is int),
+            new DateViewerCommand(value => session.Apply(new DatePanelAction.Navigate((int)value!)), value =>
+                value is int periods && DatePanelAlgorithms.TryNavigate(session.Input, periods, out _)),
             new DateViewerCommand(value =>
             {
                 var kind = (DateViewerPanelKind)value!;
-                var anchor = panelIndex == 0 ? input.DisplayDate : DatePanelAlgorithms.Navigate(input.DisplayDate, kind, -panelIndex);
-                apply(new DatePanelAction.ChangePanel(kind, anchor));
+                var anchor = panelIndex == 0 ? displayDate : DatePanelAlgorithms.Navigate(displayDate, kind, -panelIndex);
+                session.Apply(new DatePanelAction.ChangePanel(kind, anchor));
             },
                 value => value is DateViewerPanelKind kind && CanChange(kind)));
     }

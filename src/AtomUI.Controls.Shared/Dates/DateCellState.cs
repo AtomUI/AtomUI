@@ -23,5 +23,9 @@ internal enum DateCellState
     RangeMiddle = 1 << 4,
     RangeEnd = 1 << 5,
     RowStart = 1 << 6,
-    RowEnd = 1 << 7
+    RowEnd = 1 << 7,
+    Hovered = 1 << 8,
+    Focused = 1 << 9,
+    WeekSelection = 1 << 10,
+    Preview = 1 << 11
 }

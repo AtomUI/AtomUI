@@ -116,6 +116,29 @@ internal static class DatePanelAlgorithms
         return GetPanelAnchor(new DateTime(year, 1, 1), kind);
     }
 
+    internal static bool TryNavigate(DatePanelInput input, int periods, out DateTime target)
+    {
+        var kind = input.PanelKind;
+        var current = GetPanelAnchor(input.DisplayDate, kind);
+        target = Navigate(current, kind, periods);
+        if (target == current)
+        {
+            return false;
+        }
+
+        // Test the advancing edge. An externally assigned anchor outside the limits can still
+        // move back towards the selectable interval without writing a correction to the binding.
+        var bounds = GetBounds(input, input.FirstDayOfWeek ?? GetWeekFirstDay(input.Culture));
+        if (periods < 0)
+        {
+            return bounds.Start is not { } min || target >= GetPanelAnchor(min, kind);
+        }
+
+        var last = input.PanelCount == 1 ? target : Navigate(target, kind, 1);
+        return (input.PanelCount == 1 || last > target) &&
+               (bounds.End is not { } max || last <= GetPanelAnchor(max, kind));
+    }
+
     public static DatePanelModel Build(DatePanelInput input, int panelIndex)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -126,7 +149,7 @@ internal static class DatePanelAlgorithms
 
         var anchor = Navigate(input.DisplayDate, input.PanelKind, panelIndex);
         var firstDay = input.FirstDayOfWeek ?? GetWeekFirstDay(input.Culture);
-        var availability = new Dictionary<DateTime, bool>();
+        var availability = input.DisabledDate is null ? null : new Dictionary<DateTime, bool>();
         var bounds = GetBounds(input, firstDay);
         bool IsDateEnabled(DateTime date)
         {
@@ -134,6 +157,11 @@ internal static class DatePanelAlgorithms
             if (bounds.Empty || bounds.Start is { } start && date < start || bounds.End is { } end && date > end)
             {
                 return false;
+            }
+
+            if (availability is null)
+            {
+                return true;
             }
 
             if (!availability.TryGetValue(date, out var enabled))
@@ -190,8 +218,8 @@ internal static class DatePanelAlgorithms
         {
             var original = topology.Cells[index];
             var projected = BuildCell(input, original.Value, original.Kind, original.Row, original.Column,
-                original.DisplayText, original.IsInView, firstDay, topology.Columns, cachedDisabled: original.IsDisabled);
-            if (projected == original)
+                original.DisplayText, original.IsInView, firstDay, previous: original);
+            if (ReferenceEquals(projected, original))
             {
                 continue;
             }
@@ -226,7 +254,7 @@ internal static class DatePanelAlgorithms
                 var inView = weekDate is { } weekStart && DateUnitMath.GetWeekRange(weekStart, firstDay) is { } weekPeriod &&
                              weekPeriod.End >= anchor && weekPeriod.Start <= monthEnd;
                 cells.Add(BuildCell(input, weekDate, DateViewerCellType.Week, row, 0, number, inView,
-                    firstDay, columns, isDateEnabled, isPeriodEnabled));
+                    firstDay, isDateEnabled, isPeriodEnabled));
             }
 
             for (var column = 0; column < 7; column++)
@@ -234,7 +262,7 @@ internal static class DatePanelAlgorithms
                 var date = FromDateTicks(startTicks + (row * 7L + column) * TimeSpan.TicksPerDay);
                 var inView = date is { } d && d.Year == anchor.Year && d.Month == anchor.Month;
                 cells.Add(BuildCell(input, date, DateViewerCellType.Date, row, column + (showWeek ? 1 : 0),
-                    date?.Day.ToString(input.DateNumberFormat, input.Culture) ?? string.Empty, inView, firstDay, columns, isDateEnabled, isPeriodEnabled));
+                    date?.Day.ToString(input.DateNumberFormat, input.Culture) ?? string.Empty, inView, firstDay, isDateEnabled, isPeriodEnabled));
             }
         }
         var headers = new List<string>(columns);
@@ -289,57 +317,70 @@ internal static class DatePanelAlgorithms
                 text = quarters ? $"Q{index + 1}" : input.Culture.DateTimeFormat.AbbreviatedMonthNames[index];
             }
             cells.Add(BuildCell(input, value, kind, quarters ? 0 : index / 3, quarters ? index : index % 3,
-                text, inView, firstDay, columns, isDateEnabled, isPeriodEnabled));
+                text, inView, firstDay, isDateEnabled, isPeriodEnabled));
         }
         return new DatePanelModel(anchor, input.PanelKind, quarters ? 1 : 4, columns, cells.AsReadOnly());
     }
 
     private static DateViewerCellModel BuildCell(DatePanelInput input, DateTime? value, DateViewerCellType kind,
-        int row, int column, string text, bool inView, DayOfWeek firstDay, int columns,
-        Func<DateTime, bool>? isDateEnabled = null, Func<DateUnitRange, bool>? isPeriodEnabled = null, bool? cachedDisabled = null)
+        int row, int column, string text, bool inView, DayOfWeek firstDay,
+        Func<DateTime, bool>? isDateEnabled = null, Func<DateUnitRange, bool>? isPeriodEnabled = null,
+        DateViewerCellModel? previous = null)
     {
         var cellUnit = GetCellUnit(kind);
-        var period = value is { } date ? GetUnitRange(date, cellUnit, firstDay) : (DateUnitRange?)null;
-        var disabled = cachedDisabled ?? (period is null || (kind == DateViewerCellType.Date ||
+        var period = previous?.Period ?? (value is { } date ? GetUnitRange(date, cellUnit, firstDay) : (DateUnitRange?)null);
+        var disabled = previous?.IsDisabled ?? (period is null || (kind == DateViewerCellType.Date ||
             kind == DateViewerCellType.Week && input.ConstraintMode == DatePanelConstraintMode.Calendar
             ? !isDateEnabled!(value!.Value)
             : !isPeriodEnabled!(period.Value)));
         var comparisonUnit = kind == DateViewerCellType.Date && input.SelectionUnit == DateViewerSelectionUnit.Week
             ? DateViewerSelectionUnit.Week
             : cellUnit;
-        bool Matches(DateTime? target) => value is { } candidate && target is { } selection &&
-            DateUnitMath.IsSameUnit(candidate, selection, comparisonUnit, firstDay);
+        bool Matches(DateTime? target) => target is { } selection && (comparisonUnit == cellUnit
+            ? period?.Contains(selection) == true
+            : value is { } candidate && DateUnitMath.IsSameUnit(candidate, selection, comparisonUnit, firstDay));
         var selectableWeek = kind != DateViewerCellType.Week || input.SelectionUnit == DateViewerSelectionUnit.Week;
         var rangeVisualEligible = IsRangeVisualEligible(input, inView);
         var rangeGrid = rangeVisualEligible && input.SelectionUnit == comparisonUnit && input.Range is not null;
-        var state = rangeGrid && value is { } rangeValue
+        var (committed, preview) = rangeGrid && value is { } rangeValue
             ? GetRangeState(input, rangeValue, firstDay)
             : default;
-        var selected = !state.HasPreview && !disabled && selectableWeek && (Matches(input.SelectedDate) ||
+        var selected = preview == DateCellState.None && !disabled && selectableWeek && (Matches(input.SelectedDate) ||
             rangeVisualEligible && input.Range is { } range && (Matches(range.Start) || Matches(range.End)));
-        var hovered = !disabled && selectableWeek && Matches(input.HoveredValue);
-        var visualEndpoint = state.HasPreview ? state.PreviewStart || state.PreviewEnd : selected;
-        var weekVisual = input.SelectionUnit == DateViewerSelectionUnit.Week && input.PanelKind == DateViewerPanelKind.Date &&
-                         !disabled && visualEndpoint;
         var flags = GetCellState(period?.Contains(input.Today) == true && kind != DateViewerCellType.Week,
-            disabled, selected, state.Committed);
-        return new DateViewerCellModel(value, kind, period, text, row, column, inView,
-            (flags & DateCellState.Today) != 0, (flags & DateCellState.Disabled) != 0, (flags & DateCellState.Selected) != 0, hovered)
+            disabled, selected, committed);
+        if (!disabled && selectableWeek && Matches(input.HoveredValue))
         {
-            IsFocused = !disabled && kind != DateViewerCellType.Week && Matches(input.FocusedValue),
-            IsVisualEndpoint = visualEndpoint,
-            IsNavigationCurrent = false,
-            IsRangeStart = (flags & DateCellState.RangeStart) != 0,
-            IsRangeEnd = (flags & DateCellState.RangeEnd) != 0,
-            IsRangeMiddle = (flags & DateCellState.RangeMiddle) != 0,
-            HasRangePreview = state.HasPreview,
-            IsRangePreviewStart = state.PreviewStart,
-            IsRangePreviewEnd = state.PreviewEnd,
-            IsRangePreviewMiddle = state.PreviewMiddle,
-            IsWeekSelectionStart = weekVisual && column == 0,
-            IsWeekSelectionMiddle = weekVisual && column > 0 && column < columns - 1,
-            IsWeekSelectionEnd = weekVisual && column == columns - 1
-        };
+            flags |= DateCellState.Hovered;
+        }
+
+        // Selection spans a week, but keyboard focus belongs to one day. The adjacent panel may
+        // show the same date as a filler, so only its owning period receives the focus request.
+        if (!disabled && kind != DateViewerCellType.Week && input.FocusedValue is { } focus &&
+            period?.Contains(focus) == true && (inView || input.PanelCount == 1 || !IsInDisplayedPeriod(input, focus)))
+        {
+            flags |= DateCellState.Focused;
+        }
+
+        if (!disabled && input.SelectionUnit == DateViewerSelectionUnit.Week && input.PanelKind == DateViewerPanelKind.Date &&
+            (selected || (preview & (DateCellState.RangeStart | DateCellState.RangeEnd)) != 0))
+        {
+            flags |= DateCellState.WeekSelection;
+        }
+
+        if (previous is not null && previous.State == flags && previous.Preview == preview)
+        {
+            return previous;
+        }
+
+        return new DateViewerCellModel(value, kind, period, text, row, column, inView, flags, preview);
+    }
+
+    private static bool IsInDisplayedPeriod(DatePanelInput input, DateTime date)
+    {
+        var anchor = GetPanelAnchor(date, input.PanelKind);
+        return anchor == GetPanelAnchor(input.DisplayDate, input.PanelKind) ||
+               anchor == Navigate(input.DisplayDate, input.PanelKind, 1);
     }
 
     private static bool IsRangeVisualEligible(DatePanelInput input, bool isInView) =>
@@ -375,10 +416,7 @@ internal static class DatePanelAlgorithms
         return (start, end, start > end);
     }
 
-    private readonly record struct RangeState(DateCellState Committed, bool HasPreview,
-        bool PreviewStart, bool PreviewEnd, bool PreviewMiddle);
-
-    private static RangeState GetRangeState(DatePanelInput input, DateTime value, DayOfWeek firstDay)
+    private static (DateCellState Committed, DateCellState Preview) GetRangeState(DatePanelInput input, DateTime value, DayOfWeek firstDay)
     {
         int? Key(DateTime? date) => date is { } day
             ? DateOnly.FromDateTime(Normalize(day, input.SelectionUnit, firstDay)).DayNumber
@@ -390,12 +428,10 @@ internal static class DatePanelAlgorithms
         var previewEnd = input.ActiveRangePart == DateRangeActivePart.End ? Key(input.HoveredValue) : end;
         if (input.HoveredValue is not null && previewStart is not null && previewEnd is not null)
         {
-            var preview = GetRangeFlags(key, previewStart, previewEnd);
-            return new RangeState(DateCellState.None, true, (preview & DateCellState.RangeStart) != 0,
-                (preview & DateCellState.RangeEnd) != 0, (preview & DateCellState.RangeMiddle) != 0);
+            return (DateCellState.None, DateCellState.Preview | GetRangeFlags(key, previewStart, previewEnd));
         }
 
-        return new RangeState(GetRangeFlags(key, start, end), false, false, false, false);
+        return (GetRangeFlags(key, start, end), DateCellState.None);
     }
 
     private static DateTime? FromDateTicks(long ticks) => ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Date.Ticks

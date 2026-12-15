@@ -36,14 +36,17 @@ DatePanelAlgorithms 生成 DatePanelModel/DateViewerCellModel，DatePanel 将模
 `DatePanelAlgorithms.GetMonthLayout` 给出自然月的前导格数、天数和行数。`GetCellState` 接收只读值类型输入，返回选择、禁用、范围和行端点标记。DateViewer 保留六行网格及既有周号、焦点与预览语义，Mobile 月份列表按实际行数布局。
 DateViewerCell 只保留对应模型与内容上下文，激活统一交给 session。
 
-RangeDateViewer 的两个 DatePanel 共用一份 session；单端点、活动端点与完整原子范围由公共 owner 管理。
+RangeDateViewer 的两个 DatePanel 共用一份会话。独立模式由 Value 中的单端点确定待补全的一端；
+Picker 模式读取编辑会话指定的活动端点和候选值。
 内部协作对象不成为第二个可写 Value，也不成为用户注册入口。
 
 ## 4. 状态与数据流
 
 外部属性或用户动作 → owner 输入 → session → 模型 → 池化 Cell → 状态通知。
 拓扑 key 去掉选择、焦点和 Hover；锚点、面板、周规则或约束改变时重建拓扑，其余变化投影状态。
-可闭包捕获可变业务数据的 DisabledDate 在激活前重新验证，避免使用陈旧可选结果。
+会话按输入快照判断变化。纯焦点和预览变化直接投影到现有网格，采用两个独立的标记集合区分实际状态与预览。
+状态未变时复用单元格模型。DatePanel 在行列结构与标题不变时只绑定模型或内容版本发生变化的格子。
+存在 DisabledDate 时，激活前重新检查委托捕获的可变业务状态。
 
 交互动作区分 Navigate、ChangePanel、Focus、MoveFocus、Hover、Activate、ActivateFocused。
 程序 Value 赋值刷新属性与模型；独立用户提交更新 Value/DisplayDate，再按提交语义通知。
@@ -68,10 +71,10 @@ DateViewer
 RangeDateViewer
 └── Border
     └── DockPanel
-        ├── StackPanel (水平 Header 行)
+        ├── Grid (等宽 Header 行)
         │   ├── DateViewerHeader (.semantic-header)
         │   └── DateViewerHeader (.semantic-header，按第二面板可见性显示)
-        └── StackPanel (.semantic-body)
+        └── Grid (.semantic-body)
             ├── DatePanel#PART_PrimaryPanel (.semantic-content)
             └── DatePanel#PART_SecondaryPanel (.semantic-content，条件可见)
 
@@ -104,7 +107,7 @@ DateViewerCell
 | PART_* Grid / Border | 对应叶子主题 | 模板维护边界；应用示例不得依赖 Name 或自行穿透子模板。 |
 
 Header 的独立叶子主题通过 Panel 组合自定义 ContentControl 和默认带底边框的 Grid；默认 Header 内容以 HeaderHorizontalPadding 保留左右导航间距，边框仍覆盖整行。默认导航按钮消费
-DateViewerHeaderContext 的命令与参数。默认 Header 使用四个导航箭头和居中周期标题；范围两个 Header 与两个面板共享同一次浏览转换。
+DateViewerHeaderContext 的命令与参数。默认 Header 使用四个导航箭头和居中周期标题；范围两个 Header 与两个面板共享同一次浏览转换。双面板使用相同列数和间距，Compact 按自然宽度排列，Content 等分可用宽度。
 独立 DateViewer 的 Today 命令先回到当天所在日期面板，再经 DatePanelSession 的 Cell 激活防线提交；
 托管状态隐藏该页脚，DatePicker 的 Footer 仍由 Presenter 拥有。
 
@@ -118,7 +121,7 @@ DatePanel 的内部属性，DatePanel 在生成或更新标题时应用这些值
 
 ## 6. 生命周期与模板接入
 
-DatePanel 模板替换先释放旧 Cell 和旧 session 订阅，再取得两个 Grid，订阅当前 session 并投影。
+DatePanel 模板替换时清理旧网格、模型与单元格，取得两个新 Grid。在视觉树内复用当前会话订阅并重新投影。
 attach 恢复订阅，detach 解除 Changed/FocusRequested，释放 Cell 和模型引用。
 Cell 回收清空 session、model、context、CellTemplate、FullCellTemplate 与默认内容投影。
 
@@ -132,7 +135,9 @@ Cell 的 Pointer 按下、捕获、释放/取消与键盘激活使用同一 sess
 Automation 同样通过有效模型与激活防线。Hover 从 Panel 的实际格位置投影，
 范围预览不写入 Value。内容模板可替换内容，不能移除交互容器或绕过禁用。
 
-Header NavigateCommand 使用 int，ChangePanelCommand 使用 DateViewerPanelKind；
+Header NavigateCommand 使用 int。CanExecute 与执行路径共用 TryNavigate，按有效单位边界检查前进方向的外沿，
+同时排除公历末尾不可再分开的两个周期。约束变化时重新发布 Header 上下文，旧翻页命令执行时读取当前会话。
+ChangePanelCommand 使用 DateViewerPanelKind。
 公开命令不暴露内部 action 类型。Range Header 的上下文以各自显示锚点生成。
 
 ## 8. 内部算法与关键流程
@@ -144,7 +149,8 @@ Preview 能组成完整范围时，模型先按单位规范化两个视觉端点
 不能组成范围时保留 pending selection。Cell 使用单一 visual-endpoint 投影主色，使 selected 与 Preview
 状态切换时不会暴露中间空白帧。
 
-键盘按当前列数移动，跳过不可焦点项；session 的范围共享 cursor 保证两个面板一致。
+键盘上下移动时忽略周号列，跳过不可聚焦项。焦点使用单元格自身的日期区间匹配，
+周选择使用整周比较。相邻面板重复显示的日期只在所属周期接收键盘焦点。
 Calendar 的业务条消费实际 arrange 几何，不复制日期起点算法。
 
 ## 9. 资源、性能与 AOT 边界
@@ -177,5 +183,5 @@ GeneratedLanguageModuleRegistration 接入，无反射控件发现。真实 Nati
 Gallery 使用独立 DateViewer 页面验证用户消费，既有 catalog 和路由检查保护生成入口。
 新增验收测试临时存放，验证后删除，遵循 [共享验收](shared-panel-design.md#10-重建边界与等价验收)。
 
-公共面板源码和主题已落地，Calendar 接入与 Picker 编辑会话正在家族迁移范围内；
-不能将此文档当作全部 Picker Presenter 已替换、旧 Gallery 像素等价或 NativeAOT 已验收的声明。
+Calendar 和两个 Picker Presenter 共用日期面板。独立面板的像素及交互结果只能覆盖各宿主的共享路径，
+嵌入布局、弹层确认与裁剪发布需要在实际消费入口验证。

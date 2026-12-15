@@ -55,7 +55,7 @@ HeaderTemplate 替换内容，但 header marker 保持由 owner 模板拥有。
 
 ### body
 
-单值为 Panel，范围为水平 StackPanel；公开 ContractType 为 Panel。
+单值和托管单面板使用 Panel，双面板使用等宽的 Grid。公开 ContractType 为 Panel。
 适合正文布局层的有限定制，保持子面板的 Measure/Arrange、间距、命中与裁剪。
 不能假定单值与范围的具体布局容器一致。
 

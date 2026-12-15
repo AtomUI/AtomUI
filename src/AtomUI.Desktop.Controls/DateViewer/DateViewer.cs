@@ -1,6 +1,6 @@
-using AtomUI.Controls;
 using System.Globalization;
 using System.Windows.Input;
+using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Internal.DateViewer;
 using AtomUI.Localization;
 using Avalonia;
@@ -162,6 +162,10 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
     /// when <see cref="CellTemplate" /> is set, its content.
     /// </summary>
     public IDataTemplate? FullCellTemplate { get => GetValue(FullCellTemplateProperty); set => SetValue(FullCellTemplateProperty, value); }
+
+    private IDatePanelHost? _host;
+    private DateViewerPanelKind _panelKind;
+
     /// <summary>
     /// The kind of grid the panel shows, as a <see cref="DateViewerPanelKind" /> value. Navigation inside the panel
     /// changes it, and a change of <see cref="SelectionUnit" /> resets it to the panel on which picks select.
@@ -171,11 +175,11 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
     /// The date of the cell that keyboard navigation is positioned on. It follows keyboard navigation and starts
     /// at <see cref="Value" />, or at <see cref="DisplayDate" /> when nothing is selected.
     /// </summary>
-    public DateTime? FocusedValue => _session?.FocusedValue;
+    public DateTime? FocusedValue => PanelSession?.FocusedValue;
     /// <summary>
     /// The date of the cell under the pointer, or <see langword="null" /> while no cell is hovered.
     /// </summary>
-    public DateTime? HoveredValue => _session?.HoveredValue;
+    public DateTime? HoveredValue => PanelSession?.HoveredValue;
     #endregion
 
     #region 公共事件定义
@@ -204,42 +208,87 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
 
     #region 内部属性定义
     internal static readonly StyledProperty<Avalonia.Styling.ControlTheme?> PanelThemeProperty = AvaloniaProperty.Register<DateViewer, Avalonia.Styling.ControlTheme?>(nameof(PanelTheme));
-    internal Avalonia.Styling.ControlTheme? PanelTheme { get => GetValue(PanelThemeProperty); set => SetValue(PanelThemeProperty, value); }
     internal static readonly StyledProperty<IDataTemplate?> DefaultFullCellTemplateProperty = AvaloniaProperty.Register<DateViewer, IDataTemplate?>(nameof(DefaultFullCellTemplate));
-    internal IDataTemplate? DefaultFullCellTemplate { get => GetValue(DefaultFullCellTemplateProperty); set => SetValue(DefaultFullCellTemplateProperty, value); }
     internal static readonly StyledProperty<Avalonia.Styling.ControlTheme?> CellThemeProperty = AvaloniaProperty.Register<DateViewer, Avalonia.Styling.ControlTheme?>(nameof(CellTheme));
-    internal Avalonia.Styling.ControlTheme? CellTheme { get => GetValue(CellThemeProperty); set => SetValue(CellThemeProperty, value); }
     internal static readonly DirectProperty<DateViewer, DatePanelSession> PanelSessionProperty = AvaloniaProperty.RegisterDirect<DateViewer, DatePanelSession>(nameof(PanelSession), control => control.PanelSession);
-    internal DatePanelSession PanelSession => _session;
     internal static readonly DirectProperty<DateViewer, DateViewerHeaderContext?> HeaderContextProperty = AvaloniaProperty.RegisterDirect<DateViewer, DateViewerHeaderContext?>(nameof(HeaderContext), control => control.HeaderContext);
-    internal DateViewerHeaderContext? HeaderContext => _headerContext;
     internal static readonly DirectProperty<DateViewer, bool> IsDefaultFooterVisibleProperty = AvaloniaProperty.RegisterDirect<DateViewer, bool>(nameof(IsDefaultFooterVisible), control => control.IsDefaultFooterVisible);
-    internal bool IsDefaultFooterVisible => _host is null && SelectionUnit == DateViewerSelectionUnit.Date;
     internal static readonly DirectProperty<DateViewer, ICommand> TodayCommandProperty = AvaloniaProperty.RegisterDirect<DateViewer, ICommand>(nameof(TodayCommand), control => control.TodayCommand);
+
+    internal Avalonia.Styling.ControlTheme? PanelTheme { get => GetValue(PanelThemeProperty); set => SetValue(PanelThemeProperty, value); }
+    internal IDataTemplate? DefaultFullCellTemplate { get => GetValue(DefaultFullCellTemplateProperty); set => SetValue(DefaultFullCellTemplateProperty, value); }
+    internal Avalonia.Styling.ControlTheme? CellTheme { get => GetValue(CellThemeProperty); set => SetValue(CellThemeProperty, value); }
+    internal DatePanelSession PanelSession { get; }
+    private DateViewerHeaderContext? _headerContext;
+    internal DateViewerHeaderContext? HeaderContext => _headerContext;
+    internal bool IsDefaultFooterVisible => IsStandalone && SelectionUnit == DateViewerSelectionUnit.Date;
+    private readonly DateViewerCommand _todayCommand;
     internal ICommand TodayCommand => _todayCommand;
     #endregion
 
-    private readonly DatePanelSession _session;
-    private IDatePanelHost? _host;
-    private DatePanel? _geometryPanel;
-    private IReadOnlyList<DateCellLayout> _cellLayouts = Array.Empty<DateCellLayout>();
+    #region 内部协作 API
     internal IReadOnlyList<DateCellLayout> CellLayouts => _cellLayouts;
     internal event EventHandler? CellLayoutChanged;
-    private DatePanelInput? _headerInput;
-    private DateViewerHeaderContext? _headerContext;
-    private readonly DateViewerCommand _todayCommand;
-    private DateViewerPanelKind _panelKind;
+
+    internal static DateViewerPanelKind TargetPanel(DateViewerSelectionUnit unit) => unit switch
+    {
+        DateViewerSelectionUnit.Date or DateViewerSelectionUnit.Week => DateViewerPanelKind.Date,
+        DateViewerSelectionUnit.Month => DateViewerPanelKind.Month,
+        DateViewerSelectionUnit.Quarter => DateViewerPanelKind.Quarter,
+        DateViewerSelectionUnit.Year => DateViewerPanelKind.Year,
+        _ => throw new ArgumentOutOfRangeException(nameof(unit))
+    };
+
+    internal static DateViewerPanelKind NextPanel(DateViewerPanelKind current, DateViewerSelectionUnit unit)
+    {
+        var target = TargetPanel(unit);
+        return current == DateViewerPanelKind.Year && target == DateViewerPanelKind.Date ? DateViewerPanelKind.Month : target;
+    }
+
+    internal void SetHost(IDatePanelHost? host)
+    {
+        if (ReferenceEquals(_host, host))
+        {
+            return;
+        }
+
+        var oldKind = PanelKind;
+        var oldFooterVisible = IsDefaultFooterVisible;
+        _host = host;
+        RaisePropertyChanged(IsDefaultFooterVisibleProperty, oldFooterVisible, IsDefaultFooterVisible);
+        _todayCommand.RaiseCanExecuteChanged();
+        PanelSession.ResetInteraction();
+        RaisePropertyChanged(PanelKindProperty, oldKind, PanelKind);
+    }
+
+    internal void RefreshHost()
+    {
+        var oldKind = PanelSession.Input.PanelKind;
+        PanelSession.UpdateInput();
+        RaisePropertyChanged(PanelKindProperty, oldKind, PanelKind);
+    }
+
+    internal void SetContentFactory(Func<DatePanelSession, DateViewerCellModel, DateViewerCellContext?>? factory) =>
+        PanelSession.SetContentFactory(factory);
+
+    internal void SetAutomationNameFactory(Func<DatePanelSession, DateViewerCellModel, string?>? factory) =>
+        PanelSession.SetAutomationNameFactory(factory);
+
+    internal void RefreshContent() => PanelSession.RefreshContent();
+    #endregion
+
+    private bool IsStandalone => _host is null;
+    private DatePanel? _geometryPanel;
+    private IReadOnlyList<DateCellLayout> _cellLayouts = Array.Empty<DateCellLayout>();
     private CultureInfo _culture = CultureInfo.CurrentCulture;
     private ILanguageManager? _languageManager;
-    private DateTime? _lastNotifiedFocus;
-    private DateTime? _lastNotifiedHover;
 
     public DateViewer()
     {
         _todayCommand = new DateViewerCommand(_ => SelectToday(), _ => CanSelectToday());
         SetCurrentValue(DisplayDateProperty, DateTime.Today);
-        _session = new DatePanelSession(this);
-        _session.Changed += OnSessionChanged;
+        PanelSession = new DatePanelSession(this);
+        PanelSession.Changed += OnSessionChanged;
         RefreshHeaderContext();
     }
 
@@ -266,7 +315,7 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
             change.Property == MinDateProperty || change.Property == MaxDateProperty || change.Property == DisabledDateProperty ||
             change.Property == FirstDayOfWeekProperty || change.Property == IsShowWeekProperty)
         {
-            _session?.UpdateInput();
+            PanelSession?.UpdateInput();
         }
 
         if (change.Property == SelectionUnitProperty || change.Property == MinDateProperty ||
@@ -291,7 +340,7 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
             _languageManager.LanguageChanged += OnLanguageChanged;
             _culture = _languageManager.Current.FormattingCulture;
         }
-        _session.UpdateInput();
+        PanelSession.UpdateInput();
     }
 
     /// <summary>
@@ -332,19 +381,6 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
         PublishCellGeometry();
     }
 
-    private void SubscribePanelGeometry()
-    {
-        if (_geometryPanel is null)
-        {
-            return;
-        }
-
-        _geometryPanel.GeometryChanged -= OnPanelGeometryChanged;
-        _geometryPanel.GeometryChanged += OnPanelGeometryChanged;
-    }
-
-    private void OnPanelGeometryChanged(object? sender, EventArgs e) => PublishCellGeometry();
-
     /// <summary>
     /// Arranges the content and then publishes the cell bounds relative to this control. Call the base member
     /// first and return its size; the bounds are final only after the arrangement.
@@ -356,114 +392,7 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
         return result;
     }
 
-    private void PublishCellGeometry()
-    {
-        var transform = _geometryPanel?.TransformToVisual(this) ?? Matrix.Identity;
-        var layouts = _geometryPanel?.GetCellLayouts().Select(cell => cell with { Bounds = cell.Bounds.TransformToAABB(transform) }).ToArray()
-            ?? Array.Empty<DateCellLayout>();
-        if (_cellLayouts.SequenceEqual(layouts))
-        {
-            return;
-        }
-
-        _cellLayouts = layouts;
-        CellLayoutChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
-    {
-        _culture = _languageManager?.Current.FormattingCulture ?? CultureInfo.CurrentCulture;
-        _session.UpdateInput();
-    }
-
-    private void OnSessionChanged(object? sender, EventArgs e)
-    {
-        var focused = FocusedValue;
-        var hovered = HoveredValue;
-        RaisePropertyChanged(FocusedValueProperty, _lastNotifiedFocus, focused);
-        RaisePropertyChanged(HoveredValueProperty, _lastNotifiedHover, hovered);
-        _lastNotifiedFocus = focused;
-        _lastNotifiedHover = hovered;
-        RefreshHeaderContext();
-    }
-
-    internal static DateViewerPanelKind TargetPanel(DateViewerSelectionUnit unit) => unit switch
-    {
-        DateViewerSelectionUnit.Date or DateViewerSelectionUnit.Week => DateViewerPanelKind.Date,
-        DateViewerSelectionUnit.Month => DateViewerPanelKind.Month,
-        DateViewerSelectionUnit.Quarter => DateViewerPanelKind.Quarter,
-        DateViewerSelectionUnit.Year => DateViewerPanelKind.Year,
-        _ => throw new ArgumentOutOfRangeException(nameof(unit))
-    };
-
-    private void RefreshHeaderContext()
-    {
-        var input = ((IDatePanelHost)this).ReadInput();
-        if (_headerInput is { } previous && previous.DisplayDate == input.DisplayDate &&
-            previous.PanelKind == input.PanelKind && previous.SelectionUnit == input.SelectionUnit &&
-            Equals(previous.Culture, input.Culture))
-        {
-            return;
-        }
-
-        _headerInput = input;
-        var old = _headerContext;
-        _headerContext = DateViewerHeaderContext.Create(input, _session.Apply);
-        RaisePropertyChanged(HeaderContextProperty, old, _headerContext);
-    }
-
-    internal void SetHost(IDatePanelHost? host)
-    {
-        if (ReferenceEquals(_host, host))
-        {
-            return;
-        }
-
-        var oldKind = PanelKind;
-        var oldFooterVisible = IsDefaultFooterVisible;
-        _host = host;
-        RaisePropertyChanged(IsDefaultFooterVisibleProperty, oldFooterVisible, IsDefaultFooterVisible);
-        _todayCommand.RaiseCanExecuteChanged();
-        _session.ResetInteraction();
-        RaisePropertyChanged(PanelKindProperty, oldKind, PanelKind);
-    }
-
-    internal void RefreshHost()
-    {
-        var oldKind = _session.Input.PanelKind;
-        _session.UpdateInput();
-        RaisePropertyChanged(PanelKindProperty, oldKind, PanelKind);
-    }
-
-    internal void SetContentFactory(Func<DatePanelSession, DateViewerCellModel, DateViewerCellContext?>? factory) =>
-        _session.SetContentFactory(factory);
-
-    internal void SetAutomationNameFactory(Func<DatePanelSession, DateViewerCellModel, string?>? factory) =>
-        _session.SetAutomationNameFactory(factory);
-
-    internal void RefreshContent() => _session.RefreshContent();
-
-    private bool CanSelectToday()
-    {
-        var today = DateTime.Today;
-        return IsDefaultFooterVisible &&
-               (MinDate is null || today >= MinDate.Value.Date) &&
-               (MaxDate is null || today <= MaxDate.Value.Date) &&
-               DisabledDate?.Invoke(today) != true;
-    }
-
-    private void SelectToday()
-    {
-        if (!CanSelectToday())
-        {
-            return;
-        }
-
-        var today = DateTime.Today;
-        ((IDatePanelHost)this).NavigateTo(today, DateViewerPanelKind.Date);
-        _session.Apply(new DatePanelAction.Activate(today, DateViewerCellType.Date));
-    }
-
+    #region 实现 IDatePanelHost 接口
     DatePanelInput IDatePanelHost.ReadInput() => _host?.ReadInput() ?? new()
     {
         DisplayDate = DisplayDate, PanelKind = _panelKind, SelectionUnit = SelectionUnit, SelectedDate = Value,
@@ -478,12 +407,17 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
             host.NavigateTo(displayDate, panelKind);
             return;
         }
+
         var oldAnchor = DatePanelAlgorithms.GetPanelAnchor(DisplayDate, _panelKind);
         var oldKind = _panelKind;
         _panelKind = panelKind;
         SetCurrentValue(DisplayDateProperty, displayDate);
-        RaisePropertyChanged(PanelKindProperty, oldKind, _panelKind);
-        _session.UpdateInput();
+        if (oldKind != _panelKind)
+        {
+            PanelSession.UpdateInput();
+            RaisePropertyChanged(PanelKindProperty, oldKind, _panelKind);
+        }
+
         if (oldKind != _panelKind || oldAnchor != DatePanelAlgorithms.GetPanelAnchor(DisplayDate, _panelKind))
         {
             PanelChanged?.Invoke(this, new DateViewerPanelChangedEventArgs(DisplayDate, _panelKind));
@@ -497,28 +431,24 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
             host.Activate(selection);
             return;
         }
-        var target = TargetPanel(SelectionUnit);
-        var cellPanel = selection.Kind switch
+
+        if (PanelSession.Input.PanelKind != TargetPanel(SelectionUnit))
         {
-            DateViewerCellType.Month => DateViewerPanelKind.Month,
-            DateViewerCellType.Quarter => DateViewerPanelKind.Quarter,
-            DateViewerCellType.Year => DateViewerPanelKind.Year,
-            _ => DateViewerPanelKind.Date
-        };
-        if (cellPanel != target)
-        {
-            var nextPanel = cellPanel == DateViewerPanelKind.Year && target == DateViewerPanelKind.Date
-                ? DateViewerPanelKind.Month : target;
-            ((IDatePanelHost)this).NavigateTo(selection.Value, nextPanel);
+            ((IDatePanelHost)this).NavigateTo(selection.Value, NextPanel(PanelSession.Input.PanelKind, SelectionUnit));
             return;
         }
+
         var old = Value;
         var oldAnchor = DatePanelAlgorithms.GetPanelAnchor(DisplayDate, _panelKind);
         var firstDay = FirstDayOfWeek ?? DatePanelAlgorithms.GetWeekFirstDay(_culture);
         var value = DatePanelAlgorithms.Normalize(selection.Value, SelectionUnit, firstDay);
         SetCurrentValue(ValueProperty, value);
         SetCurrentValue(DisplayDateProperty, selection.Value);
-        _session.UpdateInput();
+        if (old == value)
+        {
+            PanelSession.UpdateInput();
+        }
+
         if (oldAnchor != DatePanelAlgorithms.GetPanelAnchor(DisplayDate, _panelKind))
         {
             PanelChanged?.Invoke(this, new DateViewerPanelChangedEventArgs(DisplayDate, _panelKind));
@@ -542,5 +472,87 @@ public partial class DateViewer : TemplatedControl, IDatePanelHost
         {
             HoveredValueChanged?.Invoke(this, new DateViewerHoveredValueChangedEventArgs(hoveredValue));
         }
+    }
+    #endregion
+
+    private void SubscribePanelGeometry()
+    {
+        if (_geometryPanel is null)
+        {
+            return;
+        }
+
+        _geometryPanel.GeometryChanged -= OnPanelGeometryChanged;
+        _geometryPanel.GeometryChanged += OnPanelGeometryChanged;
+    }
+
+    private void OnPanelGeometryChanged(object? sender, EventArgs e) => PublishCellGeometry();
+
+    private void PublishCellGeometry()
+    {
+        var transform = _geometryPanel?.TransformToVisual(this) ?? Matrix.Identity;
+        var layouts = _geometryPanel?.GetCellLayouts().Select(cell => cell with { Bounds = cell.Bounds.TransformToAABB(transform) }).ToArray()
+            ?? Array.Empty<DateCellLayout>();
+        if (_cellLayouts.SequenceEqual(layouts))
+        {
+            return;
+        }
+
+        _cellLayouts = layouts;
+        CellLayoutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
+    {
+        _culture = _languageManager?.Current.FormattingCulture ?? CultureInfo.CurrentCulture;
+        PanelSession.UpdateInput();
+    }
+
+    private void OnSessionChanged(DatePanelSession session, DatePanelInput previous)
+    {
+        var input = session.Input;
+        if (previous.FocusedValue != input.FocusedValue)
+        {
+            RaisePropertyChanged(FocusedValueProperty, previous.FocusedValue, input.FocusedValue);
+        }
+
+        if (previous.HoveredValue != input.HoveredValue)
+        {
+            RaisePropertyChanged(HoveredValueProperty, previous.HoveredValue, input.HoveredValue);
+        }
+
+        RefreshHeaderContext(previous);
+    }
+
+    private void RefreshHeaderContext(DatePanelInput? previous = null)
+    {
+        var input = PanelSession.Input;
+        if (DateViewerHeaderContext.IsCurrent(previous, input))
+        {
+            return;
+        }
+
+        SetAndRaise(HeaderContextProperty, ref _headerContext, DateViewerHeaderContext.Create(PanelSession));
+    }
+
+    private bool CanSelectToday()
+    {
+        var today = DateTime.Today;
+        return IsDefaultFooterVisible &&
+               (MinDate is null || today >= MinDate.Value.Date) &&
+               (MaxDate is null || today <= MaxDate.Value.Date) &&
+               DisabledDate?.Invoke(today) != true;
+    }
+
+    private void SelectToday()
+    {
+        if (!CanSelectToday())
+        {
+            return;
+        }
+
+        var today = DateTime.Today;
+        ((IDatePanelHost)this).NavigateTo(today, DateViewerPanelKind.Date);
+        PanelSession.Apply(new DatePanelAction.Activate(today, DateViewerCellType.Date));
     }
 }

@@ -2,6 +2,14 @@
 
 本文档记录 Badge 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- 数量和圆点的目标、偏移、描边、显示和动效属性上移到 `AbstractOverlayBadge`。使用程序集内扩展点的下游需适配新的 `CreateAdorner` 工厂与目标所有权。旧工厂、`SynchronizesDecoratedTarget` 和 `NotifyDecoratedTargetChanged` 不再提供。
+- `IsBadgeVisible` 保留调用方意图。依赖零值自动改写该属性的代码应自行结合 `Content`、`Count` 和 `IsZeroVisible` 判断。独立模式隐藏或离树时保留外部 `IsVisible`。
+- `DotBadge.IsBordered` 默认值改为 `true`，保留原有外环。显式设置 `false` 现在会去掉外环。
+- 数量和圆点的专用样式在独立模式也能命中，运行时修改偏移会立即重新排列。缎带更换目标后仍位于目标上层。
+- 两种装饰层徽标共用挂载、动效和清理流程。旧计时器轮询移除，隐藏的指示器释放祖先与颜色订阅。
+
 ## 2026-12-14
 
 - CountBadge、DotBadge 和 RibbonBadge 共用的显示开关统一采用 `Is` 前缀。`BadgeIsVisible` → `IsBadgeVisible`。

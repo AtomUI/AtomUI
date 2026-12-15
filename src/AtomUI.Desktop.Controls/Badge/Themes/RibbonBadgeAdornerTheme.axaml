@@ -22,7 +22,7 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="RibbonColor" Value="{atom:RibbonBadgeTokenResource ColorPrimary}" />
         <Setter Property="CornerRadius" Value="{atom:RibbonBadgeTokenResource BorderRadiusSM}" />
-        <Setter Property="UseRibbonGeometryTokenResources" Value="True" />
+        <Setter Property="IsRibbonGeometryTokenEnabled" Value="True" />
 
         <Style Selector="^ /template/ atom|TextBlock#PART_LabelPart">
             <Setter Property="LineHeight"

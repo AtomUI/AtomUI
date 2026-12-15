@@ -48,15 +48,15 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
         AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, Point>(
             nameof(Offset));
 
-    internal static readonly StyledProperty<bool> UseRibbonGeometryTokenResourcesProperty =
-        AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, bool>(nameof(UseRibbonGeometryTokenResources));
+    internal static readonly StyledProperty<bool> IsRibbonGeometryTokenEnabledProperty =
+        AvaloniaProperty.Register<AbstractRibbonBadgeAdorner, bool>(nameof(IsRibbonGeometryTokenEnabled));
 
     internal static readonly DirectProperty<AbstractRibbonBadgeAdorner, bool> IsAdornerModeProperty =
         AvaloniaProperty.RegisterDirect<AbstractRibbonBadgeAdorner, bool>(
             nameof(IsAdornerMode),
             o => o.IsAdornerMode,
             (o, v) => o.IsAdornerMode = v);
-    
+
     /// <summary>
     /// Background of the ribbon body. Only a solid brush is painted; <see langword="null" /> or a brush of another
     /// type leaves the body without a fill. The theme sets it from the <c>ColorPrimary</c> token of the ribbon badge.
@@ -81,14 +81,6 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
-    
-    private bool _isAdornerMode;
-
-    internal bool IsAdornerMode
-    {
-        get => _isAdornerMode;
-        set => SetAndRaise(IsAdornerModeProperty, ref _isAdornerMode, value);
-    }
 
     internal RibbonBadgePlacement Placement
     {
@@ -108,14 +100,22 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     /// while <see langword="false" />, no tokens are observed and the fold is not transformed. The theme sets it to
     /// <see langword="true" />.
     /// </summary>
-    internal bool UseRibbonGeometryTokenResources
+    internal bool IsRibbonGeometryTokenEnabled
     {
-        get => GetValue(UseRibbonGeometryTokenResourcesProperty);
-        set => SetValue(UseRibbonGeometryTokenResourcesProperty, value);
+        get => GetValue(IsRibbonGeometryTokenEnabledProperty);
+        set => SetValue(IsRibbonGeometryTokenEnabledProperty, value);
     }
-    
+
+    private bool _isAdornerMode;
+
+    internal bool IsAdornerMode
+    {
+        get => _isAdornerMode;
+        set => SetAndRaise(IsAdornerModeProperty, ref _isAdornerMode, value);
+    }
+
     #endregion
-    
+
     private TextBlock? _labelText;
     private Color? _cornerBrushSourceColor;
     private int _cornerBrushDarkenAmount;
@@ -126,8 +126,6 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     private Point _ribbonOffset;
     private Matrix _foldTransform = Matrix.Identity;
     private int _darkenAmount;
-
-    private protected virtual OwnerTokenSet? CreateRibbonGeometryTokenSet(Action changed) => null;
 
     static AbstractRibbonBadgeAdorner()
     {
@@ -140,6 +138,8 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     {
         _borderRenderHelper = new BorderRenderHelper();
     }
+
+    private protected virtual OwnerTokenSet? CreateRibbonGeometryTokenSet(Action changed) => null;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -157,74 +157,9 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == UseRibbonGeometryTokenResourcesProperty && this.IsAttachedToVisualTree())
+        if (change.Property == IsRibbonGeometryTokenEnabledProperty && this.IsAttachedToVisualTree())
         {
             UpdateRibbonGeometryTokenSubscription();
-        }
-    }
-
-    private void UpdateRibbonGeometryTokenSubscription()
-    {
-        _ribbonGeometryTokens?.Dispose();
-        _ribbonGeometryTokens = UseRibbonGeometryTokenResources ? CreateRibbonGeometryTokenSet(RefreshRibbonGeometry) : null;
-        RefreshRibbonGeometry();
-    }
-
-    private void RefreshRibbonGeometry()
-    {
-        var offset = ReadRibbonOffset(_ribbonGeometryTokens?.GetValue(0));
-        var transform = _ribbonGeometryTokens?.GetValue(1) is ImmutableTransform fold ? fold.Value : Matrix.Identity;
-        var darkenAmount = ReadDarkenAmount(_ribbonGeometryTokens?.GetValue(2));
-        var layoutChanged = _ribbonOffset != offset || _foldTransform != transform;
-        var colorChanged = _darkenAmount != darkenAmount;
-
-        _ribbonOffset = offset;
-        _foldTransform = transform;
-        _darkenAmount = darkenAmount;
-        if (layoutChanged)
-        {
-            InvalidateMeasure();
-            InvalidateArrange();
-        }
-        if (layoutChanged || colorChanged)
-        {
-            InvalidateVisual();
-        }
-    }
-
-    private static Point ReadRibbonOffset(object? value)
-    {
-        if (value is Point offset)
-        {
-            return offset;
-        }
-        if (value is string text)
-        {
-            try
-            {
-                return Point.Parse(text);
-            }
-            catch (FormatException)
-            {
-                return default;
-            }
-        }
-        return default;
-    }
-
-    private static int ReadDarkenAmount(object? value)
-    {
-        if (value is int amount)
-        {
-            return amount;
-        }
-        try
-        {
-            return value is IConvertible convertible ? convertible.ToInt32(CultureInfo.CurrentCulture) : 0;
-        }
-        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
-        {
-            return 0;
         }
     }
 
@@ -296,6 +231,71 @@ internal abstract class AbstractRibbonBadgeAdorner : TemplatedControl
             var       backgroundColor = backgroundBrush?.Color;
             var       cornerBrush     = GetCornerBrush(backgroundColor);
             context.DrawGeometry(cornerBrush, null, BuildFoldGeometry(layout.Fold));
+        }
+    }
+
+    private void UpdateRibbonGeometryTokenSubscription()
+    {
+        _ribbonGeometryTokens?.Dispose();
+        _ribbonGeometryTokens = IsRibbonGeometryTokenEnabled ? CreateRibbonGeometryTokenSet(RefreshRibbonGeometry) : null;
+        RefreshRibbonGeometry();
+    }
+
+    private void RefreshRibbonGeometry()
+    {
+        var offset = ReadRibbonOffset(_ribbonGeometryTokens?.GetValue(0));
+        var transform = _ribbonGeometryTokens?.GetValue(1) is ImmutableTransform fold ? fold.Value : Matrix.Identity;
+        var darkenAmount = ReadDarkenAmount(_ribbonGeometryTokens?.GetValue(2));
+        var layoutChanged = _ribbonOffset != offset || _foldTransform != transform;
+        var colorChanged = _darkenAmount != darkenAmount;
+
+        _ribbonOffset = offset;
+        _foldTransform = transform;
+        _darkenAmount = darkenAmount;
+        if (layoutChanged)
+        {
+            InvalidateMeasure();
+            InvalidateArrange();
+        }
+        if (layoutChanged || colorChanged)
+        {
+            InvalidateVisual();
+        }
+    }
+
+    private static Point ReadRibbonOffset(object? value)
+    {
+        if (value is Point offset)
+        {
+            return offset;
+        }
+        if (value is string text)
+        {
+            try
+            {
+                return Point.Parse(text);
+            }
+            catch (FormatException)
+            {
+                return default;
+            }
+        }
+        return default;
+    }
+
+    private static int ReadDarkenAmount(object? value)
+    {
+        if (value is int amount)
+        {
+            return amount;
+        }
+        try
+        {
+            return value is IConvertible convertible ? convertible.ToInt32(CultureInfo.CurrentCulture) : 0;
+        }
+        catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
+        {
+            return 0;
         }
     }
 

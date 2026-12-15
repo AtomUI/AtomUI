@@ -1,5 +1,4 @@
 using AtomUI.Controls.Primitives;
-﻿using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Metadata;
@@ -13,11 +12,11 @@ namespace AtomUI.Controls.Commons;
 public enum RibbonBadgePlacement
 {
     /// <summary>
-    /// The ribbon hangs over the top-left corner of the target.
+    /// The ribbon hangs over the leading top corner of the target.
     /// </summary>
     Start,
     /// <summary>
-    /// The ribbon hangs over the top-right corner of the target. This is the default placement.
+    /// The ribbon hangs over the trailing top corner of the target. This is the default placement.
     /// </summary>
     End
 }
@@ -32,16 +31,16 @@ public abstract class AbstractRibbonBadge : Control
     #region 公共属性定义
 
     /// <summary>
-    /// Identifies the <see cref="RibbonColor" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string?> RibbonColorProperty =
-        AvaloniaProperty.Register<AbstractRibbonBadge, string?>(nameof(RibbonColor));
-
-    /// <summary>
     /// Identifies the <see cref="DecoratedTarget" /> property.
     /// </summary>
     public static readonly StyledProperty<Control?> DecoratedTargetProperty =
         AvaloniaProperty.Register<AbstractRibbonBadge, Control?>(nameof(DecoratedTarget));
+
+    /// <summary>
+    /// Identifies the <see cref="RibbonColor" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> RibbonColorProperty =
+        AvaloniaProperty.Register<AbstractRibbonBadge, string?>(nameof(RibbonColor));
 
     /// <summary>
     /// Identifies the <see cref="Offset" /> property.
@@ -127,8 +126,8 @@ public abstract class AbstractRibbonBadge : Control
 
     /// <summary>
     /// Shows or hides the ribbon while a <see cref="DecoratedTarget" /> stays in place. The default is
-    /// <see langword="true" />. Without a target the badge hides and shows the whole control by writing its own
-    /// <see cref="Visual.IsVisible" />, so that property is owned by the badge rather than by the application.
+    /// <see langword="true" />. Without a target, hiding the ribbon removes its size contribution.
+    /// The caller controls <see cref="Visual.IsVisible" /> independently.
     /// </summary>
     public bool IsBadgeVisible
     {
@@ -137,307 +136,176 @@ public abstract class AbstractRibbonBadge : Control
     }
 
     #endregion
-    
+
+    private AbstractRibbonBadgeAdorner? _ribbon;
+    private InstanceSurfaceTracker? _colors;
+
     static AbstractRibbonBadge()
     {
-        AffectsMeasure<AbstractRibbonBadge>(DecoratedTargetProperty,
-            TextProperty);
-        AffectsRender<AbstractRibbonBadge>(RibbonColorProperty, PlacementProperty);
-        // A decorating control wraps its target instead of stretching to fill the parent slot, as in AbstractDotBadge.
-        // Stretching would drag the root semantic part marker to the width of the parent slot.
         HorizontalAlignmentProperty.OverrideDefaultValue<AbstractRibbonBadge>(Avalonia.Layout.HorizontalAlignment.Left);
         VerticalAlignmentProperty.OverrideDefaultValue<AbstractRibbonBadge>(Avalonia.Layout.VerticalAlignment.Top);
     }
-    
-    private protected AbstractRibbonBadgeAdorner? _ribbonBadgeAdorner;
-    private InstanceSurfaceTracker? _colorTracker;
-
-    private void AttachChild(Control child)
-    {
-        if (child.GetVisualParent() == this)
-        {
-            return;
-        }
-
-        child.SetLogicalParent(this);
-        VisualChildren.Add(child);
-        LogicalChildren.Add(child);
-    }
-
-    private void DetachChild(Control? child)
-    {
-        if (child is null)
-        {
-            return;
-        }
-
-        if (child.GetVisualParent() == this)
-        {
-            VisualChildren.Remove(child);
-        }
-
-        if (LogicalChildren.Contains(child))
-        {
-            LogicalChildren.Remove(child);
-        }
-
-        child.SetLogicalParent(null);
-    }
-
-    private void DetachRibbonAdorner()
-    {
-        DetachChild(_ribbonBadgeAdorner);
-    }
-
-    private protected void HandleDecoratedTargetChanged(Control? oldDecoratedTarget = null)
-    {
-        DetachChild(oldDecoratedTarget);
-        if (IsBadgeVisible)
-        {
-            PrepareAdorner();
-        }
-        else
-        {
-            HideAdorner();
-        }
-    }
 
     /// <summary>
-    /// Writes the resolved <see cref="RibbonColor" /> into the internal ribbon, or clears it so the ribbon falls
-    /// back to the theme's ColorPrimary when the color is unset or invalid.
+    /// Creates an unattached ribbon. The badge places it above the target and removes it when hidden.
     /// </summary>
-    private protected void ConfigureRibbonColor()
-    {
-        if (_ribbonBadgeAdorner is null)
-        {
-            return;
-        }
-
-        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, RibbonColor, LabelTokenKey,
-            _ribbonBadgeAdorner);
-        BadgeColorUtils.SetSolidIfChanged(_ribbonBadgeAdorner, AbstractRibbonBadgeAdorner.RibbonColorProperty, fill);
-        BadgeColorUtils.SetSolidIfChanged(_ribbonBadgeAdorner, AbstractRibbonBadgeAdorner.InstanceLabelColorProperty,
-            label);
-    }
+    private protected abstract AbstractRibbonBadgeAdorner CreateBadgeAdorner();
 
     /// <summary>
-    /// The resource key of the foreground token the ribbon draws its text with, which the fill of an instance color is
-    /// fitted for; <see langword="null" /> fits the fill for <c>ColorTextLightSolid</c>.
+    /// The foreground token used to fit the ribbon label to an instance fill.
+    /// A <see langword="null" /> key uses the default solid label foreground.
     /// </summary>
     private protected virtual object? LabelTokenKey => null;
 
-    /// <summary>
-    /// Binds the internal ribbon stored in <c>_ribbonBadgeAdorner</c> to <see cref="Text" />,
-    /// <see cref="Offset" /> and <see cref="Placement" />, so that later changes of those properties reach the ribbon.
-    /// It does nothing while that field is <see langword="null" />.
-    /// </summary>
-    /// <remarks>
-    /// The base class does not call it. An override of <see cref="CreateBadgeAdorner" /> calls it once for each new
-    /// instance it stores in <c>_ribbonBadgeAdorner</c>, as <c>RibbonBadge</c> does.
-    /// Overrides must call the base member, which creates the three bindings.
-    /// </remarks>
-    private protected virtual void SetupTokenBindings()
-    {
-        if (_ribbonBadgeAdorner is not null)
-        {
-            _ribbonBadgeAdorner[!AbstractRibbonBadgeAdorner.TextProperty]      = this[!TextProperty];
-            _ribbonBadgeAdorner[!AbstractRibbonBadgeAdorner.OffsetProperty]    = this[!OffsetProperty];
-            _ribbonBadgeAdorner[!AbstractRibbonBadgeAdorner.PlacementProperty] = this[!PlacementProperty];
-        }
-    }
-
-    /// <summary>
-    /// Shows or removes the ribbon when <see cref="Visual.IsVisible" /> or <see cref="IsBadgeVisible" /> changes.
-    /// While the badge is attached to a visual tree, it reacts to a <see cref="DecoratedTarget" /> change by
-    /// replacing the decorated child, and to a <see cref="RibbonColor" /> change by resolving the color again.
-    /// Overrides must call the base member first.
-    /// </summary>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ColorFit.ModeProperty)
-        {
-            ConfigureRibbonColor();
-        }
-        if (change.Property == IsVisibleProperty ||
-            change.Property == IsBadgeVisibleProperty)
-        {
-            var badgeIsVisible = change.GetNewValue<bool>();
-            if (badgeIsVisible)
-            {
-                PrepareAdorner();
-            }
-            else
-            {
-                HideAdorner();
-            }
-        }
-
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == DecoratedTargetProperty)
-            {
-                HandleDecoratedTargetChanged(change.GetOldValue<Control?>());
-            }
-
-            if (change.Property == RibbonColorProperty)
-            {
-                UpdateColorTracking();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Creates the ribbon indicator of the badge; <c>RibbonBadge</c> in AtomUI.Desktop.Controls overrides it.
-    /// </summary>
-    /// <remarks>
-    /// The base class calls it each time it prepares the indicator. It then sets <c>IsAdornerMode</c> on the returned
-    /// instance and attaches it as its own child, together with <see cref="DecoratedTarget" /> or alone when there is
-    /// no decorated target. It removes only the instance stored in <c>_ribbonBadgeAdorner</c>, so an override creates
-    /// the instance only while that field is <see langword="null" /> and returns that same instance on later calls.
-    /// For a new instance the override calls <see cref="SetupTokenBindings" /> and <see cref="ConfigureRibbonColor" />,
-    /// so that the values of the badge reach the ribbon.
-    /// </remarks>
-    private protected abstract AbstractRibbonBadgeAdorner CreateBadgeAdorner();
-
-    private void PrepareAdorner()
-    {
-        var ribbonBadgeAdorner = CreateBadgeAdorner();
-        if (DecoratedTarget is not null)
-        {
-            AttachChild(DecoratedTarget);
-            ribbonBadgeAdorner.IsAdornerMode = true;
-            AttachChild(ribbonBadgeAdorner);
-        }
-        else
-        {
-            DetachRibbonAdorner();
-            ribbonBadgeAdorner.IsAdornerMode = false;
-            AttachChild(ribbonBadgeAdorner);
-            IsVisible = true;
-        }
-
-        InvalidateMeasure();
-    }
-
-    private void HideAdorner()
-    {
-        if (DecoratedTarget is null)
-        {
-            DetachRibbonAdorner();
-            IsVisible = false;
-        }
-        else
-        {
-            AttachChild(DecoratedTarget);
-            DetachRibbonAdorner();
-        }
-
-        InvalidateMeasure();
-    }
-
-    /// <summary>
-    /// When the badge is attached to a visual tree, shows the ribbon if <see cref="IsBadgeVisible" /> is
-    /// <see langword="true" /> and removes it otherwise, resolves the ribbon color for the current theme, and
-    /// subscribes to theme changes so that a preset <see cref="RibbonColor" /> follows the theme. Overrides must
-    /// call the base member first.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (IsBadgeVisible)
+        UpdateRibbon();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        RemoveRibbon();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == DecoratedTargetProperty)
         {
-            PrepareAdorner();
+            if (change.GetOldValue<Control?>() is { } old)
+            {
+                VisualChildren.Remove(old);
+                LogicalChildren.Remove(old);
+            }
+            if (DecoratedTarget is { } target)
+            {
+                // The ribbon must paint above the target even when the target changes after attachment.
+                LogicalChildren.Insert(0, target);
+                VisualChildren.Insert(0, target);
+            }
+            if (_ribbon is not null)
+            {
+                _ribbon.IsAdornerMode = DecoratedTarget is not null;
+            }
+            InvalidateMeasure();
+        }
+        else if (change.Property == IsBadgeVisibleProperty || change.Property == IsVisibleProperty)
+        {
+            UpdateRibbon();
+        }
+        else if (_ribbon is not null)
+        {
+            if (change.Property == RibbonColorProperty || change.Property == ColorFit.ModeProperty)
+            {
+                UpdateColorTracking();
+            }
+            else if (change.Property == PlacementProperty)
+            {
+                _ribbon.Placement = Placement;
+            }
+            else if (change.Property == OffsetProperty)
+            {
+                _ribbon.Offset = Offset;
+            }
+            else if (change.Property == TextProperty)
+            {
+                _ribbon.Text = Text;
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (DecoratedTarget is { } target)
+        {
+            target.Measure(availableSize);
+            _ribbon?.Measure(target.DesiredSize);
+            return target.DesiredSize;
+        }
+
+        _ribbon?.Measure(availableSize);
+        return _ribbon?.DesiredSize ?? default;
+    }
+
+    /// <inheritdoc />
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var slot = new Rect(finalSize);
+        DecoratedTarget?.Arrange(slot);
+        _ribbon?.Arrange(slot);
+        return finalSize;
+    }
+
+    private void UpdateRibbon()
+    {
+        if (!IsBadgeVisible || !IsVisible || !this.IsAttachedToVisualTree())
+        {
+            RemoveRibbon();
+            return;
+        }
+        if (_ribbon is not null)
+        {
+            return;
+        }
+
+        // The owner has no ControlTemplate. This runtime child receives the values for its own theme.
+        _ribbon = CreateBadgeAdorner();
+        _ribbon.IsAdornerMode = DecoratedTarget is not null;
+        _ribbon.Text = Text;
+        _ribbon.Placement = Placement;
+        _ribbon.Offset = Offset;
+        LogicalChildren.Add(_ribbon);
+        VisualChildren.Add(_ribbon);
+        UpdateColorTracking();
+        InvalidateMeasure();
+    }
+
+    private void RemoveRibbon()
+    {
+        if (_ribbon is not { } ribbon)
+        {
+            return;
+        }
+
+        _ribbon = null;
+        _colors?.Dispose();
+        VisualChildren.Remove(ribbon);
+        LogicalChildren.Remove(ribbon);
+        InvalidateMeasure();
+    }
+
+    private void UpdateColorTracking()
+    {
+        if (BadgeColorUtils.IsInstanceColor(RibbonColor))
+        {
+            _colors ??= new InstanceSurfaceTracker(this, ConfigureRibbonColor);
+            if (!_colors.IsTracking)
+            {
+                _colors.Track(true);
+                return;
+            }
         }
         else
         {
-            HideAdorner();
+            _colors?.Dispose();
         }
-        // Every ribbon color is fitted to the snapshot: re-resolve it whenever the theme publishes. Starting to track
-        // resolves once against the context of this attach (the theme may have changed, or the badge moved to another
-        // provider), after the ribbon exists.
-        UpdateColorTracking();
+        ConfigureRibbonColor();
     }
 
-    // Only an instance color depends on the theme snapshot here; the default ribbon takes its colors from the theme.
-    private void UpdateColorTracking()
+    private void ConfigureRibbonColor()
     {
-        _colorTracker ??= new InstanceSurfaceTracker(this, ConfigureRibbonColor);
-        var track = this.IsAttachedToVisualTree() && BadgeColorUtils.IsInstanceColor(RibbonColor);
-        if (!track)
+        if (_ribbon is not { } ribbon)
         {
-            _colorTracker.Track(false);
-            ConfigureRibbonColor();
             return;
         }
-        // Starting to track resolves once against the context of this attach.
-        if (_colorTracker.IsTracking)
-        {
-            ConfigureRibbonColor();
-        }
-        _colorTracker.Track(true);
-    }
-
-    /// <summary>
-    /// When the badge is detached from a visual tree, stops the theme subscription and removes the ribbon.
-    /// Overrides must call the base member first.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _colorTracker?.Dispose();
-        HideAdorner();
-    }
-
-    /// <summary>
-    /// Measures the decorated target and reports its desired size, so the ribbon never enlarges the badge. Without a
-    /// target it reports the ribbon's desired size, or an empty size when no ribbon is shown.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        if (DecoratedTarget is not null)
-        {
-            DecoratedTarget.Measure(availableSize);
-            var targetSize = DecoratedTarget.DesiredSize;
-            if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
-            {
-                _ribbonBadgeAdorner.Measure(targetSize);
-            }
-
-            return targetSize;
-        }
-
-        if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
-        {
-            _ribbonBadgeAdorner.Measure(availableSize);
-            return _ribbonBadgeAdorner.DesiredSize;
-        }
-
-        return default;
-    }
-
-    /// <summary>
-    /// Gives the whole final size to the decorated target and lays the ribbon out over the same area. Without a
-    /// target it arranges the ribbon in that area alone.
-    /// </summary>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        if (DecoratedTarget is not null)
-        {
-            DecoratedTarget.Arrange(new Rect(finalSize));
-            if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
-            {
-                _ribbonBadgeAdorner.Arrange(new Rect(finalSize));
-            }
-
-            return finalSize;
-        }
-
-        if (IsBadgeVisible && _ribbonBadgeAdorner is not null)
-        {
-            _ribbonBadgeAdorner.Arrange(new Rect(finalSize));
-        }
-
-        return finalSize;
+        var (fill, label) = BadgeColorUtils.CalculateSolidLabel(this, RibbonColor, LabelTokenKey, ribbon);
+        BadgeColorUtils.SetSolidIfChanged(ribbon, AbstractRibbonBadgeAdorner.RibbonColorProperty, fill);
+        BadgeColorUtils.SetSolidIfChanged(ribbon, AbstractRibbonBadgeAdorner.InstanceLabelColorProperty, label);
     }
 }

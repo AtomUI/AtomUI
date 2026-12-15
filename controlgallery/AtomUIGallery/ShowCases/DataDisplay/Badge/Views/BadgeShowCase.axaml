@@ -220,17 +220,18 @@
         </gallery:ShowCaseItem.DeferredContentTemplate>
     </gallery:ShowCaseItem>
 
+    <!-- Diagnostic navigation can build the two interactive templates before the item receives its data. -->
     <gallery:ShowCaseItem Title="{gallery:BadgeShowCaseLangResource StandaloneTitle}" Description="{gallery:BadgeShowCaseLangResource StandaloneDescription}"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
         <StackPanel Orientation="Horizontal" Spacing="10">
-            <atom:ToggleSwitch IsChecked="{Binding StandaloneSwitchChecked}" />
+            <atom:ToggleSwitch IsChecked="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.IsStandaloneSwitchChecked, Mode=TwoWay}" />
             <atom:CountBadge BadgeColor="#faad14"
-                             Count="{Binding StandaloneBadgeCount1}"
+                             Count="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.StandaloneBadgeCount1}"
                              IsZeroVisible="True" />
-            <atom:CountBadge Count="{Binding StandaloneBadgeCount2}" />
-            <atom:CountBadge BadgeColor="#52c41a" Count="{Binding StandaloneBadgeCount3}" />
+            <atom:CountBadge Count="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.StandaloneBadgeCount2}" />
+            <atom:CountBadge BadgeColor="#52c41a" Count="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.StandaloneBadgeCount3}" />
         </StackPanel>
             </DataTemplate>
         </gallery:ShowCaseItem.DeferredContentTemplate>
@@ -242,7 +243,7 @@
             <DataTemplate x:DataType="vm:BadgeViewModel">
         <StackPanel Orientation="Vertical" Spacing="20">
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:CountBadge Count="{Binding DynamicBadgeCount}" OverflowCount="99">
+                <atom:CountBadge Count="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.DynamicBadgeCount}" OverflowCount="99">
                     <Border Width="40"
                             Height="40"
                             Background="{atom:SharedTokenResource ColorFillSecondary}"
@@ -251,26 +252,26 @@
                 <StackPanel VerticalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="10">
-                    <atom:Button Command="{Binding AddDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentAdd}" />
-                    <atom:Button Command="{Binding SubDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentSub}" />
-                    <atom:Button Command="{Binding RandomDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentRandom}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.AddDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentAdd}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.SubDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentSub}" />
+                    <atom:Button Command="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.RandomDynamicBadgeCount}" SizeType="Small" Content="{gallery:BadgeShowCaseLangResource P2ContentRandom}" />
                 </StackPanel>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="20">
-                <atom:CountBadge IsBadgeVisible="{Binding DynamicDotBadgeVisible}" Count="9">
+                <atom:CountBadge IsBadgeVisible="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.IsIndicatorVisible}" Count="9">
                     <Border Width="40"
                             Height="40"
                             Background="{atom:SharedTokenResource ColorFillSecondary}"
                             CornerRadius="8" />
                 </atom:CountBadge>
-                <atom:DotBadge IsBadgeVisible="{Binding DynamicDotBadgeVisible}">
+                <atom:DotBadge IsBadgeVisible="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.IsIndicatorVisible}">
                     <Border Width="40"
                             Height="40"
                             Background="{atom:SharedTokenResource ColorFillSecondary}"
                             CornerRadius="8" />
                 </atom:DotBadge>
                 <atom:ToggleSwitch VerticalAlignment="Center"
-                                   IsChecked="{Binding DynamicDotBadgeVisible, Mode=TwoWay}" />
+                                   IsChecked="{CompiledBinding $parent[vm:BadgeShowCase].ViewModel.IsIndicatorVisible, Mode=TwoWay}" />
             </StackPanel>
         </StackPanel>
             </DataTemplate>
@@ -287,7 +288,7 @@
                 <atom:DotBadge Offset="-7,8">
                     <atom:Button ButtonType="Link" Icon="{antdicons:AntDesignIconProvider Kind=NotificationOutlined}" />
                 </atom:DotBadge>
-                <atom:DotBadge Offset="-14,12">
+                <atom:DotBadge Offset="-4,0">
                     <atom:Button ButtonType="Link" Content="{gallery:BadgeShowCaseLangResource P2ContentLinkSomething}" />
                 </atom:DotBadge>
                 <atom:Button ButtonType="Link" Content="{gallery:BadgeShowCaseLangResource P2ContentLinkSomething}" />
@@ -330,7 +331,7 @@
                     Spacing="20">
             <atom:RibbonBadge Text="{gallery:BadgeShowCaseLangResource P2TextPolishExperience}">
                 <atom:PixelAlignedBorder
-                    Padding="10,0,10,0"
+                    Padding="10,32,10,0"
                     BorderBrush="#d9d9d9"
                     BorderThickness="1"
                     CornerRadius="6">
@@ -490,7 +491,7 @@
                           Description="{gallery:BadgeShowCaseLangResource SemanticPartStyleDescription}"
                           SourceKey="badge-semantic-part"
                           BadgeText="v6.1.3"
-                          Span="Full"
+                          IsOccupyEntireRow="True"
                           IsDeferredContentEnabled="True">
         <gallery:ShowCaseItem.DeferredContentTemplate>
             <DataTemplate x:DataType="vm:BadgeViewModel">
@@ -499,14 +500,20 @@
                     <StackPanel.Styles>
                         <Style Selector="atom|CountBadge.semantic-demo">
                             <atom:CountBadgeIndicatorStyle x:SetterTargetType="Control">
-                                <Setter Property="TextElement.FontSize" Value="10" />
+                                <Setter Property="Opacity" Value="0.85" />
                             </atom:CountBadgeIndicatorStyle>
                         </Style>
                         <Style Selector="atom|CountBadge.semantic-custom[Size=Default]">
                             <Setter Property="BadgeColor" Value="#696FC7" />
                             <atom:CountBadgeIndicatorStyle x:SetterTargetType="Control">
-                                <Setter Property="TextElement.FontSize" Value="14" />
+                                <Setter Property="Opacity" Value="1" />
                             </atom:CountBadgeIndicatorStyle>
+                        </Style>
+                        <Style Selector="atom|DotBadge.semantic-custom">
+                            <atom:DotBadgeIndicatorStyle x:SetterTargetType="Control">
+                                <Setter Property="Width" Value="10" />
+                                <Setter Property="Height" Value="10" />
+                            </atom:DotBadgeIndicatorStyle>
                         </Style>
                         <Style Selector="atom|RibbonBadge.semantic-demo">
                             <Setter Property="Width" Value="400" />
@@ -547,6 +554,14 @@
                                     Background="{atom:SharedTokenResource ColorFillSecondary}"
                                     CornerRadius="8" />
                         </atom:CountBadge>
+                        <atom:CountBadge Classes="semantic-demo semantic-custom"
+                                         Count="100"
+                                         VerticalAlignment="Center" />
+                        <atom:DotBadge Classes="semantic-custom"
+                                       VerticalAlignment="Center"
+                                       Status="Success"
+                                       IsBordered="False"
+                                       Text="{gallery:BadgeShowCaseLangResource P2TextSuccess}" />
                     </StackPanel>
 
                     <StackPanel Spacing="16">

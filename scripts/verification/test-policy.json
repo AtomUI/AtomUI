@@ -1721,6 +1721,7 @@
             "inputs": [
               "AutoComplete",
               "Avatar",
+              "Badge",
               "Buttons",
               "Calendar",
               "Card",
@@ -1819,6 +1820,12 @@
           "IsOverlayPopupEnabled": "ShouldUseOverlayPopup",
           "IsShowWeek": "ShowWeek",
           "TriggerType": "Trigger"
+        },
+        "visualNodesPerRoot": {
+          "Badge.Count.StandaloneVisible": {"baseline": 8, "candidate": 7},
+          "Badge.Dot.StandaloneStatus": {"baseline": 8, "candidate": 7},
+          "Badge.Dot.StandaloneText": {"baseline": 9, "candidate": 8},
+          "Badge.GalleryShape": {"baseline": 431, "candidate": 401}
         },
         "scenarios": [
           "Badge.Count.Target",

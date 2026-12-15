@@ -8,6 +8,11 @@ namespace AtomUI.Controls.Commons;
 
 internal class DotBadgeIndicator : Control
 {
+    #region 内部属性定义
+
+    internal static readonly StyledProperty<bool> IsBorderedProperty =
+        BadgeAdorner.IsBorderedProperty.AddOwner<DotBadgeIndicator>();
+
     internal static readonly StyledProperty<IBrush?> BadgeDotColorProperty =
         AvaloniaProperty.Register<DotBadgeIndicator, IBrush?>(
             nameof(BadgeDotColor));
@@ -22,6 +27,12 @@ internal class DotBadgeIndicator : Control
 
     internal static readonly StyledProperty<BadgeShadowTokenResourceKeys?> ShadowTokenResourceKeysProperty =
         AvaloniaProperty.Register<DotBadgeIndicator, BadgeShadowTokenResourceKeys?>(nameof(ShadowTokenResourceKeys));
+
+    internal bool IsBordered
+    {
+        get => GetValue(IsBorderedProperty);
+        set => SetValue(IsBorderedProperty, value);
+    }
 
     /// <summary>
     /// Brush that fills the round dot; <see langword="null" /> leaves the dot unfilled. The theme of the dot badge
@@ -39,16 +50,16 @@ internal class DotBadgeIndicator : Control
         set => SetValue(BadgeShadowColorProperty, value);
     }
 
-    public double BadgeShadowSize
+    internal double BadgeShadowSize
     {
         get => GetValue(BadgeShadowSizeProperty);
         set => SetValue(BadgeShadowSizeProperty, value);
     }
 
     /// <summary>
-    /// Resource keys of the color and the spread of the drop shadow of the dot. While the indicator is attached, it
-    /// observes the keys and rebuilds the shadow when a value changes; <see cref="BadgeShadowColor" /> and
-    /// <see cref="BadgeShadowSize" /> set explicitly take precedence. <see langword="null" /> observes nothing. The
+    /// The color and spread keys for the dot's outline. The indicator observes these keys only while
+    /// attached with <see cref="IsBordered" /> enabled. Explicit values of <see cref="BadgeShadowColor" /> and
+    /// <see cref="BadgeShadowSize" /> take precedence. A <see langword="null" /> key set stops observation. The
     /// theme of the indicator sets the keys that the dot badge adorner provides.
     /// </summary>
     internal BadgeShadowTokenResourceKeys? ShadowTokenResourceKeys
@@ -56,6 +67,8 @@ internal class DotBadgeIndicator : Control
         get => GetValue(ShadowTokenResourceKeysProperty);
         set => SetValue(ShadowTokenResourceKeysProperty, value);
     }
+
+    #endregion
 
     private BoxShadows _boxShadows;
     private OwnerTokenSet? _shadowTokens;
@@ -81,7 +94,8 @@ internal class DotBadgeIndicator : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ShadowTokenResourceKeysProperty && this.IsAttachedToVisualTree())
+        if ((change.Property == ShadowTokenResourceKeysProperty || change.Property == IsBorderedProperty) &&
+            this.IsAttachedToVisualTree())
         {
             UpdateShadowTokenSubscription();
         }
@@ -101,14 +115,18 @@ internal class DotBadgeIndicator : Control
     private void UpdateShadowTokenSubscription()
     {
         _shadowTokens?.Dispose();
-        _shadowTokens = ShadowTokenResourceKeys?.Observe(this, BuildBoxShadow);
+        _shadowTokens = IsBordered ? ShadowTokenResourceKeys?.Observe(this, BuildBoxShadow) : null;
         BuildBoxShadow();
     }
 
     private void BuildBoxShadow()
     {
-        if (BadgeShadowTokenResourceKeys.TryRead(this, _shadowTokens, BadgeShadowColorProperty, BadgeShadowSizeProperty, out var shadow) &&
-            _boxShadows != shadow)
+        BoxShadows shadow = default;
+        if (IsBordered)
+        {
+            BadgeShadowTokenResourceKeys.TryRead(this, _shadowTokens, BadgeShadowColorProperty, BadgeShadowSizeProperty, out shadow);
+        }
+        if (_boxShadows != shadow)
         {
             _boxShadows = shadow;
             InvalidateVisual();

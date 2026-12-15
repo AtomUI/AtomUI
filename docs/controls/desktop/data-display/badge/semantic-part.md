@@ -47,7 +47,7 @@ Badge 的整体设计见 [Badge 桌面版架构设计](overview.md)，真实 Ado
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 完整数量徽标区域 |
 | 职责 | CountBadge indicator 表示完整数量徽标视觉。 |
-| 相关 API | `Count`、`OverflowCount`、`IsZeroVisible`、`BadgeColor`、`Size`、`Offset` |
+| 相关 API | `Count`、`OverflowCount`、`IsZeroVisible`、`BadgeColor`、`Size`、`Content`、`Offset`、`IsBordered`、`IsBadgeVisible` |
 | 相关 Token | CountBadgeToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -89,7 +89,7 @@ Badge 的整体设计见 [Badge 桌面版架构设计](overview.md)，真实 Ado
 | RuntimeCreated | `true` |
 | AtomUI 节点 | 状态点区域 |
 | 职责 | DotBadge indicator 表示状态点视觉和统一动效边界，不包含独立模式的说明文本。 |
-| 相关 API | `Status`、`DotColor`、`Offset`、`IsBadgeVisible` |
+| 相关 API | `Status`、`DotColor`、`Offset`、`IsBordered`、`IsBadgeVisible` |
 | 相关 Token | DotBadgeToken |
 | 稳定性 | stable since 6.2.0 |
 
@@ -159,6 +159,9 @@ Badge 的整体设计见 [Badge 桌面版架构设计](overview.md)，真实 Ado
 `Optional + RuntimeCreated`。CountBadge 与 DotBadge 在 target mode 下把 indicator 显示在 Avalonia `AdornerLayer`，所以
 `CrossVisualRoot=true`；RibbonBadge 始终保持 owner inline visual tree。
 
+数量和圆点在独立与装饰模式下使用相同的专用 Style。切换模式后，当前实例的样式仍作用于新指示器，
+不会沿目标子树命中嵌套徽标。
+
 ## 2. CountBadge Parts
 
 ### 2.1 CountBadge root
@@ -173,7 +176,7 @@ Adorner、数量背景、数量文本或 `AdornerLayer`，也不承诺这些内�
 
 indicator 是完整数量徽标视觉，统一覆盖背景、数量文本和显示隐藏动效边界。它不会把背景与文本拆成两个公共 Part。
 
-indicator 只有在数量徽标的 runtime visual 已创建时存在。`Count=0 && IsZeroVisible=false`、显式隐藏、owner 未附加或退出动效
+indicator 只有在数量徽标的 runtime visual 已创建时存在。内容为空字符串、未指定内容且零值隐藏、显式隐藏、owner 未附加或退出动效
 完成后可以不存在；启用退出动效时，它可以在隐藏请求后短暂保留。standalone 模式位于 owner 普通子树，target mode 位于
 `AdornerLayer`，但 logical/style owner 始终保持当前 CountBadge。
 
@@ -275,7 +278,7 @@ Count/Dot 的 `.semantic-scope-indicator` 与 Ribbon 的完整 route，用户不
 | standalone 且可见 | 1 | 1 | 仅 Ribbon 为 1 | indicator 位于 owner 普通子树。 |
 | target mode 且可见 | 1 | 1 | 仅 Ribbon 为 1 | Count/Dot indicator 跨 VisualRoot；Ribbon 保持 inline。 |
 | `IsBadgeVisible=false` | 1 | 最终为 0 | 最终为 0 | Count/Dot 启用退出动效时可以短暂保留 indicator。 |
-| Count 零值且不显示零 | 1 | 最终为 0 | 不适用 | `Count` 与 `IsZeroVisible` 共同决定可见性。 |
+| Count 无自定义内容且零值隐藏 | 1 | 最终为 0 | 不适用 | `Count` 与 `IsZeroVisible` 共同决定可见性。 |
 | Dot standalone/target 切换 | 1 | 重建为 1 | 不适用 | 内部模板变化，公开 Part 名称和类型不变。 |
 | Ribbon Start/End 切换 | 1 | 1 | 1 | 只改变布局和绘制位置，不改变 Part 数量。 |
 

@@ -7,26 +7,7 @@ namespace AtomUI.Desktop.Controls;
 /// </summary>
 public partial class DotBadge : AbstractDotBadge
 {
-    public DotBadge()
-    {
-    }
-    
-    /// <summary>
-    /// Returns the indicator of the dot badge. The <see cref="DotBadgeAdorner" /> is created on the first call; it
-    /// then gets the <c>semantic-scope-indicator</c> class and is set up for the current token bindings, decorated
-    /// target and color of the badge. Later calls return that same instance.
-    /// </summary>
-    private protected override AbstractDotBadgeAdorner CreateDotBadgeAdorner()
-    {
-        if (_dotBadgeAdorner is null)
-        {
-            _dotBadgeAdorner = new DotBadgeAdorner();
-            _dotBadgeAdorner.Classes.Add("semantic-scope-indicator");
-            SetupTokenBindings();
-            NotifyDecoratedTargetChanged();
-            ConfigureDotColor(DotColor);
-        }
-
-        return _dotBadgeAdorner;
-    }
+    /// <inheritdoc />
+    private protected override BadgeAdorner CreateAdorner() =>
+        new DotBadgeAdorner { Classes = { "semantic-scope-indicator" } };
 }

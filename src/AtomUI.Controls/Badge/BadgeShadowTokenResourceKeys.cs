@@ -37,7 +37,7 @@ internal sealed record BadgeShadowTokenResourceKeys(object ColorKey, object Spre
         var color = value switch
         {
             Color direct => direct,
-            IBrush brush => ((ISolidColorBrush)brush).Color,
+            ISolidColorBrush brush => brush.Color,
             string text when Color.TryParse(text, out var parsed) => parsed,
             _ => (Color?)null
         };

@@ -17,6 +17,8 @@ namespace AtomUI.Controls.Commons;
 /// </remarks>
 internal sealed class BadgeMotionSession(Control owner, Func<bool, AbstractMotion?> motions)
 {
+    internal bool IsShowing => _hasGoal && _visible;
+
     private Control? _target;
     private IDisposable? _preparation;
     private Action? _hidden;
@@ -60,7 +62,7 @@ internal sealed class BadgeMotionSession(Control owner, Func<bool, AbstractMotio
         }
     }
 
-    internal void Show(bool enabled, TimeSpan duration, Action? ready)
+    internal void Show(bool enabled, TimeSpan duration)
     {
         var wasPlaying = _playing;
         var version = ++_version;
@@ -80,11 +82,6 @@ internal sealed class BadgeMotionSession(Control owner, Func<bool, AbstractMotio
         {
             Prepare(version);
         }
-        if (version != _version)
-        {
-            return;
-        }
-        ready?.Invoke();
         if (version == _version)
         {
             TryStart();

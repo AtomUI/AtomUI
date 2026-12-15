@@ -1,5 +1,6 @@
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
@@ -31,6 +32,16 @@ internal static partial class Program
         return false;
     }
 
+    private static RealizedScenario RealizeBadge(Control badge) =>
+        RealizeScenario(new PerfScenario("Badge.Verify", _ => badge)
+        {
+            CreateWindow = static () => new AtomUI.Desktop.Controls.Window()
+        }, 1);
+
+    private static Control? FindBadgeAdorner(Control badge) =>
+        AdornerLayer.GetAdornerLayer(badge)?.Children.SingleOrDefault(child =>
+            ReferenceEquals(AdornerLayer.GetAdornedElement(child), badge));
+
     private static void VerifyHiddenCountBadgeDoesNotCreateAdorner(ICollection<string> failures)
     {
         var targetBadge = new CountBadge
@@ -38,10 +49,10 @@ internal static partial class Program
             Count           = 0,
             DecoratedTarget = CreateBadgeTarget()
         };
-        using (RealizeControl(targetBadge))
+        using (RealizeBadge(targetBadge))
         {
-            Expect(GetPrivateField(targetBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") == null,
-                "Hidden target CountBadge should not create _badgeAdorner.",
+            Expect(FindBadgeAdorner(targetBadge) is null,
+                "Hidden target CountBadge should not create an indicator.",
                 failures);
             Expect(CountVisualByTypeName(targetBadge, "CountBadgeAdorner") == 0,
                 "Hidden target CountBadge should not create CountBadgeAdorner visuals.",
@@ -52,10 +63,10 @@ internal static partial class Program
         {
             Count = 0
         };
-        using (RealizeControl(standaloneBadge))
+        using (RealizeBadge(standaloneBadge))
         {
-            Expect(GetPrivateField(standaloneBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") == null,
-                "Hidden standalone CountBadge should not create _badgeAdorner.",
+            Expect(!standaloneBadge.GetVisualChildren().Any(),
+                "Hidden standalone CountBadge should not create an indicator.",
                 failures);
             Expect(CountVisualByTypeName(standaloneBadge, "CountBadgeAdorner") == 0,
                 "Hidden standalone CountBadge should not create CountBadgeAdorner visuals.",
@@ -69,18 +80,15 @@ internal static partial class Program
         {
             DecoratedTarget = CreateBadgeTarget()
         };
-        using (RealizeControl(dotBadge))
+        using (RealizeBadge(dotBadge))
         {
             Expect(CountVisualByTypeName(dotBadge, "DotBadgeAdorner") == 0,
                 "Target DotBadge adorner should live in AdornerLayer, not under the DotBadge visual subtree.",
                 failures);
-            var adorner = GetPrivateField(dotBadge, "AtomUI.Controls.Commons.AbstractDotBadge", "_dotBadgeAdorner") as Control;
-            if (adorner != null)
-            {
-                Expect(CountVisualByTypeName(adorner, "Label") == 0,
-                    "Target DotBadge without text should not create Label visuals.",
-                    failures);
-            }
+            Expect(FindBadgeAdorner(dotBadge) is DotBadgeAdorner adorner &&
+                   CountVisualByTypeName(adorner, "Label") == 0,
+                "Target DotBadge should have one layer indicator without a Label.",
+                failures);
         }
     }
 
@@ -92,27 +100,27 @@ internal static partial class Program
             IsMotionEnabled = false
         };
 
-        using var realized = RealizeControl(countBadge);
-        Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") == null,
-            "Zero CountBadge should start without _badgeAdorner when IsZeroVisible is false.",
+        using var realized = RealizeBadge(countBadge);
+        Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 0,
+            "Zero CountBadge should start without an indicator when IsZeroVisible is false.",
             failures);
 
         countBadge.SetCurrentValue(CountBadge.IsZeroVisibleProperty, true);
         RefreshLayout(realized.Window);
-        Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") != null,
-            "Zero CountBadge should create _badgeAdorner after IsZeroVisible becomes true.",
+        Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 1,
+            "Zero CountBadge should create an indicator after IsZeroVisible becomes true.",
             failures);
         Expect(countBadge.IsBadgeVisible,
-            "Zero CountBadge should restore IsBadgeVisible after IsZeroVisible becomes true.",
+            "Zero CountBadge should retain IsBadgeVisible after IsZeroVisible becomes true.",
             failures);
 
         countBadge.SetCurrentValue(CountBadge.IsZeroVisibleProperty, false);
         RefreshLayout(realized.Window);
-        Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_adornerLayer") == null,
-            "Zero CountBadge should clear _adornerLayer after IsZeroVisible becomes false.",
+        Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 0,
+            "Zero CountBadge should remove the indicator after IsZeroVisible becomes false.",
             failures);
-        Expect(!countBadge.IsBadgeVisible,
-            "Zero CountBadge should clear IsBadgeVisible after IsZeroVisible becomes false.",
+        Expect(countBadge.IsBadgeVisible,
+            "Zero CountBadge should preserve IsBadgeVisible after IsZeroVisible becomes false.",
             failures);
     }
 
@@ -124,27 +132,27 @@ internal static partial class Program
             IsMotionEnabled = false
         };
 
-        using (var realized = RealizeControl(countBadge))
+        using (var realized = RealizeBadge(countBadge))
         {
-            Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") != null,
-                "Visible CountBadge should create _badgeAdorner.",
+            Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 1,
+                "Visible CountBadge should create an indicator.",
                 failures);
 
             countBadge.SetCurrentValue(CountBadge.IsBadgeVisibleProperty, false);
             RefreshLayout(realized.Window);
-            Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_adornerLayer") == null,
-                "Hidden CountBadge should clear _adornerLayer.",
+            Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 0,
+                "Hidden CountBadge should remove the indicator.",
                 failures);
 
             countBadge.SetCurrentValue(CountBadge.IsBadgeVisibleProperty, true);
             RefreshLayout(realized.Window);
-            Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_badgeAdorner") != null,
-                "Re-shown CountBadge should recreate or reuse _badgeAdorner.",
+            Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 1,
+                "Re-shown CountBadge should recreate or reuse an indicator.",
                 failures);
         }
 
-        Expect(GetPrivateField(countBadge, "AtomUI.Controls.Commons.AbstractCountBadge", "_adornerLayer") == null,
-            "Detached CountBadge should clear _adornerLayer.",
+        Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 0,
+            "Detached CountBadge should remove the indicator.",
             failures);
     }
 
@@ -159,7 +167,7 @@ internal static partial class Program
             DecoratedTarget = firstTarget
         };
 
-        using var realized = RealizeControl(countBadge);
+        using var realized = RealizeBadge(countBadge);
         countBadge.SetCurrentValue(CountBadge.DecoratedTargetProperty, secondTarget);
         RefreshLayout(realized.Window);
 
@@ -178,7 +186,7 @@ internal static partial class Program
             Text = "Ribbon"
         };
 
-        using var realized = RealizeControl(ribbonBadge);
+        using var realized = RealizeBadge(ribbonBadge);
         Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 1,
             "Visible standalone RibbonBadge should create RibbonBadgeAdorner.",
             failures);
@@ -188,8 +196,8 @@ internal static partial class Program
         Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 0,
             "Hidden standalone RibbonBadge should detach RibbonBadgeAdorner.",
             failures);
-        Expect(!ribbonBadge.IsVisible,
-            "Hidden standalone RibbonBadge should clear IsVisible.",
+        Expect(ribbonBadge.IsVisible && ribbonBadge.DesiredSize == default,
+            "Hidden standalone RibbonBadge should measure empty and preserve IsVisible.",
             failures);
 
         ribbonBadge.SetCurrentValue(RibbonBadge.IsBadgeVisibleProperty, true);
@@ -198,7 +206,7 @@ internal static partial class Program
             "Re-shown standalone RibbonBadge should reattach RibbonBadgeAdorner.",
             failures);
         Expect(ribbonBadge.IsVisible,
-            "Re-shown standalone RibbonBadge should restore IsVisible.",
+            "Re-shown standalone RibbonBadge should retain IsVisible.",
             failures);
     }
 
@@ -217,7 +225,7 @@ internal static partial class Program
             IsMotionEnabled = false
         };
 
-        using var realized = RealizeControl(countBadge);
+        using var realized = RealizeBadge(countBadge);
         Expect(CountVisualByTypeName(countBadge, "CountBadgeAdorner") == 1,
             "Standalone CountBadge should attach CountBadgeAdorner under itself.",
             failures);
@@ -250,7 +258,7 @@ internal static partial class Program
             Text            = "Active"
         };
 
-        using var realized = RealizeControl(dotBadge);
+        using var realized = RealizeBadge(dotBadge);
         Expect(CountVisualByTypeName(dotBadge, "DotBadgeAdorner") == 1,
             "Standalone DotBadge should attach DotBadgeAdorner under itself.",
             failures);
@@ -264,13 +272,10 @@ internal static partial class Program
         Expect(CountVisualByTypeName(dotBadge, "DotBadgeAdorner") == 0,
             "Target DotBadge should detach standalone DotBadgeAdorner before using AdornerLayer.",
             failures);
-        var adorner = GetPrivateField(dotBadge, "AtomUI.Controls.Commons.AbstractDotBadge", "_dotBadgeAdorner") as Control;
-        if (adorner is not null)
-        {
-            Expect(CountVisualByTypeName(adorner, "Label") == 0,
-                "Target DotBadge should detach standalone text Label.",
-                failures);
-        }
+        Expect(FindBadgeAdorner(dotBadge) is DotBadgeAdorner adorner &&
+               CountVisualByTypeName(adorner, "Label") == 0,
+            "Target DotBadge should have one layer indicator without a Label.",
+            failures);
 
         dotBadge.SetCurrentValue(DotBadge.DecoratedTargetProperty, null);
         RefreshLayout(realized.Window);
@@ -292,7 +297,7 @@ internal static partial class Program
             Text = "Ribbon"
         };
 
-        using var realized = RealizeControl(ribbonBadge);
+        using var realized = RealizeBadge(ribbonBadge);
         Expect(CountVisualByTypeName(ribbonBadge, "RibbonBadgeAdorner") == 1,
             "Standalone RibbonBadge should attach RibbonBadgeAdorner under itself.",
             failures);

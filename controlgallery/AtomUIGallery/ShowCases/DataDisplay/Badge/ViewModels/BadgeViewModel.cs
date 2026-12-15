@@ -3,110 +3,110 @@ using ReactiveUI;
 
 namespace AtomUIGallery.ShowCases.Badge;
 
+/// <summary>
+/// Shares the interactive counts and visibility switches across the deferred Badge examples.
+/// </summary>
 public class BadgeViewModel : ReactiveObject, IRoutableViewModel
 {
-    public static EntityKey ID = "Badge";
+    /// <summary>
+    /// Identifies the Badge page in the Gallery.
+    /// </summary>
+    public static readonly EntityKey ID = "Badge";
 
+    /// <inheritdoc />
     public IScreen HostScreen { get; }
 
+    /// <inheritdoc />
     public string? UrlPathSegment => ID.ToString();
 
-    private double _dynamicBadgeCount = 5;
+    private int _dynamicBadgeCount = 5;
 
-    public double DynamicBadgeCount
+    /// <summary>
+    /// The number controlled by the increment, decrement and random buttons.
+    /// </summary>
+    public int DynamicBadgeCount
     {
         get => _dynamicBadgeCount;
-        set => this.RaiseAndSetIfChanged(ref _dynamicBadgeCount, value);
+        private set => this.RaiseAndSetIfChanged(ref _dynamicBadgeCount, value);
     }
 
-    private bool _dynamicDotBadgeVisible = true;
+    private bool _isIndicatorVisible = true;
 
-    public bool DynamicDotBadgeVisible
+    /// <summary>
+    /// Shows or hides both decorated indicators without hiding their targets.
+    /// </summary>
+    public bool IsIndicatorVisible
     {
-        get => _dynamicDotBadgeVisible;
-        set => this.RaiseAndSetIfChanged(ref _dynamicDotBadgeVisible, value);
+        get => _isIndicatorVisible;
+        set => this.RaiseAndSetIfChanged(ref _isIndicatorVisible, value);
     }
 
-    private bool _standaloneSwitchChecked;
+    private bool _isStandaloneSwitchChecked;
 
-    public bool StandaloneSwitchChecked
+    /// <summary>
+    /// Switches all three standalone counts between zero and their sample values.
+    /// </summary>
+    public bool IsStandaloneSwitchChecked
     {
-        get => _standaloneSwitchChecked;
+        get => _isStandaloneSwitchChecked;
         set
         {
-            if (_standaloneSwitchChecked == value)
+            if (_isStandaloneSwitchChecked == value)
             {
                 return;
             }
 
-            this.RaiseAndSetIfChanged(ref _standaloneSwitchChecked, value);
-            HandleStandaloneSwitchChecked(value);
+            this.RaiseAndSetIfChanged(ref _isStandaloneSwitchChecked, value);
+            this.RaisePropertyChanged(nameof(StandaloneBadgeCount1));
+            this.RaisePropertyChanged(nameof(StandaloneBadgeCount2));
+            this.RaisePropertyChanged(nameof(StandaloneBadgeCount3));
         }
     }
 
-    private double _standaloneBadgeCount1;
+    /// <summary>
+    /// The standalone count that displays zero.
+    /// </summary>
+    public int StandaloneBadgeCount1 => IsStandaloneSwitchChecked ? 11 : 0;
 
-    public double StandaloneBadgeCount1
-    {
-        get => _standaloneBadgeCount1;
-        set => this.RaiseAndSetIfChanged(ref _standaloneBadgeCount1, value);
-    }
+    /// <summary>
+    /// The standalone count that hides at zero.
+    /// </summary>
+    public int StandaloneBadgeCount2 => IsStandaloneSwitchChecked ? 25 : 0;
 
-    private double _standaloneBadgeCount2;
+    /// <summary>
+    /// The standalone count that exceeds the default limit when enabled.
+    /// </summary>
+    public int StandaloneBadgeCount3 => IsStandaloneSwitchChecked ? 109 : 0;
 
-    public double StandaloneBadgeCount2
-    {
-        get => _standaloneBadgeCount2;
-        set => this.RaiseAndSetIfChanged(ref _standaloneBadgeCount2, value);
-    }
-
-    private double _standaloneBadgeCount3;
-
-    public double StandaloneBadgeCount3
-    {
-        get => _standaloneBadgeCount3;
-        set => this.RaiseAndSetIfChanged(ref _standaloneBadgeCount3, value);
-    }
-
+    /// <summary>
+    /// Creates the Badge examples for the supplied navigation host.
+    /// </summary>
     public BadgeViewModel(IScreen screen)
     {
         HostScreen = screen;
-        HandleStandaloneSwitchChecked(StandaloneSwitchChecked);
     }
 
-    private void HandleStandaloneSwitchChecked(bool value)
-    {
-        if (value)
-        {
-            StandaloneBadgeCount1 = 11;
-            StandaloneBadgeCount2 = 25;
-            StandaloneBadgeCount3 = 109;
-        }
-        else
-        {
-            StandaloneBadgeCount1 = 0;
-            StandaloneBadgeCount2 = 0;
-            StandaloneBadgeCount3 = 0;
-        }
-    }
-
+    /// <summary>
+    /// Increments the dynamic count.
+    /// </summary>
     public void AddDynamicBadgeCount()
     {
-        DynamicBadgeCount += 1;
+        DynamicBadgeCount++;
     }
 
+    /// <summary>
+    /// Decrements the dynamic count down to zero.
+    /// </summary>
     public void SubDynamicBadgeCount()
     {
-        var value = DynamicBadgeCount;
-        value             -= 1;
-        value             =  Math.Max(value, 0);
-        DynamicBadgeCount =  value;
+        DynamicBadgeCount = Math.Max(0, DynamicBadgeCount - 1);
     }
 
+    /// <summary>
+    /// Picks a count in the range from zero to 109, including overflow values.
+    /// </summary>
     public void RandomDynamicBadgeCount()
     {
-        var random = new Random();
-        DynamicBadgeCount = random.Next(0, 110);
+        DynamicBadgeCount = Random.Shared.Next(110);
     }
-
 }

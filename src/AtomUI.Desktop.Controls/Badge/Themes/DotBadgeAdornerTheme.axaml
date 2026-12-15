@@ -18,6 +18,7 @@
                         <atomcommons:DotBadgeIndicator
                             Name="Indicator"
                             Classes.semantic-indicator="True"
+                            IsBordered="{TemplateBinding IsBordered}"
                             BadgeDotColor="{TemplateBinding BadgeDotColor}" />
                     </Border>
                     <Label Name="Label"
@@ -49,6 +50,7 @@
                             <atomcommons:DotBadgeIndicator
                                 Name="Indicator"
                                 Classes.semantic-indicator="True"
+                                IsBordered="{TemplateBinding IsBordered}"
                                 BadgeDotColor="{TemplateBinding BadgeDotColor}" />
                         </Border>
                     </DockPanel>

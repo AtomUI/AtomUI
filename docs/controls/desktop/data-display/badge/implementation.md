@@ -14,8 +14,9 @@ Semantic Part 必须复用这条既有生命周期：descriptor 和 marker 只�
 
 | 源码 | 职责 |
 | --- | --- |
-| `src/AtomUI.Controls/Badge/AbstractCountBadge.cs` | CountBadge public 属性、零值归一、运行时宿主、AdornerLayer retry 和 attach/detach。 |
-| `src/AtomUI.Controls/Badge/AbstractDotBadge.cs` | DotBadge public 属性、standalone/target 模式切换、运行时宿主和 AdornerLayer 生命周期。 |
+| `src/AtomUI.Controls/Badge/AbstractOverlayBadge.cs` | 数量与圆点共用的目标、指示器、主题跟踪和装饰层生命周期。 |
+| `src/AtomUI.Controls/Badge/AbstractCountBadge.cs` | 数量、内容优先级、零值规则、尺寸和实例配色。 |
+| `src/AtomUI.Controls/Badge/AbstractDotBadge.cs` | 状态、文本和圆点实例色。 |
 | `src/AtomUI.Controls/Badge/AbstractRibbonBadge.cs` | RibbonBadge public 属性、inline child 管理、测量和排列。 |
 | `src/AtomUI.Desktop.Controls/Badge/CountBadge.cs` | 桌面 public owner、Count Adorner factory 和 Token 投影入口。 |
 | `src/AtomUI.Desktop.Controls/Badge/DotBadge.cs` | 桌面 public owner、Dot Adorner factory 和 Token 投影入口。 |
@@ -25,6 +26,7 @@ Semantic Part 必须复用这条既有生命周期：descriptor 和 marker 只�
 
 | 源码 | 职责 |
 | --- | --- |
+| `BadgeAdorner.cs` | 两套模板的动效表面、偏移失效、显示与退出会话。 |
 | `AbstractCountBadgeAdorner.cs` / `CountBadgeAdorner.cs` | 数量文本计算、显示隐藏动效、定位、阴影和主题宿主。 |
 | `AbstractDotBadgeAdorner.cs` / `DotBadgeAdorner.cs` | 状态点动效、模式布局、定位和主题宿主。 |
 | `DotBadgeIndicator.cs` | 使用 `DrawingContext` 绘制状态点与阴影。 |
@@ -54,20 +56,19 @@ Count / Status / Text / Color / Offset / Placement / Visibility / Motion
   -> Measure / Arrange / Render / motion
 ```
 
-- Count owner 把 `Count`、`OverflowCount`、`Size`、`Offset`、`IsMotionEnabled` 绑定到 Adorner；`BadgeColor` 解析后写入 Adorner。Adorner 计算 `CountText`。
-- Dot owner 把 `Status`、`Text`、`Offset`、`IsMotionEnabled` 绑定到 Adorner；`DotColor` 解析后写入 Adorner。状态色由 Adorner Theme 映射。
-- Ribbon owner 把 `Text`、`Offset`、`Placement` 绑定到 Adorner；`RibbonColor` 解析后写入 Adorner。
+- 每个徽标只管理一个目标。数量与圆点的 `AbstractOverlayBadge` 负责挂载指示器，缎带由 `AbstractRibbonBadge` 内联排列。
+- 运行时指示器位于宿主模板之外。宿主只在存在指示器时投射当前值，创建时一次性传入完整状态。指示器自身的模板通过 `TemplateBinding` 和选择器消费这些值。
+- `IsVisible` 控制整体，`IsBadgeVisible` 表达调用者的显示请求。Count 额外判断 `IsContentVisible`。非空字符串或任意其他非空对象替代数字，空字符串隐藏，`null` 使用计数和零值规则。
+- `IsBordered` 决定数量和圆点是否订阅外环 Token。清除或无法解析阴影色时同步清空已绘制的外环。
 
 CountBadge 和 RibbonBadge 的标签从 Adorner 的 `Foreground` 直接绘制。各取值包提供默认前景和底色。实例指定底色（`BadgeColor`、
 `RibbonColor`，以及 FloatButton 的 `BadgeColor`）时，底色与实底 Tag 一样经[实例配色设施](../../../../architecture/systems/theming/instance-surface-contrast.md)（`InstanceSurface`）按当前设计语言的 `SolidLabel` 规则求值，框架默认规则为白色系优先：
 预设色和自定义色读取色阶中第 6 号色在较暗一侧的两个相邻色（浅色色板为第 7、8 号，暗色色板为第 5、4 号），状态色读取对应的 Hover、Active 色；底色或相邻色能让浅色文字达到正文对比度时取该色，
 色阶中没有这样的颜色时底色保持不变。Adorner 的 `ContrastAwareForegroundBinding` 随后按有效底色选取文字：浅色文字可读时保留，否则取深色文字。
 显式文字按当前资源作用域原样保留，禁用状态保留主题前景。自定义色同样随主题快照重新求值。
-- `IsBadgeVisible`、Count 零值规则和 `DecoratedTarget` nullability 决定运行时宿主是否存在以及采用 standalone 还是 target mode。
-- Semantic descriptor 不参与状态计算；marker 不随状态反复增删。
-- Count owner 另把 `Content`、`IsBordered` 绑定到 Adorner；Adorner 的 `PresentedContent`（`Content ?? CountText`）是模板文本入口。非空 `Content` 使徽标始终显示，空字符串隐藏，`null` 沿用 Count 零值规则。Dot owner 把 `IsBordered` 转发给 Adorner。
-- 颜色名称（预设色与状态名）通过 `BadgeColorUtils.CalculateColor(owner, name)` 在 owner 所属主题快照上解析：预设色取调色板第 6 色，状态名取对应语义 Token；无快照时预设色回退固定浅色表，状态名不解析。
-  owner 只在挂树且颜色是名称时订阅主题快照变化，并在每次新建订阅时立即按当前快照刷新一次，因为订阅不回放当前值、离树会释放订阅。
+
+Count 和 Ribbon 在实例色有效时订阅主题快照，Dot 只跟踪会随主题变化的名称。订阅建立时按当前作用域求值一次，
+颜色清除、指示器移除和离树时释放。主题切换后重挂使用新的快照。
 
 ## 5. 组合结构模型
 
@@ -167,7 +168,7 @@ style owner    = Badge owner
 adorned target = Badge owner
 ```
 
-Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Adorner 到 Badge owner 的 logical parent，再加入 `AdornerLayer.Children`。由于 child 已有 logical parent，Panel 只接管 visual child。Detach 时先从 `AdornerLayer.Children` 移除，再清理 logical parent 和 `AdornedElement` 关联。
+Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Adorner 到 Badge owner 的 logical parent，再加入 `AdornerLayer.Children`。由于 child 已有 logical parent，Panel 只接管 visual child。拆除时先清空 `AdornedElement`，让合成层看到解除关联，然后从装饰层和逻辑子项集合移除。
 
 不得通过 VisualTree 全局扫描、复制 owner Styles、新增 host Theme、伪造 `TemplatedParent` 或暴露 internal Adorner 来补偿错误 owner。RibbonBadge 的 Adorner 是 owner inline child，不需要跨根处理。
 
@@ -175,15 +176,14 @@ Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Ad
 
 ### 6.1 创建与附加
 
-- 三个 owner 都在首次需要显示时调用 factory；同一模式内复用已有 Adorner。
-- Count/Dot target mode 通过 `AdornerLayer.GetAdornerLayer(owner)` 查找宿主。宿主尚未建立时最多重试 30 次，首次使用 Loaded priority，后续间隔约 16ms。
-- standalone 模式直接调用 owner 的 child attach helper，建立 visual、logical 和 inheritance owner。
-- Ribbon 始终调用 owner 的 child attach helper，不进入 AdornerLayer。
-- Semantic class 在节点创建或模板初始化时设置一次。
+- 目标在 `DecoratedTarget` 变化时独立加入或移出逻辑树和视觉树。数量和圆点只有在挂树、允许显示且内容可见时才创建指示器。
+- 有目标时先查找 `AdornerLayer`。挂载时未找到装饰层，加载完成后再检查。只有已有祖先层管理器时才监听布局以等待它启用装饰层，取得装饰层、隐藏或离树时取消等待。无层管理器的窗口不会在每次布局时反复搜索整棵树。
+- 指示器先成为徽标的直接逻辑子项。独立模式将其加入徽标的视觉子项，有目标时加入装饰层。两种模式共用专用 Style 路径。
+- 缎带始终在徽标内联排列。替换目标时把目标插入首位，使缎带仍绘制在上层。
 
 ### 6.2 隐藏与退出动效
 
-- Count 在 `Count=0 && !IsZeroVisible` 时归一 `IsBadgeVisible=false`。为保证退出动效仍显示旧数值，Adorner 可以暂存 `CountText`，动效结束后再移除。
+- Count 隐藏时保留当前 `PresentedContent`，不向退出中的指示器写入零或空字符串。反向显示时按最新值重新投射。
 - Count/Dot 启用动效且已加载时，隐藏流程等待退出动效完成再从 owner 或 AdornerLayer 移除；禁用动效或 owner detach 时立即拆除。
 - Count/Dot 共用 `BadgeMotionSession` 管理就绪、请求版本和物理移除，Core Motion 管理真实播放及连续替代。
   新显示意图使旧隐藏完成失效；同一 adorned element 和 layer 保持挂载，不通过重挂载制造反向。
@@ -192,11 +192,8 @@ Attach 顺序与 Avalonia 12 原生 attached Adorner 模型一致：先建立 Ad
 
 ### 6.3 Target 切换与 owner detach
 
-- Count 在 standalone 与 target mode 间移动同一 Adorner，并重新建立正确宿主关系。
-- Dot 在 `DecoratedTarget` 的 nullability 变化时释放旧 Adorner 并重建；同一模式内替换目标不改变公开 Part identity。
-- Ribbon 替换目标时先移除旧 target，再按 `IsBadgeVisible` 决定是否同时附加 Ribbon。
-- owner detach 时取消 retry、Loaded 回调、motion binding 和 pending motion，从视觉宿主移除 Adorner，并清除 logical parent、`AdornedElement` 和 owner 引用。
-- 重新附加时按当前 public 属性重新建立运行时视觉，不复用失效的跨根关系。
+- 数量和圆点更换目标时先解除旧指示器与宿主的关联，移除旧目标，再按新模式创建指示器。缎带切换目标时更新内联布局。
+- 离树时取消装饰层等待、动效及主题跟踪，并解除旧指示器的逻辑与视觉关系。重新挂载时读取最新属性和作用域。
 
 ## 7. 交互与事件处理
 
@@ -211,12 +208,13 @@ Badge 没有控件专属 pointer、keyboard 或 command 状态机。输入、foc
 
 ### 8.1 数量文本
 
-Count Adorner 使用 `Count > OverflowCount ? $"{OverflowCount}+" : $"{Count}"` 计算展示文本。由非零切换到隐藏零值时暂存旧文本，避免退出动效显示错误的 `0`；再次显示零值时主动刷新。
+`PresentedContent` 由一次内容更新产生。自定义内容优先，否则显示数量或上限加 `+`。只有要显示的值才进入模板，
+退出阶段不需要拦截下一次数量通知。FloatButton 单独提供上限和数量，使用同一格式化入口。
 
 ### 8.1.1 祖先可见性跟踪
 
 `AncestorVisibilityTracker` 只在 Adorner 模式下创建，跟踪 owner 及其祖先，边界为 Adorner 层的宿主（不含宿主）。宿主及以上的隐藏由整层隐藏覆盖，
-因此可见行为与跟踪整条祖先链一致，只减少订阅数。Adorner 层稍后才找到时重建 tracker 以收窄范围；层宿主不是 owner 祖先时跟踪整条链。
+因此可见行为与跟踪整条祖先链一致，只减少订阅数。取得装饰层后才开始跟踪，层宿主不是 owner 祖先时跟踪整条链。
 内联模式（`DecoratedTarget == null`）不创建 tracker。
 
 ### 8.2 Dot 模式切换
@@ -297,7 +295,7 @@ Badge Semantic Part 的默认运行时成本仅包括 descriptor 静态数据和
 - descriptor、Part 名称、selector class 和类型 identity 由 Generator 静态产生，不使用反射发现。
 - AXAML marker 在模板初始化时执行一次 `Classes.Set`，不创建 Binding 或持久状态同步。
 - Ribbon indicator 在 Adorner factory 中使用生成常量执行一次 class 添加。
-- logical parent 调整复用既有 attach/detach 路径，不增加 VisualTree 扫描、布局监听或全局事件。
+- logical parent 调整复用既有 attach/detach 路径，不增加 VisualTree 扫描、常驻布局监听或全局事件。
 - Control 包不查询 Semantic Part registry，也不创建 Gallery Preview、highlight Adorner 或 descriptor ViewModel。
 - AtomUI 默认 ControlTheme 不使用 `.semantic-*` selector，因此未声明用户 Semantic Style 时不创建对应 class activator。
 - 应用声明 Semantic Style 后，Avalonia 只为实际候选节点维护 selector 激活；同一 Part 的 Setter 应合并到一个 Style，并在批量 Badge 场景验证 listener 释放。
@@ -320,9 +318,8 @@ Badge Semantic Part 的默认运行时成本仅包括 descriptor 静态数据和
 - Ribbon Token offset 的 X/Y 语义必须保持水平外伸与垂直避让；如实现内部拆分折角尺寸，不能改变现有 TokenResource key 或默认外观。
 - 任何影响 Ribbon 折角几何或主体位置的属性变化都必须触发布局或渲染失效；不能依赖旧 cached geometry 偶然复用。
 - marker 在节点生命周期内静态存在，不表达 visible、status、placement 或 motion phase。
-- 计数文本由 `PART_ContentPresenter` 承载；模板不得依赖名称 `BadgeText`。`Content` 为 `null` 时展示内容必须与 `CountText` 一致。
-- 名称颜色的订阅只存在于挂树且颜色为名称期间；订阅新建时必须刷新一次，保证离树期间的主题切换在重新挂树后生效。
-- `CreateBadgeAdorner` 与 `NotifyDecoratedTargetChanged` 的签名是 AtomUI.Mobile 依赖的扩展点，变更须同步 Mobile 的上游集成文档。
+- 计数文本由 `PART_ContentPresenter` 承载。模板直接使用 `PresentedContent`。
+- `Offset` 影响指示器排列。目标尺寸不随指示器的文本、偏移或显隐改变。
 - `DecoratedTarget`、内部 Label、Count 文本拆分、折角和 motion actor identity 保持非公开。
 - 默认 Theme 不消费 semantic class；实现不引入反射、扫描、额外常驻监听或新的默认视觉对象。
 
@@ -330,7 +327,7 @@ Badge Semantic Part 的默认运行时成本仅包括 descriptor 静态数据和
 
 | 范围 | 必须验证的事实 |
 | --- | --- |
-| 内容与颜色 | `Content` 替代计数且始终显示、空字符串隐藏；`IsBordered` 去除描边；状态名与预设名随主题解析（含离树期间切换）；`danger` 等同 `error`；真实 Desktop 模板中字号、前景和描边行为。 |
+| 内容与颜色 | `Content` 替代计数且遵守外部开关、空字符串隐藏；`IsBordered` 去除描边；状态名与预设名随主题解析（含离树期间切换）；`danger` 等同 `error`；真实 Desktop 模板中字号、前景和描边行为。 |
 | Descriptor | 三个 owner 的 Part 名称、顺序、ContractType、cardinality、customization、cross-root、runtime 和 since 值。 |
 | Count standalone | 可见、零值显示、溢出、Small、隐藏与退出动效下 indicator 数量和 marker 稳定。 |
 | Count target mode | AdornerLayer 中只有一个 indicator；logical owner 为 CountBadge；owner-scoped Style 可命中；detach 后无残留。 |
@@ -339,7 +336,7 @@ Badge Semantic Part 的默认运行时成本仅包括 descriptor 静态数据和
 | Ribbon | standalone/target、Start/End、隐藏保留 target；indicator 与 content 分别命中且不存在跨根 metadata；折角与主体共享坐标模型。 |
 | Ribbon 渲染 | Skia/headless 像素回归覆盖折角三角暗面、主体主色、三角外背景、长短文本、预设色/自定义色和 stretch target 右边缘。 |
 | Selector | 实例 `.semantic-*` 与 Application owner descendant selector 命中；`/template/` 不作为支持用法。 |
-| 生命周期 | AdornerLayer retry、目标替换、快速显示隐藏、motion cancellation、window close 和重复 attach/detach。 |
+| 生命周期 | 装饰层延迟可用、目标替换、快速显示隐藏、motion cancellation、window close 和重复 attach/detach。 |
 | 性能 | 默认 Theme 无 `.semantic-*` selector；批量实例 class listener 和 detach 释放符合预算；无 runtime registry 查询。 |
 | Gallery | Semantic Parts Tab 首次选择前不创建三个 Preview 或演示 owner；Count/Dot 只登记各自 runtime Adorner；Ribbon 保持 inline；多 Preview 随宿主统一激活、停用和释放。 |
 | AOT | Generator 输出为静态代码，NativeAOT 发布不依赖反射或动态代码。 |

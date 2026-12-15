@@ -125,8 +125,8 @@ OverflowTip and other internal consumers
 - `TextBox` 模板通过 `TemplateBinding` 将继承的 `InnerLeftContent` / `InnerRightContent` 交给独立的 `ContentPresenter`。左侧 presenter 停靠在编辑区左侧，右侧 presenter 位于 clear/reveal/Form feedback 之后、count 之前；两者均在文本 scroll viewer 外。模板把内容是否为空映射到布局容器的内部 class，ControlTheme 仅在至少一侧内容非空时为 `AdaptiveSpacingDockPanel` 设置 `SpacingXXS`；面板只为可见且具有宽度的辅助区分配间距。两侧内容均为空时撤销间距 setter，保留原有 clear/reveal/Form feedback/count 场景的编辑宽度。空值 presenter 折叠，避免辅助区内部的 `Spacing` 留下空隙。内容的创建、隐式 DataTemplate 查找、替换和释放由 presenter 管理，不增加代码绑定或内容订阅；重新套用模板时由新模板实例接管当前内容。
 - `AddOnDecoratedBox` 派生 part 只接收 frame 状态并建立 AddOn/内部内容布局，不再承担独立状态选择器。
 - clear/reveal/form/inner-right/count 等稳定 control-to-template 状态由 AXAML `TemplateBinding` 或显式 typed ancestor binding 表达；`AddOnDecoratedBox.ContentRightAddOn` 跨模板边界内的节点使用 `$parent[atom:<InputType>]` 绑定到对应输入控件。
-- `SearchEdit` 获取 `SearchEditDecoratedBox` 后设置 `OwningSearchEdit`，由 decorated box 回调搜索事件。
-- `TextArea` 获取 `TextAreaDecoratedBox` 后设置 `Owner`，获取 `ResizeHandle` 后设置 `Owner`。
+- `SearchEditDecoratedBox` 只转发当前模板搜索按钮的点击。转发前核对 `TemplatedParent` 及其当前装饰框。
+- `TextArea` 连接装饰框的 `Owner`。模板拆除时清空装饰框、滚动视口和拖拽起点。手柄从 `TemplatedParent` 取当前输入框。
 - `TextBox` / `TextArea` 每次套用模板时先释放旧文本 viewport source 订阅，再由当前模板中的 scroll viewer 和 text presenter 发布新的有效宽度；旧 part 后续变化不得再影响控件度量。
 - `TextAreaDecoratedBox` 只在自己的 `OnApplyTemplate` 中获取 `PART_ScrollViewer`，再通过直接 owner 协作把 source 交给 `TextArea`。`TextArea` 和外部 behavior 都不得进入 decorated box 的模板查找该 part。
 - 附件面板从逻辑树移除时解绑 click 并解除动态部件对输入框的模板父级引用，重新挂载时恢复。预编辑和视口订阅在旧 presenter 失去模板父级时解除。同一轮内恢复原模板且未拆树时保留连接。
@@ -180,7 +180,7 @@ Pointer released→ NotifyResizeCompleted()
 
 ### 7.3 TextArea 固定行数测量
 
-TextArea 在 `IsAutoSize=false`、`Lines>0` 且未显式设置 `Height` 时，使用 `TextLayout` 计算 `max(Lines, MinLines)` 行的文本高度，再叠加 scroll viewer 与 text presenter 的垂直空间，得到固定行数的自然高度：
+固定行高只在 `IsAutoSize=false`、`Lines>0` 且没有显式 `Height` 时生效。先按正的 `MaxLines` 限制行数，再满足 `MinLines`。行数属性仍保留请求值，放宽约束时可直接恢复。给出有效行高时，行高乘以行数后加上视口与文字之间的垂直间距，最后向上取整。自动行高使用 `TextLayout` 取得排版高度。
 
 - 自然高度写入 `TextAreaDecoratedBox` 模板内承载 scroll viewer 与右侧附加内容的 `Panel#ScrollViewerLayout` 的 `MinHeight`，作为下限；内容少于 `Lines` 时控件仍保持该高度。
 - 内容超过 `Lines` 时，`MeasureOverride` 以自然高度为上限重新测量，期望高度不随内容增长，多出的内容在视口内滚动。
@@ -189,7 +189,9 @@ TextArea 在 `IsAutoSize=false`、`Lines>0` 且未显式设置 `Height` 时，�
 
 ### 7.4 TextArea resize 边界
 
-TextArea resize 以控件当前 `Bounds.Height` 为起点。拖拽时高度被限制在 `MinLines` 和 `MaxLines` 对应的 scroll viewer 高度范围内；若 `MaxLines<=0`，最大值为正无穷。
+手柄只捕获发起拖拽的主按键指针。纵向位移第一次超过拖拽阈值后，控件以原始高度加上当前位移，在行数上下限内调整高度。拖回起点也更新高度。释放、失去指针捕获、隐藏和卸载均结束这次操作。
+
+`ScrollViewer.AllowAutoHide` 从输入框经装饰框传给滚动视口。内层滚动条的可见性、自动隐藏和边界传递分别遵从调用方设置。
 
 ### 7.5 Selection foreground 刷新
 
@@ -213,8 +215,7 @@ effective width = ScrollViewer.Viewport.Width
 
 `LineEdit.SemanticParts.cs`、`SearchEdit.SemanticParts.cs` 与 `TextArea.SemanticParts.cs` 分别声明各自的 public
 owner。generator 在编译期补齐 root descriptor，并为各 selector Part 生成强类型 Style；`SearchEdit` 的 `button` Part
-为 RuntimeCreated 契约，marker 由 `SearchEditDecoratedBox` 在模板应用后追加。Semantic registry 不通过继承或模板扫描
-推断 owner。
+由装饰框模板声明静态标记，编译时校验跨模板路径。
 
 模板映射：
 

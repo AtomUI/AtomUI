@@ -64,7 +64,6 @@
 
         <Style Selector="^:is(atom|TextAreaDecoratedBox)">
             <Setter Property="atom:ScrollViewer.IsLiteMode" Value="True" />
-            <Setter Property="atom:ScrollViewer.AllowAutoHide" Value="True" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="ClipToBounds" Value="False" />
             <!-- The content presenter sits inside the registered ScrollViewer, whose identity owner reads would resolve

@@ -94,12 +94,12 @@ AtomUI 输入扩展 API：
 | API | 所属类型 | 语义 |
 | --- | --- | --- |
 | `SizeType` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入尺寸密度，类型为 `CustomizableSizeType`。 |
-| `IsCustomFontSize` | `TextBox`、`LineEdit`、`SearchEdit` | 为 `true` 时不由 SizeType 样式覆盖 `FontSize`。 |
+| `IsCustomFontSize` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 为 `true` 时不由 SizeType 样式覆盖 `FontSize`。 |
 | `IsAllowClear` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否创建清除按钮。启用后，文本为空时仅隐藏按钮。 |
 | `IsClearButtonOnlyWhenFocused` | 输入家族 | 开启后仅在焦点位于输入框内且允许清除时显示按钮。 |
 | `ClearIcon` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 清除按钮图标。设为 `null` 恢复按钮默认图标。 |
 | `IsEnableRevealButton` | `TextBox`、`LineEdit`、`SearchEdit` | 是否展示密码 reveal 按钮。 |
-| `IsShowCount` | `TextBox`、`LineEdit`、`TextArea` | 是否展示字数统计。 |
+| `IsShowCount` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 是否展示字数统计。 |
 | `IsMotionEnabled` | 全家族 | 是否启用内部按钮动效。 |
 | `StyleVariant` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 输入表面样式，由 `AbstractTextInput` 统一归一并传递给 `InputControlFrame`。 |
 | `Status` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 显式输入反馈状态；最终视觉由 `InputControlFrame.EffectiveStatus` 计算，native validation error 仍以 `DataValidationErrors` 为唯一真源。 |
@@ -123,7 +123,7 @@ SearchEdit 专项 API：
 | API | 语义 |
 | --- | --- |
 | `SearchButtonStyle` | 搜索按钮样式，支持 `Default` 和 `Primary`。 |
-| `SearchButtonText` | 搜索按钮文字。 |
+| `SearchButtonText` | 搜索按钮文字，类型为 `string?`。默认只显示图标。 |
 | `IsOperating` | 搜索进行中状态；显示按钮 loading 并阻止重复搜索请求。 |
 | `IsSearchOnEnterEnabled` | 是否允许 Enter 键触发搜索请求，默认启用。 |
 | `SearchRequested` | 当前搜索按钮或本输入框内成对的 Enter 按下与释放触发。失焦、重套模板和进入组合输入会取消待处理的回车。 |
@@ -132,7 +132,7 @@ TextArea 专项 API：
 
 | API | 语义 |
 | --- | --- |
-| `Lines` | 固定行数模式下的显示行数。 |
+| `Lines` | 期望行数，默认 2。0 表示按内容测量，负值无效。布局时按当前行数上下限约束正值，保留调用方传入的原值。 |
 | `MinLines` / `MaxLines` | 自动高度和 resize 的行数边界。 |
 | `IsAutoSize` | 是否根据文本内容自动调整高度。 |
 | `IsResizable` | 是否展示右下角 resize handle。 |
@@ -148,9 +148,9 @@ TextArea 专项 API：
 | `Placeholder` | `TextBlock` | 全家族 | 空文本占位提示。 |
 | `PART_ClearButton` | `InputClearIconButton` | 全家族 | 清除当前文本。 |
 | `PART_RevealButton` | `RevealButton` | `TextBox`、`LineEdit`、`SearchEdit` | 切换密码 reveal。 |
-| `FormFeedBack` / `PART_FormFeedBack` | `ContentPresenter` | `LineEdit`、`TextBox`、`TextArea` | Form feedback 内容承载。 |
+| `FormFeedBack` / `PART_FormFeedBack` | `ContentPresenter` | `LineEdit`、`TextBox`、`SearchEdit`、`TextArea` | Form feedback 内容承载。 |
 | `InnerRightContentPresenter` / `PART_InnerRightContentPresenter` | `ContentPresenter` | `LineEdit`、`SearchEdit`、`TextArea` | 内部右侧内容承载。 |
-| `TextCountIndicator` | `TextBlock` | `TextBox`、`LineEdit`、`TextArea` | 字数统计显示。 |
+| `TextCountIndicator` | `TextBlock` | `TextBox`、`LineEdit`、`SearchEdit`、`TextArea` | 字数统计显示。 |
 | `PART_ResizeHandle` | `ResizeHandle` | `TextAreaTheme` | TextArea 高度拖拽入口。 |
 
 ## 4. 行为与状态模型
@@ -274,7 +274,7 @@ LineEdit 是 Data Entry 文本输入家族的根入口，与 NumericUpDown、Dat
 
 ### 8.1 Custom SizeType 模型
 
-`CustomizableSizeType.Custom` 表示用户接管尺寸属性。主题层仍把 `Custom` 归入 `Middle` 的默认 line height、corner radius 和 font size 分支；用户显式设置 `Height`、`FontSize`、`Padding` 等属性时，由 Avalonia 属性优先级和 `IsCustomFontSize` 控制最终效果。
+`CustomizableSizeType.Custom` 使用基础字号与行高，允许调用方设置尺寸。`IsCustomFontSize=true` 时，四种输入控件都保留继承或显式设置的字号。
 
 ### 8.2 SearchEdit 模型
 

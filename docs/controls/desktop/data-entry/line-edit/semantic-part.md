@@ -175,15 +175,15 @@ Button 级交互属性；清除命令仍必须进入 `NotifyClearButtonClicked()
 | Cardinality | `Single` |
 | Customization | `Selector` |
 | CrossVisualRoot | `false` |
-| RuntimeCreated | `true` |
+| RuntimeCreated | `false` |
+| CrossNestedOwners | `true` |
 | AtomUI 节点 | internal `SearchEditDecoratedBox` 模板内的 `atom:Button#PART_RightAddOn` |
 | 职责 | 承载搜索动作按钮的根视觉、文字与图标（loading 状态沿用按钮自身的 loading 呈现）。 |
 | 相关 API | `SearchButtonStyle`、`SearchButtonText`、`SearchButtonTheme`、`IsOperating` |
 | 稳定性 | stable since 6.2.0 |
 
-`button` 的 marker 由 `SearchEditDecoratedBox` 在模板应用后通过 C# 追加（RuntimeCreated 契约），因此主题资产内没有
-静态 `Classes.semantic-button` 声明。`SearchEdit` 不提供 `count` Part：其模板不包含计数指示器。`root` 不生成 Style；
-用户定制搜索按钮整体背景 / 边框时应作用在 `button` Part 而不是 `root`。
+`SearchEditDecoratedBoxTheme` 在按钮上声明 `Classes.semantic-button="True"`。
+用 `SearchEditButtonStyle` 定制按钮。计数和表单反馈由尾部附件面板承载，未独立公开为语义部件。
 
 ### 1.8 `TextArea`
 
@@ -311,6 +311,6 @@ marker，均属于公共主题契约变更。
 - prefix 同时支持 `InnerLeftContent`、`InnerLeftContentTemplate` 和 template-only 输入，不丢失内容。
 - 默认主题不消费 `.semantic-*`，未声明用户 Semantic Style 时不增加 selector activator。
 - Gallery Semantic Parts Tab 延迟创建 Preview，展示 LineEdit 六 Part、LineEdit 密码模式（Password）六 Part、
-  SearchEdit 六 Part（含 RuntimeCreated 搜索按钮）、TextArea 四 Part 与 OtpLineEdit 四 Part（`cell`、
+  SearchEdit 六 Part（含装饰框模板内的搜索按钮）、TextArea 四 Part 与 OtpLineEdit 四 Part（`cell`、
   `separator` 为 Multiple + RuntimeCreated）的强类型 Style 示例，且每个可静态解析的 Part 均可高亮解析唯一目标。
 - descriptor、生成 Style 与 NativeAOT 路径使用编译期生成数据，不依赖运行时反射或 VisualTree 扫描。

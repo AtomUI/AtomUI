@@ -7,10 +7,16 @@ namespace AtomUI.Desktop.Controls;
 
 internal static class TextViewportMetrics
 {
+    #region 内部属性定义
+
     internal static readonly AttachedProperty<double?> ViewportWidthProperty =
         AvaloniaProperty.RegisterAttached<Avalonia.Controls.TextBox, double?>(
             "ViewportWidth",
             typeof(TextViewportMetrics));
+
+    #endregion
+
+    #region 内部协作 API
 
     internal static double? GetViewportWidth(Avalonia.Controls.TextBox textBox)
     {
@@ -46,6 +52,8 @@ internal static class TextViewportMetrics
 
         return subscriptions;
     }
+
+    #endregion
 
     private static double CalculateViewportWidth(ScrollViewer scrollViewer, TextPresenter? textPresenter)
     {

@@ -35,12 +35,12 @@ SearchEdit 的设计语言来自输入框与搜索 action 的一体化组合。
 
 SearchEdit 的公共 API 由继承的 `LineEdit` 文本输入 API 和搜索专项 API 组成。继承 API 的文本编辑、选择、滚动、只读、清除、reveal、Form 和 CompactSpace 语义必须保持与 LineEdit 一致。
 
-SearchEdit 专项 API：
+`IsShowCount` 打开右侧计数。表单提供反馈时，输入框在同一附件区域展示反馈，搜索按钮仍位于外侧。
 
 | API | 类型 | 语义 |
 | --- | --- | --- |
 | `SearchButtonStyle` | `SearchButtonType` | 搜索按钮样式，支持 `Default` 和 `Primary`。 |
-| `SearchButtonText` | `object?` | 搜索按钮显示文本；未设置时按钮以搜索图标为主要视觉。 |
+| `SearchButtonText` | `string?` | 搜索按钮显示文本；未设置时按钮以搜索图标为主要视觉。 |
 | `IsOperating` | `bool` | 搜索进行中状态；为 `true` 时显示按钮 loading 并阻止重复触发搜索请求。 |
 | `IsSearchOnEnterEnabled` | `bool` | 是否允许未处理的 Enter `KeyUp` 触发搜索请求，默认值为 `true`。 |
 | `SearchButtonTheme` | `ControlTheme?` | 搜索按钮 Semantic Part Theme；`TargetType` 必须兼容 public `Button`。 |
@@ -65,12 +65,14 @@ SearchEdit 的右侧外部 add-on 位置由搜索按钮占用。维护时不应�
 
 | Template Part | 类型 | 所属主题 | 职责 |
 | --- | --- | --- | --- |
-| `PART_InputControlFrame` | `SearchEditDecoratedBox` | `SearchEditTheme.axaml` | 输入表面、effective status、CompactSpace 和搜索按钮组合入口；具体 decorated box 只扩展搜索布局。 |
+| `PART_AddOnDecoratedBox` | `SearchEditDecoratedBox` | `SearchEditTheme.axaml` | 输入表面、effective status、CompactSpace 和搜索按钮组合入口；具体 decorated box 只扩展搜索布局。 |
 | `PART_RightAddOn` | `Button` | `SearchEditDecoratedBoxTheme.axaml` | public Button 语义部件，承载图标、文字、loading、按钮样式和点击事件。 |
-| `PART_ContentFrame` | `Border` | `SearchEditDecoratedBoxTheme.axaml` | 文本输入框视觉边框和背景。 |
+| `PART_ContentFrame` | `AddOnDecoratedBoxContentFrame` | `SearchEditDecoratedBoxTheme.axaml` | 文本输入框视觉边框和背景。 |
 | `PART_ScrollViewer` | `ScrollViewer` | `SearchEditTheme.axaml` | 文本滚动区域。 |
 | `PART_TextPresenter` | `TextPresenter` | `SearchEditTheme.axaml` | 文本显示、光标、选择和密码 reveal。 |
 | `Placeholder` | `TextBlock` | `SearchEditTheme.axaml` | 空文本占位提示。 |
+| `TextCountIndicator` | `TextBlock` | `SearchEditTheme.axaml` | 启用计数后显示当前长度与上限。 |
+| `FormFeedBack` | `ContentPresenter` | `SearchEditTheme.axaml` | 表单提供反馈时承载反馈控件。 |
 | `PART_ClearButton` | `InputClearIconButton` | `SearchEditTheme.axaml` | 清除当前搜索文本。 |
 | `PART_RevealButton` | `RevealButton` | `SearchEditTheme.axaml` | 密码 reveal 兼容入口。 |
 | `InnerRightContentPresenter` | `ContentPresenter` | `SearchEditTheme.axaml` | 输入框内部右侧内容承载。 |
@@ -88,7 +90,9 @@ SearchEdit.RaiseSearchRequested(Button)
   ↓
 if !IsOperating raise SearchRequested
 
-Enter KeyUp when IsSearchOnEnterEnabled && !Handled
+EnterPressed unhandled on KeyDown, focused and not composing
+  ↓
+Enter KeyUp with an active request, IsSearchOnEnterEnabled && !Handled
   ↓
 mark KeyUp handled
   ↓
@@ -122,12 +126,12 @@ SearchEdit 使用三层主题协作：
 
 | 主题 | 职责 |
 | --- | --- |
-| `SearchEditTheme.axaml` | SearchEdit 根模板、文本 presenter、placeholder、clear/reveal/inner-right 内容和 frame 组合。 |
+| `SearchEditTheme.axaml` | SearchEdit 根模板、文本 presenter、placeholder、清除、密码显示、反馈、右侧内容与计数和 frame 组合。 |
 | `InputControlFrameTheme.axaml` | 输入表面 variant、effective status、边框、背景、focus/hover/pressed、disabled、CompactSpace 和 motion。 |
 | `SearchEditDecoratedBoxTheme.axaml` | 搜索按钮、左右布局、搜索按钮 style 和 z-index 关系；不重复实现 frame 状态 selector。 |
 | `SearchButtonTheme.axaml` | 搜索按钮在不同输入表面中的背景、前景和状态色。 |
 
-SearchEdit 拥有独立 `ControlTokenIdentity`，但不定义 Own Token。它继承 `LineEdit` 的行为并不意味着继承或借用
+SearchEdit 拥有独立 `ControlTokenIdentity`，小号字号由 [SearchEditToken](token.md) 提供。它继承 `LineEdit` 的行为并不意味着继承或借用
 LineEdit identity；Control 级配置中的任意已注册 Global Token 都绑定到 SearchEdit 自己的 Effective Global
 Token。合法但没有被当前主题直接或间接消费的 Global Token 可以没有视觉效果。
 
@@ -135,7 +139,7 @@ Token。合法但没有被当前主题直接或间接消费的 Global Token 可�
 
 | Token 来源 | 用途 |
 | --- | --- |
-| `SearchEditTokenResource` | 读取 SearchEdit Effective Global Token，仅负责 SearchEdit 专属组合值；通用输入表面值由 frame theme 从 SharedToken 消费。 |
+| `SearchEditTokenResource` | 读取 SearchEdit 的组件 Token 和有效全局 Token，负责 SearchEdit 专属组合值；通用输入表面值由 frame theme 从 SharedToken 消费。 |
 | `InputControlFrameTheme` / `SharedTokenResource` | 负责输入表面边框、背景、圆角、focus shadow、状态色、disabled 和 CompactSpace；不由 SearchEditDecoratedBox 重复实现。 |
 | `ButtonTokenResource` | 由真实 Button 和 `SearchButtonTheme` 显式读取 Button Own/Effective Global Token，负责按钮基础视觉。 |
 | `SharedTokenResource` | 读取真正的 Global Token，只用于不响应 SearchEdit Control 级覆盖的共享值。 |
@@ -169,7 +173,7 @@ SearchEdit 是 LineEdit 家族的搜索专用入口：
 - 右侧外部 add-on 位置属于搜索按钮；内部右侧内容必须继续由 `InnerRightContent` 承载。
 - SearchEdit 的按钮边框和输入框边框必须在 Large、Middle、Small 和 Custom 高度下严格对齐。
 - `SizeType=Custom` 必须以 Middle 作为未显式覆盖时的视觉基线。
-- SearchEdit 保持独立 Control identity；当前不新增 Own Token，也不得借用 LineEdit 或 Button identity。
+- SearchEdit 保持独立 Control identity；小号字号取自己的 `InputFontSizeSM`，不借用 LineEdit 或 Button identity。
 - `SearchButtonTheme` 必须继续以 public Button 为 TargetType，并显式区分 SearchEdit 组合语义与 Button 基础视觉；通用输入表面由 frame theme 提供。
 - 重新套用模板时必须释放旧搜索按钮 click 订阅。
 
@@ -202,17 +206,15 @@ SearchEdit 的 `SizeType=Custom` 走 LineEdit 家族的 Custom size 规则。未
 
 路由说明：
 
-- 5 个 Part 的 `SelectorRoute` 全部以 `/template/ .semantic-scope-input-frame` 为锚点，经
-  `SearchEditDecoratedBoxTheme.axaml` 里的 `semantic-scope-prefix` / `semantic-scope-suffix` 作用域类收敛到具体节点。
-  `button` 的 `RuntimeCreated=true`（节点由 `SearchEditDecoratedBoxTheme.axaml` 的 `PART_RightAddOn` 承载，
-  以 public `Button` 为 `ContractType`）。
+- `input` 命中宿主模板的文本呈现器。`prefix`、`suffix`、`clear` 和 `button` 通过装饰框作用域定位。
+  搜索按钮由装饰框模板声明，`CrossNestedOwners=true`。具体路径见 [Input 语义部件](../line-edit/semantic-part.md)。
 - `SearchEditTheme.axaml` 另含 `semantic-content`（`Panel`）与 `semantic-placeholder`（`TextBlock`）两个
   **非 Part 的路由/视觉辅助 marker**，它们不注册 descriptor、不生成 Style，也不属于对外语义契约。
   维护时不要把它们当作 Public Part 使用。
 
 Token 说明：
 
-- SearchEdit 当前没有 Own Token，因此没有专属 `token.md`；Token 边界按第 5 节说明独立 SearchEdit identity、完整 Effective Global Token、Button Semantic Part 和显式跨 Control 资源边界。
+- [SearchEdit Token 设计](token.md) 说明小号字号、共享输入表面和搜索按钮的资源来源。
 
 验证策略：
 
@@ -221,6 +223,6 @@ Token 说明：
 | Public API | 搜索按钮属性、`IsOperating`、`IsSearchOnEnterEnabled`、`SearchRequested`、继承文本输入 API 和 Form API。 |
 | 状态 | `IsOperating`、Enter 搜索开关、disabled、focus、hover、pressed、error、warning、clear/reveal。 |
 | AXAML/Theme | template part、搜索按钮 style、z-index、SizeType、Custom 高度、Borderless/Filled/Outlined/Underlined。 |
-| Token | 验证 SearchEdit exact identity、无 Own Token、任意 Global Token 配置、`SearchEditTokenResource` fallback，以及与 `ButtonTokenResource`、`SharedTokenResource` 和 `InputControlFrameTheme` 的显式边界。 |
+| Token | 验证 SearchEdit exact identity、小号字号覆盖、任意 Global Token 配置、`SearchEditTokenResource` fallback，以及与 `ButtonTokenResource`、`SharedTokenResource` 和 `InputControlFrameTheme` 的显式边界。 |
 | Gallery | 走查 SearchEdit 基础、状态、尺寸、Custom、loading、disabled、内部右侧内容和 AutoComplete 搜索示例。 |
 | 回归测试 | 运行 SearchEdit 行为与布局测试、LineEdit Gallery 示例测试和 `git diff --check`。 |

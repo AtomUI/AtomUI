@@ -30,6 +30,8 @@ SearchEdit 的实现以 `LineEdit` / `AbstractTextInput` 为文本输入内核�
 loading、icon 和 wave 能力；`SearchEditDecoratedBoxTheme` 根据 owner 的 `StyleVariant` 与 effective status 把组合视觉
 投射到 `Button#PART_RightAddOn`。
 
+`SearchEditTheme` 使用 `InputAccessoryPanel`，按需创建清除、密码显示、表单反馈和计数。关闭功能时释放相应部件。搜索按钮由装饰框模板静态标记，点击订阅随按钮替换。`AutoCompleteSearchEdit` 将表单反馈传给内层搜索框。
+
 `SearchEditPanel` 是三段布局面板。它把左侧 AddOn 放在左侧，把搜索按钮放在右侧，把内容框扩展到搜索按钮左边框下方，以形成一体化边框。
 
 ## 4. 状态与数据流
@@ -63,11 +65,13 @@ Button#PART_RightAddOn.Click
       ↓
 SearchEditDecoratedBox.HandleSearchButtonClick
       ↓
-OwningSearchEdit.RaiseSearchRequested(Button)
+SearchEdit.RaiseSearchRequested(Button)
       ↓
 if !IsOperating raise SearchRequested
 
-SearchEdit.OnKeyUp(Enter) when IsSearchOnEnterEnabled && !Handled
+EnterPressed unhandled on KeyDown, editor focused, not composing or busy
+      ↓
+SearchEdit.OnKeyUp(Enter) with the same active request
       ↓
 mark KeyUp handled
       ↓
@@ -80,17 +84,16 @@ if !IsOperating raise SearchRequested
 
 ## 5. 生命周期与模板接入
 
-`SearchEdit.OnInitialized()` 在未设置 `ClearIcon` 时写入默认 `CloseCircleFilled`，与搜索输入常见清除语义保持一致。
-
-`SearchEdit.OnApplyTemplate()` 调用基类 LineEdit 模板接入后，查找 `PART_InputControlFrame` 并设置 `SearchEditDecoratedBox.OwningSearchEdit`。该 owner 引用只用于把搜索按钮点击回调到 SearchEdit；它不改变 frame 的状态归一或视觉 ownership。
-
-`SearchEditDecoratedBox.OnApplyTemplate()` 必须先解除旧 `_searchButton.Click` 订阅，再查找新的 `PART_RightAddOn` 并订阅 click。模板重新应用时不能保留旧按钮事件订阅。
-
-`SearchEditDecoratedBox.NotifyAddOnBorderInfoCalculated()` 把 `RightAddOnBorderThickness` 设置为当前 `BorderThickness`。搜索按钮右侧边框由 decorated box 统一计算，保证搜索按钮与输入框圆角、边框折叠和 CompactSpace 状态一致。
+清除按钮由附件面板按需创建。`ClearIcon` 为空时，模板使用 `CloseCircleFilled`。
+`SearchEditDecoratedBox` 重套模板时先解除旧按钮的点击订阅，再连接 `PART_RightAddOn`。
+收到点击时，它通过 `TemplatedParent` 找到宿主，确认自己仍是宿主当前的装饰框后才转发请求。
 
 ## 6. 交互与事件处理
 
-搜索按钮点击和 Enter `KeyUp` 是 SearchEdit 的两个搜索入口。`IsSearchOnEnterEnabled=true` 且 Enter 事件尚未 handled 时，SearchEdit 先将事件标记为 handled，再进入统一搜索请求管线，避免上层默认按钮重复响应。关闭该属性时 SearchEdit 不消费 Enter 键。
+按下 Enter 时，只有编辑器自身收到的未处理按键才进入预判。输入法组字期间不发起搜索。
+`EnterPressed` 未被处理、编辑器仍有焦点、开启键盘搜索且没有执行中任务时，才记录本次按键。
+失焦、进入组字、切换忙碌状态、切换键盘搜索或替换模板都会取消待处理请求。
+松开 Enter 时再次核对事件来源和焦点，符合条件时消费按键并发出一次搜索请求。
 
 SearchEdit 不会自动提交 Form，也不会在 `TextChanged` 时触发搜索。`IsOperating=true` 时按钮和 Enter 仍保持既有视觉与键盘所有权，但不会再次抛出 `SearchRequested`。
 
@@ -112,9 +115,7 @@ Disabled 状态通过模板传递到 `SearchEditDecoratedBox` 和 `Button#PART_R
 
 ### 7.2 搜索按钮高度同步
 
-`SearchEditDecoratedBoxTheme.axaml` 将 `Button#PART_RightAddOn.Height` 绑定到 `SearchEditDecoratedBox.Bounds.Height`。Button 模板中的 `Frame` 使用 Button `Height` 绘制，因此该绑定使 Custom 高度和内置尺寸下搜索按钮 frame 与输入框 frame 保持同高。
-
-该同步属于 SearchEdit 组合模板职责，不应通过 Gallery 示例、固定 magic height 或 SearchButton 全局主题覆盖来修补。
+搜索按钮在模板内垂直拉伸。`SearchEditPanel` 依据最终可用高度安排按钮和内容框，按流向选择需要重叠的边框。
 
 ### 7.3 搜索按钮 style 映射
 
@@ -137,10 +138,9 @@ SearchEdit 不依赖运行时反射发现模板结构。跨模板协作使用固
 资源和生命周期边界：
 
 - 搜索按钮 click 订阅必须在重新套用模板时解绑旧实例。
-- `OwningSearchEdit` 只保存当前模板 owner，不创建全局订阅。
-- 搜索按钮高度同步使用 XAML binding，不在布局过程中写本地 `Height` 值。
+- 装饰框只转发当前模板的点击，布局时不写入本地 `Height`。
 - 搜索按钮状态不创建异步任务；业务异步状态由外部设置 `IsOperating`。
-- SearchEdit 有独立 Control identity、没有 Own Token；运行时状态不得进入 Token schema。
+- SearchEdit 使用独立的控件标识和 [小号字号 Token](token.md)；运行时状态不得进入 Token schema。
 - `SearchEditTokenResource` 只读取 SearchEdit 专属组合值；`InputControlFrameTheme` 读取 SharedToken 表达通用输入表面，Button 基础视觉继续显式读取 `ButtonTokenResource`。
 
 AOT 边界：
@@ -163,7 +163,7 @@ AOT 边界：
 - 搜索按钮必须保持 public Button 类型；不得重新引入借用 LineEdit 或 Button identity 的 internal SearchButton。
 - `SearchButtonTheme` 必须继续作为强类型 Semantic Part Theme，并允许实例级替换；其状态色只能消费 frame 投射的有效状态，不得成为 validation owner。
 - 搜索按钮右侧外部 AddOn 位置不可被用户内容替代。
-- `InnerRightContent`、clear、reveal 和文本 presenter 的绑定仍由 LineEdit 模板路径维护。
+- `InnerRightContent`、clear、reveal 和文本 presenter 的绑定仍由 SearchEdit 自身模板维护。
 - AutoCompleteSearchEdit 复用 SearchEdit 视觉时不能绕过 SearchEdit 搜索按钮契约。
 
 ## 10. 测试与验证

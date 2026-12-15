@@ -37,13 +37,13 @@ TextBox / LineEdit / TextArea Token 不承载文本值、placeholder、清除状
 除非同时显式设置 `InputFontSizeSM`）。`LineEditTheme` 在 `IsCustomFontSize=False` 时按 `SizeType` 把它们写入 LineEdit 的 `FontSize`
 （`Custom` 取中档），`IsCustomFontSize=True` 保留继承或本地字号；复用 LineEdit 主题的组合控件（AutoComplete 的输入框、
 Pagination 的快速跳转框）随之使用。SearchEdit 是独立 identity，读自己的 `FontSize` / `FontSizeLG` 有效值
-（小号同样取 `FontSize`），不借用 LineEdit 的 Own Token。
+（小号使用 [SearchEdit 的 InputFontSizeSM](../search-edit/token.md)）。
 
 ### 2.3 TextArea 字号
 
 TextArea 没有字号 Own Token：`TextAreaTheme.axaml` 按 `SizeType` 读取 TextArea 的有效 Global Token
 `FontSize`、`FontSizeLG`、`FontSizeSM`，行高读取 `FontHeight`、`FontHeightLG`、`FontHeightSM`（`TextAreaTokenResource`），
-`Controls[TextArea]` 的覆盖生效。
+`Controls[TextArea]` 的覆盖生效。启用 `IsCustomFontSize` 后字号来自调用方或继承值，行高仍独立取值。
 
 ### 2.4 TextArea 右侧附加 padding Token
 
@@ -58,11 +58,10 @@ TextArea 没有字号 Own Token：`TextAreaTheme.axaml` 按 `SizeType` 读取 Te
 - `TextArea.ResizeIndicatorLineColor`
 - `TextArea.ResizeHandleSize`
 
-手柄模板读取 `ResizeHandleSize` 决定命中和绘制区域。绘制部件按同一组资源读取斜线颜色与当前 owner 的 `LineWidth`，只重绘斜线。
-
-这些 Token 控制 TextArea 右下角 resize handle 的线条颜色和尺寸。它们只服务 `IsResizable=true` 的拖拽入口，不影响 TextArea 的自动高度算法或固定行数测量。
-`ResizeHandle` 叠放在输入表面之上，自己绘制两条斜线指示：命中区与指示边长都是 `ResizeHandleSize`，线条按边长比例排布，
-线宽读取 TextArea 的有效 `LineWidth`。
+三种内置设计语言都从 `IconSizeLG` 取默认手柄边长，紧凑密度下仍保留可操作区域。
+`ResizeHandleTheme` 把 `ResizeHandleSize` 绑定到宽高，把 `ResizeIndicatorLineColor` 和 `LineWidth` 分别绑定到前景与线宽。
+斜线按手柄边长等比缩放，端点留在命中区内并避开圆角。手柄覆盖在输入框右下角，计数位于框外。
+应用可以覆盖尺寸和颜色。清除覆盖后，手柄随当前风格和密度恢复。
 
 ### 2.6 外框形态 Token
 
@@ -105,7 +104,7 @@ TextArea 的多行字号由 `TextAreaTokenResource` 进入 `TextAreaTheme.axaml`
 `TextAreaDecoratedBoxTheme.axaml`、`ResizeHandleTheme.axaml` 消费；TextArea 的内容呈现器位于注册控件 ScrollViewer 之内，
 它的行高与小号内容边距显式读取 `TextAreaTokenResource`。
 
-SearchEdit 不定义 Own Token。它复用 `AbstractTextInput` 的状态，字号读取自己的有效 Global Token，输入表面由
+SearchEdit 的小号字号由 `SearchEditToken.InputFontSizeSM` 提供。它复用 `AbstractTextInput` 的状态，输入表面由
 `InputControlFrame` 统一表达，搜索按钮使用 Button 体系和 SearchButton 主题表达：按钮视觉读取 Button 有效值，
 拼接圆角与 Text 型按钮的搜索语义色读取 SearchEdit 有效值。
 

@@ -39,8 +39,8 @@ public partial class SearchEdit : LineEdit
     /// <summary>
     /// Identifies the <see cref="SearchButtonText" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> SearchButtonTextProperty =
-        AvaloniaProperty.Register<SearchEdit, string>(nameof(SearchButtonText));
+    public static readonly StyledProperty<string?> SearchButtonTextProperty =
+        AvaloniaProperty.Register<SearchEdit, string?>(nameof(SearchButtonText));
 
     /// <summary>
     /// Identifies the <see cref="IsOperating" /> property.
@@ -75,7 +75,7 @@ public partial class SearchEdit : LineEdit
     /// The caption of the search button, shown next to its search icon. The value is passed to the inner search box,
     /// which shows it as the content of the button. When it is <see langword="null" />, the button shows only the icon.
     /// </summary>
-    public object? SearchButtonText
+    public string? SearchButtonText
     {
         get => GetValue(SearchButtonTextProperty);
         set => SetValue(SearchButtonTextProperty, value);
@@ -142,7 +142,7 @@ public partial class SearchEdit : LineEdit
 
     #endregion
     
-    private bool _enterPending;
+    #region 内部协作 API
 
     internal void RaiseSearchRequested(SearchTriggerSource trigger)
     {
@@ -157,6 +157,10 @@ public partial class SearchEdit : LineEdit
             Text ?? string.Empty,
             trigger));
     }
+
+    #endregion
+
+    private bool _enterPending;
 
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)

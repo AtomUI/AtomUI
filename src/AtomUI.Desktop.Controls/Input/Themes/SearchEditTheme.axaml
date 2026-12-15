@@ -18,7 +18,6 @@
                     Classes.semantic-scope-input-frame="True"
                     LeftAddOn="{TemplateBinding LeftAddOn}"
                     LeftAddOnTemplate="{TemplateBinding LeftAddOnTemplate}"
-                    RightAddOnTemplate="{TemplateBinding RightAddOnTemplate}"
                     StyleVariant="{TemplateBinding StyleVariant}"
                     SizeType="{TemplateBinding SizeType}"
                     Status="{TemplateBinding Status}"
@@ -72,6 +71,17 @@
                                         IsMotionEnabled="{Binding $parent[atom:SearchEdit].IsMotionEnabled}" />
                                 </DataTemplate>
                             </atom:InputAccessoryPanel.RevealButtonTemplate>
+                            <atom:InputAccessoryPanel.FeedbackTemplate>
+                                <DataTemplate>
+                                    <ContentPresenter
+                                        Name="FormFeedBack"
+                                        VerticalAlignment="Stretch"
+                                        VerticalContentAlignment="Center"
+                                        HorizontalAlignment="Right"
+                                        Content="{Binding $parent[atom:SearchEdit].FormFeedback}"
+                                        IsVisible="{Binding $parent[atom:SearchEdit].IsFormFeedbackVisible}" />
+                                </DataTemplate>
+                            </atom:InputAccessoryPanel.FeedbackTemplate>
                             <atom:AddOnContentPresenter
                                 Name="InnerRightContentPresenter"
                                 VerticalAlignment="Stretch"
@@ -80,6 +90,15 @@
                                 Focusable="False"
                                 Content="{Binding $parent[atom:SearchEdit].InnerRightContent}"
                                 ContentTemplate="{Binding $parent[atom:SearchEdit].InnerRightContentTemplate}" />
+                            <atom:InputAccessoryPanel.CountTemplate>
+                                <DataTemplate>
+                                    <atom:TextBlock Name="TextCountIndicator"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{atom:SearchEditTokenResource ColorTextPlaceholder}"
+                                                    Text="{Binding $parent[atom:SearchEdit].CountText}"
+                                                    IsVisible="{Binding $parent[atom:SearchEdit].IsShowCount}" />
+                                </DataTemplate>
+                            </atom:InputAccessoryPanel.CountTemplate>
                         </atom:InputAccessoryPanel>
                     </atom:SearchEditDecoratedBox.ContentRightAddOn>
 
@@ -147,12 +166,11 @@
 
         <!-- Size presets set the input typography; IsCustomFontSize=True keeps an inherited or local FontSize. -->
         <Style Selector="^[IsCustomFontSize=False]">
+            <Setter Property="FontSize" Value="{atom:SearchEditTokenResource FontSize}" />
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="FontSize" Value="{atom:SearchEditTokenResource FontSizeLG}" />
             </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="FontSize" Value="{atom:SearchEditTokenResource FontSize}" />
-            </Style>
+
             <Style Selector="^[SizeType=Small]">
                 <Setter Property="FontSize" Value="{atom:SearchEditTokenResource InputFontSizeSM}" />
             </Style>

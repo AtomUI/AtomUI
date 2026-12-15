@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
-using AtomUI.Generated.AtomUIDesktopControls;
 using AtomUI.Desktop.Controls.Primitives.Themes;
 
 namespace AtomUI.Desktop.Controls;
@@ -15,7 +14,7 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
     public static readonly StyledProperty<SearchButtonType> SearchButtonStyleProperty =
         SearchEdit.SearchButtonStyleProperty.AddOwner<SearchEditDecoratedBox>();
 
-    public static readonly StyledProperty<string> SearchButtonTextProperty =
+    public static readonly StyledProperty<string?> SearchButtonTextProperty =
         SearchEdit.SearchButtonTextProperty.AddOwner<SearchEditDecoratedBox>();
 
     public static readonly StyledProperty<bool> IsSearchButtonLoadingProperty = AvaloniaProperty.Register<SearchEditDecoratedBox, bool>(
@@ -30,7 +29,7 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
         set => SetValue(SearchButtonStyleProperty, value);
     }
 
-    public object? SearchButtonText
+    public string? SearchButtonText
     {
         get => GetValue(SearchButtonTextProperty);
         set => SetValue(SearchButtonTextProperty, value);
@@ -66,7 +65,6 @@ internal class SearchEditDecoratedBox : AddOnDecoratedBox
         if (_searchButton != null)
         {
             _searchButton.Click += HandleSearchButtonClick;
-            _searchButton.Classes.Add(SearchEditSemanticParts.ButtonClass);
         }
     }
 

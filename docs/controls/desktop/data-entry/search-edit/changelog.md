@@ -2,6 +2,14 @@
 
 本文档记录 SearchEdit 控件级设计、API、主题契约、Token 和实现结构的变化。它用于维护控件设计历史，不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- Changed
+  - `SearchButtonText` 的 CLR 类型从 `object?` 收窄为 `string?`。非字符串值先格式化为文字，纯图标按钮使用 `null`。原有字符串绑定与本地化资源可直接使用。
+  - 搜索按钮在装饰框模板声明语义标记，仍通过 `SearchEditButtonStyle` 定制。
+- Added
+  - `IsShowCount` 与表单反馈共用右侧附件区域，关闭功能后移除对应内容。
+
 ## 2026-12-10
 
 - Fixed

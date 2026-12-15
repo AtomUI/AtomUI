@@ -20,6 +20,11 @@ public abstract partial class AbstractTextInput
 
     private static int CountElements(ReadOnlySpan<char> text)
     {
+        if (Ascii.IsValid(text) && !text.Contains('\r'))
+        {
+            return text.Length;
+        }
+
         var count = 0;
         while (!text.IsEmpty)
         {
@@ -31,10 +36,33 @@ public abstract partial class AbstractTextInput
 
     private static int PrefixLength(ReadOnlySpan<char> text, int maximum)
     {
+        if (maximum <= 0)
+        {
+            return 0;
+        }
+        if (maximum >= text.Length)
+        {
+            return text.Length;
+        }
+
+        // The next character can extend the last element, even when the prefix itself is ASCII.
+        var prefix = text[..(maximum + 1)];
+        if (Ascii.IsValid(prefix) && !prefix.Contains('\r'))
+        {
+            return maximum;
+        }
+
         var offset = 0;
-        while (offset < text.Length && maximum-- > 0)
+        while (maximum > 0)
         {
             offset += StringInfo.GetNextTextElementLength(text[offset..]);
+            maximum--;
+
+            // Each remaining text element consumes at least one UTF-16 code unit.
+            if (text.Length - offset <= maximum)
+            {
+                return text.Length;
+            }
         }
         return offset;
     }

@@ -18,6 +18,8 @@ public abstract class AbstractTextInput : SharedTextInput,
                                            ICompactSpaceAware,
                                            IInputControlStyleVariantAware
 {
+    #region 公共属性定义
+
     /// <summary>
     /// Identifies the <see cref="SizeType" /> property.
     /// </summary>
@@ -73,6 +75,10 @@ public abstract class AbstractTextInput : SharedTextInput,
         set => SetValue(IsCustomFontSizeProperty, value);
     }
 
+    #endregion
+
+    #region 内部属性定义
+
     internal static readonly StyledProperty<SpaceItemPosition?> CompactSpaceItemPositionProperty =
         CompactSpaceAwareControlProperty.CompactSpaceItemPositionProperty.AddOwner<AbstractTextInput>();
 
@@ -100,13 +106,9 @@ public abstract class AbstractTextInput : SharedTextInput,
         set => SetValue(IsUsedInCompactSpaceProperty, value);
     }
 
-    private ScrollViewer? _textViewport;
-    private IDisposable? _textViewportSubscription;
+    #endregion
 
-    static AbstractTextInput()
-    {
-        AffectsArrange<AbstractTextInput>(CompactSpaceItemPositionProperty, CompactSpaceOrientationProperty);
-    }
+    #region 内部协作 API
 
     internal void NotifyTextViewportCreated(ScrollViewer? scrollViewer)
     {
@@ -134,6 +136,16 @@ public abstract class AbstractTextInput : SharedTextInput,
         base.ReleaseTemplateResources();
     }
 
+    #endregion
+
+    private ScrollViewer? _textViewport;
+    private IDisposable? _textViewportSubscription;
+
+    static AbstractTextInput()
+    {
+        AffectsArrange<AbstractTextInput>(CompactSpaceItemPositionProperty, CompactSpaceOrientationProperty);
+    }
+
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -157,6 +169,8 @@ public abstract class AbstractTextInput : SharedTextInput,
         return CompactSpaceOrientation == Orientation.Horizontal ? BorderThickness.Left : BorderThickness.Top;
     }
 
+    #region 实现 ICompactSpaceAware 接口
+
     void ICompactSpaceAware.NotifyPositionChange(SpaceItemPosition? position)
     {
         SetCurrentValue(IsUsedInCompactSpaceProperty, position is not null);
@@ -169,4 +183,6 @@ public abstract class AbstractTextInput : SharedTextInput,
     }
 
     double ICompactSpaceAware.GetBorderThickness() => GetBorderThicknessForCompactSpace();
+
+    #endregion
 }

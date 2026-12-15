@@ -130,6 +130,8 @@ public partial class LineEdit : AbstractTextInput
 
     #endregion
 
+    #region 内部协作 API
+
     internal AddOnDecoratedBox? DecoratedBox { get; private set; }
 
     internal override void ReleaseTemplateResources()
@@ -137,6 +139,8 @@ public partial class LineEdit : AbstractTextInput
         DecoratedBox = null;
         base.ReleaseTemplateResources();
     }
+
+    #endregion
 
     /// <summary>
     /// Calls the base implementation, then finds the decorated box of the template and stores it for
@@ -170,10 +174,14 @@ public partial class LineEdit : AbstractTextInput
 
 internal sealed class InputTextViewport
 {
+    #region 公共属性定义
+
     public static readonly AttachedProperty<InputControlStatus> TextStatusProperty =
         AvaloniaProperty.RegisterAttached<InputTextViewport, ScrollViewer, InputControlStatus>("TextStatus");
 
     public static InputControlStatus GetTextStatus(ScrollViewer viewer) => viewer.GetValue(TextStatusProperty);
 
     public static void SetTextStatus(ScrollViewer viewer, InputControlStatus value) => viewer.SetValue(TextStatusProperty, value);
+
+    #endregion
 }

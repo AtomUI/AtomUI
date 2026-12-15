@@ -2,6 +2,13 @@
 
 本文档记录 AutoComplete 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+- Changed
+  - `AutoCompleteSearchEdit.SearchButtonText` 改为 `string?`，非字符串值须先格式化。详见[搜索框变更](../search-edit/changelog.md)。
+- Fixed
+  - 搜索模式下将表单反馈传给内层编辑器。
+
 ## 2026-12-14
 
 - AbstractAutoComplete 的候选弹层开关统一采用 `Is` 前缀。`ShouldUseOverlayPopup` → `IsOverlayPopupEnabled`。

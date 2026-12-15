@@ -20,7 +20,7 @@ internal sealed class TextAreaTokenRule : IControlTokenRule<PrimeNGToken, TextAr
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;
         token.ResizeIndicatorLineColor = global.ColorTextDescription;
-        token.ResizeHandleSize         = global.SizeXS;
+        token.ResizeHandleSize         = global.IconSizeLG;
 
         var lineWidth    = global.LineWidth;
         // Ant Design formula kept as is: the PrimeNG text area stage (PrimeNGTextAreaTokens.EvaluateOwn) writes

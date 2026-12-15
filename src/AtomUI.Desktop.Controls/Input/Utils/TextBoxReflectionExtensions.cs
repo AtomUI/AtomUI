@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reflection;
 using AtomUI.Reflection;
 
@@ -8,57 +7,42 @@ using AvaloniaTextBox = Avalonia.Controls.TextBox;
 
 internal static class TextBoxReflectionExtensions
 {
-    #region 反射信息定义
-    private static readonly Lazy<FieldInfo> ScrollViewerFieldInfo = new(() =>
+    // TextArea hosts the scroll viewer inside its decorated box, outside TextBox's template name scope.
+    private static readonly Lazy<FieldInfo> ScrollViewerField = new(() =>
         FixedMemberReflection.RequireField(
-            typeof(AvaloniaTextBox).GetField(
-                "_scrollViewer",
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy),
-            typeof(AvaloniaTextBox),
-            "_scrollViewer"));
-    
-    internal static readonly Lazy<MethodInfo> GetVerticalSpaceBetweenScrollViewerAndPresenterMethodInfo = new(() =>
-        FixedMemberReflection.RequireMethod(
-            typeof(AvaloniaTextBox).GetMethod(
-                "GetVerticalSpaceBetweenScrollViewerAndPresenter",
-                BindingFlags.Instance | BindingFlags.NonPublic),
-            typeof(AvaloniaTextBox),
-            "GetVerticalSpaceBetweenScrollViewerAndPresenter"));
-    
-    internal static readonly Lazy<MethodInfo> SnapshotUndoRedoMethodInfo = new(() =>
-        FixedMemberReflection.RequireMethod(
-            typeof(AvaloniaTextBox).GetMethod("SnapshotUndoRedo", BindingFlags.Instance | BindingFlags.NonPublic),
-            typeof(AvaloniaTextBox),
-            "SnapshotUndoRedo"));
-    
-    internal static readonly Lazy<MethodInfo> HandleTextInputMethodInfo = new(() =>
-        FixedMemberReflection.RequireMethod(
-            typeof(AvaloniaTextBox).GetMethod("HandleTextInput", BindingFlags.Instance | BindingFlags.NonPublic),
-            typeof(AvaloniaTextBox),
-            "HandleTextInput"));
-    
-    #endregion
+            typeof(AvaloniaTextBox).GetField("_scrollViewer", BindingFlags.Instance | BindingFlags.NonPublic),
+            typeof(AvaloniaTextBox), "_scrollViewer", typeof(Avalonia.Controls.ScrollViewer)));
 
-    public static AvaloniaTextBox SetScrollViewer(this AvaloniaTextBox textBox, ScrollViewer scrollViewer)
-    {
-        ScrollViewerFieldInfo.Value.SetValue(textBox, scrollViewer);
-        return textBox;
-    }
-    
-    public static double GetVerticalSpaceBetweenScrollViewerAndPresenter(this AvaloniaTextBox textBox)
-    {
-        var result = GetVerticalSpaceBetweenScrollViewerAndPresenterMethodInfo.Value.Invoke(textBox, []) as double?;
-        Debug.Assert(result != null);
-        return result.Value;
-    }
+    private static readonly Lazy<Func<AvaloniaTextBox, double>> VerticalSpace = new(() =>
+        FixedMemberReflection.RequireMethod(
+            typeof(AvaloniaTextBox).GetMethod("GetVerticalSpaceBetweenScrollViewerAndPresenter",
+                BindingFlags.Instance | BindingFlags.NonPublic, Type.EmptyTypes),
+            typeof(AvaloniaTextBox), "GetVerticalSpaceBetweenScrollViewerAndPresenter")
+            .CreateDelegate<Func<AvaloniaTextBox, double>>());
 
-    public static void SnapshotUndoRedo(this AvaloniaTextBox textBox, bool ignoreChangeCount = true)
-    {
-        SnapshotUndoRedoMethodInfo.Value.Invoke(textBox, [ignoreChangeCount]);
-    }
-    
-    public static void HandleTextInput(this AvaloniaTextBox textBox, string? input)
-    {
-        HandleTextInputMethodInfo.Value.Invoke(textBox, [input]);
-    }
+    private static readonly Lazy<Action<AvaloniaTextBox, bool>> Snapshot = new(() =>
+        FixedMemberReflection.RequireMethod(
+            typeof(AvaloniaTextBox).GetMethod("SnapshotUndoRedo", BindingFlags.Instance | BindingFlags.NonPublic,
+                [typeof(bool)]),
+            typeof(AvaloniaTextBox), "SnapshotUndoRedo")
+            .CreateDelegate<Action<AvaloniaTextBox, bool>>());
+
+    private static readonly Lazy<Action<AvaloniaTextBox, string?>> InsertText = new(() =>
+        FixedMemberReflection.RequireMethod(
+            typeof(AvaloniaTextBox).GetMethod("HandleTextInput", BindingFlags.Instance | BindingFlags.NonPublic,
+                [typeof(string)]),
+            typeof(AvaloniaTextBox), "HandleTextInput")
+            .CreateDelegate<Action<AvaloniaTextBox, string?>>());
+
+    public static void SetScrollViewer(this AvaloniaTextBox textBox, ScrollViewer scrollViewer) =>
+        ScrollViewerField.Value.SetValue(textBox, scrollViewer);
+
+    public static double GetVerticalSpaceBetweenScrollViewerAndPresenter(this AvaloniaTextBox textBox) =>
+        VerticalSpace.Value(textBox);
+
+    public static void SnapshotUndoRedo(this AvaloniaTextBox textBox, bool ignoreChangeCount = true) =>
+        Snapshot.Value(textBox, ignoreChangeCount);
+
+    public static void HandleTextInput(this AvaloniaTextBox textBox, string? input) =>
+        InsertText.Value(textBox, input);
 }

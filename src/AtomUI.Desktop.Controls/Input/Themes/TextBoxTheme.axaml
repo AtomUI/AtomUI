@@ -28,7 +28,7 @@
                 HostBorderBrush="{TemplateBinding BorderBrush}"
                 HostBackground="{TemplateBinding Background}"
                 DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
-                IsMotionEnabled="{Binding $parent[atom:TextBox].IsMotionEnabled}"
+                IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                 CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
                 CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
                 IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}">
@@ -53,7 +53,7 @@
                                 <atom:InputClearIconButton
                                     Name="PART_ClearButton"
                                     IsVisible="{Binding $parent[atom:TextBox].IsEffectiveShowClearButton}"
-                                    IsMotionEnabled="{Binding $parent[atom:TextBox].IsMotionEnabled}"
+                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                     Icon="{Binding $parent[atom:TextBox].ClearIcon, TargetNullValue={icons:AntDesignIconProvider Kind=CloseCircleFilled}}"
                                     VerticalAlignment="Center"/>
                             </DataTemplate>
@@ -63,7 +63,7 @@
                                 <atom:RevealButton
                                     Name="PART_RevealButton"
                                     IsChecked="{Binding $parent[atom:TextBox].RevealPassword, Mode=TwoWay}"
-                                    IsMotionEnabled="{Binding $parent[atom:TextBox].IsMotionEnabled}"
+                                    IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
                                     VerticalAlignment="Center"/>
                             </DataTemplate>
                         </atom:InputAccessoryPanel.RevealButtonTemplate>
@@ -162,6 +162,8 @@
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
         <Setter Property="ClipToBounds" Value="False" />
     
+        <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
+        <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
         <Style Selector="^[SizeType=Large]">
             <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
@@ -177,23 +179,15 @@
             <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             <Setter Property="Padding" Value="{atom:TextBoxTokenResource ContentPaddingSM}" />
         </Style>
-        <Style Selector="^[SizeType=Custom]">
-            <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
-            <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
-        </Style>
     
         <Style Selector="^[IsCustomFontSize=False]">
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeLG}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusLG}" />
             </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusMD}" />
-            </Style>
+
             <Style Selector="^[SizeType=Small]">
                 <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
-                <Setter Property="CornerRadius" Value="{atom:OwnerTokenResource BorderRadiusSM}" />
             </Style>
         </Style>
     

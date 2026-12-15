@@ -24,19 +24,4 @@
     <Style Selector="^ /template/ atom|InputControlFrame#PART_InputControlFrame">
         <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
-
-    <Style Selector="^:pointerover /template/ atom|PixelAlignedBorder#InnerBoxDecorator">
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-
-    <Style Selector="^:focus /template/ atom|PixelAlignedBorder#InnerBoxDecorator">
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
-    </Style>
-
-    <Style Selector="^:disabled /template/ atom|PixelAlignedBorder#InnerBoxDecorator">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
-    </Style>
 </ControlTheme>

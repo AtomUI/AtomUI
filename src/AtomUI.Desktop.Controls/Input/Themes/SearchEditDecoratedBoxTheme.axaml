@@ -30,6 +30,7 @@
                     </atom:PixelAlignedBorder>
 
                     <atom:Button
+                        Classes.semantic-button="True"
                         Name="{x:Static atom:AddOnDecoratedBoxThemeConstants.RightAddOnPart}"
                         Focusable="False"
                         IsEnabled="{TemplateBinding IsEnabled}"

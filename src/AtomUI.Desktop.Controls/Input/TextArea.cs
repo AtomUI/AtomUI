@@ -19,14 +19,14 @@ public partial class TextArea : AbstractTextInput
     /// Identifies the <see cref="Lines" /> property.
     /// </summary>
     public static readonly StyledProperty<int> LinesProperty =
-        AvaloniaProperty.Register<TextArea, int>(nameof(Lines), 2);
-    
+        AvaloniaProperty.Register<TextArea, int>(nameof(Lines), 2, validate: static lines => lines >= 0);
+
     /// <summary>
     /// Identifies the <see cref="IsAutoSize" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAutoSizeProperty =
         AvaloniaProperty.Register<TextArea, bool>(nameof(IsAutoSize), false);
-    
+
     /// <summary>
     /// Identifies the <see cref="IsResizable" /> property.
     /// </summary>
@@ -44,27 +44,20 @@ public partial class TextArea : AbstractTextInput
     /// </summary>
     public static readonly StyledProperty<IDataTemplate?> InnerRightContentTemplateProperty =
         AvaloniaProperty.Register<TextArea, IDataTemplate?>(nameof(InnerRightContentTemplate));
-    
+
     /// <summary>
-    /// Number of text lines the text area is tall enough to show without scrolling; it sets the natural height.
+    /// Preferred number of visible lines, initially two. Zero lets the content determine the height.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// The assigned value is below <c>MinLines</c> or above a positive <c>MaxLines</c>.
-    /// </exception>
     /// <remarks>
-    /// It has no effect while <see cref="IsAutoSize" /> is <see langword="true" />, while <c>Height</c> is set
-    /// explicitly or while it is not positive. A value below <c>MinLines</c> counts as <c>MinLines</c>.
+    /// Layout limits a positive request to the current MinLines and MaxLines without replacing the supplied
+    /// value. An explicit Height or <see cref="IsAutoSize" /> takes precedence.
     /// </remarks>
     public int Lines
     {
         get => GetValue(LinesProperty);
-        set
-        {
-            ValidateLinesValue(value);
-            SetValue(LinesProperty, value);
-        }
+        set => SetValue(LinesProperty, value);
     }
-    
+
     /// <summary>
     /// Lets the text area take its height from its content instead of <see cref="Lines" />.
     /// </summary>
@@ -73,7 +66,7 @@ public partial class TextArea : AbstractTextInput
         get => GetValue(IsAutoSizeProperty);
         set => SetValue(IsAutoSizeProperty, value);
     }
-    
+
     /// <summary>
     /// When <see langword="true" />, shows a resize grip that changes <c>Height</c> while it is dragged.
     /// The default, <see langword="false" />, hides the grip.
@@ -113,59 +106,18 @@ public partial class TextArea : AbstractTextInput
 
     #endregion
 
-    #region 内部属性定义
+    #region 内部协作 API
 
-    #endregion
-
-    private ScrollViewer? _scrollViewer;
-    private TextAreaDecoratedBox? _textAreaDecoratedBox;
-    private ResizeHandle? _resizeHandle;
-    private double? _originHeight; // Height when the resize drag started; null while no drag is in progress
-    private double _minResizeHeight; // Smallest Height allowed while the resize grip is dragged
-    private double _maxResizeHeight; // Largest Height allowed while the resize grip is dragged
-
-    static TextArea()
+    internal override void ReleaseTemplateResources()
     {
-        AffectsMeasure<TextArea>(IsAutoSizeProperty, LinesProperty);
-    }
-    
-    public TextArea()
-    {
-    }
-
-    /// <summary>
-    /// Always <see langword="true" />, so the base class also offers the clear button for this multi-line input.
-    /// </summary>
-    /// <remarks>
-    /// The button still appears only while <c>IsAllowClear</c> is set and the text can be cleared.
-    /// </remarks>
-    protected override bool AllowsClearForMultilineInput => true;
-
-    /// <summary>
-    /// Called when the control template is applied. After the base implementation it makes this text area the owner
-    /// of the decorated box and the resize grip of the new template, and releases the previous ones.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
         if (_textAreaDecoratedBox is not null)
         {
             _textAreaDecoratedBox.Owner = null;
+            _textAreaDecoratedBox = null;
         }
-
-        _textAreaDecoratedBox = e.NameScope.Find<TextAreaDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
-        if (_textAreaDecoratedBox is not null)
-        {
-            _textAreaDecoratedBox.Owner = this;
-        }
-
-        _resizeHandle = e.NameScope.Find<ResizeHandle>("PART_ResizeHandle");
-        if (_resizeHandle != null)
-        {
-            _resizeHandle.Owner = this;
-        }
-
+        _scrollViewer = null;
+        _originHeight = null;
+        base.ReleaseTemplateResources();
     }
 
     internal void NotifyScrollViewerCreated(ScrollViewer scrollViewer)
@@ -175,94 +127,6 @@ public partial class TextArea : AbstractTextInput
         NotifyTextViewportCreated(scrollViewer);
     }
 
-    private void ValidateLinesValue(int lines)
-    {
-        var maxLines = int.MaxValue;
-        if (MaxLines > 0)
-        {
-            maxLines = MaxLines;
-        }
-
-        if (lines > maxLines || lines < MinLines)
-        {
-            throw new ArgumentOutOfRangeException($"Lines must be between {MinLines} and {MaxLines}");
-        }
-    }
-
-    /// <summary>
-    /// Measures the text area and keeps its natural height at <see cref="Lines" /> lines of text, so content with
-    /// more lines scrolls inside the viewport instead of growing the control.
-    /// </summary>
-    /// <remarks>
-    /// <see cref="Lines" /> is skipped while <see cref="IsAutoSize" /> is <see langword="true" />, while
-    /// <c>Height</c> is set explicitly or while <see cref="Lines" /> is not positive; then the viewport's minimum
-    /// height is cleared. The base implementation is called first and again when that minimum height changes.
-    /// </remarks>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var size           = base.MeasureOverride(availableSize);
-        var viewportLayout = _textAreaDecoratedBox?.ScrollViewerLayout;
-        if (viewportLayout is null)
-        {
-            return size;
-        }
-
-        if (IsAutoSize || Lines <= 0 || !double.IsNaN(Height))
-        {
-            viewportLayout.ClearValue(MinHeightProperty);
-            return size;
-        }
-
-        // Lines only decides the natural height. The scroll viewer's own Min/MaxHeight stay owned by the
-        // MinLines/MaxLines measure of the base TextBox, so a taller arranged slot (Grid star row, Flex grow)
-        // still stretches the viewport instead of centering a Lines-high band inside the frame.
-        var linesHeight = CalculateScrollViewerHeight(Math.Max(Lines, MinLines));
-        if (viewportLayout.MinHeight != linesHeight)
-        {
-            viewportLayout.SetCurrentValue(MinHeightProperty, linesHeight);
-            size = base.MeasureOverride(availableSize);
-        }
-
-        // Content taller than Lines scrolls inside the viewport and must not grow the desired height.
-        var naturalHeight = size.Height - viewportLayout.DesiredSize.Height + linesHeight;
-        if (naturalHeight < size.Height)
-        {
-            size = base.MeasureOverride(availableSize.WithHeight(Math.Min(availableSize.Height, naturalHeight)));
-        }
-        return size;
-    }
-
-    private double CalculateScrollViewerHeight(int lines)
-    {
-        var fontSize = FontSize;
-        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-        var textRunProperties = new GenericTextRunProperties(typeface, fontSize, fontFeatures: FontFeatures);
-        var paragraphProperties = new GenericTextParagraphProperties(
-            default, default, true, false, textRunProperties, default, LineHeight, 0, 0);
-        using var textLayout = new TextLayout(new LineTextSource(lines), paragraphProperties);
-        var verticalSpace = this.GetVerticalSpaceBetweenScrollViewerAndPresenter();
-        return Math.Ceiling(textLayout.Height + verticalSpace);
-    }
-    
-    private class LineTextSource : ITextSource
-    {
-        private readonly int _lines;
-
-        public LineTextSource(int lines)
-        {
-            _lines = lines;
-        }
-
-        public TextRun? GetTextRun(int textSourceIndex)
-        {
-            if (textSourceIndex >= _lines)
-            {
-                return null;
-            }
-            return new TextEndOfLine(1);
-        }
-    }
-    
     internal void NotifyAboutToResize()
     {
         if (!IsResizable)
@@ -298,10 +162,128 @@ public partial class TextArea : AbstractTextInput
             SetCurrentValue(HeightProperty, height);
         }
     }
-    
+
     internal void NotifyResizeCompleted()
     {
         _originHeight = null;
     }
-    
+
+    #endregion
+
+    private ScrollViewer? _scrollViewer;
+    private TextAreaDecoratedBox? _textAreaDecoratedBox;
+    private double? _originHeight; // Height when the resize drag started; null while no drag is in progress
+    private double _minResizeHeight; // Smallest Height allowed while the resize grip is dragged
+    private double _maxResizeHeight; // Largest Height allowed while the resize grip is dragged
+
+    static TextArea()
+    {
+        AffectsMeasure<TextArea>(IsAutoSizeProperty, LinesProperty);
+    }
+
+    /// <summary>
+    /// Always <see langword="true" />, so the base class also offers the clear button for this multi-line input.
+    /// </summary>
+    /// <remarks>
+    /// The button still appears only while <c>IsAllowClear</c> is set and the text can be cleared.
+    /// </remarks>
+    protected override bool AllowsClearForMultilineInput => true;
+
+    /// <summary>
+    /// Connects the decorated box so that its scroll viewer can serve the text editor.
+    /// </summary>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+
+        if (_textAreaDecoratedBox is not null)
+        {
+            _textAreaDecoratedBox.Owner = null;
+        }
+
+        _textAreaDecoratedBox = e.NameScope.Find<TextAreaDecoratedBox>(AddOnDecoratedBox.AddOnDecoratedBoxPart);
+        if (_textAreaDecoratedBox is not null)
+        {
+            _textAreaDecoratedBox.Owner = this;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // The nested frame creates the viewport on its first measure. Apply later changes before
+        // measuring so a transition back to automatic height cannot use the previous minimum.
+        var layout = _textAreaDecoratedBox?.ScrollViewerLayout;
+        Size? size = null;
+        if (layout is null)
+        {
+            size = base.MeasureOverride(availableSize);
+            layout = _textAreaDecoratedBox?.ScrollViewerLayout;
+            if (layout is null)
+            {
+                return size.Value;
+            }
+        }
+
+        var lines = IsAutoSize || !double.IsNaN(Height) ? 0 : Lines;
+        if (lines > 0)
+        {
+            if (MaxLines > 0)
+            {
+                lines = Math.Min(lines, MaxLines);
+            }
+            lines = Math.Max(lines, MinLines);
+        }
+
+        var height = lines > 0 ? CalculateScrollViewerHeight(lines) : 0;
+        if (layout.MinHeight != height)
+        {
+            layout.SetCurrentValue(MinHeightProperty, height);
+            size = null;
+        }
+        var measured = size ?? base.MeasureOverride(availableSize);
+
+        // Constrain the desired height, leaving a stretched viewport free to fill its arranged slot.
+        if (lines > 0 && layout.DesiredSize.Height > height)
+        {
+            var naturalHeight = measured.Height - layout.DesiredSize.Height + height;
+            return base.MeasureOverride(availableSize.WithHeight(Math.Clamp(naturalHeight, 0, availableSize.Height)));
+        }
+        return measured;
+    }
+
+    private double CalculateScrollViewerHeight(int lines)
+    {
+        var verticalSpace = this.GetVerticalSpaceBetweenScrollViewerAndPresenter();
+        if (LineHeight > 0 && double.IsFinite(LineHeight))
+        {
+            return Math.Ceiling(LineHeight * lines + verticalSpace);
+        }
+
+        var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch, FontVariations);
+        var textRunProperties = new GenericTextRunProperties(typeface, FontSize, fontFeatures: FontFeatures);
+        var paragraphProperties = new GenericTextParagraphProperties(
+            default, default, true, false, textRunProperties, default, LineHeight, 0, 0);
+        using var textLayout = new TextLayout(new LineTextSource(lines), paragraphProperties);
+        return Math.Ceiling(textLayout.Height + verticalSpace);
+    }
+
+    private sealed class LineTextSource : ITextSource
+    {
+        private readonly int _lines;
+
+        public LineTextSource(int lines)
+        {
+            _lines = lines;
+        }
+
+        public TextRun? GetTextRun(int textSourceIndex)
+        {
+            if (textSourceIndex >= _lines)
+            {
+                return null;
+            }
+            return new TextEndOfLine(1);
+        }
+    }
 }

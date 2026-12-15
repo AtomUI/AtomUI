@@ -9,17 +9,21 @@ namespace AtomUI.Controls;
 // Keeps the deferred count in the same dock slot as an eagerly declared footer.
 internal sealed class InputAccessoryDockPanel : DockPanel
 {
+    #region 公共属性定义
+
     public static readonly StyledProperty<IDataTemplate?> CountTemplateProperty =
         AvaloniaProperty.Register<InputAccessoryDockPanel, IDataTemplate?>(nameof(CountTemplate));
-
-    private AbstractTextInput? _input;
-    private Control? _count;
 
     public IDataTemplate? CountTemplate
     {
         get => GetValue(CountTemplateProperty);
         set => SetValue(CountTemplateProperty, value);
     }
+
+    #endregion
+
+    private AbstractTextInput? _input;
+    private Control? _count;
 
     protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
     {

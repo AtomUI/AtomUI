@@ -63,6 +63,7 @@
 - [Rate Changelog](rate/changelog.md)
 - [SearchEdit 桌面版架构设计](search-edit/overview.md)
 - [SearchEdit 桌面版实现原理](search-edit/implementation.md)
+- [SearchEdit Token 设计](search-edit/token.md)
 - [SearchEdit Changelog](search-edit/changelog.md)
 - [Select 桌面版架构设计](select/overview.md)
 - [Select 桌面版实现原理](select/implementation.md)

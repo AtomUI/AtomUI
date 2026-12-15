@@ -164,12 +164,11 @@
 
         <!-- Size presets set the input typography; IsCustomFontSize=True keeps an inherited or local FontSize. -->
         <Style Selector="^[IsCustomFontSize=False]">
+            <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSize}" />
             <Style Selector="^[SizeType=Large]">
                 <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSizeLG}" />
             </Style>
-            <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-                <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSize}" />
-            </Style>
+
             <Style Selector="^[SizeType=Small]">
                 <Setter Property="FontSize" Value="{atom:LineEditTokenResource InputFontSizeSM}" />
             </Style>

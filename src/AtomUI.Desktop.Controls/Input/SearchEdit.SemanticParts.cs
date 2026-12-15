@@ -37,15 +37,14 @@ namespace AtomUI.Desktop.Controls;
     SelectorRoute = "/template/ .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear",
     ContractType = typeof(AvaloniaButton),
     Since = "6.2.0")]
-// The search button of the search box, placed inside the input frame. It is created at runtime, not by the
-// control template. SearchEditButtonStyle applies to the button.
+// SearchEditButtonStyle targets the button in the decorated box template.
 [SemanticPart(
     "button",
     SelectorClass = "semantic-button",
     SelectorRoute = "/template/ .semantic-scope-input-frame /template/ .semantic-button",
     ContractType = typeof(Button),
     Since = "6.2.0",
-    RuntimeCreated = true)]
+    CrossNestedOwners = true)]
 public partial class SearchEdit
 {
 }

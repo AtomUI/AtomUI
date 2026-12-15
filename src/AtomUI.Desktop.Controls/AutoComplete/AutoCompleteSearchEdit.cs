@@ -21,7 +21,7 @@ public partial class AutoCompleteSearchEdit : CompactSpaceAwareAutoComplete
     /// <summary>
     /// Identifies the <see cref="SearchButtonText" /> property.
     /// </summary>
-    public static readonly StyledProperty<string> SearchButtonTextProperty =
+    public static readonly StyledProperty<string?> SearchButtonTextProperty =
         SearchEdit.SearchButtonTextProperty.AddOwner<AutoCompleteSearchEdit>();
 
     /// <summary>
@@ -50,7 +50,7 @@ public partial class AutoCompleteSearchEdit : CompactSpaceAwareAutoComplete
     /// The caption of the search button. The value is passed to the inner search box, which shows it as the
     /// content of the button.
     /// </summary>
-    public object? SearchButtonText
+    public string? SearchButtonText
     {
         get => GetValue(SearchButtonTextProperty);
         set => SetValue(SearchButtonTextProperty, value);

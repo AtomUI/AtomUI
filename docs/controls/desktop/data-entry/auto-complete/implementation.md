@@ -50,7 +50,7 @@ Popup 接入边界：`AbstractAutoComplete` 负责业务状态和内容准备，
 - `AbstractAutoCompleteTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
 - `AutoComplete`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `AutoCompleteLineEditBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `AutoCompleteSearchEdit`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
+- `AutoCompleteSearchEdit` 将可空字符串 `SearchButtonText` 及表单反馈传给内层搜索框，按钮和反馈在同一输入表面呈现。
 - `AutoCompleteSearchEditBox`：模板协作类型，承载内容展示、宿主或视觉边界。
 - `AutoCompleteTextArea`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
 - `AutoCompleteTextAreaBox`：模板协作类型，承载内容展示、宿主或视觉边界。

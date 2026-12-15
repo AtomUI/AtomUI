@@ -8,10 +8,6 @@ internal class TextAreaDecoratedBox : AddOnDecoratedBox
 {
     #region 公共属性定义
 
-    public static readonly StyledProperty<bool> IsAllowAutoHideProperty =
-        AvaloniaProperty.Register<TextAreaDecoratedBox, bool>(
-            nameof(IsAllowAutoHide));
-    
     public static readonly StyledProperty<ScrollBarVisibility> HorizontalScrollBarVisibilityProperty =
         AvaloniaProperty.Register<TextAreaDecoratedBox, ScrollBarVisibility>(
             nameof(HorizontalScrollBarVisibility), ScrollBarVisibility.Disabled);
@@ -24,12 +20,6 @@ internal class TextAreaDecoratedBox : AddOnDecoratedBox
         AvaloniaProperty.Register<TextAreaDecoratedBox, bool>(
             nameof(IsScrollChainingEnabled), true);
 
-public bool IsAllowAutoHide
-    {
-        get => GetValue(IsAllowAutoHideProperty);
-        set => SetValue(IsAllowAutoHideProperty, value);
-    }
-    
     public ScrollBarVisibility HorizontalScrollBarVisibility
     {
         get => GetValue(HorizontalScrollBarVisibilityProperty);
@@ -52,11 +42,6 @@ public bool IsAllowAutoHide
 
     #region 内部属性定义
 
-    internal static readonly DirectProperty<TextAreaDecoratedBox, bool> IsResizableProperty =
-        AvaloniaProperty.RegisterDirect<TextAreaDecoratedBox, bool>(nameof(IsResizable),
-            o => o.IsResizable,
-            (o, v) => o.IsResizable = v);
-    
     internal static readonly StyledProperty<Thickness> TextAreaFramePaddingProperty =
         AvaloniaProperty.Register<TextAreaDecoratedBox, Thickness>(
             nameof(TextAreaFramePadding));
@@ -65,14 +50,6 @@ public bool IsAllowAutoHide
         AvaloniaProperty.Register<TextAreaDecoratedBox, Thickness>(
             nameof(ScrollerPadding));
 
-    private bool _isResizable;
-
-    internal bool IsResizable
-    {
-        get => _isResizable;
-        set => SetAndRaise(IsResizableProperty, ref _isResizable, value);
-    }
-    
     internal Thickness TextAreaFramePadding
     {
         get => GetValue(TextAreaFramePaddingProperty);
@@ -86,7 +63,7 @@ public bool IsAllowAutoHide
     }
     #endregion
 
-internal ScrollViewer? ScrollViewer { get; private set; }
+    internal ScrollViewer? ScrollViewer { get; private set; }
 
     // Hosts the scroll viewer and the right add-on; TextArea puts the Lines natural height on it.
     internal Panel? ScrollViewerLayout { get; private set; }

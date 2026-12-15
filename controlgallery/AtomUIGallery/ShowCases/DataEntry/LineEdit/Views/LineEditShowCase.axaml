@@ -925,6 +925,8 @@
 
                     <atom:SearchEdit
                         Classes="style-class-search"
+                        IsShowCount="True"
+                        MaxLength="40"
                         PlaceholderText="Search"
                         SizeType="Large" />
                 </StackPanel>

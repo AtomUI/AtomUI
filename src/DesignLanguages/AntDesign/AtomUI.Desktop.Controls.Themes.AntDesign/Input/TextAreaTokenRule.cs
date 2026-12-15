@@ -17,7 +17,7 @@ internal sealed class TextAreaTokenRule : IControlTokenRule<AntDesignToken, Text
         token.TransparentOutlineBorder = false;
         token.BottomOutlineBorder      = false;
         token.ResizeIndicatorLineColor = global.ColorTextDescription;
-        token.ResizeHandleSize         = global.SizeXS;
+        token.ResizeHandleSize         = global.IconSizeLG;
 
         var lineWidth    = global.LineWidth;
         token.RightAddOnPadding   = new Thickness(0, 0, global.UniformlyPaddingSM - lineWidth, 0);

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
@@ -58,6 +59,39 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     /// </summary>
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractTextInput>();
+
+    /// <summary>
+    /// Identifies the <see cref="IsPlaceholderTextVisible" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractTextInput, bool> IsPlaceholderTextVisibleProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTextInput, bool>(
+            nameof(IsPlaceholderTextVisible),
+            o => o.IsPlaceholderTextVisible,
+            (o, value) => o.IsPlaceholderTextVisible = value);
+
+    /// <summary>
+    /// Identifies the read-only <see cref="EffectiveMaxLength" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractTextInput, int> EffectiveMaxLengthProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTextInput, int>(nameof(EffectiveMaxLength), input => input.EffectiveMaxLength);
+
+    /// <summary>
+    /// Identifies the <see cref="AbstractTextInput.TextLengthMode" /> property.
+    /// </summary>
+    public static readonly StyledProperty<TextLengthMode> TextLengthModeProperty =
+        AvaloniaProperty.Register<AbstractTextInput, TextLengthMode>(nameof(TextLengthMode));
+
+    /// <summary>
+    /// Identifies the <see cref="IsClearButtonOnlyWhenFocused" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsClearButtonOnlyWhenFocusedProperty =
+        AvaloniaProperty.Register<AbstractTextInput, bool>(nameof(IsClearButtonOnlyWhenFocused));
+
+    /// <summary>
+    /// Identifies the <see cref="IsComposing" /> property.
+    /// </summary>
+    public static readonly DirectProperty<AbstractTextInput, bool> IsComposingProperty =
+        AvaloniaProperty.RegisterDirect<AbstractTextInput, bool>(nameof(IsComposing), input => input.IsComposing);
 
     /// <summary>
     /// Validation state of the input frame: <see cref="InputControlStatus.Warning" /> or
@@ -122,15 +156,6 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         set => SetValue(IsMotionEnabledProperty, value);
     }
 
-    /// <summary>
-    /// Identifies the <see cref="IsPlaceholderTextVisible" /> property.
-    /// </summary>
-    public static readonly DirectProperty<AbstractTextInput, bool> IsPlaceholderTextVisibleProperty =
-        AvaloniaProperty.RegisterDirect<AbstractTextInput, bool>(
-            nameof(IsPlaceholderTextVisible),
-            o => o.IsPlaceholderTextVisible,
-            (o, value) => o.IsPlaceholderTextVisible = value);
-
     private bool _isPlaceholderTextVisible = true;
 
     /// <summary>
@@ -142,6 +167,98 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     {
         get => _isPlaceholderTextVisible;
         private set => SetAndRaise(IsPlaceholderTextVisibleProperty, ref _isPlaceholderTextVisible, value);
+    }
+
+    /// <summary>
+    /// The limit in the selected length unit. Zero allows text of any length.
+    /// </summary>
+    /// <remarks>
+    /// Set the inherited <see cref="TextBox.MaxLengthProperty" /> to supply a limit. Its native
+    /// UTF-16 clipping value stays at zero. Observe <see cref="EffectiveMaxLength" /> for changes.
+    /// </remarks>
+    public new int MaxLength
+    {
+        get => EffectiveMaxLength;
+        set => base.MaxLength = value;
+    }
+
+    private int _effectiveMaxLength;
+
+    /// <summary>
+    /// The limit supplied by the winning MaxLength setter or binding, before native UTF-16 clipping.
+    /// Bind to this property when reading the input's limit.
+    /// </summary>
+    public int EffectiveMaxLength
+    {
+        get => _effectiveMaxLength;
+        private set => SetAndRaise(EffectiveMaxLengthProperty, ref _effectiveMaxLength, value);
+    }
+
+    /// <summary>
+    /// Selects the unit in which <see cref="MaxLength" /> and the counter of <see cref="IsShowCount" /> are measured:
+    /// UTF-16 code units (the default) or text elements. Switching to <see cref="TextLengthMode.TextElement" /> cuts
+    /// existing text that is longer than <see cref="MaxLength" />.
+    /// </summary>
+    public TextLengthMode TextLengthMode
+    {
+        get => GetValue(TextLengthModeProperty);
+        set => SetValue(TextLengthModeProperty, value);
+    }
+
+    /// <summary>
+    /// <see langword="true" /> shows the clear button only while the input has keyboard focus. The default is
+    /// <see langword="false" />, which shows it whenever the text can be cleared.
+    /// </summary>
+    public bool IsClearButtonOnlyWhenFocused
+    {
+        get => GetValue(IsClearButtonOnlyWhenFocusedProperty);
+        set => SetValue(IsClearButtonOnlyWhenFocusedProperty, value);
+    }
+
+    private bool _isComposing;
+
+    /// <summary>
+    /// Whether an input method composition is in progress, that is, the input shows uncommitted pre-edit text.
+    /// While composing, the Enter key does not raise <see cref="EnterPressed" /> and text changes are not reported to
+    /// the form system.
+    /// </summary>
+    public bool IsComposing => _isComposing;
+
+    #endregion
+
+    #region 公共事件定义
+
+    /// <summary>
+    /// Identifies the <see cref="EnterPressed" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> EnterPressedEvent =
+        RoutedEvent.Register<AbstractTextInput, RoutedEventArgs>(nameof(EnterPressed), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Identifies the <see cref="Cleared" /> routed event.
+    /// </summary>
+    public static readonly RoutedEvent<RoutedEventArgs> ClearedEvent =
+        RoutedEvent.Register<AbstractTextInput, RoutedEventArgs>(nameof(Cleared), RoutingStrategies.Bubble);
+
+    /// <summary>
+    /// Raised when the Enter key is pressed in the input, the key event is not handled yet and no input method
+    /// composition is in progress. Handle the event to consume the key, so that the text box base class does not
+    /// receive it. When the event is not handled, <see cref="OnEnterPressedUnhandled" /> is called, and the key
+    /// goes on to the base class unless that method marks the key event handled.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? EnterPressed
+    {
+        add => AddHandler(EnterPressedEvent, value);
+        remove => RemoveHandler(EnterPressedEvent, value);
+    }
+
+    /// <summary>
+    /// Raised after the text was cleared through <see cref="Clear" />, which the clear button calls.
+    /// </summary>
+    public event EventHandler<RoutedEventArgs>? Cleared
+    {
+        add => AddHandler(ClearedEvent, value);
+        remove => RemoveHandler(ClearedEvent, value);
     }
 
     #endregion
@@ -249,6 +366,90 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     #region 内部协作 API
 
+    internal void UnsetClearButton(AvaloniaButton button)
+    {
+        if (ReferenceEquals(button, _clearButton))
+        {
+            SetClearButton(null);
+        }
+    }
+
+    internal void SetClearButton(AvaloniaButton? button)
+    {
+        if (ReferenceEquals(button, _clearButton))
+        {
+            return;
+        }
+        if (_clearButton is not null)
+        {
+            _clearButton.Click -= HandleClearButtonClicked;
+        }
+        _clearButton = button;
+        if (_clearButton is not null)
+        {
+            _clearButton.Click += HandleClearButtonClicked;
+        }
+    }
+
+    internal virtual void ReleaseTemplateResources()
+    {
+        SetClearButton(null);
+        _nativeProposal = null;
+        _awaitingNativeCaret = false;
+        if (_textPresenter is not null)
+        {
+            _textPresenter.PropertyChanged -= OnPresenterPropertyChanged;
+            _textPresenter = null;
+            UpdatePreeditState();
+        }
+    }
+
+    #endregion
+
+    private AvaloniaButton? _clearButton;
+    private TextPresenter? _textPresenter;
+    private IDisposable? _feedbackStatusSubscription;
+    private EventHandler? _formValueChanged;
+    private string? _lastFormValue;
+    private bool _formNotificationQueued;
+
+    private bool _isResettingComposition;
+    private BindingExpressionBase? _pendingSourceUpdate;
+    private string? _nativeProposal;
+    private int _acceptedCaret;
+    private int _proposedCaret;
+    private bool _awaitingNativeCaret;
+
+    static AbstractTextInput()
+    {
+        // TextBox clips UTF-16 before it calls CoerceText. Resolve every limit through the one
+        // inherited property, then apply the budget in the editor, including for native paste.
+        MaxLengthProperty.OverrideMetadata<AbstractTextInput>(
+            new StyledPropertyMetadata<int>(coerce: static (owner, limit) =>
+            {
+                ((AbstractTextInput)owner).EffectiveMaxLength = Math.Max(0, limit);
+                return 0;
+            }));
+
+        var coerceCaret = CaretIndexProperty.GetMetadata(typeof(TextBox)).CoerceValue!;
+        CaretIndexProperty.OverrideMetadata<AbstractTextInput>(
+            new StyledPropertyMetadata<int>(coerce: (owner, index) =>
+            {
+                var input = (AbstractTextInput)owner;
+                if (input._awaitingNativeCaret && index == input._proposedCaret)
+                {
+                    input._awaitingNativeCaret = false;
+                    input._nativeProposal = null;
+                    index = input._acceptedCaret;
+                    if (input.CaretIndex == index)
+                    {
+                        input._textPresenter?.MoveCaretToTextPosition(index);
+                    }
+                }
+                return coerceCaret(owner, index);
+            }));
+    }
+
     /// <summary>
     /// The <c>PART_TextPresenter</c> part of the current template, or <see langword="null" /> while no such part is
     /// attached.
@@ -269,15 +470,6 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
     /// single-line controls without making the shared layer depend on a concrete type.
     /// </summary>
     protected virtual bool AllowsClearForMultilineInput => false;
-
-    #endregion
-
-    private AvaloniaButton? _clearButton;
-    private TextPresenter? _textPresenter;
-    private IDisposable? _feedbackStatusSubscription;
-    private EventHandler? _formValueChanged;
-    private string? _lastFormValue;
-    private bool _formNotificationQueued;
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -313,13 +505,13 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         else if (property == StatusProperty || property == FormStatusProperty ||
                  property == DataValidationErrors.HasErrorsProperty || property == DataValidationErrors.ErrorsProperty)
         {
-            UpdateWarningPseudoClass();
+            UpdateEffectiveStatus();
         }
     }
 
     /// <summary>
     /// Resolves <c>PART_ClearButton</c> and <c>PART_TextPresenter</c>, subscribes to pre-edit changes and refreshes
-    /// the visibility of the clear button and of the placeholder, the counter text and the warning state. An override
+    /// the visibility of the clear button and of the placeholder and the validation state. An override
     /// must call the base method, otherwise the clear button and the input method state do not work.
     /// </summary>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -334,7 +526,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         UpdatePreeditState();
         ConfigureEffectiveShowClearButton();
         ConfigurePlaceholderTextVisibility();
-        UpdateWarningPseudoClass();
+        UpdateEffectiveStatus();
     }
 
     /// <summary>
@@ -358,31 +550,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         base.OnDetachedFromLogicalTree(e);
         _feedbackStatusSubscription?.Dispose();
         _feedbackStatusSubscription = null;
-    }
-
-    internal void UnsetClearButton(AvaloniaButton button)
-    {
-        if (ReferenceEquals(button, _clearButton))
-        {
-            SetClearButton(null);
-        }
-    }
-
-    internal void SetClearButton(AvaloniaButton? button)
-    {
-        if (ReferenceEquals(button, _clearButton))
-        {
-            return;
-        }
-        if (_clearButton is not null)
-        {
-            _clearButton.Click -= HandleClearButtonClicked;
-        }
-        _clearButton = button;
-        if (_clearButton is not null)
-        {
-            _clearButton.Click += HandleClearButtonClicked;
-        }
+        IsFormFeedbackVisible = false;
     }
 
     /// <summary>
@@ -540,7 +708,7 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
         }
     }
 
-    private void UpdateWarningPseudoClass()
+    private void UpdateEffectiveStatus()
     {
         EffectiveStatus = InputControlState.ResolveEffectiveStatus(this, Status, FormStatus);
         PseudoClasses.Set(StdPseudoClass.Warning, EffectiveStatus == InputControlStatus.Warning);
@@ -553,14 +721,13 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
 
     private void ConfigureEffectiveShowClearButton()
     {
-        SetCurrentValue(IsEffectiveShowClearButtonProperty,
-            IsAllowClear && CanClearText && (!IsClearButtonOnlyWhenFocused || IsKeyboardFocusWithin));
+        IsEffectiveShowClearButton = IsAllowClear && CanClearText &&
+                                     (!IsClearButtonOnlyWhenFocused || IsKeyboardFocusWithin);
     }
 
     private void ConfigurePlaceholderTextVisibility()
     {
-        SetCurrentValue(IsPlaceholderTextVisibleProperty,
-            string.IsNullOrEmpty(Text) && string.IsNullOrEmpty(_textPresenter?.PreeditText));
+        IsPlaceholderTextVisible = string.IsNullOrEmpty(Text) && string.IsNullOrEmpty(_textPresenter?.PreeditText);
     }
 
     private void ConfigureFormFeedbackSubscription()
@@ -596,18 +763,4 @@ public abstract partial class AbstractTextInput : AvaloniaTextBox,
             Focus(navigationMethod);
         }
     }
-
-    internal virtual void ReleaseTemplateResources()
-    {
-        SetClearButton(null);
-        _nativeProposal = null;
-        _awaitingNativeCaret = false;
-        if (_textPresenter is not null)
-        {
-            _textPresenter.PropertyChanged -= OnPresenterPropertyChanged;
-            _textPresenter = null;
-            UpdatePreeditState();
-        }
-    }
-
 }

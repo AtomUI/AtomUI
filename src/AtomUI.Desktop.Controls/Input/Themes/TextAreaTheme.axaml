@@ -41,12 +41,14 @@
                         HostBackground="{TemplateBinding Background}"
                         DataValidationErrors.Errors="{TemplateBinding DataValidationErrors.Errors}"
                         IsMotionEnabled="{TemplateBinding IsMotionEnabled}"
+                        CompactSpaceItemPosition="{TemplateBinding CompactSpaceItemPosition}"
+                        CompactSpaceOrientation="{TemplateBinding CompactSpaceOrientation}"
+                        IsUsedInCompactSpace="{TemplateBinding IsUsedInCompactSpace}"
                         Focusable="False"
                         IsTabStop="False"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        IsResizable="{TemplateBinding IsResizable}"
-                        IsAllowAutoHide="{TemplateBinding ScrollViewer.AllowAutoHide}"
+                        ScrollViewer.AllowAutoHide="{TemplateBinding ScrollViewer.AllowAutoHide}"
                         HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                         VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
                         IsScrollChainingEnabled="{TemplateBinding ScrollViewer.IsScrollChainingEnabled}">
@@ -174,12 +176,11 @@
                 Value="{atom:OwnerTokenResource ColorWarningText}" />
     </Style>
 
+    <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
     <Style Selector="^[SizeType=Large]">
         <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightLG}" />
     </Style>
-    <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
-        <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeight}" />
-    </Style>
+
     <Style Selector="^[SizeType=Small]">
         <Setter Property="LineHeight" Value="{atom:OwnerTokenResource FontHeightSM}" />
         <Style Selector="^ /template/ TextPresenter#PART_TextPresenter">
@@ -188,14 +189,15 @@
         </Style>
     </Style>
 
-    <Style Selector="^[SizeType=Large]">
-        <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeLG}" />
-    </Style>
-    <Style Selector="^[SizeType=Middle], ^[SizeType=Custom]">
+    <Style Selector="^[IsCustomFontSize=False]">
         <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSize}" />
-    </Style>
-    <Style Selector="^[SizeType=Small]">
-        <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
+        <Style Selector="^[SizeType=Large]">
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeLG}" />
+        </Style>
+
+        <Style Selector="^[SizeType=Small]">
+            <Setter Property="FontSize" Value="{atom:OwnerTokenResource FontSizeSM}" />
+        </Style>
     </Style>
 
     <Style Selector="^ /template/ TextPresenter#PART_TextPresenter">

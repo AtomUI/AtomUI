@@ -9,6 +9,35 @@ from .repository import matches, symbols, scrub_csharp
 from .test_value_audit import audit_low_value_permanent_tests
 
 
+def scoped_host_changes(repo, rules, changes, base, scope):
+    """Route only an entire registered host change together with the scenario that exercises it."""
+    result = {}
+    for rule in rules:
+        profile = rule.get("measurement", {})
+        host = profile.get("sharedHost")
+        if not host or not rule.get("verifier") or host["scenario"] not in changes:
+            continue
+        paths = host["files"]
+        if not set(paths).issubset(changes) or not repo.is_file(host["scenario"]):
+            continue
+
+        def contents(revision):
+            return [repo.old_text(path, revision).replace("\r\n", "\n") for path in paths]
+
+        before = contents(profile["baseline"])
+        after = contents(host["revision"])
+        if not all(before) or not all(after) or before == after:
+            continue
+        if [repo.text(path) for path in paths] != after:
+            continue
+        # A focused run after integration may already have the exact registered host on HEAD.
+        # An explicit comparison must always start from the original host.
+        original = contents(base)
+        if original == before or (scope == "iterate" and base == "HEAD" and original == after):
+            result.update(dict.fromkeys(paths, rule["id"]))
+    return result
+
+
 class Planner:
     def __init__(self, repository, policy):
         self.repo = repository
@@ -142,6 +171,7 @@ class Planner:
         choose(extra_tests or [], "Explicit additional tests")
         rules = self.policy.get("obligations", [])
         scoped = scoped_gallery_changes(self.repo, rules, changes, base, scope)
+        scoped.update(scoped_host_changes(self.repo, rules, changes, base, scope))
         for rule in rules:
             triggered = [path for path in changes if any(matches(path, g) for g in rule["changes"])
                          and not any(matches(path, g) for g in rule.get("exclude_changes", []))]
@@ -156,7 +186,7 @@ class Planner:
                 builds.add(measurement["gallery"]["project"])
                 builds.update(owner for path in rule["changes"] if (owner := self.repo.owner(path)))
             if measurement.get("mode") == "compare-workload":
-                coverage = measurement.get("coverage", [])
+                coverage = measurement.get("coverage", []) + measurement.get("sharedHost", {}).get("files", [])
                 # An unrelated suite or a shared host change cannot be certified by a narrower comparison.
                 missing = sorted(set(triggered) - set(coverage))
                 if missing:

@@ -104,6 +104,69 @@ class RealPolicyContracts(unittest.TestCase):
                 self.assertEqual({"performance-numericupdown", "performance-gallery"}, set(checks))
                 self.assertEqual("gallery", checks["performance-gallery"]["measurement"]["suite"])
 
+    def test_mentions_comparison_includes_the_popup_and_requires_the_state_check(self):
+        suite = "tools/performances/AtomUI.Performance/Suites/Mentions/"
+        scenarios = suite + "MentionsScenarios.cs"
+        states = suite + "MentionsStateVerification.cs"
+        verifier = "scripts/verification/performance/verify_mentions.py"
+        for path in (scenarios, states, verifier):
+            with self.subTest(path=path):
+                plan = self.planner.plan([path], scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-mentions", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+        profile = check["measurement"]
+        self.assertEqual("fa517fbff09d085025635bda2ece1c6f8160bb99", profile["baseline"])
+        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"]}], profile["products"])
+        self.assertEqual(("mentions", 3, 3), (profile["suite"], profile["rounds"], profile["count"]))
+        self.assertEqual({"--verify-mentions-states": "Mentions state verification failures: 0"},
+                         profile["stateChecks"])
+        names = re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text())
+        self.assertEqual(8, len(names))
+        self.assertIn("Mentions.PopupMaterialized", names)
+        self.assertEqual(names, profile["scenarios"])
+
+    def test_mentions_covers_only_the_registered_window_factory_change(self):
+        root = "tools/performances/AtomUI.Performance/"
+        suite = root + "Suites/Mentions/"
+        scenarios = suite + "MentionsScenarios.cs"
+        host = [root + "Core/PerfModels.cs", root + "Core/PerfRunner.cs"]
+        paths = [scenarios, suite + "MentionsStateVerification.cs", *host]
+        check, = self.planner.plan([scenarios], scope="iterate")["obligations"]
+        profile = check["measurement"]
+        self.assertEqual("e6a7e7abd2376e6dd8755c796ef9e2e9ae5cbce2", profile["sharedHost"]["revision"])
+        repo = self.planner.repo
+        before = {path: "original " + path for path in host}
+        after = {path: "window factory " + path for path in host}
+
+        def historical(path, ref):
+            if ref in ("HEAD", profile["sharedHost"]["revision"]):
+                return after.get(path, "")
+            return before.get(path, "") if ref == profile["baseline"] else ""
+
+        def unregistered(inputs, **kwargs):
+            plan = self.planner.plan(inputs, **(kwargs or {"scope": "iterate"}))
+            checks = {c["id"]: c for c in plan["obligations"]}
+            self.assertNotIn("verifier", checks["performance"])
+            self.assertNotIn("measurement", checks["performance"])
+            if scenarios in inputs:
+                self.assertEqual(check, checks["performance-mentions"])
+
+        with patch.dict(repo._texts, after), patch.object(repo, "old_text", side_effect=historical):
+            self.assertEqual([check], self.planner.plan(paths, scope="iterate")["obligations"])
+            self.assertEqual([check], self.planner.plan(paths, base=profile["baseline"])["obligations"])
+            unregistered(paths, base="other")
+            unregistered(host)
+            unregistered([scenarios, host[1]])
+            unregistered([*paths, root + "Program.cs"])
+            unregistered([*paths, suite + "Extra.cs"])
+            for path in host:
+                with self.subTest(changed=path), patch.dict(repo._texts, {path: after[path] + "// shared change"}):
+                    unregistered(paths)
+            with patch.object(repo, "old_text", return_value=""):
+                unregistered(paths)
+
     def test_menu_comparison_covers_only_its_registered_scenarios(self):
         root = "tools/performances/AtomUI.Performance/"
         suite = root + "Suites/Menu/"
@@ -297,7 +360,7 @@ class RealPolicyContracts(unittest.TestCase):
         for paths, expected in (([transfer], {"performance-transfer"}),
                                 (["scripts/verification/performance/verify_transfer.py"], {"performance-transfer"}),
                                 ([form, transfer], {"performance-form", "performance-transfer"}),
-                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
+                                (["scripts/verification/performance/paired.py"], {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}),
                                 ([transfer, host], {"performance", "performance-transfer"})):
             with self.subTest(paths=paths):
                 plan = self.planner.plan(paths, scope="iterate")
@@ -306,7 +369,7 @@ class RealPolicyContracts(unittest.TestCase):
 
     def test_listview_measurement_is_scoped_to_its_suite_and_shared_verifier(self):
         suite = "tools/performances/AtomUI.Performance/Suites/ListView/ListViewScenarios.cs"
-        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
+        common = {"performance", "performance-form", "performance-transfer", "performance-listview", "performance-lineedit", "performance-dialog", "performance-menu", "performance-mentions", "performance-numericupdown", "performance-message", "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery"}
         for paths, expected in (([suite], {"performance-listview"}),
                                 (["scripts/verification/performance/verify_listview.py"], {"performance-listview"}),
                                 (["scripts/verification/affected/performance.py"], common),

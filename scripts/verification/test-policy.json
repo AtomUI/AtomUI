@@ -842,6 +842,54 @@
       }
     },
     {
+      "id": "performance-mentions",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
+        "scripts/verification/performance/verify_mentions.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Mentions popup and query state, then compare all eight workloads with the pre-refactor control.",
+      "verifier": ["python3", "scripts/verification/performance/verify_mentions.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
+          "scripts/verification/performance/verify_mentions.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "fa517fbff09d085025635bda2ece1c6f8160bb99",
+        "sharedHost": {
+          "revision": "e6a7e7abd2376e6dd8755c796ef9e2e9ae5cbce2",
+          "scenario": "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
+          "files": [
+            "tools/performances/AtomUI.Performance/Core/PerfModels.cs",
+            "tools/performances/AtomUI.Performance/Core/PerfRunner.cs"
+          ]
+        },
+        "configuration": "Debug",
+        "framework": "net10.0",
+        "suite": "mentions",
+        "control": "Mentions",
+        "stateChecks": {
+          "--verify-mentions-states": "Mentions state verification failures: 0"
+        },
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Mentions"]}
+        ],
+        "count": 3,
+        "rounds": 3,
+        "scenarios": [
+          "Mentions.Default.Closed", "Mentions.OptionsSource.Closed", "Mentions.AllowClear.Closed",
+          "Mentions.AutoSize.Closed", "Mentions.AsyncLoader.Closed", "Mentions.ContainsFilter.Closed",
+          "Mentions.PopupMaterialized", "Mentions.GalleryShape"
+        ]
+      }
+    },
+    {
       "id": "performance-menu",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
@@ -1435,6 +1483,8 @@
         "scripts/verification/affected/performance.py"
       ],
       "exclude_changes": [
+        "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Menu/MenuStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Dialog/DialogScenarios.cs",

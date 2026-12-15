@@ -210,7 +210,30 @@ python3 scripts/verification/test.py run --scope iterate --path tools/performanc
 
 通用采样逻辑、未登记的共享宿主改动或其他未登记的性能文件即使与日期或对话框场景一起改动，也会保留 `pending` 并列出未覆盖路径。
 扩展范围时须同时登记相应的固定基线、产品输入、场景及判定规则，不能只把新文件加入现有覆盖清单。
-修改共用的配对构建或比较逻辑会同时触发日期、菜单、图标、Gallery、对话框、消息、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
+修改共用的配对构建或比较逻辑会同时触发日期、Mentions、菜单、图标、Gallery、对话框、消息、通知、控件属性对照和五个分配专项，需要逐一取得匹配的回执。
+
+### Mentions 性能对照
+
+`performance-mentions` 覆盖 Mentions 的场景、状态检查和专用校验入口。基线为重构前的 `fa517fbff`，
+仅还原 `src/AtomUI.Desktop.Controls/Mentions`。两侧使用同一份当前性能宿主和依赖。先在新版上运行
+`--verify-mentions-states`，要求退出成功且明确报告零失败。随后在 Debug/net10.0 下交替采样三轮，
+每轮每侧各 3 份，覆盖 6 个关闭场景、实际打开的弹层和 Gallery 组合布局。按 `compare-workload`
+核对原始样本与中位数，分配增加会逐项列出。
+
+`PerfModels.cs` 和 `PerfRunner.cs` 是共享宿主。只有与 `MentionsScenarios.cs` 一起核验这两个文件，
+且宿主内容与 `e6a7e7abd` 中登记的窗口工厂改动完全一致时，才由 Mentions 专项覆盖。比较起点的宿主
+必须与 `fa517fbff` 一致。合入后用 `iterate` 定向复核时也接受 HEAD 已包含这份宿主。历史版本不可读、
+文件不齐或存在其他宿主改动时，通用性能义务仍保留。先取得专项回执，再运行同一工作区的模块验证。
+
+```sh
+python3 scripts/verification/test.py check --id performance-mentions -- python3 scripts/verification/performance/verify_mentions.py
+python3 scripts/verification/test.py run --scope iterate \
+  --path src/AtomUI.Desktop.Controls/Mentions \
+  --path controlgallery/AtomUIGallery/ShowCases/DataEntry/Mentions \
+  --path tools/performances/AtomUI.Performance/Suites/Mentions \
+  --path tools/performances/AtomUI.Performance/Core/PerfModels.cs \
+  --path tools/performances/AtomUI.Performance/Core/PerfRunner.cs
+```
 
 ### Menu 性能对照
 

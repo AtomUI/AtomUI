@@ -360,17 +360,19 @@ shutil.copyfile(".artifacts/{suite}-output.json", os.environ["ATOMUI_MEASUREMENT
                 with self.assertRaises(ValueError):
                     compare_rounds(profile, wrong)
 
-    def test_icon_receipt_requires_both_state_checks(self):
-        profile = generic_profile("performance-icon")
-        check, path, data = self.measurement_fixture(profile, samples(profile), ["AtomUI.Controls.dll"])
-        planner = self.planner()
-        args = (planner.repo, check, check["verifier"], self.report_dir)
-        for missing in profile["stateChecks"]:
-            partial = {k: v for k, v in profile["stateChecks"].items() if k != missing}
-            path.write_text(json.dumps(dict(data, stateChecks=partial)))
-            self.assertEqual("failed", run_specialist_check(*args)["status"])
-        path.write_text(json.dumps(dict(data, stateChecks=profile["stateChecks"])))
-        self.assertEqual("passed", run_specialist_check(*args)["status"])
+    def test_receipt_requires_every_registered_state_check(self):
+        for check_id in ("performance-icon", "performance-mentions"):
+            with self.subTest(check_id=check_id):
+                profile = generic_profile(check_id)
+                products = [p["project"] + ".dll" for p in profile["products"]]
+                check, path, data = self.measurement_fixture(profile, samples(profile), products)
+                args = (self.planner().repo, check, check["verifier"], self.report_dir)
+                for missing in profile["stateChecks"]:
+                    partial = {k: v for k, v in profile["stateChecks"].items() if k != missing}
+                    path.write_text(json.dumps(dict(data, stateChecks=partial)))
+                    self.assertEqual("failed", run_specialist_check(*args)["status"])
+                path.write_text(json.dumps(dict(data, stateChecks=profile["stateChecks"])))
+                self.assertEqual("passed", run_specialist_check(*args)["status"])
 
     def test_generic_receipt_cannot_cover_a_different_scope_or_survive_a_failed_replacement(self):
         profile = generic_profile()

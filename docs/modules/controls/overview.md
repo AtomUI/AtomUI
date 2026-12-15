@@ -88,7 +88,7 @@ Core 拥有动效定义与播放协议。布局原语只承担自然测量、占
 | `Badge/`、`Select/` | 控件复用的抽象层 |
 | `Buttons/` | `AbstractButton` 提供 Desktop 与 Mobile Button 的通用属性、伪类与颜色变体解析。产品控件分别提供尺寸、交互反馈和主题。 |
 | `Ellipsis/` | `AbstractEllipsis` 提供测量、截断及展开操作，`EllipsisDirection` 定义截断位置。Mobile 提供产品主题。见[变更记录](../../controls/desktop/data-display/ellipsis/changelog.md) |
-| `MarqueeLabel/` | `AbstractMarqueeLabel` 共用溢出、启动延迟及运动门控。Desktop Alert 使用既有帧动画，Mobile NoticeBar 通过 internal 扩展点接入合成器位移。见 [Alert 变更记录](../../controls/desktop/feedback/alert/changelog.md) |
+| `MarqueeLabel/` | `AbstractMarqueeLabel` 共用溢出、启动延迟及运动门控。Desktop 根据相邻帧时间推进位移，Mobile NoticeBar 选择合成器位移。见 [MarqueeLabel 实现原理](../../controls/desktop/general/marquee-label/implementation.md) |
 
 具体桌面控件文档应放在 [../../controls/desktop/overview.md](../../controls/desktop/overview.md)，本模块文档只解释公共基础层。
 

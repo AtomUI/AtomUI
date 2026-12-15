@@ -10,7 +10,7 @@ internal static partial class Program
     {
         var failures = new List<string>();
 
-        VerifyAlertMarqueeLazyLifecycle(failures);
+        VerifyAlertMarqueeSwitching(failures);
         VerifyAlertMarqueeDetachCleanup(failures);
         VerifyAlertMarqueeDescriptionStyle(failures);
 
@@ -28,74 +28,52 @@ internal static partial class Program
         return false;
     }
 
-    private static void VerifyAlertMarqueeLazyLifecycle(ICollection<string> failures)
+    private static void VerifyAlertMarqueeSwitching(ICollection<string> failures)
     {
         var alert = CreateAlert(message: "Initial message");
         using var realized = RealizeControl(alert);
 
-        Expect(FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel") == null,
-            "Alert default should not create MarqueeLabel.", failures);
-        Expect(FindVisualByName<Label>(alert, "MessageLabel")?.IsVisible == true,
-            "Alert default should keep MessageLabel visible.", failures);
+        // Both title targets belong to the same template and share the message while hidden.
+        var label = FindVisualByName<Label>(alert, "MessageLabel");
+        var marquee = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
+        Expect(label is { IsVisible: true } && marquee is { IsVisible: false, Text: "Initial message" },
+            "Alert should initially show the ordinary title and keep a bound marquee.", failures);
+        if (label is null || marquee is null)
+        {
+            return;
+        }
 
         alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, true);
+        alert.SetCurrentValue(Alert.MessageProperty, LongMarqueeText);
         RefreshLayout(realized.Window);
-        var marqueeLabel = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
-        Expect(marqueeLabel != null,
-            "Alert should create MarqueeLabel when marquee is enabled.", failures);
-        Expect(marqueeLabel?.Text == "Initial message",
-            $"Created MarqueeLabel should bind Message, actual '{marqueeLabel?.Text}'.", failures);
-        Expect(FindVisualByName<Label>(alert, "MessageLabel")?.IsVisible == false,
-            "Alert should hide MessageLabel while marquee is enabled.", failures);
-
-        alert.SetCurrentValue(Alert.MessageProperty, "Updated message");
-        RefreshLayout(realized.Window);
-        Expect(marqueeLabel?.Text == "Updated message",
-            $"MarqueeLabel should update when Alert.Message changes, actual '{marqueeLabel?.Text}'.", failures);
+        Expect(marquee.IsVisible && !label.IsVisible && marquee.Text == LongMarqueeText,
+            "The visible marquee should receive the updated message.", failures);
 
         alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, false);
+        alert.SetCurrentValue(Alert.MessageProperty, "Updated while hidden");
         RefreshLayout(realized.Window);
-        Expect(FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel") == null,
-            "Alert should remove MarqueeLabel when marquee is disabled.", failures);
-        Expect(marqueeLabel?.GetVisualParent() == null,
-            "Removed MarqueeLabel should not keep a visual parent.", failures);
-        Expect(string.IsNullOrEmpty(marqueeLabel?.Text),
-            $"Removed MarqueeLabel should clear its Message binding, actual '{marqueeLabel?.Text}'.", failures);
-        Expect(FindVisualByName<Label>(alert, "MessageLabel")?.IsVisible == true,
-            "Alert should restore MessageLabel visibility after marquee is disabled.", failures);
-
-        alert.SetCurrentValue(Alert.MessageProperty, "Message after removal");
-        RefreshLayout(realized.Window);
-        Expect(marqueeLabel?.Text != "Message after removal",
-            "Removed MarqueeLabel should not keep receiving Alert.Message updates.", failures);
+        Expect(label.IsVisible && !marquee.IsVisible && marquee.Text == "Updated while hidden" &&
+               Equals(label.Content, marquee.Text),
+            "Switching back should keep both title bindings current.", failures);
 
         alert.SetCurrentValue(Alert.IsMessageMarqueeEnabledProperty, true);
         RefreshLayout(realized.Window);
-        var recreated = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
-        Expect(recreated != null && !ReferenceEquals(recreated, marqueeLabel),
-            "Re-enabling marquee should create a new MarqueeLabel after cleanup.", failures);
-        Expect(recreated?.Text == "Message after removal",
-            $"Recreated MarqueeLabel should bind the latest message, actual '{recreated?.Text}'.", failures);
+        Expect(marquee.IsVisible && !label.IsVisible &&
+               ReferenceEquals(marquee, FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel")) &&
+               ReferenceEquals(label, FindVisualByName<Label>(alert, "MessageLabel")),
+            "Switching the title should preserve both semantic targets.", failures);
     }
 
     private static void VerifyAlertMarqueeDetachCleanup(ICollection<string> failures)
     {
-        var alert = CreateAlert(
-            message: "Detach message",
-            isMessageMarqueeEnabled: true);
-        MarqueeLabel? marqueeLabel;
+        var alert = CreateAlert(message: LongMarqueeText, isMessageMarqueeEnabled: true);
+        using var realized = RealizeControl(alert);
+        var marquee = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
+        Expect(marquee?.IsAttachedToVisualTree() == true, "The marquee should be attached with its alert.", failures);
 
-        using (RealizeControl(alert))
-        {
-            marqueeLabel = FindVisualByName<MarqueeLabel>(alert, "MarqueeLabel");
-            Expect(marqueeLabel != null,
-                "Alert with marquee enabled should create MarqueeLabel before detach.", failures);
-        }
-
-        Expect(marqueeLabel?.GetVisualParent() == null,
-            "Detached Alert should remove the created MarqueeLabel from the visual tree.", failures);
-        Expect(string.IsNullOrEmpty(marqueeLabel?.Text),
-            $"Detached Alert should clear the created MarqueeLabel binding, actual '{marqueeLabel?.Text}'.", failures);
+        realized.Window.Content = null;
+        RefreshLayout(realized.Window);
+        Expect(marquee?.IsAttachedToVisualTree() == false, "Removing the alert should detach its marquee.", failures);
     }
 
     private static void VerifyAlertMarqueeDescriptionStyle(ICollection<string> failures)

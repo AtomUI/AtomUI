@@ -1,0 +1,10 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    x:ClassModifier="internal">
+    <ControlTheme x:Key="{x:Type atom:MarqueeLabel}" TargetType="atom:MarqueeLabel">
+        <Setter Property="CycleSpace" Value="{atom:MarqueeLabelTokenResource CycleSpace}" />
+        <Setter Property="MoveSpeed" Value="{atom:MarqueeLabelTokenResource DefaultSpeed}" />
+    </ControlTheme>
+</ResourceDictionary>

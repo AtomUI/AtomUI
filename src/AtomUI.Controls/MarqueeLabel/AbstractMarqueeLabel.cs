@@ -1,21 +1,19 @@
 using AtomUI.Utils;
 using Avalonia;
-using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Rendering.Composition;
 using Avalonia.Rendering.Composition.Animations;
-using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Controls.Commons;
 
 /// <summary>
-/// Base class for a <see cref="TextBlock" /> that scrolls text wider than the available width to the left in an
-/// endless loop; text that fits its width stays still.
+/// Scrolls a single overflowing line to the left. Wrapped, collapsed and multi-line text uses the normal
+/// <see cref="TextBlock" /> layout.
 /// </summary>
 public abstract class AbstractMarqueeLabel : TextBlock
 {
@@ -52,19 +50,8 @@ public abstract class AbstractMarqueeLabel : TextBlock
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<AbstractMarqueeLabel>();
 
     /// <summary>
-    /// Whether overflowing text scrolls. No theme of AtomUI binds it to the <c>EnableMotion</c> token; when false
-    /// overflowing text stays where it stopped. The default is <see langword="true" />, so a label without such a
-    /// binding scrolls regardless of the global motion setting.
-    /// </summary>
-    public bool IsMotionEnabled
-    {
-        get => GetValue(IsMotionEnabledProperty);
-        set => SetValue(IsMotionEnabledProperty, value);
-    }
-
-    /// <summary>
-    /// Gap between the end of the text and the start of its next copy, in DIPs. One scroll cycle covers the text width
-    /// plus this gap, so the value also sets how far each cycle moves. The default is 0.
+    /// Gap in DIPs between consecutive copies of the text. Defaults to zero. Negative and non-finite
+    /// values leave no gap.
     /// </summary>
     public double CycleSpace
     {
@@ -73,9 +60,8 @@ public abstract class AbstractMarqueeLabel : TextBlock
     }
 
     /// <summary>
-    /// Horizontal scrolling speed; larger values scroll faster. The text travels <c>MoveSpeed / 4</c> DIPs per second,
-    /// so the default of 150 gives 37.5 DIPs per second. Use a value greater than 0: 0 makes the cycle duration
-    /// infinite, which throws when the animation is configured, and a negative value gives the shortest cycle of 4 ms.
+    /// The text travels <c>MoveSpeed / 4</c> DIPs per second. The default of 150 gives 37.5 DIPs per second.
+    /// A non-positive or non-finite speed pauses the text. Changing speed preserves the desktop scroll position.
     /// </summary>
     public double MoveSpeed
     {
@@ -84,7 +70,8 @@ public abstract class AbstractMarqueeLabel : TextBlock
     }
 
     /// <summary>
-    /// Wait before every (re)start of the scrolling animation; the text stays still meanwhile.
+    /// Wait before starting or resuming. Changing a pending delay restarts the wait with the new duration.
+    /// Zero (the default) and negative values start immediately.
     /// </summary>
     public TimeSpan StartDelay
     {
@@ -101,416 +88,349 @@ public abstract class AbstractMarqueeLabel : TextBlock
         set => SetValue(IsPausedOnPointerOverProperty, value);
     }
 
+    /// <summary>
+    /// Whether overflowing text may scroll. Defaults to true independently of the global motion setting.
+    /// </summary>
+    public bool IsMotionEnabled
+    {
+        get => GetValue(IsMotionEnabledProperty);
+        set => SetValue(IsMotionEnabledProperty, value);
+    }
+
     #endregion
 
-    #region 内部属性定义
-
-    internal static readonly StyledProperty<double> PivotOffsetProperty =
-        AvaloniaProperty.Register<AbstractMarqueeLabel, double>(nameof(PivotOffset));
+    #region 内部协作 API
 
     /// <summary>
-    /// Horizontal offset of the text in DIPs, driven by the scrolling animation. 0 is the natural position; each cycle
-    /// lowers the offset by one cycle width, the text width plus <see cref="CycleSpace" />, and then repeats. Values
-    /// below 0 also draw a second copy of the text one cycle width to the right, which makes the loop seamless.
+    /// Opts into compositor playback for hosts that restart from the beginning after a pause.
     /// </summary>
-    internal double PivotOffset
-    {
-        get => GetValue(PivotOffsetProperty);
-        set => SetValue(PivotOffsetProperty, value);
-    }
-    
-    #endregion
-    
-    private CancellationTokenSource? _cancellationTokenSource;
-    private DispatcherTimer? _startDelayTimer;
-    private Animation? _animation;
-    private MarqueeTextVisual? _compositedText;
-    private TopLevel? _compositedTopLevel;
-    private bool _animationRunning;
-    private double _lastDesiredWidth;
-    private double _lastTextWidth;
-    private double _pivotOffsetStartValue;
-    private readonly MotionGate _motionGate;
-
-    // Composition has no client-side readback of the current translation.
-    // Opt in only for labels that restart from the beginning when the gate reopens.
     internal virtual bool UseCompositedMarquee => false;
 
     /// <summary>
-    /// True while a scrolling animation is running.
+    /// Whether either playback backend owns a running scroll.
     /// </summary>
-    internal bool IsMarqueeAnimating => _cancellationTokenSource is not null || _compositedText is not null;
+    internal bool IsMarqueeAnimating => _playback is not null || _compositedText is not null;
 
     /// <summary>
-    /// True while a delayed start is waiting for its timer.
+    /// Whether the label is waiting to start.
     /// </summary>
     internal bool HasPendingStartDelay => _startDelayTimer is not null;
 
+    /// <summary>
+    /// Horizontal displacement in DIPs of the current desktop scroll, relative to the start of the line.
+    /// </summary>
+    internal double PivotOffset { get; private set; }
+
+    #endregion
+
+    private MotionGate? _motionGate;
+    private DispatcherTimer? _startDelayTimer;
+    private ScrollPlayback? _playback;
+    private MarqueeTextVisual? _compositedText;
+    private TopLevel? _compositedTopLevel;
+    private Rect _viewport;
+    private Rect _content;
+    private double _textWidth;
+    private double _cycleWidth;
+    private TimeSpan _duration;
+
     static AbstractMarqueeLabel()
     {
-        // Desktop labels keep scrolling unless a theme binds this to EnableMotion.
         IsMotionEnabledProperty.OverrideDefaultValue<AbstractMarqueeLabel>(true);
-        AffectsRender<AbstractMarqueeLabel>(PivotOffsetProperty, CycleSpaceProperty, MoveSpeedProperty);
         HorizontalAlignmentProperty.OverrideDefaultValue<AbstractMarqueeLabel>(HorizontalAlignment.Stretch);
         VerticalAlignmentProperty.OverrideDefaultValue<AbstractMarqueeLabel>(VerticalAlignment.Top);
     }
 
+    /// <summary>
+    /// Initializes a label. Visibility tracking starts only when an arranged line overflows.
+    /// </summary>
     protected AbstractMarqueeLabel()
     {
-        _motionGate = new MotionGate(this, HandleShouldRunChanged);
     }
 
-    private void HandleShouldRunChanged(bool shouldRun)
-    {
-        if (shouldRun)
-        {
-            // Resume from where the text stopped, as after a pointer-over pause.
-            if (CanStartMarquee())
-            {
-                ReConfigureAnimation();
-                HandleStartupMarqueeAnimation();
-            }
-        }
-        else if (IsMarqueeAnimating)
-        {
-            _pivotOffsetStartValue = PivotOffset;
-            HandleCleanupMarqueeAnimation();
-        }
-        else
-        {
-            // A closed gate keeps no timer; reopening starts a full delay again.
-            CancelStartDelay();
-        }
-    }
-    
     /// <summary>
-    /// Calls the base member, then starts the scrolling, immediately or after <see cref="StartDelay" />. Starting needs
-    /// overflowing text, an open motion gate and no pointer-over pause. Derived labels must call the base member.
+    /// Calls the base implementation and requests fresh geometry even when reusing the previous layout slot.
+    /// Derived classes must call the base implementation.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        HandleStartupMarqueeAnimation();
+        InvalidateArrange();
     }
 
     /// <summary>
-    /// Calls the base member, then stops the scrolling, cancels a pending delayed start and forgets the offset to
-    /// resume from, so the next attach starts from the beginning. Derived labels must call the base member.
+    /// Releases playback and visibility tracking before leaving the tree. Derived classes must call base.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        ResetMarquee();
         base.OnDetachedFromVisualTree(e);
-        HandleCleanupMarqueeAnimation();
-        _pivotOffsetStartValue = 0;
     }
 
     /// <summary>
-    /// Calls the base member, then keeps the scrolling in step with property changes: <see cref="IsMotionEnabled" />
-    /// is passed to the motion gate, the pointer-over pause is applied while the label is attached, and a change of
-    /// <see cref="CycleSpace" /> or <see cref="MoveSpeed" /> reconfigures the animation and restarts it if it was
-    /// running. Derived labels must call the base member.
+    /// Uses the final text layout and the space inside the padding to decide whether to scroll.
+    /// Derived classes must call base so that both playback and drawing use the same line metrics.
+    /// </summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        var content = new Rect(size).Deflate(GetLayoutPadding());
+        var layout = TextLayout;
+        // Arranging inline runs rebuilds the visual children of TextBlock.
+        if (_compositedText is not null && !VisualChildren.Contains(_compositedText))
+        {
+            StopCompositedMarquee();
+        }
+
+        if (!this.IsAttachedToVisualTree() || TextWrapping != TextWrapping.NoWrap ||
+            layout.TextLines.Count != 1 || layout.TextLines[0].HasCollapsed ||
+            content.Width <= 0 || content.Height <= 0 || layout.Width <= content.Width ||
+            MathUtils.AreClose(layout.Width, content.Width) || !double.IsFinite(layout.Width) ||
+            VisualChildren.Count > (_compositedText is null ? 0 : 1))
+        {
+            // Embedded controls have their own arranged bounds and cannot move with the glyphs.
+            ResetMarquee();
+            return size;
+        }
+
+        _content   = content;
+        _textWidth = layout.Width;
+        if (_motionGate is null)
+        {
+            _motionGate = new MotionGate(this, _ => UpdatePlayback());
+            EffectiveViewportChanged += HandleViewportChanged;
+        }
+
+        UpdateCycle();
+        _compositedText?.InvalidateVisual();
+        return size;
+    }
+
+    /// <summary>
+    /// Calls base and applies changes to the current scroll or pending start. A new message starts at its
+    /// first character. Derived classes must call base.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsMotionEnabledProperty)
-        {
-            _motionGate.IsMotionEnabled = IsMotionEnabled;
-        }
-        if (this.IsAttachedToVisualTree())
-        {
-            if (change.Property == IsPointerOverProperty)
-            {
-                if (IsPausedOnPointerOver)
-                {
-                    HandlePointerOverChanged();
-                }
-            }
-            else if (change.Property == IsPausedOnPointerOverProperty)
-            {
-                // Turning the pause off while hovering resumes; turning it on while hovering pauses.
-                if (IsPointerOver)
-                {
-                    HandlePointerOverChanged();
-                }
-            }
-            else if (change.Property == CycleSpaceProperty || change.Property == MoveSpeedProperty)
-            {
-                var originRunning = _animationRunning || _compositedText is not null;
-                ReConfigureAnimation();
-                if (originRunning)
-                {
-                    HandleStartupMarqueeAnimation();
-                }
-            }
-            else if (_compositedText is not null && change.Property == BoundsProperty)
-            {
-                _compositedText.InvalidateVisual();
-            }
-            else if (UseCompositedMarquee && change.Property == TextWrappingProperty && TextWrapping != TextWrapping.NoWrap)
-            {
-                HandleCleanupMarqueeAnimation();
-            }
-        }
-    }
-
-    private void HandlePointerOverChanged()
-    {
-        if (IsPausedByPointerOver)
-        {
-            _pivotOffsetStartValue = PivotOffset;
-            HandleCleanupMarqueeAnimation();
-        }
-        else if (DesiredSize.Width < _lastDesiredWidth ||
-                 MathUtils.AreClose(DesiredSize.Width, _lastDesiredWidth))
-        {
-            ReConfigureAnimation();
-            HandleStartupMarqueeAnimation();
-        }
-    }
-
-    /// <summary>
-    /// Seals the base implementation; derived labels cannot override template application.
-    /// </summary>
-    public sealed override void ApplyTemplate()
-    {
-        base.ApplyTemplate();
-    }
-
-    /// <summary>
-    /// Measures the text, then aligns the scrolling with the result: text that fits the available width stops and
-    /// returns to its start position, and overflowing text that is idle starts scrolling. Derived labels must call the
-    /// base member.
-    /// </summary>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        var size = base.MeasureOverride(availableSize);
-        HandleLayoutUpdated(size, availableSize);
-        return size;
-    }
-
-    private double CalculateDuration(double distance)
-    {
-        // The floor of 1 ms keeps one cycle at 4 ms or more when the quotient is zero or negative. It does not catch a
-        // speed of 0, for which the quotient is infinite.
-        return 4 * Math.Max(1, distance / MoveSpeed * 1000);
-    }
-
-    // The single start condition shared by layout, the motion gate, pointer changes and the delay timer:
-    // the text overflows, the label is in the tree, motion may run and no hover pause is in effect.
-    private bool CanStartMarquee()
-    {
-        return _lastDesiredWidth > 0 &&
-               (!UseCompositedMarquee || TextWrapping == TextWrapping.NoWrap) &&
-               this.IsAttachedToVisualTree() &&
-               _motionGate.ShouldRun &&
-               !IsPausedByPointerOver;
-    }
-
-    private bool IsPausedByPointerOver => IsPointerOver && IsPausedOnPointerOver;
-
-    private void HandleStartupMarqueeAnimation()
-    {
-        if ((!UseCompositedMarquee && _animation is null) || !CanStartMarquee())
+        if (_motionGate is null)
         {
             return;
         }
-        if (_startDelayTimer is not null)
+
+        if (change.Property == TextProperty)
         {
-            // A delayed start is already pending; the timer starts whatever configuration is current by then.
-            return;
+            ResetMarquee();
         }
-        var delay = StartDelay;
-        if (delay <= TimeSpan.Zero)
+        else if (change.Property == MoveSpeedProperty || change.Property == CycleSpaceProperty)
         {
-            StartMarqueeAnimation();
-            return;
+            UpdateCycle();
         }
-        // The text rests during the delay, so a still-running run must stop now.
-        HandleCleanupMarqueeAnimation();
-        var timer = new DispatcherTimer { Interval = delay };
-        timer.Tick += (_, _) =>
+        else if (change.Property == StartDelayProperty && HasPendingStartDelay)
         {
-            if (!ReferenceEquals(_startDelayTimer, timer))
-            {
-                return;
-            }
             CancelStartDelay();
-            if (!CanStartMarquee())
-            {
-                return;
-            }
-            // The completion of the run stopped above may have discarded the animation while the delay was pending.
-            if (!UseCompositedMarquee && _animation is null)
-            {
-                ReConfigureAnimation();
-            }
-            StartMarqueeAnimation();
-        };
-        _startDelayTimer = timer;
-        timer.Start();
+            UpdatePlayback();
+        }
+        else if (change.Property == IsMotionEnabledProperty || change.Property == IsPointerOverProperty ||
+                 change.Property == IsPausedOnPointerOverProperty)
+        {
+            UpdatePlayback();
+        }
     }
 
-    private void StartMarqueeAnimation()
+    /// <summary>
+    /// Draws only the visible copies and keeps the full label responsive during the gap.
+    /// Derived classes call base to preserve marquee drawing.
+    /// </summary>
+    protected override void RenderTextLayout(DrawingContext context, Point origin)
     {
-        if (UseCompositedMarquee)
+        if (_motionGate is null)
         {
-            StartCompositedMarquee();
+            base.RenderTextLayout(context, origin);
             return;
         }
 
-        if (_animation is null)
+        context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        if (_compositedText is not null)
         {
             return;
         }
-        _cancellationTokenSource?.Cancel();
-        _cancellationTokenSource?.Dispose();
-        var cancellation = new CancellationTokenSource();
-        _cancellationTokenSource = cancellation;
-        var animationTask = _animation.RunAsync(this, cancellation.Token);
-        _animationRunning = true;
-        this.Dispatcher.InvokeAsync(async () =>
+
+        var layout = TextLayout;
+        var start = origin + new Point(layout.OverhangLeading - layout.TextLines[0].Start + PivotOffset, 0);
+        using (context.PushClip(_content))
         {
-            await animationTask;
-            // A run stopped and immediately replaced completes after its successor started; it must not clear
-            // the successor's state.
-            if (_cancellationTokenSource is null || ReferenceEquals(_cancellationTokenSource, cancellation))
+            if (PivotOffset + _textWidth + layout.OverhangTrailing > 0)
             {
-                _animationRunning = false;
-                _animation        = null;
+                layout.Draw(context, start);
             }
-        });
+            if (PivotOffset + _cycleWidth < _content.Width)
+            {
+                layout.Draw(context, start + new Point(_cycleWidth, 0));
+            }
+        }
+    }
+
+    private Thickness GetLayoutPadding() => UseLayoutRounding
+        ? LayoutHelper.RoundLayoutThickness(Padding, LayoutHelper.GetLayoutScale(this))
+        : Padding;
+
+    private void HandleViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
+    {
+        _viewport = e.EffectiveViewport;
+        UpdatePlayback();
+    }
+
+    private void UpdateCycle()
+    {
+        var gap = CycleSpace;
+        var width = _textWidth + (double.IsFinite(gap) && gap > 0 ? gap : 0);
+        var speed = MoveSpeed;
+        var seconds = width / speed * 4;
+        var duration = speed > 0 && double.IsFinite(speed) && seconds < TimeSpan.MaxValue.TotalSeconds
+            ? TimeSpan.FromSeconds(Math.Max(0.004, seconds))
+            : TimeSpan.Zero;
+
+        if (_cycleWidth != width || _duration != duration)
+        {
+            _cycleWidth = width;
+            _duration   = duration;
+            PivotOffset %= width;
+            StopCompositedMarquee();
+            InvalidateVisual();
+        }
+        UpdatePlayback();
+    }
+
+    private bool IsPlaybackAllowed => _motionGate is { ShouldRun: true } && IsMotionEnabled &&
+                                      _duration > TimeSpan.Zero && _viewport.Intersects(_content) &&
+                                      !(IsPausedOnPointerOver && IsPointerOver);
+
+    private void UpdatePlayback()
+    {
+        if (!IsPlaybackAllowed)
+        {
+            StopPlayback();
+        }
+        else if (!IsMarqueeAnimating && !HasPendingStartDelay)
+        {
+            if (StartDelay <= TimeSpan.Zero)
+            {
+                StartPlayback();
+                return;
+            }
+
+            _startDelayTimer = new DispatcherTimer { Interval = StartDelay };
+            _startDelayTimer.Tick += HandleStartDelay;
+            _startDelayTimer.Start();
+        }
+    }
+
+    private void HandleStartDelay(object? sender, EventArgs e)
+    {
+        CancelStartDelay();
+        if (IsPlaybackAllowed)
+        {
+            StartPlayback();
+        }
     }
 
     private void CancelStartDelay()
     {
-        if (_startDelayTimer is not null)
+        if (_startDelayTimer is { } timer)
         {
-            _startDelayTimer.Stop();
+            timer.Stop();
+            timer.Tick -= HandleStartDelay;
             _startDelayTimer = null;
         }
     }
 
-    private void HandleCleanupMarqueeAnimation()
+    private void StartPlayback()
     {
-        CancelStartDelay();
-        StopCompositedMarquee();
-        if (_cancellationTokenSource != null)
+        if (TopLevel.GetTopLevel(this) is not { } root)
         {
-            _cancellationTokenSource.Cancel();
-            _cancellationTokenSource.Dispose();
-            _cancellationTokenSource = null;
+            return;
         }
-    }
 
-    private void HandleLayoutUpdated(Size size, Size availableSize)
-    {
-        if ((UseCompositedMarquee && TextWrapping != TextWrapping.NoWrap) ||
-            availableSize.Width > size.Width || MathUtils.AreClose(availableSize.Width, size.Width))
+        if (UseCompositedMarquee)
         {
-            HandleCleanupMarqueeAnimation();
-            PivotOffset            = 0;
-            _lastDesiredWidth      = 0;
-            _pivotOffsetStartValue = 0;
+            StartCompositedMarquee(root);
         }
         else
         {
-            if (UseCompositedMarquee || !MathUtils.AreClose(_lastDesiredWidth, size.Width))
-            {
-                _lastDesiredWidth = size.Width;
-                if (!MathUtils.AreClose(_lastTextWidth, TextLayout.Width))
-                {
-                    _lastTextWidth = TextLayout.Width;
-                    StopCompositedMarquee();
-                }
-            }
-
-            if (_compositedText is not null)
-            {
-                _compositedText.InvalidateVisual();
-            }
-            else if (!_animationRunning && _startDelayTimer is null)
-            {
-                ReConfigureAnimation();
-                HandleStartupMarqueeAnimation();
-            }
+            _playback = new ScrollPlayback(this, root);
         }
     }
 
-    private void ReConfigureAnimation()
+    private void StopPlayback()
     {
-        if (UseCompositedMarquee)
+        CancelStartDelay();
+        _playback?.Stop();
+        _playback = null;
+        StopCompositedMarquee();
+    }
+
+    private void ResetMarquee()
+    {
+        if (_motionGate is null)
         {
-            StopCompositedMarquee();
             return;
         }
 
-        if (_animation is not null && _animationRunning)
+        StopPlayback();
+        EffectiveViewportChanged -= HandleViewportChanged;
+        _motionGate.Dispose();
+        _motionGate = null;
+        _viewport = default;
+        PivotOffset = 0;
+        InvalidateVisual();
+    }
+
+    // A posted frame cannot be withdrawn. Drop both references on stop so an old root cannot
+    // retain a detached label or advance the playback that replaced this one.
+    private sealed class ScrollPlayback
+    {
+        private AbstractMarqueeLabel? _owner;
+        private TopLevel? _root;
+        private readonly Action<TimeSpan> _frame;
+        private TimeSpan? _lastFrame;
+
+        internal ScrollPlayback(AbstractMarqueeLabel owner, TopLevel root)
         {
-            _cancellationTokenSource?.Cancel();
-            _cancellationTokenSource?.Dispose();
-            _cancellationTokenSource = null;
+            _owner = owner;
+            _root  = root;
+            _frame = Advance;
+            root.RequestAnimationFrame(_frame);
         }
 
-        var cycleWidth = _lastTextWidth + CycleSpace;
-        if (_pivotOffsetStartValue < -cycleWidth)
+        internal void Stop()
         {
-            _pivotOffsetStartValue %= cycleWidth;
+            _owner = null;
+            _root  = null;
         }
 
-        _animation = new Animation
+        private void Advance(TimeSpan time)
         {
-            IterationCount    = new IterationCount(long.MaxValue),
-            PlaybackBehavior = PlaybackBehavior.OnlyIfVisible,
-            Children =
+            if (_owner is not { } owner || _root is not { } root)
             {
-                new KeyFrame
-                {
-                    Cue     = new Cue(0.0d),
-                    Setters = { new Setter(PivotOffsetProperty, _pivotOffsetStartValue) }
-                },
-                new KeyFrame
-                {
-                    Cue     = new Cue(1.0d),
-                    Setters = { new Setter(PivotOffsetProperty, _pivotOffsetStartValue - cycleWidth) }
-                }
-            },
-            FillMode = FillMode.Both,
-            Duration = TimeSpan.FromMilliseconds(CalculateDuration(_lastTextWidth + CycleSpace))
-        };
-    }
+                return;
+            }
 
-    /// <summary>
-    /// Draws the text shifted by <see cref="PivotOffset" />, and its next copy once the offset is negative. While a
-    /// composited marquee draws the text in a child visual, only a transparent rectangle over the bounds is drawn.
-    /// Derived labels call the base member to keep the marquee rendering.
-    /// </summary>
-    protected override void RenderTextLayout(DrawingContext context, Point origin)
-    {
-        if (_compositedText is not null)
-        {
-            context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
-            return;
-        }
-
-        DrawMarqueeText(context, origin, PivotOffset, PivotOffset < 0);
-    }
-
-    private void DrawMarqueeText(DrawingContext context, Point origin, double pivot, bool drawSecondCopy)
-    {
-        var textLayout = TextLayout;
-        var offset = textLayout.OverhangLeading + pivot;
-        textLayout.Draw(context, origin + new Point(offset, 0));
-        if (drawSecondCopy)
-        {
-            textLayout.Draw(context, origin + new Point(offset + _lastTextWidth + CycleSpace, 0));
+            if (_lastFrame is { } previous && time > previous)
+            {
+                var elapsed = (time - previous).Ticks % owner._duration.Ticks;
+                var distance = elapsed / (double)owner._duration.Ticks * owner._cycleWidth;
+                owner.PivotOffset = (owner.PivotOffset - distance) % owner._cycleWidth;
+                owner.InvalidateVisual();
+            }
+            _lastFrame = time;
+            root.RequestAnimationFrame(_frame);
         }
     }
 
-    private void StartCompositedMarquee()
+    private void StartCompositedMarquee(TopLevel root)
     {
-        var cycleWidth = _lastTextWidth + CycleSpace;
-        if (_compositedText is not null || !(cycleWidth > 0) || ElementComposition.GetElementVisual(this) is null)
+        if (ElementComposition.GetElementVisual(this) is null)
         {
             return;
         }
@@ -519,18 +439,15 @@ public abstract class AbstractMarqueeLabel : TextBlock
         VisualChildren.Add(text);
         var visual = ElementComposition.GetElementVisual(text)!;
         var animation = visual.Compositor.CreateVector3DKeyFrameAnimation();
-        animation.Duration = TimeSpan.FromMilliseconds(CalculateDuration(cycleWidth));
+        animation.Duration = _duration;
         animation.IterationBehavior = AnimationIterationBehavior.Forever;
         var linear = new LinearEasing();
         animation.InsertKeyFrame(0, default, linear);
-        animation.InsertKeyFrame(1, new Vector3D(-cycleWidth, 0, 0), linear);
+        animation.InsertKeyFrame(1, new Vector3D(-_cycleWidth, 0, 0), linear);
         visual.StartAnimation(nameof(CompositionVisual.Translation), animation);
         _compositedText = text;
-        _compositedTopLevel = TopLevel.GetTopLevel(this);
-        if (_compositedTopLevel is not null)
-        {
-            _compositedTopLevel.ScalingChanged += HandleCompositedScalingChanged;
-        }
+        _compositedTopLevel = root;
+        root.ScalingChanged += HandleCompositedScalingChanged;
         InvalidateVisual();
     }
 
@@ -564,11 +481,7 @@ public abstract class AbstractMarqueeLabel : TextBlock
         public override void Render(DrawingContext context)
         {
             // The child uses the owner's shaped text and the same origin as TextBlock.Render.
-            var padding = owner.Padding;
-            if (owner.UseLayoutRounding)
-            {
-                padding = LayoutHelper.RoundLayoutThickness(padding, LayoutHelper.GetLayoutScale(owner));
-            }
+            var padding = owner.GetLayoutPadding();
 
             var top = padding.Top;
             var heightDifference = owner.Bounds.Height - owner.TextLayout.Height;
@@ -582,7 +495,9 @@ public abstract class AbstractMarqueeLabel : TextBlock
                 };
             }
 
-            owner.DrawMarqueeText(context, new Point(padding.Left, top), 0, true);
+            var origin = new Point(padding.Left + owner.TextLayout.OverhangLeading - owner.TextLayout.TextLines[0].Start, top);
+            owner.TextLayout.Draw(context, origin);
+            owner.TextLayout.Draw(context, origin + new Point(owner._cycleWidth, 0));
         }
     }
 }

@@ -961,6 +961,46 @@
       }
     },
     {
+      "id": "performance-autocomplete",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
+        "scripts/verification/performance/verify_autocomplete.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify the three AutoComplete editors and compare six closed and two open workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_autocomplete.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
+          "scripts/verification/performance/verify_autocomplete.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "autocomplete",
+        "control": "AutoComplete",
+        "stateChecks": {"--verify-autocomplete-states": "AutoComplete state verification failures: 0"},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"]}
+        ],
+        "count": 3,
+        "rounds": 3,
+        "scenarios": [
+          "AutoComplete.Default.Closed", "AutoComplete.AllowClear.Closed",
+          "AutoComplete.ContainsFilter.Closed", "AutoComplete.SearchEdit.Closed",
+          "AutoComplete.TextArea.Closed", "AutoComplete.AsyncDebounce.Closed",
+          "AutoComplete.PopupMaterialized", "AutoComplete.SearchEdit.PopupMaterialized"
+        ]
+      }
+    },
+    {
       "id": "performance-mentions",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
@@ -1913,6 +1953,8 @@
         "scripts/verification/affected/performance.py"
       ],
       "exclude_changes": [
+        "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/AutoComplete/AutoCompleteStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Mentions/MentionsStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/DropdownButton/DropdownButtonScenarios.cs",

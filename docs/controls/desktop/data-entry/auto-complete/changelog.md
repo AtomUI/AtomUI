@@ -4,6 +4,26 @@
 
 ## 2026-12-15
 
+### AutoComplete 输入与候选查询
+
+- 破坏性变更
+  - 删除未生效的 `DefaultValue`，初始值直接设置 `Value`。Value 默认双向绑定，如只希望单向输入请指定 `Mode=OneWay`。
+  - `OptionsSource` 保留本地数据。消费远程结果改为读取 `OptionsLoaded.Result.Data` 或 `Populated.Data`，
+    远程匹配在加载器内完成。不要再修改事件返回的只读候选集合。
+  - `DisplayCandidateCount` 必须大于零。延迟及超时拒绝计时器范围以外的值。
+  - 自定义派生控件改用 `ConfigurePopupWidth` 覆写宽度。输入和列表部件改为只读，由模板提供。
+    使用 IsKeyboardFocusWithin 查询焦点，使用 ValueChanged 观察编辑，清空源或修改过滤条件更新候选。
+    移除旧的 HasFocus、HandleTextInputBoxTextChanged、ClearView 扩展入口。
+- 修复
+  - MaxLength、MaxDropDownHeight、IsAutoFocus 生效。过滤器切换刷新候选，行内补全跳过禁用项。
+  - 取消、失败、超时及过期结果不再覆盖有效查询，IsLoading 包括防抖和远程等待。
+  - 修正 AutoCompleteTextAreaPrefixStyle 的路由，使其命中多行输入框的前缀呈现器。
+  - 搜索框确认候选时不会在松开 Enter 后重复搜索。多行弹层随光标与布局更新。
+- 实现
+  - 将编辑与候选投影、查询调度和弹层生命周期按职责拆分。单行与搜索框共享紧凑布局边框读取。
+
+### 搜索按钮与反馈
+
 - Changed
   - `AutoCompleteSearchEdit.SearchButtonText` 改为 `string?`，非字符串值须先格式化。详见[搜索框变更](../search-edit/changelog.md)。
 - Fixed

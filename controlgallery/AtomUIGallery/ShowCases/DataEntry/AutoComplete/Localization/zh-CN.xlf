@@ -15,8 +15,8 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Basic usage, set data source of autocomplete with options property.</source>
-        <target state="translated">基本使用，通过 options 设置自动完成的数据源。</target>
+        <source>Type to see suggestions. The second input keeps its text in sync with the view model.</source>
+        <target state="translated">输入文字查看候选。第二个输入框与视图模型双向同步文本。</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="CertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Certain Category.</source>
-        <target state="translated">查询模式：确定类目示例。</target>
+        <source>Open the list to browse categories. Use the arrow keys to skip headings and select a result.</source>
+        <target state="translated">展开列表查看分类。使用方向键可跳过分类标题并选择结果。</target>
       </segment>
     </unit>
     <unit id="CertainCategoryTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="CustomInputDescription">
       <segment>
-        <source>Customize the input component.</source>
-        <target state="translated">自定义输入组件。</target>
+        <source>The multiline editor shows a character count and limits input to 100 characters.</source>
+        <target state="translated">多行输入框显示字数，最多可输入 100 个字符。</target>
       </segment>
     </unit>
     <unit id="CustomInputTitle">
@@ -297,8 +297,8 @@
     </unit>
     <unit id="UncertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Uncertain Category.</source>
-        <target state="translated">查询模式：不确定类目示例。</target>
+        <source>Results appear after a short pause. Choosing a result inserts its value without the descriptive label.</source>
+        <target state="translated">暂停输入后显示搜索结果。选中候选后只填入对应的值，省略描述文字。</target>
       </segment>
     </unit>
     <unit id="UncertainCategoryTitle">

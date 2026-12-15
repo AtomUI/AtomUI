@@ -12,7 +12,7 @@ AutoComplete 家族有三个 public owner：`AutoComplete`、`AutoCompleteSearch
 `popup.list`、`popup.listItem`（与上游 AutoComplete 的语义 DOM 对齐，`popup.*` 对应上游 `popup`
 分组的 `root` / `list` / `listItem`）。声明位于各 owner 同目录的 `*.SemanticParts.cs` partial 文件。
 
-前 6 个宿主部件位于输入框模板内，且全部声明 `CrossNestedOwners=true`：`AutoCompleteSearchEdit` /
+除 root 外的五个输入部件位于输入框模板内，且全部声明 `CrossNestedOwners=true`：`AutoCompleteSearchEdit` /
 `AutoCompleteTextArea` 内嵌 `LineEdit` / `TextArea` 输入控件，宿主部件的 marker 由嵌套输入控件自身模板携带，
 路由通过 `.semantic-scope-input` / `.semantic-scope-input-frame` scope 锚点从 owner 穿透到嵌套控件模板
 （`/template/` 链不能直接跨越嵌套 owner，因此这些 Part 由生成 Style 借助 scope 路由命中）。弹层三部件
@@ -26,29 +26,26 @@ AutoComplete 家族有三个 public owner：`AutoComplete`、`AutoCompleteSearch
 | Part | SelectorClass | SelectorRoute | ContractType | Cardinality | Since |
 | --- | --- | --- | --- | --- | --- |
 | `root` | 不适用（owner 本身，无 marker） | 不适用 | `AutoComplete` | Single | 6.0 |
-| `prefix` | `.semantic-prefix` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` | `ContentPresenter` | Single | 6.0 |
-| `content` | `.semantic-content` | `/template/ .semantic-scope-input /template/ .semantic-content` | `Panel` | Single | 6.0 |
-| `placeholder` | `.semantic-placeholder` | `/template/ .semantic-scope-input /template/ .semantic-content > .semantic-placeholder` | `TextBlock` | Single | 6.0 |
-| `input` | `.semantic-input` | `/template/ .semantic-scope-input /template/ .semantic-input` | `TextPresenter` | Single | 6.0 |
-| `clear` | `.semantic-clear` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear` | `Button` | Single | 6.0 |
-| `popup.root` | `.semantic-popup-root` | `/template/ .semantic-popup-root` | `Border` | Single | 6.0 |
-| `popup.list` | `.semantic-popup-list` | `/template/ .semantic-popup-root > .semantic-popup-list` | `CandidateList` | Single | 6.0 |
-| `popup.listItem` | `.semantic-popup-list-item` | `/template/ .semantic-popup-list >> .semantic-popup-list-item` | `CandidateListItem` | Multiple | 6.0 |
+| `prefix` | `.semantic-prefix` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix` | `ContentPresenter` | Single | 6.2.0 |
+| `content` | `.semantic-content` | `/template/ .semantic-scope-input /template/ .semantic-content` | `Panel` | Single | 6.2.0 |
+| `placeholder` | `.semantic-placeholder` | `/template/ .semantic-scope-input /template/ .semantic-content > .semantic-placeholder` | `TextBlock` | Single | 6.2.0 |
+| `input` | `.semantic-input` | `/template/ .semantic-scope-input /template/ .semantic-input` | `TextPresenter` | Single | 6.2.0 |
+| `clear` | `.semantic-clear` | `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-suffix > .semantic-suffix > .semantic-clear` | `Button` | Single | 6.2.0 |
+| `popup.root` | `.semantic-popup-root` | `/template/ .semantic-popup-root` | `Border` | Single | 6.2.0 |
+| `popup.list` | `.semantic-popup-list` | `/template/ .semantic-popup-root > .semantic-popup-list` | `CandidateList` | Single | 6.2.0 |
+| `popup.listItem` | `.semantic-popup-list-item` | `/template/ .semantic-popup-list >> .semantic-popup-list-item` | `CandidateListItem` | Multiple | 6.2.0 |
 
 `prefix`、`content`、`placeholder`、`input`、`clear` 均声明 `CrossNestedOwners=true`；`popup.listItem` 声明
 `RuntimeCreated=true`（候选条目运行时创建）。
 
 ### 1.2 嵌套输入控件 owner 的 route 差异
 
-`AutoCompleteSearchEdit` 与 `AutoCompleteTextArea` 的声明与 §1.1 同键同 ContractType，仅两处 route 不同：
+三种输入的前缀均由内层装饰框的前缀呈现器承载。路由经过 `.semantic-scope-prefix`，
+再选择其直接子节点 `.semantic-prefix`。搜索按钮内也有内容区域，输入的 `content` 只命中编辑器模板中的面板。
 
-- `AutoCompleteSearchEdit.prefix`：输入框 frame 由 SearchEdit 主题承担，route 为
-  `/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix`。
-- `AutoCompleteTextArea.input`：文本域的可编辑区域 marker 为 `.semantic-textarea`，SelectorRoute 为
-  `/template/ .semantic-scope-input /template/ .semantic-textarea`（SelectorClass 仍为 `semantic-input`，
-  Part 身份与生成 Style 类型保持 `input` 命名）。
-
-其余键（含 `clear`、`popup.*`）三个 owner 完全一致。
+多行输入的 `input` 部件使用 `.semantic-textarea` 标记。其 SelectorRoute 为
+`/template/ .semantic-scope-input /template/ .semantic-textarea`，专用样式名为
+`AutoCompleteTextAreaInputStyle`。其余键与上表一致。
 
 ### 1.3 职责说明
 
@@ -105,6 +102,10 @@ owner 级 Setter 写在外层普通 Style 上。
 - 把 `Border.semantic-popup-root` 等 `ContractType` 写入 Part 身份 selector。
 - 直接复制 `/template/ .semantic-scope-*` route；scope class 只用于生成 Style 的 owner-relative 路由。
 - 穿过 `OptionTemplate`、`ContentLeftAddOnTemplate` 等用户模板继续匹配内部 Visual。
+
+搜索框的弹层应使用 `AutoCompleteSearchEditPopupRootStyle` 和 `AutoCompleteSearchEditPopupListStyle`。
+多行输入使用 `AutoCompleteTextArea` 前缀的专用 Style。替换候选源时，`popup.listItem` 随实际行容器创建和回收，
+只对当前已实现的行生效。
 
 ## 4. 定制边界
 

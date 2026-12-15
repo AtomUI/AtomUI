@@ -14,7 +14,7 @@ from affected.repository import Repository
 SHARED_PERFORMANCE_CHECKS = {
     "performance", "performance-form", "performance-transfer", "performance-listview", "performance-dropdownbutton",
     "performance-buttonspinner", "performance-card", "performance-empty", "performance-imagepreviewer", "performance-lineedit", "performance-dialog", "performance-menu",
-    "performance-mentions", "performance-collapse", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
+    "performance-autocomplete", "performance-mentions", "performance-collapse", "performance-expander", "performance-carousel", "performance-groupbox", "performance-numericupdown", "performance-message",
     "performance-notification", "performance-control-properties", "performance-icon", "performance-gallery",
 }
 
@@ -111,6 +111,39 @@ class RealPolicyContracts(unittest.TestCase):
                 checks = {o["id"]: o for o in plan["obligations"]}
                 self.assertEqual({"performance-numericupdown", "performance-gallery"}, set(checks))
                 self.assertEqual("gallery", checks["performance-gallery"]["measurement"]["suite"])
+
+    def test_autocomplete_pairs_both_popups_and_keeps_other_suites_independent(self):
+        root = "tools/performances/AtomUI.Performance/"
+        suite = root + "Suites/AutoComplete/"
+        scenarios = suite + "AutoCompleteScenarios.cs"
+        states = suite + "AutoCompleteStateVerification.cs"
+        verifier = "scripts/verification/performance/verify_autocomplete.py"
+        for path in (scenarios, states, verifier):
+            with self.subTest(path=path):
+                plan = self.planner.plan([path], scope="iterate")
+                self.assertEqual([], plan["gaps"])
+                check, = plan["obligations"]
+                self.assertEqual("performance-autocomplete", check["id"])
+                self.assertEqual(["python3", verifier], check["verifier"])
+                self.assertIn(root + "AtomUI.Performance.csproj", plan["builds"])
+        profile = check["measurement"]
+        self.assertEqual("compare-workload", profile["mode"])
+        self.assertEqual("c5f9ed08ab05818267d242ae172802e8a2281e3b", profile["baseline"])
+        self.assertEqual([{"project": "AtomUI.Desktop.Controls", "inputs": ["AutoComplete"]}], profile["products"])
+        self.assertEqual(("autocomplete", 3, 3), (profile["suite"], profile["rounds"], profile["count"]))
+        self.assertEqual({"--verify-autocomplete-states": "AutoComplete state verification failures: 0"},
+                         profile["stateChecks"])
+        names = re.findall(r'new PerfScenario\("([^"]+)"', (self.root / scenarios).read_text())
+        self.assertEqual(names, profile["scenarios"])
+        self.assertEqual(8, len(names))
+        self.assertIn("AutoComplete.PopupMaterialized", names)
+        self.assertIn("AutoComplete.SearchEdit.PopupMaterialized", names)
+        for other, expected in ((suite + "Other.cs", "performance"),
+                                (root + "Suites/Mentions/MentionsScenarios.cs", "performance-mentions")):
+            mixed = self.planner.plan([states, other], scope="iterate")
+            checks = {item["id"]: item for item in mixed["obligations"]}
+            self.assertEqual({"performance-autocomplete", expected}, set(checks))
+            self.assertEqual(expected != "performance", "verifier" in checks[expected])
 
     def test_mentions_comparison_includes_the_popup_and_requires_the_state_check(self):
         suite = "tools/performances/AtomUI.Performance/Suites/Mentions/"

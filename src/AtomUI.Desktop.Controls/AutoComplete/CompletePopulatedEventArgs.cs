@@ -6,8 +6,7 @@ namespace AtomUI.Desktop.Controls;
 public class CompletePopulatedEventArgs : EventArgs
 {
     /// <summary>
-    /// The options that were matched against the typed text when the event was raised. It is the control's own
-    /// filtered list, the one that the suggestion popup shows, not a copy.
+    /// The read-only candidate snapshot shown by the popup for this query.
     /// </summary>
     public IList<IAutoCompleteOption>? Data { get; init; }
     

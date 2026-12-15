@@ -14,7 +14,7 @@ namespace AtomUI.Desktop.Controls;
     "prefix",
     SelectorClass = "semantic-prefix",
     CrossNestedOwners = true,
-    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-prefix",
+    SelectorRoute = "/template/ .semantic-scope-input >> .semantic-scope-input-frame /template/ .semantic-scope-prefix > .semantic-prefix",
     ContractType = typeof(ContentPresenter),
     Since = "6.2.0")]
 // The area of the input that holds the text presenter and the placeholder.

@@ -17,11 +17,9 @@ public class CompleteOptionsLoadResult
     /// value states why no options were loaded.
     /// </summary>
     /// <remarks>
-    /// The control passes the value on to handlers of <see cref="AbstractAutoComplete.OptionsLoaded" /> but does
-    /// not act on it: it takes <see cref="Data" /> over as soon as the load returned a result. For a load that
-    /// timed out, was canceled or threw, the control creates the result itself with the status
-    /// <see cref="RpcStatusCode.Timeout" />, <see cref="RpcStatusCode.Cancelled" /> or
-    /// <see cref="RpcStatusCode.Unknown" />.
+    /// Only a successful result publishes its data. A current request that times out, is cancelled by
+    /// the loader or throws reports <see cref="RpcStatusCode.Timeout" />, <see cref="RpcStatusCode.Cancelled" />
+    /// or <see cref="RpcStatusCode.Unknown" /> respectively.
     /// </remarks>
     public RpcStatusCode StatusCode { get; init; } = RpcStatusCode.Success;
     /// <summary>

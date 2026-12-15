@@ -6,9 +6,11 @@
 
 AutoComplete Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
 
-当前 Token scope：
+三个宿主分别注册独立的 Token 作用域。
 
-- `AutoCompleteToken`，scope id 为 `AutoComplete`，源码位于 `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteToken.cs`。
+- `AutoCompleteToken` 对应单行输入。
+- `AutoCompleteSearchEditToken` 对应搜索输入。
+- `AutoCompleteTextAreaToken` 对应多行输入。
 
 ## 2. Token 分类
 
@@ -18,7 +20,7 @@ Token 按控件语义分类维护：
 | --- | --- | --- |
 | 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `OptionHeight`、`MinPopupWidth`、`MaxPopupWidth` |
 | 间距与布局 | padding、margin、gap、offset、popup content padding。 | `PopupContentPadding`、`OptionMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | 按源码 Token 语义维护 |
+| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `OptionColor`、`OptionSelectedColor` |
 | 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | `OptionBorderRadius`、`PopupContentPadding`、`MinPopupWidth`、`MaxPopupWidth` |
 
 未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
@@ -34,15 +36,16 @@ AutoComplete 的控件专项模型通过 Theme 消费 Token：
 - Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
 - Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
 
-Token 作用域（2026-11-08 输入家族迁移后）：
+各输入部件按以下方式解析资源。
 
 - 共享的 `AbstractAutoCompleteTheme` 以 `OwnerTokenResource` 读取全局值（`EnableMotion`、`ColorTextPlaceholder`、
   `ColorBgElevated`），在 AutoComplete、AutoCompleteSearchEdit、AutoCompleteTextArea 上分别解析为各自的有效值。
   候选弹层边框背景先解析到控件的内部属性 `PopupBackground` 再绑定进弹层（Popup 是 owner 透明容器，弹层内容同样继承
   AutoComplete 的 owner；控件上解析保持读取点集中在控件主题）。`PlaceholderForeground` 经模板绑定交给内部输入框。
 - 内部 AutoCompleteTextAreaBox 跟随 AutoCompleteTextArea 宿主；LineEdit/SearchEdit 子控件沿现有独立输入身份使用默认主题，SearchEdit 的公开搜索 Button 保持 Button 身份。
-- `OptionHeight` 当前只参与弹层最大高度（`OptionHeight × DisplayCandidateCount + 内边距`），候选项自身高度来自
-  CandidateList 的主题。
+- `OptionHeight` 设置候选行的最小高度，并参与弹层高度计算。上限取 `MaxDropDownHeight` 与
+  `OptionHeight × DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom` 中的较小值。
+  自定义行内容可能高于最小高度，行数用于计算高度预算，实际可见行数由视口决定。
 - 各终端成组读取 `OptionHeight` 与 `PopupContentPadding`。任一项更新时重新计算弹层高度，`MinPopupWidth` 直接由弹层边框读取。
 - AutoComplete、AutoCompleteSearchEdit、AutoCompleteTextArea 均有独立 Own：OptionHeight、PopupContentPadding、MinPopupWidth、MaxPopupWidth；共享 AbstractAutoCompleteToken 的属性定义，取值规则由取值包的共享辅助类复用（Ant Design：`AutoCompleteTokenCalculator`），彼此的覆盖不传播。
 

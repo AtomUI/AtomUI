@@ -21,9 +21,8 @@ public interface ICompleteOptionsAsyncLoader
     /// The loaded options with a successful status, or a result that states why none were loaded.
     /// </returns>
     /// <remarks>
-    /// The control drops the result of a load that was canceled or timed out, and reports a load that threw as
-    /// failed with the exception message. It does not read the status of a returned result; see
-    /// <see cref="CompleteOptionsLoadResult.StatusCode" />.
+    /// Return the matches in display order. The control applies no additional local filter and
+    /// publishes only successful results for the current input. Observe the token to stop unnecessary work.
     /// </remarks>
     Task<CompleteOptionsLoadResult> LoadAsync(string? context, CancellationToken token);
 }

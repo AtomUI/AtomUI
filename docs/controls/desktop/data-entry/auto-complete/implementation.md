@@ -1,187 +1,69 @@
 # AutoComplete 桌面版实现原理
 
-本文档描述 AutoComplete 桌面版的内部实现范围、源码职责、状态流、生命周期、资源边界和维护规则。共享输入分层见 [输入控件共享架构设计](../input-control-architecture-design.md)，公共设计与 API 契约见 [AutoComplete 桌面版架构设计](overview.md)，候选列表状态契约见 [候选列表统一交互设计](../select/candidate-interaction-design.md)，变化记录见 [AutoComplete Changelog](changelog.md)。涉及控件 Token 的实现应同时阅读 [AutoComplete Token 设计](token.md)。
+## 源码职责
 
-Popup 接入边界：`AbstractAutoComplete` 负责业务状态和内容准备，candidate Popup 负责实际显示。`PART_Popup` 在模板中通过 `TemplateBinding` 读取 `IsPopupPinnedOpen`。重套模板时宿主先解除旧事件订阅，再接入新弹层。普通外点、Escape、失焦和业务关闭在 pinned 状态下被拦截，detach、窗口销毁、跨 TopLevel 和无效锚点必须走生命周期关闭并释放 Popup host。完整状态机见 [Popup 钉住打开设计](../../other/popup/popup-pinned-open-design.md)。
+[公共契约](overview.md) 由 [AbstractAutoComplete](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/AbstractAutoComplete.cs)
+声明。主文件集中处理属性、事件、模板接入、键盘与指针入口及表单接口。输入行为复用
+[共享输入层](../input-control-architecture-design.md)，候选导航复用[候选列表](../select/candidate-interaction-design.md)。
 
-## 1. 实现定位
+| 实现文件 | 维护边界 |
+| --- | --- |
+| [Completion](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/AbstractAutoComplete.Completion.cs) | 编辑器订阅、值和选项、候选投影、提交与补全 |
+| [AsyncLoad](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/AbstractAutoComplete.AsyncLoad.cs) | 查询来源、有效期、防抖、超时、本地和远程结果发布 |
+| [Popup](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/AbstractAutoComplete.Popup.cs) | 打开请求、实际开合、尺寸资源、失活和祖先可见性 |
+| [CompactSpaceAwareAutoComplete](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/CompactSpaceAwareAutoComplete.cs) | 单行和搜索框共用的排列方向、相邻边框宽度 |
+| [AutoCompleteTextArea](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteTextArea.cs) | 将文本呈现器的光标位置转换到外层输入框坐标，跟随滚动和布局变化 |
 
-本文档覆盖 AutoComplete 的控件实现、主题接入、状态同步和 Gallery 可见维护边界。具体属性注册、默认值、绘制细节和 AXAML selector 仍应直接阅读源码；本文只记录维护者必须理解的稳定结构和不变量。
+## Composition Model
 
-## 2. 源码文件结构
-
-主要源码文件：
-
-- `src/AtomUI.Desktop.Controls/AutoComplete/AbstractAutoComplete.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoComplete.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteLineEdit.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteOption.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompletePseudoClass.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteSearchEdit.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteSearchEditBox.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteTextArea.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteTextAreaBox.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteThemeConstants.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/AutoCompleteToken.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/CompactSpaceAwareAutoComplete.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/CompletePopulatedEventArgs.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/CompletePopulatingEventArgs.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/CompleteValueChangedEventArgs.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/DataLoad/CompleteOptionsLoadResult.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/DataLoad/CompleteOptionsLoadedEventArgs.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/DataLoad/ICompleteOptionsAsyncLoader.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/IAutoCompleteOption.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/Themes/AbstractAutoCompleteTheme.axaml`
-- `src/AtomUI.Desktop.Controls/AutoComplete/Themes/AbstractAutoCompleteTheme.cs`
-- `src/AtomUI.Desktop.Controls/AutoComplete/Themes/AutoCompleteSearchEditTheme.axaml`
-- `src/AtomUI.Desktop.Controls/AutoComplete/Themes/AutoCompleteTextAreaTheme.axaml`
-- `src/AtomUI.Desktop.Controls/AutoComplete/Themes/AutoCompleteTheme.axaml`
-
-职责边界：
-
-- 控件主文件保留 public/protected API、Avalonia 属性注册、事件和主要生命周期入口。
-- Theme 文件负责静态视觉结构、template part、selector 和资源绑定。
-- Token 文件只提供组件视觉变量，不保存实例状态。
-- Gallery 文件只展示用法和示例，不作为运行时逻辑 owner。
-
-## 3. 核心类职责
-
-- `AbstractAutoComplete`：跨平台或共享基类，承载公共 API、状态归一和模板生命周期。
-- `AbstractAutoCompleteTheme`：ControlTheme 类型入口，连接主题资源和控件类型。
-- `AutoComplete`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `AutoCompleteLineEditBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `AutoCompleteSearchEdit` 将可空字符串 `SearchButtonText` 及表单反馈传给内层搜索框，按钮和反馈在同一输入表面呈现。
-- `AutoCompleteSearchEditBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `AutoCompleteTextArea`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `AutoCompleteTextAreaBox`：模板协作类型，承载内容展示、宿主或视觉边界。
-- `AutoCompleteToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-- `CompactSpaceAwareAutoComplete`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `CompleteOptionsLoadResult`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-
-核心协作规则：
-
-- 控件实例是 public API 和运行时状态 owner。
-- Template part 是视觉协作对象，生命周期必须受 `OnApplyTemplate` 或模板加载流程管理。
-- 数据对象、选项对象、任务对象或节点对象只保存业务数据，不应反向持有不可释放的视觉对象。
-- 输入 box 复用 `AbstractTextInput` 和 `InputControlFrame`；AutoComplete 只拥有候选、过滤、popup 和异步状态，不复制输入表面状态 selector。
-- 弹层、窗口、计时器、异步 loader 和全局管理器必须有明确关闭、解绑或释放路径。
-
-## 4. 状态与数据流
-
-AutoComplete 的状态流遵循下面路径：
+[内置主题](../../../../../src/AtomUI.Desktop.Controls/AutoComplete/Themes/) 以 AbstractAutoCompleteTheme
+共享弹层和输入属性。各变体提供独立的 ControlTheme 及其 Token 映射。
 
 ```text
-Public API / ItemsSource / Command / Event
-  -> 控件实例状态
-  -> internal state / effective state / pseudo-class
-  -> template part property / AXAML selector
-  -> renderer / popup / adorner / Gallery observable behavior
+AutoComplete / AutoCompleteSearchEdit / AutoCompleteTextArea
+└── Panel
+    ├── PART_TextBox  (LineEdit / SearchEdit / TextArea 的专用子类)
+    └── PART_Popup
+        └── PopupFrame
+            └── PART_CandidateList
+                └── CandidateListItem × 已实现的候选行
 ```
 
-源码中的状态入口按以下语义维护：
+三个 PART 是模板接入点。PopupFrame 是布局节点，行容器由列表生成和回收。
+定制入口见 [Semantic Part](semantic-part.md)。`:candidateopen` 跟随 IsDropDownOpen。
+输入框提供清除、字数限制、预编辑和表单反馈，搜索按钮另有独立的忙碌状态。
 
-- 内容与数据：`ClearIcon`、`ContentLeftAddOn`、`ContentLeftAddOnTemplate`、`ContentRightAddOn`、`ContentRightAddOnTemplate`、`DefaultValue`、`FilterValue`、`FilterValueSelector`、`OptionTemplate`、`OptionsAsyncLoader` 等 14 项。
-- 选择与集合：`CaretIndex`、`ClearSelectionOnLostFocus`、`DisplayCandidateCount`、`Filter`、`IsShowCount`。
-- 交互与状态：`IsAllowClear`、`IsAutoFocus`、`IsAutoSize`、`IsCompletionEnabled`、`IsDropDownOpen`、`IsLoading`、`IsMotionEnabled`、`IsOperating`、`IsSearchOnEnterEnabled`、`IsPopupMatchSelectWidth`、`IsReadOnly` 等 14 项。
-- 视觉与布局：`MaxDropDownHeight`、`PlaceholderForeground`、`Placement`、`SearchButtonStyle`、`SizeType`、`StyleVariant`。
-- 动效与异步：`AsyncLoadDebounce`、`AsyncLoadTimeout`。
-- 其他稳定入口：`Lines`、`MaxLength`、`MinimumPrefixLength`。
+## 输入、查询与选择
 
-维护要求：
+- 编辑器的 TextChanged 在文本和选区更新后到达。仅实际差异回写 Value，预编辑期间停止查询。
+  外部赋值使用 SetCurrentValue 保留绑定。编辑器按 MaxLength 截断后，外层接受其有效文本。
+- 查询记录输入来源。普通编辑允许弹出，末尾追加可触发行内补全；外部填值只更新候选。
+  FilterValue 保存补全前的查询文本。Escape 可恢复它，确认则保留选项的提交文本。
+- 本地源在首次读取 Options 或查询时接入 ItemCollection。替换源时将一对删除与添加通知合为一次查询。
+  遍历时按引用及位置与旧视图比较，首个差异前无需分配新列表。活动项仍在结果中时按对象身份恢复。
+- 过滤使用展示文字或 FilterValueSelector，精确匹配与行内补全使用实际写入的文本。
+  禁用行可展示，不能成为自动补全或键盘确认目标。
+- CandidateList 独占活动项。Enter 和点击由它确认后再写入 SelectedOption。
+  搜索输入框在候选展开时不登记松键搜索，避免一次 Enter 同时提交候选并发起搜索。
 
-- 外部设置的 Avalonia 属性必须在模板应用前后保持一致。
-- 集合、选择、展开、过滤、分页、上传任务或异步 loader 必须能处理 reset、replace 和 clear。
-- 伪类和 internal state 必须从单一 owner 推导，避免双向同步导致循环更新。
-- overview.md 的 API 契约说明应与源码实际状态流一致。
+## 异步和重入
 
-## 5. 生命周期与模板接入
+输入、加载器、查询条件和宿主生命周期界定一次查询。失效时先递增查询序号，再停止防抖和取消等待。
+异步协调器按令牌限制等待时间，加载器忽略取消也不能发布晚到结果。查询序号还要在外部事件回调后核对，
+因为回调可启动下一次查询、替换模板或卸载控件。
 
-生命周期规则：
+加载任务成功返回后检查 CompleteOptionsLoadResult.IsSuccess。仅当前请求的成功数据可成为只读候选快照。
+远程结果保留服务端排序和匹配范围，既不修改 OptionsSource，也不触发本地过滤。失败信息通过 OptionsLoaded
+传递。Populating 只适用于本地查询，取消后结束加载状态且不触发 Populated。
 
-- 构造阶段只注册必要状态，不依赖 template part。
-- 模板应用时获取 part、建立事件订阅和绑定，并先释放旧 part 订阅。
-- 控件卸载、弹层关闭、窗口关闭、集合替换或 container recycle 时释放事件订阅和资源宿主。
-- DynamicResource、TokenResourceBinder 或 C# binding 必须有明确 owner 和释放点。
-- Browser 和 Desktop 宿主下的主题加载顺序不得影响 public API 语义。
+## 模板、弹层与资源
 
-稳定 template part 接入点：
-
-- `PART_Popup`：承载弹层宿主、打开关闭或候选内容。
-
-## 6. 交互与事件处理
-
-AutoComplete 的交互事件应从输入源收敛到控件级语义事件：
-
-- Pointer、keyboard、focus 和 command 事件不应绕过 Avalonia 基础控件语义。
-- 弹层、窗口或 overlay 类路径必须稳定处理打开、关闭、取消、重复打开和宿主失活。
-- 集合类路径必须稳定处理 container prepare、clear、过滤、分组和虚拟化回收。
-- 输入类路径必须保持 Form、validation、clear、placeholder 和键盘行为一致。
-
-稳定事件路径包括 `SelectionChanged`、`ValueChanged`。事件参数和触发时机属于兼容边界。
-
-## 7. 内部算法与关键流程
-
-维护者需要重点关注以下流程：
-
-- API 默认值到 effective state 的归一。
-- Template part 重新应用时的状态回放。
-- 主题资源、Token 和 SharedToken 计算后的视觉更新。
-- ItemsSource、selection、checked、expanded、filter、paging 或 upload task 的集合同步。
-- 动效启停、初始加载阶段 transition 抑制和卸载取消。
-
-候选交互必须遵循统一 active candidate 流：`CandidateList` 保存唯一候选 owner，鼠标命中可用项时迁移该状态但不滚动，键盘导航复用同一写入路径并可滚动到可见位置；容器回收、过滤或 source 重建时只恢复 owner 状态，不把 `:pointerover` 当作独立候选来源。`Enter` 从 active candidate 读取提交目标，不能从旧的 `SelectedItem` 或指针命中状态重新推导。
-
-实现文档不逐行解释私有方法。若某个私有算法成为稳定维护入口，应在本节补充算法不变量，而不是把代码复述为说明书。
-
-`DropDownOpening` 和 `DropDownClosing` 用于取消请求。只有实际弹层的 `Opened`、`Closed` 事件会发布完成通知。退出动效尚未完成时再次请求打开，撤销本次关闭。卸载时取消加载，停止防抖计时并解除输入订阅，重新挂载后恢复输入和防抖。
-
-### 候选项选中文字的配色
-
-候选列表选中项的文字（`ItemSelectedColor`，来自宿主的 `OptionSelectedColor`）由 `CandidateListItemThemeBindings.SelectedForeground` 绑定，按 `LabelOnFill` 求值：底色是主题发布的 `ThemeItemSelectedBg` 时原样使用；应用为候选列表设置 `ItemSelectedBg` 时调整文字。宿主主题以 `ItemSelectedColorTokenKey` 发布该文字来自的 Token，显式设置时原样保留。[实例配色与对比度](../../../../architecture/systems/theming/instance-surface-contrast.md)
-
-## 8. 资源、性能与 AOT 边界
-
-资源和 AOT 约束：
-
-- 不通过运行时反射扫描 public API、Token 或 Gallery 示例数据。
-- 不把可静态声明的模板结构迁移到 C# 动态创建。
-- 异步加载、上传、弹层和窗口生命周期必须能取消或释放。
-- 缓存对象必须与控件、窗口、弹层或数据 owner 生命周期一致。
-- Source generator 生成文件不手工编辑；需要修改时改输入源或 generator。
-
-性能边界：
-
-- 控件应优先复用 Avalonia 原生虚拟化、模板绑定和资源系统。
-- 避免为每次状态变化创建不必要的视觉对象、订阅或动画对象。
-- 大集合控件必须保证 container recycle 后不会泄漏旧 item 状态。
-
-## 9. 维护不变量
-
-维护 AutoComplete 时不得破坏：
-
-- Public API、默认值、事件顺序和 Gallery 可观察行为。
-- Template part 名称、ControlTheme key、伪类和资源 key。
-- 旧 template part、事件订阅、Popup/Flyout/Window host 和 collection view 的释放路径。
-- Light/Dark、Browser/Desktop 和不同 SizeType 下的主题一致性。
-- 控件文档、源码 public surface、Token 类型或生成数据与源码契约的一致性。
-- Semantic Part marker、selector class、route、`ContractType` 与 cardinality（见 [AutoComplete Semantic Part 契约](semantic-part.md)）；宿主部件 marker 由嵌套输入控件模板携带，跨 owner 回收路径不泄漏 marker。
-
-### 弹层动效接入约束
-
-AbstractAutoComplete 实例是候选弹层配置入口，共享主题提供 Select Slide 默认并单向绑定实际 PART_Popup。几何解析不在 placement 回调中覆盖公开值；候选高度、输入法、搜索/加载与补全提交时序保持原合同。
-
-固定模板关系优先用声明式绑定；运行时可替换目标的绑定随会话退役，配置对象与静态默认工厂不捕获控件。
-具体数据流、坐标转换、默认准备与释放边界遵守[共享弹层接入契约](../../../../architecture/systems/motion/popup-motion.md)；模板更换后旧 Popup/Surface 必须可回收，本文不另设方向算法或播放状态机。
-
-## 10. 测试与验证
-
-推荐验证：
-
-- 纯文档改动运行 `git diff --check` 并检查相对链接。
-- 控件 API 或行为变更按[单元测试与验收规范](../../../../engineering/development/test-value-and-lifecycle.md)完成临时验收。
-- DataGrid 数据内核变更运行 `tests/AtomUI.Desktop.Controls.DataGrid.Tests`。受影响的 DataGrid 控件行为按场景临时验收。
-- Gallery 示例或源码片段变更临时验收对应页面。
-- AOT、生成器或动态数据路径变更按 Gallery NativeAOT 发布流程验证。
-
-组件默认由主题按样式实例创建独立定义，并直接设置 OpenMotion/CloseMotion；实际 Popup 在播放前消费值类型几何，
-不向配置 owner 回传默认定义，不以条件默认值压过应用普通 Style。定义及创建模板不反向持有控件，释放约束见共享弹层契约。
+- 模板拥有输入框、弹层和列表。模板退役时解除输入、提交、取消、开合事件，清除旧穿透目标并关闭旧弹层。
+  同模板重新挂载时恢复输入和窗口失活订阅。首次展开前才观察行高和内边距，后续展开复用该订阅。
+  卸载时取消尺寸观察、清空候选投影并终止查询。
+- 普通开合请求允许取消。完成事件取自真实 Popup，退出动画中重开时取消退出。
+  钉住时禁用普通轻触关闭，失效宿主走[生命周期关闭](../../other/popup/popup-pinned-open-design.md)。
+- 宽度匹配使用排列宽度。最大高度按[行高、内边距和实例上限](token.md)计算。多行输入始终在同一坐标系内
+  计算光标上下沿与宿主边缘的距离，实际放置和翻转由 Popup 处理。
+- 主题负责动效、校验状态、长度限制和输入部件的固定绑定。焦点通过 TopLevel 的公开 FocusManager 查询。
+  维护模板时同时检查专用 Style、原生校验、关闭动效、重挂载和 NativeAOT 下的编译绑定。

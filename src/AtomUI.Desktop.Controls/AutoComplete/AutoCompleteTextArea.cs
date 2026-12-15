@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Interactivity;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -10,19 +9,19 @@ namespace AtomUI.Desktop.Controls;
 public partial class AutoCompleteTextArea : AbstractAutoComplete
 {
     #region 公共属性定义
-    
+
     /// <summary>
     /// Identifies the <see cref="Lines" /> property.
     /// </summary>
     public static readonly StyledProperty<int> LinesProperty =
         TextArea.LinesProperty.AddOwner<AutoCompleteTextArea>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsAutoSize" /> property.
     /// </summary>
     public static readonly StyledProperty<bool> IsAutoSizeProperty =
         TextArea.IsAutoSizeProperty.AddOwner<AutoCompleteTextArea>();
-    
+
     /// <summary>
     /// Identifies the <see cref="IsShowCount" /> property.
     /// </summary>
@@ -34,7 +33,7 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
     /// </summary>
     public static readonly StyledProperty<bool> IsResizableProperty =
         TextArea.IsResizableProperty.AddOwner<AutoCompleteTextArea>();
-    
+
     /// <summary>
     /// The number of text rows the input is high for; longer text scrolls inside it. The default is 2. The value
     /// is passed to the inner <see cref="TextArea" />. It sets the height only while <see cref="IsAutoSize" /> is
@@ -45,7 +44,7 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
         get => GetValue(LinesProperty);
         set => SetValue(LinesProperty, value);
     }
-    
+
     /// <summary>
     /// <see langword="true" /> makes the input grow and shrink with its text; <see cref="Lines" /> then no longer
     /// sets the height. The default is <see langword="false" />. The value is passed to the inner
@@ -56,7 +55,7 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
         get => GetValue(IsAutoSizeProperty);
         set => SetValue(IsAutoSizeProperty, value);
     }
-    
+
     /// <summary>
     /// <see langword="true" /> shows a counter for the length of the entered text. The default is
     /// <see langword="false" />. The value is passed to the inner <see cref="TextArea" />.
@@ -66,7 +65,7 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
         get => GetValue(IsShowCountProperty);
         set => SetValue(IsShowCountProperty, value);
     }
-    
+
     /// <summary>
     /// <see langword="true" /> shows a resize handle on the input with which the user drags its height. The
     /// default is <see langword="false" />. The value is passed to the inner <see cref="TextArea" />.
@@ -76,58 +75,43 @@ public partial class AutoCompleteTextArea : AbstractAutoComplete
         get => GetValue(IsResizableProperty);
         set => SetValue(IsResizableProperty, value);
     }
-    
+
     #endregion
 
-    private bool _ignoreCaretIndexChanged;
-
-    /// <summary>
-    /// Called when a property of the control changes. After the base implementation has run, it moves the
-    /// suggestion popup to the line that holds the caret when <see cref="AbstractAutoComplete.CaretIndex" /> or
-    /// <see cref="AbstractAutoComplete.Placement" /> changes. The caret change that follows the choice of a
-    /// candidate is skipped once.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == CaretIndexProperty || change.Property == PlacementProperty)
+        if (change.Property == CaretIndexProperty)
         {
-            if (_ignoreCaretIndexChanged)
+            UpdatePopupAnchor();
+        }
+        else if (change.Property == IsDropDownOpenProperty)
+        {
+            LayoutUpdated -= HandleOpenLayoutUpdated;
+            if (IsDropDownOpen)
             {
-                _ignoreCaretIndexChanged = false;
-                return;
+                LayoutUpdated += HandleOpenLayoutUpdated;
             }
-            ConfigurePopupOffset();
         }
     }
 
-    private void ConfigurePopupOffset()
+    /// <inheritdoc />
+    private protected override void UpdatePopupAnchor()
     {
-        if (TextInputBox is AutoCompleteTextAreaBox textBox)
+        if (!IsDropDownOpen || _popup == null || TextInputBox is not AutoCompleteTextAreaBox box ||
+            box.GetCaretBounds(this) is not { } caret)
         {
-            var caretBounds = textBox.GetCaretBounds(this);
-            if (_popup != null)
-            {
-                if (Placement == AutoCompletePlacementMode.Bottom)
-                {
-                    _popup.VerticalOffset = Math.Min(-(DesiredSize.Height - caretBounds.Y) + caretBounds.Height, 0);
-                }
-                else
-                {
-                    _popup.VerticalOffset = caretBounds.Y;
-                }
-            }
+            return;
+        }
+        var offset = Placement == AutoCompletePlacementMode.Bottom
+            ? Math.Min(caret.Bottom - Bounds.Height, 0)
+            : Math.Max(caret.Y, 0);
+        if (!_popup.VerticalOffset.Equals(offset))
+        {
+            _popup.VerticalOffset = offset;
         }
     }
-    
-    /// <summary>
-    /// Commits the chosen candidate through the base method. Before that it marks the next
-    /// <see cref="AbstractAutoComplete.CaretIndex" /> or <see cref="AbstractAutoComplete.Placement" /> change, so
-    /// that <see cref="OnPropertyChanged" /> does not move the suggestion popup for it.
-    /// </summary>
-    private protected override void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
-    {
-        _ignoreCaretIndexChanged = true;
-        base.HandleCandidateListComplete(sender, e);
-    }
+
+    private void HandleOpenLayoutUpdated(object? sender, EventArgs e) => UpdatePopupAnchor();
 }

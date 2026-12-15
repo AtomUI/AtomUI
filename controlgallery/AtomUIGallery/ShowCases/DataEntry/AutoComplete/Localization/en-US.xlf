@@ -13,7 +13,7 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Basic usage, set data source of autocomplete with options property.</source>
+        <source>Type to see suggestions. The second input keeps its text in sync with the view model.</source>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -23,7 +23,7 @@
     </unit>
     <unit id="CertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Certain Category.</source>
+        <source>Open the list to browse categories. Use the arrow keys to skip headings and select a result.</source>
       </segment>
     </unit>
     <unit id="CertainCategoryTitle">
@@ -43,7 +43,7 @@
     </unit>
     <unit id="CustomInputDescription">
       <segment>
-        <source>Customize the input component.</source>
+        <source>The multiline editor shows a character count and limits input to 100 characters.</source>
       </segment>
     </unit>
     <unit id="CustomInputTitle">
@@ -248,7 +248,7 @@
     </unit>
     <unit id="UncertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Uncertain Category.</source>
+        <source>Results appear after a short pause. Choosing a result inserts its value without the descriptive label.</source>
       </segment>
     </unit>
     <unit id="UncertainCategoryTitle">

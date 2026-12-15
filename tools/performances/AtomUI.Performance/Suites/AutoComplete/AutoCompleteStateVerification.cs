@@ -1,7 +1,11 @@
 using System.Reflection;
 using AtomUI.Desktop.Controls;
 using AtomUI.Desktop.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using TextBox = Avalonia.Controls.TextBox;
+using Window = AtomUI.Desktop.Controls.Window;
 
 namespace AtomUI.Performance;
 
@@ -10,154 +14,91 @@ internal static partial class Program
     private static bool RunAutoCompleteStateVerification()
     {
         var failures = new List<string>();
-        VerifyClosedAutoCompleteCost(failures);
-        VerifyAutoCompletePopupLifecycle(failures);
-        VerifyAutoCompleteDropDownClosedEvent(failures);
-        VerifyAutoCompleteDetachCleanup(failures);
-
-        if (failures.Count == 0)
-        {
-            Console.WriteLine("AutoComplete state verification passed.");
-            return true;
-        }
-
-        Console.Error.WriteLine("AutoComplete state verification failed:");
+        VerifyAutoComplete(new AutoComplete(), failures);
+        VerifyAutoComplete(new AutoCompleteSearchEdit(), failures);
+        VerifyAutoComplete(new AutoCompleteTextArea(), failures);
         foreach (var failure in failures)
         {
-            Console.Error.WriteLine($"- {failure}");
+            Console.Error.WriteLine(failure);
         }
-        return false;
+        Console.WriteLine($"AutoComplete state verification failures: {failures.Count}");
+        return failures.Count == 0;
     }
 
-    private static void VerifyClosedAutoCompleteCost(ICollection<string> failures)
+    private static void VerifyAutoComplete(AbstractAutoComplete control, ICollection<string> failures)
     {
-        VerifyClosedAutoCompleteCost(new AutoComplete
+        var enumerations = 0;
+        IEnumerable<IAutoCompleteOption> ReadOptions()
         {
-            OptionsSource = CreateAutoCompleteOptions()
-        }, "AutoComplete", failures);
-
-        VerifyClosedAutoCompleteCost(new AutoCompleteSearchEdit
-        {
-            OptionsSource = CreateAutoCompleteOptions()
-        }, "AutoCompleteSearchEdit", failures);
-
-        VerifyClosedAutoCompleteCost(new AutoCompleteTextArea
-        {
-            OptionsSource = CreateAutoCompleteOptions()
-        }, "AutoCompleteTextArea", failures);
-    }
-
-    private static void VerifyClosedAutoCompleteCost(AbstractAutoComplete autoComplete,
-                                                     string label,
-                                                     ICollection<string> failures)
-    {
-        using var realized = RealizeControl(autoComplete);
-
-        Expect(GetAutoCompleteCandidateListField(autoComplete) == null,
-            $"Closed {label} should keep _candidateList null.",
-            failures);
-        Expect(FindVisualByName<CandidateList>(autoComplete, "PART_CandidateList") == null,
-            $"Closed {label} should not create CandidateList visuals.",
-            failures);
-        Expect(GetPopupFrame(autoComplete) == null,
-            $"Closed {label} should keep Popup child empty before first open.",
-            failures);
-    }
-
-    private static void VerifyAutoCompletePopupLifecycle(ICollection<string> failures)
-    {
-        var autoComplete = new AutoComplete
-        {
-            OptionsSource = CreateAutoCompleteOptions()
-        };
-        CandidateList? firstCandidateList;
-        using (var realized = RealizeControl(autoComplete))
-        {
-            MaterializeLazyPopupContentForTest(autoComplete);
-            RefreshLayout(realized.Window);
-            firstCandidateList = GetPopupContent<CandidateList>(autoComplete);
-            Expect(firstCandidateList != null,
-                "Materializing AutoComplete popup should lazily create CandidateList.",
-                failures);
-            Expect(ReferenceEquals(firstCandidateList, GetAutoCompleteCandidateListField(autoComplete)),
-                "Materialized AutoComplete CandidateList should be stored in _candidateList.",
-                failures);
-
-            MaterializeLazyPopupContentForTest(autoComplete);
-            RefreshLayout(realized.Window);
-            Expect(ReferenceEquals(firstCandidateList, GetPopupContent<CandidateList>(autoComplete)),
-                "Second AutoComplete popup materialization should reuse CandidateList.",
-                failures);
+            enumerations++;
+            foreach (var option in CreateAutoCompleteOptions())
+            {
+                yield return option;
+            }
         }
 
-        Expect(firstCandidateList?.GetVisualParent() == null,
-            "Detached AutoComplete should clear lazy CandidateList visual parent.",
-            failures);
-        Expect(GetAutoCompleteCandidateListField(autoComplete) == null,
-            "Detached AutoComplete should clear _candidateList.",
-            failures);
-    }
-
-    private static void VerifyAutoCompleteDropDownClosedEvent(ICollection<string> failures)
-    {
-        var autoComplete = new AutoComplete
+        var label = control.GetType().Name;
+        control.Width = 260;
+        control.OptionsSource = ReadOptions();
+        var opened = 0;
+        var closed = 0;
+        control.DropDownOpened += (_, _) => opened++;
+        var closeFrame = new DispatcherFrame();
+        control.DropDownClosed += (_, _) =>
         {
-            OptionsSource = CreateAutoCompleteOptions()
+            closed++;
+            closeFrame.Continue = false;
         };
-        var closedCount = 0;
-        autoComplete.DropDownClosed += (_, _) => closedCount++;
-
-        using var realized = RealizeControl(autoComplete);
-        MaterializeLazyPopupContentForTest(autoComplete);
-        SetPrivateField(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "_popupHasOpened", true);
-        InvokePrivateMethod(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "HandlePopupClosed", null, EventArgs.Empty);
-        RefreshLayout(realized.Window);
-        Expect(closedCount == 1,
-            $"AutoComplete popup closed callback should raise DropDownClosed once, actual {closedCount}.",
-            failures);
-    }
-
-    private static void VerifyAutoCompleteDetachCleanup(ICollection<string> failures)
-    {
-        var autoComplete = new AutoComplete
+        var window = new Window { Width = 500, Height = 450, Content = control };
+        try
         {
-            AsyncLoadDebounce = TimeSpan.FromMilliseconds(50),
-            OptionsSource     = CreateAutoCompleteOptions()
-        };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var input = control.GetVisualDescendants().OfType<TextBox>().First();
+            var popup = control.GetVisualDescendants().OfType<Popup>().Single();
+            var content = popup.Child ?? throw new InvalidOperationException($"Missing {label} popup content.");
+            var list = content.GetVisualDescendants().OfType<CandidateList>().Single();
+            Expect(!popup.IsOpen && enumerations == 0 && list.ItemsSource == null && list.ContainerFromIndex(0) == null,
+                $"{label} should defer enumeration and row creation until queried.", failures);
 
-        using (var realized = RealizeControl(autoComplete))
-        {
-            MaterializeLazyPopupContentForTest(autoComplete);
-            RefreshLayout(realized.Window);
-            Expect(GetPrivateField(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "_delayTimer") != null,
-                "AutoComplete with AsyncLoadDebounce should create a debounce timer while attached.",
-                failures);
+            input.Focus();
+            input.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "a" });
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Expect(popup.IsOpen && opened == 1 && enumerations == 1 && list.ItemCount == 2,
+                $"{label} should open with Apple and Apricot after a single source enumeration.", failures);
+
+            control.IsDropDownOpen = false;
+            if (closed == 0)
+            {
+                // A closing popup needs animation ticks before it can release its overlay.
+                using var timeout = DispatcherTimer.RunOnce(() => closeFrame.Continue = false, TimeSpan.FromSeconds(5));
+                Dispatcher.UIThread.PushFrame(closeFrame);
+            }
+            Expect(closed == 1 && !popup.IsOpen,
+                $"{label} expected a completed close, got {closed} notifications and IsOpen={popup.IsOpen}.", failures);
+            control.IsDropDownOpen = true;
+            Dispatcher.UIThread.RunJobs();
+            Expect(popup.IsOpen && opened == 2 && closed == 1 && enumerations == 1 &&
+                   ReferenceEquals(popup.Child, content) &&
+                   ReferenceEquals(content.GetVisualDescendants().OfType<CandidateList>().Single(), list),
+                $"{label} should reuse the list and source on reopen.", failures);
+
+            window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            Expect(!popup.IsOpen && !control.IsDropDownOpen && !control.IsLoading &&
+                   !list.IsAttachedToVisualTree() && list.ItemsSource == null,
+                $"{label} should close, stop loading and release the candidate view on detach.", failures);
         }
-
-        Expect(GetPrivateField(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "_delayTimer") == null,
-            "Detached AutoComplete should stop and clear debounce timer.",
-            failures);
-        Expect(GetAutoCompleteCandidateListField(autoComplete) == null,
-            "Detached AutoComplete should clear lazy popup content.",
-            failures);
-        Expect(GetPrivateField(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "_textInputBoxSubscriptions") == null,
-            "Detached AutoComplete should dispose text input subscription.",
-            failures);
+        finally
+        {
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
-    private static void MaterializeLazyPopupContentForTest(AbstractAutoComplete autoComplete)
-    {
-        var method = autoComplete.GetType().GetMethod(
-            "EnsurePopupContent",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        method?.Invoke(autoComplete, null);
-    }
-
-    private static object? GetAutoCompleteCandidateListField(AbstractAutoComplete autoComplete)
-    {
-        return GetPrivateField(autoComplete, "AtomUI.Desktop.Controls.AbstractAutoComplete", "_candidateList");
-    }
-
+    // Other suites in the shared Program use these helpers for their private test hooks.
     private static object? GetPrivateField(object target, string declaringTypeName, string fieldName)
     {
         var type = target.GetType();

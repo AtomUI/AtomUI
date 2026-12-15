@@ -1,12 +1,7 @@
-using AtomUI.Animations;
-using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
+using AtomUI.Animations;
 using AtomUI.Controls;
-using AtomUI.Controls.AsyncLoad;
 using AtomUI.Controls.Utils;
 using AtomUI.Data;
 using AtomUI.Desktop.Controls.Primitives;
@@ -22,7 +17,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Metadata;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
@@ -50,13 +44,13 @@ public enum AutoCompletePlacementMode
 /// in a candidate drop-down. The template supplies the text box, the popup and the candidate list.
 /// </summary>
 [PseudoClasses(AutoCompletePseudoClass.CandidatePopupOpen)]
-public abstract class AbstractAutoComplete : TemplatedControl,
-                                             ICustomizableSizeTypeAware,
-                                             IMotionAwareControl,
-                                             IFormItemAware,
-                                             IInputControlStatusAware,
-                                             IInputControlStyleVariantAware,
-                                             IFormItemFeedbackAware
+public abstract partial class AbstractAutoComplete : TemplatedControl,
+                                                     ICustomizableSizeTypeAware,
+                                                     IMotionAwareControl,
+                                                     IFormItemAware,
+                                                     IInputControlStatusAware,
+                                                     IInputControlStyleVariantAware,
+                                                     IFormItemFeedbackAware
 {
     #region 公共属性定义
 
@@ -98,7 +92,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     public static readonly StyledProperty<int> MinimumPrefixLengthProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, int>(
             nameof(MinimumPrefixLength), 1,
-            validate: IsValidMinimumPrefixLength);
+            validate: static value => value >= -1);
 
     /// <summary>
     /// Identifies the <see cref="AsyncLoadDebounce" /> property.
@@ -107,7 +101,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         AvaloniaProperty.Register<AbstractAutoComplete, TimeSpan>(
             nameof(AsyncLoadDebounce),
             TimeSpan.Zero,
-            validate: IsValidAsyncLoadDebounce);
+            validate: IsValidDelay);
 
     /// <summary>
     /// Identifies the <see cref="AsyncLoadTimeout" /> property.
@@ -115,7 +109,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     public static readonly StyledProperty<TimeSpan> AsyncLoadTimeoutProperty =
         AvaloniaProperty.Register<AbstractAutoComplete, TimeSpan>(
             nameof(AsyncLoadTimeout),
-            TimeSpan.FromSeconds(10));
+            TimeSpan.FromSeconds(10),
+            validate: static value => value == Timeout.InfiniteTimeSpan || IsValidDelay(value));
 
     /// <summary>
     /// Identifies the <see cref="MaxLength" /> property.
@@ -127,7 +122,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     /// Identifies the <see cref="Value" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> ValueProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, string?>(nameof(Value));
+        AvaloniaProperty.Register<AbstractAutoComplete, string?>(nameof(Value),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>
     /// Identifies the <see cref="IsAllowClear" /> property.
@@ -142,16 +138,11 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         AvaloniaProperty.Register<AbstractAutoComplete, bool>(nameof(IsAutoFocus));
 
     /// <summary>
-    /// Identifies the <see cref="DefaultValue" /> property.
-    /// </summary>
-    public static readonly StyledProperty<string?> DefaultValueProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, string?>(nameof(DefaultValue));
-
-    /// <summary>
     /// Identifies the <see cref="DisplayCandidateCount" /> property.
     /// </summary>
     public static readonly StyledProperty<int> DisplayCandidateCountProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, int>(nameof (DisplayCandidateCount), 10);
+        AvaloniaProperty.Register<AbstractAutoComplete, int>(nameof(DisplayCandidateCount), 10,
+            validate: static count => count > 0);
 
     /// <summary>
     /// Identifies the <see cref="ContentLeftAddOn" /> property.
@@ -240,13 +231,14 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         AvaloniaProperty.Register<AbstractAutoComplete, double>(
             nameof(MaxDropDownHeight),
             double.PositiveInfinity,
-            validate: IsValidMaxDropDownHeight);
+            validate: static value => value >= 0);
 
     /// <summary>
     /// Identifies the <see cref="Filter" /> property.
     /// </summary>
     public static readonly StyledProperty<IValueFilter?> FilterProperty =
-        AvaloniaProperty.Register<AbstractAutoComplete, IValueFilter?>(nameof(Filter));
+        AvaloniaProperty.Register<AbstractAutoComplete, IValueFilter?>(nameof(Filter),
+            ValueFilterFactory.BuildFilter(ValueFilterMode.StartsWith));
 
     /// <summary>
     /// Identifies the <see cref="FilterValue" /> property.
@@ -397,9 +389,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Time limit for one load of <see cref="OptionsAsyncLoader" />. The default is 10 seconds. A load that
-    /// exceeds it is dropped: the options stay unchanged and <see cref="OptionsLoaded" /> receives a result
-    /// with the status code <c>Timeout</c>.
+    /// Time limit for the loader after debounce. The default is 10 seconds. Zero or
+    /// <see cref="Timeout.InfiniteTimeSpan" /> disables the timeout.
     /// </summary>
     public TimeSpan AsyncLoadTimeout
     {
@@ -408,8 +399,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Intended as the maximum number of characters that can be entered in the text box. Neither the control nor its
-    /// themes hand this value to the text box, so setting it has no effect.
+    /// Maximum input length, in UTF-16 units by default. Zero leaves the input unrestricted.
+    /// The nested editor enforces the limit for typing, pasting and text assigned by the control.
     /// </summary>
     public int MaxLength
     {
@@ -418,9 +409,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// The text of the input. It follows the text typed in the text box and is set from the content, header or
-    /// key of <see cref="SelectedOption" />. Setting it writes the text into the text box and populates the
-    /// candidates once its length reaches <see cref="MinimumPrefixLength" />.
+    /// Editable text, bound two ways by default. A committed option supplies its content, header or key.
+    /// A programmatic change updates the candidates without requesting an open popup.
     /// </summary>
     public string? Value
     {
@@ -438,7 +428,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Intended to focus the control automatically. No code reads this value, so setting it has no effect.
+    /// Focuses the editor when loaded if it is visible, enabled and editable. The default is false.
     /// </summary>
     public bool IsAutoFocus
     {
@@ -447,17 +437,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Intended as the initial value of the control. No code reads this value, so setting it has no effect.
-    /// </summary>
-    public string? DefaultValue
-    {
-        get => GetValue(DefaultValueProperty);
-        set => SetValue(DefaultValueProperty, value);
-    }
-
-    /// <summary>
-    /// Number of candidate rows that set the height of the drop-down, in addition to the padding of the popup.
-    /// The default is 10.
+    /// Positive number of candidate rows used to calculate the height limit including popup padding.
+    /// The default is 10. The smaller of this limit and <see cref="MaxDropDownHeight" /> applies.
     /// </summary>
     public int DisplayCandidateCount
     {
@@ -502,8 +483,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Visual style of the input area: outlined, filled or borderless. The value is handed to the input area of
-    /// the template.
+    /// Selects the outlined, filled, borderless or underlined appearance of the nested editor.
     /// </summary>
     public InputControlStyleVariant StyleVariant
     {
@@ -540,9 +520,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// The options that are matched against the typed text. Setting it replaces the items of
-    /// <see cref="Options" />. When a load of <see cref="OptionsAsyncLoader" /> succeeds, the loaded data is
-    /// assigned here.
+    /// Local options to filter. Supplying a source makes <see cref="Options" /> read-only.
+    /// Remote queries never replace this source or its binding.
     /// </summary>
     public IEnumerable<IAutoCompleteOption>? OptionsSource
     {
@@ -574,10 +553,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     private bool _isLoading;
 
     /// <summary>
-    /// Whether a local population of the options is in progress. It is set to <see langword="true" /> before
-    /// <see cref="Populating" /> is raised and back to <see langword="false" /> before <see cref="Populated" />
-    /// is raised. A load of <see cref="OptionsAsyncLoader" /> does not set it to <see langword="true" />, because
-    /// <see cref="Populating" /> is not raised for that load. The property is read-only for callers.
+    /// True while waiting for the debounce delay, local population or an asynchronous result.
+    /// Completion, cancellation, timeout and detach all end the current operation.
     /// </summary>
     public bool IsLoading
     {
@@ -596,9 +573,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Maximum height of the drop-down, in device-independent pixels. The default,
-    /// <c>double.PositiveInfinity</c>, imposes no limit; values below 0 are rejected. The control does not read
-    /// this value: the height of the drop-down follows <see cref="DisplayCandidateCount" /> instead.
+    /// Maximum popup height in device-independent pixels, including padding. The default is
+    /// positive infinity. The row count limit still applies.
     /// </summary>
     public double MaxDropDownHeight
     {
@@ -607,10 +583,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Filter that decides which options match the typed text. It receives the text of an option, taken from
-    /// <see cref="FilterValueSelector" /> or from the option itself. When it is <see langword="null" /> when
-    /// the control is initialized, a StartsWith filter is installed. A <see langword="null" /> value afterwards
-    /// shows all options.
+    /// Local match predicate. The default compares the beginning of the option text with the
+    /// query. Set it to null to show all options. Remote results bypass this filter.
     /// </summary>
     public IValueFilter? Filter
     {
@@ -620,28 +594,13 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
     private string? _filterValue;
 
-    private bool _allowWrite;
-
     /// <summary>
-    /// The text that the options are currently matched against. It is taken from <see cref="Value" /> each time
-    /// the options are populated. The property is read-only: setting it throws an
-    /// <see cref="InvalidOperationException" />.
+    /// The input used for the current lookup, before inline completion adds its selected suffix.
     /// </summary>
     public string? FilterValue
     {
         get => _filterValue;
-        private set
-        {
-            try
-            {
-                _allowWrite = true;
-                SetAndRaise(FilterValueProperty, ref _filterValue, value);
-            }
-            finally
-            {
-                _allowWrite = false;
-            }
-        }
+        private set => SetAndRaise(FilterValueProperty, ref _filterValue, value);
     }
 
     /// <summary>
@@ -655,10 +614,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Loads the options asynchronously. While it is set, each population asks the loader for the options that
-    /// match the current <see cref="FilterValue" />, instead of matching <see cref="OptionsSource" /> locally.
-    /// Every finished load raises <see cref="OptionsLoaded" />; a successful one assigns the loaded data to
-    /// <see cref="OptionsSource" />.
+    /// Supplies matching options instead of local filtering. Only the current successful request
+    /// can publish candidates. Clearing the loader restores the local source.
     /// </summary>
     public ICompleteOptionsAsyncLoader? OptionsAsyncLoader
     {
@@ -667,9 +624,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Whether the candidate drop-down is open. Setting it to <see langword="true" /> repopulates the candidates
-    /// and opens the popup when the text reaches <see cref="MinimumPrefixLength" /> and at least one candidate
-    /// remains. Setting it to <see langword="false" /> raises <see cref="DropDownClosing" /> first.
+    /// Requests the candidate popup. The input must meet <see cref="MinimumPrefixLength" />
+    /// and have matches. Opening and closing can be cancelled before the popup changes state.
     /// </summary>
     public bool IsDropDownOpen
     {
@@ -678,10 +634,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Keeps the candidate popup open. While it is <see langword="true" />, a request to close the drop-down is
-    /// reverted and light dismiss cannot close the popup. Setting it, or attaching the control with it set, opens
-    /// the drop-down; only detaching the control closes it. The Gallery semantic part preview uses it to keep
-    /// the popup parts visible.
+    /// Keeps the popup open for previews and disables light dismiss. A disabled, read-only,
+    /// hidden or detached owner closes the popup even when pinned.
     /// </summary>
     public bool IsPopupPinnedOpen
     {
@@ -752,68 +706,39 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     /// <summary>
     /// A read-only view of the items in <see cref="Options" /> before they are matched against the typed text.
     /// </summary>
-    public ItemsSourceView OptionsView => ItemsSourceView.GetOrCreate(_options);
+    public ItemsSourceView OptionsView => ItemsSourceView.GetOrCreate(Options);
 
     /// <summary>
-    /// The options of the control. Items written as XAML content are collected here, and setting
-    /// <see cref="OptionsSource" /> replaces them with the items of that source. Every change of the collection
-    /// matches the options again.
+    /// Local items supplied as XAML content or through <see cref="OptionsSource" />.
+    /// The source is read on first access or when a local query needs it.
     /// </summary>
     [Content]
-    public ItemCollection Options => _options;
-
-    /// <summary>
-    /// The text box part of the template. <see cref="OnApplyTemplate" /> assigns it. Assigning a text box
-    /// subscribes to changes of its text and writes <see cref="Value" /> into it when a value is already set.
-    /// </summary>
-    protected AvaloniaTextBox? TextInputBox
+    public ItemCollection Options
     {
-        get => _textInputBox;
-        set
+        get
         {
-            _textInputBoxSubscriptions?.Dispose();
-            _textInputBoxSubscriptions = null;
-            _textInputBox = value;
-
-            // Attach handlers
-            if (_textInputBox != null)
+            if (_options == null)
             {
-                SubscribeToTextInput();
-
-                if (Value != null)
+                _options = new ItemCollection();
+                if (OptionsSource != null)
                 {
-                    UpdateValue(Value);
+                    _options.SetItemsSource(OptionsSource);
                 }
+                _options.CollectionChanged += HandleOptionsChanged;
             }
+            return _options;
         }
     }
 
     /// <summary>
-    /// The candidate list part of the popup. <see cref="OnApplyTemplate" /> assigns it. Assigning a list wires
-    /// its commit and cancel handlers and feeds it the filtered candidates.
+    /// The active editor of the template, available after template application.
     /// </summary>
-    protected ICandidateList? CandidateList
-    {
-        get => _candidateList;
-        set
-        {
-            if (_candidateList != null)
-            {
-                _candidateList.Commit      -= HandleCandidateListComplete;
-                _candidateList.Cancel      -= HandleCandidateListCanceled;
-                _candidateList.ItemsSource =  null;
-            }
+    protected AvaloniaTextBox? TextInputBox { get; private set; }
 
-            _candidateList = value;
-
-            if (_candidateList != null)
-            {
-                _candidateList.Commit      += HandleCandidateListComplete;
-                _candidateList.Cancel      += HandleCandidateListCanceled;
-                _candidateList.ItemsSource =  _view;
-            }
-        }
-    }
+    /// <summary>
+    /// The template list that owns the highlighted candidate until commit.
+    /// </summary>
+    protected ICandidateList? CandidateList => _candidateList;
 
     #endregion
 
@@ -837,8 +762,7 @@ public abstract class AbstractAutoComplete : TemplatedControl,
             typeof(AbstractAutoComplete));
 
     /// <summary>
-    /// Raised after <see cref="Value" /> was updated by typing, by selecting an option or by setting the
-    /// property, and after a set value was written into the text box. The event bubbles up the element tree.
+    /// Raised once per effective text change, including programmatic and form updates.
     /// </summary>
     public event EventHandler<CompleteValueChangedEventArgs>? ValueChanged
     {
@@ -847,8 +771,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Raised after <see cref="SelectedOption" /> changed and the text was updated from the new option. The
-    /// event args carry the previous option as removed and the new one as added. The event bubbles up the tree.
+    /// Raised when the selected option changes. Clearing the selection leaves free text intact.
+    /// The event carries the removed and added options and bubbles up the tree.
     /// </summary>
     public event EventHandler<SelectionChangedEventArgs> SelectionChanged
     {
@@ -857,10 +781,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     }
 
     /// <summary>
-    /// Raised when a load of <see cref="OptionsAsyncLoader" /> has finished, before a successful result is
-    /// assigned to <see cref="OptionsSource" />. A failed, canceled or timed-out load raises it with a result
-    /// that carries the status code <c>Timeout</c>, <c>Cancelled</c> or <c>Unknown</c>. A load that was
-    /// skipped raises nothing.
+    /// Reports the current remote result, including a failure or timeout, before publishing its rows.
+    /// A superseded query cannot raise this event or replace the next query's results.
     /// </summary>
     public event EventHandler<CompleteOptionsLoadedEventArgs>? OptionsLoaded;
 
@@ -873,9 +795,8 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     public event EventHandler<CompletePopulatingEventArgs>? Populating;
 
     /// <summary>
-    /// Raised after the options were matched against the typed text and before the drop-down opens or closes
-    /// and the text is completed. <see cref="IsLoading" /> is <see langword="false" /> at this point. It is
-    /// raised on every population, with or without an <see cref="OptionsAsyncLoader" />.
+    /// Raised after a successful query publishes its candidates and clears <see cref="IsLoading" />,
+    /// before the popup and inline selection are updated.
     /// </summary>
     public event EventHandler<CompletePopulatedEventArgs>? Populated;
 
@@ -1005,50 +926,13 @@ public abstract class AbstractAutoComplete : TemplatedControl,
 
     #region 运行时字段
 
+    private ItemCollection? _options;
+    private ICandidateList? _candidateList;
+    private protected Popup? _popup;
     private OwnerTokenSet? _popupLayoutTokens;
     private double _itemHeight;
-
-    private readonly ItemCollection _options = new();
-
-    private protected DispatcherTimer? _delayTimer;
-
-    private protected AvaloniaTextBox? _textInputBox;
-
-    private protected IList<IAutoCompleteOption>? _view;
-
-    private protected ICandidateList? _candidateList;
-
-    private protected Popup? _popup;
-
-    private bool _cancelRequested;
-
-    private bool _filterInAction;
-
-    private int _ignoreValuePropertyChange;
-
-    private bool _ignorePropertyChange;
-
-    private int _textSelectionStart;
-
-    private CompositeDisposable? _subscriptionsOnOpen;
-
-    private readonly AsyncSearchLoadCoordinator<string?, CompleteOptionsLoadResult> _asyncLoadCoordinator = new();
-
-    private IDisposable? _textInputBoxSubscriptions;
-
-    private bool _userCalledPopulate;
-
-    private bool _ignoreTextSelectionChange;
-
-    private bool _skipSelectedOptionTextUpdate;
-
-    private bool _isFocused;
-
     private IDisposable? _deactivationSubscription;
-
-
-    private int _popupLifecycleCloseDepth;
-
+    private CompositeDisposable? _subscriptionsOnOpen;
     private EventHandler? _formValueChanged;
 
     #endregion
@@ -1060,208 +944,279 @@ public abstract class AbstractAutoComplete : TemplatedControl,
         IsTabStopProperty.OverrideDefaultValue<AbstractAutoComplete>(false);
         FocusableProperty.OverrideDefaultValue<AbstractAutoComplete>(true);
         LogicalFocusWithin.IsScopeHostProperty.OverrideDefaultValue<AbstractAutoComplete>(true);
-        SelectedOptionProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleSelectedOptionPropertyChanged(e));
-        IsDropDownOpenProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleIsDropDownOpenChanged(e));
-        AsyncLoadDebounceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x, e) => x.ConfigureDebounce(e.GetNewValue<TimeSpan>()));
-        PlacementProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandlePlacementChanged());
-        ValueProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleValuePropertyChanged(e));
-        OptionsSourceProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleItemsSourceChanged(e));
-        FilterValueProperty.Changed.AddClassHandler<AbstractAutoComplete>((x,e) => x.HandleFilterValuePropertyChanged(e));
     }
 
-    public AbstractAutoComplete()
+    /// <summary>
+    /// Initializes the shared input and candidate popup behavior.
+    /// </summary>
+    protected AbstractAutoComplete()
     {
-        Options.CollectionChanged += HandleOptionsChanged;
+        UpdatePlacement();
     }
 
     #endregion
 
     #region 控件 API
 
-    /// <summary>
-    /// Applies <see cref="Placement" /> and installs a StartsWith filter when <see cref="Filter" /> is not set.
-    /// </summary>
-    protected override void OnInitialized()
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
-        base.OnInitialized();
-        HandlePlacementChanged();
-        if (Filter == null)
+        base.OnApplyTemplate(e);
+        ReleaseTemplate();
+        TextInputBox = e.NameScope.Find<AvaloniaTextBox>(AutoCompleteThemeConstants.TextBoxPart);
+        _popup = e.NameScope.Find<Popup>(AutoCompleteThemeConstants.PopupPart);
+        _candidateList = e.NameScope.Find<ICandidateList>(AutoCompleteThemeConstants.CandidateListPart);
+        if (_popup != null)
         {
-            SetCurrentValue(FilterProperty, ValueFilterFactory.BuildFilter(ValueFilterMode.StartsWith));
+            _popup.Opened += HandlePopupOpened;
+            _popup.Closed += HandlePopupClosed;
+            UpdateInputPassThrough();
+        }
+        if (_candidateList != null)
+        {
+            _candidateList.Commit += HandleCandidateListComplete;
+            _candidateList.Cancel += HandleCandidateListCanceled;
+        }
+        if (TextInputBox != null)
+        {
+            TextInputBox.PropertyChanged += HandleEditorPropertyChanged;
+        }
+        if (this.IsAttachedToVisualTree())
+        {
+            ConnectEditor();
         }
     }
 
-    /// <summary>
-    /// Moves the keyboard focus into the text box and selects all of its text when the control gains the focus
-    /// and nothing in the text box is selected.
-    /// </summary>
-    protected override void OnGotFocus(FocusChangedEventArgs e)
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnGotFocus(e);
-        FocusChanged(HasFocus());
+        base.OnAttachedToVisualTree(e);
+        _deactivationSubscription = TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
+        if (TextInputBox != null)
+        {
+            ConnectEditor();
+        }
     }
 
-    /// <summary>
-    /// Closes the drop-down when the focus moves to an element outside the control, and removes the selection
-    /// of the text box when <see cref="ClearSelectionOnLostFocus" /> is set and no context menu is open.
-    /// </summary>
-    protected override void OnLostFocus(FocusChangedEventArgs e)
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        base.OnLostFocus(e);
-        FocusChanged(HasFocus());
+        base.OnDetachedFromVisualTree(e);
+        DisconnectEditor();
+        _deactivationSubscription?.Dispose();
+        _deactivationSubscription = null;
+        CloseForLifecycle();
     }
 
-    /// <summary>
-    /// Keeps the popup in step after the base call: a change of the popup layout tokens renews the token
-    /// subscription, a change of <see cref="DisplayCandidateCount" /> or of the popup padding recalculates the
-    /// maximum popup height, a change of <see cref="IsPopupMatchSelectWidth" /> re-applies the popup width, and
-    /// <see cref="IsPopupPinnedOpen" /> set to <see langword="true" /> opens the drop-down.
-    /// </summary>
+    /// <inheritdoc />
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        if (IsAutoFocus && CanOpen())
+        {
+            TextInputBox?.Focus();
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == PopupLayoutTokenResourceKeysProperty)
+        var property = change.Property;
+        if (property == ValueProperty)
+        {
+            HandleValueChanged(change.GetOldValue<string?>());
+        }
+        else if (property == SelectedOptionProperty)
+        {
+            HandleSelectionChanged(change.GetOldValue<IAutoCompleteOption?>());
+        }
+        else if (property == OptionsSourceProperty)
+        {
+            ReplaceSource();
+        }
+        else if (property == FilterProperty || property == FilterValueSelectorProperty)
+        {
+            RefreshLocalQuery();
+        }
+        else if (property == MinimumPrefixLengthProperty || property == OptionsAsyncLoaderProperty ||
+                 property == AsyncLoadDebounceProperty || property == AsyncLoadTimeoutProperty)
+        {
+            if (_queryOrigin != QueryOrigin.None)
+            {
+                StartQuery(_queryOrigin, FilterValue);
+            }
+        }
+        else if (property == IsDropDownOpenProperty)
+        {
+            HandleDropDownRequest();
+        }
+        else if (property == IsReadOnlyProperty || property == IsEffectivelyEnabledProperty ||
+                 property == IsVisibleProperty)
+        {
+            if (!CanOpen())
+            {
+                CloseForLifecycle();
+            }
+            else if (IsPopupPinnedOpen)
+            {
+                SetCurrentValue(IsDropDownOpenProperty, true);
+            }
+        }
+        else if (property == IsPopupPinnedOpenProperty)
+        {
+            UpdateInputPassThrough();
+            if (IsPopupPinnedOpen)
+            {
+                SetCurrentValue(IsDropDownOpenProperty, true);
+            }
+        }
+        else if (property == PlacementProperty)
+        {
+            UpdatePlacement();
+        }
+        else if (property == PopupLayoutTokenResourceKeysProperty && (_popupLayoutTokens != null || IsDropDownOpen) &&
+                 this.IsAttachedToVisualTree())
         {
             UpdatePopupLayoutTokenSubscription();
         }
-        else if (change.Property == DisplayCandidateCountProperty ||
-                 change.Property == PopupContentPaddingProperty)
+        else if (property == DisplayCandidateCountProperty || property == MaxDropDownHeightProperty ||
+                 property == PopupContentPaddingProperty)
         {
             ConfigureMaxPopupHeight();
         }
-        else if (change.Property == IsPopupMatchSelectWidthProperty)
+        else if (property == IsPopupMatchSelectWidthProperty)
         {
-            ConfigurePopupMinWith(DesiredSize.Width);
-        }
-        else if (change.Property == IsPopupPinnedOpenProperty)
-        {
-            if (change.GetNewValue<bool>() && !IsDropDownOpen)
-            {
-                SetCurrentValue(IsDropDownOpenProperty, true);
-            }
+            ConfigurePopupWidth(Bounds.Width);
         }
     }
 
-    /// <summary>
-    /// Re-applies the popup width from the new width of the control.
-    /// </summary>
+    /// <inheritdoc />
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        ConfigurePopupMinWith(e.NewSize.Width);
+        ConfigurePopupWidth(e.NewSize.Width);
     }
 
     /// <summary>
-    /// Calculates the maximum height of the popup as <see cref="DisplayCandidateCount" /> times the height of a
-    /// candidate row, taken from the popup layout tokens, plus the padding of the popup. It is called when any of
-    /// these values changes.
+    /// Limits the popup to the configured row count and explicit height cap.
     /// </summary>
     protected virtual void ConfigureMaxPopupHeight()
     {
-        MaxPopupHeight = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
+        var height = _itemHeight * DisplayCandidateCount + PopupContentPadding.Top + PopupContentPadding.Bottom;
+        MaxPopupHeight = Math.Min(MaxDropDownHeight, height);
     }
 
     /// <summary>
-    /// Returns whether the control or one of its descendants has the keyboard focus.
+    /// Uses the arranged width when the popup follows the input.
     /// </summary>
-    protected bool HasFocus() => IsKeyboardFocusWithin;
-
-    /// <summary>
-    /// Handles the keys of the drop-down after the base call, when the control is enabled and the key is not
-    /// handled yet. An open drop-down passes the key to the candidate list, and Escape cancels the list. A
-    /// closed drop-down opens on Down. F4 toggles the drop-down and Enter commits the highlighted candidate.
-    /// </summary>
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected virtual void ConfigurePopupWidth(double width)
     {
-        _ = e ?? throw new ArgumentNullException(nameof(e));
-        base.OnKeyDown(e);
-        if (e.Handled || !IsEnabled)
+        if (IsPopupMatchSelectWidth)
+        {
+            EffectivePopupWidth = width;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (ReferenceEquals(e.Source, this) && TextInputBox is { } input && CanOpen())
+        {
+            input.Focus();
+            if (input.SelectionStart == input.SelectionEnd)
+            {
+                input.SelectAll();
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as Visual;
+        if (focused != null && (focused == this || this.IsVisualAncestorOf(focused) || _popup?.IsInsidePopup(focused) == true))
         {
             return;
         }
-
-        // The drop down is open, pass along the key event arguments to the
-        // selection adapter. If it isn't handled by the adapter's logic,
-        // then we handle some simple navigation scenarios for controlling
-        // the drop down.
-        if (IsDropDownOpen)
+        if (ContextFlyout?.IsOpen == true || ContextMenu?.IsOpen == true ||
+            TextInputBox?.ContextFlyout?.IsOpen == true || TextInputBox?.ContextMenu?.IsOpen == true)
         {
-            if (CandidateList != null)
-            {
-                CandidateList.HandleKeyDown(e);
-                if (e.Handled)
-                {
-                    return;
-                }
-            }
-
-            if (e.Key == Key.Escape)
-            {
-                HandleCandidateListCanceled(this, new RoutedEventArgs());
-                e.Handled = true;
-            }
+            return;
         }
-        else
+        Dismiss();
+        if (ClearSelectionOnLostFocus)
         {
-            // The drop down is not open, the Down key will toggle it open.
-            // Ignore key buttons, if they are used for XY focus.
-            if (e.Key == Key.Down
-                && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
-            {
-                SetCurrentValue(IsDropDownOpenProperty, true);
-                e.Handled = true;
-            }
+            ClearTextSelection();
         }
+    }
 
-        // Standard drop down navigation
-        switch (e.Key)
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || !CanOpen() || TextInputBox is AbstractTextInput { IsComposing: true })
         {
-            case Key.F4:
-                SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-                e.Handled = true;
-                break;
+            return;
+        }
+        if (e.Key == Key.F4)
+        {
+            SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && (IsLoading || IsDropDownOpen))
+        {
+            HandleCandidateListCanceled(this, e);
+            e.Handled = true;
+        }
+        else if (IsDropDownOpen && _popup?.IsOpen == true && !IsLoading)
+        {
+            _candidateList?.HandleKeyDown(e);
+        }
+        else if (e.Key == Key.Down && !this.IsAllowedXYNavigationMode(e.KeyDeviceType))
+        {
+            SetCurrentValue(IsDropDownOpenProperty, true);
+            e.Handled = true;
+        }
+    }
 
-            case Key.Enter:
-                if (IsDropDownOpen)
-                {
-                    HandleCandidateListComplete(this, new RoutedEventArgs());
-                    e.Handled = true;
-                }
-                break;
+    /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (!e.Handled && CanOpen() && e.Source is Visual source && _popup?.IsInsidePopup(source) != true)
+        {
+            PseudoClasses.Set(StdPseudoClass.Pressed, !IsDropDownOpen);
+            e.Handled = true;
+        }
+    }
 
-            default:
-                break;
+    /// <inheritdoc />
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        var pressed = PseudoClasses.Contains(StdPseudoClass.Pressed);
+        PseudoClasses.Set(StdPseudoClass.Pressed, false);
+        base.OnPointerReleased(e);
+        if (pressed && !e.Handled && !IsDropDownOpen && CanOpen() &&
+            new Rect(Bounds.Size).Contains(e.GetPosition(this)) && e.Source is Visual source &&
+            _popup?.IsInsidePopup(source) != true)
+        {
+            SetCurrentValue(IsDropDownOpenProperty, true);
+            e.Handled = true;
         }
     }
 
     /// <summary>
-    /// Sets <see cref="IsLoading" /> and raises the <see cref="Populating" /> event. It is called when the typed
-    /// text reaches <see cref="MinimumPrefixLength" /> and the debounce delay, if any, has elapsed.
+    /// Raises the cancellable local query event.
     /// </summary>
-    protected virtual void NotifyPopulating(CompletePopulatingEventArgs e)
-    {
-        IsLoading = true;
-        Populating?.Invoke(this, e);
-    }
+    protected virtual void NotifyPopulating(CompletePopulatingEventArgs e) => Populating?.Invoke(this, e);
 
     /// <summary>
-    /// Clears <see cref="IsLoading" /> and raises the <see cref="Populated" /> event. It is called after the
-    /// options were matched, before the drop-down opens and the text is completed.
+    /// Reports the published candidates of a successful query.
     /// </summary>
-    protected virtual void NotifyPopulated(CompletePopulatedEventArgs e)
-    {
-        IsLoading = false;
-        Populated?.Invoke(this, e);
-    }
-
-    /// <summary>
-    /// Sets the filtered candidate list to <see langword="null" />. Checks of the candidate count then treat the
-    /// control as having no candidates until the options are matched again.
-    /// </summary>
-    protected void ClearView()
-    {
-        _view = null;
-    }
+    protected virtual void NotifyPopulated(CompletePopulatedEventArgs e) => Populated?.Invoke(this, e);
 
     /// <summary>
     /// Raises the <see cref="DropDownOpening" /> event. It is called after <see cref="IsDropDownOpen" /> was set
@@ -1316,224 +1271,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     protected virtual void NotifySelectionChanged(SelectionChangedEventArgs e)
     {
         RaiseEvent(e);
-    }
-
-    /// <summary>
-    /// Connects the new text box, popup and candidate list and opens the popup if requested.
-    /// The template binds <see cref="IsPopupPinnedOpen" /> to the popup.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-
-        if (_popup != null)
-        {
-            _popup.Opened -= HandlePopupOpened;
-            _popup.Closed -= HandlePopupClosed;
-        }
-
-        TextInputBox       = e.NameScope.Find<AvaloniaTextBox>(AutoCompleteThemeConstants.TextBoxPart);
-        _popup        = e.NameScope.Find<Popup>(AutoCompleteThemeConstants.PopupPart);
-        CandidateList = e.NameScope.Find<ICandidateList>(AutoCompleteThemeConstants.CandidateListPart);
-
-        if (_popup != null)
-        {
-            _popup.Opened              += HandlePopupOpened;
-            _popup.Closed              += HandlePopupClosed;
-            _popup.OverlayInputPassThroughElement = TextInputBox;
-        }
-
-        // The drop-down is marked open but the popup of the new template is still closed. Open it through the
-        // opening path: DropDownOpening is raised, and cancelling it sets IsDropDownOpen back to false.
-        if (IsDropDownOpen && _popup != null && !_popup.IsOpen)
-        {
-            OpeningDropDown(false);
-        }
-    }
-
-    /// <summary>
-    /// Subscribes to the deactivation of the owning top level, so that the drop-down closes when the window is
-    /// deactivated, and opens the drop-down when <see cref="IsPopupPinnedOpen" /> is set.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        if (_delayTimer is null && AsyncLoadDebounce > TimeSpan.Zero)
-        {
-            ConfigureDebounce(AsyncLoadDebounce);
-        }
-        SubscribeToTextInput();
-        _deactivationSubscription =
-            TopLevelDeactivation.Subscribe(TopLevel.GetTopLevel(this), HandleWindowDeactivated);
-        if (IsPopupPinnedOpen && !IsDropDownOpen)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, true);
-        }
-    }
-
-    /// <summary>
-    /// Closes the drop-down and the popup as part of the control lifecycle, without raising
-    /// <see cref="DropDownClosing" />, and disposes the top level deactivation subscription.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        _asyncLoadCoordinator.Cancel();
-        IsLoading = false;
-        _userCalledPopulate = false;
-        _textInputBoxSubscriptions?.Dispose();
-        _textInputBoxSubscriptions = null;
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = null;
-        _popupLifecycleCloseDepth++;
-        try
-        {
-            SetCurrentValue(IsDropDownOpenProperty, false);
-            _popup?.CloseForLifecycle();
-        }
-        finally
-        {
-            _popupLifecycleCloseDepth--;
-        }
-
-        ConfigureDebounce(TimeSpan.Zero);
-        base.OnDetachedFromVisualTree(e);
-        _deactivationSubscription?.Dispose();
-        _deactivationSubscription = null;
-    }
-
-    /// <summary>
-    /// Processes a change of the text box text as a user edit. The work is posted to the dispatcher so that the
-    /// selection of the text box is up to date; the candidates are then repopulated, and discarded when the text
-    /// is blank.
-    /// </summary>
-    protected virtual void HandleTextInputBoxTextChanged()
-    {
-        // The selection is updated after the text notification. Only the original input can finish this edit.
-        var input = TextInputBox;
-        Dispatcher.Post(() =>
-        {
-            if (input is null || !ReferenceEquals(input, TextInputBox) || !this.IsAttachedToVisualTree())
-            {
-                return;
-            }
-            HandleValueUpdated(input.Text, true);
-            if (string.IsNullOrWhiteSpace(input.Text))
-            {
-                ClearView();
-            }
-        });
-    }
-
-    /// <summary>
-    /// Commits the chosen candidate. It runs when the candidate list raises <see cref="ICandidateList.Commit" />
-    /// and when Enter is pressed while the drop-down is open: it sets <see cref="SelectedOption" /> to the selected
-    /// item of the candidate list as the current value, which leaves a binding in place, closes the drop-down,
-    /// clears the selection of the text input and focuses the text input. Call the base method from an override to
-    /// commit the choice.
-    /// </summary>
-    private protected virtual void HandleCandidateListComplete(object? sender, RoutedEventArgs e)
-    {
-        SetCurrentValue(SelectedOptionProperty, _candidateList!.SelectedItem);
-        SetCurrentValue(IsDropDownOpenProperty, false);
-        // Text should not be selected
-        ClearTextInputBoxSelection();
-        TextInputBox!.Focus();
-    }
-
-    /// <summary>
-    /// Applies the width of the control to the drop-down while <see cref="IsPopupMatchSelectWidth" /> is
-    /// <see langword="true" />, and leaves the width unchanged otherwise. It is called when the control is sized
-    /// or the property changes.
-    /// </summary>
-    /// <param name="selectWidth">
-    /// The current width of the control.
-    /// </param>
-    protected virtual void ConfigurePopupMinWith(double selectWidth)
-    {
-        if (IsPopupMatchSelectWidth)
-        {
-            SetCurrentValue(EffectivePopupWidthProperty, selectWidth);
-        }
-    }
-
-    /// <summary>
-    /// Handles presses after the base call. A press inside the popup is only marked handled. While the drop-down
-    /// is open, a press in a text box keeps the drop-down open, and a press from a source that is not a control
-    /// closes it. A press on the closed control sets the pressed pseudo class that the release uses to open the
-    /// drop-down.
-    /// </summary>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-
-        if(!e.Handled && e.Source is Visual source)
-        {
-            if (_popup?.IsInsidePopup(source) == true)
-            {
-                e.Handled = true;
-                return;
-            }
-        }
-        if (IsDropDownOpen)
-        {
-            // When a drop-down is open with OverlayDismissEventPassThrough enabled and the control
-            // is pressed, close the drop-down
-            if (e.Source is Control sourceControl)
-            {
-                var textInputBox = sourceControl.FindAncestorOfType<AvaloniaTextBox>();
-                if (textInputBox != null)
-                {
-                    e.Handled = true;
-                    return;
-                }
-            }
-            else
-            {
-                SetCurrentValue(IsDropDownOpenProperty, false);
-                e.Handled = true;
-            }
-
-            e.Handled = true;
-        }
-        else
-        {
-            PseudoClasses.Set(StdPseudoClass.Pressed, true);
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>
-    /// Toggles the drop-down when a press on the control is released outside the popup: an open drop-down closes,
-    /// and a closed one opens when candidates exist. A release inside the popup is only marked handled. The
-    /// pressed pseudo class is cleared before the base call.
-    /// </summary>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        if (!e.Handled && e.Source is Visual source)
-        {
-            if (_popup?.IsInsidePopup(source) == true)
-            {
-                e.Handled = true;
-            }
-            else if (PseudoClasses.Contains(StdPseudoClass.Pressed))
-            {
-                if (IsDropDownOpen)
-                {
-                    SetCurrentValue(IsDropDownOpenProperty, false);
-                }
-                else if (_view?.Count > 0)
-                {
-                    _ignorePropertyChange = true;
-                    SetCurrentValue(IsDropDownOpenProperty, true);
-                    OpeningDropDown(false);
-                }
-
-                e.Handled = true;
-            }
-        }
-
-        PseudoClasses.Set(StdPseudoClass.Pressed, false);
-        base.OnPointerReleased(e);
     }
 
     #endregion
@@ -1607,794 +1344,6 @@ public abstract class AbstractAutoComplete : TemplatedControl,
     protected virtual void NotifySetFeedBackControl(FormValidateFeedback? value)
     {
         FormFeedback = value;
-    }
-
-    #endregion
-
-    #region 内部实现
-
-    private int TextInputBoxSelectionStart
-    {
-        get
-        {
-            if (TextInputBox != null)
-            {
-                return Math.Min(TextInputBox.SelectionStart, TextInputBox.SelectionEnd);
-            }
-            return 0;
-        }
-    }
-
-    private int TextInputBoxSelectionLength
-    {
-        get
-        {
-            if (TextInputBox != null)
-            {
-                return Math.Abs(TextInputBox.SelectionEnd - TextInputBox.SelectionStart);
-            }
-            return 0;
-        }
-    }
-
-    private void FocusChanged(bool hasFocus)
-    {
-        // GotFocus and LostFocus arrive asynchronously, so they only report that the focus changed at some time in
-        // the past. Before the drop-down is closed, the focus of the parent scope is read from the FocusManager to
-        // make sure that it really left the control.
-
-        bool wasFocused = _isFocused;
-        _isFocused = hasFocus;
-
-        if (hasFocus)
-        {
-
-            if (!wasFocused && TextInputBox != null && TextInputBoxSelectionLength <= 0)
-            {
-                TextInputBox.Focus();
-                TextInputBox.SelectAll();
-            }
-        }
-        else
-        {
-            // Check if we still have focus in the parent's focus scope
-            if (GetFocusScope() is { } scope &&
-                (FocusManagerReflectionExtensions.GetFocusManager(this)?.GetFocusedElement(scope) is not { } focused ||
-                 (focused != this &&
-                  (focused is Visual v && !this.IsVisualAncestorOf(v)))))
-            {
-                SetCurrentValue(IsDropDownOpenProperty, false);
-            }
-
-            _userCalledPopulate = false;
-
-            var textInputBoxContextMenuIsOpen = TextInputBox?.ContextFlyout?.IsOpen == true || TextInputBox?.ContextMenu?.IsOpen == true;
-            var contextMenuIsOpen = ContextFlyout?.IsOpen == true || ContextMenu?.IsOpen == true;
-
-            if (!textInputBoxContextMenuIsOpen && !contextMenuIsOpen && ClearSelectionOnLostFocus)
-            {
-                ClearTextInputBoxSelection();
-            }
-        }
-
-        _isFocused = hasFocus;
-
-        IFocusScope? GetFocusScope()
-        {
-            IInputElement? c = this;
-
-            while (c != null)
-            {
-                if (c is IFocusScope scope &&
-                    c is Visual v &&
-                    TopLevel.GetTopLevel(v) is Visual root &&
-                    root.IsVisible)
-                {
-                    return scope;
-                }
-
-                c = (c as Visual)?.GetVisualParent<IInputElement>();
-            }
-
-            return null;
-        }
-    }
-
-    private void ClearTextInputBoxSelection()
-    {
-        if (TextInputBox != null)
-        {
-            int length = TextInputBox.Text?.Length ?? 0;
-            TextInputBox.SelectionStart = length;
-            TextInputBox.SelectionEnd   = length;
-        }
-    }
-
-    private void SubscribeToTextInput()
-    {
-        _textInputBoxSubscriptions ??= _textInputBox?.GetObservable(AvaloniaTextBox.TextProperty)
-            .Skip(1)
-            .Subscribe(_ => HandleTextInputBoxTextChanged());
-    }
-
-    private void UpdatePopupLayoutTokenSubscription()
-    {
-        _popupLayoutTokens?.Dispose();
-        _popupLayoutTokens = PopupLayoutTokenResourceKeys?.Observe(this, RefreshPopupLayout);
-        RefreshPopupLayout();
-    }
-
-    private void RefreshPopupLayout()
-    {
-        var previousRowHeight = _itemHeight;
-        _itemHeight = CandidatePopupLayoutTokenResourceKeys.ReadLength(_popupLayoutTokens?.GetValue(0), _itemHeight) ?? 0;
-        var padding = CandidatePopupLayoutTokenResourceKeys.ReadPadding(_popupLayoutTokens?.GetValue(1), PopupContentPadding);
-        if (padding != PopupContentPadding)
-        {
-            PopupContentPadding = padding;
-        }
-        else if (!previousRowHeight.Equals(_itemHeight))
-        {
-            ConfigureMaxPopupHeight();
-        }
-    }
-
-    private void ConfigureDebounce(TimeSpan delay)
-    {
-        if (_delayTimer != null)
-        {
-            _delayTimer.Stop();
-            _delayTimer.Tick -= PopulateDropDown;
-            _delayTimer = null;
-        }
-
-        if (delay > TimeSpan.Zero)
-        {
-            _delayTimer = new DispatcherTimer { Interval = delay };
-            _delayTimer.Tick += PopulateDropDown;
-        }
-    }
-
-    private void PopulateDropDown(object? sender, EventArgs e)
-    {
-        _delayTimer?.Stop();
-
-        // Update the prefix/search text.
-        FilterValue = Value;
-
-        if (TryPopulateAsync(FilterValue))
-        {
-            return;
-        }
-
-        // A handler of Populating can take the population over by setting Cancel: the control then stops here, the
-        // options are not matched and Populated is not raised.
-        var populating = new CompletePopulatingEventArgs(FilterValue);
-        NotifyPopulating(populating);
-        if (!populating.Cancel)
-        {
-            PopulateComplete();
-        }
-    }
-
-    private void HandlePlacementChanged()
-    {
-        if (Placement == AutoCompletePlacementMode.Bottom)
-        {
-            PopupPlacement = PlacementMode.BottomEdgeAlignedLeft;
-        }
-        else
-        {
-            PopupPlacement = PlacementMode.TopEdgeAlignedLeft;
-        }
-    }
-
-    private void HandleValuePropertyChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        HandleValueUpdated((string?)e.NewValue, false);
-        _formValueChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void HandleFilterValuePropertyChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (_ignorePropertyChange)
-        {
-            _ignorePropertyChange = false;
-            return;
-        }
-
-        // Ensure the property is only written when expected
-        if (!_allowWrite)
-        {
-            // Reset the old value before it was incorrectly written
-            _ignorePropertyChange = true;
-            SetCurrentValue(FilterValueProperty, e.OldValue);
-            throw new InvalidOperationException("Cannot set read-only property FilterValue.");
-        }
-    }
-
-    private void HandleItemsSourceChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        // Clear and set the view on the selection adapter
-        ClearView();
-        _options.SetItemsSource(change.GetNewValue<IEnumerable<IAutoCompleteOption>?>());
-        RefreshView();
-    }
-
-    private void HandleOptionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        RefreshView();
-    }
-
-    private void HandleValueUpdated(string? newText, bool userInitiated)
-    {
-        // Only process this event if it is coming from someone outside
-        // setting the Text dependency property directly.
-        if (_ignoreValuePropertyChange > 0)
-        {
-            _ignoreValuePropertyChange--;
-            return;
-        }
-
-        newText ??= string.Empty;
-
-        // The TextInputBox.TextChanged event was not firing immediately and
-        // was causing an immediate update, even with wrapping. If there is
-        // a selection currently, no update should happen.
-        if (IsCompletionEnabled && TextInputBox != null && TextInputBoxSelectionLength > 0 && TextInputBoxSelectionStart != (TextInputBox.Text?.Length ?? 0))
-        {
-            return;
-        }
-
-        // Evaluate the conditions needed for completion.
-        // 1. Minimum prefix length
-        // 2. If a delay timer is in use, use it
-        bool minimumLengthReached = newText.Length >= MinimumPrefixLength && MinimumPrefixLength >= 0;
-
-        _userCalledPopulate = minimumLengthReached && userInitiated;
-
-        // Update the interface and values only as necessary
-        UpdateValue(newText, userInitiated);
-
-        if (minimumLengthReached)
-        {
-            _ignoreTextSelectionChange = true;
-
-            if (_delayTimer != null)
-            {
-                _delayTimer.Stop();
-                _delayTimer.Start();
-            }
-            else
-            {
-                PopulateDropDown(this, EventArgs.Empty);
-            }
-        }
-        else
-        {
-            FilterValue = string.Empty;
-            if (SelectedOption != null)
-            {
-                _skipSelectedOptionTextUpdate = true;
-            }
-
-            SetCurrentValue(SelectedOptionProperty, null);
-
-            if (IsDropDownOpen)
-            {
-                SetCurrentValue(IsDropDownOpenProperty, false);
-            }
-        }
-    }
-
-    private void UpdateValue(string? value)
-    {
-        UpdateValue(value, null);
-    }
-
-    private void UpdateValue(string? value, bool? userInitiated)
-    {
-        bool callTextChanged = false;
-        // Update the Value property
-        if ((userInitiated ?? true) && Value != value)
-        {
-            _ignoreValuePropertyChange++;
-            SetCurrentValue(ValueProperty, value);
-            callTextChanged = true;
-        }
-
-        // Update the TextInputBox's Text dependency property
-        if ((userInitiated == null || userInitiated == false) && TextInputBox != null && TextInputBox.Text != value)
-        {
-            _ignoreValuePropertyChange++;
-            TextInputBox.Text = value ?? string.Empty;
-
-            // Text dependency property value was set, fire event
-            if (!callTextChanged && (Value == value || Value == null))
-            {
-                callTextChanged = true;
-            }
-        }
-
-        if (callTextChanged)
-        {
-            NotifyValueChanged(new CompleteValueChangedEventArgs(Value, ValueChangedEvent));
-        }
-    }
-
-    private void RefreshView()
-    {
-        // If we have a running filter, trigger a request first
-        if (_filterInAction)
-        {
-            _cancelRequested = true;
-        }
-
-        // Indicate that filtering is ongoing
-        _filterInAction = true;
-
-        try
-        {
-            // Cache the current text value
-            var text = Value ?? string.Empty;
-
-            // Determine if any filtering mode is on
-            bool filtering = Filter != null;
-
-            var items = Options;
-
-            // cache properties
-            var newViewItems = new Collection<IAutoCompleteOption>();
-
-            foreach (var item in items)
-            {
-                if (item is IAutoCompleteOption option)
-                {
-                    // Exit the fitter when requested if cancellation is requested
-                    if (_cancelRequested)
-                    {
-                        return;
-                    }
-
-                    var inResults = !filtering;
-
-                    if (!inResults)
-                    {
-                        inResults = Filter?.Filter(GetValueByOption(option), text) ?? true;
-                    }
-
-                    if (inResults)
-                    {
-                        newViewItems.Add(option);
-                    }
-                }
-            }
-
-            _view = newViewItems;
-            if (_candidateList != null)
-            {
-                if (_candidateList.ItemsSource != _view)
-                {
-                    _candidateList.ItemsSource = _view;
-                }
-            }
-        }
-        finally
-        {
-            // indicate that filtering is not ongoing anymore
-            _filterInAction  = false;
-            _cancelRequested = false;
-        }
-    }
-
-    private static bool IsValidMinimumPrefixLength(int value) => value >= -1;
-
-    private static bool IsValidAsyncLoadDebounce(TimeSpan value) => value.TotalMilliseconds >= 0.0;
-
-    private static bool IsValidMaxDropDownHeight(double value) => value >= 0.0;
-
-    private void HandleIsDropDownOpenChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        // Ignore the change if requested
-        if (_ignorePropertyChange)
-        {
-            _ignorePropertyChange = false;
-            return;
-        }
-
-        bool oldValue = (bool)e.OldValue!;
-        bool newValue = (bool)e.NewValue!;
-
-        if (!newValue && _popupLifecycleCloseDepth > 0)
-        {
-            UpdatePseudoClasses();
-            return;
-        }
-
-        if (!newValue && IsPopupPinnedOpen)
-        {
-            _ignorePropertyChange = true;
-            SetCurrentValue(IsDropDownOpenProperty, oldValue);
-            UpdatePseudoClasses();
-            return;
-        }
-
-        if (newValue)
-        {
-            HandleValueUpdated(Value, true);
-        }
-        else
-        {
-            ClosingDropDown(oldValue);
-        }
-
-        UpdatePseudoClasses();
-    }
-
-    private void HandleSelectedOptionPropertyChanged(AvaloniaPropertyChangedEventArgs e)
-    {
-        if (_ignorePropertyChange)
-        {
-            _ignorePropertyChange = false;
-            return;
-        }
-
-        // Update the text display
-        if (_skipSelectedOptionTextUpdate)
-        {
-            _skipSelectedOptionTextUpdate = false;
-        }
-        else
-        {
-            HandleSelectedOptionChanged(e.NewValue);
-        }
-
-        // Fire the SelectionChanged event
-        var removed = new List<object>(e.OldValue != null ? 1 : 0);
-        if (e.OldValue != null)
-        {
-            removed.Add(e.OldValue);
-        }
-
-        var added = new List<object>(e.NewValue != null ? 1 : 0);
-        if (e.NewValue != null)
-        {
-            added.Add(e.NewValue);
-        }
-
-        NotifySelectionChanged(new SelectionChangedEventArgs(SelectionChangedEvent, removed, added));
-    }
-
-    private void ClosingDropDown(bool oldValue)
-    {
-        var args = new CancelEventArgs();
-        NotifyDropDownClosing(args);
-
-        if (args.Cancel)
-        {
-            _ignorePropertyChange = true;
-            SetCurrentValue(IsDropDownOpenProperty, oldValue);
-        }
-        else if (_popup is { IsOpen: true } popup && !IsDropDownOpen)
-        {
-            popup.IsOpen = false;
-        }
-
-        UpdatePseudoClasses();
-    }
-
-    private void OpeningDropDown(bool oldValue)
-    {
-        if (_popup is null || !IsDropDownOpen)
-        {
-            return;
-        }
-        if (_popup.IsOpen)
-        {
-            // A new request can arrive while the old popup is still playing its exit motion.
-            _popup.CancelCloseAnimation();
-            return;
-        }
-
-        var args = new CancelEventArgs();
-
-        // Opening
-        NotifyDropDownOpening(args);
-
-        if (args.Cancel)
-        {
-            _ignorePropertyChange = true;
-            SetCurrentValue(IsDropDownOpenProperty, oldValue);
-        }
-        else if (IsDropDownOpen)
-        {
-            _popup.IsOpen = true;
-        }
-
-        UpdatePseudoClasses();
-    }
-
-    private void UpdatePseudoClasses()
-    {
-        PseudoClasses.Set(AutoCompletePseudoClass.CandidatePopupOpen, IsDropDownOpen);
-    }
-
-    private void HandleWindowDeactivated(object? sender, EventArgs e)
-    {
-        SetCurrentValue(IsDropDownOpenProperty, false);
-    }
-
-    private void HandlePopupOpened(object? sender, EventArgs e)
-    {
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = new CompositeDisposable(2);
-        this.GetObservable(IsVisibleProperty).Subscribe(HandleIsVisibleChanged).DisposeWith(_subscriptionsOnOpen);
-        this.GetObservable(IsEnabledProperty).Subscribe(HandleIsEnabledChanged).DisposeWith(_subscriptionsOnOpen);
-        this.SubscribeAncestorIsVisible(HandleIsVisibleChanged, _subscriptionsOnOpen);
-        if (CandidateList is { } list)
-        {
-            var match = TryGetMatch(Value, _view, ValueFilterFactory.BuildFilter(ValueFilterMode.EqualsCaseSensitive));
-            list.CandidateSelectedItem = match;
-            list.SelectedItem = list.CandidateSelectedItem;
-        }
-        NotifyDropDownOpened(EventArgs.Empty);
-    }
-
-    private void HandlePopupClosed(object? sender, EventArgs e)
-    {
-        _subscriptionsOnOpen?.Dispose();
-        _subscriptionsOnOpen = null;
-        // Force the drop down dependency property to be false.
-        if (IsDropDownOpen)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, false);
-        }
-
-        NotifyDropDownClosed(EventArgs.Empty);
-    }
-
-    private void HandleIsVisibleChanged(bool isVisible)
-    {
-        if (!isVisible && IsDropDownOpen)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, false);
-        }
-    }
-
-    private void HandleIsEnabledChanged(bool isEnabled)
-    {
-        if (!isEnabled && IsDropDownOpen)
-        {
-            SetCurrentValue(IsDropDownOpenProperty, false);
-        }
-    }
-
-    private bool TryPopulateAsync(string? filterValue)
-    {
-        if (OptionsAsyncLoader == null)
-        {
-            return false;
-        }
-
-        _asyncLoadCoordinator.Timeout = AsyncLoadTimeout;
-        _ = PopulateAsync(filterValue);
-        return true;
-    }
-
-    private async Task PopulateAsync(string? filterValue)
-    {
-        var loader = OptionsAsyncLoader;
-        if (loader == null)
-        {
-            return;
-        }
-
-        var outcome = await _asyncLoadCoordinator.LoadAsync(
-            filterValue,
-            (ctx, token) => loader.LoadAsync(ctx, token));
-
-        if (outcome.IsSkipped || !this.IsAttachedToVisualTree())
-        {
-            return;
-        }
-
-        if (outcome.IsSuccess && outcome.Result != null)
-        {
-            var result = outcome.Result;
-            OptionsLoaded?.Invoke(this, new CompleteOptionsLoadedEventArgs(filterValue, result));
-            SetCurrentValue(OptionsSourceProperty, result.Data);
-
-            if (this.IsAttachedToVisualTree() && ReferenceEquals(OptionsSource, result.Data))
-            {
-                PopulateComplete();
-            }
-            return;
-        }
-
-        var statusCode = outcome.Status switch
-        {
-            AsyncLoadStatus.TimedOut  => RpcStatusCode.Timeout,
-            AsyncLoadStatus.Cancelled => RpcStatusCode.Cancelled,
-            _                         => RpcStatusCode.Unknown
-        };
-
-        OptionsLoaded?.Invoke(this, new CompleteOptionsLoadedEventArgs(filterValue, new CompleteOptionsLoadResult()
-        {
-            UserFriendlyMessage = outcome.Error?.Message,
-            StatusCode          = statusCode
-        }));
-    }
-
-    private void PopulateComplete()
-    {
-        // Apply the search filter
-        RefreshView();
-
-        // Fire the Populated event containing the read-only view data.
-        var populated = new CompletePopulatedEventArgs(_view);
-        NotifyPopulated(populated);
-
-        bool isDropDownOpen = _userCalledPopulate && (_view!.Count > 0);
-        if (isDropDownOpen != IsDropDownOpen)
-        {
-            _ignorePropertyChange = true;
-            SetCurrentValue(IsDropDownOpenProperty, isDropDownOpen);
-        }
-        if (IsDropDownOpen)
-        {
-            OpeningDropDown(false);
-        }
-        else if (_popup?.IsOpen == true)
-        {
-            ClosingDropDown(true);
-        }
-
-        UpdateTextCompletion(_userCalledPopulate);
-    }
-
-    private void UpdateTextCompletion(bool userInitiated)
-    {
-        // By default this method will clear the selected value
-        object? newSelectedItem = null;
-        string? value           = Value;
-        //
-        // Text search is StartsWith explicit and only when enabled, in
-        // line with WPF's ComboBox lookup. When in use it will associate
-        // a Value with the Text if it is found in ItemsSource. This is
-        // only valid when there is data and the user initiated the action.
-        if (_view?.Count > 0)
-        {
-            if (IsCompletionEnabled && TextInputBox != null && userInitiated)
-            {
-                int currentLength = TextInputBox.Text?.Length ?? 0;
-                int selectionStart = TextInputBoxSelectionStart;
-                if (selectionStart == value?.Length && selectionStart > _textSelectionStart)
-                {
-                    // When the FilterMode dependency property is set to
-                    // either StartsWith or StartsWithCaseSensitive, the
-                    // first item in the view is used. This will improve
-                    // performance on the lookup. It assumes that the
-                    // FilterMode the user has selected is an acceptable
-                    // case sensitive matching function for their scenario.
-                    var top = Filter?.Mode == ValueFilterMode.StartsWith || Filter?.Mode == ValueFilterMode.StartsWithCaseSensitive
-                        ? _view[0]
-                        : TryGetMatch(value, _view, ValueFilterFactory.BuildFilter(ValueFilterMode.StartsWith));
-
-                    // If the search was successful, update SelectedOption
-                    if (top != null)
-                    {
-                        newSelectedItem = top;
-                        var topString = (top.Content ?? top.Header ?? top.ItemKey)?.ToString();
-
-                        // Only replace partially when the two words being the same
-                        int minLength = Math.Min(topString?.Length ?? 0, Value?.Length ?? 0);
-                        var isPrefixMatch = Value == null || topString == null
-                            ? Value == topString
-                            : string.Compare(Value, 0, topString, 0, minLength, StringComparison.CurrentCultureIgnoreCase) == 0;
-                        if (isPrefixMatch)
-                        {
-                            // Update the text
-                            UpdateValue(topString);
-                            // Select the text past the user's caret
-                            TextInputBox.SelectionStart = currentLength;
-                            TextInputBox.SelectionEnd = topString?.Length ?? 0;
-                        }
-                    }
-                }
-            }
-            else
-            {
-                // Perform an exact string lookup for the text. This is a
-                // design change from the original Toolkit release when the
-                // IsTextCompletionEnabled property behaved just like the
-                // WPF ComboBox's IsTextSearchEnabled property.
-                //
-                // This change provides the behavior that most people expect
-                // to find: a lookup for the value is always performed.
-                newSelectedItem = TryGetMatch(value, _view, ValueFilterFactory.BuildFilter(ValueFilterMode.EqualsCaseSensitive));
-            }
-        }
-
-        // Update the selected item property
-
-        if (SelectedOption != newSelectedItem)
-        {
-            _skipSelectedOptionTextUpdate = true;
-        }
-        SetCurrentValue(SelectedOptionProperty, newSelectedItem);
-
-        // Restore updates for TextSelection
-        if (_ignoreTextSelectionChange)
-        {
-            _ignoreTextSelectionChange = false;
-            if (TextInputBox != null)
-            {
-                _textSelectionStart = TextInputBoxSelectionStart;
-            }
-        }
-    }
-
-    private IAutoCompleteOption? TryGetMatch(string? filterValue, IList<IAutoCompleteOption>? view, IValueFilter? predicate)
-    {
-        if (predicate is null)
-        {
-            return null;
-        }
-
-        if (view != null && view.Count > 0)
-        {
-            foreach (var option in view)
-            {
-                var value = GetValueByOption(option);
-                if (predicate.Filter(value, filterValue))
-                {
-                    return option;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private string? GetValueByOption(IAutoCompleteOption option)
-    {
-        string? value = null;
-        if (FilterValueSelector != null)
-        {
-            value = FilterValueSelector(option)?.ToString();
-        }
-        else
-        {
-            value = option.Header?.ToString() ?? option.Content?.ToString() ?? option.ItemKey?.ToString();
-        }
-        return value;
-    }
-
-    private void HandleSelectedOptionChanged(object? newItem)
-    {
-        string? text = null;
-
-        if (newItem == null)
-        {
-            text = FilterValue;
-        }
-        else if (newItem is IAutoCompleteOption option)
-        {
-            text = option.Content?.ToString() ?? option.Header?.ToString() ?? option.ItemKey?.ToString();
-        }
-        // Update the Text property and the TextInputBox values
-        UpdateValue(text);
-
-        // Move the caret to the end of the text box
-        ClearTextInputBoxSelection();
-    }
-
-    private void HandleCandidateListCanceled(object? sender, RoutedEventArgs e)
-    {
-        UpdateValue(FilterValue);
-        // Completion will update the selected value
-        UpdateTextCompletion(false);
-        SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
     #endregion

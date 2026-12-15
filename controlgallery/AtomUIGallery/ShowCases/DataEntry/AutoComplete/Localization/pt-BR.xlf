@@ -15,8 +15,8 @@
     </unit>
     <unit id="BasicDescription">
       <segment>
-        <source>Basic usage, set data source of autocomplete with options property.</source>
-        <target state="translated">Uso básico, defina a fonte de dados do autocomplete com a propriedade options.</target>
+        <source>Type to see suggestions. The second input keeps its text in sync with the view model.</source>
+        <target state="translated">Digite para ver sugestões. O segundo campo mantém o texto sincronizado com o modelo de exibição.</target>
       </segment>
     </unit>
     <unit id="BasicTitle">
@@ -27,8 +27,8 @@
     </unit>
     <unit id="CertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Certain Category.</source>
-        <target state="translated">Demonstração de Padrões de Consulta: Categoria Determinada.</target>
+        <source>Open the list to browse categories. Use the arrow keys to skip headings and select a result.</source>
+        <target state="translated">Abra a lista para ver as categorias. Use as setas para pular os títulos e selecionar um resultado.</target>
       </segment>
     </unit>
     <unit id="CertainCategoryTitle">
@@ -51,8 +51,8 @@
     </unit>
     <unit id="CustomInputDescription">
       <segment>
-        <source>Customize the input component.</source>
-        <target state="translated">Personalize o componente de entrada.</target>
+        <source>The multiline editor shows a character count and limits input to 100 characters.</source>
+        <target state="translated">O campo de várias linhas exibe a contagem e limita a entrada a 100 caracteres.</target>
       </segment>
     </unit>
     <unit id="CustomInputTitle">
@@ -297,8 +297,8 @@
     </unit>
     <unit id="UncertainCategoryDescription">
       <segment>
-        <source>Demonstration of Lookup Patterns: Uncertain Category.</source>
-        <target state="translated">Demonstração de Padrões de Consulta: Categoria Indeterminada.</target>
+        <source>Results appear after a short pause. Choosing a result inserts its value without the descriptive label.</source>
+        <target state="translated">Os resultados aparecem após uma breve pausa. A seleção insere apenas o valor, sem a descrição.</target>
       </segment>
     </unit>
     <unit id="UncertainCategoryTitle">

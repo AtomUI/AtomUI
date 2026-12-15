@@ -90,6 +90,7 @@
                                                    PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                    Width="200" />
                                 <atom:AutoComplete Name="ControlledAutoComplete"
+                                                   Value="{Binding ControlledValue, Mode=TwoWay}"
                                                    OptionsAsyncLoader="{Binding BasicOptionsAsyncLoader}"
                                                    PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextControlMode}"
                                                    Width="200" />
@@ -119,6 +120,8 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                             <atom:AutoCompleteTextArea Name="CustomInputAutoComplete"
+                                                       MaxLength="100"
+                                                       IsShowCount="True"
                                                        OptionsAsyncLoader="{Binding CustomInputOptionsAsyncLoader}"
                                                        PlaceholderText="{gallery:AutoCompleteShowCaseLangResource P2PlaceholderTextInputHere}"
                                                        Width="200"
@@ -151,15 +154,17 @@
                             <StackPanel>
                             <StackPanel.Styles>
                                 <Style Selector="atom|AutoCompleteSearchEdit.semantic-certain-category">
-                                    <atom:AutoCompletePopupRootStyle x:SetterTargetType="Border">
+                                    <atom:AutoCompleteSearchEditPopupRootStyle x:SetterTargetType="Border">
+                                        <Setter Property="MaxWidth" Value="500" />
                                         <Setter Property="Width" Value="500" />
-                                    </atom:AutoCompletePopupRootStyle>
-                                    <atom:AutoCompletePopupListStyle x:SetterTargetType="TemplatedControl">
+                                    </atom:AutoCompleteSearchEditPopupRootStyle>
+                                    <atom:AutoCompleteSearchEditPopupListStyle x:SetterTargetType="TemplatedControl">
                                         <Setter Property="MaxHeight" Value="300" />
-                                    </atom:AutoCompletePopupListStyle>
+                                    </atom:AutoCompleteSearchEditPopupListStyle>
                                 </Style>
                             </StackPanel.Styles>
                             <atom:AutoCompleteSearchEdit Name="CertainCategoryAutoComplete"
+                                                         MinimumPrefixLength="0"
                                                          Classes="semantic-certain-category"
                                                          SizeType="Large"
                                                          IsPopupMatchSelectWidth="False"
@@ -214,6 +219,7 @@
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:AutoCompleteViewModel">
                             <atom:AutoCompleteSearchEdit Name="UncertainCategoryAutoComplete"
+                                                         AsyncLoadDebounce="0:0:0.15"
                                                          SizeType="Large"
                                                          Width="300"
                                                          SearchButtonStyle="Primary"

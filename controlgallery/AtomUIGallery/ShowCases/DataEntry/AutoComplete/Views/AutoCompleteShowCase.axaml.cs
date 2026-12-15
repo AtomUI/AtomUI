@@ -5,8 +5,14 @@ using P2 = AtomUIGallery.Localization.AutoCompleteShowCaseLangResourceKind;
 
 namespace AtomUIGallery.ShowCases.AutoComplete;
 
+/// <summary>
+/// Wires the local suggestions and the asynchronous loaders for the AutoComplete examples.
+/// </summary>
 public partial class AutoCompleteShowCase : GalleryReactiveUserControl<AutoCompleteViewModel>
 {
+    /// <summary>
+    /// Catalog identifier used to localize the sample options.
+    /// </summary>
     public const string LanguageId = nameof(AutoCompleteShowCase);
 
     public AutoCompleteShowCase()
@@ -48,13 +54,13 @@ public partial class AutoCompleteShowCase : GalleryReactiveUserControl<AutoCompl
     {
         vm.CertainCategoryOptions =
         [
-            new CategoryAutoCompleteOption { Header = L(P2.P2TextLibraries),  Content = "Libraries",  IsGroupHeader = true },
+            new CategoryAutoCompleteOption { Header = L(P2.P2TextLibraries),  Content = "Libraries",  IsGroupHeader = true, IsEnabled = false },
             new CategoryAutoCompleteOption { Header = L(P2.P2ItemAntDesign),  Content = "AntDesign",  ReferenceCount = 10000 },
             new CategoryAutoCompleteOption { Header = L(P2.P2ItemAntDesignUi), Content = "AntDesign UI", ReferenceCount = 10600 },
-            new CategoryAutoCompleteOption { Header = L(P2.P2TextSolutions),  Content = "Solutions",  IsGroupHeader = true },
+            new CategoryAutoCompleteOption { Header = L(P2.P2TextSolutions),  Content = "Solutions",  IsGroupHeader = true, IsEnabled = false },
             new CategoryAutoCompleteOption { Header = L(P2.P2ItemAntDesignUiFaq), Content = "AntDesign UI FAQ", ReferenceCount = 60100 },
             new CategoryAutoCompleteOption { Header = L(P2.P2ItemAntDesignFaq), Content = "AntDesign FAQ", ReferenceCount = 30010 },
-            new CategoryAutoCompleteOption { Header = L(P2.P2TextArticles),   Content = "Articles",   IsGroupHeader = true },
+            new CategoryAutoCompleteOption { Header = L(P2.P2TextArticles),   Content = "Articles",   IsGroupHeader = true, IsEnabled = false },
             new CategoryAutoCompleteOption { Header = L(P2.P2ItemDesignLanguage), Content = "AntDesign design language", ReferenceCount = 100000 }
         ];
     }

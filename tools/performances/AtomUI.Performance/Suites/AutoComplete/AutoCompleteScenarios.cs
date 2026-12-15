@@ -1,6 +1,6 @@
 using AtomUI.Controls.Utils;
 using AtomUI.Desktop.Controls;
-using Avalonia.Interactivity;
+using Window = AtomUI.Desktop.Controls.Window;
 
 namespace AtomUI.Performance;
 
@@ -47,20 +47,22 @@ internal static partial class Program
                 AsyncLoadDebounce = TimeSpan.FromMilliseconds(120),
                 OptionsSource     = CreateAutoCompleteOptions()
             }),
-            new PerfScenario("AutoComplete.PopupMaterialized", _ => MaterializeAutoCompletePopupAfterLoaded(new AutoComplete
+            new PerfScenario("AutoComplete.PopupMaterialized", _ => new AutoComplete
             {
                 Width               = 240,
                 MinimumPrefixLength = 0,
                 OptionsSource       = CreateAutoCompleteOptions(),
-                Value               = "a"
-            })),
-            new PerfScenario("AutoComplete.SearchEdit.PopupMaterialized", _ => MaterializeAutoCompletePopupAfterLoaded(new AutoCompleteSearchEdit
+                Value               = "a",
+                IsDropDownOpen      = true
+            }) { CreateWindow = static () => new Window() },
+            new PerfScenario("AutoComplete.SearchEdit.PopupMaterialized", _ => new AutoCompleteSearchEdit
             {
                 Width               = 300,
                 MinimumPrefixLength = 0,
                 OptionsSource       = CreateAutoCompleteOptions(),
-                Value               = "a"
-            }))
+                Value               = "a",
+                IsDropDownOpen      = true
+            }) { CreateWindow = static () => new Window() }
         ];
     }
 
@@ -75,18 +77,5 @@ internal static partial class Program
             new AutoCompleteOption { Header = "Cherry", Content = "Cherry" },
             new AutoCompleteOption { Header = "Orange", Content = "Orange" }
         ];
-    }
-
-    private static T MaterializeAutoCompletePopupAfterLoaded<T>(T autoComplete)
-        where T : AbstractAutoComplete
-    {
-        void HandleLoaded(object? sender, RoutedEventArgs args)
-        {
-            autoComplete.Loaded -= HandleLoaded;
-            MaterializeLazyPopupContentForTest(autoComplete);
-        }
-
-        autoComplete.Loaded += HandleLoaded;
-        return autoComplete;
     }
 }

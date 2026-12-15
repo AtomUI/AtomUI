@@ -1,6 +1,4 @@
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -94,30 +92,4 @@ public partial class AutoCompleteSearchEdit : CompactSpaceAwareAutoComplete
     }
 
     #endregion
-    
-    private AutoCompleteSearchEditBox? _searchEditBox;
-
-    /// <summary>
-    /// Finds the search box of the template after the base implementation has run, so that
-    /// <see cref="GetBorderThicknessForCompactSpace" /> can read its border width.
-    /// An override must call the base implementation, which binds the text box and the suggestion list parts.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _searchEditBox = e.NameScope.Find<AutoCompleteSearchEditBox>(AutoCompleteThemeConstants.TextBoxPart);
-    }
-    
-    /// <summary>
-    /// Returns the border width of the search box, or 0 when the template has no search box that provides one.
-    /// A compact <c>Space</c> reads this value from the control.
-    /// </summary>
-    protected override double GetBorderThicknessForCompactSpace()
-    {
-        if (_searchEditBox is ICompactSpaceAware compactSpaceAware)
-        {
-            return compactSpaceAware.GetBorderThickness();
-        }
-        return 0.0d;
-    }
 }

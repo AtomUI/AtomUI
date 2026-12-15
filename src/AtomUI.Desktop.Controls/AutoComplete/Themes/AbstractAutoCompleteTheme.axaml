@@ -13,10 +13,12 @@
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Top" />
         <Setter Property="PlaceholderForeground" Value="{atom:OwnerTokenResource ColorTextPlaceholder}" />
+        <Style Selector="^ /template/ :is(TextBox)#PART_TextBox">
+            <Setter Property="TextBox.MaxLength"
+                    Value="{Binding (atom:AbstractAutoComplete).MaxLength, RelativeSource={RelativeSource TemplatedParent}}" />
+        </Style>
         <Style Selector="^ /template/ atom|Popup#PART_Popup">
             <Setter Property="MarginToAnchor" Value="{atom:PopupTokenResource MarginToAnchor}" />
-            <Setter Property="PopupRootShadow" Value="{atom:PopupTokenResource PopupRootShadow}" />
-            <Setter Property="OverlayHostShadow" Value="{atom:PopupTokenResource OverlayHostShadow}" />
         </Style>
         <!-- Resolved on the control and bound into the frame inside the (owner-transparent) Popup. -->
         <Setter Property="PopupBackground" Value="{atom:OwnerTokenResource ColorBgElevated}" />

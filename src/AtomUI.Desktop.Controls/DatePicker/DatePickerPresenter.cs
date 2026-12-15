@@ -1,14 +1,11 @@
-using System.Globalization;
 using AtomUI.Controls;
 using AtomUI.Desktop.Controls.Internal.DateViewer;
 using AtomUI.Desktop.Controls.Primitives;
-using AtomUI.Localization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -40,215 +37,244 @@ public sealed class DateSelectedEventArgs(DateTime? value) : EventArgs
 
 internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
 {
-    public static readonly StyledProperty<bool> IsNeedConfirmProperty = DatePicker.IsNeedConfirmProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<bool> IsShowNowProperty = DatePicker.IsShowNowProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<bool> IsShowTimeProperty = DatePicker.IsShowTimeProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<DatePickerMode> PickerModeProperty = DatePicker.PickerModeProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<DateTime?> SelectedDateTimeProperty = DatePicker.SelectedDateTimeProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<DateTime?> PickerDisplayDateProperty = DatePicker.PickerDisplayDateProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<DateTime?> MinDateProperty = DatePicker.MinDateProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<DateTime?> MaxDateProperty = DatePicker.MaxDateProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<ClockIdentifierType> ClockIdentifierProperty = TimePicker.ClockIdentifierProperty.AddOwner<DatePickerPresenter>();
-    public static readonly StyledProperty<TimeSpan?> TempSelectedTimeProperty =
-        AvaloniaProperty.Register<DatePickerPresenter, TimeSpan?>(nameof(TempSelectedTime));
+    #region 公共属性定义
+
+    public static readonly StyledProperty<ClockIdentifierType> ClockIdentifierProperty =
+        DatePicker.ClockIdentifierProperty.AddOwner<DatePickerPresenter>();
+
+    public ClockIdentifierType ClockIdentifier => GetValue(ClockIdentifierProperty);
+
+    #endregion
+
+    #region 内部属性定义
+
     internal static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<DatePickerPresenter>();
-    internal static readonly DirectProperty<DatePickerPresenter, bool> IsButtonsPanelVisibleProperty =
-        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsButtonsPanelVisible), o => o.IsButtonsPanelVisible);
+
     internal static readonly DirectProperty<DatePickerPresenter, bool> IsTimeSelectionVisibleProperty =
         AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsTimeSelectionVisible), o => o.IsTimeSelectionVisible);
 
-    public bool IsNeedConfirm { get => GetValue(IsNeedConfirmProperty); set => SetValue(IsNeedConfirmProperty, value); }
-    public bool IsShowNow { get => GetValue(IsShowNowProperty); set => SetValue(IsShowNowProperty, value); }
-    public bool IsShowTime { get => GetValue(IsShowTimeProperty); set => SetValue(IsShowTimeProperty, value); }
-    public DatePickerMode PickerMode { get => GetValue(PickerModeProperty); set => SetValue(PickerModeProperty, value); }
-    public DateTime? SelectedDateTime { get => GetValue(SelectedDateTimeProperty); set => SetValue(SelectedDateTimeProperty, value); }
-    public DateTime? PickerDisplayDate { get => GetValue(PickerDisplayDateProperty); set => SetValue(PickerDisplayDateProperty, value); }
-    public DateTime? MinDate { get => GetValue(MinDateProperty); set => SetValue(MinDateProperty, value); }
-    public DateTime? MaxDate { get => GetValue(MaxDateProperty); set => SetValue(MaxDateProperty, value); }
-    public ClockIdentifierType ClockIdentifier { get => GetValue(ClockIdentifierProperty); set => SetValue(ClockIdentifierProperty, value); }
-    public TimeSpan? TempSelectedTime { get => GetValue(TempSelectedTimeProperty); set => SetValue(TempSelectedTimeProperty, value); }
-    internal bool IsMotionEnabled { get => GetValue(IsMotionEnabledProperty); set => SetValue(IsMotionEnabledProperty, value); }
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsTodayVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsTodayVisible), o => o.IsTodayVisible);
 
-    private bool _buttonsPanelVisible;
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsNowVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsNowVisible), o => o.IsNowVisible);
+
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsConfirmVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsConfirmVisible), o => o.IsConfirmVisible);
+
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsButtonsPanelVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsButtonsPanelVisible), o => o.IsButtonsPanelVisible);
+
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsTodayEnabledProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsTodayEnabled), o => o.IsTodayEnabled);
+
+    internal static readonly DirectProperty<DatePickerPresenter, bool> IsConfirmEnabledProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, bool>(nameof(IsConfirmEnabled), o => o.IsConfirmEnabled);
+
+    internal static readonly DirectProperty<DatePickerPresenter, TimeSpan?> SelectedTimeProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerPresenter, TimeSpan?>(nameof(SelectedTime), o => o.SelectedTime);
+
+    internal bool IsMotionEnabled => GetValue(IsMotionEnabledProperty);
+
     private bool _isTimeSelectionVisible;
-    internal bool IsButtonsPanelVisible
-    {
-        get => _buttonsPanelVisible;
-        private set => SetAndRaise(IsButtonsPanelVisibleProperty, ref _buttonsPanelVisible, value);
-    }
+
     internal bool IsTimeSelectionVisible
     {
         get => _isTimeSelectionVisible;
         private set => SetAndRaise(IsTimeSelectionVisibleProperty, ref _isTimeSelectionVisible, value);
     }
 
-    public event EventHandler<DateSelectedEventArgs>? HoverDateTimeChanged;
-    public event EventHandler<ChoosingStatusEventArgs>? ChoosingStatusChanged;
+    private bool _isTodayVisible;
 
-    protected Button? NowButton;
-    protected Button? TodayButton;
-    protected Button? ConfirmButton;
-    protected TimeView? TimeView;
-    protected DateViewer? SingleViewer;
-    protected RangeDateViewer? RangeViewer;
-    protected readonly DatePickerEditSession EditSession = new();
-
-    private DateTime _displayDate = DateTime.Today;
-    private DateViewerPanelKind _panelKind;
-    private bool _sessionOpened;
-    protected bool UpdatingCandidate;
-    private CultureInfo _culture = CultureInfo.CurrentCulture;
-    private ILanguageManager? _languageManager;
-    private IDisposable? _viewerOwnerBinding;
-
-    protected virtual bool IsRangeEditor => false;
-    protected virtual DateTime? SecondarySelectedDateTimeCore => null;
-    protected virtual DateRangeActivePart ActiveRangePart => DateRangeActivePart.Start;
-    protected DateRangeActivePart EffectiveActiveRangePart => EditSession.IsOpen ? EditSession.ActivePart : ActiveRangePart;
-    protected virtual int PanelCount => IsRangeEditor && !IsTimeSelectionVisible ? 2 : 1;
-    protected DatePickerDateRangeConstraint EffectiveDateRange =>
-        DatePickerDateRangeConstraint.Create(MinDate, MaxDate, PickerMode);
-
-    internal void ResetOpenPanelState()
+    internal bool IsTodayVisible
     {
+        get => _isTodayVisible;
+        private set => SetAndRaise(IsTodayVisibleProperty, ref _isTodayVisible, value);
+    }
+
+    private bool _isNowVisible;
+
+    internal bool IsNowVisible
+    {
+        get => _isNowVisible;
+        private set => SetAndRaise(IsNowVisibleProperty, ref _isNowVisible, value);
+    }
+
+    private bool _isConfirmVisible;
+
+    internal bool IsConfirmVisible
+    {
+        get => _isConfirmVisible;
+        private set => SetAndRaise(IsConfirmVisibleProperty, ref _isConfirmVisible, value);
+    }
+
+    private bool _isButtonsPanelVisible;
+
+    internal bool IsButtonsPanelVisible
+    {
+        get => _isButtonsPanelVisible;
+        private set => SetAndRaise(IsButtonsPanelVisibleProperty, ref _isButtonsPanelVisible, value);
+    }
+
+    private bool _isTodayEnabled;
+
+    internal bool IsTodayEnabled
+    {
+        get => _isTodayEnabled;
+        private set => SetAndRaise(IsTodayEnabledProperty, ref _isTodayEnabled, value);
+    }
+
+    private bool _isConfirmEnabled;
+
+    internal bool IsConfirmEnabled
+    {
+        get => _isConfirmEnabled;
+        private set => SetAndRaise(IsConfirmEnabledProperty, ref _isConfirmEnabled, value);
+    }
+
+    private TimeSpan? _selectedTime;
+
+    internal TimeSpan? SelectedTime
+    {
+        get => _selectedTime;
+        private set => SetAndRaise(SelectedTimeProperty, ref _selectedTime, value);
+    }
+
+    internal DatePickerEditSession? Session { get; private set; }
+
+    #endregion
+
+    #region 内部事件定义
+
+    internal event EventHandler? DisplayChanged;
+    internal event EventHandler? PartConfirmed;
+
+    #endregion
+
+    #region 内部协作 API
+
+    internal void Begin(InfoPickerInput owner, DateViewerRange committed)
+    {
+        Session = new DatePickerEditSession(owner, committed);
+        Configure(owner);
         _isKeyboardNavigating = false;
-        OpenSession();
-        _displayDate = ResolveOpenDisplayAnchor() ?? DateTime.Today;
-        _panelKind = DateViewer.TargetPanel(ToSelectionUnit(PickerMode));
-        RefreshViewer();
-        SyncTimeViewTimeValue();
-        SetupButtonStatus();
-    }
-
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        DetachTemplate();
-        SingleViewer?.SetHost(null);
-        RangeViewer?.SetHost(null);
-        base.OnApplyTemplate(e);
-        NowButton = e.NameScope.Find<Button>("PART_NowButton");
-        TodayButton = e.NameScope.Find<Button>("PART_TodayButton");
-        ConfirmButton = e.NameScope.Find<Button>("PART_ConfirmButton");
-        TimeView = e.NameScope.Find<TimeView>("PART_TimeView");
-        SingleViewer = e.NameScope.Find<DateViewer>("PART_DateViewer");
-        RangeViewer = e.NameScope.Find<RangeDateViewer>("PART_RangeDateViewer");
-        SingleViewer?.SetHost(this);
-        RangeViewer?.SetHost(this);
-        ForwardTokenOwner();
-        AttachTemplate();
-        if (_sessionOpened)
+        var anchor = Session.IsRange && !Session.IsTimed
+            ? committed.Start ?? committed.End : Session.Candidate;
+        var date = anchor ?? owner.GetValue(DatePicker.PickerDisplayDateProperty) ?? DateTime.Today;
+        _panel = _panel with
         {
-            RefreshViewer();
-        }
-
-        SetupButtonStatus();
-        SetupConfirmButtonEnableStatus();
+            DisplayDate = Session.Bounds.Clamp(date),
+            PanelKind = DateViewer.TargetPanel(_panel.SelectionUnit)
+        };
+        UpdateSelection();
+        PanelSession?.ResetInteraction();
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    internal DatePickerEditSession? End()
     {
-        base.OnAttachedToVisualTree(e);
-        SingleViewer?.SetHost(this);
-        RangeViewer?.SetHost(this);
-        _languageManager = Application.Current is { } app ? global::AtomUI.ApplicationExtensions.GetLanguageManager(app) : null;
-        if (_languageManager is not null)
-        {
-            _languageManager.LanguageChanged += OnLanguageChanged;
-            _culture = _languageManager.Current.FormattingCulture;
-        }
+        var session = Session;
+        Session = null;
+        return session;
     }
 
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    internal void Configure(InfoPickerInput owner)
     {
-        SingleViewer?.SetHost(null);
-        RangeViewer?.SetHost(null);
-        if (_languageManager is not null)
-        {
-            _languageManager.LanguageChanged -= OnLanguageChanged;
-        }
-
-        _languageManager = null;
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (UpdatingCandidate)
+        if (Session is not { } session)
         {
             return;
         }
 
-        if (change.Property == IsShowTimeProperty || change.Property == PickerModeProperty)
+        // The popup creates its presenter outside the input template. Read effective options only
+        // during the edit, including when a pinned owner becomes read-only.
+        SetCurrentValue(IsEnabledProperty, !owner.IsReadOnly && owner.IsEffectivelyEnabled);
+        SetCurrentValue(IsMotionEnabledProperty, owner.IsMotionEnabled);
+        SetCurrentValue(ClockIdentifierProperty, owner.GetValue(DatePicker.ClockIdentifierProperty));
+        session.Configure(owner);
+        var culture = DatePickerFormattingHelper.GetFormattingCulture();
+        var unit = ToSelectionUnit(session.Bounds.PickerMode);
+        IsTimeSelectionVisible = session.IsTimed;
+        var shortcut = owner.GetValue(DatePicker.IsShowNowProperty) && unit == DateViewerSelectionUnit.Date;
+        IsNowVisible = shortcut && session.IsTimed;
+        IsTodayVisible = shortcut && !session.IsTimed;
+        IsConfirmVisible = session.IsConfirmationRequired;
+        IsButtonsPanelVisible = shortcut || IsConfirmVisible;
+        IsTodayEnabled = session.Bounds.Contains(DateTime.Today);
+        _panel = _panel with
         {
-            UpdateTimeVisibility();
-        }
-        if (change.Property == PickerModeProperty)
-        {
-            _panelKind = DateViewer.TargetPanel(ToSelectionUnit(PickerMode));
-        }
-        if (change.Property == SelectedDateTimeProperty || change.Property == PickerDisplayDateProperty ||
-            change.Property == MinDateProperty || change.Property == MaxDateProperty ||
-            change.Property == IsNeedConfirmProperty || change.Property == IsShowTimeProperty ||
-            change.Property == PickerModeProperty || IsRangeProperty(change.Property))
-        {
-            if (_sessionOpened)
-            {
-                var input = CreateInput();
-                if (IsRangeEditor)
-                {
-                    var committed = EditSession.Input.Committed;
-                    if (change.Property == SelectedDateTimeProperty)
-                    {
-                        committed = committed with { Start = SelectedDateTime };
-                    }
-                    else if (IsRangeProperty(change.Property))
-                    {
-                        committed = committed with { End = SecondarySelectedDateTimeCore };
-                    }
+            SelectionUnit = unit,
+            Today = DateTime.Today,
+            Culture = culture,
+            FirstDayOfWeek = DatePanelAlgorithms.GetWeekFirstDay(culture),
+            IsShowWeek = unit == DateViewerSelectionUnit.Week,
+            PanelCount = session.IsRange && !session.IsTimed ? 2 : 1,
+            IsRangeSelection = session.IsRange,
+            ConstraintMode = DatePanelConstraintMode.Picker,
+            MinDate = session.Bounds.Start,
+            MaxDate = session.Bounds.End
+        };
+    }
 
-                    input = input with { Committed = committed };
-                }
-                EditSession.Apply(new DatePickerEditAction.Reconfigure(input));
-                RefreshViewer();
-            }
-            SetupButtonStatus();
-            SetupConfirmButtonEnableStatus();
+    internal void Refresh()
+    {
+        UpdateSelection();
+        PanelSession?.UpdateInput();
+    }
+
+    internal void Activate(DateRangeActivePart part)
+    {
+        if (Session is { } session && session.Part != part)
+        {
+            session.Activate(part);
+            _isKeyboardNavigating = false;
+            UpdateSelection();
+            PanelSession?.ResetInteraction();
         }
     }
 
-    protected virtual bool IsRangeProperty(AvaloniaProperty property) => false;
-    protected virtual DatePickerEditInput CreateInput() => new()
+    internal void Input(string text, DateTime? parsed)
     {
-        Mode = PickerMode,
-        IsRange = IsRangeEditor,
-        RequestedConfirmation = IsNeedConfirm,
-        ShowTime = IsShowTime,
-        Committed = new DateViewerRange(SelectedDateTime, SecondarySelectedDateTimeCore),
-        ActivePart = ActiveRangePart,
-        DisplayDate = PickerDisplayDate,
-        MinDate = MinDate,
-        MaxDate = MaxDate
-    };
+        if (Session is not { } session)
+        {
+            return;
+        }
+        session.Type(text, parsed);
+        _isKeyboardNavigating = false;
+        UpdateSelection();
+        if (parsed is { } date && session.IsInputValid)
+        {
+            RevealDate(date);
+            PanelSession?.Apply(new DatePanelAction.Focus(date));
+        }
+    }
 
-    protected virtual DateTime? ResolveOpenDisplayAnchor() => EditSession.OpenAnchor;
+    internal bool Submit()
+    {
+        if (Session is not { IsConfirmable: true } session || !IsEnabled)
+        {
+            return false;
+        }
 
-    internal bool RequiresConfirmation => CreateInput().RequiresConfirmation;
-
-    // Navigation keys forwarded from the picker input move the panel's focused cell while keyboard focus stays in
-    // the input; Enter then activates that cell.
-    private bool _isKeyboardNavigating;
-    private bool _activationChoseDate;
-
-    private DatePanelSession? ActivePanelSession => RangeViewer?.PanelSession ?? SingleViewer?.PanelSession;
+        _isKeyboardNavigating = false;
+        if (session.Confirm())
+        {
+            OnConfirmed();
+        }
+        else
+        {
+            UpdateSelection();
+            PanelSession?.ResetInteraction();
+            PartConfirmed?.Invoke(this, EventArgs.Empty);
+        }
+        return true;
+    }
 
     /// <summary>
     /// Moves the panel focus for a navigation key pressed in the picker input; false for other keys.
     /// </summary>
     internal bool NavigateByKey(Key key)
     {
-        if (!_sessionOpened || ActivePanelSession is not { } session)
+        if (Session is null || PanelSession is not { } session)
         {
             return false;
         }
@@ -278,395 +304,26 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         return true;
     }
 
-    /// <summary>
-    /// Activates the cell reached by keyboard navigation; false when the keyboard has not moved the panel.
-    /// </summary>
     internal bool ActivateKeyboardFocus()
     {
-        if (!_isKeyboardNavigating || ActivePanelSession is not { } session)
+        if (!_isKeyboardNavigating || PanelSession is not { } panel)
         {
             return false;
         }
 
-        _activationChoseDate = false;
-        session.Apply(new DatePanelAction.ActivateFocused());
-        if (_activationChoseDate)
-        {
-            _isKeyboardNavigating = false;
-            // Keyboard submission needs no confirm button, as in Ant Design.
-            if (RequiresConfirmation)
-            {
-                SubmitCandidate();
-            }
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// Moves the candidate to a value typed into the picker input; false when the value is not selectable.
-    /// </summary>
-    internal bool InputDate(DateTime value)
-    {
-        if (!_sessionOpened || !EffectiveDateRange.Contains(value))
-        {
-            return false;
-        }
-
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.InputDate(value)));
-        RevealDate(value);
-        ActivePanelSession?.Apply(new DatePanelAction.Focus(value));
+        // Only Enter confirms a keyboard choice. A later pointer click still follows the
+        // configured confirmation policy, even if the user previously moved the focus by key.
         _isKeyboardNavigating = false;
-        SyncTimeViewTimeValue();
+        var kind = _panel.PanelKind;
+        panel.Apply(new DatePanelAction.ActivateFocused());
+        if (kind == DateViewer.TargetPanel(_panel.SelectionUnit) &&
+            Session is { IsConfirmationRequired: true } session && panel.FocusedValue is { } focused &&
+            session.Candidate?.Date == session.Bounds.Normalize(focused))
+        {
+            Submit();
+        }
         return true;
     }
-
-    /// <summary>
-    /// Submits the candidate from the keyboard, which needs no confirm button, as in Ant Design.
-    /// </summary>
-    internal DatePickerCommitKind SubmitCandidate()
-    {
-        if (!_sessionOpened)
-        {
-            return DatePickerCommitKind.None;
-        }
-
-        var result = EditSession.Apply(new DatePickerEditAction.Confirm());
-        ApplyResult(result);
-        return result.CommitKind;
-    }
-
-    /// <summary>
-    /// Reverts the candidate of this open session to the committed value.
-    /// </summary>
-    internal void CancelEdit()
-    {
-        if (_sessionOpened)
-        {
-            ApplyResult(EditSession.Close(DatePickerCloseReason.Escape));
-            SyncTimeViewTimeValue();
-        }
-    }
-
-    private void RevealDate(DateTime value)
-    {
-        var targetPanel = DateViewer.TargetPanel(ToSelectionUnit(PickerMode));
-        if (_panelKind == targetPanel && targetPanel == DateViewerPanelKind.Date)
-        {
-            // Keep the pages when the date is already shown; a dual panel reveals an end date on its right page.
-            var offset = (value.Year - _displayDate.Year) * 12 + value.Month - _displayDate.Month;
-            if (offset >= 0 && offset < PanelCount)
-            {
-                return;
-            }
-
-            _displayDate = EffectiveActiveRangePart == DateRangeActivePart.End
-                ? value.AddMonths(1 - PanelCount) : value;
-        }
-        else
-        {
-            _displayDate = value;
-            _panelKind = targetPanel;
-        }
-        RefreshViewer();
-    }
-
-    protected void OpenSession()
-    {
-        EditSession.Open(CreateInput());
-        _sessionOpened = true;
-        ApplyDraft(EditSession.Draft);
-    }
-
-    protected void ApplyResult(DatePickerEditResult result)
-    {
-        if (result.HasPreview && result.CommitKind == DatePickerCommitKind.None)
-        {
-            EmitHoverDateTimeChanged(result.PreviewValue);
-            return;
-        }
-        ApplyDraft(result.Draft);
-        SetupConfirmButtonEnableStatus();
-        RefreshViewer();
-        if (result.HasPreview)
-        {
-            EmitHoverDateTimeChanged(result.PreviewValue);
-        }
-
-        switch (result.CommitKind)
-        {
-            case DatePickerCommitKind.Partial:
-                OnPartialConfirmed(result);
-                break;
-            case DatePickerCommitKind.Final:
-                ApplyCommitValue(result.CommitValue ?? result.Draft);
-                EmitChoosingStatusChanged(false);
-                base.OnConfirmed();
-                break;
-        }
-    }
-
-    protected virtual void ApplyDraft(DateViewerRange draft)
-    {
-        UpdatingCandidate = true;
-        SetCurrentValue(SelectedDateTimeProperty, draft.Start);
-        UpdatingCandidate = false;
-    }
-
-    protected virtual void ApplyCommitValue(DateViewerRange value) => ApplyDraft(value);
-    protected virtual void OnPartialConfirmed(DatePickerEditResult result) { }
-
-    protected virtual void SetupConfirmButtonEnableStatus()
-    {
-        if (ConfirmButton is not null)
-        {
-            ConfirmButton.IsEnabled = EditSession.CanConfirm;
-        }
-    }
-
-    protected virtual void NotifyConfirmButtonClicked() =>
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.Confirm()));
-    protected virtual void NotifyTodayButtonClicked()
-    {
-        _displayDate = DateTime.Today;
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.Today(DateTime.Today)));
-    }
-    protected virtual void NotifyNowButtonClicked()
-    {
-        var now = DateTime.Now;
-        _displayDate = now;
-        var result = EditSession.Apply(new DatePickerEditAction.Now(now));
-        SyncTimeViewTimeValue();
-        ApplyResult(result);
-    }
-    protected virtual void NotifyCalendarViewDateHoverChanged(DateTime? value) =>
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.PreviewDate(value)));
-    protected virtual void NotifyCalendarViewDateSelected() { }
-    protected virtual void NotifyTimeViewHoverChanged(TimeSpan? value) =>
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.PreviewTime(value)));
-
-    protected virtual void TimeViewTempTimeSelected(TimeSpan? value)
-    {
-        SetCurrentValue(TempSelectedTimeProperty, value);
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.ChooseTime(value)));
-    }
-
-    protected virtual void SyncTimeViewTimeValue()
-    {
-        if (TimeView is not null)
-        {
-            TimeView.SelectedTime = EditSession.TimeDisplayValue;
-        }
-    }
-
-    internal void EmitConfirmed() => base.OnConfirmed();
-    protected void EmitChoosingStatusChanged(bool choosing) =>
-        ChoosingStatusChanged?.Invoke(this, new ChoosingStatusEventArgs(choosing));
-    protected void EmitHoverDateTimeChanged(DateTime? value) =>
-        HoverDateTimeChanged?.Invoke(this, new DateSelectedEventArgs(value));
-
-    protected override void OnDismiss()
-    {
-        ApplyResult(EditSession.Close(DatePickerCloseReason.Dismissed));
-        base.OnDismiss();
-    }
-
-    DatePanelInput IDatePanelHost.ReadInput()
-    {
-        var unit = ToSelectionUnit(PickerMode);
-        var firstDay = DatePanelAlgorithms.GetWeekFirstDay(_culture);
-        return new DatePanelInput
-        {
-            DisplayDate = _displayDate,
-            PanelKind = _panelKind,
-            SelectionUnit = unit,
-            Today = DateTime.Today,
-            Culture = _culture,
-            FirstDayOfWeek = firstDay,
-            IsShowWeek = unit == DateViewerSelectionUnit.Week,
-            PanelCount = PanelCount,
-            IsRangeSelection = IsRangeEditor,
-            SelectedDate = IsRangeEditor ? null : EditSession.SelectedDateForDisplay,
-            Range = IsRangeEditor ? EditSession.Draft : null,
-            ActiveRangePart = EffectiveActiveRangePart,
-            WeekNumbering = DateWeekNumbering.Culture,
-            ConstraintMode = DatePanelConstraintMode.Picker,
-            MinDate = EffectiveDateRange.Start,
-            MaxDate = EffectiveDateRange.End
-        };
-    }
-
-    void IDatePanelHost.NavigateTo(DateTime displayDate, DateViewerPanelKind panelKind)
-    {
-        _displayDate = displayDate;
-        _panelKind = panelKind;
-        RefreshViewer();
-    }
-
-    void IDatePanelHost.Activate(DateCellSelection selection)
-    {
-        var target = DateViewer.TargetPanel(ToSelectionUnit(PickerMode));
-        var current = selection.Kind switch
-        {
-            DateViewerCellType.Month => DateViewerPanelKind.Month,
-            DateViewerCellType.Quarter => DateViewerPanelKind.Quarter,
-            DateViewerCellType.Year => DateViewerPanelKind.Year,
-            _ => DateViewerPanelKind.Date
-        };
-        if (current != target)
-        {
-            _displayDate = selection.Value;
-            _panelKind = current == DateViewerPanelKind.Year && target == DateViewerPanelKind.Date
-                ? DateViewerPanelKind.Month : target;
-            RefreshViewer();
-            return;
-        }
-        _activationChoseDate = true;
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.ChooseDate(selection.Value)));
-    }
-
-    void IDatePanelHost.Preview(DateTime? value) => NotifyCalendarViewDateHoverChanged(value);
-
-    private void RefreshViewer()
-    {
-        SingleViewer?.RefreshHost();
-        RangeViewer?.RefreshHost();
-    }
-
-    /// <summary>
-    /// The picker supplies the panel theme and header of its popup date viewer, so the viewer takes the presenter's Token
-    /// owner (the picker's, forwarded by InfoPickerInput) instead of the DateViewer identity, as the Calendar does for its
-    /// grid: <c>Controls[DatePicker]</c> / <c>Controls[RangeDatePicker]</c> reach the popup cells, header and panel text,
-    /// while the DateViewer's Own Tokens are still read from the DateViewer identity (borrowed Own Tokens).
-    /// </summary>
-    private void ForwardTokenOwner()
-    {
-        _viewerOwnerBinding?.Dispose();
-        Control? viewer = (Control?)SingleViewer ?? RangeViewer;
-        _viewerOwnerBinding = viewer is null ? null : TokenOwnerForwarding.Forward(this, viewer);
-    }
-
-    private void AttachTemplate()
-    {
-        if (SingleViewer is not null)
-        {
-            SingleViewer.PointerEntered += OnViewerPointerEntered;
-            SingleViewer.PointerExited += OnViewerPointerExited;
-        }
-        if (RangeViewer is not null)
-        {
-            RangeViewer.PointerEntered += OnViewerPointerEntered;
-            RangeViewer.PointerExited += OnViewerPointerExited;
-        }
-        if (TimeView is not null)
-        {
-            TimeView.HoverTimeChanged += OnTimeHover;
-            TimeView.TimeSelected += OnTimeSelected;
-            TimeView.TempTimeSelected += OnTempTimeSelected;
-            SyncTimeViewTimeValue();
-        }
-        if (TodayButton is not null)
-        {
-            TodayButton.Click += OnTodayClick;
-            TodayButton.PointerEntered += OnTodayEnter;
-            TodayButton.PointerExited += OnActionExit;
-        }
-        if (NowButton is not null)
-        {
-            NowButton.Click += OnNowClick;
-            NowButton.PointerEntered += OnNowEnter;
-            NowButton.PointerExited += OnActionExit;
-        }
-        if (ConfirmButton is not null)
-        {
-            ConfirmButton.Click += OnConfirmClick;
-            ConfirmButton.PointerEntered += OnConfirmEnter;
-            ConfirmButton.PointerExited += OnActionExit;
-        }
-    }
-
-    private void DetachTemplate()
-    {
-        if (SingleViewer is not null)
-        {
-            SingleViewer.PointerEntered -= OnViewerPointerEntered;
-            SingleViewer.PointerExited -= OnViewerPointerExited;
-        }
-        if (RangeViewer is not null)
-        {
-            RangeViewer.PointerEntered -= OnViewerPointerEntered;
-            RangeViewer.PointerExited -= OnViewerPointerExited;
-        }
-        if (TimeView is not null)
-        {
-            TimeView.HoverTimeChanged -= OnTimeHover;
-            TimeView.TimeSelected -= OnTimeSelected;
-            TimeView.TempTimeSelected -= OnTempTimeSelected;
-        }
-        if (TodayButton is not null)
-        {
-            TodayButton.Click -= OnTodayClick;
-            TodayButton.PointerEntered -= OnTodayEnter;
-            TodayButton.PointerExited -= OnActionExit;
-        }
-        if (NowButton is not null)
-        {
-            NowButton.Click -= OnNowClick;
-            NowButton.PointerEntered -= OnNowEnter;
-            NowButton.PointerExited -= OnActionExit;
-        }
-        if (ConfirmButton is not null)
-        {
-            ConfirmButton.Click -= OnConfirmClick;
-            ConfirmButton.PointerEntered -= OnConfirmEnter;
-            ConfirmButton.PointerExited -= OnActionExit;
-        }
-    }
-
-    private void SetupButtonStatus()
-    {
-        UpdateTimeVisibility();
-        if (NowButton is null || TodayButton is null || ConfirmButton is null)
-        {
-            return;
-        }
-
-        var input = CreateInput();
-        ConfirmButton.IsVisible = input.RequiresConfirmation;
-        TodayButton.IsEnabled = EffectiveDateRange.Contains(DateTime.Today);
-        NowButton.IsEnabled = EffectiveDateRange.Contains(DateTime.Now);
-        NowButton.IsVisible = IsShowNow && PickerMode == DatePickerMode.Date && IsTimeSelectionVisible;
-        TodayButton.IsVisible = IsShowNow && PickerMode == DatePickerMode.Date && !IsTimeSelectionVisible;
-        var centered = !input.RequiresConfirmation ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        NowButton.HorizontalAlignment = centered;
-        TodayButton.HorizontalAlignment = centered;
-        IsButtonsPanelVisible = NowButton.IsVisible || TodayButton.IsVisible || ConfirmButton.IsVisible;
-    }
-
-    private void UpdateTimeVisibility() => IsTimeSelectionVisible = IsShowTime && PickerMode == DatePickerMode.Date;
-    private void OnLanguageChanged(object? sender, LanguageChangedEventArgs e)
-    {
-        _culture = _languageManager?.Current.FormattingCulture ?? CultureInfo.CurrentCulture;
-        RefreshViewer();
-    }
-    private void OnViewerPointerEntered(object? sender, PointerEventArgs e) => EmitChoosingStatusChanged(true);
-    private void OnViewerPointerExited(object? sender, PointerEventArgs e) => EmitChoosingStatusChanged(false);
-    private void OnTimeHover(object? sender, TimeSelectedEventArgs e) => NotifyTimeViewHoverChanged(e.Time);
-    private void OnTempTimeSelected(object? sender, TimeSelectedEventArgs e) => TimeViewTempTimeSelected(e.Time);
-    private void OnTimeSelected(object? sender, TimeSelectedEventArgs e)
-    {
-        if (!CreateInput().RequiresConfirmation)
-        {
-            ApplyResult(EditSession.Apply(new DatePickerEditAction.SubmitTime(e.Time ?? TimeSpan.Zero)));
-        }
-    }
-    private void OnTodayClick(object? sender, RoutedEventArgs e) => NotifyTodayButtonClicked();
-    private void OnNowClick(object? sender, RoutedEventArgs e) => NotifyNowButtonClicked();
-    private void OnConfirmClick(object? sender, RoutedEventArgs e) => NotifyConfirmButtonClicked();
-    private void OnTodayEnter(object? sender, PointerEventArgs e) => EmitHoverDateTimeChanged(DateTime.Today);
-    private void OnNowEnter(object? sender, PointerEventArgs e) => EmitHoverDateTimeChanged(DateTime.Now);
-    private void OnConfirmEnter(object? sender, PointerEventArgs e) =>
-        ApplyResult(EditSession.Apply(new DatePickerEditAction.PreviewCandidate()));
-    private void OnActionExit(object? sender, PointerEventArgs e) => EmitChoosingStatusChanged(false);
 
     internal static DateViewerSelectionUnit ToSelectionUnit(DatePickerMode mode) => mode switch
     {
@@ -677,4 +334,297 @@ internal partial class DatePickerPresenter : PickerPresenterBase, IDatePanelHost
         DatePickerMode.Year => DateViewerSelectionUnit.Year,
         _ => throw new ArgumentOutOfRangeException(nameof(mode))
     };
+
+    #endregion
+
+    private Button? _nowButton;
+    private Button? _todayButton;
+    private Button? _confirmButton;
+    private TimeView? _timeView;
+    private DateViewer? _singleViewer;
+    private RangeDateViewer? _rangeViewer;
+    private IDisposable? _viewerOwnerBinding;
+    private DatePanelInput _panel = new();
+    private bool _isKeyboardNavigating;
+    private DatePanelSession? PanelSession => _rangeViewer?.PanelSession ?? _singleViewer?.PanelSession;
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        DetachTemplate();
+        base.OnApplyTemplate(e);
+        _nowButton = e.NameScope.Find<Button>("PART_NowButton");
+        _todayButton = e.NameScope.Find<Button>("PART_TodayButton");
+        _confirmButton = e.NameScope.Find<Button>("PART_ConfirmButton");
+        _timeView = e.NameScope.Find<TimeView>("PART_TimeView");
+        _singleViewer = e.NameScope.Find<DateViewer>("PART_DateViewer");
+        _rangeViewer = e.NameScope.Find<RangeDateViewer>("PART_RangeDateViewer");
+        AttachTemplate();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ConnectViewer();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        DisconnectViewer();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None)
+        {
+            OnDismiss();
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
+
+    #region 实现 IDatePanelHost 接口
+
+    DatePanelInput IDatePanelHost.ReadInput() => _panel;
+
+    void IDatePanelHost.NavigateTo(DateTime displayDate, DateViewerPanelKind panelKind)
+    {
+        _panel = _panel with { DisplayDate = displayDate, PanelKind = panelKind };
+        RefreshViewer();
+    }
+
+    void IDatePanelHost.Activate(DateCellSelection selection)
+    {
+        if (Session is not { } session || !IsEnabled)
+        {
+            return;
+        }
+        var target = DateViewer.TargetPanel(_panel.SelectionUnit);
+        var current = selection.Kind switch
+        {
+            DateViewerCellType.Month => DateViewerPanelKind.Month,
+            DateViewerCellType.Quarter => DateViewerPanelKind.Quarter,
+            DateViewerCellType.Year => DateViewerPanelKind.Year,
+            _ => DateViewerPanelKind.Date
+        };
+        if (current != target)
+        {
+            var next = current == DateViewerPanelKind.Year && target == DateViewerPanelKind.Date
+                ? DateViewerPanelKind.Month : target;
+            ((IDatePanelHost)this).NavigateTo(selection.Value, next);
+            return;
+        }
+        if (session.Bounds.Contains(selection.Value))
+        {
+            session.ChooseDate(session.Combine(selection.Value, session.Time));
+            UpdateSelection();
+            _isKeyboardNavigating = false;
+            if (!session.IsConfirmationRequired)
+            {
+                Submit();
+            }
+        }
+    }
+
+    void IDatePanelHost.Preview(DateTime? value)
+    {
+        if (Session is { } session)
+        {
+            Preview(value is { } date ? session.Combine(date, session.Time) : null);
+        }
+    }
+
+    #endregion
+
+    private void RevealDate(DateTime value)
+    {
+        var target = DateViewer.TargetPanel(_panel.SelectionUnit);
+        if (_panel.PanelKind == target && target == DateViewerPanelKind.Date)
+        {
+            var offset = (value.Year - _panel.DisplayDate.Year) * 12 + value.Month - _panel.DisplayDate.Month;
+            if (offset >= 0 && offset < _panel.PanelCount)
+            {
+                return;
+            }
+            if (Session?.Part == DateRangeActivePart.End && _panel.PanelCount == 2 &&
+                (value.Year > 1 || value.Month > 1))
+            {
+                value = value.AddMonths(-1);
+            }
+        }
+        _panel = _panel with { DisplayDate = value, PanelKind = target };
+        RefreshViewer();
+    }
+
+    private void UpdateSelection()
+    {
+        if (Session is not { } session)
+        {
+            return;
+        }
+        IsConfirmEnabled = session.IsConfirmable;
+        SelectedTime = session.Time;
+        _panel = _panel with
+        {
+            SelectedDate = session.IsRange ? null : session.Draft.Start,
+            Range = session.IsRange ? session.Draft : null,
+            ActiveRangePart = session.Part
+        };
+        DisplayChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Preview(DateTime? value)
+    {
+        if (Session is { } session && session.Preview != value)
+        {
+            session.Preview = value;
+            DisplayChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void RefreshViewer()
+    {
+        _singleViewer?.RefreshHost();
+        _rangeViewer?.RefreshHost();
+    }
+
+    private void ConnectViewer()
+    {
+        _singleViewer?.SetHost(this);
+        _rangeViewer?.SetHost(this);
+        // The token owner is selected at runtime for either hosted viewer, including after reattachment.
+        if (_viewerOwnerBinding is null && ((Control?)_singleViewer ?? _rangeViewer) is { } viewer)
+        {
+            _viewerOwnerBinding = TokenOwnerForwarding.Forward(this, viewer);
+        }
+    }
+
+    private void DisconnectViewer()
+    {
+        _viewerOwnerBinding?.Dispose();
+        _viewerOwnerBinding = null;
+        _singleViewer?.SetHost(null);
+        _rangeViewer?.SetHost(null);
+    }
+
+    private void AttachTemplate()
+    {
+        ConnectViewer();
+        if (_singleViewer is not null)
+        {
+            _singleViewer.PointerExited += OnViewerPointerExited;
+        }
+        if (_rangeViewer is not null)
+        {
+            _rangeViewer.PointerExited += OnViewerPointerExited;
+        }
+        if (_timeView is not null)
+        {
+            _timeView.HoverTimeChanged += OnTimeHover;
+            _timeView.TimeSelected += OnTimeSelected;
+            _timeView.TempTimeSelected += OnTempTimeSelected;
+        }
+        if (_todayButton is not null)
+        {
+            _todayButton.Click += OnTodayClick;
+            _todayButton.PointerEntered += OnTodayEnter;
+            _todayButton.PointerExited += OnActionExit;
+        }
+        if (_nowButton is not null)
+        {
+            _nowButton.Click += OnNowClick;
+            _nowButton.PointerEntered += OnNowEnter;
+            _nowButton.PointerExited += OnActionExit;
+        }
+        if (_confirmButton is not null)
+        {
+            _confirmButton.Click += OnConfirmClick;
+            _confirmButton.PointerEntered += OnConfirmEnter;
+            _confirmButton.PointerExited += OnActionExit;
+        }
+    }
+
+    private void DetachTemplate()
+    {
+        DisconnectViewer();
+        if (_singleViewer is not null)
+        {
+            _singleViewer.PointerExited -= OnViewerPointerExited;
+        }
+        if (_rangeViewer is not null)
+        {
+            _rangeViewer.PointerExited -= OnViewerPointerExited;
+        }
+        if (_timeView is not null)
+        {
+            _timeView.HoverTimeChanged -= OnTimeHover;
+            _timeView.TimeSelected -= OnTimeSelected;
+            _timeView.TempTimeSelected -= OnTempTimeSelected;
+        }
+        if (_todayButton is not null)
+        {
+            _todayButton.Click -= OnTodayClick;
+            _todayButton.PointerEntered -= OnTodayEnter;
+            _todayButton.PointerExited -= OnActionExit;
+        }
+        if (_nowButton is not null)
+        {
+            _nowButton.Click -= OnNowClick;
+            _nowButton.PointerEntered -= OnNowEnter;
+            _nowButton.PointerExited -= OnActionExit;
+        }
+        if (_confirmButton is not null)
+        {
+            _confirmButton.Click -= OnConfirmClick;
+            _confirmButton.PointerEntered -= OnConfirmEnter;
+            _confirmButton.PointerExited -= OnActionExit;
+        }
+    }
+
+    private void OnViewerPointerExited(object? sender, PointerEventArgs e) => Preview(null);
+
+    private void OnTimeHover(object? sender, TimeSelectedEventArgs e) =>
+        Preview(Session?.Candidate is { } date && e.Time is { } time ? date.Date.Add(time) : null);
+
+    private void OnTempTimeSelected(object? sender, TimeSelectedEventArgs e)
+    {
+        if (Session is { IsTimed: true } session && e.Time is { } time)
+        {
+            session.ChooseTime(time);
+            UpdateSelection();
+        }
+    }
+
+    private void OnTimeSelected(object? sender, TimeSelectedEventArgs e)
+    {
+        OnTempTimeSelected(sender, e);
+        if (Session is { IsConfirmationRequired: false })
+        {
+            Submit();
+        }
+    }
+
+    private void OnTodayClick(object? sender, RoutedEventArgs e) => ChooseShortcut(DateTime.Today);
+    private void OnNowClick(object? sender, RoutedEventArgs e) => ChooseShortcut(DateTime.Now);
+
+    private void ChooseShortcut(DateTime date)
+    {
+        if (Session is not { } session || !session.Bounds.Contains(date))
+        {
+            return;
+        }
+        session.ChooseDate(date);
+        _panel = _panel with { DisplayDate = date, PanelKind = DateViewerPanelKind.Date };
+        Refresh();
+        if (!session.IsConfirmationRequired || session.IsRange && !session.IsTimed)
+        {
+            Submit();
+        }
+    }
+
+    private void OnConfirmClick(object? sender, RoutedEventArgs e) => Submit();
+    private void OnTodayEnter(object? sender, PointerEventArgs e) => Preview(DateTime.Today);
+    private void OnNowEnter(object? sender, PointerEventArgs e) => Preview(DateTime.Now);
+    private void OnConfirmEnter(object? sender, PointerEventArgs e) => Preview(Session?.Candidate);
+    private void OnActionExit(object? sender, PointerEventArgs e) => Preview(null);
 }

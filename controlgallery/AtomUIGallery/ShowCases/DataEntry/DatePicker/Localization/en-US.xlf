@@ -13,7 +13,7 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, RangeStartSelectedDate, and RangeEndSelectedDate synchronize with the ViewModel without explicitly setting Binding Mode=TwoWay.</source>
+        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
       </segment>
     </unit>
     <unit id="BindingTitle">
@@ -159,6 +159,11 @@
     <unit id="P2PlaceholderTextBorderless">
       <segment>
         <source>Borderless</source>
+      </segment>
+    </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextFilled">
@@ -423,7 +428,7 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Bordered-less style component.</source>
+        <source>Choose an outlined, filled, underlined or borderless input.</source>
       </segment>
     </unit>
     <unit id="VariantsTitle">

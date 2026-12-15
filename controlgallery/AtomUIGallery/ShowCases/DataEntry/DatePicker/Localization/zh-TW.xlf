@@ -15,8 +15,8 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, RangeStartSelectedDate, and RangeEndSelectedDate synchronize with the ViewModel without explicitly setting Binding Mode=TwoWay.</source>
-        <target state="translated">SelectedDateTime、RangeStartSelectedDate 與 RangeEndSelectedDate 默認與 ViewModel 雙向同步，無需顯式設置 Binding Mode=TwoWay。</target>
+        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
+        <target state="translated">SelectedDateTime、StartDateTime 和 EndDateTime 預設使用雙向繫結。</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
@@ -191,6 +191,12 @@
       <segment>
         <source>Borderless</source>
         <target state="translated">無邊框</target>
+      </segment>
+    </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
+        <target state="translated">底線</target>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextFilled">
@@ -507,8 +513,8 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Bordered-less style component.</source>
-        <target state="translated">無邊框風格組件。</target>
+        <source>Choose an outlined, filled, underlined or borderless input.</source>
+        <target state="translated">支援外框、填滿、底線與無框線四種外觀。</target>
       </segment>
     </unit>
     <unit id="VariantsTitle">

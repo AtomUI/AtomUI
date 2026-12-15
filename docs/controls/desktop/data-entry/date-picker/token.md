@@ -38,9 +38,9 @@ Presenter 主题组合 DateViewer/RangeDateViewer、TimeView 与 Footer。固定
 
 DatePicker 与 RangeDatePicker 共享实际日期/时间计算，但 HeaderBorderThickness 仅 DatePicker 有真实 divider 消费；RangePanelSpacing 仅 RangeDatePicker。RangeDatePicker 的日期正文使用独立 RangeDateViewer Own；内嵌公开 Button/Icon 仍独立。将原 DatePicker.RangePanelSpacing 移到 RangeDatePicker，将日期时间列的原 TimePicker 覆盖移到当前日期终端。
 
-## 2026-11-20 新增 Token
+## 弹层箭头
 
-默认值与新增前的外观一致；PrimeNG 主题在各自控件阶段中赋值。
+Ant Design 和 Shadcn 默认显示箭头，PrimeNG 通过取值包关闭箭头。控件打开时将当前 Token 作用域转发给面板，重挂后重新关联。
 
 | Token | 默认值 | 用途 |
 | --- | --- | --- |

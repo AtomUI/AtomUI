@@ -2,6 +2,25 @@
 
 本文档记录 DatePicker 控件级设计、API、主题契约、Token 和实现结构的变化。它不替代仓库根目录 `CHANGELOG.md`，也不作为正式版本发布说明。
 
+## 2026-12-15
+
+### 范围值迁移
+
+| 原用法 | 当前用法 |
+| --- | --- |
+| `RangeStartSelectedDate`、`RangeEndSelectedDate` | 改为 `StartDateTime`、`EndDateTime`，分别支持双向绑定。 |
+| `RangeStartDefaultDate`、`RangeEndDefaultDate` | 改为 `DefaultStartDateTime`、`DefaultEndDateTime`，支持 AXAML 日期时间字符串、绑定和样式。 |
+| Form 使用日期元组 | 读写 `DateViewerRange?`。用 `null` 清空，单端确认后可读取该端。 |
+
+四个属性的类型均为 `DateTime?`。起止端分别判断是否使用默认值，已绑定或显式赋空的端点保持为空。调用 `Reset()` 恢复两个端点的当前默认值。旧属性已移除。
+
+- 单值“现在”使用点击时的日期时间，显式确认和自动提交使用同一候选。
+- 范围端点切换保留各自的时间。单独修改日期不会沿用另一端的时间。
+- 弹层打开期间修改 `IsShowNow` 会立即更新快捷操作与页脚。
+- 统一键入、预览、确认与取消的编辑状态。悬停及选中值变化不再重算输入框预留宽度。
+- 范围输入框等分可用宽度，单侧长占位符不会挤掉另一端。
+- Gallery 展示下划线外观、起止值独立绑定和直接填写日期时间默认值的用法。
+
 ## 2026-12-14
 
 - 弹层打开期间保持输入框激活样式，避免鼠标移入面板或焦点交接时边框短暂恢复默认颜色。

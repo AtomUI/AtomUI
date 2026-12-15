@@ -15,8 +15,8 @@
     </unit>
     <unit id="BindingDescription">
       <segment>
-        <source>SelectedDateTime, RangeStartSelectedDate, and RangeEndSelectedDate synchronize with the ViewModel without explicitly setting Binding Mode=TwoWay.</source>
-        <target state="translated">SelectedDateTime, RangeStartSelectedDate, e RangeEndSelectedDate synchronize com o ViewModel sem explicitly configuração Vinculação Modo=TwoWay.</target>
+        <source>SelectedDateTime, StartDateTime and EndDateTime use two-way binding by default.</source>
+        <target state="translated">SelectedDateTime, StartDateTime e EndDateTime usam vinculação bidirecional por padrão.</target>
       </segment>
     </unit>
     <unit id="BindingTitle">
@@ -191,6 +191,12 @@
       <segment>
         <source>Borderless</source>
         <target state="translated">Sem borda</target>
+      </segment>
+    </unit>
+    <unit id="P2PlaceholderTextUnderlined">
+      <segment>
+        <source>Underlined</source>
+        <target state="translated">Sublinhado</target>
       </segment>
     </unit>
     <unit id="P2PlaceholderTextFilled">
@@ -507,8 +513,8 @@
     </unit>
     <unit id="VariantsDescription">
       <segment>
-        <source>Bordered-less style component.</source>
-        <target state="translated">Bordered-menos estilo component.</target>
+        <source>Choose an outlined, filled, underlined or borderless input.</source>
+        <target state="translated">Escolha um campo com contorno, preenchido, sublinhado ou sem borda.</target>
       </segment>
     </unit>
     <unit id="VariantsTitle">

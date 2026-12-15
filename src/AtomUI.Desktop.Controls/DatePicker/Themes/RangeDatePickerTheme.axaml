@@ -81,11 +81,10 @@
                                                             ContentTemplate="{CompiledBinding $parent[atom:InfoPickerInput].ContentRightAddOnTemplate}" />
                             </StackPanel>
                         </atom:AddOnDecoratedBox.ContentRightAddOn>
-                        <Grid ColumnDefinitions="*, Auto, *">
+                        <atom:RangeDatePickerInputPanel EditorWidth="{TemplateBinding PreferredInputWidth}">
                             <atom:InfoPickerTextBox Name="PART_InfoInputBox"
                                                     KeyboardNavigation.TabIndex="0"
                                                     Classes.semantic-input="True"
-                                                    Grid.Column="0"
                                                     HorizontalContentAlignment="Stretch"
                                                     VerticalContentAlignment="Center"
                                                     VerticalAlignment="Stretch"
@@ -102,7 +101,6 @@
                                                     PlaceholderText="{TemplateBinding PlaceholderText}" />
                             <antdicons:SwapRightOutlined
                                 Name="PART_RangePickerArrow"
-                                Grid.Column="1"
                                 Width="{TemplateBinding RangeArrowSize}"
                                 Height="{TemplateBinding RangeArrowSize}"
                                 FillBrush="{TemplateBinding RangeArrowBrush}"
@@ -111,7 +109,6 @@
                                 Name="PART_SecondaryInfoInputBox"
                                 KeyboardNavigation.TabIndex="1"
                                 Classes.semantic-secondary-input="True"
-                                Grid.Column="2"
                                 HorizontalContentAlignment="Stretch"
                                 VerticalContentAlignment="Center"
                                 VerticalAlignment="Stretch"
@@ -126,7 +123,7 @@
                                 IsReadOnly="{TemplateBinding IsReadOnly}"
                                 Text="{TemplateBinding SecondaryText}"
                                 PlaceholderText="{TemplateBinding SecondaryPlaceholderText}" />
-                        </Grid>
+                        </atom:RangeDatePickerInputPanel>
                     </atom:AddOnDecoratedBox>
                     <Canvas IsHitTestVisible="False">
                         <Rectangle Name="PART_RangePickerIndicator"

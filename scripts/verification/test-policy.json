@@ -1994,6 +1994,7 @@
            "inputs": ["DatePicker", "TimePicker", "Primitives/InfoPickerInput"],
            "references": ["AtomUI.Desktop.Controls"]},
           {"project": "AtomUI.Performance", "directory": "tools/performances/AtomUI.Performance",
+           "baselineDefine": "ATOMUI_DATEPICKER_RANGE_BASELINE",
            "inputs": [], "references": ["AtomUI.Desktop.Controls", "AtomUI.Desktop.Controls.Themes.AntDesign"]}
         ],
         "count": 20,

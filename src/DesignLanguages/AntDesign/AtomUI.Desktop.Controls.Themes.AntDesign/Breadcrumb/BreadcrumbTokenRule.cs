@@ -1,4 +1,5 @@
 using AtomUI.DesignLanguages.AntDesign;
+using AtomUI.Media;
 using AtomUI.Theme.Languages;
 using Avalonia;
 
@@ -14,9 +15,18 @@ internal sealed class BreadcrumbTokenRule : IControlTokenRule<AntDesignToken, Br
     {
         var token  = target.Own;
         var global = target.Global;
-        token.ItemColor                   = global.ColorTextDescription;
+        var description = target.FromGlobal(nameof(global.ColorTextDescription), global.ColorTextDescription);
+        var text = description.IsFixed
+            ? description.Color
+            : ColorContrast.FitForeground(description.Color, global.ColorBgContainer);
+
+        token.ItemColor = text;
+        // Fit text without changing the resting icon. An explicit item color applies to both roles.
+        var item = target.FromOwn(nameof(token.ItemColor), token.ItemColor);
+        global.ColorIcon = item.IsFixed ? item.Color : description.Color;
+
         token.LastItemColor               = global.ColorText;
-        token.LinkColor                   = global.ColorTextDescription;
+        token.LinkColor                   = text;
         token.LinkHoverColor              = global.ColorText;
         token.LinkHoverBgColor            = global.ColorBgTextHover;
         token.SeparatorColor              = global.ColorTextDescription;

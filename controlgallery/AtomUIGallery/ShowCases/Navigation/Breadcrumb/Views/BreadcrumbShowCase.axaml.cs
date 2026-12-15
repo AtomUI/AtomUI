@@ -1,5 +1,3 @@
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
@@ -15,38 +13,6 @@ public partial class BreadcrumbShowCase : GalleryReactiveUserControl<BreadcrumbV
     public BreadcrumbShowCase()
     {
         InitializeComponent();
-        this.WhenActivated(disposables =>
-        {
-            if (DataContext is BreadcrumbViewModel viewModel)
-            {
-                viewModel.BreadcrumbItems = [
-                    new BreadcrumbItemData()
-                    {
-                        Separator = ":",
-                        Content = "Location"
-                    },
-                    new BreadcrumbItemData()
-                    {
-                        NavigateContext = "#",
-                        Content = "Application Center"
-                    },
-                    new BreadcrumbItemData()
-                    {
-                        NavigateContext = "#",
-                        Content         = "Application List"
-                    },
-                    new BreadcrumbItemData()
-                    {
-                        Content         = "An Application"
-                    }
-                ];
-
-                Disposable.Create(() =>
-                {
-                    viewModel.BreadcrumbItems = null;
-                }).DisposeWith(disposables);
-            }
-        });
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

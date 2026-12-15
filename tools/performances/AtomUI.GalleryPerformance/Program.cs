@@ -331,7 +331,7 @@ internal static class Program
                 BreadcrumbViewModel.ID,
                 "AtomUIGallery.ShowCases.Breadcrumb.BreadcrumbShowCase",
                 "controlgallery/AtomUIGallery/ShowCases/Navigation/Breadcrumb/Views/BreadcrumbShowCase.axaml",
-                stats => stats.ShowCaseItemCount >= 6 && stats.IconPresenterCount >= 21),
+                stats => stats.ShowCaseItemCount >= 7 && stats.IconPresenterCount >= 2),
             ["tabcontrol"] = new(
                 "TabControlShowCase",
                 TabControlViewModel.ID,

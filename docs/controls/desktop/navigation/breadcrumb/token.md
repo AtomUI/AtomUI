@@ -1,60 +1,34 @@
 # Breadcrumb Token 设计
 
-本文档定义 Breadcrumb 相关控件 Token 的专属语义、分类、使用范围和兼容边界。控件 Token 的通用分层、命名、计算、Theme Variables 边界和预设色规则见 [AtomUI 控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。Breadcrumb 整体架构见 [Breadcrumb 桌面版架构设计](overview.md)，内部实现原理见 [Breadcrumb 桌面版实现原理](implementation.md)，设计和契约变化记录见 [Breadcrumb Changelog](changelog.md)。
-
 ## 1. 定位
 
-Breadcrumb Token 只表达组件级视觉变量，例如尺寸、间距、颜色、圆角、阴影、图标尺寸和弹层边界。Token 不承载运行时选择、展开、加载、错误、上传任务、过滤条件或业务状态。
-
-当前 Token scope：
-
-- `BreadcrumbToken`，scope id 为 `Breadcrumb`，源码位于 `src/AtomUI.Desktop.Controls/Breadcrumb/BreadcrumbToken.cs`。
+`BreadcrumbToken` 在桌面控件包中声明八项路径专属设计值。每种设计语言的桌面取值包为它们赋值。共享规则见[控件 Token 设计规范](../../../../engineering/development/control-token-guidelines.md)。
 
 ## 2. Token 分类
 
-Token 按控件语义分类维护：
-
-| 分类 | 语义 | 代表 Token |
+| 用途 | Token | 生效范围 |
 | --- | --- | --- |
-| 尺寸与密度 | 控件高度、宽度、图标尺寸、内容最小尺寸。 | `IconSize` |
-| 间距与布局 | padding、margin、gap、offset、popup content padding。 | `BreadcrumbItemContentPadding`、`SeparatorMargin` |
-| 颜色与状态视觉 | 文本、背景、边框、hover、selected、active、disabled 视觉。 | `ItemColor`、`LastItemColor`、`LinkColor`、`LinkHoverColor`、`LinkHoverBgColor`、`SeparatorColor` |
-| 结构与装饰 | 圆角、阴影、指示器、弹层和装饰线相关变量。 | 按源码 Token 语义维护 |
-
-未出现在上表中的 Token 仍按源码中的组件语义维护，不按代码顺序机械分类。
+| 常态与末项 | `ItemColor`、`LastItemColor` | 前者用于普通项文字，后者用于无导航目标的末项文字 |
+| 链接 | `LinkColor`、`LinkHoverColor`、`LinkHoverBgColor` | 常态链接文字、悬停时的文字和图标、悬停背景 |
+| 条目布局 | `BreadcrumbItemContentPadding` | 图文和纯文字模板共用的条目内边距 |
+| 分隔符 | `SeparatorColor`、`SeparatorMargin` | 相邻条目之间的呈现器前景与外边距 |
 
 ## 3. 控件专项模型中的 Token 使用
 
-Breadcrumb 的控件专项模型通过 Theme 消费 Token：
+Ant Design 的普通文字和链接默认以 `ColorTextDescription` 为起点，按 `ColorBgContainer` 将对比度调整到至少 4.5∶1。显式配置的颜色优先。分隔符保持原来的描述色。Shadcn 使用各自风格的描述色与间距。
 
-- C# 控件负责状态归一和伪类同步。
-- AXAML/ControlTheme 负责把 Token 映射到背景、前景、边框、padding、尺寸和动效。
-- Token 默认值从 SharedToken 派生，不直接读取控件实例状态。
-- Token 类型、生成数据和 token.md 应显式维护，不依赖运行时反射扫描。
+静止图标读取 Breadcrumb 作用域的 `ColorIcon`。Ant Design 保留调整前的图标色，PrimeNG 与 Shadcn 沿用条目色。显式设置的 `ItemColor` 同时影响普通项与默认图标。
+
+PrimeNG 的 Aura、Lara、Nora 使用各自的分隔色，普通项与末项使用次级文字色，悬停背景透明，条目内边距为零，分隔符两侧各留 8 DIP。图标尺寸、图文间距与圆角取自 `BreadcrumbItem` 作用域的 `IconSizeSM`、`SpacingXXS`、`BorderRadius`。
 
 ## 4. 控件家族影响
 
-调整 Breadcrumb Token 时必须评估以下范围：
-
-- `Breadcrumb`
-- `BreadcrumbItem`
-- `BreadcrumbItemData`
-- 对应 Gallery ShowCase 的示例和源码片段。
-- Light/Dark 主题、Browser/Desktop 主题和 Compact/Form/Popup 集成场景。
+`BreadcrumbTheme` 消费默认前景与动效开关，`BreadcrumbItemTheme` 应用条目状态。面板在所属 Breadcrumb 上解析分隔符资源，所有分隔符共享观察结果。分隔符内容与模板来自前一项，独立于颜色和外边距。
 
 ## 5. 兼容性要求
 
-- 不删除或重命名已生成的 TokenKind、TokenResource key 和 AXAML 引用。
-- 不把实例状态、交互状态或 `EffectiveXxx` 状态写成 Token。
-- 不在 Token 中展开颜色、variant 和状态的组合矩阵；组合关系应由 Theme selector 表达。
-- Token 默认值变更必须同步评估 Gallery 示例和截图可观察外观。
-- 如需引入新 Token，必须同步 Token 类型、生成资源、主题引用和本文档。
+语言切换应保留业务显式值与[语义样式](semantic-part.md)。链接着色作用于内容呈现器，普通条目的前景覆盖不会替换链接状态色。修改 Token 需同步三个取值包及[变更记录](changelog.md)。
 
 ## 6. 验证策略
 
-| 改动类型 | 验证要求 |
-| --- | --- |
-| Token 文档 | `git diff --check`，检查相对链接存在。 |
-| Token 默认值 | 运行对应控件测试，走查 Light/Dark 和 Browser 主题。 |
-| Token 名称或数量 | 检查 generated TokenResource key、AXAML 引用和 token.md。 |
-| 主题映射 | 走查 hover、pressed、selected、disabled、loading 等状态视觉。 |
+逐款核对明暗、密度、悬停进入与离开、普通末项和可导航末项，检查有效资源、模板实际画刷和间距。验证局部覆盖、清除和主题往返切换。布局与资源释放见[实现原理](implementation.md)，公共契约见[控件概述](overview.md)。

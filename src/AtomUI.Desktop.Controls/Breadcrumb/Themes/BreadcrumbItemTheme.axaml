@@ -6,25 +6,38 @@
     <ControlTheme x:Key="{x:Type atom:BreadcrumbItem}" TargetType="atom:BreadcrumbItem">
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Name="ContentInfoFrame"
-                        CornerRadius="{TemplateBinding CornerRadius}"
-                        Padding="{TemplateBinding Padding}"
-                        Background="{TemplateBinding Background}">
-                    <StackPanel Orientation="Horizontal" Spacing="{atom:BreadcrumbItemTokenResource SpacingXXS}">
-                        <atom:IconPresenter Name="IconPresenter"
-                                             VerticalAlignment="Center"
-                                             Icon="{TemplateBinding Icon}"
-                                             IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <ContentPresenter Name="Content"
-                                          VerticalAlignment="Center"
-                                          VerticalContentAlignment="Center"
-                                          Content="{TemplateBinding Content}"
-                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    </StackPanel>
-                </Border>
+                <ContentPresenter Name="Content"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Background="{TemplateBinding Background}"
+                                  VerticalContentAlignment="Center"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
             </ControlTemplate>
         </Setter>
-        
+
+        <Style Selector="^:has-icon">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="ContentInfoFrame"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}">
+                        <StackPanel Orientation="Horizontal" Spacing="{atom:BreadcrumbItemTokenResource SpacingXXS}">
+                            <atom:IconPresenter Name="IconPresenter"
+                                                 VerticalAlignment="Center"
+                                                 Icon="{TemplateBinding Icon}" />
+                            <ContentPresenter Name="Content"
+                                              VerticalAlignment="Center"
+                                              VerticalContentAlignment="Center"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
         <Setter Property="Padding" Value="{atom:BreadcrumbTokenResource BreadcrumbItemContentPadding}"/>
         <Setter Property="CornerRadius" Value="{atom:BreadcrumbItemTokenResource BorderRadius}"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -41,7 +54,7 @@
                 <Setter Property="Foreground" Value="{atom:BreadcrumbTokenResource LinkColor}"/>
             </Style>
 
-            <Style Selector="^:pointerover">
+            <Style Selector="^:pointerover:not(:disabled)">
                 <Setter Property="Background"
                         Value="{atom:BreadcrumbTokenResource LinkHoverBgColor}" />
 
@@ -59,7 +72,7 @@
         
         <Style Selector="^ /template/ atom|IconPresenter#IconPresenter">
             <Setter Property="IconBrush"
-                    Value="{atom:BreadcrumbTokenResource ItemColor}" />
+                    Value="{atom:BreadcrumbTokenResource ColorIcon}" />
             <Setter Property="Width"
                     Value="{atom:BreadcrumbItemTokenResource IconSizeSM}" />
             <Setter Property="Height"

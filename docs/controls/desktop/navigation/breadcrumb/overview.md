@@ -1,160 +1,47 @@
 # Breadcrumb 桌面版架构设计
 
-本文档定义 `Breadcrumb` 桌面版的最新设计定位、公共契约、状态模型、视觉主题关系和兼容边界。通用控件研发约束见 [控件研发标准](../../../../engineering/development/control-development-guidelines.md)，Semantic Part 契约见 [Breadcrumb Semantic Part 契约](semantic-part.md)，内部实现原理见 [Breadcrumb 桌面版实现原理](implementation.md)，Breadcrumb Token 的专项设计见 [Breadcrumb Token 设计](token.md)，设计和契约变化记录见 [Breadcrumb Changelog](changelog.md)。
-
 ## 1. 控件定位
 
-| 项 | 值 |
-| --- | --- |
-| NuGet 包 | `AtomUI.Desktop.Controls` |
-| .NET 命名空间 | `AtomUI.Desktop.Controls` |
-| AXAML 命名空间 | `https://atomui.net` |
-| Gallery 页面 | `controlgallery/AtomUIGallery/ShowCases/Navigation/Breadcrumb` |
-| 控件状态 | Stable |
-
-Breadcrumb 是 AtomUI 桌面控件体系中的面包屑导航控件，用于展示当前位置路径并提供上级跳转入口。
-
-Breadcrumb 不负责树控件、主导航菜单或完整路由系统。这些职责应由业务层、组合控件或更专用的 AtomUI 控件承担。
-
-Breadcrumb 的公开语义区域使用 `root`、`item` 和 `separator` 三个 Semantic Part；完整契约见 [Breadcrumb Semantic Part 契约](semantic-part.md)。
-
-主要源码入口：
-
-- `src/AtomUI.Desktop.Controls/Breadcrumb`
+`AtomUI.Desktop.Controls.Breadcrumb` 在一行内展示当前位置与上级路径。应用可以提供导航上下文或 URI，自行管理路径数据、历史记录和路由。
 
 ## 2. 设计语言
 
-Breadcrumb 的设计语言围绕控件职责、可观察状态和主题契约组织，而不是围绕模板节点组织。
-
-| 维度 | 含义 | Breadcrumb 中的表达 |
-| --- | --- | --- |
-| 产品语义 | 控件在界面中承担的稳定职责。 | Breadcrumb 是 AtomUI 桌面控件体系中的面包屑导航控件，用于展示当前位置路径并提供上级跳转入口。 |
-| 内容承载 | 用户数据、展示内容、集合项或操作入口如何进入控件。 | `Icon`、`SeparatorTemplate`。 |
-| 状态反馈 | public API、内部状态和伪类如何形成用户可感知反馈。 | motion。 |
-| 主题语义 | ControlTheme、SharedToken、控件 Token 和模板绑定如何表达视觉。 | Breadcrumb Token + ControlTheme。 |
+Ant Design、PrimeNG 和 Shadcn 共用一套条目、事件和分隔符契约。每个语言包提供自己的颜色与间距。控件通过前景、背景和图标反馈导航能力，末项表示当前位置。具体取值职责见 [Token 设计](token.md)。
 
 ## 3. API 与契约模型
 
-Breadcrumb 的公共契约由 public/protected 类型成员、Avalonia 属性、事件、命令、template part、伪类、ControlTheme key 和资源 key 共同组成。维护时应先确认这些契约是否已经被源码、Gallery 示例或文档暴露。
+| 场景 | 用法 |
+| --- | --- |
+| 静态路径 | 在 `Items` 中直接声明 `BreadcrumbItem`，设置内容、图标与导航目标。纯图标项应提供可访问名称。 |
+| 数据路径 | 将 `ItemsSource` 绑定到集合。普通对象按内容显示，`IBreadcrumbItemData` 可以另外提供图标、导航目标、分隔内容和模板。`BreadcrumbItemData` 是该接口的默认实现。 |
+| 条目模板 | `ItemTemplate` 接收原始数据对象。直接条目自己的 `ContentTemplate` 优先。 |
+| 分隔符 | `Separator` 默认是 `/`，`SeparatorTemplate` 默认为空。逐项设置作用于该项之后的间隙，两者可独立覆盖。 |
+| 导航 | `NavigateContext` 传递业务目标，`NavigateUri` 指定系统启动目标。`NavigateRequest` 的参数通过 `BreadcrumbItem` 提供被激活的条目。 |
 
-核心 public surface 按语义分组维护：
-
-| 契约组 | 代表成员 | 维护含义 |
-| --- | --- | --- |
-| 内容与数据 | `Icon`、`SeparatorTemplate` | 定义控件展示内容、输入数据、模板或业务对象入口。 |
-| 交互与状态 | `IsMotionEnabled` | 表达用户可观察状态、可用性、清除、加载或反馈语义。 |
-| 视觉与布局 | `Background`、`BorderBrush`、`BorderThickness`、`CornerRadius`、`Padding` | 表达 root frame 的边框、背景、圆角与内边距（继承自 `TemplatedControl`），配合 Semantic Part 根定制边界使用。 |
-| 其他稳定入口 | `NavigateContext`、`NavigateUri`、`Separator` | 保留为 public surface，变更前需确认 Gallery 和用户 XAML 依赖。 |
-
-当前没有抽取到控件专属 public 事件；交互通知主要来自继承事件、命令或 Gallery 可观察状态。
-
-主要公开类型与枚举：
-
-- 类型：`Breadcrumb`、`BreadcrumbItem`、`BreadcrumbItemData`、`BreadcrumbNavigateEventArgs`。
-- 枚举：无。
-
-稳定 template part：
-
-当前控件没有显式 `[TemplatePart]` 契约；主题节点仍通过 ControlTheme key、资源 key 和 Gallery 可观察行为形成稳定边界。
-
-控件专属或内部伪类包括 `BreadcrumbPseudoClass.HasIcon`、`BreadcrumbPseudoClass.IsLast`、`HasIcon=:has-icon`、`IsLast=:is-last`。这些伪类属于主题 selector 可观察契约，不能在未同步主题和 Gallery 的情况下重命名或删除。
+数据对象上的空分隔值使用父级配置。直接条目显式设置空值会清空分隔内容或模板，清除本地值后重新使用默认配置。没有后继的条目不显示分隔符。
 
 ## 4. 行为与状态模型
 
-Breadcrumb 的状态流按以下路径收敛：
+条目沿用按钮的鼠标、键盘和命令语义。禁用条目不响应输入。存在任一导航目标时，激活条目先执行按钮点击流程，随后由仍拥有该项的 Breadcrumb 发出一次 `NavigateRequest`。事件不提供取消参数。URI 启动前再次核对条目归属与目标。没有导航目标时只执行按钮逻辑。
 
-```text
-Public API / inherited command / item source / user input
-  -> 控件实例状态
-  -> effective state / pseudo-class / template property
-  -> ControlTheme selector / presenter / renderer
-  -> Gallery 可观察行为
-```
-
-状态维护规则：
-
-- Disabled 或不可交互状态优先屏蔽 pointer、keyboard、motion 和提交类反馈。
-- motion 状态由控件实例或明确的数据 owner 推导，不能在 template part 之间双向竞争。
-- 模板重套用时必须把 public API 对应状态回放到新的 part、伪类和主题变量。
-- 集合、弹层、异步、动效或窗口相关状态必须能处理 reset、close、cancel、detach 和 owner 释放。
+`:has-icon` 表示存在图标，`:is-last` 标识末项。更新集合或重新生成容器时，位置状态随实际顺序变化。末项如果有导航目标，仍表现为链接。
 
 ## 5. 视觉与主题模型
 
-Breadcrumb 的视觉模型由控件模板、ControlTheme、SharedToken 和必要的控件 Token 共同构成。
-
-| 主题文件 | 职责 |
-| --- | --- |
-| `BreadcrumbItemTheme.axaml` | 定义集合项、容器项或局部单元的状态视觉。 |
-| `BreadcrumbTheme.axaml` | 提供控件模板、selector、资源绑定和状态视觉。 |
-
-Breadcrumb 使用 `BreadcrumbToken` 作为控件 Token scope。Token 只表达组件视觉语义，不承载 motion 运行时状态。
-
-root frame 由 `Breadcrumb` 自身在 `Render` 中绘制（复用 `BorderRenderHelper`），边框、背景、圆角与内边距由继承自
-`TemplatedControl` 的 root frame 样式属性表达，定制边界见 [Breadcrumb Semantic Part 契约](semantic-part.md)第 3 节。
-分隔符是条目容器之间的兄弟元素（N-1 个、尾随其前一条目），由 `Breadcrumb` 运行时创建并交给 `BreadcrumbItemsPanel`
-交错布局；其默认前景色与间距经 `TokenResourceBinder` 绑定 `SeparatorColor` / `SeparatorMargin`，保持 Template 绑定
-优先级以便 Semantic Part 样式覆盖。带导航能力的条目（`IsNavigateResponsive=True`）的链接前景色绑定 `LinkColor`，
-作用在条目内容呈现器（`^ /template/ ContentPresenter#Content`）上，对齐参考实现的链接锚点着色规则
-（`.ant-breadcrumb-item a`），item 级 Semantic Part 样式不改变链接文字颜色。主题默认 `HorizontalAlignment=Stretch`，
-root 作为块级元素铺满可用宽度。
-
-主题维护规则：
-
-- 不删除或重命名已经稳定的 ControlTheme key、template part、伪类和资源 key。
-- 不把可由 AXAML 表达的模板状态迁移为 C# 动态创建视觉。
-- 不把 hover、pressed、selected、expanded、loading、filter、popup open 等运行时状态写入 Token。
-- Browser 或平台特化主题必须保持同一 API 的语义一致。
+根控件默认横向拉伸，继承的 `Background`、`BorderBrush`、`BorderThickness`、`CornerRadius` 和 `Padding` 控制根框。条目主题按是否有图标选择内容结构。链接颜色直接作用在内容呈现器上，条目级前景定制不替换链接颜色。分隔符独立于按钮命中范围。
 
 ## 6. 控件家族或集成关系
 
-Breadcrumb 与同分类控件共享尺寸、状态、Token、Gallery 展示和验证规则。组合或派生控件应显式说明哪些 API 被继承、覆盖或不支持。
-
-主要协作类型：
-
-- `Breadcrumb`：控件核心或内部协作类型，维护 public surface 与主题可观察行为。
-- `BreadcrumbItem`：集合项、节点或容器类型，承载单项状态和模板协作。
-- `BreadcrumbItemData`：数据、状态或行为协作类型，维护集合同步和事件路径。
-- `BreadcrumbToken`：控件 Token scope，负责从全局 token 派生控件语义变量。
-
-集成关系：
-
-- 与 ThemeManager、SharedToken、ControlTheme、控件文档和 Gallery ShowCase 示例保持一致。
-- 涉及 ItemsSource、Popup、Flyout、Window、Form 或 CompactSpace 的路径必须保持生命周期释放和数据状态同步。
-- 源码目录中的共享基类和内部协作类型形成维护边界，不能只修改桌面包装类而忽略共享状态 owner。
+`Breadcrumb` 继承 `ItemsControl`，`BreadcrumbItem` 继承 Avalonia 的 `Button`。集合通知驱动条目增删、移动、替换和重置。数据对象的普通 CLR 属性由容器准备流程读取，应用需要动态更新时可替换数据项或使用模板绑定。
 
 ## 7. 兼容性不变量
 
-维护 Breadcrumb 时必须保持以下不变量：
-
-- 不擅自新增、删除、重命名或改变 public/protected API、Avalonia 属性、事件和默认值。
-- 不破坏 template part、伪类、ControlTheme key、Token 名称和资源 key。
-- 不改变 Gallery 已展示的 XAML 用法、默认外观、交互顺序和状态优先级。
-- Template part 重新应用、集合替换、弹层关闭、窗口失活和控件 detach 时必须释放旧订阅和资源宿主。
-- 不通过隐藏延迟、强制刷新或吞异常掩盖状态同步问题。
-- 不引入运行时反射扫描作为 API、Token 或数据路径发现机制。
-- 文档只描述当前稳定设计；历史变化记录在 `changelog.md`。
+空路径不产生分隔符。非空路径只有一个末项，相邻项之间恰好一个分隔符。重用直接条目时保留条目本身的配置，释放旧父级提供的默认值。自定义样式使用根样式与生成的 `BreadcrumbItemStyle`、`BreadcrumbSeparatorStyle`。详见[语义部件契约](semantic-part.md)。
 
 ## 8. 专项模型
 
-### 8.1 动效模型
-
-Breadcrumb 的动效只表达状态变化反馈，不应改变 public API 语义。初始加载、禁用态和卸载路径应能抑制或取消动效，避免保留旧控件实例。
+`IsMotionEnabled` 默认读取主题的 `EnableMotion`。初次模板应用与重新挂载时抑制初始化过渡，后续颜色变化使用当前作用域的过渡时长。显式设置的动效开关在不同设计语言下含义相同。
 
 ## 9. 文档导航与验证策略
 
-关联文档：
-
-- [Breadcrumb 桌面版实现原理](implementation.md)
-- [Breadcrumb Token 设计](token.md)
-- [Breadcrumb Changelog](changelog.md)
-
-验证策略：
-
-| 改动类型 | 验证要求 |
-| --- | --- |
-| 文档改动 | 运行 `git diff --check`，检查相对链接存在。 |
-| Public API | 覆盖属性默认值、事件触发、命令和继承语义。 |
-| 状态模型 | 覆盖 motion、disabled、hover、pressed、focus 以及控件特有状态。 |
-| AXAML/Theme | 检查 template part、伪类、资源 key、Light/Dark 主题和 Browser 主题。 |
-| Token | 检查 TokenKind、AXAML token resource、Token 类型、生成数据和 token.md和文档同步。 |
-| Gallery | 走查对应 ShowCase 示例和源码片段入口。 |
+在 Gallery 的 Navigation → Breadcrumb 页面检查基础路径、图标、带参导航、全局分隔符、逐项分隔符、数据模板和语义样式，并核对语义预览。切换设计语言、外观和密度后复核条目位置、链接输入及样式生效情况。内部流程见[实现原理](implementation.md)，历史变化见[控件变更记录](changelog.md)。

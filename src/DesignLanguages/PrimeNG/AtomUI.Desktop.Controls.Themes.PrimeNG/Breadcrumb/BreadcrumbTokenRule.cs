@@ -14,7 +14,6 @@ internal sealed class BreadcrumbTokenRule : IControlTokenRule<PrimeNGToken, Brea
     {
         var token  = target.Own;
         var global = target.Global;
-        // PrimeNG: no control-global overrides; EvaluateGlobal writes nothing.
         PrimeNGBreadcrumbTokens.EvaluateGlobal(in context, global);
         token.ItemColor                   = global.ColorTextDescription;
         token.LastItemColor               = global.ColorText;
@@ -27,5 +26,6 @@ internal sealed class BreadcrumbTokenRule : IControlTokenRule<PrimeNGToken, Brea
             global.UniformlyPaddingXXS, global.UniformlyPaddingXXS);
         // PrimeNG: the preset's control values, over the formulas.
         PrimeNGBreadcrumbTokens.EvaluateOwn(in context, global, token);
+        global.ColorIcon = token.ItemColor;
     }
 }

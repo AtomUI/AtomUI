@@ -1,11 +1,8 @@
 using AtomUI.Controls;
 using AtomUI.Controls.Utils;
-using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
-using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Metadata;
 
@@ -20,11 +17,6 @@ namespace AtomUI.Desktop.Controls;
 public partial class Breadcrumb : ItemsControl, IMotionAwareControl
 {
     #region 公共属性定义
-
-    /// <summary>
-    /// The default value of the <see cref="Separator" /> property.
-    /// </summary>
-    public const string DefaultSeparator = "/";
 
     /// <summary>
     /// Identifies the <see cref="Separator" /> property.
@@ -84,7 +76,7 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
     /// example when the pointer moves over an item.
     /// </summary>
     /// <remarks>
-    /// The value is bound to every item container. When it is not set, the theme supplies it from the
+    /// The value applies to every item container. When it is not set, the theme supplies it from the
     /// <c>EnableMotion</c> design token.
     /// </remarks>
     public bool IsMotionEnabled
@@ -102,12 +94,17 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
     /// <see cref="BreadcrumbItem.NavigateContext" /> is clicked.
     /// </summary>
     /// <remarks>
-    /// The event argument carries the clicked item. The event is raised before a set
-    /// <see cref="BreadcrumbItem.NavigateUri" /> is handed to the system launcher, and it cannot be canceled.
+    /// The event carries the clicked item and cannot be canceled. The system launcher receives the URI
+    /// only if the item still belongs to this breadcrumb and the URI has not changed.
     /// </remarks>
     public event EventHandler<BreadcrumbNavigateEventArgs>? NavigateRequest;
 
     #endregion
+
+    /// <summary>
+    /// The default value of the <see cref="Separator" /> property.
+    /// </summary>
+    public const string DefaultSeparator = "/";
 
     #region 内部协作 API
 
@@ -137,7 +134,6 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
 
     #endregion
 
-    private readonly BreadcrumbSeparatorManager _separatorManager;
     private BorderRenderHelper? _borderRenderHelper;
 
     static Breadcrumb()
@@ -149,25 +145,16 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
             CornerRadiusProperty);
     }
 
-    public Breadcrumb()
-    {
-        _separatorManager = new BreadcrumbSeparatorManager(this);
-    }
-
     /// <summary>
-    /// Creates a new <see cref="BreadcrumbItem" /> as the container for an item and adds the item part class
-    /// to it.
+    /// Creates a container for a data item.
     /// </summary>
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
-        var breadcrumbItem = new BreadcrumbItem();
-        breadcrumbItem.Classes.Add(BreadcrumbSemanticParts.ItemClass);
-        return breadcrumbItem;
+        return new BreadcrumbItem();
     }
 
     /// <summary>
-    /// Returns <see langword="true" /> unless the item is a <see cref="BreadcrumbItem" />, which then serves
-    /// as its own container.
+    /// A <see cref="BreadcrumbItem" /> supplies its own container.
     /// </summary>
     protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
     {
@@ -175,229 +162,84 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
     }
 
     /// <summary>
-    /// Requires the container to be a <see cref="BreadcrumbItem" />, fills it from an
-    /// <see cref="IBreadcrumbItemData" /> item, binds it to this control and then calls
-    /// <see cref="PrepareBreadcrumbItem" />.
+    /// Applies the item data and owner defaults before calling <see cref="PrepareBreadcrumbItem" />.
+    /// An item template receives the original data object.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="container" /> is not a <see cref="BreadcrumbItem" />.
-    /// </exception>
     protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
     {
+        if (container is not BreadcrumbItem breadcrumbItem)
+        {
+            throw new ArgumentOutOfRangeException(nameof(container), "Expected a BreadcrumbItem.");
+        }
+
         base.PrepareContainerForItemOverride(container, item, index);
-        if (container is BreadcrumbItem breadcrumbItem)
+        if (item is IBreadcrumbItemData data and not Visual)
         {
-            breadcrumbItem.Classes.Add(BreadcrumbSemanticParts.ItemClass);
+            if (ItemTemplate is null && DisplayMemberBinding is null)
+            {
+                breadcrumbItem.SetCurrentValue(BreadcrumbItem.ContentProperty, data.Content);
+            }
+            ApplyItemData(breadcrumbItem, data);
+        }
 
-            if (item != null && item is not Visual)
-            {
-                if (item is IBreadcrumbItemData breadcrumbItemData)
-                {
-                    ApplyItemDataContent(breadcrumbItem, breadcrumbItemData);
-                    ApplyItemData(breadcrumbItem, breadcrumbItemData);
-                }
-                else if (!breadcrumbItem.IsSet(BreadcrumbItem.ContentProperty))
-                {
-                    breadcrumbItem.SetCurrentValue(BreadcrumbItem.ContentProperty, item);
-                }
-            }
-            
-            if (ItemTemplate != null)
-            {
-                breadcrumbItem[!BreadcrumbItem.ContentTemplateProperty] = this[!ItemTemplateProperty];
-            }
-            breadcrumbItem[!IsMotionEnabledProperty] = this[!IsMotionEnabledProperty];
-            PrepareBreadcrumbItem(breadcrumbItem, item, index);
-            if (!Equals(Separator, DefaultSeparator) ||
-                SeparatorTemplate is not null)
-            {
-                ConfigureItemSeparator(breadcrumbItem);
-            }
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(container), "The container type is incorrect, it must be type BreadcrumbItem.");
-        }
+        breadcrumbItem.PrepareForOwner(this, item);
+        PrepareBreadcrumbItem(breadcrumbItem, item, index);
     }
 
     /// <summary>
-    /// After the base call, updates which item is the last one and the set of separators.
+    /// Allows a derived breadcrumb to customize a prepared container at the given source index.
     /// </summary>
-    protected override void ContainerForItemPreparedOverride(Control container, object? item, int index)
-    {
-        base.ContainerForItemPreparedOverride(container, item, index);
-        UpdateItemStates();
-    }
-    
-    /// <summary>
-    /// Adjusts a container for a specific item. It is called from
-    /// <see cref="PrepareContainerForItemOverride" /> after the container is filled and bound to this control.
-    /// The default implementation does nothing, so an override does not need to call the base member.
-    /// </summary>
-    /// <param name="breadcrumbItem">
-    /// The container that presents <paramref name="item" />.
-    /// </param>
-    /// <param name="item">
-    /// The item being prepared, or <see langword="null" />.
-    /// </param>
-    /// <param name="index">
-    /// The position of the item in the items source.
-    /// </param>
     protected virtual void PrepareBreadcrumbItem(BreadcrumbItem breadcrumbItem, object? item, int index)
     {
     }
 
     /// <summary>
-    /// After the base call, updates which item is the last one and the set of separators.
-    /// </summary>
-    protected override void ContainerIndexChangedOverride(Control container, int oldIndex, int newIndex)
-    {
-        base.ContainerIndexChangedOverride(container, oldIndex, newIndex);
-        UpdateItemStates();
-    }
-
-    /// <summary>
-    /// Clears the content, icon, navigation and separator values of a generated container before the base
-    /// call, so that a recycled container does not show its previous item. A <see cref="BreadcrumbItem" />
-    /// that was added to the items directly keeps its values. After the base call, the last item state and
-    /// the separators are updated.
+    /// Releases the navigation, icon and separator data of a generated container.
+    /// The base class clears its content and template.
     /// </summary>
     protected override void ClearContainerForItemOverride(Control container)
     {
-        if (container is BreadcrumbItem breadcrumbItem)
+        if (container is BreadcrumbItem item)
         {
-            breadcrumbItem.IsLast = false;
-            if (!ReferenceEquals(ItemFromContainer(breadcrumbItem), breadcrumbItem))
-            {
-                ClearGeneratedItemValues(breadcrumbItem);
-            }
+            item.ClearValue(BreadcrumbItem.IconProperty);
+            item.ClearValue(BreadcrumbItem.NavigateContextProperty);
+            item.ClearValue(BreadcrumbItem.NavigateUriProperty);
+            item.ClearValue(BreadcrumbItem.SeparatorProperty);
+            item.ClearValue(BreadcrumbItem.SeparatorTemplateProperty);
         }
-
         base.ClearContainerForItemOverride(container);
-        UpdateItemStates();
     }
 
     /// <summary>
-    /// After the base call, forwards a changed <see cref="Separator" /> or <see cref="SeparatorTemplate" />
-    /// to every realized item container, without replacing values set on an item itself.
+    /// Updates only the owner default that changed, leaving local values and bindings intact.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == SeparatorProperty ||
-            change.Property == SeparatorTemplateProperty)
+        if (change.Property != SeparatorProperty && change.Property != SeparatorTemplateProperty &&
+            change.Property != IsMotionEnabledProperty)
         {
-            foreach (Control container in GetRealizedContainers())
+            return;
+        }
+
+        foreach (var container in GetRealizedContainers())
+        {
+            if (container is BreadcrumbItem item && ReferenceEquals(item.Parent, this))
             {
-                if (container is BreadcrumbItem breadcrumbItem)
+                if (change.Property == SeparatorProperty)
                 {
-                    ConfigureItemSeparator(breadcrumbItem);
+                    item.SetOwnerSeparator(Separator);
+                }
+                else if (change.Property == SeparatorTemplateProperty)
+                {
+                    item.SetOwnerSeparatorTemplate(SeparatorTemplate);
+                }
+                else
+                {
+                    item.IsMotionEnabled = IsMotionEnabled;
                 }
             }
         }
-    }
-
-    /// <summary>
-    /// After the base call, rebuilds the separators so that they attach to the panel of the new template.
-    /// </summary>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _separatorManager.OnTemplateApplied();
-    }
-
-    /// <summary>
-    /// After the base call, starts tracking the items and creates a separator between each adjacent pair of
-    /// items.
-    /// </summary>
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _separatorManager.Attach();
-    }
-
-    /// <summary>
-    /// Before the base call, removes all separators and stops tracking the items. The separators are created
-    /// again when the control is attached again.
-    /// </summary>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        _separatorManager.Dispose();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    private void ConfigureItemSeparator(BreadcrumbItem breadcrumbItem)
-    {
-        breadcrumbItem.SetValue(BreadcrumbItem.SeparatorProperty, Separator, BindingPriority.Style);
-        breadcrumbItem.SetValue(BreadcrumbItem.SeparatorTemplateProperty, SeparatorTemplate, BindingPriority.Style);
-    }
-
-    private void ApplyItemDataContent(BreadcrumbItem breadcrumbItem, IBreadcrumbItemData breadcrumbItemData)
-    {
-        if (ItemTemplate is null)
-        {
-            breadcrumbItem.SetCurrentValue(BreadcrumbItem.ContentProperty, breadcrumbItemData.Content);
-        }
-    }
-
-    private static void ApplyItemData(BreadcrumbItem breadcrumbItem, IBreadcrumbItemData breadcrumbItemData)
-    {
-        if (!breadcrumbItem.IsSet(BreadcrumbItem.IconProperty))
-        {
-            breadcrumbItem.SetCurrentValue(BreadcrumbItem.IconProperty, breadcrumbItemData.Icon);
-        }
-
-        if (breadcrumbItemData.Separator != null)
-        {
-            breadcrumbItem.SetValue(BreadcrumbItem.SeparatorProperty, breadcrumbItemData.Separator);
-        }
-        else
-        {
-            breadcrumbItem.ClearValue(BreadcrumbItem.SeparatorProperty);
-        }
-
-        if (breadcrumbItemData.SeparatorTemplate != null)
-        {
-            breadcrumbItem.SetValue(BreadcrumbItem.SeparatorTemplateProperty, breadcrumbItemData.SeparatorTemplate);
-        }
-        else
-        {
-            breadcrumbItem.ClearValue(BreadcrumbItem.SeparatorTemplateProperty);
-        }
-
-        if (!breadcrumbItem.IsSet(BreadcrumbItem.NavigateContextProperty) && breadcrumbItemData.NavigateContext != null)
-        {
-            breadcrumbItem.SetCurrentValue(BreadcrumbItem.NavigateContextProperty, breadcrumbItemData.NavigateContext);
-        }
-
-        if (!breadcrumbItem.IsSet(BreadcrumbItem.NavigateUriProperty) && breadcrumbItemData.NavigateUri != null)
-        {
-            breadcrumbItem.SetCurrentValue(BreadcrumbItem.NavigateUriProperty, breadcrumbItemData.NavigateUri);
-        }
-    }
-
-    private void UpdateItemStates()
-    {
-        for (var i = 0; i < ItemCount; i++)
-        {
-            if (ContainerFromIndex(i) is BreadcrumbItem breadcrumbItem)
-            {
-                breadcrumbItem.IsLast = i == ItemCount - 1;
-            }
-        }
-
-        _separatorManager.QueueUpdate();
-    }
-
-    private static void ClearGeneratedItemValues(BreadcrumbItem breadcrumbItem)
-    {
-        breadcrumbItem.ClearValue(BreadcrumbItem.ContentProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.ContentTemplateProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.IconProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.NavigateContextProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.NavigateUriProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.SeparatorProperty);
-        breadcrumbItem.ClearValue(BreadcrumbItem.SeparatorTemplateProperty);
     }
 
     /// <summary>
@@ -465,5 +307,29 @@ public partial class Breadcrumb : ItemsControl, IMotionAwareControl
             BorderBrush,
             null,
             0);
+    }
+
+    private static void ApplyItemData(BreadcrumbItem item, IBreadcrumbItemData data)
+    {
+        if (data.Icon is { } icon && !item.IsSet(BreadcrumbItem.IconProperty))
+        {
+            item.SetCurrentValue(BreadcrumbItem.IconProperty, icon);
+        }
+        if (data.Separator is { } separator)
+        {
+            item.Separator = separator;
+        }
+        if (data.SeparatorTemplate is { } template)
+        {
+            item.SeparatorTemplate = template;
+        }
+        if (data.NavigateContext is { } context && !item.IsSet(BreadcrumbItem.NavigateContextProperty))
+        {
+            item.SetCurrentValue(BreadcrumbItem.NavigateContextProperty, context);
+        }
+        if (data.NavigateUri is { } uri && !item.IsSet(BreadcrumbItem.NavigateUriProperty))
+        {
+            item.SetCurrentValue(BreadcrumbItem.NavigateUriProperty, uri);
+        }
     }
 }

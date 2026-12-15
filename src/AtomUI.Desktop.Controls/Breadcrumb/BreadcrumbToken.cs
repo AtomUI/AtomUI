@@ -17,8 +17,8 @@ public sealed partial class BreadcrumbToken : AbstractControlDesignToken
 {
 
     /// <summary>
-    /// Foreground color of the content of an item that is neither a link nor the last one, and of the icon of
-    /// every item at rest.
+    /// Foreground of ordinary, non-final item text. An explicit value also colors resting icons.
+    /// The theme can adjust the default text color for readability independently of the icon.
     /// </summary>
     public partial Color ItemColor { get; set; }
 

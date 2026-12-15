@@ -6,7 +6,7 @@
 
 `Breadcrumb` 的公开语义结构与参考实现的 Semantic DOM 结构对齐：`root`、`item`、`separator`。其中 `root` 是隐式
 owner，`item` 表示每个导航条目容器，`separator` 表示条目容器之间的兄弟分隔元素。参考实现的 DOM 是条目与分隔符
-交替的平铺列表，因此 `separator` 不是 `item` 的组成部分：N 个条目产生 N-1 个分隔符，每个分隔符尾随其前一条目，
+交替的平铺列表，因此 `separator` 不是 `item` 的组成部分：非空路径中 N 个条目产生 N-1 个分隔符，每个分隔符尾随其前一条目，
 最后一条目没有分隔符。
 
 ## 1. Semantic Parts
@@ -17,23 +17,11 @@ owner，`item` 表示每个导航条目容器，`separator` 表示条目容器�
 | `item` | 条目容器 | `> .semantic-item` | `BreadcrumbItem` | `Multiple` | `Selector` | `false` | `true` |
 | `separator` | 条目容器之间的兄弟分隔元素 | `> .semantic-separator` | `ContentPresenter` | `Multiple` | `Selector` | `false` | `true` |
 
-`root` 不声明 `.semantic-root` marker，也不生成独立 Style type。`item` 和 `separator` 都是运行时创建的语义标记：
-`item` 由 `Breadcrumb` 在 `CreateContainerForItemOverride` 与 `PrepareContainerForItemOverride` 中通过生成的
-`BreadcrumbSemanticParts.ItemClass` 挂到每个 `BreadcrumbItem` 容器上；`separator` 由 `Breadcrumb` 在分隔符创建路径
-中通过 `BreadcrumbSemanticParts.SeparatorClass` 挂到每个运行时创建的兄弟分隔 `ContentPresenter` 上。分隔符是
-`Breadcrumb` 的逻辑子级（供 `> .semantic-separator` 路由匹配）、items panel 的视觉子级（参与布局），不进入 panel 的
-`Children` 集合，避免污染条目生成器基于面板位置的容器索引。`separator` 的标记数量为条目数量减一，每个分隔符尾随
-其前一条目，最后一条目没有分隔符。
+`root` 直接使用控件样式。准备容器时，通过 `BreadcrumbSemanticParts.ItemClass` 标记直接条目与生成条目。条目离开所属控件时移除标记。分隔符使用 `BreadcrumbSemanticParts.SeparatorClass` 标记实际的 `ContentPresenter`。分隔符的逻辑父级是 `Breadcrumb`，视觉父级是面板。它不占用容器索引，不参与命中测试。
 
-内置主题不依赖静态 `.semantic-*` marker：`BreadcrumbTheme.axaml` 与 `BreadcrumbItemTheme.axaml` 都不包含静态
-semantic class，语义契约完全由 runtime marker 与生成的 `Style` 类型表达。分隔符是运行时创建的兄弟节点，无法被
-`^ /template/` 主题 selector 覆盖，因此默认前景色与间距由 `Breadcrumb` 通过 `TokenResourceBinder` 控件 Token 绑定
-提供（`SeparatorColor` / `SeparatorMargin`），而不是模板字面值，从而允许应用 Semantic Style 覆盖该颜色。
+面板为每个有后继的条目建立一个尾随分隔符。挂载后数量为 `max(0, N - 1)`。分隔符处于条目模板之外，面板通过 `OwnerTokenPropertyBindings` 共享宿主的 `SeparatorColor` 和 `SeparatorMargin`。呈现器以模板优先级接收默认值，专用语义样式可以覆盖它们。
 
-带导航能力的条目（`IsNavigateResponsive=True`）的链接前景色由主题 selector `^ /template/ ContentPresenter#Content`
-提供（绑定 `LinkColor` Token），直接落在内容呈现器上——对齐参考实现的链接锚点着色规则（`.ant-breadcrumb-item a`）。因此
-item 级 Semantic Style（如 `Foreground`）不会改变链接条目的文字颜色：链接条目始终使用 `LinkColor`，只有普通条目的
-文字颜色可被 item 样式定制。悬浮时的 `LinkHoverColor` 同样作用在内容呈现器上。
+无论是否有图标，链接文字颜色都由主题直接设置到 `ContentPresenter#Content`，常态使用 `LinkColor`，悬停使用 `LinkHoverColor`。条目样式的 `Foreground` 只影响继承该值的内容。
 
 ## 2. Selector 用法
 
@@ -86,7 +74,7 @@ item 级 Semantic Style（如 `Foreground`）不会改变链接条目的文字�
 
 - `Breadcrumb` 的内置主题不消费 `.semantic-*` selector；主题默认视觉只通过 Token、精确 selector 和伪类表达。
 - runtime marker 的 class 常量一律引用生成类型 `BreadcrumbSemanticParts`，不在代码中硬编码字符串。
-- `separator` 是条目容器的兄弟节点而不是 `item` 的组成部分：N 个条目产生 N-1 个分隔符，最后一条目无尾随分隔符。
+- `separator` 是条目容器的兄弟节点而不是 `item` 的组成部分：非空路径中 N 个条目产生 N-1 个分隔符，最后一条目无尾随分隔符。
 - `item` 与 `separator` 的标记在 container recycle 与模板重新应用后必须恢复，不能因回收丢失。
 - 链接条目的文字颜色由内容呈现器上的 `LinkColor` Token 决定，应用侧 item 样式不得覆盖；主题默认根对齐为 `Stretch`。
 - 控件临时验收覆盖语义部件和 root frame。

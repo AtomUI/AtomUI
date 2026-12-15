@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using AtomUI.Animations;
 using AtomUI.Controls;
+using AtomUI.Generated.AtomUIDesktopControls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Metadata;
@@ -91,7 +93,8 @@ public class BreadcrumbItem : AvaloniaButton
     /// <remarks>
     /// A value other than <see langword="null" /> also makes a click raise
     /// <see cref="Breadcrumb.NavigateRequest" /> on the breadcrumb before the launch, and makes the default
-    /// theme paint the item as a link.
+    /// theme paint the item as a link. The launcher runs only if the item still belongs to the same
+    /// breadcrumb and its URI still matches the target captured at activation.
     /// </remarks>
     public Uri? NavigateUri
     {
@@ -169,7 +172,50 @@ public class BreadcrumbItem : AvaloniaButton
 
     #endregion
     
+    #region 内部协作 API
+
+    internal BreadcrumbSeparator? TrailingSeparator { get; set; }
+
+    internal void PrepareForOwner(Breadcrumb owner, object? item)
+    {
+        Classes.Add(BreadcrumbSemanticParts.ItemClass);
+        IsMotionEnabled = owner.IsMotionEnabled;
+        SetOwnerSeparator(owner.Separator);
+        SetOwnerSeparatorTemplate(owner.SeparatorTemplate);
+
+        // ItemsControl applies the data template to generated items only. A direct item's own
+        // content template takes precedence over the breadcrumb's fallback.
+        if (ReferenceEquals(this, item) && owner.ItemTemplate is { } template)
+        {
+            _ownerContentTemplate = SetValue(ContentTemplateProperty, template, BindingPriority.Style);
+        }
+    }
+
+    internal void SetOwnerSeparator(object? value)
+    {
+        // Install the replacement first so observers never see the default between two overrides.
+        var previous = _ownerSeparator;
+        _ownerSeparator = Equals(value, Breadcrumb.DefaultSeparator)
+            ? null
+            : SetValue(SeparatorProperty, value, BindingPriority.Style);
+        previous?.Dispose();
+    }
+
+    internal void SetOwnerSeparatorTemplate(IDataTemplate? value)
+    {
+        var previous = _ownerSeparatorTemplate;
+        _ownerSeparatorTemplate = value is null
+            ? null
+            : SetValue(SeparatorTemplateProperty, value, BindingPriority.Style);
+        previous?.Dispose();
+    }
+
+    #endregion
+
     private readonly TransitionInitializationSession _transitionInitialization;
+    private IDisposable? _ownerContentTemplate;
+    private IDisposable? _ownerSeparator;
+    private IDisposable? _ownerSeparatorTemplate;
 
     public BreadcrumbItem()
     {
@@ -217,9 +263,7 @@ public class BreadcrumbItem : AvaloniaButton
     }
     
     /// <summary>
-    /// After the base call, updates the pseudo-classes when <see cref="Icon" /> or <c>IsLast</c> changes, and
-    /// updates whether the item reacts to navigation when <see cref="NavigateUri" /> or
-    /// <see cref="NavigateContext" /> changes.
+    /// Updates the item state and its trailing separator. Releases owner defaults on removal.
     /// </summary>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -235,6 +279,27 @@ public class BreadcrumbItem : AvaloniaButton
         {
             IsNavigateResponsive = NavigateUri != null || NavigateContext != null;
         }
+        else if (change.Property == SeparatorProperty && TrailingSeparator is { } separator)
+        {
+            separator.Presenter.Content = Separator;
+        }
+        else if (change.Property == SeparatorTemplateProperty && TrailingSeparator is { } templated)
+        {
+            templated.Presenter.ContentTemplate = SeparatorTemplate;
+        }
+        else if (change.Property == ParentProperty && change.OldValue is Breadcrumb)
+        {
+            // A direct container leaves the logical tree without a ClearContainerForItemOverride call.
+            _ownerContentTemplate?.Dispose();
+            _ownerSeparator?.Dispose();
+            _ownerSeparatorTemplate?.Dispose();
+            _ownerContentTemplate = null;
+            _ownerSeparator = null;
+            _ownerSeparatorTemplate = null;
+            ClearValue(IsMotionEnabledProperty);
+            Classes.Remove(BreadcrumbSemanticParts.ItemClass);
+            IsLast = false;
+        }
     }
     
     /// <summary>
@@ -248,31 +313,31 @@ public class BreadcrumbItem : AvaloniaButton
     }
 
     /// <summary>
-    /// After the base call, raises <see cref="Breadcrumb.NavigateRequest" /> on the breadcrumb when
-    /// <see cref="NavigateUri" /> or <see cref="NavigateContext" /> is set, and afterwards hands a set
-    /// <see cref="NavigateUri" /> to the system launcher.
+    /// Notifies the original breadcrumb after button activation. Only launches a URI that still
+    /// belongs to the same item and breadcrumb when dispatch runs.
     /// </summary>
     protected override void OnClick()
     {
+        var owner = Parent as Breadcrumb;
+        var uri = NavigateUri;
         base.OnClick();
-        if (IsNavigateResponsive)
+        if (owner is null || !ReferenceEquals(Parent, owner) || !IsNavigateResponsive)
         {
-            if (Parent is Breadcrumb breadcrumb)
+            return;
+        }
+
+        owner.NotifyNavigateRequest(this);
+        if (uri is not null)
+        {
+            // A click handler can remove this item or reuse it under a different breadcrumb.
+            Dispatcher.InvokeAsync(async () =>
             {
-                breadcrumb.NotifyNavigateRequest(this);
-            }
-            Uri? uri = NavigateUri;
-            if (uri is not null)
-            {
-                Dispatcher.InvokeAsync(async () =>
+                if (ReferenceEquals(Parent, owner) && NavigateUri == uri &&
+                    TopLevel.GetTopLevel(this) is { } topLevel)
                 {
-                    var topLevel = TopLevel.GetTopLevel(this);
-                    if (topLevel is not null)
-                    {
-                        await topLevel.Launcher.LaunchUriAsync(uri);
-                    }
-                });
-            }
+                    await topLevel.Launcher.LaunchUriAsync(uri);
+                }
+            });
         }
     }
 

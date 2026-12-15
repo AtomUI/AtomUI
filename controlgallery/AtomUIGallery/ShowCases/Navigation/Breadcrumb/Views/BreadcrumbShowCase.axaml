@@ -41,6 +41,7 @@
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center">
                                 <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}"
+                                                     AutomationProperties.Name="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}"
                                                      NavigateContext="#" />
                                 <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}"
                                                      NavigateContext="#"
@@ -72,7 +73,7 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource BasicUsageTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource BasicUsageDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -91,13 +92,14 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource WithIconTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource WithIconDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb>
-                                    <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}" />
+                                    <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=HomeOutlined}"
+                                                         AutomationProperties.Name="{gallery:BreadcrumbShowCaseLangResource P2ContentHome}" />
                                     <atom:BreadcrumbItem Icon="{antdicons:AntDesignIconProvider Kind=UserOutlined}" NavigateContext="#" Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplicationList}" />
                                     <atom:BreadcrumbItem Content="{gallery:BreadcrumbShowCaseLangResource P2ContentApplication}" />
                                 </atom:Breadcrumb>
@@ -109,7 +111,7 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource WithParamsTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource WithParamsDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -126,7 +128,7 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -145,7 +147,7 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource ConfiguringSeparatorIndependentlyDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
@@ -164,13 +166,13 @@
                 <gallery:ShowCaseItem
                     Title="{gallery:BreadcrumbShowCaseLangResource GenerateByTemplateTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource GenerateByTemplateDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">
                             <StackPanel>
                                 <atom:Breadcrumb Name="TplBreadcrumb"
-                                                 ItemsSource="{Binding BreadcrumbItems}">
+                                                 ItemsSource="{CompiledBinding $parent[vm:BreadcrumbShowCase].ViewModel.BreadcrumbItems}">
                                     <atom:Breadcrumb.ItemTemplate>
                                         <DataTemplate x:DataType="atom:BreadcrumbItemData">
                                             <TextBlock Text="{Binding Content}" />
@@ -187,7 +189,7 @@
                     BadgeText="{x:Static gallery:GalleryVersionInfo.DisplayVersion}"
                     Title="{gallery:BreadcrumbShowCaseLangResource SemanticPartStyleTitle}"
                     Description="{gallery:BreadcrumbShowCaseLangResource SemanticPartStyleDescription}"
-                    Span="Full"
+                    IsOccupyEntireRow="True"
                     IsDeferredContentEnabled="True">
                     <gallery:ShowCaseItem.DeferredContentTemplate>
                         <DataTemplate x:DataType="vm:BreadcrumbViewModel">

@@ -1253,6 +1253,59 @@
       }
     },
     {
+      "id": "performance-breadcrumb",
+      "changes": [
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/Regression.md",
+        "scripts/verification/performance/verify_breadcrumb.py",
+        "scripts/verification/performance/paired.py",
+        "scripts/verification/affected/performance.py"
+      ],
+      "description": "Verify Breadcrumb navigation state and sibling separators and compare the seven path workloads.",
+      "verifier": ["python3", "scripts/verification/performance/verify_breadcrumb.py"],
+      "measurement": {
+        "mode": "compare-workload",
+        "coverage": [
+          "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbScenarios.cs",
+          "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbStateVerification.cs",
+          "tools/performances/AtomUI.Performance/Suites/Breadcrumb/Regression.md",
+          "scripts/verification/performance/verify_breadcrumb.py",
+          "scripts/verification/performance/paired.py",
+          "scripts/verification/affected/performance.py"
+        ],
+        "baseline": "c5f9ed08ab05818267d242ae172802e8a2281e3b",
+        "configuration": "Debug",
+        "configurations": ["Debug", "Release"],
+        "framework": "net10.0",
+        "suite": "breadcrumb",
+        "control": "Breadcrumb",
+        "stateChecks": {"--verify-breadcrumb-states": "Breadcrumb state verification passed."},
+        "products": [
+          {"project": "AtomUI.Desktop.Controls", "inputs": ["Breadcrumb"]},
+          {"project": "AtomUI.Desktop.Controls.Themes.AntDesign",
+           "directory": "src/DesignLanguages/AntDesign/AtomUI.Desktop.Controls.Themes.AntDesign",
+           "inputs": ["Breadcrumb"], "references": ["AtomUI.Desktop.Controls"]}
+        ],
+        "count": 60,
+        "rounds": 3,
+        "scenarios": [
+          "Breadcrumb.Basic.Items4", "Breadcrumb.Icon.Items3", "Breadcrumb.Navigate.Items2",
+          "Breadcrumb.CustomSeparator.Items4", "Breadcrumb.ItemSeparator.Items4",
+          "Breadcrumb.DataTemplate.Items4", "Breadcrumb.GalleryShape"
+        ],
+        "visualNodesPerRoot": {
+          "Breadcrumb.Basic.Items4": {"baseline": 33, "candidate": 21},
+          "Breadcrumb.Icon.Items3": {"baseline": 26, "candidate": 23},
+          "Breadcrumb.Navigate.Items2": {"baseline": 17, "candidate": 11},
+          "Breadcrumb.CustomSeparator.Items4": {"baseline": 33, "candidate": 21},
+          "Breadcrumb.ItemSeparator.Items4": {"baseline": 33, "candidate": 21},
+          "Breadcrumb.DataTemplate.Items4": {"baseline": 33, "candidate": 21},
+          "Breadcrumb.GalleryShape": {"baseline": 176, "candidate": 119}
+        }
+      }
+    },
+    {
       "id": "performance-expander",
       "changes": [
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
@@ -1965,6 +2018,9 @@
         "tools/performances/AtomUI.Performance/Suites/Carousel/CarouselStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Collapse/CollapseStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbScenarios.cs",
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/BreadcrumbStateVerification.cs",
+        "tools/performances/AtomUI.Performance/Suites/Breadcrumb/Regression.md",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderScenarios.cs",
         "tools/performances/AtomUI.Performance/Suites/Expander/ExpanderStateVerification.cs",
         "tools/performances/AtomUI.Performance/Suites/GroupBox/GroupBoxScenarios.cs",

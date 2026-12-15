@@ -16,8 +16,8 @@ public interface IBreadcrumbItemData
     /// </summary>
     PathIcon? Icon { get; }
     /// <summary>
-    /// Content of the item. It becomes the content of the generated item while the breadcrumb has no
-    /// <c>ItemTemplate</c>; with one, the template builds the item instead.
+    /// Content displayed when neither <c>ItemTemplate</c> nor <c>DisplayMemberBinding</c> is set.
+    /// A template or display member binding receives the original data item.
     /// </summary>
     object? Content { get; }
     /// <summary>

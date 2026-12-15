@@ -1,9 +1,8 @@
 ﻿namespace AtomUI.Desktop.Controls;
 
 /// <summary>
-/// Pseudo-classes that a <see cref="BreadcrumbItem" /> sets for its icon and for its position in a
-/// <see cref="Breadcrumb" />. The default theme does not style them; it selects the last item through the
-/// item's <c>IsLast</c> property.
+/// The default theme uses <see cref="HasIcon" /> to select the icon template and the item's
+/// <c>IsLast</c> property to style the last item. Both states are available to custom selectors.
 /// </summary>
 public static class BreadcrumbPseudoClass
 {

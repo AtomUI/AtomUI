@@ -13,18 +13,20 @@ public class BreadcrumbViewModel : ReactiveObject, IRoutableViewModel, IActivata
 
     public string? UrlPathSegment => ID.ToString();
 
-    private List<BreadcrumbItemData>? _breadcrumbItems = [];
-
-    public List<BreadcrumbItemData>? BreadcrumbItems
-    {
-        get => _breadcrumbItems;
-        set => this.RaiseAndSetIfChanged(ref _breadcrumbItems, value);
-    }
+    /// <summary>
+    /// The template example binds to this path as soon as its card is created.
+    /// </summary>
+    public List<BreadcrumbItemData> BreadcrumbItems { get; } =
+    [
+        new() { Content = "Location", Separator = ":" },
+        new() { Content = "Application Center", NavigateContext = "#" },
+        new() { Content = "Application List", NavigateContext = "#" },
+        new() { Content = "An Application" }
+    ];
 
     public BreadcrumbViewModel(IScreen screen)
     {
         Activator  = new ViewModelActivator();
         HostScreen = screen;
     }
-
 }

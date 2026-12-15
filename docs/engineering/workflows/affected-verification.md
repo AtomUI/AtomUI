@@ -163,6 +163,7 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 | --- | --- | --- |
 | `performance` | DatePicker 的场景及状态检查 | 11 个日期选择器场景 |
 | `performance-autocomplete` | AutoComplete 的场景及状态检查 | 三种编辑器的延迟枚举、开合和卸载状态，以及 6 个关闭态与 2 个真实展开场景的节点数、分配和耗时 |
+| `performance-breadcrumb` | `AtomUI.Performance/Suites/Breadcrumb/` 的场景、状态与回归清单 | 末项状态、分隔符归属和七个场景的视觉节点数、分配与耗时 |
 | `performance-dropdownbutton` | `AtomUI.Performance/Suites/DropdownButton/` 的场景和状态检查 | 菜单注册、点击转发和 7 个关闭态场景的视觉节点数、分配与耗时 |
 | `performance-empty` | `AtomUI.Performance/Suites/Empty/` 的场景与状态检查 | 以相同场景对照共享层、桌面模板与 Ant Design 规则，验证图源和描述状态并比较九组分配、耗时及视觉节点数 |
 | `performance-buttonspinner` | `AtomUI.Performance/Suites/ButtonSpinner/` 的场景和状态检查 | 手柄与附加内容状态，含 24 实例和 NumericUpDown 在内的 12 个场景。 |
@@ -174,6 +175,9 @@ Gallery 测量工具使用自身包解析得到的 Avalonia.Base，桌面应用�
 AutoComplete 用 `python3 scripts/verification/test.py check --id performance-autocomplete -- python3 scripts/verification/performance/verify_autocomplete.py`。
 以 `c5f9ed08a` 中的 AutoComplete 源码和主题为对照，两侧共用当前宿主和依赖，先检查新版三种输入框，
 再交替运行三轮，每个场景每轮 3 个实例。要求实际执行场景和视觉节点数一致，分别报告时长与分配变化。
+
+Breadcrumb 使用同一个测量程序对照当前实现和 `c5f9ed08ab05818267d242ae172802e8a2281e3b` 的控件源码。每轮每种路径创建 60 个根实例，交替运行三轮。
+运行 `python3 scripts/verification/test.py check --id performance-breadcrumb --configuration Release -- python3 scripts/verification/performance/verify_breadcrumb.py`。
 
 Expander 以 `883785c8bc465856ccdb81e1c3c002051db56b77` 为基线。验证器使用同一套场景源码，
 仅在编译历史宿主时将三种外观映射到两个旧开关。每轮每个场景 60 个根，交替运行三轮。

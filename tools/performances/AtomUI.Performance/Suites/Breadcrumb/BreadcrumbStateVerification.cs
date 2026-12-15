@@ -1,6 +1,7 @@
 using AtomUI.Desktop.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
 namespace AtomUI.Performance;
@@ -182,8 +183,15 @@ internal static partial class Program
         Expect(items.All(item => FindVisualByName<ContentPresenter>(item, "Content") != null),
             "Templated Breadcrumb items should keep the template Content presenter.",
             failures);
-        Expect(items.All(item => FindVisualByName<ContentPresenter>(item, "Separator") != null),
-            "Templated Breadcrumb items should keep the template Separator presenter.",
+        var separators = breadcrumb.GetLogicalChildren().OfType<ContentPresenter>()
+                                   .Where(presenter => presenter.Classes.Contains("semantic-separator"))
+                                   .ToArray();
+        Expect(separators.Length == 1 && items.Count == 2 &&
+               ReferenceEquals(separators[0].GetVisualParent(), breadcrumb.ItemsPanelRoot) &&
+               Equals(separators[0].Content, items[0].Separator) &&
+               items[0].Bounds.Right <= separators[0].Bounds.Left &&
+               separators[0].Bounds.Right <= items[1].Bounds.Left && !separators[0].IsHitTestVisible,
+            "The two templated items should share one non-interactive sibling separator in the items panel.",
             failures);
         Expect(items.LastOrDefault()?.IsLast == true,
             "Templated Breadcrumb should mark the generated final item as last.",

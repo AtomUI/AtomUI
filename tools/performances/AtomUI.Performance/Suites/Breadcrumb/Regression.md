@@ -7,10 +7,10 @@
 - [ ] `BreadcrumbItemData.Separator` wins over parent `Separator` changes for generated containers.
 - [ ] Generated containers without data separators follow parent `Separator` changes.
 - [ ] `NavigateContext` and `NavigateUri` both toggle `IsNavigateResponsive`.
-- [ ] ItemTemplate-generated breadcrumbs keep the template `Content` and `Separator` presenters.
+- [ ] ItemTemplate-generated breadcrumbs keep one `Content` presenter per item and one sibling separator between adjacent items.
 
 ## Gallery ShowCase scripts
-- [ ] `BreadcrumbShowCase`: navigate to page -> six ShowCaseItem blocks render -> icon, custom separator, per-item separator, and templated examples are visible.
+- [ ] `BreadcrumbShowCase`: navigate to page -> seven ShowCaseItem blocks render -> icon, custom separator, per-item separator, templated and semantic style examples are visible.
 - [ ] `BreadcrumbShowCase`: activate the "With Params" breadcrumb item -> navigate message is displayed with the item context.
 
 ## Lifecycle matrix

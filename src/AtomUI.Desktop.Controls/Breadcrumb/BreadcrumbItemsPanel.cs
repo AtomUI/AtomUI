@@ -1,5 +1,11 @@
+using System.Collections.Specialized;
+using AtomUI.Data;
+using AtomUI.Desktop.Controls.DesignTokens;
+using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.VisualTree;
 
 namespace AtomUI.Desktop.Controls;
 
@@ -10,56 +16,81 @@ namespace AtomUI.Desktop.Controls;
 /// ownership of that collection; separator visuals are appended to the panel's visual
 /// children so they render without polluting the generator's index mapping.
 /// </summary>
-internal class BreadcrumbItemsPanel : Panel
+internal sealed class BreadcrumbItemsPanel : Panel
 {
-    private readonly List<Control> _separators = new();
+    private Breadcrumb? _owner;
+    private BreadcrumbItem? _lastItem;
+    private OwnerTokenPropertyBindings? _separatorTokens;
 
-    internal void SyncSeparators(IReadOnlyList<Control> separators)
+    protected override void ChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        var count = Math.Min(Math.Max(0, Children.Count - 1), separators.Count);
-        if (_separators.Count == count &&
-            _separators.SequenceEqual(separators.Take(count), ReferenceEqualityComparer.Instance))
-        {
-            return;
-        }
+        base.ChildrenChanged(sender, e);
 
-        var desired = new HashSet<Control>(separators.Take(count), ReferenceEqualityComparer.Instance);
-        for (var i = VisualChildren.Count - 1; i >= 0; i--)
+        // The generator skips container clearing for direct items. The panel sees both kinds
+        // after their indices have settled, including a removal that moves no other container.
+        if (e.OldItems is not null && e.Action != NotifyCollectionChangedAction.Move)
         {
-            if (VisualChildren[i] is Control control &&
-                _separators.Contains(control) &&
-                !desired.Contains(control))
+            foreach (BreadcrumbItem old in e.OldItems)
             {
-                VisualChildren.RemoveAt(i);
+                RemoveSeparator(old);
             }
         }
 
-        _separators.Clear();
-        for (var i = 0; i < count; i++)
+        var last = Children.Count == 0 ? null : (BreadcrumbItem)Children[^1];
+        if (!ReferenceEquals(_lastItem, last))
         {
-            var separator = separators[i];
-            if (!VisualChildren.Contains(separator))
+            if (_lastItem is { } previous)
             {
-                VisualChildren.Add(separator);
+                previous.IsLast = false;
+                if (ReferenceEquals(previous.GetVisualParent(), this))
+                {
+                    AddSeparator(previous);
+                }
             }
-
-            _separators.Add(separator);
+            _lastItem = last;
+            if (last is not null)
+            {
+                RemoveSeparator(last);
+                last.IsLast = true;
+            }
         }
 
-        InvalidateMeasure();
+        if (e.NewItems is not null)
+        {
+            foreach (BreadcrumbItem item in e.NewItems)
+            {
+                if (!ReferenceEquals(item, last))
+                {
+                    AddSeparator(item);
+                }
+            }
+        }
+
+        if (Children.Count < 2)
+        {
+            ReleaseTokens();
+        }
     }
 
-    internal void ClearSeparatorVisuals()
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        for (var i = VisualChildren.Count - 1; i >= 0; i--)
+        base.OnAttachedToVisualTree(e);
+        _owner = TemplatedParent as Breadcrumb;
+        for (var i = 0; i < Children.Count - 1; i++)
         {
-            if (VisualChildren[i] is Control control && _separators.Contains(control))
-            {
-                VisualChildren.RemoveAt(i);
-            }
+            AddSeparator((BreadcrumbItem)Children[i]);
         }
+    }
 
-        _separators.Clear();
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        foreach (BreadcrumbItem item in Children)
+        {
+            RemoveSeparator(item);
+        }
+        ReleaseTokens();
+        _owner = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -67,10 +98,11 @@ internal class BreadcrumbItemsPanel : Panel
         var desired = new Size();
         for (var i = 0; i < Children.Count; i++)
         {
-            MeasureFlowChild(Children[i], availableSize, ref desired);
-            if (i < Children.Count - 1 && i < _separators.Count)
+            var item = (BreadcrumbItem)Children[i];
+            MeasureFlowChild(item, availableSize, ref desired);
+            if (item.TrailingSeparator is { } separator)
             {
-                MeasureFlowChild(_separators[i], availableSize, ref desired);
+                MeasureFlowChild(separator.Presenter, availableSize, ref desired);
             }
         }
 
@@ -82,14 +114,53 @@ internal class BreadcrumbItemsPanel : Panel
         var offset = 0.0;
         for (var i = 0; i < Children.Count; i++)
         {
-            offset = ArrangeFlowChild(Children[i], offset, finalSize);
-            if (i < Children.Count - 1 && i < _separators.Count)
+            var item = (BreadcrumbItem)Children[i];
+            offset = ArrangeFlowChild(item, offset, finalSize);
+            if (item.TrailingSeparator is { } separator)
             {
-                offset = ArrangeFlowChild(_separators[i], offset, finalSize);
+                offset = ArrangeFlowChild(separator.Presenter, offset, finalSize);
             }
         }
 
         return finalSize;
+    }
+
+    private void AddSeparator(BreadcrumbItem item)
+    {
+        if (_owner is null || item.TrailingSeparator is not null)
+        {
+            return;
+        }
+
+        // Each separator belongs to its preceding item. Its visual is outside both templates,
+        // so the panel shares the owner's two resource observations across all such siblings.
+        _separatorTokens ??= new OwnerTokenPropertyBindings(_owner, 2, BindingPriority.Template);
+        var ownerType = _owner.GetType();
+        var separator = new BreadcrumbSeparator(item,
+            _separatorTokens.Observe(0, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKind.SeparatorColor)),
+            _separatorTokens.Observe(1, ControlTokenResourceKey.Own(ownerType, BreadcrumbTokenKind.SeparatorMargin)));
+        item.TrailingSeparator = separator;
+        _owner.AttachSeparatorLogicalChild(separator.Presenter);
+        VisualChildren.Add(separator.Presenter);
+    }
+
+    private void RemoveSeparator(BreadcrumbItem item)
+    {
+        if (item.TrailingSeparator is not { } separator)
+        {
+            return;
+        }
+
+        item.TrailingSeparator = null;
+        VisualChildren.Remove(separator.Presenter);
+        _owner!.DetachSeparatorLogicalChild(separator.Presenter);
+        separator.Dispose();
+    }
+
+    private void ReleaseTokens()
+    {
+        _separatorTokens?.Dispose();
+        _separatorTokens = null;
     }
 
     private static void MeasureFlowChild(Control child, Size availableSize, ref Size desired)

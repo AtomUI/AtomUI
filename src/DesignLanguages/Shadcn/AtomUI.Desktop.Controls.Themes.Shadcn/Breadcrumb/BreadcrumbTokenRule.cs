@@ -23,5 +23,6 @@ internal sealed class BreadcrumbTokenRule : IControlTokenRule<ShadcnToken, Bread
         token.SeparatorMargin             = new Thickness(global.UniformlyMarginXXS, 0);
         token.BreadcrumbItemContentPadding = new Thickness(global.UniformlyPaddingXXS, global.UniformlyPaddingXXS,
             global.UniformlyPaddingXXS, global.UniformlyPaddingXXS);
+        global.ColorIcon = token.ItemColor;
     }
 }
